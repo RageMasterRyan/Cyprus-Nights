@@ -1234,7 +1234,7 @@ function barView(k){
   ${linksCard(b.links)}
   <div class="seg"><button data-ptab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-ptab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) + book : profileRatings(k)}
-  <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>`;
+  <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>${disputeHtml("venue", k)}`;
 }
 function actView(id){
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
@@ -1245,8 +1245,39 @@ function actView(id){
   ${linksCard(a.links)}
   ${b ? `<div class="card"><h3>Plays at</h3><button class="card${bgCls(b.banner)}" data-bar="${a.bar}" style="${bgCss(b.banner).slice(1)}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>` : ""}
   <div class="seg"><button data-atab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-atab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
-  ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + `<div class="card"><h3>Schedule</h3>${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}</div>`}`;
+  ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + `<div class="card"><h3>Schedule</h3>${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}</div>`}${disputeHtml("act", id)}`;
 }
+/* ===== Disputing a claim: a discreet link at the bottom of claimed profiles ===== */
+s.dsp = null; // {key, reason, err, busy, done}
+function disputeHtml(kind, id){
+  const by = kind==="venue" ? bars[id] && bars[id].claimedBy : ACT_CLAIMED[id]; if(!by) return "";
+  const key = kind + ":" + id, d = s.dsp && s.dsp.key===key ? s.dsp : null, mine = s.acct && by===s.acct.id;
+  const what = kind==="venue" ? "This business has been claimed by its verified owner." : "This act profile has been claimed by the verified act.";
+  let more = "";
+  if(d && d.done) more = `<p role="status">Thanks. Your dispute has been sent and is waiting for an admin to look at it. You’ll get a notification when it’s been reviewed.</p>`;
+  else if(d) more = `<label class="fl" for="dsp-reason">Why do you think this claim is wrong?</label><textarea id="dsp-reason" data-dspf rows="4" maxlength="1000" placeholder="For example: I own this bar and didn’t claim it">${esc(d.reason)}</textarea>
+    <p class="muted">An admin will review it. Your name and email are shown to the admin, not to the account that claimed it.</p>${d.err ? `<p role="alert" style="color:var(--accent)">${d.err}</p>` : ""}
+    <div class="chips"><button class="cta" data-dsp="send" ${d.busy ? "disabled" : ""}>${d.busy ? "Sending…" : "Send dispute"}</button><button data-dsp="cancel">Cancel</button></div>`;
+  return `<div class="dispute" style="margin-top:24px;border-top:1px solid var(--line);padding-top:12px"><p class="muted" style="font-size:13px">${what}${mine || d ? "" : ` <button class="lnk" data-dsp="open" data-kind="${kind}" data-id="${id}" style="font-size:13px;min-height:44px">Dispute this claim</button>`}</p>${more}</div>`;
+}
+const DSPERR = {already_sent:"You’ve already disputed this claim. It’s waiting for an admin.", too_many:"You’ve sent several disputes today. Please try again tomorrow.", not_claimed:"This profile isn’t claimed any more.", own_profile:"You can’t dispute your own claim.", bad_reason:"Please say why you think the claim is wrong."};
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-dsp]"); if(!b) return;
+  const v = b.dataset.dsp;
+  if(v==="open"){ if(!s.acct){ goLogin(); return; } s.dsp = {key:b.dataset.kind + ":" + b.dataset.id, reason:"", err:"", busy:false, done:false}; render(true); const t = document.getElementById("dsp-reason"); if(t) t.focus(); return; }
+  if(v==="cancel"){ s.dsp = null; render(true); return; }
+  if(v==="send" && s.dsp && !s.dsp.busy){
+    const d = s.dsp, [kind, id] = [d.key.slice(0, d.key.indexOf(":")), d.key.slice(d.key.indexOf(":")+1)];
+    if(!d.reason.trim()){ d.err = DSPERR.bad_reason; render(true); return; }
+    d.busy = true; d.err = ""; render(true);
+    const {error} = await rpc("dispute_claim", {p_kind:kind, p_target:id, p_reason:d.reason.trim()});
+    d.busy = false;
+    if(error) d.err = DSPERR[(error.message || "").trim()] || toolErr(error); else d.done = true;
+    render(true);
+  }
+});
+app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "dspf" in t.dataset && s.dsp) s.dsp.reason = t.value; });
+
 /* ===== Show profile pages (details, pictures and comments are saved in the database) ===== */
 let _ek = 0;
 const evKey = e => e._k || (e._k = "s" + (++_ek));
@@ -1360,6 +1391,7 @@ async function loadClaims(){
   if(!sb || !s.acct) return;
   const a = s.acct, {data, error} = await sb.from("claims").select("kind,target_id,status");
   if(error || s.acct!==a){ if(error) console.error("claims failed", error); return; }
+  for(const k in a.owner) delete a.owner[k]; for(const k in a.aown) delete a.aown[k];
   (data || []).forEach(c=>{ if(c.status==="rejected") return; (c.kind==="venue" ? a.owner : a.aown)[c.target_id] = c.status; });
 }
 const CLAIMERR = {claimed_by_other:"claimedOther"};
@@ -1758,9 +1790,11 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,created_at").eq("read", false).in("kind", ["venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,created_at").eq("read", false).in("kind", ["venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
   for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
+  // A claim removed after a dispute: re-read the profile so it shows as unclaimed
+  for(const n of s.vnotes) if(n.kind==="claim_removed" || n.kind==="dispute_upheld"){ if(n.venue_id && bars[n.venue_id]) await refreshVenue(n.venue_id); if(n.act_id && acts.some(a=>a.id===n.act_id)) await refreshAct(n.act_id); }
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
 const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
@@ -1792,7 +1826,7 @@ app.addEventListener("click", async e=>{
   render(true);
 });
 /* ===== Admin: only shown to accounts in the admins table (checked again by every admin function) ===== */
-s.adm = {sub:"pending", vsub:"venue", list:null, state:"idle", claims:null, cstate:"idle", nacts:null, astate:"idle", msg:null, confirm:null, busy:null};
+s.adm = {sub:"pending", vsub:"venue", list:null, state:"idle", claims:null, cstate:"idle", nacts:null, astate:"idle", disputes:null, dstate:"idle", msg:null, confirm:null, busy:null};
 async function loadAdminFlag(){
   if(!sb || !s.acct){ return; }
   const {data} = await sb.rpc("is_admin");
@@ -1810,15 +1844,18 @@ async function loadAdminQueue(){
   s.adm.astate = "loading";
   const ar = await sb.rpc("admin_pending_acts");
   if(ar.error){ s.adm.astate = "error"; s.adm.nacts = null; } else { s.adm.astate = "ready"; s.adm.nacts = ar.data || []; }
+  s.adm.dstate = "loading";
+  const dr = await sb.rpc("admin_pending_disputes");
+  if(dr.error){ s.adm.dstate = "error"; s.adm.disputes = null; } else { s.adm.dstate = "ready"; s.adm.disputes = dr.data || []; }
   if(s.tab==="admin" && !s.view) render(true);
 }
 const catLabel = c => { const [k, v] = String(c || "").split("="); return kindName(v) + (k==="pin" ? " · dropped pin" : k ? " · OpenStreetMap" : ""); };
 const osmLink = r => r.osm_ref ? `https://www.openstreetmap.org/${({N:"node",W:"way",R:"relation"})[r.osm_ref[0]]}/${r.osm_ref.slice(1)}` : `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=19/${r.lat}/${r.lng}`;
 function adminView(){
   const a = s.adm, n = a.list ? a.list.length : 0, cl = a.claims || [], nv = cl.filter(c=>c.kind==="venue").length, na = cl.length - nv;
-  const tabs = `<div class="seg" role="group" aria-label="Admin sections"><button data-adm-tab="pending" class="${a.sub==="pending"?"on":""}" aria-pressed="${a.sub==="pending"}">Pending businesses${n ? " (" + n + ")" : ""}</button><button data-adm-tab="claims" class="${a.sub==="claims"?"on":""}" aria-pressed="${a.sub==="claims"}">Verifications${cl.length ? " (" + cl.length + ")" : ""}</button><button data-adm-tab="acts" class="${a.sub==="acts"?"on":""}" aria-pressed="${a.sub==="acts"}">New acts${a.nacts && a.nacts.length ? " (" + a.nacts.length + ")" : ""}</button></div>`;
+  const tabs = `<div class="seg" role="group" aria-label="Admin sections"><button data-adm-tab="pending" class="${a.sub==="pending"?"on":""}" aria-pressed="${a.sub==="pending"}">Pending businesses${n ? " (" + n + ")" : ""}</button><button data-adm-tab="claims" class="${a.sub==="claims"?"on":""}" aria-pressed="${a.sub==="claims"}">Verifications${cl.length ? " (" + cl.length + ")" : ""}</button><button data-adm-tab="acts" class="${a.sub==="acts"?"on":""}" aria-pressed="${a.sub==="acts"}">New acts${a.nacts && a.nacts.length ? " (" + a.nacts.length + ")" : ""}</button><button data-adm-tab="disputes" class="${a.sub==="disputes"?"on":""}" aria-pressed="${a.sub==="disputes"}">Disputes${a.disputes && a.disputes.length ? " (" + a.disputes.length + ")" : ""}</button></div>`;
   const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}${a.msg.act && acts.some(x=>x.id===a.msg.act) ? `<button data-act="${a.msg.act}">Open ${acts.find(x=>x.id===a.msg.act).name}</button>` : ""}</div>` : "";
-  return head() + `<h2>Admin</h2>` + tabs + msg + (a.sub==="claims" ? adminClaimsHtml(nv, na) : a.sub==="acts" ? adminActsHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + msg + (a.sub==="claims" ? adminClaimsHtml(nv, na) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : adminBizHtml());
 }
 function adminBizHtml(){
   const a = s.adm, n = a.list ? a.list.length : 0;
@@ -1877,6 +1914,50 @@ function adminActsHtml(){
         : `<div class="chips"><button class="cta" data-adm="act-approve" data-id="${r.id}" ${busy?"disabled":""}>Approve</button><button data-adm="act-decline" data-id="${r.id}" ${busy?"disabled":""}>Decline</button></div>`}
     </div>`; }).join("");
 }
+const UPHOLD_WAIT = 10; // seconds before an admin can confirm removing a claim
+function adminDisputesHtml(){
+  const a = s.adm, list = a.disputes || [];
+  if(a.dstate==="loading" || a.disputes===null && a.dstate!=="error") return `<p class="muted" role="status">Loading…</p>`;
+  if(a.dstate==="error") return `<div class="card"><p>The list of disputes couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
+  if(!list.length) return `<div class="card"><p class="muted">No disputes are waiting.</p></div>`;
+  return `<p class="muted">Approving a dispute removes the claim completely. The account that claimed it loses the owner or act tools and has to claim again and be re-verified.</p>` + list.map(d=>{
+    const busy = a.busy===d.id, c = a.confirm && a.confirm.id===d.id ? a.confirm : null;
+    const open = d.kind==="venue" ? (bars[d.target_id] ? `<button class="lnk" data-bar="${d.target_id}">Open the profile</button>` : "") : (acts.some(x=>x.id===d.target_id) ? `<button class="lnk" data-act="${d.target_id}">Open the profile</button>` : "");
+    let act;
+    if(c && c.what==="uphold"){
+      const left = Math.max(0, Math.ceil((UPHOLD_WAIT*1000-(Date.now()-c.t0))/1000));
+      act = `<div class="cxbox"><p><b>Remove the claim on ${esc(d.target_name)}?</b> ${esc(d.owner_name)} will lose access straight away and must claim it again to be re-verified. ${esc(d.disputer_name)} will be told.</p>
+        ${busy ? `<p role="status">Removing…</p>` : left>0 ? `<button class="cxwait" disabled id="dspbtn">Confirm in ${left}</button>` : `<div class="slidebox"><span>Slide to remove the claim</span><input type="range" class="slide" min="0" max="100" value="0" data-dslide="${d.id}" aria-label="Slide to remove the claim on ${esc(d.target_name)}"></div>`}
+        <button data-adm="claim-no">Go back</button></div>`;
+    } else if(c && c.what==="decline") act = `<p><b>Decline this dispute?</b> The claim stays as it is, and ${esc(d.disputer_name)} will be told.</p><div class="chips"><button class="cta" data-adm="dsp-decline-yes" data-id="${d.id}" ${busy?"disabled":""}>${busy ? "Saving…" : "Yes, decline"}</button><button data-adm="claim-no">Go back</button></div>`;
+    else act = `<div class="chips"><button class="cta" data-adm="dsp-uphold" data-id="${d.id}">Approve (remove the claim)</button><button data-adm="dsp-decline" data-id="${d.id}">Decline</button></div>`;
+    return `<div class="card"><h3>${esc(d.target_name)} <span class="tag">${d.kind==="venue" ? "Location" : "Act"}</span></h3>
+      <p>Claimed by <b>${esc(d.owner_name)}</b>${d.owner_email ? ` · <a href="mailto:${esc(d.owner_email)}">${esc(d.owner_email)}</a>` : ""}</p>
+      <p>Disputed by <b>${esc(d.disputer_name)}</b>${d.disputer_email ? ` · <a href="mailto:${esc(d.disputer_email)}">${esc(d.disputer_email)}</a>` : ""}</p>
+      <p style="white-space:pre-wrap">“${esc(d.reason)}”</p>
+      <p class="muted">Sent on ${new Date(d.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}. ${open}</p>
+      ${d.owner_changed ? `<p class="tag">The verified account has changed since this dispute was sent.</p>` : ""}
+      ${act}</div>`; }).join("");
+}
+async function upholdDispute(id){
+  const a = s.adm, d = a.disputes && a.disputes.find(x=>x.id===id); if(!d || a.busy) return;
+  a.busy = id; render(true);
+  const res = await sb.rpc("admin_uphold_dispute", {p_id:id});
+  a.busy = null; a.confirm = null;
+  if(res.error){ a.msg = {text: ADMERR[(res.error.message || "").trim()] || "That didn’t work. Please try again."}; await loadAdminQueue(); render(true); return; }
+  a.disputes = a.disputes.filter(x=>!(x.kind===d.kind && x.target_id===d.target_id));
+  if(d.kind==="venue"){ if(bars[d.target_id]) await refreshVenue(d.target_id); } else await refreshAct(d.target_id);
+  await loadClaims();
+  a.msg = {text:`The claim on ${esc(d.target_name)} was removed. ${esc(d.owner_name)} and ${esc(d.disputer_name)} have been told.`};
+  render(true);
+}
+app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "dslide" in t.dataset && +t.value>=98 && s.acct && s.acct.admin && s.adm.confirm && s.adm.confirm.id===t.dataset.dslide) upholdDispute(t.dataset.dslide); });
+app.addEventListener("change", e=>{ const t = e.target; if(t.dataset && "dslide" in t.dataset && +t.value<98) t.value = 0; });
+setInterval(()=>{
+  const c = s.adm.confirm; if(!c || c.what!=="uphold" || s.tab!=="admin") return;
+  const left = Math.ceil((UPHOLD_WAIT*1000-(Date.now()-c.t0))/1000), b = document.getElementById("dspbtn");
+  if(left>0){ if(b) b.textContent = "Confirm in " + left; } else if(b) render(true);
+}, 250);
 const CLAIMADMERR = {claimed_by_other:"Someone else is already verified for this profile.", unknown_profile:"That profile no longer exists."};
 const ADMERR = {not_admin:"Your account isn’t an admin.", not_pending:"That was already dealt with by someone else."};
 app.addEventListener("click", async e=>{
@@ -1886,6 +1967,18 @@ app.addEventListener("click", async e=>{
   if(v==="decline"){ a.confirm = id; a.msg = null; render(true); return; }
   if(v==="decline-no" || v==="claim-no"){ a.confirm = null; render(true); return; }
   if(v==="claim-approve" || v==="claim-decline"){ a.confirm = {id, what: v.slice(6)}; a.msg = null; render(true); return; }
+  if(v==="dsp-uphold"){ a.confirm = {id, what:"uphold", t0:Date.now()}; a.msg = null; render(true); return; }
+  if(v==="dsp-decline"){ a.confirm = {id, what:"decline"}; a.msg = null; render(true); return; }
+  if(v==="dsp-decline-yes"){
+    const d = a.disputes && a.disputes.find(x=>x.id===id); if(!d || a.busy) return;
+    a.busy = id; render(true);
+    const res = await sb.rpc("admin_decline_dispute", {p_id:id});
+    a.busy = null; a.confirm = null;
+    if(res.error){ a.msg = {text: ADMERR[(res.error.message || "").trim()] || "That didn’t work. Please try again."}; await loadAdminQueue(); render(true); return; }
+    a.disputes = a.disputes.filter(x=>x.id!==id);
+    a.msg = {text:`The dispute about ${esc(d.target_name)} was declined. The claim stays, and ${esc(d.disputer_name)} has been told.`};
+    render(true); return;
+  }
   if(v==="act-approve" || v==="act-decline"){ a.confirm = {id, what: v.slice(4)}; a.msg = null; render(true); return; }
   if(v==="act-approve-yes" || v==="act-decline-yes"){
     const r = a.nacts && a.nacts.find(x=>x.id===id); if(!r || a.busy) return;
