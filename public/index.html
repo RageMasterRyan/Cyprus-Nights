@@ -375,7 +375,7 @@ app.addEventListener("click", e=>{
   else return;
   render(!!(t.dataset.day || t.dataset.sort || t.dataset.asort || t.dataset.atab || t.dataset.month || "note" in t.dataset || "addurl" in t.dataset || "checkin" in t.dataset || ["own","aown","req","areq","ot","otab","ed","shw","cx","cxs","nt","pcal"].some(k=>k in t.dataset)));
 });
-const TESTBANNER = `<p style="background:var(--accent);color:var(--on-accent);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:500">EARLY VERSION: reviews and claims aren’t saved yet, so they disappear when you reload the page.</p>`;
+const TESTBANNER = `<p style="background:var(--accent);color:var(--on-accent);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:500">EARLY VERSION: owners and performers can’t be verified yet, so owner tools aren’t available.</p>`;
 const SLOTS = [["3–6pm",15,18],["6–9pm",18,21],["9pm–12",21,24]];
 const slotOf = h => { const x = SLOTS.find(t=>h>=t[1] && h<t[2]); return x ? x[0] : null; };
 let seedv = 1;
@@ -616,29 +616,38 @@ function openState(k, iso, min){
   return "closed";
 }
 const STATE_TXT = {open:"Open", closed:"Closed", unknown:"Opening hours not published"};
-/* ===== Venues from the discovery database (unverified seeds), loaded from data/venues.json ===== */
+/* ===== Venues: loaded from the Supabase database (the main Paphos bars also have detailed local listings) ===== */
 const CORE = BAR_KEYS.slice();
 const DISTS = ["Paphos","Limassol","Larnaca","Nicosia","Famagusta"];
 CORE.forEach(k=>{ bars[k].dist = "Paphos"; });
 const TIERN = {S:"Own website scanned", 1:"Headline venue, unverified", 2:"Active venue, unverified", 3:"Listing only. Facebook and Instagram pages aren’t read until Meta approves access"};
 let VENUES_OK = 0;
+const ACT_CLAIMED = {};
 async function loadVenues(){
+  if(!sb){ s.note = "venuesErr"; render(true); return; }
   try{
-    const L = await (await fetch("data/venues.json")).json();
-    L.forEach(v=>{
-      const k = v.k; if(bars[k]) return;
-      const place = [v.h, v.s].filter((x,i,a)=>x && a.indexOf(x)===i).join(", ");
-      bars[k] = {name:v.n, area:place + ", " + v.d + " district", dist:v.d, seed:true, tier:v.t, phone:v.p||"", site:v.w||"",
-        level: v.hl.length ? "Opening hours published" : "Opening hours not published",
-        source: v.hsrc ? v.hsrc + ", read 7 Dec 2026" : "Open map data, listing only",
-        hours: v.hl.length ? v.hl : null,
-        about: (v.c||"bar").replace(/_/g," ") + " in " + (v.s||v.d) + ". Added from the discovery database as an unverified seed: " + (TIERN[v.t]||"") + ". Not confirmed by the venue, and no entertainment schedule has been published in a form we can read yet.",
+    const [vr, ar] = await Promise.all([
+      sb.from("venues").select("id,name,area,district,lat,lng,phone,website,tier,source,level,hours,hours_lines,hours_note,claimed_by"),
+      sb.from("acts").select("id,claimed_by")
+    ]);
+    if(vr.error) throw vr.error;
+    (ar.data || []).forEach(a=>{ if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by; });
+    vr.data.forEach(v=>{
+      const k = v.id;
+      if(bars[k]){ bars[k].claimedBy = v.claimed_by; return; } // the main Paphos bars keep their detailed local listing for now
+      if(v.lat==null || v.lng==null) return;
+      const lines = (v.hours_lines || []).filter(Boolean);
+      bars[k] = {name:v.name, area:v.area || v.district + " district", dist:v.district, seed:true, tier:v.tier, phone:v.phone || "", site:v.website || "", claimedBy:v.claimed_by,
+        level: v.level || (lines.length ? "Opening hours published" : "Opening hours not published"),
+        source: v.source || "Public listing",
+        hours: lines.length ? lines : null, hoursNote: v.hours_note || "",
+        about: "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet.",
         week:[], upcoming:[]};
-      BAR_KEYS.push(k); BPOS[k] = [v.lo, v.la]; SHORT[k] = v.n.length>22 ? v.n.slice(0,21)+"…" : v.n;
-      if(v.hs) HRS[k] = v.hs;
+      BAR_KEYS.push(k); BPOS[k] = [v.lng, v.lat]; SHORT[k] = v.name.length>22 ? v.name.slice(0,21)+"…" : v.name;
+      if(v.hours) HRS[k] = v.hours;
     });
-    VENUES_OK = L.length;
-  }catch(err){ console.error("venues failed", err); }
+    VENUES_OK = vr.data.length;
+  }catch(err){ console.error("venues failed", err); s.note = "venuesErr"; }
   render(true);
 }
 // Hours found by the discovery scan for venues already in the app (latest posted on their own sites)
@@ -665,18 +674,20 @@ const thumbStyle = (n,px) => PICS[n] ? `width:${px}px;height:${px}px;background:
 const thumbSpan = (n,px=56) => `<span class="thumb" aria-hidden="true" style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</span>`;
 const thumbBtn = (n,px=88) => `<button class="thumb" data-note="media" aria-label="Photos from the verified owner. Not available yet." style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</button>`;
 Object.assign(NOTES, {
-  claimAct: ["Claiming an act profile", "Verification isn’t ready yet, so your claim hasn’t been sent. Once it is, performers will be verified before they can send shows to bars."],
-  claimBar: ["Claiming a business", "Verification isn’t ready yet, so your claim hasn’t been sent. Once it is, we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools."],
+  claimAct: ["Claiming an act profile", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, performers will be verified before they can send shows to bars."],
+  claimBar: ["Claiming a business", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools."],
   checkin: ["You’re checked in", "We’ve confirmed you’re here. You can leave a review in 30 minutes. Your location was only used for this check and hasn’t been stored."],
   locFar: ["You don’t seem to be here", "Your device says you’re not at this venue right now, so you can’t check in. If you’re inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
   locDenied: ["We couldn’t get your location", "Check in needs your device’s location to confirm you’re here. Please allow location for this site in your browser settings and try again. Your location is only used for this check and isn’t stored."],
   locNone: ["Check in isn’t available here yet", "We don’t have this venue’s exact position yet, so we can’t confirm you’re here."],
   signinOff: ["Google sign-in isn’t switched on yet", "Sign-in needs one more setup step before it works. Please try again later."],
+  claimErr: ["Your claim wasn’t saved", "Something went wrong while saving your claim. Please check your connection and try again."],
+  venuesErr: ["Some venues didn’t load", "We couldn’t reach the venue database, so only the main Paphos bars are shown. Please check your connection and reload the page."],
   signinErr: ["Sign-in didn’t work", "Something went wrong while connecting to Google. Please check your internet connection and try again."],
   loc: ["Location services aren’t implemented yet", "In the real app, this button will use your device’s location to place you on the map. For now, drag the blue marker to wherever you will be. Nothing about your location is stored."],
   media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
   cloud: ["Cloud storage not yet implemented", "Cloud storage system not yet implemented. Photo and video uploads will work once it is."],
-  reviewed: ["Review added", "Thanks! Your review is at the top of the reviews, and the rating has been updated. Reviews aren’t saved yet, so it will disappear when you reload the page."]
+  reviewed: ["Review added", "Thanks! Your review is saved. It’s at the top of the reviews, and the rating has been updated."]
 });
 // ----- map drawing -----
 const vis = () => s.dist==="All" ? BAR_KEYS : s.dist==="Custom" ? (s.area ? BAR_KEYS.filter(k=>BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area)) : []) : BAR_KEYS.filter(k=>bars[k].dist===s.dist);
@@ -1127,7 +1138,7 @@ const actBio = a => a.bio ? `<div class="card"><h3>About</h3><p>${a.bio.replace(
 function ownerCard(k){
   const st = s.owner[k];
   if(st!=="verified" && claimedByOther("b",k)) return `<div class="card"><h3>Own this business?</h3><p class="muted">This business has been claimed by another account.</p></div>`;
-  if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p><button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>${st==="pending" ? `<p class="muted">Your claim is waiting for verification.</p>` : ""}</div>`;
+  if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>`}</div>`;
   const key = "b:"+k, o = otState(key), f = s.of;
   const reqs = s.reqs.filter(r=>r.bar===k && r.from!=="bar" && r.status==="pending"), sent = s.reqs.filter(r=>r.bar===k && r.from==="bar").slice().reverse();
   const tabs = [["req","Requests"+(reqs.length ? " ("+reqs.length+")" : "")],["add","Add a show"],["shows","Shows"],["edit","Edit profile"]];
@@ -1144,7 +1155,7 @@ function ownerCard(k){
 function actOwnerCard(id){
   const st = s.aown[id], a = acts.find(x=>x.id===id);
   if(st!=="verified" && claimedByOther("a",id)) return `<div class="card"><h3>Are you this act?</h3><p class="muted">This act profile has been claimed by another account.</p></div>`;
-  if(st!=="verified") return `<div class="card"><h3>Are you this act?</h3><p class="muted">Verified acts can send shows to the bars they play. The bar owner confirms each one before it appears publicly.</p><button data-aown="claim">${s.acct ? "Claim this act profile" : "Sign in to claim this act profile"}</button>${st==="pending" ? `<p class="muted">Your claim is waiting for verification.</p>` : ""}</div>`;
+  if(st!=="verified") return `<div class="card"><h3>Are you this act?</h3><p class="muted">Verified acts can send shows to the bars they play. The bar owner confirms each one before it appears publicly.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-aown="claim">${s.acct ? "Claim this act profile" : "Sign in to claim this act profile"}</button>`}</div>`;
   const key = "a:"+id, o = otState(key), f = s.af;
   const mine = s.reqs.filter(r=>r.act===id && !(r.from==="bar" && r.status==="pending")).slice().reverse(), inc = s.reqs.filter(r=>r.act===id && r.from==="bar" && r.status==="pending");
   const stat = {cancelled:"Cancelled", pending:"Waiting for the bar owner", confirmed:"Confirmed, now public", declined:"Declined by the bar owner", unlisted:"Bar isn’t listed yet, so nobody can confirm it"};
@@ -1181,7 +1192,7 @@ app.addEventListener("click", e=>{
   const o = e.target.closest("[data-own]"), q = e.target.closest("[data-req]"), ao = e.target.closest("[data-aown]"), ar = e.target.closest("[data-areq]");
   if(o && s.view==="bar"){
     const k = s.id, v = o.dataset.own, f = s.of;
-    if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("b",k)) s.note = "claimedOther"; else if(ownRevCount("venue",k)){ s.cc = {kind:"venue", key:k}; render(true); return; } else { s.owner[k] = "pending"; s.note = "claimBar"; } }
+    if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("b",k)) s.note = "claimedOther"; else if(ownRevCount("venue",k)){ s.cc = {kind:"venue", key:k}; render(true); return; } else { doClaim("venue", k); return; } }
     else if(v==="kind"){ f.kind = o.dataset.v; f.err = ""; }
     else if(v==="rm"){ const id = o.dataset.v; s.ownPosts[k] = (s.ownPosts[k]||[]).filter(p=>p.oid!==id); for(let i=events.length-1;i>=0;i--) if(events[i].oid===id) events.splice(i,1); }
     else if(v==="add"){
@@ -1229,7 +1240,7 @@ app.addEventListener("click", e=>{
   }
   if(ao && s.view==="act"){
     const id = s.id, v = ao.dataset.aown, f = s.af, a = acts.find(x=>x.id===id);
-    if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("a",id)) s.note = "claimedOther"; else if(ownRevCount("act",id)){ s.cc = {kind:"act", key:id}; render(true); return; } else { s.aown[id] = "pending"; s.note = "claimAct"; } }
+    if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("a",id)) s.note = "claimedOther"; else if(ownRevCount("act",id)){ s.cc = {kind:"act", key:id}; render(true); return; } else { doClaim("act", id); return; } }
     else if(v==="kind"){ f.kind = ao.dataset.v; f.err = ""; }
     else if(v==="add"){
       const time = timeText(f), nb = f.newbar.trim();
@@ -1362,17 +1373,50 @@ app.addEventListener("change", e=>{
 const SB_URL = "https://wisabofypanacfgxlcmf.supabase.co", SB_KEY = "sb_publishable_rnl0rl80fLXWqsY_6PmlfQ_7H6kMAmU";
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
 const pubName = a => { if(!a) return ""; const w = a.name.trim().split(/\s+/); return w.length>1 ? w[0]+" "+w[w.length-1][0]+"." : a.name; };
-// Claims are kept in this browser only until they are connected to the database. Nobody can become verified yet.
-const CLAIMS = {};
 function acctFrom(u){
   if(!u) return null;
   const md = u.user_metadata || {}, name = (md.full_name || md.name || (u.email || "").split("@")[0] || "You").trim();
-  const c = CLAIMS[u.id] = CLAIMS[u.id] || {owner:{}, aown:{}};
-  return {id:u.id, provider:(u.app_metadata || {}).provider || "google", name, sub:u.email || "", owner:c.owner, aown:c.aown};
+  return {id:u.id, provider:(u.app_metadata || {}).provider || "google", name, sub:u.email || "", owner:{}, aown:{}};
 }
+/* ----- reviews and claims, saved in Supabase ----- */
+const revFromRow = x => { const mm = x.visit_minute==null ? 1200 : x.visit_minute, h = Math.floor(mm/60), m = mm%60;
+  return {id:x.id, kind:x.kind, key:x.target_id, bar:x.venue_id, date:x.visit_date || String(x.created_at || "").slice(0,10), h, m, dur:x.visit_minutes || 60, slot:slotOf(h),
+    rating:+x.rating, aspects:x.aspects || null, text:x.body || "", user:x.shown_as==="name" && x.author_name ? x.author_name : "Anonymous visitor", ts:Date.parse(x.created_at) || 0}; };
+async function loadReviews(){
+  if(!sb) return;
+  const {data, error} = await sb.from("reviews").select("*").order("created_at", {ascending:false}).limit(5000);
+  if(error){ console.error("reviews failed", error); return; }
+  reviews.length = 0;
+  data.forEach(x=>{ if(x.venue_id && !bars[x.venue_id]) return; if(x.kind==="act" && !acts.some(a=>a.id===x.target_id)) return; reviews.push(revFromRow(x)); });
+  _ri.n = -1; await markMine(); render(true);
+}
+// Marks which reviews are yours, so the app can stop you reviewing or claiming a profile you have reviewed. Only you can see this.
+async function markMine(){
+  const me = s.acct ? s.acct.id : null;
+  if(!sb || !me){ reviews.forEach(r=>{ delete r.uid; }); return; }
+  const {data} = await sb.rpc("my_reviews"); const ids = new Set((data || []).map(x=>x.id));
+  reviews.forEach(r=>{ if(ids.has(r.id)) r.uid = me; else delete r.uid; });
+}
+async function loadClaims(){
+  if(!sb || !s.acct) return;
+  const a = s.acct, {data, error} = await sb.from("claims").select("kind,target_id,status");
+  if(error || s.acct!==a){ if(error) console.error("claims failed", error); return; }
+  (data || []).forEach(c=>{ if(c.status==="rejected") return; (c.kind==="venue" ? a.owner : a.aown)[c.target_id] = c.status; });
+}
+const CLAIMERR = {claimed_by_other:"claimedOther"};
+async function doClaim(kind, key, purge){
+  if(!sb || !s.acct){ goLogin(); return; }
+  if(purge){ const {error} = await sb.rpc("delete_my_reviews_for", {p_kind:kind, p_target:key}); if(error){ s.note = "claimErr"; render(true); return; } }
+  const {error} = await sb.rpc("claim_profile", {p_kind:kind, p_target:key});
+  if(error){ s.note = CLAIMERR[(error.message || "").trim()] || "claimErr"; if(purge) await loadReviews(); render(true); return; }
+  (kind==="venue" ? s.owner : s.aown)[key] = "pending";
+  if(purge){ purgeOwnReviews(kind, key); s.note = "reviewsRemoved"; } else s.note = kind==="venue" ? "claimBar" : "claimAct";
+  render(true);
+}
+const REVERR = {sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for today’s visit.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
 const PROVNAME = {google:"Google", facebook:"Facebook", twitter:"X"};
 Object.assign(s, {acct:null, cc:null});
-app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset || !("cslide" in t.dataset) || +t.value<98 || !s.cc) return; const c = s.cc; s.cc = null; purgeOwnReviews(c.kind, c.key); if(c.kind==="venue") s.owner[c.key] = "pending"; else s.aown[c.key] = "pending"; s.note = "reviewsRemoved"; render(true); });
+app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset || !("cslide" in t.dataset) || +t.value<98 || !s.cc) return; const c = s.cc; s.cc = null; render(true); doClaim(c.kind, c.key, true); });
 app.addEventListener("change", e=>{ const t = e.target; if(t.dataset && "cslide" in t.dataset && +t.value<98) t.value = 0; });
 app.addEventListener("click", e=>{ if(e.target.closest("[data-cc]")){ s.cc = null; render(true); } });
 const ownsBar = k => !!s.acct && !!s.owner[k];
@@ -1392,9 +1436,9 @@ function purgeOwnReviews(kind, key){
   }
   return n;
 }
-const isBarClaimed = k => Object.values(CLAIMS).some(c=>c.owner[k]==="verified");
-const isActClaimed = id => Object.values(CLAIMS).some(c=>c.aown[id]==="verified");
-const claimedByOther = (kind, id) => Object.keys(CLAIMS).some(u=>(!s.acct || u!==s.acct.id) && (kind==="b" ? CLAIMS[u].owner[id] : CLAIMS[u].aown[id])==="verified");
+const isBarClaimed = k => !!(bars[k] && bars[k].claimedBy);
+const isActClaimed = id => !!ACT_CLAIMED[id];
+const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
 function setAcct(a){ s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.ed = null; s.cx = null; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
 const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px">${s.acct ? `<button data-acct="acct" aria-label="Your account">${thumbSpan(s.acct.name,28)} ${esc(s.acct.name.split(" ")[0])}</button>` : `<button data-acct="open">Sign in</button>`}</div>`;
@@ -1440,6 +1484,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     setAcct(acctFrom(u));
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     render(false);
+    Promise.all([markMine(), loadClaims()]).then(()=>render(true));
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -1511,19 +1556,28 @@ app.addEventListener("click", e=>{
   else if(v==="pickact"){ f.act = r.dataset.id; f.err = ""; redrawRF(); }
   else if(v==="media"){ s.note = "cloud"; render(true); }
   else if(v==="submit"){
-    const ci = s.ci[f.k], st = new Date(ci ? ci.start : Date.now()), dur = Math.max(30, Math.ceil((Date.now()-st.getTime())/60000));
-    const base = {date:isoOf(st), h:st.getHours(), m:st.getMinutes(), dur, slot:slotOf(st.getHours()), user:f.as==="name" ? pubName(s.acct) : "Anonymous visitor", uid:s.acct ? s.acct.id : "", ts:Date.now(), mine:true, text:(f.text||"").trim()};
+    if(f.busy) return;
+    const ci = s.ci[f.k], st = new Date(ci ? ci.start : Date.now()), dur = Math.min(720, Math.max(30, Math.ceil((Date.now()-st.getTime())/60000)));
+    let kind, target, rating, aspects = null;
     if(f.step==="venue"){
       if(ASP.some(a=>!f.r[a[0]])){ f.err = "Please rate every item from 1 to 5."; redrawRF(); return; }
-      const avg = ASP.reduce((t,a)=>t+f.r[a[0]],0)/ASP.length;
-      reviews.push({...base, kind:"venue", key:f.k, rating:Math.round(avg*10)/10, aspects:{...f.r}});
+      kind = "venue"; target = f.k; rating = Math.round(ASP.reduce((t,a)=>t+f.r[a[0]],0)/ASP.length*10)/10; aspects = {...f.r};
     } else {
       if(!f.act){ f.err = "Choose which act you saw."; redrawRF(); return; }
       if(!f.r.show){ f.err = "Please give the act a rating from 1 to 5."; redrawRF(); return; }
-      reviews.push({...base, kind:"act", key:f.act, bar:f.k, rating:f.r.show});
+      kind = "act"; target = f.act; rating = f.r.show;
     }
-    s.ci[f.k] = {status:"done"}; s.rf = null; s.ptab = "reviews"; if(f.step==="ent") s.ptab = "schedule"; s.note = "reviewed";
-    render(false);
+    if(!sb || !s.acct){ goLogin(); return; }
+    const text = (f.text || "").trim(), shown = f.as==="name" ? "name" : "anon";
+    f.busy = true; r.disabled = true; r.textContent = "Saving…";
+    sb.rpc("submit_review", {p_kind:kind, p_target:target, p_venue:f.k, p_rating:rating, p_aspects:aspects, p_body:text, p_shown_as:shown, p_visit:isoOf(st), p_visit_minute:st.getHours()*60 + st.getMinutes(), p_visit_minutes:dur}).then(({data, error})=>{
+      f.busy = false;
+      if(error){ f.err = REVERR[(error.message || "").trim()] || "We couldn’t save your review. Please check your connection and try again."; redrawRF(); return; }
+      reviews.push({id:data, kind, key:target, bar:f.k, date:isoOf(st), h:st.getHours(), m:st.getMinutes(), dur, slot:slotOf(st.getHours()), rating, aspects, text, user:shown==="name" ? pubName(s.acct) : "Anonymous visitor", uid:s.acct.id, ts:Date.now(), mine:true});
+      _ri.n = -1;
+      s.ci[f.k] = {status:"done"}; s.rf = null; s.ptab = f.step==="ent" ? "schedule" : "reviews"; s.note = "reviewed";
+      render(false);
+    });
   }
 });
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:16px;flex-wrap:wrap"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a></p></footer>`;
@@ -1533,7 +1587,7 @@ function render(keep){
   if(s.tab==="map" && !s.view) initMap();
 }
 render();
-loadVenues();
+loadVenues().then(loadReviews);
 
 </script>
 </body>

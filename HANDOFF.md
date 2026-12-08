@@ -25,8 +25,8 @@ Sections of `src/module.js` (search for the banner comments): map drawing on can
 - Requests: `s.reqs` implement two-way confirmation (act to bar, bar to act) with automatic bypass when the counterparty profile is unclaimed.
 - Reviews: `reviews[]` entries carry `uid`; `purgeOwnReviews` / `ownRevCount` support the claim warning.
 
-### What is fake in the prototype
-All review data, pictures (kept in the browser only), notifications, persistence (everything resets on reload). Claims are kept in the browser only and can never become verified until owner verification is built.
+### What is real and what is not yet
+Real (Supabase): sign-in with Google, reviews (`submit_review`, migration `003_reviews_claims.sql` adds visit time, one review per person per profile per day, visit within 2 days), claims (`claim_profile`, start pending), venues list (`loadVenues` reads `venues`; the 11 core Paphos bars keep their detailed local listing). Not yet: shows/events still come from the local arrays in `src/app_head.html`; pictures, notifications, owner tools, booking requests, comments and cancellations are still browser-only; nobody can be verified. Check-in is confirmed only on the device, so the server cannot prove a review came from a visit. `public/data/venues.json` was removed (the app no longer reads it).
 
 Removed: the fake Google/Facebook/X test accounts and every "FOR TESTING ONLY" bypass (skip verification, stop being the owner, skip the 30-minute wait, start over). Sign-in now uses real Supabase Auth with Google (`googleSignIn` in `src/module.js`); it shows "isn't switched on yet" until the Google provider is enabled in Supabase. Check in now uses the device's location, compared with the venue's map position (150 m plus accuracy) and never stored. `public/vendor/` holds a copy of supabase-js 2.120.0. Tests t14, t18, t20 relied on the fake accounts and bypasses and are now out of date.
 

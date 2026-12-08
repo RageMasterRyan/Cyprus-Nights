@@ -375,7 +375,7 @@ app.addEventListener("click", e=>{
   else return;
   render(!!(t.dataset.day || t.dataset.sort || t.dataset.asort || t.dataset.atab || t.dataset.month || "note" in t.dataset || "addurl" in t.dataset || "checkin" in t.dataset || ["own","aown","req","areq","ot","otab","ed","shw","cx","cxs","nt","pcal"].some(k=>k in t.dataset)));
 });
-const TESTBANNER = `<p style="background:var(--accent);color:var(--on-accent);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:500">EARLY VERSION: reviews and claims aren’t saved yet, so they disappear when you reload the page.</p>`;
+const TESTBANNER = `<p style="background:var(--accent);color:var(--on-accent);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:500">EARLY VERSION: owners and performers can’t be verified yet, so owner tools aren’t available.</p>`;
 const SLOTS = [["3–6pm",15,18],["6–9pm",18,21],["9pm–12",21,24]];
 const slotOf = h => { const x = SLOTS.find(t=>h>=t[1] && h<t[2]); return x ? x[0] : null; };
 let seedv = 1;
