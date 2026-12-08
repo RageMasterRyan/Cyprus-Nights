@@ -52,3 +52,9 @@ Map data: (c) Overture Maps Foundation including (c) OpenStreetMap contributors,
 
 ## Tests
 `tests/` are Playwright scripts written during the session: `t14` owner tools, `t16` show pages, `t17` pictures on listings, `t18` accounts, `t19` review author choice, `t20` claim warning and own-review block, `t21` and `t22` custom area. `t14` predates mandatory sign-in and stops at the claim step. They are checks, not a maintained suite; replace them with a proper test setup.
+
+## New bars added 9 Dec 2026 (growth, strict rule)
+Rule from the owner: add a bar only if it has its own website, publishes opening hours there, and really is a bar.
+Of 211 candidates checked, 5 passed: v403 Harat's Irish Pub, v385 The BUCC (Erimi), v404 Voice Karaoke Club (Limassol), v699 Viva Polis Bar, v1680 Ethos Vin (Paphos; the site gives two slightly different timetables, noted in hours_note).
+Left out on purpose: Taps Irish Pub (event times only), Maestro Live (hours but no days), Le Bordeaux (restaurant), and the rest (no hours published, site dead or blocked, or not a bar).
+Known data issues still open: Guaba appears twice (osm-n5044361523 plus CSV v225/v869); Vinaria v473 hours_lines are junk.
