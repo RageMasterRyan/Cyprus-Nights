@@ -1114,8 +1114,8 @@ function addView(){
   const back = `<button class="back" data-back>← Back</button>`, intro = `<div><h1>Add business</h1><p class="muted">Add a bar you like, or your own. Find it by name and pick it from the list of public places on OpenStreetMap.</p></div>`;
   if(!s.acct) return back + intro + `<div class="card"><p>Please sign in to add a business.</p><button class="cta" data-acct="open">Sign in</button></div>`;
   const ab = s.ab, x = ab.sel;
-  const msg = ab.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${ab.msg.text}</p>${ab.msg.bar && bars[ab.msg.bar] ? `<button data-bar="${ab.msg.bar}">Open ${esc(bars[ab.msg.bar].name)}</button>` : ""}</div>` : "";
-  const pick = x ? `<div class="card"><h3>${esc(x.name)}</h3><p class="muted">${esc(kindName(x.kind))}${x.where ? " · " + esc(x.where) : ""}</p><p class="muted">${AUTO_KINDS.includes(x.kind) && x.key==="amenity" ? "Bars, pubs and nightclubs go on the map straight away." : "Only bars, pubs and nightclubs go on the map straight away for now, so this will wait for review."}</p><div class="chips"><button class="cta" data-abadd ${ab.busy?"disabled":""}>${ab.busy ? "Adding…" : "Add to Cyprus Nights"}</button><button data-abcancel>Choose another</button></div></div>` : "";
+  const msg = ab.msg && !ab.msg.err ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${ab.msg.text}</p>${ab.msg.bar && bars[ab.msg.bar] ? `<button data-bar="${ab.msg.bar}">Open ${esc(bars[ab.msg.bar].name)}</button>` : ""}</div>` : "";
+  const pick = x ? `<div class="card"><h3>${esc(x.name)}</h3><p class="muted">${esc(kindName(x.kind))}${x.where ? " · " + esc(x.where) : ""}</p><p class="muted">${AUTO_KINDS.includes(x.kind) && x.key==="amenity" ? "Bars, pubs and nightclubs go on the map straight away." : "Only bars, pubs and nightclubs go on the map straight away for now, so this will wait for review."}</p>${ab.msg && ab.msg.err ? `<p role="alert" class="tag">${ab.msg.text}</p>` : ""}<div class="chips"><button class="cta" data-abadd ${ab.busy?"disabled":""}>${ab.busy ? "Adding…" : "Add to Cyprus Nights"}</button><button data-abcancel>Choose another</button></div></div>` : "";
   const pf = ab.pf, pinForm = `<div class="card"><h3>Drop a pin</h3><p class="muted">For places that aren’t on OpenStreetMap. Places added with a pin are always checked before they go on the map.</p>
     <label for="pfname">Name of the place</label><input id="pfname" data-pf="name" autocomplete="off" value="${esc(pf.name)}">
     <label for="pfkind">What kind of place is it?</label><select id="pfkind" data-pf="kind"><option value="">Choose…</option>${PIN_KINDS.map(k=>`<option value="${k[0]}" ${pf.kind===k[0]?"selected":""}>${k[1]}</option>`).join("")}</select>
@@ -1139,7 +1139,7 @@ async function abSubmit(){
     if(error){ try{ code = ((await error.context.json()) || {}).error || ""; }catch(e2){} } else out = data;
   }catch(err){}
   ab.busy = false;
-  if(!out){ ab.msg = {text: ADDERR[code] || "Something went wrong and the place wasn’t added. Please try again."}; render(true); return; }
+  if(!out){ ab.msg = {err:true, text: ADDERR[code] || "Something went wrong and the place wasn’t added. Please try again."}; render(true); return; }
   const nm = esc(out.name || x.name);
   if(out.venue_id && !bars[out.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", out.venue_id).maybeSingle(); if(v) addVenueRow(v); }
   ab.msg = out.status==="approved" ? {text:`Thanks! ${nm} is now on the map.`, bar:out.venue_id}

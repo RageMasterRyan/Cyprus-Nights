@@ -77,8 +77,39 @@ async function addPin(db: any, uid: string, pin: any) {
   const { error } = await db.from("venue_submissions").insert({
     submitted_by: uid, osm_ref: null, name, category: "pin=" + kind, address, district, lat, lng, website: site || null,
   });
-  if (error) return json({ error: "save_failed" }, 500);
+  if (error) { console.error("pin save failed", error.message); return json({ error: "save_failed" }, 500); }
   return json({ status: "pending", name, category: "pin=" + kind, pinned: true });
+}
+
+// Look a place up on OpenStreetMap. Nominatim first (it adds the address and area);
+// if it doesn't answer, read the place straight from the OpenStreetMap API instead.
+async function lookupPlace(ref: string): Promise<any | null | "unavailable"> {
+  try {
+    const q = new URL("https://nominatim.openstreetmap.org/lookup");
+    q.search = new URLSearchParams({ osm_ids: ref, format: "jsonv2", addressdetails: "1", extratags: "1", namedetails: "1", "accept-language": "en" }).toString();
+    const r = await fetch(q, { headers: UA });
+    if (r.ok) {
+      const p = (await r.json())[0];
+      if (p) return { name: String(p.namedetails?.["name:en"] || p.name || p.namedetails?.name || ""), lat: +p.lat, lng: +p.lon,
+        category: `${p.category}=${p.type}`, address: p.address ?? {}, tags: p.extratags ?? {} };
+    } else console.error("nominatim lookup", ref, r.status, (await r.text()).slice(0, 200));
+  } catch (e) { console.error("nominatim lookup failed", ref, String(e)); }
+  try {
+    const kind = ({ N: "node", W: "way", R: "relation" } as any)[ref[0]], id = ref.slice(1);
+    if (kind === "relation") return "unavailable";
+    const r = await fetch(`https://api.openstreetmap.org/api/0.6/${kind}/${id}${kind === "way" ? "/full" : ""}.json`, { headers: UA });
+    if (r.status === 404 || r.status === 410) return null;
+    if (!r.ok) { console.error("osm api", ref, r.status, (await r.text()).slice(0, 200)); return "unavailable"; }
+    const els = (await r.json()).elements ?? [];
+    const el = els.find((e: any) => e.type === kind && String(e.id) === id);
+    if (!el) return null;
+    let lat = el.lat, lng = el.lon;
+    if (kind === "way") { const ns = els.filter((e: any) => e.type === "node"); lat = ns.reduce((s: number, n: any) => s + n.lat, 0) / ns.length; lng = ns.reduce((s: number, n: any) => s + n.lon, 0) / ns.length; }
+    const tg = el.tags ?? {};
+    const key = ["amenity", "shop", "tourism", "leisure"].find((k) => tg[k]) ?? "place";
+    return { name: String(tg["name:en"] || tg.name || ""), lat: +lat, lng: +lng, category: `${key}=${tg[key] ?? "unknown"}`,
+      address: { road: tg["addr:street"], house_number: tg["addr:housenumber"], city: tg["addr:city"], country_code: "cy" }, tags: tg };
+  } catch (e) { console.error("osm api failed", ref, String(e)); return "unavailable"; }
 }
 
 Deno.serve(async (req) => {
@@ -110,24 +141,16 @@ Deno.serve(async (req) => {
 
   if (await overLimit(db, user.id)) return json({ error: "too_many" }, 429);
 
-  // Look the place up on OpenStreetMap (Nominatim)
-  const q = new URL("https://nominatim.openstreetmap.org/lookup");
-  q.search = new URLSearchParams({ osm_ids: ref, format: "jsonv2", addressdetails: "1", extratags: "1", namedetails: "1", "accept-language": "en" }).toString();
-  let place: any;
-  try {
-    const r = await fetch(q, { headers: UA });
-    if (!r.ok) throw new Error(String(r.status));
-    place = (await r.json())[0];
-  } catch (_e) { return json({ error: "osm_unavailable" }, 502); }
+  const place = await lookupPlace(ref);
+  if (place === "unavailable") return json({ error: "osm_unavailable" }, 502);
   if (!place) return json({ error: "not_found" }, 404);
-
-  const a = place.address ?? {}, x = place.extratags ?? {}, nd = place.namedetails ?? {};
-  if ((a.country_code ?? "").toLowerCase() !== "cy") return json({ error: "outside_cyprus" }, 400);
-  const name = String(nd["name:en"] || place.name || nd.name || "").trim().slice(0, 120);
+  const a = place.address, x = place.tags;
+  if (a.country_code && String(a.country_code).toLowerCase() !== "cy") return json({ error: "outside_cyprus" }, 400);
+  const name = place.name.trim().slice(0, 120);
   if (!name) return json({ error: "no_name" }, 400);
-  const lat = +place.lat, lng = +place.lon;
+  const lat = place.lat, lng = place.lng;
   if (!(lat >= 34.4 && lat <= 35.8 && lng >= 32.1 && lng <= 34.7)) return json({ error: "outside_cyprus" }, 400);
-  const category = `${place.category}=${place.type}`;
+  const category = place.category;
   const district = districtOf(a), address = addressOf(a);
   const site = String(x.website || x["contact:website"] || "");
   const website = /^https?:\/\/\S+$/i.test(site) ? site.slice(0, 300) : null;
@@ -141,11 +164,11 @@ Deno.serve(async (req) => {
   const { data: sub, error } = await db.from("venue_submissions").insert({
     submitted_by: user.id, osm_ref: ref, name, category, address, district, lat, lng, website, hours_text: hours,
   }).select("id").single();
-  if (error) return json({ error: "save_failed" }, 500);
+  if (error) { console.error("save failed", error.message); return json({ error: "save_failed" }, 500); }
 
   if (AUTO.has(category)) {
     const { data: vid, error: e2 } = await db.rpc("approve_venue_submission", { p_id: sub.id });
-    if (e2) return json({ status: "pending", name, category });
+    if (e2) { console.error("auto-approve failed", e2.message); return json({ status: "pending", name, category }); }
     return json({ status: "approved", venue_id: vid, name, category });
   }
   return json({ status: "pending", name, category });
