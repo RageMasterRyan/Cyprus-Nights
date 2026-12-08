@@ -14,6 +14,6 @@ Read `HANDOFF.md` first. It lists the product decisions the owner has already ma
 ## Immediate next steps (in order)
 1. DONE: repo RageMasterRyan/Cyprus-Nights, published by GitHub Actions to https://ragemasterryan.github.io/Cyprus-Nights/ (privacy.html and terms.html live there too).
 2. DONE: Google sign-in works through Supabase Auth (fake accounts and test bypasses removed; profiles row is created on first sign-in).
-3. Wire the app to Supabase: read venues, acts and events; real login replacing the fake accounts; claims, reviews, comments, cancellations, requests.
+3. DONE: the app reads and writes Supabase for venues, acts, shows, claims, reviews, owner and act tools, comments, cancellations, booking requests and pictures.
 4. Build owner verification (edge function sending a one-time code to the phone or email published on the venue's own website).
 5. DONE: the app reads venues only from the database, which already excludes the non-bar entries.

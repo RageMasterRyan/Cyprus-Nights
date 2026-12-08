@@ -297,7 +297,8 @@ function actsList(){
   return head() + `<div class="chips">${chips}</div>` + rows.map(({a,g,n})=>`<button class="card" data-act="${a.id}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></div><p>${a.act}</p><p class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</p></button>`).join("");
 }
 Object.assign(s, {sources:[], note:"", formErr:"", formOk:"", draftUrl:""});
-const esc = x => String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Escapes text for HTML. Safe to apply twice: an "&" that already starts one of these escapes is left alone.
+const esc = x => String(x).replace(/&(?!(amp|lt|gt|quot);)|[<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const NOTES = {
   checkin: ["Check-in isn’t switched on yet", "Location services haven’t been added yet. In the real app, tapping Check in will confirm you are at the venue, and the review buttons will unlock after you’ve been there 30 minutes. Your location won’t be stored."],
   claimBar: ["Claiming a business", "The verification process isn’t implemented yet, so nothing has been submitted. In the real app, owners will be verified before they can claim and manage a venue profile."],
@@ -428,54 +429,91 @@ const STATE_TXT = {open:"Open", closed:"Closed", unknown:"Opening hours not publ
 /* ===== Bars, acts and shows: all loaded from the Supabase database ===== */
 const DISTS = ["Paphos","Limassol","Larnaca","Nicosia","Famagusta"];
 const TIERN = {S:"Own website scanned", 1:"Headline venue, unverified", 2:"Active venue, unverified", 3:"Listing only. Facebook and Instagram pages aren’t read until Meta approves access"};
-const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,seed,claimed_by";
+// Pictures are only shown from this project's public "pics" folder
+const PIC_BASE = "https://wisabofypanacfgxlcmf.supabase.co/storage/v1/object/public/pics/";
+const picOk = u => typeof u==="string" && u.startsWith(PIC_BASE) && !/[()'"\s\\]/.test(u);
+const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,seed,claimed_by";
+// Text from the database is escaped once here, so the screens can show it as it is.
+// A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
+function venueEntry(v){
+  const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc(v.bio || "");
+  return {name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
+    level: v.level || (lines.length ? "Opening hours published" : "Opening hours not published"),
+    source: esc(v.source || "Public listing"),
+    hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
+    bio: claimed ? bio : "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "",
+    about: claimed ? "" : bio || (v.seed ? "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet." : "")};
+}
 // Turn a venues row into the app's bar entry (used at start-up and when someone adds a business)
 function addVenueRow(v){
   const k = v.id;
   if(v.lat==null || v.lng==null || bars[k]) return false;
-  const lines = (v.hours_lines || []).filter(Boolean);
-  bars[k] = {name:v.name, area:v.area || (v.district ? v.district + " district" : "Cyprus"), dist:v.district, seed:!!v.seed, tier:v.tier, phone:v.phone || "", site:v.website || "", claimedBy:v.claimed_by,
-    level: v.level || (lines.length ? "Opening hours published" : "Opening hours not published"),
-    source: v.source || "Public listing",
-    hours: lines.length ? lines : null, hoursNote: v.hours_note || "", book: v.booking_url || "",
-    about: v.bio || (v.seed ? "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet." : ""),
-    week:[], upcoming:[]};
+  bars[k] = Object.assign(venueEntry(v), {week:[], upcoming:[]});
   BAR_KEYS.push(k); BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
   if(v.hours) HRS[k] = v.hours;
+  if(bars[k].pic) PICS[bars[k].name] = bars[k].pic;
   return true;
+}
+// Re-reads one venue after its owner changes it
+async function refreshVenue(k){
+  const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", k).maybeSingle(); if(!v || !bars[k]) return;
+  delete PICS[bars[k].name]; Object.assign(bars[k], venueEntry(v)); SHORT[k] = shortName(v.name);
+  if(v.hours) HRS[k] = v.hours; else delete HRS[k];
+  if(bars[k].pic) PICS[bars[k].name] = bars[k].pic;
 }
 let DATA = "loading"; // loading, ready or error
 const ACT_CLAIMED = {};
 // Map labels: drop trailing descriptions such as "Live Music & Sports Bar" so pins stay readable
-const shortName = n => { const m = n.match(/^(.{3,}?)\s+(Live Music|Sports Bar|Irish Bar|Bar &|Bar and|Lounge)(?=\s|$)/), x = m ? m[1] : n; return x.length>22 ? x.slice(0,21)+"…" : x; };
+const shortName = n => { const m = n.match(/^(.{3,}?)\s+(Live Music|Sports Bar|Irish Bar|Bar &|Bar and|Lounge)(?=\s|$)/), x = m ? m[1] : n; return x.length>22 ? x.slice(0,21)+"…" : x; }; // drawn on the map canvas, so not escaped
+const ACT_COLS = "id,name,descr,bio,slot,home_venue,pic_url,claimed_by";
+function actEntry(a){
+  if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by; else delete ACT_CLAIMED[a.id];
+  const x = {id:a.id, name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, pic:picOk(a.pic_url) ? a.pic_url : ""};
+  if(x.pic) PICS[x.name] = x.pic;
+  return x;
+}
+async function refreshAct(id){
+  const {data:a} = await sb.from("acts").select(ACT_COLS).eq("id", id).maybeSingle(); const i = acts.findIndex(x=>x.id===id); if(!a || i<0) return;
+  delete PICS[acts[i].name]; acts[i] = actEntry(a);
+}
+// Who posted a show, shown after its time
+const SRC_LABEL = {owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
+const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,series_id,descr,pic_url";
+function setEvents(rows){
+  events.length = 0;
+  rows.forEach(e=>{
+    if(!bars[e.venue_id]) return;
+    const ids = (e.act_ids || []).filter(id=>acts.some(a=>a.id===id)), lab = SRC_LABEL[e.source];
+    events.push({id:e.id, _k:e.id, oid:e.series_id || undefined, date:e.event_date, bar:e.venue_id, act: ids.length>1 ? ids : ids[0], title:esc(e.title),
+      time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : ""});
+  });
+  const last = events.reduce((m,e)=>e.date>m ? e.date : m, TODAY);
+  MAXI = Math.max(0, idxOf(last));
+}
+// Re-reads the public schedule after a change
+async function reloadEvents(){
+  const {data, error} = await sb.from("events").select(EV_COLS).order("event_date");
+  if(!error && data) setEvents(data);
+}
 async function loadData(){
   if(!sb){ DATA = "error"; s.note = "venuesErr"; render(true); return; }
   try{
     const [vr, ar, er] = await Promise.all([
       sb.from("venues").select(VENUE_COLS).order("seed").order("name"),
-      sb.from("acts").select("id,name,descr,slot,home_venue,claimed_by").order("name"),
-      sb.from("events").select("id,venue_id,act_ids,title,event_date,time_text").order("event_date")
+      sb.from("acts").select(ACT_COLS).order("name"),
+      sb.from("events").select(EV_COLS).order("event_date")
     ]);
     for(const r of [vr, ar, er]) if(r.error) throw r.error;
     vr.data.forEach(addVenueRow);
-    ar.data.forEach(a=>{
-      if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by;
-      acts.push({id:a.id, name:a.name, act:a.descr || "", slot:a.slot || "", bar:a.home_venue});
-    });
-    er.data.forEach(e=>{
-      if(!bars[e.venue_id]) return;
-      const ids = (e.act_ids || []).filter(id=>acts.some(a=>a.id===id));
-      events.push({id:e.id, date:e.event_date, bar:e.venue_id, act: ids.length>1 ? ids : ids[0], title:e.title, time:e.time_text || "Time not published"});
-    });
-    const last = events.reduce((m,e)=>e.date>m ? e.date : m, TODAY);
-    MAXI = Math.max(0, idxOf(last));
+    ar.data.forEach(a=>{ acts.push(actEntry(a)); });
+    setEvents(er.data);
     DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
   }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
   render(true);
 }
 // ----- state -----
 const nowD = new Date();
-Object.assign(s, {ot:{}, ed:null, notes:[], cancelled:[], cx:null, owner:{}, ownPosts:{}, aown:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"Paphos", limit:40, tab:"map", mapMode:"heat", hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
+Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"Paphos", limit:40, tab:"map", mapMode:"heat", hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
 const inArea = k => s.dist!=="Custom" || !s.area || inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
 function kmTo(k){ const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
@@ -820,7 +858,7 @@ app.addEventListener("click", e=>{
   render(true);
 });
 /* ===== Profiles ===== */
-// ----- owner and act tools (test) -----
+// ----- owner and act tools (saved in the database) -----
 const DAYS = [["1","Monday"],["2","Tuesday"],["3","Wednesday"],["4","Thursday"],["5","Friday"],["6","Saturday"],["0","Sunday"]];
 const REPL = /regular weekly slot|every |Mon, Wed and Fri/;
 const dayName = v => DAYS.find(d=>d[0]===v)[1];
@@ -843,18 +881,30 @@ function whenFields(f, p){
 }
 const titleField = (id, at, val, ph, hint) => `<label class="fl" for="${id}">Event title <span class="tag">shown to the public</span></label><input type="text" id="${id}" data-${at}="title" value="${esc(val)}" placeholder="${esc(ph)}" maxlength="80"><p class="muted">${hint}</p><p class="muted" id="ev-prev" aria-live="polite"></p>`;
 
-// Adds shows to a bar's public schedule. spec: {kind, day, date, time, title, actId, perf, oid, label}
-function addShows(k, spec){
-  const mkEv = date => ({date, bar:k, ...(spec.actId ? {act:spec.actId} : {}), title:spec.title, time:spec.time + " · " + spec.label, owner:true, oid:spec.oid});
-  let added = 0, removed = 0;
-  if(spec.kind==="once"){ events.push(mkEv(spec.date)); added = 1; }
-  else {
-    const wd = +spec.day, start = new Date(TODAY+"T12:00:00");
-    for(let i=0;i<56;i++){ const d = new Date(start); d.setDate(d.getDate()+i); if(d.getDay()===wd){ events.push(mkEv(isoOf(d))); added++; } }
-    for(let i=events.length-1;i>=0;i--){ const e = events[i]; if(e.bar===k && !e.owner && e.date>=TODAY && new Date(e.date+"T12:00:00").getDay()===wd && REPL.test(e.time)){ events.splice(i,1); removed++; } }
-  }
-  return {added, removed};
+// Every tool below saves through a database function that checks who you are and applies the rules.
+const TOOLERR = {sign_in_required:"Please sign in again.", not_owner:"Only the verified owner can do this.", not_allowed:"You can’t change this show.", bad_title:"Please enter the event title.", bad_time:"Please choose a start time.", bad_day:"Please choose a day.", bad_date:"Please pick a date from today onwards.", bad_name:"Please enter a name.", too_long:"Some of the text is too long.", bad_link:"The booking link must start with https://", bad_picture:"That picture couldn’t be saved.", bad_hours:"Please check the opening hours.", already_answered:"This request has already been answered.", too_late:"This date has already passed.", unknown_act:"That act isn’t in our database.", unknown_venue:"That bar isn’t in our database.", bad_venue:"Please enter the bar’s name.", bad_body:"Please write a comment first.", bad_kind:"Please choose every week or one date."};
+const toolErr = err => TOOLERR[((err && err.message) || "").trim()] || "Something went wrong and nothing was saved. Please check your connection and try again.";
+const rpc = (name, args) => sb ? sb.rpc(name, args) : Promise.resolve({error:{message:"offline"}});
+const whenArgs = f => ({p_recurrence:f.kind, p_weekday:f.kind==="weekly" ? +f.day : null, p_date:f.kind==="once" ? f.date : null});
+const plural = (n, w) => n + " " + w + (n===1 ? "" : "s");
+// Pictures are resized in the browser, then uploaded to the profile's or show's own folder
+const dataBlob = u => { const bin = atob(u.split(",")[1]), a = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i] = bin.charCodeAt(i); return new Blob([a], {type:"image/jpeg"}); };
+async function uploadPic(folder, dataUrl){
+  const path = folder + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2,6) + ".jpg";
+  const {error} = await sb.storage.from("pics").upload(path, dataBlob(dataUrl), {contentType:"image/jpeg", upsert:false});
+  if(error) throw error;
+  return sb.storage.from("pics").getPublicUrl(path).data.publicUrl;
 }
+// Booking requests you sent or received (the database only shows you your own)
+async function loadReqs(){
+  if(!sb || !s.acct){ s.reqs = []; return; }
+  const {data, error} = await sb.from("booking_requests").select("id,from_side,act_id,venue_id,venue_name_text,recurrence,weekday,event_date,time_text,title,status,auto,created_at").order("created_at");
+  if(error){ console.error("requests failed", error); return; }
+  s.reqs = (data || []).map(r=>{ const a = acts.find(x=>x.id===r.act_id);
+    return {id:r.id, from:r.from_side, act:r.act_id, actName:a ? a.name : "An act", bar:r.venue_id || "", barName:r.venue_id && bars[r.venue_id] ? bars[r.venue_id].name : esc(r.venue_name_text || "A bar"),
+      kind:r.recurrence, day:String(r.weekday==null ? "" : r.weekday), date:r.event_date || "", time:esc(r.time_text), title:esc(r.title), status:r.status, auto:r.auto}; });
+}
+const toolNote = (t, x) => { NOTES.ownerSaved = [t, x]; s.note = "ownerSaved"; };
 
 // ----- cancelling shows -----
 const dayOfIso = iso => dayName(String(new Date(iso+"T12:00:00").getDay()));
@@ -879,25 +929,22 @@ function cxHtml(sr, otherTxt){
   <button data-cx="abort">Keep the show</button></div>`;
 }
 const ntHtml = to => { const n = s.notes.filter(x=>x.to===to && !x.read); return n.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${n.length})</h3>${n.map(x=>`<div class="row"><span>${x.text}</span><button data-nt="${x.id}">Dismiss</button></div>`).join("")}</div>` : ""; };
-function doCancel(key){
+async function doCancel(key){
   const sr = series(()=>true).find(x=>x.oid===key); if(!sr){ s.cx = null; return; }
-  const one = s.cx && s.cx.scope==="one" && sr.es.length>1, gone = one ? [sr.es[0]] : sr.es, when = one ? fmt(sr.es[0].date) : sr.when;
+  const one = s.cx && s.cx.scope==="one" && sr.es.length>1, gone = one ? [sr.es[0]] : sr.es;
   const byBar = s.view==="bar", barName = bars[sr.bar].name;
-  gone.forEach(e=>{ const i = events.indexOf(e); if(i>=0) events.splice(i,1); });
-  s.cancelled.push({bar:sr.bar, acts:sr.acts, title:sr.title, time:sr.time, dates:gone.map(e=>e.date), by:byBar ? "bar" : "act"});
-  if(!one) s.reqs.forEach(r=>{ if(r.id===key) r.status = "cancelled"; });
+  s.cx = null; render(true);
+  const {error} = await rpc("cancel_shows", {p_ids:gone.map(e=>e.id), p_as:byBar ? "venue" : "act"});
+  if(error){ toolNote("Not cancelled", toolErr(error)); render(true); return; }
+  await Promise.all([reloadEvents(), loadReqs()]);
   let other = "";
   if(byBar){
-    sr.acts.forEach(a=>{ s.notes.push({id:"n"+Date.now().toString(36)+a, to:"act:"+a, text:`${barName} cancelled “${sr.title}” (${when}).`}); });
-    const unclaimed = sr.acts.filter(a=>!isActClaimed(a));
-    if(sr.acts.length) other = `${esc(actNames(sr.acts))} ${sr.acts.length>1 ? "have" : "has"} been notified${unclaimed.length ? ". Any act that hasn’t claimed a profile will see it when they do" : ""}.`;
-  } else {
-    const actName = acts.find(x=>x.id===s.id).name, claimed = isBarClaimed(sr.bar);
-    s.notes.push({id:"n"+Date.now().toString(36), to:"bar:"+sr.bar, text:`${esc(actName)} cancelled “${sr.title}” (${when}).`});
-    other = `${barName} has been notified${claimed ? "" : ". Nobody has claimed it yet, so the owner will see it when they do"}.`;
-  }
-  s.cx = null;
-  NOTES.ownerSaved = ["Show cancelled", `Removed ${gone.length} date${gone.length===1?"":"s"} from the public schedule. This overrides other sources for those dates. ${other}`]; s.note = "ownerSaved";
+    const told = sr.acts.filter(a=>isActClaimed(a) && ACT_CLAIMED[a]!==s.acct.id), quiet = sr.acts.filter(a=>!isActClaimed(a));
+    if(told.length) other = `${esc(actNames(told))} ${told.length>1 ? "have" : "has"} been notified.`;
+    if(quiet.length) other += ` ${esc(actNames(quiet))} ${quiet.length>1 ? "haven’t" : "hasn’t"} claimed a profile, so nobody was notified for ${quiet.length>1 ? "them" : "that act"}.`;
+  } else other = isBarClaimed(sr.bar) && !ownsBar(sr.bar) ? `${barName} has been notified.` : `${barName} hasn’t been claimed by an owner, so nobody needed to be notified.`;
+  toolNote("Show cancelled", `Removed ${plural(gone.length, "date")} from the public schedule. This overrides other sources for those dates. ${other}`);
+  render(true);
 }
 app.addEventListener("click", e=>{
   const c = e.target.closest("[data-cx]"), n = e.target.closest("[data-nt]"), sc = e.target.closest("[data-cxs]");
@@ -909,7 +956,7 @@ app.addEventListener("click", e=>{
 });
 app.addEventListener("input", e=>{
   const t = e.target; if(!t.dataset || !("slide" in t.dataset)) return;
-  if(+t.value>=98){ doCancel(t.dataset.slide); render(true); }
+  if(+t.value>=98) doCancel(t.dataset.slide);
 });
 app.addEventListener("change", e=>{ const t = e.target; if(t.dataset && "slide" in t.dataset && +t.value<98) t.value = 0; });
 setInterval(()=>{
@@ -946,47 +993,49 @@ function editForm(key, kind){
   const e = s.ed; if(!e || e.key!==key) return "";
   const pic = e.pic ? `<span class="thumb" style="width:88px;height:88px;background:url(${e.pic}) center/cover"></span>` : thumbSpan(e.name||"?",88);
   let h = `<div class="card" style="border:0;padding:0"><p class="muted">Changes only apply when you press Save.</p>
-  <label class="fl">Profile picture</label><div style="display:flex;gap:12px;align-items:center">${pic}<div><input type="file" accept="image/*" data-edpic aria-label="Choose a profile picture">${e.pic ? `<button data-ed="rmpic">Remove picture</button>` : ""}</div></div><p class="muted">While testing, the picture stays in this browser only. Real uploads need the media service.</p>
+  <label class="fl">Profile picture</label><div style="display:flex;gap:12px;align-items:center">${pic}<div><input type="file" accept="image/*" data-edpic aria-label="Choose a profile picture">${e.pic ? `<button data-ed="rmpic">Remove picture</button>` : ""}</div></div><p class="muted">Your picture is shown publicly on your profile once you save.</p>
   <label class="fl" for="ed-name">Name</label><input type="text" id="ed-name" data-ed="name" value="${esc(e.name)}" maxlength="60">`;
-  if(kind==="bar") h += `<label class="fl" for="ed-area">Location (shown under the name)</label><input type="text" id="ed-area" data-ed="area" value="${esc(e.area)}" maxlength="80"><label class="fl" for="ed-phone">Phone</label><input type="text" id="ed-phone" data-ed="phone" value="${esc(e.phone)}" maxlength="30" inputmode="tel">`;
+  if(kind==="bar") h += `<label class="fl" for="ed-area">Location (shown under the name)</label><input type="text" id="ed-area" data-ed="area" value="${esc(e.area)}" maxlength="80"><label class="fl" for="ed-phone">Phone</label><input type="text" id="ed-phone" data-ed="phone" value="${esc(e.phone)}" maxlength="30" inputmode="tel"><label class="fl" for="ed-book">Booking link (optional)</label><input type="url" id="ed-book" data-ed="book" value="${esc(e.book)}" maxlength="300" placeholder="https://wa.me/357…"><p class="muted">Shown as a “Book a table” link. It must start with https://</p>`;
   else h += `<label class="fl" for="ed-desc">What you do (one line under your name)</label><input type="text" id="ed-desc" data-ed="desc" value="${esc(e.desc)}" maxlength="80">`;
   h += `<label class="fl" for="ed-bio">Bio</label><textarea id="ed-bio" data-ed="bio" rows="5" maxlength="500" placeholder="Tell people about ${kind==="bar" ? "your bar" : "your act"}">${esc(e.bio)}</textarea>`;
   if(kind==="bar"){
     h += `<label class="fl" for="ed-hon">Opening hours</label><select id="ed-hon" data-ed="hon"><option value="0" ${e.hon==="0"?"selected":""}>Don’t publish opening hours</option><option value="1" ${e.hon==="1"?"selected":""}>Publish opening hours</option></select>`;
     if(e.hon==="1") h += DORDER.map(d=>{ const r = e.hrs[d]; return `<div style="display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:center;margin-top:8px"><b>${DS[d]}</b><select data-edh="${d}:m" aria-label="${DS[d]} open or closed"><option value="open" ${r.m==="open"?"selected":""}>Open</option><option value="closed" ${r.m==="closed"?"selected":""}>Closed</option></select>${r.m==="open" ? `<span class="muted">From</span><select data-edh="${d}:o" aria-label="${DS[d]} opens">${gridOpts(0,1425,String(r.o))}</select><span class="muted">Until</span><select data-edh="${d}:c" aria-label="${DS[d]} closes">${gridOpts(15,1800,String(r.c))}</select>` : ""}</div>`; }).join("") + `<div class="chips" style="margin-top:8px"><button data-ed="hrsall">Copy Monday to every day</button></div>`;
   }
-  h += `${e.err ? `<p role="alert" style="color:var(--accent)">${e.err}</p>` : ""}<div class="chips" style="margin-top:12px"><button class="cta" data-ed="save">Save changes</button><button data-ed="discard">Discard changes</button></div></div>`;
+  h += `${e.err ? `<p role="alert" style="color:var(--accent)">${e.err}</p>` : ""}<div class="chips" style="margin-top:12px"><button class="cta" data-ed="save" ${e.busy ? "disabled" : ""}>${e.busy ? "Saving…" : "Save changes"}</button><button data-ed="discard">Discard changes</button></div></div>`;
   return h;
 }
 function startEdit(key, kind, id){
   if(kind==="bar"){
     const b = bars[id], arr = HRS[id], hrs = {};
     DORDER.forEach(d=>{ const x = arr ? arr[d] : null; hrs[d] = x ? {m:"open", o:x[0], c:x[1]} : {m: arr ? "closed" : "open", o:1080, c:1500}; });
-    s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), hon:arr ? "1" : "0", hrs, pic:PICS[b.name]||"", err:""};
+    s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), book:unesc(b.book||""), hon:arr ? "1" : "0", hrs, pic:b.pic||"", err:""};
   } else {
     const a = acts.find(x=>x.id===id);
-    s.ed = {key, kind, name:unesc(a.name), desc:unesc(a.act), bio:unesc(a.bio||""), pic:PICS[a.name]||"", err:""};
+    s.ed = {key, kind, name:unesc(a.name), desc:unesc(a.act), bio:unesc(a.bio||""), pic:a.pic||"", err:""};
   }
 }
-function saveEdit(){
-  const e = s.ed; if(!e) return; const name = e.name.trim();
-  if(!name){ e.err = "Please enter a name."; return; }
-  if(e.kind==="bar"){
-    const k = e.key.slice(2), b = bars[k];
-    let arr = null;
-    if(e.hon==="1"){ arr = []; for(const d of DORDER){ const r = e.hrs[d]; if(r.m==="open"){ if(+r.c<=+r.o){ e.err = DS[d]+": closing time must be after opening time."; return; } arr[d] = [+r.o, +r.c]; } else arr[d] = null; } }
-    const old = b.name; b.name = esc(name); b.area = esc(e.area.trim() || unesc(b.area)); b.phone = esc(e.phone.trim()); b.bio = esc(e.bio.trim()); b.phoneShown = !!b.phone;
-    SHORT[k] = name.length>22 ? name.slice(0,21)+"…" : name;
-    if(arr){ HRS[k] = arr; b.hours = hoursLines(arr); b.hoursNote = "Hours set by the verified owner."; b.level = "Opening hours published by the owner"; } else if(e.hon==="0" && HRS[k]){ delete HRS[k]; b.hours = null; b.level = "Opening hours not published"; }
-    if(PICS[old] && old!==b.name){ if(!e.pic) delete PICS[old]; delete PICS[old]; }
-    if(e.pic) PICS[b.name] = e.pic; else delete PICS[b.name];
-  } else {
-    const a = acts.find(x=>x.id===e.key.slice(2)), old = a.name;
-    a.name = esc(name); a.act = esc(e.desc.trim() || unesc(a.act)); a.bio = esc(e.bio.trim());
-    if(PICS[old] && old!==a.name) delete PICS[old];
-    if(e.pic) PICS[a.name] = e.pic; else delete PICS[a.name];
+async function saveEdit(){
+  const e = s.ed; if(!e || e.busy) return; const name = e.name.trim(), id = e.key.slice(2);
+  if(!name){ e.err = "Please enter a name."; render(true); return; }
+  let arr = null;
+  if(e.kind==="bar" && e.hon==="1"){ arr = [null,null,null,null,null,null,null]; for(const d of DORDER){ const r = e.hrs[d]; if(r.m==="open"){ if(+r.c<=+r.o){ e.err = DS[d]+": closing time must be after opening time."; render(true); return; } arr[d] = [+r.o, +r.c]; } } }
+  if(e.kind==="bar" && e.book.trim() && !/^https:\/\//.test(e.book.trim())){ e.err = TOOLERR.bad_link; render(true); return; }
+  e.busy = true; e.err = ""; render(true);
+  let pic = e.pic;
+  if(pic && pic.startsWith("data:")){
+    try{ pic = await uploadPic((e.kind==="bar" ? "venue/" : "act/") + id, pic); }
+    catch(err){ console.error("upload failed", err); e.busy = false; e.err = "The picture couldn’t be uploaded, so nothing was saved. Please try again or choose another picture."; render(true); return; }
   }
-  s.ed = null; NOTES.ownerSaved = ["Profile saved", "Your changes are live on the public profile."]; s.note = "ownerSaved";
+  const {error} = e.kind==="bar"
+    ? await rpc("save_venue_profile", {p_id:id, p_name:name, p_area:e.area.trim(), p_phone:e.phone.trim(), p_bio:e.bio.trim(), p_publish_hours:!!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null, p_booking_url:e.book.trim(), p_pic_url:pic || null})
+    : await rpc("save_act_profile", {p_id:id, p_name:name, p_descr:e.desc.trim(), p_bio:e.bio.trim(), p_pic_url:pic || null});
+  e.busy = false;
+  if(error){ e.err = toolErr(error); render(true); return; }
+  if(e.kind==="bar") await refreshVenue(id); else { await refreshAct(id); await loadReqs(); }
+  if(s.ed===e) s.ed = null;
+  toolNote("Profile saved", "Your changes are saved and live on the public profile.");
+  render(true);
 }
 const bioCard = b => (b.bio || b.phoneShown) ? `<div class="card"><h3>About</h3>${b.bio ? `<p>${b.bio.replace(/\n/g,"<br>")}</p>` : ""}${b.phoneShown ? `<p class="muted">Phone ${b.phone}</p>` : ""}</div>` : "";
 const actBio = a => a.bio ? `<div class="card"><h3>About</h3><p>${a.bio.replace(/\n/g,"<br>")}</p></div>` : "";
@@ -998,14 +1047,14 @@ function ownerCard(k){
   const reqs = s.reqs.filter(r=>r.bar===k && r.from!=="bar" && r.status==="pending"), sent = s.reqs.filter(r=>r.bar===k && r.from==="bar").slice().reverse();
   const tabs = [["req","Requests"+(reqs.length ? " ("+reqs.length+")" : "")],["add","Add a show"],["shows","Shows"],["edit","Edit profile"]];
   let body = "";
-  if(o.tab==="req") body = `<p class="muted">Only you can see these. A show goes on the public schedule once you confirm it.</p>${reqRows(reqs,"actName",["req"],["req"])}<h3 style="margin-top:16px">Requests you sent to acts</h3><p class="muted">Acts that have claimed their profile must confirm a show before it goes public. Unclaimed acts are added straight away.</p>${sent.length ? sent.map(r=>`<div class="row"><span><b>${esc(r.actName)}</b> · ${whenText(r)} · ${r.time}<br>${r.title}<br><span class="muted">${{pending:"Waiting for the act to confirm", confirmed:"Confirmed, now public", declined:"Declined by the act", cancelled:"Cancelled"}[r.status]}</span></span></div>`).join("") : `<p class="muted">None sent.</p>`}`;
+  if(o.tab==="req") body = `<p class="muted">Only you can see these. A show goes on the public schedule once you confirm it.</p>${reqRows(reqs,"actName",["req"],["req"])}<h3 style="margin-top:16px">Requests you sent to acts</h3><p class="muted">Acts that have claimed their profile must confirm a show before it goes public. Unclaimed acts are added straight away, so they don’t appear here.</p>${sent.length ? sent.map(r=>`<div class="row"><span><b>${esc(r.actName)}</b> · ${whenText(r)} · ${r.time}<br>${r.title}<br><span class="muted">${{pending:"Waiting for the act to confirm", confirmed:"Confirmed, now public", declined:"Declined by the act", cancelled:"Cancelled"}[r.status]}</span></span></div>`).join("") : `<p class="muted">None sent.</p>`}`;
   else if(o.tab==="add") body = `<p class="muted">Shows you add are marked as posted by the owner. A weekly slot replaces automatic listings for that day.</p>${whenFields(f,"own")}${titleField("of-title","of",f.title,"e.g. Quiz night","This becomes the published event title, exactly as you type it. Keep it short and clear.")}
   <label class="fl" for="of-sel">Performer (optional)</label><select id="of-sel" data-of="perfSel">${actOpts(f.perfSel)}</select>
   ${f.perfSel==="__new" ? `<label class="fl" for="of-perf">New act’s name</label><input type="text" id="of-perf" data-of="perf" value="${esc(f.perf)}" placeholder="Name of the act" maxlength="60">` : ""}
-  ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-own="add" style="margin-top:12px">Publish to the schedule</button>`;
+  ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-own="add" style="margin-top:12px" ${s.tbusy ? "disabled" : ""}>${s.tbusy ? "Saving…" : "Publish to the schedule"}</button>`;
   else if(o.tab==="shows"){ const list = series(e=>e.bar===k); body = `<p class="muted">Every upcoming show at your bar, whatever its source. Cancelling overrides other sources.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}${sr.acts.length ? `<br><span class="muted">With ${esc(actNames(sr.acts))}</span>` : ""}</span>${cxHtml(sr, sr.acts.length ? esc(actNames(sr.acts))+" will be notified." : "")}</div>`).join("") : `<p class="muted">No upcoming shows.</p>`); }
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"bar",k); body = editForm(key,"bar"); }
-  return ntHtml("bar:"+k) + toolsShell(key, "ownercard", "Owner tools (test)", reqs.length || "", tabs, body, 'data-own="leave"');
+  return toolsShell(key, "ownercard", "Owner tools", reqs.length || "", tabs, body, 'data-own="leave"');
 }
 function actOwnerCard(id){
   const st = s.aown[id], a = acts.find(x=>x.id===id);
@@ -1020,12 +1069,12 @@ function actOwnerCard(id){
   else if(o.tab==="add") body = `<p class="muted">If the bar has an owner, they must confirm first. If nobody has claimed the bar, it goes public straight away.</p>
   <label class="fl" for="af-dist">District</label><select id="af-dist" data-af="dist">${DISTS.map(d=>`<option value="${d}" ${f.dist===d?"selected":""}>${d}</option>`).join("")}</select>
   <label class="fl" for="af-bar">Bar in ${f.dist}</label><select id="af-bar" data-af="bar">${barOpts(f.bar, f.dist)}</select>
-  ${f.bar==="__new" ? `<label class="fl" for="af-nb">New bar’s name</label><input type="text" id="af-nb" data-af="newbar" value="${esc(f.newbar)}" placeholder="Name of the bar" maxlength="60"><p class="muted">If the bar isn’t listed, the owner can’t confirm yet. We’ll keep your request until they join.</p>` : ""}
+  ${f.bar==="__new" ? `<label class="fl" for="af-nb">New bar’s name</label><input type="text" id="af-nb" data-af="newbar" value="${esc(f.newbar)}" placeholder="Name of the bar" maxlength="60"><p class="muted">If the bar isn’t listed, the owner can’t confirm yet. We’ll keep your request. You can also add the bar to the map with “Add business”.</p>` : ""}
   ${whenFields(f,"aown")}${titleField("af-title","af",f.title,a.act,"This becomes the published event title. Leave it blank to use your profile line shown here.")}
-  ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-aown="add" style="margin-top:12px">Send to the bar</button>`;
+  ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-aown="add" style="margin-top:12px" ${s.tbusy ? "disabled" : ""}>${s.tbusy ? "Sending…" : "Send to the bar"}</button>`;
   else if(o.tab==="shows"){ const list = series(e=>actsOf(e).includes(id)); body = `<p class="muted">Public shows you’re booked on. Cancelling removes it for you and the bar, and tells the bar.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}<br><span class="muted">${bars[sr.bar].name}</span></span>${cxHtml(sr, bars[sr.bar].name+" will be notified.")}</div>`).join("") : `<p class="muted">No public shows yet.</p>`); }
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"act",id); body = editForm(key,"act"); }
-  return ntHtml("act:"+id) + toolsShell(key, "actowner", "Act tools (test)", inc.length || "", tabs, body, 'data-aown="leave"');
+  return toolsShell(key, "actowner", "Act tools", inc.length || "", tabs, body, 'data-aown="leave"');
 }
 const validWhen = f => { if(f.start==="") return "Please choose a start time."; if(f.end!=="" && f.end!=="late" && +f.end<=+f.start) return "The end time must be after the start time."; return f.kind==="once" && (!f.date || f.date<TODAY || f.date>idxDate(MAXI)) ? "Please pick a date from today onwards." : ""; };
 const setHrs = (d, fld, v) => { const r = s.ed.hrs[d]; r[fld] = fld==="m" ? v : +v; };
@@ -1043,56 +1092,46 @@ app.addEventListener("change", e=>{
   rd.readAsDataURL(t.files[0]);
 });
 
-app.addEventListener("click", e=>{
+async function respond(r, ok){
+  if(s.tbusy) return; s.tbusy = true; render(true);
+  const {data, error} = await rpc("respond_booking", {p_id:r.id, p_accept:ok});
+  s.tbusy = false;
+  if(error){ toolNote("Not saved", toolErr(error)); await loadReqs(); render(true); return; }
+  await Promise.all([loadReqs(), ok ? reloadEvents() : null]);
+  if(!ok) toolNote("Request declined", `We’ve let ${r.from==="bar" ? r.barName : esc(r.actName)} know.`);
+  else toolNote("Show confirmed", r.from==="bar" ? `Your show at ${r.barName} is now on the public schedule (${plural(data.added, "show")}).` : `${esc(r.actName)} is now on the public schedule for ${bars[r.bar].name} (${plural(data.added, "show")}).`);
+  render(true);
+}
+app.addEventListener("click", async e=>{
   const o = e.target.closest("[data-own]"), q = e.target.closest("[data-req]"), ao = e.target.closest("[data-aown]"), ar = e.target.closest("[data-areq]");
   if(o && s.view==="bar"){
     const k = s.id, v = o.dataset.own, f = s.of;
     if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("b",k)) s.note = "claimedOther"; else if(ownRevCount("venue",k)){ s.cc = {kind:"venue", key:k}; render(true); return; } else { doClaim("venue", k); return; } }
     else if(v==="kind"){ f.kind = o.dataset.v; f.err = ""; }
-    else if(v==="rm"){ const id = o.dataset.v; s.ownPosts[k] = (s.ownPosts[k]||[]).filter(p=>p.oid!==id); for(let i=events.length-1;i>=0;i--) if(events[i].oid===id) events.splice(i,1); }
     else if(v==="add"){
       const time = timeText(f), title = f.title.trim(), perf = f.perf.trim(), sel = f.perfSel;
       if(!title){ f.err = "Please enter the event title. It is published exactly as written."; render(true); return; }
       if(sel==="__new" && !perf){ f.err = "Please enter the new act’s name."; render(true); return; }
       const bad = validWhen(f); if(bad){ f.err = bad; render(true); return; }
-      const oid = "o" + Date.now().toString(36), actId = sel && sel!=="__new" ? sel : "";
-      if(actId && isActClaimed(actId)){
-        const an = acts.find(x=>x.id===actId).name;
-        s.reqs.push({id:oid, from:"bar", act:actId, actName:an, bar:k, barName:bars[k].name, kind:f.kind, day:f.day, date:f.date, time:esc(time), title:esc(title), status:"pending"});
-        Object.assign(f, {start:"", end:"", title:"", perf:"", perfSel:"", err:""});
-        NOTES.ownerSaved = ["Sent to the act", `${esc(an)} has claimed their profile, so they need to confirm this show. It stays private until they do.`]; s.note = "ownerSaved";
-        render(true); return;
-      }
-      const res = addShows(k, {kind:f.kind, day:f.day, date:f.date, time:esc(time), title:esc(sel==="__new" ? title+" with "+perf : title), actId, oid, label:"posted by the owner"});
-      (s.ownPosts[k] = s.ownPosts[k] || []).push({oid, kind:f.kind, day:f.day, date:f.date, time:esc(time), title:esc(title)});
+      if(s.tbusy) return;
+      const actId = sel && sel!=="__new" ? sel : "";
+      s.tbusy = true; f.err = ""; render(true);
+      const {data, error} = await rpc("owner_post_show", Object.assign({p_venue:k, p_act:actId || null, p_title:sel==="__new" ? title+" with "+perf : title, p_time:time}, whenArgs(f)));
+      s.tbusy = false;
+      if(error){ f.err = toolErr(error); render(true); return; }
       Object.assign(f, {start:"", end:"", title:"", perf:"", perfSel:"", err:""});
-      NOTES.ownerSaved = ["Schedule updated", `Added ${res.added} show${res.added===1?"":"s"} to ${bars[k].name}.${actId ? " This act hasn’t claimed their profile, so no confirmation was needed." : ""}${res.removed ? " Replaced "+res.removed+" automatic listing"+(res.removed===1?"":"s")+" for that day." : ""} Check the calendar and the heat map.`];
-      s.note = "ownerSaved";
+      if(data.status==="sent"){
+        await loadReqs();
+        toolNote("Sent to the act", `${acts.find(x=>x.id===actId).name} has claimed their profile, so they need to confirm this show. It stays private until they do. We’ve sent them a notification.`);
+      } else {
+        await reloadEvents();
+        toolNote("Schedule updated", `Added ${plural(data.added, "show")} to ${bars[k].name}.${actId ? " This act hasn’t claimed their profile, so no confirmation was needed." : ""}${data.removed ? " Replaced "+plural(data.removed, "automatic listing")+" for that day." : ""} Check the calendar and the heat map.`);
+      }
     }
     render(true); return;
   }
-  if(q && s.view==="bar"){
-    const r = s.reqs.find(x=>x.id===q.dataset.v), k = s.id; if(!r) return;
-    if(q.dataset.req==="no"){ r.status = "declined"; }
-    else {
-      const res = addShows(k, {kind:r.kind, day:r.day, date:r.date, time:r.time, title:r.title, actId:r.act, oid:r.id, label:"posted by the act, confirmed by the owner"});
-      r.status = "confirmed";
-      (s.ownPosts[k] = s.ownPosts[k] || []).push({oid:r.id, kind:r.kind, day:r.day, date:r.date, time:r.time, title:r.title, by:esc(r.actName)});
-      NOTES.ownerSaved = ["Show confirmed", `${esc(r.actName)} is now on the public schedule for ${bars[k].name} (${res.added} show${res.added===1?"":"s"}).`]; s.note = "ownerSaved";
-    }
-    render(true); return;
-  }
-  if(ar && s.view==="act"){
-    const r = s.reqs.find(x=>x.id===ar.dataset.v); if(!r) return;
-    if(ar.dataset.areq==="no") r.status = "declined";
-    else {
-      const res = addShows(r.bar, {kind:r.kind, day:r.day, date:r.date, time:r.time, title:r.title, actId:r.act, oid:r.id, label:"posted by the bar, confirmed by the act"});
-      r.status = "confirmed";
-      (s.ownPosts[r.bar] = s.ownPosts[r.bar] || []).push({oid:r.id, kind:r.kind, day:r.day, date:r.date, time:r.time, title:r.title, by:esc(r.actName)+" (confirmed)"});
-      NOTES.ownerSaved = ["Show confirmed", `Your show at ${esc(r.barName)} is now on the public schedule (${res.added} show${res.added===1?"":"s"}).`]; s.note = "ownerSaved";
-    }
-    render(true); return;
-  }
+  if(q && s.view==="bar"){ const r = s.reqs.find(x=>x.id===q.dataset.v); if(r) respond(r, q.dataset.req==="ok"); return; }
+  if(ar && s.view==="act"){ const r = s.reqs.find(x=>x.id===ar.dataset.v); if(r) respond(r, ar.dataset.areq==="ok"); return; }
   if(ao && s.view==="act"){
     const id = s.id, v = ao.dataset.aown, f = s.af, a = acts.find(x=>x.id===id);
     if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("a",id)) s.note = "claimedOther"; else if(ownRevCount("act",id)){ s.cc = {kind:"act", key:id}; render(true); return; } else { doClaim("act", id); return; } }
@@ -1102,17 +1141,17 @@ app.addEventListener("click", e=>{
       if(!f.bar){ f.err = "Please choose a bar from the list, or New bar."; render(true); return; }
       if(f.bar==="__new" && !nb){ f.err = "Please enter the bar’s name."; render(true); return; }
       const bad = validWhen(f); if(bad){ f.err = bad; render(true); return; }
-      const listed = f.bar!=="__new", title = esc(f.title.trim() || a.act);
-      if(listed && !isBarClaimed(f.bar)){
-        const rid = "r"+Date.now().toString(36), res = addShows(f.bar, {kind:f.kind, day:f.day, date:f.date, time:esc(time), title, actId:id, oid:rid, label:"posted by the act"});
-        s.reqs.push({id:rid, act:id, actName:a.name, bar:f.bar, barName:bars[f.bar].name, kind:f.kind, day:f.day, date:f.date, time:esc(time), title, status:"confirmed", auto:true});
-        (s.ownPosts[f.bar] = s.ownPosts[f.bar] || []).push({oid:rid, kind:f.kind, day:f.day, date:f.date, time:esc(time), title, by:esc(a.name)+" (posted without confirmation)"});
-        NOTES.ownerSaved = ["Show added", `${esc(bars[f.bar].name)} hasn’t been claimed by an owner, so no confirmation was needed. ${res.added} show${res.added===1?" is":"s are"} now on the public schedule.`]; s.note = "ownerSaved";
-        Object.assign(f, {start:"", end:"", title:"", newbar:"", err:""}); render(true); return;
-      }
-      s.reqs.push({id:"r"+Date.now().toString(36), act:id, actName:a.name, bar:listed ? f.bar : "", barName:listed ? bars[f.bar].name : nb + " (" + f.dist + ")", kind:f.kind, day:f.day, date:f.date, time:esc(time), title, status:listed ? "pending" : "unlisted"});
+      if(s.tbusy) return;
+      const listed = f.bar!=="__new", bar = f.bar;
+      s.tbusy = true; f.err = ""; render(true);
+      const {data, error} = await rpc("act_post_show", Object.assign({p_act:id, p_venue:listed ? bar : null, p_venue_name:listed ? null : nb + " (" + f.dist + ")", p_title:f.title.trim() || unesc(a.act) || unesc(a.name), p_time:time}, whenArgs(f)));
+      s.tbusy = false;
+      if(error){ f.err = toolErr(error); render(true); return; }
       Object.assign(f, {start:"", end:"", title:"", newbar:"", err:""});
-      NOTES.ownerSaved = ["Sent", listed ? `Your show was sent to the owner of ${bars[f.bar].name}. It stays private until they confirm it.` : "That bar isn’t listed yet, so no owner can confirm it. We’ve kept your request."]; s.note = "ownerSaved";
+      await Promise.all([loadReqs(), data.status==="published" ? reloadEvents() : null]);
+      if(data.status==="published") toolNote("Show added", `${bars[bar].name} hasn’t been claimed by an owner, so no confirmation was needed. ${plural(data.added, "show")} ${data.added===1 ? "is" : "are"} now on the public schedule.`);
+      else if(data.status==="sent") toolNote("Sent", `Your show was sent to the owner of ${bars[bar].name}. It stays private until they confirm it. We’ve sent them a notification.`);
+      else toolNote("Saved", "That bar isn’t listed yet, so no owner can confirm it. We’ve kept your request.");
     }
     render(true);
   }
@@ -1126,7 +1165,7 @@ app.addEventListener("click", e=>{
   if(ot){ o.open = !o.open; if(!o.open) s.ed = null; render(true); return; }
   if(tb){ o.tab = tb.dataset.otab; if(o.tab!=="edit") s.ed = null; render(true); return; }
   const v = ed.dataset.ed;
-  if(v==="save") saveEdit(); else if(v==="discard") s.ed = null; else if(v==="rmpic" && s.ed) s.ed.pic = "";
+  if(v==="save"){ saveEdit(); return; } else if(v==="discard") s.ed = null; else if(v==="rmpic" && s.ed) s.ed.pic = "";
   else if(v==="hrsall" && s.ed){ const m = s.ed.hrs[1]; DORDER.forEach(d=>{ s.ed.hrs[d] = Object.assign({}, m); }); }
   render(true);
 });
@@ -1154,7 +1193,7 @@ function barView(k){
   ${bioCard(b)}
   <div class="seg"><button data-ptab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-ptab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) + book : profileRatings(k)}
-  <p class="muted">${b.level}. Source: ${b.source}${(s.ownPosts[k]||[]).length ? ". Shows marked “posted by the owner” come from the verified owner (test)." : ""}</p>`;
+  <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>`;
 }
 function actView(id){
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
@@ -1166,60 +1205,81 @@ function actView(id){
   <div class="seg"><button data-atab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-atab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + `<div class="card"><h3>Schedule</h3>${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}</div>`}`;
 }
-/* ===== Show profile pages ===== */
+/* ===== Show profile pages (details, pictures and comments are saved in the database) ===== */
 let _ek = 0;
 const evKey = e => e._k || (e._k = "s" + (++_ek));
 const showLink = e => `<button class="lnk" data-show="${evKey(e)}">${e.title}</button>`;
-const SHOWINFO = {};
-const evPic = e => (SHOWINFO[evKey(e)]||{}).pic || "";
+const evPic = e => e.pic || "";
 const evCls = e => evPic(e) ? " hasbg" : "";
 const evBg = e => evPic(e) ? ` style="background:linear-gradient(rgba(11,10,16,.62),rgba(11,10,16,.86)),url(${evPic(e)}) center/cover"` : "";
-const showInfo = k => SHOWINFO[k] || (SHOWINFO[k] = {pic:"", desc:"", notes:[]});
-Object.assign(s, {sd:{as:"", text:"", desc:null}});
+Object.assign(s, {sd:{as:"", text:"", desc:null}, cm:{}});
+async function loadComments(id){
+  if(!sb || !id) return;
+  const {data, error} = await sb.from("show_comments").select("id,user_id,as_kind,as_id,author_name,body,created_at").eq("event_id", id).order("created_at");
+  s.cm[id] = error ? [] : (data || []);
+  if(s.view==="show") render(true);
+}
 function mayPost(e){
   const out = [];
-  if(s.owner[e.bar]==="verified") out.push({v:"bar:"+e.bar, name:bars[e.bar].name, role:"Venue owner"});
-  actsOf(e).forEach(id => { if(s.aown[id]==="verified"){ const a = acts.find(x=>x.id===id); if(a) out.push({v:"act:"+id, name:a.name, role:"Performer"}); } });
+  if(s.owner[e.bar]==="verified") out.push({v:"bar:"+e.bar, kind:"venue", id:e.bar, name:bars[e.bar].name, role:"Venue owner"});
+  actsOf(e).forEach(id => { if(s.aown[id]==="verified"){ const a = acts.find(x=>x.id===id); if(a) out.push({v:"act:"+id, kind:"act", id, name:a.name, role:"Performer"}); } });
   return out;
 }
+const cmWhen = t => new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 function showView(key){
   const e = events.find(x=>x._k===key), back = `<button class="back" data-back>← Back</button>`;
   if(!e) return back + `<div class="card"><h2>This show is no longer scheduled</h2><p class="muted">It may have been cancelled by the venue or the performer.</p></div>`;
-  const b = bars[e.bar], info = showInfo(key), who = actsOf(e), st = e.date<TODAY ? "Past show" : e.date===TODAY ? "Today" : "Upcoming";
-  const can = mayPost(e), sd = s.sd;
-  if(sd.desc===null) sd.desc = unesc(info.desc);
+  const b = bars[e.bar], who = actsOf(e), st = e.date<TODAY ? "Past show" : e.date===TODAY ? "Today" : "Upcoming";
+  const can = mayPost(e), sd = s.sd, cms = s.cm[e.id];
+  if(sd.desc===null) sd.desc = unesc(e.desc);
   if(!can.some(c=>c.v===sd.as)) sd.as = can[0] ? can[0].v : "";
-  const banner = info.pic ? `<div class="banner" style="background:url(${info.pic}) center/cover" role="img" aria-label="Picture for ${esc(unesc(e.title))}"></div>` : `<div class="banner" style="background:hsl(${hashOf(e.title)%360} 35% 22%)"><span class="muted">No picture yet</span></div>`;
-  const notes = info.notes.length ? info.notes.map(n=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:4px"><span><b>${n.name}</b> <span class="tag">${n.role}</span> <span class="muted">${n.when}</span></span><span>${n.text.replace(/\n/g,"<br>")}</span>${can.some(c=>c.v===n.by) ? `<button data-shw="del" data-v="${n.id}">Delete my comment</button>` : ""}</div>`).join("") : `<p class="muted">No comments yet.</p>`;
-  const manage = can.length ? `<div class="card"><h3>Manage this show <span class="tag">test</span></h3>
-    <label class="fl">Picture</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="file" accept="image/*" data-shpic aria-label="Choose a picture for this show">${info.pic ? `<button data-shw="rmpic">Remove picture</button>` : ""}</div><p class="muted">Pictures stay in this browser during testing.</p>
-    <label class="fl" for="sh-desc">About this show</label><textarea id="sh-desc" data-shd="desc" rows="4" maxlength="600" placeholder="What can people expect?">${esc(sd.desc)}</textarea><button class="cta" data-shw="savedesc" style="margin-top:8px">Save</button>
+  const banner = e.pic ? `<div class="banner" style="background:url(${e.pic}) center/cover" role="img" aria-label="Picture for ${esc(unesc(e.title))}"></div>` : `<div class="banner" style="background:hsl(${hashOf(e.title)%360} 35% 22%)"><span class="muted">No picture yet</span></div>`;
+  const notes = !cms ? `<p class="muted">Loading comments…</p>` : cms.length ? cms.map(n=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:4px"><span><b>${esc(n.author_name)}</b> <span class="tag">${n.as_kind==="venue" ? "Venue owner" : "Performer"}</span> <span class="muted">${cmWhen(n.created_at)}</span></span><span>${esc(n.body).replace(/\n/g,"<br>")}</span>${s.acct && n.user_id===s.acct.id ? `<button data-shw="del" data-v="${n.id}">Delete my comment</button>` : ""}</div>`).join("") : `<p class="muted">No comments yet.</p>`;
+  const manage = can.length ? `<div class="card"><h3>Manage this show</h3>
+    <label class="fl">Picture</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="file" accept="image/*" data-shpic aria-label="Choose a picture for this show">${e.pic ? `<button data-shw="rmpic">Remove picture</button>` : ""}</div><p class="muted">The picture is saved straight away and shown publicly for this date.</p>
+    <label class="fl" for="sh-desc">About this show</label><textarea id="sh-desc" data-shd="desc" rows="4" maxlength="600" placeholder="What can people expect?">${esc(sd.desc)}</textarea><button class="cta" data-shw="savedesc" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Save</button>
     <label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
-    <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px">Post comment</button></div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
+    <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Post comment</button></div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
   return `${back}${banner}<p class="tag" style="margin-top:12px">${st}</p><h1 style="font-size:26px">${e.title}</h1>
-  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${info.desc ? `<p style="margin-top:10px">${info.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}</div>
+  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}</div>
   <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}`;
 }
-app.addEventListener("click", e=>{
+// Saves the show's description and picture; reloads the schedule so every list shows the change
+async function saveShow(ev, desc, pic){
+  const {error} = await rpc("save_show_details", {p_event:ev.id, p_descr:desc, p_pic_url:pic || null});
+  if(error){ s.sd.err = toolErr(error); return false; }
+  await reloadEvents(); return true;
+}
+app.addEventListener("click", async e=>{
   const t = e.target.closest("[data-show]");
-  if(t){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = t.dataset.show; s.sd = {as:"", text:"", desc:null, err:""}; render(false); return; }
+  if(t){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = t.dataset.show; s.sd = {as:"", text:"", desc:null, err:""}; const ev = events.find(x=>x._k===s.id); render(false); if(ev) loadComments(ev.id); return; }
   const w = e.target.closest("[data-shw]"); if(!w || s.view!=="show") return;
-  const ev = events.find(x=>x._k===s.id); if(!ev) return; const info = showInfo(s.id), sd = s.sd, v = w.dataset.shw;
-  if(v==="rmpic") info.pic = "";
-  else if(v==="savedesc"){ info.desc = esc(sd.desc.trim()); NOTES.ownerSaved = ["Saved", "The show details are live."]; s.note = "ownerSaved"; }
+  const ev = events.find(x=>x._k===s.id); if(!ev) return; const sd = s.sd, v = w.dataset.shw;
+  if(sd.busy) return;
+  sd.busy = true; sd.err = ""; render(true);
+  if(v==="rmpic"){ if(await saveShow(ev, unesc(ev.desc), null)) toolNote("Saved", "The picture was removed."); }
+  else if(v==="savedesc"){ if(await saveShow(ev, sd.desc.trim(), ev.pic)) toolNote("Saved", "The show details are live."); }
   else if(v==="post"){
     const text = sd.text.trim(), who = mayPost(ev).find(c=>c.v===sd.as);
-    if(!who){ return; } if(!text){ sd.err = "Please write a comment first."; render(true); return; }
-    info.notes.push({id:"n"+Date.now().toString(36), by:who.v, name:esc(who.name), role:who.role, text:esc(text), when:new Date().toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}); sd.text = ""; sd.err = "";
+    if(!who){ sd.busy = false; render(true); return; }
+    if(!text) sd.err = "Please write a comment first.";
+    else { const {error} = await rpc("post_show_comment", {p_event:ev.id, p_as_kind:who.kind, p_as_id:who.id, p_body:text}); if(error) sd.err = toolErr(error); else { sd.text = ""; await loadComments(ev.id); } }
   }
-  else if(v==="del") info.notes = info.notes.filter(n=>n.id!==w.dataset.v);
-  render(true);
+  else if(v==="del"){ const {error} = await sb.from("show_comments").delete().eq("id", w.dataset.v); if(error) sd.err = toolErr(error); await loadComments(ev.id); }
+  sd.busy = false; render(true);
 });
 app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "shd" in t.dataset && s.view==="show"){ s.sd[t.dataset.shd] = t.value; if(t.dataset.shd==="as") render(true); } });
 app.addEventListener("change", e=>{
   const t = e.target; if(!t.dataset || !("shpic" in t.dataset) || !t.files || !t.files[0] || s.view!=="show") return;
   const key = s.id, rd = new FileReader();
-  rd.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), W = 720, H = 405, r = Math.max(W/im.width, H/im.height), w = W/r, h = H/r; c.width = W; c.height = H; c.getContext("2d").drawImage(im, (im.width-w)/2, (im.height-h)/2, w, h, 0, 0, W, H); showInfo(key).pic = c.toDataURL("image/jpeg", .8); if(s.view==="show" && s.id===key) render(true); }; im.src = rd.result; };
+  rd.onload = () => { const im = new Image(); im.onload = async () => {
+    const c = document.createElement("canvas"), W = 720, H = 405, r = Math.max(W/im.width, H/im.height), w = W/r, h = H/r; c.width = W; c.height = H; c.getContext("2d").drawImage(im, (im.width-w)/2, (im.height-h)/2, w, h, 0, 0, W, H);
+    const ev = events.find(x=>x._k===key); if(!ev) return;
+    s.sd.busy = true; s.sd.err = ""; render(true);
+    try{ const url = await uploadPic("show/" + ev.id, c.toDataURL("image/jpeg", .8)); if(await saveShow(ev, unesc(ev.desc), url)) toolNote("Saved", "The picture is now on the show page."); }
+    catch(err){ console.error("upload failed", err); s.sd.err = "The picture couldn’t be uploaded. Please try again or choose another picture."; }
+    s.sd.busy = false; if(s.view==="show") render(true);
+  }; im.src = rd.result; };
   rd.readAsDataURL(t.files[0]);
 });
 
@@ -1294,7 +1354,7 @@ function purgeOwnReviews(kind, key){
 const isBarClaimed = k => !!(bars[k] && bars[k].claimedBy);
 const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
-function setAcct(a){ s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.ed = null; s.cx = null; }
+function setAcct(a){ s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
 const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px">${s.acct ? `<button data-acct="acct" aria-label="Your account">${thumbSpan(s.acct.name,28)} ${esc(s.acct.name.split(" ")[0])}</button>` : `<button data-acct="open">Sign in</button>`}</div>`;
 function loginView(){
@@ -1340,7 +1400,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag()]).then(()=>render(true));
+    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs()]).then(()=>render(true));
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -1583,16 +1643,25 @@ app.addEventListener("click", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,created_at").eq("read", false).in("kind", ["venue_added","claim_verified","claim_declined"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,created_at").eq("read", false).in("kind", ["venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
   s.vnotes = s.vnotes.filter(x=>x!==n);
   if(sb) await sb.from("notifications").update({read:true}).eq("id", n.id);
+  if(b.dataset.vn==="req"){
+    // A bar's request goes to the act; an act's request goes to the bar
+    const toAct = n.act_id && s.aown[n.act_id]==="verified" && !(n.venue_id && s.owner[n.venue_id]==="verified");
+    const view = toAct ? "act" : "bar", id = toAct ? n.act_id : n.venue_id;
+    if((view==="bar" && bars[id]) || (view==="act" && acts.some(x=>x.id===id))){
+      await loadReqs(); Object.assign(otState((toAct ? "a:" : "b:") + id), {open:true, tab:"req"});
+      s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = view; s.id = id; render(false); return;
+    }
+  }
   if(b.dataset.vn==="open" && bars[n.venue_id]){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = n.venue_id; render(false); return; }
   if(b.dataset.vn==="own" && n.venue_id && bars[n.venue_id]){
     s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = n.venue_id; render(false);

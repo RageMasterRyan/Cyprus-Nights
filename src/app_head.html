@@ -297,7 +297,8 @@ function actsList(){
   return head() + `<div class="chips">${chips}</div>` + rows.map(({a,g,n})=>`<button class="card" data-act="${a.id}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></div><p>${a.act}</p><p class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</p></button>`).join("");
 }
 Object.assign(s, {sources:[], note:"", formErr:"", formOk:"", draftUrl:""});
-const esc = x => String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Escapes text for HTML. Safe to apply twice: an "&" that already starts one of these escapes is left alone.
+const esc = x => String(x).replace(/&(?!(amp|lt|gt|quot);)|[<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const NOTES = {
   checkin: ["Check-in isn’t switched on yet", "Location services haven’t been added yet. In the real app, tapping Check in will confirm you are at the venue, and the review buttons will unlock after you’ve been there 30 minutes. Your location won’t be stored."],
   claimBar: ["Claiming a business", "The verification process isn’t implemented yet, so nothing has been submitted. In the real app, owners will be verified before they can claim and manage a venue profile."],
