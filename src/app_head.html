@@ -11,7 +11,14 @@
 :root{--bg:#0B0A10;--card:#17151F;--text:#F4F1EA;--muted:#B8B2C4;--line:#3A3547;--accent:#F2A541;--on-accent:#14121A;--accent-fg:#F2A541;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0A10;--card:#17151F;--text:#F4F1EA;--muted:#B8B2C4;--line:#3A3547;--accent-fg:#F2A541;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0B0A10;--card:#17151F;--text:#F4F1EA;--muted:#B8B2C4;--line:#3A3547;--accent-fg:#F2A541;color-scheme:dark}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(11,10,16,.38),rgba(11,10,16,.74) 45%,rgba(11,10,16,.88)),url(bg.jpg) center top/cover no-repeat;pointer-events:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(11,10,16,.05),rgba(11,10,16,.12) 28%,rgba(11,10,16,.74) 48%,rgba(11,10,16,.9)),url(bg.jpg) center top/cover no-repeat;background-color:var(--bg);pointer-events:none}
+/* The neon Cyprus Nights logo is part of the background photo. On the main screens we leave space so it shows above the content.
+   The logo ends about 37% of the way down the photo (690 of 1846 px); the photo is 852 px wide. */
+.logo-space{height:calc(max(81vw, 37.4vh) - 100px);min-height:120px}
+@media (min-width:561px){body::before{background:linear-gradient(rgba(11,10,16,.05),rgba(11,10,16,.12) 28%,rgba(11,10,16,.74) 48%,rgba(11,10,16,.9)),url(bg.jpg) center top/560px auto no-repeat;background-color:var(--bg)}.logo-space{height:353px}}
+/* Inner pages (a bar, an act, a show, your account) dim the photo so text stays readable. */
+body.inner::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(11,10,16,.72);pointer-events:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);position:relative;color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.45}
 main{max-width:480px;margin:0 auto;padding:24px 18px 40px;display:flex;flex-direction:column;gap:16px}
