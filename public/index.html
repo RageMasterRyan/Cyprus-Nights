@@ -1583,16 +1583,17 @@ app.addEventListener("click", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,created_at").eq("read", false).eq("kind", "venue_added").order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,created_at").eq("read", false).in("kind", ["venue_added","claim_verified","claim_declined"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips"><button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button></span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
   s.vnotes = s.vnotes.filter(x=>x!==n);
   if(sb) await sb.from("notifications").update({read:true}).eq("id", n.id);
+  if(b.dataset.vn==="open" && bars[n.venue_id]){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = n.venue_id; render(false); return; }
   if(b.dataset.vn==="own" && n.venue_id && bars[n.venue_id]){
     s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = n.venue_id; render(false);
     const c = document.querySelector('[data-own="claim"]'); if(c) c.click();
@@ -1601,7 +1602,7 @@ app.addEventListener("click", async e=>{
   render(true);
 });
 /* ===== Admin: only shown to accounts in the admins table (checked again by every admin function) ===== */
-s.adm = {sub:"pending", list:null, state:"idle", msg:null, confirm:null, busy:null};
+s.adm = {sub:"pending", vsub:"venue", list:null, state:"idle", claims:null, cstate:"idle", msg:null, confirm:null, busy:null};
 async function loadAdminFlag(){
   if(!sb || !s.acct){ return; }
   const {data} = await sb.rpc("is_admin");
@@ -1613,19 +1614,25 @@ async function loadAdminQueue(){
   s.adm.state = "loading";
   const {data, error} = await sb.rpc("admin_pending_submissions");
   if(error){ s.adm.state = "error"; s.adm.list = null; } else { s.adm.state = "ready"; s.adm.list = data || []; }
+  s.adm.cstate = "loading";
+  const cr = await sb.rpc("admin_pending_claims");
+  if(cr.error){ s.adm.cstate = "error"; s.adm.claims = null; } else { s.adm.cstate = "ready"; s.adm.claims = cr.data || []; }
   if(s.tab==="admin" && !s.view) render(true);
 }
 const catLabel = c => { const [k, v] = String(c || "").split("="); return kindName(v) + (k==="pin" ? " · dropped pin" : k ? " · OpenStreetMap" : ""); };
 const osmLink = r => r.osm_ref ? `https://www.openstreetmap.org/${({N:"node",W:"way",R:"relation"})[r.osm_ref[0]]}/${r.osm_ref.slice(1)}` : `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=19/${r.lat}/${r.lng}`;
 function adminView(){
-  const a = s.adm, n = a.list ? a.list.length : 0;
-  const tabs = `<div class="seg"><button data-adm-tab="pending" class="on">Pending businesses${n ? " (" + n + ")" : ""}</button></div>`;
+  const a = s.adm, n = a.list ? a.list.length : 0, cl = a.claims || [], nv = cl.filter(c=>c.kind==="venue").length, na = cl.length - nv;
+  const tabs = `<div class="seg" role="group" aria-label="Admin sections"><button data-adm-tab="pending" class="${a.sub==="pending"?"on":""}" aria-pressed="${a.sub==="pending"}">Pending businesses${n ? " (" + n + ")" : ""}</button><button data-adm-tab="claims" class="${a.sub==="claims"?"on":""}" aria-pressed="${a.sub==="claims"}">Verifications${cl.length ? " (" + cl.length + ")" : ""}</button></div>`;
   const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}</div>` : "";
-  let body;
-  if(a.state==="loading" || a.list===null && a.state!=="error") body = `<p class="muted" role="status">Loading…</p>`;
-  else if(a.state==="error") body = `<div class="card"><p>The review list couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
-  else if(!n) body = `<div class="card"><p class="muted">Nothing is waiting for review.</p></div>`;
-  else body = a.list.map(r=>{
+  return head() + `<h2>Admin</h2>` + tabs + msg + (a.sub==="claims" ? adminClaimsHtml(nv, na) : adminBizHtml());
+}
+function adminBizHtml(){
+  const a = s.adm, n = a.list ? a.list.length : 0;
+  if(a.state==="loading" || a.list===null && a.state!=="error") return `<p class="muted" role="status">Loading…</p>`;
+  if(a.state==="error") return `<div class="card"><p>The review list couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
+  if(!n) return `<div class="card"><p class="muted">Nothing is waiting for review.</p></div>`;
+  return a.list.map(r=>{
     const busy = a.busy===r.id, conf = a.confirm===r.id;
     return `<div class="card"><h3>${esc(r.name)}</h3>
       <p class="muted">${esc(catLabel(r.category))}</p>
@@ -1636,15 +1643,49 @@ function adminView(){
       ${conf ? `<p><b>Decline ${esc(r.name)}?</b> It will be removed from this list and won’t go on the map.</p><div class="chips"><button class="cta" data-adm="decline-yes" data-id="${r.id}" ${busy?"disabled":""}>${busy ? "Declining…" : "Yes, decline"}</button><button data-adm="decline-no">Keep it</button></div>`
         : `<div class="chips"><button class="cta" data-adm="approve" data-id="${r.id}" ${busy?"disabled":""}>${busy ? "Approving…" : "Approve"}</button><button data-adm="decline" data-id="${r.id}" ${busy?"disabled":""}>Decline</button></div>`}
     </div>`; }).join("");
-  return head() + `<h2>Admin</h2>` + tabs + msg + body;
 }
+function adminClaimsHtml(nv, na){
+  const a = s.adm;
+  const sub = `<div class="seg" role="group" aria-label="Verification type"><button data-adm-vtab="venue" class="${a.vsub==="venue"?"on":""}" aria-pressed="${a.vsub==="venue"}">Locations${nv ? " (" + nv + ")" : ""}</button><button data-adm-vtab="act" class="${a.vsub==="act"?"on":""}" aria-pressed="${a.vsub==="act"}">Acts${na ? " (" + na + ")" : ""}</button></div>`;
+  if(a.cstate==="loading" || a.claims===null && a.cstate!=="error") return sub + `<p class="muted" role="status">Loading…</p>`;
+  if(a.cstate==="error") return sub + `<div class="card"><p>The verification list couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
+  const list = a.claims.filter(c=>c.kind===a.vsub);
+  const intro = `<p class="muted">Approving makes this person the verified ${a.vsub==="venue" ? "owner, with the owner tools for that business" : "act, able to manage that act profile"}. Check with the ${a.vsub==="venue" ? "business, using the phone number or website it publishes," : "act"} before approving.</p>`;
+  if(!list.length) return sub + `<div class="card"><p class="muted">No ${a.vsub==="venue" ? "location" : "act"} verifications are waiting.</p></div>`;
+  return sub + intro + list.map(c=>{
+    const busy = a.busy===c.id, conf = a.confirm && a.confirm.id===c.id ? a.confirm.what : "";
+    const open = c.kind==="venue" ? (bars[c.target_id] ? `<button class="lnk" data-bar="${c.target_id}">Open the profile</button>` : "") : (acts.some(x=>x.id===c.target_id) ? `<button class="lnk" data-act="${c.target_id}">Open the profile</button>` : "");
+    return `<div class="card"><h3>${esc(c.target_name)}</h3>
+      ${c.target_area ? `<p class="muted">${esc(c.target_area)}</p>` : ""}
+      ${c.target_phone ? `<p>Published phone: <a href="tel:${esc(c.target_phone)}">${esc(c.target_phone)}</a></p>` : ""}
+      ${c.target_website ? `<p>Website: <a href="${esc(c.target_website)}" target="_blank" rel="noopener">${esc(c.target_website)}</a></p>` : ""}
+      <p>Claimed by <b>${esc(c.claimant_name)}</b>${c.claimant_email ? ` · <a href="mailto:${esc(c.claimant_email)}">${esc(c.claimant_email)}</a>` : ""}</p>
+      <p class="muted">Sent on ${new Date(c.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}. ${open}</p>
+      ${c.already_owned ? `<p class="tag">This profile already has a verified ${c.kind==="venue" ? "owner" : "account"}.</p>` : ""}
+      ${conf ? `<p><b>${conf==="approve" ? `Approve ${esc(c.claimant_name)} for ${esc(c.target_name)}?` : `Decline this claim?`}</b> ${conf==="approve" ? "They’ll be told they’re verified." : "They’ll be told it wasn’t approved."}</p><div class="chips"><button class="cta" data-adm="claim-${conf}-yes" data-id="${c.id}" ${busy?"disabled":""}>${busy ? "Saving…" : conf==="approve" ? "Yes, approve" : "Yes, decline"}</button><button data-adm="claim-no">Go back</button></div>`
+        : `<div class="chips"><button class="cta" data-adm="claim-approve" data-id="${c.id}" ${busy?"disabled":""}>Approve</button><button data-adm="claim-decline" data-id="${c.id}" ${busy?"disabled":""}>Decline</button></div>`}
+    </div>`; }).join("");
+}
+const CLAIMADMERR = {claimed_by_other:"Someone else is already verified for this profile.", unknown_profile:"That profile no longer exists."};
 const ADMERR = {not_admin:"Your account isn’t an admin.", not_pending:"That business was already dealt with."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-adm]"); if(!b || !s.acct || !s.acct.admin) return;
   const a = s.adm, v = b.dataset.adm, id = b.dataset.id, r = a.list && a.list.find(x=>x.id===id);
   if(v==="reload"){ loadAdminQueue(); render(true); return; }
   if(v==="decline"){ a.confirm = id; a.msg = null; render(true); return; }
-  if(v==="decline-no"){ a.confirm = null; render(true); return; }
+  if(v==="decline-no" || v==="claim-no"){ a.confirm = null; render(true); return; }
+  if(v==="claim-approve" || v==="claim-decline"){ a.confirm = {id, what: v.slice(6)}; a.msg = null; render(true); return; }
+  if(v==="claim-approve-yes" || v==="claim-decline-yes"){
+    const c = a.claims && a.claims.find(x=>x.id===id); if(!c || a.busy) return;
+    a.busy = id; render(true);
+    const ok = v==="claim-approve-yes", res = await sb.rpc(ok ? "admin_approve_claim" : "admin_decline_claim", {p_id:id});
+    a.busy = null; a.confirm = null;
+    if(res.error){ a.msg = {text: CLAIMADMERR[(res.error.message || "").trim()] || ADMERR[(res.error.message || "").trim()] || "That didn’t work. Please try again."}; await loadAdminQueue(); render(true); return; }
+    if(ok){ a.claims = a.claims.filter(x=>!(x.kind===c.kind && x.target_id===c.target_id)); const {data:row} = await sb.from(c.kind==="venue" ? "venues" : "acts").select("claimed_by").eq("id", c.target_id).maybeSingle(); if(row){ if(c.kind==="venue"){ if(bars[c.target_id]) bars[c.target_id].claimedBy = row.claimed_by; } else ACT_CLAIMED[c.target_id] = row.claimed_by; } await loadClaims(); }
+    else a.claims = a.claims.filter(x=>x.id!==id);
+    a.msg = {text: ok ? `${esc(c.claimant_name)} is now verified for ${esc(c.target_name)}, and has been told.` : `The claim for ${esc(c.target_name)} was declined, and ${esc(c.claimant_name)} has been told.`};
+    render(true); return;
+  }
   if(!r || a.busy) return;
   a.busy = id; render(true);
   const res = v==="approve" ? await sb.rpc("admin_approve_submission", {p_id:id}) : await sb.rpc("admin_decline_submission", {p_id:id});
@@ -1658,7 +1699,11 @@ app.addEventListener("click", async e=>{
   } else a.msg = {text:`${esc(r.name)} was declined and removed from the list.`};
   render(true);
 });
-app.addEventListener("click", e=>{ const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); } });
+app.addEventListener("click", e=>{
+  const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); return; }
+  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; render(true); return; }
+  const vt = e.target.closest("[data-adm-vtab]"); if(vt){ s.adm.vsub = vt.dataset.admVtab; s.adm.msg = null; s.adm.confirm = null; render(true); }
+});
 render();
 loadData().then(loadReviews);
 
