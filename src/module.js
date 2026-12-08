@@ -328,7 +328,7 @@ app.addEventListener("input", e=>{
   else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
 });
 /* ===== Venue list, thumbnails, tabs ===== */
-function head(){ return `<div><h1>Paphos Nights</h1><p class="muted">Real listings from the bars’ own sites. Ratings switch on once the app has reviews.</p></div>
+function head(){ return `<div><h1>Cyprus Nights</h1><p class="muted">Real listings from the bars’ own sites. Ratings switch on once the app has reviews.</p></div>
   <div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button></div>`; }
 const vCard = (k,extra) => `<button class="card" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
@@ -837,7 +837,7 @@ function loginView(){
   const back = `<button class="back" data-back>← Back</button>`;
   if(!s.lp) return `${back}<h1 style="font-size:26px">Sign in</h1><p class="muted">Test sign-in. No real Google, Facebook or X account is used. Each button signs you in as a different made-up person, so you can see how the app looks for different accounts.</p>${Object.keys(PROV).map(p=>`<button class="card" data-acct="prov" data-v="${p}" style="min-height:56px"><b>Continue with ${PROV[p].label}</b><br><span class="muted">Test account: ${PROV[p].acct.name}</span></button>`).join("")}`;
   const P = PROV[s.lp], a = P.acct;
-  return `${back}<div class="card"><p class="tag">Fake ${P.label} sign-in screen (test)</p><h2>Choose an account to continue to Paphos Nights</h2><p class="muted">In the real app, ${P.label} shows its own screen here. We only receive your name and a unique ID.</p><button class="card" data-acct="go" data-v="${a.id}" style="display:flex;gap:12px;align-items:center;text-align:left">${thumbSpan(a.name,44)}<span><b>${a.name}</b><br><span class="muted">${a.sub}</span></span></button><button data-acct="cancel">Cancel</button></div>`;
+  return `${back}<div class="card"><p class="tag">Fake ${P.label} sign-in screen (test)</p><h2>Choose an account to continue to Cyprus Nights</h2><p class="muted">In the real app, ${P.label} shows its own screen here. We only receive your name and a unique ID.</p><button class="card" data-acct="go" data-v="${a.id}" style="display:flex;gap:12px;align-items:center;text-align:left">${thumbSpan(a.name,44)}<span><b>${a.name}</b><br><span class="muted">${a.sub}</span></span></button><button data-acct="cancel">Cancel</button></div>`;
 }
 function acctView(){
   const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;

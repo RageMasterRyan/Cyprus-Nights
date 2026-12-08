@@ -1,4 +1,4 @@
-# Cyprus Nights (Paphos Nights)
+# Cyprus Nights
 
 A nightlife app for Cyprus: bars and entertainers, their schedules, verified-visit reviews, a map and a heat map. Started in Paphos; the database already holds 106 venues across all five districts.
 
