@@ -116,7 +116,7 @@ async function refreshAct(id){
   delete PICS[acts[i].name]; acts[i] = actEntry(a);
 }
 // Who posted a show, shown after its time
-const SRC_LABEL = {owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
+const SRC_LABEL = {admin:"posted by Cyprus Nights", owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
 const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,series_id,descr,pic_url";
 function setEvents(rows){
   events.length = 0;
@@ -697,8 +697,12 @@ const bioCard = b => (b.bio || b.phoneShown) ? `<div class="card"><h3>About</h3>
 const actBio = a => a.bio ? `<div class="card"><h3>About</h3><p>${a.bio.replace(/\n/g,"<br>")}</p></div>` : "";
 // Shown instead of the claim box on profiles someone else has claimed and been verified for
 const verifiedBadge = title => `<p class="verified" title="${title}"><span aria-hidden="true">✓</span> <b>Verified</b><span class="sr-only">. ${title}.</span></p>`;
+// Admins get the owner tools on every profile, marked as admin access (they still aren't the owner for reviews or comments)
+const isAdm = () => !!(s.acct && s.acct.admin);
+const ADMNOTE = `<p class="muted">You’re using these tools as an admin. Shows you post are marked “posted by Cyprus Nights”.</p>`;
 function ownerCard(k){
-  const st = s.owner[k];
+  const adm = isAdm() && s.owner[k]!=="verified", st = adm ? "verified" : s.owner[k];
+  const badge = adm && claimedByOther("b",k) ? verifiedBadge("This business is claimed and verified by its owner") : "";
   if(st!=="verified" && claimedByOther("b",k)) return verifiedBadge("This business is claimed and verified by its owner");
   if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>`}</div>`;
   const key = "b:"+k, o = otState(key), f = s.of;
@@ -706,16 +710,17 @@ function ownerCard(k){
   const tabs = [["req","Requests"+(reqs.length ? " ("+reqs.length+")" : "")],["add","Add a show"],["shows","Shows"],["edit","Edit profile"]];
   let body = "";
   if(o.tab==="req") body = `<p class="muted">Only you can see these. A show goes on the public schedule once you confirm it.</p>${reqRows(reqs,"actName",["req"],["req"])}<h3 style="margin-top:16px">Requests you sent to acts</h3><p class="muted">Acts that have claimed their profile must confirm a show before it goes public. Unclaimed acts are added straight away, so they don’t appear here.</p>${sent.length ? sent.map(r=>`<div class="row"><span><b>${esc(r.actName)}</b> · ${whenText(r)} · ${r.time}<br>${r.title}<br><span class="muted">${{pending:"Waiting for the act to confirm", confirmed:"Confirmed, now public", declined:"Declined by the act", cancelled:"Cancelled"}[r.status]}</span></span></div>`).join("") : `<p class="muted">None sent.</p>`}`;
-  else if(o.tab==="add") body = `<p class="muted">Shows you add are marked as posted by the owner. A weekly slot replaces automatic listings for that day.</p>${whenFields(f,"own")}${titleField("of-title","of",f.title,"e.g. Quiz night","This becomes the published event title, exactly as you type it. Keep it short and clear.")}
+  else if(o.tab==="add") body = `<p class="muted">${adm ? "" : "Shows you add are marked as posted by the owner. "}A weekly slot replaces automatic listings for that day.</p>${whenFields(f,"own")}${titleField("of-title","of",f.title,"e.g. Quiz night","This becomes the published event title, exactly as you type it. Keep it short and clear.")}
   <label class="fl" for="of-sel">Performer (optional)</label><select id="of-sel" data-of="perfSel">${actOpts(f.perfSel)}</select>
   ${f.perfSel==="__new" ? `<label class="fl" for="of-perf">New act’s name</label><input type="text" id="of-perf" data-of="perf" value="${esc(f.perf)}" placeholder="Name of the act" maxlength="60">` : ""}
   ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-own="add" style="margin-top:12px" ${s.tbusy ? "disabled" : ""}>${s.tbusy ? "Saving…" : "Publish to the schedule"}</button>`;
   else if(o.tab==="shows"){ const list = series(e=>e.bar===k); body = `<p class="muted">Every upcoming show at your bar, whatever its source. Cancelling overrides other sources.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}${sr.acts.length ? `<br><span class="muted">With ${esc(actNames(sr.acts))}</span>` : ""}</span>${cxHtml(sr, sr.acts.length ? esc(actNames(sr.acts))+" will be notified." : "")}</div>`).join("") : `<p class="muted">No upcoming shows.</p>`); }
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"bar",k); body = editForm(key,"bar"); }
-  return toolsShell(key, "ownercard", "Owner tools", reqs.length || "", tabs, body, 'data-own="leave"');
+  return badge + toolsShell(key, "ownercard", adm ? "Owner tools (admin)" : "Owner tools", reqs.length || "", tabs, (adm ? ADMNOTE : "") + body, 'data-own="leave"');
 }
 function actOwnerCard(id){
-  const st = s.aown[id], a = acts.find(x=>x.id===id);
+  const adm = isAdm() && s.aown[id]!=="verified", st = adm ? "verified" : s.aown[id], a = acts.find(x=>x.id===id);
+  const badge = adm && claimedByOther("a",id) ? verifiedBadge("This act profile is claimed and verified by the act") : "";
   if(st!=="verified" && claimedByOther("a",id)) return verifiedBadge("This act profile is claimed and verified by the act");
   if(st!=="verified") return `<div class="card"><h3>Are you this act?</h3><p class="muted">Verified acts can send shows to the bars they play. The bar owner confirms each one before it appears publicly.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-aown="claim">${s.acct ? "Claim this act profile" : "Sign in to claim this act profile"}</button>`}</div>`;
   const key = "a:"+id, o = otState(key), f = s.af;
@@ -732,7 +737,7 @@ function actOwnerCard(id){
   ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-aown="add" style="margin-top:12px" ${s.tbusy ? "disabled" : ""}>${s.tbusy ? "Sending…" : "Send to the bar"}</button>`;
   else if(o.tab==="shows"){ const list = series(e=>actsOf(e).includes(id)); body = `<p class="muted">Public shows you’re booked on. Cancelling removes it for you and the bar, and tells the bar.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}<br><span class="muted">${bars[sr.bar].name}</span></span>${cxHtml(sr, bars[sr.bar].name+" will be notified.")}</div>`).join("") : `<p class="muted">No public shows yet.</p>`); }
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"act",id); body = editForm(key,"act"); }
-  return toolsShell(key, "actowner", "Act tools", inc.length || "", tabs, body, 'data-aown="leave"');
+  return badge + toolsShell(key, "actowner", adm ? "Act tools (admin)" : "Act tools", inc.length || "", tabs, (adm ? ADMNOTE : "") + body, 'data-aown="leave"');
 }
 const validWhen = f => { if(f.start==="") return "Please choose a start time."; if(f.end!=="" && f.end!=="late" && +f.end<=+f.start) return "The end time must be after the start time."; return f.kind==="once" && (!f.date || f.date<TODAY || f.date>idxDate(MAXI)) ? "Please pick a date from today onwards." : ""; };
 const setHrs = (d, fld, v) => { const r = s.ed.hrs[d]; r[fld] = fld==="m" ? v : +v; };
@@ -945,11 +950,11 @@ function showView(key){
   if(!can.some(c=>c.v===sd.as)) sd.as = can[0] ? can[0].v : "";
   const banner = evPic(e) ? `<div class="banner" style="background:url(${evPic(e)}) center/cover" role="img" aria-label="Picture for ${esc(unesc(e.title))}"></div>` : `<div class="banner" style="background:hsl(${hashOf(e.title)%360} 35% 22%)"><span class="muted">No picture yet</span></div>`;
   const notes = !cms ? `<p class="muted">Loading comments…</p>` : cms.length ? cms.map(n=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:4px"><span><b>${esc(n.author_name)}</b> <span class="tag">${n.as_kind==="venue" ? "Venue owner" : "Performer"}</span> <span class="muted">${cmWhen(n.created_at)}</span></span><span>${esc(n.body).replace(/\n/g,"<br>")}</span>${s.acct && n.user_id===s.acct.id ? `<button data-shw="del" data-v="${n.id}">Delete my comment</button>` : ""}</div>`).join("") : `<p class="muted">No comments yet.</p>`;
-  const manage = can.length ? `<div class="card"><h3>Manage this show</h3>
+  const manage = can.length || isAdm() ? `<div class="card"><h3>Manage this show</h3>${!can.length ? ADMNOTE : ""}
     <label class="fl">Picture</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="file" accept="image/*" data-shpic aria-label="Choose a picture for this show">${e.pic ? `<button data-shw="rmpic">Remove picture</button>` : ""}</div><p class="muted">The picture is saved straight away and shown publicly for this date. Without one, the performer’s banner or profile picture is used, or else the bar’s.</p>
     <label class="fl" for="sh-desc">About this show</label><textarea id="sh-desc" data-shd="desc" rows="4" maxlength="600" placeholder="What can people expect?">${esc(sd.desc)}</textarea><button class="cta" data-shw="savedesc" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Save</button>
-    <label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
-    <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Post comment</button></div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
+    ${can.length ? `<label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
+    <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Post comment</button>` : sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}</div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
   return `${back}${banner}<p class="tag" style="margin-top:12px">${st}</p><h1 style="font-size:26px">${e.title}</h1>
   <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}</div>
   <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}`;
