@@ -59,7 +59,19 @@ const TIERN = {S:"Own website scanned", 1:"Headline venue, unverified", 2:"Activ
 // Pictures are only shown from this project's public "pics" folder
 const PIC_BASE = "https://wisabofypanacfgxlcmf.supabase.co/storage/v1/object/public/pics/";
 const picOk = u => typeof u==="string" && u.startsWith(PIC_BASE) && !/[()'"\s\\]/.test(u);
-const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,seed,claimed_by";
+// ----- profile links (website and social media) -----
+const LINK_RE = /^https:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/[^\s<>"']*)?$/;
+const cleanLinks = l => (Array.isArray(l) ? l : []).map(u=>typeof u==="string" ? u.trim().replace(/^http:\/\//i, "https://") : "").filter(u=>LINK_RE.test(u) && u.length<=300);
+// What people type: add https:// when it's missing
+const normLink = u => { u = u.trim(); if(!u) return ""; if(/^http:\/\//i.test(u)) u = "https://" + u.slice(7); else if(!/^https:\/\//i.test(u)) u = "https://" + u.replace(/^\/+/, ""); return u; };
+const LINK_SITES = [[/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "Facebook"], [/(^|\.)instagram\.com$/, "Instagram"], [/(^|\.)tiktok\.com$/, "TikTok"], [/(^|\.)(youtube\.com|youtu\.be)$/, "YouTube"],
+  [/(^|\.)(x\.com|twitter\.com)$/, "X (Twitter)"], [/(^|\.)spotify\.com$/, "Spotify"], [/(^|\.)soundcloud\.com$/, "SoundCloud"], [/(^|\.)(wa\.me|whatsapp\.com)$/, "WhatsApp"],
+  [/(^|\.)linktr\.ee$/, "Linktree"], [/(^|\.)bandcamp\.com$/, "Bandcamp"], [/^music\.apple\.com$/, "Apple Music"], [/(^|\.)tripadvisor\.[a-z.]+$/, "Tripadvisor"],
+  [/(^|\.)threads\.(net|com)$/, "Threads"], [/(^|\.)mixcloud\.com$/, "Mixcloud"], [/^(maps\.app\.goo\.gl|maps\.google\.[a-z.]+)$/, "Google Maps"], [/(^|\.)(t\.me|telegram\.me)$/, "Telegram"]];
+// A link's label: the site's name for well-known sites, otherwise just the main address (e.g. themeetingbar.com)
+const linkLabel = u => { let h = ""; try{ h = new URL(u).hostname.toLowerCase(); }catch(err){ return "Website"; } const m = LINK_SITES.find(x=>x[0].test(h)); return m ? m[1] : h.replace(/^www\./, ""); };
+const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3><div class="chips links">${list.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(u))}<span class="sr-only"> (opens in a new tab)</span></a>`).join("")}</div></div>` : "";
+const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by";
 // Text from the database is escaped once here, so the screens can show it as it is.
 // A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
 function venueEntry(v){
@@ -68,7 +80,7 @@ function venueEntry(v){
     level: v.level || (lines.length ? "Opening hours published" : "Opening hours not published"),
     source: esc(v.source || "Public listing"),
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
-    bio: claimed ? bio : "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "",
+    bio: claimed ? bio : "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website]),
     about: claimed ? "" : bio || (v.seed ? "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet." : "")};
 }
 // Turn a venues row into the app's bar entry (used at start-up and when someone adds a business)
@@ -92,10 +104,10 @@ let DATA = "loading"; // loading, ready or error
 const ACT_CLAIMED = {};
 // Map labels: drop trailing descriptions such as "Live Music & Sports Bar" so pins stay readable
 const shortName = n => { const m = n.match(/^(.{3,}?)\s+(Live Music|Sports Bar|Irish Bar|Bar &|Bar and|Lounge)(?=\s|$)/), x = m ? m[1] : n; return x.length>22 ? x.slice(0,21)+"…" : x; }; // drawn on the map canvas, so not escaped
-const ACT_COLS = "id,name,descr,bio,slot,home_venue,pic_url,banner_url,claimed_by";
+const ACT_COLS = "id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by";
 function actEntry(a){
   if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by; else delete ACT_CLAIMED[a.id];
-  const x = {id:a.id, name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : ""};
+  const x = {id:a.id, name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : "", links:cleanLinks(a.links)};
   if(x.pic) PICS[x.name] = x.pic;
   return x;
 }
@@ -635,6 +647,9 @@ function editForm(key, kind){
     h += `<label class="fl" for="ed-hon">Opening hours</label><select id="ed-hon" data-ed="hon"><option value="0" ${e.hon==="0"?"selected":""}>Don’t publish opening hours</option><option value="1" ${e.hon==="1"?"selected":""}>Publish opening hours</option></select>`;
     if(e.hon==="1") h += DORDER.map(d=>{ const r = e.hrs[d]; return `<div style="display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:center;margin-top:8px"><b>${DS[d]}</b><select data-edh="${d}:m" aria-label="${DS[d]} open or closed"><option value="open" ${r.m==="open"?"selected":""}>Open</option><option value="closed" ${r.m==="closed"?"selected":""}>Closed</option></select>${r.m==="open" ? `<span class="muted">From</span><select data-edh="${d}:o" aria-label="${DS[d]} opens">${gridOpts(0,1425,String(r.o))}</select><span class="muted">Until</span><select data-edh="${d}:c" aria-label="${DS[d]} closes">${gridOpts(15,1800,String(r.c))}</select>` : ""}</div>`; }).join("") + `<div class="chips" style="margin-top:8px"><button data-ed="hrsall">Copy Monday to every day</button></div>`;
   }
+  h += `<label class="fl" id="ed-links-lab">Links to your website and social media</label><p class="muted">Paste the address of each page, for example your Facebook or Instagram page. People see the site’s name, like “Facebook”, not the full address.</p>
+  ${e.links.map((u,i)=>`<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="url" data-edl="${i}" value="${esc(u)}" maxlength="300" placeholder="https://facebook.com/…" aria-label="Link ${i+1}" style="flex:1;min-width:0"><button data-ed="rmlink" data-v="${i}" aria-label="Remove link ${i+1}">Remove</button></div><p class="muted" id="edl-lab-${i}" aria-live="polite">${u.trim() ? "Shown as: " + esc(linkLabel(normLink(u))) : ""}</p>`).join("")}
+  ${e.links.length<10 ? `<button data-ed="addlink" style="margin-top:4px">Add a link</button>` : ""}`;
   h += `${e.err ? `<p role="alert" style="color:var(--accent)">${e.err}</p>` : ""}<div class="chips" style="margin-top:12px"><button class="cta" data-ed="save" ${e.busy ? "disabled" : ""}>${e.busy ? "Saving…" : "Save changes"}</button><button data-ed="discard">Discard changes</button></div></div>`;
   return h;
 }
@@ -642,10 +657,10 @@ function startEdit(key, kind, id){
   if(kind==="bar"){
     const b = bars[id], arr = HRS[id], hrs = {};
     DORDER.forEach(d=>{ const x = arr ? arr[d] : null; hrs[d] = x ? {m:"open", o:x[0], c:x[1]} : {m: arr ? "closed" : "open", o:1080, c:1500}; });
-    s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), book:unesc(b.book||""), hon:arr ? "1" : "0", hrs, pic:b.pic||"", banner:b.banner||"", err:""};
+    s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), book:unesc(b.book||""), hon:arr ? "1" : "0", hrs, pic:b.pic||"", banner:b.banner||"", links:b.links.length ? b.links.slice() : [""], err:""};
   } else {
     const a = acts.find(x=>x.id===id);
-    s.ed = {key, kind, name:unesc(a.name), desc:unesc(a.act), bio:unesc(a.bio||""), pic:a.pic||"", banner:a.banner||"", err:""};
+    s.ed = {key, kind, name:unesc(a.name), desc:unesc(a.act), bio:unesc(a.bio||""), pic:a.pic||"", banner:a.banner||"", links:a.links.length ? a.links.slice() : [""], err:""};
   }
 }
 async function saveEdit(){
@@ -654,6 +669,8 @@ async function saveEdit(){
   let arr = null;
   if(e.kind==="bar" && e.hon==="1"){ arr = [null,null,null,null,null,null,null]; for(const d of DORDER){ const r = e.hrs[d]; if(r.m==="open"){ if(+r.c<=+r.o){ e.err = DS[d]+": closing time must be after opening time."; render(true); return; } arr[d] = [+r.o, +r.c]; } } }
   if(e.kind==="bar" && e.book.trim() && !/^https:\/\//.test(e.book.trim())){ e.err = TOOLERR.bad_link; render(true); return; }
+  const links = e.links.map(normLink).filter(Boolean), badLink = e.links.find(u=>{ const x = normLink(u); return x && (!LINK_RE.test(x) || x.length>300); });
+  if(badLink){ e.err = `“${esc(badLink.trim())}” doesn’t look like a web address. Please check it, or remove it.`; render(true); return; }
   e.busy = true; e.err = ""; render(true);
   let pic = e.pic;
   if(pic && pic.startsWith("data:")){
@@ -668,8 +685,9 @@ async function saveEdit(){
   const {error} = e.kind==="bar"
     ? await rpc("save_venue_profile", {p_id:id, p_name:name, p_area:e.area.trim(), p_phone:e.phone.trim(), p_bio:e.bio.trim(), p_publish_hours:!!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null, p_booking_url:e.book.trim(), p_pic_url:pic || null, p_banner_url:banner || ""})
     : await rpc("save_act_profile", {p_id:id, p_name:name, p_descr:e.desc.trim(), p_bio:e.bio.trim(), p_pic_url:pic || null, p_banner_url:banner || ""});
+  const lr = error ? null : await rpc("save_profile_links", {p_kind:e.kind==="bar" ? "venue" : "act", p_id:id, p_links:links});
   e.busy = false;
-  if(error){ e.err = toolErr(error); render(true); return; }
+  if(error || lr.error){ e.err = toolErr(error || lr.error); render(true); return; }
   if(e.kind==="bar") await refreshVenue(id); else { await refreshAct(id); await loadReqs(); }
   if(s.ed===e) s.ed = null;
   toolNote("Profile saved", "Your changes are saved and live on the public profile.");
@@ -721,6 +739,7 @@ app.addEventListener("input", e=>{
   if("of" in t.dataset){ s.of[t.dataset.of] = t.value; if(t.dataset.of==="perfSel") render(true); else updPrev(); }
   else if("af" in t.dataset){ s.af[t.dataset.af] = t.value; if(t.dataset.af==="dist"){ s.af.bar = ""; s.af.err = ""; } if(t.dataset.af==="bar" || t.dataset.af==="dist") render(true); else updPrev(); }
   else if("ed" in t.dataset && s.ed && t.tagName!=="BUTTON"){ s.ed[t.dataset.ed] = t.value; if(t.dataset.ed==="hon") render(true); }
+  else if("edl" in t.dataset && s.ed){ const i = +t.dataset.edl; s.ed.links[i] = t.value; const l = document.getElementById("edl-lab-"+i); if(l) l.textContent = t.value.trim() ? "Shown as: " + linkLabel(normLink(t.value)) : ""; }
   else if("edh" in t.dataset && s.ed){ const [d,f] = t.dataset.edh.split(":"); setHrs(d,f,t.value); if(f==="m") render(true); }
 });
 app.addEventListener("change", e=>{
@@ -810,6 +829,8 @@ app.addEventListener("click", e=>{
   if(tb){ o.tab = tb.dataset.otab; if(o.tab!=="edit") s.ed = null; render(true); return; }
   const v = ed.dataset.ed;
   if(v==="save"){ saveEdit(); return; } else if(v==="discard") s.ed = null; else if(v==="rmpic" && s.ed) s.ed.pic = ""; else if(v==="rmbanner" && s.ed) s.ed.banner = "";
+  else if(v==="addlink" && s.ed && s.ed.links.length<10){ s.ed.links.push(""); render(true); const ins = document.querySelectorAll("[data-edl]"); if(ins.length) ins[ins.length-1].focus(); return; }
+  else if(v==="rmlink" && s.ed){ s.ed.links.splice(+ed.dataset.v, 1); if(!s.ed.links.length) s.ed.links.push(""); }
   else if(v==="hrsall" && s.ed){ const m = s.ed.hrs[1]; DORDER.forEach(d=>{ s.ed.hrs[d] = Object.assign({}, m); }); }
   render(true);
 });
@@ -835,6 +856,7 @@ function barView(k){
   ${ciCard(k)}
   ${ownerCard(k)}
   ${bioCard(b)}
+  ${linksCard(b.links)}
   <div class="seg"><button data-ptab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-ptab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) + book : profileRatings(k)}
   <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>`;
@@ -845,6 +867,7 @@ function actView(id){
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${actOwnerCard(id)}
   ${actBio(a)}
+  ${linksCard(a.links)}
   ${b ? `<div class="card"><h3>Plays at</h3><button class="card${bgCls(b.banner)}" data-bar="${a.bar}" style="${bgCss(b.banner).slice(1)}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>` : ""}
   <div class="seg"><button data-atab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-atab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + `<div class="card"><h3>Schedule</h3>${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}</div>`}`;
