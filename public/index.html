@@ -495,7 +495,10 @@ Object.assign(NOTES, {
   claimErr: ["Your claim wasn’t saved", "Something went wrong while saving your claim. Please check your connection and try again."],
   venuesErr: ["Bars and shows didn’t load", "We couldn’t reach the database, so bars, acts and shows can’t be shown right now. Please check your connection and reload the page."],
   signinErr: ["Sign-in didn’t work", "Something went wrong while connecting to Google. Please check your internet connection and try again."],
-  loc: ["Location services aren’t implemented yet", "In the real app, this button will use your device’s location to place you on the map. For now, drag the blue marker to wherever you will be. Nothing about your location is stored."],
+  locMapDenied: ["We couldn’t get your location", "Please allow location for this site in your browser settings and try again. You can also drag the blue marker to where you’ll be. Your location only moves the marker on this page and isn’t stored or sent anywhere."],
+  locMapFail: ["We couldn’t get your location", "Your device didn’t give a position in time. Please try again, or drag the blue marker to where you’ll be."],
+  locMapNone: ["Location isn’t available", "This browser can’t share your location. You can drag the blue marker to where you’ll be instead."],
+  locOutside: ["You seem to be outside Cyprus", "The map only covers Cyprus, so the blue marker stays where it was. You can drag it to where you’ll be."],
   media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
   cloud: ["Cloud storage not yet implemented", "Cloud storage system not yet implemented. Photo and video uploads will work once it is."],
   reviewed: ["Review added", "Thanks! Your review is saved. It’s at the top of the reviews, and the rating has been updated."]
@@ -673,6 +676,25 @@ function updateHeat(){
   if(tl) tl.textContent = hhmm(s.htime);
   redraw();
 }
+// "Use my location": move the blue marker to the device's position and centre the map on it.
+// The position only moves the marker on this page; it isn't stored or sent anywhere.
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-locate]"); if(!b) return;
+  if(!navigator.geolocation){ s.note = "locMapNone"; render(true); return; }
+  b.disabled = true; b.textContent = "Finding you…";
+  navigator.geolocation.getCurrentPosition(p=>{
+    const lat = p.coords.latitude, lng = p.coords.longitude;
+    if(lat<34.4 || lat>35.8 || lng<32.1 || lng>34.7){ s.note = "locOutside"; render(true); return; }
+    s.user = {lat, lng};
+    // Fit the view around you and the three nearest bars on the map
+    const cv = document.getElementById("mapcv"), near = vis().filter(k=>BPOS[k]).sort((x,y)=>kmTo(x)-kmTo(y)).slice(0,3);
+    const xs = [wX(lng)].concat(near.map(k=>wX(BPOS[k][0]))), ys = [wY(lat)].concat(near.map(k=>wY(BPOS[k][1])));
+    const x0 = Math.min(...xs)-300, x1 = Math.max(...xs)+300, y0 = Math.min(...ys)-300, y1 = Math.max(...ys)+300;
+    const W = cv ? cv._w : 360, H = cv ? cv._h : 500;
+    s.mv = {cx:wX(lng), cy:wY(lat), sc:Math.max(scMin(W), Math.min(1, W/2/Math.max(wX(lng)-x0, x1-wX(lng)), H/2/Math.max(wY(lat)-y0, y1-wY(lat))))};
+    render(true);
+  }, err=>{ s.note = err.code===1 ? "locMapDenied" : "locMapFail"; render(true); }, {enableHighAccuracy:true, timeout:15000, maximumAge:60000});
+});
 function mapListHtml(){
   const rk = ranks();
   const keys = vis().slice().sort(s.msort==="rank" ? (a,b)=>(rk.pos[a]||99)-(rk.pos[b]||99) || kmTo(a)-kmTo(b) : (a,b)=>kmTo(a)-kmTo(b));
@@ -684,10 +706,10 @@ function mapView(){
   const sub = heat ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}">Shows</button><button data-hmode="bars" class="${hb?"on":""}">Bars</button></div>` : "";
   const hc = heat ? `<div class="card"><h3 id="hdl">${fmtLong(d)}${hb ? ", "+hhmm(s.htime) : ""}</h3>${hb ? "" : `<p class="muted" id="hsum">${heatSummary(d)}</p>`}<label class="muted" for="hd">Date</label><input type="range" id="hd" data-hd min="0" max="${MAXI}" step="1" value="${s.hidx}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hstep="-1">Previous day</button><button data-hstep="1">Next day</button></div>${hb ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hnow>Right now</button></div><p class="muted">Light on: open. Light off: closed. Purple question mark: opening hours not published, so no light.</p>` : ""}</div>` : "";
   const area = heat ? "" : `${s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : ""}<p class="muted">Each pin shows the bar’s average rating from verified visits. A green <b>?</b> means the bar doesn’t have any verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}</p>`;
-  const ctl = `<div class="chips"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="bars">Fit the bars</button><button data-zoom="cyprus">All of Cyprus</button><button data-note="loc">Use my location</button></div>`;
+  const ctl = `<div class="chips"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="bars">Fit the bars</button><button data-zoom="cyprus">All of Cyprus</button><button data-locate>Use my location</button></div>`;
   const sorts = heat ? "" : `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>`;
   const list = heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(d)}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
-  return head() + seg + distChips() + sub + hc + area + `<canvas id="mapcv" role="img" aria-label="Map of Cyprus with the bars marked" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>` + ctl + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open the bar. Drag the blue “You” marker to plan where you’ll be. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Pin positions are approximate. Not for navigation.</p>` + sorts + list;
+  return head() + seg + distChips() + sub + hc + area + `<canvas id="mapcv" role="img" aria-label="Map of Cyprus with the bars marked" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>` + ctl + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open the bar. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Pin positions are approximate. Not for navigation.</p>` + sorts + list;
 }
 app.addEventListener("click", e=>{
   const z = e.target.closest("[data-zoom]"), m = e.target.closest("[data-mmode]"), hm = e.target.closest("[data-hmode]"), st = e.target.closest("[data-hstep]"), ar = e.target.closest("[data-area]"), ms = e.target.closest("[data-msort]"), hn = e.target.closest("[data-hnow]"), cv = document.getElementById("mapcv");
