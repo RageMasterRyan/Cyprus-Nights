@@ -385,7 +385,7 @@ app.addEventListener("input", e=>{
 });
 /* ===== Venue list, thumbnails, tabs ===== */
 function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
-  <div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button></div>`; }
+  <div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button>${s.acct && s.acct.admin ? `<button data-go="admin" class="${s.tab==="admin"?"on":""}">Admin</button>` : ""}</div>`; }
 const vCard = (k,extra) => `<button class="card" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
   let keys = vis().slice();
@@ -966,8 +966,9 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
   setTimeout(() => { // run outside the auth callback, as the Supabase docs advise
     setAcct(acctFrom(u));
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
+    if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes()]).then(()=>render(true));
+    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag()]).then(()=>render(true));
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -1066,7 +1067,7 @@ app.addEventListener("click", e=>{
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:16px;flex-wrap:wrap"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a></p></footer>`;
 function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : mapView()) + SITEFOOT + rfHtml() + noteHtml() + ccHtml();
+  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + noteHtml() + ccHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
 }
@@ -1227,5 +1228,64 @@ app.addEventListener("click", async e=>{
   }
   render(true);
 });
+/* ===== Admin: only shown to accounts in the admins table (checked again by every admin function) ===== */
+s.adm = {sub:"pending", list:null, state:"idle", msg:null, confirm:null, busy:null};
+async function loadAdminFlag(){
+  if(!sb || !s.acct){ return; }
+  const {data} = await sb.rpc("is_admin");
+  s.acct.admin = data===true;
+  if(!s.acct.admin && s.tab==="admin") s.tab = "map";
+}
+async function loadAdminQueue(){
+  if(!sb || !s.acct || !s.acct.admin) return;
+  s.adm.state = "loading";
+  const {data, error} = await sb.rpc("admin_pending_submissions");
+  if(error){ s.adm.state = "error"; s.adm.list = null; } else { s.adm.state = "ready"; s.adm.list = data || []; }
+  if(s.tab==="admin" && !s.view) render(true);
+}
+const catLabel = c => { const [k, v] = String(c || "").split("="); return kindName(v) + (k==="pin" ? " · dropped pin" : k ? " · OpenStreetMap" : ""); };
+const osmLink = r => r.osm_ref ? `https://www.openstreetmap.org/${({N:"node",W:"way",R:"relation"})[r.osm_ref[0]]}/${r.osm_ref.slice(1)}` : `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=19/${r.lat}/${r.lng}`;
+function adminView(){
+  const a = s.adm, n = a.list ? a.list.length : 0;
+  const tabs = `<div class="seg"><button data-adm-tab="pending" class="on">Pending businesses${n ? " (" + n + ")" : ""}</button></div>`;
+  const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}</div>` : "";
+  let body;
+  if(a.state==="loading" || a.list===null && a.state!=="error") body = `<p class="muted" role="status">Loading…</p>`;
+  else if(a.state==="error") body = `<div class="card"><p>The review list couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
+  else if(!n) body = `<div class="card"><p class="muted">Nothing is waiting for review.</p></div>`;
+  else body = a.list.map(r=>{
+    const busy = a.busy===r.id, conf = a.confirm===r.id;
+    return `<div class="card"><h3>${esc(r.name)}</h3>
+      <p class="muted">${esc(catLabel(r.category))}</p>
+      <p>${esc(r.address || "No address")}${r.district ? " · " + esc(r.district) : ""}</p>
+      ${r.website ? `<p><a href="${esc(r.website)}" target="_blank" rel="noopener">${esc(r.website)}</a></p>` : ""}
+      ${r.hours_text ? `<p class="muted">Hours on OpenStreetMap: ${esc(r.hours_text)}</p>` : ""}
+      <p class="muted">Added by ${esc(r.submitted_by_name)} on ${new Date(r.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}. <a href="${osmLink(r)}" target="_blank" rel="noopener">See it on OpenStreetMap</a></p>
+      ${conf ? `<p><b>Decline ${esc(r.name)}?</b> It will be removed from this list and won’t go on the map.</p><div class="chips"><button class="cta" data-adm="decline-yes" data-id="${r.id}" ${busy?"disabled":""}>${busy ? "Declining…" : "Yes, decline"}</button><button data-adm="decline-no">Keep it</button></div>`
+        : `<div class="chips"><button class="cta" data-adm="approve" data-id="${r.id}" ${busy?"disabled":""}>${busy ? "Approving…" : "Approve"}</button><button data-adm="decline" data-id="${r.id}" ${busy?"disabled":""}>Decline</button></div>`}
+    </div>`; }).join("");
+  return head() + `<h2>Admin</h2>` + tabs + msg + body;
+}
+const ADMERR = {not_admin:"Your account isn’t an admin.", not_pending:"That business was already dealt with."};
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-adm]"); if(!b || !s.acct || !s.acct.admin) return;
+  const a = s.adm, v = b.dataset.adm, id = b.dataset.id, r = a.list && a.list.find(x=>x.id===id);
+  if(v==="reload"){ loadAdminQueue(); render(true); return; }
+  if(v==="decline"){ a.confirm = id; a.msg = null; render(true); return; }
+  if(v==="decline-no"){ a.confirm = null; render(true); return; }
+  if(!r || a.busy) return;
+  a.busy = id; render(true);
+  const res = v==="approve" ? await sb.rpc("admin_approve_submission", {p_id:id}) : await sb.rpc("admin_decline_submission", {p_id:id});
+  a.busy = null; a.confirm = null;
+  if(res.error){ a.msg = {text: ADMERR[(res.error.message || "").trim()] || "That didn’t work. Please try again."}; await loadAdminQueue(); render(true); return; }
+  a.list = a.list.filter(x=>x.id!==id);
+  if(v==="approve"){
+    const vid = res.data;
+    if(vid && !bars[vid]){ const {data:row} = await sb.from("venues").select(VENUE_COLS).eq("id", vid).maybeSingle(); if(row) addVenueRow(row); }
+    a.msg = {text:`${esc(r.name)} is now on the map. Whoever added it has been asked if it’s their business.`, bar:vid};
+  } else a.msg = {text:`${esc(r.name)} was declined and removed from the list.`};
+  render(true);
+});
+app.addEventListener("click", e=>{ const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); } });
 render();
 loadData().then(loadReviews);
