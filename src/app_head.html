@@ -31,6 +31,9 @@ button[disabled]{opacity:.55;cursor:default}
 .seg button{flex:1;border:0;padding:0 4px;font-size:14px}
 .on{background:var(--accent)!important;color:var(--on-accent)!important;font-weight:500}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
+.verified{display:inline-flex;align-items:center;gap:6px;color:#4ADE80;margin:4px 0 0;font-size:17px}.verified span[aria-hidden]{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#4ADE80;color:#0B0A10;font-weight:700;font-size:15px}
+details.fold>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer;border-radius:8px}details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}details.fold .chev{display:inline-block;transition:transform .15s;font-size:18px}details.fold:not([open]) .chev{transform:rotate(-90deg)}
 .links a{display:inline-flex;align-items:center;min-height:44px;border-radius:22px;border:1px solid var(--line);padding:0 16px;color:var(--text);text-decoration:none}.links a:hover{border-color:var(--accent)}
 .card{background:var(--card);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%;border:0;color:var(--text);font:inherit;border-radius:16px;cursor:pointer}
 div.card{cursor:default}
@@ -114,7 +117,7 @@ function barSched(k){
   const up = mine.filter(e=>e.date>=TODAY).slice(0,8), past = mine.filter(e=>e.date<TODAY).reverse().slice(0,8);
   const about = b.about ? `<div class="card"><h3>Schedule</h3><p>${b.about}</p><p class="muted">Bars that publish their lineup as text get a full listing here, and show up first when people sort by schedule.</p></div>` : "";
   const rows = l => l.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b><br>${showLink(e)}<br><span class="muted">${e.time}</span><span class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</span></span></div>`).join("");
-  return about + (up.length ? `<div class="card"><h3>Upcoming</h3>${rows(up)}</div>` : "") + (past.length ? `<div class="card"><h3>Past shows</h3><p class="muted">How it went: no reviews yet.</p>${rows(past)}</div>` : "");
+  return about + (up.length ? foldCard("b:"+k+":up", "Upcoming", true, rows(up)) : "") + (past.length ? foldCard("b:"+k+":past", "Past shows", false, `<p class="muted">How it went: no reviews yet.</p>${rows(past)}`) : "");
 }
 function showsHtml(id){
   const ev = events.filter(e=>actsOf(e).includes(id)).sort((x,y)=>x.date<y.date?-1:1);
