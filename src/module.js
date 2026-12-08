@@ -101,7 +101,7 @@ HRS.monara = Array(7).fill(HM(10,25)); HRS.flyingpig = Array(7).fill(HM(16,24));
 const nowD = new Date();
 Object.assign(s, {ot:{}, ed:null, notes:[], cancelled:[], cx:null, owner:{}, ownPosts:{}, aown:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"Paphos", limit:40, tab:"map", mapMode:"pins", hmode:"shows", hidx:Math.min(MAXI, Math.max(0, idxOf(TODAY))), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
-const inArea = k => !s.area || inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
+const inArea = k => s.dist!=="Custom" || !s.area || inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
 function kmTo(k){ const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 const kmTxt = k => { const d = kmTo(k); return d<1 ? Math.round(d*10)*100 + " m" : d.toFixed(1) + " km"; };
 function ranks(){
@@ -135,6 +135,9 @@ Object.assign(NOTES, {
 const vis = () => s.dist==="All" ? BAR_KEYS : s.dist==="Custom" ? (s.area ? BAR_KEYS.filter(k=>BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area)) : []) : BAR_KEYS.filter(k=>bars[k].dist===s.dist);
 const evCount = k => events.reduce((n,e)=>n+(e.bar===k ? 1 : 0), 0);
 const moreBtn = n => n>s.limit ? `<button data-more>Show more (${n-s.limit} left)</button>` : "";
+// Start drawing a custom area on the map. From a list, come back to that list once the area is drawn.
+function startDraw(fromList){ s.custom = fromList; s.backTab = fromList ? s.tab : null; s.drawing = true; s.lasso = null; s.tab = "map"; s.mapMode = "pins"; s.view = null; render(!fromList); }
+app.addEventListener("click", e=>{ if(e.target.closest("[data-redraw]")) startDraw(true); });
 const distChips = () => `<div class="chips" role="group" aria-label="District">${["All"].concat(DISTS,["Custom"]).map(d=>`<button data-dist="${d}" class="${s.dist===d?"on":""}">${d==="All"?"All districts":d==="Custom"?"Custom area":d}</button>`).join("")}</div>`;
 const fitBars = (W,H) => {
   const ks = vis().filter(k=>BPOS[k]);
@@ -179,7 +182,7 @@ function drawMap(){
       ctx.fillStyle = "#2D2940"; ctx.fill(bp); ctx.strokeStyle = "#433D5C"; ctx.lineWidth = 0.8/sc; ctx.stroke(bp);
     }
   }
-  if(s.area){ ctx.beginPath(); s.area.forEach((p,i)=>i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fillStyle = "rgba(242,165,65,.13)"; ctx.fill(); ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2/sc; ctx.setLineDash([8/sc,6/sc]); ctx.stroke(); ctx.setLineDash([]); }
+  if(s.area && s.dist==="Custom" && !s.drawing){ ctx.beginPath(); s.area.forEach((p,i)=>i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fillStyle = "rgba(242,165,65,.13)"; ctx.fill(); ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2/sc; ctx.setLineDash([8/sc,6/sc]); ctx.stroke(); ctx.setLineDash([]); }
   if(s.lasso && s.lasso.length>1){ ctx.beginPath(); s.lasso.forEach((p,i)=>i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2.5/sc; ctx.stroke(); }
   ctx.restore();
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -263,7 +266,7 @@ function attachMap(cv){
     const p = ptrs.get(e.pointerId); if(!p) return;
     ptrs.delete(e.pointerId);
     if(mode==="pinch"){ if(ptrs.size<2){ mode = null; pinch = 0; } return; }
-    if(mode==="lasso"){ if(s.lasso && s.lasso.length>=8){ s.area = s.lasso; s.drawing = false; if(s.custom){ s.custom = false; s.dist = "Custom"; s.tab = "bars"; s.limit = 40; window.scrollTo(0,0); } } s.lasso = null; mode = null; render(true); return; }
+    if(mode==="lasso"){ if(s.lasso && s.lasso.length>=8){ s.area = s.lasso; s.drawing = false; s.dist = "Custom"; s.limit = 40; if(s.custom){ s.custom = false; s.tab = s.backTab || "bars"; window.scrollTo(0,0); } } s.lasso = null; mode = null; render(true); return; }
     if(mode==="user"){ mode = null; const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); redraw(); return; }
     if(mode==="pan" && moved<8){
       let best = null, bd = 26;
@@ -309,7 +312,7 @@ function mapView(){
   const seg = `<div class="seg"><button data-mmode="pins" class="${heat?"":"on"}">Map</button><button data-mmode="heat" class="${heat?"on":""}">Heat map</button></div>`;
   const sub = heat ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}">Shows</button><button data-hmode="bars" class="${hb?"on":""}">Bars</button></div>` : "";
   const hc = heat ? `<div class="card"><h3 id="hdl">${fmtLong(d)}${hb ? ", "+hhmm(s.htime) : ""}</h3>${hb ? "" : `<p class="muted" id="hsum">${heatSummary(d)}</p>`}<label class="muted" for="hd">Date</label><input type="range" id="hd" data-hd min="0" max="${MAXI}" step="1" value="${s.hidx}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hstep="-1">Previous day</button><button data-hstep="1">Next day</button></div>${hb ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hnow>Right now</button></div><p class="muted">Light on: open. Light off: closed. Purple question mark: opening hours not published, so no light.</p>` : ""}</div>` : "";
-  const area = heat ? "" : `<div class="chips"><button data-area="draw" class="${s.drawing?"on":""}">${s.drawing ? "Drawing: drag on the map" : "Draw an area"}</button>${s.area ? `<button data-area="clear">Clear area</button>` : ""}</div><p class="muted">Each pin shows the bar’s average rating from verified visits. A green <b>?</b> means the bar doesn’t have any verified in-app reviews yet.${s.area ? " Bars outside your drawn area are shown as small grey dots." : ""}</p>`;
+  const area = heat ? "" : `${s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : ""}<p class="muted">Each pin shows the bar’s average rating from verified visits. A green <b>?</b> means the bar doesn’t have any verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}</p>`;
   const ctl = `<div class="chips"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="bars">Fit the bars</button><button data-zoom="cyprus">All of Cyprus</button><button data-note="loc">Use my location</button></div>`;
   const sorts = heat ? "" : `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>`;
   const list = heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(d)}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
@@ -326,12 +329,12 @@ app.addEventListener("click", e=>{
   else if(hm){ s.hmode = hm.dataset.hmode; render(true); }
   else if(st){ s.hidx = Math.min(MAXI, Math.max(0, s.hidx + +st.dataset.hstep)); const r = document.getElementById("hd"); if(r) r.value = s.hidx; updateHeat(); }
   else if(hn){ const n = new Date(); s.hidx = Math.min(MAXI, Math.max(0, idxOf(isoOf(n)))); s.htime = n.getHours()*2 + (n.getMinutes()>=30?1:0); render(true); }
-  else if(ar){ if(ar.dataset.area==="draw"){ s.drawing = !s.drawing; if(!s.drawing) s.custom = false; } else { s.area = null; s.drawing = false; s.custom = false; if(s.dist==="Custom") s.dist = "All"; } render(true); }
+  else if(ar){ const a = ar.dataset.area; if(a==="redraw"){ startDraw(false); return; } if(a==="cancel"){ s.drawing = false; s.custom = false; } else if(a==="clear"){ s.area = null; s.drawing = false; s.custom = false; if(s.dist==="Custom") s.dist = "All"; } render(true); }
   else if(ms){ s.msort = ms.dataset.msort; render(true); }
   else if(e.target.closest("[data-dist]")){
     const nd = e.target.closest("[data-dist]").dataset.dist;
-    if(nd==="Custom"){ s.limit = 40; if(s.area){ s.dist = "Custom"; render(true); } else { s.custom = true; s.drawing = true; s.tab = "map"; s.mapMode = "pins"; s.view = null; s.dist = "All"; render(false); } return; }
-    s.dist = nd; s.limit = 40; s.mv = null; s.area = null; s.custom = false;
+    if(nd==="Custom"){ s.limit = 40; if(s.area){ s.dist = "Custom"; s.drawing = false; s.custom = false; render(true); } else startDraw(s.tab!=="map" || !!s.view); return; }
+    s.dist = nd; s.limit = 40; s.mv = null; s.drawing = false; s.custom = false; // a drawn area is kept, so "Custom area" brings it back
     if(s.dist==="Paphos") s.user = {lng:32.4126, lat:34.7570};
     else if(s.dist!=="All"){ const ks = vis().filter(k=>BPOS[k]).sort((a,b)=>BPOS[a][0]-BPOS[b][0]), c = ks[Math.floor(ks.length/2)]; if(c) s.user = {lng:BPOS[c][0], lat:BPOS[c][1]}; }
     render(true);
@@ -354,7 +357,7 @@ function venueRows(){
   if(s.sort==="near") keys.sort((a,b)=>kmTo(a)-kmTo(b));
   else if(s.sort!=="schedule") keys.sort((x,y)=>val(y)-val(x));
   else keys.sort((x,y)=>(evCount(y)-evCount(x)) || ((bars[y].hours?1:0)-(bars[x].hours?1:0)));
-  return `<p class="muted">${keys.length} venues${s.dist==="All" ? "" : s.dist==="Custom" ? " in your drawn area" : " in the "+s.dist+" district"}.</p>` + keys.slice(0,s.limit).map(k=>vCard(k,`<span>${nextShow(k)}</span>`)).join("") + moreBtn(keys.length);
+  return `<p class="muted">${keys.length} venues${s.dist==="All" ? "" : s.dist==="Custom" ? " in your drawn area" : " in the "+s.dist+" district"}.</p>${s.dist==="Custom" ? `<div class="chips"><button data-redraw>Redraw area on the map</button></div>` : ""}` + keys.slice(0,s.limit).map(k=>vCard(k,`<span>${nextShow(k)}</span>`)).join("") + moreBtn(keys.length);
 }
 function barsList(){
   const mode = s.sort==="schedule" ? "schedule" : s.sort==="near" ? "near" : "rating";
