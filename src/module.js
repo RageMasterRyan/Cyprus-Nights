@@ -348,7 +348,7 @@ app.addEventListener("input", e=>{
   else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
 });
 /* ===== Venue list, thumbnails, tabs ===== */
-function head(){ return `<div class="logo-space" aria-hidden="true"></div>${TESTBANNER}<div><h1 class="sr-only">Cyprus Nights</h1><p class="muted">Real listings from the bars’ own sites. Ratings switch on once the app has reviews.</p></div>
+function head(){ return `<div class="logo-space" aria-hidden="true"></div>${TESTBANNER}<div><h1 class="sr-only">Cyprus Nights</h1><p class="muted">Real listings from the bars’ own sites, rated by verified visitors.</p></div>
   <div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button></div>`; }
 const vCard = (k,extra) => `<button class="card" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
