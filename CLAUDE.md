@@ -12,8 +12,8 @@ Read `HANDOFF.md` first. It lists the product decisions the owner has already ma
 - The owner is not a developer. Explain decisions briefly, in plain language, and say clearly when a step needs them to do something (for example, a Google Cloud setting).
 
 ## Immediate next steps (in order)
-1. Initialise git, push to the owner's GitHub (account `ragemasterryan`, confirm), enable GitHub Pages or Netlify for a public HTTPS address.
-2. Enable Google sign-in in Supabase Auth (owner creates the OAuth client in Google Cloud Console; add the site address as an allowed redirect).
+1. DONE: repo RageMasterRyan/Cyprus-Nights, published by GitHub Actions to https://ragemasterryan.github.io/Cyprus-Nights/ (privacy.html and terms.html live there too).
+2. DONE: Google sign-in works through Supabase Auth (fake accounts and test bypasses removed; profiles row is created on first sign-in).
 3. Wire the app to Supabase: read venues, acts and events; real login replacing the fake accounts; claims, reviews, comments, cancellations, requests.
 4. Build owner verification (edge function sending a one-time code to the phone or email published on the venue's own website).
 5. Remove non-bar entries still present in `public/data/venues.json` (see HANDOFF, "Known data problems").
