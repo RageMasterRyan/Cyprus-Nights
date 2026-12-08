@@ -1,0 +1,52 @@
+# Handoff
+
+## Product, in brief
+Discovery of bars and entertainers in Cyprus, starting with Paphos. Schedules come only from venues' own public websites or from verified owners and performers who post them in the app. Reviews come only from verified visits. Performers are rated separately from bars.
+
+### Decisions already made (do not reopen)
+- Bars and entertainers only. Restaurants are parked.
+- No Facebook scraping. The Meta API route was abandoned (too heavy for public information). Owners with only a Facebook presence upload schedules to the app themselves.
+- The most recently posted information wins. A verified account's direct input overrides every other data source, including for cancelling any show.
+- No location data is stored. The "You" marker on the map is a draggable test position.
+- Test data is clearly labelled invented. Live version needs a proper maps service and a real backend (Supabase chosen).
+- Login: Google first, then Facebook and X later. Logging in only proves identity. Being an owner or a performer is a separate verified claim; one account can hold several roles.
+- Reviews: anonymous or "First L." per review, chosen at submit time. Reviewers must be signed in. You cannot review a profile you own. Claiming a profile requires first deleting your own reviews of it, behind a warning and a slide-to-confirm (this is built in the prototype and in the SQL function `claim_profile`).
+- Business model notes are in the project docs (public-info listings, donate button, planner boosts).
+
+## Prototype architecture (`src/`)
+Single page, vanilla JS. One state object `s`; `render(keep)` rebuilds `#app` from template strings; delegated click, input and change handlers on `#app` read `data-*` attributes. `keep=true` preserves scroll.
+Sections of `src/module.js` (search for the banner comments): map drawing on canvas from Overture data, hours model, venue loader (`loadVenues()` reads `data/venues.json`), district filter plus Custom drawn area (`vis()`), venue lists, profile calendars, owner and act tools (tabs, edit profile, dropdown times), cancelling with a 5 second delay and slide, show profile pages, test accounts, check-in and review flow.
+
+### Data model in the prototype
+- Hours: `HRS[k]` = 7 entries, index 0=Sunday, each `[openMin, closeMin]` (close above 1440 means after midnight) or null. `openState(k, iso, min)` returns open, closed or unknown.
+- Events: `{date, bar, act (string or array), title, time, owner?, oid?}`. `actsOf(e)` normalises acts. `addShows` expands weekly slots into 56 dated events and removes auto-generated weekly events for that weekday. Events get a stable `_k` key lazily (`evKey`) for show pages.
+- Show pages: `SHOWINFO[key] = {pic, desc, notes[]}`; a show's picture becomes the background of its listing rows (`evBg`).
+- Accounts: `ACCTS` holds three fake people (Google, Facebook, X). `setAcct` swaps `s.owner` / `s.aown` to that account's claim maps. `isBarClaimed` / `isActClaimed` check across all accounts for the bypass rules.
+- Requests: `s.reqs` implement two-way confirmation (act to bar, bar to act) with automatic bypass when the counterparty profile is unclaimed.
+- Reviews: `reviews[]` entries carry `uid`; `purgeOwnReviews` / `ownRevCount` support the claim warning.
+
+### What is fake in the prototype
+Sign-in, owner verification ("skip verification" test button), all review data, pictures (kept in the browser only), notifications, persistence (everything resets on reload).
+
+## Backend (already created)
+Supabase project `cyprus-nights`, ref `wisabofypanacfgxlcmf`, region eu-central-1, URL `https://wisabofypanacfgxlcmf.supabase.co`. Schema, functions and seed were applied from `supabase/001_schema.sql`, `002_functions.sql` and the seed (106 venues, 17 acts, 87 events; `seed.sql` here is the regenerated, cleaned version).
+Key points are in `supabase/001_schema.sql` comments and below:
+- Public tables have no author ids for reviews. `review_authors` is private and only reachable through security-definer functions (`submit_review`, `my_reviews`, `count_my_reviews_for`, `delete_my_reviews_for`, `claim_profile`).
+- Claims start `pending`. **Verification is not implemented**, so nobody can become a verified owner yet. Build an edge function that sets `claims.status='verified'` and `venues/acts.claimed_by` after a one-time code check. No dev bypass exists; add one only in a development branch, never in production.
+- Booking requests: tables and policies exist; the function that creates events when a counterparty confirms still needs writing (security definer, checks counterparty ownership).
+- Pictures need a Storage bucket and policies (not created).
+- Supabase advisors report only expected INFO/WARN items: definer functions callable by signed-in users (each checks `auth.uid()`), and `review_authors` with no policies (intentional).
+- Database access from the old Claude artifact page is probably blocked by its sandbox, so the app needs its own HTTPS host.
+
+## Known data problems
+- `public/data/venues.json` (and so the prototype list) still includes non-bars that the SQL seed already excludes: Cyprus Bar Association, Larnaca Bar Association, Sistema Cyprus, Cyprus Symphony Orchestra, Palio Cinema, Showbiz Cyprus, ETKO Cyprus, Paradise Jazz Festival, Theron, both Lexeko Estate entries. Fix in `data/build_venues.py` and regenerate.
+- Baracas Lounge, The Rose Pub and O'Neill's (core Paphos bars) have no hours; the owner's rule was "remove bars with neither known hours nor known shows", applied only to discovered venues so far. Ask the owner before removing core bars.
+- `website` is empty for all venues (the old field held a status string). Real URLs live in the discovery database CSVs / project docs.
+- Some `hours_lines` from scraping are junk text (for example a copyright footer for Amathus Beach Hotel); structured `hours` is null for those venues.
+- "Sean Lynch" appeared on a poster the discovery work examined but is not in any data. Owner to supply the poster line or venue.
+
+## Credit and licence notes
+Map data: (c) Overture Maps Foundation including (c) OpenStreetMap contributors, ODbL. Keep the attribution in the app. Background photo was supplied by the owner.
+
+## Tests
+`tests/` are Playwright scripts written during the session: `t14` owner tools, `t16` show pages, `t17` pictures on listings, `t18` accounts, `t19` review author choice, `t20` claim warning and own-review block, `t21` and `t22` custom area. `t14` predates mandatory sign-in and stops at the claim step. They are checks, not a maintained suite; replace them with a proper test setup.

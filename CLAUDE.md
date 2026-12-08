@@ -1,0 +1,19 @@
+# Instructions for Claude Code
+
+Read `HANDOFF.md` first. It lists the product decisions the owner has already made; do not reopen them.
+
+## Working rules
+- The app is currently two source files. Edit `src/`, never `public/index.html` (it is generated). Run `./build.sh` and fix any syntax error before testing.
+- Keep it accessible: real buttons and labels, visible focus, no information carried by colour alone.
+- All user-facing text is plain, friendly English. Cypriot place names keep their usual spelling.
+- Anything described as test data must stay labelled as test data in the UI until the real backend replaces it.
+- Never put secrets in the repo. The Supabase publishable (anon) key is safe in client code; the service-role key is not and must never be committed or shipped.
+- Row-level security is the access-control layer. Do not loosen policies to make a feature work; add a security-definer function with explicit checks instead.
+- The owner is not a developer. Explain decisions briefly, in plain language, and say clearly when a step needs them to do something (for example, a Google Cloud setting).
+
+## Immediate next steps (in order)
+1. Initialise git, push to the owner's GitHub (account `ragemasterryan`, confirm), enable GitHub Pages or Netlify for a public HTTPS address.
+2. Enable Google sign-in in Supabase Auth (owner creates the OAuth client in Google Cloud Console; add the site address as an allowed redirect).
+3. Wire the app to Supabase: read venues, acts and events; real login replacing the fake accounts; claims, reviews, comments, cancellations, requests.
+4. Build owner verification (edge function sending a one-time code to the phone or email published on the venue's own website).
+5. Remove non-bar entries still present in `public/data/venues.json` (see HANDOFF, "Known data problems").

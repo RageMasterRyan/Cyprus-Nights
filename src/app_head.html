@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paphos Nights – TEST data</title>
+<meta name="claude:search" content="A dark-themed nightlife guide for Paphos, Cyprus, with test data. It opens on a zoomable map of Cyprus with streets and buildings, ranked bar pins, heat maps of shows and open venues, bar and act profiles with calendars, a check-in and review demo, and time-of-day ratings. Similar to a local going-out guide or Google Maps for bars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#0B0A10;--card:#17151F;--text:#F4F1EA;--muted:#B8B2C4;--line:#3A3547;--accent:#F2A541;--on-accent:#14121A;--accent-fg:#F2A541;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0A10;--card:#17151F;--text:#F4F1EA;--muted:#B8B2C4;--line:#3A3547;--accent-fg:#F2A541;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0A10;--card:#17151F;--text:#F4F1EA;--muted:#B8B2C4;--line:#3A3547;--accent-fg:#F2A541;color-scheme:dark}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(11,10,16,.38),rgba(11,10,16,.74) 45%,rgba(11,10,16,.88)),url(bg.jpg) center top/cover no-repeat;pointer-events:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);position:relative;color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.45}
+main{max-width:480px;margin:0 auto;padding:24px 18px 40px;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0}
+h1{font-size:30px}h2{font-size:20px}h3{font-size:17px}
+p{margin:0}.muted{color:var(--muted);font-size:14px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--text);padding:0 16px}
+button[disabled]{opacity:.55;cursor:default}
+.seg{display:flex;background:var(--card);border-radius:26px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;padding:0 4px;font-size:14px}
+.on{background:var(--accent)!important;color:var(--on-accent)!important;font-weight:500}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--card);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%;border:0;color:var(--text);font:inherit;border-radius:16px;cursor:pointer}
+div.card{cursor:default}
+.tag{color:var(--accent-fg);font-weight:500;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.row:first-of-type{border-top:0;padding-top:0}
+.back{align-self:flex-start}
+a{color:var(--accent-fg)}
+.cta{min-height:48px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:500;border:0}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid span{font-size:12px;color:var(--muted)}
+.day{min-height:44px;border-radius:12px;border:0;padding:0;background:var(--card);position:relative;font-size:15px}
+.day i{position:absolute;top:3px;right:4px;min-width:16px;height:16px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:var(--accent-fg);color:var(--on-accent);font:700 11px/16px Inter,system-ui,sans-serif;font-style:normal;text-align:center}
+.day.sel{background:var(--accent);color:var(--on-accent);font-weight:500}
+.day.sel i{background:var(--on-accent);color:var(--accent)}
+.nav{display:flex;justify-content:space-between;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:24px;z-index:20}
+.modal .card{max-width:420px;cursor:default}
+input[type=url],input[type=text],input[type=date],select{width:100%;box-sizing:border-box;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:0 14px}
+input[type=range].slide{-webkit-appearance:none;appearance:none;width:100%;height:52px;margin:0;padding:0;background:transparent;position:relative;z-index:1}
+input[type=range].slide::-webkit-slider-runnable-track{height:52px;background:transparent}
+input[type=range].slide::-moz-range-track{height:52px;background:transparent}
+input[type=range].slide::-webkit-slider-thumb{-webkit-appearance:none;width:64px;height:52px;border-radius:26px;background:var(--accent);border:0}
+input[type=range].slide::-moz-range-thumb{width:64px;height:52px;border-radius:26px;background:var(--accent);border:0}
+.slidebox{position:relative;border:1px solid var(--line);border-radius:26px;background:var(--bg);margin:8px 0;overflow:hidden}
+.slidebox span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none;padding-left:40px}
+.cxbox{border:1px dashed var(--accent);border-radius:12px;padding:12px;margin-top:8px}
+button.cxwait{opacity:.45}
+label.fl{display:block;margin:10px 0 4px;color:var(--muted);font-size:14px}
+.dual{position:relative;height:44px;margin:6px 0}
+.dual::before{content:"";position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:var(--bgrad,var(--line))}
+.dual input[type=range]{position:absolute;left:0;top:0;width:100%;height:44px;margin:0;background:transparent;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input[type=range]::-webkit-slider-runnable-track{background:transparent;height:44px}
+.dual input[type=range]::-moz-range-track{background:transparent;height:44px}
+.dual input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:28px;height:28px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);margin-top:8px;cursor:pointer}
+.dual input[type=range]::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);cursor:pointer}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.hasbg{color:#fff;border-radius:12px;padding:12px!important;margin-top:8px;border-top:0!important}.hasbg .muted,.hasbg .tag{color:#E8E4EC}.hasbg .lnk{color:#fff}
+.lnk{background:none;border:0;padding:4px 0;min-height:44px;color:var(--text);font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.banner{width:100%;aspect-ratio:16/9;border-radius:14px;display:flex;align-items:center;justify-content:center;background-size:cover}
+.thumb{flex:none;display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px dashed var(--line);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;padding:0;min-height:0}
+button.thumb{cursor:pointer}
+.lt{flex:none;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 12px/1 Inter,system-ui,sans-serif}
+.lt.open{background:#FFF1C2;box-shadow:0 0 14px 5px rgba(255,200,80,.7)}
+.lt.closed{background:#2B2838;border:2px solid #6D6682;box-sizing:border-box}
+.lt.q{background:#8E5BD6;color:#fff}
+.testbtn{border:2px dashed var(--accent);color:var(--accent-fg);font-size:13px}
+textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+input[type=range]{box-sizing:border-box;max-width:100%;min-width:0}
+button,.card,.modal .card{box-sizing:border-box;max-width:100%}
+div[style*="flex:1"]{min-width:0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const bars = {
+  meeting: {
+    name: "The Meeting Bar", area: "13 Kostandias Street, Kato Paphos", map: "https://maps.google.com/maps?cid=13342055327992629653",
+    level: "Full weekly lineup plus a dated calendar",
+    hours: ["Mon–Fri 1pm–1am", "Sat–Sun 11am–2am"],
+    hoursNote: "From the pages that update weekly. Older pages on the same site show different times and were ignored.",
+    source: "themeetingbar.com/whats-on, read 6 Dec 2026",
+    week: [
+      ["Mon 30 Nov", "Karaoke", "Take to the stage and sing your favourite songs"],
+      ["Tue 1 Dec", "The Crazy Cowboy", "Country & Western show, from 8pm"],
+      ["Wed 2 Dec", "DJ Wolf", "Request a banger"],
+      ["Thu 3 Dec", "Pool competition", "1st place 70 loyalty points, 2nd place 30"],
+      ["Fri 4 Dec", "Ms Debonairs", "Drag Extravaganza"],
+      ["Sat 5 Dec", "DJ Danny Dubbz", "Evening DJ set, 8pm till late"],
+      ["Sun 6 Dec", "Sunday Roast", "1pm–5pm · entertainment slot is free, performers wanted"]
+    ],
+    upcoming: [["Sat 19 Dec", "Christmas show: Danny Dubbz and Emma Adler", "1:30–3:30pm · tickets €35 · buffet Christmas dinner and two hours of all-inclusive food and drinks"],["Sun 20 Dec", "Emma Siobhan as Amy Winehouse", "Live jazz in concert · time not published"],["Sun 27 Dec", "Beat the Champion: The Monk", "Sunday Roast 1pm–5pm · €5 per frame, progressive pot"],["Thu 31 Dec", "New Year’s Eve 2026: Cherry Red 54, Hugh Ryan and The Crazy Cowboy", "8pm till late · ticket only, limited to 100 · adults €50, over 60s €40, children €20"]],
+    book: "https://wa.me/35795132093"
+  },
+  monara: {
+    name: "Monara Live Music & Sports Bar", area: "Tombs of the Kings Road, Paphos", map: "https://maps.google.com/maps?cid=10273148422001988474",
+    level: "No readable schedule published",
+    source: "monaralivemusicsportsbar.com, read 6 Dec 2026",
+    about: "Live music, big-screen sports, wood-fired pizza and the widest 0% alcohol selection in Paphos. Room for up to 200 guests. The site says there is entertainment every night, but its weekly schedule is posted as images, so the app can’t show it yet.",
+    week: [], upcoming: []
+  },
+  sapphire: {
+    name: "Sapphire Bar & Diner", area: "Griva Digeni, Chlorakas, Paphos", map: "https://maps.google.com/maps?cid=6769501494338876097",
+    level: "Weekly lineup published, no dated calendar",
+    source: "sapphirerestobar.com, read 6 Dec 2026. Dates here are generated from its weekly lineup",
+    week: [], upcoming: [], book: "https://wa.me/35796097979"
+  },
+  pitstop: {
+    name: "Pit Stop Pub", area: "Tombs of the Kings Avenue, Paphos", map: "https://maps.google.com/maps?cid=6462630650574887160",
+    level: "Own site: live entertainment every night",
+    source: "pitstoppub.net, read 6 Dec 2026, plus a directory for the weekly nights",
+    hours: ["Every night, open till 2am (opening time not published)"],
+    about: "Family-run pub since 1991 with live sport, bingo, karaoke and tribute acts. A directory lists bingo on Mondays at 8pm and live music Tuesday to Sunday at 9:30pm; the site’s own weekly list wasn’t readable.",
+    week: [], upcoming: []
+  },
+  rose: {
+    name: "The Rose Pub", area: "Alkminis, Kato Paphos", map: "https://maps.google.com/maps?cid=327052673868316227",
+    level: "Regular nights listed by a directory only",
+    source: "yamasguide.com directory, read 6 Dec 2026, not confirmed by the bar",
+    about: "A directory lists live music on Fridays and Saturdays at 8pm, plus live sport on big screens. The bar hasn’t published a dated schedule we could read.",
+    week: [], upcoming: []
+  },
+  oneills: {
+    name: "O’Neill’s Irish Bar and Grill", area: "Tombs of the Kings Avenue, Paphos", map: "https://maps.google.com/maps?cid=16110358458224732407",
+    level: "Regular nights listed by a directory only",
+    source: "yamasguide.com directory, read 6 Dec 2026, not confirmed by the bar",
+    about: "A directory lists live music on Saturdays at 8pm and live football and rugby on big screens. The bar hasn’t published a dated schedule we could read.",
+    week: [], upcoming: []
+  },
+  beeroom: {
+    name: "Beeroom", area: "4 Alfredou Street, Old Town, Paphos", level: "Opening hours published", source: "beeroom.com.cy, read 6 Dec 2026",
+    hours: ["Mon closed", "Tue–Thu 5:30pm–1am", "Fri–Sat 5:30pm–2am", "Sun 5:30pm–1am"],
+    about: "Craft beer taproom and pub in the Old Town, serving since 2014, with rotating taps and pizzas.", week: [], upcoming: []
+  },
+  schaschlik: {
+    name: "Schaschlik Bro’s", area: "Bar Street, Paphos", level: "Opening hours published", source: "schaschlikbros.com, read 6 Dec 2026",
+    hours: ["Closed Tuesday", "Restaurant 4pm–11pm", "Bar 4pm–2am"],
+    about: "Grill, cocktails and shisha lounge on Bar Street.", week: [], upcoming: []
+  },
+  flyingpig: {
+    name: "The Flying Pig Sports Bar & Grill", area: "1 Pari Street, Kato Paphos", level: "Hours not published", source: "theflyingpigsportsbar.com, read 6 Dec 2026",
+    about: "Sports bar and grill showing football, rugby, tennis, golf and Formula 1, with burgers, ribs and steaks.", week: [], upcoming: []
+  },
+  piedra: {
+    name: "Piedra Lounge Bar", area: "Old Town, Paphos", level: "Hours not published", source: "piedralounge.com, read 6 Dec 2026",
+    about: "Lounge bar in the Old Town, from morning coffee to evening cocktails.", week: [], upcoming: []
+  },
+  baracas: {
+    name: "Baracas Lounge", area: "Seafront, Chlorakas", level: "Hours not published", source: "baracaslounge.com, read 6 Dec 2026",
+    about: "Lounge bar on a cliff above the sea in Chlorakas, known for sunsets, cocktails and breakfast.", week: [], upcoming: []
+  },
+  oliveto: {
+    kind: "food", name: "Oliveto", area: "Tombs of the Kings Avenue 96, Paphos", level: "Opening hours published", source: "olivetiopaphos.com, read 6 Dec 2026",
+    hours: ["Closed Tuesday", "All other days 11am–11pm"], about: "Restaurant on Tombs of the Kings Avenue. Phone +357 26 220 099.", week: [], upcoming: []
+  },
+  laona: {
+    kind: "food", name: "Laona Restaurant", area: "Paphos", level: "Opening hours published", source: "laonarestaurant.com, read 6 Dec 2026",
+    hours: ["Mon, Wed, Thu, Sat 11am–3pm", "Tue and Fri 11am–3pm and 6pm–9pm", "Sun closed"], about: "Restaurant built around local tradition.", week: [], upcoming: []
+  },
+  psarou: {
+    kind: "food", name: "Psarou Fish Tavern", area: "Paphos", level: "Opening hours published", source: "psaroutavern.com, read 6 Dec 2026",
+    hours: ["Daily 12pm–11pm"], about: "Fresh seafood and Cypriot meze.", week: [], upcoming: []
+  },
+  portobello: {
+    kind: "food", name: "Porto Bello", area: "Paphos", level: "Opening hours published", source: "portobellopafos.com, read 6 Dec 2026",
+    hours: ["Daily 5:40pm–11pm"], about: "Italian restaurant.", week: [], upcoming: []
+  },
+  athinaikon: {
+    kind: "food", name: "Athinaikon", area: "Paphos", level: "Opening hours published", source: "athinaikon.cy, read 6 Dec 2026",
+    hours: ["Daily 7am–11pm"], about: "Greek restaurant with Cypriot dishes, breakfast, brunch, dinner and cocktails.", week: [], upcoming: []
+  },
+  sierra: {
+    kind: "food", name: "Sierra Mexican Restaurant", area: "Paphos", level: "Opening hours partly published", source: "sierrapaphos.com, read 6 Dec 2026",
+    hours: ["Mon closed", "Tue–Fri 4pm–11pm", "Sat 12pm–11pm", "Sunday not shown on the site"], about: "Mexican restaurant.", week: [], upcoming: []
+  },
+  vitro: {
+    kind: "food", name: "Vitro Osteria", area: "25 Martiou 38, Paphos", level: "Opening hours published", source: "vitro-osteria.com, read 6 Dec 2026",
+    hours: ["Daily 12pm–10pm"], hoursNote: "From the page updated 2 Nov 2026. An older page showed different times and was ignored.", about: "Italian osteria.", week: [], upcoming: []
+  },
+  sienna: {
+    kind: "food", name: "Sienna Restaurant", area: "Panareti 3 Court, Paphos", level: "Opening hours published", source: "sienna-restaurant.com, read 6 Dec 2026",
+    hours: ["Lunch 10am–5:30pm", "Dinner 5:30pm–11pm"], about: "Coffee, tea, drinks, desserts and light meals served throughout the day.", week: [], upcoming: []
+  },
+  tramps: {
+    kind: "food", name: "Tramps Tavern", area: "Tombs of the Kings Avenue 52, Paphos", level: "Hours not published", source: "trampstavernpaphos.com, read 6 Dec 2026",
+    about: "Family-run Greek and Cypriot grill and sports bar since 2002, with a daily deal. Big matches are posted on its Facebook page.", week: [], upcoming: []
+  },
+  myrra: {
+    kind: "food", name: "Myrra Tavern", area: "Paphos", level: "Hours not published", source: "myrratavern.com, read 6 Dec 2026",
+    about: "Family-owned Cypriot meze tavern with over 50 years of history.", week: [], upcoming: []
+  },
+  antasia: {
+    kind: "food", name: "Antasia Beach Club", area: "Poseidonos Avenue 28, Paphos", level: "Hours not published", source: "antasiabeachclub.com, read 6 Dec 2026",
+    about: "Beach bar and restaurant.", week: [], upcoming: []
+  }
+};
+const acts = [
+  {id:"cowboy", name:"The Crazy Cowboy", act:"Country & Western show", slot:"Every Tuesday from 8pm", bar:"meeting"},
+  {id:"wolf", name:"DJ Wolf", act:"DJ and open mike night", slot:"Every Wednesday from 8pm", bar:"meeting"},
+  {id:"ms", name:"Ms Debonairs", act:"Drag Extravaganza", slot:"Every Friday from 8pm", bar:"meeting"},
+  {id:"danny", name:"DJ Danny Dubbz", act:"Ultra 80s, 8pm till late", slot:"Live at The Meeting Bar, booking strongly advised", bar:"meeting"},
+  {id:"adler", name:"Emma Adler", act:"Live vocals", slot:"Christmas show on 19 Dec", bar:"meeting"},
+  {id:"siobhan", name:"Emma Siobhan as Amy Winehouse", act:"Live jazz in concert, Amy Winehouse tribute", slot:"20 Dec 2026, then last Saturdays Feb–Nov 2027", bar:"meeting"},
+  {id:"monk", name:"The Monk", act:"Beat the Champion, Cyprus pool champion", slot:"Sunday 27 Dec 2026", bar:"meeting"},
+  {id:"cherry", name:"Cherry Red 54", act:"Rock & roll", slot:"New Year’s Eve 2026", bar:"meeting"},
+  {id:"hugh", name:"Hugh Ryan", act:"Soul & swing singer", slot:"New Year’s Eve 2026", bar:"meeting"},
+  {id:"freddy", name:"Freddy Morecurry", act:"Live on stage", slot:"Last Sunday of every month from 8pm", bar:"meeting"},
+  {id:"teddy", name:"Teddy Swims & Rag & Bone Man Tribute", act:"Rag’n’Bone Man and Teddy Swims tribute", slot:"Third Saturday of every month from 8pm", bar:"meeting"},
+  {id:"chris", name:"Chris Andre", act:"Live music", slot:"First Saturday of every month from 8pm", bar:"meeting"},
+  {id:"king", name:"Chris King as Elvis", act:"Elvis tribute, three eras", slot:"Mondays, Wednesdays and Fridays, 8:30pm", bar:"sapphire"},
+  {id:"andi", name:"Andi Hobbs", act:"Indie Andi & Rock ’n’ Roll Jive Show", slot:"Tuesdays, 8:30pm", bar:"sapphire"},
+  {id:"ben", name:"Ben Mills", act:"It’s a Kinda Magic, Queen tribute", slot:"Saturdays, 8:30pm", bar:"sapphire"},
+  {id:"sean", name:"Sean Daniels", act:"Neil Diamond & Country Rock Show", slot:"Sundays from 8:30pm", bar:"sapphire"},
+  {id:"demo", name:"Demo Act (test only)", act:"Invented act that plays three venues, to show ratings per venue", slot:"Test only", bar:"meeting"},
+  {id:"tony", name:"Tony H", act:"Robbie Williams tribute, then karaoke", slot:"Seen at Monara in an event listing", bar:"monara"}
+];
+const LAUNCH = "2026-11-29"; // stand-in launch date for this prototype
+const events = [
+  {date:"2026-11-29", bar:"monara", act:"tony", title:"Robbie Williams tribute by Tony H, then karaoke", time:"8:30pm"},
+  {date:"2026-12-05", bar:"monara", act:"siobhan", title:"Emma Siobhan live at Monara", time:"time not published"},
+  {date:"2026-11-30", bar:"meeting", title:"Karaoke", time:"evening"},
+  {date:"2026-12-01", bar:"meeting", act:"cowboy", title:"The Crazy Cowboy, Country & Western show", time:"from 8pm"},
+  {date:"2026-12-02", bar:"meeting", act:"wolf", title:"DJ Wolf, request a banger", time:"evening"},
+  {date:"2026-12-03", bar:"meeting", title:"Pool competition", time:"evening"},
+  {date:"2026-12-04", bar:"meeting", act:"ms", title:"Ms Debonairs Drag Extravaganza", time:"evening"},
+  {date:"2026-12-05", bar:"meeting", act:"danny", title:"DJ Danny Dubbz, evening DJ set", time:"8pm till late"},
+  {date:"2026-12-06", bar:"meeting", title:"Sunday Roast, entertainment slot free", time:"1pm–5pm"},
+  {date:"2026-12-19", bar:"meeting", act:["danny","adler"], title:"Christmas show: Danny Dubbz and Emma Adler", time:"1:30–3:30pm, tickets €35"},
+  {date:"2026-12-20", bar:"meeting", act:"siobhan", title:"Emma Siobhan as Amy Winehouse, live jazz in concert", time:"time not published"},
+  {date:"2026-12-27", bar:"meeting", act:"monk", title:"Beat the Champion: The Monk, Sunday Roast", time:"1pm–5pm, €5 per frame"},
+  {date:"2026-12-31", bar:"meeting", act:["cherry","hugh","cowboy"], title:"New Year’s Eve 2026: three live acts", time:"8pm till late, ticket only"},
+  {date:"2026-12-01", bar:"meeting", act:"demo", title:"Demo Act (test only)", time:"test data"},
+  {date:"2026-12-03", bar:"sapphire", act:"demo", title:"Demo Act (test only)", time:"test data"},
+  {date:"2026-12-04", bar:"monara", act:"demo", title:"Demo Act (test only)", time:"test data"}
+];
+const pad = n => String(n).padStart(2,"0");
+const actsOf = e => [].concat(e.act || []);
+const fmt = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+function whenOf(a){
+  const ev = events.filter(e=>actsOf(e).includes(a.id)).sort((x,y)=>x.date<y.date?-1:1);
+  const up = ev.find(e=>e.date>=TODAY), e = up || ev[ev.length-1];
+  return e ? `${up?"Next":"Last"}: ${fmt(e.date)}` : a.slot;
+}
+function hoursLine(k){ return bars[k].hours ? bars[k].hours.join(" · ") : "Opening hours not published"; }
+function hoursCard(b){
+  return b.hours ? `<div class="card"><h3>Opening hours</h3>${b.hours.map(h=>`<p>${h}</p>`).join("")}<p class="muted">${b.hoursNote || "Latest hours posted on the venue’s own site."}</p></div>` : `<div class="card"><h3>Opening hours</h3><p class="muted">Not published on the venue’s own site. Venues that publish their hours are listed with them.</p></div>`;
+}
+function foodList(){
+  const keys = ["oliveto","laona","psarou","portobello","athinaikon","sierra","vitro","sienna","tramps","myrra","antasia"];
+  return head() + `<p class="muted">Opening hours are the latest posted on each venue’s own site.</p>` + keys.map(k=>`<button class="card" data-bar="${k}"><h2>${bars[k].name}</h2><p class="muted">${bars[k].area}</p><p class="tag">${bars[k].level}</p><p class="muted">${hoursLine(k)}</p></button>`).join("");
+}
+function nextShow(k){
+  const e = events.filter(x=>x.bar===k && x.date>=TODAY).sort((x,y)=>x.date<y.date?-1:1)[0];
+  return e ? `Next: ${fmt(e.date)} · ${e.title}` : "No dated schedule published";
+}
+const MAPV = {meeting:[259,562], monara:[202,486], sapphire:[73,72], pitstop:[197,461], rose:[238,582], oneills:[193,413]};
+function mapView(){
+  const keys = Object.keys(MAPV);
+  const pins = keys.map((k,i)=>`<circle cx="${MAPV[k][0]}" cy="${MAPV[k][1]}" r="11" fill="var(--accent)"/><text x="${MAPV[k][0]}" y="${MAPV[k][1]+4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-accent)">${i+1}</text>`).join("");
+  const list = keys.map((k,i)=>`<div class="card"><button data-bar="${k}" style="padding:0;border:0;text-align:left;width:100%"><h3>${i+1} · ${bars[k].name}</h3><p class="muted">${bars[k].area}</p><p class="muted">${nextShow(k)}</p></button><a href="${bars[k].map}" target="_blank" rel="noopener">Open in Google Maps</a></div>`).join("");
+  return head() + `<svg viewBox="0 0 320 640" role="img" aria-label="Schematic map of the bars, north is up" style="width:100%;background:var(--card);border-radius:16px"><text x="110" y="76" font-size="12" fill="var(--muted)">Chlorakas</text><text x="8" y="440" font-size="11" fill="var(--muted)">Tombs of the Kings</text><text x="8" y="590" font-size="12" fill="var(--muted)">Kato Paphos</text>${pins}</svg><p class="muted">Schematic, not to scale, north is up. Positions from Google Places. Tap a bar below for its schedule.</p>${list}`;
+}
+function barSched(k){
+  const b = bars[k], mine = events.filter(e=>e.bar===k).sort((x,y)=>x.date<y.date?-1:1);
+  const up = mine.filter(e=>e.date>=TODAY).slice(0,8), past = mine.filter(e=>e.date<TODAY).reverse().slice(0,8);
+  const about = b.about ? `<div class="card"><h3>Schedule</h3><p>${b.about}</p><p class="muted">Bars that publish their lineup as text get a full listing here, and show up first when people sort by schedule.</p></div>` : "";
+  const rows = l => l.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b><br>${showLink(e)}<br><span class="muted">${e.time}</span><span class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</span></span></div>`).join("");
+  return about + (up.length ? `<div class="card"><h3>Upcoming</h3>${rows(up)}</div>` : "") + (past.length ? `<div class="card"><h3>Past shows</h3><p class="muted">How it went: no reviews yet.</p>${rows(past)}</div>` : "");
+}
+function showsHtml(id){
+  const ev = events.filter(e=>actsOf(e).includes(id)).sort((x,y)=>x.date<y.date?-1:1);
+  return ev.length ? ev.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b> · ${e.date<TODAY?"Past":e.date===TODAY?"Today":"Upcoming"}<br>${showLink(e)}<br><span class="muted">${bars[e.bar].name} · ${e.time}${e.date<TODAY?" · how it went: "+howItWent(e):""}</span><span class="chips"><button data-bar="${e.bar}">Open ${bars[e.bar].name}</button></span></span></div>`).join("") : `<p class="muted">No dated shows published yet.</p>`;
+}
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY = isoOf(new Date());
+for(let m=1; m<=10; m++){ // Emma Siobhan: last Saturday of each month, Feb–Nov 2027
+  const last = new Date(2027,m+1,0), d = new Date(2027,m,last.getDate()-((last.getDay()+1)%7));
+  events.push({date:isoOf(d), bar:"meeting", act:"siobhan", title:"Emma Siobhan as Amy Winehouse, live jazz in concert", time:"time not published · last Saturday of the month"});
+}
+function addRepeat(ev, test, from="2026-12-06", to="2027-01-17"){ // regular slots, generated for the next six weeks
+  for(let d=new Date(from+"T12:00:00"); isoOf(d)<=to; d.setDate(d.getDate()+1)){
+    const id = isoOf(d);
+    if(!test(d,id)) continue;
+    if(events.some(e=>e.date===id && e.bar===ev.bar && (ev.act ? actsOf(e).includes(ev.act) : e.title===ev.title))) continue;
+    events.push({...ev, date:id});
+  }
+}
+const wk = n => d => d.getDay()===n;
+addRepeat({bar:"meeting", act:"ms", title:"Ms Debonairs Drag Extravaganza", time:"from 8pm · regular weekly slot"}, wk(5));
+addRepeat({bar:"meeting", act:"cowboy", title:"The Crazy Cowboy, Country & Western show", time:"from 8pm · regular weekly slot"}, wk(2));
+addRepeat({bar:"meeting", act:"wolf", title:"DJ Wolf, open mike night", time:"from 8pm · regular weekly slot"}, wk(3));
+addRepeat({bar:"meeting", title:"Pool competition", time:"from 7pm · regular weekly slot"}, (d,id)=>d.getDay()===4 && id!=="2026-12-31");
+addRepeat({bar:"meeting", act:"freddy", title:"Freddy Morecurry, live on stage", time:"from 8pm · last Sunday of the month"}, d=>d.getDay()===0 && d.getDate()+7>new Date(d.getFullYear(),d.getMonth()+1,0).getDate());
+addRepeat({bar:"meeting", act:"teddy", title:"Teddy Swims & Rag & Bone Man tribute", time:"from 8pm · third Saturday of the month"}, d=>d.getDay()===6 && d.getDate()>=15 && d.getDate()<=21);
+addRepeat({bar:"meeting", act:"chris", title:"Chris Andre, live music", time:"from 8pm · first Saturday of the month"}, d=>d.getDay()===6 && d.getDate()<=7);
+addRepeat({bar:"sapphire", act:"king", title:"Chris King as Elvis", time:"8:30pm · Mon, Wed and Fri"}, d=>[1,3,5].includes(d.getDay()));
+addRepeat({bar:"sapphire", act:"andi", title:"Andi Hobbs, Indie Andi & Rock ’n’ Roll Jive Show", time:"8:30pm · every Tuesday"}, wk(2));
+addRepeat({bar:"sapphire", act:"ben", title:"Ben Mills, It’s a Kinda Magic (Queen tribute)", time:"8:30pm · every Saturday"}, wk(6));
+addRepeat({bar:"sapphire", act:"sean", title:"Sean Daniels, Neil Diamond & Country Rock Show", time:"from 8:30pm · every Sunday"}, wk(0));
+const MIN = +LAUNCH.slice(0,4)*12 + (+LAUNCH.slice(5,7)-1), MAX = MIN + 13;
+let s = {tab:"map", view:null, id:null, checked:false, stack:[], day:TODAY, mi:Math.min(MAX, Math.max(MIN, +TODAY.slice(0,4)*12 + (+TODAY.slice(5,7)-1)))};
+function calView(){
+  const y = Math.floor(s.mi/12), m = s.mi%12, first = new Date(y,m,1);
+  const lead = (first.getDay()+6)%7, n = new Date(y,m+1,0).getDate();
+  let cells = "";
+  for(let i=0;i<lead;i++) cells += "<span></span>";
+  for(let d=1; d<=n; d++){
+    const id = `${y}-${pad(m+1)}-${pad(d)}`, has = events.filter(e=>e.date===id).length;
+    cells += `<button class="day ${id===s.day?"sel":""}" data-day="${id}" ${id<LAUNCH?"disabled":""}>${d}${has?`<i>${has}</i>`:""}</button>`;
+  }
+  const evs = events.filter(e=>e.date===s.day);
+  const status = s.day<TODAY ? "Past show" : s.day===TODAY ? "Today" : "Upcoming";
+  const list = evs.length ? evs.map(e=>`<div class="card${evCls(e)}"${evBg(e)}><p class="tag">${status}</p><h3>${showLink(e)}</h3><p class="muted">${bars[e.bar].name} · ${e.time}</p>${s.day<TODAY?`<p class="muted">How it went: ${howItWent(e)}</p>`:""}<div class="chips"><button data-bar="${e.bar}">Bar profile</button>${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div></div>`).join("") : `<div class="card"><p class="muted">Nothing published for this day yet. Bars that publish ahead show up here.</p></div>`;
+  return head()+`<div class="nav"><button data-month="-1" aria-label="Previous month" ${s.mi<=MIN?"disabled":""}>‹</button><h2>${first.toLocaleString("en-GB",{month:"long",year:"numeric"})}</h2><button data-month="1" aria-label="Next month" ${s.mi>=MAX?"disabled":""}>›</button></div><div class="grid"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>${cells}</div><p class="muted">The number on a day is how many shows are published. History starts at launch.</p>${list}`;
+}
+const app = document.getElementById("app");
+function head(){
+  return `<div><h1>Paphos Nights</h1><p class="muted">Real listings from the bars’ own sites. Ratings switch on once the app has reviews.</p></div>
+  <div class="seg"><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button></div>`;
+}
+function barsList(){
+  const sorts = ["Best overall","3–6pm","6–9pm","9pm–12"].map(t=>`<button disabled>${t}</button>`).join("");
+  const cards = ["meeting","sapphire","monara","pitstop","beeroom","schaschlik","flyingpig","piedra","baracas","rose","oneills"].map(k=>`<button class="card" data-bar="${k}"><h2>${bars[k].name}</h2><p class="muted">${bars[k].area}</p><p class="tag">${bars[k].level}</p><p>${nextShow(k)}</p><p class="muted">${hoursLine(k)}</p></button>`).join("");
+  return head()+`<div class="chips"><button class="on">Most complete schedule</button>${sorts}</div>${cards}`;
+}
+function actsList(){
+  return head()+acts.map(a=>`<button class="card" data-act="${a.id}"><h2>${a.name}</h2><p>${a.act}</p><p class="muted">${bars[a.bar].name} · ${whenOf(a)}</p></button>`).join("");
+}
+function barView(k){
+  const b = bars[k];
+  const sched = barSched(k);
+  const book = b.book ? `<a href="${b.book}">Book a table on WhatsApp</a>` : "";
+  return `<button class="back" data-back>← Back</button><div><h1>${b.name}</h1><p class="muted">${b.area}</p><p class="tag">${b.level}</p></div><button data-note="claimBar">Claim this business</button>${hoursCard(b)}${sched}
+  ${profileRatings(k)}
+  <div class="card"><h3>Been here?</h3><button class="cta" data-note="checkin">Check in</button><button disabled>Rate the bar · locked</button>${events.some(e=>e.bar===k)?"<button disabled>Rate the performer · locked</button>":""}<p class="muted">Your location is only used to check you’re here, and isn’t stored.</p></div>
+  ${book}<p class="muted">Source: ${b.source}</p>`;
+}
+function actView(id){
+  const a = acts.find(x=>x.id===id), b = bars[a.bar];
+  return `<button class="back" data-back>← Back</button><div><h1>${a.name}</h1><p>${a.act}</p></div><button data-note="claimAct">Claim this act profile</button>
+  <div class="card"><h3>Plays at</h3><button class="card" data-bar="${a.bar}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>
+  <div class="seg"><button data-atab="schedule" class="${s.atab!=="reviews"?"on":""}">Schedule</button><button data-atab="reviews" class="${s.atab==="reviews"?"on":""}">Reviews</button></div>${s.atab==="reviews"?"":`<div class="card"><h3>Schedule</h3>${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}</div>`}
+  ${s.atab==="reviews"?actRatingsCard(a.id):""}`;
+}
+function render(keep){
+  app.innerHTML = TESTBANNER + (s.view==="add" ? addView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.tab==="bars" ? barsList() : s.tab==="food" ? foodList() : s.tab==="cal" ? calView() : s.tab==="map" ? mapView() : actsList()) + noteHtml();
+  if(!keep) window.scrollTo(0,0);
+}
+app.addEventListener("click", e=>{
+  const t = e.target.closest("button,a,[data-bar]"); if(!t || t.tagName==="A") return;
+  if(t.dataset.go){ s.tab=t.dataset.go; s.view=null; s.stack=[]; }
+  else if("back" in t.dataset){ const p=s.stack.pop(); if(p){ s.tab=p.tab; s.view=p.view; s.id=p.id; } else { s.view=null; } }
+  else if(t.dataset.bar){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="bar"; s.id=t.dataset.bar; s.checked=false; s.ptab="schedule"; }
+  else if(t.dataset.act){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="act"; s.id=t.dataset.act; s.atab="schedule"; }
+  else if(t.dataset.sort){ s.sort=t.dataset.sort; }
+  else if(t.dataset.asort){ s.asort=t.dataset.asort; }
+  else if(t.dataset.atab){ s.atab=t.dataset.atab; }
+  else if("note" in t.dataset){ s.note=t.dataset.note; }
+  else if("add" in t.dataset){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="add"; s.formErr=""; s.formOk=""; }
+  else if("addurl" in t.dataset){
+    const raw = (document.getElementById("biz").value || "").trim(); s.draftUrl = raw; s.formErr = ""; s.formOk = "";
+    let u = null; try { u = new URL(/^https?:\/\//i.test(raw) ? raw : "https://" + raw); } catch(err) {}
+    if(!raw || !u || !u.hostname.includes(".")) s.formErr = "Please enter a website address, like https://yourbar.com.";
+    else if(/(^|\.)(facebook\.com|fb\.com|fb\.me|fb\.watch|instagram\.com|meta\.com)$/i.test(u.hostname)) s.formErr = "Facebook and Instagram pages aren’t accepted yet. We’re waiting for approval of Meta’s API. Please use your venue’s own website.";
+    else if(s.sources.includes(u.href)) s.formErr = "That website is already on the list.";
+    else { s.sources.push(u.href); s.draftUrl = ""; s.formOk = "Added. We’ll check this site for updates and read your venue’s name from it."; }
+  }
+  else if(t.dataset.day){ s.day=t.dataset.day; }
+  else if(t.dataset.month){ s.mi=Math.min(MAX, Math.max(MIN, s.mi + +t.dataset.month)); }
+  else if("checkin" in t.dataset){ s.checked=true; }
+  else return;
+  render(!!(t.dataset.day || t.dataset.sort || t.dataset.asort || t.dataset.atab || t.dataset.month || "note" in t.dataset || "addurl" in t.dataset || "checkin" in t.dataset || ["own","aown","req","areq","ot","otab","ed","shw","cx","cxs","nt","pcal"].some(k=>k in t.dataset)));
+});
+const TESTBANNER = `<p style="background:var(--accent);color:var(--on-accent);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:500">TEST VERSION: every rating and review here is invented. Real ones will only come from verified visits.</p>`;
+const SLOTS = [["3–6pm",15,18],["6–9pm",18,21],["9pm–12",21,24]];
+const slotOf = h => { const x = SLOTS.find(t=>h>=t[1] && h<t[2]); return x ? x[0] : null; };
+let seedv = 1;
+const rnd = () => (seedv = (seedv*1664525 + 1013904223) % 4294967296) / 4294967296;
+const hashOf = str => { let h = 7; for(const c of str) h = (h*31 + c.charCodeAt(0)) >>> 0; return h; };
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const TEXTS = ["Test review: friendly staff and a good atmosphere.","Test review: busy but worth it.","Test review: decent night out, would come back.","Test review: music was good, drinks a bit slow.","Test review: relaxed spot, nice crowd.","Test review: fun evening with friends.","Test review: average, nothing special.","Test review: great way to end the night."];
+const reviews = [];
+function mk(kind, key, base, date, extra){
+  const h0 = 12 + Math.floor(rnd()*14), h = h0>=24 ? h0-24 : h0, m = Math.floor(rnd()*60), dur = 35 + Math.floor(rnd()*85), slot = slotOf(h);
+  const off = slot==="9pm–12" ? 0.4 : slot==="3–6pm" ? -0.4 : 0;
+  reviews.push({kind, key, date, h, m, dur, slot, rating: clamp(Math.round(base + off + (rnd()-.5)*2),1,5), text: TEXTS[Math.floor(rnd()*TEXTS.length)], user: "Test user " + (1+Math.floor(rnd()*60)), ...extra});
+}
+Object.keys(bars).forEach(k=>{
+  seedv = hashOf(k);
+  const n = events.some(e=>e.bar===k) ? 24 + Math.floor(rnd()*12) : 6 + Math.floor(rnd()*10), base = 3.3 + rnd()*1.3;
+  for(let i=0;i<n;i++) mk("venue", k, base, isoOf(new Date(2026,10,29+Math.floor(rnd()*8))));
+});
+events.filter(e=>e.date<="2026-12-06").forEach(e=>{
+  actsOf(e).forEach(a=>{
+    seedv = hashOf(a + e.date);
+    const n = 2 + Math.floor(rnd()*5), base = 3.6 + (hashOf(a)%13)/10;
+    for(let i=0;i<n;i++) mk("act", a, base, e.date, {bar:e.bar});
+  });
+});
+const pairs = new Set();
+acts.forEach(a=>pairs.add(a.id+"|"+a.bar));
+events.forEach(e=>actsOf(e).forEach(a=>pairs.add(a+"|"+e.bar)));
+pairs.forEach(p=>{
+  const [a,b] = p.split("|");
+  seedv = hashOf(p);
+  const n = 3 + Math.floor(rnd()*6), base = 3.4 + ((hashOf(a)+hashOf(b))%14)/10;
+  for(let i=0;i<n;i++) mk("act", a, base, isoOf(new Date(2026,10,29+Math.floor(rnd()*8))), {bar:b});
+});
+const ACT_TEXTS = {
+  5: ["Test review: brilliant set, great vocals and the crowd loved it.", "Test review: a standout performance, would happily watch again.", "Test review: top-class show from start to finish."],
+  4: ["Test review: very good set, strong voice and good crowd interaction.", "Test review: enjoyable show with a couple of slow moments.", "Test review: solid, professional performance."],
+  3: ["Test review: decent set but nothing special.", "Test review: good in places, a bit uneven.", "Test review: fine show, song choice was hit and miss."],
+  2: ["Test review: set felt rushed and the energy was low.", "Test review: not really my style, struggled to stay engaged.", "Test review: below what I expected from the billing."],
+  1: ["Test review: disappointing show, would not watch again.", "Test review: weak performance throughout.", "Test review: did not enjoy the set at all."]
+};
+reviews.filter(r=>r.kind==="act").forEach(r=>{ const l = ACT_TEXTS[r.rating]; r.text = l[(r.h + r.m) % l.length]; });
+const agg = l => l.length ? {avg: l.reduce((a,r)=>a+r.rating,0)/l.length, n: l.length} : null;
+let _ri = {n:-1, v:{}, a:{}};
+const _idx = () => { if(_ri.n!==reviews.length){ _ri = {n:reviews.length, v:{}, a:{}}; reviews.forEach(r=>{ const t = r.kind==="venue" ? _ri.v : _ri.a; (t[r.key] = t[r.key] || []).push(r); }); } return _ri; };
+const vRev = k => _idx().v[k] || [];
+const aRev = id => _idx().a[id] || [];
+const scoreOf = (k,mode) => agg(vRev(k).filter(r=> mode==="overall" || r.slot===mode));
+const endOf = r => { const t = r.h*60 + r.m + r.dur; return pad(Math.floor(t/60)%24) + ":" + pad(t%60); };
+function howItWent(e){
+  const a = agg(reviews.filter(r=>r.kind==="act" && r.date===e.date && actsOf(e).includes(r.key)));
+  return a ? `rated ${a.avg.toFixed(1)} from ${a.n} test reviews` : "no test reviews";
+}
+function ratingsCard(k){
+  const all = agg(vRev(k));
+  const slotRows = SLOTS.map(t=>{ const a = scoreOf(k,t[0]), ok = a && a.n>=3; return `<div class="row" style="align-items:center"><span style="width:64px">${t[0]}</span><div style="flex:1;height:10px;background:var(--line);border-radius:5px"><div style="width:${ok?a.avg/5*100:0}%;height:10px;background:var(--accent);border-radius:5px"></div></div><span style="width:96px;text-align:right">${ok?a.avg.toFixed(1)+" ("+a.n+")":"not enough yet"}</span></div>`; }).join("");
+  const recent = vRev(k).sort((x,y)=>x.date<y.date?1:-1).slice(0,5).map(reviewHtml).join("");
+  return `<div class="card"><h3>Rated by time of day</h3><p class="muted">Test data. Overall ${all ? all.avg.toFixed(1)+" from "+all.n+" reviews" : "no reviews"}. A time slot needs at least 3 reviews to show.</p>${slotRows}</div><div class="card"><h3>Recent reviews</h3>${recent}</div>`;
+}
+function actRatingsCard(id){
+  const all = agg(aRev(id));
+  const recent = aRev(id).sort((x,y)=>x.date<y.date?1:-1).slice(0,5).map(r=>`<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${r.user}<br>${r.text}<br><span class="muted">Saw the show at ${bars[r.bar].name} on ${fmt(r.date)} · verified (test)</span></span></div>`).join("");
+  return `<div class="card"><h3>Audience ratings</h3><p class="muted">Test data. ${all ? all.avg.toFixed(1)+" from "+all.n+" reviews" : "No reviews yet"}. Only people who were at the venue during the show can rate a performer, and it never affects the bar’s score.</p>${recent}</div>`;
+}
+const rateTag = (k,mode) => { const m = mode==="schedule" ? "overall" : mode, a = scoreOf(k,m); return a && (m==="overall" || a.n>=3) ? a.avg.toFixed(1)+" ("+a.n+")" : "not enough yet"; };
+function actsList(){
+  const rows = acts.map(a=>({a, g:agg(aRev(a.id))})).sort((x,y)=>(y.g?y.g.avg:-1)-(x.g?x.g.avg:-1));
+  return head() + `<p class="muted">Sorted by best overall rating. Test data.</p>` + rows.map(({a,g})=>`<button class="card" data-act="${a.id}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></div><p>${a.act}</p><p class="muted">${bars[a.bar].name} · ${whenOf(a)}</p></button>`).join("");
+}
+function actRatingsCard(id){
+  const all = agg(aRev(id));
+  const venues = [...new Set(aRev(id).map(r=>r.bar))];
+  const perVenue = venues.map(b=>({b, g:agg(aRev(id).filter(r=>r.bar===b))})).sort((x,y)=>y.g.avg-x.g.avg);
+  const rows = perVenue.map(v=>`<div class="row" style="align-items:center"><button data-bar="${v.b}" style="min-height:44px;border:0;padding:0;text-align:left;flex:1">${bars[v.b].name}</button><span>${v.g.avg.toFixed(1)} (${v.g.n})</span></div>`).join("");
+  const recent = aRev(id).sort((x,y)=>x.date<y.date?1:-1).slice(0,5).map(r=>`<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${r.user}<br>${r.text}<br><span class="muted">Saw the show at ${bars[r.bar].name} on ${fmt(r.date)} · verified (test)</span></span></div>`).join("");
+  return `<div class="card"><h3>Rating by venue</h3><p class="muted">Test data. Overall ${all ? all.avg.toFixed(1)+" from "+all.n+" reviews" : "no reviews"}. Each venue’s rating only counts reviews from shows at that venue, and never affects the venue’s own score.</p>${rows || '<p class="muted">No reviews yet.</p>'}</div><div class="card"><h3>Recent reviews</h3>${recent}</div>`;
+}
+const venueCard = (k,mode,extra) => `<button class="card" data-bar="${k}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>${bars[k].name}</h2><span class="tag">${rateTag(k,mode)}</span></div><p class="muted">${bars[k].area}</p><p class="tag">${bars[k].level}</p>${extra}<p class="muted">${hoursLine(k)}</p></button>`;
+function barsList(){
+  const mode = s.sort || "schedule";
+  const chips = [["schedule","Most complete schedule"],["overall","Best overall"],["3–6pm","3–6pm"],["6–9pm","6–9pm"],["9pm–12","9pm–12"]].map(c=>`<button data-sort="${c[0]}" class="${mode===c[0]?"on":""}">${c[1]}</button>`).join("");
+  let keys = ["meeting","sapphire","monara","pitstop","beeroom","schaschlik","flyingpig","piedra","baracas","rose","oneills"];
+  const val = k => { const a = scoreOf(k,mode); return a && a.n>=3 ? a.avg : -1; };
+  if(mode!=="schedule") keys = keys.slice().sort((x,y)=>val(y)-val(x));
+  return head() + `<div class="chips">${chips}</div>` + keys.map(k=>venueCard(k,mode,`<p>${nextShow(k)}</p>`)).join("");
+}
+function foodList(){
+  const keys = ["oliveto","laona","psarou","portobello","athinaikon","sierra","vitro","sienna","tramps","myrra","antasia"];
+  return head() + `<p class="muted">Opening hours are the latest posted on each venue’s own site.</p>` + keys.map(k=>venueCard(k,"overall","")).join("");
+}
+s.t0 = 0; s.t1 = 48; // time-of-visit window in half hours over the full day; start after end means overnight
+const hhmm = v => v===48 ? "24:00" : pad(Math.floor(v/2)) + ":" + pad((v%2)*30);
+const inWin = r => { const v = r.h*2 + (r.m>=30 ? 1 : 0), a = s.t0, b = s.t1; return a===b ? false : a<b ? (v>=a && v<b) : (v>=a || v<b); };
+const fullWin = () => s.t0===0 && s.t1===48;
+const winScore = k => agg(vRev(k).filter(inWin));
+const winTag = k => { const a = winScore(k); return a && (fullWin() || a.n>=3) ? a.avg.toFixed(1)+" ("+a.n+")" : "not enough yet"; };
+const BAR_KEYS = ["meeting","sapphire","monara","pitstop","beeroom","schaschlik","flyingpig","piedra","baracas","rose","oneills"];
+const FOOD_KEYS = ["oliveto","laona","psarou","portobello","athinaikon","sierra","vitro","sienna","tramps","myrra","antasia"];
+function venueRows(kind){
+  let keys = kind==="food" ? FOOD_KEYS : BAR_KEYS;
+  const val = k => { const a = winScore(k); return a && (fullWin() || a.n>=3) ? a.avg : -1; };
+  if(kind==="food" || s.sort!=="schedule") keys = keys.slice().sort((x,y)=>val(y)-val(x));
+  return keys.map(k=>vCard(k, kind==="food" ? "" : `<p>${nextShow(k)}</p>`)).join("");
+}
+function winControls(){
+  return `<div class="card"><h3>Time of visit</h3><p class="muted">Ratings only count reviews of visits that started between <b id="t0v">${hhmm(s.t0)}</b> and <b id="t1v">${hhmm(s.t1)}</b>. Slide to change them.</p><label class="muted" for="t0">From</label><input type="range" id="t0" data-time="t0" min="24" max="48" step="1" value="${s.t0}" style="width:100%;accent-color:var(--accent)"><label class="muted" for="t1">To</label><input type="range" id="t1" data-time="t1" min="24" max="48" step="1" value="${s.t1}" style="width:100%;accent-color:var(--accent)"></div>`;
+}
+function barsList(){
+  const mode = s.sort==="schedule" ? "schedule" : "rating";
+  const chips = [["rating","Best rated"],["schedule","Most complete schedule"]].map(c=>`<button data-sort="${c[0]}" class="${mode===c[0]?"on":""}">${c[1]}</button>`).join("");
+  return head() + `<div class="chips">${chips}</div><button class="cta" data-add>Add your business</button>` + winControls() + `<div id="list">${venueRows("bar")}</div>`;
+}
+function foodList(){
+  return head() + `<p class="muted">Opening hours are the latest posted on each venue’s own site.</p>` + winControls() + `<div id="list">${venueRows("food")}</div>`;
+}
+app.addEventListener("input", e=>{
+  const t = e.target;
+  if(!t.dataset || !t.dataset.time) return;
+  const v = +t.value;
+  if(t.dataset.time==="t0"){ s.t0 = Math.min(v, s.t1-1); t.value = s.t0; } else { s.t1 = Math.max(v, s.t0+1); t.value = s.t1; }
+  document.getElementById("t0v").textContent = hhmm(s.t0);
+  document.getElementById("t1v").textContent = hhmm(s.t1);
+  const l = document.getElementById("list");
+  if(l) l.innerHTML = venueRows(s.tab==="food" ? "food" : "bar");
+});
+function winCard(k){
+  const a = winScore(k), l = vRev(k).filter(inWin).sort((x,y)=>x.date<y.date?1:-1).slice(0,3);
+  return `<div class="card"><h3>Your time window</h3><p class="muted">Visits that started between ${hhmm(s.t0)} and ${hhmm(s.t1)}, set on the Bars and Food lists. ${a ? "Rating "+a.avg.toFixed(1)+" from "+a.n+" reviews." : "No reviews in this window."}</p>${l.map(reviewHtml).join("")}</div>`;
+}
+function actsList(){
+  const mode = s.asort==="soonest" ? "soonest" : "rating";
+  const chips = [["rating","Best rated"],["soonest","Starting soonest"]].map(c=>`<button data-asort="${c[0]}" class="${mode===c[0]?"on":""}">${c[1]}</button>`).join("");
+  const startMin = t => { const m = /(\d{1,2})(?::(\d{2}))?\s?(am|pm)/i.exec(t||""); if(!m) return 1440; let h = +m[1]%12; if(m[3].toLowerCase()==="pm") h += 12; return h*60 + (+m[2]||0); };
+  const key = e => e.date + " " + String(startMin(e.time)).padStart(4,"0");
+  const cmp = (x,y) => x<y ? -1 : x>y ? 1 : 0;
+  const nextEv = a => events.filter(e=>actsOf(e).includes(a.id) && e.date>=TODAY).sort((x,y)=>cmp(key(x),key(y)))[0];
+  const rows = acts.map(a=>({a, g:agg(aRev(a.id)), n:nextEv(a)}));
+  rows.sort(mode==="soonest" ? (x,y)=>cmp(x.n?key(x.n):"9", y.n?key(y.n):"9") : (x,y)=>(y.g?y.g.avg:-1)-(x.g?x.g.avg:-1));
+  return head() + `<div class="chips">${chips}</div><p class="muted">Test data.</p>` + rows.map(({a,g,n})=>`<button class="card" data-act="${a.id}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></div><p>${a.act}</p><p class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</p></button>`).join("");
+}
+Object.assign(s, {sources:[], note:"", formErr:"", formOk:"", draftUrl:""});
+const esc = x => String(x).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NOTES = {
+  checkin: ["Check-in isn’t switched on yet", "Location services haven’t been added yet. In the real app, tapping Check in will confirm you are at the venue, and the review buttons will unlock after you’ve been there 30 minutes. Your location won’t be stored."],
+  claimBar: ["Claiming a business", "The verification process isn’t implemented yet, so nothing has been submitted. In the real app, owners will be verified before they can claim and manage a venue profile."],
+  claimAct: ["Claiming an act profile", "The verification process isn’t implemented yet, so nothing has been submitted. In the real app, performers will be verified before they can claim and manage their profile."]
+};
+function noteHtml(){
+  const n = NOTES[s.note];
+  return n ? `<div class="modal" role="dialog" aria-modal="true" aria-label="${n[0]}"><div class="card"><h3>${n[0]}</h3><p>${n[1]}</p><button class="cta" data-note="">OK</button></div></div>` : "";
+}
+function addView(){
+  const list = s.sources.length ? `<div class="card"><h3>Waiting to be checked</h3>${s.sources.map(u=>`<div class="row"><span>${esc(u)}<br><span class="muted">Name will be read from this site</span></span></div>`).join("")}<p class="muted">Prototype only: this list resets when you reload.</p></div>` : "";
+  return `<button class="back" data-back>← Back</button><div><h1>Add your business</h1><p class="muted">Paste your venue’s own website address. We’ll add it to the list of places we check for updates, and read your venue’s name and schedule from it.</p></div><div class="card"><label for="biz" class="muted">Website address</label><input type="url" id="biz" placeholder="https://yourbar.com" autocomplete="url" value="${esc(s.draftUrl)}"><p class="muted">Facebook pages aren’t accepted yet. We’re waiting for approval of Meta’s API. Use your venue’s own website for now.</p>${s.formErr ? `<p role="alert" class="tag">${s.formErr}</p>` : ""}${s.formOk ? `<p role="status" class="tag">${s.formOk}</p>` : ""}<button class="cta" data-addurl>Add to the check list</button></div>${list}`;
+}
+function profileRevs(k){
+  const all = vRev(k).slice().sort((x,y)=>x.date<y.date?1:-1), shown = all.filter(inWin);
+  return `<p class="muted">Showing ${shown.length} of ${all.length} reviews</p>` + (shown.length ? shown.slice(0,10).map(reviewHtml).join("") : `<p class="muted">No reviews from visits in this time window.</p>`);
+}
+function profileRatings(k){
+  const all = agg(vRev(k));
+  return `<div class="card"><h3>Overall rating</h3><p><span class="tag" style="font-size:28px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews" : "no reviews yet"}</span></p><p class="muted">Test data.</p></div>`
+    + `<div class="card"><h3>Filter reviews by time of visit</h3><p class="muted">Shows only reviews of visits that started between <b id="t0v">${hhmm(s.t0)}</b> and <b id="t1v">${hhmm(s.t1)}</b>. The overall rating above doesn’t change.</p><label class="muted" for="t0">From</label><input type="range" id="t0" data-time="t0" min="24" max="48" step="1" value="${s.t0}" style="width:100%;accent-color:var(--accent)"><label class="muted" for="t1">To</label><input type="range" id="t1" data-time="t1" min="24" max="48" step="1" value="${s.t1}" style="width:100%;accent-color:var(--accent)"></div>`
+    + `<div class="card"><h3>Reviews</h3><div id="revlist">${profileRevs(k)}</div></div>`;
+}
+app.addEventListener("input", e=>{
+  const t = e.target;
+  if(!t.dataset || !t.dataset.time) return;
+  const l = document.getElementById("revlist");
+  if(l && s.view==="bar") l.innerHTML = profileRevs(s.id);
+});
+function winLabel(){
+  return fullWin() ? "Any time of day. Slide the two nodes to choose a time window." : `Visits that started from ${hhmm(s.t0)} to ${hhmm(s.t1)}${s.t0>s.t1 ? " (overnight)" : ""}.`;
+}
+function trackBg(){
+  const pa = (s.t0/48*100).toFixed(2), pb = (s.t1/48*100).toFixed(2), off = "var(--line)", on = "var(--accent)";
+  if(s.t0===s.t1) return `linear-gradient(to right, ${off}, ${off})`;
+  if(s.t0<s.t1) return `linear-gradient(to right, ${off} 0%, ${off} ${pa}%, ${on} ${pa}%, ${on} ${pb}%, ${off} ${pb}%, ${off} 100%)`;
+  return `linear-gradient(to right, ${on} 0%, ${on} ${pb}%, ${off} ${pb}%, ${off} ${pa}%, ${on} ${pa}%, ${on} 100%)`;
+}
+function dualSlider(){
+  return `<div class="card"><h3>Time of visit</h3><p class="muted" id="winlbl">${winLabel()}</p><div style="display:flex;gap:12px;align-items:center"><div style="flex:1"><div class="dual" id="dual" style="--bgrad:${trackBg()}"><input type="range" id="wa" data-win="a" min="0" max="48" step="1" value="${s.t0}" aria-label="Start time"><input type="range" id="wb" data-win="b" min="0" max="48" step="1" value="${s.t1}" aria-label="End time"></div><div class="ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div><button data-invert aria-label="Invert the selected hours">Invert</button></div><div class="chips" style="margin-top:8px"><button data-winall>Full day</button></div></div>`;
+}
+function winControls(){ return dualSlider(); }
+function profileHead(k){
+  const w = winScore(k), all = agg(vRev(k)), ok = w && (fullWin() || w.n>=3);
+  return `<p><span class="tag" style="font-size:28px">${ok ? w.avg.toFixed(1) : "–"}</span> <span class="muted">${ok ? "from "+w.n+" reviews" : "not enough reviews in this window yet"}</span></p>` + (fullWin() ? `<p class="muted">Test data.</p>` : `<p class="muted">Overall ${all ? all.avg.toFixed(1)+" from "+all.n+" reviews" : "no reviews"}. Test data.</p>`);
+}
+function profileRatings(k){
+  return `<div class="card"><h3>Rating</h3><div id="profrate">${profileHead(k)}</div></div>` + dualSlider() + `<div class="card"><h3>Reviews</h3><div id="revlist">${profileRevs(k)}</div></div>`;
+}
+function refreshWin(){
+  const dual = document.getElementById("dual"), lbl = document.getElementById("winlbl"), wa = document.getElementById("wa"), wb = document.getElementById("wb");
+  if(dual) dual.style.setProperty("--bgrad", trackBg());
+  if(lbl) lbl.textContent = winLabel();
+  if(wa) wa.value = s.t0;
+  if(wb) wb.value = s.t1;
+  const l = document.getElementById("list"), pr = document.getElementById("profrate"), rl = document.getElementById("revlist");
+  if(l) l.innerHTML = venueRows(s.tab==="food" ? "food" : "bar");
+  if(pr && s.view==="bar") pr.innerHTML = profileHead(s.id);
+  if(rl && s.view==="bar") rl.innerHTML = profileRevs(s.id);
+}
+app.addEventListener("input", e=>{
+  const t = e.target;
+  if(!t.dataset || !t.dataset.win) return;
+  if(t.dataset.win==="a") s.t0 = +t.value; else s.t1 = +t.value;
+  refreshWin();
+});
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-invert],[data-winall]");
+  if(!b) return;
+  if("invert" in b.dataset){ const x = s.t0; s.t0 = s.t1; s.t1 = x; } else { s.t0 = 0; s.t1 = 48; }
+  refreshWin();
+});

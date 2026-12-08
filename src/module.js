@@ -1,0 +1,935 @@
+const MAXI = Math.round((new Date(events.map(e=>e.date).sort().pop()+"T12:00:00") - new Date("2026-11-29T12:00:00"))/86400000);
+const idxDate = i => isoOf(new Date(2026,10,29+i));
+const idxOf = d => Math.round((new Date(d+"T12:00:00") - new Date("2026-11-29T12:00:00"))/86400000);
+/* ===== Map: real vector data (Overture Maps) drawn on a canvas ===== */
+const SHORT = {meeting:"The Meeting Bar", monara:"Monara", sapphire:"Sapphire", pitstop:"Pit Stop", rose:"The Rose Pub", oneills:"O’Neill’s", beeroom:"Beeroom", piedra:"Piedra", schaschlik:"Schaschlik Bro’s", flyingpig:"Flying Pig", baracas:"Baracas"};
+// Approximate pin positions [lng, lat]. Beeroom and Piedra from OpenStreetMap, the rest placed approximately; the live app should geocode each address properly.
+const BPOS = {meeting:[32.4169,34.7585], monara:[32.4112,34.7655], sapphire:[32.3983,34.8041], pitstop:[32.4108,34.7676], rose:[32.4149,34.7566], oneills:[32.4103,34.7723], beeroom:[32.4211,34.7780], piedra:[32.4196,34.7778], schaschlik:[32.4159,34.7580], flyingpig:[32.4183,34.7654], baracas:[32.3949,34.8080]};
+const COSP = Math.cos(35*Math.PI/180);
+const wX = lng => (lng-32)*1e5*COSP, wY = lat => -(lat-34)*1e5;
+const toLng = X => 32 + X/COSP/1e5, toLat = Y => 34 - Y/1e5;
+const PLACES = [["Nicosia",33.3823,35.1856],["Limassol",33.0226,34.6823],["Larnaca",33.6232,34.9229],["Paphos",32.4297,34.7754],["Polis",32.4259,35.0366],["Kyrenia",33.3190,35.3364],["Famagusta",33.9500,35.1250],["Ayia Napa",34.0120,34.9880]];
+const AREAS = [["Kato Paphos",32.4090,34.7560],["Old Town",32.4205,34.7790],["Tombs of the Kings",32.4110,34.7700],["Chlorakas",32.3990,34.8020]];
+const MAPD = {state:"idle", ocean:null, island:{}, paphos:{}, bpts:null, bstart:null, bbox:null, bn:0};
+const ROADSTYLE = {f:["#38334C",1.5,.6,.5], v:["#3A364E",4,.8,.25], U:["#48435F",7,1,.1], R:["#4B4666",7,1,.08], p:["#4B4666",5,1,.2], "3":["#5E5880",9,1.2,.03], S:["#756F9B",11,1.3,.004], P:["#A28D6A",14,1.5,0], T:["#B8975A",16,1.7,0], M:["#D1A24C",18,2,0]};
+const ROADORDER = ["f","v","U","R","p","3","S","P","T","M"];
+function pathOf(lines){ const p = new Path2D(); for(const a of lines){ let x=0, y=0; for(let i=0;i<a.length;i+=2){ x += a[i]; y += a[i+1]; if(i) p.lineTo(x*COSP,-y); else p.moveTo(x*COSP,-y); } } return p; }
+async function loadMap(){
+  if(MAPD.state!=="idle") return;
+  MAPD.state = "loading";
+  try{
+    const get = async n => { const r = await fetch("data/"+n); if(!r.ok) throw new Error(n); return r.json(); };
+    const [oc, ri, rp, bp] = await Promise.all(["ocean.json","roads_island.json","roads_paphos.json","bld_paphos.json"].map(get));
+    const op = new Path2D(); let ex0=1e9, ey0=1e9, ex1=-1e9, ey1=-1e9;
+    for(const r of oc){ let x=0, y=0; for(let i=0;i<r.length;i+=2){ x += r[i]; y += r[i+1]; if(i) op.lineTo(x*COSP,-y); else op.moveTo(x*COSP,-y); ex0 = Math.min(ex0,x*COSP); ex1 = Math.max(ex1,x*COSP); ey0 = Math.min(ey0,-y); ey1 = Math.max(ey1,-y); } op.closePath(); }
+    MAPD.ocean = op; MAPD.ext = [ex0,ey0,ex1,ey1];
+    const ig = {}, pg = {}, im = {m:"M", T:"T", p:"P", s:"S"};
+    ri.forEach(([c,a])=>{ (ig[im[c]] = ig[im[c]] || []).push(a); });
+    rp.forEach(([c,a])=>{ (pg[c] = pg[c] || []).push(a); });
+    for(const c in ig) MAPD.island[c] = pathOf(ig[c]);
+    for(const c in pg) MAPD.paphos[c] = pathOf(pg[c]);
+    let total = 0; bp.forEach(b=>{ total += b.length; });
+    const pts = new Float32Array(total), st = new Uint32Array(bp.length+1), bb = new Float32Array(bp.length*4);
+    let o = 0;
+    bp.forEach((b,k)=>{
+      st[k] = o; let x=0, y=0, x0=1e9, y0=1e9, x1=-1e9, y1=-1e9;
+      for(let i=0;i<b.length;i+=2){ x += b[i]; y += b[i+1]; const X = x*COSP, Y = -y; pts[o++] = X; pts[o++] = Y; if(X<x0) x0=X; if(X>x1) x1=X; if(Y<y0) y0=Y; if(Y>y1) y1=Y; }
+      bb[k*4] = x0; bb[k*4+1] = y0; bb[k*4+2] = x1; bb[k*4+3] = y1;
+    });
+    st[bp.length] = o; MAPD.bpts = pts; MAPD.bstart = st; MAPD.bbox = bb; MAPD.bn = bp.length;
+    MAPD.state = "ready";
+  }catch(err){ MAPD.state = "error"; }
+  drawMap();
+  const m = document.getElementById("mapstatus"); if(m) m.textContent = mapStatusText();
+}
+const mapStatusText = () => MAPD.state==="ready" ? "Real streets and buildings are loaded. Zoom in to see them." : MAPD.state==="error" ? "The map files couldn’t be loaded, so only the pins are shown." : "Loading streets and buildings…";
+// ----- hours -----
+const HM = (o,c) => [o*60, c*60];
+const HRS = {
+  meeting: [HM(11,26),HM(13,25),HM(13,25),HM(13,25),HM(13,25),HM(13,25),HM(11,26)],
+  beeroom: [HM(17.5,25),null,HM(17.5,25),HM(17.5,25),HM(17.5,25),HM(17.5,26),HM(17.5,26)],
+  schaschlik: [HM(16,26),HM(16,26),null,HM(16,26),HM(16,26),HM(16,26),HM(16,26)]
+};
+function openState(k, iso, min){
+  const w = HRS[k]; if(!w) return "unknown";
+  const d = new Date(iso+"T12:00:00").getDay(), a = w[d], p = w[(d+6)%7];
+  if(a && min>=a[0] && min<a[1]) return "open";
+  if(p && p[1]>1440 && min+1440<p[1]) return "open";
+  return "closed";
+}
+const STATE_TXT = {open:"Open", closed:"Closed", unknown:"Opening hours not published"};
+/* ===== Venues from the discovery database (unverified seeds), loaded from data/venues.json ===== */
+const CORE = BAR_KEYS.slice();
+const DISTS = ["Paphos","Limassol","Larnaca","Nicosia","Famagusta"];
+CORE.forEach(k=>{ bars[k].dist = "Paphos"; });
+const TIERN = {S:"Own website scanned", 1:"Headline venue, unverified", 2:"Active venue, unverified", 3:"Listing only. Facebook and Instagram pages aren’t read until Meta approves access"};
+let VENUES_OK = 0;
+async function loadVenues(){
+  try{
+    const L = await (await fetch("data/venues.json")).json();
+    L.forEach(v=>{
+      const k = v.k; if(bars[k]) return;
+      const place = [v.h, v.s].filter((x,i,a)=>x && a.indexOf(x)===i).join(", ");
+      bars[k] = {name:v.n, area:place + ", " + v.d + " district", dist:v.d, seed:true, tier:v.t, phone:v.p||"", site:v.w||"",
+        level: v.hl.length ? "Opening hours published" : "Opening hours not published",
+        source: v.hsrc ? v.hsrc + ", read 7 Dec 2026" : "Open map data, listing only",
+        hours: v.hl.length ? v.hl : null,
+        about: (v.c||"bar").replace(/_/g," ") + " in " + (v.s||v.d) + ". Added from the discovery database as an unverified seed: " + (TIERN[v.t]||"") + ". Not confirmed by the venue, and no entertainment schedule has been published in a form we can read yet.",
+        week:[], upcoming:[]};
+      BAR_KEYS.push(k); BPOS[k] = [v.lo, v.la]; SHORT[k] = v.n.length>22 ? v.n.slice(0,21)+"…" : v.n;
+      if(v.hs) HRS[k] = v.hs;
+      if(v.t==="S" || v.t==="1" || v.t==="2"){ seedv = hashOf(k); const n = 4 + Math.floor(rnd()*8), base = 3.3 + rnd()*1.3; for(let i=0;i<n;i++) mk("venue", k, base, isoOf(new Date(2026,10,29+Math.floor(rnd()*8)))); }
+    });
+    VENUES_OK = L.length;
+  }catch(err){ console.error("venues failed", err); }
+  render(true);
+}
+// Hours found by the discovery scan for venues already in the app (latest posted on their own sites)
+Object.assign(bars.monara, {hours:["Daily 10am–1am"], level:"Opening hours published, schedule posted as images"});
+Object.assign(bars.flyingpig, {hours:["Every day 4pm–midnight (Mondays drinks only)"], level:"Opening hours published"});
+Object.assign(bars.piedra, {hours:["9am–11pm on one page, 9am–midnight on another"], level:"Opening hours partly published"});
+HRS.monara = Array(7).fill(HM(10,25)); HRS.flyingpig = Array(7).fill(HM(16,24));
+// ----- state -----
+const nowD = new Date();
+Object.assign(s, {ot:{}, ed:null, notes:[], cancelled:[], cx:null, owner:{}, ownPosts:{}, aown:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"Paphos", limit:40, tab:"map", mapMode:"pins", hmode:"shows", hidx:Math.min(MAXI, Math.max(0, idxOf(TODAY))), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
+const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
+const inArea = k => !s.area || inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
+function kmTo(k){ const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+const kmTxt = k => { const d = kmTo(k); return d<1 ? Math.round(d*10)*100 + " m" : d.toFixed(1) + " km"; };
+function ranks(){
+  const list = vis().filter(inArea).map(k=>({k, g:agg(vRev(k))})).filter(x=>x.g).sort((a,b)=>b.g.avg-a.g.avg), pos = {};
+  list.forEach((x,i)=>{ pos[x.k] = i+1; });
+  return {pos, n:list.length};
+}
+// ----- thumbnails (placeholders for owner-uploaded pictures) -----
+const initials = n => n.replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(w=>w && !/^(the|and|at|as)$/i.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join("");
+const PICS = {};
+const thumbStyle = (n,px) => PICS[n] ? `width:${px}px;height:${px}px;background:url(${PICS[n]}) center/cover` :  `width:${px}px;height:${px}px;background:hsl(${hashOf(n)%360} 35% 24%);font-size:${Math.round(px/3)}px`;
+const thumbSpan = (n,px=56) => `<span class="thumb" aria-hidden="true" style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</span>`;
+const thumbBtn = (n,px=88) => `<button class="thumb" data-note="media" aria-label="Photos from the verified owner. Not available yet." style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</button>`;
+Object.assign(NOTES, {
+  claimAct: ["Claiming an act profile", "Verification isn’t implemented yet, so nothing has been submitted. In the real app, performers will be verified before they can send shows to bars.<br><br><span class=\"muted\">For testing, use the bypass button that has appeared on the page.</span>"],
+  claimBar: ["Claiming a business", "Verification isn’t implemented yet, so nothing has been submitted. In the real app we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools.<br><br><span class=\"muted\">For testing, use the bypass button that has appeared on the page.</span>"],
+  checkin: ["Validating location…", "We can’t check that you’re at this bar yet, because location services haven’t been added. In the real app, Check in will confirm you’re here, and your location won’t be stored.<br><br>Your 30-minute wait has started so you can try the rest of the flow.<br><br><span class=\"muted\">Note: for testing purposes, location data has been bypassed.</span>"],
+  loc: ["Location services aren’t implemented yet", "In the real app, this button will use your device’s location to place you on the map. For now, drag the blue marker to wherever you will be. Nothing about your location is stored."],
+  media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
+  cloud: ["Cloud storage not yet implemented", "Cloud storage system not yet implemented. Photo and video uploads will work once it is."],
+  reviewed: ["Review added", "Your test review has been added straight away. You can see it at the top of the reviews, and the rating and ranking have been recalculated."]
+});
+// ----- map drawing -----
+const vis = () => s.dist==="All" ? BAR_KEYS : s.dist==="Custom" ? (s.area ? BAR_KEYS.filter(k=>BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area)) : []) : BAR_KEYS.filter(k=>bars[k].dist===s.dist);
+const evCount = k => events.reduce((n,e)=>n+(e.bar===k ? 1 : 0), 0);
+const moreBtn = n => n>s.limit ? `<button data-more>Show more (${n-s.limit} left)</button>` : "";
+const distChips = () => `<div class="chips" role="group" aria-label="District">${["All"].concat(DISTS,["Custom"]).map(d=>`<button data-dist="${d}" class="${s.dist===d?"on":""}">${d==="All"?"All districts":d==="Custom"?"Custom area":d}</button>`).join("")}</div>`;
+const fitBars = (W,H) => {
+  const ks = vis().filter(k=>BPOS[k]);
+  if(s.dist!=="Paphos" && ks.length>3){
+    const xs = ks.map(k=>wX(BPOS[k][0])).sort((a,b)=>a-b), ys = ks.map(k=>wY(BPOS[k][1])).sort((a,b)=>a-b), q = (a,f)=>a[Math.floor((a.length-1)*f)];
+    const x0 = q(xs,.12)-400, x1 = q(xs,.88)+400, y0 = q(ys,.12)-400, y1 = q(ys,.88)+400;
+    return {cx:(x0+x1)/2, cy:(y0+y1)/2, sc:Math.max(scMin(W)*1.3, Math.min(W/(x1-x0), H/(y1-y0)))};
+  }
+  return fitCore(W,H);
+};
+const fitCore = (W,H) => {
+  const xs = CORE.map(k=>wX(BPOS[k][0])), ys = CORE.map(k=>wY(BPOS[k][1])), x0 = Math.min(...xs)-250, x1 = Math.max(...xs)+250, y0 = Math.min(...ys)-250, y1 = Math.max(...ys)+250;
+  return {cx:(x0+x1)/2, cy:(y0+y1)/2, sc:Math.min(W/(x1-x0), H/(y1-y0))};
+};
+const SCMAX = 3;
+const scMin = W => W/2.6e5;
+function drawMap(){
+  const cv = document.getElementById("mapcv"); if(!cv || !s.mv) return;
+  const ctx = cv.getContext("2d"), dpr = cv._dpr, W = cv._w, H = cv._h, v = s.mv, sc = v.sc, tx = W/2 - v.cx*sc, ty = H/2 - v.cy*sc;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle = MAPD.ocean ? "#12283A" : "#1B1924"; ctx.fillRect(0,0,W,H);
+  const x0 = -tx/sc, x1 = (W-tx)/sc, y0 = -ty/sc, y1 = (H-ty)/sc;
+  ctx.save();
+  ctx.setTransform(dpr*sc,0,0,dpr*sc,dpr*tx,dpr*ty);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  if(MAPD.ocean){ const e = MAPD.ext; ctx.fillStyle = "#1B1924"; ctx.fillRect(e[0],e[1],e[2]-e[0],e[3]-e[1]); ctx.fillStyle = "#12283A"; ctx.fill(MAPD.ocean,"evenodd"); ctx.strokeStyle = "#12283A"; ctx.lineWidth = 1.5/sc; ctx.stroke(MAPD.ocean); }
+  if(MAPD.state==="ready"){
+    ROADORDER.forEach(c=>{
+      const st = ROADSTYLE[c], isl = MAPD.island[c], pap = MAPD.paphos[c];
+      if(sc<st[3]) return;
+      ctx.strokeStyle = st[0]; ctx.lineWidth = Math.max(st[2], st[1]/1.1*sc)/sc;
+      if(pap && sc>=0.01) ctx.stroke(pap);
+      if(isl && (!pap || sc<0.01)) ctx.stroke(isl);
+    });
+    if(sc>=0.15){
+      const bp = new Path2D(), b = MAPD.bbox, st = MAPD.bstart, pts = MAPD.bpts;
+      for(let k=0;k<MAPD.bn;k++){
+        if(b[k*4+2]<x0 || b[k*4]>x1 || b[k*4+3]<y0 || b[k*4+1]>y1) continue;
+        for(let i=st[k];i<st[k+1];i+=2){ if(i===st[k]) bp.moveTo(pts[i],pts[i+1]); else bp.lineTo(pts[i],pts[i+1]); }
+        bp.closePath();
+      }
+      ctx.fillStyle = "#2D2940"; ctx.fill(bp); ctx.strokeStyle = "#433D5C"; ctx.lineWidth = 0.8/sc; ctx.stroke(bp);
+    }
+  }
+  if(s.area){ ctx.beginPath(); s.area.forEach((p,i)=>i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fillStyle = "rgba(242,165,65,.13)"; ctx.fill(); ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2/sc; ctx.setLineDash([8/sc,6/sc]); ctx.stroke(); ctx.setLineDash([]); }
+  if(s.lasso && s.lasso.length>1){ ctx.beginPath(); s.lasso.forEach((p,i)=>i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2.5/sc; ctx.stroke(); }
+  ctx.restore();
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if(sc<0.03){ ctx.font = "500 12px Inter,system-ui,sans-serif"; ctx.fillStyle = "#9A93AE"; PLACES.forEach(p=>{ const X = wX(p[1])*sc+tx, Y = wY(p[2])*sc+ty; if(X>0&&X<W&&Y>0&&Y<H){ ctx.fillText(p[0],X,Y); } }); }
+  else if(sc<0.5){ ctx.font = "italic 500 11px Inter,system-ui,sans-serif"; ctx.fillStyle = "#8A839E"; AREAS.forEach(p=>{ const X = wX(p[1])*sc+tx, Y = wY(p[2])*sc+ty; if(X>0&&X<W&&Y>0&&Y<H) ctx.fillText(p[0],X,Y+26); }); }
+  const heat = s.mapMode==="heat", rk = ranks(), d = idxDate(s.hidx);
+  const P = k => [wX(BPOS[k][0])*sc+tx, wY(BPOS[k][1])*sc+ty];
+  if(heat && s.hmode==="shows"){
+    vis().forEach(k=>{ const c = evOn(d,k).length; if(!c) return; const [X,Y] = P(k), r = 26+14*Math.min(c,4), g = ctx.createRadialGradient(X,Y,0,X,Y,r); g.addColorStop(0,"rgba(255,90,54,.95)"); g.addColorStop(.5,"rgba(242,165,65,.45)"); g.addColorStop(1,"rgba(242,165,65,0)"); ctx.globalAlpha = Math.min(1,.45+.2*c); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,r,0,7); ctx.fill(); ctx.globalAlpha = 1; });
+  }
+  ctx.font = "700 12px Inter,system-ui,sans-serif";
+  const order = (heat && s.hmode==="bars") ? vis().map(k=>[k, openState(k,d,s.htime*30)]).sort((x,y)=>({unknown:0,closed:1,open:2}[x[1]]-{unknown:0,closed:1,open:2}[y[1]])).map(x=>x[0]) : vis();
+  order.forEach(k=>{
+    const [X,Y] = P(k); if(X<-40||X>W+40||Y<-40||Y>H+40) return;
+    let label = true;
+    if(heat && s.hmode==="bars"){
+      const st = openState(k, d, s.htime*30);
+      if(st==="open"){ const g = ctx.createRadialGradient(X,Y,0,X,Y,30); g.addColorStop(0,"rgba(255,233,168,.95)"); g.addColorStop(.4,"rgba(255,200,80,.45)"); g.addColorStop(1,"rgba(255,200,80,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,30,0,7); ctx.fill(); ctx.fillStyle = "#FFF1C2"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,7,0,7); ctx.fill(); ctx.stroke(); }
+      else if(st==="closed"){ ctx.fillStyle = "#2B2838"; ctx.strokeStyle = "#6D6682"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,7,0,7); ctx.fill(); ctx.stroke(); }
+      else { ctx.globalAlpha = .7; ctx.fillStyle = "#8E5BD6"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,10,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.fillText("?",X,Y+1); ctx.globalAlpha = 1; }
+    } else if(heat){
+      ctx.fillStyle = "#FFF4E0"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,6,0,7); ctx.fill(); ctx.stroke();
+    } else if(rk.pos[k]){
+      ctx.fillStyle = "#F2A541"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,12,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#14121A"; ctx.fillText(String(rk.pos[k]),X,Y+1);
+    } else {
+      ctx.fillStyle = "#4A455C"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X,Y,5,0,7); ctx.fill(); ctx.stroke(); label = sc>=0.4;
+    }
+    if(label && sc>=(rk.pos[k]?0.1:0.4)){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#F4F1EA"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; ctx.font = "700 12px Inter,system-ui,sans-serif"; }
+  });
+  const U = [wX(s.user.lng)*sc+tx, wY(s.user.lat)*sc+ty];
+  ctx.fillStyle = "rgba(76,154,255,.25)"; ctx.beginPath(); ctx.arc(U[0],U[1],20,0,7); ctx.fill();
+  ctx.fillStyle = "#4C9AFF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(U[0],U[1],9,0,7); ctx.fill(); ctx.stroke();
+  ctx.font = "700 11px Inter,system-ui,sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText("You",U[0],U[1]-20); ctx.fillStyle = "#cfe3ff"; ctx.fillText("You",U[0],U[1]-20);
+  if(s.drawing){ ctx.font = "500 13px Inter,system-ui,sans-serif"; ctx.fillStyle = "rgba(11,10,16,.8)"; ctx.fillRect(W/2-120,10,240,28); ctx.fillStyle = "#F2A541"; ctx.fillText("Drag on the map to outline an area",W/2,24); }
+}
+let raf = 0;
+const redraw = () => { if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; drawMap(); }); };
+function initMap(){
+  const cv = document.getElementById("mapcv"); if(!cv) return;
+  const r = cv.getBoundingClientRect(), W = Math.round(r.width), H = Math.max(380, Math.round(window.innerHeight*0.6)), dpr = window.devicePixelRatio || 1;
+  cv.style.height = H + "px"; cv.width = W*dpr; cv.height = H*dpr; cv._w = W; cv._h = H; cv._dpr = dpr;
+  if(!s.mv) s.mv = fitBars(W,H);
+  attachMap(cv);
+  drawMap();
+  loadMap();
+}
+const screenToWorld = (cv,x,y) => { const r = cv.getBoundingClientRect(), v = s.mv; return [v.cx + (x-r.left-cv._w/2)/v.sc, v.cy + (y-r.top-cv._h/2)/v.sc]; };
+const worldToScreen = (cv,X,Y) => { const v = s.mv; return [(X-v.cx)*v.sc + cv._w/2, (Y-v.cy)*v.sc + cv._h/2]; };
+function zoomBy(cv, f, px, py){
+  const v = s.mv, nsc = Math.min(SCMAX, Math.max(scMin(cv._w), v.sc*f)), q = screenToWorld(cv, cv.getBoundingClientRect().left+px, cv.getBoundingClientRect().top+py);
+  v.cx = q[0] - (px-cv._w/2)/nsc; v.cy = q[1] - (py-cv._h/2)/nsc; v.sc = nsc; redraw();
+}
+function openBar(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "bar"; s.id = k; s.ptab = "schedule"; render(false); }
+function attachMap(cv){
+  const ptrs = new Map(); let mode = null, moved = 0, pinch = 0;
+  const dist2 = () => { const a = [...ptrs.values()]; return Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y); };
+  cv.addEventListener("pointerdown", e=>{
+    cv.setPointerCapture(e.pointerId);
+    const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top;
+    ptrs.set(e.pointerId, {x,y,sx:x,sy:y});
+    if(ptrs.size===2){ mode = "pinch"; pinch = dist2(); return; }
+    moved = 0;
+    const u = worldToScreen(cv, wX(s.user.lng), wY(s.user.lat));
+    if(s.drawing){ mode = "lasso"; s.lasso = [screenToWorld(cv,e.clientX,e.clientY)]; }
+    else if(Math.hypot(x-u[0], y-u[1])<26){ mode = "user"; }
+    else mode = "pan";
+  });
+  cv.addEventListener("pointermove", e=>{
+    const p = ptrs.get(e.pointerId); if(!p) return;
+    const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top, dx = x-p.x, dy = y-p.y;
+    p.x = x; p.y = y; moved += Math.abs(dx)+Math.abs(dy);
+    if(mode==="pinch" && ptrs.size===2){ const d = dist2(), a = [...ptrs.values()]; if(pinch) zoomBy(cv, d/pinch, (a[0].x+a[1].x)/2, (a[0].y+a[1].y)/2); pinch = d; }
+    else if(mode==="pan"){ s.mv.cx -= dx/s.mv.sc; s.mv.cy -= dy/s.mv.sc; redraw(); }
+    else if(mode==="user"){ const w = screenToWorld(cv,e.clientX,e.clientY); s.user = {lng:toLng(w[0]), lat:toLat(w[1])}; redraw(); }
+    else if(mode==="lasso"){ s.lasso.push(screenToWorld(cv,e.clientX,e.clientY)); redraw(); }
+  });
+  const end = e=>{
+    const p = ptrs.get(e.pointerId); if(!p) return;
+    ptrs.delete(e.pointerId);
+    if(mode==="pinch"){ if(ptrs.size<2){ mode = null; pinch = 0; } return; }
+    if(mode==="lasso"){ if(s.lasso && s.lasso.length>=8){ s.area = s.lasso; s.drawing = false; if(s.custom){ s.custom = false; s.dist = "Custom"; s.tab = "bars"; s.limit = 40; window.scrollTo(0,0); } } s.lasso = null; mode = null; render(true); return; }
+    if(mode==="user"){ mode = null; const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); redraw(); return; }
+    if(mode==="pan" && moved<8){
+      let best = null, bd = 26;
+      vis().forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]); if(d<bd){ bd = d; best = k; } });
+      mode = null; if(best){ openBar(best); return; }
+    }
+    mode = null;
+  };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  cv.addEventListener("wheel", e=>{ e.preventDefault(); const r = cv.getBoundingClientRect(); zoomBy(cv, e.deltaY<0 ? 1.3 : 1/1.3, e.clientX-r.left, e.clientY-r.top); }, {passive:false});
+}
+window.addEventListener("resize", ()=>{ const cv = document.getElementById("mapcv"); if(cv){ initMap(); } });
+const fmtLong = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
+const evOn = (d,k) => events.filter(e=>e.date===d && (!k || e.bar===k));
+function heatSummary(d){
+  const e = evOn(d), n = new Set(e.map(x=>x.bar)).size;
+  return e.length ? `${e.length} show${e.length===1?"":"s"} at ${n} venue${n===1?"":"s"}. Bigger and brighter means more shows.` : "No shows published on this day.";
+}
+function heatList(d){
+  const ks = vis().filter(k=>evOn(d,k).length);
+  if(!ks.length) return `<div class="card"><p class="muted">No shows published on this day.</p></div>`;
+  return ks.map(k=>`<div class="card"><h3>${bars[k].name}</h3>${evOn(d,k).map(e=>`<p class="${evCls(e).trim()}"${evBg(e)}><b>${e.time}</b> · ${showLink(e)}</p>`).join("")}<div class="chips"><button data-bar="${k}">Bar profile</button>${[...new Set(evOn(d,k).flatMap(actsOf))].map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div></div>`).join("");
+}
+function lightsList(d,t){
+  const ord = {open:0, unknown:1, closed:2}, all = vis().map(k=>[k, openState(k,d,t*30)]).sort((a,b)=>ord[a[1]]-ord[b[1]]), nOpen = all.filter(x=>x[1]==='open').length;
+  return `<p class="muted">${nOpen} open of ${all.length} venues at ${hhmm(t)}. Venues without published hours show a purple question mark.</p>` + all.slice(0,s.limit).map(([k,st])=>{ return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${st==="unknown" ? `<span class="lt q">?</span>` : `<span class="lt ${st}"></span>`}<span><b>${bars[k].name}</b><br><span class="muted">${st==="open" ? "Open at "+hhmm(t) : st==="closed" ? "Closed at "+hhmm(t) : "Opening hours not published"}</span></span></button>`; }).join("") + moreBtn(all.length);
+}
+function updateHeat(){
+  const d = idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");
+  if(dl) dl.textContent = fmtLong(d) + (s.hmode==="bars" ? ", " + hhmm(s.htime) : "");
+  if(sm && s.hmode==="shows") sm.textContent = heatSummary(d);
+  if(l) l.innerHTML = s.hmode==="bars" ? lightsList(d,s.htime) : heatList(d);
+  if(tl) tl.textContent = hhmm(s.htime);
+  redraw();
+}
+function mapListHtml(){
+  const rk = ranks();
+  const keys = vis().slice().sort(s.msort==="rank" ? (a,b)=>(rk.pos[a]||99)-(rk.pos[b]||99) || kmTo(a)-kmTo(b) : (a,b)=>kmTo(a)-kmTo(b));
+  return keys.slice(0,s.limit).map(k=>{ const g = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${rk.pos[k] ? "#"+rk.pos[k]+" · " : ""}${bars[k].name}</b><br><span class="muted">${kmTxt(k)} away · ${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}${s.area && !rk.pos[k] ? " · outside your area" : ""}</span><br><span class="muted">${nextShow(k)}</span></span></button>`; }).join("") + moreBtn(keys.length);
+}
+function mapView(){
+  const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx);
+  const seg = `<div class="seg"><button data-mmode="pins" class="${heat?"":"on"}">Pins and ranking</button><button data-mmode="heat" class="${heat?"on":""}">Heat map</button></div>`;
+  const sub = heat ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}">Shows</button><button data-hmode="bars" class="${hb?"on":""}">Bars</button></div>` : "";
+  const hc = heat ? `<div class="card"><h3 id="hdl">${fmtLong(d)}${hb ? ", "+hhmm(s.htime) : ""}</h3>${hb ? "" : `<p class="muted" id="hsum">${heatSummary(d)}</p>`}<label class="muted" for="hd">Date</label><input type="range" id="hd" data-hd min="0" max="${MAXI}" step="1" value="${s.hidx}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hstep="-1">Previous day</button><button data-hstep="1">Next day</button></div>${hb ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hnow>Right now</button></div><p class="muted">Light on: open. Light off: closed. Purple question mark: opening hours not published, so no light.</p>` : ""}</div>` : "";
+  const area = heat ? "" : `<div class="chips"><button data-area="draw" class="${s.drawing?"on":""}">${s.drawing ? "Drawing: drag on the map" : "Draw an area"}</button>${s.area ? `<button data-area="clear">Clear area</button>` : ""}</div><p class="muted">${s.area ? "Ranks and ratings only count the bars inside your area." : "Numbers show each bar’s rank by overall rating. Draw an area to rank only the bars inside it."}</p>`;
+  const ctl = `<div class="chips"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="bars">Fit the bars</button><button data-zoom="cyprus">All of Cyprus</button><button data-note="loc">Use my location</button></div>`;
+  const sorts = heat ? "" : `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>`;
+  const list = heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(d)}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
+  return head() + seg + distChips() + sub + hc + area + `<canvas id="mapcv" role="img" aria-label="Map of Cyprus with the bars marked" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>` + ctl + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open the bar. Drag the blue “You” marker to plan where you’ll be. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Pin positions are approximate. Not for navigation.</p>` + sorts + list;
+}
+app.addEventListener("click", e=>{
+  const z = e.target.closest("[data-zoom]"), m = e.target.closest("[data-mmode]"), hm = e.target.closest("[data-hmode]"), st = e.target.closest("[data-hstep]"), ar = e.target.closest("[data-area]"), ms = e.target.closest("[data-msort]"), hn = e.target.closest("[data-hnow]"), cv = document.getElementById("mapcv");
+  if(z && cv){
+    if(z.dataset.zoom==="in") zoomBy(cv,1.6,cv._w/2,cv._h/2);
+    else if(z.dataset.zoom==="out") zoomBy(cv,1/1.6,cv._w/2,cv._h/2);
+    else if(z.dataset.zoom==="bars"){ s.mv = fitBars(cv._w,cv._h); redraw(); }
+    else { s.mv = {cx:wX(33.35), cy:wY(35.05), sc:scMin(cv._w)*1.3}; redraw(); }
+  } else if(m){ s.mapMode = m.dataset.mmode; s.drawing = false; s.custom = false; render(true); }
+  else if(hm){ s.hmode = hm.dataset.hmode; render(true); }
+  else if(st){ s.hidx = Math.min(MAXI, Math.max(0, s.hidx + +st.dataset.hstep)); const r = document.getElementById("hd"); if(r) r.value = s.hidx; updateHeat(); }
+  else if(hn){ const n = new Date(); s.hidx = Math.min(MAXI, Math.max(0, idxOf(isoOf(n)))); s.htime = n.getHours()*2 + (n.getMinutes()>=30?1:0); render(true); }
+  else if(ar){ if(ar.dataset.area==="draw"){ s.drawing = !s.drawing; if(!s.drawing) s.custom = false; } else { s.area = null; s.drawing = false; s.custom = false; if(s.dist==="Custom") s.dist = "All"; } render(true); }
+  else if(ms){ s.msort = ms.dataset.msort; render(true); }
+  else if(e.target.closest("[data-dist]")){
+    const nd = e.target.closest("[data-dist]").dataset.dist;
+    if(nd==="Custom"){ s.limit = 40; if(s.area){ s.dist = "Custom"; render(true); } else { s.custom = true; s.drawing = true; s.tab = "map"; s.mapMode = "pins"; s.view = null; s.dist = "All"; render(false); } return; }
+    s.dist = nd; s.limit = 40; s.mv = null; s.area = null; s.custom = false;
+    if(s.dist==="Paphos") s.user = {lng:32.4126, lat:34.7570};
+    else if(s.dist!=="All"){ const ks = vis().filter(k=>BPOS[k]).sort((a,b)=>BPOS[a][0]-BPOS[b][0]), c = ks[Math.floor(ks.length/2)]; if(c) s.user = {lng:BPOS[c][0], lat:BPOS[c][1]}; }
+    render(true);
+  }
+  else if(e.target.closest("[data-more]")){ s.limit += 40; render(true); }
+});
+app.addEventListener("input", e=>{
+  const t = e.target; if(!t.dataset) return;
+  if("hd" in t.dataset){ s.hidx = +t.value; updateHeat(); }
+  else if("ht" in t.dataset){ s.htime = +t.value; updateHeat(); }
+  else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
+});
+/* ===== Venue list, thumbnails, tabs ===== */
+function head(){ return `<div><h1>Paphos Nights</h1><p class="muted">Real listings from the bars’ own sites. Ratings switch on once the app has reviews.</p></div>
+  <div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button></div>`; }
+const vCard = (k,extra) => `<button class="card" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
+function venueRows(){
+  let keys = vis().slice();
+  const val = k => { const a = winScore(k); return a && (fullWin() || a.n>=3) ? a.avg : -1; };
+  if(s.sort==="near") keys.sort((a,b)=>kmTo(a)-kmTo(b));
+  else if(s.sort!=="schedule") keys.sort((x,y)=>val(y)-val(x));
+  else keys.sort((x,y)=>(evCount(y)-evCount(x)) || ((bars[y].hours?1:0)-(bars[x].hours?1:0)));
+  return `<p class="muted">${keys.length} venues${s.dist==="All" ? "" : s.dist==="Custom" ? " in your drawn area" : " in the "+s.dist+" district"}.</p>` + keys.slice(0,s.limit).map(k=>vCard(k,`<span>${nextShow(k)}</span>`)).join("") + moreBtn(keys.length);
+}
+function barsList(){
+  const mode = s.sort==="schedule" ? "schedule" : s.sort==="near" ? "near" : "rating";
+  const chips = [["rating","Best rated"],["near","Nearest to the map marker"],["schedule","Most complete schedule"]].map(c=>`<button data-sort="${c[0]}" class="${mode===c[0]?"on":""}">${c[1]}</button>`).join("");
+  return head() + distChips() + `<p class="muted">Most venues come from the discovery database as unverified seeds: names and places are from open map data, hours from their own websites where published. Entertainment schedules are only shown where the venue publishes them.</p><div class="chips">${chips}</div><button class="cta" data-add>Add your business</button>` + dualSlider() + `<div id="list">${venueRows()}</div>`;
+}
+function actsList(){
+  const mode = s.asort==="soonest" ? "soonest" : "rating";
+  const chips = [["rating","Best rated"],["soonest","Starting soonest"]].map(c=>`<button data-asort="${c[0]}" class="${mode===c[0]?"on":""}">${c[1]}</button>`).join("");
+  const startMin = t => { const m = /(\d{1,2})(?::(\d{2}))?\s?(am|pm)/i.exec(t||""); if(!m) return 1440; let h = +m[1]%12; if(m[3].toLowerCase()==="pm") h += 12; return h*60 + (+m[2]||0); };
+  const key = e => e.date + " " + String(startMin(e.time)).padStart(4,"0");
+  const cmp = (x,y) => x<y ? -1 : x>y ? 1 : 0;
+  const nextEv = a => events.filter(e=>actsOf(e).includes(a.id) && e.date>=TODAY).sort((x,y)=>cmp(key(x),key(y)))[0];
+  const rows = acts.map(a=>({a, g:agg(aRev(a.id)), n:nextEv(a)}));
+  rows.sort(mode==="soonest" ? (x,y)=>cmp(x.n?key(x.n):"9", y.n?key(y.n):"9") : (x,y)=>(y.g?y.g.avg:-1)-(x.g?x.g.avg:-1));
+  return head() + `<div class="chips">${chips}</div><p class="muted">Test data.</p>` + rows.map(({a,g,n})=>`<button class="card" data-act="${a.id}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(a.name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></span><span>${a.act}</span><span class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</span></span></button>`).join("");
+}
+function refreshWin(){
+  const dual = document.getElementById("dual"), lbl = document.getElementById("winlbl"), wa = document.getElementById("wa"), wb = document.getElementById("wb");
+  if(dual) dual.style.setProperty("--bgrad", trackBg());
+  if(lbl) lbl.textContent = winLabel();
+  if(wa) wa.value = s.t0;
+  if(wb) wb.value = s.t1;
+  const l = document.getElementById("list"), pr = document.getElementById("profrate"), rl = document.getElementById("revlist");
+  if(l) l.innerHTML = venueRows();
+  if(pr && s.view==="bar") pr.innerHTML = profileHead(s.id);
+  if(rl && s.view==="bar") rl.innerHTML = profileRevs(s.id);
+}
+const fmtR = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+const ASP = [["atmosphere","Atmosphere"],["service","Service"],["drinks","Drinks selection"],["price","Price and value"],["clean","Cleanliness"],["music","Music and sound"]];
+const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${esc(r.user)}${r.mine ? ` <span class="tag">just added</span>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)}, ${pad(r.h)}:${pad(r.m)}–${endOf(r)} · ${r.mine ? "your test check-in" : "verified visit (test)"}</span></span></div>`;
+const newest = (x,y) => x.date<y.date ? 1 : x.date>y.date ? -1 : (y.ts||0)-(x.ts||0);
+function profileRevs(k){
+  const all = vRev(k).slice().sort(newest), shown = all.filter(inWin);
+  return `<p class="muted">Showing ${shown.length} of ${all.length} reviews</p>` + (shown.length ? shown.slice(0,12).map(reviewHtml).join("") : `<p class="muted">No reviews from visits in this time window.</p>`);
+}
+/* ===== Profile calendars ===== */
+function pcalHtml(key){
+  const st = s.pc[key] || (s.pc[key] = {mi:s.mi, day:TODAY}), kind = key[0], pid = key.slice(2);
+  const match = e => kind==="b" ? e.bar===pid : actsOf(e).includes(pid);
+  const y = Math.floor(st.mi/12), m = st.mi%12, first = new Date(y,m,1), lead = (first.getDay()+6)%7, n = new Date(y,m+1,0).getDate();
+  let cells = ""; for(let i=0;i<lead;i++) cells += "<span></span>";
+  for(let d=1; d<=n; d++){ const iso = `${y}-${pad(m+1)}-${pad(d)}`, c = events.filter(e=>e.date===iso && match(e)).length; cells += `<button class="day ${iso===st.day?"sel":""}" data-pcal="d" data-key="${key}" data-v="${iso}" ${iso<LAUNCH?"disabled":""}>${d}${c?`<i>${c}</i>`:""}</button>`; }
+  const evs = events.filter(e=>e.date===st.day && match(e));
+  const list = evs.length ? evs.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b> · ${e.date<TODAY?"Past":e.date===TODAY?"Today":"Upcoming"}<br>${showLink(e)}<br><span class="muted">${e.time}${e.date<TODAY?" · how it went: "+howItWent(e):""}</span><span class="chips">${kind==="b" ? actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("") : `<button data-bar="${e.bar}">Open ${bars[e.bar].name}</button>`}</span></span></div>`).join("") : `<p class="muted">Nothing published for ${fmt(st.day)}.</p>`;
+  return `<div class="card"><h3>Calendar</h3><div class="nav"><button data-pcal="m" data-key="${key}" data-v="-1" aria-label="Previous month" ${st.mi<=MIN?"disabled":""}>‹</button><b>${first.toLocaleString("en-GB",{month:"long",year:"numeric"})}</b><button data-pcal="m" data-key="${key}" data-v="1" aria-label="Next month" ${st.mi>=MAX?"disabled":""}>›</button></div><div class="grid"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>${cells}</div><p class="muted">The number on a day is how many shows are published.</p>${list}</div>`;
+}
+app.addEventListener("click", e=>{
+  const c = e.target.closest("[data-pcal]"); if(!c) return;
+  const st = s.pc[c.dataset.key]; if(!st) return;
+  if(c.dataset.pcal==="d") st.day = c.dataset.v; else st.mi = Math.min(MAX, Math.max(MIN, st.mi + +c.dataset.v));
+  render(true);
+});
+/* ===== Profiles ===== */
+// ----- owner and act tools (test) -----
+const DAYS = [["1","Monday"],["2","Tuesday"],["3","Wednesday"],["4","Thursday"],["5","Friday"],["6","Saturday"],["0","Sunday"]];
+const REPL = /regular weekly slot|every |Mon, Wed and Fri/;
+const dayName = v => DAYS.find(d=>d[0]===v)[1];
+const actOpts = sel => `<option value="">No performer</option>` + acts.filter(x=>x.id!=="demo").slice().sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}" ${sel===x.id?"selected":""}>${esc(x.name)}</option>`).join("") + `<option value="__new" ${sel==="__new"?"selected":""}>New act…</option>`;
+const barOpts = (sel, dist) => `<option value="">Choose a bar…</option>` + BAR_KEYS.filter(k=>bars[k].dist===dist).sort((x,y)=>bars[x].name.localeCompare(bars[y].name)).map(k=>`<option value="${k}" ${sel===k?"selected":""}>${esc(bars[k].name)}</option>`).join("") + `<option value="__new" ${sel==="__new"?"selected":""}>New bar…</option>`;
+const pad2 = v => String(v).padStart(2,"0");
+const tshort = v => pad2(Math.floor(v/60)%24) + ":" + pad2(v%60);
+const tlab = v => tshort(v) + (v>=1440 ? " (next day)" : "");
+const gridOpts = (from, to, sel, extra) => { const vs = []; for(let v=from; v<=to; v+=15) vs.push(v); if(sel!=="" && sel!=="late" && !vs.includes(+sel)) vs.push(+sel); vs.sort((a,b)=>a-b); return vs.map(v=>`<option value="${v}" ${String(sel)===String(v)?"selected":""}>${tlab(v)}</option>`).join(""); };
+const startOpts = sel => `<option value="">Select a time…</option>` + gridOpts(0,1425,sel);
+const endOpts = sel => `<option value="" ${sel===""?"selected":""}>No end time</option><option value="late" ${sel==="late"?"selected":""}>Until late</option>` + gridOpts(15,1800,sel);
+const timeText = f => f.start==="" ? "" : f.end==="" ? tshort(+f.start) : f.end==="late" ? tshort(+f.start)+" till late" : tshort(+f.start)+"–"+tshort(+f.end);
+const unesc = x => String(x||"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&amp;/g,"&");
+function whenFields(f, p){
+  const wk = f.kind==="weekly", at = p==="own" ? "of" : "af";
+  return `<div class="chips"><button data-${p}="kind" data-v="weekly" class="${wk?"on":""}">Every week</button><button data-${p}="kind" data-v="once" class="${wk?"":"on"}">One date</button></div>
+  ${wk ? `<label class="fl" for="${p}-day">Day</label><select id="${p}-day" data-${at}="day">${DAYS.map(d=>`<option value="${d[0]}" ${f.day===d[0]?"selected":""}>${d[1]}</option>`).join("")}</select>` : `<label class="fl" for="${p}-date">Date</label><input type="date" id="${p}-date" data-${at}="date" value="${f.date}" min="${TODAY}" max="${idxDate(MAXI)}">`}
+  <label class="fl" for="${p}-start">Start time</label><select id="${p}-start" data-${at}="start">${startOpts(f.start)}</select>
+  <label class="fl" for="${p}-end">End time (optional)</label><select id="${p}-end" data-${at}="end">${endOpts(f.end)}</select>`;
+}
+const titleField = (id, at, val, ph, hint) => `<label class="fl" for="${id}">Event title <span class="tag">shown to the public</span></label><input type="text" id="${id}" data-${at}="title" value="${esc(val)}" placeholder="${esc(ph)}" maxlength="80"><p class="muted">${hint}</p><p class="muted" id="ev-prev" aria-live="polite"></p>`;
+
+// Adds shows to a bar's public schedule. spec: {kind, day, date, time, title, actId, perf, oid, label}
+function addShows(k, spec){
+  const mkEv = date => ({date, bar:k, ...(spec.actId ? {act:spec.actId} : {}), title:spec.title, time:spec.time + " · " + spec.label, owner:true, oid:spec.oid});
+  let added = 0, removed = 0;
+  if(spec.kind==="once"){ events.push(mkEv(spec.date)); added = 1; }
+  else {
+    const wd = +spec.day, start = new Date(TODAY+"T12:00:00");
+    for(let i=0;i<56;i++){ const d = new Date(start); d.setDate(d.getDate()+i); if(d.getDay()===wd){ events.push(mkEv(isoOf(d))); added++; } }
+    for(let i=events.length-1;i>=0;i--){ const e = events[i]; if(e.bar===k && !e.owner && e.date>=TODAY && new Date(e.date+"T12:00:00").getDay()===wd && REPL.test(e.time)){ events.splice(i,1); removed++; } }
+  }
+  return {added, removed};
+}
+
+// ----- cancelling shows -----
+const dayOfIso = iso => dayName(String(new Date(iso+"T12:00:00").getDay()));
+function series(f){
+  const g = {};
+  events.filter(e=>e.date>=TODAY && !actsOf(e).includes("demo") && f(e)).forEach(e=>{ const key = e.oid || "g"+hashOf(e.bar+"|"+actsOf(e).join(",")+"|"+e.title+"|"+e.time); (g[key] = g[key] || []).push(e); });
+  return Object.entries(g).map(([key,es])=>{
+    es.sort((x,y)=>x.date<y.date?-1:1); const e0 = es[0], ds = es.map(x=>x.date);
+    let gap = 0; for(let i=1;i<ds.length;i++) gap = Math.max(gap, (new Date(ds[i]+"T12:00:00")-new Date(ds[i-1]+"T12:00:00"))/86400000);
+    const names = [...new Set(es.map(x=>dayOfIso(x.date)))].join(", ");
+    return {oid:key, bar:e0.bar, acts:actsOf(e0), title:e0.title, time:e0.time, es, when: es.length===1 ? fmt(e0.date) : gap>16 ? es.length+" dates ("+names+")" : "Every "+names};
+  }).sort((x,y)=>x.es[0].date<y.es[0].date?-1:1);
+}
+const actNames = ids => ids.map(i=>acts.find(x=>x.id===i).name).join(" and ");
+function cxHtml(sr, otherTxt){
+  const c = s.cx;
+  if(!c || c.oid!==sr.oid) return `<button data-cx="start" data-v="${sr.oid}">Cancel show</button>`;
+  const left = Math.max(0, Math.ceil((5000-(Date.now()-c.t0))/1000)), one = c.scope==="one" && sr.es.length>1;
+  const scope = sr.es.length>1 ? `<div class="chips"><button data-cxs="all" class="${one?"":"on"}">All ${sr.es.length} dates</button><button data-cxs="one" class="${one?"on":""}">Only ${fmt(sr.es[0].date)}</button></div>` : "";
+  return `<div class="cxbox"><p><b>Cancel “${sr.title}”?</b> It will be removed from the public schedule, the calendar and the heat map. This overrides any other source for this show. ${otherTxt}</p>${scope}
+  ${left>0 ? `<button class="cxwait" disabled id="cxbtn">Confirm cancellation (${left})</button>` : `<div class="slidebox"><span>Slide to confirm cancellation</span><input type="range" class="slide" min="0" max="100" value="0" data-slide="${sr.oid}" aria-label="Slide to confirm cancellation"></div>`}
+  <button data-cx="abort">Keep the show</button></div>`;
+}
+const ntHtml = to => { const n = s.notes.filter(x=>x.to===to && !x.read); return n.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${n.length})</h3>${n.map(x=>`<div class="row"><span>${x.text}</span><button data-nt="${x.id}">Dismiss</button></div>`).join("")}</div>` : ""; };
+function doCancel(key){
+  const sr = series(()=>true).find(x=>x.oid===key); if(!sr){ s.cx = null; return; }
+  const one = s.cx && s.cx.scope==="one" && sr.es.length>1, gone = one ? [sr.es[0]] : sr.es, when = one ? fmt(sr.es[0].date) : sr.when;
+  const byBar = s.view==="bar", barName = bars[sr.bar].name;
+  gone.forEach(e=>{ const i = events.indexOf(e); if(i>=0) events.splice(i,1); });
+  s.cancelled.push({bar:sr.bar, acts:sr.acts, title:sr.title, time:sr.time, dates:gone.map(e=>e.date), by:byBar ? "bar" : "act"});
+  if(!one) s.reqs.forEach(r=>{ if(r.id===key) r.status = "cancelled"; });
+  let other = "";
+  if(byBar){
+    sr.acts.forEach(a=>{ s.notes.push({id:"n"+Date.now().toString(36)+a, to:"act:"+a, text:`${barName} cancelled “${sr.title}” (${when}).`}); });
+    const unclaimed = sr.acts.filter(a=>!isActClaimed(a));
+    if(sr.acts.length) other = `${esc(actNames(sr.acts))} ${sr.acts.length>1 ? "have" : "has"} been notified${unclaimed.length ? ". Any act that hasn’t claimed a profile will see it when they do" : ""}.`;
+  } else {
+    const actName = acts.find(x=>x.id===s.id).name, claimed = isBarClaimed(sr.bar);
+    s.notes.push({id:"n"+Date.now().toString(36), to:"bar:"+sr.bar, text:`${esc(actName)} cancelled “${sr.title}” (${when}).`});
+    other = `${barName} has been notified${claimed ? "" : ". Nobody has claimed it yet, so the owner will see it when they do"}.`;
+  }
+  s.cx = null;
+  NOTES.ownerSaved = ["Show cancelled", `Removed ${gone.length} date${gone.length===1?"":"s"} from the public schedule. This overrides other sources for those dates. ${other}`]; s.note = "ownerSaved";
+}
+app.addEventListener("click", e=>{
+  const c = e.target.closest("[data-cx]"), n = e.target.closest("[data-nt]"), sc = e.target.closest("[data-cxs]");
+  if(sc && s.cx){ s.cx.scope = sc.dataset.cxs; render(true); return; }
+  if(n){ const x = s.notes.find(y=>y.id===n.dataset.nt); if(x) x.read = true; render(true); return; }
+  if(!c) return;
+  if(c.dataset.cx==="start") s.cx = {oid:c.dataset.v, t0:Date.now(), scope:"all"}; else s.cx = null;
+  render(true);
+});
+app.addEventListener("input", e=>{
+  const t = e.target; if(!t.dataset || !("slide" in t.dataset)) return;
+  if(+t.value>=98){ doCancel(t.dataset.slide); render(true); }
+});
+app.addEventListener("change", e=>{ const t = e.target; if(t.dataset && "slide" in t.dataset && +t.value<98) t.value = 0; });
+setInterval(()=>{
+  if(!s.cx) return;
+  const left = Math.ceil((5000-(Date.now()-s.cx.t0))/1000), b = document.getElementById("cxbtn");
+  if(left>0){ if(b) b.textContent = "Confirm cancellation (" + left + ")"; } else if(b) render(true);
+}, 250);
+const whenText = p => p.kind==="weekly" ? "Every "+dayName(p.day) : fmt(p.date);
+const DS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], DORDER = [1,2,3,4,5,6,0];
+function hoursLines(arr){
+  const out = []; let i = 0;
+  while(i<7){
+    const di = DORDER[i], v = JSON.stringify(arr[di]); let j = i;
+    while(j+1<7 && JSON.stringify(arr[DORDER[j+1]])===v) j++;
+    const lab = i===j ? DS[di] : DS[di]+"–"+DS[DORDER[j]], x = arr[di];
+    out.push(lab + " " + (x ? tshort(x[0])+"–"+tshort(x[1]) : "closed")); i = j+1;
+  }
+  return out;
+}
+const otState = key => s.ot[key] || (s.ot[key] = {open:false, tab:"req"});
+const prevHtml = () => {
+  if(s.view==="bar"){ const f = s.of, t = timeText(f), perf = f.perfSel==="__new" ? f.perf.trim() : ""; const title = f.title.trim(); return title ? `Will be published as: <b>${esc(perf ? title+" with "+perf : title)}</b>${t ? " · "+t : ""}` : "Enter the title above. This is the headline people will see."; }
+  if(s.view==="act"){ const f = s.af, t = timeText(f), a = acts.find(x=>x.id===s.id), title = f.title.trim() || a.act; return `Will be published as: <b>${esc(title)}</b>${t ? " · "+t : ""}`; }
+  return "";
+};
+const updPrev = () => { const el = document.getElementById("ev-prev"); if(el) el.innerHTML = prevHtml(); };
+function toolsShell(key, id, label, count, tabs, body, leaveAttr){
+  const o = otState(key);
+  return `<div class="card" id="${id}"><button class="otb" data-ot="toggle" aria-expanded="${o.open}" style="display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px"><b>${label}</b><span>${count ? `<span class="tag">${count}</span> ` : ""}${o.open ? "▴" : "▾"}</span></button>
+  ${o.open ? `<div class="seg" role="tablist" style="flex-wrap:wrap">${tabs.map(t=>`<button role="tab" data-otab="${t[0]}" class="${o.tab===t[0]?"on":""}">${t[1]}</button>`).join("")}</div>${body}<button class="testbtn" ${leaveAttr}>FOR TESTING ONLY: stop being the owner</button>` : ""}</div>`;
+}
+function reqRows(list, nameKey, ok, no){ return list.length ? list.map(r=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><span><b>${esc(r[nameKey])}</b> · ${whenText(r)} · ${r.time}<br>${r.title}</span><div class="chips"><button class="cta" data-${ok[0]}="ok" data-v="${r.id}">Confirm</button><button data-${no[0]}="no" data-v="${r.id}">Decline</button></div></div>`).join("") : `<p class="muted">No requests waiting.</p>`; }
+function editForm(key, kind){
+  const e = s.ed; if(!e || e.key!==key) return "";
+  const pic = e.pic ? `<span class="thumb" style="width:88px;height:88px;background:url(${e.pic}) center/cover"></span>` : thumbSpan(e.name||"?",88);
+  let h = `<div class="card" style="border:0;padding:0"><p class="muted">Changes only apply when you press Save.</p>
+  <label class="fl">Profile picture</label><div style="display:flex;gap:12px;align-items:center">${pic}<div><input type="file" accept="image/*" data-edpic aria-label="Choose a profile picture">${e.pic ? `<button data-ed="rmpic">Remove picture</button>` : ""}</div></div><p class="muted">While testing, the picture stays in this browser only. Real uploads need the media service.</p>
+  <label class="fl" for="ed-name">Name</label><input type="text" id="ed-name" data-ed="name" value="${esc(e.name)}" maxlength="60">`;
+  if(kind==="bar") h += `<label class="fl" for="ed-area">Location (shown under the name)</label><input type="text" id="ed-area" data-ed="area" value="${esc(e.area)}" maxlength="80"><label class="fl" for="ed-phone">Phone</label><input type="text" id="ed-phone" data-ed="phone" value="${esc(e.phone)}" maxlength="30" inputmode="tel">`;
+  else h += `<label class="fl" for="ed-desc">What you do (one line under your name)</label><input type="text" id="ed-desc" data-ed="desc" value="${esc(e.desc)}" maxlength="80">`;
+  h += `<label class="fl" for="ed-bio">Bio</label><textarea id="ed-bio" data-ed="bio" rows="5" maxlength="500" placeholder="Tell people about ${kind==="bar" ? "your bar" : "your act"}">${esc(e.bio)}</textarea>`;
+  if(kind==="bar"){
+    h += `<label class="fl" for="ed-hon">Opening hours</label><select id="ed-hon" data-ed="hon"><option value="0" ${e.hon==="0"?"selected":""}>Don’t publish opening hours</option><option value="1" ${e.hon==="1"?"selected":""}>Publish opening hours</option></select>`;
+    if(e.hon==="1") h += DORDER.map(d=>{ const r = e.hrs[d]; return `<div style="display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:center;margin-top:8px"><b>${DS[d]}</b><select data-edh="${d}:m" aria-label="${DS[d]} open or closed"><option value="open" ${r.m==="open"?"selected":""}>Open</option><option value="closed" ${r.m==="closed"?"selected":""}>Closed</option></select>${r.m==="open" ? `<span class="muted">From</span><select data-edh="${d}:o" aria-label="${DS[d]} opens">${gridOpts(0,1425,String(r.o))}</select><span class="muted">Until</span><select data-edh="${d}:c" aria-label="${DS[d]} closes">${gridOpts(15,1800,String(r.c))}</select>` : ""}</div>`; }).join("") + `<div class="chips" style="margin-top:8px"><button data-ed="hrsall">Copy Monday to every day</button></div>`;
+  }
+  h += `${e.err ? `<p role="alert" style="color:var(--accent)">${e.err}</p>` : ""}<div class="chips" style="margin-top:12px"><button class="cta" data-ed="save">Save changes</button><button data-ed="discard">Discard changes</button></div></div>`;
+  return h;
+}
+function startEdit(key, kind, id){
+  if(kind==="bar"){
+    const b = bars[id], arr = HRS[id], hrs = {};
+    DORDER.forEach(d=>{ const x = arr ? arr[d] : null; hrs[d] = x ? {m:"open", o:x[0], c:x[1]} : {m: arr ? "closed" : "open", o:1080, c:1500}; });
+    s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), hon:arr ? "1" : "0", hrs, pic:PICS[b.name]||"", err:""};
+  } else {
+    const a = acts.find(x=>x.id===id);
+    s.ed = {key, kind, name:unesc(a.name), desc:unesc(a.act), bio:unesc(a.bio||""), pic:PICS[a.name]||"", err:""};
+  }
+}
+function saveEdit(){
+  const e = s.ed; if(!e) return; const name = e.name.trim();
+  if(!name){ e.err = "Please enter a name."; return; }
+  if(e.kind==="bar"){
+    const k = e.key.slice(2), b = bars[k];
+    let arr = null;
+    if(e.hon==="1"){ arr = []; for(const d of DORDER){ const r = e.hrs[d]; if(r.m==="open"){ if(+r.c<=+r.o){ e.err = DS[d]+": closing time must be after opening time."; return; } arr[d] = [+r.o, +r.c]; } else arr[d] = null; } }
+    const old = b.name; b.name = esc(name); b.area = esc(e.area.trim() || unesc(b.area)); b.phone = esc(e.phone.trim()); b.bio = esc(e.bio.trim()); b.phoneShown = !!b.phone;
+    SHORT[k] = name.length>22 ? name.slice(0,21)+"…" : name;
+    if(arr){ HRS[k] = arr; b.hours = hoursLines(arr); b.hoursNote = "Hours set by the verified owner."; b.level = "Opening hours published by the owner"; } else if(e.hon==="0" && HRS[k]){ delete HRS[k]; b.hours = null; b.level = "Opening hours not published"; }
+    if(PICS[old] && old!==b.name){ if(!e.pic) delete PICS[old]; delete PICS[old]; }
+    if(e.pic) PICS[b.name] = e.pic; else delete PICS[b.name];
+  } else {
+    const a = acts.find(x=>x.id===e.key.slice(2)), old = a.name;
+    a.name = esc(name); a.act = esc(e.desc.trim() || unesc(a.act)); a.bio = esc(e.bio.trim());
+    if(PICS[old] && old!==a.name) delete PICS[old];
+    if(e.pic) PICS[a.name] = e.pic; else delete PICS[a.name];
+  }
+  s.ed = null; NOTES.ownerSaved = ["Profile saved", "Your changes are live on the public profile."]; s.note = "ownerSaved";
+}
+const bioCard = b => (b.bio || b.phoneShown) ? `<div class="card"><h3>About</h3>${b.bio ? `<p>${b.bio.replace(/\n/g,"<br>")}</p>` : ""}${b.phoneShown ? `<p class="muted">Phone ${b.phone}</p>` : ""}</div>` : "";
+const actBio = a => a.bio ? `<div class="card"><h3>About</h3><p>${a.bio.replace(/\n/g,"<br>")}</p></div>` : "";
+function ownerCard(k){
+  const st = s.owner[k];
+  if(st!=="verified" && claimedByOther("b",k)) return `<div class="card"><h3>Own this business?</h3><p class="muted">This business has been claimed by another account.</p></div>`;
+  if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p><button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>${st==="pending" ? `<button class="testbtn" data-own="verify">FOR TESTING ONLY: skip verification</button>` : ""}</div>`;
+  const key = "b:"+k, o = otState(key), f = s.of;
+  const reqs = s.reqs.filter(r=>r.bar===k && r.from!=="bar" && r.status==="pending"), sent = s.reqs.filter(r=>r.bar===k && r.from==="bar").slice().reverse();
+  const tabs = [["req","Requests"+(reqs.length ? " ("+reqs.length+")" : "")],["add","Add a show"],["shows","Shows"],["edit","Edit profile"]];
+  let body = "";
+  if(o.tab==="req") body = `<p class="muted">Only you can see these. A show goes on the public schedule once you confirm it.</p>${reqRows(reqs,"actName",["req"],["req"])}<h3 style="margin-top:16px">Requests you sent to acts</h3><p class="muted">Acts that have claimed their profile must confirm a show before it goes public. Unclaimed acts are added straight away.</p>${sent.length ? sent.map(r=>`<div class="row"><span><b>${esc(r.actName)}</b> · ${whenText(r)} · ${r.time}<br>${r.title}<br><span class="muted">${{pending:"Waiting for the act to confirm", confirmed:"Confirmed, now public", declined:"Declined by the act", cancelled:"Cancelled"}[r.status]}</span></span></div>`).join("") : `<p class="muted">None sent.</p>`}`;
+  else if(o.tab==="add") body = `<p class="muted">Shows you add are marked as posted by the owner. A weekly slot replaces automatic listings for that day.</p>${whenFields(f,"own")}${titleField("of-title","of",f.title,"e.g. Quiz night","This becomes the published event title, exactly as you type it. Keep it short and clear.")}
+  <label class="fl" for="of-sel">Performer (optional)</label><select id="of-sel" data-of="perfSel">${actOpts(f.perfSel)}</select>
+  ${f.perfSel==="__new" ? `<label class="fl" for="of-perf">New act’s name</label><input type="text" id="of-perf" data-of="perf" value="${esc(f.perf)}" placeholder="Name of the act" maxlength="60">` : ""}
+  ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-own="add" style="margin-top:12px">Publish to the schedule</button>`;
+  else if(o.tab==="shows"){ const list = series(e=>e.bar===k); body = `<p class="muted">Every upcoming show at your bar, whatever its source. Cancelling overrides other sources.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}${sr.acts.length ? `<br><span class="muted">With ${esc(actNames(sr.acts))}</span>` : ""}</span>${cxHtml(sr, sr.acts.length ? esc(actNames(sr.acts))+" will be notified." : "")}</div>`).join("") : `<p class="muted">No upcoming shows.</p>`); }
+  else { if(!s.ed || s.ed.key!==key) startEdit(key,"bar",k); body = editForm(key,"bar"); }
+  return ntHtml("bar:"+k) + toolsShell(key, "ownercard", "Owner tools (test)", reqs.length || "", tabs, body, 'data-own="leave"');
+}
+function actOwnerCard(id){
+  const st = s.aown[id], a = acts.find(x=>x.id===id);
+  if(st!=="verified" && claimedByOther("a",id)) return `<div class="card"><h3>Are you this act?</h3><p class="muted">This act profile has been claimed by another account.</p></div>`;
+  if(st!=="verified") return `<div class="card"><h3>Are you this act?</h3><p class="muted">Verified acts can send shows to the bars they play. The bar owner confirms each one before it appears publicly.</p><button data-aown="claim">${s.acct ? "Claim this act profile" : "Sign in to claim this act profile"}</button>${st==="pending" ? `<button class="testbtn" data-aown="verify">FOR TESTING ONLY: skip verification</button>` : ""}</div>`;
+  const key = "a:"+id, o = otState(key), f = s.af;
+  const mine = s.reqs.filter(r=>r.act===id && !(r.from==="bar" && r.status==="pending")).slice().reverse(), inc = s.reqs.filter(r=>r.act===id && r.from==="bar" && r.status==="pending");
+  const stat = {cancelled:"Cancelled", pending:"Waiting for the bar owner", confirmed:"Confirmed, now public", declined:"Declined by the bar owner", unlisted:"Bar isn’t listed yet, so nobody can confirm it"};
+  const tabs = [["req","Requests"+(inc.length ? " ("+inc.length+")" : "")],["add","Add a show"],["shows","Shows"],["edit","Edit profile"]];
+  let body = "";
+  if(o.tab==="req") body = `<p class="muted">Only you can see these. A show goes on the public schedule once you confirm it.</p>${reqRows(inc,"barName",["areq"],["areq"])}<h3 style="margin-top:16px">Your requests</h3>${mine.length ? mine.map(r=>`<div class="row"><span><b>${whenText(r)}</b> · ${r.time}<br>${r.title}<br><span class="muted">${esc(r.barName)} · ${r.auto ? "Published straight away, the bar hasn’t been claimed" : r.from==="bar" ? ({confirmed:"You confirmed this, now public", declined:"You declined this", cancelled:"Cancelled"}[r.status]) : stat[r.status]}</span></span></div>`).join("") : `<p class="muted">No requests sent yet.</p>`}`;
+  else if(o.tab==="add") body = `<p class="muted">If the bar has an owner, they must confirm first. If nobody has claimed the bar, it goes public straight away.</p>
+  <label class="fl" for="af-dist">District</label><select id="af-dist" data-af="dist">${DISTS.map(d=>`<option value="${d}" ${f.dist===d?"selected":""}>${d}</option>`).join("")}</select>
+  <label class="fl" for="af-bar">Bar in ${f.dist}</label><select id="af-bar" data-af="bar">${barOpts(f.bar, f.dist)}</select>
+  ${f.bar==="__new" ? `<label class="fl" for="af-nb">New bar’s name</label><input type="text" id="af-nb" data-af="newbar" value="${esc(f.newbar)}" placeholder="Name of the bar" maxlength="60"><p class="muted">If the bar isn’t listed, the owner can’t confirm yet. We’ll keep your request until they join.</p>` : ""}
+  ${whenFields(f,"aown")}${titleField("af-title","af",f.title,a.act,"This becomes the published event title. Leave it blank to use your profile line shown here.")}
+  ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-aown="add" style="margin-top:12px">Send to the bar</button>`;
+  else if(o.tab==="shows"){ const list = series(e=>actsOf(e).includes(id)); body = `<p class="muted">Public shows you’re booked on. Cancelling removes it for you and the bar, and tells the bar.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}<br><span class="muted">${bars[sr.bar].name}</span></span>${cxHtml(sr, bars[sr.bar].name+" will be notified.")}</div>`).join("") : `<p class="muted">No public shows yet.</p>`); }
+  else { if(!s.ed || s.ed.key!==key) startEdit(key,"act",id); body = editForm(key,"act"); }
+  return ntHtml("act:"+id) + toolsShell(key, "actowner", "Act tools (test)", inc.length || "", tabs, body, 'data-aown="leave"');
+}
+const validWhen = f => { if(f.start==="") return "Please choose a start time."; if(f.end!=="" && f.end!=="late" && +f.end<=+f.start) return "The end time must be after the start time."; return f.kind==="once" && (!f.date || f.date<TODAY || f.date>idxDate(MAXI)) ? "Please pick a date from today onwards." : ""; };
+const setHrs = (d, fld, v) => { const r = s.ed.hrs[d]; r[fld] = fld==="m" ? v : +v; };
+app.addEventListener("input", e=>{
+  const t = e.target; if(!t.dataset) return;
+  if("of" in t.dataset){ s.of[t.dataset.of] = t.value; if(t.dataset.of==="perfSel") render(true); else updPrev(); }
+  else if("af" in t.dataset){ s.af[t.dataset.af] = t.value; if(t.dataset.af==="dist"){ s.af.bar = ""; s.af.err = ""; } if(t.dataset.af==="bar" || t.dataset.af==="dist") render(true); else updPrev(); }
+  else if("ed" in t.dataset && s.ed && t.tagName!=="BUTTON"){ s.ed[t.dataset.ed] = t.value; if(t.dataset.ed==="hon") render(true); }
+  else if("edh" in t.dataset && s.ed){ const [d,f] = t.dataset.edh.split(":"); setHrs(d,f,t.value); if(f==="m") render(true); }
+});
+app.addEventListener("change", e=>{
+  const t = e.target; if(!t.dataset || !("edpic" in t.dataset) || !t.files || !t.files[0] || !s.ed) return;
+  const rd = new FileReader();
+  rd.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), n = 256, m = Math.min(im.width, im.height); c.width = c.height = n; c.getContext("2d").drawImage(im, (im.width-m)/2, (im.height-m)/2, m, m, 0, 0, n, n); if(s.ed){ s.ed.pic = c.toDataURL("image/jpeg", .82); render(true); } }; im.src = rd.result; };
+  rd.readAsDataURL(t.files[0]);
+});
+
+app.addEventListener("click", e=>{
+  const o = e.target.closest("[data-own]"), q = e.target.closest("[data-req]"), ao = e.target.closest("[data-aown]"), ar = e.target.closest("[data-areq]");
+  if(o && s.view==="bar"){
+    const k = s.id, v = o.dataset.own, f = s.of;
+    if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("b",k)) s.note = "claimedOther"; else if(ownRevCount("venue",k)){ s.cc = {kind:"venue", key:k}; render(true); return; } else { s.owner[k] = "pending"; s.note = "claimBar"; } }
+    else if(v==="verify"){ s.owner[k] = "verified"; otState("b:"+k).open = true; }
+    else if(v==="leave"){ delete s.owner[k]; s.ed = null; }
+    else if(v==="kind"){ f.kind = o.dataset.v; f.err = ""; }
+    else if(v==="rm"){ const id = o.dataset.v; s.ownPosts[k] = (s.ownPosts[k]||[]).filter(p=>p.oid!==id); for(let i=events.length-1;i>=0;i--) if(events[i].oid===id) events.splice(i,1); }
+    else if(v==="add"){
+      const time = timeText(f), title = f.title.trim(), perf = f.perf.trim(), sel = f.perfSel;
+      if(!title){ f.err = "Please enter the event title. It is published exactly as written."; render(true); return; }
+      if(sel==="__new" && !perf){ f.err = "Please enter the new act’s name."; render(true); return; }
+      const bad = validWhen(f); if(bad){ f.err = bad; render(true); return; }
+      const oid = "o" + Date.now().toString(36), actId = sel && sel!=="__new" ? sel : "";
+      if(actId && isActClaimed(actId)){
+        const an = acts.find(x=>x.id===actId).name;
+        s.reqs.push({id:oid, from:"bar", act:actId, actName:an, bar:k, barName:bars[k].name, kind:f.kind, day:f.day, date:f.date, time:esc(time), title:esc(title), status:"pending"});
+        Object.assign(f, {start:"", end:"", title:"", perf:"", perfSel:"", err:""});
+        NOTES.ownerSaved = ["Sent to the act", `${esc(an)} has claimed their profile, so they need to confirm this show. It stays private until they do.`]; s.note = "ownerSaved";
+        render(true); return;
+      }
+      const res = addShows(k, {kind:f.kind, day:f.day, date:f.date, time:esc(time), title:esc(sel==="__new" ? title+" with "+perf : title), actId, oid, label:"posted by the owner"});
+      (s.ownPosts[k] = s.ownPosts[k] || []).push({oid, kind:f.kind, day:f.day, date:f.date, time:esc(time), title:esc(title)});
+      Object.assign(f, {start:"", end:"", title:"", perf:"", perfSel:"", err:""});
+      NOTES.ownerSaved = ["Schedule updated", `Added ${res.added} show${res.added===1?"":"s"} to ${bars[k].name}.${actId ? " This act hasn’t claimed their profile, so no confirmation was needed." : ""}${res.removed ? " Replaced "+res.removed+" automatic listing"+(res.removed===1?"":"s")+" for that day." : ""} Check the calendar and the heat map.`];
+      s.note = "ownerSaved";
+    }
+    render(true); return;
+  }
+  if(q && s.view==="bar"){
+    const r = s.reqs.find(x=>x.id===q.dataset.v), k = s.id; if(!r) return;
+    if(q.dataset.req==="no"){ r.status = "declined"; }
+    else {
+      const res = addShows(k, {kind:r.kind, day:r.day, date:r.date, time:r.time, title:r.title, actId:r.act, oid:r.id, label:"posted by the act, confirmed by the owner"});
+      r.status = "confirmed";
+      (s.ownPosts[k] = s.ownPosts[k] || []).push({oid:r.id, kind:r.kind, day:r.day, date:r.date, time:r.time, title:r.title, by:esc(r.actName)});
+      NOTES.ownerSaved = ["Show confirmed", `${esc(r.actName)} is now on the public schedule for ${bars[k].name} (${res.added} show${res.added===1?"":"s"}).`]; s.note = "ownerSaved";
+    }
+    render(true); return;
+  }
+  if(ar && s.view==="act"){
+    const r = s.reqs.find(x=>x.id===ar.dataset.v); if(!r) return;
+    if(ar.dataset.areq==="no") r.status = "declined";
+    else {
+      const res = addShows(r.bar, {kind:r.kind, day:r.day, date:r.date, time:r.time, title:r.title, actId:r.act, oid:r.id, label:"posted by the bar, confirmed by the act"});
+      r.status = "confirmed";
+      (s.ownPosts[r.bar] = s.ownPosts[r.bar] || []).push({oid:r.id, kind:r.kind, day:r.day, date:r.date, time:r.time, title:r.title, by:esc(r.actName)+" (confirmed)"});
+      NOTES.ownerSaved = ["Show confirmed", `Your show at ${esc(r.barName)} is now on the public schedule (${res.added} show${res.added===1?"":"s"}).`]; s.note = "ownerSaved";
+    }
+    render(true); return;
+  }
+  if(ao && s.view==="act"){
+    const id = s.id, v = ao.dataset.aown, f = s.af, a = acts.find(x=>x.id===id);
+    if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("a",id)) s.note = "claimedOther"; else if(ownRevCount("act",id)){ s.cc = {kind:"act", key:id}; render(true); return; } else { s.aown[id] = "pending"; s.note = "claimAct"; } }
+    else if(v==="verify"){ s.aown[id] = "verified"; otState("a:"+id).open = true; }
+    else if(v==="leave"){ delete s.aown[id]; s.ed = null; }
+    else if(v==="kind"){ f.kind = ao.dataset.v; f.err = ""; }
+    else if(v==="add"){
+      const time = timeText(f), nb = f.newbar.trim();
+      if(!f.bar){ f.err = "Please choose a bar from the list, or New bar."; render(true); return; }
+      if(f.bar==="__new" && !nb){ f.err = "Please enter the bar’s name."; render(true); return; }
+      const bad = validWhen(f); if(bad){ f.err = bad; render(true); return; }
+      const listed = f.bar!=="__new", title = esc(f.title.trim() || a.act);
+      if(listed && !isBarClaimed(f.bar)){
+        const rid = "r"+Date.now().toString(36), res = addShows(f.bar, {kind:f.kind, day:f.day, date:f.date, time:esc(time), title, actId:id, oid:rid, label:"posted by the act"});
+        s.reqs.push({id:rid, act:id, actName:a.name, bar:f.bar, barName:bars[f.bar].name, kind:f.kind, day:f.day, date:f.date, time:esc(time), title, status:"confirmed", auto:true});
+        (s.ownPosts[f.bar] = s.ownPosts[f.bar] || []).push({oid:rid, kind:f.kind, day:f.day, date:f.date, time:esc(time), title, by:esc(a.name)+" (posted without confirmation)"});
+        NOTES.ownerSaved = ["Show added", `${esc(bars[f.bar].name)} hasn’t been claimed by an owner, so no confirmation was needed. ${res.added} show${res.added===1?" is":"s are"} now on the public schedule.`]; s.note = "ownerSaved";
+        Object.assign(f, {start:"", end:"", title:"", newbar:"", err:""}); render(true); return;
+      }
+      s.reqs.push({id:"r"+Date.now().toString(36), act:id, actName:a.name, bar:listed ? f.bar : "", barName:listed ? bars[f.bar].name : nb + " (" + f.dist + ")", kind:f.kind, day:f.day, date:f.date, time:esc(time), title, status:listed ? "pending" : "unlisted"});
+      Object.assign(f, {start:"", end:"", title:"", newbar:"", err:""});
+      NOTES.ownerSaved = ["Sent", listed ? `Your show was sent to the owner of ${bars[f.bar].name}. It stays private until they confirm it.` : "That bar isn’t listed yet, so no owner can confirm it. We’ve kept your request."]; s.note = "ownerSaved";
+    }
+    render(true);
+  }
+});
+
+app.addEventListener("click", e=>{
+  const ot = e.target.closest("[data-ot]"), tb = e.target.closest("[data-otab]"), ed = e.target.closest("button[data-ed]");
+  if(!ot && !tb && !ed) return;
+  if(s.view!=="bar" && s.view!=="act") return;
+  const key = (s.view==="bar" ? "b:" : "a:") + s.id, o = otState(key);
+  if(ot){ o.open = !o.open; if(!o.open) s.ed = null; render(true); return; }
+  if(tb){ o.tab = tb.dataset.otab; if(o.tab!=="edit") s.ed = null; render(true); return; }
+  const v = ed.dataset.ed;
+  if(v==="save") saveEdit(); else if(v==="discard") s.ed = null; else if(v==="rmpic" && s.ed) s.ed.pic = "";
+  else if(v==="hrsall" && s.ed){ const m = s.ed.hrs[1]; DORDER.forEach(d=>{ s.ed.hrs[d] = Object.assign({}, m); }); }
+  render(true);
+});
+(function(){ let last = ""; new MutationObserver(()=>{ const el = document.getElementById("ev-prev"); if(!el) { last = ""; return; } const h = prevHtml(); if(el.dataset.p!==h){ el.dataset.p = h; el.innerHTML = h; } }).observe(app, {childList:true, subtree:true}); })();
+/* ===== Profiles continued ===== */
+function ciCard(k){
+  const c = s.ci[k] || {status:"none"};
+  let body;
+  if(c.status==="waiting") body = `<button disabled id="rvbtn">Review available in <span id="ci-count">${countdown(c)}</span></button><button class="testbtn" data-ci="skip">FOR TESTING ONLY: skip the 30 minutes</button><p class="muted">Checked in at ${pad(new Date(c.start).getHours())}:${pad(new Date(c.start).getMinutes())}. Location was bypassed for testing.</p>`;
+  else if(c.status==="ready") body = `<button class="cta" data-rev="open">Leave a review</button><p class="muted">You can review the venue, or the entertainment if there was a show while you were here.</p>`;
+  else if(c.status==="done") body = `<button disabled>Review submitted</button><button class="testbtn" data-ci="reset">FOR TESTING ONLY: start over</button>`;
+  else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Your location is only used to check you’re here, and isn’t stored.</p>`;
+  return `<div class="card" id="cicard"><h3>Been here?</h3>${body}</div>`;
+}
+const countdown = c => { const r = Math.max(0, 1800 - Math.floor((Date.now()-c.start)/1000)); return pad(Math.floor(r/60)) + ":" + pad(r%60); };
+function barView(k){
+  const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
+  const book = b.book ? `<a href="${b.book}">Book a table on WhatsApp</a>` : "";
+  return `<button class="back" data-back>← Back</button>
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews · test data" : "no reviews yet"}</span></p></div></div>
+  ${ciCard(k)}
+  ${ownerCard(k)}
+  ${bioCard(b)}
+  <div class="seg"><button data-ptab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-ptab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
+  ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) + book : profileRatings(k)}
+  <p class="muted">${b.level}. Source: ${b.source}${(s.ownPosts[k]||[]).length ? ". Shows marked “posted by the owner” come from the verified owner (test)." : ""}</p>`;
+}
+function actView(id){
+  const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
+  return `<button class="back" data-back>← Back</button>
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+" reviews · test data" : "no reviews yet"}</span></p></div></div>
+  ${actOwnerCard(id)}
+  ${actBio(a)}
+  <div class="card"><h3>Plays at</h3><button class="card" data-bar="${a.bar}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>
+  <div class="seg"><button data-atab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-atab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
+  ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + `<div class="card"><h3>Schedule</h3>${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}</div>`}`;
+}
+/* ===== Show profile pages ===== */
+let _ek = 0;
+const evKey = e => e._k || (e._k = "s" + (++_ek));
+const showLink = e => `<button class="lnk" data-show="${evKey(e)}">${e.title}</button>`;
+const SHOWINFO = {};
+const evPic = e => (SHOWINFO[evKey(e)]||{}).pic || "";
+const evCls = e => evPic(e) ? " hasbg" : "";
+const evBg = e => evPic(e) ? ` style="background:linear-gradient(rgba(11,10,16,.62),rgba(11,10,16,.86)),url(${evPic(e)}) center/cover"` : "";
+const showInfo = k => SHOWINFO[k] || (SHOWINFO[k] = {pic:"", desc:"", notes:[]});
+Object.assign(s, {sd:{as:"", text:"", desc:null}});
+function mayPost(e){
+  const out = [];
+  if(s.owner[e.bar]==="verified") out.push({v:"bar:"+e.bar, name:bars[e.bar].name, role:"Venue owner"});
+  actsOf(e).forEach(id => { if(s.aown[id]==="verified"){ const a = acts.find(x=>x.id===id); if(a) out.push({v:"act:"+id, name:a.name, role:"Performer"}); } });
+  return out;
+}
+function showView(key){
+  const e = events.find(x=>x._k===key), back = `<button class="back" data-back>← Back</button>`;
+  if(!e) return back + `<div class="card"><h2>This show is no longer scheduled</h2><p class="muted">It may have been cancelled by the venue or the performer.</p></div>`;
+  const b = bars[e.bar], info = showInfo(key), who = actsOf(e), st = e.date<TODAY ? "Past show" : e.date===TODAY ? "Today" : "Upcoming";
+  const can = mayPost(e), sd = s.sd;
+  if(sd.desc===null) sd.desc = unesc(info.desc);
+  if(!can.some(c=>c.v===sd.as)) sd.as = can[0] ? can[0].v : "";
+  const banner = info.pic ? `<div class="banner" style="background:url(${info.pic}) center/cover" role="img" aria-label="Picture for ${esc(unesc(e.title))}"></div>` : `<div class="banner" style="background:hsl(${hashOf(e.title)%360} 35% 22%)"><span class="muted">No picture yet</span></div>`;
+  const notes = info.notes.length ? info.notes.map(n=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:4px"><span><b>${n.name}</b> <span class="tag">${n.role}</span> <span class="muted">${n.when}</span></span><span>${n.text.replace(/\n/g,"<br>")}</span>${can.some(c=>c.v===n.by) ? `<button data-shw="del" data-v="${n.id}">Delete my comment</button>` : ""}</div>`).join("") : `<p class="muted">No comments yet.</p>`;
+  const manage = can.length ? `<div class="card"><h3>Manage this show <span class="tag">test</span></h3>
+    <label class="fl">Picture</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="file" accept="image/*" data-shpic aria-label="Choose a picture for this show">${info.pic ? `<button data-shw="rmpic">Remove picture</button>` : ""}</div><p class="muted">Pictures stay in this browser during testing.</p>
+    <label class="fl" for="sh-desc">About this show</label><textarea id="sh-desc" data-shd="desc" rows="4" maxlength="600" placeholder="What can people expect?">${esc(sd.desc)}</textarea><button class="cta" data-shw="savedesc" style="margin-top:8px">Save</button>
+    <label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
+    <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px">Post comment</button></div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once verified. To try it, claim and skip verification on the bar or act profile.</p>`;
+  return `${back}${banner}<p class="tag" style="margin-top:12px">${st}</p><h1 style="font-size:26px">${e.title}</h1>
+  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${info.desc ? `<p style="margin-top:10px">${info.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}</div>
+  <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}`;
+}
+app.addEventListener("click", e=>{
+  const t = e.target.closest("[data-show]");
+  if(t){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = t.dataset.show; s.sd = {as:"", text:"", desc:null, err:""}; render(false); return; }
+  const w = e.target.closest("[data-shw]"); if(!w || s.view!=="show") return;
+  const ev = events.find(x=>x._k===s.id); if(!ev) return; const info = showInfo(s.id), sd = s.sd, v = w.dataset.shw;
+  if(v==="rmpic") info.pic = "";
+  else if(v==="savedesc"){ info.desc = esc(sd.desc.trim()); NOTES.ownerSaved = ["Saved", "The show details are live."]; s.note = "ownerSaved"; }
+  else if(v==="post"){
+    const text = sd.text.trim(), who = mayPost(ev).find(c=>c.v===sd.as);
+    if(!who){ return; } if(!text){ sd.err = "Please write a comment first."; render(true); return; }
+    info.notes.push({id:"n"+Date.now().toString(36), by:who.v, name:esc(who.name), role:who.role, text:esc(text), when:new Date().toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}); sd.text = ""; sd.err = "";
+  }
+  else if(v==="del") info.notes = info.notes.filter(n=>n.id!==w.dataset.v);
+  render(true);
+});
+app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "shd" in t.dataset && s.view==="show"){ s.sd[t.dataset.shd] = t.value; if(t.dataset.shd==="as") render(true); } });
+app.addEventListener("change", e=>{
+  const t = e.target; if(!t.dataset || !("shpic" in t.dataset) || !t.files || !t.files[0] || s.view!=="show") return;
+  const key = s.id, rd = new FileReader();
+  rd.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), W = 720, H = 405, r = Math.max(W/im.width, H/im.height), w = W/r, h = H/r; c.width = W; c.height = H; c.getContext("2d").drawImage(im, (im.width-w)/2, (im.height-h)/2, w, h, 0, 0, W, H); showInfo(key).pic = c.toDataURL("image/jpeg", .8); if(s.view==="show" && s.id===key) render(true); }; im.src = rd.result; };
+  rd.readAsDataURL(t.files[0]);
+});
+
+/* ===== Test accounts ===== */
+const PROV = {
+  google:{label:"Google", acct:{id:"u-google", name:"Maria Georgiou", sub:"maria.test@example.com"}},
+  facebook:{label:"Facebook", acct:{id:"u-facebook", name:"Andreas Charalambous", sub:"Facebook test profile"}},
+  x:{label:"X", acct:{id:"u-x", name:"Elena Ioannou", sub:"@elena_test"}}
+};
+const pubName = a => { if(!a) return ""; const w = a.name.split(" "); return w.length>1 ? w[0]+" "+w[w.length-1][0]+"." : a.name; };
+const ACCTS = {};
+Object.keys(PROV).forEach(p => { const a = PROV[p].acct; ACCTS[a.id] = {id:a.id, provider:p, name:a.name, sub:a.sub, owner:{}, aown:{}}; });
+Object.assign(s, {acct:null, lp:null, cc:null});
+app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset || !("cslide" in t.dataset) || +t.value<98 || !s.cc) return; const c = s.cc; s.cc = null; purgeOwnReviews(c.kind, c.key); if(c.kind==="venue") s.owner[c.key] = "pending"; else s.aown[c.key] = "pending"; s.note = "reviewsRemoved"; render(true); });
+app.addEventListener("change", e=>{ const t = e.target; if(t.dataset && "cslide" in t.dataset && +t.value<98) t.value = 0; });
+app.addEventListener("click", e=>{ if(e.target.closest("[data-cc]")){ s.cc = null; render(true); } });
+const ownsBar = k => !!s.acct && !!s.owner[k];
+const ownsAct = id => !!s.acct && !!s.aown[id];
+const ownRevCount = (kind, key) => s.acct ? reviews.filter(x=>x.uid===s.acct.id && x.kind===kind && x.key===key).length : 0;
+function ccHtml(){
+  const c = s.cc; if(!c || !s.acct) return ""; const n = ownRevCount(c.kind,c.key), nm = c.kind==="venue" ? bars[c.key].name : acts.find(x=>x.id===c.key).name;
+  return `<div class="modal" role="dialog" aria-modal="true" aria-label="Delete your reviews to claim"><div class="card"><h3>Delete your reviews to claim ${nm}</h3><p>You’ve left ${n} review${n===1?"":"s"} for ${nm}. To claim it you must delete ${n===1?"it":"all of them"} first. Reviews from people connected to a profile are biased, so they aren’t accepted, and you can’t review a profile you own.</p><p class="muted">This can’t be undone. If you don’t want to delete ${n===1?"it":"them"}, keep your review${n===1?"":"s"} and don’t claim the profile.</p><div class="slidebox"><span>Slide to delete my reviews and continue</span><input type="range" class="slide" min="0" max="100" value="0" data-cslide aria-label="Slide to delete my reviews and continue claiming"></div><button data-cc="cancel">Keep my reviews, don’t claim</button></div></div>`;
+}
+function purgeOwnReviews(kind, key){
+  let n = 0;
+  for(let i=reviews.length-1;i>=0;i--){ const x = reviews[i]; if(x.uid && s.acct && x.uid===s.acct.id && x.kind===kind && x.key===key){ reviews.splice(i,1); n++; } }
+  _ri.n = -1;
+  if(n){
+    NOTES.reviewsRemoved = ["Your earlier reviews were removed", `You had left ${n} review${n===1?"":"s"} for ${esc(kind==="venue" ? bars[key].name : acts.find(x=>x.id===key).name)}, and ${n===1?"it has":"they have"} been removed. Reviews from people connected to a profile are biased, so they aren’t accepted. You can’t review a profile you own.<br><br><span class=\"muted\">${kind==="venue" ? NOTES.claimBar[1] : NOTES.claimAct[1]}</span>`];
+    s.notes.push({id:"n"+Date.now().toString(36)+kind, to:"acct:"+s.acct.id, text:`${n} of your reviews of ${esc(kind==="venue" ? bars[key].name : acts.find(x=>x.id===key).name)} were removed because you claimed that profile. Biased reviews aren’t accepted, and you can’t review a profile you own.`});
+  }
+  return n;
+}
+const isBarClaimed = k => Object.values(ACCTS).some(a=>a.owner[k]==="verified");
+const isActClaimed = id => Object.values(ACCTS).some(a=>a.aown[id]==="verified");
+const claimedByOther = (kind, id) => Object.values(ACCTS).some(a=>a!==s.acct && (kind==="b" ? a.owner[id] : a.aown[id])==="verified");
+function setAcct(a){ s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.ed = null; s.cx = null; }
+function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; s.lp = null; render(false); }
+const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px">${s.acct ? `<button data-acct="acct" aria-label="Your account">${thumbSpan(s.acct.name,28)} ${esc(s.acct.name.split(" ")[0])}</button>` : `<button data-acct="open">Sign in</button>`}</div>`;
+function loginView(){
+  const back = `<button class="back" data-back>← Back</button>`;
+  if(!s.lp) return `${back}<h1 style="font-size:26px">Sign in</h1><p class="muted">Test sign-in. No real Google, Facebook or X account is used. Each button signs you in as a different made-up person, so you can see how the app looks for different accounts.</p>${Object.keys(PROV).map(p=>`<button class="card" data-acct="prov" data-v="${p}" style="min-height:56px"><b>Continue with ${PROV[p].label}</b><br><span class="muted">Test account: ${PROV[p].acct.name}</span></button>`).join("")}`;
+  const P = PROV[s.lp], a = P.acct;
+  return `${back}<div class="card"><p class="tag">Fake ${P.label} sign-in screen (test)</p><h2>Choose an account to continue to Paphos Nights</h2><p class="muted">In the real app, ${P.label} shows its own screen here. We only receive your name and a unique ID.</p><button class="card" data-acct="go" data-v="${a.id}" style="display:flex;gap:12px;align-items:center;text-align:left">${thumbSpan(a.name,44)}<span><b>${a.name}</b><br><span class="muted">${a.sub}</span></span></button><button data-acct="cancel">Cancel</button></div>`;
+}
+function acctView(){
+  const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
+  const bs = Object.keys(a.owner).filter(k=>a.owner[k]==="verified"), as = Object.keys(a.aown).filter(k=>a.aown[k]==="verified");
+  const pend = Object.keys(a.owner).filter(k=>a.owner[k]==="pending").length + Object.keys(a.aown).filter(k=>a.aown[k]==="pending").length;
+  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${a.name}</h1><p class="muted">Signed in with ${PROV[a.provider].label} (test) · ${a.sub}</p></div></div>
+  ${ntHtml("acct:"+a.id)}<div class="card"><h3>Businesses you own</h3>${bs.length ? bs.map(k=>`<button class="card" data-bar="${k}"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}</span></button>`).join("") : `<p class="muted">None yet. Open a bar and choose “Claim this business”.</p>`}</div>
+  <div class="card"><h3>Act profiles you run</h3>${as.length ? as.map(id=>`<button class="card" data-act="${id}"><b>${acts.find(x=>x.id===id).name}</b></button>`).join("") : `<p class="muted">None yet. Open an act and choose “Claim this act profile”.</p>`}</div>
+  ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification.</p>` : ""}
+  <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
+}
+app.addEventListener("click", e=>{
+  const t = e.target.closest("[data-acct]"); if(!t) return; const v = t.dataset.acct;
+  if(v==="open") goLogin();
+  else if(v==="prov"){ s.lp = t.dataset.v; render(false); }
+  else if(v==="cancel"){ s.lp = null; render(false); }
+  else if(v==="go"){ setAcct(ACCTS[t.dataset.v]); s.lp = null; const p = s.stack.pop(); if(p){ s.tab = p.tab; s.view = p.view; s.id = p.id; } else s.view = null; NOTES.ownerSaved = ["Signed in", `You’re signed in as ${esc(s.acct.name)} (test account).`]; s.note = "ownerSaved"; render(false); }
+  else if(v==="acct"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "acct"; render(false); }
+  else if(v==="out"){ setAcct(null); s.stack = []; s.view = null; render(false); }
+});
+Object.assign(NOTES, {ownReview:["You can’t review your own profile", "You’ve claimed this business, so you can’t review it. Reviews from owners and performers would be biased, so they aren’t accepted."], claimedOther:["Already claimed", "Another account has already claimed this profile. In the real app you could dispute it with proof of ownership."]});
+
+/* ===== Check-in and review flow ===== */
+function tick(){
+  const c = s.view==="bar" && s.ci[s.id];
+  if(!c || c.status!=="waiting") return;
+  if(Date.now()-c.start >= 1800000){ c.status = "ready"; render(true); return; }
+  const el = document.getElementById("ci-count"); if(el) el.textContent = countdown(c);
+}
+setInterval(tick, 1000);
+const todayActs = k => [...new Set(events.filter(e=>e.date===TODAY && e.bar===k).flatMap(actsOf))].filter(a=>!ownsAct(a));
+function rfHtml(){
+  const f = s.rf; if(!f) return "";
+  const b = bars[f.k], rate = (key,label) => `<div><p>${label}</p><div style="display:flex;gap:6px">${[1,2,3,4,5].map(v=>`<button data-rev="rate" data-asp="${key}" data-val="${v}" class="${f.r[key]===v?"on":""}" style="flex:1;padding:0" aria-label="${label} ${v} out of 5">${v}</button>`).join("")}</div></div>`;
+  const pn = pubName(s.acct), asBox = `<p class="muted" style="margin-top:12px">How should your name appear?</p><div class="chips"><button data-rev="as" data-v="anon" class="${f.as!=="name"?"on":""}" aria-pressed="${f.as!=="name"}">Anonymous</button><button data-rev="as" data-v="name" class="${f.as==="name"?"on":""}" aria-pressed="${f.as==="name"}">${esc(pn)}</button></div><p class="muted">${f.as==="name" ? "Your review will show “"+esc(pn)+"” and link to nothing else about you." : "Your review will show “Anonymous visitor”. We still know it’s a real verified visit."}</p>`, textBox = `<label class="muted" for="rtext">In your own words (optional)</label><textarea id="rtext" data-rtext rows="4" placeholder="Tell people about your visit">${esc(f.text)}</textarea>${asBox}`;
+  let body;
+  if(f.step==="choose") body = `<h3>What would you like to review?</h3><p class="muted">${b.name}</p><button class="cta" data-rev="venue">Venue</button><button class="cta" data-rev="ent">Entertainment</button><button data-rev="close">Cancel</button>`;
+  else if(f.step==="ent"){
+    const ta = todayActs(f.k);
+    if(!ta.length) body = `<h3>Entertainment</h3><p>There was no scheduled entertainment at ${b.name} during your time here, so there’s nothing to review. You can only review shows you were here for.</p><button class="cta" data-rev="back">Back</button><button data-rev="close">Close</button>`;
+    else body = `<h3>Rate the entertainment</h3><p class="muted">Acts scheduled here today</p><div class="chips">${ta.map(a=>`<button data-rev="pickact" data-id="${a}" class="${f.act===a?"on":""}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>${rate("show","Overall rating of the act")}${textBox}${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
+  } else body = `<h3>Rate the venue</h3><p class="muted">${b.name}. Rate each part of your visit from 1 to 5.</p>${ASP.map(a=>rate(a[0],a[1])).join("")}${textBox}<button data-rev="media">Upload photos or video</button>${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
+  return `<div class="modal" id="rfm" role="dialog" aria-modal="true" aria-label="Leave a review"><div class="card" id="rfc" style="max-height:88vh;overflow:auto">${body}</div></div>`;
+}
+function redrawRF(){
+  const old = document.getElementById("rfm"); if(!old){ render(true); return; }
+  const top = document.getElementById("rfc").scrollTop;
+  old.outerHTML = rfHtml();
+  const nc = document.getElementById("rfc"); if(nc) nc.scrollTop = top;
+}
+app.addEventListener("click", e=>{
+  const c = e.target.closest("[data-ci]"), r = e.target.closest("[data-rev]"), p = e.target.closest("[data-ptab]");
+  if(p){ s.ptab = p.dataset.ptab; render(true); return; }
+  if(c){
+    const k = s.id;
+    if(c.dataset.ci==="start"){ s.ci[k] = {status:"waiting", start:Date.now()}; s.note = "checkin"; }
+    else if(c.dataset.ci==="skip"){ s.ci[k].status = "ready"; }
+    else s.ci[k] = {status:"none"};
+    render(true); return;
+  }
+  if(!r || s.view!=="bar") return;
+  const f = s.rf, v = r.dataset.rev;
+  if(v==="open"){ if(!s.acct){ goLogin(); return; } if(ownsBar(s.id)){ s.note = "ownReview"; render(true); return; } s.rf = {k:s.id, step:"choose", r:{}, text:"", act:null, as:"anon", err:""}; render(true); return; }
+  if(!f) return;
+  if(v==="close"){ s.rf = null; render(true); }
+  else if(v==="venue"){ f.step = "venue"; f.err = ""; redrawRF(); }
+  else if(v==="ent"){ f.step = "ent"; f.err = ""; redrawRF(); }
+  else if(v==="back"){ f.step = "choose"; f.err = ""; redrawRF(); }
+  else if(v==="as"){ f.as = r.dataset.v; redrawRF(); }
+  else if(v==="rate"){ f.r[r.dataset.asp] = +r.dataset.val; f.err = ""; redrawRF(); }
+  else if(v==="pickact"){ f.act = r.dataset.id; f.err = ""; redrawRF(); }
+  else if(v==="media"){ s.note = "cloud"; render(true); }
+  else if(v==="submit"){
+    const ci = s.ci[f.k], st = new Date(ci ? ci.start : Date.now()), dur = Math.max(30, Math.ceil((Date.now()-st.getTime())/60000));
+    const base = {date:isoOf(st), h:st.getHours(), m:st.getMinutes(), dur, slot:slotOf(st.getHours()), user:f.as==="name" ? pubName(s.acct) : "Anonymous visitor", uid:s.acct ? s.acct.id : "", ts:Date.now(), mine:true, text:(f.text||"").trim()};
+    if(f.step==="venue"){
+      if(ASP.some(a=>!f.r[a[0]])){ f.err = "Please rate every item from 1 to 5."; redrawRF(); return; }
+      const avg = ASP.reduce((t,a)=>t+f.r[a[0]],0)/ASP.length;
+      reviews.push({...base, kind:"venue", key:f.k, rating:Math.round(avg*10)/10, aspects:{...f.r}});
+    } else {
+      if(!f.act){ f.err = "Choose which act you saw."; redrawRF(); return; }
+      if(!f.r.show){ f.err = "Please give the act a rating from 1 to 5."; redrawRF(); return; }
+      reviews.push({...base, kind:"act", key:f.act, bar:f.k, rating:f.r.show});
+    }
+    s.ci[f.k] = {status:"done"}; s.rf = null; s.ptab = "reviews"; if(f.step==="ent") s.ptab = "schedule"; s.note = "reviewed";
+    render(false);
+  }
+});
+function render(keep){
+  app.innerHTML = TESTBANNER + acctBar() + (s.view==="add" ? addView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : mapView()) + rfHtml() + noteHtml() + ccHtml();
+  if(!keep) window.scrollTo(0,0);
+  if(s.tab==="map" && !s.view) initMap();
+}
+render();
+loadVenues();
