@@ -1,0 +1,102 @@
+// add-venue: a signed-in person adds a public place they picked from OpenStreetMap.
+// We look the place up on OpenStreetMap ourselves, so its name, position and type
+// (bar, restaurant, kiosk...) can't be faked by the browser. Bars, pubs, nightclubs
+// and beer gardens go straight onto the map; everything else waits for review.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+const AUTO = new Set(["amenity=bar", "amenity=pub", "amenity=nightclub", "amenity=biergarten"]);
+const DISTRICTS: [RegExp, string][] = [
+  [/paphos|pafos|páfos/i, "Paphos"],
+  [/limassol|lemesos/i, "Limassol"],
+  [/larnaca|larnaka/i, "Larnaca"],
+  [/nicosia|lefkosia|lefkoşa/i, "Nicosia"],
+  [/famagusta|ammochostos|gazimağusa/i, "Famagusta"],
+  [/kyrenia|keryneia|girne/i, "Kyrenia"],
+];
+const DAILY_LIMIT = 20;
+const norm = (s: string) => s.toLowerCase().replace(/^the\s+/, "").replace(/[^\p{L}\p{N}]+/gu, "");
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "bad_method" }, 405);
+
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+  });
+  const { data: { user } } = await userClient.auth.getUser();
+  if (!user) return json({ error: "sign_in_required" }, 401);
+  const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+  let body: { osm_ref?: string } = {};
+  try { body = await req.json(); } catch { /* handled below */ }
+  const ref = String(body.osm_ref ?? "").toUpperCase();
+  if (!/^[NWR]\d{1,15}$/.test(ref)) return json({ error: "bad_place" }, 400);
+
+  // Already added by this person?
+  const { data: mine } = await db.from("venue_submissions").select("status,venue_id,name")
+    .eq("submitted_by", user.id).eq("osm_ref", ref).maybeSingle();
+  if (mine) return json({ status: mine.status === "approved" ? "exists" : mine.status === "rejected" ? "rejected" : "already", venue_id: mine.venue_id, name: mine.name });
+
+  // Already on the map?
+  const { data: known } = await db.from("venues").select("id,name").eq("osm_ref", ref).maybeSingle();
+  if (known) return json({ status: "exists", venue_id: known.id, name: known.name });
+
+  const since = new Date(Date.now() - 86400000).toISOString();
+  const { count } = await db.from("venue_submissions").select("id", { count: "exact", head: true })
+    .eq("submitted_by", user.id).gte("created_at", since);
+  if ((count ?? 0) >= DAILY_LIMIT) return json({ error: "too_many" }, 429);
+
+  // Look the place up on OpenStreetMap (Nominatim)
+  const q = new URL("https://nominatim.openstreetmap.org/lookup");
+  q.search = new URLSearchParams({ osm_ids: ref, format: "jsonv2", addressdetails: "1", extratags: "1", namedetails: "1", "accept-language": "en" }).toString();
+  let place: any;
+  try {
+    const r = await fetch(q, { headers: { "User-Agent": "CyprusNights/1.0 (+https://ragemasterryan.github.io/Cyprus-Nights/)" } });
+    if (!r.ok) throw new Error(String(r.status));
+    place = (await r.json())[0];
+  } catch (_e) { return json({ error: "osm_unavailable" }, 502); }
+  if (!place) return json({ error: "not_found" }, 404);
+
+  const a = place.address ?? {}, x = place.extratags ?? {}, nd = place.namedetails ?? {};
+  if ((a.country_code ?? "").toLowerCase() !== "cy") return json({ error: "outside_cyprus" }, 400);
+  const name = String(nd["name:en"] || place.name || nd.name || "").trim().slice(0, 120);
+  if (!name) return json({ error: "no_name" }, 400);
+  const lat = +place.lat, lng = +place.lon;
+  if (!(lat >= 34.4 && lat <= 35.8 && lng >= 32.1 && lng <= 34.7)) return json({ error: "outside_cyprus" }, 400);
+  const category = `${place.category}=${place.type}`;
+  const areaText = [a.state_district, a.county, a.state, a.city, a.town, a.municipality].filter(Boolean).join(" ");
+  const district = (DISTRICTS.find(([re]) => re.test(areaText)) ?? [null, null])[1];
+  const street = [a.house_number, a.road].filter(Boolean).join(" ");
+  const locality = a.suburb || a.neighbourhood || a.quarter || a.village || a.town || a.city || "";
+  const address = [street, locality].filter(Boolean).join(", ").slice(0, 160) || null;
+  const site = String(x.website || x["contact:website"] || "");
+  const website = /^https?:\/\/\S+$/i.test(site) ? site.slice(0, 300) : null;
+  const hours = x.opening_hours ? String(x.opening_hours).slice(0, 120) : null;
+
+  // A venue with the same name within about 60 m is the same place under another listing
+  const { data: near } = await db.from("venues").select("id,name")
+    .gte("lat", lat - 0.0006).lte("lat", lat + 0.0006).gte("lng", lng - 0.0007).lte("lng", lng + 0.0007);
+  const twin = (near ?? []).find((v) => { const p = norm(v.name), n = norm(name); return p === n || (p.length > 3 && n.length > 3 && (p.includes(n) || n.includes(p))); });
+  if (twin) return json({ status: "exists", venue_id: twin.id, name: twin.name });
+
+  const { data: sub, error } = await db.from("venue_submissions").insert({
+    submitted_by: user.id, osm_ref: ref, name, category, address, district, lat, lng, website, hours_text: hours,
+  }).select("id").single();
+  if (error) return json({ error: "save_failed" }, 500);
+
+  if (AUTO.has(category)) {
+    const { data: vid, error: e2 } = await db.rpc("approve_venue_submission", { p_id: sub.id });
+    if (e2) return json({ status: "pending", name, category });
+    return json({ status: "approved", venue_id: vid, name, category });
+  }
+  return json({ status: "pending", name, category });
+});

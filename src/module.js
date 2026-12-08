@@ -56,6 +56,22 @@ const STATE_TXT = {open:"Open", closed:"Closed", unknown:"Opening hours not publ
 /* ===== Bars, acts and shows: all loaded from the Supabase database ===== */
 const DISTS = ["Paphos","Limassol","Larnaca","Nicosia","Famagusta"];
 const TIERN = {S:"Own website scanned", 1:"Headline venue, unverified", 2:"Active venue, unverified", 3:"Listing only. Facebook and Instagram pages aren’t read until Meta approves access"};
+const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,seed,claimed_by";
+// Turn a venues row into the app's bar entry (used at start-up and when someone adds a business)
+function addVenueRow(v){
+  const k = v.id;
+  if(v.lat==null || v.lng==null || bars[k]) return false;
+  const lines = (v.hours_lines || []).filter(Boolean);
+  bars[k] = {name:v.name, area:v.area || (v.district ? v.district + " district" : "Cyprus"), dist:v.district, seed:!!v.seed, tier:v.tier, phone:v.phone || "", site:v.website || "", claimedBy:v.claimed_by,
+    level: v.level || (lines.length ? "Opening hours published" : "Opening hours not published"),
+    source: v.source || "Public listing",
+    hours: lines.length ? lines : null, hoursNote: v.hours_note || "", book: v.booking_url || "",
+    about: v.bio || (v.seed ? "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet." : ""),
+    week:[], upcoming:[]};
+  BAR_KEYS.push(k); BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
+  if(v.hours) HRS[k] = v.hours;
+  return true;
+}
 let DATA = "loading"; // loading, ready or error
 const ACT_CLAIMED = {};
 // Map labels: drop trailing descriptions such as "Live Music & Sports Bar" so pins stay readable
@@ -64,24 +80,12 @@ async function loadData(){
   if(!sb){ DATA = "error"; s.note = "venuesErr"; render(true); return; }
   try{
     const [vr, ar, er] = await Promise.all([
-      sb.from("venues").select("id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,seed,claimed_by").order("seed").order("name"),
+      sb.from("venues").select(VENUE_COLS).order("seed").order("name"),
       sb.from("acts").select("id,name,descr,slot,home_venue,claimed_by").order("name"),
       sb.from("events").select("id,venue_id,act_ids,title,event_date,time_text").order("event_date")
     ]);
     for(const r of [vr, ar, er]) if(r.error) throw r.error;
-    vr.data.forEach(v=>{
-      const k = v.id;
-      if(v.lat==null || v.lng==null || bars[k]) return;
-      const lines = (v.hours_lines || []).filter(Boolean);
-      bars[k] = {name:v.name, area:v.area || v.district + " district", dist:v.district, seed:!!v.seed, tier:v.tier, phone:v.phone || "", site:v.website || "", claimedBy:v.claimed_by,
-        level: v.level || (lines.length ? "Opening hours published" : "Opening hours not published"),
-        source: v.source || "Public listing",
-        hours: lines.length ? lines : null, hoursNote: v.hours_note || "", book: v.booking_url || "",
-        about: v.bio || (v.seed ? "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet." : ""),
-        week:[], upcoming:[]};
-      BAR_KEYS.push(k); BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
-      if(v.hours) HRS[k] = v.hours;
-    });
+    vr.data.forEach(addVenueRow);
     ar.data.forEach(a=>{
       if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by;
       acts.push({id:a.id, name:a.name, act:a.descr || "", slot:a.slot || "", bar:a.home_venue});
@@ -372,7 +376,7 @@ app.addEventListener("input", e=>{
   else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
 });
 /* ===== Venue list, thumbnails, tabs ===== */
-function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
+function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
   <div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button></div>`; }
 const vCard = (k,extra) => `<button class="card" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
@@ -386,7 +390,7 @@ function venueRows(){
 function barsList(){
   const mode = s.sort==="schedule" ? "schedule" : s.sort==="near" ? "near" : "rating";
   const chips = [["rating","Best rated"],["near","Nearest to the map marker"],["schedule","Most complete schedule"]].map(c=>`<button data-sort="${c[0]}" class="${mode===c[0]?"on":""}">${c[1]}</button>`).join("");
-  return head() + distChips() + `<div class="chips">${chips}</div><button class="cta" data-add>Add your business</button>` + dualSlider() + `<div id="list">${venueRows()}</div>`;
+  return head() + distChips() + `<div class="chips">${chips}</div><button class="cta" data-add>Add business</button>` + dualSlider() + `<div id="list">${venueRows()}</div>`;
 }
 function actsList(){
   const mode = s.asort==="soonest" ? "soonest" : "rating";
@@ -921,7 +925,7 @@ function acctView(){
   const bs = Object.keys(a.owner).filter(k=>a.owner[k]==="verified"), as = Object.keys(a.aown).filter(k=>a.aown[k]==="verified");
   const pend = Object.keys(a.owner).filter(k=>a.owner[k]==="pending").length + Object.keys(a.aown).filter(k=>a.aown[k]==="pending").length;
   return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${esc(a.name)}</h1><p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider}${a.sub ? " · "+esc(a.sub) : ""}</p></div></div>
-  ${ntHtml("acct:"+a.id)}<div class="card"><h3>Businesses you own</h3>${bs.length ? bs.map(k=>`<button class="card" data-bar="${k}"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}</span></button>`).join("") : `<p class="muted">None yet. Open a bar and choose “Claim this business”.</p>`}</div>
+  ${vnotesHtml()}${ntHtml("acct:"+a.id)}<div class="card"><h3>Businesses you own</h3>${bs.length ? bs.map(k=>`<button class="card" data-bar="${k}"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}</span></button>`).join("") : `<p class="muted">None yet. Open a bar and choose “Claim this business”.</p>`}</div>
   <div class="card"><h3>Act profiles you run</h3>${as.length ? as.map(id=>`<button class="card" data-act="${id}"><b>${acts.find(x=>x.id===id).name}</b></button>`).join("") : `<p class="muted">None yet. Open an act and choose “Claim this act profile”.</p>`}</div>
   ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification.</p>` : ""}
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
@@ -943,7 +947,7 @@ function afterSignIn(){
   let p = null; try { p = JSON.parse(sessionStorage.getItem("cn-return") || "null"); sessionStorage.removeItem("cn-return"); } catch(err) {}
   if(!p) return false;
   s.stack = []; s.tab = p.tab || s.tab;
-  const ok = !p.view || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="show");
+  const ok = !p.view || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="show" || p.view==="add");
   s.view = ok ? p.view : null; s.id = ok ? p.id : null;
   NOTES.ownerSaved = ["Signed in", `You’re signed in as ${esc(s.acct.name)}.`]; s.note = "ownerSaved";
   return true;
@@ -955,7 +959,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     setAcct(acctFrom(u));
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     render(false);
-    Promise.all([markMine(), loadClaims()]).then(()=>render(true));
+    Promise.all([markMine(), loadClaims(), loadVNotes()]).then(()=>render(true));
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -1058,5 +1062,110 @@ function render(keep){
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
 }
+/* ===== Add business: pick a public place from OpenStreetMap ===== */
+// Search uses Photon (OpenStreetMap data). The add-venue edge function looks the place
+// up again on OpenStreetMap, so the type (bar, restaurant...) can't be faked here.
+const AUTO_KINDS = ["bar","pub","nightclub","biergarten"];
+const KIND_NAMES = {bar:"Bar", pub:"Pub", nightclub:"Nightclub", biergarten:"Beer garden", restaurant:"Restaurant", cafe:"Café", fast_food:"Fast food", kiosk:"Kiosk", hotel:"Hotel", ice_cream:"Ice cream shop", food_court:"Food court", casino:"Casino", theatre:"Theatre", events_venue:"Events venue", music_venue:"Music venue", bakery:"Bakery", convenience:"Shop", supermarket:"Supermarket"};
+const kindName = v => KIND_NAMES[v] || (v ? v.charAt(0).toUpperCase() + v.slice(1).replace(/_/g," ") : "Place");
+s.ab = {q:"", res:null, state:"idle", sel:null, busy:false, msg:null, subs:null};
+let abTimer = 0, abSeq = 0;
+async function abSearch(q){
+  const seq = ++abSeq, ab = s.ab;
+  if(q.trim().length<3){ ab.res = null; ab.state = "idle"; abPaint(); return; }
+  ab.state = "searching"; abPaint();
+  try{
+    const u = new URL("https://photon.komoot.io/api/");
+    u.search = new URLSearchParams({q, limit:"12", lang:"en", bbox:"32.2,34.55,34.6,35.7", lat:String(s.user.lat), lon:String(s.user.lng)}).toString();
+    const r = await fetch(u); if(!r.ok) throw new Error(r.status);
+    const j = await r.json(); if(seq!==abSeq) return;
+    ab.res = (j.features || []).map(f=>({p:f.properties || {}, c:f.geometry && f.geometry.coordinates})).filter(x=>x.p.name && x.p.osm_id && /^[NWR]$/.test(x.p.osm_type || "") && (x.p.countrycode || "").toUpperCase()==="CY")
+      .map(({p,c})=>({ref:p.osm_type + p.osm_id, name:p.name, key:p.osm_key, kind:p.osm_value, where:[[p.housenumber, p.street].filter(Boolean).join(" "), p.district || p.locality || p.city || p.county].filter(Boolean).join(", ")}));
+    ab.state = "done";
+  }catch(err){ if(seq!==abSeq) return; ab.res = null; ab.state = "error"; }
+  abPaint();
+}
+const abResultsHtml = () => {
+  const ab = s.ab;
+  if(ab.state==="searching") return `<p class="muted" role="status">Searching…</p>`;
+  if(ab.state==="error") return `<p class="muted" role="status">Search isn’t available right now. Please try again in a moment.</p>`;
+  if(!ab.res) return `<p class="muted">Type at least 3 letters of the place’s name.</p>`;
+  if(!ab.res.length) return `<p class="muted" role="status">No places found with that name. Try a shorter or different spelling.</p>`;
+  return `<p class="sr-only" role="status">${ab.res.length} places found</p>` + ab.res.map((x,i)=>`<button class="card" data-abpick="${i}" style="text-align:left;width:100%"><b>${esc(x.name)}</b><br><span class="muted">${esc(kindName(x.kind))}${x.where ? " · " + esc(x.where) : ""}</span></button>`).join("");
+};
+function abPaint(){ const el = document.getElementById("abres"); if(el) el.innerHTML = abResultsHtml(); }
+async function loadMySubs(){
+  if(!sb || !s.acct) return;
+  const {data} = await sb.from("venue_submissions").select("name,category,status,venue_id,created_at").order("created_at", {ascending:false}).limit(20);
+  s.ab.subs = data || [];
+}
+const SUBSTATE = {pending:"Waiting for review", approved:"On the map", rejected:"Not added"};
+function addView(){
+  const back = `<button class="back" data-back>← Back</button>`, intro = `<div><h1>Add business</h1><p class="muted">Add a bar you like, or your own. Find it by name and pick it from the list of public places on OpenStreetMap.</p></div>`;
+  if(!s.acct) return back + intro + `<div class="card"><p>Please sign in to add a business.</p><button class="cta" data-acct="open">Sign in</button></div>`;
+  const ab = s.ab, x = ab.sel;
+  const msg = ab.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${ab.msg.text}</p>${ab.msg.bar && bars[ab.msg.bar] ? `<button data-bar="${ab.msg.bar}">Open ${esc(bars[ab.msg.bar].name)}</button>` : ""}</div>` : "";
+  const pick = x ? `<div class="card"><h3>${esc(x.name)}</h3><p class="muted">${esc(kindName(x.kind))}${x.where ? " · " + esc(x.where) : ""}</p><p class="muted">${AUTO_KINDS.includes(x.kind) && x.key==="amenity" ? "Bars, pubs and nightclubs go on the map straight away." : "Only bars, pubs and nightclubs go on the map straight away for now, so this will wait for review."}</p><div class="chips"><button class="cta" data-abadd ${ab.busy?"disabled":""}>${ab.busy ? "Adding…" : "Add to Cyprus Nights"}</button><button data-abcancel>Choose another</button></div></div>` : "";
+  const search = x ? "" : `<div class="card"><label for="abq">Name of the place</label><input type="search" id="abq" autocomplete="off" placeholder="For example, The Rose Pub" value="${esc(ab.q)}"><div id="abres" aria-live="polite">${abResultsHtml()}</div><p class="muted">Results are public places from OpenStreetMap, nearest to the blue map marker first. If a place isn’t on OpenStreetMap it can’t be added yet.</p></div>`;
+  const subs = ab.subs && ab.subs.length ? `<div class="card"><h3>Places you’ve added</h3>${ab.subs.map(r=>`<div class="row"><span>${r.venue_id && bars[r.venue_id] ? `<button class="lnk" data-bar="${r.venue_id}">${esc(r.name)}</button>` : esc(r.name)}<br><span class="muted">${SUBSTATE[r.status] || r.status}</span></span></div>`).join("")}</div>` : "";
+  return back + intro + msg + pick + search + subs + `<p class="muted">Map data © OpenStreetMap contributors. Search by Photon.</p>`;
+}
+const ADDERR = {sign_in_required:"Please sign in again to add a business.", too_many:"You’ve added a lot of places today. Please try again tomorrow.", not_found:"OpenStreetMap couldn’t find that place any more. Please search again.", outside_cyprus:"That place isn’t in Cyprus.", no_name:"That place has no name on OpenStreetMap, so it can’t be added.", osm_unavailable:"OpenStreetMap isn’t answering right now. Please try again in a moment."};
+async function abSubmit(){
+  const ab = s.ab, x = ab.sel; if(!x || ab.busy) return;
+  if(!sb || !s.acct){ goLogin(); return; }
+  ab.busy = true; render(true);
+  let out = null, code = "";
+  try{
+    const {data, error} = await sb.functions.invoke("add-venue", {body:{osm_ref:x.ref}});
+    if(error){ try{ code = ((await error.context.json()) || {}).error || ""; }catch(e2){} } else out = data;
+  }catch(err){}
+  ab.busy = false;
+  if(!out){ ab.msg = {text: ADDERR[code] || "Something went wrong and the place wasn’t added. Please try again."}; render(true); return; }
+  const nm = esc(out.name || x.name);
+  if(out.venue_id && !bars[out.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", out.venue_id).maybeSingle(); if(v) addVenueRow(v); }
+  ab.msg = out.status==="approved" ? {text:`Thanks! ${nm} is now on the map.`, bar:out.venue_id}
+    : out.status==="exists" ? {text:`${nm} is already on Cyprus Nights.`, bar:out.venue_id}
+    : out.status==="already" ? {text:`You’ve already added ${nm}. It’s waiting for review.`}
+    : out.status==="rejected" ? {text:`${nm} was reviewed and wasn’t added.`}
+    : {text:`Thanks! ${nm} is listed as a ${esc(kindName((out.category || "").split("=")[1]).toLowerCase())} on OpenStreetMap, so it’s waiting for review. Only bars, pubs and nightclubs go on the map straight away for now.`};
+  ab.sel = null; ab.q = ""; ab.res = null; ab.state = "idle";
+  await Promise.all([loadMySubs(), loadVNotes()]);
+  render(true);
+}
+app.addEventListener("input", e=>{
+  if(e.target.id!=="abq") return;
+  s.ab.q = e.target.value; s.ab.msg = null;
+  clearTimeout(abTimer); abTimer = setTimeout(()=>abSearch(s.ab.q), 450);
+});
+app.addEventListener("click", e=>{
+  if(e.target.closest("[data-add]")){ s.ab.msg = null; s.ab.sel = null; if(s.acct && !s.ab.subs) loadMySubs().then(()=>{ if(s.view==="add") render(true); }); return; }
+  const pk = e.target.closest("[data-abpick]");
+  if(pk && s.ab.res){ s.ab.sel = s.ab.res[+pk.dataset.abpick]; s.ab.msg = null; render(true); return; }
+  if(e.target.closest("[data-abcancel]")){ s.ab.sel = null; render(true); setTimeout(()=>{ const q = document.getElementById("abq"); if(q) q.focus(); }, 0); return; }
+  if(e.target.closest("[data-abadd]")) abSubmit();
+});
+
+/* ===== Notifications from the database: "X is now on the map. Is it your business?" ===== */
+s.vnotes = [];
+async function loadVNotes(){
+  if(!sb || !s.acct){ s.vnotes = []; return; }
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,created_at").eq("read", false).eq("kind", "venue_added").order("created_at", {ascending:false});
+  s.vnotes = data || [];
+  for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
+}
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips"><button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button></span></div>`).join("")}</div>` : "";
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-vn]"); if(!b) return;
+  const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
+  s.vnotes = s.vnotes.filter(x=>x!==n);
+  if(sb) await sb.from("notifications").update({read:true}).eq("id", n.id);
+  if(b.dataset.vn==="own" && n.venue_id && bars[n.venue_id]){
+    s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = n.venue_id; render(false);
+    const c = document.querySelector('[data-own="claim"]'); if(c) c.click();
+    return;
+  }
+  render(true);
+});
 render();
 loadData().then(loadReviews);
