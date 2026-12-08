@@ -81,6 +81,8 @@ button.thumb{cursor:pointer}
 .lt.open{background:#FFF1C2;box-shadow:0 0 14px 5px rgba(255,200,80,.7)}
 .lt.closed{background:#2B2838;border:2px solid #6D6682;box-sizing:border-box}
 .lt.q{background:#8E5BD6;color:#fff}
+a.cta{display:inline-flex;align-items:center;justify-content:center;padding:0 18px;text-decoration:none}
+.callbtn{flex:none;min-height:44px;min-width:64px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:600;padding:0 12px}
 .testbtn{border:2px dashed var(--accent);color:var(--accent-fg);font-size:13px}
 textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px 14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -183,6 +185,7 @@ app.addEventListener("click", e=>{
   else if("back" in t.dataset){ const p=s.stack.pop(); if(p){ s.tab=p.tab; s.view=p.view; s.id=p.id; } else { s.view=null; } }
   else if(t.dataset.bar){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="bar"; s.id=t.dataset.bar; s.checked=false; s.ptab="schedule"; }
   else if(t.dataset.act){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="act"; s.id=t.dataset.act; s.atab="schedule"; }
+  else if(t.dataset.taxi){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="taxi"; s.id=t.dataset.taxi; }
   else if(t.dataset.sort){ s.sort=t.dataset.sort; }
   else if(t.dataset.asort){ s.asort=t.dataset.asort; }
   else if(t.dataset.atab){ s.atab=t.dataset.atab; }

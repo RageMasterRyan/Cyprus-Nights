@@ -115,6 +115,49 @@ async function refreshAct(id){
   const {data:a} = await sb.from("acts").select(ACT_COLS).eq("id", id).maybeSingle(); const i = acts.findIndex(x=>x.id===id); if(!a || i<0) return;
   delete PICS[acts[i].name]; acts[i] = actEntry(a);
 }
+/* ===== Taxis (Transport tab): firms with their own website and phone number, at a taxi place on OpenStreetMap ===== */
+const TAXI_COLS = "id,name,area,district,lat,lng,phone,website,bio,hours,hours_lines,hours_note,level,links,pic_url,banner_url,source,claimed_by";
+const taxis = {}, TAXI_KEYS = [];
+function taxiEntry(t){
+  const lines = (t.hours_lines || []).filter(Boolean);
+  return {name:esc(t.name), area:esc(t.area || (t.district ? t.district + " district" : "Cyprus")), dist:t.district, phone:esc(t.phone || ""), tel:(t.phone || "").replace(/[^+0-9]/g, ""), site:t.website || "",
+    bio:esc(t.bio || ""), hours: lines.length ? lines.map(esc) : null, hoursNote:esc(t.hours_note || ""), level:esc(t.level || (lines.length ? "Opening hours published" : "Opening hours not published")),
+    source:esc(t.source || "Public listing"), links:cleanLinks(t.links).length ? cleanLinks(t.links) : cleanLinks([t.website]), pic:picOk(t.pic_url) ? t.pic_url : "", banner:picOk(t.banner_url) ? t.banner_url : "", claimedBy:t.claimed_by};
+}
+function addTaxiRow(t){
+  const k = t.id; if(t.lat==null || t.lng==null || taxis[k]) return;
+  taxis[k] = taxiEntry(t); TAXI_KEYS.push(k); BPOS[k] = [t.lng, t.lat]; SHORT[k] = shortName(t.name);
+  if(t.hours) HRS[k] = t.hours;
+  if(taxis[k].pic) PICS[taxis[k].name] = taxis[k].pic;
+}
+async function refreshTaxi(k){
+  const {data:t} = await sb.from("taxis").select(TAXI_COLS).eq("id", k).maybeSingle(); if(!t || !taxis[k]) return;
+  delete PICS[taxis[k].name]; Object.assign(taxis[k], taxiEntry(t)); SHORT[k] = shortName(t.name);
+  if(t.hours) HRS[k] = t.hours; else delete HRS[k];
+  if(taxis[k].pic) PICS[taxis[k].name] = taxis[k].pic;
+}
+// Taxis in the chosen district (a drawn area keeps all of them, so you can still find a ride home)
+const tvis = () => s.dist==="All" || s.dist==="Custom" ? TAXI_KEYS : TAXI_KEYS.filter(k=>taxis[k].dist===s.dist);
+const nowIso = () => isoOf(new Date());
+const nowMin = () => { const n = new Date(); return n.getHours()*60 + n.getMinutes(); };
+const mTxt = m => m<1000 ? Math.round(m/10)*10 + " m" : (m/1000).toFixed(1) + " km";
+const walkTxt = m => m<=1500 ? `about ${Math.max(1, Math.round(m/80))} min walk` : "too far to walk";
+const TSTATE = {open:"Open", closed:"Closed", unknown:"Hours not published, phone to check"};
+const ltHtml = st => st==="unknown" ? `<span class="lt q" aria-hidden="true">?</span>` : `<span class="lt ${st}" aria-hidden="true"></span>`;
+function nearTaxi(k){
+  const b = BPOS[k]; if(!b) return null; let best = null, bd = Infinity;
+  TAXI_KEYS.forEach(t=>{ const d = distM(b[1], b[0], BPOS[t][1], BPOS[t][0]); if(d<bd){ bd = d; best = t; } });
+  return best ? {k:best, m:bd} : null;
+}
+const taxiRow = (k, m, st, tail) => { const x = taxis[k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(st)}<button class="lnk" data-taxi="${k}" style="flex:1;min-width:0;text-align:left"><b>${x.name}</b><br><span class="muted" style="font-weight:400">${mTxt(m)} away, ${walkTxt(m)} · ${TSTATE[st]}${tail || ""}</span></button>${x.tel ? `<a class="callbtn" href="tel:${x.tel}" aria-label="Call ${x.name}">Call</a>` : ""}</div>`; };
+function taxiListHtml(){
+  const d = idxDate(s.hidx), t = s.htime*30, ks = tvis().slice().sort((a,b)=>kmTo(a)-kmTo(b));
+  if(!ks.length) return `<p class="muted">No verified taxis in this district yet. Try “All districts”.</p>`;
+  const nOpen = ks.filter(k=>openState(k,d,t)==="open").length;
+  return `<p class="muted">Nearest first, measured from the blue “You” marker. ${nOpen} of ${ks.length} open at ${hhmm(s.htime)} on ${fmtLong(d)}.</p>` + ks.map(k=>taxiRow(k, kmTo(k)*1000, openState(k,d,t))).join("");
+}
+const nearTaxiCard = k => { const n = nearTaxi(k); if(!n) return ""; return `<div class="card"><h3>Nearest taxi</h3>${(st=>taxiRow(n.k, n.m, st, st==="unknown" ? "" : " now"))(openState(n.k, nowIso(), nowMin()))}<p class="muted">Plan your way home before you go. Never drink and drive.</p></div>`; };
+function openTaxi(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "taxi"; s.id = k; render(false); }
 // Who posted a show, shown after its time
 const SRC_LABEL = {admin:"posted by Cyprus Nights", owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
 const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,series_id,descr,pic_url";
@@ -137,15 +180,17 @@ async function reloadEvents(){
 async function loadData(){
   if(!sb){ DATA = "error"; s.note = "venuesErr"; render(true); return; }
   try{
-    const [vr, ar, er] = await Promise.all([
+    const [vr, ar, er, tr] = await Promise.all([
       sb.from("venues").select(VENUE_COLS).order("seed").order("name"),
       sb.from("acts").select(ACT_COLS).order("name"),
-      sb.from("events").select(EV_COLS).order("event_date")
+      sb.from("events").select(EV_COLS).order("event_date"),
+      sb.from("taxis").select(TAXI_COLS).order("name")
     ]);
     for(const r of [vr, ar, er]) if(r.error) throw r.error;
     vr.data.forEach(addVenueRow);
     ar.data.forEach(a=>{ acts.push(actEntry(a)); });
     setEvents(er.data);
+    if(tr.error) console.error("taxis failed", tr.error); else tr.data.forEach(addTaxiRow); // the rest of the app still works without taxis
     DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
     s.mv = null; // frame the map again now the bars are known (all districts by default)
   }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
@@ -153,7 +198,7 @@ async function loadData(){
 }
 // ----- state -----
 const nowD = new Date();
-Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
+Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
 const inArea = k => s.dist!=="Custom" || !s.area || inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
 function kmTo(k){ const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
@@ -253,17 +298,19 @@ function drawMap(){
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if(sc<0.03){ ctx.font = "500 12px Inter,system-ui,sans-serif"; ctx.fillStyle = "#9A93AE"; PLACES.forEach(p=>{ const X = wX(p[1])*sc+tx, Y = wY(p[2])*sc+ty; if(X>0&&X<W&&Y>0&&Y<H){ ctx.fillText(p[0],X,Y); } }); }
   else if(sc<0.5){ ctx.font = "italic 500 11px Inter,system-ui,sans-serif"; ctx.fillStyle = "#8A839E"; AREAS.forEach(p=>{ const X = wX(p[1])*sc+tx, Y = wY(p[2])*sc+ty; if(X>0&&X<W&&Y>0&&Y<H) ctx.fillText(p[0],X,Y+26); }); }
-  const heat = s.mapMode==="heat" && !s.pinning, d = idxDate(s.hidx);
+  const heat = s.mapMode==="heat" && !s.pinning, taxiM = s.mapMode==="taxi" && !s.pinning, d = idxDate(s.hidx);
   const P = k => [wX(BPOS[k][0])*sc+tx, wY(BPOS[k][1])*sc+ty];
   if(heat && s.hmode==="shows"){
     vis().forEach(k=>{ const c = evOn(d,k).length; if(!c) return; const [X,Y] = P(k), r = 26+14*Math.min(c,4), g = ctx.createRadialGradient(X,Y,0,X,Y,r); g.addColorStop(0,"rgba(255,90,54,.95)"); g.addColorStop(.5,"rgba(242,165,65,.45)"); g.addColorStop(1,"rgba(242,165,65,0)"); ctx.globalAlpha = Math.min(1,.45+.2*c); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,r,0,7); ctx.fill(); ctx.globalAlpha = 1; });
   }
+  if(taxiM){ ctx.fillStyle = "#6D6682"; vis().forEach(k=>{ const [X,Y] = P(k); if(X<-10||X>W+10||Y<-10||Y>H+10) return; ctx.beginPath(); ctx.arc(X,Y,3,0,7); ctx.fill(); }); } // bars, faint, so you can see which taxis are near them
   ctx.font = "700 12px Inter,system-ui,sans-serif";
-  const order = (heat && s.hmode==="bars") ? vis().map(k=>[k, openState(k,d,s.htime*30)]).sort((x,y)=>({unknown:0,closed:1,open:2}[x[1]]-{unknown:0,closed:1,open:2}[y[1]])).map(x=>x[0]) : vis();
+  const lights = taxiM || (heat && s.hmode==="bars"), pool = taxiM ? tvis() : vis();
+  const order = lights ? pool.map(k=>[k, openState(k,d,s.htime*30)]).sort((x,y)=>({unknown:0,closed:1,open:2}[x[1]]-{unknown:0,closed:1,open:2}[y[1]])).map(x=>x[0]) : pool;
   order.forEach(k=>{
     const [X,Y] = P(k); if(X<-40||X>W+40||Y<-40||Y>H+40) return;
-    let label = true; const g = heat ? null : agg(vRev(k));
-    if(heat && s.hmode==="bars"){
+    let label = true; const g = heat || taxiM ? null : agg(vRev(k));
+    if(lights){
       const st = openState(k, d, s.htime*30);
       if(st==="open"){ const g = ctx.createRadialGradient(X,Y,0,X,Y,30); g.addColorStop(0,"rgba(255,233,168,.95)"); g.addColorStop(.4,"rgba(255,200,80,.45)"); g.addColorStop(1,"rgba(255,200,80,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,30,0,7); ctx.fill(); ctx.fillStyle = "#FFF1C2"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,7,0,7); ctx.fill(); ctx.stroke(); }
       else if(st==="closed"){ ctx.fillStyle = "#2B2838"; ctx.strokeStyle = "#6D6682"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,7,0,7); ctx.fill(); ctx.stroke(); }
@@ -277,7 +324,7 @@ function drawMap(){
     } else { // no verified in-app reviews yet
       ctx.fillStyle = "#3FBF7F"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,11,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#0B0A10"; ctx.fillText("?",X,Y+1);
     }
-    if(label && sc>=(g?0.1:0.4)){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#F4F1EA"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; ctx.font = "700 12px Inter,system-ui,sans-serif"; }
+    if(label && sc>=(g || taxiM ? 0.1 : 0.4)){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#F4F1EA"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; ctx.font = "700 12px Inter,system-ui,sans-serif"; }
   });
   const U = s.pinning ? [-99,-99] : [wX(s.user.lng)*sc+tx, wY(s.user.lat)*sc+ty];
   ctx.fillStyle = "rgba(76,154,255,.25)"; ctx.beginPath(); ctx.arc(U[0],U[1],20,0,7); ctx.fill();
@@ -338,11 +385,12 @@ function attachMap(cv){
     ptrs.delete(e.pointerId);
     if(mode==="pinch"){ if(ptrs.size<2){ mode = null; pinch = 0; } return; }
     if(mode==="lasso"){ if(s.lasso && s.lasso.length>=8){ s.area = s.lasso; s.drawing = false; s.dist = "Custom"; s.limit = 40; if(s.custom){ s.custom = false; s.tab = s.backTab || "bars"; window.scrollTo(0,0); } } s.lasso = null; mode = null; render(true); return; }
-    if(mode==="user"){ mode = null; const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); redraw(); return; }
+    if(mode==="user"){ mode = null; const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); redraw(); return; }
     if(mode==="pan" && moved<8 && !s.pinning){
       let best = null, bd = 26;
-      vis().forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]); if(d<bd){ bd = d; best = k; } });
-      mode = null; if(best){ openBar(best); return; }
+      const tm = s.mapMode==="taxi";
+      (tm ? tvis() : vis()).forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]); if(d<bd){ bd = d; best = k; } });
+      mode = null; if(best){ if(tm) openTaxi(best); else openBar(best); return; }
     }
     mode = null;
   };
@@ -367,9 +415,10 @@ function lightsList(d,t){
 }
 function updateHeat(){
   const d = idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");
-  if(dl) dl.textContent = fmtLong(d) + (s.hmode==="bars" ? ", " + hhmm(s.htime) : "");
+  if(dl) dl.textContent = fmtLong(d) + (s.hmode==="bars" || s.mapMode==="taxi" ? ", " + hhmm(s.htime) : "");
+  const tx = document.getElementById("txlist"); if(tx) tx.innerHTML = taxiListHtml();
   if(sm && s.hmode==="shows") sm.textContent = heatSummary(d);
-  if(l) l.innerHTML = s.hmode==="bars" ? lightsList(d,s.htime) : heatList(d);
+  if(l && s.mapMode==="heat") l.innerHTML = s.hmode==="bars" ? lightsList(d,s.htime) : heatList(d);
   if(tl) tl.textContent = hhmm(s.htime);
   redraw();
 }
@@ -384,7 +433,7 @@ app.addEventListener("click", e=>{
     if(lat<34.4 || lat>35.8 || lng<32.1 || lng>34.7){ s.note = "locOutside"; render(true); return; }
     s.user = {lat, lng};
     // Fit the view around you and the three nearest bars on the map
-    const cv = document.getElementById("mapcv"), near = vis().filter(k=>BPOS[k]).sort((x,y)=>kmTo(x)-kmTo(y)).slice(0,3);
+    const cv = document.getElementById("mapcv"), near = (s.mapMode==="taxi" ? tvis() : vis()).filter(k=>BPOS[k]).sort((x,y)=>kmTo(x)-kmTo(y)).slice(0,3);
     const xs = [wX(lng)].concat(near.map(k=>wX(BPOS[k][0]))), ys = [wY(lat)].concat(near.map(k=>wY(BPOS[k][1])));
     const x0 = Math.min(...xs)-300, x1 = Math.max(...xs)+300, y0 = Math.min(...ys)-300, y1 = Math.max(...ys)+300;
     const W = cv ? cv._w : 360, H = cv ? cv._h : 500;
@@ -397,10 +446,20 @@ function mapListHtml(){
   const keys = vis().slice().sort(s.msort==="rank" ? (a,b)=>(rk.pos[a]||99)-(rk.pos[b]||99) || kmTo(a)-kmTo(b) : (a,b)=>kmTo(a)-kmTo(b));
   return keys.slice(0,s.limit).map(k=>{ const g = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${kmTxt(k)} away · ${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}${s.area && !inArea(k) ? " · outside your area" : ""}</span><br><span class="muted">${nextShow(k)}</span></span></button>`; }).join("") + moreBtn(keys.length);
 }
+function taxiMapView(seg){
+  const d = idxDate(s.hidx);
+  const hc = `<div class="card"><h3 id="hdl">${fmtLong(d)}, ${hhmm(s.htime)}</h3><label class="muted" for="hd">Date</label><input type="range" id="hd" data-hd min="0" max="${MAXI}" step="1" value="${s.hidx}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hstep="-1">Previous day</button><button data-hstep="1">Next day</button></div><label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hnow>Right now</button></div><p class="muted">Each light is a taxi firm. Light on: open. Light off: closed. Purple question mark: opening hours not published, so phone first. The small grey dots are bars.</p></div>`;
+  const ctl = `<div class="chips"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="bars">Fit the bars</button><button data-zoom="cyprus">All of Cyprus</button><button data-locate>Use my location</button></div>`;
+  return head() + seg + distChips() + `<p class="muted">Plan to finish your night near a taxi. Every taxi firm here has its own website and phone number, and its office or rank is on OpenStreetMap. Never drink and drive.</p>` + hc
+    + `<canvas id="mapcv" role="img" aria-label="Map of Cyprus with taxi firms marked. The same taxis are listed below." style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>` + ctl
+    + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Tap a light to open the taxi firm. Drag the blue “You” marker, or tap “Use my location”, to sort the list by distance. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Positions are approximate. Not for navigation.</p>`
+    + foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`);
+}
 function mapView(){
   if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p><canvas id="mapcv" role="img" aria-label="Map with a pin in the middle. Move the map to place it." style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas><div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
   const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx);
-  const seg = `<div class="seg"><button data-mmode="pins" class="${heat?"":"on"}">Map</button><button data-mmode="heat" class="${heat?"on":""}">Heat map</button></div>`;
+  const seg = `<div class="seg"><button data-mmode="pins" class="${s.mapMode==="pins"?"on":""}">Map</button><button data-mmode="heat" class="${heat?"on":""}">Heat map</button><button data-mmode="taxi" class="${s.mapMode==="taxi"?"on":""}">Transport</button></div>`;
+  if(s.mapMode==="taxi") return taxiMapView(seg);
   const sub = heat ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}">Shows</button><button data-hmode="bars" class="${hb?"on":""}">Bars</button></div>` : "";
   const hc = heat ? `<div class="card"><h3 id="hdl">${fmtLong(d)}${hb ? ", "+hhmm(s.htime) : ""}</h3>${hb ? "" : `<p class="muted" id="hsum">${heatSummary(d)}</p>`}<label class="muted" for="hd">Date</label><input type="range" id="hd" data-hd min="0" max="${MAXI}" step="1" value="${s.hidx}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hstep="-1">Previous day</button><button data-hstep="1">Next day</button></div>${hb ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hnow>Right now</button></div><p class="muted">Light on: open. Light off: closed. Purple question mark: opening hours not published, so no light.</p>` : ""}</div>` : "";
   const area = heat ? "" : `${s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : ""}<p class="muted">Each pin shows the bar’s average rating from verified visits. A green <b>?</b> means the bar doesn’t have any verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}</p>`;
@@ -640,12 +699,12 @@ function editForm(key, kind){
   let h = `<div class="card" style="border:0;padding:0"><p class="muted">Changes only apply when you press Save.</p>
   <label class="fl">Profile picture</label><div style="display:flex;gap:12px;align-items:center">${pic}<div><input type="file" accept="image/*" data-edpic aria-label="Choose a profile picture">${e.pic ? `<button data-ed="rmpic">Remove picture</button>` : ""}</div></div>
   <label class="fl">Banner picture</label>${e.banner ? `<div class="banner pbanner" style="background:url(${e.banner}) center/cover" role="img" aria-label="Banner preview"></div>` : `<p class="muted">No banner yet.</p>`}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><input type="file" accept="image/*" data-edbanner aria-label="Choose a banner picture">${e.banner ? `<button data-ed="rmbanner">Remove banner</button>` : ""}</div>
-  <p class="muted">The banner is a wide picture shown at the top of your profile, behind links to it, and behind your shows unless a show has its own picture${kind==="bar" ? " or the performer has one" : ""}. Pictures are public once you save.</p>
+  <p class="muted">The banner is a wide picture shown at the top of your profile${kind==="taxi" ? "" : `, behind links to it, and behind your shows unless a show has its own picture${kind==="bar" ? " or the performer has one" : ""}`}. Pictures are public once you save.</p>
   <label class="fl" for="ed-name">Name</label><input type="text" id="ed-name" data-ed="name" value="${esc(e.name)}" maxlength="60">`;
-  if(kind==="bar") h += `<label class="fl" for="ed-area">Location (shown under the name)</label><input type="text" id="ed-area" data-ed="area" value="${esc(e.area)}" maxlength="80"><label class="fl" for="ed-phone">Phone</label><input type="text" id="ed-phone" data-ed="phone" value="${esc(e.phone)}" maxlength="30" inputmode="tel"><label class="fl" for="ed-book">Booking link (optional)</label><input type="url" id="ed-book" data-ed="book" value="${esc(e.book)}" maxlength="300" placeholder="https://wa.me/357…"><p class="muted">Shown as a “Book a table” link. It must start with https://</p>`;
+  if(kind==="bar" || kind==="taxi") h += `<label class="fl" for="ed-area">Location (shown under the name)</label><input type="text" id="ed-area" data-ed="area" value="${esc(e.area)}" maxlength="80"><label class="fl" for="ed-phone">Phone</label><input type="text" id="ed-phone" data-ed="phone" value="${esc(e.phone)}" maxlength="30" inputmode="tel">${kind==="bar" ? `<label class="fl" for="ed-book">Booking link (optional)</label><input type="url" id="ed-book" data-ed="book" value="${esc(e.book)}" maxlength="300" placeholder="https://wa.me/357…"><p class="muted">Shown as a “Book a table” link. It must start with https://</p>` : `<p class="muted">Shown with a Call button. Use the number customers should ring for a taxi.</p>`}`;
   else h += `<label class="fl" for="ed-desc">What you do (one line under your name)</label><input type="text" id="ed-desc" data-ed="desc" value="${esc(e.desc)}" maxlength="80">`;
-  h += `<label class="fl" for="ed-bio">Bio</label><textarea id="ed-bio" data-ed="bio" rows="5" maxlength="500" placeholder="Tell people about ${kind==="bar" ? "your bar" : "your act"}">${esc(e.bio)}</textarea>`;
-  if(kind==="bar"){
+  h += `<label class="fl" for="ed-bio">Bio</label><textarea id="ed-bio" data-ed="bio" rows="5" maxlength="500" placeholder="Tell people about ${kind==="bar" ? "your bar" : kind==="taxi" ? "your taxi firm" : "your act"}">${esc(e.bio)}</textarea>`;
+  if(kind==="bar" || kind==="taxi"){
     h += `<label class="fl" for="ed-hon">Opening hours</label><select id="ed-hon" data-ed="hon"><option value="0" ${e.hon==="0"?"selected":""}>Don’t publish opening hours</option><option value="1" ${e.hon==="1"?"selected":""}>Publish opening hours</option></select>`;
     if(e.hon==="1") h += DORDER.map(d=>{ const r = e.hrs[d]; return `<div style="display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:center;margin-top:8px"><b>${DS[d]}</b><select data-edh="${d}:m" aria-label="${DS[d]} open or closed"><option value="open" ${r.m==="open"?"selected":""}>Open</option><option value="closed" ${r.m==="closed"?"selected":""}>Closed</option></select>${r.m==="open" ? `<span class="muted">From</span><select data-edh="${d}:o" aria-label="${DS[d]} opens">${gridOpts(0,1425,String(r.o))}</select><span class="muted">Until</span><select data-edh="${d}:c" aria-label="${DS[d]} closes">${gridOpts(15,1800,String(r.c))}</select>` : ""}</div>`; }).join("") + `<div class="chips" style="margin-top:8px"><button data-ed="hrsall">Copy Monday to every day</button></div>`;
   }
@@ -656,6 +715,12 @@ function editForm(key, kind){
   return h;
 }
 function startEdit(key, kind, id){
+  if(kind==="taxi"){
+    const b = taxis[id], arr = HRS[id], hrs = {};
+    DORDER.forEach(d=>{ const x = arr ? arr[d] : null; hrs[d] = x ? {m:"open", o:x[0], c:x[1]} : {m: arr ? "closed" : "open", o:0, c:1440}; });
+    s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), book:"", hon:arr ? "1" : "0", hrs, pic:b.pic||"", banner:b.banner||"", links:b.links.length ? b.links.slice() : [""], err:""};
+    return;
+  }
   if(kind==="bar"){
     const b = bars[id], arr = HRS[id], hrs = {};
     DORDER.forEach(d=>{ const x = arr ? arr[d] : null; hrs[d] = x ? {m:"open", o:x[0], c:x[1]} : {m: arr ? "closed" : "open", o:1080, c:1500}; });
@@ -669,28 +734,30 @@ async function saveEdit(){
   const e = s.ed; if(!e || e.busy) return; const name = e.name.trim(), id = e.key.slice(2);
   if(!name){ e.err = "Please enter a name."; render(true); return; }
   let arr = null;
-  if(e.kind==="bar" && e.hon==="1"){ arr = [null,null,null,null,null,null,null]; for(const d of DORDER){ const r = e.hrs[d]; if(r.m==="open"){ if(+r.c<=+r.o){ e.err = DS[d]+": closing time must be after opening time."; render(true); return; } arr[d] = [+r.o, +r.c]; } } }
+  if((e.kind==="bar" || e.kind==="taxi") && e.hon==="1"){ arr = [null,null,null,null,null,null,null]; for(const d of DORDER){ const r = e.hrs[d]; if(r.m==="open"){ if(+r.c<=+r.o){ e.err = DS[d]+": closing time must be after opening time."; render(true); return; } arr[d] = [+r.o, +r.c]; } } }
   if(e.kind==="bar" && e.book.trim() && !/^https:\/\//.test(e.book.trim())){ e.err = TOOLERR.bad_link; render(true); return; }
   const links = e.links.map(normLink).filter(Boolean), badLink = e.links.find(u=>{ const x = normLink(u); return x && (!LINK_RE.test(x) || x.length>300); });
   if(badLink){ e.err = `“${esc(badLink.trim())}” doesn’t look like a web address. Please check it, or remove it.`; render(true); return; }
   e.busy = true; e.err = ""; render(true);
   let pic = e.pic;
   if(pic && pic.startsWith("data:")){
-    try{ pic = await uploadPic((e.kind==="bar" ? "venue/" : "act/") + id, pic); }
+    try{ pic = await uploadPic((e.kind==="bar" ? "venue/" : e.kind==="taxi" ? "taxi/" : "act/") + id, pic); }
     catch(err){ console.error("upload failed", err); e.busy = false; e.err = "The picture couldn’t be uploaded, so nothing was saved. Please try again or choose another picture."; render(true); return; }
   }
   let banner = e.banner;
   if(banner && banner.startsWith("data:")){
-    try{ banner = await uploadPic((e.kind==="bar" ? "venue/" : "act/") + id, banner); }
+    try{ banner = await uploadPic((e.kind==="bar" ? "venue/" : e.kind==="taxi" ? "taxi/" : "act/") + id, banner); }
     catch(err){ console.error("upload failed", err); e.busy = false; e.err = "The banner couldn’t be uploaded, so nothing was saved. Please try again or choose another picture."; render(true); return; }
   }
-  const {error} = e.kind==="bar"
+  const {error} = e.kind==="taxi"
+    ? await rpc("save_taxi_profile", {p_id:id, p_name:name, p_area:e.area.trim(), p_phone:e.phone.trim(), p_bio:e.bio.trim(), p_publish_hours:!!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null, p_pic_url:pic || null, p_banner_url:banner || ""})
+    : e.kind==="bar"
     ? await rpc("save_venue_profile", {p_id:id, p_name:name, p_area:e.area.trim(), p_phone:e.phone.trim(), p_bio:e.bio.trim(), p_publish_hours:!!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null, p_booking_url:e.book.trim(), p_pic_url:pic || null, p_banner_url:banner || ""})
     : await rpc("save_act_profile", {p_id:id, p_name:name, p_descr:e.desc.trim(), p_bio:e.bio.trim(), p_pic_url:pic || null, p_banner_url:banner || ""});
-  const lr = error ? null : await rpc("save_profile_links", {p_kind:e.kind==="bar" ? "venue" : "act", p_id:id, p_links:links});
+  const lr = error ? null : await rpc("save_profile_links", {p_kind:e.kind==="bar" ? "venue" : e.kind==="taxi" ? "taxi" : "act", p_id:id, p_links:links});
   e.busy = false;
   if(error || lr.error){ e.err = toolErr(error || lr.error); render(true); return; }
-  if(e.kind==="bar") await refreshVenue(id); else { await refreshAct(id); await loadReqs(); }
+  if(e.kind==="bar") await refreshVenue(id); else if(e.kind==="taxi") await refreshTaxi(id); else { await refreshAct(id); await loadReqs(); }
   if(s.ed===e) s.ed = null;
   toolNote("Profile saved", "Your changes are saved and live on the public profile.");
   render(true);
@@ -832,8 +899,8 @@ app.addEventListener("click", async e=>{
 app.addEventListener("click", e=>{
   const ot = e.target.closest("[data-ot]"), tb = e.target.closest("[data-otab]"), ed = e.target.closest("button[data-ed]");
   if(!ot && !tb && !ed) return;
-  if(s.view!=="bar" && s.view!=="act") return;
-  const key = (s.view==="bar" ? "b:" : "a:") + s.id, o = otState(key);
+  if(s.view!=="bar" && s.view!=="act" && s.view!=="taxi") return;
+  const key = (s.view==="bar" ? "b:" : s.view==="taxi" ? "t:" : "a:") + s.id, o = otState(key);
   if(ot){ o.open = !o.open; if(!o.open) s.ed = null; render(true); return; }
   if(tb){ o.tab = tb.dataset.otab; if(o.tab!=="edit") s.ed = null; render(true); return; }
   const v = ed.dataset.ed;
@@ -866,6 +933,7 @@ function barView(k){
   ${ownerCard(k)}
   ${bioCard(b)}
   ${linksCard(b.links)}
+  ${nearTaxiCard(k)}
   <div class="seg"><button data-ptab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-ptab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) + book : profileRatings(k)}
   <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>${disputeHtml("venue", k)}`;
@@ -881,6 +949,36 @@ function actView(id){
   <div class="seg"><button data-atab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-atab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + foldCard("a:"+a.id+":sched", "Schedule", true, `${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}`)}${disputeHtml("act", id)}`;
 }
+function taxiOwnerCard(k){
+  const adm = isAdm() && s.town[k]!=="verified", st = adm ? "verified" : s.town[k];
+  const badge = adm && claimedByOther("t",k) ? verifiedBadge("This taxi profile is claimed and verified by its owner") : "";
+  if(st!=="verified" && claimedByOther("t",k)) return verifiedBadge("This taxi profile is claimed and verified by its owner");
+  if(st!=="verified") return `<div class="card"><h3>Run this taxi firm?</h3><p class="muted">Verified owners can keep the phone number, opening hours, pictures and links up to date here.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-town="claim">${s.acct ? "Claim this taxi profile" : "Sign in to claim this taxi profile"}</button>`}</div>`;
+  const key = "t:"+k; otState(key).tab = "edit";
+  if(!s.ed || s.ed.key!==key) startEdit(key,"taxi",k);
+  return badge + toolsShell(key, "taxiowner", adm ? "Owner tools (admin)" : "Owner tools", "", [["edit","Edit profile"]], (adm ? `<p class="muted">You’re using these tools as an admin.</p>` : "") + editForm(key,"taxi"));
+}
+function taxiView(k){
+  const x = taxis[k]; if(!x) return `<button class="back" data-back>← Back</button><div class="card"><p>This taxi profile isn’t available.</p></div>`;
+  const st = openState(k, nowIso(), nowMin());
+  const near = BAR_KEYS.filter(b=>BPOS[b]).map(b=>[b, distM(BPOS[k][1],BPOS[k][0],BPOS[b][1],BPOS[b][0])]).filter(z=>z[1]<=800).sort((a,b)=>a[1]-b[1]).slice(0,6);
+  return `<button class="back" data-back>← Back</button>${bannerTop(x.banner, x.name)}
+  <div style="display:flex;gap:14px;align-items:center">${thumbSpan(x.name,88)}<div><h1 style="font-size:26px">${x.name}</h1><p class="muted">${x.area}</p><p style="display:flex;gap:8px;align-items:center">${ltHtml(st)} ${st==="open" ? "Open now" : st==="closed" ? "Closed now" : "Opening hours not published"}</p></div></div>
+  ${x.tel ? `<div class="card"><h3>Get a taxi</h3><a class="cta" href="tel:${x.tel}">Call ${x.phone}</a><p class="muted">Phone number from the firm’s own website. Agree the fare before you set off.</p></div>` : ""}
+  ${taxiOwnerCard(k)}
+  ${x.bio ? `<div class="card"><h3>About</h3><p>${x.bio.replace(/\n/g,"<br>")}</p></div>` : ""}
+  <div class="card"><h3>Opening hours</h3>${x.hours ? x.hours.map(l=>`<p>${l}</p>`).join("") : `<p class="muted">Not published. Phone to check they’re working.</p>`}${x.hoursNote ? `<p class="muted">${x.hoursNote}</p>` : ""}</div>
+  ${linksCard(x.links)}
+  ${near.length ? `<div class="card"><h3>Bars within a short walk</h3>${near.map(([b,m])=>`<button class="lnk" data-bar="${b}" style="display:block">${bars[b].name}<span class="muted" style="font-weight:400"> · ${mTxt(m)}, ${walkTxt(m)}</span></button>`).join("")}</div>` : ""}
+  <p class="muted">${x.level}. Source: ${x.source}. Position is approximate. Not for navigation.</p>${disputeHtml("taxi", k)}`;
+}
+Object.assign(NOTES, {claimTaxi: ["Claiming a taxi profile", "Your claim is saved and waiting for verification. An admin will check it with the phone number or email on your firm’s own website before the owner tools are unlocked."]});
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-town]"); if(!b || s.view!=="taxi") return;
+  if(!s.acct){ goLogin(); return; }
+  if(claimedByOther("t", s.id)){ s.note = "claimedOther"; render(true); return; }
+  doClaim("taxi", s.id);
+});
 /* ===== Collapsible sections (native details/summary, open state kept between re-renders) ===== */
 s.fold = {};
 const foldCard = (key, title, openByDefault, body) => { const o = key in s.fold ? s.fold[key] : openByDefault;
@@ -892,9 +990,9 @@ app.addEventListener("click", e=>{ const sm = e.target.closest("details.fold > s
 /* ===== Disputing a claim: a discreet link at the bottom of claimed profiles ===== */
 s.dsp = null; // {key, reason, err, busy, done}
 function disputeHtml(kind, id){
-  const by = kind==="venue" ? bars[id] && bars[id].claimedBy : ACT_CLAIMED[id]; if(!by) return "";
+  const by = kind==="venue" ? bars[id] && bars[id].claimedBy : kind==="taxi" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; if(!by) return "";
   const key = kind + ":" + id, d = s.dsp && s.dsp.key===key ? s.dsp : null, mine = s.acct && by===s.acct.id;
-  const what = kind==="venue" ? "This business has been claimed by its verified owner." : "This act profile has been claimed by the verified act.";
+  const what = kind==="venue" ? "This business has been claimed by its verified owner." : kind==="taxi" ? "This taxi profile has been claimed by its verified owner." : "This act profile has been claimed by the verified act.";
   let more = "";
   if(d && d.done) more = `<p role="status">Thanks. Your dispute has been sent and is waiting for an admin to look at it. You’ll get a notification when it’s been reviewed.</p>`;
   else if(d) more = `<label class="fl" for="dsp-reason">Why do you think this claim is wrong?</label><textarea id="dsp-reason" data-dspf rows="4" maxlength="1000" placeholder="For example: I own this bar and didn’t claim it">${esc(d.reason)}</textarea>
@@ -1008,7 +1106,7 @@ const pubName = a => { if(!a) return ""; const w = a.name.trim().split(/\s+/); r
 function acctFrom(u){
   if(!u) return null;
   const md = u.user_metadata || {}, name = (md.full_name || md.name || (u.email || "").split("@")[0] || "You").trim();
-  return {id:u.id, provider:(u.app_metadata || {}).provider || "google", name, sub:u.email || "", owner:{}, aown:{}};
+  return {id:u.id, provider:(u.app_metadata || {}).provider || "google", name, sub:u.email || "", owner:{}, aown:{}, town:{}};
 }
 /* ----- reviews and claims, saved in Supabase ----- */
 const revFromRow = x => { const mm = x.visit_minute==null ? 1200 : x.visit_minute, h = Math.floor(mm/60), m = mm%60;
@@ -1033,8 +1131,8 @@ async function loadClaims(){
   if(!sb || !s.acct) return;
   const a = s.acct, {data, error} = await sb.from("claims").select("kind,target_id,status");
   if(error || s.acct!==a){ if(error) console.error("claims failed", error); return; }
-  for(const k in a.owner) delete a.owner[k]; for(const k in a.aown) delete a.aown[k];
-  (data || []).forEach(c=>{ if(c.status==="rejected") return; (c.kind==="venue" ? a.owner : a.aown)[c.target_id] = c.status; });
+  for(const k in a.owner) delete a.owner[k]; for(const k in a.aown) delete a.aown[k]; for(const k in a.town) delete a.town[k];
+  (data || []).forEach(c=>{ if(c.status==="rejected") return; (c.kind==="venue" ? a.owner : c.kind==="taxi" ? a.town : a.aown)[c.target_id] = c.status; });
 }
 const CLAIMERR = {claimed_by_other:"claimedOther"};
 async function doClaim(kind, key, purge){
@@ -1042,8 +1140,8 @@ async function doClaim(kind, key, purge){
   if(purge){ const {error} = await sb.rpc("delete_my_reviews_for", {p_kind:kind, p_target:key}); if(error){ s.note = "claimErr"; render(true); return; } }
   const {error} = await sb.rpc("claim_profile", {p_kind:kind, p_target:key});
   if(error){ s.note = CLAIMERR[(error.message || "").trim()] || "claimErr"; if(purge) await loadReviews(); render(true); return; }
-  (kind==="venue" ? s.owner : s.aown)[key] = "pending";
-  if(purge){ purgeOwnReviews(kind, key); s.note = "reviewsRemoved"; } else s.note = kind==="venue" ? "claimBar" : "claimAct";
+  (kind==="venue" ? s.owner : kind==="taxi" ? s.town : s.aown)[key] = "pending";
+  if(purge){ purgeOwnReviews(kind, key); s.note = "reviewsRemoved"; } else s.note = kind==="venue" ? "claimBar" : kind==="taxi" ? "claimTaxi" : "claimAct";
   render(true);
 }
 const REVERR = {sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for today’s visit.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
@@ -1071,8 +1169,8 @@ function purgeOwnReviews(kind, key){
 }
 const isBarClaimed = k => !!(bars[k] && bars[k].claimedBy);
 const isActClaimed = id => !!ACT_CLAIMED[id];
-const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
-function setAcct(a){ s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
+const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
+function setAcct(a){ s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
 const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px">${s.acct ? `<button data-acct="acct" aria-label="Your account">${thumbSpan(s.acct.name,28)} ${esc(s.acct.name.split(" ")[0])}</button>` : `<button data-acct="open">Sign in</button>`}</div>`;
 function loginView(){
@@ -1105,7 +1203,7 @@ function afterSignIn(){
   let p = null; try { p = JSON.parse(sessionStorage.getItem("cn-return") || "null"); sessionStorage.removeItem("cn-return"); } catch(err) {}
   if(!p) return false;
   s.stack = []; s.tab = p.tab || s.tab;
-  const ok = !p.view || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="show" || p.view==="add" || p.view==="addact");
+  const ok = !p.view || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="taxi" ? !!taxis[p.id] : p.view==="show" || p.view==="add" || p.view==="addact");
   s.view = ok ? p.view : null; s.id = ok ? p.id : null;
   NOTES.ownerSaved = ["Signed in", `You’re signed in as ${esc(s.acct.name)}.`]; s.note = "ownerSaved";
   return true;
@@ -1217,7 +1315,7 @@ app.addEventListener("click", e=>{
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:16px;flex-wrap:wrap"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a></p></footer>`;
 function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + noteHtml() + ccHtml();
+  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + noteHtml() + ccHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
 }
@@ -1494,10 +1592,10 @@ async function loadAdminQueue(){
 const catLabel = c => { const [k, v] = String(c || "").split("="); return kindName(v) + (k==="pin" ? " · dropped pin" : k ? " · OpenStreetMap" : ""); };
 const osmLink = r => r.osm_ref ? `https://www.openstreetmap.org/${({N:"node",W:"way",R:"relation"})[r.osm_ref[0]]}/${r.osm_ref.slice(1)}` : `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=19/${r.lat}/${r.lng}`;
 function adminView(){
-  const a = s.adm, n = a.list ? a.list.length : 0, cl = a.claims || [], nv = cl.filter(c=>c.kind==="venue").length, na = cl.length - nv;
+  const a = s.adm, n = a.list ? a.list.length : 0, cl = a.claims || [], nv = cl.filter(c=>c.kind==="venue").length, nt = cl.filter(c=>c.kind==="taxi").length, na = cl.length - nv - nt;
   const tabs = `<div class="seg" role="group" aria-label="Admin sections"><button data-adm-tab="pending" class="${a.sub==="pending"?"on":""}" aria-pressed="${a.sub==="pending"}">Pending businesses${n ? " (" + n + ")" : ""}</button><button data-adm-tab="claims" class="${a.sub==="claims"?"on":""}" aria-pressed="${a.sub==="claims"}">Verifications${cl.length ? " (" + cl.length + ")" : ""}</button><button data-adm-tab="acts" class="${a.sub==="acts"?"on":""}" aria-pressed="${a.sub==="acts"}">New acts${a.nacts && a.nacts.length ? " (" + a.nacts.length + ")" : ""}</button><button data-adm-tab="disputes" class="${a.sub==="disputes"?"on":""}" aria-pressed="${a.sub==="disputes"}">Disputes${a.disputes && a.disputes.length ? " (" + a.disputes.length + ")" : ""}</button></div>`;
   const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}${a.msg.act && acts.some(x=>x.id===a.msg.act) ? `<button data-act="${a.msg.act}">Open ${acts.find(x=>x.id===a.msg.act).name}</button>` : ""}</div>` : "";
-  return head() + `<h2>Admin</h2>` + tabs + msg + (a.sub==="claims" ? adminClaimsHtml(nv, na) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + msg + (a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : adminBizHtml());
 }
 function adminBizHtml(){
   const a = s.adm, n = a.list ? a.list.length : 0;
@@ -1516,24 +1614,24 @@ function adminBizHtml(){
         : `<div class="chips"><button class="cta" data-adm="approve" data-id="${r.id}" ${busy?"disabled":""}>${busy ? "Approving…" : "Approve"}</button><button data-adm="decline" data-id="${r.id}" ${busy?"disabled":""}>Decline</button></div>`}
     </div>`; }).join("");
 }
-function adminClaimsHtml(nv, na){
+function adminClaimsHtml(nv, na, nt){
   const a = s.adm;
-  const sub = `<div class="seg" role="group" aria-label="Verification type"><button data-adm-vtab="venue" class="${a.vsub==="venue"?"on":""}" aria-pressed="${a.vsub==="venue"}">Locations${nv ? " (" + nv + ")" : ""}</button><button data-adm-vtab="act" class="${a.vsub==="act"?"on":""}" aria-pressed="${a.vsub==="act"}">Acts${na ? " (" + na + ")" : ""}</button></div>`;
+  const sub = `<div class="seg" role="group" aria-label="Verification type"><button data-adm-vtab="venue" class="${a.vsub==="venue"?"on":""}" aria-pressed="${a.vsub==="venue"}">Locations${nv ? " (" + nv + ")" : ""}</button><button data-adm-vtab="act" class="${a.vsub==="act"?"on":""}" aria-pressed="${a.vsub==="act"}">Acts${na ? " (" + na + ")" : ""}</button><button data-adm-vtab="taxi" class="${a.vsub==="taxi"?"on":""}" aria-pressed="${a.vsub==="taxi"}">Taxis${nt ? " (" + nt + ")" : ""}</button></div>`;
   if(a.cstate==="loading" || a.claims===null && a.cstate!=="error") return sub + `<p class="muted" role="status">Loading…</p>`;
   if(a.cstate==="error") return sub + `<div class="card"><p>The verification list couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
   const list = a.claims.filter(c=>c.kind===a.vsub);
-  const intro = `<p class="muted">Approving makes this person the verified ${a.vsub==="venue" ? "owner, with the owner tools for that business" : "act, able to manage that act profile"}. Check with the ${a.vsub==="venue" ? "business, using the phone number or website it publishes," : "act"} before approving.</p>`;
-  if(!list.length) return sub + `<div class="card"><p class="muted">No ${a.vsub==="venue" ? "location" : "act"} verifications are waiting.</p></div>`;
+  const intro = `<p class="muted">Approving makes this person the verified ${a.vsub==="venue" ? "owner, with the owner tools for that business" : a.vsub==="taxi" ? "owner, able to manage that taxi profile" : "act, able to manage that act profile"}. Check with the ${a.vsub==="act" ? "act" : "business, using the phone number or website it publishes,"} before approving.</p>`;
+  if(!list.length) return sub + `<div class="card"><p class="muted">No ${a.vsub==="venue" ? "location" : a.vsub==="taxi" ? "taxi" : "act"} verifications are waiting.</p></div>`;
   return sub + intro + list.map(c=>{
     const busy = a.busy===c.id, conf = a.confirm && a.confirm.id===c.id ? a.confirm.what : "";
-    const open = c.kind==="venue" ? (bars[c.target_id] ? `<button class="lnk" data-bar="${c.target_id}">Open the profile</button>` : "") : (acts.some(x=>x.id===c.target_id) ? `<button class="lnk" data-act="${c.target_id}">Open the profile</button>` : "");
+    const open = c.kind==="taxi" ? (taxis[c.target_id] ? `<button class="lnk" data-taxi="${c.target_id}">Open the profile</button>` : "") : c.kind==="venue" ? (bars[c.target_id] ? `<button class="lnk" data-bar="${c.target_id}">Open the profile</button>` : "") : (acts.some(x=>x.id===c.target_id) ? `<button class="lnk" data-act="${c.target_id}">Open the profile</button>` : "");
     return `<div class="card"><h3>${esc(c.target_name)}</h3>
       ${c.target_area ? `<p class="muted">${esc(c.target_area)}</p>` : ""}
       ${c.target_phone ? `<p>Published phone: <a href="tel:${esc(c.target_phone)}">${esc(c.target_phone)}</a></p>` : ""}
       ${c.target_website ? `<p>Website: <a href="${esc(c.target_website)}" target="_blank" rel="noopener">${esc(c.target_website)}</a></p>` : ""}
       <p>Claimed by <b>${esc(c.claimant_name)}</b>${c.claimant_email ? ` · <a href="mailto:${esc(c.claimant_email)}">${esc(c.claimant_email)}</a>` : ""}</p>
       <p class="muted">Sent on ${new Date(c.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}. ${open}</p>
-      ${c.already_owned ? `<p class="tag">This profile already has a verified ${c.kind==="venue" ? "owner" : "account"}.</p>` : ""}
+      ${c.already_owned ? `<p class="tag">This profile already has a verified ${c.kind==="act" ? "account" : "owner"}.</p>` : ""}
       ${conf ? `<p><b>${conf==="approve" ? `Approve ${esc(c.claimant_name)} for ${esc(c.target_name)}?` : `Decline this claim?`}</b> ${conf==="approve" ? "They’ll be told they’re verified." : "They’ll be told it wasn’t approved."}</p><div class="chips"><button class="cta" data-adm="claim-${conf}-yes" data-id="${c.id}" ${busy?"disabled":""}>${busy ? "Saving…" : conf==="approve" ? "Yes, approve" : "Yes, decline"}</button><button data-adm="claim-no">Go back</button></div>`
         : `<div class="chips"><button class="cta" data-adm="claim-approve" data-id="${c.id}" ${busy?"disabled":""}>Approve</button><button data-adm="claim-decline" data-id="${c.id}" ${busy?"disabled":""}>Decline</button></div>`}
     </div>`; }).join("");
@@ -1564,7 +1662,7 @@ function adminDisputesHtml(){
   if(!list.length) return `<div class="card"><p class="muted">No disputes are waiting.</p></div>`;
   return `<p class="muted">Approving a dispute removes the claim completely. The account that claimed it loses the owner or act tools and has to claim again and be re-verified.</p>` + list.map(d=>{
     const busy = a.busy===d.id, c = a.confirm && a.confirm.id===d.id ? a.confirm : null;
-    const open = d.kind==="venue" ? (bars[d.target_id] ? `<button class="lnk" data-bar="${d.target_id}">Open the profile</button>` : "") : (acts.some(x=>x.id===d.target_id) ? `<button class="lnk" data-act="${d.target_id}">Open the profile</button>` : "");
+    const open = d.kind==="taxi" ? (taxis[d.target_id] ? `<button class="lnk" data-taxi="${d.target_id}">Open the profile</button>` : "") : d.kind==="venue" ? (bars[d.target_id] ? `<button class="lnk" data-bar="${d.target_id}">Open the profile</button>` : "") : (acts.some(x=>x.id===d.target_id) ? `<button class="lnk" data-act="${d.target_id}">Open the profile</button>` : "");
     let act;
     if(c && c.what==="uphold"){
       const left = Math.max(0, Math.ceil((UPHOLD_WAIT*1000-(Date.now()-c.t0))/1000));
@@ -1573,7 +1671,7 @@ function adminDisputesHtml(){
         <button data-adm="claim-no">Go back</button></div>`;
     } else if(c && c.what==="decline") act = `<p><b>Decline this dispute?</b> The claim stays as it is, and ${esc(d.disputer_name)} will be told.</p><div class="chips"><button class="cta" data-adm="dsp-decline-yes" data-id="${d.id}" ${busy?"disabled":""}>${busy ? "Saving…" : "Yes, decline"}</button><button data-adm="claim-no">Go back</button></div>`;
     else act = `<div class="chips"><button class="cta" data-adm="dsp-uphold" data-id="${d.id}">Approve (remove the claim)</button><button data-adm="dsp-decline" data-id="${d.id}">Decline</button></div>`;
-    return `<div class="card"><h3>${esc(d.target_name)} <span class="tag">${d.kind==="venue" ? "Location" : "Act"}</span></h3>
+    return `<div class="card"><h3>${esc(d.target_name)} <span class="tag">${d.kind==="venue" ? "Location" : d.kind==="taxi" ? "Taxi" : "Act"}</span></h3>
       <p>Claimed by <b>${esc(d.owner_name)}</b>${d.owner_email ? ` · <a href="mailto:${esc(d.owner_email)}">${esc(d.owner_email)}</a>` : ""}</p>
       <p>Disputed by <b>${esc(d.disputer_name)}</b>${d.disputer_email ? ` · <a href="mailto:${esc(d.disputer_email)}">${esc(d.disputer_email)}</a>` : ""}</p>
       <p style="white-space:pre-wrap">“${esc(d.reason)}”</p>
@@ -1588,7 +1686,7 @@ async function upholdDispute(id){
   a.busy = null; a.confirm = null;
   if(res.error){ a.msg = {text: ADMERR[(res.error.message || "").trim()] || "That didn’t work. Please try again."}; await loadAdminQueue(); render(true); return; }
   a.disputes = a.disputes.filter(x=>!(x.kind===d.kind && x.target_id===d.target_id));
-  if(d.kind==="venue"){ if(bars[d.target_id]) await refreshVenue(d.target_id); } else await refreshAct(d.target_id);
+  if(d.kind==="venue"){ if(bars[d.target_id]) await refreshVenue(d.target_id); } else if(d.kind==="taxi"){ if(taxis[d.target_id]) await refreshTaxi(d.target_id); } else await refreshAct(d.target_id);
   await loadClaims();
   a.msg = {text:`The claim on ${esc(d.target_name)} was removed. ${esc(d.owner_name)} and ${esc(d.disputer_name)} have been told.`};
   render(true);
@@ -1639,7 +1737,7 @@ app.addEventListener("click", async e=>{
     const ok = v==="claim-approve-yes", res = await sb.rpc(ok ? "admin_approve_claim" : "admin_decline_claim", {p_id:id});
     a.busy = null; a.confirm = null;
     if(res.error){ a.msg = {text: CLAIMADMERR[(res.error.message || "").trim()] || ADMERR[(res.error.message || "").trim()] || "That didn’t work. Please try again."}; await loadAdminQueue(); render(true); return; }
-    if(ok){ a.claims = a.claims.filter(x=>!(x.kind===c.kind && x.target_id===c.target_id)); const {data:row} = await sb.from(c.kind==="venue" ? "venues" : "acts").select("claimed_by").eq("id", c.target_id).maybeSingle(); if(row){ if(c.kind==="venue"){ if(bars[c.target_id]) bars[c.target_id].claimedBy = row.claimed_by; } else ACT_CLAIMED[c.target_id] = row.claimed_by; } await loadClaims(); }
+    if(ok){ a.claims = a.claims.filter(x=>!(x.kind===c.kind && x.target_id===c.target_id)); const {data:row} = await sb.from(c.kind==="venue" ? "venues" : c.kind==="taxi" ? "taxis" : "acts").select("claimed_by").eq("id", c.target_id).maybeSingle(); if(row){ if(c.kind==="venue"){ if(bars[c.target_id]) bars[c.target_id].claimedBy = row.claimed_by; } else if(c.kind==="taxi"){ if(taxis[c.target_id]) taxis[c.target_id].claimedBy = row.claimed_by; } else ACT_CLAIMED[c.target_id] = row.claimed_by; } await loadClaims(); }
     else a.claims = a.claims.filter(x=>x.id!==id);
     a.msg = {text: ok ? `${esc(c.claimant_name)} is now verified for ${esc(c.target_name)}, and has been told.` : `The claim for ${esc(c.target_name)} was declined, and ${esc(c.claimant_name)} has been told.`};
     render(true); return;
