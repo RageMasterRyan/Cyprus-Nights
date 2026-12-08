@@ -26,7 +26,9 @@ Sections of `src/module.js` (search for the banner comments): map drawing on can
 - Reviews: `reviews[]` entries carry `uid`; `purgeOwnReviews` / `ownRevCount` support the claim warning.
 
 ### What is fake in the prototype
-Sign-in, owner verification ("skip verification" test button), all review data, pictures (kept in the browser only), notifications, persistence (everything resets on reload).
+All review data, pictures (kept in the browser only), notifications, persistence (everything resets on reload). Claims are kept in the browser only and can never become verified until owner verification is built.
+
+Removed: the fake Google/Facebook/X test accounts and every "FOR TESTING ONLY" bypass (skip verification, stop being the owner, skip the 30-minute wait, start over). Sign-in now uses real Supabase Auth with Google (`googleSignIn` in `src/module.js`); it shows "isn't switched on yet" until the Google provider is enabled in Supabase. Check in now uses the device's location, compared with the venue's map position (150 m plus accuracy) and never stored. `public/vendor/` holds a copy of supabase-js 2.120.0. Tests t14, t18, t20 relied on the fake accounts and bypasses and are now out of date.
 
 ## Backend (already created)
 Supabase project `cyprus-nights`, ref `wisabofypanacfgxlcmf`, region eu-central-1, URL `https://wisabofypanacfgxlcmf.supabase.co`. Schema, functions and seed were applied from `supabase/001_schema.sql`, `002_functions.sql` and the seed (106 venues, 17 acts, 87 events; `seed.sql` here is the regenerated, cleaned version).

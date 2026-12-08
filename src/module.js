@@ -108,9 +108,14 @@ const thumbStyle = (n,px) => PICS[n] ? `width:${px}px;height:${px}px;background:
 const thumbSpan = (n,px=56) => `<span class="thumb" aria-hidden="true" style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</span>`;
 const thumbBtn = (n,px=88) => `<button class="thumb" data-note="media" aria-label="Photos from the verified owner. Not available yet." style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</button>`;
 Object.assign(NOTES, {
-  claimAct: ["Claiming an act profile", "Verification isn’t implemented yet, so nothing has been submitted. In the real app, performers will be verified before they can send shows to bars.<br><br><span class=\"muted\">For testing, use the bypass button that has appeared on the page.</span>"],
-  claimBar: ["Claiming a business", "Verification isn’t implemented yet, so nothing has been submitted. In the real app we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools.<br><br><span class=\"muted\">For testing, use the bypass button that has appeared on the page.</span>"],
-  checkin: ["Validating location…", "We can’t check that you’re at this bar yet, because location services haven’t been added. In the real app, Check in will confirm you’re here, and your location won’t be stored.<br><br>Your 30-minute wait has started so you can try the rest of the flow.<br><br><span class=\"muted\">Note: for testing purposes, location data has been bypassed.</span>"],
+  claimAct: ["Claiming an act profile", "Verification isn’t ready yet, so your claim hasn’t been sent. Once it is, performers will be verified before they can send shows to bars."],
+  claimBar: ["Claiming a business", "Verification isn’t ready yet, so your claim hasn’t been sent. Once it is, we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools."],
+  checkin: ["You’re checked in", "We’ve confirmed you’re here. You can leave a review in 30 minutes. Your location was only used for this check and hasn’t been stored."],
+  locFar: ["You don’t seem to be here", "Your device says you’re not at this venue right now, so you can’t check in. If you’re inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
+  locDenied: ["We couldn’t get your location", "Check in needs your device’s location to confirm you’re here. Please allow location for this site in your browser settings and try again. Your location is only used for this check and isn’t stored."],
+  locNone: ["Check in isn’t available here yet", "We don’t have this venue’s exact position yet, so we can’t confirm you’re here."],
+  signinOff: ["Google sign-in isn’t switched on yet", "Sign-in needs one more setup step before it works. Please try again later."],
+  signinErr: ["Sign-in didn’t work", "Something went wrong while connecting to Google. Please check your internet connection and try again."],
   loc: ["Location services aren’t implemented yet", "In the real app, this button will use your device’s location to place you on the map. For now, drag the blue marker to wherever you will be. Nothing about your location is stored."],
   media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
   cloud: ["Cloud storage not yet implemented", "Cloud storage system not yet implemented. Photo and video uploads will work once it is."],
@@ -511,7 +516,7 @@ const updPrev = () => { const el = document.getElementById("ev-prev"); if(el) el
 function toolsShell(key, id, label, count, tabs, body, leaveAttr){
   const o = otState(key);
   return `<div class="card" id="${id}"><button class="otb" data-ot="toggle" aria-expanded="${o.open}" style="display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px"><b>${label}</b><span>${count ? `<span class="tag">${count}</span> ` : ""}${o.open ? "▴" : "▾"}</span></button>
-  ${o.open ? `<div class="seg" role="tablist" style="flex-wrap:wrap">${tabs.map(t=>`<button role="tab" data-otab="${t[0]}" class="${o.tab===t[0]?"on":""}">${t[1]}</button>`).join("")}</div>${body}<button class="testbtn" ${leaveAttr}>FOR TESTING ONLY: stop being the owner</button>` : ""}</div>`;
+  ${o.open ? `<div class="seg" role="tablist" style="flex-wrap:wrap">${tabs.map(t=>`<button role="tab" data-otab="${t[0]}" class="${o.tab===t[0]?"on":""}">${t[1]}</button>`).join("")}</div>${body}` : ""}</div>`;
 }
 function reqRows(list, nameKey, ok, no){ return list.length ? list.map(r=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><span><b>${esc(r[nameKey])}</b> · ${whenText(r)} · ${r.time}<br>${r.title}</span><div class="chips"><button class="cta" data-${ok[0]}="ok" data-v="${r.id}">Confirm</button><button data-${no[0]}="no" data-v="${r.id}">Decline</button></div></div>`).join("") : `<p class="muted">No requests waiting.</p>`; }
 function editForm(key, kind){
@@ -565,7 +570,7 @@ const actBio = a => a.bio ? `<div class="card"><h3>About</h3><p>${a.bio.replace(
 function ownerCard(k){
   const st = s.owner[k];
   if(st!=="verified" && claimedByOther("b",k)) return `<div class="card"><h3>Own this business?</h3><p class="muted">This business has been claimed by another account.</p></div>`;
-  if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p><button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>${st==="pending" ? `<button class="testbtn" data-own="verify">FOR TESTING ONLY: skip verification</button>` : ""}</div>`;
+  if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p><button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>${st==="pending" ? `<p class="muted">Your claim is waiting for verification.</p>` : ""}</div>`;
   const key = "b:"+k, o = otState(key), f = s.of;
   const reqs = s.reqs.filter(r=>r.bar===k && r.from!=="bar" && r.status==="pending"), sent = s.reqs.filter(r=>r.bar===k && r.from==="bar").slice().reverse();
   const tabs = [["req","Requests"+(reqs.length ? " ("+reqs.length+")" : "")],["add","Add a show"],["shows","Shows"],["edit","Edit profile"]];
@@ -582,7 +587,7 @@ function ownerCard(k){
 function actOwnerCard(id){
   const st = s.aown[id], a = acts.find(x=>x.id===id);
   if(st!=="verified" && claimedByOther("a",id)) return `<div class="card"><h3>Are you this act?</h3><p class="muted">This act profile has been claimed by another account.</p></div>`;
-  if(st!=="verified") return `<div class="card"><h3>Are you this act?</h3><p class="muted">Verified acts can send shows to the bars they play. The bar owner confirms each one before it appears publicly.</p><button data-aown="claim">${s.acct ? "Claim this act profile" : "Sign in to claim this act profile"}</button>${st==="pending" ? `<button class="testbtn" data-aown="verify">FOR TESTING ONLY: skip verification</button>` : ""}</div>`;
+  if(st!=="verified") return `<div class="card"><h3>Are you this act?</h3><p class="muted">Verified acts can send shows to the bars they play. The bar owner confirms each one before it appears publicly.</p><button data-aown="claim">${s.acct ? "Claim this act profile" : "Sign in to claim this act profile"}</button>${st==="pending" ? `<p class="muted">Your claim is waiting for verification.</p>` : ""}</div>`;
   const key = "a:"+id, o = otState(key), f = s.af;
   const mine = s.reqs.filter(r=>r.act===id && !(r.from==="bar" && r.status==="pending")).slice().reverse(), inc = s.reqs.filter(r=>r.act===id && r.from==="bar" && r.status==="pending");
   const stat = {cancelled:"Cancelled", pending:"Waiting for the bar owner", confirmed:"Confirmed, now public", declined:"Declined by the bar owner", unlisted:"Bar isn’t listed yet, so nobody can confirm it"};
@@ -620,8 +625,6 @@ app.addEventListener("click", e=>{
   if(o && s.view==="bar"){
     const k = s.id, v = o.dataset.own, f = s.of;
     if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("b",k)) s.note = "claimedOther"; else if(ownRevCount("venue",k)){ s.cc = {kind:"venue", key:k}; render(true); return; } else { s.owner[k] = "pending"; s.note = "claimBar"; } }
-    else if(v==="verify"){ s.owner[k] = "verified"; otState("b:"+k).open = true; }
-    else if(v==="leave"){ delete s.owner[k]; s.ed = null; }
     else if(v==="kind"){ f.kind = o.dataset.v; f.err = ""; }
     else if(v==="rm"){ const id = o.dataset.v; s.ownPosts[k] = (s.ownPosts[k]||[]).filter(p=>p.oid!==id); for(let i=events.length-1;i>=0;i--) if(events[i].oid===id) events.splice(i,1); }
     else if(v==="add"){
@@ -670,8 +673,6 @@ app.addEventListener("click", e=>{
   if(ao && s.view==="act"){
     const id = s.id, v = ao.dataset.aown, f = s.af, a = acts.find(x=>x.id===id);
     if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("a",id)) s.note = "claimedOther"; else if(ownRevCount("act",id)){ s.cc = {kind:"act", key:id}; render(true); return; } else { s.aown[id] = "pending"; s.note = "claimAct"; } }
-    else if(v==="verify"){ s.aown[id] = "verified"; otState("a:"+id).open = true; }
-    else if(v==="leave"){ delete s.aown[id]; s.ed = null; }
     else if(v==="kind"){ f.kind = ao.dataset.v; f.err = ""; }
     else if(v==="add"){
       const time = timeText(f), nb = f.newbar.trim();
@@ -711,12 +712,14 @@ app.addEventListener("click", e=>{
 function ciCard(k){
   const c = s.ci[k] || {status:"none"};
   let body;
-  if(c.status==="waiting") body = `<button disabled id="rvbtn">Review available in <span id="ci-count">${countdown(c)}</span></button><button class="testbtn" data-ci="skip">FOR TESTING ONLY: skip the 30 minutes</button><p class="muted">Checked in at ${pad(new Date(c.start).getHours())}:${pad(new Date(c.start).getMinutes())}. Location was bypassed for testing.</p>`;
+  if(c.status==="waiting") body = `<button disabled id="rvbtn">Review available in <span id="ci-count">${countdown(c)}</span></button><p class="muted">Checked in at ${pad(new Date(c.start).getHours())}:${pad(new Date(c.start).getMinutes())}.</p>`;
   else if(c.status==="ready") body = `<button class="cta" data-rev="open">Leave a review</button><p class="muted">You can review the venue, or the entertainment if there was a show while you were here.</p>`;
-  else if(c.status==="done") body = `<button disabled>Review submitted</button><button class="testbtn" data-ci="reset">FOR TESTING ONLY: start over</button>`;
+  else if(c.status==="done") body = `<button disabled>Review submitted</button><p class="muted">Thanks for your review.</p>`;
   else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Your location is only used to check you’re here, and isn’t stored.</p>`;
   return `<div class="card" id="cicard"><h3>Been here?</h3>${body}</div>`;
 }
+const CHECKIN_M = 150; // how close you must be to the venue's map position, in metres (plus the device's own accuracy, up to 100 m)
+const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = Math.sin((la2-la1)*r/2)**2 + Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
 const countdown = c => { const r = Math.max(0, 1800 - Math.floor((Date.now()-c.start)/1000)); return pad(Math.floor(r/60)) + ":" + pad(r%60); };
 function barView(k){
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
@@ -769,7 +772,7 @@ function showView(key){
     <label class="fl">Picture</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="file" accept="image/*" data-shpic aria-label="Choose a picture for this show">${info.pic ? `<button data-shw="rmpic">Remove picture</button>` : ""}</div><p class="muted">Pictures stay in this browser during testing.</p>
     <label class="fl" for="sh-desc">About this show</label><textarea id="sh-desc" data-shd="desc" rows="4" maxlength="600" placeholder="What can people expect?">${esc(sd.desc)}</textarea><button class="cta" data-shw="savedesc" style="margin-top:8px">Save</button>
     <label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
-    <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px">Post comment</button></div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once verified. To try it, claim and skip verification on the bar or act profile.</p>`;
+    <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px">Post comment</button></div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
   return `${back}${banner}<p class="tag" style="margin-top:12px">${st}</p><h1 style="font-size:26px">${e.title}</h1>
   <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${info.desc ? `<p style="margin-top:10px">${info.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}</div>
   <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}`;
@@ -797,16 +800,21 @@ app.addEventListener("change", e=>{
   rd.readAsDataURL(t.files[0]);
 });
 
-/* ===== Test accounts ===== */
-const PROV = {
-  google:{label:"Google", acct:{id:"u-google", name:"Maria Georgiou", sub:"maria.test@example.com"}},
-  facebook:{label:"Facebook", acct:{id:"u-facebook", name:"Andreas Charalambous", sub:"Facebook test profile"}},
-  x:{label:"X", acct:{id:"u-x", name:"Elena Ioannou", sub:"@elena_test"}}
-};
-const pubName = a => { if(!a) return ""; const w = a.name.split(" "); return w.length>1 ? w[0]+" "+w[w.length-1][0]+"." : a.name; };
-const ACCTS = {};
-Object.keys(PROV).forEach(p => { const a = PROV[p].acct; ACCTS[a.id] = {id:a.id, provider:p, name:a.name, sub:a.sub, owner:{}, aown:{}}; });
-Object.assign(s, {acct:null, lp:null, cc:null});
+/* ===== Sign-in (Supabase Auth, Google) ===== */
+// The publishable key is meant to be public: what it can read or change is limited by row-level security in the database.
+const SB_URL = "https://wisabofypanacfgxlcmf.supabase.co", SB_KEY = "sb_publishable_rnl0rl80fLXWqsY_6PmlfQ_7H6kMAmU";
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+const pubName = a => { if(!a) return ""; const w = a.name.trim().split(/\s+/); return w.length>1 ? w[0]+" "+w[w.length-1][0]+"." : a.name; };
+// Claims are kept in this browser only until they are connected to the database. Nobody can become verified yet.
+const CLAIMS = {};
+function acctFrom(u){
+  if(!u) return null;
+  const md = u.user_metadata || {}, name = (md.full_name || md.name || (u.email || "").split("@")[0] || "You").trim();
+  const c = CLAIMS[u.id] = CLAIMS[u.id] || {owner:{}, aown:{}};
+  return {id:u.id, provider:(u.app_metadata || {}).provider || "google", name, sub:u.email || "", owner:c.owner, aown:c.aown};
+}
+const PROVNAME = {google:"Google", facebook:"Facebook", twitter:"X"};
+Object.assign(s, {acct:null, cc:null});
 app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset || !("cslide" in t.dataset) || +t.value<98 || !s.cc) return; const c = s.cc; s.cc = null; purgeOwnReviews(c.kind, c.key); if(c.kind==="venue") s.owner[c.key] = "pending"; else s.aown[c.key] = "pending"; s.note = "reviewsRemoved"; render(true); });
 app.addEventListener("change", e=>{ const t = e.target; if(t.dataset && "cslide" in t.dataset && +t.value<98) t.value = 0; });
 app.addEventListener("click", e=>{ if(e.target.closest("[data-cc]")){ s.cc = null; render(true); } });
@@ -827,38 +835,64 @@ function purgeOwnReviews(kind, key){
   }
   return n;
 }
-const isBarClaimed = k => Object.values(ACCTS).some(a=>a.owner[k]==="verified");
-const isActClaimed = id => Object.values(ACCTS).some(a=>a.aown[id]==="verified");
-const claimedByOther = (kind, id) => Object.values(ACCTS).some(a=>a!==s.acct && (kind==="b" ? a.owner[id] : a.aown[id])==="verified");
+const isBarClaimed = k => Object.values(CLAIMS).some(c=>c.owner[k]==="verified");
+const isActClaimed = id => Object.values(CLAIMS).some(c=>c.aown[id]==="verified");
+const claimedByOther = (kind, id) => Object.keys(CLAIMS).some(u=>(!s.acct || u!==s.acct.id) && (kind==="b" ? CLAIMS[u].owner[id] : CLAIMS[u].aown[id])==="verified");
 function setAcct(a){ s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.ed = null; s.cx = null; }
-function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; s.lp = null; render(false); }
+function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
 const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px">${s.acct ? `<button data-acct="acct" aria-label="Your account">${thumbSpan(s.acct.name,28)} ${esc(s.acct.name.split(" ")[0])}</button>` : `<button data-acct="open">Sign in</button>`}</div>`;
 function loginView(){
-  const back = `<button class="back" data-back>← Back</button>`;
-  if(!s.lp) return `${back}<h1 style="font-size:26px">Sign in</h1><p class="muted">Test sign-in. No real Google, Facebook or X account is used. Each button signs you in as a different made-up person, so you can see how the app looks for different accounts.</p>${Object.keys(PROV).map(p=>`<button class="card" data-acct="prov" data-v="${p}" style="min-height:56px"><b>Continue with ${PROV[p].label}</b><br><span class="muted">Test account: ${PROV[p].acct.name}</span></button>`).join("")}`;
-  const P = PROV[s.lp], a = P.acct;
-  return `${back}<div class="card"><p class="tag">Fake ${P.label} sign-in screen (test)</p><h2>Choose an account to continue to Cyprus Nights</h2><p class="muted">In the real app, ${P.label} shows its own screen here. We only receive your name and a unique ID.</p><button class="card" data-acct="go" data-v="${a.id}" style="display:flex;gap:12px;align-items:center;text-align:left">${thumbSpan(a.name,44)}<span><b>${a.name}</b><br><span class="muted">${a.sub}</span></span></button><button data-acct="cancel">Cancel</button></div>`;
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Google shares your name and email address with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p><button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button><p class="muted">Facebook and X sign-in are coming later.</p>`;
 }
 function acctView(){
   const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
   const bs = Object.keys(a.owner).filter(k=>a.owner[k]==="verified"), as = Object.keys(a.aown).filter(k=>a.aown[k]==="verified");
   const pend = Object.keys(a.owner).filter(k=>a.owner[k]==="pending").length + Object.keys(a.aown).filter(k=>a.aown[k]==="pending").length;
-  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${a.name}</h1><p class="muted">Signed in with ${PROV[a.provider].label} (test) · ${a.sub}</p></div></div>
+  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${esc(a.name)}</h1><p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider}${a.sub ? " · "+esc(a.sub) : ""}</p></div></div>
   ${ntHtml("acct:"+a.id)}<div class="card"><h3>Businesses you own</h3>${bs.length ? bs.map(k=>`<button class="card" data-bar="${k}"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}</span></button>`).join("") : `<p class="muted">None yet. Open a bar and choose “Claim this business”.</p>`}</div>
   <div class="card"><h3>Act profiles you run</h3>${as.length ? as.map(id=>`<button class="card" data-act="${id}"><b>${acts.find(x=>x.id===id).name}</b></button>`).join("") : `<p class="muted">None yet. Open an act and choose “Claim this act profile”.</p>`}</div>
   ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification.</p>` : ""}
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }
+async function googleSignIn(btn){
+  if(!sb){ s.note = "signinErr"; render(true); return; }
+  if(btn){ btn.disabled = true; btn.innerHTML = "<b>Opening Google…</b>"; }
+  try {
+    const r = await fetch(SB_URL + "/auth/v1/settings", {headers:{apikey:SB_KEY}}), j = await r.json();
+    if(!j.external || !j.external.google){ s.note = "signinOff"; render(true); return; }
+  } catch(err){ s.note = "signinErr"; render(true); return; }
+  // Sign-in leaves the page, so remember where to come back to.
+  const back = s.stack[s.stack.length-1] || {tab:s.tab, view:null, id:null};
+  try { sessionStorage.setItem("cn-return", JSON.stringify(back)); } catch(err) {}
+  const {error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo: location.origin + location.pathname}});
+  if(error){ s.note = "signinErr"; render(true); }
+}
+function afterSignIn(){
+  let p = null; try { p = JSON.parse(sessionStorage.getItem("cn-return") || "null"); sessionStorage.removeItem("cn-return"); } catch(err) {}
+  if(!p) return false;
+  s.stack = []; s.tab = p.tab || s.tab;
+  const ok = !p.view || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="show");
+  s.view = ok ? p.view : null; s.id = ok ? p.id : null;
+  NOTES.ownerSaved = ["Signed in", `You’re signed in as ${esc(s.acct.name)}.`]; s.note = "ownerSaved";
+  return true;
+}
+if(sb) sb.auth.onAuthStateChange((ev, session) => {
+  const u = session ? session.user : null;
+  if((s.acct ? s.acct.id : null) === (u ? u.id : null)) return;
+  setTimeout(() => { // run outside the auth callback, as the Supabase docs advise
+    setAcct(acctFrom(u));
+    if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
+    render(false);
+  }, 0);
+});
 app.addEventListener("click", e=>{
   const t = e.target.closest("[data-acct]"); if(!t) return; const v = t.dataset.acct;
   if(v==="open") goLogin();
-  else if(v==="prov"){ s.lp = t.dataset.v; render(false); }
-  else if(v==="cancel"){ s.lp = null; render(false); }
-  else if(v==="go"){ setAcct(ACCTS[t.dataset.v]); s.lp = null; const p = s.stack.pop(); if(p){ s.tab = p.tab; s.view = p.view; s.id = p.id; } else s.view = null; NOTES.ownerSaved = ["Signed in", `You’re signed in as ${esc(s.acct.name)} (test account).`]; s.note = "ownerSaved"; render(false); }
+  else if(v==="google") googleSignIn(t);
   else if(v==="acct"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "acct"; render(false); }
-  else if(v==="out"){ setAcct(null); s.stack = []; s.view = null; render(false); }
+  else if(v==="out"){ setAcct(null); s.stack = []; s.view = null; render(false); if(sb) sb.auth.signOut(); }
 });
-Object.assign(NOTES, {ownReview:["You can’t review your own profile", "You’ve claimed this business, so you can’t review it. Reviews from owners and performers would be biased, so they aren’t accepted."], claimedOther:["Already claimed", "Another account has already claimed this profile. In the real app you could dispute it with proof of ownership."]});
+Object.assign(NOTES, {ownReview:["You can’t review your own profile", "You’ve claimed this business, so you can’t review it. Reviews from owners and performers would be biased, so they aren’t accepted."], claimedOther:["Already claimed", "Another account has already claimed this profile. Disputes with proof of ownership will be possible later."]});
 
 /* ===== Check-in and review flow ===== */
 function tick(){
@@ -893,10 +927,19 @@ app.addEventListener("click", e=>{
   if(p){ s.ptab = p.dataset.ptab; render(true); return; }
   if(c){
     const k = s.id;
-    if(c.dataset.ci==="start"){ s.ci[k] = {status:"waiting", start:Date.now()}; s.note = "checkin"; }
-    else if(c.dataset.ci==="skip"){ s.ci[k].status = "ready"; }
-    else s.ci[k] = {status:"none"};
-    render(true); return;
+    if(c.dataset.ci!=="start") return;
+    const pos = BPOS[k];
+    if(!pos){ s.note = "locNone"; render(true); return; }
+    if(!navigator.geolocation){ s.note = "locDenied"; render(true); return; }
+    c.disabled = true; c.textContent = "Checking your location…";
+    // The position is compared with the venue's and then discarded: nothing is stored or sent anywhere.
+    navigator.geolocation.getCurrentPosition(p => {
+      const d = distM(p.coords.latitude, p.coords.longitude, pos[1], pos[0]);
+      if(d <= CHECKIN_M + Math.min(p.coords.accuracy || 0, 100)){ s.ci[k] = {status:"waiting", start:Date.now()}; s.note = "checkin"; }
+      else s.note = "locFar";
+      render(true);
+    }, () => { s.note = "locDenied"; render(true); }, {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+    return;
   }
   if(!r || s.view!=="bar") return;
   const f = s.rf, v = r.dataset.rev;
