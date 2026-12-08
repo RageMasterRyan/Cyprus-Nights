@@ -1565,8 +1565,9 @@ app.addEventListener("click", e=>{
     render(false);
   }
 });
+const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:16px;flex-wrap:wrap"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a></p></footer>`;
 function render(keep){
-  app.innerHTML = TESTBANNER + acctBar() + (s.view==="add" ? addView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : mapView()) + rfHtml() + noteHtml() + ccHtml();
+  app.innerHTML = TESTBANNER + acctBar() + (s.view==="add" ? addView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : mapView()) + SITEFOOT + rfHtml() + noteHtml() + ccHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
 }
