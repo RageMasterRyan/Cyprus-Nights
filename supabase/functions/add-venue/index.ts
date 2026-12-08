@@ -2,6 +2,7 @@
 // We look the place up on OpenStreetMap ourselves, so its name, position and type
 // (bar, restaurant, kiosk...) can't be faked by the browser. Bars, pubs, nightclubs
 // and beer gardens go straight onto the map; everything else waits for review.
+// Places that aren't on OpenStreetMap can be added with a dropped pin; those always wait for review.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const CORS = {
@@ -19,10 +20,66 @@ const DISTRICTS: [RegExp, string][] = [
   [/larnaca|larnaka/i, "Larnaca"],
   [/nicosia|lefkosia|lefkoşa/i, "Nicosia"],
   [/famagusta|ammochostos|gazimağusa/i, "Famagusta"],
-  [/kyrenia|keryneia|girne/i, "Kyrenia"],
 ];
 const DAILY_LIMIT = 20;
 const norm = (s: string) => s.toLowerCase().replace(/^the\s+/, "").replace(/[^\p{L}\p{N}]+/gu, "");
+
+const UA = { "User-Agent": "CyprusNights/1.0 (+https://ragemasterryan.github.io/Cyprus-Nights/)" };
+const PIN_KINDS = new Set(["bar", "pub", "nightclub", "restaurant", "cafe", "other"]);
+const districtOf = (a: any) => {
+  const t = [a.state_district, a.county, a.state, a.city, a.town, a.municipality].filter(Boolean).join(" ");
+  return (DISTRICTS.find(([re]) => re.test(t)) ?? [null, null])[1];
+};
+const addressOf = (a: any) => {
+  const street = [a.house_number, a.road].filter(Boolean).join(" ");
+  const locality = a.suburb || a.neighbourhood || a.quarter || a.village || a.town || a.city || "";
+  return [street, locality].filter(Boolean).join(", ").slice(0, 160) || null;
+};
+async function overLimit(db: any, uid: string) {
+  const since = new Date(Date.now() - 86400000).toISOString();
+  const { count } = await db.from("venue_submissions").select("id", { count: "exact", head: true }).eq("submitted_by", uid).gte("created_at", since);
+  return (count ?? 0) >= DAILY_LIMIT;
+}
+const sameName = (a: string, b: string) => { const p = norm(a), n = norm(b); return p === n || (p.length > 3 && n.length > 3 && (p.includes(n) || n.includes(p))); };
+const nearBox = (q: any, lat: number, lng: number) => q.gte("lat", lat - 0.0006).lte("lat", lat + 0.0006).gte("lng", lng - 0.0007).lte("lng", lng + 0.0007);
+
+// A place that isn't on OpenStreetMap, placed by dropping a pin. These always wait for review.
+async function addPin(db: any, uid: string, pin: any) {
+  const name = String(pin.name ?? "").trim().replace(/\s+/g, " ").slice(0, 120);
+  const kind = String(pin.kind ?? "");
+  const lat = Number(pin.lat), lng = Number(pin.lng);
+  const site = String(pin.website ?? "").trim();
+  if (name.length < 2) return json({ error: "bad_name" }, 400);
+  if (!PIN_KINDS.has(kind)) return json({ error: "bad_kind" }, 400);
+  if (!(lat >= 34.4 && lat <= 35.8 && lng >= 32.1 && lng <= 34.7)) return json({ error: "outside_cyprus" }, 400);
+  if (site && !/^https?:\/\/\S+\.\S+$/i.test(site)) return json({ error: "bad_website" }, 400);
+  if (await overLimit(db, uid)) return json({ error: "too_many" }, 429);
+
+  const { data: near } = await nearBox(db.from("venues").select("id,name"), lat, lng);
+  const twin = (near ?? []).find((v: any) => sameName(v.name, name));
+  if (twin) return json({ status: "exists", venue_id: twin.id, name: twin.name });
+  const { data: mineNear } = await nearBox(db.from("venue_submissions").select("name,status").eq("submitted_by", uid).is("osm_ref", null), lat, lng);
+  if ((mineNear ?? []).some((v: any) => sameName(v.name, name) && v.status === "pending")) return json({ status: "already", name });
+
+  // Best effort: the address and district for the pin, from OpenStreetMap
+  let address = null, district = null;
+  try {
+    const q = new URL("https://nominatim.openstreetmap.org/reverse");
+    q.search = new URLSearchParams({ lat: String(lat), lon: String(lng), format: "jsonv2", zoom: "18", addressdetails: "1", "accept-language": "en" }).toString();
+    const r = await fetch(q, { headers: UA });
+    if (r.ok) {
+      const j = await r.json(), a = j.address ?? {};
+      if (a.country_code && a.country_code.toLowerCase() !== "cy") return json({ error: "outside_cyprus" }, 400);
+      address = addressOf(a); district = districtOf(a);
+    }
+  } catch (_e) { /* the pin is still saved; the address can be filled in at review */ }
+
+  const { error } = await db.from("venue_submissions").insert({
+    submitted_by: uid, osm_ref: null, name, category: "pin=" + kind, address, district, lat, lng, website: site || null,
+  });
+  if (error) return json({ error: "save_failed" }, 500);
+  return json({ status: "pending", name, category: "pin=" + kind, pinned: true });
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -36,8 +93,9 @@ Deno.serve(async (req) => {
   if (!user) return json({ error: "sign_in_required" }, 401);
   const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-  let body: { osm_ref?: string } = {};
+  let body: { osm_ref?: string; pin?: any } = {};
   try { body = await req.json(); } catch { /* handled below */ }
+  if (body.pin) return addPin(db, user.id, body.pin);
   const ref = String(body.osm_ref ?? "").toUpperCase();
   if (!/^[NWR]\d{1,15}$/.test(ref)) return json({ error: "bad_place" }, 400);
 
@@ -50,17 +108,14 @@ Deno.serve(async (req) => {
   const { data: known } = await db.from("venues").select("id,name").eq("osm_ref", ref).maybeSingle();
   if (known) return json({ status: "exists", venue_id: known.id, name: known.name });
 
-  const since = new Date(Date.now() - 86400000).toISOString();
-  const { count } = await db.from("venue_submissions").select("id", { count: "exact", head: true })
-    .eq("submitted_by", user.id).gte("created_at", since);
-  if ((count ?? 0) >= DAILY_LIMIT) return json({ error: "too_many" }, 429);
+  if (await overLimit(db, user.id)) return json({ error: "too_many" }, 429);
 
   // Look the place up on OpenStreetMap (Nominatim)
   const q = new URL("https://nominatim.openstreetmap.org/lookup");
   q.search = new URLSearchParams({ osm_ids: ref, format: "jsonv2", addressdetails: "1", extratags: "1", namedetails: "1", "accept-language": "en" }).toString();
   let place: any;
   try {
-    const r = await fetch(q, { headers: { "User-Agent": "CyprusNights/1.0 (+https://ragemasterryan.github.io/Cyprus-Nights/)" } });
+    const r = await fetch(q, { headers: UA });
     if (!r.ok) throw new Error(String(r.status));
     place = (await r.json())[0];
   } catch (_e) { return json({ error: "osm_unavailable" }, 502); }
@@ -73,19 +128,14 @@ Deno.serve(async (req) => {
   const lat = +place.lat, lng = +place.lon;
   if (!(lat >= 34.4 && lat <= 35.8 && lng >= 32.1 && lng <= 34.7)) return json({ error: "outside_cyprus" }, 400);
   const category = `${place.category}=${place.type}`;
-  const areaText = [a.state_district, a.county, a.state, a.city, a.town, a.municipality].filter(Boolean).join(" ");
-  const district = (DISTRICTS.find(([re]) => re.test(areaText)) ?? [null, null])[1];
-  const street = [a.house_number, a.road].filter(Boolean).join(" ");
-  const locality = a.suburb || a.neighbourhood || a.quarter || a.village || a.town || a.city || "";
-  const address = [street, locality].filter(Boolean).join(", ").slice(0, 160) || null;
+  const district = districtOf(a), address = addressOf(a);
   const site = String(x.website || x["contact:website"] || "");
   const website = /^https?:\/\/\S+$/i.test(site) ? site.slice(0, 300) : null;
   const hours = x.opening_hours ? String(x.opening_hours).slice(0, 120) : null;
 
   // A venue with the same name within about 60 m is the same place under another listing
-  const { data: near } = await db.from("venues").select("id,name")
-    .gte("lat", lat - 0.0006).lte("lat", lat + 0.0006).gte("lng", lng - 0.0007).lte("lng", lng + 0.0007);
-  const twin = (near ?? []).find((v) => { const p = norm(v.name), n = norm(name); return p === n || (p.length > 3 && n.length > 3 && (p.includes(n) || n.includes(p))); });
+  const { data: near } = await nearBox(db.from("venues").select("id,name"), lat, lng);
+  const twin = (near ?? []).find((v: any) => sameName(v.name, name));
   if (twin) return json({ status: "exists", venue_id: twin.id, name: twin.name });
 
   const { data: sub, error } = await db.from("venue_submissions").insert({

@@ -198,7 +198,7 @@ function drawMap(){
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if(sc<0.03){ ctx.font = "500 12px Inter,system-ui,sans-serif"; ctx.fillStyle = "#9A93AE"; PLACES.forEach(p=>{ const X = wX(p[1])*sc+tx, Y = wY(p[2])*sc+ty; if(X>0&&X<W&&Y>0&&Y<H){ ctx.fillText(p[0],X,Y); } }); }
   else if(sc<0.5){ ctx.font = "italic 500 11px Inter,system-ui,sans-serif"; ctx.fillStyle = "#8A839E"; AREAS.forEach(p=>{ const X = wX(p[1])*sc+tx, Y = wY(p[2])*sc+ty; if(X>0&&X<W&&Y>0&&Y<H) ctx.fillText(p[0],X,Y+26); }); }
-  const heat = s.mapMode==="heat", d = idxDate(s.hidx);
+  const heat = s.mapMode==="heat" && !s.pinning, d = idxDate(s.hidx);
   const P = k => [wX(BPOS[k][0])*sc+tx, wY(BPOS[k][1])*sc+ty];
   if(heat && s.hmode==="shows"){
     vis().forEach(k=>{ const c = evOn(d,k).length; if(!c) return; const [X,Y] = P(k), r = 26+14*Math.min(c,4), g = ctx.createRadialGradient(X,Y,0,X,Y,r); g.addColorStop(0,"rgba(255,90,54,.95)"); g.addColorStop(.5,"rgba(242,165,65,.45)"); g.addColorStop(1,"rgba(242,165,65,0)"); ctx.globalAlpha = Math.min(1,.45+.2*c); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,r,0,7); ctx.fill(); ctx.globalAlpha = 1; });
@@ -224,10 +224,17 @@ function drawMap(){
     }
     if(label && sc>=(g?0.1:0.4)){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#F4F1EA"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; ctx.font = "700 12px Inter,system-ui,sans-serif"; }
   });
-  const U = [wX(s.user.lng)*sc+tx, wY(s.user.lat)*sc+ty];
+  const U = s.pinning ? [-99,-99] : [wX(s.user.lng)*sc+tx, wY(s.user.lat)*sc+ty];
   ctx.fillStyle = "rgba(76,154,255,.25)"; ctx.beginPath(); ctx.arc(U[0],U[1],20,0,7); ctx.fill();
   ctx.fillStyle = "#4C9AFF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(U[0],U[1],9,0,7); ctx.fill(); ctx.stroke();
   ctx.font = "700 11px Inter,system-ui,sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText("You",U[0],U[1]-20); ctx.fillStyle = "#cfe3ff"; ctx.fillText("You",U[0],U[1]-20);
+  if(s.pinning){ // the pin's point is the exact centre of the map
+    const X = W/2, Y = H/2;
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(X, Y, 7, 3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#F2A541"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X, Y); ctx.bezierCurveTo(X-4, Y-12, X-14, Y-18, X-14, Y-30); ctx.arc(X, Y-30, 14, Math.PI, 0); ctx.bezierCurveTo(X+14, Y-18, X+4, Y-12, X, Y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#0B0A10"; ctx.beginPath(); ctx.arc(X, Y-30, 5, 0, 7); ctx.fill();
+  }
   if(s.drawing){ ctx.font = "500 13px Inter,system-ui,sans-serif"; ctx.fillStyle = "rgba(11,10,16,.8)"; ctx.fillRect(W/2-120,10,240,28); ctx.fillStyle = "#F2A541"; ctx.fillText("Drag on the map to outline an area",W/2,24); }
 }
 let raf = 0;
@@ -259,7 +266,7 @@ function attachMap(cv){
     moved = 0;
     const u = worldToScreen(cv, wX(s.user.lng), wY(s.user.lat));
     if(s.drawing){ mode = "lasso"; s.lasso = [screenToWorld(cv,e.clientX,e.clientY)]; }
-    else if(Math.hypot(x-u[0], y-u[1])<26){ mode = "user"; }
+    else if(!s.pinning && Math.hypot(x-u[0], y-u[1])<26){ mode = "user"; }
     else mode = "pan";
   });
   cv.addEventListener("pointermove", e=>{
@@ -277,7 +284,7 @@ function attachMap(cv){
     if(mode==="pinch"){ if(ptrs.size<2){ mode = null; pinch = 0; } return; }
     if(mode==="lasso"){ if(s.lasso && s.lasso.length>=8){ s.area = s.lasso; s.drawing = false; s.dist = "Custom"; s.limit = 40; if(s.custom){ s.custom = false; s.tab = s.backTab || "bars"; window.scrollTo(0,0); } } s.lasso = null; mode = null; render(true); return; }
     if(mode==="user"){ mode = null; const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); redraw(); return; }
-    if(mode==="pan" && moved<8){
+    if(mode==="pan" && moved<8 && !s.pinning){
       let best = null, bd = 26;
       vis().forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]); if(d<bd){ bd = d; best = k; } });
       mode = null; if(best){ openBar(best); return; }
@@ -336,6 +343,7 @@ function mapListHtml(){
   return keys.slice(0,s.limit).map(k=>{ const g = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${kmTxt(k)} away · ${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}${s.area && !inArea(k) ? " · outside your area" : ""}</span><br><span class="muted">${nextShow(k)}</span></span></button>`; }).join("") + moreBtn(keys.length);
 }
 function mapView(){
+  if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p><canvas id="mapcv" role="img" aria-label="Map with a pin in the middle. Move the map to place it." style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas><div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
   const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx);
   const seg = `<div class="seg"><button data-mmode="pins" class="${heat?"":"on"}">Map</button><button data-mmode="heat" class="${heat?"on":""}">Heat map</button></div>`;
   const sub = heat ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}">Shows</button><button data-hmode="bars" class="${hb?"on":""}">Bars</button></div>` : "";
@@ -1057,7 +1065,7 @@ app.addEventListener("click", e=>{
 });
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:16px;flex-wrap:wrap"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a></p></footer>`;
 function render(keep){
-  document.body.classList.toggle("inner", !!s.view);
+  document.body.classList.toggle("inner", !!s.view || !!s.pinning);
   app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : mapView()) + SITEFOOT + rfHtml() + noteHtml() + ccHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
@@ -1068,7 +1076,8 @@ function render(keep){
 const AUTO_KINDS = ["bar","pub","nightclub","biergarten"];
 const KIND_NAMES = {bar:"Bar", pub:"Pub", nightclub:"Nightclub", biergarten:"Beer garden", restaurant:"Restaurant", cafe:"Café", fast_food:"Fast food", kiosk:"Kiosk", hotel:"Hotel", ice_cream:"Ice cream shop", food_court:"Food court", casino:"Casino", theatre:"Theatre", events_venue:"Events venue", music_venue:"Music venue", bakery:"Bakery", convenience:"Shop", supermarket:"Supermarket"};
 const kindName = v => KIND_NAMES[v] || (v ? v.charAt(0).toUpperCase() + v.slice(1).replace(/_/g," ") : "Place");
-s.ab = {q:"", res:null, state:"idle", sel:null, busy:false, msg:null, subs:null};
+s.ab = {q:"", res:null, state:"idle", sel:null, busy:false, msg:null, subs:null, mode:"search", pf:{name:"", kind:"", website:""}, pin:null, err:""};
+const PIN_KINDS = [["bar","Bar"],["pub","Pub"],["nightclub","Nightclub"],["restaurant","Restaurant"],["cafe","Café"],["other","Something else"]];
 let abTimer = 0, abSeq = 0;
 async function abSearch(q){
   const seq = ++abSeq, ab = s.ab;
@@ -1106,7 +1115,15 @@ function addView(){
   const ab = s.ab, x = ab.sel;
   const msg = ab.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${ab.msg.text}</p>${ab.msg.bar && bars[ab.msg.bar] ? `<button data-bar="${ab.msg.bar}">Open ${esc(bars[ab.msg.bar].name)}</button>` : ""}</div>` : "";
   const pick = x ? `<div class="card"><h3>${esc(x.name)}</h3><p class="muted">${esc(kindName(x.kind))}${x.where ? " · " + esc(x.where) : ""}</p><p class="muted">${AUTO_KINDS.includes(x.kind) && x.key==="amenity" ? "Bars, pubs and nightclubs go on the map straight away." : "Only bars, pubs and nightclubs go on the map straight away for now, so this will wait for review."}</p><div class="chips"><button class="cta" data-abadd ${ab.busy?"disabled":""}>${ab.busy ? "Adding…" : "Add to Cyprus Nights"}</button><button data-abcancel>Choose another</button></div></div>` : "";
-  const search = x ? "" : `<div class="card"><label for="abq">Name of the place</label><input type="search" id="abq" autocomplete="off" placeholder="For example, The Rose Pub" value="${esc(ab.q)}"><div id="abres" aria-live="polite">${abResultsHtml()}</div><p class="muted">Results are public places from OpenStreetMap, nearest to the blue map marker first. If a place isn’t on OpenStreetMap it can’t be added yet.</p></div>`;
+  const pf = ab.pf, pinForm = `<div class="card"><h3>Drop a pin</h3><p class="muted">For places that aren’t on OpenStreetMap. Places added with a pin are always checked before they go on the map.</p>
+    <label for="pfname">Name of the place</label><input id="pfname" data-pf="name" autocomplete="off" value="${esc(pf.name)}">
+    <label for="pfkind">What kind of place is it?</label><select id="pfkind" data-pf="kind"><option value="">Choose…</option>${PIN_KINDS.map(k=>`<option value="${k[0]}" ${pf.kind===k[0]?"selected":""}>${k[1]}</option>`).join("")}</select>
+    <label for="pfweb">Website (optional)</label><input id="pfweb" type="url" data-pf="website" placeholder="https://" autocomplete="off" value="${esc(pf.website)}">
+    <p style="margin-top:12px">${ab.pin ? `<b>Pin placed.</b> <span class="muted">${ab.pin.lat.toFixed(5)}, ${ab.pin.lng.toFixed(5)}</span>` : `<span class="muted">No pin placed yet.</span>`}</p>
+    <div class="chips"><button data-abpin="place">${ab.pin ? "Move the pin" : "Place the pin on the map"}</button></div>
+    ${ab.err ? `<p role="alert" class="tag">${ab.err}</p>` : ""}
+    <div class="chips"><button class="cta" data-abpin="send" ${ab.busy?"disabled":""}>${ab.busy ? "Sending…" : "Send for review"}</button><button data-abpin="back">Search instead</button></div></div>`;
+  const search = x ? "" : ab.mode==="pin" ? pinForm : `<div class="card"><label for="abq">Name of the place</label><input type="search" id="abq" autocomplete="off" placeholder="For example, The Rose Pub" value="${esc(ab.q)}"><div id="abres" aria-live="polite">${abResultsHtml()}</div><p class="muted">Results are public places from OpenStreetMap, nearest to the blue map marker first. </p><button class="lnk" data-abpin="start">Can’t find it? Drop a pin instead</button></div>`;
   const subs = ab.subs && ab.subs.length ? `<div class="card"><h3>Places you’ve added</h3>${ab.subs.map(r=>`<div class="row"><span>${r.venue_id && bars[r.venue_id] ? `<button class="lnk" data-bar="${r.venue_id}">${esc(r.name)}</button>` : esc(r.name)}<br><span class="muted">${SUBSTATE[r.status] || r.status}</span></span></div>`).join("")}</div>` : "";
   return back + intro + msg + pick + search + subs + `<p class="muted">Map data © OpenStreetMap contributors. Search by Photon.</p>`;
 }
@@ -1133,6 +1150,49 @@ async function abSubmit(){
   await Promise.all([loadMySubs(), loadVNotes()]);
   render(true);
 }
+const PINERR = {bad_name:"Please enter the place’s name.", bad_kind:"Please choose what kind of place it is.", bad_website:"That website address doesn’t look right. It should start with https://", outside_cyprus:"The pin needs to be in Cyprus."};
+async function abSendPin(){
+  const ab = s.ab, pf = ab.pf;
+  ab.err = pf.name.trim().length<2 ? PINERR.bad_name : !pf.kind ? PINERR.bad_kind : !ab.pin ? "Please place the pin on the map." : pf.website.trim() && !/^https?:\/\/\S+\.\S+$/i.test(pf.website.trim()) ? PINERR.bad_website : "";
+  if(ab.err){ render(true); return; }
+  if(!sb || !s.acct){ goLogin(); return; }
+  ab.busy = true; render(true);
+  let out = null, code = "";
+  try{
+    const {data, error} = await sb.functions.invoke("add-venue", {body:{pin:{name:pf.name.trim(), kind:pf.kind, website:pf.website.trim(), lat:ab.pin.lat, lng:ab.pin.lng}}});
+    if(error){ try{ code = ((await error.context.json()) || {}).error || ""; }catch(e2){} } else out = data;
+  }catch(err){}
+  ab.busy = false;
+  if(!out){ ab.err = PINERR[code] || ADDERR[code] || "Something went wrong and the place wasn’t sent. Please try again."; render(true); return; }
+  const nm = esc(out.name || pf.name);
+  if(out.venue_id && !bars[out.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", out.venue_id).maybeSingle(); if(v) addVenueRow(v); }
+  ab.msg = out.status==="exists" ? {text:`${nm} is already on Cyprus Nights.`, bar:out.venue_id}
+    : out.status==="already" ? {text:`You’ve already sent ${nm}. It’s waiting for review.`}
+    : {text:`Thanks! ${nm} is waiting for review. Places added with a pin are always checked before they go on the map.`};
+  ab.mode = "search"; ab.pf = {name:"", kind:"", website:""}; ab.pin = null; ab.err = ""; ab.q = ""; ab.res = null; ab.state = "idle";
+  await loadMySubs(); render(true);
+}
+app.addEventListener("input", e=>{ const f = e.target.dataset && e.target.dataset.pf; if(f){ s.ab.pf[f] = e.target.value; } });
+app.addEventListener("change", e=>{ const f = e.target.dataset && e.target.dataset.pf; if(f){ s.ab.pf[f] = e.target.value; } });
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-abpin]"), m = e.target.closest("[data-pin]");
+  if(b){
+    const v = b.dataset.abpin, ab = s.ab;
+    if(v==="start"){ ab.mode = "pin"; ab.msg = null; ab.err = ""; if(!ab.pf.name) ab.pf.name = ab.q.trim(); render(true); setTimeout(()=>{ const n = document.getElementById("pfname"); if(n) n.focus(); }, 0); }
+    else if(v==="back"){ ab.mode = "search"; ab.err = ""; render(true); }
+    else if(v==="send") abSendPin();
+    else if(v==="place"){ // go to the map with a pin in the middle; start where the pin was, or at the blue marker
+      const at = ab.pin || {lat:s.user.lat, lng:s.user.lng};
+      s.pinning = true; s.view = null; s.tab = "map"; s.drawing = false; s.mv = {cx:wX(at.lng), cy:wY(at.lat), sc:ab.pin ? 0.8 : 0.3};
+      render(false);
+    }
+    return;
+  }
+  if(m && s.pinning){
+    if(m.dataset.pin==="use"){ s.ab.pin = {lat:toLat(s.mv.cy), lng:toLng(s.mv.cx)}; s.ab.err = ""; }
+    s.pinning = false; s.view = "add"; s.mv = null; render(false);
+  }
+});
 app.addEventListener("input", e=>{
   if(e.target.id!=="abq") return;
   s.ab.q = e.target.value; s.ab.msg = null;
