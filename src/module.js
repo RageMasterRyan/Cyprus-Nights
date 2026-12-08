@@ -59,7 +59,7 @@ const TIERN = {S:"Own website scanned", 1:"Headline venue, unverified", 2:"Activ
 // Pictures are only shown from this project's public "pics" folder
 const PIC_BASE = "https://wisabofypanacfgxlcmf.supabase.co/storage/v1/object/public/pics/";
 const picOk = u => typeof u==="string" && u.startsWith(PIC_BASE) && !/[()'"\s\\]/.test(u);
-const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,seed,claimed_by";
+const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,seed,claimed_by";
 // Text from the database is escaped once here, so the screens can show it as it is.
 // A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
 function venueEntry(v){
@@ -68,7 +68,7 @@ function venueEntry(v){
     level: v.level || (lines.length ? "Opening hours published" : "Opening hours not published"),
     source: esc(v.source || "Public listing"),
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
-    bio: claimed ? bio : "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "",
+    bio: claimed ? bio : "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "",
     about: claimed ? "" : bio || (v.seed ? "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet." : "")};
 }
 // Turn a venues row into the app's bar entry (used at start-up and when someone adds a business)
@@ -92,10 +92,10 @@ let DATA = "loading"; // loading, ready or error
 const ACT_CLAIMED = {};
 // Map labels: drop trailing descriptions such as "Live Music & Sports Bar" so pins stay readable
 const shortName = n => { const m = n.match(/^(.{3,}?)\s+(Live Music|Sports Bar|Irish Bar|Bar &|Bar and|Lounge)(?=\s|$)/), x = m ? m[1] : n; return x.length>22 ? x.slice(0,21)+"…" : x; }; // drawn on the map canvas, so not escaped
-const ACT_COLS = "id,name,descr,bio,slot,home_venue,pic_url,claimed_by";
+const ACT_COLS = "id,name,descr,bio,slot,home_venue,pic_url,banner_url,claimed_by";
 function actEntry(a){
   if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by; else delete ACT_CLAIMED[a.id];
-  const x = {id:a.id, name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, pic:picOk(a.pic_url) ? a.pic_url : ""};
+  const x = {id:a.id, name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : ""};
   if(x.pic) PICS[x.name] = x.pic;
   return x;
 }
@@ -153,6 +153,10 @@ function ranks(){
 // ----- thumbnails (placeholders for owner-uploaded pictures) -----
 const initials = n => n.replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(w=>w && !/^(the|and|at|as)$/i.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join("");
 const PICS = {};
+// A profile's banner behind a link card (added to the card's own style), and at the top of the profile page
+const bgCss = u => u ? `;background:linear-gradient(rgba(11,10,16,.55),rgba(11,10,16,.88)),url(${u}) center/cover` : "";
+const bgCls = u => u ? " pbg" : "";
+const bannerTop = (u, name) => u ? `<div class="banner pbanner" style="background:url(${u}) center/cover" role="img" aria-label="Banner picture for ${esc(unesc(name))}"></div>` : "";
 const thumbStyle = (n,px) => PICS[n] ? `width:${px}px;height:${px}px;background:url(${PICS[n]}) center/cover` :  `width:${px}px;height:${px}px;background:hsl(${hashOf(n)%360} 35% 24%);font-size:${Math.round(px/3)}px`;
 const thumbSpan = (n,px=56) => `<span class="thumb" aria-hidden="true" style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</span>`;
 const thumbBtn = (n,px=88) => `<button class="thumb" data-note="media" aria-label="Photos from the verified owner. Not available yet." style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</button>`;
@@ -423,7 +427,7 @@ app.addEventListener("input", e=>{
 /* ===== Venue list, thumbnails, tabs ===== */
 function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
   <div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button>${s.acct && s.acct.admin ? `<button data-go="admin" class="${s.tab==="admin"?"on":""}">Admin</button>` : ""}</div>`; }
-const vCard = (k,extra) => `<button class="card" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
+const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
   let keys = vis().slice();
   const val = k => { const a = winScore(k); return a && (fullWin() || a.n>=3) ? a.avg : -1; };
@@ -446,7 +450,7 @@ function actsList(){
   const nextEv = a => events.filter(e=>actsOf(e).includes(a.id) && e.date>=TODAY).sort((x,y)=>cmp(key(x),key(y)))[0];
   const rows = acts.map(a=>({a, g:agg(aRev(a.id)), n:nextEv(a)}));
   rows.sort(mode==="soonest" ? (x,y)=>cmp(x.n?key(x.n):"9", y.n?key(y.n):"9") : (x,y)=>(y.g?y.g.avg:-1)-(x.g?x.g.avg:-1));
-  return head() + `<div class="chips">${chips}</div>` + rows.map(({a,g,n})=>`<button class="card" data-act="${a.id}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(a.name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></span><span>${a.act}</span><span class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</span></span></button>`).join("") + `<div class="card"><h3>Don’t see an act?</h3><p class="muted">Add a performer who isn’t listed yet. An admin checks every new act before it appears here.</p><button class="cta" data-addact>Add an act</button></div>`;
+  return head() + `<div class="chips">${chips}</div>` + rows.map(({a,g,n})=>`<button class="card${bgCls(a.banner)}" data-act="${a.id}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(a.banner)}">${thumbSpan(a.name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></span><span>${a.act}</span><span class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</span></span></button>`).join("") + `<div class="card"><h3>Don’t see an act?</h3><p class="muted">Add a performer who isn’t listed yet. An admin checks every new act before it appears here.</p><button class="cta" data-addact>Add an act</button></div>`;
 }
 function refreshWin(){
   const dual = document.getElementById("dual"), lbl = document.getElementById("winlbl"), wa = document.getElementById("wa"), wb = document.getElementById("wb");
@@ -620,7 +624,9 @@ function editForm(key, kind){
   const e = s.ed; if(!e || e.key!==key) return "";
   const pic = e.pic ? `<span class="thumb" style="width:88px;height:88px;background:url(${e.pic}) center/cover"></span>` : thumbSpan(e.name||"?",88);
   let h = `<div class="card" style="border:0;padding:0"><p class="muted">Changes only apply when you press Save.</p>
-  <label class="fl">Profile picture</label><div style="display:flex;gap:12px;align-items:center">${pic}<div><input type="file" accept="image/*" data-edpic aria-label="Choose a profile picture">${e.pic ? `<button data-ed="rmpic">Remove picture</button>` : ""}</div></div><p class="muted">Your picture is shown publicly on your profile once you save.</p>
+  <label class="fl">Profile picture</label><div style="display:flex;gap:12px;align-items:center">${pic}<div><input type="file" accept="image/*" data-edpic aria-label="Choose a profile picture">${e.pic ? `<button data-ed="rmpic">Remove picture</button>` : ""}</div></div>
+  <label class="fl">Banner picture</label>${e.banner ? `<div class="banner pbanner" style="background:url(${e.banner}) center/cover" role="img" aria-label="Banner preview"></div>` : `<p class="muted">No banner yet.</p>`}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><input type="file" accept="image/*" data-edbanner aria-label="Choose a banner picture">${e.banner ? `<button data-ed="rmbanner">Remove banner</button>` : ""}</div>
+  <p class="muted">The banner is a wide picture shown at the top of your profile, behind links to it, and behind your shows unless a show has its own picture${kind==="bar" ? " or the performer has one" : ""}. Pictures are public once you save.</p>
   <label class="fl" for="ed-name">Name</label><input type="text" id="ed-name" data-ed="name" value="${esc(e.name)}" maxlength="60">`;
   if(kind==="bar") h += `<label class="fl" for="ed-area">Location (shown under the name)</label><input type="text" id="ed-area" data-ed="area" value="${esc(e.area)}" maxlength="80"><label class="fl" for="ed-phone">Phone</label><input type="text" id="ed-phone" data-ed="phone" value="${esc(e.phone)}" maxlength="30" inputmode="tel"><label class="fl" for="ed-book">Booking link (optional)</label><input type="url" id="ed-book" data-ed="book" value="${esc(e.book)}" maxlength="300" placeholder="https://wa.me/357…"><p class="muted">Shown as a “Book a table” link. It must start with https://</p>`;
   else h += `<label class="fl" for="ed-desc">What you do (one line under your name)</label><input type="text" id="ed-desc" data-ed="desc" value="${esc(e.desc)}" maxlength="80">`;
@@ -636,10 +642,10 @@ function startEdit(key, kind, id){
   if(kind==="bar"){
     const b = bars[id], arr = HRS[id], hrs = {};
     DORDER.forEach(d=>{ const x = arr ? arr[d] : null; hrs[d] = x ? {m:"open", o:x[0], c:x[1]} : {m: arr ? "closed" : "open", o:1080, c:1500}; });
-    s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), book:unesc(b.book||""), hon:arr ? "1" : "0", hrs, pic:b.pic||"", err:""};
+    s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), book:unesc(b.book||""), hon:arr ? "1" : "0", hrs, pic:b.pic||"", banner:b.banner||"", err:""};
   } else {
     const a = acts.find(x=>x.id===id);
-    s.ed = {key, kind, name:unesc(a.name), desc:unesc(a.act), bio:unesc(a.bio||""), pic:a.pic||"", err:""};
+    s.ed = {key, kind, name:unesc(a.name), desc:unesc(a.act), bio:unesc(a.bio||""), pic:a.pic||"", banner:a.banner||"", err:""};
   }
 }
 async function saveEdit(){
@@ -654,9 +660,14 @@ async function saveEdit(){
     try{ pic = await uploadPic((e.kind==="bar" ? "venue/" : "act/") + id, pic); }
     catch(err){ console.error("upload failed", err); e.busy = false; e.err = "The picture couldn’t be uploaded, so nothing was saved. Please try again or choose another picture."; render(true); return; }
   }
+  let banner = e.banner;
+  if(banner && banner.startsWith("data:")){
+    try{ banner = await uploadPic((e.kind==="bar" ? "venue/" : "act/") + id, banner); }
+    catch(err){ console.error("upload failed", err); e.busy = false; e.err = "The banner couldn’t be uploaded, so nothing was saved. Please try again or choose another picture."; render(true); return; }
+  }
   const {error} = e.kind==="bar"
-    ? await rpc("save_venue_profile", {p_id:id, p_name:name, p_area:e.area.trim(), p_phone:e.phone.trim(), p_bio:e.bio.trim(), p_publish_hours:!!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null, p_booking_url:e.book.trim(), p_pic_url:pic || null})
-    : await rpc("save_act_profile", {p_id:id, p_name:name, p_descr:e.desc.trim(), p_bio:e.bio.trim(), p_pic_url:pic || null});
+    ? await rpc("save_venue_profile", {p_id:id, p_name:name, p_area:e.area.trim(), p_phone:e.phone.trim(), p_bio:e.bio.trim(), p_publish_hours:!!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null, p_booking_url:e.book.trim(), p_pic_url:pic || null, p_banner_url:banner || ""})
+    : await rpc("save_act_profile", {p_id:id, p_name:name, p_descr:e.desc.trim(), p_bio:e.bio.trim(), p_pic_url:pic || null, p_banner_url:banner || ""});
   e.busy = false;
   if(error){ e.err = toolErr(error); render(true); return; }
   if(e.kind==="bar") await refreshVenue(id); else { await refreshAct(id); await loadReqs(); }
@@ -713,7 +724,13 @@ app.addEventListener("input", e=>{
   else if("edh" in t.dataset && s.ed){ const [d,f] = t.dataset.edh.split(":"); setHrs(d,f,t.value); if(f==="m") render(true); }
 });
 app.addEventListener("change", e=>{
-  const t = e.target; if(!t.dataset || !("edpic" in t.dataset) || !t.files || !t.files[0] || !s.ed) return;
+  const t = e.target;
+  if(t.dataset && "edbanner" in t.dataset && t.files && t.files[0] && s.ed){
+    const rb = new FileReader();
+    rb.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), W = 1200, H = 500, r = Math.max(W/im.width, H/im.height), w = W/r, h = H/r; c.width = W; c.height = H; c.getContext("2d").drawImage(im, (im.width-w)/2, (im.height-h)/2, w, h, 0, 0, W, H); if(s.ed){ s.ed.banner = c.toDataURL("image/jpeg", .8); render(true); } }; im.src = rb.result; };
+    rb.readAsDataURL(t.files[0]); return;
+  }
+  if(!t.dataset || !("edpic" in t.dataset) || !t.files || !t.files[0] || !s.ed) return;
   const rd = new FileReader();
   rd.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), n = 256, m = Math.min(im.width, im.height); c.width = c.height = n; c.getContext("2d").drawImage(im, (im.width-m)/2, (im.height-m)/2, m, m, 0, 0, n, n); if(s.ed){ s.ed.pic = c.toDataURL("image/jpeg", .82); render(true); } }; im.src = rd.result; };
   rd.readAsDataURL(t.files[0]);
@@ -792,7 +809,7 @@ app.addEventListener("click", e=>{
   if(ot){ o.open = !o.open; if(!o.open) s.ed = null; render(true); return; }
   if(tb){ o.tab = tb.dataset.otab; if(o.tab!=="edit") s.ed = null; render(true); return; }
   const v = ed.dataset.ed;
-  if(v==="save"){ saveEdit(); return; } else if(v==="discard") s.ed = null; else if(v==="rmpic" && s.ed) s.ed.pic = "";
+  if(v==="save"){ saveEdit(); return; } else if(v==="discard") s.ed = null; else if(v==="rmpic" && s.ed) s.ed.pic = ""; else if(v==="rmbanner" && s.ed) s.ed.banner = "";
   else if(v==="hrsall" && s.ed){ const m = s.ed.hrs[1]; DORDER.forEach(d=>{ s.ed.hrs[d] = Object.assign({}, m); }); }
   render(true);
 });
@@ -813,7 +830,7 @@ const countdown = c => { const r = Math.max(0, 1800 - Math.floor((Date.now()-c.s
 function barView(k){
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   const book = b.book ? `<a href="${b.book}">Book a table on WhatsApp</a>` : "";
-  return `<button class="back" data-back>← Back</button>
+  return `<button class="back" data-back>← Back</button>${bannerTop(b.banner, b.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${ciCard(k)}
   ${ownerCard(k)}
@@ -824,11 +841,11 @@ function barView(k){
 }
 function actView(id){
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
-  return `<button class="back" data-back>← Back</button>
+  return `<button class="back" data-back>← Back</button>${bannerTop(a.banner, a.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${actOwnerCard(id)}
   ${actBio(a)}
-  ${b ? `<div class="card"><h3>Plays at</h3><button class="card" data-bar="${a.bar}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>` : ""}
+  ${b ? `<div class="card"><h3>Plays at</h3><button class="card${bgCls(b.banner)}" data-bar="${a.bar}" style="${bgCss(b.banner).slice(1)}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>` : ""}
   <div class="seg"><button data-atab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-atab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + `<div class="card"><h3>Schedule</h3>${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}</div>`}`;
 }
@@ -836,8 +853,9 @@ function actView(id){
 let _ek = 0;
 const evKey = e => e._k || (e._k = "s" + (++_ek));
 const showLink = e => `<button class="lnk" data-show="${evKey(e)}">${e.title}</button>`;
-// A show's own picture, or else the profile picture of the first act on it that has one
-const evPic = e => e.pic || (actsOf(e).map(id=>acts.find(a=>a.id===id)).find(a=>a && a.pic) || {}).pic || "";
+// A show's background: its own picture; else the acts' banner or profile picture; else the bar's banner or profile picture
+const evPic = e => { if(e.pic) return e.pic; const as = actsOf(e).map(id=>acts.find(a=>a.id===id)).filter(Boolean), b = bars[e.bar] || {};
+  return (as.find(a=>a.banner) || {}).banner || (as.find(a=>a.pic) || {}).pic || b.banner || b.pic || ""; };
 const evCls = e => evPic(e) ? " hasbg" : "";
 const evBg = e => evPic(e) ? ` style="background:linear-gradient(rgba(11,10,16,.62),rgba(11,10,16,.86)),url(${evPic(e)}) center/cover"` : "";
 Object.assign(s, {sd:{as:"", text:"", desc:null}, cm:{}});
@@ -864,7 +882,7 @@ function showView(key){
   const banner = evPic(e) ? `<div class="banner" style="background:url(${evPic(e)}) center/cover" role="img" aria-label="Picture for ${esc(unesc(e.title))}"></div>` : `<div class="banner" style="background:hsl(${hashOf(e.title)%360} 35% 22%)"><span class="muted">No picture yet</span></div>`;
   const notes = !cms ? `<p class="muted">Loading comments…</p>` : cms.length ? cms.map(n=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:4px"><span><b>${esc(n.author_name)}</b> <span class="tag">${n.as_kind==="venue" ? "Venue owner" : "Performer"}</span> <span class="muted">${cmWhen(n.created_at)}</span></span><span>${esc(n.body).replace(/\n/g,"<br>")}</span>${s.acct && n.user_id===s.acct.id ? `<button data-shw="del" data-v="${n.id}">Delete my comment</button>` : ""}</div>`).join("") : `<p class="muted">No comments yet.</p>`;
   const manage = can.length ? `<div class="card"><h3>Manage this show</h3>
-    <label class="fl">Picture</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="file" accept="image/*" data-shpic aria-label="Choose a picture for this show">${e.pic ? `<button data-shw="rmpic">Remove picture</button>` : ""}</div><p class="muted">The picture is saved straight away and shown publicly for this date. Without one, the performer’s profile picture is used.</p>
+    <label class="fl">Picture</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="file" accept="image/*" data-shpic aria-label="Choose a picture for this show">${e.pic ? `<button data-shw="rmpic">Remove picture</button>` : ""}</div><p class="muted">The picture is saved straight away and shown publicly for this date. Without one, the performer’s banner or profile picture is used, or else the bar’s.</p>
     <label class="fl" for="sh-desc">About this show</label><textarea id="sh-desc" data-shd="desc" rows="4" maxlength="600" placeholder="What can people expect?">${esc(sd.desc)}</textarea><button class="cta" data-shw="savedesc" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Save</button>
     <label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
     <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Post comment</button></div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
