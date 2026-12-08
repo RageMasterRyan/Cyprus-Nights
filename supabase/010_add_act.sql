@@ -1,6 +1,6 @@
 -- 010: anyone signed in can apply to add an act that isn't listed yet.
 -- Applications wait in act_submissions until an admin approves (creates the act) or declines them.
--- If the applicant says it's their own act, approving also makes them its verified account.
+-- If the applicant says it's their own act, they are asked to claim it once it's approved (normal verification).
 -- The picture is uploaded before approval into pics/actsub/<their user id>/.
 
 create table if not exists public.act_submissions (
@@ -62,7 +62,9 @@ begin
     where s.status = 'pending' order by s.created_at;
 end $$;
 
--- Approve: creates the act (id "act-<name>"), keeps the uploaded picture, and tells the applicant.
+-- Approve: creates the act (id "act-<name>") with the uploaded picture, and tells the applicant.
+-- Saying "it's my act" does not verify anyone: the applicant is asked to claim the profile
+-- and goes through the normal verification (Admin > Verifications > Acts).
 create or replace function public.admin_approve_act(p_id uuid)
 returns text language plpgsql security definer set search_path = '' as $$
 declare r public.act_submissions; base text; aid text; n int := 1;
@@ -73,15 +75,14 @@ begin
   base := 'act-' || coalesce(nullif(btrim(regexp_replace(lower(r.name), '[^a-z0-9]+', '-', 'g'), '-'), ''), 'new');
   base := left(base, 40); aid := base;
   while exists (select 1 from public.acts where id = aid) loop n := n + 1; aid := base || '-' || n; end loop;
-  insert into public.acts (id, name, descr, bio, slot, home_venue, pic_url, claimed_by)
-  values (aid, r.name, r.descr, r.bio, r.slot, r.home_venue, r.pic_url, case when r.is_own then r.submitted_by end);
-  if r.is_own then
-    insert into public.claims (user_id, kind, target_id, status) values (r.submitted_by, 'act', aid, 'verified')
-    on conflict (user_id, kind, target_id) do update set status = 'verified';
-  end if;
+  insert into public.acts (id, name, descr, bio, slot, home_venue, pic_url)
+  values (aid, r.name, r.descr, r.bio, r.slot, r.home_venue, r.pic_url);
   update public.act_submissions set status = 'approved', act_id = aid where id = p_id;
-  perform public._notify(r.submitted_by, r.name || ' has been approved and is now listed under Acts.' ||
-    case when r.is_own then ' You are its verified account, so you can manage the profile and add shows.' else '' end, 'act_added', null, aid);
+  if r.is_own then
+    perform public._notify(r.submitted_by, r.name || ' has been approved and is now listed under Acts. If it’s your act, claim the profile to get verified and manage it.', 'act_added_own', null, aid);
+  else
+    perform public._notify(r.submitted_by, r.name || ' has been approved and is now listed under Acts.', 'act_added', null, aid);
+  end if;
   return aid;
 end $$;
 

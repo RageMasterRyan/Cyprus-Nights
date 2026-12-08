@@ -1285,7 +1285,7 @@ function addActView(){
   <div class="card">
     <fieldset style="border:0;padding:0;margin:0"><legend class="fl">Whose act is this?</legend>
     <div class="chips"><button data-aa="own" data-v="yes" class="${f.own==="yes"?"on":""}" aria-pressed="${f.own==="yes"}">It’s my act</button><button data-aa="own" data-v="no" class="${f.own==="no"?"on":""}" aria-pressed="${f.own==="no"}">I’ve seen this act</button></div>
-    <p class="muted">${f.own==="yes" ? "If it’s approved, you become the act’s verified account and can manage the profile and add shows." : f.own==="no" ? "The performer can claim the profile later." : "Choose one."}</p></fieldset>
+    <p class="muted">${f.own==="yes" ? "Once it’s approved, we’ll ask you to claim the profile. After the usual verification you can manage it and add shows." : f.own==="no" ? "The performer can claim the profile later." : "Choose one."}</p></fieldset>
     <label class="fl" for="aa-name">Act name</label><input type="text" id="aa-name" data-aaf="name" value="${esc(f.name)}" maxlength="60" placeholder="e.g. Emma Siobhan">
     <label class="fl" for="aa-descr">What they do (one line)</label><input type="text" id="aa-descr" data-aaf="descr" value="${esc(f.descr)}" maxlength="80" placeholder="e.g. Amy Winehouse tribute">
     <label class="fl" for="aa-bio">Bio (optional)</label><textarea id="aa-bio" data-aaf="bio" rows="5" maxlength="500" placeholder="Tell people about the act">${esc(f.bio)}</textarea>
@@ -1342,18 +1342,22 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,created_at").eq("read", false).in("kind", ["venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_declined"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,created_at").eq("read", false).in("kind", ["venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
-  for(const n of s.vnotes) if(n.kind==="act_added" && n.act_id) await loadActRow(n.act_id);
+  for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
   s.vnotes = s.vnotes.filter(x=>x!==n);
   if(sb) await sb.from("notifications").update({read:true}).eq("id", n.id);
-  if(b.dataset.vn==="act" && acts.some(a=>a.id===n.act_id)){ await loadClaims(); s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "act"; s.id = n.act_id; render(false); return; }
+  if((b.dataset.vn==="act" || b.dataset.vn==="aclaim") && acts.some(a=>a.id===n.act_id)){
+    s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "act"; s.id = n.act_id; render(false);
+    if(b.dataset.vn==="aclaim"){ const c = document.querySelector('[data-aown="claim"]'); if(c) c.click(); }
+    return;
+  }
   if(b.dataset.vn==="req"){
     // A bar's request goes to the act; an act's request goes to the bar
     const toAct = n.act_id && s.aown[n.act_id]==="verified" && !(n.venue_id && s.owner[n.venue_id]==="verified");
@@ -1444,7 +1448,7 @@ function adminActsHtml(){
   if(a.astate==="loading" || a.nacts===null && a.astate!=="error") return `<p class="muted" role="status">Loading…</p>`;
   if(a.astate==="error") return `<div class="card"><p>The list of new acts couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
   if(!list.length) return `<div class="card"><p class="muted">No new acts are waiting.</p></div>`;
-  return `<p class="muted">Approving adds the act to the Acts list. If the person said it’s their own act, they also become its verified account.</p>` + list.map(r=>{
+  return `<p class="muted">Approving adds the act to the Acts list. Nobody is verified by this: if the person said it’s their own act, they’re asked to claim it, and the claim then appears under Verifications.</p>` + list.map(r=>{
     const busy = a.busy===r.id, conf = a.confirm && a.confirm.id===r.id ? a.confirm.what : "", pic = picOk(r.pic_url) ? r.pic_url : "";
     return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${pic ? `<span class="thumb" style="width:72px;height:72px;background:url(${pic}) center/cover" role="img" aria-label="Picture sent with the application"></span>` : thumbSpan(r.name, 72)}<div><h3>${esc(r.name)}</h3>${r.descr ? `<p>${esc(r.descr)}</p>` : ""}</div></div>
       ${r.bio ? `<p style="margin-top:8px">${esc(r.bio).replace(/\n/g,"<br>")}</p>` : ""}
@@ -1474,7 +1478,7 @@ app.addEventListener("click", async e=>{
     a.busy = null; a.confirm = null;
     if(res.error){ a.msg = {text: ADMERR[(res.error.message || "").trim()] || "That didn’t work. Please try again."}; await loadAdminQueue(); render(true); return; }
     a.nacts = a.nacts.filter(x=>x.id!==id);
-    if(ok){ await loadActRow(res.data); await loadClaims(); a.msg = {text:`${esc(r.name)} is now listed under Acts, and ${esc(r.submitted_by_name)} has been told.`, act:res.data}; }
+    if(ok){ await loadActRow(res.data); a.msg = {text:`${esc(r.name)} is now listed under Acts, and ${esc(r.submitted_by_name)} has been told.${r.is_own ? " They’ve been asked to claim it, so their claim will appear under Verifications." : ""}`, act:res.data}; }
     else a.msg = {text:`${esc(r.name)} was declined, and ${esc(r.submitted_by_name)} has been told.`};
     render(true); return;
   }
