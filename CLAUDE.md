@@ -16,4 +16,4 @@ Read `HANDOFF.md` first. It lists the product decisions the owner has already ma
 2. DONE: Google sign-in works through Supabase Auth (fake accounts and test bypasses removed; profiles row is created on first sign-in).
 3. Wire the app to Supabase: read venues, acts and events; real login replacing the fake accounts; claims, reviews, comments, cancellations, requests.
 4. Build owner verification (edge function sending a one-time code to the phone or email published on the venue's own website).
-5. Remove non-bar entries still present in `public/data/venues.json` (see HANDOFF, "Known data problems").
+5. DONE: the app reads venues only from the database, which already excludes the non-bar entries.

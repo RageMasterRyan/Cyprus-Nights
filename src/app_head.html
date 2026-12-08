@@ -88,162 +88,9 @@ div[style*="flex:1"]{min-width:0}
 <main id="app"></main>
 <script src="vendor/supabase-2.120.0.js"></script>
 <script>
-const bars = {
-  meeting: {
-    name: "The Meeting Bar", area: "13 Kostandias Street, Kato Paphos", map: "https://maps.google.com/maps?cid=13342055327992629653",
-    level: "Full weekly lineup plus a dated calendar",
-    hours: ["Mon–Fri 1pm–1am", "Sat–Sun 11am–2am"],
-    hoursNote: "From the pages that update weekly. Older pages on the same site show different times and were ignored.",
-    source: "themeetingbar.com/whats-on, read 6 Dec 2026",
-    week: [
-      ["Mon 30 Nov", "Karaoke", "Take to the stage and sing your favourite songs"],
-      ["Tue 1 Dec", "The Crazy Cowboy", "Country & Western show, from 8pm"],
-      ["Wed 2 Dec", "DJ Wolf", "Request a banger"],
-      ["Thu 3 Dec", "Pool competition", "1st place 70 loyalty points, 2nd place 30"],
-      ["Fri 4 Dec", "Ms Debonairs", "Drag Extravaganza"],
-      ["Sat 5 Dec", "DJ Danny Dubbz", "Evening DJ set, 8pm till late"],
-      ["Sun 6 Dec", "Sunday Roast", "1pm–5pm · entertainment slot is free, performers wanted"]
-    ],
-    upcoming: [["Sat 19 Dec", "Christmas show: Danny Dubbz and Emma Adler", "1:30–3:30pm · tickets €35 · buffet Christmas dinner and two hours of all-inclusive food and drinks"],["Sun 20 Dec", "Emma Siobhan as Amy Winehouse", "Live jazz in concert · time not published"],["Sun 27 Dec", "Beat the Champion: The Monk", "Sunday Roast 1pm–5pm · €5 per frame, progressive pot"],["Thu 31 Dec", "New Year’s Eve 2026: Cherry Red 54, Hugh Ryan and The Crazy Cowboy", "8pm till late · ticket only, limited to 100 · adults €50, over 60s €40, children €20"]],
-    book: "https://wa.me/35795132093"
-  },
-  monara: {
-    name: "Monara Live Music & Sports Bar", area: "Tombs of the Kings Road, Paphos", map: "https://maps.google.com/maps?cid=10273148422001988474",
-    level: "No readable schedule published",
-    source: "monaralivemusicsportsbar.com, read 6 Dec 2026",
-    about: "Live music, big-screen sports, wood-fired pizza and the widest 0% alcohol selection in Paphos. Room for up to 200 guests. The site says there is entertainment every night, but its weekly schedule is posted as images, so the app can’t show it yet.",
-    week: [], upcoming: []
-  },
-  sapphire: {
-    name: "Sapphire Bar & Diner", area: "Griva Digeni, Chlorakas, Paphos", map: "https://maps.google.com/maps?cid=6769501494338876097",
-    level: "Weekly lineup published, no dated calendar",
-    source: "sapphirerestobar.com, read 6 Dec 2026. Dates here are generated from its weekly lineup",
-    week: [], upcoming: [], book: "https://wa.me/35796097979"
-  },
-  pitstop: {
-    name: "Pit Stop Pub", area: "Tombs of the Kings Avenue, Paphos", map: "https://maps.google.com/maps?cid=6462630650574887160",
-    level: "Own site: live entertainment every night",
-    source: "pitstoppub.net, read 6 Dec 2026, plus a directory for the weekly nights",
-    hours: ["Every night, open till 2am (opening time not published)"],
-    about: "Family-run pub since 1991 with live sport, bingo, karaoke and tribute acts. A directory lists bingo on Mondays at 8pm and live music Tuesday to Sunday at 9:30pm; the site’s own weekly list wasn’t readable.",
-    week: [], upcoming: []
-  },
-  rose: {
-    name: "The Rose Pub", area: "Alkminis, Kato Paphos", map: "https://maps.google.com/maps?cid=327052673868316227",
-    level: "Regular nights listed by a directory only",
-    source: "yamasguide.com directory, read 6 Dec 2026, not confirmed by the bar",
-    about: "A directory lists live music on Fridays and Saturdays at 8pm, plus live sport on big screens. The bar hasn’t published a dated schedule we could read.",
-    week: [], upcoming: []
-  },
-  oneills: {
-    name: "O’Neill’s Irish Bar and Grill", area: "Tombs of the Kings Avenue, Paphos", map: "https://maps.google.com/maps?cid=16110358458224732407",
-    level: "Regular nights listed by a directory only",
-    source: "yamasguide.com directory, read 6 Dec 2026, not confirmed by the bar",
-    about: "A directory lists live music on Saturdays at 8pm and live football and rugby on big screens. The bar hasn’t published a dated schedule we could read.",
-    week: [], upcoming: []
-  },
-  beeroom: {
-    name: "Beeroom", area: "4 Alfredou Street, Old Town, Paphos", level: "Opening hours published", source: "beeroom.com.cy, read 6 Dec 2026",
-    hours: ["Mon closed", "Tue–Thu 5:30pm–1am", "Fri–Sat 5:30pm–2am", "Sun 5:30pm–1am"],
-    about: "Craft beer taproom and pub in the Old Town, serving since 2014, with rotating taps and pizzas.", week: [], upcoming: []
-  },
-  schaschlik: {
-    name: "Schaschlik Bro’s", area: "Bar Street, Paphos", level: "Opening hours published", source: "schaschlikbros.com, read 6 Dec 2026",
-    hours: ["Closed Tuesday", "Restaurant 4pm–11pm", "Bar 4pm–2am"],
-    about: "Grill, cocktails and shisha lounge on Bar Street.", week: [], upcoming: []
-  },
-  flyingpig: {
-    name: "The Flying Pig Sports Bar & Grill", area: "1 Pari Street, Kato Paphos", level: "Hours not published", source: "theflyingpigsportsbar.com, read 6 Dec 2026",
-    about: "Sports bar and grill showing football, rugby, tennis, golf and Formula 1, with burgers, ribs and steaks.", week: [], upcoming: []
-  },
-  piedra: {
-    name: "Piedra Lounge Bar", area: "Old Town, Paphos", level: "Hours not published", source: "piedralounge.com, read 6 Dec 2026",
-    about: "Lounge bar in the Old Town, from morning coffee to evening cocktails.", week: [], upcoming: []
-  },
-  baracas: {
-    name: "Baracas Lounge", area: "Seafront, Chlorakas", level: "Hours not published", source: "baracaslounge.com, read 6 Dec 2026",
-    about: "Lounge bar on a cliff above the sea in Chlorakas, known for sunsets, cocktails and breakfast.", week: [], upcoming: []
-  },
-  oliveto: {
-    kind: "food", name: "Oliveto", area: "Tombs of the Kings Avenue 96, Paphos", level: "Opening hours published", source: "olivetiopaphos.com, read 6 Dec 2026",
-    hours: ["Closed Tuesday", "All other days 11am–11pm"], about: "Restaurant on Tombs of the Kings Avenue. Phone +357 26 220 099.", week: [], upcoming: []
-  },
-  laona: {
-    kind: "food", name: "Laona Restaurant", area: "Paphos", level: "Opening hours published", source: "laonarestaurant.com, read 6 Dec 2026",
-    hours: ["Mon, Wed, Thu, Sat 11am–3pm", "Tue and Fri 11am–3pm and 6pm–9pm", "Sun closed"], about: "Restaurant built around local tradition.", week: [], upcoming: []
-  },
-  psarou: {
-    kind: "food", name: "Psarou Fish Tavern", area: "Paphos", level: "Opening hours published", source: "psaroutavern.com, read 6 Dec 2026",
-    hours: ["Daily 12pm–11pm"], about: "Fresh seafood and Cypriot meze.", week: [], upcoming: []
-  },
-  portobello: {
-    kind: "food", name: "Porto Bello", area: "Paphos", level: "Opening hours published", source: "portobellopafos.com, read 6 Dec 2026",
-    hours: ["Daily 5:40pm–11pm"], about: "Italian restaurant.", week: [], upcoming: []
-  },
-  athinaikon: {
-    kind: "food", name: "Athinaikon", area: "Paphos", level: "Opening hours published", source: "athinaikon.cy, read 6 Dec 2026",
-    hours: ["Daily 7am–11pm"], about: "Greek restaurant with Cypriot dishes, breakfast, brunch, dinner and cocktails.", week: [], upcoming: []
-  },
-  sierra: {
-    kind: "food", name: "Sierra Mexican Restaurant", area: "Paphos", level: "Opening hours partly published", source: "sierrapaphos.com, read 6 Dec 2026",
-    hours: ["Mon closed", "Tue–Fri 4pm–11pm", "Sat 12pm–11pm", "Sunday not shown on the site"], about: "Mexican restaurant.", week: [], upcoming: []
-  },
-  vitro: {
-    kind: "food", name: "Vitro Osteria", area: "25 Martiou 38, Paphos", level: "Opening hours published", source: "vitro-osteria.com, read 6 Dec 2026",
-    hours: ["Daily 12pm–10pm"], hoursNote: "From the page updated 2 Nov 2026. An older page showed different times and was ignored.", about: "Italian osteria.", week: [], upcoming: []
-  },
-  sienna: {
-    kind: "food", name: "Sienna Restaurant", area: "Panareti 3 Court, Paphos", level: "Opening hours published", source: "sienna-restaurant.com, read 6 Dec 2026",
-    hours: ["Lunch 10am–5:30pm", "Dinner 5:30pm–11pm"], about: "Coffee, tea, drinks, desserts and light meals served throughout the day.", week: [], upcoming: []
-  },
-  tramps: {
-    kind: "food", name: "Tramps Tavern", area: "Tombs of the Kings Avenue 52, Paphos", level: "Hours not published", source: "trampstavernpaphos.com, read 6 Dec 2026",
-    about: "Family-run Greek and Cypriot grill and sports bar since 2002, with a daily deal. Big matches are posted on its Facebook page.", week: [], upcoming: []
-  },
-  myrra: {
-    kind: "food", name: "Myrra Tavern", area: "Paphos", level: "Hours not published", source: "myrratavern.com, read 6 Dec 2026",
-    about: "Family-owned Cypriot meze tavern with over 50 years of history.", week: [], upcoming: []
-  },
-  antasia: {
-    kind: "food", name: "Antasia Beach Club", area: "Poseidonos Avenue 28, Paphos", level: "Hours not published", source: "antasiabeachclub.com, read 6 Dec 2026",
-    about: "Beach bar and restaurant.", week: [], upcoming: []
-  }
-};
-const acts = [
-  {id:"cowboy", name:"The Crazy Cowboy", act:"Country & Western show", slot:"Every Tuesday from 8pm", bar:"meeting"},
-  {id:"wolf", name:"DJ Wolf", act:"DJ and open mike night", slot:"Every Wednesday from 8pm", bar:"meeting"},
-  {id:"ms", name:"Ms Debonairs", act:"Drag Extravaganza", slot:"Every Friday from 8pm", bar:"meeting"},
-  {id:"danny", name:"DJ Danny Dubbz", act:"Ultra 80s, 8pm till late", slot:"Live at The Meeting Bar, booking strongly advised", bar:"meeting"},
-  {id:"adler", name:"Emma Adler", act:"Live vocals", slot:"Christmas show on 19 Dec", bar:"meeting"},
-  {id:"siobhan", name:"Emma Siobhan as Amy Winehouse", act:"Live jazz in concert, Amy Winehouse tribute", slot:"20 Dec 2026, then last Saturdays Feb–Nov 2027", bar:"meeting"},
-  {id:"monk", name:"The Monk", act:"Beat the Champion, Cyprus pool champion", slot:"Sunday 27 Dec 2026", bar:"meeting"},
-  {id:"cherry", name:"Cherry Red 54", act:"Rock & roll", slot:"New Year’s Eve 2026", bar:"meeting"},
-  {id:"hugh", name:"Hugh Ryan", act:"Soul & swing singer", slot:"New Year’s Eve 2026", bar:"meeting"},
-  {id:"freddy", name:"Freddy Morecurry", act:"Live on stage", slot:"Last Sunday of every month from 8pm", bar:"meeting"},
-  {id:"teddy", name:"Teddy Swims & Rag & Bone Man Tribute", act:"Rag’n’Bone Man and Teddy Swims tribute", slot:"Third Saturday of every month from 8pm", bar:"meeting"},
-  {id:"chris", name:"Chris Andre", act:"Live music", slot:"First Saturday of every month from 8pm", bar:"meeting"},
-  {id:"king", name:"Chris King as Elvis", act:"Elvis tribute, three eras", slot:"Mondays, Wednesdays and Fridays, 8:30pm", bar:"sapphire"},
-  {id:"andi", name:"Andi Hobbs", act:"Indie Andi & Rock ’n’ Roll Jive Show", slot:"Tuesdays, 8:30pm", bar:"sapphire"},
-  {id:"ben", name:"Ben Mills", act:"It’s a Kinda Magic, Queen tribute", slot:"Saturdays, 8:30pm", bar:"sapphire"},
-  {id:"sean", name:"Sean Daniels", act:"Neil Diamond & Country Rock Show", slot:"Sundays from 8:30pm", bar:"sapphire"},
-  {id:"tony", name:"Tony H", act:"Robbie Williams tribute, then karaoke", slot:"Seen at Monara in an event listing", bar:"monara"}
-];
-const LAUNCH = "2026-11-29"; // stand-in launch date for this prototype
-const events = [
-  {date:"2026-11-29", bar:"monara", act:"tony", title:"Robbie Williams tribute by Tony H, then karaoke", time:"8:30pm"},
-  {date:"2026-12-05", bar:"monara", act:"siobhan", title:"Emma Siobhan live at Monara", time:"time not published"},
-  {date:"2026-11-30", bar:"meeting", title:"Karaoke", time:"evening"},
-  {date:"2026-12-01", bar:"meeting", act:"cowboy", title:"The Crazy Cowboy, Country & Western show", time:"from 8pm"},
-  {date:"2026-12-02", bar:"meeting", act:"wolf", title:"DJ Wolf, request a banger", time:"evening"},
-  {date:"2026-12-03", bar:"meeting", title:"Pool competition", time:"evening"},
-  {date:"2026-12-04", bar:"meeting", act:"ms", title:"Ms Debonairs Drag Extravaganza", time:"evening"},
-  {date:"2026-12-05", bar:"meeting", act:"danny", title:"DJ Danny Dubbz, evening DJ set", time:"8pm till late"},
-  {date:"2026-12-06", bar:"meeting", title:"Sunday Roast, entertainment slot free", time:"1pm–5pm"},
-  {date:"2026-12-19", bar:"meeting", act:["danny","adler"], title:"Christmas show: Danny Dubbz and Emma Adler", time:"1:30–3:30pm, tickets €35"},
-  {date:"2026-12-20", bar:"meeting", act:"siobhan", title:"Emma Siobhan as Amy Winehouse, live jazz in concert", time:"time not published"},
-  {date:"2026-12-27", bar:"meeting", act:"monk", title:"Beat the Champion: The Monk, Sunday Roast", time:"1pm–5pm, €5 per frame"},
-  {date:"2026-12-31", bar:"meeting", act:["cherry","hugh","cowboy"], title:"New Year’s Eve 2026: three live acts", time:"8pm till late, ticket only"}
-];
+// Bars, acts and shows all come from the database: loadData() in the app code fills these in.
+const bars = {}, acts = [], events = [];
+const LAUNCH = "2026-11-29"; // first day the calendar can show
 const pad = n => String(n).padStart(2,"0");
 const actsOf = e => [].concat(e.act || []);
 const fmt = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
@@ -256,20 +103,9 @@ function hoursLine(k){ return bars[k].hours ? bars[k].hours.join(" · ") : "Open
 function hoursCard(b){
   return b.hours ? `<div class="card"><h3>Opening hours</h3>${b.hours.map(h=>`<p>${h}</p>`).join("")}<p class="muted">${b.hoursNote || "Latest hours posted on the venue’s own site."}</p></div>` : `<div class="card"><h3>Opening hours</h3><p class="muted">Not published on the venue’s own site. Venues that publish their hours are listed with them.</p></div>`;
 }
-function foodList(){
-  const keys = ["oliveto","laona","psarou","portobello","athinaikon","sierra","vitro","sienna","tramps","myrra","antasia"];
-  return head() + `<p class="muted">Opening hours are the latest posted on each venue’s own site.</p>` + keys.map(k=>`<button class="card" data-bar="${k}"><h2>${bars[k].name}</h2><p class="muted">${bars[k].area}</p><p class="tag">${bars[k].level}</p><p class="muted">${hoursLine(k)}</p></button>`).join("");
-}
 function nextShow(k){
   const e = events.filter(x=>x.bar===k && x.date>=TODAY).sort((x,y)=>x.date<y.date?-1:1)[0];
   return e ? `Next: ${fmt(e.date)} · ${e.title}` : "No dated schedule published";
-}
-const MAPV = {meeting:[259,562], monara:[202,486], sapphire:[73,72], pitstop:[197,461], rose:[238,582], oneills:[193,413]};
-function mapView(){
-  const keys = Object.keys(MAPV);
-  const pins = keys.map((k,i)=>`<circle cx="${MAPV[k][0]}" cy="${MAPV[k][1]}" r="11" fill="var(--accent)"/><text x="${MAPV[k][0]}" y="${MAPV[k][1]+4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--on-accent)">${i+1}</text>`).join("");
-  const list = keys.map((k,i)=>`<div class="card"><button data-bar="${k}" style="padding:0;border:0;text-align:left;width:100%"><h3>${i+1} · ${bars[k].name}</h3><p class="muted">${bars[k].area}</p><p class="muted">${nextShow(k)}</p></button><a href="${bars[k].map}" target="_blank" rel="noopener">Open in Google Maps</a></div>`).join("");
-  return head() + `<svg viewBox="0 0 320 640" role="img" aria-label="Schematic map of the bars, north is up" style="width:100%;background:var(--card);border-radius:16px"><text x="110" y="76" font-size="12" fill="var(--muted)">Chlorakas</text><text x="8" y="440" font-size="11" fill="var(--muted)">Tombs of the Kings</text><text x="8" y="590" font-size="12" fill="var(--muted)">Kato Paphos</text>${pins}</svg><p class="muted">Schematic, not to scale, north is up. Positions from Google Places. Tap a bar below for its schedule.</p>${list}`;
 }
 function barSched(k){
   const b = bars[k], mine = events.filter(e=>e.bar===k).sort((x,y)=>x.date<y.date?-1:1);
@@ -284,30 +120,6 @@ function showsHtml(id){
 }
 const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const TODAY = isoOf(new Date());
-for(let m=1; m<=10; m++){ // Emma Siobhan: last Saturday of each month, Feb–Nov 2027
-  const last = new Date(2027,m+1,0), d = new Date(2027,m,last.getDate()-((last.getDay()+1)%7));
-  events.push({date:isoOf(d), bar:"meeting", act:"siobhan", title:"Emma Siobhan as Amy Winehouse, live jazz in concert", time:"time not published · last Saturday of the month"});
-}
-function addRepeat(ev, test, from="2026-12-06", to="2027-01-17"){ // regular slots, generated for the next six weeks
-  for(let d=new Date(from+"T12:00:00"); isoOf(d)<=to; d.setDate(d.getDate()+1)){
-    const id = isoOf(d);
-    if(!test(d,id)) continue;
-    if(events.some(e=>e.date===id && e.bar===ev.bar && (ev.act ? actsOf(e).includes(ev.act) : e.title===ev.title))) continue;
-    events.push({...ev, date:id});
-  }
-}
-const wk = n => d => d.getDay()===n;
-addRepeat({bar:"meeting", act:"ms", title:"Ms Debonairs Drag Extravaganza", time:"from 8pm · regular weekly slot"}, wk(5));
-addRepeat({bar:"meeting", act:"cowboy", title:"The Crazy Cowboy, Country & Western show", time:"from 8pm · regular weekly slot"}, wk(2));
-addRepeat({bar:"meeting", act:"wolf", title:"DJ Wolf, open mike night", time:"from 8pm · regular weekly slot"}, wk(3));
-addRepeat({bar:"meeting", title:"Pool competition", time:"from 7pm · regular weekly slot"}, (d,id)=>d.getDay()===4 && id!=="2026-12-31");
-addRepeat({bar:"meeting", act:"freddy", title:"Freddy Morecurry, live on stage", time:"from 8pm · last Sunday of the month"}, d=>d.getDay()===0 && d.getDate()+7>new Date(d.getFullYear(),d.getMonth()+1,0).getDate());
-addRepeat({bar:"meeting", act:"teddy", title:"Teddy Swims & Rag & Bone Man tribute", time:"from 8pm · third Saturday of the month"}, d=>d.getDay()===6 && d.getDate()>=15 && d.getDate()<=21);
-addRepeat({bar:"meeting", act:"chris", title:"Chris Andre, live music", time:"from 8pm · first Saturday of the month"}, d=>d.getDay()===6 && d.getDate()<=7);
-addRepeat({bar:"sapphire", act:"king", title:"Chris King as Elvis", time:"8:30pm · Mon, Wed and Fri"}, d=>[1,3,5].includes(d.getDay()));
-addRepeat({bar:"sapphire", act:"andi", title:"Andi Hobbs, Indie Andi & Rock ’n’ Roll Jive Show", time:"8:30pm · every Tuesday"}, wk(2));
-addRepeat({bar:"sapphire", act:"ben", title:"Ben Mills, It’s a Kinda Magic (Queen tribute)", time:"8:30pm · every Saturday"}, wk(6));
-addRepeat({bar:"sapphire", act:"sean", title:"Sean Daniels, Neil Diamond & Country Rock Show", time:"from 8:30pm · every Sunday"}, wk(0));
 const MIN = +LAUNCH.slice(0,4)*12 + (+LAUNCH.slice(5,7)-1), MAX = MIN + 13;
 let s = {tab:"map", view:null, id:null, checked:false, stack:[], day:TODAY, mi:Math.min(MAX, Math.max(MIN, +TODAY.slice(0,4)*12 + (+TODAY.slice(5,7)-1)))};
 function calView(){
@@ -354,7 +166,7 @@ function actView(id){
   ${s.atab==="reviews"?actRatingsCard(a.id):""}`;
 }
 function render(keep){
-  app.innerHTML = TESTBANNER + (s.view==="add" ? addView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.tab==="bars" ? barsList() : s.tab==="food" ? foodList() : s.tab==="cal" ? calView() : s.tab==="map" ? mapView() : actsList()) + noteHtml();
+  app.innerHTML = TESTBANNER + (s.view==="add" ? addView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="map" ? mapView() : actsList()) + noteHtml();
   if(!keep) window.scrollTo(0,0);
 }
 app.addEventListener("click", e=>{
@@ -435,20 +247,15 @@ function barsList(){
   if(mode!=="schedule") keys = keys.slice().sort((x,y)=>val(y)-val(x));
   return head() + `<div class="chips">${chips}</div>` + keys.map(k=>venueCard(k,mode,`<p>${nextShow(k)}</p>`)).join("");
 }
-function foodList(){
-  const keys = ["oliveto","laona","psarou","portobello","athinaikon","sierra","vitro","sienna","tramps","myrra","antasia"];
-  return head() + `<p class="muted">Opening hours are the latest posted on each venue’s own site.</p>` + keys.map(k=>venueCard(k,"overall","")).join("");
-}
 s.t0 = 0; s.t1 = 48; // time-of-visit window in half hours over the full day; start after end means overnight
 const hhmm = v => v===48 ? "24:00" : pad(Math.floor(v/2)) + ":" + pad((v%2)*30);
 const inWin = r => { const v = r.h*2 + (r.m>=30 ? 1 : 0), a = s.t0, b = s.t1; return a===b ? false : a<b ? (v>=a && v<b) : (v>=a || v<b); };
 const fullWin = () => s.t0===0 && s.t1===48;
 const winScore = k => agg(vRev(k).filter(inWin));
 const winTag = k => { const a = winScore(k); return a && (fullWin() || a.n>=3) ? a.avg.toFixed(1)+" ("+a.n+")" : "not enough yet"; };
-const BAR_KEYS = ["meeting","sapphire","monara","pitstop","beeroom","schaschlik","flyingpig","piedra","baracas","rose","oneills"];
-const FOOD_KEYS = ["oliveto","laona","psarou","portobello","athinaikon","sierra","vitro","sienna","tramps","myrra","antasia"];
+const BAR_KEYS = [];
 function venueRows(kind){
-  let keys = kind==="food" ? FOOD_KEYS : BAR_KEYS;
+  let keys = BAR_KEYS;
   const val = k => { const a = winScore(k); return a && (fullWin() || a.n>=3) ? a.avg : -1; };
   if(kind==="food" || s.sort!=="schedule") keys = keys.slice().sort((x,y)=>val(y)-val(x));
   return keys.map(k=>vCard(k, kind==="food" ? "" : `<p>${nextShow(k)}</p>`)).join("");
@@ -460,9 +267,6 @@ function barsList(){
   const mode = s.sort==="schedule" ? "schedule" : "rating";
   const chips = [["rating","Best rated"],["schedule","Most complete schedule"]].map(c=>`<button data-sort="${c[0]}" class="${mode===c[0]?"on":""}">${c[1]}</button>`).join("");
   return head() + `<div class="chips">${chips}</div><button class="cta" data-add>Add your business</button>` + winControls() + `<div id="list">${venueRows("bar")}</div>`;
-}
-function foodList(){
-  return head() + `<p class="muted">Opening hours are the latest posted on each venue’s own site.</p>` + winControls() + `<div id="list">${venueRows("food")}</div>`;
 }
 app.addEventListener("input", e=>{
   const t = e.target;

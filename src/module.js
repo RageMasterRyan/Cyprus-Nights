@@ -1,10 +1,9 @@
-const MAXI = Math.round((new Date(events.map(e=>e.date).sort().pop()+"T12:00:00") - new Date("2026-11-29T12:00:00"))/86400000);
+let MAXI = 0; // last day the heat map can show; set once shows load
 const idxDate = i => isoOf(new Date(2026,10,29+i));
 const idxOf = d => Math.round((new Date(d+"T12:00:00") - new Date("2026-11-29T12:00:00"))/86400000);
 /* ===== Map: real vector data (Overture Maps) drawn on a canvas ===== */
-const SHORT = {meeting:"The Meeting Bar", monara:"Monara", sapphire:"Sapphire", pitstop:"Pit Stop", rose:"The Rose Pub", oneills:"O’Neill’s", beeroom:"Beeroom", piedra:"Piedra", schaschlik:"Schaschlik Bro’s", flyingpig:"Flying Pig", baracas:"Baracas"};
-// Approximate pin positions [lng, lat]. Beeroom and Piedra from OpenStreetMap, the rest placed approximately; the live app should geocode each address properly.
-const BPOS = {meeting:[32.4169,34.7585], monara:[32.4112,34.7655], sapphire:[32.3983,34.8041], pitstop:[32.4108,34.7676], rose:[32.4149,34.7566], oneills:[32.4103,34.7723], beeroom:[32.4211,34.7780], piedra:[32.4196,34.7778], schaschlik:[32.4159,34.7580], flyingpig:[32.4183,34.7654], baracas:[32.3949,34.8080]};
+const SHORT = {}; // short map labels, filled from venue names as they load
+const BPOS = {}; // pin positions [lng, lat], from the database
 const COSP = Math.cos(35*Math.PI/180);
 const wX = lng => (lng-32)*1e5*COSP, wY = lat => -(lat-34)*1e5;
 const toLng = X => 32 + X/COSP/1e5, toLat = Y => 34 - Y/1e5;
@@ -45,11 +44,7 @@ async function loadMap(){
 const mapStatusText = () => MAPD.state==="ready" ? "Real streets and buildings are loaded. Zoom in to see them." : MAPD.state==="error" ? "The map files couldn’t be loaded, so only the pins are shown." : "Loading streets and buildings…";
 // ----- hours -----
 const HM = (o,c) => [o*60, c*60];
-const HRS = {
-  meeting: [HM(11,26),HM(13,25),HM(13,25),HM(13,25),HM(13,25),HM(13,25),HM(11,26)],
-  beeroom: [HM(17.5,25),null,HM(17.5,25),HM(17.5,25),HM(17.5,25),HM(17.5,26),HM(17.5,26)],
-  schaschlik: [HM(16,26),HM(16,26),null,HM(16,26),HM(16,26),HM(16,26),HM(16,26)]
-};
+const HRS = {}; // opening hours per weekday (index 0 is Sunday), from the database
 function openState(k, iso, min){
   const w = HRS[k]; if(!w) return "unknown";
   const d = new Date(iso+"T12:00:00").getDay(), a = w[d], p = w[(d+6)%7];
@@ -58,45 +53,50 @@ function openState(k, iso, min){
   return "closed";
 }
 const STATE_TXT = {open:"Open", closed:"Closed", unknown:"Opening hours not published"};
-/* ===== Venues: loaded from the Supabase database (the main Paphos bars also have detailed local listings) ===== */
-const CORE = BAR_KEYS.slice();
+/* ===== Bars, acts and shows: all loaded from the Supabase database ===== */
 const DISTS = ["Paphos","Limassol","Larnaca","Nicosia","Famagusta"];
-CORE.forEach(k=>{ bars[k].dist = "Paphos"; });
 const TIERN = {S:"Own website scanned", 1:"Headline venue, unverified", 2:"Active venue, unverified", 3:"Listing only. Facebook and Instagram pages aren’t read until Meta approves access"};
-let VENUES_OK = 0;
+let DATA = "loading"; // loading, ready or error
 const ACT_CLAIMED = {};
-async function loadVenues(){
-  if(!sb){ s.note = "venuesErr"; render(true); return; }
+// Map labels: drop trailing descriptions such as "Live Music & Sports Bar" so pins stay readable
+const shortName = n => { const m = n.match(/^(.{3,}?)\s+(Live Music|Sports Bar|Irish Bar|Bar &|Bar and|Lounge)(?=\s|$)/), x = m ? m[1] : n; return x.length>22 ? x.slice(0,21)+"…" : x; };
+async function loadData(){
+  if(!sb){ DATA = "error"; s.note = "venuesErr"; render(true); return; }
   try{
-    const [vr, ar] = await Promise.all([
-      sb.from("venues").select("id,name,area,district,lat,lng,phone,website,tier,source,level,hours,hours_lines,hours_note,claimed_by"),
-      sb.from("acts").select("id,claimed_by")
+    const [vr, ar, er] = await Promise.all([
+      sb.from("venues").select("id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,seed,claimed_by").order("seed").order("name"),
+      sb.from("acts").select("id,name,descr,slot,home_venue,claimed_by").order("name"),
+      sb.from("events").select("id,venue_id,act_ids,title,event_date,time_text").order("event_date")
     ]);
-    if(vr.error) throw vr.error;
-    (ar.data || []).forEach(a=>{ if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by; });
+    for(const r of [vr, ar, er]) if(r.error) throw r.error;
     vr.data.forEach(v=>{
       const k = v.id;
-      if(bars[k]){ bars[k].claimedBy = v.claimed_by; return; } // the main Paphos bars keep their detailed local listing for now
-      if(v.lat==null || v.lng==null) return;
+      if(v.lat==null || v.lng==null || bars[k]) return;
       const lines = (v.hours_lines || []).filter(Boolean);
-      bars[k] = {name:v.name, area:v.area || v.district + " district", dist:v.district, seed:true, tier:v.tier, phone:v.phone || "", site:v.website || "", claimedBy:v.claimed_by,
+      bars[k] = {name:v.name, area:v.area || v.district + " district", dist:v.district, seed:!!v.seed, tier:v.tier, phone:v.phone || "", site:v.website || "", claimedBy:v.claimed_by,
         level: v.level || (lines.length ? "Opening hours published" : "Opening hours not published"),
         source: v.source || "Public listing",
-        hours: lines.length ? lines : null, hoursNote: v.hours_note || "",
-        about: "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet.",
+        hours: lines.length ? lines : null, hoursNote: v.hours_note || "", book: v.booking_url || "",
+        about: v.bio || (v.seed ? "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet." : ""),
         week:[], upcoming:[]};
-      BAR_KEYS.push(k); BPOS[k] = [v.lng, v.lat]; SHORT[k] = v.name.length>22 ? v.name.slice(0,21)+"…" : v.name;
+      BAR_KEYS.push(k); BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
       if(v.hours) HRS[k] = v.hours;
     });
-    VENUES_OK = vr.data.length;
-  }catch(err){ console.error("venues failed", err); s.note = "venuesErr"; }
+    ar.data.forEach(a=>{
+      if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by;
+      acts.push({id:a.id, name:a.name, act:a.descr || "", slot:a.slot || "", bar:a.home_venue});
+    });
+    er.data.forEach(e=>{
+      if(!bars[e.venue_id]) return;
+      const ids = (e.act_ids || []).filter(id=>acts.some(a=>a.id===id));
+      events.push({id:e.id, date:e.event_date, bar:e.venue_id, act: ids.length>1 ? ids : ids[0], title:e.title, time:e.time_text || "Time not published"});
+    });
+    const last = events.reduce((m,e)=>e.date>m ? e.date : m, TODAY);
+    MAXI = Math.max(0, idxOf(last));
+    DATA = "ready";
+  }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
   render(true);
 }
-// Hours found by the discovery scan for venues already in the app (latest posted on their own sites)
-Object.assign(bars.monara, {hours:["Daily 10am–1am"], level:"Opening hours published, schedule posted as images"});
-Object.assign(bars.flyingpig, {hours:["Every day 4pm–midnight (Mondays drinks only)"], level:"Opening hours published"});
-Object.assign(bars.piedra, {hours:["9am–11pm on one page, 9am–midnight on another"], level:"Opening hours partly published"});
-HRS.monara = Array(7).fill(HM(10,25)); HRS.flyingpig = Array(7).fill(HM(16,24));
 // ----- state -----
 const nowD = new Date();
 Object.assign(s, {ot:{}, ed:null, notes:[], cancelled:[], cx:null, owner:{}, ownPosts:{}, aown:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"Paphos", limit:40, tab:"map", mapMode:"pins", hmode:"shows", hidx:Math.min(MAXI, Math.max(0, idxOf(TODAY))), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
@@ -124,7 +124,7 @@ Object.assign(NOTES, {
   locNone: ["Check in isn’t available here yet", "We don’t have this venue’s exact position yet, so we can’t confirm you’re here."],
   signinOff: ["Google sign-in isn’t switched on yet", "Sign-in needs one more setup step before it works. Please try again later."],
   claimErr: ["Your claim wasn’t saved", "Something went wrong while saving your claim. Please check your connection and try again."],
-  venuesErr: ["Some venues didn’t load", "We couldn’t reach the venue database, so only the main Paphos bars are shown. Please check your connection and reload the page."],
+  venuesErr: ["Bars and shows didn’t load", "We couldn’t reach the database, so bars, acts and shows can’t be shown right now. Please check your connection and reload the page."],
   signinErr: ["Sign-in didn’t work", "Something went wrong while connecting to Google. Please check your internet connection and try again."],
   loc: ["Location services aren’t implemented yet", "In the real app, this button will use your device’s location to place you on the map. For now, drag the blue marker to wherever you will be. Nothing about your location is stored."],
   media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
@@ -149,7 +149,9 @@ const fitBars = (W,H) => {
   return fitCore(W,H);
 };
 const fitCore = (W,H) => {
-  const xs = CORE.map(k=>wX(BPOS[k][0])), ys = CORE.map(k=>wY(BPOS[k][1])), x0 = Math.min(...xs)-250, x1 = Math.max(...xs)+250, y0 = Math.min(...ys)-250, y1 = Math.max(...ys)+250;
+  // The main Paphos bars (not the bulk-imported listings); before anything loads, centre on Paphos town
+  const pts = BAR_KEYS.filter(k=>bars[k].dist==="Paphos" && !bars[k].seed).map(k=>BPOS[k]), ps = pts.length ? pts : [[32.4297,34.7754]];
+  const xs = ps.map(p=>wX(p[0])), ys = ps.map(p=>wY(p[1])), x0 = Math.min(...xs)-250, x1 = Math.max(...xs)+250, y0 = Math.min(...ys)-250, y1 = Math.max(...ys)+250;
   return {cx:(x0+x1)/2, cy:(y0+y1)/2, sc:Math.min(W/(x1-x0), H/(y1-y0))};
 };
 const SCMAX = 3;
@@ -348,7 +350,7 @@ app.addEventListener("input", e=>{
   else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
 });
 /* ===== Venue list, thumbnails, tabs ===== */
-function head(){ return `<div class="logo-space" aria-hidden="true"></div>${TESTBANNER}<div><h1 class="sr-only">Cyprus Nights</h1><p class="muted">Real listings from the bars’ own sites, rated by verified visitors.</p></div>
+function head(){ return `<div class="logo-space" aria-hidden="true"></div>${TESTBANNER}<div><h1 class="sr-only">Cyprus Nights</h1><p class="muted">Real listings from the bars’ own sites, rated by verified visitors.</p>${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
   <div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button></div>`; }
 const vCard = (k,extra) => `<button class="card" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
@@ -1035,4 +1037,4 @@ function render(keep){
   if(s.tab==="map" && !s.view) initMap();
 }
 render();
-loadVenues().then(loadReviews);
+loadData().then(loadReviews);
