@@ -819,7 +819,7 @@ function actsList(){
   const nextEv = a => events.filter(e=>actsOf(e).includes(a.id) && e.date>=TODAY).sort((x,y)=>cmp(key(x),key(y)))[0];
   const rows = acts.map(a=>({a, g:agg(aRev(a.id)), n:nextEv(a)}));
   rows.sort(mode==="soonest" ? (x,y)=>cmp(x.n?key(x.n):"9", y.n?key(y.n):"9") : (x,y)=>(y.g?y.g.avg:-1)-(x.g?x.g.avg:-1));
-  return head() + `<div class="chips">${chips}</div>` + rows.map(({a,g,n})=>`<button class="card" data-act="${a.id}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(a.name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></span><span>${a.act}</span><span class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</span></span></button>`).join("");
+  return head() + `<div class="chips">${chips}</div>` + rows.map(({a,g,n})=>`<button class="card" data-act="${a.id}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(a.name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></span><span>${a.act}</span><span class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</span></span></button>`).join("") + `<div class="card"><h3>Don’t see an act?</h3><p class="muted">Add a performer who isn’t listed yet. An admin checks every new act before it appears here.</p><button class="cta" data-addact>Add an act</button></div>`;
 }
 function refreshWin(){
   const dual = document.getElementById("dual"), lbl = document.getElementById("winlbl"), wa = document.getElementById("wa"), wb = document.getElementById("wb");
@@ -1201,7 +1201,7 @@ function actView(id){
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${actOwnerCard(id)}
   ${actBio(a)}
-  <div class="card"><h3>Plays at</h3><button class="card" data-bar="${a.bar}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>
+  ${b ? `<div class="card"><h3>Plays at</h3><button class="card" data-bar="${a.bar}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>` : ""}
   <div class="seg"><button data-atab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-atab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + `<div class="card"><h3>Schedule</h3>${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}</div>`}`;
 }
@@ -1388,7 +1388,7 @@ function afterSignIn(){
   let p = null; try { p = JSON.parse(sessionStorage.getItem("cn-return") || "null"); sessionStorage.removeItem("cn-return"); } catch(err) {}
   if(!p) return false;
   s.stack = []; s.tab = p.tab || s.tab;
-  const ok = !p.view || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="show" || p.view==="add");
+  const ok = !p.view || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="show" || p.view==="add" || p.view==="addact");
   s.view = ok ? p.view : null; s.id = ok ? p.id : null;
   NOTES.ownerSaved = ["Signed in", `You’re signed in as ${esc(s.acct.name)}.`]; s.note = "ownerSaved";
   return true;
@@ -1500,7 +1500,7 @@ app.addEventListener("click", e=>{
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:16px;flex-wrap:wrap"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a></p></footer>`;
 function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + noteHtml() + ccHtml();
+  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + noteHtml() + ccHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
 }
@@ -1640,20 +1640,93 @@ app.addEventListener("click", e=>{
   if(e.target.closest("[data-abadd]")) abSubmit();
 });
 
+/* ===== Add an act: an application that an admin approves before the act is listed ===== */
+s.aa = null;
+const aaBlank = () => ({name:"", descr:"", bio:"", slot:"", dist:s.dist && DISTS.includes(s.dist) ? s.dist : "Paphos", bar:"", pic:"", own:"", err:"", busy:false, done:null});
+// Loads one act (for example one an admin has just approved) into the Acts list
+async function loadActRow(id){
+  if(!sb || acts.some(a=>a.id===id)) return;
+  const {data} = await sb.from("acts").select(ACT_COLS).eq("id", id).maybeSingle();
+  if(data && !acts.some(a=>a.id===id)) acts.push(actEntry(data));
+}
+function addActView(){
+  const f = s.aa || (s.aa = aaBlank()), back = `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Add an act</h1>`;
+  if(!s.acct) return back + `<div class="card"><p>Please sign in to add an act. It helps us keep the listings real.</p><button class="cta" data-acct="open">Sign in</button></div>`;
+  if(f.done) return back + `<div class="card" role="status" style="border-color:var(--accent)"><h3>Thanks, ${esc(f.done)} has been sent for review</h3><p>An admin will check it soon. You’ll get a notification when it’s approved or declined.</p><div class="chips"><button data-aa="again">Add another act</button><button data-back>Back to Acts</button></div></div>`;
+  const pic = f.pic ? `<span class="thumb" style="width:88px;height:88px;background:url(${f.pic}) center/cover"></span>` : thumbSpan(f.name.trim() || "?", 88);
+  return back + `<p class="muted">Tell us about a performer who isn’t listed yet. An admin checks every new act before it appears under Acts.</p>
+  <div class="card">
+    <fieldset style="border:0;padding:0;margin:0"><legend class="fl">Whose act is this?</legend>
+    <div class="chips"><button data-aa="own" data-v="yes" class="${f.own==="yes"?"on":""}" aria-pressed="${f.own==="yes"}">It’s my act</button><button data-aa="own" data-v="no" class="${f.own==="no"?"on":""}" aria-pressed="${f.own==="no"}">I’ve seen this act</button></div>
+    <p class="muted">${f.own==="yes" ? "If it’s approved, you become the act’s verified account and can manage the profile and add shows." : f.own==="no" ? "The performer can claim the profile later." : "Choose one."}</p></fieldset>
+    <label class="fl" for="aa-name">Act name</label><input type="text" id="aa-name" data-aaf="name" value="${esc(f.name)}" maxlength="60" placeholder="e.g. Emma Siobhan">
+    <label class="fl" for="aa-descr">What they do (one line)</label><input type="text" id="aa-descr" data-aaf="descr" value="${esc(f.descr)}" maxlength="80" placeholder="e.g. Amy Winehouse tribute">
+    <label class="fl" for="aa-bio">Bio (optional)</label><textarea id="aa-bio" data-aaf="bio" rows="5" maxlength="500" placeholder="Tell people about the act">${esc(f.bio)}</textarea>
+    <label class="fl" for="aa-slot">Regular slot (optional)</label><input type="text" id="aa-slot" data-aaf="slot" value="${esc(f.slot)}" maxlength="80" placeholder="e.g. Every Friday from 9pm">
+    <label class="fl" for="aa-dist">District of the bar they usually play</label><select id="aa-dist" data-aaf="dist">${DISTS.map(d=>`<option value="${d}" ${f.dist===d?"selected":""}>${d}</option>`).join("")}</select>
+    <label class="fl" for="aa-bar">Bar they usually play (optional)</label><select id="aa-bar" data-aaf="bar"><option value="">No usual bar</option>${BAR_KEYS.filter(k=>bars[k].dist===f.dist).sort((x,y)=>bars[x].name.localeCompare(bars[y].name)).map(k=>`<option value="${k}" ${f.bar===k?"selected":""}>${bars[k].name}</option>`).join("")}</select>
+    <label class="fl">Profile picture (optional)</label><div style="display:flex;gap:12px;align-items:center">${pic}<div><input type="file" accept="image/*" data-aapic aria-label="Choose a profile picture for the act">${f.pic ? `<button data-aa="rmpic">Remove picture</button>` : ""}</div></div>
+    <p class="muted">The picture is shown publicly if the act is approved. Only add a picture you have permission to use.</p>
+    ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}
+    <button class="cta" data-aa="send" style="margin-top:12px" ${f.busy ? "disabled" : ""}>${f.busy ? "Sending…" : "Send for review"}</button>
+  </div>`;
+}
+const AAERR = {already_sent:"You’ve already sent this act. It’s waiting for review.", too_many:"You have 5 acts waiting for review. Please wait until they’re checked.", unknown_venue:"That bar isn’t in our database."};
+async function sendAct(){
+  const f = s.aa; if(!f || f.busy) return;
+  if(!f.own){ f.err = "Please say whether this is your act."; render(true); return; }
+  if(!f.name.trim()){ f.err = "Please enter the act’s name."; render(true); return; }
+  if(!f.descr.trim()){ f.err = "Please describe what they do in one line."; render(true); return; }
+  f.busy = true; f.err = ""; render(true);
+  let pic = "";
+  if(f.pic){
+    try{ pic = await uploadPic("actsub/" + s.acct.id, f.pic); }
+    catch(err){ console.error("upload failed", err); f.busy = false; f.err = "The picture couldn’t be uploaded, so nothing was sent. Please try again or choose another picture."; render(true); return; }
+  }
+  const {error} = await rpc("submit_act", {p_name:f.name.trim(), p_descr:f.descr.trim(), p_bio:f.bio.trim(), p_slot:f.slot.trim(), p_home_venue:f.bar || null, p_pic_url:pic || null, p_is_own:f.own==="yes"});
+  f.busy = false;
+  if(error){ f.err = AAERR[(error.message || "").trim()] || toolErr(error); render(true); return; }
+  f.done = f.name.trim(); render(true);
+}
+app.addEventListener("click", e=>{
+  if(e.target.closest("[data-addact]")){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "addact"; if(!s.aa || s.aa.done) s.aa = aaBlank(); render(false); return; }
+  const b = e.target.closest("[data-aa]"); if(!b || s.view!=="addact" || !s.aa) return;
+  const f = s.aa, v = b.dataset.aa;
+  if(v==="own"){ f.own = b.dataset.v; f.err = ""; }
+  else if(v==="rmpic") f.pic = "";
+  else if(v==="again") s.aa = aaBlank();
+  else if(v==="send"){ sendAct(); return; }
+  render(true);
+});
+app.addEventListener("input", e=>{
+  const t = e.target; if(!t.dataset || !("aaf" in t.dataset) || !s.aa) return;
+  s.aa[t.dataset.aaf] = t.value;
+  if(t.dataset.aaf==="dist"){ s.aa.bar = ""; render(true); }
+  else if(t.dataset.aaf==="name" && !s.aa.pic){ const th = t.closest(".card").querySelector(".thumb"); if(th) th.textContent = initials(t.value.trim() || "?"); }
+});
+app.addEventListener("change", e=>{
+  const t = e.target; if(!t.dataset || !("aapic" in t.dataset) || !t.files || !t.files[0] || !s.aa) return;
+  const rd = new FileReader();
+  rd.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), n = 256, m = Math.min(im.width, im.height); c.width = c.height = n; c.getContext("2d").drawImage(im, (im.width-m)/2, (im.height-m)/2, m, m, 0, 0, n, n); if(s.aa){ s.aa.pic = c.toDataURL("image/jpeg", .82); render(true); } }; im.src = rd.result; };
+  rd.readAsDataURL(t.files[0]);
+});
+
 /* ===== Notifications from the database: "X is now on the map. Is it your business?" ===== */
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,created_at").eq("read", false).in("kind", ["venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,created_at").eq("read", false).in("kind", ["venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_declined"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
+  for(const n of s.vnotes) if(n.kind==="act_added" && n.act_id) await loadActRow(n.act_id);
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
   s.vnotes = s.vnotes.filter(x=>x!==n);
   if(sb) await sb.from("notifications").update({read:true}).eq("id", n.id);
+  if(b.dataset.vn==="act" && acts.some(a=>a.id===n.act_id)){ await loadClaims(); s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "act"; s.id = n.act_id; render(false); return; }
   if(b.dataset.vn==="req"){
     // A bar's request goes to the act; an act's request goes to the bar
     const toAct = n.act_id && s.aown[n.act_id]==="verified" && !(n.venue_id && s.owner[n.venue_id]==="verified");
@@ -1672,7 +1745,7 @@ app.addEventListener("click", async e=>{
   render(true);
 });
 /* ===== Admin: only shown to accounts in the admins table (checked again by every admin function) ===== */
-s.adm = {sub:"pending", vsub:"venue", list:null, state:"idle", claims:null, cstate:"idle", msg:null, confirm:null, busy:null};
+s.adm = {sub:"pending", vsub:"venue", list:null, state:"idle", claims:null, cstate:"idle", nacts:null, astate:"idle", msg:null, confirm:null, busy:null};
 async function loadAdminFlag(){
   if(!sb || !s.acct){ return; }
   const {data} = await sb.rpc("is_admin");
@@ -1687,15 +1760,18 @@ async function loadAdminQueue(){
   s.adm.cstate = "loading";
   const cr = await sb.rpc("admin_pending_claims");
   if(cr.error){ s.adm.cstate = "error"; s.adm.claims = null; } else { s.adm.cstate = "ready"; s.adm.claims = cr.data || []; }
+  s.adm.astate = "loading";
+  const ar = await sb.rpc("admin_pending_acts");
+  if(ar.error){ s.adm.astate = "error"; s.adm.nacts = null; } else { s.adm.astate = "ready"; s.adm.nacts = ar.data || []; }
   if(s.tab==="admin" && !s.view) render(true);
 }
 const catLabel = c => { const [k, v] = String(c || "").split("="); return kindName(v) + (k==="pin" ? " · dropped pin" : k ? " · OpenStreetMap" : ""); };
 const osmLink = r => r.osm_ref ? `https://www.openstreetmap.org/${({N:"node",W:"way",R:"relation"})[r.osm_ref[0]]}/${r.osm_ref.slice(1)}` : `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=19/${r.lat}/${r.lng}`;
 function adminView(){
   const a = s.adm, n = a.list ? a.list.length : 0, cl = a.claims || [], nv = cl.filter(c=>c.kind==="venue").length, na = cl.length - nv;
-  const tabs = `<div class="seg" role="group" aria-label="Admin sections"><button data-adm-tab="pending" class="${a.sub==="pending"?"on":""}" aria-pressed="${a.sub==="pending"}">Pending businesses${n ? " (" + n + ")" : ""}</button><button data-adm-tab="claims" class="${a.sub==="claims"?"on":""}" aria-pressed="${a.sub==="claims"}">Verifications${cl.length ? " (" + cl.length + ")" : ""}</button></div>`;
-  const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}</div>` : "";
-  return head() + `<h2>Admin</h2>` + tabs + msg + (a.sub==="claims" ? adminClaimsHtml(nv, na) : adminBizHtml());
+  const tabs = `<div class="seg" role="group" aria-label="Admin sections"><button data-adm-tab="pending" class="${a.sub==="pending"?"on":""}" aria-pressed="${a.sub==="pending"}">Pending businesses${n ? " (" + n + ")" : ""}</button><button data-adm-tab="claims" class="${a.sub==="claims"?"on":""}" aria-pressed="${a.sub==="claims"}">Verifications${cl.length ? " (" + cl.length + ")" : ""}</button><button data-adm-tab="acts" class="${a.sub==="acts"?"on":""}" aria-pressed="${a.sub==="acts"}">New acts${a.nacts && a.nacts.length ? " (" + a.nacts.length + ")" : ""}</button></div>`;
+  const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}${a.msg.act && acts.some(x=>x.id===a.msg.act) ? `<button data-act="${a.msg.act}">Open ${acts.find(x=>x.id===a.msg.act).name}</button>` : ""}</div>` : "";
+  return head() + `<h2>Admin</h2>` + tabs + msg + (a.sub==="claims" ? adminClaimsHtml(nv, na) : a.sub==="acts" ? adminActsHtml() : adminBizHtml());
 }
 function adminBizHtml(){
   const a = s.adm, n = a.list ? a.list.length : 0;
@@ -1736,8 +1812,26 @@ function adminClaimsHtml(nv, na){
         : `<div class="chips"><button class="cta" data-adm="claim-approve" data-id="${c.id}" ${busy?"disabled":""}>Approve</button><button data-adm="claim-decline" data-id="${c.id}" ${busy?"disabled":""}>Decline</button></div>`}
     </div>`; }).join("");
 }
+function adminActsHtml(){
+  const a = s.adm, list = a.nacts || [];
+  if(a.astate==="loading" || a.nacts===null && a.astate!=="error") return `<p class="muted" role="status">Loading…</p>`;
+  if(a.astate==="error") return `<div class="card"><p>The list of new acts couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
+  if(!list.length) return `<div class="card"><p class="muted">No new acts are waiting.</p></div>`;
+  return `<p class="muted">Approving adds the act to the Acts list. If the person said it’s their own act, they also become its verified account.</p>` + list.map(r=>{
+    const busy = a.busy===r.id, conf = a.confirm && a.confirm.id===r.id ? a.confirm.what : "", pic = picOk(r.pic_url) ? r.pic_url : "";
+    return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${pic ? `<span class="thumb" style="width:72px;height:72px;background:url(${pic}) center/cover" role="img" aria-label="Picture sent with the application"></span>` : thumbSpan(r.name, 72)}<div><h3>${esc(r.name)}</h3>${r.descr ? `<p>${esc(r.descr)}</p>` : ""}</div></div>
+      ${r.bio ? `<p style="margin-top:8px">${esc(r.bio).replace(/\n/g,"<br>")}</p>` : ""}
+      ${r.slot ? `<p class="muted">Regular slot: ${esc(r.slot)}</p>` : ""}
+      ${r.home_venue_name ? `<p class="muted">Usually plays at ${esc(r.home_venue_name)}</p>` : ""}
+      <p>${r.is_own ? "Says it’s <b>their own act</b>" : "Added by a fan, not the act"} · <b>${esc(r.submitted_by_name)}</b>${r.submitted_by_email ? ` · <a href="mailto:${esc(r.submitted_by_email)}">${esc(r.submitted_by_email)}</a>` : ""}</p>
+      <p class="muted">Sent on ${new Date(r.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}.</p>
+      ${r.similar_act ? `<p class="tag">An act called ${esc(r.similar_act)} is already listed.</p>` : ""}
+      ${conf ? `<p><b>${conf==="approve" ? `Add ${esc(r.name)} to Acts?` : `Decline ${esc(r.name)}?`}</b> ${esc(r.submitted_by_name)} will be told.</p><div class="chips"><button class="cta" data-adm="act-${conf}-yes" data-id="${r.id}" ${busy?"disabled":""}>${busy ? "Saving…" : conf==="approve" ? "Yes, approve" : "Yes, decline"}</button><button data-adm="claim-no">Go back</button></div>`
+        : `<div class="chips"><button class="cta" data-adm="act-approve" data-id="${r.id}" ${busy?"disabled":""}>Approve</button><button data-adm="act-decline" data-id="${r.id}" ${busy?"disabled":""}>Decline</button></div>`}
+    </div>`; }).join("");
+}
 const CLAIMADMERR = {claimed_by_other:"Someone else is already verified for this profile.", unknown_profile:"That profile no longer exists."};
-const ADMERR = {not_admin:"Your account isn’t an admin.", not_pending:"That business was already dealt with."};
+const ADMERR = {not_admin:"Your account isn’t an admin.", not_pending:"That was already dealt with by someone else."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-adm]"); if(!b || !s.acct || !s.acct.admin) return;
   const a = s.adm, v = b.dataset.adm, id = b.dataset.id, r = a.list && a.list.find(x=>x.id===id);
@@ -1745,6 +1839,18 @@ app.addEventListener("click", async e=>{
   if(v==="decline"){ a.confirm = id; a.msg = null; render(true); return; }
   if(v==="decline-no" || v==="claim-no"){ a.confirm = null; render(true); return; }
   if(v==="claim-approve" || v==="claim-decline"){ a.confirm = {id, what: v.slice(6)}; a.msg = null; render(true); return; }
+  if(v==="act-approve" || v==="act-decline"){ a.confirm = {id, what: v.slice(4)}; a.msg = null; render(true); return; }
+  if(v==="act-approve-yes" || v==="act-decline-yes"){
+    const r = a.nacts && a.nacts.find(x=>x.id===id); if(!r || a.busy) return;
+    a.busy = id; render(true);
+    const ok = v==="act-approve-yes", res = await sb.rpc(ok ? "admin_approve_act" : "admin_decline_act", {p_id:id});
+    a.busy = null; a.confirm = null;
+    if(res.error){ a.msg = {text: ADMERR[(res.error.message || "").trim()] || "That didn’t work. Please try again."}; await loadAdminQueue(); render(true); return; }
+    a.nacts = a.nacts.filter(x=>x.id!==id);
+    if(ok){ await loadActRow(res.data); await loadClaims(); a.msg = {text:`${esc(r.name)} is now listed under Acts, and ${esc(r.submitted_by_name)} has been told.`, act:res.data}; }
+    else a.msg = {text:`${esc(r.name)} was declined, and ${esc(r.submitted_by_name)} has been told.`};
+    render(true); return;
+  }
   if(v==="claim-approve-yes" || v==="claim-decline-yes"){
     const c = a.claims && a.claims.find(x=>x.id===id); if(!c || a.busy) return;
     a.busy = id; render(true);
