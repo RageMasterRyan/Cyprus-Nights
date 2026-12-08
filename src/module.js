@@ -78,7 +78,6 @@ async function loadVenues(){
         week:[], upcoming:[]};
       BAR_KEYS.push(k); BPOS[k] = [v.lo, v.la]; SHORT[k] = v.n.length>22 ? v.n.slice(0,21)+"…" : v.n;
       if(v.hs) HRS[k] = v.hs;
-      if(v.t==="S" || v.t==="1" || v.t==="2"){ seedv = hashOf(k); const n = 4 + Math.floor(rnd()*8), base = 3.3 + rnd()*1.3; for(let i=0;i<n;i++) mk("venue", k, base, isoOf(new Date(2026,10,29+Math.floor(rnd()*8)))); }
     });
     VENUES_OK = L.length;
   }catch(err){ console.error("venues failed", err); }
@@ -119,7 +118,7 @@ Object.assign(NOTES, {
   loc: ["Location services aren’t implemented yet", "In the real app, this button will use your device’s location to place you on the map. For now, drag the blue marker to wherever you will be. Nothing about your location is stored."],
   media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
   cloud: ["Cloud storage not yet implemented", "Cloud storage system not yet implemented. Photo and video uploads will work once it is."],
-  reviewed: ["Review added", "Your test review has been added straight away. You can see it at the top of the reviews, and the rating and ranking have been recalculated."]
+  reviewed: ["Review added", "Thanks! Your review is at the top of the reviews, and the rating has been updated. Reviews aren’t saved yet, so it will disappear when you reload the page."]
 });
 // ----- map drawing -----
 const vis = () => s.dist==="All" ? BAR_KEYS : s.dist==="Custom" ? (s.area ? BAR_KEYS.filter(k=>BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area)) : []) : BAR_KEYS.filter(k=>bars[k].dist===s.dist);
@@ -358,7 +357,7 @@ function actsList(){
   const nextEv = a => events.filter(e=>actsOf(e).includes(a.id) && e.date>=TODAY).sort((x,y)=>cmp(key(x),key(y)))[0];
   const rows = acts.map(a=>({a, g:agg(aRev(a.id)), n:nextEv(a)}));
   rows.sort(mode==="soonest" ? (x,y)=>cmp(x.n?key(x.n):"9", y.n?key(y.n):"9") : (x,y)=>(y.g?y.g.avg:-1)-(x.g?x.g.avg:-1));
-  return head() + `<div class="chips">${chips}</div><p class="muted">Test data.</p>` + rows.map(({a,g,n})=>`<button class="card" data-act="${a.id}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(a.name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></span><span>${a.act}</span><span class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</span></span></button>`).join("");
+  return head() + `<div class="chips">${chips}</div>` + rows.map(({a,g,n})=>`<button class="card" data-act="${a.id}" style="flex-direction:row;gap:12px;align-items:flex-start">${thumbSpan(a.name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></span><span>${a.act}</span><span class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</span></span></button>`).join("");
 }
 function refreshWin(){
   const dual = document.getElementById("dual"), lbl = document.getElementById("winlbl"), wa = document.getElementById("wa"), wb = document.getElementById("wb");
@@ -373,7 +372,7 @@ function refreshWin(){
 }
 const fmtR = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
 const ASP = [["atmosphere","Atmosphere"],["service","Service"],["drinks","Drinks selection"],["price","Price and value"],["clean","Cleanliness"],["music","Music and sound"]];
-const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${esc(r.user)}${r.mine ? ` <span class="tag">just added</span>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)}, ${pad(r.h)}:${pad(r.m)}–${endOf(r)} · ${r.mine ? "your test check-in" : "verified visit (test)"}</span></span></div>`;
+const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${esc(r.user)}${r.mine ? ` <span class="tag">just added</span>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)}, ${pad(r.h)}:${pad(r.m)}–${endOf(r)} · ${r.mine ? "your check-in" : "verified visit"}</span></span></div>`;
 const newest = (x,y) => x.date<y.date ? 1 : x.date>y.date ? -1 : (y.ts||0)-(x.ts||0);
 function profileRevs(k){
   const all = vRev(k).slice().sort(newest), shown = all.filter(inWin);
@@ -401,7 +400,7 @@ app.addEventListener("click", e=>{
 const DAYS = [["1","Monday"],["2","Tuesday"],["3","Wednesday"],["4","Thursday"],["5","Friday"],["6","Saturday"],["0","Sunday"]];
 const REPL = /regular weekly slot|every |Mon, Wed and Fri/;
 const dayName = v => DAYS.find(d=>d[0]===v)[1];
-const actOpts = sel => `<option value="">No performer</option>` + acts.filter(x=>x.id!=="demo").slice().sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}" ${sel===x.id?"selected":""}>${esc(x.name)}</option>`).join("") + `<option value="__new" ${sel==="__new"?"selected":""}>New act…</option>`;
+const actOpts = sel => `<option value="">No performer</option>` + acts.slice().sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}" ${sel===x.id?"selected":""}>${esc(x.name)}</option>`).join("") + `<option value="__new" ${sel==="__new"?"selected":""}>New act…</option>`;
 const barOpts = (sel, dist) => `<option value="">Choose a bar…</option>` + BAR_KEYS.filter(k=>bars[k].dist===dist).sort((x,y)=>bars[x].name.localeCompare(bars[y].name)).map(k=>`<option value="${k}" ${sel===k?"selected":""}>${esc(bars[k].name)}</option>`).join("") + `<option value="__new" ${sel==="__new"?"selected":""}>New bar…</option>`;
 const pad2 = v => String(v).padStart(2,"0");
 const tshort = v => pad2(Math.floor(v/60)%24) + ":" + pad2(v%60);
@@ -437,7 +436,7 @@ function addShows(k, spec){
 const dayOfIso = iso => dayName(String(new Date(iso+"T12:00:00").getDay()));
 function series(f){
   const g = {};
-  events.filter(e=>e.date>=TODAY && !actsOf(e).includes("demo") && f(e)).forEach(e=>{ const key = e.oid || "g"+hashOf(e.bar+"|"+actsOf(e).join(",")+"|"+e.title+"|"+e.time); (g[key] = g[key] || []).push(e); });
+  events.filter(e=>e.date>=TODAY && f(e)).forEach(e=>{ const key = e.oid || "g"+hashOf(e.bar+"|"+actsOf(e).join(",")+"|"+e.title+"|"+e.time); (g[key] = g[key] || []).push(e); });
   return Object.entries(g).map(([key,es])=>{
     es.sort((x,y)=>x.date<y.date?-1:1); const e0 = es[0], ds = es.map(x=>x.date);
     let gap = 0; for(let i=1;i<ds.length;i++) gap = Math.max(gap, (new Date(ds[i]+"T12:00:00")-new Date(ds[i-1]+"T12:00:00"))/86400000);
@@ -725,7 +724,7 @@ function barView(k){
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   const book = b.book ? `<a href="${b.book}">Book a table on WhatsApp</a>` : "";
   return `<button class="back" data-back>← Back</button>
-  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews · test data" : "no reviews yet"}</span></p></div></div>
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${ciCard(k)}
   ${ownerCard(k)}
   ${bioCard(b)}
@@ -736,7 +735,7 @@ function barView(k){
 function actView(id){
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
   return `<button class="back" data-back>← Back</button>
-  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+" reviews · test data" : "no reviews yet"}</span></p></div></div>
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${actOwnerCard(id)}
   ${actBio(a)}
   <div class="card"><h3>Plays at</h3><button class="card" data-bar="${a.bar}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>
