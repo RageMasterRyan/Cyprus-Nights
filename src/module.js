@@ -71,12 +71,12 @@ const LINK_SITES = [[/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "Facebook"], [/(^|
 // A link's label: the site's name for well-known sites, otherwise just the main address (e.g. themeetingbar.com)
 const linkLabel = u => { let h = ""; try{ h = new URL(u).hostname.toLowerCase(); }catch(err){ return "Website"; } const m = LINK_SITES.find(x=>x[0].test(h)); return m ? m[1] : h.replace(/^www\./, ""); };
 const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3><div class="chips links">${list.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(u))}<span class="sr-only"> (opens in a new tab)</span></a>`).join("")}</div></div>` : "";
-const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by";
+const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags";
 // Text from the database is escaped once here, so the screens can show it as it is.
 // A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
 function venueEntry(v){
   const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc(v.bio || "");
-  return {name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
+  return {tags:v.tags || [], name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
     level: v.level || (lines.length ? "Opening hours published" : "Opening hours not published"),
     source: esc(v.source || "Public listing"),
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
@@ -104,10 +104,10 @@ let DATA = "loading"; // loading, ready or error
 const ACT_CLAIMED = {};
 // Map labels: drop trailing descriptions such as "Live Music & Sports Bar" so pins stay readable
 const shortName = n => { const m = n.match(/^(.{3,}?)\s+(Live Music|Sports Bar|Irish Bar|Bar &|Bar and|Lounge)(?=\s|$)/), x = m ? m[1] : n; return x.length>22 ? x.slice(0,21)+"…" : x; }; // drawn on the map canvas, so not escaped
-const ACT_COLS = "id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by";
+const ACT_COLS = "id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by,tags";
 function actEntry(a){
   if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by; else delete ACT_CLAIMED[a.id];
-  const x = {id:a.id, name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : "", links:cleanLinks(a.links)};
+  const x = {id:a.id, tags:a.tags || [], name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : "", links:cleanLinks(a.links)};
   if(x.pic) PICS[x.name] = x.pic;
   return x;
 }
@@ -191,6 +191,62 @@ function recTaxisCard(k){
 }
 const nearTaxiCard = k => { const n = nearTaxi(k); if(!n) return ""; return `<div class="card"><h3>Nearest taxi</h3>${(st=>taxiRow(n.k, n.m, st, st==="unknown" ? "" : " now"))(openState(n.k, nowIso(), nowMin()))}<p class="muted">Plan your way home before you go. Never drink and drive.</p></div>`; };
 function openTaxi(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "taxi"; s.id = k; render(false); }
+/* ===== Late-night food: places with their own website and phone, positioned from OpenStreetMap, that serve past 1am (table food, migration 025) ===== */
+const FOOD_COLS = "id,name,area,district,lat,lng,phone,website,cuisine,bio,hours,hours_lines,hours_note,level,source,links";
+const foods = {}, FOOD_KEYS = [];
+function addFoodRow(f){
+  const k = f.id; if(f.lat==null || f.lng==null || foods[k]) return;
+  const lines = (f.hours_lines || []).filter(Boolean);
+  foods[k] = {name:esc(f.name), area:esc(f.area || f.district || "Cyprus"), dist:f.district, phone:esc(f.phone || ""), tel:(f.phone || "").replace(/[^+0-9]/g, ""), cuisine:esc(f.cuisine || ""), bio:esc(f.bio || ""),
+    hours: lines.length ? lines.map(esc) : null, hoursNote:esc(f.hours_note || ""), level:esc(f.level || ""), source:esc(f.source || ""), links:cleanLinks(f.links).length ? cleanLinks(f.links) : cleanLinks([f.website])};
+  FOOD_KEYS.push(k); BPOS[k] = [f.lng, f.lat]; SHORT[k] = shortName(f.name); if(f.hours) HRS[k] = f.hours;
+}
+async function loadFood(){
+  if(!sb) return; const {data, error} = await sb.from("food").select(FOOD_COLS).order("name");
+  if(error){ console.error("food failed", error); return; }
+  (data || []).forEach(addFoodRow); if(DATA==="ready") render(true);
+}
+const fvis = () => s.dist==="All" || s.dist==="Custom" ? FOOD_KEYS : FOOD_KEYS.filter(k=>foods[k].dist===s.dist);
+function openFood(k){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "food"; s.id = k; render(false); }
+const foodRow = (k, m, st) => { const x = foods[k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(st)}<button class="lnk" data-food="${k}" style="flex:1;min-width:0;text-align:left"><b>${x.name}</b><br><span class="muted" style="font-weight:400">${x.cuisine ? x.cuisine + " · " : ""}${mTxt(m)} away · ${TSTATE[st]}</span></button>${x.tel ? `<a class="callbtn" href="tel:${x.tel}" aria-label="Call ${esc(plain(x.name))}">Call</a>` : ""}</div>`; };
+function foodListHtml(){
+  const [d, t] = taxiWhen(), ks = fvis().slice().sort((a,b)=>kmTo(a)-kmTo(b));
+  if(!ks.length) return `<p class="muted">No late-night food places listed in this district yet. Try “All districts”.</p>`;
+  return `<p class="muted">Places that serve food after 1am on at least some nights. Nearest to the blue “You” marker first. Phone first if you can: late hours change with the season.</p>` + ks.map(k=>foodRow(k, kmTo(k)*1000, openState(k, d, t))).join("");
+}
+const FOOD_KEY = when => !when ? `Diamond <b>F</b> markers are late-night food places. Switch to the heat map to see which are open.` : `Diamond <b>F</b> markers are late-night food places: bright when open ${when}, dark when closed.`;
+function drawFood(ctx, P, W, H, sc, heat){
+  const [td, tt] = taxiWhen();
+  fvis().forEach(k=>{
+    const [X,Y] = P(k); if(X<-40||X>W+40||Y<-40||Y>H+40) return;
+    const st = heat ? openState(k, td, tt) : "plain";
+    if(st==="open"){ const g = ctx.createRadialGradient(X,Y,0,X,Y,28); g.addColorStop(0,"rgba(255,170,120,.9)"); g.addColorStop(.4,"rgba(255,120,80,.4)"); g.addColorStop(1,"rgba(255,120,80,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,28,0,7); ctx.fill(); }
+    ctx.lineWidth = 2; ctx.strokeStyle = st==="closed" ? "#6D6682" : "#0B0A10"; ctx.fillStyle = st==="open" ? "#FF9F6B" : st==="closed" ? "#2B2838" : st==="plain" ? "#FFD9C2" : "#8E5BD6";
+    ctx.beginPath(); ctx.moveTo(X, Y-12); ctx.lineTo(X+12, Y); ctx.lineTo(X, Y+12); ctx.lineTo(X-12, Y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillStyle = st==="closed" ? "#9A93AE" : st==="unknown" ? "#fff" : "#0B0A10"; ctx.fillText(st==="unknown" ? "?" : "F", X, Y+1);
+    if(sc>=0.1){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#FFD9C2"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; }
+  });
+  ctx.font = "700 12px Inter,system-ui,sans-serif";
+}
+function foodView(k){
+  const x = foods[k]; if(!x) return `<button class="back" data-back>← Back</button><div class="card"><p>This food place isn’t listed any more.</p></div>`;
+  const st = openState(k, nowIso(), nowMin());
+  const near = BAR_KEYS.filter(b=>BPOS[b]).map(b=>[b, distM(BPOS[k][1],BPOS[k][0],BPOS[b][1],BPOS[b][0])]).filter(z=>z[1]<=800).sort((a,b)=>a[1]-b[1]).slice(0,6);
+  return `<button class="back" data-back>← Back</button>
+  <div style="display:flex;gap:14px;align-items:center">${thumbSpan(x.name,88)}<div><h1 style="font-size:26px">${x.name}</h1><p class="muted">${x.area}${x.cuisine ? " · " + x.cuisine : ""}</p><p style="display:flex;gap:8px;align-items:center">${ltHtml(st)} ${st==="open" ? "Open now" : st==="closed" ? "Closed now" : "Opening hours not published"}</p></div></div>
+  <div class="chips" style="margin:10px 0">${shareBtn("food", k)}</div>
+  ${x.tel ? `<div class="card"><h3>Call ahead</h3><a class="cta" href="tel:${x.tel}">Call ${x.phone}</a><p class="muted">Late hours often change with the season, so it’s worth checking they’re open.</p></div>` : ""}
+  ${x.bio ? `<div class="card"><h3>About</h3><p>${x.bio}</p></div>` : ""}
+  <div class="card"><h3>Opening hours</h3>${x.hours ? x.hours.map(l=>`<p>${l}</p>`).join("") : `<p class="muted">Not published.</p>`}${x.hoursNote ? `<p class="muted">${x.hoursNote}</p>` : ""}</div>
+  ${linksCard(x.links)}
+  ${near.length ? `<div class="card"><h3>Bars within a short walk</h3>${near.map(([b,m])=>`<button class="lnk" data-bar="${b}" style="display:block">${bars[b].name}<span class="muted" style="font-weight:400"> · ${mTxt(m)}, ${walkTxt(m)}</span></button>`).join("")}</div>` : ""}
+  <p class="muted">${x.level}. Source: ${x.source}. Position is approximate. Not for navigation.</p>${reportHtml("food", k, x.name)}`;
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-food]"); if(b && !b.closest("canvas")){ if(s.gh) s.gh = null; openFood(b.dataset.food); } });
+// Food open near a place at a given time (for Get home and the end of a plan)
+function foodNear(lat, lng, d, t, maxM){
+  return FOOD_KEYS.filter(k=>BPOS[k]).map(k=>({k, m:distM(lat, lng, BPOS[k][1], BPOS[k][0]), st:openState(k, d, t)})).filter(x=>x.m<=maxM && x.st!=="closed").sort((a,b)=>(a.st==="open" ? 0 : 1) - (b.st==="open" ? 0 : 1) || a.m-b.m).slice(0, 3);
+}
 // Who posted a show, shown after its time
 const SRC_LABEL = {admin:"posted by Cyprus Nights", owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
 const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,series_id,descr,pic_url";
@@ -227,6 +283,8 @@ async function loadData(){
     loadFollowerCounts(); // numbers only; not needed for the rest of the page
     loadTaxiRecs();
     loadGoingCounts();
+    loadDeals();
+    await loadFood(); // small, and ?food= links need it
     DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
     s.mv = null; // frame the map again now the bars are known (all districts by default)
   }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
@@ -242,11 +300,13 @@ function openDeepLink(){
   else if(sh){ s.stack = []; s.tab = "map"; s.view = "show"; s.id = ev ? ev._k : sh; s.sd = {as:"", text:"", desc:null, err:""}; render(false); if(ev) loadComments(ev.id); } // a show that's gone says so
   else if(a && acts.some(x=>x.id===a)){ s.stack = []; s.tab = "map"; s.view = "act"; s.id = a; s.atab = "schedule"; render(false); }
   else if(tx && taxis[tx]){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
-  if(["bar","show","act","taxi"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
+  else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
+  else if(q.get("food") && typeof foods!=="undefined" && foods[q.get("food")]){ s.stack = []; s.tab = "map"; s.view = "food"; s.id = q.get("food"); render(false); }
+  if(["bar","show","act","taxi","plan","myplan","food"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
 }
 // ----- state -----
 const nowD = new Date();
-Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:true}, hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
+Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:true, food:true}, hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
 const inArea = k => s.dist!=="Custom" || !s.area || inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
 function kmTo(k){ const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
@@ -391,6 +451,7 @@ function drawMap(){
     });
     ctx.font = "700 12px Inter,system-ui,sans-serif";
   }
+  if(!s.pinning && s.layers.food) drawFood(ctx, P, W, H, sc, heat);
   const U = s.pinning ? [-99,-99] : [wX(s.user.lng)*sc+tx, wY(s.user.lat)*sc+ty];
   ctx.fillStyle = "rgba(76,154,255,.25)"; ctx.beginPath(); ctx.arc(U[0],U[1],20,0,7); ctx.fill();
   ctx.fillStyle = "#4C9AFF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(U[0],U[1],9,0,7); ctx.fill(); ctx.stroke();
@@ -450,11 +511,11 @@ function attachMap(cv){
     ptrs.delete(e.pointerId);
     if(mode==="pinch"){ if(ptrs.size<2){ mode = null; pinch = 0; } return; }
     if(mode==="lasso"){ if(s.lasso && s.lasso.length>=8){ s.area = s.lasso; s.drawing = false; s.dist = "Custom"; s.limit = 40; if(s.custom){ s.custom = false; s.tab = s.backTab || "bars"; window.scrollTo(0,0); } } s.lasso = null; mode = null; render(true); return; }
-    if(mode==="user"){ mode = null; const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); redraw(); return; }
+    if(mode==="user"){ mode = null; const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); const fl = document.getElementById("fdlist"); if(fl) fl.innerHTML = foodListHtml(); redraw(); return; }
     if(mode==="pan" && moved<8 && !s.pinning){
       let best = null, bd = 26;
-      (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]); if(d<bd){ bd = d; best = k; } });
-      mode = null; if(best){ if(taxis[best]) openTaxi(best); else openBar(best); return; }
+      (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).concat(s.layers.food ? fvis() : []).forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]); if(d<bd){ bd = d; best = k; } });
+      mode = null; if(best){ if(taxis[best]) openTaxi(best); else if(foods[best]) openFood(best); else openBar(best); return; }
     }
     mode = null;
   };
@@ -518,9 +579,9 @@ function mapView(){
   if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>${mapCanvas("Map with a pin in the middle. Move the map to place it.")}<div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
   const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx), L = s.layers;
   const seg = `<div class="seg"><button data-mmode="pins" class="${heat?"":"on"}" aria-pressed="${!heat}">Ratings</button><button data-mmode="heat" class="${heat?"on":""}" aria-pressed="${heat}">Heat map</button></div>`;
-  const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="muted">Show:</span><button data-layer="bars" class="${L.bars?"on":""}" aria-pressed="${L.bars}">${L.bars?"✓ ":""}Bars</button><button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}">${L.taxis?"✓ ":""}Taxis</button></div>`;
+  const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="muted">Show:</span><button data-layer="bars" class="${L.bars?"on":""}" aria-pressed="${L.bars}">${L.bars?"✓ ":""}Bars</button><button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}">${L.taxis?"✓ ":""}Taxis</button><button data-layer="food" class="${L.food?"on":""}" aria-pressed="${L.food}">${L.food?"✓ ":""}Late food</button></div>`;
   const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}" aria-pressed="${!hb}">Shows</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open bars</button></div>` : "";
-  const timed = hb && L.bars || L.taxis;
+  const timed = hb && L.bars || L.taxis || L.food;
   const when = heat ? `<div class="card"><h3 id="hdl">${fmtLong(d)}${timed ? ", "+hhmm(s.htime) : ""}</h3>${L.bars && !hb ? `<p class="muted" id="hsum">${heatSummary(d)}</p>` : ""}
     <label class="muted" for="hd">Date</label><div class="chips"><button data-hstep="-1" aria-label="Previous day">‹</button><input type="date" id="hd" data-hdate value="${d}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><button data-hstep="1" aria-label="Next day">›</button></div>
     ${timed ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)">` : ""}<div class="chips"><button data-hnow>Right now</button></div></div>` : "";
@@ -529,10 +590,11 @@ function mapView(){
   const label = "Map of Cyprus" + (L.bars ? " with the bars marked" : "") + (L.taxis ? (L.bars ? " and" : " with") + " taxi firms marked" : "") + ". The same places are listed below.";
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
   const barList = !L.bars ? "" : heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(d)}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
+  const foodList = L.food ? foldCard("foodlist", "Late-night food nearest to you", false, `<div id="fdlist" style="display:flex;flex-direction:column;gap:12px">${foodListHtml()}</div>`) : "";
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
   return head() + seg + distChips() + layers + sub + area + key + mapCanvas(label) + mapCtl() + when
     + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Positions are approximate. Not for navigation.</p>`
-    + taxiList + sorts + barList;
+    + taxiList + foodList + sorts + barList;
 }
 app.addEventListener("click", e=>{
   const z = e.target.closest("[data-zoom]"), m = e.target.closest("[data-mmode]"), hm = e.target.closest("[data-hmode]"), st = e.target.closest("[data-hstep]"), ar = e.target.closest("[data-area]"), ms = e.target.closest("[data-msort]"), hn = e.target.closest("[data-hnow]"), cv = document.getElementById("mapcv");
@@ -566,20 +628,20 @@ app.addEventListener("input", e=>{
 });
 /* ===== Venue list, thumbnails, tabs ===== */
 function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
-  <div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="tonight" class="${s.tab==="tonight"?"on":""}">Shows</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button>${s.acct && s.acct.admin ? `<button data-go="admin" class="${s.tab==="admin"?"on":""}">Admin</button>` : ""}</div>`; }
+  ${searchBtn()}<div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="tonight" class="${s.tab==="tonight"?"on":""}">Shows</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button>${s.acct && s.acct.admin ? `<button data-go="admin" class="${s.tab==="admin"?"on":""}">Admin</button>` : ""}</div>`; }
 const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
-  let keys = vis().slice();
+  let keys = vis().filter(barOk);
   const val = k => { const a = winScore(k); return a && (fullWin() || a.n>=3) ? a.avg : -1; };
   if(s.sort==="near") keys.sort((a,b)=>kmTo(a)-kmTo(b));
   else if(s.sort!=="schedule") keys.sort((x,y)=>val(y)-val(x));
   else keys.sort((x,y)=>(evCount(y)-evCount(x)) || ((bars[y].hours?1:0)-(bars[x].hours?1:0)));
-  return `<p class="muted">${keys.length} venues${s.dist==="All" ? "" : s.dist==="Custom" ? " in your drawn area" : " in the "+s.dist+" district"}.</p>${s.dist==="Custom" ? `<div class="chips"><button data-redraw>Redraw area on the map</button></div>` : ""}` + keys.slice(0,s.limit).map(k=>vCard(k,`<span>${nextShow(k)}</span>`)).join("") + moreBtn(keys.length);
+  return `<p class="muted">${keys.length} venues${s.dist==="All" ? "" : s.dist==="Custom" ? " in your drawn area" : " in the "+s.dist+" district"}.</p>${s.dist==="Custom" ? `<div class="chips"><button data-redraw>Redraw area on the map</button></div>` : ""}` + keys.slice(0,s.limit).map(k=>vCard(k,`${dealsOn(k, TODAY).length ? `<span>🍹 Deal today: ${esc(dealsOn(k, TODAY)[0].title)}</span>` : ""}<span>${nextShow(k)}</span>`)).join("") + moreBtn(keys.length);
 }
 function barsList(){
   const mode = s.sort==="schedule" ? "schedule" : s.sort==="near" ? "near" : "rating";
   const chips = [["rating","Best rated"],["near","Nearest to the map marker"],["schedule","Most complete schedule"]].map(c=>`<button data-sort="${c[0]}" class="${mode===c[0]?"on":""}">${c[1]}</button>`).join("");
-  return head() + distChips() + `<div class="chips">${chips}</div><button class="cta" data-add>Add business</button>` + dualSlider() + `<div id="list">${venueRows()}</div>`;
+  return head() + distChips() + `<div class="chips">${chips}</div><button class="cta" data-add>Add business</button>` + tfHtml("bars") + dualSlider() + `<div id="list">${venueRows()}</div>`;
 }
 function actsList(){
   const mode = s.asort==="soonest" ? "soonest" : "rating";
@@ -846,7 +908,7 @@ function ownerCard(k){
   if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>`}</div>`;
   const key = "b:"+k, o = otState(key), f = s.of;
   const reqs = s.reqs.filter(r=>r.bar===k && r.from!=="bar" && r.status==="pending"), sent = s.reqs.filter(r=>r.bar===k && r.from==="bar").slice().reverse();
-  const tabs = [["req","Requests"+(reqs.length ? " ("+reqs.length+")" : "")],["add","Add a show"],["shows","Shows"],["taxis","Taxis"],["edit","Edit profile"]];
+  const tabs = [["req","Requests"+(reqs.length ? " ("+reqs.length+")" : "")],["add","Add a show"],["shows","Shows"],["deals","Deals"],["stats","Your stats"],["tags","Tags"],["taxis","Taxis"],["edit","Edit profile"]];
   let body = "";
   if(o.tab==="req") body = `<p class="muted">Only you can see these. A show goes on the public schedule once you confirm it.</p>${reqRows(reqs,"actName",["req"],["req"])}<h3 style="margin-top:16px">Requests you sent to acts</h3><p class="muted">Acts that have claimed their profile must confirm a show before it goes public. Unclaimed acts are added straight away, so they don’t appear here.</p>${sent.length ? sent.map(r=>`<div class="row"><span><b>${esc(r.actName)}</b> · ${whenText(r)} · ${r.time}<br>${r.title}<br><span class="muted">${{pending:"Waiting for the act to confirm", confirmed:"Confirmed, now public", declined:"Declined by the act", cancelled:"Cancelled"}[r.status]}</span></span></div>`).join("") : `<p class="muted">None sent.</p>`}`;
   else if(o.tab==="add") body = `<p class="muted">${adm ? "" : "Shows you add are marked as posted by the owner. "}A weekly slot replaces automatic listings for that day.</p>${whenFields(f,"own")}${titleField("of-title","of",f.title,"e.g. Quiz night","This becomes the published event title, exactly as you type it. Keep it short and clear.")}
@@ -854,6 +916,9 @@ function ownerCard(k){
   ${f.perfSel==="__new" ? `<label class="fl" for="of-perf">New act’s name</label><input type="text" id="of-perf" data-of="perf" value="${esc(f.perf)}" placeholder="Name of the act" maxlength="60">` : ""}
   ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-own="add" style="margin-top:12px" ${s.tbusy ? "disabled" : ""}>${s.tbusy ? "Saving…" : "Publish to the schedule"}</button>`;
   else if(o.tab==="shows"){ const list = series(e=>e.bar===k); body = `<p class="muted">Every upcoming show at your bar, whatever its source. Cancelling overrides other sources.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}${sr.acts.length ? `<br><span class="muted">With ${esc(actNames(sr.acts))}</span>` : ""}</span>${cxHtml(sr, sr.acts.length ? esc(actNames(sr.acts))+" will be notified." : "")}</div>`).join("") : `<p class="muted">No upcoming shows.</p>`); }
+  else if(o.tab==="deals") body = dealsTab(k);
+  else if(o.tab==="stats") body = insightsHtml("venue", k);
+  else if(o.tab==="tags") body = tagsTab("venue", k);
   else if(o.tab==="taxis"){
     const ks = TAXI_KEYS.filter(x=>taxis[x] && BPOS[x]).map(x=>[x, BPOS[k] ? distM(BPOS[k][1],BPOS[k][0],BPOS[x][1],BPOS[x][0]) : 0]).sort((a,b)=>a[1]-b[1]);
     body = `<p class="muted">Recommend taxi firms you trust to get your customers home. Taxis can’t be rated by the public, so each taxi shows how many bars recommend it, and your bar page lists the ones you recommend.</p>${adm ? `<p class="muted">Only the bar’s verified owner can recommend taxis, so these buttons are off for admins.</p>` : ""}`
@@ -870,7 +935,7 @@ function actOwnerCard(id){
   const key = "a:"+id, o = otState(key), f = s.af;
   const mine = s.reqs.filter(r=>r.act===id && !(r.from==="bar" && r.status==="pending")).slice().reverse(), inc = s.reqs.filter(r=>r.act===id && r.from==="bar" && r.status==="pending");
   const stat = {cancelled:"Cancelled", pending:"Waiting for the bar owner", confirmed:"Confirmed, now public", declined:"Declined by the bar owner", unlisted:"Bar isn’t listed yet, so nobody can confirm it"};
-  const tabs = [["req","Requests"+(inc.length ? " ("+inc.length+")" : "")],["add","Add a show"],["shows","Shows"],["edit","Edit profile"]];
+  const tabs = [["req","Requests"+(inc.length ? " ("+inc.length+")" : "")],["add","Add a show"],["shows","Shows"],["stats","Your stats"],["tags","Tags"],["edit","Edit profile"]];
   let body = "";
   if(o.tab==="req") body = `<p class="muted">Only you can see these. A show goes on the public schedule once you confirm it.</p>${reqRows(inc,"barName",["areq"],["areq"])}<h3 style="margin-top:16px">Your requests</h3>${mine.length ? mine.map(r=>`<div class="row"><span><b>${whenText(r)}</b> · ${r.time}<br>${r.title}<br><span class="muted">${esc(r.barName)} · ${r.auto ? "Published straight away, the bar hasn’t been claimed" : r.from==="bar" ? ({confirmed:"You confirmed this, now public", declined:"You declined this", cancelled:"Cancelled"}[r.status]) : stat[r.status]}</span></span></div>`).join("") : `<p class="muted">No requests sent yet.</p>`}`;
   else if(o.tab==="add") body = `<p class="muted">If the bar has an owner, they must confirm first. If nobody has claimed the bar, it goes public straight away.</p>
@@ -880,6 +945,8 @@ function actOwnerCard(id){
   ${whenFields(f,"aown")}${titleField("af-title","af",f.title,a.act,"This becomes the published event title. Leave it blank to use your profile line shown here.")}
   ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-aown="add" style="margin-top:12px" ${s.tbusy ? "disabled" : ""}>${s.tbusy ? "Sending…" : "Send to the bar"}</button>`;
   else if(o.tab==="shows"){ const list = series(e=>actsOf(e).includes(id)); body = `<p class="muted">Public shows you’re booked on. Cancelling removes it for you and the bar, and tells the bar.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}<br><span class="muted">${bars[sr.bar].name}</span></span>${cxHtml(sr, bars[sr.bar].name+" will be notified.")}</div>`).join("") : `<p class="muted">No public shows yet.</p>`); }
+  else if(o.tab==="stats") body = insightsHtml("act", id);
+  else if(o.tab==="tags") body = tagsTab("act", id);
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"act",id); body = editForm(key,"act"); }
   return badge + toolsShell(key, "actowner", adm ? "Act tools (admin)" : "Act tools", inc.length || "", tabs, (adm ? ADMNOTE : "") + body, 'data-aown="leave"');
 }
@@ -1107,37 +1174,39 @@ function barView(k){
   const book = b.book ? `<a href="${b.book}">Book a table on WhatsApp</a>` : "";
   return `<button class="back" data-back>← Back</button>${bannerTop(b.banner, b.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews" : "no reviews yet"}</span></p></div></div>
-  ${profileActions("venue", k, b.name)}
+  ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${ciCard(k)}
   ${ownerCard(k)}
+  ${dealsCard(k)}
   ${bioCard(b)}
   ${linksCard(b.links)}
   ${recTaxisCard(k)}
   ${nearTaxiCard(k)}
   <div class="seg"><button data-ptab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-ptab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) + book : profileRatings(k)}
-  <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>${disputeHtml("venue", k)}`;
+  <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>${reportHtml("venue", k, b.name)}${disputeHtml("venue", k)}`;
 }
 function actView(id){
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
   return `<button class="back" data-back>← Back</button>${bannerTop(a.banner, a.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+" reviews" : "no reviews yet"}</span></p></div></div>
-  ${profileActions("act", id, a.name)}
+  ${profileActions("act", id, a.name)}${tagsRow("act", id)}
   ${actOwnerCard(id)}
   ${actBio(a)}
   ${linksCard(a.links)}
   ${b ? `<div class="card"><h3>Plays at</h3><button class="card${bgCls(b.banner)}" data-bar="${a.bar}" style="${bgCss(b.banner).slice(1)}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>` : ""}
   <div class="seg"><button data-atab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-atab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
-  ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + foldCard("a:"+a.id+":sched", "Schedule", true, `${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}`)}${disputeHtml("act", id)}`;
+  ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + foldCard("a:"+a.id+":sched", "Schedule", true, `${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}`)}${reportHtml("act", id, a.name)}${disputeHtml("act", id)}`;
 }
 function taxiOwnerCard(k){
   const adm = isAdm() && s.town[k]!=="verified", st = adm ? "verified" : s.town[k];
   const badge = adm && claimedByOther("t",k) ? verifiedBadge("This taxi profile is claimed and verified by its owner") : "";
   if(st!=="verified" && claimedByOther("t",k)) return verifiedBadge("This taxi profile is claimed and verified by its owner");
   if(st!=="verified") return `<div class="card"><h3>Run this taxi firm?</h3><p class="muted">Verified owners can keep the phone number, opening hours, pictures and links up to date here.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-town="claim">${s.acct ? "Claim this taxi profile" : "Sign in to claim this taxi profile"}</button>`}</div>`;
-  const key = "t:"+k; otState(key).tab = "edit";
-  if(!s.ed || s.ed.key!==key) startEdit(key,"taxi",k);
-  return badge + toolsShell(key, "taxiowner", adm ? "Owner tools (admin)" : "Owner tools", "", [["edit","Edit profile"]], (adm ? `<p class="muted">You’re using these tools as an admin.</p>` : "") + editForm(key,"taxi"));
+  const key = "t:"+k, o = otState(key); if(o.tab!=="stats") o.tab = "edit";
+  let body;
+  if(o.tab==="stats") body = insightsHtml("taxi", k); else { if(!s.ed || s.ed.key!==key) startEdit(key,"taxi",k); body = editForm(key,"taxi"); }
+  return badge + toolsShell(key, "taxiowner", adm ? "Owner tools (admin)" : "Owner tools", "", [["edit","Edit profile"],["stats","Your stats"]], (adm ? `<p class="muted">You’re using these tools as an admin.</p>` : "") + body);
 }
 function taxiRecCard(k){
   const by = (TREC[k] || []).filter(v=>bars[v]), mine = Object.keys(s.owner || {}).filter(v=>s.owner[v]==="verified" && bars[v]);
@@ -1158,7 +1227,7 @@ function taxiView(k){
   <div class="card"><h3>Opening hours</h3>${x.hours ? x.hours.map(l=>`<p>${l}</p>`).join("") : `<p class="muted">Not published. Phone to check they’re working.</p>`}${x.hoursNote ? `<p class="muted">${x.hoursNote}</p>` : ""}</div>
   ${linksCard(x.links)}
   ${near.length ? `<div class="card"><h3>Bars within a short walk</h3>${near.map(([b,m])=>`<button class="lnk" data-bar="${b}" style="display:block">${bars[b].name}<span class="muted" style="font-weight:400"> · ${mTxt(m)}, ${walkTxt(m)}</span></button>`).join("")}</div>` : ""}
-  <p class="muted">${x.level}. Source: ${x.source}. Position is approximate. Not for navigation.</p>${disputeHtml("taxi", k)}`;
+  <p class="muted">${x.level}. Source: ${x.source}. Position is approximate. Not for navigation.</p>${reportHtml("taxi", k, x.name)}${disputeHtml("taxi", k)}`;
 }
 Object.assign(NOTES, {claimTaxi: ["Claiming a taxi profile", "Your claim is saved and waiting for verification. An admin will check it with the phone number or email on your firm’s own website before the owner tools are unlocked."]});
 app.addEventListener("click", e=>{
@@ -1245,7 +1314,7 @@ function showView(key){
     <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Post comment</button>` : sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}</div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
   return `${back}${banner}<p class="tag" style="margin-top:12px">${st}</p><h1 style="font-size:26px">${e.title}</h1>
   <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${planShowBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
-  <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}`;
+  <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}${e.id ? reportHtml("show", e.id, e.title) : ""}`;
 }
 // Saves the show's description and picture; reloads the schedule so every list shows the change
 async function saveShow(ev, desc, pic){
@@ -1409,6 +1478,7 @@ function acctView(){
   ${vnotesHtml()}${ntHtml("acct:"+a.id)}<div class="card"><h3>Businesses you own</h3>${bs.length ? bs.map(k=>`<button class="card" data-bar="${k}"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}</span></button>`).join("") : `<p class="muted">None yet. Open a bar and choose “Claim this business”.</p>`}</div>
   <div class="card"><h3>Act profiles you run</h3>${as.length ? as.map(id=>`<button class="card" data-act="${id}"><b>${acts.find(x=>x.id===id).name}</b></button>`).join("") : `<p class="muted">None yet. Open an act and choose “Claim this act profile”.</p>`}</div>
   ${plansCard()}
+  ${joinedCard()}
   ${myCalCard()}
   ${favsCard()}
   ${followingCard()}
@@ -1434,7 +1504,7 @@ function afterSignIn(){
   if(!p) return false;
   s.stack = []; s.tab = p.tab || s.tab;
   if(p.view==="plan"){ s.plan = readDraft() || newPlan(null); s.pq = ""; s.planMsg = null; }
-  const ok = !p.view || p.view==="plan" || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="taxi" ? !!taxis[p.id] : p.view==="show" || p.view==="add" || p.view==="addact");
+  const ok = !p.view || p.view==="plan" || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="taxi" ? !!taxis[p.id] : p.view==="show" || p.view==="add" || p.view==="addact" || p.view==="splan" || p.view==="search");
   s.view = ok ? p.view : null; s.id = ok ? p.id : null;
   NOTES.ownerSaved = ["Signed in", `You’re signed in as ${esc(s.acct.name)}.`]; s.note = "ownerSaved";
   return true;
@@ -1447,7 +1517,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), syncPush()]).then(()=>render(true));
+    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), syncPush()]).then(()=>render(true));
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -1567,9 +1637,10 @@ app.addEventListener("click", e=>{
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:16px;flex-wrap:wrap"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a></p></footer>`;
 function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + noteHtml() + ccHtml();
+  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="food" ? foodView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
+  if(!keep && typeof logViewOnce==="function") logViewOnce();
 }
 /* ===== Add business: pick a public place from OpenStreetMap ===== */
 // Search uses Photon (OpenStreetMap data). The add-venue edge function looks the place
@@ -1782,7 +1853,7 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,created_at").eq("read", false).in("kind", ["show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
   for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
   // A claim removed after a dispute: re-read the profile so it shows as unclaimed
@@ -1790,7 +1861,7 @@ async function loadVNotes(){
   if(s.vnotes.some(n=>(n.kind==="new_show" || n.kind==="show_reminder") && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
@@ -1814,6 +1885,7 @@ app.addEventListener("click", async e=>{
       s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = view; s.id = id; render(false); return;
     }
   }
+  if(b.dataset.vn==="plan" && n.plan_id){ openMyPlan(n.plan_id); return; }
   if(b.dataset.vn==="open" && bars[n.venue_id]){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = n.venue_id; render(false); return; }
   if(b.dataset.vn==="own" && n.venue_id && bars[n.venue_id]){
     s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = n.venue_id; render(false);
@@ -1844,15 +1916,16 @@ async function loadAdminQueue(){
   s.adm.dstate = "loading";
   const dr = await sb.rpc("admin_pending_disputes");
   if(dr.error){ s.adm.dstate = "error"; s.adm.disputes = null; } else { s.adm.dstate = "ready"; s.adm.disputes = dr.data || []; }
+  await loadAdminReports();
   if(s.tab==="admin" && !s.view) render(true);
 }
 const catLabel = c => { const [k, v] = String(c || "").split("="); return kindName(v) + (k==="pin" ? " · dropped pin" : k ? " · OpenStreetMap" : ""); };
 const osmLink = r => r.osm_ref ? `https://www.openstreetmap.org/${({N:"node",W:"way",R:"relation"})[r.osm_ref[0]]}/${r.osm_ref.slice(1)}` : `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=19/${r.lat}/${r.lng}`;
 function adminView(){
   const a = s.adm, n = a.list ? a.list.length : 0, cl = a.claims || [], nv = cl.filter(c=>c.kind==="venue").length, nt = cl.filter(c=>c.kind==="taxi").length, na = cl.length - nv - nt;
-  const tabs = `<div class="seg" role="group" aria-label="Admin sections"><button data-adm-tab="pending" class="${a.sub==="pending"?"on":""}" aria-pressed="${a.sub==="pending"}">Pending businesses${n ? " (" + n + ")" : ""}</button><button data-adm-tab="claims" class="${a.sub==="claims"?"on":""}" aria-pressed="${a.sub==="claims"}">Verifications${cl.length ? " (" + cl.length + ")" : ""}</button><button data-adm-tab="acts" class="${a.sub==="acts"?"on":""}" aria-pressed="${a.sub==="acts"}">New acts${a.nacts && a.nacts.length ? " (" + a.nacts.length + ")" : ""}</button><button data-adm-tab="disputes" class="${a.sub==="disputes"?"on":""}" aria-pressed="${a.sub==="disputes"}">Disputes${a.disputes && a.disputes.length ? " (" + a.disputes.length + ")" : ""}</button></div>`;
+  const tabs = `<div class="seg" role="group" aria-label="Admin sections"><button data-adm-tab="pending" class="${a.sub==="pending"?"on":""}" aria-pressed="${a.sub==="pending"}">Pending businesses${n ? " (" + n + ")" : ""}</button><button data-adm-tab="claims" class="${a.sub==="claims"?"on":""}" aria-pressed="${a.sub==="claims"}">Verifications${cl.length ? " (" + cl.length + ")" : ""}</button><button data-adm-tab="acts" class="${a.sub==="acts"?"on":""}" aria-pressed="${a.sub==="acts"}">New acts${a.nacts && a.nacts.length ? " (" + a.nacts.length + ")" : ""}</button><button data-adm-tab="disputes" class="${a.sub==="disputes"?"on":""}" aria-pressed="${a.sub==="disputes"}">Disputes${a.disputes && a.disputes.length ? " (" + a.disputes.length + ")" : ""}</button><button data-adm-tab="reports" class="${a.sub==="reports"?"on":""}" aria-pressed="${a.sub==="reports"}">Reports${a.reports && a.reports.length ? " (" + a.reports.length + ")" : ""}</button></div>`;
   const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}${a.msg.act && acts.some(x=>x.id===a.msg.act) ? `<button data-act="${a.msg.act}">Open ${acts.find(x=>x.id===a.msg.act).name}</button>` : ""}</div>` : "";
-  return head() + `<h2>Admin</h2>` + tabs + msg + (a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + msg + (a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : adminBizHtml());
 }
 function adminBizHtml(){
   const a = s.adm, n = a.list ? a.list.length : 0;
@@ -2058,6 +2131,8 @@ function shareData(kind, id){
     return [plain(a.name), `${plain(a.name)}: ${plain(a.act)}`, siteUrl("act=" + encodeURIComponent(id))]; }
   if(kind==="taxi"){ const x = taxis[id]; if(!x) return null;
     return [plain(x.name), `${plain(x.name)}, taxi in ${plain(x.area)}${x.phone ? `. Phone ${x.phone}` : ""}`, siteUrl("taxi=" + encodeURIComponent(id))]; }
+  if(kind==="food"){ const x = foods[id]; if(!x) return null;
+    return [plain(x.name), `${plain(x.name)}, late-night food in ${plain(x.area)}${x.phone ? `. Phone ${x.phone}` : ""}`, siteUrl("food=" + encodeURIComponent(id))]; }
   return null;
 }
 app.addEventListener("click", e=>{
@@ -2253,6 +2328,7 @@ function tonightView(){
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, night);
   let list = events.filter(e=>e.date===d && here.has(e.bar));
   if(T.fav) list = list.filter(isFavShow);
+  const unfiltered = list.length; list = list.filter(showOk);
   const key = e => startOf(e) || Infinity, km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 999;
   list.sort((x,y)=>(key(x) - key(y)) || (km(x) - km(y)));
   const seg = `<div class="card"><h3>${isTonight ? "Tonight, " : d===addDays(night, 1) ? "Tomorrow, " : ""}${fmtLong(d)}</h3><label class="muted" for="tn-date">Choose a date</label><div class="chips"><button data-tnstep="-1" aria-label="Previous day" ${isTonight ? "disabled" : ""}>‹</button><input type="date" id="tn-date" data-tndate value="${d}" min="${night}" max="${last}" style="flex:1;min-width:0"><button data-tnstep="1" aria-label="Next day" ${d>=last ? "disabled" : ""}>›</button></div><div class="chips">${isTonight ? "" : `<button data-tnstep="0">Back to tonight</button>`}<button class="cta" data-plannight="${d}">🗓 Plan this night</button></div></div>`;
@@ -2262,10 +2338,11 @@ function tonightView(){
   const shows = list.length ? `<p class="muted">${list.length} ${list.length===1 ? "show" : "shows"} ${where}, ${fmtLong(d)}. Soonest first, then nearest to the blue “You” marker on the map.</p>` + list.map(tonightCard).join("") : `<div class="card"><p class="muted">${empty}</p></div>`;
   let open = "";
   if(isTonight && !T.fav){
-    const ks = vis().filter(k=>BPOS[k] && openState(k, nowIso(), nowMin())==="open").sort((a,b)=>kmTo(a)-kmTo(b));
+    const ks = vis().filter(k=>BPOS[k] && openState(k, nowIso(), nowMin())==="open" && barOk(k)).sort((a,b)=>kmTo(a)-kmTo(b));
     open = foldCard("tn:open", `Bars open now (${ks.length})`, false, ks.length ? `<p class="muted">Nearest first. Only bars that publish their hours are included.</p>` + ks.slice(0, 30).map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area} · ${kmTxt(k)} away</span></span></button>`).join("") : `<p class="muted">No bars ${where} with published hours are open right now.</p>`);
   }
-  return head() + distChips() + seg + favChip + shows + open + `<div class="card"><h3>Getting home</h3><p class="muted">Plan your way home before you go out. Never drink and drive.</p><button data-gh="open">🏠 Get home safe</button></div>`;
+  const fnote = s.tf.size && unfiltered>list.length ? `<p class="muted">${unfiltered - list.length} more ${unfiltered - list.length===1 ? "show doesn’t" : "shows don’t"} match your filters.</p>` : "";
+  return head() + distChips() + seg + favChip + tfHtml("tn") + shows + fnote + tnDealsHtml(d) + open + `<div class="card"><h3>Getting home</h3><p class="muted">Plan your way home before you go out. Never drink and drive.</p><button data-gh="open">🏠 Get home safe</button></div>`;
 }
 app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "tndate" in t.dataset && t.value){ s.tn.date = t.value>nightOf() ? t.value : null; render(true); } });
 app.addEventListener("click", e=>{
@@ -2293,6 +2370,7 @@ function ghHtml(){
     ${g.pos ? "" : `<button data-gh="locate" ${g.busy==="locate" ? "disabled" : ""}>${g.busy==="locate" ? "Finding you…" : "Use where I am now"}</button>`}
     ${taxisHtml}
     ${recs && recs.length ? `<p class="muted">${bars[s.id].name} also recommends ${recs.map(x=>`<button class="lnk" data-taxi="${x}">${taxis[x].name}</button>`).join(", ")}.</p>` : ""}
+    ${pos ? (()=>{ const fl = foodNear(pos.lat, pos.lng, nowIso(), nowMin(), 15000); return fl.length ? `<h3 style="margin-top:16px">Food open late nearby</h3>` + fl.map(x=>foodRow(x.k, x.m, x.st)).join("") : ""; })() : ""}
     <h3 style="margin-top:16px">Bolt</h3><p class="muted">Bolt works in Nicosia, Limassol, Larnaca and Paphos, with fewer cars outside the towns. It opens the Bolt app if you have it, or the app store if you don’t.</p>
     <div class="chips"><button data-gh="bolt" class="cta">Open Bolt</button><a class="callbtn" href="${BOLT.store()}" target="_blank" rel="noopener">${BOLT.storeName()}</a></div>
     <h3 style="margin-top:16px">Tell a friend where you are</h3><p class="muted">Sends a map link of where you are right now, using your phone’s share menu (WhatsApp, Messages…). We don’t keep it.</p>
@@ -2338,7 +2416,7 @@ const BOLT = {
   }
 };
 // Leaving the panel for a taxi or bar page closes it
-app.addEventListener("click", e=>{ if(s.gh && e.target.closest(".modal [data-taxi], .modal [data-bar]")) s.gh = null; }, true);
+app.addEventListener("click", e=>{ if(s.gh && e.target.closest(".modal [data-taxi], .modal [data-bar], .modal [data-food]")) s.gh = null; }, true);
 
 /* ===== Night planner: pick a date, add stops (shows or bars) with arrival times, choose a taxi home, save to your account ===== */
 // A plan is {id, name, date, stops:[{bar, ev, time:"HH:MM"}], taxi}. Saved plans are private (table night_plans, migration 024).
@@ -2391,8 +2469,8 @@ function stopHtml(p, st, i){
 function planFrom(p){ const l = p.stops[p.stops.length-1]; return (l && barPos(l.bar)) || s.user; }
 function planSuggest(p){
   const from = planFrom(p), km = k => BPOS[k] ? distM(from.lat, from.lng, BPOS[k][1], BPOS[k][0]) : 1e9, have = new Set(p.stops.map(x=>x.ev).filter(Boolean));
-  const shows = events.filter(e=>e.date===p.date && !have.has(e.id)).sort((a,b)=>km(a.bar)-km(b.bar)).slice(0, 12);
-  const favs = [...s.favs].filter(f=>f.startsWith("venue:")).map(f=>f.slice(6)).filter(k=>bars[k] && !p.stops.some(x=>x.bar===k)).sort((a,b)=>km(a)-km(b)).slice(0, 8);
+  const shows = events.filter(e=>e.date===p.date && !have.has(e.id) && showOk(e)).sort((a,b)=>km(a.bar)-km(b.bar)).slice(0, 12);
+  const favs = [...s.favs].filter(f=>f.startsWith("venue:")).map(f=>f.slice(6)).filter(k=>bars[k] && !p.stops.some(x=>x.bar===k) && barOk(k)).sort((a,b)=>km(a)-km(b)).slice(0, 8);
   return {shows, favs, km};
 }
 function planSearchHtml(){
@@ -2423,11 +2501,13 @@ function planView(){
   const add = p.stops.length>=PLAN_MAX ? `<div class="card"><p class="muted">That’s the most stops a plan can have (${PLAN_MAX}).</p></div>` : `<div class="card"><h3>Add a stop</h3>
     ${foldCard("pl:shows", `Shows on ${fmt(p.date)} (${sg.shows.length})`, true, sg.shows.length ? `<p class="muted">Nearest to ${p.stops.length ? "your last stop" : "the blue “You” marker on the map"} first.</p>` + sg.shows.map(e=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${e.title}</b><br><span class="muted">${bars[e.bar].name} · ${e.time}${BPOS[e.bar] ? " · " + mTxt(sg.km(e.bar)) : ""}</span></span><button data-padd="${e.bar}" data-pev="${e.id}" style="flex:none">＋ Add</button></div>`).join("") : `<p class="muted">No shows published for this date yet. You can still add bars.</p>`)}
     ${sg.favs.length ? foldCard("pl:favs", "Your favourite bars", false, sg.favs.map(k=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>♥ ${bars[k].name}</b><br><span class="muted">${bars[k].area}${BPOS[k] ? " · " + mTxt(sg.km(k)) : ""}</span></span><button data-padd="${k}" style="flex:none">＋ Add</button></div>`).join("")) : ""}
-    <label class="muted" for="pl-q">Find a bar</label><input id="pl-q" data-pq type="search" placeholder="Bar name or area" value="${esc(s.pq || "")}" autocomplete="off"><div id="pl-res">${planSearchHtml()}</div></div>`;
-  const home = `<h2 style="font-size:20px;margin-top:8px">Getting home</h2><div class="card">${planTaxiHtml(p)}<p class="muted">Never drink and drive. On the night, “Get home” at the top of every page finds taxis open near you.</p></div>`;
+    ${tfHtml("plan")}<label class="muted" for="pl-q">Find a bar</label><input id="pl-q" data-pq type="search" placeholder="Bar name or area" value="${esc(s.pq || "")}" autocomplete="off"><div id="pl-res">${planSearchHtml()}</div></div>`;
+  const lastSt = p.stops[p.stops.length-1], lp = lastSt && barPos(lastSt.bar), lm2 = lastSt ? minsOf(lastSt.time) + 120 : 0;
+  const pfood = lp ? foodNear(lp.lat, lp.lng, lm2>=1440 ? addDays(p.date, 1) : p.date, lm2 % 1440, 10000) : [];
+  const home = `<h2 style="font-size:20px;margin-top:8px">Getting home</h2>${pfood.length ? `<div class="card"><h3>Food on the way home</h3><p class="muted">Late-night food near ${bars[lastSt.bar].name}, checked for about 2 hours after you arrive there.</p>${pfood.map(x=>foodRow(x.k, x.m, x.st)).join("")}</div>` : ""}<div class="card">${planTaxiHtml(p)}<p class="muted">Never drink and drive. On the night, “Get home” at the top of every page finds taxis open near you.</p></div>`;
   const acts = `<div class="card"><div class="chips"><button class="cta" data-plan="save">${s.acct ? (p.id ? "Save changes" : "Save plan") : "Sign in to save"}</button>${p.stops.length ? `<button data-plan="share">↗ Share plan</button>` : ""}${s.acct && notGoing.length ? `<button data-plan="going">＋ Going to ${notGoing.length===1 ? "this show" : `all ${notGoing.length} shows`}</button>` : ""}${p.id ? `<button data-plan="new">＋ New plan</button><button data-plan="del">Delete plan</button>` : p.stops.length ? `<button data-plan="new">Start again</button>` : ""}</div>
     ${p.dirty && p.id ? `<p class="muted">You have changes that aren’t saved yet.</p>` : !p.id && p.stops.length && s.acct ? `<p class="muted">This plan isn’t saved yet.</p>` : ""}${s.acct && notGoing.length ? `<p class="muted">“Going” reminds you an hour before each show.</p>` : ""}</div>`;
-  return head + top + stops + add + home + acts;
+  return head + top + stops + add + home + acts + planFriendsHtml(p);
 }
 // Changes inside the planner
 app.addEventListener("input", e=>{
@@ -2516,6 +2596,360 @@ app.addEventListener("click", e=>{
   }
 });
 const planShowBtn = e => evPast(e) ? "" : `<button data-planshow="${e.id}">🗓 Add to a plan</button>`;
+
+/* ===== Owner stats ("Your stats" in owner tools): views, followers, favourites, going and plans (my_insights, migration 025) ===== */
+// Views are counted once per profile per browser session, without saying who looked. Owners and admins looking at their own profile aren't counted.
+s.ins = {};
+function logViewOnce(){
+  if(!sb || !s.view) return;
+  const kind = s.view==="bar" ? "venue" : s.view==="act" ? "act" : s.view==="taxi" ? "taxi" : s.view==="food" ? "food" : null; if(!kind || kind==="food") return;
+  const id = s.id, k = "cn-v:" + kind + ":" + id;
+  if(isAdm() || (kind==="venue" && s.owner[id]==="verified") || (kind==="act" && s.aown[id]==="verified") || (kind==="taxi" && s.town[id]==="verified")) return;
+  try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); }catch(err){}
+  sb.rpc("log_view", {p_kind:kind, p_target:id}).then(()=>{}, ()=>{});
+}
+async function loadInsights(kind, id){
+  const key = kind + ":" + id; s.ins[key] = {state:"loading"};
+  const {data, error} = await sb.rpc("my_insights", {p_kind:kind, p_target:id});
+  s.ins[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()};
+  render(true);
+}
+const nTxt = (n, one, many) => `${n} ${n===1 ? one : many}`;
+function viewsChart(daily){
+  const max = Math.max(1, ...daily.map(x=>x.n)), H = 72;
+  const lbl = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric"});
+  const cols = daily.map(x=>{ const h = x.n ? Math.max(3, Math.round(x.n / max * H)) : 0;
+    return `<span class="ibar" data-tip="${lbl(x.day)}: ${nTxt(x.n, "view", "views")}" style="height:${H}px"><span style="height:${h}px"></span></span>`; }).join("");
+  const table = `<table class="itable"><caption class="sr-only">Profile views per day, last 14 days</caption><thead><tr><th scope="col">Day</th><th scope="col">Views</th></tr></thead><tbody>${daily.map(x=>`<tr><td>${lbl(x.day)}</td><td>${x.n}</td></tr>`).join("")}</tbody></table>`;
+  return `<div class="ichart" aria-hidden="true"><div class="icols">${cols}</div><div class="iaxis"><span>${lbl(daily[0].day)}</span><span>Today</span></div><p class="iy">Busiest day: ${max} ${max===1 ? "view" : "views"}</p></div>
+    <details class="ifold"><summary>Show views as a table</summary>${table}</details>`;
+}
+function insightsHtml(kind, id){
+  const key = kind + ":" + id, x = s.ins[key];
+  if(!x || (x.state==="ready" && Date.now() - x.at > 120000)){ if(!x || x.state!=="loading") loadInsights(kind, id); return `<p class="muted" role="status">Loading your stats…</p>`; }
+  if(x.state==="loading") return `<p class="muted" role="status">Loading your stats…</p>`;
+  if(x.state==="error") return `<p class="muted">Your stats couldn’t be loaded.</p><button data-ins="reload">Try again</button>`;
+  const d = x.d, diff = d.views_7 - d.views_prev;
+  const trend = d.views_prev || d.views_7 ? (diff>0 ? `↑ ${diff} more than the week before` : diff<0 ? `↓ ${-diff} fewer than the week before` : "Same as the week before") : "";
+  const tile = (big, label, sub) => `<div class="itile"><b>${big}</b><span>${label}</span>${sub ? `<span class="muted">${sub}</span>` : ""}</div>`;
+  let tiles = tile(d.views_7, "profile views, last 7 days", trend) + tile(d.views_30, "views, last 30 days", "");
+  if(kind!=="taxi") tiles += tile(d.followers, d.followers===1 ? "follower" : "followers", d.followers_7 ? `+${d.followers_7} this week` : "") + tile(d.favourites, "saved you as a favourite", "");
+  if(kind==="venue") tiles += tile(d.plans, d.plans===1 ? "upcoming night plan includes you" : "upcoming night plans include you", "");
+  if(kind==="taxi") tiles += tile(d.plans, d.plans===1 ? "upcoming night plan gets home with you" : "upcoming night plans get home with you", "") + tile(d.recommended, d.recommended===1 ? "bar recommends you" : "bars recommend you", "");
+  const shows = kind==="taxi" ? "" : `<h3 style="margin-top:14px">Your next shows</h3>${d.shows && d.shows.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + d.shows.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : `<p class="muted">No shows in the next 30 days. Add one and people can mark themselves as going.</p>`}`;
+  return `<p class="muted">Only you can see these numbers. They never say who looked, followed or is going.</p><div class="itiles">${tiles}</div>
+    <h3 style="margin-top:14px">Profile views, last 14 days</h3>${viewsChart(d.daily || [])}${shows}<p class="muted" style="margin-top:10px">Each visitor counts once per visit to the app. Your own visits aren’t counted.</p>`;
+}
+app.addEventListener("click", e=>{ if(e.target.closest("[data-ins]")){ const kind = s.view==="bar" ? "venue" : s.view==="taxi" ? "taxi" : "act"; delete s.ins[kind + ":" + s.id]; render(true); } });
+
+/* ===== Tags: what a bar offers and what an act plays. Owners tick them; everyone can filter by them ===== */
+const TAG_V = {live_music:"🎸 Live music", dj:"🎧 DJ", karaoke:"🎤 Karaoke", quiz:"❓ Quiz night", sports:"⚽ Sports on TV", comedy:"😂 Comedy", dancing:"💃 Dancing",
+  sea_view:"🌊 Sea view", outdoor:"🌿 Outdoor seating", happy_hour:"🍹 Happy hour", cocktails:"🍸 Cocktails", craft_beer:"🍺 Craft beer", food:"🍽 Serves food", pool_darts:"🎱 Pool or darts", lgbtq:"🏳️‍🌈 LGBTQ+ friendly", wheelchair:"♿ Wheelchair access"};
+const TAG_A = {rock:"Rock", pop:"Pop", party_covers:"Party covers", acoustic:"Acoustic", jazz_blues:"Jazz and blues", soul_funk:"Soul and funk", country:"Country", greek:"Greek music", latin:"Latin", electronic:"Electronic", tribute:"Tribute act", dj:"DJ", karaoke_host:"Karaoke host", quiz_host:"Quiz host", comedy:"Comedy"};
+// Filter groups: within a group any ticked tag matches; across groups all must match
+const TF_WHAT = ["live_music","dj","karaoke","quiz","sports","comedy","dancing"], TF_PLACE = ["sea_view","outdoor","happy_hour","cocktails","craft_beer","food","pool_darts","lgbtq","wheelchair"];
+const TF_STYLE = ["rock","pop","party_covers","acoustic","jazz_blues","soul_funk","country","greek","latin","electronic","tribute"];
+// Show titles are read too, so filters work before anyone has ticked tags
+const TAG_RX = {live_music:/\blive\b|\bband\b|acoustic|unplugged|\bduo\b|\btrio\b|singer|guitar|gig\b/i, dj:/\bdj\b|\bdjs\b/i, karaoke:/karaoke/i, quiz:/\bquiz/i,
+  sports:/football|premier league|champions league|\bmatch\b|rugby|\bf1\b|grand prix|\bufc\b|boxing|\bsports?\b|six nations/i, comedy:/comedy|stand[- ]?up/i, dancing:/danc|salsa|bachata|kizomba|\bparty\b|disco/i,
+  rock:/\brock\b|metal|punk|grunge/i, pop:/\bpop\b|chart/i, party_covers:/cover|party/i, acoustic:/acoustic|unplugged/i, jazz_blues:/jazz|blues|swing/i, soul_funk:/soul|funk|motown|r&amp;b|r&b/i, country:/country|bluegrass/i,
+  greek:/greek|rebetiko|bouzouki|laiko|ελλην/i, latin:/latin|salsa|bachata|reggaeton/i, electronic:/house|techno|trance|electronic|edm|drum (and|&amp;) bass/i, tribute:/tribute/i, happy_hour:/happy hour/i};
+const ACT_HAS = {live_music:TF_STYLE, dj:["dj","electronic"], karaoke:["karaoke_host"], quiz:["quiz_host"], comedy:["comedy"]};
+const actTags = e => actsOf(e).flatMap(id=>{ const a = acts.find(x=>x.id===id); return a && a.tags ? a.tags : []; });
+function showMatches(e, t){
+  const b = bars[e.bar] || {}, at = actTags(e);
+  if(TF_PLACE.includes(t)) return (b.tags || []).includes(t) || (t==="happy_hour" && TAG_RX.happy_hour.test(e.title));
+  if(TF_STYLE.includes(t)) return at.includes(t) || TAG_RX[t].test(e.title);
+  return (ACT_HAS[t] || []).some(x=>at.includes(x)) || (TAG_RX[t] && TAG_RX[t].test(e.title)) || (!at.length && !TF_WHAT.some(w=>TAG_RX[w].test(e.title)) && (b.tags || []).includes(t));
+}
+s.tf = new Set();
+const tfGroups = () => [TF_WHAT, TF_STYLE, TF_PLACE].map(g=>g.filter(t=>s.tf.has(t))).filter(g=>g.length);
+const showOk = e => tfGroups().every(g=>g.some(t=>showMatches(e, t)));
+// A bar matches by its own tags, or by an upcoming show that matches
+function barOk(k){
+  const gs = tfGroups(); if(!gs.length) return true;
+  const tags = bars[k].tags || [], up = events.filter(e=>e.bar===k && e.date>=TODAY);
+  return gs.every(g=>g.some(t=>(TF_STYLE.includes(t) ? false : tags.includes(t)) || up.some(e=>showMatches(e, t))));
+}
+function tfHtml(where){
+  const n = s.tf.size, chip = (t, l) => `<button data-tf="${t}" class="${s.tf.has(t) ? "on" : ""}" aria-pressed="${s.tf.has(t)}">${l}</button>`;
+  const style = s.tf.has("live_music") || TF_STYLE.some(t=>s.tf.has(t));
+  return foldCard("tf:" + where, `What kind of night?${n ? ` (${n} chosen)` : ""}`, n>0, `<div class="chips" role="group" aria-label="What’s on">${TF_WHAT.map(t=>chip(t, TAG_V[t])).join("")}</div>
+    ${style ? `<p class="muted" style="margin:6px 0 0">Music style</p><div class="chips" role="group" aria-label="Music style">${TF_STYLE.map(t=>chip(t, TAG_A[t])).join("")}</div>` : ""}
+    <p class="muted" style="margin:6px 0 0">The place</p><div class="chips" role="group" aria-label="The place">${TF_PLACE.map(t=>chip(t, TAG_V[t])).join("")}</div>
+    <p class="muted" style="margin:6px 0 0">Bars tick these on their profile, and we also read show titles. Pick several in a row to see any of them.</p>${n ? `<div class="chips"><button data-tf="__clear">Clear all</button></div>` : ""}`);
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-tf]"); if(!b) return; const t = b.dataset.tf;
+  if(t==="__clear") s.tf.clear(); else if(s.tf.has(t)){ s.tf.delete(t); if(t==="live_music") TF_STYLE.forEach(x=>s.tf.delete(x)); } else s.tf.add(t);
+  s.limit = 40; render(true); });
+const tagsRow = (kind, id) => { const x = kind==="venue" ? bars[id] : acts.find(a=>a.id===id), L = kind==="venue" ? TAG_V : TAG_A; const t = (x && x.tags || []).filter(z=>L[z]);
+  return t.length ? `<ul class="tagrow" aria-label="${kind==="venue" ? "What this bar offers" : "Music and style"}">${t.map(z=>`<li>${L[z]}</li>`).join("")}</ul>` : ""; };
+// Owner tools tab
+s.tg = null; // {key, sel:Set, busy, err}
+function tagsTab(kind, id){
+  const key = kind + ":" + id, x = kind==="venue" ? bars[id] : acts.find(a=>a.id===id), L = kind==="venue" ? TAG_V : TAG_A;
+  if(!s.tg || s.tg.key!==key) s.tg = {key, sel:new Set(x.tags || []), busy:false, err:""};
+  const g = s.tg, same = [...g.sel].sort().join()===[...(x.tags || [])].sort().join();
+  return `<p class="muted">${kind==="venue" ? "Tick what your bar offers. People filter the Shows and Bars tabs and the night planner by these." : "Tick your music and style. People looking for, say, live rock or a quiz will find your shows."}</p>
+    <div class="chips" role="group" aria-label="Tags">${Object.keys(L).map(t=>`<button data-tg="${t}" class="${g.sel.has(t) ? "on" : ""}" aria-pressed="${g.sel.has(t)}">${g.sel.has(t) ? "✓ " : ""}${L[t]}</button>`).join("")}</div>
+    ${g.err ? `<p role="alert" style="color:var(--accent)">${g.err}</p>` : ""}<div class="chips" style="margin-top:8px"><button class="cta" data-tg="__save" ${g.busy || same ? "disabled" : ""}>${g.busy ? "Saving…" : same ? "Saved" : "Save tags"}</button></div>`;
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-tg]"); if(!b || !s.tg) return; const t = b.dataset.tg, g = s.tg;
+  if(t!=="__save"){ g.sel.has(t) ? g.sel.delete(t) : g.sel.add(t); g.err = ""; render(true); return; }
+  const [kind, id] = [g.key.slice(0, g.key.indexOf(":")), g.key.slice(g.key.indexOf(":") + 1)];
+  g.busy = true; render(true);
+  const {data, error} = await sb.rpc("set_tags", {p_kind:kind, p_target:id, p_tags:[...g.sel]});
+  g.busy = false;
+  if(error){ g.err = toolErr(error); render(true); return; }
+  if(kind==="venue") bars[id].tags = data || []; else { const a = acts.find(x=>x.id===id); if(a) a.tags = data || []; }
+  g.sel = new Set(data || []); toolNote("Tags saved", "Your tags are live. People can now find you with the “What kind of night?” filters."); render(true);
+});
+
+/* ===== Report a problem: a discreet link on every listing; admins see reports in Admin ===== */
+const RP_REASONS = {wrong_hours:"The opening hours are wrong", closed:"It has closed down", wrong_info:"The name, phone number or a link is wrong", wrong_location:"It’s in the wrong place on the map",
+  show_cancelled:"This show isn’t happening", offensive:"Something offensive or inappropriate", other:"Something else"};
+const RP_KINDS = {venue:["wrong_hours","closed","wrong_info","wrong_location","offensive","other"], act:["wrong_info","offensive","other"], taxi:["wrong_hours","closed","wrong_info","wrong_location","other"],
+  show:["show_cancelled","wrong_info","offensive","other"], food:["wrong_hours","closed","wrong_info","wrong_location","other"]};
+const RP_WHAT = {venue:"bar", act:"act", taxi:"taxi firm", show:"show", food:"food place"};
+s.rp = null; // {kind, id, name, reason, details, err, busy}
+const reportHtml = (kind, id, name) => `<p class="muted" style="font-size:13px;margin-top:${kind==="show" ? "16px" : "4px"}">Something wrong with this ${RP_WHAT[kind]}? <button class="lnk" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}" style="font-size:13px;min-height:44px">Report a problem</button></p>`;
+function rpHtml(){
+  const r = s.rp; if(!r) return "";
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rp-h"><div class="card" style="max-height:88vh;overflow:auto;max-width:480px">
+    <h2 id="rp-h" tabindex="-1" style="font-size:22px;outline:none">Report a problem</h2><p class="muted">${esc(r.name)}</p>
+    ${r.done ? `<p role="status">Thanks. Your report has been sent to the Cyprus Nights team, who will check it and fix the listing if it’s wrong.</p><button class="cta" data-rp="close" style="width:100%">Close</button>` : `
+    <fieldset style="border:0;padding:0;margin:0"><legend class="fl">What’s wrong?</legend>${RP_KINDS[r.kind].map(x=>`<label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="radio" name="rp-reason" data-rpr value="${x}" ${r.reason===x ? "checked" : ""} style="width:22px;height:22px">${RP_REASONS[x]}</label>`).join("")}</fieldset>
+    <label class="fl" for="rp-d">Tell us more${r.reason==="other" ? "" : " (optional)"}</label><textarea id="rp-d" data-rpd rows="3" maxlength="500" placeholder="${r.kind==="show" ? "For example: the bar says it was moved to Friday" : "For example: they now close at 2am on Saturdays"}">${esc(r.details)}</textarea>
+    <p class="muted">Only the Cyprus Nights team sees reports, with your name so we can ask you about it. The ${RP_WHAT[r.kind]} doesn’t see who reported it.</p>
+    ${r.err ? `<p role="alert" style="color:var(--accent)">${r.err}</p>` : ""}<div class="chips"><button class="cta" data-rp="send" ${r.busy ? "disabled" : ""}>${r.busy ? "Sending…" : "Send report"}</button><button data-rp="close">Cancel</button></div>`}</div></div>`;
+}
+const RPERR = {need_details:"Please tell us a bit more about what’s wrong.", too_many:"You’ve sent a lot of reports today. Please try again tomorrow.", unknown_profile:"This listing isn’t available any more.", bad_reason:"Please choose what’s wrong."};
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-rp]"); if(!b) return; const v = b.dataset.rp;
+  if(v==="open"){ if(!s.acct){ goLogin(); return; } s.rp = {kind:b.dataset.kind, id:b.dataset.id, name:b.dataset.name, reason:"", details:"", err:"", busy:false, done:false}; render(true); const h = document.getElementById("rp-h"); if(h) h.focus(); return; }
+  if(!s.rp) return;
+  if(v==="close"){ s.rp = null; render(true); return; }
+  if(v==="send" && !s.rp.busy){
+    const r = s.rp; if(!r.reason){ r.err = RPERR.bad_reason; render(true); return; }
+    if(r.reason==="other" && !r.details.trim()){ r.err = RPERR.need_details; render(true); return; }
+    r.busy = true; r.err = ""; render(true);
+    const {error} = await sb.rpc("submit_report", {p_kind:r.kind, p_target:r.id, p_reason:r.reason, p_details:r.details.trim()});
+    r.busy = false; if(error){ const k = Object.keys(RPERR).find(x=>(error.message || "").includes(x)); r.err = k ? RPERR[k] : "Your report couldn’t be sent. Please check your connection and try again."; } else r.done = true;
+    render(true);
+  }
+});
+app.addEventListener("change", e=>{ const t = e.target; if(s.rp && t.dataset && "rpr" in t.dataset){ s.rp.reason = t.value; s.rp.err = ""; render(true); const c = document.querySelector('[data-rpr][value="' + t.value + '"]'); if(c) c.focus(); } });
+app.addEventListener("input", e=>{ const t = e.target; if(s.rp && t.dataset && "rpd" in t.dataset) s.rp.details = t.value; });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.rp){ s.rp = null; render(true); } });
+// Admin: Reports tab
+function rpTarget(kind, id){
+  if(kind==="venue") return bars[id] ? {name:bars[id].name, attr:`data-bar="${id}"`} : null;
+  if(kind==="act"){ const a = acts.find(x=>x.id===id); return a ? {name:a.name, attr:`data-act="${id}"`} : null; }
+  if(kind==="taxi") return taxis[id] ? {name:taxis[id].name, attr:`data-taxi="${id}"`} : null;
+  if(kind==="food") return typeof foods!=="undefined" && foods[id] ? {name:foods[id].name, attr:`data-food="${id}"`} : null;
+  const e = events.find(x=>x.id===id); return e ? {name:`${e.title} (${fmt(e.date)}, ${bars[e.bar] ? bars[e.bar].name : ""})`, attr:`data-show="${evKey(e)}"`} : null;
+}
+function adminReportsHtml(){
+  const a = s.adm;
+  if(a.rstate==="loading" || (a.reports==null && a.rstate!=="error")) return `<p class="muted" role="status">Loading…</p>`;
+  if(a.rstate==="error") return `<div class="card"><p>Reports couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
+  if(!a.reports.length) return `<div class="card"><p class="muted">No open reports.</p></div>`;
+  return `<p class="muted">Oldest first. “Fixed” means you corrected the listing; “Dismiss” means nothing was wrong. The reporter isn’t notified either way.</p>` + a.reports.map(r=>{ const t = rpTarget(r.kind, r.target_id), busy = a.busy===r.id;
+    return `<div class="card"><p class="tag">${RP_WHAT[r.kind] ? RP_WHAT[r.kind][0].toUpperCase() + RP_WHAT[r.kind].slice(1) : esc(r.kind)}</p><h3>${t ? t.name : esc(r.target_id) + " (no longer listed)"}</h3>
+      <p><b>${RP_REASONS[r.reason] || esc(r.reason)}</b></p>${r.details ? `<p>${esc(r.details).replace(/\n/g,"<br>")}</p>` : ""}
+      <p class="muted">From ${esc(r.reporter || "a user")} on ${new Date(r.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}${r.same_target>1 ? ` · ${r.same_target} open reports about this listing` : ""}</p>
+      <div class="chips">${t ? `<button ${t.attr}>Open it</button>` : ""}<button class="cta" data-rpa="fixed" data-id="${r.id}" ${busy ? "disabled" : ""}>Fixed</button><button data-rpa="dismissed" data-id="${r.id}" ${busy ? "disabled" : ""}>Dismiss</button></div></div>`; }).join("");
+}
+async function loadAdminReports(){
+  s.adm.rstate = "loading";
+  const {data, error} = await sb.rpc("admin_reports");
+  if(error){ s.adm.rstate = "error"; s.adm.reports = null; } else { s.adm.rstate = "ready"; s.adm.reports = (data || []).sort((x,y)=>x.created_at<y.created_at ? -1 : 1); }
+  if(s.tab==="admin" && !s.view) render(true);
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-rpa]"); if(!b || !isAdm()) return;
+  s.adm.busy = b.dataset.id; render(true);
+  const {error} = await sb.rpc("resolve_report", {p_id:b.dataset.id, p_status:b.dataset.rpa});
+  s.adm.busy = null;
+  if(error) s.adm.msg = {text:"That report couldn’t be updated. Please try again."}; else { s.adm.reports = s.adm.reports.filter(r=>r.id!==b.dataset.id); s.adm.msg = {text:b.dataset.rpa==="fixed" ? "Marked as fixed." : "Report dismissed."}; }
+  render(true);
+});
+
+/* ===== Search across everything: bars, acts, upcoming shows, taxis and late-night food ===== */
+const fold = x => plain(String(x || "")).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+s.sq = "";
+function openSearch(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "search"; s.id = null; render(false); const i = document.getElementById("sr-q"); if(i) i.focus(); }
+function searchResults(){
+  const q = fold(s.sq).trim(); if(q.length<2) return `<p class="muted">Type at least 2 letters. You can search by name, town or area, or what’s on, like “karaoke” or “quiz”.</p>`;
+  const words = q.split(/\s+/), hit = (...xs) => { const h = xs.map(fold).join(" "); return words.every(w=>h.includes(w)); };
+  const near = k => BPOS[k] && s.user ? kmTo(k) : 999;
+  const bs = BAR_KEYS.filter(k=>hit(bars[k].name, bars[k].area, bars[k].dist, (bars[k].tags || []).map(t=>TAG_V[t]).join(" "))).sort((a,b)=>near(a)-near(b)).slice(0, 12);
+  const as = acts.filter(a=>hit(a.name, a.act, (a.tags || []).map(t=>TAG_A[t]).join(" "))).slice(0, 10);
+  const evs = events.filter(e=>!evPast(e) && hit(e.title, bars[e.bar] ? bars[e.bar].name : "", bars[e.bar] ? bars[e.bar].area : "", actsOf(e).map(id=>(acts.find(a=>a.id===id) || {}).name).join(" "))).sort(evOrder).slice(0, 15);
+  const ts = TAXI_KEYS.filter(k=>taxis[k] && hit(taxis[k].name, taxis[k].area, taxis[k].dist, "taxi")).slice(0, 8);
+  const fs = typeof FOOD_KEYS!=="undefined" ? FOOD_KEYS.filter(k=>hit(foods[k].name, foods[k].area, foods[k].dist, foods[k].cuisine, "food late")).slice(0, 8) : [];
+  const sec = (title, n, rows) => n ? `<h2 style="font-size:18px;margin-top:12px">${title} (${n})</h2>` + rows : "";
+  const row = (attr, name, sub) => `<button class="card" ${attr} style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(name)}<span style="flex:1;min-width:0;text-align:left"><b>${name}</b><br><span class="muted">${sub}</span></span></button>`;
+  const out = sec("Bars", bs.length, bs.map(k=>row(`data-bar="${k}"`, bars[k].name, bars[k].area + (BPOS[k] && s.user ? " · " + kmTxt(k) + " away" : ""))).join(""))
+    + sec("Shows coming up", evs.length, evs.map(e=>row(`data-show="${evKey(e)}"`, e.title, `${fmt(e.date)} · ${e.time} · ${bars[e.bar] ? bars[e.bar].name : ""}`)).join(""))
+    + sec("Acts", as.length, as.map(a=>row(`data-act="${a.id}"`, a.name, a.act)).join(""))
+    + sec("Taxis", ts.length, ts.map(k=>row(`data-taxi="${k}"`, taxis[k].name, taxis[k].area)).join(""))
+    + sec("Late-night food", fs.length, fs.map(k=>row(`data-food="${k}"`, foods[k].name, foods[k].area + (foods[k].cuisine ? " · " + foods[k].cuisine : ""))).join(""));
+  return out || `<p class="muted">Nothing matches “${esc(s.sq.trim())}”. Try fewer letters, or another spelling: many places have Greek and English names.</p>`;
+}
+const searchView = () => `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Search</h1>
+  <label class="sr-only" for="sr-q">Search bars, acts, shows, taxis and food</label><input type="search" id="sr-q" data-sq value="${esc(s.sq)}" placeholder="Bar, act, show, town…" autocomplete="off" enterkeyhint="search">
+  <div id="sr-res" aria-live="polite">${searchResults()}</div>`;
+app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "sq" in t.dataset){ s.sq = t.value; const r = document.getElementById("sr-res"); if(r) r.innerHTML = searchResults(); } });
+app.addEventListener("click", e=>{ if(e.target.closest("[data-search]")) openSearch(); });
+const searchBtn = () => `<button class="searchbtn" data-search><span aria-hidden="true">🔍</span> Search bars, acts, shows and taxis</button>`;
+
+/* ===== Deals and happy hours: owners post short offers; followers hear about at most one a day per bar (deals, migration 025) ===== */
+const DEALS = {}; // venue id -> [deal]
+async function loadDeals(){
+  if(!sb) return;
+  const {data, error} = await sb.from("deals").select("id,venue_id,title,details,from_date,to_date,start_time,end_time").gte("to_date", TODAY).order("from_date");
+  if(error) return;
+  for(const k in DEALS) delete DEALS[k];
+  (data || []).forEach(d=>{ (DEALS[d.venue_id] = DEALS[d.venue_id] || []).push(d); });
+  render(true);
+}
+const dealOn = (d, day) => d.from_date<=day && d.to_date>=day;
+const dealsOn = (k, day) => (DEALS[k] || []).filter(d=>dealOn(d, day));
+function dealWhen(d){
+  const t = d.start_time ? `${d.start_time}–${d.end_time}` : "all day";
+  if(d.from_date===d.to_date) return `${d.from_date===TODAY ? "Today" : fmt(d.from_date)}, ${t}`;
+  return `${d.from_date<=TODAY ? "Every day until" : fmt(d.from_date) + " to"} ${fmt(d.to_date)}, ${t}`;
+}
+const dealRow = d => `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>🍹 ${esc(d.title)}</b></span><span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</div>`;
+const dealsCard = k => (DEALS[k] || []).length ? `<div class="card"><h3>Deals</h3>${DEALS[k].map(dealRow).join("")}<p class="muted">Posted by the bar. Check with them if you’re not sure.</p></div>` : "";
+s.dl = {title:"", details:"", from:"", to:"", timed:false, start:"18:00", end:"20:00", err:"", busy:false};
+const DLERR = {bad_title:"Please give the deal a short title (3 to 80 characters).", bad_dates:"Please pick dates from today, no longer than 30 days, starting within the next 60 days.", bad_times:"Please give a start and end time that are different.", too_many:"You can have up to 5 deals running or coming up. End one first."};
+function dealsTab(k){
+  const f = s.dl; if(!f.from) f.from = TODAY; if(!f.to || f.to<f.from) f.to = f.from;
+  const mine = DEALS[k] || [];
+  return `<p class="muted">Post a short offer, like “2-for-1 cocktails 6–8pm”. It shows on your page and in the Shows tab. People who follow you get a notification, at most once a day.</p>
+    <label class="fl" for="dl-t">Deal</label><input type="text" id="dl-t" data-dl="title" maxlength="80" value="${esc(f.title)}" placeholder="e.g. 2-for-1 cocktails">
+    <label class="fl" for="dl-d">Details (optional)</label><textarea id="dl-d" data-dl="details" rows="2" maxlength="300" placeholder="e.g. House cocktails only, at the bar">${esc(f.details)}</textarea>
+    <div style="display:flex;gap:10px"><div style="flex:1"><label class="fl" for="dl-f">From</label><input type="date" id="dl-f" data-dl="from" value="${f.from}" min="${TODAY}" max="${addDays(TODAY, 60)}"></div><div style="flex:1"><label class="fl" for="dl-u">Until</label><input type="date" id="dl-u" data-dl="to" value="${f.to}" min="${f.from}" max="${addDays(f.from, 30)}"></div></div>
+    <label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-dl="timed" ${f.timed ? "checked" : ""} style="width:22px;height:22px">Only at certain times each day</label>
+    ${f.timed ? `<div style="display:flex;gap:10px"><div style="flex:1"><label class="fl" for="dl-s">From</label><input type="time" id="dl-s" data-dl="start" value="${f.start}"></div><div style="flex:1"><label class="fl" for="dl-e">Until</label><input type="time" id="dl-e" data-dl="end" value="${f.end}"></div></div>` : ""}
+    ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-dla="post" data-v="${k}" style="margin-top:10px" ${f.busy ? "disabled" : ""}>${f.busy ? "Posting…" : "Post deal"}</button>
+    <h3 style="margin-top:16px">Your deals</h3>${mine.length ? mine.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${esc(d.title)}</b><br><span class="muted">${dealWhen(d)}</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`).join("") : `<p class="muted">No deals running.</p>`}`;
+}
+app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "dl" in t.dataset){ const f = s.dl, n = t.dataset.dl; f[n] = n==="timed" ? t.checked : t.value; f.err = ""; if(n==="timed" || n==="from") render(true); } });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-dla]"); if(!b) return; const f = s.dl;
+  if(b.dataset.dla==="end"){ if(!confirm("End this deal now? It disappears from your page.")) return; b.disabled = true; const {error} = await sb.rpc("end_deal", {p_id:b.dataset.v}); if(error){ toolNote("Couldn’t end the deal", toolErr(error)); render(true); return; } await loadDeals(); return; }
+  if(f.busy) return; const k = b.dataset.v;
+  if(f.title.trim().length<3){ f.err = DLERR.bad_title; render(true); return; }
+  f.busy = true; render(true);
+  const {error} = await sb.rpc("post_deal", {p_venue:k, p_title:f.title.trim(), p_details:f.details.trim(), p_from:f.from, p_to:f.to, p_start:f.timed ? f.start : null, p_end:f.timed ? f.end : null});
+  f.busy = false;
+  if(error){ const x = Object.keys(DLERR).find(z=>(error.message || "").includes(z)); f.err = x ? DLERR[x] : toolErr(error); render(true); return; }
+  s.dl = {title:"", details:"", from:"", to:"", timed:false, start:"18:00", end:"20:00", err:"", busy:false};
+  toolNote("Deal posted", "Your deal is live on your page and in the Shows tab. Your followers have been told, unless you posted another deal in the last 24 hours."); await loadDeals(); render(true);
+});
+// "Deals" on the Shows tab, for the chosen night
+function tnDealsHtml(d){
+  const here = new Set(vis().filter(barOk)), list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>dealsOn(k, d).map(x=>[k, x]));
+  if(!list.length) return "";
+  list.sort((a,b)=>(BPOS[a[0]] && s.user ? kmTo(a[0]) : 999) - (BPOS[b[0]] && s.user ? kmTo(b[0]) : 999));
+  return foldCard("tn:deals", `Deals (${list.length})`, true, list.map(([k,x])=>`<button class="card" data-bar="${k}" style="gap:4px"><b>🍹 ${esc(x.title)}</b><span class="muted">${bars[k].name} · ${x.start_time ? x.start_time + "–" + x.end_time : "all day"}</span>${x.details ? `<span>${esc(x.details)}</span>` : ""}</button>`).join(""));
+}
+
+/* ===== Plans with friends: the owner shares a link; friends open it, tap "I'm in", and hear about changes ===== */
+s.sp = null; // the shared plan being looked at: {id, k, state, d, busy, err}
+s.joined = [];
+async function loadJoined(){ if(!sb || !s.acct){ s.joined = []; return; } const {data} = await sb.rpc("my_joined_plans"); s.joined = data || []; }
+function openShared(id, k){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "splan"; s.id = id + "|" + (k || ""); s.sp = null; render(false); }
+async function loadShared(){
+  const [id, k] = s.id.split("|"); s.sp = {id, k, state:"loading"};
+  const {data, error} = await sb.rpc("get_shared_plan", {p_id:id, p_token:k || null});
+  if(s.view!=="splan" || !s.id.startsWith(id)) return;
+  s.sp = error ? {id, k, state:"gone"} : {id, k, state:"ready", d:data};
+  if(!error) for(const st of (data.stops || [])) if(st.bar && !bars[st.bar]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", st.bar).maybeSingle(); if(v) addVenueRow(v); }
+  render(true);
+}
+function sharedPlanView(){
+  const back = `<button class="back" data-back>← Back</button>`;
+  if(!s.sp || s.sp.id!==s.id.split("|")[0]){ loadShared(); return back + `<p class="muted" role="status">Loading the plan…</p>`; }
+  const sp = s.sp; if(sp.state==="loading") return back + `<p class="muted" role="status">Loading the plan…</p>`;
+  if(sp.state==="gone") return back + `<div class="card"><h2>This plan isn’t available</h2><p class="muted">It may have been deleted, or its owner stopped sharing it. Ask them for a new link.</p></div>`;
+  const d = sp.d, stops = (d.stops || []).filter(x=>bars[x.bar]), tx = d.taxi && taxis[d.taxi], night = nightOf();
+  const evs = stops.map(x=>x.ev && events.find(e=>e.id===x.ev)).filter(e=>e && !evPast(e)), notGoing = evs.filter(e=>!s.going.has(e.id));
+  const list = stops.length ? stops.map((x,i)=>{ const e = x.ev && events.find(z=>z.id===x.ev);
+    return `<div class="card" style="flex-direction:row;gap:12px;align-items:flex-start"><span class="tag" style="font-size:18px">${i+1}</span><span style="flex:1;min-width:0"><b>${esc(x.time)}</b> · <button class="lnk" data-bar="${x.bar}">${bars[x.bar].name}</button><br><span class="muted">${bars[x.bar].area}</span>${e ? `<br>🎵 ${showLink(e)} <span class="muted">· ${e.time}</span>` : ""}</span></div>`; }).join("") : `<div class="card"><p class="muted">No stops yet.</p></div>`;
+  const who = `${esc(d.owner || "Someone")}${(d.members || []).length ? ", " + d.members.map(esc).join(", ") : ""}`;
+  let act = "";
+  if(d.is_owner) act = `<p>This is your plan.</p><button class="cta" data-spl="edit">Open it in the planner</button>`;
+  else if(d.is_member) act = `<p><b>✓ You’re in.</b> You’ll get a notification if ${esc(d.owner || "the planner")} changes the date, the stops or the taxi.</p><div class="chips">${notGoing.length ? `<button class="cta" data-spl="going">＋ Going to ${notGoing.length===1 ? "the show" : `all ${notGoing.length} shows`}</button>` : ""}<button data-spl="leave">Leave this plan</button></div>`;
+  else act = `<p class="muted">Tap “I’m in” to join. ${esc(d.owner || "The planner")} sees your first name and initial, and you’ll hear if the plan changes.</p><button class="cta" data-spl="join" ${sp.busy ? "disabled" : ""}>${s.acct ? (sp.busy ? "Joining…" : "I’m in") : "Sign in to say I’m in"}</button>`;
+  return back + `<p class="tag">${d.date<night ? "This night has passed" : d.date===night ? "Tonight" : "Night out"}</p><h1 style="font-size:26px">${esc(d.name)}</h1><p class="muted">${fmtLong(d.date)} · planned by ${esc(d.owner || "a Cyprus Nights user")}</p>
+    <div class="card">${act}${sp.err ? `<p role="alert" style="color:var(--accent)">${sp.err}</p>` : ""}</div>
+    <h2 style="font-size:20px">The night</h2>${list}
+    ${tx ? `<div class="card"><h3>Getting home</h3><p><button class="lnk" data-taxi="${d.taxi}">🚕 ${tx.name}</button></p>${tx.tel ? `<a class="callbtn" href="tel:${tx.tel}">Call ${tx.phone}</a>` : ""}<p class="muted">Never drink and drive.</p></div>` : ""}
+    <div class="card"><h3>Who’s in (${1 + (d.members || []).length})</h3><p>${who}</p></div>`;
+}
+const SPERR = {own_plan:"This is your own plan.", too_many:"This plan already has the most people it can have (30).", not_found:"This plan isn’t shared any more. Ask for a new link."};
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-spl]"); if(!b || s.view!=="splan" || !s.sp || !s.sp.d) return; const sp = s.sp, v = b.dataset.spl;
+  if(v==="join"){
+    if(!s.acct){ goLogin(); return; }
+    sp.busy = true; sp.err = ""; render(true);
+    const {error} = await sb.rpc("join_plan", {p_id:sp.id, p_token:sp.k || null});
+    sp.busy = false;
+    if(error){ const k = Object.keys(SPERR).find(x=>(error.message || "").includes(x)); sp.err = k ? SPERR[k] : "We couldn’t add you. Please try again."; render(true); return; }
+    await loadJoined(); s.sp = null; toolNote("You’re in!", "We’ve told the planner. You’ll get a notification if the plan changes. Tap “Going” on the shows to get a reminder before each one."); render(true); return;
+  }
+  if(v==="leave"){ if(!confirm("Leave this plan? You won’t hear about changes any more.")) return; await sb.rpc("leave_plan", {p_id:sp.id}); await loadJoined(); s.sp = null; render(true); return; }
+  if(v==="edit"){ const x = s.plans.find(z=>z.id===sp.id); if(x){ s.stack.pop(); s.view = null; openPlanner({...JSON.parse(JSON.stringify(x)), autoName:false, dirty:false}); } return; }
+  if(v==="going"){
+    b.disabled = true; let n = 0;
+    for(const st of sp.d.stops || []){ const ev = st.ev && events.find(z=>z.id===st.ev); if(!ev || evPast(ev) || s.going.has(ev.id)) continue;
+      const {data, error} = await sb.rpc("set_going", {p_event:ev.id, p_on:true}); if(!error){ s.going.set(ev.id, data && data.remind_at); GOING[ev.id] = (GOING[ev.id] || 0) + 1; n++; } }
+    toolNote(n ? "You’re going!" : "Couldn’t update", n ? `We’ll remind you an hour before ${n===1 ? "the show" : "each show"}.` : "Something went wrong. Please try again."); render(true);
+  }
+});
+// In the planner: invite friends, see who's in, stop sharing
+async function loadPlanShare(p){
+  if(!p || !p.id || p.shareState) return; p.shareState = "loading";
+  const {data} = await sb.rpc("get_shared_plan", {p_id:p.id, p_token:null});
+  p.shareState = "ready"; p.shared = !!(data && data.shared); p.members = data ? data.members || [] : [];
+  if(s.plan===p && s.view==="plan") render(true);
+}
+function planFriendsHtml(p){
+  if(!s.acct) return "";
+  if(!p.id) return `<div class="card"><h3>Friends</h3><p class="muted">Save your plan first, then you can invite friends to it with a link.</p></div>`;
+  if(!p.shareState){ loadPlanShare(p); return ""; } if(p.shareState==="loading") return "";
+  const m = p.members || [];
+  return `<div class="card"><h3>Friends${m.length ? ` (${m.length} in)` : ""}</h3>${m.length ? `<p>✓ ${m.map(esc).join(", ")}</p>` : ""}<p class="muted">${p.shared ? "Anyone with your link can see this plan and tap “I’m in”. They hear about changes to the date, stops and taxi." : "Send friends a link to this plan. They can tap “I’m in” and will hear about any changes."}</p>
+    <div class="chips"><button class="cta" data-pfr="invite">${p.shared ? "↗ Send the link again" : "↗ Invite friends"}</button>${p.shared ? `<button data-pfr="stop">Stop sharing</button>` : ""}</div></div>`;
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-pfr]"); if(!b || s.view!=="plan" || !s.plan || !s.plan.id) return; const p = s.plan;
+  if(b.dataset.pfr==="invite"){
+    if(p.dirty){ toolNote("Save first", "Please save your changes first, so friends see the latest plan."); render(true); return; }
+    b.disabled = true; const {data, error} = await sb.rpc("share_plan", {p_id:p.id});
+    if(error){ toolNote("Couldn’t share", "We couldn’t make a link. Please try again."); render(true); return; }
+    p.shared = true; render(true);
+    shareIt(plain(p.name), `${plain(p.name)}, ${fmtLong(p.date)}. Are you in? Open the plan:`, siteUrl("plan=" + p.id + "&k=" + data)); return;
+  }
+  if(b.dataset.pfr==="stop"){ if(!confirm("Stop sharing? The old link stops working, and everyone who joined is removed from the plan.")) return;
+    await sb.rpc("unshare_plan", {p_id:p.id}); p.shared = false; p.members = []; render(true); }
+});
+function joinedCard(){
+  if(!s.joined.length) return "";
+  const night = nightOf(), up = s.joined.filter(x=>x.plan_date>=night).sort((a,b)=>a.plan_date<b.plan_date ? -1 : 1);
+  return `<div class="card"><h3>Plans you’ve joined</h3>${up.length ? up.map(x=>`<button class="card" data-spopen="${x.id}"><b>${esc(x.name)}</b><br><span class="muted">${fmtLong(x.plan_date)} · planned by ${esc(x.owner || "a friend")}</span></button>`).join("") : `<p class="muted">None coming up.</p>`}</div>`;
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-spopen]"); if(b) openShared(b.dataset.spopen, ""); });
+// From a notification or ?myplan=: your own plan opens in the planner, a plan you joined opens read-only
+function openMyPlan(id){
+  const x = s.plans.find(z=>z.id===id);
+  if(x) openPlanner({...JSON.parse(JSON.stringify(x)), autoName:false, dirty:false}); else openShared(id, "");
+}
 
 render();
 loadData().then(loadReviews);
