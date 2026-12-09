@@ -314,7 +314,7 @@ app.addEventListener("input", e=>{
 });
 function winCard(k){
   const a = winScore(k), l = vRev(k).filter(inWin).sort((x,y)=>x.date<y.date?1:-1).slice(0,3);
-  return `<div class="card"><h3>Your time window</h3><p class="muted">Visits that started between ${hhmm(s.t0)} and ${hhmm(s.t1)}, set on the Bars and Food lists. ${a ? "Rating "+a.avg.toFixed(1)+" from "+a.n+" reviews." : "No reviews in this window."}</p>${l.map(reviewHtml).join("")}</div>`;
+  return `<div class="card"><h3>Your time window</h3><p class="muted">Visits that started between ${hhmm(s.t0)} and ${hhmm(s.t1)}, set on the Bars list. ${a ? "Rating "+a.avg.toFixed(1)+" from "+a.n+" reviews." : "No reviews in this window."}</p>${l.map(reviewHtml).join("")}</div>`;
 }
 function actsList(){
   const mode = s.asort==="soonest" ? "soonest" : "rating";

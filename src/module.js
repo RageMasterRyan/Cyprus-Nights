@@ -191,62 +191,6 @@ function recTaxisCard(k){
 }
 const nearTaxiCard = k => { const n = nearTaxi(k); if(!n) return ""; return `<div class="card"><h3>Nearest taxi</h3>${(st=>taxiRow(n.k, n.m, st, st==="unknown" ? "" : " now"))(openState(n.k, nowIso(), nowMin()))}<p class="muted">Plan your way home before you go. Never drink and drive.</p></div>`; };
 function openTaxi(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "taxi"; s.id = k; render(false); }
-/* ===== Late-night food: places with their own website and phone, positioned from OpenStreetMap, that serve past 1am (table food, migration 025) ===== */
-const FOOD_COLS = "id,name,area,district,lat,lng,phone,website,cuisine,bio,hours,hours_lines,hours_note,level,source,links";
-const foods = {}, FOOD_KEYS = [];
-function addFoodRow(f){
-  const k = f.id; if(f.lat==null || f.lng==null || foods[k]) return;
-  const lines = (f.hours_lines || []).filter(Boolean);
-  foods[k] = {name:esc(f.name), area:esc(f.area || f.district || "Cyprus"), dist:f.district, phone:esc(f.phone || ""), tel:(f.phone || "").replace(/[^+0-9]/g, ""), cuisine:esc(f.cuisine || ""), bio:esc(f.bio || ""),
-    hours: lines.length ? lines.map(esc) : null, hoursNote:esc(f.hours_note || ""), level:esc(f.level || ""), source:esc(f.source || ""), links:cleanLinks(f.links).length ? cleanLinks(f.links) : cleanLinks([f.website])};
-  FOOD_KEYS.push(k); BPOS[k] = [f.lng, f.lat]; SHORT[k] = shortName(f.name); if(f.hours) HRS[k] = f.hours;
-}
-async function loadFood(){
-  if(!sb) return; const {data, error} = await sb.from("food").select(FOOD_COLS).order("name");
-  if(error){ console.error("food failed", error); return; }
-  (data || []).forEach(addFoodRow); if(DATA==="ready") render(true);
-}
-const fvis = () => s.dist==="All" || s.dist==="Custom" ? FOOD_KEYS : FOOD_KEYS.filter(k=>foods[k].dist===s.dist);
-function openFood(k){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "food"; s.id = k; render(false); }
-const foodRow = (k, m, st) => { const x = foods[k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(st)}<button class="lnk" data-food="${k}" style="flex:1;min-width:0;text-align:left"><b>${x.name}</b><br><span class="muted" style="font-weight:400">${x.cuisine ? x.cuisine + " · " : ""}${mTxt(m)} away · ${TSTATE[st]}</span></button>${x.tel ? `<a class="callbtn" href="tel:${x.tel}" aria-label="Call ${esc(plain(x.name))}">Call</a>` : ""}</div>`; };
-function foodListHtml(){
-  const [d, t] = taxiWhen(), ks = fvis().slice().sort((a,b)=>kmTo(a)-kmTo(b));
-  if(!ks.length) return `<p class="muted">No late-night food places listed in this district yet. Try “All districts”.</p>`;
-  return `<p class="muted">Places that serve food after 1am on at least some nights. Nearest to the blue “You” marker first. Phone first if you can: late hours change with the season.</p>` + ks.map(k=>foodRow(k, kmTo(k)*1000, openState(k, d, t))).join("");
-}
-const FOOD_KEY = when => !when ? `Diamond <b>F</b> markers are late-night food places. Switch to the heat map to see which are open.` : `Diamond <b>F</b> markers are late-night food places: bright when open ${when}, dark when closed.`;
-function drawFood(ctx, P, W, H, sc, heat){
-  const [td, tt] = taxiWhen();
-  fvis().forEach(k=>{
-    const [X,Y] = P(k); if(X<-40||X>W+40||Y<-40||Y>H+40) return;
-    const st = heat ? openState(k, td, tt) : "plain";
-    if(st==="open"){ const g = ctx.createRadialGradient(X,Y,0,X,Y,28); g.addColorStop(0,"rgba(255,170,120,.9)"); g.addColorStop(.4,"rgba(255,120,80,.4)"); g.addColorStop(1,"rgba(255,120,80,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,28,0,7); ctx.fill(); }
-    ctx.lineWidth = 2; ctx.strokeStyle = st==="closed" ? "#6D6682" : "#0B0A10"; ctx.fillStyle = st==="open" ? "#FF9F6B" : st==="closed" ? "#2B2838" : st==="plain" ? "#FFD9C2" : "#8E5BD6";
-    ctx.beginPath(); ctx.moveTo(X, Y-12); ctx.lineTo(X+12, Y); ctx.lineTo(X, Y+12); ctx.lineTo(X-12, Y); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillStyle = st==="closed" ? "#9A93AE" : st==="unknown" ? "#fff" : "#0B0A10"; ctx.fillText(st==="unknown" ? "?" : "F", X, Y+1);
-    if(sc>=0.1){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#FFD9C2"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; }
-  });
-  ctx.font = "700 12px Inter,system-ui,sans-serif";
-}
-function foodView(k){
-  const x = foods[k]; if(!x) return `<button class="back" data-back>← Back</button><div class="card"><p>This food place isn’t listed any more.</p></div>`;
-  const st = openState(k, nowIso(), nowMin());
-  const near = BAR_KEYS.filter(b=>BPOS[b]).map(b=>[b, distM(BPOS[k][1],BPOS[k][0],BPOS[b][1],BPOS[b][0])]).filter(z=>z[1]<=800).sort((a,b)=>a[1]-b[1]).slice(0,6);
-  return `<button class="back" data-back>← Back</button>
-  <div style="display:flex;gap:14px;align-items:center">${thumbSpan(x.name,88)}<div><h1 style="font-size:26px">${x.name}</h1><p class="muted">${x.area}${x.cuisine ? " · " + x.cuisine : ""}</p><p style="display:flex;gap:8px;align-items:center">${ltHtml(st)} ${st==="open" ? "Open now" : st==="closed" ? "Closed now" : "Opening hours not published"}</p></div></div>
-  <div class="chips" style="margin:10px 0">${shareBtn("food", k)}</div>
-  ${x.tel ? `<div class="card"><h3>Call ahead</h3><a class="cta" href="tel:${x.tel}">Call ${x.phone}</a><p class="muted">Late hours often change with the season, so it’s worth checking they’re open.</p></div>` : ""}
-  ${x.bio ? `<div class="card"><h3>About</h3><p>${x.bio}</p></div>` : ""}
-  <div class="card"><h3>Opening hours</h3>${x.hours ? x.hours.map(l=>`<p>${l}</p>`).join("") : `<p class="muted">Not published.</p>`}${x.hoursNote ? `<p class="muted">${x.hoursNote}</p>` : ""}</div>
-  ${linksCard(x.links)}
-  ${near.length ? `<div class="card"><h3>Bars within a short walk</h3>${near.map(([b,m])=>`<button class="lnk" data-bar="${b}" style="display:block">${bars[b].name}<span class="muted" style="font-weight:400"> · ${mTxt(m)}, ${walkTxt(m)}</span></button>`).join("")}</div>` : ""}
-  <p class="muted">${x.level}. Source: ${x.source}. Position is approximate. Not for navigation.</p>${reportHtml("food", k, x.name)}`;
-}
-app.addEventListener("click", e=>{ const b = e.target.closest("[data-food]"); if(b && !b.closest("canvas")){ if(s.gh) s.gh = null; openFood(b.dataset.food); } });
-// Food open near a place at a given time (for Get home and the end of a plan)
-function foodNear(lat, lng, d, t, maxM){
-  return FOOD_KEYS.filter(k=>BPOS[k]).map(k=>({k, m:distM(lat, lng, BPOS[k][1], BPOS[k][0]), st:openState(k, d, t)})).filter(x=>x.m<=maxM && x.st!=="closed").sort((a,b)=>(a.st==="open" ? 0 : 1) - (b.st==="open" ? 0 : 1) || a.m-b.m).slice(0, 3);
-}
 // Who posted a show, shown after its time
 const SRC_LABEL = {admin:"posted by Cyprus Nights", owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
 const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,series_id,descr,pic_url";
@@ -284,7 +228,6 @@ async function loadData(){
     loadTaxiRecs();
     loadGoingCounts();
     loadDeals();
-    await loadFood(); // small, and ?food= links need it
     DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
     s.mv = null; // frame the map again now the bars are known (all districts by default)
   }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
@@ -301,13 +244,12 @@ function openDeepLink(){
   else if(a && acts.some(x=>x.id===a)){ s.stack = []; s.tab = "map"; s.view = "act"; s.id = a; s.atab = "schedule"; render(false); }
   else if(tx && taxis[tx]){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
-  else if(q.get("food") && typeof foods!=="undefined" && foods[q.get("food")]){ s.stack = []; s.tab = "map"; s.view = "food"; s.id = q.get("food"); render(false); }
   if(q.get("admin")==="reports"){ if(isAdm()) openAdminReports(); else s.wantReports = true; }
   if(["bar","show","act","taxi","plan","myplan","food","admin"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
 }
 // ----- state -----
 const nowD = new Date();
-Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:true, food:true}, hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
+Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:true}, hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
 const inArea = k => s.dist!=="Custom" || !s.area || inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
 function kmTo(k){ const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
@@ -452,7 +394,6 @@ function drawMap(){
     });
     ctx.font = "700 12px Inter,system-ui,sans-serif";
   }
-  if(!s.pinning && s.layers.food) drawFood(ctx, P, W, H, sc, heat);
   const U = s.pinning ? [-99,-99] : [wX(s.user.lng)*sc+tx, wY(s.user.lat)*sc+ty];
   ctx.fillStyle = "rgba(76,154,255,.25)"; ctx.beginPath(); ctx.arc(U[0],U[1],20,0,7); ctx.fill();
   ctx.fillStyle = "#4C9AFF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(U[0],U[1],9,0,7); ctx.fill(); ctx.stroke();
@@ -512,11 +453,11 @@ function attachMap(cv){
     ptrs.delete(e.pointerId);
     if(mode==="pinch"){ if(ptrs.size<2){ mode = null; pinch = 0; } return; }
     if(mode==="lasso"){ if(s.lasso && s.lasso.length>=8){ s.area = s.lasso; s.drawing = false; s.dist = "Custom"; s.limit = 40; if(s.custom){ s.custom = false; s.tab = s.backTab || "bars"; window.scrollTo(0,0); } } s.lasso = null; mode = null; render(true); return; }
-    if(mode==="user"){ mode = null; const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); const fl = document.getElementById("fdlist"); if(fl) fl.innerHTML = foodListHtml(); redraw(); return; }
+    if(mode==="user"){ mode = null; const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); redraw(); return; }
     if(mode==="pan" && moved<8 && !s.pinning){
       let best = null, bd = 26;
-      (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).concat(s.layers.food ? fvis() : []).forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]); if(d<bd){ bd = d; best = k; } });
-      mode = null; if(best){ if(taxis[best]) openTaxi(best); else if(foods[best]) openFood(best); else openBar(best); return; }
+      (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]); if(d<bd){ bd = d; best = k; } });
+      mode = null; if(best){ if(taxis[best]) openTaxi(best); else openBar(best); return; }
     }
     mode = null;
   };
@@ -580,9 +521,9 @@ function mapView(){
   if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>${mapCanvas("Map with a pin in the middle. Move the map to place it.")}<div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
   const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx), L = s.layers;
   const seg = `<div class="seg"><button data-mmode="pins" class="${heat?"":"on"}" aria-pressed="${!heat}">Ratings</button><button data-mmode="heat" class="${heat?"on":""}" aria-pressed="${heat}">Heat map</button></div>`;
-  const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="muted">Show:</span><button data-layer="bars" class="${L.bars?"on":""}" aria-pressed="${L.bars}">${L.bars?"✓ ":""}Bars</button><button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}">${L.taxis?"✓ ":""}Taxis</button><button data-layer="food" class="${L.food?"on":""}" aria-pressed="${L.food}">${L.food?"✓ ":""}Late food</button></div>`;
+  const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="muted">Show:</span><button data-layer="bars" class="${L.bars?"on":""}" aria-pressed="${L.bars}">${L.bars?"✓ ":""}Bars</button><button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}">${L.taxis?"✓ ":""}Taxis</button></div>`;
   const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}" aria-pressed="${!hb}">Shows</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open bars</button></div>` : "";
-  const timed = hb && L.bars || L.taxis || L.food;
+  const timed = hb && L.bars || L.taxis;
   const when = heat ? `<div class="card"><h3 id="hdl">${fmtLong(d)}${timed ? ", "+hhmm(s.htime) : ""}</h3>${L.bars && !hb ? `<p class="muted" id="hsum">${heatSummary(d)}</p>` : ""}
     <label class="muted" for="hd">Date</label><div class="chips"><button data-hstep="-1" aria-label="Previous day">‹</button><input type="date" id="hd" data-hdate value="${d}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><button data-hstep="1" aria-label="Next day">›</button></div>
     ${timed ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)">` : ""}<div class="chips"><button data-hnow>Right now</button></div></div>` : "";
@@ -591,11 +532,10 @@ function mapView(){
   const label = "Map of Cyprus" + (L.bars ? " with the bars marked" : "") + (L.taxis ? (L.bars ? " and" : " with") + " taxi firms marked" : "") + ". The same places are listed below.";
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
   const barList = !L.bars ? "" : heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(d)}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
-  const foodList = L.food ? foldCard("foodlist", "Late-night food nearest to you", false, `<div id="fdlist" style="display:flex;flex-direction:column;gap:12px">${foodListHtml()}</div>`) : "";
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
   return head() + seg + distChips() + layers + sub + area + key + mapCanvas(label) + mapCtl() + when
     + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Positions are approximate. Not for navigation.</p>`
-    + taxiList + foodList + sorts + barList;
+    + taxiList + sorts + barList;
 }
 app.addEventListener("click", e=>{
   const z = e.target.closest("[data-zoom]"), m = e.target.closest("[data-mmode]"), hm = e.target.closest("[data-hmode]"), st = e.target.closest("[data-hstep]"), ar = e.target.closest("[data-area]"), ms = e.target.closest("[data-msort]"), hn = e.target.closest("[data-hnow]"), cv = document.getElementById("mapcv");
@@ -1640,7 +1580,7 @@ app.addEventListener("click", e=>{
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button></p></footer>`;
 function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="food" ? foodView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml();
+  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -2138,8 +2078,6 @@ function shareData(kind, id){
     return [plain(a.name), `${plain(a.name)}: ${plain(a.act)}`, siteUrl("act=" + encodeURIComponent(id))]; }
   if(kind==="taxi"){ const x = taxis[id]; if(!x) return null;
     return [plain(x.name), `${plain(x.name)}, taxi in ${plain(x.area)}${x.phone ? `. Phone ${x.phone}` : ""}`, siteUrl("taxi=" + encodeURIComponent(id))]; }
-  if(kind==="food"){ const x = foods[id]; if(!x) return null;
-    return [plain(x.name), `${plain(x.name)}, late-night food in ${plain(x.area)}${x.phone ? `. Phone ${x.phone}` : ""}`, siteUrl("food=" + encodeURIComponent(id))]; }
   return null;
 }
 app.addEventListener("click", e=>{
@@ -2377,7 +2315,6 @@ function ghHtml(){
     ${g.pos ? "" : `<button data-gh="locate" ${g.busy==="locate" ? "disabled" : ""}>${g.busy==="locate" ? "Finding you…" : "Use where I am now"}</button>`}
     ${taxisHtml}
     ${recs && recs.length ? `<p class="muted">${bars[s.id].name} also recommends ${recs.map(x=>`<button class="lnk" data-taxi="${x}">${taxis[x].name}</button>`).join(", ")}.</p>` : ""}
-    ${pos ? (()=>{ const fl = foodNear(pos.lat, pos.lng, nowIso(), nowMin(), 15000); return fl.length ? `<h3 style="margin-top:16px">Food open late nearby</h3>` + fl.map(x=>foodRow(x.k, x.m, x.st)).join("") : ""; })() : ""}
     <h3 style="margin-top:16px">Bolt</h3><p class="muted">Bolt works in Nicosia, Limassol, Larnaca and Paphos, with fewer cars outside the towns. It opens the Bolt app if you have it, or the app store if you don’t.</p>
     <div class="chips"><button data-gh="bolt" class="cta">Open Bolt</button><a class="callbtn" href="${BOLT.store()}" target="_blank" rel="noopener">${BOLT.storeName()}</a></div>
     <h3 style="margin-top:16px">Tell a friend where you are</h3><p class="muted">Sends a map link of where you are right now, using your phone’s share menu (WhatsApp, Messages…). We don’t keep it.</p>
@@ -2423,7 +2360,7 @@ const BOLT = {
   }
 };
 // Leaving the panel for a taxi or bar page closes it
-app.addEventListener("click", e=>{ if(s.gh && e.target.closest(".modal [data-taxi], .modal [data-bar], .modal [data-food]")) s.gh = null; }, true);
+app.addEventListener("click", e=>{ if(s.gh && e.target.closest(".modal [data-taxi], .modal [data-bar]")) s.gh = null; }, true);
 
 /* ===== Night planner: pick a date, add stops (shows or bars) with arrival times, choose a taxi home, save to your account ===== */
 // A plan is {id, name, date, stops:[{bar, ev, time:"HH:MM"}], taxi}. Saved plans are private (table night_plans, migration 024).
@@ -2515,8 +2452,7 @@ function planView(){
     ${sg.favs.length ? foldCard("pl:favs", "Your favourite bars", false, sg.favs.map(k=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>♥ ${bars[k].name}</b><br><span class="muted">${bars[k].area}${BPOS[k] ? " · " + mTxt(sg.km(k)) : ""}</span></span><button data-padd="${k}" style="flex:none">＋ Add</button></div>`).join("")) : ""}
     ${foldCard("pl:bars", "Bars, nearest first", true, `<label class="sr-only" for="pl-q">Search bars</label><input id="pl-q" data-pq type="search" placeholder="🔍 Search bars by name or area" value="${esc(s.pq || "")}" autocomplete="off"><div id="pl-res">${planSearchHtml()}</div>`)}</div>`;
   const lastSt = p.stops[p.stops.length-1], lp = lastSt && barPos(lastSt.bar), lm2 = lastSt ? minsOf(lastSt.time) + 120 : 0;
-  const pfood = lp ? foodNear(lp.lat, lp.lng, lm2>=1440 ? addDays(p.date, 1) : p.date, lm2 % 1440, 10000) : [];
-  const home = `<h2 style="font-size:20px;margin-top:8px">Getting home</h2>${pfood.length ? `<div class="card"><h3>Food on the way home</h3><p class="muted">Late-night food near ${bars[lastSt.bar].name}, checked for about 2 hours after you arrive there.</p>${pfood.map(x=>foodRow(x.k, x.m, x.st)).join("")}</div>` : ""}<div class="card">${planTaxiHtml(p)}<p class="muted">Never drink and drive. On the night, “Get home” at the top of every page finds taxis open near you.</p></div>`;
+  const home = `<h2 style="font-size:20px;margin-top:8px">Getting home</h2><div class="card">${planTaxiHtml(p)}<p class="muted">Never drink and drive. On the night, “Get home” at the top of every page finds taxis open near you.</p></div>`;
   const acts = `<div class="card"><div class="chips"><button class="cta" data-plan="save">${s.acct ? (p.id ? "Save changes" : "Save plan") : "Sign in to save"}</button>${p.stops.length ? `<button data-plan="share">↗ Share plan</button>` : ""}${s.acct && notGoing.length ? `<button data-plan="going">＋ Going to ${notGoing.length===1 ? "this show" : `all ${notGoing.length} shows`}</button>` : ""}${p.id ? `<button data-plan="new">＋ New plan</button><button data-plan="del">Delete plan</button>` : p.stops.length ? `<button data-plan="new">Start again</button>` : ""}</div>
     ${p.dirty && p.id ? `<p class="muted">You have changes that aren’t saved yet.</p>` : !p.id && p.stops.length && s.acct ? `<p class="muted">This plan isn’t saved yet.</p>` : ""}${s.acct && notGoing.length ? `<p class="muted">“Going” reminds you an hour before each show.</p>` : ""}</div>`;
   return head + top + stops + add + home + acts + planFriendsHtml(p);
@@ -2614,7 +2550,7 @@ const planShowBtn = e => evPast(e) ? "" : `<button data-planshow="${e.id}">🗓 
 s.ins = {};
 function logViewOnce(){
   if(!sb || !s.view) return;
-  const kind = s.view==="bar" ? "venue" : s.view==="act" ? "act" : s.view==="taxi" ? "taxi" : s.view==="food" ? "food" : null; if(!kind || kind==="food") return;
+  const kind = s.view==="bar" ? "venue" : s.view==="act" ? "act" : s.view==="taxi" ? "taxi" : null; if(!kind) return;
   const id = s.id, k = "cn-v:" + kind + ":" + id;
   if(isAdm() || (kind==="venue" && s.owner[id]==="verified") || (kind==="act" && s.aown[id]==="verified") || (kind==="taxi" && s.town[id]==="verified")) return;
   try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); }catch(err){}
@@ -2723,15 +2659,14 @@ app.addEventListener("click", async e=>{
 const RP_REASONS = {wrong_hours:"The opening hours are wrong", closed:"It has closed down", wrong_info:"The name, phone number or a link is wrong", wrong_location:"It’s in the wrong place on the map",
   show_cancelled:"This show isn’t happening", offensive:"Something offensive or inappropriate", bug:"Something isn’t working", suggestion:"I have a suggestion", other:"Something else"};
 const RP_KINDS = {venue:["wrong_hours","closed","wrong_info","wrong_location","offensive","other"], act:["wrong_info","offensive","other"], taxi:["wrong_hours","closed","wrong_info","wrong_location","other"],
-  show:["show_cancelled","wrong_info","offensive","other"], food:["wrong_hours","closed","wrong_info","wrong_location","other"], site:["bug","wrong_info","offensive","suggestion","other"]};
-const RP_WHAT = {venue:"bar", act:"act", taxi:"taxi firm", show:"show", food:"food place", site:"page"};
+  show:["show_cancelled","wrong_info","offensive","other"], site:["bug","wrong_info","offensive","suggestion","other"]};
+const RP_WHAT = {venue:"bar", act:"act", taxi:"taxi firm", show:"show", site:"page"};
 // Which page a footer report was sent from, in words, for the admins
 function pageLabel(){
   const v = s.view, id = s.id;
   if(v==="bar" && bars[id]) return "Bar page: " + plain(bars[id].name);
   if(v==="act"){ const a = acts.find(x=>x.id===id); if(a) return "Act page: " + plain(a.name); }
   if(v==="taxi" && taxis[id]) return "Taxi page: " + plain(taxis[id].name);
-  if(v==="food" && typeof foods!=="undefined" && foods[id]) return "Food page: " + plain(foods[id].name);
   if(v==="show"){ const e = events.find(x=>x._k===id); return e ? "Show page: " + plain(e.title) + " (" + fmt(e.date) + ")" : "Show page"; }
   const V = {add:"Add a business", addact:"Add an act", plan:"Plan a night", search:"Search", splan:"Shared plan", login:"Sign in", acct:"Account page"};
   if(V[v]) return V[v];
@@ -2782,7 +2717,6 @@ function rpTarget(kind, id){
   if(kind==="venue") return bars[id] ? {name:bars[id].name, attr:`data-bar="${id}"`} : null;
   if(kind==="act"){ const a = acts.find(x=>x.id===id); return a ? {name:a.name, attr:`data-act="${id}"`} : null; }
   if(kind==="taxi") return taxis[id] ? {name:taxis[id].name, attr:`data-taxi="${id}"`} : null;
-  if(kind==="food") return typeof foods!=="undefined" && foods[id] ? {name:foods[id].name, attr:`data-food="${id}"`} : null;
   const e = events.find(x=>x.id===id); return e ? {name:`${e.title} (${fmt(e.date)}, ${bars[e.bar] ? bars[e.bar].name : ""})`, attr:`data-show="${evKey(e)}"`} : null;
 }
 function adminReportsHtml(){
@@ -2811,7 +2745,7 @@ app.addEventListener("click", async e=>{
   render(true);
 });
 
-/* ===== Search across everything: bars, acts, upcoming shows, taxis and late-night food ===== */
+/* ===== Search across everything: bars, acts, upcoming shows and taxis ===== */
 const fold = x => plain(String(x || "")).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 s.sq = "";
 function openSearch(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "search"; s.id = null; render(false); const i = document.getElementById("sr-q"); if(i) i.focus(); }
@@ -2823,18 +2757,16 @@ function searchResults(){
   const as = acts.filter(a=>hit(a.name, a.act, (a.tags || []).map(t=>TAG_A[t]).join(" "))).slice(0, 10);
   const evs = events.filter(e=>!evPast(e) && hit(e.title, bars[e.bar] ? bars[e.bar].name : "", bars[e.bar] ? bars[e.bar].area : "", actsOf(e).map(id=>(acts.find(a=>a.id===id) || {}).name).join(" "))).sort(evOrder).slice(0, 15);
   const ts = TAXI_KEYS.filter(k=>taxis[k] && hit(taxis[k].name, taxis[k].area, taxis[k].dist, "taxi")).slice(0, 8);
-  const fs = typeof FOOD_KEYS!=="undefined" ? FOOD_KEYS.filter(k=>hit(foods[k].name, foods[k].area, foods[k].dist, foods[k].cuisine, "food late")).slice(0, 8) : [];
   const sec = (title, n, rows) => n ? `<h2 style="font-size:18px;margin-top:12px">${title} (${n})</h2>` + rows : "";
   const row = (attr, name, sub) => `<button class="card" ${attr} style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(name)}<span style="flex:1;min-width:0;text-align:left"><b>${name}</b><br><span class="muted">${sub}</span></span></button>`;
   const out = sec("Bars", bs.length, bs.map(k=>row(`data-bar="${k}"`, bars[k].name, bars[k].area + (BPOS[k] && s.user ? " · " + kmTxt(k) + " away" : ""))).join(""))
     + sec("Shows coming up", evs.length, evs.map(e=>row(`data-show="${evKey(e)}"`, e.title, `${fmt(e.date)} · ${e.time} · ${bars[e.bar] ? bars[e.bar].name : ""}`)).join(""))
     + sec("Acts", as.length, as.map(a=>row(`data-act="${a.id}"`, a.name, a.act)).join(""))
-    + sec("Taxis", ts.length, ts.map(k=>row(`data-taxi="${k}"`, taxis[k].name, taxis[k].area)).join(""))
-    + sec("Late-night food", fs.length, fs.map(k=>row(`data-food="${k}"`, foods[k].name, foods[k].area + (foods[k].cuisine ? " · " + foods[k].cuisine : ""))).join(""));
+    + sec("Taxis", ts.length, ts.map(k=>row(`data-taxi="${k}"`, taxis[k].name, taxis[k].area)).join(""));
   return out || `<p class="muted">Nothing matches “${esc(s.sq.trim())}”. Try fewer letters, or another spelling: many places have Greek and English names.</p>`;
 }
 const searchView = () => `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Search</h1>
-  <label class="sr-only" for="sr-q">Search bars, acts, shows, taxis and food</label><input type="search" id="sr-q" data-sq value="${esc(s.sq)}" placeholder="Bar, act, show, town…" autocomplete="off" enterkeyhint="search">
+  <label class="sr-only" for="sr-q">Search bars, acts, shows and taxis</label><input type="search" id="sr-q" data-sq value="${esc(s.sq)}" placeholder="Bar, act, show, town…" autocomplete="off" enterkeyhint="search">
   <div id="sr-res" aria-live="polite">${searchResults()}</div>`;
 app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "sq" in t.dataset){ s.sq = t.value; const r = document.getElementById("sr-res"); if(r) r.innerHTML = searchResults(); } });
 app.addEventListener("click", e=>{ if(e.target.closest("[data-search]")) openSearch(); });
