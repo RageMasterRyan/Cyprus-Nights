@@ -586,7 +586,7 @@ function venueRows(){
 function barsList(){
   const mode = s.sort==="near" ? "near" : "rating";
   const chips = [["rating","Best rated"],["near","Nearest to you"]].map(c=>`<button data-sort="${c[0]}" class="${mode===c[0]?"on":""}" aria-pressed="${mode===c[0]}">${c[1]}</button>`).join("");
-  return head() + distChips(true) + `<button class="cta" data-add>Add business</button>` + tfHtml("bars") + dualSlider() + `<div class="chips" role="group" aria-label="Sort bars" style="margin:4px 0 10px"><span class="muted" style="align-self:center">Sort:</span>${chips}</div><div id="list">${venueRows()}</div>`;
+  return head() + distChips(true) + tfHtml("bars") + dualSlider() + `<div class="chips" role="group" aria-label="Sort bars" style="margin:4px 0 10px"><span class="muted" style="align-self:center">Sort:</span>${chips}</div><div id="list">${venueRows()}</div><div class="card" style="margin-top:12px"><h3>Don’t see a bar?</h3><p class="muted">Add a bar or venue that isn’t listed yet. An admin checks every new business before it appears.</p><button class="cta" data-add>Add business</button></div>`;
 }
 function actsList(){
   const mode = s.asort==="soonest" ? "soonest" : "rating";
