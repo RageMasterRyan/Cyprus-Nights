@@ -187,3 +187,4 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - 💼 Business includes taxi firms the account owns. The account page no longer lists owned businesses and acts.
 - Every Get home button uses the new `.ghbtn` style.
 - The Calendar is no longer a main tab: the Shows tab has "One day" and "Month calendar" views (`s.tn.cal`). Old links to the calendar tab open the month view. District buttons are the small row on Map, Shows and Bars.
+- Account page: every box folds (`acctFold`), only "My calendar" starts open and sits at the top. "Your kind of night" saves preferred tags to `profiles.prefs` (migration 033_prefs.sql, checked against the known tag list, saved through the own-profile update policy); they become the starting `s.tf` filters unless the person has already changed filters this visit.
