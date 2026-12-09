@@ -6,6 +6,12 @@
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="What’s on tonight in Cyprus: live music, bars and shows, open bars near you, and taxis to get home.">
+<meta property="og:title" content="Cyprus Nights">
+<meta property="og:description" content="What’s on tonight in Cyprus: live music, bars and shows, open bars near you, and taxis to get home.">
+<meta property="og:image" content="https://ragemasterryan.github.io/Cyprus-Nights/icon-512.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0B0A10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -88,6 +94,8 @@ button.thumb{cursor:pointer}
 .lt.closed{background:#2B2838;border:2px solid #6D6682;box-sizing:border-box}
 .lt.q{background:#8E5BD6;color:#fff}
 a.cta{display:inline-flex;align-items:center;justify-content:center;padding:0 18px;text-decoration:none}
+.ghfab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;min-height:48px;border-radius:24px;padding:0 18px;background:var(--card);color:var(--text);border:1px solid var(--accent);font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+body{padding-bottom:72px}
 .callbtn{flex:none;min-height:44px;min-width:64px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:600;padding:0 12px}
 .testbtn{border:2px dashed var(--accent);color:var(--accent-fg);font-size:13px}
 textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px 14px}
@@ -148,7 +156,7 @@ function calView(){
   }
   const evs = evs0.filter(e=>e.date===s.day);
   const status = s.day<TODAY ? "Past show" : s.day===TODAY ? "Today" : "Upcoming";
-  const list = evs.length ? evs.map(e=>`<div class="card${evCls(e)}"${evBg(e)}><p class="tag">${status}</p><h3>${showLink(e)}</h3><p class="muted">${bars[e.bar].name} · ${e.time}</p>${s.day<TODAY?`<p class="muted">How it went: ${howItWent(e)}</p>`:""}<div class="chips"><button data-bar="${e.bar}">Bar profile</button>${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div></div>`).join("") : `<div class="card"><p class="muted">Nothing published for this day ${s.dist==="All" ? "yet" : s.dist==="Custom" ? "in your drawn area yet" : "in " + s.dist + " yet"}. Bars that publish ahead show up here.</p></div>`;
+  const list = evs.length ? evs.map(e=>`<div class="card${evCls(e)}"${evBg(e)}><p class="tag">${status}</p><h3>${showLink(e)}</h3><p class="muted">${bars[e.bar].name} · ${e.time}</p>${s.day<TODAY?`<p class="muted">How it went: ${howItWent(e)}</p>`:""}<div class="chips"><button data-bar="${e.bar}">Bar profile</button>${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div><div class="chips">${goingBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`).join("") : `<div class="card"><p class="muted">Nothing published for this day ${s.dist==="All" ? "yet" : s.dist==="Custom" ? "in your drawn area yet" : "in " + s.dist + " yet"}. Bars that publish ahead show up here.</p></div>`;
   const where = s.dist==="All" ? "all districts" : s.dist==="Custom" ? "your drawn area" : s.dist;
   return head()+distChips()+`<p class="muted">Showing shows at bars in ${where}.${s.dist==="Custom" ? ` <button class="lnk" data-redraw>Redraw area</button>` : ""}</p><div class="nav"><button data-month="-1" aria-label="Previous month" ${s.mi<=MIN?"disabled":""}>‹</button><h2>${first.toLocaleString("en-GB",{month:"long",year:"numeric"})}</h2><button data-month="1" aria-label="Next month" ${s.mi>=MAX?"disabled":""}>›</button></div><div class="grid"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>${cells}</div><p class="muted">The number on a day is how many shows are published. History starts at launch.</p>${list}`;
 }
