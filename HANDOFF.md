@@ -186,3 +186,4 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - The dashboard is the same view (bar/act/taxi) with `s.manage = "<view>:<id>"`; `dashView()` renders the header, "See your public page", "Switch business", the bizCard summary and the full tools card (always open). Back out of the dashboard, or a main tab, clears `s.manage`.
 - 💼 Business includes taxi firms the account owns. The account page no longer lists owned businesses and acts.
 - Every Get home button uses the new `.ghbtn` style.
+- The Calendar is no longer a main tab: the Shows tab has "One day" and "Month calendar" views (`s.tn.cal`). Old links to the calendar tab open the month view. District buttons are the small row on Map, Shows and Bars.

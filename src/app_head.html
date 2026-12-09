@@ -155,7 +155,7 @@ const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())
 const TODAY = isoOf(new Date());
 const MIN = +LAUNCH.slice(0,4)*12 + (+LAUNCH.slice(5,7)-1), MAX = MIN + 13;
 let s = {tab:"map", view:null, id:null, checked:false, stack:[], day:TODAY, mi:Math.min(MAX, Math.max(MIN, +TODAY.slice(0,4)*12 + (+TODAY.slice(5,7)-1)))};
-function calView(){
+function calView(inner){
   const y = Math.floor(s.mi/12), m = s.mi%12, first = new Date(y,m,1);
   const lead = (first.getDay()+6)%7, n = new Date(y,m+1,0).getDate();
   // Only shows at bars in the district or custom area chosen (shared with the map and bars list)
@@ -170,7 +170,7 @@ function calView(){
   const status = s.day<TODAY ? "Past show" : s.day===TODAY ? "Today" : "Upcoming";
   const list = evs.length ? evs.map(e=>`<div class="card${evCls(e)}"${evBg(e)}><p class="tag">${status}</p><h3>${showLink(e)}</h3><p class="muted">${bars[e.bar].name} · ${e.time}</p>${s.day<TODAY?`<p class="muted">How it went: ${howItWent(e)}</p>`:""}<div class="chips"><button data-bar="${e.bar}">Bar profile</button>${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div><div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`).join("") : `<div class="card"><p class="muted">Nothing published for this day ${s.dist==="All" ? "yet" : s.dist==="Custom" ? "in your drawn area yet" : "in " + s.dist + " yet"}. Bars that publish ahead show up here.</p></div>`;
   const where = s.dist==="All" ? "all districts" : s.dist==="Custom" ? "your drawn area" : s.dist;
-  return head()+distChips()+`<p class="muted">Showing shows at bars in ${where}.${s.dist==="Custom" ? ` <button class="lnk" data-redraw>Redraw area</button>` : ""}</p><div class="nav"><button data-month="-1" aria-label="Previous month" ${s.mi<=MIN?"disabled":""}>‹</button><h2>${first.toLocaleString("en-GB",{month:"long",year:"numeric"})}</h2><button data-month="1" aria-label="Next month" ${s.mi>=MAX?"disabled":""}>›</button></div><div class="grid"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>${cells}</div><p class="muted">The number on a day is how many shows are published. History starts at launch.</p>${list}`;
+  return (inner ? "" : head()+distChips(true))+`<p class="muted">Showing shows at bars in ${where}.${s.dist==="Custom" ? ` <button class="lnk" data-redraw>Redraw area</button>` : ""}</p><div class="nav"><button data-month="-1" aria-label="Previous month" ${s.mi<=MIN?"disabled":""}>‹</button><h2>${first.toLocaleString("en-GB",{month:"long",year:"numeric"})}</h2><button data-month="1" aria-label="Next month" ${s.mi>=MAX?"disabled":""}>›</button></div><div class="grid"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>${cells}</div><p class="muted">The number on a day is how many shows are published. History starts at launch.</p>${list}`;
 }
 const app = document.getElementById("app");
 function head(){

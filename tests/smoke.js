@@ -90,12 +90,18 @@ const FAKE_RPC = { log_view: null, log_tap: null,
     await page.click('[data-mmode="pins"]');
   });
 
-  for(const [tab, label] of [["tonight", "Shows"], ["bars", "Bars"], ["cal", "Calendar"], ["acts", "Acts"]]){
+  for(const [tab, label] of [["tonight", "Shows"], ["bars", "Bars"], ["acts", "Acts"]]){
     await check(`The ${label} tab shows its list`, async()=>{
       await page.click(`button[data-go="${tab}"]`); await page.waitForTimeout(250);
       must((await page.$$("[data-bar], [data-act], [data-show]")).length > 0, `nothing listed on the ${label} tab`);
     });
   }
+
+  await check("The Shows tab's month calendar marks days with shows", async()=>{
+    await page.click('button[data-go="tonight"]'); await page.click('[data-tnview="month"]'); await page.waitForTimeout(250);
+    must((await page.$$(".day i")).length > 0, "no days with shows marked on the month calendar");
+    await page.click('[data-tnview="day"]');
+  });
 
   await check("A bar page opens with its name, Follow button, nearest taxi and the footer report link", async()=>{
     await page.evaluate(()=>openBar(BAR_KEYS.find(k=>!bars[k].test)));
