@@ -302,7 +302,7 @@ const moreBtn = n => n>s.limit ? `<button data-more>Show more (${n-s.limit} left
 // Start drawing a custom area on the map. From a list, come back to that list once the area is drawn.
 function startDraw(fromList){ s.custom = fromList; s.backTab = fromList ? s.tab : null; s.drawing = true; s.lasso = null; s.tab = "map"; s.mapMode = "pins"; s.layers.bars = true; s.view = null; render(!fromList); }
 app.addEventListener("click", e=>{ if(e.target.closest("[data-redraw]")) startDraw(true); });
-const distChips = () => `<div class="chips" role="group" aria-label="District">${["All"].concat(DISTS,["Custom"]).map(d=>`<button data-dist="${d}" class="${s.dist===d?"on":""}">${d==="All"?"All districts":d==="Custom"?"Custom area":d}</button>`).join("")}</div>`;
+const distChips = small => `<div class="chips${small ? " mini" : ""}" role="group" aria-label="District">${["All"].concat(DISTS,["Custom"]).map(d=>`<button data-dist="${d}" class="${s.dist===d?"on":""}" aria-pressed="${s.dist===d}">${d==="All"?(small ? "All" : "All districts"):d==="Custom"?(small ? "Draw an area" : "Custom area"):d}</button>`).join("")}</div>`;
 const fitBars = (W,H) => {
   const ks = vis().filter(k=>BPOS[k]);
   if(s.dist!=="Paphos" && ks.length>3){
@@ -535,7 +535,7 @@ function mapView(){
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
   const barList = !L.bars ? "" : heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(d)}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
-  return head() + seg + distChips() + layers + sub + area + key + mapCanvas(label) + mapCtl() + when
+  return head() + seg + layers + sub + area + key + mapCanvas(label) + distChips(true) + mapCtl() + when
     + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Positions are approximate. Not for navigation.</p>`
     + taxiList + sorts + barList;
 }

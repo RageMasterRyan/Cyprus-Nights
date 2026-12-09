@@ -74,6 +74,7 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Owners of a claimed bar or act get a `new_follower` notification ("X has a new follower (N followers in total)"). Further follows before they read it update that one notification ("3 new followers") instead of sending more, so repeated follow/unfollow taps can't spam an owner. Following your own profile doesn't notify you. Follower names are never shown.
 
 ## One map (replaces the separate Transport tab)
+- District buttons on the Map tab are a small scrollable row under the map (other tabs keep the full-size row).
 - The Map tab has two modes, Ratings and Heat map, and "Show: Bars / Taxis" toggles that work in both (`s.layers`). Taxis are square "T" markers (yellow = open, dark = closed, purple "?" = hours not published); bars stay round. On the plain map taxis show open/closed right now; on the heat map, at the chosen date and time.
 - The heat map's date and time controls sit under the map. The date is picked with the browser's calendar pop-up (`<input type="date">`) plus previous/next day buttons; the time is still a slider.
 - "Fit the bars" was replaced by "Centre on you", which centres on the blue You marker.
