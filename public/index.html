@@ -156,7 +156,7 @@ function calView(){
   }
   const evs = evs0.filter(e=>e.date===s.day);
   const status = s.day<TODAY ? "Past show" : s.day===TODAY ? "Today" : "Upcoming";
-  const list = evs.length ? evs.map(e=>`<div class="card${evCls(e)}"${evBg(e)}><p class="tag">${status}</p><h3>${showLink(e)}</h3><p class="muted">${bars[e.bar].name} · ${e.time}</p>${s.day<TODAY?`<p class="muted">How it went: ${howItWent(e)}</p>`:""}<div class="chips"><button data-bar="${e.bar}">Bar profile</button>${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div><div class="chips">${goingBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`).join("") : `<div class="card"><p class="muted">Nothing published for this day ${s.dist==="All" ? "yet" : s.dist==="Custom" ? "in your drawn area yet" : "in " + s.dist + " yet"}. Bars that publish ahead show up here.</p></div>`;
+  const list = evs.length ? evs.map(e=>`<div class="card${evCls(e)}"${evBg(e)}><p class="tag">${status}</p><h3>${showLink(e)}</h3><p class="muted">${bars[e.bar].name} · ${e.time}</p>${s.day<TODAY?`<p class="muted">How it went: ${howItWent(e)}</p>`:""}<div class="chips"><button data-bar="${e.bar}">Bar profile</button>${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div><div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`).join("") : `<div class="card"><p class="muted">Nothing published for this day ${s.dist==="All" ? "yet" : s.dist==="Custom" ? "in your drawn area yet" : "in " + s.dist + " yet"}. Bars that publish ahead show up here.</p></div>`;
   const where = s.dist==="All" ? "all districts" : s.dist==="Custom" ? "your drawn area" : s.dist;
   return head()+distChips()+`<p class="muted">Showing shows at bars in ${where}.${s.dist==="Custom" ? ` <button class="lnk" data-redraw>Redraw area</button>` : ""}</p><div class="nav"><button data-month="-1" aria-label="Previous month" ${s.mi<=MIN?"disabled":""}>‹</button><h2>${first.toLocaleString("en-GB",{month:"long",year:"numeric"})}</h2><button data-month="1" aria-label="Next month" ${s.mi>=MAX?"disabled":""}>›</button></div><div class="grid"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>${cells}</div><p class="muted">The number on a day is how many shows are published. History starts at launch.</p>${list}`;
 }
@@ -1636,7 +1636,7 @@ function showView(key){
     ${can.length ? `<label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
     <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Post comment</button>` : sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}</div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
   return `${back}${banner}<p class="tag" style="margin-top:12px">${st}</p><h1 style="font-size:26px">${e.title}</h1>
-  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts. Only the number going is shown, never who.</p>` : ""}</div>
+  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
   <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}`;
 }
 // Saves the show's description and picture; reloads the schedule so every list shows the change
@@ -1800,7 +1800,7 @@ function acctView(){
   return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${esc(a.name)}</h1><p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider}${a.sub ? " · "+esc(a.sub) : ""}</p></div></div>
   ${vnotesHtml()}${ntHtml("acct:"+a.id)}<div class="card"><h3>Businesses you own</h3>${bs.length ? bs.map(k=>`<button class="card" data-bar="${k}"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}</span></button>`).join("") : `<p class="muted">None yet. Open a bar and choose “Claim this business”.</p>`}</div>
   <div class="card"><h3>Act profiles you run</h3>${as.length ? as.map(id=>`<button class="card" data-act="${id}"><b>${acts.find(x=>x.id===id).name}</b></button>`).join("") : `<p class="muted">None yet. Open an act and choose “Claim this act profile”.</p>`}</div>
-  ${goingCard()}
+  ${myCalCard()}
   ${favsCard()}
   ${followingCard()}
   ${pushCard()}
@@ -1837,7 +1837,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), syncPush()]).then(()=>render(true));
+    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), syncPush()]).then(()=>render(true));
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -2463,20 +2463,26 @@ function calTimes(e){
   if(st) return {timed:true, a:utcStamp(st), b:utcStamp(st + 3*3600000)}; // no end time is published, so 3 hours is assumed
   return {timed:false, a:e.date.replace(/-/g, ""), b:addDays(e.date, 1).replace(/-/g, "")};
 }
+function icsEvent(e){
+  const b = bars[e.bar], c = calTimes(e), where = `${plain(b.name)}, ${plain(b.area)}`;
+  const details = `${plain(e.traw || "Time not published")}. Check the bar before you go: ${siteUrl("show=" + encodeURIComponent(e.id))}`;
+  const when = c.timed ? `DTSTART:${c.a}\r\nDTEND:${c.b}` : `DTSTART;VALUE=DATE:${c.a}\r\nDTEND;VALUE=DATE:${c.b}`;
+  return `BEGIN:VEVENT\r\nUID:${e.id}@cyprus-nights\r\nDTSTAMP:${utcStamp(Date.now())}\r\n${when}\r\nSUMMARY:${icsEsc(plain(e.title))}\r\nLOCATION:${icsEsc(where)}\r\nDESCRIPTION:${icsEsc(details)}\r\nEND:VEVENT\r\n`;
+}
+const icsWrap = body => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Cyprus Nights//EN\r\nX-WR-CALNAME:Cyprus Nights\r\n${body}END:VCALENDAR\r\n`;
 function calFor(e){
   const b = bars[e.bar], c = calTimes(e), title = plain(e.title), where = `${plain(b.name)}, ${plain(b.area)}`;
   const details = `${plain(e.traw || "Time not published")}. Check the bar before you go: ${siteUrl("show=" + encodeURIComponent(e.id))}`;
-  const when = c.timed ? `DTSTART:${c.a}\r\nDTEND:${c.b}` : `DTSTART;VALUE=DATE:${c.a}\r\nDTEND;VALUE=DATE:${c.b}`;
-  const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Cyprus Nights//EN\r\nBEGIN:VEVENT\r\nUID:${e.id}@cyprus-nights\r\nDTSTAMP:${utcStamp(Date.now())}\r\n${when}\r\nSUMMARY:${icsEsc(title)}\r\nLOCATION:${icsEsc(where)}\r\nDESCRIPTION:${icsEsc(details)}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
+  const ics = icsWrap(icsEvent(e));
   const g = "https://calendar.google.com/calendar/render?" + new URLSearchParams({action:"TEMPLATE", text:title, dates:c.a + "/" + c.b, location:where, details}).toString();
   return {ics:"data:text/calendar;charset=utf-8," + encodeURIComponent(ics), g, timed:c.timed};
 }
-const calBtn = e => evPast(e) ? "" : `<button data-cal="${evKey(e)}">📅 Add to calendar</button>`;
+const calBtn = e => evPast(e) ? "" : `<button data-cal="${evKey(e)}">📤 Export to calendar</button>`;
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-cal]"); if(!b) return;
   const ev = events.find(x=>x._k===b.dataset.cal); if(!ev) return;
   const c = calFor(ev);
-  toolNote("Add to your calendar", `<span style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><a class="callbtn" href="${c.ics}" download="cyprus-nights-show.ics">iPhone, Outlook and other calendars</a><a class="callbtn" href="${esc(c.g)}" target="_blank" rel="noopener">Google Calendar</a></span><span class="muted" style="display:block;margin-top:10px">${c.timed ? "We’ve put it in for 3 hours, as shows don’t publish an end time." : "No start time is published, so it’s added as an all-day event."} Plans change, so check the bar’s page on the day.</span>`);
+  toolNote("Export to your phone’s calendar", `<span style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><a class="callbtn" href="${c.ics}" download="cyprus-nights-show.ics">iPhone, Outlook and other calendars</a><a class="callbtn" href="${esc(c.g)}" target="_blank" rel="noopener">Google Calendar</a></span><span class="muted" style="display:block;margin-top:10px">${c.timed ? "We’ve put it in for 3 hours, as shows don’t publish an end time." : "No start time is published, so it’s added as an all-day event."} Plans change, so check the bar’s page on the day.</span>`);
   render(true);
 });
 
@@ -2548,10 +2554,70 @@ const isFavShow = e => s.favs.has("venue:" + e.bar) || actsOf(e).some(a=>s.favs.
 // The row under a bar or act name: follow count, follow, favourite and share
 const profileActions = (kind, id, name) => followBtn(kind, id) + `<div class="chips" style="margin:0 0 10px">${favBtn(kind, id, name)}${shareBtn(kind==="venue" ? "bar" : "act", id)}</div>`;
 
-// ----- your shows and favourites on the account page -----
-function goingCard(){
-  const list = events.filter(e=>s.going.has(e.id) && !evPast(e)).sort((x,y)=>(startOf(x) || Date.parse(x.date)) - (startOf(y) || Date.parse(y.date)));
-  return `<div class="card"><h3>Shows you’re going to</h3>${list.length ? list.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${fmt(e.date)}</b> · ${showLink(e)}<br><span class="muted">${bars[e.bar].name} · ${e.time}</span></span><span class="chips">${goingBtn(e)}${calBtn(e)}</span></div>`).join("") : `<p class="muted">None yet. Tap “Going” on a show and we’ll remind you an hour before it starts.</p>`}</div>`;
+// ----- My calendar: shows you save, private to you, on your account page (shows you're going to are in it too) -----
+s.mycal = new Set(); // show ids you added
+s.mc = {mi:null, day:null};
+async function loadMyCal(){
+  if(!sb || !s.acct){ s.mycal = new Set(); return; }
+  const {data} = await sb.from("my_calendar").select("event_id");
+  s.mycal = new Set((data || []).map(r=>r.event_id));
+}
+const inMyCal = e => s.mycal.has(e.id) || s.going.has(e.id);
+function myCalBtn(e){
+  if(evPast(e) && !s.mycal.has(e.id)) return "";
+  const on = s.mycal.has(e.id);
+  return `<button data-mycal="${e.id}" class="${on ? "on" : ""}" aria-pressed="${on}">${on ? "✓ In my calendar" : "＋ My calendar"}</button>`;
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-mycal]"); if(!b) return;
+  if(!s.acct){ goLogin(); return; }
+  const id = b.dataset.mycal, on = !s.mycal.has(id);
+  b.disabled = true;
+  const {error} = await sb.rpc("set_my_calendar", {p_event:id, p_on:on});
+  if(error){ toolNote("Couldn’t update", /too_many/.test(error.message) ? "Your calendar can hold up to 500 shows. Remove some old ones first." : /unknown_show/.test(error.message) ? "This show isn’t scheduled any more." : "Something went wrong saving that. Please try again."); render(true); return; }
+  if(on){ s.mycal.add(id); const ev = events.find(x=>x.id===id); if(ev){ s.mc.day = ev.date; s.mc.mi = null; } } else s.mycal.delete(id);
+  render(true);
+});
+const evOrder = (x,y) => (startOf(x) || Date.parse(x.date)) - (startOf(y) || Date.parse(y.date));
+function myCalRow(e){
+  const tags = [s.going.has(e.id) ? "Going" : "", evPast(e) ? "Past" : ""].filter(Boolean).map(x=>`<span class="tag">${x}</span>`).join(" ");
+  return `<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${fmt(e.date)}</b> · ${showLink(e)} ${tags}<br><span class="muted">${bars[e.bar].name} · ${e.time}</span></span><span class="chips">${goingBtn(e)}${myCalBtn(e)}${calBtn(e)}</span></div>`;
+}
+function myCalCard(){
+  const mine = events.filter(inMyCal), up = mine.filter(e=>!evPast(e)).sort(evOrder), mi = myCalMi();
+  const y = Math.floor(mi/12), m = mi%12, first = new Date(y, m, 1), lead = (first.getDay()+6)%7, n = new Date(y, m+1, 0).getDate();
+  let cells = "";
+  for(let i=0;i<lead;i++) cells += "<span></span>";
+  for(let d=1; d<=n; d++){
+    const id = `${y}-${pad(m+1)}-${pad(d)}`, has = mine.filter(e=>e.date===id).length;
+    cells += `<button class="day ${id===s.mc.day ? "sel" : ""}" data-mcday="${id}" aria-label="${fmtLong(id)}${has ? ", " + has + (has===1 ? " show" : " shows") : ""}">${d}${has ? `<i>${has}</i>` : ""}</button>`;
+  }
+  const dayList = s.mc.day ? mine.filter(e=>e.date===s.mc.day).sort(evOrder) : null;
+  const list = dayList ? `<h3 style="margin-top:12px">${fmtLong(s.mc.day)}</h3>${dayList.length ? dayList.map(myCalRow).join("") : `<p class="muted">Nothing in your calendar on this day.</p>`}<button class="lnk" data-mcday="">Show everything coming up</button>`
+    : `<h3 style="margin-top:12px">Coming up</h3>${up.length ? up.map(myCalRow).join("") : `<p class="muted">Nothing yet. Tap “＋ My calendar” on any show to save it here. Shows you tap “Going” on are added too, with a reminder an hour before.</p>`}`;
+  return `<div class="card"><h3>My calendar</h3><p class="muted">Only you can see your calendar.</p>
+    <div class="nav"><button data-mcmonth="-1" aria-label="Previous month">‹</button><h2 style="font-size:18px">${first.toLocaleString("en-GB",{month:"long",year:"numeric"})}</h2><button data-mcmonth="1" aria-label="Next month">›</button></div>
+    <div class="grid"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>${cells}</div>
+    ${list}${up.length ? `<div class="chips" style="margin-top:10px"><button data-mcexport>📤 Export my calendar</button></div><p class="muted">Copies all ${up.length} upcoming ${up.length===1 ? "show" : "shows"} into your phone’s calendar. Shows added later aren’t copied automatically, so export again after adding more.</p>` : ""}</div>`;
+}
+app.addEventListener("click", e=>{
+  const d = e.target.closest("[data-mcday]"), mo = e.target.closest("[data-mcmonth]");
+  if(d){ s.mc.day = d.dataset.mcday || null; s.mc.mi = null; render(true); return; }
+  if(mo){ s.mc.mi = myCalMi() + +mo.dataset.mcmonth; render(true); return; }
+  if(e.target.closest("[data-mcexport]")){
+    const up = events.filter(x=>inMyCal(x) && !evPast(x)).sort(evOrder);
+    const href = "data:text/calendar;charset=utf-8," + encodeURIComponent(icsWrap(up.map(icsEvent).join("")));
+    toolNote("Export my calendar", `<span style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><a class="callbtn" href="${href}" download="cyprus-nights-my-calendar.ics">Download for iPhone, Outlook and Google Calendar</a></span><span class="muted" style="display:block;margin-top:10px">Open the file to add all ${up.length} ${up.length===1 ? "show" : "shows"} to your phone’s calendar. For Google Calendar on a computer, use Settings → Import. Shows without a published start time are added as all-day events.</span>`);
+    render(true);
+  }
+});
+// The month the My calendar grid shows: the one you moved to, else the chosen day's, else your next show's (or this month)
+const monthIdx = iso => +iso.slice(0,4)*12 + (+iso.slice(5,7)-1);
+function myCalMi(){
+  if(s.mc.mi!=null) return s.mc.mi;
+  if(s.mc.day) return monthIdx(s.mc.day);
+  const next = events.filter(e=>inMyCal(e) && !evPast(e)).sort(evOrder)[0];
+  return Math.max(monthIdx(TODAY), next ? monthIdx(next.date) : 0);
 }
 function favsCard(){
   const list = [...s.favs].map(f=>{ const i = f.indexOf(":"); return {kind:f.slice(0,i), id:f.slice(i+1)}; })
@@ -2566,7 +2632,7 @@ s.tn = {day:"tonight", fav:false};
 function tonightCard(e){
   const b = bars[e.bar], st = startOf(e), ago = st ? Date.now() - st : -1;
   const badge = ago>=0 && ago<3*3600000 ? `<span class="tag">On now</span> ` : "";
-  return `<div class="card${evCls(e)}"${evBg(e)}><p>${badge}<b>${e.time}</b></p><h3>${showLink(e)}</h3><p><button class="lnk" data-bar="${e.bar}">${b.name}</button> <span class="muted">· ${b.area}${BPOS[e.bar] && s.user ? " · " + kmTxt(e.bar) + " away" : ""}</span></p>${actsOf(e).length ? `<div class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}<div class="chips">${goingBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`;
+  return `<div class="card${evCls(e)}"${evBg(e)}><p>${badge}<b>${e.time}</b></p><h3>${showLink(e)}</h3><p><button class="lnk" data-bar="${e.bar}">${b.name}</button> <span class="muted">· ${b.area}${BPOS[e.bar] && s.user ? " · " + kmTxt(e.bar) + " away" : ""}</span></p>${actsOf(e).length ? `<div class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}<div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`;
 }
 function tonightView(){
   const T = s.tn, night = nightOf(), d = T.day==="tomorrow" ? addDays(night, 1) : night, here = new Set(vis());
