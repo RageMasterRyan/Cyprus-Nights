@@ -235,8 +235,10 @@ async function loadData(){
 // Links such as ?bar=<id> (used by notifications) open that bar's page
 function openDeepLink(){
   const q = new URLSearchParams(location.search), b = q.get("bar");
+  const sh = q.get("show"), ev = sh && events.find(e=>e._k===sh);
   if(b && bars[b]){ s.stack = []; s.tab = "map"; s.view = "bar"; s.id = b; s.ptab = "schedule"; render(false); }
-  if(q.has("bar")) history.replaceState(null, "", location.pathname);
+  else if(ev){ s.stack = []; s.tab = "map"; s.view = "show"; s.id = ev._k; s.sd = {as:"", text:"", desc:null, err:""}; render(false); loadComments(ev.id); }
+  if(q.has("bar") || q.has("show")) history.replaceState(null, "", location.pathname);
 }
 // ----- state -----
 const nowD = new Date();
@@ -1019,6 +1021,42 @@ async function enablePush(){
   const {error} = await sb.rpc("save_push_sub", {p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth});
   if(error) throw error;
 }
+// Is this device getting push notifications for the signed-in account? Re-saving keeps the device linked to whoever is signed in.
+s.pushOn = false;
+async function syncPush(){
+  s.pushOn = false;
+  if(!PUSH_OK || !sb || !s.acct || Notification.permission!=="granted") return;
+  try{
+    const reg = swReg || await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if(!sub) return;
+    const j = sub.toJSON(), {error} = await sb.rpc("save_push_sub", {p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth});
+    s.pushOn = !error;
+  }catch(err){ console.error("push check failed", err); }
+}
+async function pushOff(){
+  try{
+    const reg = swReg || await navigator.serviceWorker.ready, sub = reg && await reg.pushManager.getSubscription();
+    if(sub){ if(sb && s.acct) await sb.rpc("delete_push_sub", {p_endpoint:sub.endpoint}); await sub.unsubscribe(); }
+  }catch(err){ console.error("push off failed", err); }
+  s.pushOn = false;
+}
+function pushCard(){
+  let body;
+  if(s.pushOn) body = `<p>🔔 Notifications are on for this device. You’ll get a notification for everything that appears in your Cyprus Nights notifications, such as new shows from bars and acts you follow, and “Still here?” reminders.</p><button data-push="off">Turn off on this device</button>`;
+  else if(PUSH_OK && !(IOS && !STANDALONE)) body = `<p class="muted">Get a notification on this device for everything that appears in your Cyprus Nights notifications, such as new shows from bars and acts you follow.</p>${typeof Notification!=="undefined" && Notification.permission==="denied" ? `<p class="muted">Your browser is blocking notifications from this site. Allow them in your browser or phone settings first.</p>` : `<button class="cta" data-push="on">Turn on notifications</button>`}`;
+  else if(IOS) body = `<p class="muted">On iPhone and iPad, notifications work once Cyprus Nights is on your Home Screen: tap Share, then “Add to Home Screen”, and open it from there.</p>`;
+  else body = `<p class="muted">This browser can’t receive notifications.</p>`;
+  return `<div class="card"><h3>Notifications on this device</h3>${body}</div>`;
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-push]"); if(!b) return;
+  b.disabled = true;
+  if(b.dataset.push==="on"){
+    try{ await enablePush(); s.pushOn = true; NOTES.pushOnOk = ["Notifications are on", "You’ll get a notification on this device whenever something appears in your Cyprus Nights notifications. You can turn them off here at any time."]; s.note = "pushOnOk"; }
+    catch(err){ s.note = err && err.message==="denied" ? "pushDenied" : "pushErr"; }
+  } else await pushOff();
+  render(true);
+});
 function remindHtml(v){
   if(s.rem[v.id]) return `<p class="muted">🔔 We’ll send you a reminder at ${hm(s.rem[v.id])}.</p>`;
   if(PUSH_OK && !(IOS && !STANDALONE)) return `<button data-remind="${v.id}" style="margin-top:8px">🔔 Remind me in 30 minutes</button>`;
@@ -1033,7 +1071,7 @@ app.addEventListener("click", async e=>{
     await enablePush();
     const {data, error} = await sb.rpc("set_visit_reminder", {p_visit:id});
     if(error) throw error;
-    s.rem[id] = Date.parse(data);
+    s.rem[id] = Date.parse(data); s.pushOn = true;
     NOTES.remindOk = ["Reminder set", `We’ll send a notification at ${hm(s.rem[id])} asking if you’re still here. Tap it, then tap “Still here?” to verify your visit.`]; s.note = "remindOk";
   }catch(err){
     s.note = err && err.message==="denied" ? "pushDenied" : "pushErr";
@@ -1042,7 +1080,7 @@ app.addEventListener("click", async e=>{
 });
 Object.assign(NOTES, {
   pushDenied: ["Notifications are off", "Your browser is blocking notifications from Cyprus Nights. To get reminders, allow notifications for this site in your browser or phone settings, then try again."],
-  pushErr: ["Couldn’t set a reminder", "Something went wrong setting up notifications. Please try again. You can still come back in 30 minutes and tap “Still here?”."]
+  pushErr: ["Couldn’t turn on notifications", "Something went wrong setting up notifications. Please try again."]
 });
 const countdown = v => { const r = Math.max(0, Math.ceil((VISIT_WAIT - (Date.now()-v.start))/1000)); return pad(Math.floor(r/60)) + ":" + pad(r%60); };
 function ciCard(k){
@@ -1363,6 +1401,7 @@ function acctView(){
   ${vnotesHtml()}${ntHtml("acct:"+a.id)}<div class="card"><h3>Businesses you own</h3>${bs.length ? bs.map(k=>`<button class="card" data-bar="${k}"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}</span></button>`).join("") : `<p class="muted">None yet. Open a bar and choose “Claim this business”.</p>`}</div>
   <div class="card"><h3>Act profiles you run</h3>${as.length ? as.map(id=>`<button class="card" data-act="${id}"><b>${acts.find(x=>x.id===id).name}</b></button>`).join("") : `<p class="muted">None yet. Open an act and choose “Claim this act profile”.</p>`}</div>
   ${followingCard()}
+  ${pushCard()}
   ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification.</p>` : ""}
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }
@@ -1396,7 +1435,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders()]).then(()=>render(true));
+    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), syncPush()]).then(()=>render(true));
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -1404,7 +1443,7 @@ app.addEventListener("click", e=>{
   if(v==="open") goLogin();
   else if(v==="google") googleSignIn(t);
   else if(v==="acct"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "acct"; render(false); }
-  else if(v==="out"){ setAcct(null); s.stack = []; s.view = null; render(false); if(sb) sb.auth.signOut(); }
+  else if(v==="out"){ t.disabled = true; pushOff().finally(()=>{ setAcct(null); s.stack = []; s.view = null; render(false); if(sb) sb.auth.signOut(); }); } // this device stops getting this account's notifications
 });
 Object.assign(NOTES, {ownReview:["You can’t review your own profile", "You’ve claimed this business, so you can’t review it. Reviews from owners and performers would be biased, so they aren’t accepted."], claimedOther:["Already claimed", "Another account has already claimed this profile. Disputes with proof of ownership will be possible later."]});
 
