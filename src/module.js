@@ -497,7 +497,7 @@ function updateHeat(){
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-locate]"); if(!b) return;
   if(!navigator.geolocation){ s.note = "locMapNone"; render(true); return; }
-  b.disabled = true; b.textContent = "Finding you…";
+  b.disabled = true; b.innerHTML = `<span aria-hidden="true">📍</span> Finding you…`;
   navigator.geolocation.getCurrentPosition(p=>{
     const lat = p.coords.latitude, lng = p.coords.longitude;
     if(lat<34.4 || lat>35.8 || lng<32.1 || lng>34.7){ s.note = "locOutside"; render(true); return; }
@@ -516,7 +516,10 @@ function mapListHtml(){
   const keys = vis().slice().sort(s.msort==="rank" ? (a,b)=>(rk.pos[a]||99)-(rk.pos[b]||99) || kmTo(a)-kmTo(b) : (a,b)=>kmTo(a)-kmTo(b));
   return keys.slice(0,s.limit).map(k=>{ const g = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${kmTxt(k)} away · ${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}${s.area && !inArea(k) ? " · outside your area" : ""}</span><br><span class="muted">${nextShow(k)}</span></span></button>`; }).join("") + moreBtn(keys.length);
 }
-const mapCtl = () => `<div class="chips"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="me">Centre on you</button><button data-zoom="cyprus">All of Cyprus</button><button data-locate>Use my location</button></div>`;
+// Map buttons sit on the map itself, like most map apps: zoom top right, "where am I" bottom left, framing bottom right
+const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button class="mbtn" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button></div>
+  <div class="mctl bl"><button class="mbtn txt" data-locate><span aria-hidden="true">📍</span> Use my location</button></div>
+  <div class="mctl br"><button class="mbtn" data-zoom="me" aria-label="Centre on you" title="Centre on you"><span aria-hidden="true">◎</span></button><button class="mbtn" data-zoom="cyprus" aria-label="Show all of Cyprus" title="All of Cyprus"><span aria-hidden="true">⤢</span></button></div>`;
 const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>`;
 const TAXI_KEY = when => !when ? `Square markers are taxi firms. Taxis aren’t rated by the public: the number is how many bars recommend the firm, and <b>T</b> means none yet. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Square <b>T</b> markers are taxi firms: bright yellow when open ${when}, dark when closed, and a purple square <b>?</b> when their hours aren’t published, so phone first. Every taxi here has its own website and phone number. Never drink and drive.`;
 function mapView(){
@@ -535,8 +538,8 @@ function mapView(){
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
   const barList = !L.bars ? "" : heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(d)}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
-  return head() + seg + layers + sub + area + key + mapCanvas(label) + distChips(true) + mapCtl() + when
-    + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Positions are approximate. Not for navigation.</p>`
+  return head() + seg + layers + sub + area + key + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div>` + distChips(true) + when
+    + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Positions are approximate. Not for navigation.</p>`
     + taxiList + sorts + barList;
 }
 app.addEventListener("click", e=>{
