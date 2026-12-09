@@ -583,14 +583,17 @@ function barsList(){
 }
 function actsList(){
   const mode = s.asort==="soonest" ? "soonest" : "rating";
-  const chips = [["rating","Best rated"],["soonest","Starting soonest"]].map(c=>`<button data-asort="${c[0]}" class="${mode===c[0]?"on":""}">${c[1]}</button>`).join("");
+  const chips = [["rating","Verified and best rated"],["soonest","Starting soonest"]].map(c=>`<button data-asort="${c[0]}" class="${mode===c[0]?"on":""}">${c[1]}</button>`).join("");
   const startMin = t => { const m = /(\d{1,2})(?::(\d{2}))?\s?(am|pm)/i.exec(t||""); if(!m) return 1440; let h = +m[1]%12; if(m[3].toLowerCase()==="pm") h += 12; return h*60 + (+m[2]||0); };
   const key = e => e.date + " " + String(startMin(e.time)).padStart(4,"0");
   const cmp = (x,y) => x<y ? -1 : x>y ? 1 : 0;
   const nextEv = a => events.filter(e=>actsOf(e).includes(a.id) && e.date>=TODAY).sort((x,y)=>cmp(key(x),key(y)))[0];
   const rows = acts.map(a=>({a, g:agg(aRev(a.id)), n:nextEv(a)}));
-  rows.sort(mode==="soonest" ? (x,y)=>cmp(x.n?key(x.n):"9", y.n?key(y.n):"9") : (x,y)=>(y.g?y.g.avg:-1)-(x.g?x.g.avg:-1));
-  return head() + `<div class="chips">${chips}</div>` + rows.map(({a,g,n})=>`<button class="card${bgCls(a.banner)}" data-act="${a.id}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(a.banner)}">${thumbSpan(a.name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></span><span>${a.act}</span><span class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</span></span></button>`).join("") + `<div class="card"><h3>Don’t see an act?</h3><p class="muted">Add a performer who isn’t listed yet. An admin checks every new act before it appears here.</p><button class="cta" data-addact>Add an act</button></div>`;
+  // Default order: verified acts first; within each group, rated acts by rating (more reviews first on a tie), then the rest A to Z
+  const byName = (x,y) => plain(x.a.name).localeCompare(plain(y.a.name), "en", {sensitivity:"base"});
+  const byRating = (x,y) => (x.g ? 0 : 1) - (y.g ? 0 : 1) || (x.g && y.g ? (y.g.avg - x.g.avg) || (y.g.n - x.g.n) : 0) || byName(x,y);
+  rows.sort(mode==="soonest" ? (x,y)=>cmp(x.n?key(x.n):"9", y.n?key(y.n):"9") || byName(x,y) : (x,y)=>(isActClaimed(y.a.id) - isActClaimed(x.a.id)) || byRating(x,y));
+  return head() + `<div class="chips">${chips}</div>` + rows.map(({a,g,n})=>`<button class="card${bgCls(a.banner)}" data-act="${a.id}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(a.banner)}">${thumbSpan(a.name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></span>${isActClaimed(a.id) ? `<span class="tag">✓ Verified act</span>` : ""}<span>${a.act}</span><span class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</span></span></button>`).join("") + `<div class="card"><h3>Don’t see an act?</h3><p class="muted">Add a performer who isn’t listed yet. An admin checks every new act before it appears here.</p><button class="cta" data-addact>Add an act</button></div>`;
 }
 function refreshWin(){
   const dual = document.getElementById("dual"), lbl = document.getElementById("winlbl"), wa = document.getElementById("wa"), wb = document.getElementById("wb");
