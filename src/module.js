@@ -584,11 +584,11 @@ function venueRows(){
   const F = s.sort==="fit" && hasTaste() ? fitSort(keys) : null;
   if(s.sort==="near") keys.sort((a,b)=>kmTo(a)-kmTo(b));
   else if(!F) keys.sort((x,y)=>(val(y)-val(x)) || (evCount(y)-evCount(x))); // unrated bars: fullest schedule first
-  const fitNote = s.sort==="fit" && !F ? `<div class="card"><p class="muted">${s.acct ? "Pick what you like and what you need under “Your kind of night” on your account page, and this puts the bars that suit you first." : "Sign in and pick what you like under “Your kind of night”, and this puts the bars that suit you first."}</p></div>` : F ? `<p class="muted">Bars with everything you need come first, then those with the most of what you like.</p>` : "";
+  const fitNote = F ? `<p class="muted">Bars with everything you need come first, then those with the most of what you like.</p>` : "";
   return `<p class="muted">${keys.length} venues${s.dist==="All" ? "" : s.dist==="Custom" ? " in your drawn area" : " in the "+s.dist+" district"}.</p>${s.dist==="Custom" ? `<div class="chips"><button data-redraw>Redraw area on the map</button></div>` : ""}` + fitNote + keys.slice(0,s.limit).map(k=>vCard(k,`${F ? `<span>${fitLine(F[k])}</span>` : ""}${dealsOn(k, TODAY).length ? `<span>🍹 Deal today: ${esc(dealsOn(k, TODAY)[0].title)}</span>` : ""}<span>${nextShow(k)}</span>`)).join("") + moreBtn(keys.length);
 }
 function barsList(){
-  const mode = s.sort==="near" ? "near" : s.sort==="fit" ? "fit" : "rating";
+  const mode = s.sort==="near" ? "near" : s.sort==="fit" && hasTaste() ? "fit" : "rating";
   const chips = [["rating","Best rated"],["near","Nearest to you"],["fit","For you"]].map(c=>`<button data-sort="${c[0]}" class="${mode===c[0]?"on":""}" aria-pressed="${mode===c[0]}">${c[1]}</button>`).join("");
   return head() + distChips(true) + tfHtml("bars") + dualSlider() + `<div class="chips" role="group" aria-label="Sort bars" style="margin:4px 0 10px"><span class="muted" style="align-self:center">Sort:</span>${chips}</div><div id="list">${venueRows()}</div><div class="card" style="margin-top:12px"><h3>Don’t see a bar?</h3><p class="muted">Add a bar or venue that isn’t listed yet. An admin checks every new business before it appears.</p><button class="cta" data-add>Add business</button></div>`;
 }
@@ -1650,7 +1650,7 @@ const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px
 function render(keep){
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Shows tab
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml();
+  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -2585,6 +2585,7 @@ app.addEventListener("click", async e=>{
     render(true); return;
   }
   if(v==="auto"){
+    if(!hasTaste()){ s.ky = true; render(true); return; }
     if(p.stops.length && !confirm("Replace the stops in this plan with a suggestion?")) return;
     const r = autoPlan(p); s.planMsg = r.msg || (r.ok ? "Here’s a night that suits you. Change the times, swap bars or pick another taxi below, then save it." : null);
     render(true); return;
@@ -2671,8 +2672,30 @@ function autoPlan(p){
 }
 function autoPlanCard(p){
   const taste = hasTaste();
-  return `<div class="card"><h3>✨ Plan my night for me</h3><p class="muted">We’ll pick up to 3 bars near the blue “You” marker on the map, within walking distance of each other, with shows on ${fmt(p.date)} where we can, and a taxi home. ${taste ? `They’ll have everything you <b>need</b> and as much as possible of what you <b>like</b>, from “Your kind of night” on your account page.` : s.acct ? `Pick what you like under “Your kind of night” on your account page to make it personal.` : `Sign in and pick what you like under “Your kind of night” to make it personal.`} You can change anything afterwards.</p><div class="chips"><button class="cta" data-plan="auto">${p.stops.length ? "Replace my stops with a suggestion" : "Plan it for me"}</button></div></div>`;
+  return `<div class="card"><h3>✨ Plan my night for me</h3><p class="muted">We’ll pick up to 3 bars near the blue “You” marker on the map, within walking distance of each other, with shows on ${fmt(p.date)} where we can, and a taxi home. ${taste ? `They’ll have everything you <b>need</b> and as much as possible of what you <b>like</b>, from “Your kind of night” on your account page.` : `It works from what you like, so first tell us under “Your kind of night” on your account page.`} You can change anything afterwards.</p><div class="chips"><button class="cta" data-plan="auto">${p.stops.length ? "Replace my stops with a suggestion" : "Plan it for me"}</button></div></div>`;
 }
+// Suggestions need to know you: without any "Your kind of night" choices, explain instead of guessing
+s.ky = false;
+function kyHtml(){
+  if(!s.ky) return "";
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ky-h"><div class="card"><h3 id="ky-h">We don’t know you well enough yet</h3><p>Cyprus Nights doesn’t know what kind of night you enjoy yet, so it can’t make suggestions for you.</p><p class="muted">${s.acct ? "Pick a few things you like (and anything you need, like wheelchair access) under “Your kind of night” on your account page. It only takes a minute, and you can change it any time." : "Sign in, then pick a few things you like (and anything you need, like wheelchair access) under “Your kind of night” on your account page. It only takes a minute."}</p><div class="chips"><button class="cta" data-ky="${s.acct ? "prefs" : "login"}" autofocus>${s.acct ? "Set my preferences" : "Sign in to set them"}</button><button data-ky="close">Not now</button></div></div></div>`;
+}
+// "For you" on the Bars tab asks first, before the shared sort buttons act
+app.addEventListener("click", e=>{
+  const b = e.target.closest('[data-sort="fit"]'); if(!b || hasTaste()) return;
+  e.stopImmediatePropagation(); e.stopPropagation(); s.ky = true; render(true);
+}, true);
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-ky]"); if(!b) return; const v = b.dataset.ky; s.ky = false;
+  if(v==="login"){ goLogin(); return; }
+  if(v==="prefs"){
+    s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "acct"; s.fold["acct:prefs"] = true; render(false);
+    const d = document.querySelector('details[data-fold="acct:prefs"]'); if(d){ d.scrollIntoView({block:"start"}); const f = d.querySelector("summary"); if(f) f.focus(); }
+    return;
+  }
+  render(true);
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.ky){ s.ky = false; render(true); } });
 // "My plans" on the account page
 function plansCard(){
   const night = nightOf(), up = s.plans.filter(x=>x.date>=night).sort((a,b)=>a.date<b.date ? -1 : 1), old = s.plans.filter(x=>x.date<night);
