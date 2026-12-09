@@ -578,7 +578,7 @@ function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><
 const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
   let keys = vis().filter(barOk);
-  const val = k => { const a = winScore(k); return a && (fullWin() || a.n>=3) ? a.avg : -1; };
+  const val = k => { const a = winScore(k); return a ? a.avg + a.n/1e4 : -1; };
   if(s.sort==="near") keys.sort((a,b)=>kmTo(a)-kmTo(b));
   else if(s.sort!=="schedule") keys.sort((x,y)=>val(y)-val(x));
   else keys.sort((x,y)=>(evCount(y)-evCount(x)) || ((bars[y].hours?1:0)-(bars[x].hours?1:0)));
@@ -1135,7 +1135,7 @@ function barView(k){
   if(inDash("bar", k)) return dashView("venue", k);
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   return `<button class="back" data-back>← Back</button>${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}
-  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews" : "no reviews yet"}</span></p></div></div>
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+(all.n===1 ? " review" : " reviews") : "no reviews yet"}</span></p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${ciCard(k)}
   ${manageCard("venue", k) || ownerCard(k)}
@@ -1153,7 +1153,7 @@ function actView(id){
   if(inDash("act", id)) return dashView("act", id);
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
   return `<button class="back" data-back>← Back</button>${a.test ? TESTNOTE : ""}${bannerTop(a.banner, a.name)}
-  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+" reviews" : "no reviews yet"}</span></p></div></div>
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+(g.n===1 ? " review" : " reviews") : "no reviews yet"}</span></p></div></div>
   ${profileActions("act", id, a.name)}${tagsRow("act", id)}
   ${manageCard("act", id) || actOwnerCard(id)}
   ${actBio(a)}
