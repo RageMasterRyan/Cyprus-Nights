@@ -1,4 +1,4 @@
-# Publishes the built app in public/ to GitHub Pages on every push to main.
+# Runs the automatic checks, then publishes the built app in public/ to GitHub Pages, on every push to main.
 name: Deploy site to GitHub Pages
 on:
   push:
@@ -12,7 +12,27 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  # Automatic checks (tests/smoke.js). The site is only published if they all pass.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The built app matches its source files and has no syntax errors
+        run: |
+          ./build.sh
+          git diff --exit-code public/index.html || (echo "public/index.html is out of date: run ./build.sh and commit it" && exit 1)
+      - name: Install the test browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Run the automatic checks against the real database (signed out, writes stubbed)
+        run: node tests/smoke.js
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -1,0 +1,172 @@
+// Automatic checks run before every upload (see .github/workflows/pages.yml) and by hand: `node tests/smoke.js`.
+// They load the built app (public/) in a phone-sized browser against the REAL database, signed out, the way a
+// visitor sees it, and walk through the main journeys. Anything that would write to the database is stubbed,
+// so running the checks never changes real data. A failed check stops the upload.
+const http = require("http"), fs = require("fs"), path = require("path");
+const { chromium, devices } = require("playwright");
+
+const ROOT = path.join(__dirname, "..", "public");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".bin": "application/octet-stream" };
+
+function serve(){
+  return new Promise(res=>{
+    const srv = http.createServer((req, out)=>{
+      let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if(p.endsWith("/")) p += "index.html";
+      const f = path.join(ROOT, path.normalize(p));
+      if(!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ out.writeHead(404); out.end(); return; }
+      out.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(out);
+    });
+    srv.listen(0, "127.0.0.1", ()=>res(srv));
+  });
+}
+
+// Every database write the checks could trigger is answered here instead of reaching Supabase
+// Database functions that only read, and may reach the real database
+const READ_RPC = ["follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
+const blocked = [];
+const FAKE_RPC = { log_view: null, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000" };
+
+(async()=>{
+  const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}/`;
+  const browser = await chromium.launch();
+  const results = [];
+  let page, errors;
+
+  async function fresh(url = base){
+    if(page) await page.context().close();
+    const ctx = await browser.newContext({ ...devices["iPhone 13"], geolocation: { latitude: 34.7575, longitude: 32.4130 }, permissions: ["geolocation"] });
+    // Stub database writes (RPC calls to functions that change data) and any plain table writes
+    // One handler for everything sent to the database. Read-only lookups go through; known writes get a fake
+    // answer; anything else is blocked and fails the run, so a new write can never slip through to real data.
+    await ctx.route("**/rest/v1/**", r=>{
+      const url = r.request().url(), method = r.request().method();
+      if(url.includes("/rpc/")){
+        const fn = url.split("/rpc/")[1].split("?")[0];
+        if(fn in FAKE_RPC) return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(FAKE_RPC[fn]) });
+        if(READ_RPC.includes(fn)) return r.continue();
+        blocked.push(fn); return r.fulfill({ status: 200, contentType: "application/json", body: "null" });
+      }
+      if(method !== "GET" && method !== "HEAD"){ blocked.push(method + " " + url.split("/rest/v1/")[1].split("?")[0]); return r.fulfill({ status: 204, body: "" }); }
+      return r.continue();
+    });
+    page = await ctx.newPage(); errors = [];
+    page.on("pageerror", e=>errors.push("Page error: " + e.message));
+    page.on("console", m=>{ if(m.type()==="error" && !/Failed to load resource|favicon/.test(m.text())) errors.push("Console error: " + m.text()); });
+    await page.goto(url);
+    await page.waitForFunction(()=>typeof DATA!=="undefined" && DATA==="ready", null, { timeout: 45000 });
+    await page.waitForTimeout(600);
+  }
+  const text = ()=>page.evaluate(()=>document.body.innerText);
+  const must = (ok, msg)=>{ if(!ok) throw new Error(msg); };
+  const signIn = ()=>page.evaluate(()=>{ setAcct({ id: "00000000-0000-0000-0000-0000000000aa", name: "Test visitor", owner: {}, aown: {}, town: {} }); render(false); });
+
+  async function check(name, fn){
+    try{
+      await fn();
+      if(errors.length) throw new Error(errors.join(" | "));
+      if(blocked.length) throw new Error("tried to write to the database without a stand-in answer: " + blocked.splice(0).join(", ") + " (add it to FAKE_RPC or READ_RPC in tests/smoke.js)");
+      results.push([true, name]); console.log("PASS  " + name);
+    }catch(e){
+      results.push([false, name]); console.log("FAIL  " + name + "\n      " + String(e.message || e).split("\n")[0].slice(0, 400));
+      errors = []; blocked.length = 0;
+    }
+  }
+
+  await check("The app loads for a signed-out visitor, with bars, acts, shows and taxis from the database", async()=>{
+    await fresh();
+    const n = await page.evaluate(()=>({ bars: BAR_KEYS.length, acts: acts.length, shows: events.length, taxis: TAXI_KEYS.length }));
+    must(n.bars >= 50, `only ${n.bars} bars loaded`); must(n.acts >= 5, `only ${n.acts} acts loaded`);
+    must(n.shows >= 20, `only ${n.shows} shows loaded`); must(n.taxis >= 5, `only ${n.taxis} taxi firms loaded`);
+  });
+
+  await check("Map: ratings map, heat map with its date and time controls, and the bars and taxis toggles", async()=>{
+    must(await page.$("canvas"), "no map canvas");
+    await page.click('[data-mmode="heat"]'); await page.waitForTimeout(200);
+    must(await page.$("#hd") && await page.$("#ht"), "heat map date or time control missing");
+    await page.click('[data-hstep="1"]'); await page.click("[data-hnow]");
+    await page.click('[data-layer="taxis"]'); await page.click('[data-layer="taxis"]');
+    await page.click('[data-mmode="pins"]');
+  });
+
+  for(const [tab, label] of [["tonight", "Shows"], ["bars", "Bars"], ["cal", "Calendar"], ["acts", "Acts"]]){
+    await check(`The ${label} tab shows its list`, async()=>{
+      await page.click(`button[data-go="${tab}"]`); await page.waitForTimeout(250);
+      must((await page.$$("[data-bar], [data-act], [data-show]")).length > 0, `nothing listed on the ${label} tab`);
+    });
+  }
+
+  await check("A bar page opens with its name, Follow button, nearest taxi and the footer report link", async()=>{
+    await page.evaluate(()=>openBar(BAR_KEYS.find(k=>!bars[k].test)));
+    const t = await text();
+    must(await page.$("[data-follow]"), "no Follow button");
+    must(/Nearest taxi/i.test(t), "no Nearest taxi section");
+    must(await page.$('footer [data-rp="site"]'), "no Report a problem link in the footer");
+  });
+
+  await check("An act page, a taxi page and a show page open", async()=>{
+    await page.evaluate(()=>{ s.view = "act"; s.id = acts.find(a=>!a.test).id; render(false); });
+    must(await page.$("[data-follow]"), "act page has no Follow button");
+    await page.evaluate(()=>openTaxi(TAXI_KEYS[0])); must(/Call/i.test(await text()), "taxi page has no Call button");
+    await page.evaluate(()=>{ const e = events.find(x=>!evPast(x)); s.view = "show"; s.id = e._k; s.sd = { as: "", text: "", desc: null, err: "" }; render(false); });
+    must(await page.$("[data-going]"), "show page has no Going button");
+  });
+
+  await check("Search finds bars", async()=>{
+    await page.evaluate(()=>openSearch()); await page.fill("#sr-q", "pub"); await page.waitForTimeout(200);
+    must((await page.$$("#app [data-bar], [data-bar]")).length > 0, "search for “pub” found no bars");
+  });
+
+  await check("Plan a night: nearest bars list, bar search, adding a stop and the show filter", async()=>{
+    await page.evaluate(()=>{ s.view = null; s.tab = "tonight"; render(false); });
+    await page.click("[data-plannight]"); await page.waitForTimeout(200);
+    must((await page.$$("#pl-res [data-padd]")).length >= 10, "planner bar list is short or missing");
+    await page.fill("#pl-q", "bar"); await page.waitForTimeout(150);
+    await page.click("#pl-res [data-padd]"); await page.waitForTimeout(200);
+    must(/Arrive|arrive/.test(await text()), "adding a bar didn't create a stop");
+    must(await page.$('details[data-fold="pl:shows"] details[data-fold="tf:plan"]'), "the show filter isn't inside the Shows section");
+  });
+
+  await check("Get home opens with taxis, Bolt and 112", async()=>{
+    await page.click('[data-gh="open"]'); await page.waitForTimeout(300);
+    const t = await text();
+    must(/Call 112/.test(t), "no Call 112"); must(/Bolt/.test(t), "no Bolt button");
+    await page.keyboard.press("Escape"); await page.evaluate(()=>{ s.gh = null; render(true); });
+  });
+
+  await check("Report a problem from the footer: form, checks and sending", async()=>{
+    await page.click('footer [data-rp="site"]'); await page.waitForTimeout(150);
+    await page.click('[data-rp="send"]'); must(await page.$("[role=alert]"), "sending an empty report gave no error message");
+    await page.check('[data-rpr][value="bug"]'); await page.fill("#rp-d", "Automatic check, please ignore");
+    await page.click('[data-rp="send"]'); await page.waitForTimeout(250);
+    must(/Thanks/.test(await text()), "no thank-you message after sending");
+    await page.click('[data-rp="close"]');
+  });
+
+  await check("Signed in: Follow and Going buttons respond", async()=>{
+    await signIn();
+    await page.evaluate(()=>openBar(BAR_KEYS.find(k=>!bars[k].test)));
+    await page.click("[data-follow]"); await page.waitForTimeout(250);
+    must(/Following|Unfollow/.test(await text()), "Follow didn't change to Following");
+    await page.evaluate(()=>{ const e = events.find(x=>!evPast(x)); s.view = "show"; s.id = e._k; s.sd = { as: "", text: "", desc: null, err: "" }; render(false); });
+    await page.click("[data-going]"); await page.waitForTimeout(250);
+    must(/✓ Going/.test(await text()), "Going didn't change to ✓ Going");
+  });
+
+  await check("A link to a bar (?bar=...) opens that bar", async()=>{
+    const id = await page.evaluate(()=>BAR_KEYS.find(k=>!bars[k].test));
+    await fresh(base + "?bar=" + encodeURIComponent(id));
+    must(await page.evaluate(id=>s.view==="bar" && s.id===id, id), "the bar link didn't open the bar page");
+  });
+
+  await check("The test bar is labelled as a test profile", async()=>{
+    const has = await page.evaluate(()=>!!bars["test-bar"]);
+    if(!has) return; // removed one day: nothing to check
+    await page.evaluate(()=>openBar("test-bar"));
+    must(/Test profile/.test(await text()), "the test bar has no Test profile note");
+  });
+
+  await browser.close(); srv.close();
+  const failed = results.filter(r=>!r[0]).length;
+  console.log(`\n${results.length - failed} of ${results.length} checks passed.`);
+  process.exit(failed ? 1 : 0);
+})().catch(e=>{ console.error(e); process.exit(1); });
