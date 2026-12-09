@@ -134,3 +134,6 @@ language sql security definer set search_path = '' as $$
 $$;
 revoke all on function public._clean_visits() from public, anon, authenticated;
 -- start_visit was re-created with "perform public._clean_visits();" in place of its own delete.
+
+-- (applied as migration "drop_old_submit_review", after the new app went live)
+drop function if exists public.submit_review(text,text,text,numeric,jsonb,text,text,date,integer,integer);

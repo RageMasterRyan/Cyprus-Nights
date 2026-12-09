@@ -91,4 +91,4 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - "Write a review" is a separate button, shown while the person has verified, unexpired visits with something left to review. It opens a pop-up to pick which verified visit, then venue or entertainment (acts on at that bar that night).
 - `submit_visit_review(visit, ...)` enforces: visit is yours, verified, not expired; one venue review and one review per act per visit (and per visit day, as before); acts must have had a show there that night; no reviewing profiles you own or claimed.
 - Visits are stored in `visits` (own-read only). Unconfirmed ones are deleted after 6 hours and verified ones after their 7 days (`_clean_visits()`, run on every check-in; pg_cron isn't enabled). Privacy policy updated.
-- TODO once the new app is live: drop the old `submit_review(text,text,text,numeric,jsonb,text,text,date,integer,integer)`, which trusted the browser's own check-in.
+- The old `submit_review` (which trusted the browser's own check-in) was dropped once the new app was live.
