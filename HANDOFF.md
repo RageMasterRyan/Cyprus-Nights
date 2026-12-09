@@ -79,3 +79,9 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - "Fit the bars" was replaced by "Centre on you", which centres on the blue You marker.
 - Lists under the map: "Taxis nearest to you" (collapsible) when taxis are on, then the bar list when bars are on.
 - On the Ratings map, taxis are plain white "T" squares (taxis have no ratings, and opening times only change how markers look on the heat map). The taxi list still says which taxis are open right now, so people know whom to phone.
+
+## Taxi recommendations instead of taxi reviews (migration 018_taxi_recommendations.sql)
+- Decision: the public can't rate taxis (a no-show can't be proven or verified). Instead, verified bar owners recommend taxi firms they trust; taxis show "Recommended by N bars".
+- `set_taxi_rec(venue, taxi, on)` only works for the bar's current verified owner (not admins), never for a taxi firm the same person runs; max 30 per bar. `taxi_recommendations()` is public and lists bar–taxi pairs only (never who clicked), and only counts a recommendation while its maker still owns the bar.
+- Where it shows: bar owner tools "Taxis" tab (all taxis, nearest first, Recommend buttons); taxi profile "Recommended by N bars" card with the bars listed (and Recommend buttons for anyone who owns a verified bar); bar page "Taxis <bar> recommends" under Nearest taxi; taxi lists; on the Ratings map the taxi square shows the number (T = none yet).
+- The taxi firm's owner gets a `taxi_recommended` notification (once until read).
