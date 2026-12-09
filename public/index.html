@@ -1310,6 +1310,7 @@ function barView(k){
   const book = b.book ? `<a href="${b.book}">Book a table on WhatsApp</a>` : "";
   return `<button class="back" data-back>← Back</button>${bannerTop(b.banner, b.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews" : "no reviews yet"}</span></p></div></div>
+  ${followBtn("venue", k)}
   ${ciCard(k)}
   ${ownerCard(k)}
   ${bioCard(b)}
@@ -1323,6 +1324,7 @@ function actView(id){
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
   return `<button class="back" data-back>← Back</button>${bannerTop(a.banner, a.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+" reviews" : "no reviews yet"}</span></p></div></div>
+  ${followBtn("act", id)}
   ${actOwnerCard(id)}
   ${actBio(a)}
   ${linksCard(a.links)}
@@ -1557,6 +1559,34 @@ const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-
 function loginView(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Google shares your name and email address with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p><button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button><p class="muted">Facebook and X sign-in are coming later.</p>`;
 }
+/* ===== Following bars and acts: a notification, with a link, when they add a show ===== */
+s.follows = new Set();
+async function loadFollows(){
+  if(!sb || !s.acct){ s.follows = new Set(); return; }
+  const {data} = await sb.from("follows").select("kind,target_id");
+  s.follows = new Set((data || []).map(f=>f.kind + ":" + f.target_id));
+}
+function followBtn(kind, id){
+  const on = s.follows.has(kind + ":" + id), what = kind==="venue" ? "this bar" : "this act";
+  return `<div class="chips" style="margin:10px 0"><button data-follow="${kind}" data-id="${esc(id)}" class="${on ? "on" : "cta"}" aria-pressed="${on}">${on ? "✓ Following" : "＋ Follow"}</button><span class="muted">${on ? `You’ll get a notification when ${what} adds a show. Tap to unfollow.` : `Get a notification when ${what} adds a show.`}</span></div>`;
+}
+function followingCard(){
+  const list = [...s.follows].map(f=>{ const i = f.indexOf(":"), kind = f.slice(0,i), id = f.slice(i+1); return {kind, id}; })
+    .filter(f=>f.kind==="venue" ? bars[f.id] : acts.some(a=>a.id===f.id))
+    .map(f=>({...f, name: f.kind==="venue" ? bars[f.id].name : acts.find(a=>a.id===f.id).name}))
+    .sort((a,b)=>a.name.localeCompare(b.name));
+  return `<div class="card"><h3>Following</h3>${list.length ? list.map(f=>`<div class="row" style="align-items:center;gap:10px"><button class="card" style="flex:1;margin:0" ${f.kind==="venue" ? `data-bar="${f.id}"` : `data-act="${f.id}"`}><b>${f.name}</b><br><span class="muted">${f.kind==="venue" ? "Bar · " + bars[f.id].area : "Act"}</span></button><button data-follow="${f.kind}" data-id="${esc(f.id)}" aria-pressed="true" aria-label="Unfollow ${esc(f.name)}" style="flex:none;height:auto;align-self:center">Unfollow</button></div>`).join("") : `<p class="muted">You’re not following anyone yet. Open a bar or an act and choose “Follow” to hear when they add a show.</p>`}</div>`;
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-follow]"); if(!b) return;
+  if(!s.acct){ goLogin(); return; }
+  const kind = b.dataset.follow, id = b.dataset.id, key = kind + ":" + id, on = !s.follows.has(key);
+  b.disabled = true;
+  const {error} = await sb.rpc("set_follow", {p_kind:kind, p_target:id, p_on:on});
+  if(error){ b.disabled = false; toolNote("Couldn’t update", "Something went wrong saving that. Please try again."); render(true); return; }
+  if(on) s.follows.add(key); else s.follows.delete(key);
+  render(true);
+});
 function acctView(){
   const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
   const bs = Object.keys(a.owner).filter(k=>a.owner[k]==="verified"), as = Object.keys(a.aown).filter(k=>a.aown[k]==="verified");
@@ -1564,6 +1594,7 @@ function acctView(){
   return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${esc(a.name)}</h1><p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider}${a.sub ? " · "+esc(a.sub) : ""}</p></div></div>
   ${vnotesHtml()}${ntHtml("acct:"+a.id)}<div class="card"><h3>Businesses you own</h3>${bs.length ? bs.map(k=>`<button class="card" data-bar="${k}"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}</span></button>`).join("") : `<p class="muted">None yet. Open a bar and choose “Claim this business”.</p>`}</div>
   <div class="card"><h3>Act profiles you run</h3>${as.length ? as.map(id=>`<button class="card" data-act="${id}"><b>${acts.find(x=>x.id===id).name}</b></button>`).join("") : `<p class="muted">None yet. Open an act and choose “Claim this act profile”.</p>`}</div>
+  ${followingCard()}
   ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification.</p>` : ""}
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }
@@ -1597,7 +1628,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs()]).then(()=>render(true));
+    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows()]).then(()=>render(true));
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -1911,14 +1942,15 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,created_at").eq("read", false).in("kind", ["venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,created_at").eq("read", false).in("kind", ["new_show","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
   for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
   // A claim removed after a dispute: re-read the profile so it shows as unclaimed
   for(const n of s.vnotes) if(n.kind==="claim_removed" || n.kind==="dispute_upheld"){ if(n.venue_id && bars[n.venue_id]) await refreshVenue(n.venue_id); if(n.act_id && acts.some(a=>a.id===n.act_id)) await refreshAct(n.act_id); }
+  if(s.vnotes.some(n=>n.kind==="new_show" && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
@@ -1928,6 +1960,10 @@ app.addEventListener("click", async e=>{
     s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "act"; s.id = n.act_id; render(false);
     if(b.dataset.vn==="aclaim"){ const c = document.querySelector('[data-aown="claim"]'); if(c) c.click(); }
     return;
+  }
+  if(b.dataset.vn==="show"){
+    const ev = events.find(x=>x._k===n.event_id);
+    if(ev){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = ev._k; s.sd = {as:"", text:"", desc:null, err:""}; render(false); loadComments(ev.id); return; }
   }
   if(b.dataset.vn==="req"){
     // A bar's request goes to the act; an act's request goes to the bar
