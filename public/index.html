@@ -475,12 +475,12 @@ const LINK_SITES = [[/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "Facebook"], [/(^|
 // A link's label: the site's name for well-known sites, otherwise just the main address (e.g. themeetingbar.com)
 const linkLabel = u => { let h = ""; try{ h = new URL(u).hostname.toLowerCase(); }catch(err){ return "Website"; } const m = LINK_SITES.find(x=>x[0].test(h)); return m ? m[1] : h.replace(/^www\./, ""); };
 const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3><div class="chips links">${list.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(u))}<span class="sr-only"> (opens in a new tab)</span></a>`).join("")}</div></div>` : "";
-const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags";
+const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
 // Text from the database is escaped once here, so the screens can show it as it is.
 // A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
 function venueEntry(v){
   const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc(v.bio || "");
-  return {tags:v.tags || [], name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
+  return {test:!!v.test_only, tags:v.tags || [], name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
     level: v.level || (lines.length ? "Opening hours published" : "Opening hours not published"),
     source: esc(v.source || "Public listing"),
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
@@ -508,10 +508,10 @@ let DATA = "loading"; // loading, ready or error
 const ACT_CLAIMED = {};
 // Map labels: drop trailing descriptions such as "Live Music & Sports Bar" so pins stay readable
 const shortName = n => { const m = n.match(/^(.{3,}?)\s+(Live Music|Sports Bar|Irish Bar|Bar &|Bar and|Lounge)(?=\s|$)/), x = m ? m[1] : n; return x.length>22 ? x.slice(0,21)+"…" : x; }; // drawn on the map canvas, so not escaped
-const ACT_COLS = "id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by,tags";
+const ACT_COLS = "id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by,tags,test_only";
 function actEntry(a){
   if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by; else delete ACT_CLAIMED[a.id];
-  const x = {id:a.id, tags:a.tags || [], name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : "", links:cleanLinks(a.links)};
+  const x = {id:a.id, test:!!a.test_only, tags:a.tags || [], name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : "", links:cleanLinks(a.links)};
   if(x.pic) PICS[x.name] = x.pic;
   return x;
 }
@@ -1573,10 +1573,11 @@ function ciCard(k){
 }
 const CHECKIN_M = 150; // how close you must be to the venue's map position, in metres (plus the device's own accuracy, up to 100 m)
 const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = Math.sin((la2-la1)*r/2)**2 + Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
+const TESTNOTE = `<p class="card" role="note" style="border:2px dashed var(--accent);flex-direction:row;gap:8px"><span aria-hidden="true">🧪</span><span><b>Test profile.</b> Only admin accounts can see it. Its shows, deals and reviews are test data.</span></p>`;
 function barView(k){
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   const book = b.book ? `<a href="${b.book}">Book a table on WhatsApp</a>` : "";
-  return `<button class="back" data-back>← Back</button>${bannerTop(b.banner, b.name)}
+  return `<button class="back" data-back>← Back</button>${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${ciCard(k)}
@@ -1592,7 +1593,7 @@ function barView(k){
 }
 function actView(id){
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
-  return `<button class="back" data-back>← Back</button>${bannerTop(a.banner, a.name)}
+  return `<button class="back" data-back>← Back</button>${a.test ? TESTNOTE : ""}${bannerTop(a.banner, a.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${profileActions("act", id, a.name)}${tagsRow("act", id)}
   ${actOwnerCard(id)}
@@ -2300,11 +2301,20 @@ app.addEventListener("click", async e=>{
 });
 /* ===== Admin: only shown to accounts in the admins table (checked again by every admin function) ===== */
 s.adm = {sub:"pending", vsub:"venue", list:null, state:"idle", claims:null, cstate:"idle", nacts:null, astate:"idle", disputes:null, dstate:"idle", msg:null, confirm:null, busy:null};
+// Admins also see the test bar and act (venues/acts.test_only, migration 026). The page may have loaded before sign-in, so fetch them now.
+async function loadTestProfiles(){
+  const [vr, ar] = await Promise.all([sb.from("venues").select(VENUE_COLS).eq("test_only", true), sb.from("acts").select(ACT_COLS).eq("test_only", true)]);
+  let added = false;
+  (vr.data || []).forEach(v=>{ if(addVenueRow(v)) added = true; });
+  (ar.data || []).forEach(a=>{ if(!acts.some(x=>x.id===a.id)){ acts.push(actEntry(a)); added = true; } });
+  if(added) await reloadEvents();
+}
 async function loadAdminFlag(){
   if(!sb || !s.acct){ return; }
   const {data} = await sb.rpc("is_admin");
   s.acct.admin = data===true;
   if(!s.acct.admin && s.tab==="admin") s.tab = "map";
+  if(s.acct.admin) await loadTestProfiles();
 }
 async function loadAdminQueue(){
   if(!sb || !s.acct || !s.acct.admin) return;
@@ -2874,14 +2884,19 @@ function planFrom(p){ const l = p.stops[p.stops.length-1]; return (l && barPos(l
 function planSuggest(p){
   const from = planFrom(p), km = k => BPOS[k] ? distM(from.lat, from.lng, BPOS[k][1], BPOS[k][0]) : 1e9, have = new Set(p.stops.map(x=>x.ev).filter(Boolean));
   const shows = events.filter(e=>e.date===p.date && !have.has(e.id) && showOk(e)).sort((a,b)=>km(a.bar)-km(b.bar)).slice(0, 12);
-  const favs = [...s.favs].filter(f=>f.startsWith("venue:")).map(f=>f.slice(6)).filter(k=>bars[k] && !p.stops.some(x=>x.bar===k) && barOk(k)).sort((a,b)=>km(a)-km(b)).slice(0, 8);
+  const favs = [...s.favs].filter(f=>f.startsWith("venue:")).map(f=>f.slice(6)).filter(k=>bars[k] && !p.stops.some(x=>x.bar===k)).sort((a,b)=>km(a)-km(b)).slice(0, 8);
   return {shows, favs, km};
 }
+// Bars for the next stop: nearest to the last stop (or the "You" marker) first; typing narrows the list
+s.pqn = 15;
 function planSearchHtml(){
-  const q = (s.pq || "").trim().toLowerCase(); if(q.length<2) return `<p class="muted">Type at least 2 letters of a bar’s name.</p>`;
-  const p = s.plan, from = planFrom(p), hits = BAR_KEYS.filter(k=>plain(bars[k].name).toLowerCase().includes(q) || plain(bars[k].area).toLowerCase().includes(q)).slice(0, 8);
-  return hits.length ? hits.map(k=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${BPOS[k] ? " · " + mTxt(distM(from.lat, from.lng, BPOS[k][1], BPOS[k][0])) : ""}</span></span>${p.stops.some(x=>x.bar===k) ? `<span class="muted" style="flex:none">In your plan</span>` : `<button data-padd="${k}" style="flex:none">＋ Add</button>`}</div>`).join("") : `<p class="muted">No bars match “${esc(s.pq.trim())}”.</p>`;
+  const q = fold(s.pq || "").trim(), p = s.plan, from = planFrom(p), words = q.split(/\s+/).filter(Boolean);
+  const km = k => BPOS[k] ? distM(from.lat, from.lng, BPOS[k][1], BPOS[k][0]) : 1e12;
+  const all = BAR_KEYS.filter(k=>!words.length || words.every(w=>fold(bars[k].name + " " + bars[k].area).includes(w))).sort((a,b)=>km(a)-km(b)), hits = all.slice(0, s.pqn);
+  if(!hits.length) return `<p class="muted">No bars match “${esc(s.pq.trim())}”. Try fewer letters or another spelling.</p>`;
+  return `<p class="muted">${words.length ? `${all.length} ${all.length===1 ? "bar matches" : "bars match"}, nearest` : "Nearest"} to ${p.stops.length ? "your last stop" : "the blue “You” marker on the map"} first.</p>` + hits.map(k=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${BPOS[k] ? " · " + mTxt(distM(from.lat, from.lng, BPOS[k][1], BPOS[k][0])) : ""}</span></span>${p.stops.some(x=>x.bar===k) ? `<span class="muted" style="flex:none">In your plan</span>` : `<button data-padd="${k}" style="flex:none">＋ Add</button>`}</div>`).join("") + (all.length>hits.length ? `<button data-pqmore style="margin-top:8px">Show more bars (${all.length - hits.length} more)</button>` : "");
 }
+app.addEventListener("click", e=>{ if(e.target.closest("[data-pqmore]")){ s.pqn += 15; const r = document.getElementById("pl-res"); if(r) r.innerHTML = planSearchHtml(); } });
 function planTaxiHtml(p){
   const last = p.stops[p.stops.length-1]; if(!last) return `<p class="muted">Add a stop first, and we’ll suggest taxis near your last one.</p>`;
   const c = barPos(last.bar); if(!c) return "";
@@ -2903,9 +2918,9 @@ function planView(){
     <p class="muted" style="margin:0">${fmtLong(p.date)}${p.date===night ? " (tonight)" : ""}${past ? ". This night has passed. You can still look at it, or pick a new date to reuse it." : ""}</p></div>`;
   const stops = `<h2 style="font-size:20px;margin-top:8px">Your night</h2>${p.stops.length ? p.stops.map((st,i)=>stopHtml(p, st, i)).join("") + `<p class="muted">Stops are kept in order of arrival time. Times after midnight count as the same night.</p>` : `<div class="card"><p class="muted">No stops yet. Add a show or a bar below.</p></div>`}${s.planMsg ? `<p role="alert" style="color:var(--accent)">${s.planMsg}</p>` : ""}`;
   const add = p.stops.length>=PLAN_MAX ? `<div class="card"><p class="muted">That’s the most stops a plan can have (${PLAN_MAX}).</p></div>` : `<div class="card"><h3>Add a stop</h3>
-    ${foldCard("pl:shows", `Shows on ${fmt(p.date)} (${sg.shows.length})`, true, sg.shows.length ? `<p class="muted">Nearest to ${p.stops.length ? "your last stop" : "the blue “You” marker on the map"} first.</p>` + sg.shows.map(e=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${e.title}</b><br><span class="muted">${bars[e.bar].name} · ${e.time}${BPOS[e.bar] ? " · " + mTxt(sg.km(e.bar)) : ""}</span></span><button data-padd="${e.bar}" data-pev="${e.id}" style="flex:none">＋ Add</button></div>`).join("") : `<p class="muted">No shows published for this date yet. You can still add bars.</p>`)}
+    ${foldCard("pl:shows", `Shows on ${fmt(p.date)} (${sg.shows.length})`, true, tfHtml("plan", true) + (sg.shows.length ? `<p class="muted">Nearest to ${p.stops.length ? "your last stop" : "the blue “You” marker on the map"} first.</p>` + sg.shows.map(e=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${e.title}</b><br><span class="muted">${bars[e.bar].name} · ${e.time}${BPOS[e.bar] ? " · " + mTxt(sg.km(e.bar)) : ""}</span></span><button data-padd="${e.bar}" data-pev="${e.id}" style="flex:none">＋ Add</button></div>`).join("") : `<p class="muted">${s.tf.size ? "No shows match your filter on this date." : "No shows published for this date yet. You can still add bars."}</p>`))}
     ${sg.favs.length ? foldCard("pl:favs", "Your favourite bars", false, sg.favs.map(k=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>♥ ${bars[k].name}</b><br><span class="muted">${bars[k].area}${BPOS[k] ? " · " + mTxt(sg.km(k)) : ""}</span></span><button data-padd="${k}" style="flex:none">＋ Add</button></div>`).join("")) : ""}
-    ${tfHtml("plan")}<label class="muted" for="pl-q">Find a bar</label><input id="pl-q" data-pq type="search" placeholder="Bar name or area" value="${esc(s.pq || "")}" autocomplete="off"><div id="pl-res">${planSearchHtml()}</div></div>`;
+    ${foldCard("pl:bars", "Bars, nearest first", true, `<label class="sr-only" for="pl-q">Search bars</label><input id="pl-q" data-pq type="search" placeholder="🔍 Search bars by name or area" value="${esc(s.pq || "")}" autocomplete="off"><div id="pl-res">${planSearchHtml()}</div>`)}</div>`;
   const lastSt = p.stops[p.stops.length-1], lp = lastSt && barPos(lastSt.bar), lm2 = lastSt ? minsOf(lastSt.time) + 120 : 0;
   const pfood = lp ? foodNear(lp.lat, lp.lng, lm2>=1440 ? addDays(p.date, 1) : p.date, lm2 % 1440, 10000) : [];
   const home = `<h2 style="font-size:20px;margin-top:8px">Getting home</h2>${pfood.length ? `<div class="card"><h3>Food on the way home</h3><p class="muted">Late-night food near ${bars[lastSt.bar].name}, checked for about 2 hours after you arrive there.</p>${pfood.map(x=>foodRow(x.k, x.m, x.st)).join("")}</div>` : ""}<div class="card">${planTaxiHtml(p)}<p class="muted">Never drink and drive. On the night, “Get home” at the top of every page finds taxis open near you.</p></div>`;
@@ -2917,7 +2932,7 @@ function planView(){
 app.addEventListener("input", e=>{
   const t = e.target, p = s.plan; if(!p || s.view!=="plan" || !t.dataset) return;
   if("pname" in t.dataset){ p.name = t.value; p.autoName = false; keepDraft(); }
-  else if("pq" in t.dataset){ s.pq = t.value; const r = document.getElementById("pl-res"); if(r) r.innerHTML = planSearchHtml(); }
+  else if("pq" in t.dataset){ s.pq = t.value; s.pqn = 15; const r = document.getElementById("pl-res"); if(r) r.innerHTML = planSearchHtml(); }
 });
 app.addEventListener("change", e=>{
   const t = e.target, p = s.plan; if(!p || s.view!=="plan" || !t.dataset) return;
@@ -3075,10 +3090,11 @@ function barOk(k){
   const tags = bars[k].tags || [], up = events.filter(e=>e.bar===k && e.date>=TODAY);
   return gs.every(g=>g.some(t=>(TF_STYLE.includes(t) ? false : tags.includes(t)) || up.some(e=>showMatches(e, t))));
 }
-function tfHtml(where){
+function tfHtml(where, compact){
   const n = s.tf.size, chip = (t, l) => `<button data-tf="${t}" class="${s.tf.has(t) ? "on" : ""}" aria-pressed="${s.tf.has(t)}">${l}</button>`;
   const style = s.tf.has("live_music") || TF_STYLE.some(t=>s.tf.has(t));
-  return foldCard("tf:" + where, `What kind of night?${n ? ` (${n} chosen)` : ""}`, n>0, `<div class="chips" role="group" aria-label="What’s on">${TF_WHAT.map(t=>chip(t, TAG_V[t])).join("")}</div>
+  const wrap = (title, body) => compact ? `<details class="ifold" data-fold="tf:${where}" ${(("tf:" + where) in s.fold ? s.fold["tf:" + where] : n>0) ? "open" : ""}><summary>⚙ ${title}</summary>${body}</details>` : foldCard("tf:" + where, title, n>0, body);
+  return wrap(`${compact ? "Filter: what kind of night?" : "What kind of night?"}${n ? ` (${n} chosen)` : ""}`, `<div class="chips" role="group" aria-label="What’s on">${TF_WHAT.map(t=>chip(t, TAG_V[t])).join("")}</div>
     ${style ? `<p class="muted" style="margin:6px 0 0">Music style</p><div class="chips" role="group" aria-label="Music style">${TF_STYLE.map(t=>chip(t, TAG_A[t])).join("")}</div>` : ""}
     <p class="muted" style="margin:6px 0 0">The place</p><div class="chips" role="group" aria-label="The place">${TF_PLACE.map(t=>chip(t, TAG_V[t])).join("")}</div>
     <p class="muted" style="margin:6px 0 0">Bars tick these on their profile, and we also read show titles. Pick several in a row to see any of them.</p>${n ? `<div class="chips"><button data-tf="__clear">Clear all</button></div>` : ""}`);
