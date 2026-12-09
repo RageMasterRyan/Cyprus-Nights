@@ -1244,7 +1244,7 @@ function showView(key){
     ${can.length ? `<label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
     <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Post comment</button>` : sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}</div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
   return `${back}${banner}<p class="tag" style="margin-top:12px">${st}</p><h1 style="font-size:26px">${e.title}</h1>
-  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
+  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${planShowBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
   <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}`;
 }
 // Saves the show's description and picture; reloads the schedule so every list shows the change
@@ -1408,6 +1408,7 @@ function acctView(){
   return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${esc(a.name)}</h1><p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider}${a.sub ? " · "+esc(a.sub) : ""}</p></div></div>
   ${vnotesHtml()}${ntHtml("acct:"+a.id)}<div class="card"><h3>Businesses you own</h3>${bs.length ? bs.map(k=>`<button class="card" data-bar="${k}"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}</span></button>`).join("") : `<p class="muted">None yet. Open a bar and choose “Claim this business”.</p>`}</div>
   <div class="card"><h3>Act profiles you run</h3>${as.length ? as.map(id=>`<button class="card" data-act="${id}"><b>${acts.find(x=>x.id===id).name}</b></button>`).join("") : `<p class="muted">None yet. Open an act and choose “Claim this act profile”.</p>`}</div>
+  ${plansCard()}
   ${myCalCard()}
   ${favsCard()}
   ${followingCard()}
@@ -1432,7 +1433,8 @@ function afterSignIn(){
   let p = null; try { p = JSON.parse(sessionStorage.getItem("cn-return") || "null"); sessionStorage.removeItem("cn-return"); } catch(err) {}
   if(!p) return false;
   s.stack = []; s.tab = p.tab || s.tab;
-  const ok = !p.view || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="taxi" ? !!taxis[p.id] : p.view==="show" || p.view==="add" || p.view==="addact");
+  if(p.view==="plan"){ s.plan = readDraft() || newPlan(null); s.pq = ""; s.planMsg = null; }
+  const ok = !p.view || p.view==="plan" || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="taxi" ? !!taxis[p.id] : p.view==="show" || p.view==="add" || p.view==="addact");
   s.view = ok ? p.view : null; s.id = ok ? p.id : null;
   NOTES.ownerSaved = ["Signed in", `You’re signed in as ${esc(s.acct.name)}.`]; s.note = "ownerSaved";
   return true;
@@ -1445,7 +1447,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), syncPush()]).then(()=>render(true));
+    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), syncPush()]).then(()=>render(true));
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -1565,7 +1567,7 @@ app.addEventListener("click", e=>{
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:16px;flex-wrap:wrap"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a></p></footer>`;
 function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + noteHtml() + ccHtml();
+  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + noteHtml() + ccHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
 }
@@ -2253,7 +2255,7 @@ function tonightView(){
   if(T.fav) list = list.filter(isFavShow);
   const key = e => startOf(e) || Infinity, km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 999;
   list.sort((x,y)=>(key(x) - key(y)) || (km(x) - km(y)));
-  const seg = `<div class="card"><h3>${isTonight ? "Tonight, " : d===addDays(night, 1) ? "Tomorrow, " : ""}${fmtLong(d)}</h3><label class="muted" for="tn-date">Choose a date</label><div class="chips"><button data-tnstep="-1" aria-label="Previous day" ${isTonight ? "disabled" : ""}>‹</button><input type="date" id="tn-date" data-tndate value="${d}" min="${night}" max="${last}" style="flex:1;min-width:0"><button data-tnstep="1" aria-label="Next day" ${d>=last ? "disabled" : ""}>›</button></div>${isTonight ? "" : `<div class="chips"><button data-tnstep="0">Back to tonight</button></div>`}</div>`;
+  const seg = `<div class="card"><h3>${isTonight ? "Tonight, " : d===addDays(night, 1) ? "Tomorrow, " : ""}${fmtLong(d)}</h3><label class="muted" for="tn-date">Choose a date</label><div class="chips"><button data-tnstep="-1" aria-label="Previous day" ${isTonight ? "disabled" : ""}>‹</button><input type="date" id="tn-date" data-tndate value="${d}" min="${night}" max="${last}" style="flex:1;min-width:0"><button data-tnstep="1" aria-label="Next day" ${d>=last ? "disabled" : ""}>›</button></div><div class="chips">${isTonight ? "" : `<button data-tnstep="0">Back to tonight</button>`}<button class="cta" data-plannight="${d}">🗓 Plan this night</button></div></div>`;
   const favChip = `<div class="chips"><button data-tnfav class="${T.fav ? "on" : ""}" aria-pressed="${T.fav}">${T.fav ? "♥ Favourites only" : "♡ Favourites only"}</button></div>`;
   const where = s.dist==="All" ? "across Cyprus" : s.dist==="Custom" ? "in your drawn area" : "in " + s.dist;
   const empty = T.fav && !s.favs.size ? `You haven’t saved any favourites yet. Tap “♡ Favourite” on a bar or act to see their shows here.` : `No shows published ${where}${T.fav ? " at your favourites" : ""} ${dayWord} yet. Bars that publish ahead show up here.`;
@@ -2337,6 +2339,183 @@ const BOLT = {
 };
 // Leaving the panel for a taxi or bar page closes it
 app.addEventListener("click", e=>{ if(s.gh && e.target.closest(".modal [data-taxi], .modal [data-bar]")) s.gh = null; }, true);
+
+/* ===== Night planner: pick a date, add stops (shows or bars) with arrival times, choose a taxi home, save to your account ===== */
+// A plan is {id, name, date, stops:[{bar, ev, time:"HH:MM"}], taxi}. Saved plans are private (table night_plans, migration 024).
+// An unsaved plan is kept on this device, so it survives signing in (which leaves the page) and reloads.
+const PLAN_MAX = 10, PLAN_DRAFT = "cn-plan-draft";
+s.plans = []; // your saved plans
+async function loadPlans(){
+  if(!sb || !s.acct){ s.plans = []; return; }
+  const {data} = await sb.from("night_plans").select("id,name,plan_date,stops,taxi_id,updated_at").order("plan_date", {ascending:false});
+  s.plans = (data || []).map(r=>({id:r.id, name:r.name, date:r.plan_date, stops:(r.stops || []).map(x=>({bar:x.bar, ev:x.ev || null, time:x.time})), taxi:r.taxi_id || null}));
+}
+const minsOf = t => { const [h, m] = t.split(":").map(Number); return (h<6 ? h+24 : h)*60 + m; }; // the night runs past midnight
+const hhmmOf = n => pad(Math.floor(n/60)%24) + ":" + pad(n%60);
+const planDefaultName = d => "Night out, " + fmt(d);
+function newPlan(date){ const d = date && date>=nightOf() ? date : nightOf(); return {id:null, name:planDefaultName(d), date:d, stops:[], taxi:null, autoName:true, dirty:false}; }
+const sortStops = p => p.stops.sort((a,b)=>minsOf(a.time)-minsOf(b.time));
+function keepDraft(){ const p = s.plan; if(!p) return; p.dirty = true; try{ localStorage.setItem(PLAN_DRAFT, JSON.stringify(p)); }catch(err){} }
+function dropDraft(){ try{ localStorage.removeItem(PLAN_DRAFT); }catch(err){} }
+function readDraft(){ try{ const p = JSON.parse(localStorage.getItem(PLAN_DRAFT) || "null"); return p && Array.isArray(p.stops) ? p : null; }catch(err){ return null; } }
+function openPlanner(plan){
+  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "plan"; s.id = null;
+  s.plan = plan; s.pq = ""; s.planMsg = null; render(false);
+}
+// The start of a show as "HH:MM" in Cyprus time, for its arrival time
+function showHHMM(e){ const hm = startHM(e); return hm ? pad(hm[0]) + ":" + pad(hm[1]) : null; }
+function addStop(bar, ev){
+  const p = s.plan; if(!p || !bars[bar]) return;
+  if(p.stops.length>=PLAN_MAX){ s.planMsg = `A plan can have up to ${PLAN_MAX} stops.`; return; }
+  const e = ev && events.find(x=>x.id===ev), last = p.stops[p.stops.length-1];
+  const time = (e && showHHMM(e)) || (last ? hhmmOf(Math.min(minsOf(last.time) + 90, 29*60 + 59)) : "20:00");
+  p.stops.push({bar, ev: e ? e.id : null, time}); sortStops(p); s.planMsg = null; keepDraft();
+}
+// Open or closed at the planned time (after midnight counts as the next day's early hours)
+function stopOpen(p, st){ const m = minsOf(st.time); return openState(st.bar, m>=1440 ? addDays(p.date, 1) : p.date, m % 1440); }
+const legTxt = m => m<=1500 ? `${mTxt(m)}, ${walkTxt(m)}` : `${mTxt(m)}, too far to walk: take a taxi`;
+const barPos = k => BPOS[k] ? {lat:BPOS[k][1], lng:BPOS[k][0]} : null;
+function stopHtml(p, st, i){
+  const b = bars[st.bar], shows = events.filter(e=>e.bar===st.bar && e.date===p.date).sort(evOrder), e = st.ev && events.find(x=>x.id===st.ev);
+  const prev = p.stops[i-1], a = prev && barPos(prev.bar), c = barPos(st.bar);
+  const leg = a && c && prev.bar!==st.bar ? `<p class="muted" style="margin:0 0 6px">↓ From ${bars[prev.bar].name}: ${legTxt(distM(a.lat, a.lng, c.lat, c.lng))}</p>` : "";
+  const o = stopOpen(p, st), openTxt = o==="open" ? `Open at ${st.time} by its published hours` : o==="closed" ? `<b>Closed at ${st.time}</b> by its published hours. Pick another time or check with the bar.` : "Opening hours not published";
+  const showSel = shows.length ? `<label class="muted" for="ps-${i}">Show</label><select id="ps-${i}" data-pshow="${i}"><option value="">No particular show</option>${shows.map(x=>`<option value="${x.id}" ${x.id===st.ev ? "selected" : ""}>${esc(plain(x.title))}, ${esc(plain(x.traw || "time not published"))}</option>`).join("")}</select>`
+    : st.ev && !e ? `<p class="muted">The show you picked isn’t scheduled any more.</p>` : `<p class="muted">No shows published here on this date.</p>`;
+  return `${leg}<div class="card" style="gap:8px"><div style="display:flex;gap:10px;align-items:center"><span class="tag" style="font-size:18px">${i+1}</span><button class="lnk" data-bar="${st.bar}" style="flex:1;text-align:left"><b>${b.name}</b><br><span class="muted" style="font-weight:400">${b.area}</span></button></div>
+    <div style="display:flex;gap:10px;align-items:center"><label class="muted" for="pt-${i}">Arrive at</label><input type="time" id="pt-${i}" data-ptime="${i}" value="${st.time}" style="flex:1;min-width:0"></div>
+    ${showSel}<p class="muted" style="margin:0">${openTxt}</p>${e ? `<p style="margin:0">🎵 ${showLink(e)} <span class="muted">· ${e.time}</span></p>` : ""}
+    <div class="chips"><button data-pdel="${i}" aria-label="Remove ${esc(plain(b.name))} from the plan">Remove</button></div></div>`;
+}
+// Suggestions for the next stop: that night's shows, then your favourite bars, nearest to the last stop first
+function planFrom(p){ const l = p.stops[p.stops.length-1]; return (l && barPos(l.bar)) || s.user; }
+function planSuggest(p){
+  const from = planFrom(p), km = k => BPOS[k] ? distM(from.lat, from.lng, BPOS[k][1], BPOS[k][0]) : 1e9, have = new Set(p.stops.map(x=>x.ev).filter(Boolean));
+  const shows = events.filter(e=>e.date===p.date && !have.has(e.id)).sort((a,b)=>km(a.bar)-km(b.bar)).slice(0, 12);
+  const favs = [...s.favs].filter(f=>f.startsWith("venue:")).map(f=>f.slice(6)).filter(k=>bars[k] && !p.stops.some(x=>x.bar===k)).sort((a,b)=>km(a)-km(b)).slice(0, 8);
+  return {shows, favs, km};
+}
+function planSearchHtml(){
+  const q = (s.pq || "").trim().toLowerCase(); if(q.length<2) return `<p class="muted">Type at least 2 letters of a bar’s name.</p>`;
+  const p = s.plan, from = planFrom(p), hits = BAR_KEYS.filter(k=>plain(bars[k].name).toLowerCase().includes(q) || plain(bars[k].area).toLowerCase().includes(q)).slice(0, 8);
+  return hits.length ? hits.map(k=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${BPOS[k] ? " · " + mTxt(distM(from.lat, from.lng, BPOS[k][1], BPOS[k][0])) : ""}</span></span>${p.stops.some(x=>x.bar===k) ? `<span class="muted" style="flex:none">In your plan</span>` : `<button data-padd="${k}" style="flex:none">＋ Add</button>`}</div>`).join("") : `<p class="muted">No bars match “${esc(s.pq.trim())}”.</p>`;
+}
+function planTaxiHtml(p){
+  const last = p.stops[p.stops.length-1]; if(!last) return `<p class="muted">Add a stop first, and we’ll suggest taxis near your last one.</p>`;
+  const c = barPos(last.bar); if(!c) return "";
+  const lm = minsOf(last.time) + 120, iso = lm>=1440 ? addDays(p.date, 1) : p.date, t = lm % 1440;
+  const rec = (BREC[last.bar] || []).filter(k=>taxis[k] && BPOS[k]);
+  const near = TAXI_KEYS.filter(k=>BPOS[k] && !rec.includes(k)).map(k=>[k, distM(c.lat, c.lng, BPOS[k][1], BPOS[k][0])]).filter(x=>x[1]<=30000).sort((a,b)=>a[1]-b[1]).slice(0, 3).map(x=>x[0]);
+  const list = rec.concat(near); if(p.taxi && taxis[p.taxi] && !list.includes(p.taxi)) list.unshift(p.taxi);
+  if(!list.length) return `<p class="muted">We don’t list a taxi firm near ${bars[last.bar].name} yet. Bolt works in the main towns, or ask the bar to call you a taxi.</p>`;
+  return `<p class="muted">Near your last stop, ${bars[last.bar].name}. “Open” is checked about 2 hours after you arrive there (${hhmmOf(lm)}).</p>` + list.map(k=>{ const x = taxis[k], st = openState(k, iso, t), on = p.taxi===k, m = distM(c.lat, c.lng, BPOS[k][1], BPOS[k][0]);
+    return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(st)}<span style="flex:1;min-width:0"><button class="lnk" data-taxi="${k}" style="text-align:left"><b>${x.name}</b></button><br><span class="muted">${mTxt(m)} away · ${st==="open" ? "Open then" : st==="closed" ? "Closed then" : "Hours not published"}${rec.includes(k) ? ` · 👍 ${esc(plain(bars[last.bar].name))} recommends` : ""}</span></span><button data-ptaxi="${k}" class="${on ? "on" : ""}" aria-pressed="${on}" style="flex:none">${on ? "✓ Chosen" : "Choose"}</button></div>`; }).join("") + (p.taxi && taxis[p.taxi] && taxis[p.taxi].tel ? `<a class="callbtn" href="tel:${taxis[p.taxi].tel}">Call ${taxis[p.taxi].name}</a>` : "");
+}
+function planView(){
+  const p = s.plan; if(!p) return `<button class="back" data-back>← Back</button><div class="card"><p>This plan isn’t open any more.</p></div>`;
+  const night = nightOf(), sg = planSuggest(p), past = p.date < night, evs = p.stops.map(x=>x.ev && events.find(e=>e.id===x.ev)).filter(e=>e && !evPast(e));
+  const notGoing = evs.filter(e=>!s.going.has(e.id));
+  const head = `<button class="back" data-back>← Back</button><h1 style="font-size:26px">${p.id ? "Your plan" : "Plan a night"}</h1><p class="muted">Pick a night, add the places you want to go in order, and choose a taxi home. ${s.acct ? "Save it to find it again under “My plans” on your account page." : "Sign in to save it to your account."}</p>`;
+  const top = `<div class="card"><label class="muted" for="pl-name">Name</label><input id="pl-name" data-pname maxlength="80" value="${esc(p.name)}">
+    <label class="muted" for="pl-date" style="margin-top:8px">Date</label><div class="chips"><button data-pstep="-1" aria-label="Previous day" ${p.date<=night ? "disabled" : ""}>‹</button><input type="date" id="pl-date" data-pdate value="${p.date}" min="${past ? p.date : night}" style="flex:1;min-width:0"><button data-pstep="1" aria-label="Next day">›</button></div>
+    <p class="muted" style="margin:0">${fmtLong(p.date)}${p.date===night ? " (tonight)" : ""}${past ? ". This night has passed. You can still look at it, or pick a new date to reuse it." : ""}</p></div>`;
+  const stops = `<h2 style="font-size:20px;margin-top:8px">Your night</h2>${p.stops.length ? p.stops.map((st,i)=>stopHtml(p, st, i)).join("") + `<p class="muted">Stops are kept in order of arrival time. Times after midnight count as the same night.</p>` : `<div class="card"><p class="muted">No stops yet. Add a show or a bar below.</p></div>`}${s.planMsg ? `<p role="alert" style="color:var(--accent)">${s.planMsg}</p>` : ""}`;
+  const add = p.stops.length>=PLAN_MAX ? `<div class="card"><p class="muted">That’s the most stops a plan can have (${PLAN_MAX}).</p></div>` : `<div class="card"><h3>Add a stop</h3>
+    ${foldCard("pl:shows", `Shows on ${fmt(p.date)} (${sg.shows.length})`, true, sg.shows.length ? `<p class="muted">Nearest to ${p.stops.length ? "your last stop" : "the blue “You” marker on the map"} first.</p>` + sg.shows.map(e=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${e.title}</b><br><span class="muted">${bars[e.bar].name} · ${e.time}${BPOS[e.bar] ? " · " + mTxt(sg.km(e.bar)) : ""}</span></span><button data-padd="${e.bar}" data-pev="${e.id}" style="flex:none">＋ Add</button></div>`).join("") : `<p class="muted">No shows published for this date yet. You can still add bars.</p>`)}
+    ${sg.favs.length ? foldCard("pl:favs", "Your favourite bars", false, sg.favs.map(k=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>♥ ${bars[k].name}</b><br><span class="muted">${bars[k].area}${BPOS[k] ? " · " + mTxt(sg.km(k)) : ""}</span></span><button data-padd="${k}" style="flex:none">＋ Add</button></div>`).join("")) : ""}
+    <label class="muted" for="pl-q">Find a bar</label><input id="pl-q" data-pq type="search" placeholder="Bar name or area" value="${esc(s.pq || "")}" autocomplete="off"><div id="pl-res">${planSearchHtml()}</div></div>`;
+  const home = `<h2 style="font-size:20px;margin-top:8px">Getting home</h2><div class="card">${planTaxiHtml(p)}<p class="muted">Never drink and drive. On the night, “Get home” at the top of every page finds taxis open near you.</p></div>`;
+  const acts = `<div class="card"><div class="chips"><button class="cta" data-plan="save">${s.acct ? (p.id ? "Save changes" : "Save plan") : "Sign in to save"}</button>${p.stops.length ? `<button data-plan="share">↗ Share plan</button>` : ""}${s.acct && notGoing.length ? `<button data-plan="going">＋ Going to ${notGoing.length===1 ? "this show" : `all ${notGoing.length} shows`}</button>` : ""}${p.id ? `<button data-plan="new">＋ New plan</button><button data-plan="del">Delete plan</button>` : p.stops.length ? `<button data-plan="new">Start again</button>` : ""}</div>
+    ${p.dirty && p.id ? `<p class="muted">You have changes that aren’t saved yet.</p>` : !p.id && p.stops.length && s.acct ? `<p class="muted">This plan isn’t saved yet.</p>` : ""}${s.acct && notGoing.length ? `<p class="muted">“Going” reminds you an hour before each show.</p>` : ""}</div>`;
+  return head + top + stops + add + home + acts;
+}
+// Changes inside the planner
+app.addEventListener("input", e=>{
+  const t = e.target, p = s.plan; if(!p || s.view!=="plan" || !t.dataset) return;
+  if("pname" in t.dataset){ p.name = t.value; p.autoName = false; keepDraft(); }
+  else if("pq" in t.dataset){ s.pq = t.value; const r = document.getElementById("pl-res"); if(r) r.innerHTML = planSearchHtml(); }
+});
+app.addEventListener("change", e=>{
+  const t = e.target, p = s.plan; if(!p || s.view!=="plan" || !t.dataset) return;
+  if("pdate" in t.dataset && t.value){ setPlanDate(p, t.value); render(true); }
+  else if("ptime" in t.dataset && t.value){ p.stops[+t.dataset.ptime].time = t.value.slice(0,5); sortStops(p); keepDraft(); render(true); }
+  else if("pshow" in t.dataset){ const st = p.stops[+t.dataset.pshow], ev = t.value && events.find(x=>x.id===t.value); st.ev = ev ? ev.id : null; if(ev && showHHMM(ev)) st.time = showHHMM(ev); sortStops(p); keepDraft(); render(true); }
+});
+// Changing the date keeps the bars but drops shows that aren't on the new date
+function setPlanDate(p, d){
+  if(d===p.date) return;
+  p.date = d; if(p.autoName) p.name = planDefaultName(d);
+  p.stops.forEach(st=>{ if(st.ev){ const e = events.find(x=>x.id===st.ev); if(!e || e.date!==d){ const same = e && events.find(x=>x.bar===st.bar && x.date===d && x.title===e.title); st.ev = same ? same.id : null; } } });
+  keepDraft();
+}
+const PLANERR = {bad_name:"Please give your plan a name (up to 80 characters).", bad_stops:"One of the stops couldn’t be saved. Please check the times and try again.", bad_date:"Please choose a date within the next year.", bad_taxi:"That taxi firm isn’t listed any more. Please choose another.", too_many:"You can keep up to 100 plans. Delete some old ones first.", not_found:"This plan was deleted, perhaps on another device. Save it again as a new plan.", sign_in_required:"Please sign in again to save your plan."};
+app.addEventListener("click", async e=>{
+  if(s.view!=="plan" || !s.plan) return;
+  const p = s.plan, t = e.target;
+  const add = t.closest("[data-padd]"); if(add){ addStop(add.dataset.padd, add.dataset.pev || null); render(true); return; }
+  const del = t.closest("[data-pdel]"); if(del){ p.stops.splice(+del.dataset.pdel, 1); keepDraft(); render(true); return; }
+  const tx = t.closest("[data-ptaxi]"); if(tx){ p.taxi = p.taxi===tx.dataset.ptaxi ? null : tx.dataset.ptaxi; keepDraft(); render(true); return; }
+  const st = t.closest("[data-pstep]"); if(st){ const d = addDays(p.date, +st.dataset.pstep); if(d>=nightOf()) setPlanDate(p, d); render(true); return; }
+  const b = t.closest("[data-plan]"); if(!b) return;
+  const v = b.dataset.plan;
+  if(v==="save"){
+    if(!s.acct){ keepDraft(); goLogin(); return; }
+    const name = (p.name || "").trim() || planDefaultName(p.date);
+    b.disabled = true; b.textContent = "Saving…";
+    const {data, error} = await sb.rpc("save_plan", {p_id:p.id, p_name:name, p_date:p.date, p_stops:p.stops.map(x=>({bar:x.bar, ev:x.ev, time:x.time})), p_taxi:p.taxi});
+    if(error){ const k = Object.keys(PLANERR).find(x=>(error.message || "").includes(x)); s.planMsg = k ? PLANERR[k] : "We couldn’t save your plan. Please check your connection and try again."; if(k==="not_found") p.id = null; render(true); return; }
+    p.id = data; p.name = name; p.dirty = false; dropDraft(); await loadPlans();
+    toolNote("Plan saved", `“${esc(name)}” is saved. You’ll find it under “My plans” on your account page.`); render(true); return;
+  }
+  if(v==="share"){
+    const lines = p.stops.map((x,i)=>{ const ev = x.ev && events.find(z=>z.id===x.ev); return `${i+1}. ${x.time} ${plain(bars[x.bar].name)}${ev ? ` – ${plain(ev.title)}` : ""}`; });
+    const tx2 = p.taxi && taxis[p.taxi];
+    shareIt(plain(p.name), `${plain(p.name)} – ${fmtLong(p.date)}\n${lines.join("\n")}${tx2 ? `\nHome: ${plain(tx2.name)}${tx2.phone ? " " + tx2.phone : ""}` : ""}\nPlanned on Cyprus Nights`, siteUrl(p.stops[0] ? "bar=" + encodeURIComponent(p.stops[0].bar) : "")); return;
+  }
+  if(v==="going"){
+    b.disabled = true; let n = 0;
+    for(const ev of p.stops.map(x=>x.ev && events.find(z=>z.id===x.ev)).filter(z=>z && !evPast(z) && !s.going.has(z.id))){
+      const {data, error} = await sb.rpc("set_going", {p_event:ev.id, p_on:true});
+      if(!error){ s.going.set(ev.id, data && data.remind_at); GOING[ev.id] = (GOING[ev.id] || 0) + 1; n++; }
+    }
+    toolNote(n ? "You’re going!" : "Couldn’t update", n ? `You’re going to ${n===1 ? "1 show" : n + " shows"}. We’ll remind you an hour before each one starts.` : "Something went wrong. Please try again.");
+    render(true); return;
+  }
+  if(v==="new"){ if(p.dirty && p.stops.length && !confirm("Start a new plan? Changes you haven’t saved will be lost.")) return; s.plan = newPlan(p.date>=nightOf() ? p.date : null); s.pq = ""; s.planMsg = null; dropDraft(); render(true); return; }
+  if(v==="del"){
+    if(!confirm(`Delete “${plain(p.name)}”? This can’t be undone.`)) return;
+    b.disabled = true;
+    const {error} = await sb.rpc("delete_plan", {p_id:p.id});
+    if(error){ s.planMsg = "We couldn’t delete the plan. Please try again."; render(true); return; }
+    s.plans = s.plans.filter(x=>x.id!==p.id); dropDraft(); s.plan = null;
+    const back = s.stack.pop(); if(back){ s.tab = back.tab; s.view = back.view; s.id = back.id; } else s.view = null;
+    toolNote("Plan deleted", `“${esc(p.name)}” was deleted.`); render(false);
+  }
+});
+// "My plans" on the account page
+function plansCard(){
+  const night = nightOf(), up = s.plans.filter(x=>x.date>=night).sort((a,b)=>a.date<b.date ? -1 : 1), old = s.plans.filter(x=>x.date<night);
+  const row = x => `<button class="card" data-planopen="${x.id}"><b>${esc(x.name)}</b><br><span class="muted">${fmtLong(x.date)}${x.date===night ? " (tonight)" : ""} · ${x.stops.length ? x.stops.filter(z=>bars[z.bar]).map(z=>bars[z.bar].name).join(" → ") : "no stops yet"}${x.taxi && taxis[x.taxi] ? " → 🚕 " + taxis[x.taxi].name : ""}</span></button>`;
+  return `<div class="card"><h3>My plans</h3>${up.length ? up.map(row).join("") : `<p class="muted">${s.plans.length ? "No plans coming up." : "No plans yet. Plan a night out: pick a date, add shows and bars, and choose a taxi home."}</p>`}
+    <div class="chips"><button class="cta" data-planopen="new">＋ Plan a night</button></div>${old.length ? foldCard("acct:oldplans", `Past plans (${old.length})`, false, old.map(row).join("") + `<p class="muted">Open a past plan and pick a new date to reuse it.</p>`) : ""}<p class="muted">Only you can see your plans.</p></div>`;
+}
+// Opening the planner: from "My plans", from the Shows tab, or with a show already added
+app.addEventListener("click", e=>{
+  const o = e.target.closest("[data-planopen]"); if(o){
+    const id = o.dataset.planopen;
+    if(id==="new"){ const d = readDraft(); openPlanner(d && !d.id && d.date>=nightOf() ? d : newPlan(null)); return; }
+    const x = s.plans.find(z=>z.id===id); if(x) openPlanner({...JSON.parse(JSON.stringify(x)), autoName:false, dirty:false});
+    return;
+  }
+  const n = e.target.closest("[data-plannight]"); if(n){ const d = readDraft(), date = n.dataset.plannight; openPlanner(d && !d.id && d.date===date ? d : newPlan(date)); return; }
+  const a = e.target.closest("[data-planshow]"); if(a){
+    const ev = events.find(x=>x.id===a.dataset.planshow); if(!ev) return;
+    const d = readDraft(), p = d && !d.id && d.date===ev.date ? d : newPlan(ev.date);
+    if(p.date!==ev.date){ p.date = ev.date; p.name = planDefaultName(ev.date); }
+    openPlanner(p); if(!p.stops.some(x=>x.ev===ev.id)) addStop(ev.bar, ev.id); render(true);
+  }
+});
+const planShowBtn = e => evPast(e) ? "" : `<button data-planshow="${e.id}">🗓 Add to a plan</button>`;
 
 render();
 loadData().then(loadReviews);

@@ -130,3 +130,11 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 
 ## Acts list order (owner's decision)
 - Default sort "Verified and best rated": verified acts (claim approved, acts.claimed_by set) first, marked "✓ Verified act". Within each group, acts with reviews by rating (more reviews first on a tie), then acts without reviews A to Z. "Starting soonest" is unchanged (A to Z on a tie).
+
+## Night planner (migration 024_night_plans.sql; client section "Night planner" at the end of module.js)
+- Open it from "🗓 Plan this night" on the Shows tab, "🗓 Add to a plan" on a show page, or "My plans" → "＋ Plan a night" on the account page.
+- A plan: name, date, up to 10 stops ({bar, ev, time "HH:MM"}) and an optional taxi. Stops are kept in order of arrival time; times before 6am count as the same night. Each stop shows open/closed at that time (published hours), the show picked (or a choice of that bar's shows that date), and the walk from the previous stop (over 1.5 km says take a taxi).
+- Add stops from that date's shows (nearest to the last stop), your favourite bars, or a bar search. Getting home: the last bar's recommended taxis plus the 3 nearest within 30 km, checked for "open" about 2 hours after the last arrival.
+- Saved plans are private (night_plans, read own only; written through save_plan / delete_plan, which validate bars, times, show ids and taxi; up to 100 plans). An unsaved plan is kept in localStorage ("cn-plan-draft") so it survives the Google sign-in round trip.
+- Share plan sends a text list via the share sheet. "Going to all N shows" marks every show in the plan as Going (with reminders).
+- Changing a plan's date keeps the bars and re-links a weekly show with the same title on the new date, otherwise drops the show.
