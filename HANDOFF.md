@@ -85,3 +85,10 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - `set_taxi_rec(venue, taxi, on)` only works for the bar's current verified owner (not admins), never for a taxi firm the same person runs; max 30 per bar. `taxi_recommendations()` is public and lists bar–taxi pairs only (never who clicked), and only counts a recommendation while its maker still owns the bar.
 - Where it shows: bar owner tools "Taxis" tab (all taxis, nearest first, Recommend buttons); taxi profile "Recommended by N bars" card with the bars listed (and Recommend buttons for anyone who owns a verified bar); bar page "Recommended taxis" section (always shown, nearest first, above Nearest taxi); taxi lists; on the Ratings map the taxi square shows the number (T = none yet).
 - The taxi firm's owner gets a `taxi_recommended` notification (once until read).
+
+## Verified visits and reviews (migration 019_visits.sql, plus "visits_cleanup")
+- Flow: Check in (signed-in only; location checked on the server by `start_visit`, never stored) → after 30 minutes the button becomes "Still here?" (`confirm_visit` checks location again; allowed from 30 min to 6 h after check-in) → "Thank you for taking part" message → the visit can be reviewed for 7 days from confirmation.
+- "Write a review" is a separate button, shown while the person has verified, unexpired visits with something left to review. It opens a pop-up to pick which verified visit, then venue or entertainment (acts on at that bar that night).
+- `submit_visit_review(visit, ...)` enforces: visit is yours, verified, not expired; one venue review and one review per act per visit (and per visit day, as before); acts must have had a show there that night; no reviewing profiles you own or claimed.
+- Visits are stored in `visits` (own-read only). Unconfirmed ones are deleted after 6 hours and verified ones after their 7 days (`_clean_visits()`, run on every check-in; pg_cron isn't enabled). Privacy policy updated.
+- TODO once the new app is live: drop the old `submit_review(text,text,text,numeric,jsonb,text,text,date,integer,integer)`, which trusted the browser's own check-in.

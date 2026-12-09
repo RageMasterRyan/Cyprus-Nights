@@ -256,7 +256,12 @@ const thumbBtn = (n,px=88) => `<button class="thumb" data-note="media" aria-labe
 Object.assign(NOTES, {
   claimAct: ["Claiming an act profile", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, performers will be verified before they can send shows to bars."],
   claimBar: ["Claiming a business", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools."],
-  checkin: ["You’re checked in", "We’ve confirmed you’re here. You can leave a review in 30 minutes. Your location was only used for this check and hasn’t been stored."],
+  checkin: ["You’re checked in", "We’ve confirmed you’re here. In 30 minutes, come back to this page and tap “Still here?”. If you’re still here, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
+  visitLeft: ["You don’t seem to be here any more", "Your device says you’re not at this venue right now, so we can’t verify your visit. If you’re still inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
+  visitMany: ["Too many check-ins", "You’ve checked in a lot today. Please try again tomorrow."],
+  visitSoon: ["Not yet", "“Still here?” opens 30 minutes after you check in."],
+  visitErr: ["Something went wrong", "We couldn’t save that. Please check your connection and try again."],
+  visitLate: ["This check-in has run out", "“Still here?” has to be tapped within 6 hours of checking in. Check in again next time you’re here."],
   locFar: ["You don’t seem to be here", "Your device says you’re not at this venue right now, so you can’t check in. If you’re inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
   locDenied: ["We couldn’t get your location", "Check in needs your device’s location to confirm you’re here. Please allow location for this site in your browser settings and try again. Your location is only used for this check and isn’t stored."],
   locNone: ["Check in isn’t available here yet", "We don’t have this venue’s exact position yet, so we can’t confirm you’re here."],
@@ -966,18 +971,35 @@ app.addEventListener("click", e=>{
 });
 (function(){ let last = ""; new MutationObserver(()=>{ const el = document.getElementById("ev-prev"); if(!el) { last = ""; return; } const h = prevHtml(); if(el.dataset.p!==h){ el.dataset.p = h; el.innerHTML = h; } }).observe(app, {childList:true, subtree:true}); })();
 /* ===== Profiles continued ===== */
+/* ===== Verified visits: check in, then "Still here?" 30 minutes later. A verified visit can be reviewed for 7 days. ===== */
+s.visits = [];
+const VISIT_WAIT = 30*60000, VISIT_LIMIT = 6*3600000;
+async function loadVisits(){
+  if(!sb || !s.acct){ s.visits = []; return; }
+  const {data, error} = await sb.rpc("my_visits");
+  if(!error) s.visits = (data || []).map(v=>({id:v.id, bar:v.venue_id, start:Date.parse(v.started_at), conf:v.confirmed_at ? Date.parse(v.confirmed_at) : 0, exp:v.expires_at ? Date.parse(v.expires_at) : 0, venueDone:!!v.venue_reviewed, actsDone:v.acts_reviewed || []}));
+}
+const openVisit = k => s.visits.find(v=>v.bar===k && !v.conf && Date.now()-v.start < VISIT_LIMIT);
+const hm = ms => { const d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const dayTxt = ms => new Date(ms).toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
+// The visit's night: the date it started, or the day before if it started after midnight but before 6am
+const visitDate = v => { const d = new Date(v.start - (new Date(v.start).getHours() < 6 ? 86400000 : 0)); return isoOf(d); };
+const visitActs = v => [...new Set(events.filter(e=>e.bar===v.bar && (e.date===isoOf(new Date(v.start)) || e.date===visitDate(v))).flatMap(actsOf))].filter(a=>!ownsAct(a) && acts.some(x=>x.id===a));
+const visitLeft = v => !v.venueDone || visitActs(v).some(a=>!v.actsDone.includes(a));
+const reviewable = k => s.visits.filter(v=>v.bar===k && v.conf && v.exp > Date.now() && visitLeft(v));
+const countdown = v => { const r = Math.max(0, Math.ceil((VISIT_WAIT - (Date.now()-v.start))/1000)); return pad(Math.floor(r/60)) + ":" + pad(r%60); };
 function ciCard(k){
-  const c = s.ci[k] || {status:"none"};
+  const ov = s.acct && openVisit(k), rv = s.acct ? reviewable(k) : [];
   let body;
-  if(c.status==="waiting") body = `<button disabled id="rvbtn">Review available in <span id="ci-count">${countdown(c)}</span></button><p class="muted">Checked in at ${pad(new Date(c.start).getHours())}:${pad(new Date(c.start).getMinutes())}.</p>`;
-  else if(c.status==="ready") body = `<button class="cta" data-rev="open">Leave a review</button><p class="muted">You can review the venue, or the entertainment if there was a show while you were here.</p>`;
-  else if(c.status==="done") body = `<button disabled>Review submitted</button><p class="muted">Thanks for your review.</p>`;
+  if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive, then confirm you’re still here 30 minutes later. That verifies your visit, so you can review it.</p>`;
+  else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Still here? in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 30 minutes, tap “Still here?” and we’ll check your location again to verify your visit.</p>`;
+  else if(ov) body = `<button class="cta" data-ci="confirm">Still here?</button><p class="muted">Checked in at ${hm(ov.start)}. Tap to check your location again and verify your visit. This is available until ${hm(ov.start + VISIT_LIMIT)}.</p>`;
   else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Your location is only used to check you’re here, and isn’t stored.</p>`;
-  return `<div class="card" id="cicard"><h3>Been here?</h3>${body}</div>`;
+  const rev = rv.length ? `<button data-rev="open" style="margin-top:8px">Write a review</button><p class="muted">You have ${rv.length===1 ? "a verified visit" : rv.length + " verified visits"} here you can review. ${rv.length===1 ? `You can review it until ${dayTxt(rv[0].exp)}.` : "Each can be reviewed for 7 days."}</p>` : "";
+  return `<div class="card" id="cicard"><h3>Been here?</h3>${body}${rev}</div>`;
 }
 const CHECKIN_M = 150; // how close you must be to the venue's map position, in metres (plus the device's own accuracy, up to 100 m)
 const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = Math.sin((la2-la1)*r/2)**2 + Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
-const countdown = c => { const r = Math.max(0, 1800 - Math.floor((Date.now()-c.start)/1000)); return pad(Math.floor(r/60)) + ":" + pad(r%60); };
 function barView(k){
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   const book = b.book ? `<a href="${b.book}">Book a table on WhatsApp</a>` : "";
@@ -1207,7 +1229,7 @@ async function doClaim(kind, key, purge){
   if(purge){ purgeOwnReviews(kind, key); s.note = "reviewsRemoved"; } else s.note = kind==="venue" ? "claimBar" : kind==="taxi" ? "claimTaxi" : "claimAct";
   render(true);
 }
-const REVERR = {sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for today’s visit.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
+const REVERR = {sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified visits can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
 const PROVNAME = {google:"Google", facebook:"Facebook", twitter:"X"};
 Object.assign(s, {acct:null, cc:null});
 app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset || !("cslide" in t.dataset) || +t.value<98 || !s.cc) return; const c = s.cc; s.cc = null; render(true); doClaim(c.kind, c.key, true); });
@@ -1317,7 +1339,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows()]).then(()=>render(true));
+    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits()]).then(()=>render(true));
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -1331,23 +1353,27 @@ Object.assign(NOTES, {ownReview:["You can’t review your own profile", "You’v
 
 /* ===== Check-in and review flow ===== */
 function tick(){
-  const c = s.view==="bar" && s.ci[s.id];
-  if(!c || c.status!=="waiting") return;
-  if(Date.now()-c.start >= 1800000){ c.status = "ready"; render(true); return; }
-  const el = document.getElementById("ci-count"); if(el) el.textContent = countdown(c);
+  const v = s.view==="bar" && s.acct && openVisit(s.id), el = document.getElementById("ci-count");
+  if(!v || !el) return;
+  if(Date.now()-v.start >= VISIT_WAIT){ render(true); return; }
+  el.textContent = countdown(v);
 }
 setInterval(tick, 1000);
-const todayActs = k => [...new Set(events.filter(e=>e.date===TODAY && e.bar===k).flatMap(actsOf))].filter(a=>!ownsAct(a));
 function rfHtml(){
   const f = s.rf; if(!f) return "";
   const b = bars[f.k], rate = (key,label) => `<div><p>${label}</p><div style="display:flex;gap:6px">${[1,2,3,4,5].map(v=>`<button data-rev="rate" data-asp="${key}" data-val="${v}" class="${f.r[key]===v?"on":""}" style="flex:1;padding:0" aria-label="${label} ${v} out of 5">${v}</button>`).join("")}</div></div>`;
   const pn = pubName(s.acct), asBox = `<p class="muted" style="margin-top:12px">How should your name appear?</p><div class="chips"><button data-rev="as" data-v="anon" class="${f.as!=="name"?"on":""}" aria-pressed="${f.as!=="name"}">Anonymous</button><button data-rev="as" data-v="name" class="${f.as==="name"?"on":""}" aria-pressed="${f.as==="name"}">${esc(pn)}</button></div><p class="muted">${f.as==="name" ? "Your review will show “"+esc(pn)+"” and link to nothing else about you." : "Your review will show “Anonymous visitor”. We still know it’s a real verified visit."}</p>`, textBox = `<label class="muted" for="rtext">In your own words (optional)</label><textarea id="rtext" data-rtext rows="4" placeholder="Tell people about your visit">${esc(f.text)}</textarea>${asBox}`;
   let body;
-  if(f.step==="choose") body = `<h3>What would you like to review?</h3><p class="muted">${b.name}</p><button class="cta" data-rev="venue">Venue</button><button class="cta" data-rev="ent">Entertainment</button><button data-rev="close">Cancel</button>`;
+  const v = s.visits.find(x=>x.id===f.vid), vTxt = v ? `${dayTxt(v.start)}, ${hm(v.start)}–${hm(v.conf)}` : "";
+  if(f.step==="visit"){
+    const rv = reviewable(f.k);
+    body = `<h3>Which visit are you reviewing?</h3><p class="muted">${b.name}. These are your verified visits. Each one can be reviewed for 7 days.</p>${rv.length ? rv.map(x=>`<button class="card" data-rev="visit" data-id="${x.id}" style="text-align:left"><b>${dayTxt(x.start)}, ${hm(x.start)}–${hm(x.conf)}</b><br><span class="muted">Review by ${dayTxt(x.exp)}${x.venueDone ? " · venue already reviewed" : ""}</span></button>`).join("") : `<p>You don’t have a verified visit here left to review.</p>`}<button data-rev="close">Cancel</button>`;
+  }
+  else if(f.step==="choose") body = `<h3>What would you like to review?</h3><p class="muted">${b.name} · your visit on ${vTxt}</p>${v && v.venueDone ? `<button disabled>Venue (already reviewed for this visit)</button>` : `<button class="cta" data-rev="venue">Venue</button>`}<button class="cta" data-rev="ent">Entertainment</button><button data-rev="vback">Back</button>`;
   else if(f.step==="ent"){
-    const ta = todayActs(f.k);
-    if(!ta.length) body = `<h3>Entertainment</h3><p>There was no scheduled entertainment at ${b.name} during your time here, so there’s nothing to review. You can only review shows you were here for.</p><button class="cta" data-rev="back">Back</button><button data-rev="close">Close</button>`;
-    else body = `<h3>Rate the entertainment</h3><p class="muted">Acts scheduled here today</p><div class="chips">${ta.map(a=>`<button data-rev="pickact" data-id="${a}" class="${f.act===a?"on":""}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>${rate("show","Overall rating of the act")}${textBox}${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
+    const ta = v ? visitActs(v).filter(a=>!v.actsDone.includes(a)) : [];
+    if(!ta.length) body = `<h3>Entertainment</h3><p>${v && visitActs(v).length ? "You’ve already reviewed the entertainment for this visit." : `There was no scheduled entertainment at ${b.name} on the night of your visit, so there’s nothing to review. You can only review shows you were here for.`}</p><button class="cta" data-rev="back">Back</button><button data-rev="close">Close</button>`;
+    else body = `<h3>Rate the entertainment</h3><p class="muted">Acts on at ${b.name} on the night of your visit</p><div class="chips">${ta.map(a=>`<button data-rev="pickact" data-id="${a}" class="${f.act===a?"on":""}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>${rate("show","Overall rating of the act")}${textBox}${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
   } else body = `<h3>Rate the venue</h3><p class="muted">${b.name}. Rate each part of your visit from 1 to 5.</p>${ASP.map(a=>rate(a[0],a[1])).join("")}${textBox}<button data-rev="media">Upload photos or video</button>${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
   return `<div class="modal" id="rfm" role="dialog" aria-modal="true" aria-label="Leave a review"><div class="card" id="rfc" style="max-height:88vh;overflow:auto">${body}</div></div>`;
 }
@@ -1361,26 +1387,41 @@ app.addEventListener("click", e=>{
   const c = e.target.closest("[data-ci]"), r = e.target.closest("[data-rev]"), p = e.target.closest("[data-ptab]");
   if(p){ s.ptab = p.dataset.ptab; render(true); return; }
   if(c){
-    const k = s.id;
-    if(c.dataset.ci!=="start") return;
-    const pos = BPOS[k];
-    if(!pos){ s.note = "locNone"; render(true); return; }
+    const k = s.id, act = c.dataset.ci;
+    if(!s.acct){ goLogin(); return; }
+    if(!BPOS[k]){ s.note = "locNone"; render(true); return; }
     if(!navigator.geolocation){ s.note = "locDenied"; render(true); return; }
     c.disabled = true; c.textContent = "Checking your location…";
-    // The position is compared with the venue's and then discarded: nothing is stored or sent anywhere.
-    navigator.geolocation.getCurrentPosition(p => {
-      const d = distM(p.coords.latitude, p.coords.longitude, pos[1], pos[0]);
-      if(d <= CHECKIN_M + Math.min(p.coords.accuracy || 0, 100)){ s.ci[k] = {status:"waiting", start:Date.now()}; s.note = "checkin"; }
-      else s.note = "locFar";
+    // The position goes to the server only to compare it with the venue's; it isn't stored anywhere.
+    navigator.geolocation.getCurrentPosition(async p => {
+      const pos = {p_lat:p.coords.latitude, p_lng:p.coords.longitude, p_acc:p.coords.accuracy || 0};
+      if(act==="start"){
+        const {data, error} = await sb.rpc("start_visit", {p_venue:k, ...pos});
+        if(error) s.note = /not_here/.test(error.message) ? "locFar" : /too_many/.test(error.message) ? "visitMany" : "visitErr";
+        else { const row = (data || [])[0]; if(row && !s.visits.some(v=>v.id===row.id)) s.visits.unshift({id:row.id, bar:k, start:Date.parse(row.started_at), conf:0, exp:0, venueDone:false, actsDone:[]}); s.note = "checkin"; }
+      } else {
+        const v = openVisit(k); if(!v){ render(true); return; }
+        const {data, error} = await sb.rpc("confirm_visit", {p_visit:v.id, ...pos});
+        if(error){
+          s.note = /not_here/.test(error.message) ? "visitLeft" : /too_late|unknown_visit/.test(error.message) ? "visitLate" : /too_soon/.test(error.message) ? "visitSoon" : "visitErr";
+          if(s.note==="visitLate") s.visits = s.visits.filter(x=>x!==v);
+        } else {
+          v.conf = Date.now(); v.exp = Date.parse(data);
+          NOTES.visitOk = ["Thank you for taking part!", `Your visit to ${bars[k].name} is verified. You can leave a review for this visit any time in the next 7 days, until ${new Date(v.exp).toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"long"})} at ${hm(v.exp)}. Tap “Write a review” on this page whenever you’re ready. Your location was only used for this check and hasn’t been stored.`];
+          s.note = "visitOk";
+        }
+      }
       render(true);
     }, () => { s.note = "locDenied"; render(true); }, {enableHighAccuracy:true, timeout:15000, maximumAge:0});
     return;
   }
   if(!r || s.view!=="bar") return;
   const f = s.rf, v = r.dataset.rev;
-  if(v==="open"){ if(!s.acct){ goLogin(); return; } if(ownsBar(s.id)){ s.note = "ownReview"; render(true); return; } s.rf = {k:s.id, step:"choose", r:{}, text:"", act:null, as:"anon", err:""}; render(true); return; }
+  if(v==="open"){ if(!s.acct){ goLogin(); return; } if(ownsBar(s.id)){ s.note = "ownReview"; render(true); return; } s.rf = {k:s.id, step:"visit", vid:null, r:{}, text:"", act:null, as:"anon", err:""}; render(true); return; }
   if(!f) return;
   if(v==="close"){ s.rf = null; render(true); }
+  else if(v==="visit"){ f.vid = r.dataset.id; f.step = "choose"; f.r = {}; f.act = null; f.err = ""; redrawRF(); }
+  else if(v==="vback"){ f.step = "visit"; f.err = ""; redrawRF(); }
   else if(v==="venue"){ f.step = "venue"; f.err = ""; redrawRF(); }
   else if(v==="ent"){ f.step = "ent"; f.err = ""; redrawRF(); }
   else if(v==="back"){ f.step = "choose"; f.err = ""; redrawRF(); }
@@ -1390,7 +1431,8 @@ app.addEventListener("click", e=>{
   else if(v==="media"){ s.note = "cloud"; render(true); }
   else if(v==="submit"){
     if(f.busy) return;
-    const ci = s.ci[f.k], st = new Date(ci ? ci.start : Date.now()), dur = Math.min(720, Math.max(30, Math.ceil((Date.now()-st.getTime())/60000)));
+    const vis = s.visits.find(x=>x.id===f.vid); if(!vis){ f.step = "visit"; redrawRF(); return; }
+    const st = new Date(vis.start), dur = Math.min(720, Math.max(30, Math.ceil((vis.conf-vis.start)/60000)));
     let kind, target, rating, aspects = null;
     if(f.step==="venue"){
       if(ASP.some(a=>!f.r[a[0]])){ f.err = "Please rate every item from 1 to 5."; redrawRF(); return; }
@@ -1403,12 +1445,13 @@ app.addEventListener("click", e=>{
     if(!sb || !s.acct){ goLogin(); return; }
     const text = (f.text || "").trim(), shown = f.as==="name" ? "name" : "anon";
     f.busy = true; r.disabled = true; r.textContent = "Saving…";
-    sb.rpc("submit_review", {p_kind:kind, p_target:target, p_venue:f.k, p_rating:rating, p_aspects:aspects, p_body:text, p_shown_as:shown, p_visit:isoOf(st), p_visit_minute:st.getHours()*60 + st.getMinutes(), p_visit_minutes:dur}).then(({data, error})=>{
+    sb.rpc("submit_visit_review", {p_visit:vis.id, p_kind:kind, p_target:target, p_rating:rating, p_aspects:aspects, p_body:text, p_shown_as:shown}).then(({data, error})=>{
       f.busy = false;
       if(error){ f.err = REVERR[(error.message || "").trim()] || "We couldn’t save your review. Please check your connection and try again."; redrawRF(); return; }
       reviews.push({id:data, kind, key:target, bar:f.k, date:isoOf(st), h:st.getHours(), m:st.getMinutes(), dur, slot:slotOf(st.getHours()), rating, aspects, text, user:shown==="name" ? pubName(s.acct) : "Anonymous visitor", uid:s.acct.id, ts:Date.now(), mine:true});
       _ri.n = -1;
-      s.ci[f.k] = {status:"done"}; s.rf = null; s.ptab = f.step==="ent" ? "schedule" : "reviews"; s.note = "reviewed";
+      if(kind==="venue") vis.venueDone = true; else vis.actsDone.push(target);
+      s.rf = null; s.ptab = f.step==="ent" ? "schedule" : "reviews"; s.note = "reviewed";
       render(false);
     });
   }
