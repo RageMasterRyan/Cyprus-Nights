@@ -189,3 +189,10 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - The Calendar is no longer a main tab: the Shows tab has "One day" and "Month calendar" views (`s.tn.cal`). Old links to the calendar tab open the month view. District buttons are the small row on Map, Shows and Bars.
 - Account page: every box folds (`acctFold`), only "My calendar" starts open and sits at the top. "Your kind of night" saves preferred tags to `profiles.prefs` (migration 033_prefs.sql, checked against the known tag list, saved through the own-profile update policy); they become the starting `s.tf` filters unless the person has already changed filters this visit.
 - Preferences are three-state: tap once = prefer (`profiles.prefs`, yellow ✓), twice = need (`profiles.needs`, red ‼, migration "needs"), three times = off. The two lists never overlap (database check). Both seed the starting filters for now; needs are meant to be hard requirements for future plan suggestions and personal bar filtering.
+
+## Tags and logos from bar websites (9 Dec 2026, owner approved)
+- Tags for 49 bars and logos for 40 bars were read from each bar's own website and approved by the owner before going in (supabase/034_site_tags_logos.sql). They only filled empty fields.
+- Logos live in the app itself: public/logos/<venue id>.webp, stored in venues.pic_url as "logos/<id>.webp". picOk() accepts that exact form as well as storage URLs.
+- An owner's own upload replaces pic_url with a storage URL. The database keeps an unchanged value on save, but refuses to set any logos/ path, so nobody can switch back to (or borrow) an imported logo.
+- Toga Toga (v748) was removed: it is a strip club, not a bar. Don't add it back.
+- Sites that blocked automated reading were left alone (no disguised user agents or fetch services).

@@ -466,7 +466,9 @@ const DISTS = ["Paphos","Limassol","Larnaca","Nicosia","Famagusta"];
 const TIERN = {S:"Own website scanned", 1:"Headline venue, unverified", 2:"Active venue, unverified", 3:"Listing only. Facebook and Instagram pages aren’t read until Meta approves access"};
 // Pictures are only shown from this project's public "pics" folder
 const PIC_BASE = "https://wisabofypanacfgxlcmf.supabase.co/storage/v1/object/public/pics/";
-const picOk = u => typeof u==="string" && u.startsWith(PIC_BASE) && !/[()'"\s\\]/.test(u);
+// Pictures are either uploads in our storage, or a logo we imported from the bar's own website,
+// kept in the app itself (logos/<id>.webp). An owner's upload replaces the logo in the database.
+const picOk = u => typeof u==="string" && ((u.startsWith(PIC_BASE) && !/[()'"\s\\]/.test(u)) || /^logos\/[a-z0-9-]+\.webp$/.test(u));
 // ----- profile links (website and social media) -----
 const LINK_RE = /^https:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/[^\s<>"']*)?$/;
 const cleanLinks = l => (Array.isArray(l) ? l : []).map(u=>typeof u==="string" ? u.trim().replace(/^http:\/\//i, "https://") : "").filter(u=>LINK_RE.test(u) && u.length<=300);
