@@ -1439,36 +1439,43 @@ function acctFold(key, html, open){
   const m = /^\s*<div class="card"[^>]*><h3>([\s\S]*?)<\/h3>([\s\S]*)<\/div>\s*$/.exec(html || "");
   return m ? foldCard("acct:" + key, m[1], !!open, m[2]) : (html || "");
 }
-// Preferred "kind of night" tags: saved with the account, and used as the starting filters
-s.prefs = new Set(); s.pf = null; s.tfTouched = false;
+// Preferred "kind of night" tags: one tap = prefer (yellow), two = need (red), three = off.
+// Saved with the account. Both become the starting filters; needs will also drive plan suggestions later.
+s.prefs = new Set(); s.needs = new Set(); s.pf = null; s.tfTouched = false;
 async function loadPrefs(){
-  if(!sb || !s.acct){ s.prefs = new Set(); return; }
-  const {data} = await sb.from("profiles").select("prefs").eq("id", s.acct.id).maybeSingle();
-  s.prefs = new Set((data && data.prefs) || []);
-  if(!s.tfTouched && !s.tf.size) s.prefs.forEach(x=>s.tf.add(x));
+  if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); return; }
+  const {data} = await sb.from("profiles").select("prefs,needs").eq("id", s.acct.id).maybeSingle();
+  s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
+  if(!s.tfTouched && !s.tf.size) [...s.prefs, ...s.needs].forEach(x=>s.tf.add(x));
 }
+const pfOf = t => s.pf ? s.pf.m[t] : s.needs.has(t) ? "n" : s.prefs.has(t) ? "p" : "";
 function prefsCard(){
-  const sel = s.pf ? s.pf.sel : s.prefs, chip = (t, l) => `<button data-pf="${t}" class="${sel.has(t) ? "on" : ""}" aria-pressed="${sel.has(t)}">${sel.has(t) ? "✓ " : ""}${l}</button>`;
-  const changed = s.pf && [...s.pf.sel].sort().join()!==[...s.prefs].sort().join();
-  return `<div class="card"><h3>Your kind of night${s.prefs.size ? ` (${s.prefs.size})` : ""}</h3><p class="muted">Pick what you like. These become your starting filters on the Shows and Bars tabs and in the night planner, and you can still change the filters there any time. Only you can see them.</p>
+  const chip = (t, l) => { const v = pfOf(t);
+    return `<button data-pf="${t}" class="${v==="p" ? "on" : v==="n" ? "need" : ""}" aria-label="${l}: ${v==="p" ? "prefer" : v==="n" ? "need" : "off"}. Tap to change.">${v==="p" ? "✓ " : v==="n" ? "‼ Need: " : ""}${l}</button>`; };
+  const all = TF_WHAT.concat(TF_STYLE, TF_PLACE), np = all.filter(t=>pfOf(t)==="p").length, nn = all.filter(t=>pfOf(t)==="n").length;
+  const changed = s.pf && all.some(t=>(s.pf.m[t] || "")!==(s.needs.has(t) ? "n" : s.prefs.has(t) ? "p" : ""));
+  const count = s.prefs.size + s.needs.size;
+  return `<div class="card"><h3>Your kind of night${count ? ` (${count})` : ""}</h3><p class="muted">Tap once for things you <b>prefer</b> (yellow, ✓). Tap again if it’s something you <b>need</b> (red, ‼), such as wheelchair access. Tap a third time to turn it off. These become your starting filters on the Shows and Bars tabs and in the night planner, and we’ll use your needs to suggest nights out that suit you. Only you can see them.</p>
     <p class="muted" style="margin:6px 0 0">What’s on</p><div class="chips" role="group" aria-label="What’s on">${TF_WHAT.map(t=>chip(t, TAG_V[t])).join("")}</div>
     <p class="muted" style="margin:6px 0 0">Music style</p><div class="chips" role="group" aria-label="Music style">${TF_STYLE.map(t=>chip(t, TAG_A[t])).join("")}</div>
     <p class="muted" style="margin:6px 0 0">The place</p><div class="chips" role="group" aria-label="The place">${TF_PLACE.map(t=>chip(t, TAG_V[t])).join("")}</div>
+    <p class="muted" style="margin:8px 0 0" aria-live="polite">${np} preferred · ${nn} needed</p>
     ${s.pf && s.pf.err ? `<p role="alert" style="color:var(--accent)">${s.pf.err}</p>` : ""}
-    <div class="chips" style="margin-top:8px"><button class="cta" data-pf="__save" ${!changed || (s.pf && s.pf.busy) ? "disabled" : ""}>${s.pf && s.pf.busy ? "Saving…" : "Save my preferences"}</button>${sel.size ? `<button data-pf="__clear">Clear all</button>` : ""}</div></div>`;
+    <div class="chips" style="margin-top:8px"><button class="cta" data-pf="__save" ${!changed || (s.pf && s.pf.busy) ? "disabled" : ""}>${s.pf && s.pf.busy ? "Saving…" : "Save my preferences"}</button>${np + nn ? `<button data-pf="__clear">Clear all</button>` : ""}</div></div>`;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-pf]"); if(!b) return; const t = b.dataset.pf;
-  if(!s.pf) s.pf = {sel:new Set(s.prefs), busy:false, err:""};
-  if(t==="__clear"){ s.pf.sel.clear(); render(true); return; }
-  if(t!=="__save"){ if(s.pf.sel.has(t)) s.pf.sel.delete(t); else s.pf.sel.add(t); s.pf.err = ""; render(true); return; }
+  if(!s.pf){ const m = {}; s.prefs.forEach(x=>m[x] = "p"); s.needs.forEach(x=>m[x] = "n"); s.pf = {m, busy:false, err:""}; }
+  if(t==="__clear"){ s.pf.m = {}; render(true); return; }
+  if(t!=="__save"){ const v = s.pf.m[t] || ""; s.pf.m[t] = v==="" ? "p" : v==="p" ? "n" : ""; s.pf.err = ""; render(true); const nb = app.querySelector(`[data-pf="${t}"]`); if(nb) nb.focus(); return; }
   if(!s.acct || s.pf.busy) return;
   s.pf.busy = true; render(true);
-  const list = [...s.pf.sel], {error} = await sb.from("profiles").update({prefs:list}).eq("id", s.acct.id);
+  const prefs = Object.keys(s.pf.m).filter(x=>s.pf.m[x]==="p"), needs = Object.keys(s.pf.m).filter(x=>s.pf.m[x]==="n");
+  const {error} = await sb.from("profiles").update({prefs, needs}).eq("id", s.acct.id);
   s.pf.busy = false;
   if(error){ s.pf.err = "Your preferences couldn’t be saved. Please try again."; render(true); return; }
-  s.prefs = new Set(list); s.pf = null; s.tf = new Set(list); s.tfTouched = true;
-  toolNote("Preferences saved", list.length ? "The Shows and Bars tabs and the night planner now start with these filters." : "Your preferences are cleared, so the filters start empty.");
+  s.prefs = new Set(prefs); s.needs = new Set(needs); s.pf = null; s.tf = new Set([...prefs, ...needs]); s.tfTouched = true;
+  toolNote("Preferences saved", prefs.length + needs.length ? "The Shows and Bars tabs and the night planner now start with these filters." : "Your preferences are cleared, so the filters start empty.");
   render(true);
 });
 function acctView(){
