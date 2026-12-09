@@ -99,3 +99,12 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - It only runs after the person taps Check in, so nobody gets a verified visit for a bar they were merely near. The owner decided against automatic detection without a tap for that reason.
 - No database changes needed: the app calls the same `start_visit` and `confirm_visit`, with the same rules (two location checks at least 30 minutes apart, within 6 hours; then 7 days to review).
 - Until there's a phone app, the website keeps the two taps: Check in, then Still here?.
+
+## Push notifications: "Still here?" reminder (migration 020_push.sql, "push_reminders" + "push_keys"; edge function send-reminders)
+- After checking in, the bar page offers "🔔 Remind me in 30 minutes". Tapping it asks the browser for notification permission, subscribes the device and saves it (`save_push_sub`), then sets the reminder (`set_visit_reminder`). At the due time the phone shows "Still at <bar>?"; tapping it opens `?bar=<id>`, which opens that bar's page, and the person taps "Still here?" as usual.
+- iPhone/iPad: web push only works on iOS 16.4+ when the site is added to the Home Screen and opened from there, so in Safari the page shows that tip instead of the button.
+- Sending: pg_cron runs every minute and, only when a reminder is due, calls the `send-reminders` edge function (verify_jwt off; it checks a shared secret kept in the database vault, `push_cron_secret`). The function sends with web-push and deletes device addresses the push service reports as gone (404/410). Reminders go out once; ones whose visit was already verified or expired are skipped.
+- Keys: the VAPID key pair was created by the edge function on its first run. The private key is only in the vault (`vapid_private`); the public key is in `app_config` and readable through `push_public_key()`. No keys are in the repo.
+- Site files added: `public/sw.js` (service worker: shows notifications, opens the link when tapped; no caching), `public/manifest.webmanifest`, icons `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (cropped from the logo in bg.jpg). The site can now be added to a home screen as an app.
+- pg_cron is now enabled, so visit cleanup also runs daily at 03:17.
+- Next candidates for push: new shows from followed bars/acts, new followers, booking requests (they already create in-app notifications).

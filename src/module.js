@@ -230,6 +230,13 @@ async function loadData(){
     s.mv = null; // frame the map again now the bars are known (all districts by default)
   }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
   render(true);
+  openDeepLink();
+}
+// Links such as ?bar=<id> (used by notifications) open that bar's page
+function openDeepLink(){
+  const q = new URLSearchParams(location.search), b = q.get("bar");
+  if(b && bars[b]){ s.stack = []; s.tab = "map"; s.view = "bar"; s.id = b; s.ptab = "schedule"; render(false); }
+  if(q.has("bar")) history.replaceState(null, "", location.pathname);
 }
 // ----- state -----
 const nowD = new Date();
@@ -256,7 +263,7 @@ const thumbBtn = (n,px=88) => `<button class="thumb" data-note="media" aria-labe
 Object.assign(NOTES, {
   claimAct: ["Claiming an act profile", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, performers will be verified before they can send shows to bars."],
   claimBar: ["Claiming a business", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools."],
-  checkin: ["You’re checked in", "We’ve confirmed you’re here. In 30 minutes, come back to this page and tap “Still here?”. If you’re still here, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
+  checkin: ["You’re checked in", "We’ve confirmed you’re here. In 30 minutes, come back to this page and tap “Still here?”, or tap “Remind me” to get a notification when it’s time. If you’re still here, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
   visitLeft: ["You don’t seem to be here any more", "Your device says you’re not at this venue right now, so we can’t verify your visit. If you’re still inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
   visitMany: ["Too many check-ins", "You’ve checked in a lot today. Please try again tomorrow."],
   visitSoon: ["Not yet", "“Still here?” opens 30 minutes after you check in."],
@@ -987,12 +994,62 @@ const visitDate = v => { const d = new Date(v.start - (new Date(v.start).getHour
 const visitActs = v => [...new Set(events.filter(e=>e.bar===v.bar && (e.date===isoOf(new Date(v.start)) || e.date===visitDate(v))).flatMap(actsOf))].filter(a=>!ownsAct(a) && acts.some(x=>x.id===a));
 const visitLeft = v => !v.venueDone || visitActs(v).some(a=>!v.actsDone.includes(a));
 const reviewable = k => s.visits.filter(v=>v.bar===k && v.conf && v.exp > Date.now() && visitLeft(v));
+/* ===== Push notifications: the "Still here?" reminder ===== */
+const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+let swReg = null;
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(r=>{ swReg = r; }).catch(err=>console.error("service worker failed", err));
+s.rem = {}; // visit id -> when its reminder is due
+async function loadReminders(){
+  if(!sb || !s.acct){ s.rem = {}; return; }
+  const {data} = await sb.rpc("my_reminders"); s.rem = {};
+  (data || []).forEach(r=>{ s.rem[r.visit_id] = Date.parse(r.due_at); });
+}
+const b64ToU8 = x => { const s2 = (x + "===".slice((x.length+3)%4)).replace(/-/g,"+").replace(/_/g,"/"), raw = atob(s2); return Uint8Array.from(raw, c=>c.charCodeAt(0)); };
+// Ask permission (must run straight from a tap), subscribe this device and save it to the account
+async function enablePush(){
+  const perm = Notification.permission==="granted" ? "granted" : await Notification.requestPermission();
+  if(perm!=="granted") throw new Error("denied");
+  const reg = swReg || await navigator.serviceWorker.ready;
+  const {data:key} = await sb.rpc("push_public_key"); if(!key) throw new Error("nokey");
+  let sub = await reg.pushManager.getSubscription();
+  if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToU8(key)});
+  const j = sub.toJSON();
+  const {error} = await sb.rpc("save_push_sub", {p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth});
+  if(error) throw error;
+}
+function remindHtml(v){
+  if(s.rem[v.id]) return `<p class="muted">🔔 We’ll send you a reminder at ${hm(s.rem[v.id])}.</p>`;
+  if(PUSH_OK && !(IOS && !STANDALONE)) return `<button data-remind="${v.id}" style="margin-top:8px">🔔 Remind me in 30 minutes</button>`;
+  if(IOS) return `<p class="muted">Tip: to get a reminder when it’s time, add Cyprus Nights to your Home Screen (tap Share, then “Add to Home Screen”) and open it from there.</p>`;
+  return "";
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-remind]"); if(!b) return;
+  const id = b.dataset.remind;
+  b.disabled = true; b.textContent = "Setting a reminder…";
+  try{
+    await enablePush();
+    const {data, error} = await sb.rpc("set_visit_reminder", {p_visit:id});
+    if(error) throw error;
+    s.rem[id] = Date.parse(data);
+    NOTES.remindOk = ["Reminder set", `We’ll send a notification at ${hm(s.rem[id])} asking if you’re still here. Tap it, then tap “Still here?” to verify your visit.`]; s.note = "remindOk";
+  }catch(err){
+    s.note = err && err.message==="denied" ? "pushDenied" : "pushErr";
+  }
+  render(true);
+});
+Object.assign(NOTES, {
+  pushDenied: ["Notifications are off", "Your browser is blocking notifications from Cyprus Nights. To get reminders, allow notifications for this site in your browser or phone settings, then try again."],
+  pushErr: ["Couldn’t set a reminder", "Something went wrong setting up notifications. Please try again. You can still come back in 30 minutes and tap “Still here?”."]
+});
 const countdown = v => { const r = Math.max(0, Math.ceil((VISIT_WAIT - (Date.now()-v.start))/1000)); return pad(Math.floor(r/60)) + ":" + pad(r%60); };
 function ciCard(k){
   const ov = s.acct && openVisit(k), rv = s.acct ? reviewable(k) : [];
   let body;
   if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive, then confirm you’re still here 30 minutes later. That verifies your visit, so you can review it.</p>`;
-  else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Still here? in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 30 minutes, tap “Still here?” and we’ll check your location again to verify your visit.</p>`;
+  else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Still here? in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 30 minutes, tap “Still here?” and we’ll check your location again to verify your visit.</p>${remindHtml(ov)}`;
   else if(ov) body = `<button class="cta" data-ci="confirm">Still here?</button><p class="muted">Checked in at ${hm(ov.start)}. Tap to check your location again and verify your visit. This is available until ${hm(ov.start + VISIT_LIMIT)}.</p>`;
   else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Your location is only used to check you’re here, and isn’t stored.</p>`;
   const rev = rv.length ? `<button data-rev="open" style="margin-top:8px">Write a review</button><p class="muted">You have ${rv.length===1 ? "a verified visit" : rv.length + " verified visits"} here you can review. ${rv.length===1 ? `You can review it until ${dayTxt(rv[0].exp)}.` : "Each can be reviewed for 7 days."}</p>` : "";
@@ -1339,7 +1396,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits()]).then(()=>render(true));
+    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders()]).then(()=>render(true));
   }, 0);
 });
 app.addEventListener("click", e=>{
