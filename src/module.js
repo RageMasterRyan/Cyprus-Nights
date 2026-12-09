@@ -150,11 +150,13 @@ function nearTaxi(k){
   return best ? {k:best, m:bd} : null;
 }
 const taxiRow = (k, m, st, tail) => { const x = taxis[k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(st)}<button class="lnk" data-taxi="${k}" style="flex:1;min-width:0;text-align:left"><b>${x.name}</b><br><span class="muted" style="font-weight:400">${mTxt(m)} away, ${walkTxt(m)} · ${TSTATE[st]}${tail || ""}</span></button>${x.tel ? `<a class="callbtn" href="tel:${x.tel}" aria-label="Call ${x.name}">Call</a>` : ""}</div>`; };
+// Taxis are shown open or closed at the heat map's chosen date and time, or right now on the plain map
+const taxiWhen = () => s.mapMode==="heat" ? [idxDate(s.hidx), s.htime*30] : [nowIso(), nowMin()];
 function taxiListHtml(){
-  const d = idxDate(s.hidx), t = s.htime*30, ks = tvis().slice().sort((a,b)=>kmTo(a)-kmTo(b));
+  const [d, t] = taxiWhen(), ks = tvis().slice().sort((a,b)=>kmTo(a)-kmTo(b));
   if(!ks.length) return `<p class="muted">No verified taxis in this district yet. Try “All districts”.</p>`;
   const nOpen = ks.filter(k=>openState(k,d,t)==="open").length;
-  return `<p class="muted">Nearest first, measured from the blue “You” marker. ${nOpen} of ${ks.length} open at ${hhmm(s.htime)} on ${fmtLong(d)}.</p>` + ks.map(k=>taxiRow(k, kmTo(k)*1000, openState(k,d,t))).join("");
+  return `<p class="muted">Nearest first, measured from the blue “You” marker. ${nOpen} of ${ks.length} open ${s.mapMode==="heat" ? `at ${hhmm(s.htime)} on ${fmtLong(d)}` : "right now"}.</p>` + ks.map(k=>taxiRow(k, kmTo(k)*1000, openState(k,d,t))).join("");
 }
 const nearTaxiCard = k => { const n = nearTaxi(k); if(!n) return ""; return `<div class="card"><h3>Nearest taxi</h3>${(st=>taxiRow(n.k, n.m, st, st==="unknown" ? "" : " now"))(openState(n.k, nowIso(), nowMin()))}<p class="muted">Plan your way home before you go. Never drink and drive.</p></div>`; };
 function openTaxi(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "taxi"; s.id = k; render(false); }
@@ -199,7 +201,7 @@ async function loadData(){
 }
 // ----- state -----
 const nowD = new Date();
-Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
+Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:true}, hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
 const inArea = k => s.dist!=="Custom" || !s.area || inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
 function kmTo(k){ const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
@@ -243,7 +245,7 @@ const vis = () => s.dist==="All" ? BAR_KEYS : s.dist==="Custom" ? (s.area ? BAR_
 const evCount = k => events.reduce((n,e)=>n+(e.bar===k ? 1 : 0), 0);
 const moreBtn = n => n>s.limit ? `<button data-more>Show more (${n-s.limit} left)</button>` : "";
 // Start drawing a custom area on the map. From a list, come back to that list once the area is drawn.
-function startDraw(fromList){ s.custom = fromList; s.backTab = fromList ? s.tab : null; s.drawing = true; s.lasso = null; s.tab = "map"; s.mapMode = "pins"; s.view = null; render(!fromList); }
+function startDraw(fromList){ s.custom = fromList; s.backTab = fromList ? s.tab : null; s.drawing = true; s.lasso = null; s.tab = "map"; s.mapMode = "pins"; s.layers.bars = true; s.view = null; render(!fromList); }
 app.addEventListener("click", e=>{ if(e.target.closest("[data-redraw]")) startDraw(true); });
 const distChips = () => `<div class="chips" role="group" aria-label="District">${["All"].concat(DISTS,["Custom"]).map(d=>`<button data-dist="${d}" class="${s.dist===d?"on":""}">${d==="All"?"All districts":d==="Custom"?"Custom area":d}</button>`).join("")}</div>`;
 const fitBars = (W,H) => {
@@ -299,18 +301,17 @@ function drawMap(){
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   if(sc<0.03){ ctx.font = "500 12px Inter,system-ui,sans-serif"; ctx.fillStyle = "#9A93AE"; PLACES.forEach(p=>{ const X = wX(p[1])*sc+tx, Y = wY(p[2])*sc+ty; if(X>0&&X<W&&Y>0&&Y<H){ ctx.fillText(p[0],X,Y); } }); }
   else if(sc<0.5){ ctx.font = "italic 500 11px Inter,system-ui,sans-serif"; ctx.fillStyle = "#8A839E"; AREAS.forEach(p=>{ const X = wX(p[1])*sc+tx, Y = wY(p[2])*sc+ty; if(X>0&&X<W&&Y>0&&Y<H) ctx.fillText(p[0],X,Y+26); }); }
-  const heat = s.mapMode==="heat" && !s.pinning, taxiM = s.mapMode==="taxi" && !s.pinning, d = idxDate(s.hidx);
+  const heat = s.mapMode==="heat" && !s.pinning, d = idxDate(s.hidx), showBars = s.pinning || s.layers.bars, showTaxis = !s.pinning && s.layers.taxis;
   const P = k => [wX(BPOS[k][0])*sc+tx, wY(BPOS[k][1])*sc+ty];
-  if(heat && s.hmode==="shows"){
+  if(heat && showBars && s.hmode==="shows"){
     vis().forEach(k=>{ const c = evOn(d,k).length; if(!c) return; const [X,Y] = P(k), r = 26+14*Math.min(c,4), g = ctx.createRadialGradient(X,Y,0,X,Y,r); g.addColorStop(0,"rgba(255,90,54,.95)"); g.addColorStop(.5,"rgba(242,165,65,.45)"); g.addColorStop(1,"rgba(242,165,65,0)"); ctx.globalAlpha = Math.min(1,.45+.2*c); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,r,0,7); ctx.fill(); ctx.globalAlpha = 1; });
   }
-  if(taxiM){ ctx.fillStyle = "#6D6682"; vis().forEach(k=>{ const [X,Y] = P(k); if(X<-10||X>W+10||Y<-10||Y>H+10) return; ctx.beginPath(); ctx.arc(X,Y,3,0,7); ctx.fill(); }); } // bars, faint, so you can see which taxis are near them
   ctx.font = "700 12px Inter,system-ui,sans-serif";
-  const lights = taxiM || (heat && s.hmode==="bars"), pool = taxiM ? tvis() : vis();
+  const lights = heat && s.hmode==="bars", pool = showBars ? vis() : [];
   const order = lights ? pool.map(k=>[k, openState(k,d,s.htime*30)]).sort((x,y)=>({unknown:0,closed:1,open:2}[x[1]]-{unknown:0,closed:1,open:2}[y[1]])).map(x=>x[0]) : pool;
   order.forEach(k=>{
     const [X,Y] = P(k); if(X<-40||X>W+40||Y<-40||Y>H+40) return;
-    let label = true; const g = heat || taxiM ? null : agg(vRev(k));
+    let label = true; const g = heat ? null : agg(vRev(k));
     if(lights){
       const st = openState(k, d, s.htime*30);
       if(st==="open"){ const g = ctx.createRadialGradient(X,Y,0,X,Y,30); g.addColorStop(0,"rgba(255,233,168,.95)"); g.addColorStop(.4,"rgba(255,200,80,.45)"); g.addColorStop(1,"rgba(255,200,80,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,30,0,7); ctx.fill(); ctx.fillStyle = "#FFF1C2"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,7,0,7); ctx.fill(); ctx.stroke(); }
@@ -325,8 +326,21 @@ function drawMap(){
     } else { // no verified in-app reviews yet
       ctx.fillStyle = "#3FBF7F"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,11,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#0B0A10"; ctx.fillText("?",X,Y+1);
     }
-    if(label && sc>=(g || taxiM ? 0.1 : 0.4)){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#F4F1EA"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; ctx.font = "700 12px Inter,system-ui,sans-serif"; }
+    if(label && sc>=(g ? 0.1 : 0.4)){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#F4F1EA"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; ctx.font = "700 12px Inter,system-ui,sans-serif"; }
   });
+  if(showTaxis){ // taxis are squares, so they can't be mistaken for the round bar pins
+    const [td, tt] = taxiWhen(), rr = (X,Y,h) => { ctx.beginPath(); ctx.roundRect(X-h,Y-h,2*h,2*h,4); };
+    tvis().forEach(k=>{
+      const [X,Y] = P(k); if(X<-40||X>W+40||Y<-40||Y>H+40) return;
+      const st = openState(k, td, tt);
+      if(st==="open"){ const g = ctx.createRadialGradient(X,Y,0,X,Y,30); g.addColorStop(0,"rgba(255,233,168,.9)"); g.addColorStop(.4,"rgba(255,200,80,.4)"); g.addColorStop(1,"rgba(255,200,80,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,30,0,7); ctx.fill(); }
+      ctx.lineWidth = 2; ctx.strokeStyle = st==="closed" ? "#6D6682" : "#0B0A10"; ctx.fillStyle = st==="open" ? "#FFD23F" : st==="closed" ? "#2B2838" : "#8E5BD6";
+      rr(X,Y,10); ctx.fill(); ctx.stroke();
+      ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillStyle = st==="open" ? "#0B0A10" : st==="closed" ? "#9A93AE" : "#fff"; ctx.fillText(st==="unknown" ? "?" : "T", X, Y+1);
+      if(sc>=0.1){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#FFE9A8"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; }
+    });
+    ctx.font = "700 12px Inter,system-ui,sans-serif";
+  }
   const U = s.pinning ? [-99,-99] : [wX(s.user.lng)*sc+tx, wY(s.user.lat)*sc+ty];
   ctx.fillStyle = "rgba(76,154,255,.25)"; ctx.beginPath(); ctx.arc(U[0],U[1],20,0,7); ctx.fill();
   ctx.fillStyle = "#4C9AFF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(U[0],U[1],9,0,7); ctx.fill(); ctx.stroke();
@@ -389,9 +403,8 @@ function attachMap(cv){
     if(mode==="user"){ mode = null; const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); redraw(); return; }
     if(mode==="pan" && moved<8 && !s.pinning){
       let best = null, bd = 26;
-      const tm = s.mapMode==="taxi";
-      (tm ? tvis() : vis()).forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]); if(d<bd){ bd = d; best = k; } });
-      mode = null; if(best){ if(tm) openTaxi(best); else openBar(best); return; }
+      (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]); if(d<bd){ bd = d; best = k; } });
+      mode = null; if(best){ if(taxis[best]) openTaxi(best); else openBar(best); return; }
     }
     mode = null;
   };
@@ -416,7 +429,8 @@ function lightsList(d,t){
 }
 function updateHeat(){
   const d = idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");
-  if(dl) dl.textContent = fmtLong(d) + (s.hmode==="bars" || s.mapMode==="taxi" ? ", " + hhmm(s.htime) : "");
+  if(dl) dl.textContent = fmtLong(d) + (s.hmode==="bars" || s.layers.taxis ? ", " + hhmm(s.htime) : "");
+  const di = document.getElementById("hd"); if(di && di.value!==d) di.value = d;
   const tx = document.getElementById("txlist"); if(tx) tx.innerHTML = taxiListHtml();
   if(sm && s.hmode==="shows") sm.textContent = heatSummary(d);
   if(l && s.mapMode==="heat") l.innerHTML = s.hmode==="bars" ? lightsList(d,s.htime) : heatList(d);
@@ -434,7 +448,7 @@ app.addEventListener("click", e=>{
     if(lat<34.4 || lat>35.8 || lng<32.1 || lng>34.7){ s.note = "locOutside"; render(true); return; }
     s.user = {lat, lng};
     // Fit the view around you and the three nearest bars on the map
-    const cv = document.getElementById("mapcv"), near = (s.mapMode==="taxi" ? tvis() : vis()).filter(k=>BPOS[k]).sort((x,y)=>kmTo(x)-kmTo(y)).slice(0,3);
+    const cv = document.getElementById("mapcv"), near = (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).filter(k=>BPOS[k]).sort((x,y)=>kmTo(x)-kmTo(y)).slice(0,3);
     const xs = [wX(lng)].concat(near.map(k=>wX(BPOS[k][0]))), ys = [wY(lat)].concat(near.map(k=>wY(BPOS[k][1])));
     const x0 = Math.min(...xs)-300, x1 = Math.max(...xs)+300, y0 = Math.min(...ys)-300, y1 = Math.max(...ys)+300;
     const W = cv ? cv._w : 360, H = cv ? cv._h : 500;
@@ -447,38 +461,40 @@ function mapListHtml(){
   const keys = vis().slice().sort(s.msort==="rank" ? (a,b)=>(rk.pos[a]||99)-(rk.pos[b]||99) || kmTo(a)-kmTo(b) : (a,b)=>kmTo(a)-kmTo(b));
   return keys.slice(0,s.limit).map(k=>{ const g = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${kmTxt(k)} away · ${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}${s.area && !inArea(k) ? " · outside your area" : ""}</span><br><span class="muted">${nextShow(k)}</span></span></button>`; }).join("") + moreBtn(keys.length);
 }
-function taxiMapView(seg){
-  const d = idxDate(s.hidx);
-  const hc = `<div class="card"><h3 id="hdl">${fmtLong(d)}, ${hhmm(s.htime)}</h3><label class="muted" for="hd">Date</label><input type="range" id="hd" data-hd min="0" max="${MAXI}" step="1" value="${s.hidx}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hstep="-1">Previous day</button><button data-hstep="1">Next day</button></div><label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hnow>Right now</button></div><p class="muted">Each light is a taxi firm. Light on: open. Light off: closed. Purple question mark: opening hours not published, so phone first. The small grey dots are bars.</p></div>`;
-  const ctl = `<div class="chips"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="bars">Fit the bars</button><button data-zoom="cyprus">All of Cyprus</button><button data-locate>Use my location</button></div>`;
-  return head() + seg + distChips() + `<p class="muted">Plan to finish your night near a taxi. Every taxi firm here has its own website and phone number, and its office or rank is on OpenStreetMap. Never drink and drive.</p>` + hc
-    + `<canvas id="mapcv" role="img" aria-label="Map of Cyprus with taxi firms marked. The same taxis are listed below." style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>` + ctl
-    + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Tap a light to open the taxi firm. Drag the blue “You” marker, or tap “Use my location”, to sort the list by distance. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Positions are approximate. Not for navigation.</p>`
-    + foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`);
-}
+const mapCtl = () => `<div class="chips"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="me">Centre on you</button><button data-zoom="cyprus">All of Cyprus</button><button data-locate>Use my location</button></div>`;
+const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>`;
+const TAXI_KEY = when => `Square <b>T</b> markers are taxi firms: bright yellow when open ${when}, dark when closed, and a purple square <b>?</b> when their hours aren’t published, so phone first. Every taxi here has its own website and phone number. Never drink and drive.`;
 function mapView(){
-  if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p><canvas id="mapcv" role="img" aria-label="Map with a pin in the middle. Move the map to place it." style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas><div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
-  const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx);
-  const seg = `<div class="seg"><button data-mmode="pins" class="${s.mapMode==="pins"?"on":""}">Map</button><button data-mmode="heat" class="${heat?"on":""}">Heat map</button><button data-mmode="taxi" class="${s.mapMode==="taxi"?"on":""}">Transport</button></div>`;
-  if(s.mapMode==="taxi") return taxiMapView(seg);
-  const sub = heat ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}">Shows</button><button data-hmode="bars" class="${hb?"on":""}">Bars</button></div>` : "";
-  const hc = heat ? `<div class="card"><h3 id="hdl">${fmtLong(d)}${hb ? ", "+hhmm(s.htime) : ""}</h3>${hb ? "" : `<p class="muted" id="hsum">${heatSummary(d)}</p>`}<label class="muted" for="hd">Date</label><input type="range" id="hd" data-hd min="0" max="${MAXI}" step="1" value="${s.hidx}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hstep="-1">Previous day</button><button data-hstep="1">Next day</button></div>${hb ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)"><div class="chips"><button data-hnow>Right now</button></div><p class="muted">Light on: open. Light off: closed. Purple question mark: opening hours not published, so no light.</p>` : ""}</div>` : "";
-  const area = heat ? "" : `${s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : ""}<p class="muted">Each pin shows the bar’s average rating from verified visits. A green <b>?</b> means the bar doesn’t have any verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}</p>`;
-  const ctl = `<div class="chips"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="bars">Fit the bars</button><button data-zoom="cyprus">All of Cyprus</button><button data-locate>Use my location</button></div>`;
-  const sorts = heat ? "" : `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>`;
-  const list = heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(d)}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
-  return head() + seg + distChips() + sub + hc + area + `<canvas id="mapcv" role="img" aria-label="Map of Cyprus with the bars marked" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>` + ctl + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open the bar. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Pin positions are approximate. Not for navigation.</p>` + sorts + list;
+  if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>${mapCanvas("Map with a pin in the middle. Move the map to place it.")}<div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
+  const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx), L = s.layers;
+  const seg = `<div class="seg"><button data-mmode="pins" class="${heat?"":"on"}" aria-pressed="${!heat}">Map</button><button data-mmode="heat" class="${heat?"on":""}" aria-pressed="${heat}">Heat map</button></div>`;
+  const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="muted">Show:</span><button data-layer="bars" class="${L.bars?"on":""}" aria-pressed="${L.bars}">${L.bars?"✓ ":""}Bars</button><button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}">${L.taxis?"✓ ":""}Taxis</button></div>`;
+  const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}" aria-pressed="${!hb}">Shows</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open bars</button></div>` : "";
+  const timed = hb && L.bars || L.taxis;
+  const when = heat ? `<div class="card"><h3 id="hdl">${fmtLong(d)}${timed ? ", "+hhmm(s.htime) : ""}</h3>${L.bars && !hb ? `<p class="muted" id="hsum">${heatSummary(d)}</p>` : ""}
+    <label class="muted" for="hd">Date</label><div class="chips"><button data-hstep="-1" aria-label="Previous day">‹</button><input type="date" id="hd" data-hdate value="${d}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><button data-hstep="1" aria-label="Next day">›</button></div>
+    ${timed ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)">` : ""}<div class="chips"><button data-hnow>Right now</button></div></div>` : "";
+  const area = heat || !L.bars ? "" : s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : "";
+  const key = [L.bars ? (heat ? (hb ? `Round lights are bars: lit when open, dark when closed, and a purple <b>?</b> when their hours aren’t published.` : `Glows show bars with shows on this day. Bigger and brighter means more shows.`) : `Round pins are bars, showing their average rating from verified visits. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "right now") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
+  const label = "Map of Cyprus" + (L.bars ? " with the bars marked" : "") + (L.taxis ? (L.bars ? " and" : " with") + " taxi firms marked" : "") + ". The same places are listed below.";
+  const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
+  const barList = !L.bars ? "" : heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(d)}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
+  const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
+  return head() + seg + distChips() + layers + sub + area + key + mapCanvas(label) + mapCtl() + when
+    + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Positions are approximate. Not for navigation.</p>`
+    + taxiList + sorts + barList;
 }
 app.addEventListener("click", e=>{
   const z = e.target.closest("[data-zoom]"), m = e.target.closest("[data-mmode]"), hm = e.target.closest("[data-hmode]"), st = e.target.closest("[data-hstep]"), ar = e.target.closest("[data-area]"), ms = e.target.closest("[data-msort]"), hn = e.target.closest("[data-hnow]"), cv = document.getElementById("mapcv");
   if(z && cv){
     if(z.dataset.zoom==="in") zoomBy(cv,1.6,cv._w/2,cv._h/2);
     else if(z.dataset.zoom==="out") zoomBy(cv,1/1.6,cv._w/2,cv._h/2);
-    else if(z.dataset.zoom==="bars"){ s.mv = fitBars(cv._w,cv._h); redraw(); }
+    else if(z.dataset.zoom==="me"){ s.mv = {cx:wX(s.user.lng), cy:wY(s.user.lat), sc:Math.max(s.mv.sc, 0.4)}; redraw(); }
     else { s.mv = {cx:wX(33.35), cy:wY(35.05), sc:scMin(cv._w)*1.3}; redraw(); }
   } else if(m){ s.mapMode = m.dataset.mmode; s.drawing = false; s.custom = false; render(true); }
+  else if(e.target.closest("[data-layer]")){ const l = e.target.closest("[data-layer]").dataset.layer; s.layers[l] = !s.layers[l]; if(l==="bars" && !s.layers.bars){ s.drawing = false; s.custom = false; } render(true); }
   else if(hm){ s.hmode = hm.dataset.hmode; render(true); }
-  else if(st){ s.hidx = Math.min(MAXI, Math.max(0, s.hidx + +st.dataset.hstep)); const r = document.getElementById("hd"); if(r) r.value = s.hidx; updateHeat(); }
+  else if(st){ s.hidx = Math.min(MAXI, Math.max(0, s.hidx + +st.dataset.hstep)); render(true); }
   else if(hn){ const n = new Date(); s.hidx = Math.min(MAXI, Math.max(0, idxOf(isoOf(n)))); s.htime = n.getHours()*2 + (n.getMinutes()>=30?1:0); render(true); }
   else if(ar){ const a = ar.dataset.area; if(a==="redraw"){ startDraw(false); return; } if(a==="cancel"){ s.drawing = false; s.custom = false; } else if(a==="clear"){ s.area = null; s.drawing = false; s.custom = false; if(s.dist==="Custom") s.dist = "All"; } render(true); }
   else if(ms){ s.msort = ms.dataset.msort; render(true); }
@@ -494,7 +510,7 @@ app.addEventListener("click", e=>{
 });
 app.addEventListener("input", e=>{
   const t = e.target; if(!t.dataset) return;
-  if("hd" in t.dataset){ s.hidx = +t.value; updateHeat(); }
+  if("hdate" in t.dataset){ if(!t.value) return; const i = idxOf(t.value); s.hidx = Math.min(MAXI, Math.max(0, i)); render(true); }
   else if("ht" in t.dataset){ s.htime = +t.value; updateHeat(); }
   else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
 });

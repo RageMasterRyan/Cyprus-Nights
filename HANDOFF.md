@@ -72,3 +72,9 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Notifications are in-app only (no email or phone push yet).
 - Follower counts (migration 017_follower_counts.sql): `follower_counts()` returns only numbers per profile (anyone can call it; who follows stays private). Profiles show "N followers" above the Follow button.
 - Owners of a claimed bar or act get a `new_follower` notification ("X has a new follower (N followers in total)"). Further follows before they read it update that one notification ("3 new followers") instead of sending more, so repeated follow/unfollow taps can't spam an owner. Following your own profile doesn't notify you. Follower names are never shown.
+
+## One map (replaces the separate Transport tab)
+- The Map tab has two modes, Map and Heat map, and "Show: Bars / Taxis" toggles that work in both (`s.layers`). Taxis are square "T" markers (yellow = open, dark = closed, purple "?" = hours not published); bars stay round. On the plain map taxis show open/closed right now; on the heat map, at the chosen date and time.
+- The heat map's date and time controls sit under the map. The date is picked with the browser's calendar pop-up (`<input type="date">`) plus previous/next day buttons; the time is still a slider.
+- "Fit the bars" was replaced by "Centre on you", which centres on the blue You marker.
+- Lists under the map: "Taxis nearest to you" (collapsible) when taxis are on, then the bar list when bars are on.
