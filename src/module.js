@@ -302,7 +302,8 @@ function openDeepLink(){
   else if(tx && taxis[tx]){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
   else if(q.get("food") && typeof foods!=="undefined" && foods[q.get("food")]){ s.stack = []; s.tab = "map"; s.view = "food"; s.id = q.get("food"); render(false); }
-  if(["bar","show","act","taxi","plan","myplan","food"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
+  if(q.get("admin")==="reports"){ if(isAdm()) openAdminReports(); else s.wantReports = true; }
+  if(["bar","show","act","taxi","plan","myplan","food","admin"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
 }
 // ----- state -----
 const nowD = new Date();
@@ -1635,7 +1636,7 @@ app.addEventListener("click", e=>{
     });
   }
 });
-const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:16px;flex-wrap:wrap"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a></p></footer>`;
+const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button></p></footer>`;
 function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
   app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="food" ? foodView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml();
@@ -1854,7 +1855,7 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["new_report","new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
   for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
   // A claim removed after a dispute: re-read the profile so it shows as unclaimed
@@ -1862,7 +1863,7 @@ async function loadVNotes(){
   if(s.vnotes.some(n=>(n.kind==="new_show" || n.kind==="show_reminder") && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
@@ -1887,6 +1888,7 @@ app.addEventListener("click", async e=>{
     }
   }
   if(b.dataset.vn==="plan" && n.plan_id){ openMyPlan(n.plan_id); return; }
+  if(b.dataset.vn==="reports" && isAdm()){ openAdminReports(); return; }
   if(b.dataset.vn==="open" && bars[n.venue_id]){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = n.venue_id; render(false); return; }
   if(b.dataset.vn==="own" && n.venue_id && bars[n.venue_id]){
     s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = n.venue_id; render(false);
@@ -1911,7 +1913,9 @@ async function loadAdminFlag(){
   s.acct.admin = data===true;
   if(!s.acct.admin && s.tab==="admin") s.tab = "map";
   if(s.acct.admin) await loadTestProfiles();
+  if(s.acct.admin && s.wantReports){ s.wantReports = false; openAdminReports(); }
 }
+function openAdminReports(){ s.stack = []; s.view = null; s.id = null; s.tab = "admin"; s.adm.sub = "reports"; s.adm.msg = null; render(false); loadAdminQueue(); }
 async function loadAdminQueue(){
   if(!sb || !s.acct || !s.acct.admin) return;
   s.adm.state = "loading";
@@ -2724,33 +2728,54 @@ app.addEventListener("click", async e=>{
 
 /* ===== Report a problem: a discreet link on every listing; admins see reports in Admin ===== */
 const RP_REASONS = {wrong_hours:"The opening hours are wrong", closed:"It has closed down", wrong_info:"The name, phone number or a link is wrong", wrong_location:"It’s in the wrong place on the map",
-  show_cancelled:"This show isn’t happening", offensive:"Something offensive or inappropriate", other:"Something else"};
+  show_cancelled:"This show isn’t happening", offensive:"Something offensive or inappropriate", bug:"Something isn’t working", suggestion:"I have a suggestion", other:"Something else"};
 const RP_KINDS = {venue:["wrong_hours","closed","wrong_info","wrong_location","offensive","other"], act:["wrong_info","offensive","other"], taxi:["wrong_hours","closed","wrong_info","wrong_location","other"],
-  show:["show_cancelled","wrong_info","offensive","other"], food:["wrong_hours","closed","wrong_info","wrong_location","other"]};
-const RP_WHAT = {venue:"bar", act:"act", taxi:"taxi firm", show:"show", food:"food place"};
+  show:["show_cancelled","wrong_info","offensive","other"], food:["wrong_hours","closed","wrong_info","wrong_location","other"], site:["bug","wrong_info","offensive","suggestion","other"]};
+const RP_WHAT = {venue:"bar", act:"act", taxi:"taxi firm", show:"show", food:"food place", site:"page"};
+// Which page a footer report was sent from, in words, for the admins
+function pageLabel(){
+  const v = s.view, id = s.id;
+  if(v==="bar" && bars[id]) return "Bar page: " + plain(bars[id].name);
+  if(v==="act"){ const a = acts.find(x=>x.id===id); if(a) return "Act page: " + plain(a.name); }
+  if(v==="taxi" && taxis[id]) return "Taxi page: " + plain(taxis[id].name);
+  if(v==="food" && typeof foods!=="undefined" && foods[id]) return "Food page: " + plain(foods[id].name);
+  if(v==="show"){ const e = events.find(x=>x._k===id); return e ? "Show page: " + plain(e.title) + " (" + fmt(e.date) + ")" : "Show page"; }
+  const V = {add:"Add a business", addact:"Add an act", plan:"Plan a night", search:"Search", splan:"Shared plan", login:"Sign in", acct:"Account page"};
+  if(V[v]) return V[v];
+  const T = {map:"Map tab", tonight:"Shows tab", bars:"Bars tab", cal:"Calendar tab", acts:"Acts tab", admin:"Admin"};
+  return T[s.tab] || "Main page";
+}
+// A short description of the device, to help reproduce "something isn't working"
+function deviceLabel(){
+  const u = navigator.userAgent, os = /iPhone|iPad/.test(u) ? "iPhone/iPad" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /Linux/.test(u) ? "Linux" : "Other";
+  const br = /SamsungBrowser/.test(u) ? "Samsung Internet" : /Edg\//.test(u) ? "Edge" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "other browser";
+  const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone ? ", installed app" : "";
+  return `${os}, ${br}${app}, screen ${innerWidth}×${innerHeight}`;
+}
 s.rp = null; // {kind, id, name, reason, details, err, busy}
 const reportHtml = (kind, id, name) => `<p class="muted" style="font-size:13px;margin-top:${kind==="show" ? "16px" : "4px"}">Something wrong with this ${RP_WHAT[kind]}? <button class="lnk" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}" style="font-size:13px;min-height:44px">Report a problem</button></p>`;
 function rpHtml(){
   const r = s.rp; if(!r) return "";
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rp-h"><div class="card" style="max-height:88vh;overflow:auto;max-width:480px">
-    <h2 id="rp-h" tabindex="-1" style="font-size:22px;outline:none">Report a problem</h2><p class="muted">${esc(r.name)}</p>
-    ${r.done ? `<p role="status">Thanks. Your report has been sent to the Cyprus Nights team, who will check it and fix the listing if it’s wrong.</p><button class="cta" data-rp="close" style="width:100%">Close</button>` : `
+    <h2 id="rp-h" tabindex="-1" style="font-size:22px;outline:none">Report a problem</h2><p class="muted">${r.kind==="site" ? "About: " : ""}${esc(r.name)}</p>
+    ${r.done ? `<p role="status">${r.kind==="site" ? "Thanks. Your report has been sent to the Cyprus Nights team." : "Thanks. Your report has been sent to the Cyprus Nights team, who will check it and fix the listing if it’s wrong."}</p><button class="cta" data-rp="close" style="width:100%">Close</button>` : `
     <fieldset style="border:0;padding:0;margin:0"><legend class="fl">What’s wrong?</legend>${RP_KINDS[r.kind].map(x=>`<label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="radio" name="rp-reason" data-rpr value="${x}" ${r.reason===x ? "checked" : ""} style="width:22px;height:22px">${RP_REASONS[x]}</label>`).join("")}</fieldset>
-    <label class="fl" for="rp-d">Tell us more${r.reason==="other" ? "" : " (optional)"}</label><textarea id="rp-d" data-rpd rows="3" maxlength="500" placeholder="${r.kind==="show" ? "For example: the bar says it was moved to Friday" : "For example: they now close at 2am on Saturdays"}">${esc(r.details)}</textarea>
-    <p class="muted">Only the Cyprus Nights team sees reports, with your name so we can ask you about it. The ${RP_WHAT[r.kind]} doesn’t see who reported it.</p>
+    <label class="fl" for="rp-d">${r.kind==="site" ? "What happened? What did you expect?" : "Tell us more" + (r.reason==="other" ? "" : " (optional)")}</label><textarea id="rp-d" data-rpd rows="${r.kind==="site" ? 5 : 3}" maxlength="${r.kind==="site" ? 1000 : 500}" placeholder="${r.kind==="site" ? "For example: I tapped Going on a show and nothing happened" : r.kind==="show" ? "For example: the bar says it was moved to Friday" : "For example: they now close at 2am on Saturdays"}">${esc(r.details)}</textarea>
+    <p class="muted">${r.kind==="site" ? `Only the Cyprus Nights team sees reports. We also get the page you were on and your type of phone and browser (${esc(r.device)}), to help us find the problem.${s.acct ? " Your name is included so we can ask you about it." : " You’re not signed in, so we can’t reply to you."}` : `Only the Cyprus Nights team sees reports, with your name so we can ask you about it. The ${RP_WHAT[r.kind]} doesn’t see who reported it.`}</p>
     ${r.err ? `<p role="alert" style="color:var(--accent)">${r.err}</p>` : ""}<div class="chips"><button class="cta" data-rp="send" ${r.busy ? "disabled" : ""}>${r.busy ? "Sending…" : "Send report"}</button><button data-rp="close">Cancel</button></div>`}</div></div>`;
 }
-const RPERR = {need_details:"Please tell us a bit more about what’s wrong.", too_many:"You’ve sent a lot of reports today. Please try again tomorrow.", unknown_profile:"This listing isn’t available any more.", bad_reason:"Please choose what’s wrong."};
+const RPERR = {need_details:"Please tell us a bit more about what’s wrong.", sign_in_required:"Please sign in to report a listing.", too_many:"You’ve sent a lot of reports today. Please try again tomorrow.", unknown_profile:"This listing isn’t available any more.", bad_reason:"Please choose what’s wrong."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-rp]"); if(!b) return; const v = b.dataset.rp;
+  if(v==="site"){ s.rp = {kind:"site", id:pageLabel(), name:pageLabel(), device:deviceLabel(), reason:"", details:"", err:"", busy:false, done:false}; render(true); const h = document.getElementById("rp-h"); if(h) h.focus(); return; }
   if(v==="open"){ if(!s.acct){ goLogin(); return; } s.rp = {kind:b.dataset.kind, id:b.dataset.id, name:b.dataset.name, reason:"", details:"", err:"", busy:false, done:false}; render(true); const h = document.getElementById("rp-h"); if(h) h.focus(); return; }
   if(!s.rp) return;
   if(v==="close"){ s.rp = null; render(true); return; }
   if(v==="send" && !s.rp.busy){
     const r = s.rp; if(!r.reason){ r.err = RPERR.bad_reason; render(true); return; }
-    if(r.reason==="other" && !r.details.trim()){ r.err = RPERR.need_details; render(true); return; }
+    if((r.reason==="other" || r.kind==="site") && !r.details.trim()){ r.err = RPERR.need_details; render(true); return; }
     r.busy = true; r.err = ""; render(true);
-    const {error} = await sb.rpc("submit_report", {p_kind:r.kind, p_target:r.id, p_reason:r.reason, p_details:r.details.trim()});
+    const {error} = await sb.rpc("submit_report", {p_kind:r.kind, p_target:r.id, p_reason:r.reason, p_details:r.details.trim(), p_device:r.device || ""});
     r.busy = false; if(error){ const k = Object.keys(RPERR).find(x=>(error.message || "").includes(x)); r.err = k ? RPERR[k] : "Your report couldn’t be sent. Please check your connection and try again."; } else r.done = true;
     render(true);
   }
@@ -2760,6 +2785,7 @@ app.addEventListener("input", e=>{ const t = e.target; if(s.rp && t.dataset && "
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.rp){ s.rp = null; render(true); } });
 // Admin: Reports tab
 function rpTarget(kind, id){
+  if(kind==="site") return null;
   if(kind==="venue") return bars[id] ? {name:bars[id].name, attr:`data-bar="${id}"`} : null;
   if(kind==="act"){ const a = acts.find(x=>x.id===id); return a ? {name:a.name, attr:`data-act="${id}"`} : null; }
   if(kind==="taxi") return taxis[id] ? {name:taxis[id].name, attr:`data-taxi="${id}"`} : null;
@@ -2771,10 +2797,10 @@ function adminReportsHtml(){
   if(a.rstate==="loading" || (a.reports==null && a.rstate!=="error")) return `<p class="muted" role="status">Loading…</p>`;
   if(a.rstate==="error") return `<div class="card"><p>Reports couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
   if(!a.reports.length) return `<div class="card"><p class="muted">No open reports.</p></div>`;
-  return `<p class="muted">Oldest first. “Fixed” means you corrected the listing; “Dismiss” means nothing was wrong. The reporter isn’t notified either way.</p>` + a.reports.map(r=>{ const t = rpTarget(r.kind, r.target_id), busy = a.busy===r.id;
-    return `<div class="card"><p class="tag">${RP_WHAT[r.kind] ? RP_WHAT[r.kind][0].toUpperCase() + RP_WHAT[r.kind].slice(1) : esc(r.kind)}</p><h3>${t ? t.name : esc(r.target_id) + " (no longer listed)"}</h3>
+  return `<p class="muted">Oldest first. “Fixed” means you corrected the problem; “Dismiss” means nothing was wrong or there’s nothing to do. The reporter isn’t notified either way.</p>` + a.reports.map(r=>{ const t = rpTarget(r.kind, r.target_id), busy = a.busy===r.id;
+    return `<div class="card"><p class="tag">${r.kind==="site" ? "App or page" : RP_WHAT[r.kind] ? RP_WHAT[r.kind][0].toUpperCase() + RP_WHAT[r.kind].slice(1) : esc(r.kind)}</p><h3>${r.kind==="site" ? esc(r.target_id) : t ? t.name : esc(r.target_id) + " (no longer listed)"}</h3>
       <p><b>${RP_REASONS[r.reason] || esc(r.reason)}</b></p>${r.details ? `<p>${esc(r.details).replace(/\n/g,"<br>")}</p>` : ""}
-      <p class="muted">From ${esc(r.reporter || "a user")} on ${new Date(r.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}${r.same_target>1 ? ` · ${r.same_target} open reports about this listing` : ""}</p>
+      <p class="muted">From ${esc(r.reporter || "a user")} on ${new Date(r.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}${r.same_target>1 ? ` · ${r.same_target} open reports about this ${r.kind==="site" ? "page" : "listing"}` : ""}${r.device ? `<br>Device: ${esc(r.device)}` : ""}</p>
       <div class="chips">${t ? `<button ${t.attr}>Open it</button>` : ""}<button class="cta" data-rpa="fixed" data-id="${r.id}" ${busy ? "disabled" : ""}>Fixed</button><button data-rpa="dismissed" data-id="${r.id}" ${busy ? "disabled" : ""}>Dismiss</button></div></div>`; }).join("");
 }
 async function loadAdminReports(){
