@@ -24,7 +24,8 @@ function serve(){
 // Database functions that only read, and may reach the real database
 const READ_RPC = ["follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
 const blocked = [];
-const FAKE_RPC = { log_view: null, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
+const FAKE_RPC = { log_view: null, log_tap: null,
+  owner_stats: { days: 7, views: 3, views_prev: 1, taps: 1, taps_prev: 0, daily: [{ day: "2026-12-09", n: 3 }], sources: { map: 2, search: 1 }, actions: { directions: 1 }, hours: { "21": 3 }, weekdays: { "3": 3 }, since: "2026-12-09", followers: 2, followers_new: 1, followers_prev: 0, favourites: 0, favourites_new: 0, going: 1, going_prev: 0, calendars: 0, past_shows: [] }, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
   my_insights: { views_7: 3, views_prev: 1, views_30: 5, daily: [], followers: 2, followers_7: 1, followers_prev: 0, going_7: 1, going_prev: 0, favourites: 0, plans: 0, shows: [] } };
 
 (async()=>{
@@ -166,7 +167,7 @@ const FAKE_RPC = { log_view: null, set_follow: true, set_going: true, set_favour
     must(/Test profile/.test(await text()), "the test bar has no Test profile note");
   });
 
-  await check("Owner dashboard: opens from My business for the bar's verified owner, and visitors can't see it", async()=>{
+  await check("Owner dashboard and stats: open for the bar's verified owner, and visitors can't see them", async()=>{
     const id = await page.evaluate(()=>BAR_KEYS.find(k=>!bars[k].test));
     await page.evaluate(id=>{ setAcct({ id: "00000000-0000-0000-0000-0000000000aa", name: "Test owner", owner: {[id]: "verified"}, aown: {}, town: {} }); s.view = null; render(false); }, id);
     await page.click('[data-biz="go"]'); await page.waitForTimeout(300);
@@ -174,6 +175,10 @@ const FAKE_RPC = { log_view: null, set_follow: true, set_going: true, set_favour
     must(/Needs your attention/.test(await text()) && /See all your stats/.test(await text()), "the dashboard is missing its sections");
     await page.click('#bizdash [data-biz="tools"]'); await page.waitForTimeout(250);
     must(await page.evaluate(()=>!!document.querySelector('#ownercard [data-otab]')), "All tools didn't open the owner tools");
+    await page.click('#ownercard [data-otab="stats"]'); await page.waitForTimeout(400);
+    must(/Where visitors found you/.test(await text()) && /What visitors tapped/.test(await text()), "the Stats tab is missing its sections");
+    await page.click('[data-stp="30"]'); await page.waitForTimeout(400);
+    must(/Profile views, last 30 days/.test(await text()), "the 30-day period didn't switch");
     await signIn(); await page.evaluate(id=>openBar(id), id);
     must(await page.evaluate(()=>!document.getElementById("bizdash") && !document.querySelector('[data-biz="go"]')), "a visitor can see the dashboard");
   });

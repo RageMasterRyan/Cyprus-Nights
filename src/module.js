@@ -70,7 +70,7 @@ const LINK_SITES = [[/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "Facebook"], [/(^|
   [/(^|\.)threads\.(net|com)$/, "Threads"], [/(^|\.)mixcloud\.com$/, "Mixcloud"], [/^(maps\.app\.goo\.gl|maps\.google\.[a-z.]+)$/, "Google Maps"], [/(^|\.)(t\.me|telegram\.me)$/, "Telegram"]];
 // A link's label: the site's name for well-known sites, otherwise just the main address (e.g. themeetingbar.com)
 const linkLabel = u => { let h = ""; try{ h = new URL(u).hostname.toLowerCase(); }catch(err){ return "Website"; } const m = LINK_SITES.find(x=>x[0].test(h)); return m ? m[1] : h.replace(/^www\./, ""); };
-const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3><div class="chips links">${list.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(u))}<span class="sr-only"> (opens in a new tab)</span></a>`).join("")}</div></div>` : "";
+const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3><div class="chips links">${list.map(u=>`<a href="${esc(u)}" data-tap="link" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(u))}<span class="sr-only"> (opens in a new tab)</span></a>`).join("")}</div></div>` : "";
 const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
 // Text from the database is escaped once here, so the screens can show it as it is.
 // A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
@@ -149,7 +149,7 @@ function nearTaxi(k){
   TAXI_KEYS.forEach(t=>{ const d = distM(b[1], b[0], BPOS[t][1], BPOS[t][0]); if(d<bd){ bd = d; best = t; } });
   return best ? {k:best, m:bd} : null;
 }
-const taxiRow = (k, m, st, tail) => { const x = taxis[k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(st)}<button class="lnk" data-taxi="${k}" style="flex:1;min-width:0;text-align:left"><b>${x.name}</b><br><span class="muted" style="font-weight:400">${mTxt(m)} away, ${walkTxt(m)} · ${TSTATE[st]}${tail || ""}${recN(k) ? `<br>👍 ${recTxt(k)}` : ""}</span></button>${x.tel ? `<a class="callbtn" href="tel:${x.tel}" aria-label="Call ${x.name}">Call</a>` : ""}</div>`; };
+const taxiRow = (k, m, st, tail) => { const x = taxis[k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(st)}<button class="lnk" data-taxi="${k}" style="flex:1;min-width:0;text-align:left"><b>${x.name}</b><br><span class="muted" style="font-weight:400">${mTxt(m)} away, ${walkTxt(m)} · ${TSTATE[st]}${tail || ""}${recN(k) ? `<br>👍 ${recTxt(k)}` : ""}</span></button>${x.tel ? `<a class="callbtn" href="tel:${x.tel}" data-tap="call" data-tapfor="taxi:${k}" aria-label="Call ${x.name}">Call</a>` : ""}</div>`; };
 /* ===== Taxi recommendations: bar owners vouch for taxi firms; there are no public taxi ratings ===== */
 var TREC = {}, BREC = {}; // taxi -> bars recommending it; bar -> taxis it recommends
 async function loadTaxiRecs(){
@@ -238,14 +238,16 @@ async function loadData(){
 function openDeepLink(){
   const q = new URLSearchParams(location.search), b = q.get("bar");
   const sh = q.get("show"), ev = sh && events.find(e=>e._k===sh);
-  const a = q.get("act"), tx = q.get("taxi");
+  const a = q.get("act"), tx = q.get("taxi"), src = q.get("src");
+  s.vsrc = src==="qr" ? "qr" : src==="push" ? "push" : "link";
   if(b && bars[b]){ s.stack = []; s.tab = "map"; s.view = "bar"; s.id = b; s.ptab = "schedule"; render(false); }
   else if(sh){ s.stack = []; s.tab = "map"; s.view = "show"; s.id = ev ? ev._k : sh; s.sd = {as:"", text:"", desc:null, err:""}; render(false); if(ev) loadComments(ev.id); } // a show that's gone says so
   else if(a && acts.some(x=>x.id===a)){ s.stack = []; s.tab = "map"; s.view = "act"; s.id = a; s.atab = "schedule"; render(false); }
   else if(tx && taxis[tx]){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
   if(q.get("admin")==="reports"){ if(isAdm()) openAdminReports(); else s.wantReports = true; }
-  if(["bar","show","act","taxi","plan","myplan","food","admin"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
+  if(!s.view) s.vsrc = null;
+  if(["bar","show","act","taxi","plan","myplan","food","admin","src"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
 }
 // ----- state -----
 const nowD = new Date();
@@ -836,7 +838,15 @@ async function saveEdit(){
   toolNote("Profile saved", "Your changes are saved and live on the public profile.");
   render(true);
 }
-const bioCard = b => (b.bio || b.phoneShown) ? `<div class="card"><h3>About</h3>${b.bio ? `<p>${b.bio.replace(/\n/g,"<br>")}</p>` : ""}${b.phoneShown ? `<p class="muted">Phone ${b.phone}</p>` : ""}</div>` : "";
+const telOf = p => String(p || "").replace(/[^\d+]/g, "");
+function getThereCard(k){
+  const b = bars[k], p = BPOS[k];
+  const dir = p ? `<a class="callbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p[1]},${p[0]}" target="_blank" rel="noopener" data-tap="directions">🧭 Directions<span class="sr-only"> (opens Google Maps)</span></a>` : "";
+  const call = b.phoneShown && telOf(b.phone) ? `<a class="callbtn" href="tel:${telOf(b.phone)}" data-tap="call">📞 Call ${b.phone}</a>` : "";
+  const book = b.book ? `<a class="callbtn" href="${b.book}" target="_blank" rel="noopener" data-tap="book">💬 Book a table on WhatsApp<span class="sr-only"> (opens WhatsApp)</span></a>` : "";
+  return dir || call || book ? `<div class="card"><h3>Get there</h3><div class="chips">${dir}${call}${book}</div></div>` : "";
+}
+const bioCard = b => b.bio ? `<div class="card"><h3>About</h3>${b.bio ? `<p>${b.bio.replace(/\n/g,"<br>")}</p>` : ""}</div>` : "";
 const actBio = a => a.bio ? `<div class="card"><h3>About</h3><p>${a.bio.replace(/\n/g,"<br>")}</p></div>` : "";
 // Shown instead of the claim box on profiles someone else has claimed and been verified for
 const verifiedBadge = title => `<p class="verified" title="${title}"><span aria-hidden="true">✓</span> <b>Verified</b><span class="sr-only">. ${title}.</span></p>`;
@@ -1120,7 +1130,6 @@ const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = 
 const TESTNOTE = `<p class="card" role="note" style="border:2px dashed var(--accent);flex-direction:row;gap:8px"><span aria-hidden="true">🧪</span><span><b>Test profile.</b> This isn’t a real business. The Cyprus Nights team uses it to try out the app, so its shows, deals and reviews are test data. Its owner gets every notification and confirmation step, even for things they did themselves.</span></p>`;
 function barView(k){
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
-  const book = b.book ? `<a href="${b.book}">Book a table on WhatsApp</a>` : "";
   return `<button class="back" data-back>← Back</button>${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
@@ -1128,12 +1137,13 @@ function barView(k){
   ${ciCard(k)}
   ${ownerCard(k)}
   ${dealsCard(k)}
+  ${getThereCard(k)}
   ${bioCard(b)}
   ${linksCard(b.links)}
   ${recTaxisCard(k)}
   ${nearTaxiCard(k)}
   <div class="seg"><button data-ptab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-ptab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
-  ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) + book : profileRatings(k)}
+  ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) : profileRatings(k)}
   <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>${reportHtml("venue", k, b.name)}${disputeHtml("venue", k)}`;
 }
 function actView(id){
@@ -1171,7 +1181,7 @@ function taxiView(k){
   return `<button class="back" data-back>← Back</button>${bannerTop(x.banner, x.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbSpan(x.name,88)}<div><h1 style="font-size:26px">${x.name}</h1><p class="muted">${x.area}</p><p style="display:flex;gap:8px;align-items:center">${ltHtml(st)} ${st==="open" ? "Open now" : st==="closed" ? "Closed now" : "Opening hours not published"}</p></div></div>
   <div class="chips" style="margin:10px 0">${shareBtn("taxi", k)}</div>
-  ${x.tel ? `<div class="card"><h3>Get a taxi</h3><a class="cta" href="tel:${x.tel}">Call ${x.phone}</a><p class="muted">Phone number from the firm’s own website. Agree the fare before you set off.</p></div>` : ""}
+  ${x.tel ? `<div class="card"><h3>Get a taxi</h3><a class="cta" href="tel:${x.tel}" data-tap="call">Call ${x.phone}</a><p class="muted">Phone number from the firm’s own website. Agree the fare before you set off.</p></div>` : ""}
   ${taxiRecCard(k)}
   ${taxiOwnerCard(k)}
   ${x.bio ? `<div class="card"><h3>About</h3><p>${x.bio.replace(/\n/g,"<br>")}</p></div>` : ""}
@@ -1816,7 +1826,7 @@ const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="b
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
-  s.vnotes = s.vnotes.filter(x=>x!==n);
+  s.vnotes = s.vnotes.filter(x=>x!==n); s.vsrc = "notification";
   if(sb) await sb.from("notifications").update({read:true}).eq("id", n.id);
   if((b.dataset.vn==="act" || b.dataset.vn==="aclaim") && acts.some(a=>a.id===n.act_id)){
     s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "act"; s.id = n.act_id; render(false);
@@ -2316,7 +2326,7 @@ function ghHtml(){
   const g = s.gh; if(!g) return "";
   const pos = g.pos || s.user, list = pos ? ghTaxis(pos) : [];
   const recs = s.view==="bar" && (BREC[s.id] || []).filter(x=>taxis[x]);
-  const taxisHtml = list.length ? list.map(x=>{ const t = taxis[x.k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(x.st)}<button class="lnk" data-taxi="${x.k}" style="flex:1;min-width:0;text-align:left"><b>${t.name}</b><br><span class="muted" style="font-weight:400">${mTxt(x.m)} away · ${x.st==="open" ? "Open now" : "Hours not published, phone to check"}${recN(x.k) ? `<br>👍 ${recTxt(x.k)}` : ""}</span></button>${t.tel ? `<a class="callbtn" href="tel:${t.tel}" aria-label="Call ${t.name}">Call</a>` : ""}</div>`; }).join("") : `<p class="muted">None of the taxi firms we list near ${g.pos ? "you" : "the “You” marker"} are open right now. Ask the bar staff to call you a taxi.</p>`;
+  const taxisHtml = list.length ? list.map(x=>{ const t = taxis[x.k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(x.st)}<button class="lnk" data-taxi="${x.k}" style="flex:1;min-width:0;text-align:left"><b>${t.name}</b><br><span class="muted" style="font-weight:400">${mTxt(x.m)} away · ${x.st==="open" ? "Open now" : "Hours not published, phone to check"}${recN(x.k) ? `<br>👍 ${recTxt(x.k)}` : ""}</span></button>${t.tel ? `<a class="callbtn" href="tel:${t.tel}" data-tap="call" data-tapfor="taxi:${x.k}" aria-label="Call ${t.name}">Call</a>` : ""}</div>`; }).join("") : `<p class="muted">None of the taxi firms we list near ${g.pos ? "you" : "the “You” marker"} are open right now. Ask the bar staff to call you a taxi.</p>`;
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="gh-h"><div class="card" style="max-height:88vh;overflow:auto;max-width:480px">
     <h2 id="gh-h" tabindex="-1" style="font-size:22px;outline:none">Get home safe</h2>
     <h3 style="margin-top:12px">Taxis open now</h3><p class="muted">${g.pos ? "Nearest to where you are now." : "Nearest to the blue “You” marker on the map."} Phone first if hours aren’t published.</p>
@@ -2555,15 +2565,41 @@ const planShowBtn = e => evPast(e) ? "" : `<button data-planshow="${e.id}">🗓 
 
 /* ===== Owner stats ("Your stats" in owner tools): views, followers, favourites, going and plans (my_insights, migration 025) ===== */
 // Views are counted once per profile per browser session, without saying who looked. Owners and admins looking at their own profile aren't counted.
-s.ins = {};
+s.ins = {}; s.ost = {};
 function logViewOnce(){
+  const src0 = s.vsrc; s.vsrc = null;
   if(!sb || !s.view) return;
   const kind = s.view==="bar" ? "venue" : s.view==="act" ? "act" : s.view==="taxi" ? "taxi" : null; if(!kind) return;
-  const id = s.id, k = "cn-v:" + kind + ":" + id;
-  if(isAdm() || (kind==="venue" && s.owner[id]==="verified") || (kind==="act" && s.aown[id]==="verified") || (kind==="taxi" && s.town[id]==="verified")) return;
+  const id = s.id, k = "cn-v:" + kind + ":" + id, src = src0 || visitSource();
+  if(ownOrAdmin(kind, id)) return;
   try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); }catch(err){}
-  sb.rpc("log_view", {p_kind:kind, p_target:id}).then(()=>{}, ()=>{});
+  sb.rpc("log_view", {p_kind:kind, p_target:id, p_src:src}).then(()=>{}, ()=>{});
 }
+const ownOrAdmin = (kind, id) => isAdm() || (kind==="venue" && s.owner[id]==="verified") || (kind==="act" && s.aown[id]==="verified") || (kind==="taxi" && s.town[id]==="verified");
+// Where the visitor came from, for the owner's "Where visitors found you" (only counts are kept)
+function visitSource(){
+  const p = s.stack[s.stack.length - 1]; if(!p) return "other";
+  if(p.view) return ({search:"search", show:"show", plan:"plan", splan:"plan", acct:"account", bar:"profile", act:"profile", taxi:"profile"})[p.view] || "other";
+  return ({map:"map", bars:"bars", tonight:"shows", acts:"acts", cal:"calendar"})[p.tab] || "other";
+}
+// Taps on a profile's own buttons (call, directions, website, booking, social, share). Once per visit each, owners and admins not counted.
+function logTap(kind, id, action){
+  if(!sb || !kind || !id || ownOrAdmin(kind, id)) return;
+  const k = "cn-t:" + kind + ":" + id + ":" + action;
+  try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); }catch(err){}
+  sb.rpc("log_tap", {p_kind:kind, p_target:id, p_action:action}).then(()=>{}, ()=>{});
+}
+app.addEventListener("click", e=>{
+  const sh = e.target.closest("[data-share]");
+  if(sh){ const m = {bar:"venue", act:"act", taxi:"taxi"}[sh.dataset.share]; if(m) logTap(m, sh.dataset.id, "share"); return; }
+  const a = e.target.closest("[data-tap]"); if(!a) return;
+  let action = a.dataset.tap;
+  if(action==="link"){ const l = linkLabel(a.getAttribute("href") || ""); action = l==="Google Maps" ? "directions" : l==="WhatsApp" ? "book" : l.includes(".") || l==="Website" ? "website" : "social"; }
+  let kind, id;
+  if(a.dataset.tapfor){ const i = a.dataset.tapfor.indexOf(":"); kind = a.dataset.tapfor.slice(0, i); id = a.dataset.tapfor.slice(i + 1); }
+  else { kind = {bar:"venue", act:"act", taxi:"taxi"}[s.view]; id = s.id; }
+  if(kind) logTap(kind, id, action);
+}, true);
 async function loadInsights(kind, id){
   const key = kind + ":" + id; s.ins[key] = {state:"loading"};
   const {data, error} = await sb.rpc("my_insights", {p_kind:kind, p_target:id});
@@ -2571,33 +2607,74 @@ async function loadInsights(kind, id){
   render(true);
 }
 const nTxt = (n, one, many) => `${n} ${n===1 ? one : many}`;
-function viewsChart(daily){
-  const max = Math.max(1, ...daily.map(x=>x.n)), H = 72;
-  const lbl = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric"});
+function viewsChart(daily, cap){
+  if(!daily.length) return "";
+  const max = Math.max(1, ...daily.map(x=>x.n)), H = 72, long = daily.length > 31;
+  const lbl = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", long ? {day:"numeric", month:"short"} : {weekday:"short", day:"numeric"});
   const cols = daily.map(x=>{ const h = x.n ? Math.max(3, Math.round(x.n / max * H)) : 0;
     return `<span class="ibar" data-tip="${lbl(x.day)}: ${nTxt(x.n, "view", "views")}" style="height:${H}px"><span style="height:${h}px"></span></span>`; }).join("");
-  const table = `<table class="itable"><caption class="sr-only">Profile views per day, last 14 days</caption><thead><tr><th scope="col">Day</th><th scope="col">Views</th></tr></thead><tbody>${daily.map(x=>`<tr><td>${lbl(x.day)}</td><td>${x.n}</td></tr>`).join("")}</tbody></table>`;
-  return `<div class="ichart" aria-hidden="true"><div class="icols">${cols}</div><div class="iaxis"><span>${lbl(daily[0].day)}</span><span>Today</span></div><p class="iy">Busiest day: ${max} ${max===1 ? "view" : "views"}</p></div>
+  const table = `<table class="itable"><caption class="sr-only">Profile views per day, ${cap || "last 14 days"}</caption><thead><tr><th scope="col">Day</th><th scope="col">Views</th></tr></thead><tbody>${daily.map(x=>`<tr><td>${lbl(x.day)}</td><td>${x.n}</td></tr>`).join("")}</tbody></table>`;
+  return `<div class="ichart" aria-hidden="true"><div class="icols"${long ? ` style="gap:1px"` : ""}>${cols}</div><div class="iaxis"><span>${lbl(daily[0].day)}</span><span>Today</span></div><p class="iy">Busiest day: ${max} ${max===1 ? "view" : "views"}</p></div>
     <details class="ifold"><summary>Show views as a table</summary>${table}</details>`;
 }
-function insightsHtml(kind, id){
-  const key = kind + ":" + id, x = s.ins[key];
-  if(!x || (x.state==="ready" && Date.now() - x.at > 120000)){ if(!x || x.state!=="loading") loadInsights(kind, id); return `<p class="muted" role="status">Loading your stats…</p>`; }
-  if(x.state==="loading") return `<p class="muted" role="status">Loading your stats…</p>`;
-  if(x.state==="error") return `<p class="muted">Your stats couldn’t be loaded.</p><button data-ins="reload">Try again</button>`;
-  const d = x.d, diff = d.views_7 - d.views_prev;
-  const trend = d.views_prev || d.views_7 ? (diff>0 ? `↑ ${diff} more than the week before` : diff<0 ? `↓ ${-diff} fewer than the week before` : "Same as the week before") : "";
-  const tile = (big, label, sub) => `<div class="itile"><b>${big}</b><span>${label}</span>${sub ? `<span class="muted">${sub}</span>` : ""}</div>`;
-  let tiles = tile(d.views_7, "profile views, last 7 days", trend) + tile(d.views_30, "views, last 30 days", "");
-  if(kind!=="taxi") tiles += tile(d.followers, d.followers===1 ? "follower" : "followers", d.followers_7 || d.followers_prev ? `+${d.followers_7 || 0} this week, +${d.followers_prev || 0} the week before` : "")
-    + tile(d.going_7 || 0, (d.going_7===1 ? "person" : "people") + " said they’re going, last 7 days", trendTxt(d.going_7 || 0, d.going_prev || 0)) + tile(d.favourites, "saved you as a favourite", "");
-  if(kind==="venue") tiles += tile(d.plans, d.plans===1 ? "upcoming night plan includes you" : "upcoming night plans include you", "");
-  if(kind==="taxi") tiles += tile(d.plans, d.plans===1 ? "upcoming night plan gets home with you" : "upcoming night plans get home with you", "") + tile(d.recommended, d.recommended===1 ? "bar recommends you" : "bars recommend you", "");
-  const shows = kind==="taxi" ? "" : `<h3 style="margin-top:14px">Your next shows</h3>${d.shows && d.shows.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + d.shows.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : `<p class="muted">No shows in the next 30 days. Add one and people can mark themselves as going.</p>`}`;
-  return `<p class="muted">Only you can see these numbers. They never say who looked, followed or is going.</p><div class="itiles">${tiles}</div>
-    <h3 style="margin-top:14px">Profile views, last 14 days</h3>${viewsChart(d.daily || [])}${shows}<p class="muted" style="margin-top:10px">Each visitor counts once per visit to the app. Your own visits aren’t counted.</p>`;
+const STATS_FROM = "2026-12-09"; // where visitors came from, taps and busy hours are counted from this day
+const SRC_LBL = {map:"The map", search:"Search", shows:"The Shows tab", bars:"The bars list", acts:"The acts list", calendar:"The calendar", profile:"Another bar or act’s page", show:"A show’s page", plan:"A night plan", link:"A link someone shared", qr:"Your QR code", push:"A phone notification", notification:"A notification in the app", account:"Their saved and followed list", other:"Somewhere else in the app"};
+const TAP_LBL = {call:"Called you", directions:"Asked for directions", website:"Opened your website", book:"Tapped Book a table", social:"Opened your social pages", share:"Shared your profile"};
+const DOW = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
+const HOUR_BANDS = [["Morning (6am–noon)", [6,7,8,9,10,11]], ["Afternoon (noon–5pm)", [12,13,14,15,16]], ["Early evening (5–8pm)", [17,18,19]], ["Evening (8–11pm)", [20,21,22]], ["Late (11pm–2am)", [23,0,1]], ["Small hours (2–6am)", [2,3,4,5]]];
+const perTrend = (now, prev, days) => !now && !prev ? "" : now>prev ? `↑ ${now-prev} more than the ${days} days before` : now<prev ? `↓ ${prev-now} fewer than the ${days} days before` : `Same as the ${days} days before`;
+// Horizontal bars with the label and number written out, so nothing depends on the bar itself
+function hbars(rows, label, opts){
+  rows = rows.filter(r=>r.n>0 || (opts && opts.keepZero));
+  if(!rows.length) return "";
+  if(!(opts && opts.keepOrder)) rows.sort((a,b)=>b.n-a.n);
+  const max = Math.max(1, ...rows.map(r=>r.n)), tot = rows.reduce((a,r)=>a+r.n, 0);
+  return `<ul class="hbl" aria-label="${label}">${rows.map(r=>`<li><span>${r.label}</span><span class="hbl-t" aria-hidden="true"><span style="width:${r.n ? Math.max(2, Math.round(r.n/max*100)) : 0}%"></span></span><b>${r.n}${tot ? `<span class="muted" style="font-weight:400"> · ${Math.round(r.n/tot*100)}%</span>` : ""}</b></li>`).join("")}</ul>`;
 }
-app.addEventListener("click", e=>{ if(e.target.closest("[data-ins]")){ const kind = s.view==="bar" ? "venue" : s.view==="taxi" ? "taxi" : "act"; delete s.ins[kind + ":" + s.id]; render(true); } });
+async function loadOwnerStats(kind, id, days){
+  const key = kind + ":" + id + ":" + days; s.ost[key] = {state:"loading"};
+  const {data, error} = await sb.rpc("owner_stats", {p_kind:kind, p_target:id, p_days:days});
+  s.ost[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()};
+  render(true);
+}
+function insightsHtml(kind, id){
+  const days = s.stp || 7, okey = kind + ":" + id + ":" + days, o = s.ost[okey];
+  if(!o || (o.state==="ready" && Date.now() - o.at > 120000)){ if(!o || o.state!=="loading") loadOwnerStats(kind, id, days); }
+  const chips = `<div class="chips" role="group" aria-label="Period">${[7,30,90].map(n=>`<button data-stp="${n}" aria-pressed="${n===days}" class="${n===days ? "on" : ""}">Last ${n} days</button>`).join("")}</div>`;
+  const head = `<p class="muted">Only you can see these numbers. They never say who looked, followed, tapped or is going.</p>${chips}`;
+  if(!o || o.state==="loading") return head + `<p class="muted" role="status">Loading your stats…</p>`;
+  if(o.state==="error") return head + `<p class="muted">Your stats couldn’t be loaded.</p><button data-ins="reload">Try again</button>`;
+  const d = o.d, x = s.ins[kind + ":" + id], snap = x && x.state==="ready" ? x.d : null;
+  if(!x || (x.state==="ready" && Date.now() - x.at > 120000)){ if(!x || x.state!=="loading") loadInsights(kind, id); }
+  const tile = (big, label, sub) => `<div class="itile"><b>${big}</b><span>${label}</span>${sub ? `<span class="muted">${sub}</span>` : ""}</div>`;
+  const what = kind==="venue" ? "bars" : kind==="act" ? "acts" : "taxis";
+  const rank = d.rank && d.views ? `<p class="card" style="flex-direction:row;gap:10px;align-items:center;margin:10px 0"><span aria-hidden="true" style="font-size:24px">🏆</span><span><b>#${d.rank} of ${d.rank_of} ${what}${kind==="venue" ? " in " + esc(d.rank_area) : ""}</b> for profile views in the last ${days} days.${d.rank===1 ? " Nobody had more." : ""}</span></p>` : "";
+  let tiles = tile(d.views, "profile views", perTrend(d.views, d.views_prev, days)) + tile(d.taps, d.taps===1 ? "tap on your buttons" : "taps on your buttons", perTrend(d.taps, d.taps_prev, days));
+  if(kind!=="taxi") tiles += tile("+" + d.followers_new, d.followers_new===1 ? "new follower" : "new followers", `${nTxt(d.followers, "follower", "followers")} in total. ${perTrend(d.followers_new, d.followers_prev, days)}`)
+    + tile(d.going, (d.going===1 ? "person" : "people") + " said they’re going to your shows", perTrend(d.going, d.going_prev, days))
+    + tile("+" + d.favourites_new, "saved you as a favourite", `${d.favourites} in total`)
+    + tile(d.calendars, d.calendars===1 ? "show added to someone’s calendar" : "shows added to people’s calendars", "");
+  if(snap && kind==="venue") tiles += tile(snap.plans, snap.plans===1 ? "upcoming night plan includes you" : "upcoming night plans include you", "");
+  if(snap && kind==="taxi") tiles += tile(snap.plans, snap.plans===1 ? "upcoming night plan gets home with you" : "upcoming night plans get home with you", "") + tile(snap.recommended, snap.recommended===1 ? "bar recommends you" : "bars recommend you", "");
+  const src = hbars(Object.entries(d.sources || {}).map(([k,n])=>({label:SRC_LBL[k] || SRC_LBL.other, n})), "Where visitors found you");
+  const taps = hbars(Object.entries(d.actions || {}).map(([k,n])=>({label:TAP_LBL[k] || k, n})), "What visitors tapped");
+  const wd = d.weekdays || {}, hrs = d.hours || {};
+  const dayRows = DOW.map((l,i)=>({label:l, n:+(wd[i+1] || 0)}));
+  const hourRows = HOUR_BANDS.map(([l,hs])=>({label:l, n:hs.reduce((a,h)=>a + +(hrs[String(h).padStart(2,"0")] || 0), 0)}));
+  const busyDay = dayRows.reduce((a,b)=>b.n>a.n ? b : a), busyHour = hourRows.reduce((a,b)=>b.n>a.n ? b : a);
+  const sec = (title, body, empty) => `<h3 style="margin-top:16px">${title}</h3>${body || `<p class="muted">${empty}</p>`}`;
+  const early = new Date(Date.now() - (days-1)*864e5).toISOString().slice(0,10) < STATS_FROM ? `<p class="muted">Counted from ${fmt(STATS_FROM)}, when these numbers started.</p>` : "";
+  const past = kind==="taxi" ? "" : sec("Your recent shows", d.past_shows && d.past_shows.length ? d.past_shows.map(e=>`<div class="row"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted" style="flex:none">${nTxt(e.going, "person", "people")} going</span></div>`).join("") : "", `No shows in the last ${days} days.`);
+  const next = kind==="taxi" || !snap ? "" : `<h3 style="margin-top:16px">Your next shows</h3>${snap.shows && snap.shows.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + snap.shows.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : `<p class="muted">No shows in the next 30 days. Add one and people can mark themselves as going.</p>`}`;
+  return head + rank + `<div class="itiles">${tiles}</div>
+    ${sec(`Profile views, last ${days} days`, d.views ? viewsChart(d.daily || [], `last ${days} days`) : "", "No views yet in this period. Sharing your profile or your QR code is the quickest way to get some.")}
+    ${sec("Where visitors found you", src, "Nothing to show yet.")}${src ? early : ""}
+    ${sec("What visitors tapped", taps, kind==="venue" ? "Nobody has tapped Directions, Call, Book or your links yet in this period." : "Nobody has tapped your links or Share yet in this period.")}
+    ${sec("When people look at you", busyDay.n ? `<p>Most views come on <b>${busyDay.label}</b>${busyHour.n ? `, mostly in the <b>${busyHour.label.toLowerCase()}</b>` : ""}. Posting a show or a deal just before then gets it seen by the most people.</p>` + hbars(dayRows, "Views by day of the week", {keepOrder:true, keepZero:true}) + (busyHour.n ? hbars(hourRows, "Views by time of day", {keepOrder:true, keepZero:true}) : "") : "", "Not enough views yet to tell.")}
+    ${past}${next}
+    <p class="muted" style="margin-top:12px">Each visitor counts once per visit to the app, and each button once per visit. Your own visits aren’t counted.</p>`;
+}
+app.addEventListener("click", e=>{ const p = e.target.closest("[data-stp]"); if(p){ s.stp = +p.dataset.stp; render(true); return; } if(e.target.closest("[data-ins]")){ const kind = s.view==="bar" ? "venue" : s.view==="taxi" ? "taxi" : "act"; delete s.ins[kind + ":" + s.id]; delete s.ost[kind + ":" + s.id + ":" + (s.stp || 7)]; render(true); } });
 
 /* ===== Tags: what a bar offers and what an act plays. Owners tick them; everyone can filter by them ===== */
 const TAG_V = {live_music:"🎸 Live music", dj:"🎧 DJ", karaoke:"🎤 Karaoke", quiz:"❓ Quiz night", sports:"⚽ Sports on TV", comedy:"😂 Comedy", dancing:"💃 Dancing",
@@ -2865,7 +2942,7 @@ function sharedPlanView(){
   return back + `<p class="tag">${d.date<night ? "This night has passed" : d.date===night ? "Tonight" : "Night out"}</p><h1 style="font-size:26px">${esc(d.name)}</h1><p class="muted">${fmtLong(d.date)} · planned by ${esc(d.owner || "a Cyprus Nights user")}</p>
     <div class="card">${act}${sp.err ? `<p role="alert" style="color:var(--accent)">${sp.err}</p>` : ""}</div>
     <h2 style="font-size:20px">The night</h2>${list}
-    ${tx ? `<div class="card"><h3>Getting home</h3><p><button class="lnk" data-taxi="${d.taxi}">🚕 ${tx.name}</button></p>${tx.tel ? `<a class="callbtn" href="tel:${tx.tel}">Call ${tx.phone}</a>` : ""}<p class="muted">Never drink and drive.</p></div>` : ""}
+    ${tx ? `<div class="card"><h3>Getting home</h3><p><button class="lnk" data-taxi="${d.taxi}">🚕 ${tx.name}</button></p>${tx.tel ? `<a class="callbtn" href="tel:${tx.tel}" data-tap="call" data-tapfor="taxi:${d.taxi}">Call ${tx.phone}</a>` : ""}<p class="muted">Never drink and drive.</p></div>` : ""}
     <div class="card"><h3>Who’s in (${1 + (d.members || []).length})</h3><p>${who}</p></div>`;
 }
 const SPERR = {own_plan:"This is your own plan.", too_many:"This plan already has the most people it can have (30).", not_found:"This plan isn’t shared any more. Ask for a new link."};
@@ -3066,7 +3143,7 @@ async function makeShareImg(){
     }
     if(week.length>max){ x.fillStyle = "#B8B2C4"; x.font = `500 36px ${FONT}`; x.fillText(`+ ${week.length - max} more this week on Cyprus Nights`, L, y + 50); }
     // QR code to the page
-    const url = siteUrl((st.kind==="venue" ? "bar=" : "act=") + encodeURIComponent(st.id)), qr = qrcode(0, "M"); qr.addData(url); qr.make();
+    const url = siteUrl((st.kind==="venue" ? "bar=" : "act=") + encodeURIComponent(st.id) + "&src=qr"), qr = qrcode(0, "M"); qr.addData(url); qr.make();
     const n = qr.getModuleCount(), qx = L, qy = H - (story ? 170 : 110) - qrSize, pad2 = 22, cell = (qrSize - pad2*2) / n;
     x.fillStyle = "#FFFFFF"; x.beginPath(); x.roundRect(qx, qy, qrSize, qrSize, 24); x.fill(); x.fillStyle = "#0B0A10";
     for(let r=0;r<n;r++) for(let q=0;q<n;q++) if(qr.isDark(r, q)) x.fillRect(qx + pad2 + q*cell, qy + pad2 + r*cell, Math.ceil(cell), Math.ceil(cell));

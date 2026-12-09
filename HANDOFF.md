@@ -171,3 +171,10 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - **Replies to reviews**: table `review_replies` (public read, writes only through `reply_review`). Only the verified owner (not an admin) can reply; one reply per review, editable or deletable. The reviewer is notified the first time.
 - **Monday summary**: pg_cron job `weekly-owner-summary` (`0 6 * * 1` UTC = 8am Cyprus in winter) runs `_weekly_summaries()`: one notification and push per claimed bar or act with any activity in the last two weeks. Owners' stats now compare followers and Going week on week.
 - New notification kinds: `show_update`, `review_reply`, `weekly_summary` (push titles and links in `_push_title` / `_queue_push`).
+
+## Owner stats (migration 032_owner_stats.sql, Dec 2026)
+- Stats tab in owner tools (bars, acts, taxis) reads `owner_stats(kind, id, 7|30|90)`: views, taps, followers, going, favourites, calendars (each vs the period before), a views chart, "Where visitors found you", "What visitors tapped", busiest days and times, recent shows with Going counts, and a rank ("#3 of 42 bars in Paphos" / among all acts). `my_insights` still feeds the dashboard and the next-shows/plans parts.
+- `log_view` takes a third argument, the source (map, search, shows, bars, acts, calendar, profile, show, plan, link, qr, push, notification, account, other). The app works it out from the previous screen; deep links say `link`, `&src=qr` (share-image QR codes) says `qr`, and sw.js adds `src=push` to notification links.
+- `log_tap(kind, id, action)`: call, directions, website, book, social, share. Only elements with `data-tap` count (`data-tapfor="taxi:<id>"` credits a taxi's Call button shown on another page). Once per visit each; owners and admins aren't counted.
+- Bar pages have a "Get there" card (Directions, Call for claimed bars, Book on WhatsApp). The phone number moved there from About.
+- Counts only, never who. Sources, taps and hours were counted from 9 December 2026.

@@ -17,7 +17,8 @@ self.addEventListener("push", e => {
 
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
+  let url = (e.notification.data && e.notification.data.url) || self.registration.scope;
+  try { const u = new URL(url); if (u.search) { u.searchParams.set("src", "push"); url = u.href; } } catch (err) {} // so owners' stats can count visits from notifications
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({type: "window", includeUncontrolled: true});
     for (const c of all) {
