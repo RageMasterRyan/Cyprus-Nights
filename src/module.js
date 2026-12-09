@@ -1024,18 +1024,18 @@ async function enablePush(){
   const j = sub.toJSON();
   const {error} = await sb.rpc("save_push_sub", {p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth});
   if(error) throw error;
+  s.pushOn = true; // every way of turning notifications on goes through here, so the account page always shows it
 }
 // Is this device getting push notifications for the signed-in account? Re-saving keeps the device linked to whoever is signed in.
 s.pushOn = false;
 async function syncPush(){
-  s.pushOn = false;
-  if(!PUSH_OK || !sb || !s.acct || Notification.permission!=="granted") return;
+  if(!PUSH_OK || !sb || !s.acct || Notification.permission!=="granted"){ s.pushOn = false; return; }
   try{
     const reg = swReg || await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
-    if(!sub) return;
+    if(!sub){ s.pushOn = false; return; }
     const j = sub.toJSON(), {error} = await sb.rpc("save_push_sub", {p_endpoint:j.endpoint, p_p256dh:j.keys.p256dh, p_auth:j.keys.auth});
     s.pushOn = !error;
-  }catch(err){ console.error("push check failed", err); }
+  }catch(err){ console.error("push check failed", err); } // keep showing what we knew; it's checked again next time
 }
 async function pushOff(){
   try{
@@ -1449,7 +1449,7 @@ app.addEventListener("click", e=>{
   const t = e.target.closest("[data-acct]"); if(!t) return; const v = t.dataset.acct;
   if(v==="open") goLogin();
   else if(v==="google") googleSignIn(t);
-  else if(v==="acct"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "acct"; render(false); }
+  else if(v==="acct"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "acct"; render(false); syncPush().then(()=>{ if(s.view==="acct") render(true); }); } // check the device again, in case notifications were allowed or blocked elsewhere
   else if(v==="out"){ t.disabled = true; pushOff().finally(()=>{ setAcct(null); s.stack = []; s.view = null; render(false); if(sb) sb.auth.signOut(); }); } // this device stops getting this account's notifications
 });
 Object.assign(NOTES, {ownReview:["You can’t review your own profile", "You’ve claimed this business, so you can’t review it. Reviews from owners and performers would be biased, so they aren’t accepted."], claimedOther:["Already claimed", "Another account has already claimed this profile. Disputes with proof of ownership will be possible later."]});
@@ -2131,7 +2131,10 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", async e=>{
   if(!e.target.closest("[data-going-push]")) return;
-  s.note = null; render(true); await enablePush(); render(true);
+  s.note = null; render(true);
+  try{ await enablePush(); NOTES.pushOnOk = ["Notifications are on", "Your reminder will come to this phone. You’ll also get a notification here for everything else that appears in your Cyprus Nights notifications. You can turn them off on your account page."]; s.note = "pushOnOk"; }
+  catch(err){ s.note = err && err.message==="denied" ? "pushDenied" : "pushErr"; }
+  render(true);
 });
 
 // ----- favourites: your own saved bars and acts, private to you -----
