@@ -1180,10 +1180,11 @@ async function doCancel(key){
   await Promise.all([reloadEvents(), loadReqs()]);
   let other = "";
   if(byBar){
-    const told = sr.acts.filter(a=>isActClaimed(a) && ACT_CLAIMED[a]!==s.acct.id), quiet = sr.acts.filter(a=>!isActClaimed(a));
+    const testOn = bars[sr.bar].test || sr.acts.some(a=>(acts.find(x=>x.id===a) || {}).test); // test profiles notify their own owner too
+    const told = sr.acts.filter(a=>isActClaimed(a) && (ACT_CLAIMED[a]!==s.acct.id || testOn)), quiet = sr.acts.filter(a=>!isActClaimed(a));
     if(told.length) other = `${esc(actNames(told))} ${told.length>1 ? "have" : "has"} been notified.`;
     if(quiet.length) other += ` ${esc(actNames(quiet))} ${quiet.length>1 ? "haven’t" : "hasn’t"} claimed a profile, so nobody was notified for ${quiet.length>1 ? "them" : "that act"}.`;
-  } else other = isBarClaimed(sr.bar) && !ownsBar(sr.bar) ? `${barName} has been notified.` : `${barName} hasn’t been claimed by an owner, so nobody needed to be notified.`;
+  } else other = isBarClaimed(sr.bar) && (!ownsBar(sr.bar) || bars[sr.bar].test || sr.acts.some(a=>(acts.find(x=>x.id===a) || {}).test)) ? `${barName} has been notified.` : `${barName} hasn’t been claimed by an owner, so nobody needed to be notified.`;
   toolNote("Show cancelled", `Removed ${plural(gone.length, "date")} from the public schedule. This overrides other sources for those dates. ${other}`);
   render(true);
 }
@@ -1574,7 +1575,7 @@ function ciCard(k){
 }
 const CHECKIN_M = 150; // how close you must be to the venue's map position, in metres (plus the device's own accuracy, up to 100 m)
 const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = Math.sin((la2-la1)*r/2)**2 + Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
-const TESTNOTE = `<p class="card" role="note" style="border:2px dashed var(--accent);flex-direction:row;gap:8px"><span aria-hidden="true">🧪</span><span><b>Test profile.</b> This isn’t a real business. The Cyprus Nights team uses it to try out the app, so its shows, deals and reviews are test data.</span></p>`;
+const TESTNOTE = `<p class="card" role="note" style="border:2px dashed var(--accent);flex-direction:row;gap:8px"><span aria-hidden="true">🧪</span><span><b>Test profile.</b> This isn’t a real business. The Cyprus Nights team uses it to try out the app, so its shows, deals and reviews are test data. Its owner gets every notification and confirmation step, even for things they did themselves.</span></p>`;
 function barView(k){
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   const book = b.book ? `<a href="${b.book}">Book a table on WhatsApp</a>` : "";
