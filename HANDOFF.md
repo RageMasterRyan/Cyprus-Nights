@@ -196,3 +196,8 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - An owner's own upload replaces pic_url with a storage URL. The database keeps an unchanged value on save, but refuses to set any logos/ path, so nobody can switch back to (or borrow) an imported logo.
 - Toga Toga (v748) was removed: it is a strip club, not a bar. Don't add it back.
 - Sites that blocked automated reading were left alone (no disguised user agents or fetch services).
+
+## Personal suggestions from "Your kind of night" (9 Dec 2026)
+- A "need" must be there, a "prefer" only ranks higher. Place tags (sea view, wheelchair access, cocktails...) are about the bar itself; what's-on tags (karaoke, live music, music styles) come from the bar's tags or its shows (showMatches).
+- Bars tab "For you" sort (fitSort/fitLine): bars with every need first, then most likes, then rating. Each card says "✓ Has everything you need · N of your likes" or "✗ Missing what you need: ...".
+- Planner "Plan my night for me" (autoPlan): up to 3 bars within 12 km of the "You" marker, each next stop within 1.5 km walk, skipping bars closed at the arrival time. Place needs must hold at every stop; what's-on needs at one stop or more. Arrival 8pm or at a matching show's start, then about 90 minutes per stop. Ends with a taxi the last bar recommends (else the nearest) open about 2 hours after the last arrival. Works signed out too (shows and ratings only).

@@ -133,6 +133,14 @@ const FAKE_RPC = { log_view: null, log_tap: null,
     must(/Arrive|arrive/.test(await text()), "adding a bar didn't create a stop");
     must(await page.$('details[data-fold="pl:shows"] details[data-fold="tf:plan"]'), "the show filter isn't inside the Shows section");
   });
+  await check("Plan my night for me suggests stops and a taxi, and the Bars tab has a For you sort", async()=>{
+    await page.evaluate(()=>{ s.plan.stops = []; s.user = {lat:34.7570, lng:32.4126}; render(true); });
+    await page.click('[data-plan="auto"]'); await page.waitForTimeout(200);
+    must(await page.evaluate(()=>s.plan.stops.length>=1 && !!s.plan.taxi), "no stops or no taxi were suggested");
+    await page.evaluate(()=>{ s.view = null; s.tab = "bars"; render(false); });
+    await page.click('[data-sort="fit"]'); await page.waitForTimeout(150);
+    must(/Your kind of night/.test(await text()), "For you doesn't explain how to set your kind of night");
+  });
 
   await check("Get home opens with taxis, Bolt and 112", async()=>{
     await page.click('[data-gh="open"]'); await page.waitForTimeout(300);
