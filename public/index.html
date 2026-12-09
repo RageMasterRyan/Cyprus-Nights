@@ -94,8 +94,7 @@ button.thumb{cursor:pointer}
 .lt.closed{background:#2B2838;border:2px solid #6D6682;box-sizing:border-box}
 .lt.q{background:#8E5BD6;color:#fff}
 a.cta{display:inline-flex;align-items:center;justify-content:center;padding:0 18px;text-decoration:none}
-.ghfab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;min-height:48px;border-radius:24px;padding:0 18px;background:var(--card);color:var(--text);border:1px solid var(--accent);font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.5)}
-body{padding-bottom:72px}
+.ghbtn{display:inline-flex;align-items:center;gap:8px;font-weight:600;border:1.5px solid transparent;background:linear-gradient(rgba(23,21,31,.88),rgba(23,21,31,.88)) padding-box,linear-gradient(90deg,#F2A541,#C06BF2) border-box;box-shadow:0 0 14px rgba(192,107,242,.35),0 0 6px rgba(242,165,65,.25);text-shadow:0 0 8px rgba(242,165,65,.35)}.ghbtn:hover{box-shadow:0 0 18px rgba(192,107,242,.55),0 0 8px rgba(242,165,65,.4)}
 .callbtn{flex:none;min-height:44px;min-width:64px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:600;padding:0 12px}
 .testbtn{border:2px dashed var(--accent);color:var(--accent-fg);font-size:13px}
 textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px 14px}
@@ -961,7 +960,7 @@ app.addEventListener("input", e=>{
 });
 /* ===== Venue list, thumbnails, tabs ===== */
 function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
-  <div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="tonight" class="${s.tab==="tonight"?"on":""}">Tonight</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button>${s.acct && s.acct.admin ? `<button data-go="admin" class="${s.tab==="admin"?"on":""}">Admin</button>` : ""}</div>`; }
+  <div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="tonight" class="${s.tab==="tonight"?"on":""}">Shows</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button>${s.acct && s.acct.admin ? `<button data-go="admin" class="${s.tab==="admin"?"on":""}">Admin</button>` : ""}</div>`; }
 const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
   let keys = vis().slice();
@@ -1752,7 +1751,7 @@ const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
 function setAcct(a){ s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
-const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:8px">${s.acct ? `<button data-acct="acct" aria-label="Your account">${thumbSpan(s.acct.name,28)} ${esc(s.acct.name.split(" ")[0])}</button>` : `<button data-acct="open">Sign in</button>`}</div>`;
+const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">${ghBtn()}${s.acct ? `<button data-acct="acct" aria-label="Your account">${thumbSpan(s.acct.name,28)} ${esc(s.acct.name.split(" ")[0])}</button>` : `<button data-acct="open">Sign in</button>`}</div>`;
 function loginView(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Google shares your name and email address with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p><button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button><p class="muted">Facebook and X sign-in are coming later.</p>`;
 }
@@ -1957,7 +1956,7 @@ app.addEventListener("click", e=>{
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:16px;flex-wrap:wrap"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a></p></footer>`;
 function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + ghBtn() + rfHtml() + ghHtml() + noteHtml() + ccHtml();
+  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + noteHtml() + ccHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
 }
@@ -2631,38 +2630,42 @@ function favsCard(){
 }
 
 // ----- Tonight: what's on, soonest first, and which bars are open now -----
-s.tn = {day:"tonight", fav:false};
+s.tn = {date:null, fav:false}; // date null means tonight
 function tonightCard(e){
   const b = bars[e.bar], st = startOf(e), ago = st ? Date.now() - st : -1;
   const badge = ago>=0 && ago<3*3600000 ? `<span class="tag">On now</span> ` : "";
   return `<div class="card${evCls(e)}"${evBg(e)}><p>${badge}<b>${e.time}</b></p><h3>${showLink(e)}</h3><p><button class="lnk" data-bar="${e.bar}">${b.name}</button> <span class="muted">· ${b.area}${BPOS[e.bar] && s.user ? " · " + kmTxt(e.bar) + " away" : ""}</span></p>${actsOf(e).length ? `<div class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}<div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`;
 }
 function tonightView(){
-  const T = s.tn, night = nightOf(), d = T.day==="tomorrow" ? addDays(night, 1) : night, here = new Set(vis());
+  const T = s.tn, night = nightOf(), d = T.date && T.date>night ? T.date : night, isTonight = d===night, here = new Set(vis());
+  const dayWord = isTonight ? "tonight" : d===addDays(night, 1) ? "tomorrow" : "on " + fmtLong(d);
+  const last = events.reduce((m,e)=>e.date>m ? e.date : m, night);
   let list = events.filter(e=>e.date===d && here.has(e.bar));
   if(T.fav) list = list.filter(isFavShow);
   const key = e => startOf(e) || Infinity, km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 999;
   list.sort((x,y)=>(key(x) - key(y)) || (km(x) - km(y)));
-  const seg = `<div class="seg"><button data-tn="tonight" class="${T.day==="tonight" ? "on" : ""}" aria-pressed="${T.day==="tonight"}">Tonight</button><button data-tn="tomorrow" class="${T.day==="tomorrow" ? "on" : ""}" aria-pressed="${T.day==="tomorrow"}">Tomorrow</button></div>`;
+  const seg = `<div class="card"><h3>${isTonight ? "Tonight, " : d===addDays(night, 1) ? "Tomorrow, " : ""}${fmtLong(d)}</h3><label class="muted" for="tn-date">Choose a date</label><div class="chips"><button data-tnstep="-1" aria-label="Previous day" ${isTonight ? "disabled" : ""}>‹</button><input type="date" id="tn-date" data-tndate value="${d}" min="${night}" max="${last}" style="flex:1;min-width:0"><button data-tnstep="1" aria-label="Next day" ${d>=last ? "disabled" : ""}>›</button></div>${isTonight ? "" : `<div class="chips"><button data-tnstep="0">Back to tonight</button></div>`}</div>`;
   const favChip = `<div class="chips"><button data-tnfav class="${T.fav ? "on" : ""}" aria-pressed="${T.fav}">${T.fav ? "♥ Favourites only" : "♡ Favourites only"}</button></div>`;
   const where = s.dist==="All" ? "across Cyprus" : s.dist==="Custom" ? "in your drawn area" : "in " + s.dist;
-  const empty = T.fav && !s.favs.size ? `You haven’t saved any favourites yet. Tap “♡ Favourite” on a bar or act to see their shows here.` : `No shows published ${where}${T.fav ? " at your favourites" : ""} ${T.day==="tomorrow" ? "for tomorrow" : "tonight"} yet. Bars that publish ahead show up here.`;
+  const empty = T.fav && !s.favs.size ? `You haven’t saved any favourites yet. Tap “♡ Favourite” on a bar or act to see their shows here.` : `No shows published ${where}${T.fav ? " at your favourites" : ""} ${dayWord} yet. Bars that publish ahead show up here.`;
   const shows = list.length ? `<p class="muted">${list.length} ${list.length===1 ? "show" : "shows"} ${where}, ${fmtLong(d)}. Soonest first, then nearest to the blue “You” marker on the map.</p>` + list.map(tonightCard).join("") : `<div class="card"><p class="muted">${empty}</p></div>`;
   let open = "";
-  if(T.day==="tonight" && !T.fav){
+  if(isTonight && !T.fav){
     const ks = vis().filter(k=>BPOS[k] && openState(k, nowIso(), nowMin())==="open").sort((a,b)=>kmTo(a)-kmTo(b));
     open = foldCard("tn:open", `Bars open now (${ks.length})`, false, ks.length ? `<p class="muted">Nearest first. Only bars that publish their hours are included.</p>` + ks.slice(0, 30).map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area} · ${kmTxt(k)} away</span></span></button>`).join("") : `<p class="muted">No bars ${where} with published hours are open right now.</p>`);
   }
   return head() + distChips() + seg + favChip + shows + open + `<div class="card"><h3>Getting home</h3><p class="muted">Plan your way home before you go out. Never drink and drive.</p><button data-gh="open">🏠 Get home safe</button></div>`;
 }
+app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "tndate" in t.dataset && t.value){ s.tn.date = t.value>nightOf() ? t.value : null; render(true); } });
 app.addEventListener("click", e=>{
-  const t = e.target.closest("[data-tn]"); if(t){ s.tn.day = t.dataset.tn; render(true); return; }
+  const t = e.target.closest("[data-tnstep]"); if(t){ const n = +t.dataset.tnstep, cur = s.tn.date && s.tn.date>nightOf() ? s.tn.date : nightOf(); s.tn.date = n ? addDays(cur, n) : null; if(s.tn.date && s.tn.date<=nightOf()) s.tn.date = null; render(true); return; }
   if(e.target.closest("[data-tnfav]")){ if(!s.acct && !s.tn.fav){ goLogin(); return; } s.tn.fav = !s.tn.fav; render(true); }
 });
 
 // ----- Get home safe: always one tap away -----
 s.gh = null; // {pos:{lat,lng}|null, busy, err}
-const ghBtn = () => s.view==="login" || s.gh ? "" : `<button class="ghfab" data-gh="open" aria-label="Get home safe: taxis, sharing your location and emergency numbers">🏠 Get home</button>`;
+const GH_ICON = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-fg);flex:none"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>`;
+const ghBtn = () => `<button class="ghbtn" data-gh="open" aria-label="Get home safe: taxis, Bolt, sharing your location and emergency numbers">${GH_ICON}<span>Get home</span></button>`;
 function ghTaxis(pos){
   const ks = TAXI_KEYS.filter(k=>BPOS[k]).map(k=>({k, m:distM(pos.lat, pos.lng, BPOS[k][1], BPOS[k][0]), st:openState(k, nowIso(), nowMin())}));
   const rank = x => x.st==="open" ? 0 : x.st==="unknown" ? 1 : 2;
@@ -2674,11 +2677,13 @@ function ghHtml(){
   const recs = s.view==="bar" && (BREC[s.id] || []).filter(x=>taxis[x]);
   const taxisHtml = list.length ? list.map(x=>{ const t = taxis[x.k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(x.st)}<button class="lnk" data-taxi="${x.k}" style="flex:1;min-width:0;text-align:left"><b>${t.name}</b><br><span class="muted" style="font-weight:400">${mTxt(x.m)} away · ${x.st==="open" ? "Open now" : "Hours not published, phone to check"}${recN(x.k) ? `<br>👍 ${recTxt(x.k)}` : ""}</span></button>${t.tel ? `<a class="callbtn" href="tel:${t.tel}" aria-label="Call ${t.name}">Call</a>` : ""}</div>`; }).join("") : `<p class="muted">None of the taxi firms we list near ${g.pos ? "you" : "the “You” marker"} are open right now. Ask the bar staff to call you a taxi.</p>`;
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="gh-h"><div class="card" style="max-height:88vh;overflow:auto;max-width:480px">
-    <h2 id="gh-h" style="font-size:22px">Get home safe</h2>
+    <h2 id="gh-h" tabindex="-1" style="font-size:22px;outline:none">Get home safe</h2>
     <h3 style="margin-top:12px">Taxis open now</h3><p class="muted">${g.pos ? "Nearest to where you are now." : "Nearest to the blue “You” marker on the map."} Phone first if hours aren’t published.</p>
     ${g.pos ? "" : `<button data-gh="locate" ${g.busy==="locate" ? "disabled" : ""}>${g.busy==="locate" ? "Finding you…" : "Use where I am now"}</button>`}
     ${taxisHtml}
     ${recs && recs.length ? `<p class="muted">${bars[s.id].name} also recommends ${recs.map(x=>`<button class="lnk" data-taxi="${x}">${taxis[x].name}</button>`).join(", ")}.</p>` : ""}
+    <h3 style="margin-top:16px">Bolt</h3><p class="muted">Bolt works in Nicosia, Limassol, Larnaca and Paphos, with fewer cars outside the towns. It opens the Bolt app if you have it, or the app store if you don’t.</p>
+    <div class="chips"><button data-gh="bolt" class="cta">Open Bolt</button><a class="callbtn" href="${BOLT.store()}" target="_blank" rel="noopener">${BOLT.storeName()}</a></div>
     <h3 style="margin-top:16px">Tell a friend where you are</h3><p class="muted">Sends a map link of where you are right now, using your phone’s share menu (WhatsApp, Messages…). We don’t keep it.</p>
     <button data-gh="share" ${g.busy==="share" ? "disabled" : ""}>${g.busy==="share" ? "Finding you…" : "📍 Share my location"}</button>
     ${g.err ? `<p role="alert" style="color:var(--accent)">${g.err}</p>` : ""}
@@ -2695,14 +2700,32 @@ function ghLocate(then){
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-gh]"); if(!b) return;
   const v = b.dataset.gh;
-  if(v==="open"){ s.gh = {pos:null, busy:null, err:""}; render(true); const c = document.querySelector('[data-gh="close"]'); if(c) c.focus(); return; }
+  if(v==="open"){ s.gh = {pos:null, busy:null, err:""}; render(true); const h = document.getElementById("gh-h"); if(h) h.focus(); return; } // starts at the top, for screen readers too
   if(!s.gh) return;
   if(v==="close"){ s.gh = null; render(true); return; }
+  if(v==="bolt"){ BOLT.open(); return; }
   if(v==="locate"){ s.gh.busy = "locate"; s.gh.err = ""; render(true); ghLocate(); return; }
   if(v==="share"){ s.gh.busy = "share"; s.gh.err = ""; render(true);
     ghLocate(()=>{ const p = s.gh.pos, url = `https://maps.google.com/?q=${p.lat.toFixed(5)},${p.lng.toFixed(5)}`; render(true); shareIt("Where I am", "I’m here right now:", url); }); }
 });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.gh){ s.gh = null; render(true); } });
+// Bolt has no official web link into its app. Its old name's link (taxify://) still opens it.
+// Android: Chrome opens the app, or the Play Store page if it isn't installed. iPhone: try the app, then the App Store if the page is still showing.
+const ANDROID = /Android/i.test(navigator.userAgent);
+const BOLT = {
+  play:"https://play.google.com/store/apps/details?id=ee.mtakso.client",
+  apple:"https://apps.apple.com/app/id675033630",
+  web:"https://bolt.eu/en-cy/rides/",
+  store(){ return ANDROID ? this.play : IOS ? this.apple : this.web; },
+  storeName(){ return ANDROID ? "Get it on Google Play" : IOS ? "Get it on the App Store" : "Bolt’s website"; },
+  open(){
+    if(ANDROID){ location.href = "intent://#Intent;scheme=taxify;package=ee.mtakso.client;S.browser_fallback_url=" + encodeURIComponent(this.play) + ";end"; return; }
+    if(!IOS){ window.open(this.web, "_blank", "noopener"); return; }
+    const t = setTimeout(()=>{ if(!document.hidden) location.href = this.apple; }, 1500); // the app didn't open
+    document.addEventListener("visibilitychange", ()=>{ if(document.hidden) clearTimeout(t); }, {once:true});
+    location.href = "taxify://";
+  }
+};
 // Leaving the panel for a taxi or bar page closes it
 app.addEventListener("click", e=>{ if(s.gh && e.target.closest(".modal [data-taxi], .modal [data-bar]")) s.gh = null; }, true);
 
