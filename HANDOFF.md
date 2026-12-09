@@ -92,3 +92,10 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - `submit_visit_review(visit, ...)` enforces: visit is yours, verified, not expired; one venue review and one review per act per visit (and per visit day, as before); acts must have had a show there that night; no reviewing profiles you own or claimed.
 - Visits are stored in `visits` (own-read only). Unconfirmed ones are deleted after 6 hours and verified ones after their 7 days (`_clean_visits()`, run on every check-in; pg_cron isn't enabled). Privacy policy updated.
 - The old `submit_review` (which trusted the browser's own check-in) was dropped once the new app was live.
+
+## Plan for the phone app: check-ins that verify themselves (decided, not built)
+- Websites can't do this: browsers stop location checks once the page is off screen or the phone locks, and can't grant "30 minutes of location".
+- In a native app: tapping **Check in** asks for location for this visit only. For the next 30 minutes the app checks in the background every few minutes that the person is still at the bar (iOS shows the blue location indicator; Android runs a foreground service with a notification such as "Verifying your visit to X"). Once the visit is confirmed, or the person leaves, tracking stops and the "Thank you for taking part" message appears.
+- It only runs after the person taps Check in, so nobody gets a verified visit for a bar they were merely near. The owner decided against automatic detection without a tap for that reason.
+- No database changes needed: the app calls the same `start_visit` and `confirm_visit`, with the same rules (two location checks at least 30 minutes apart, within 6 hours; then 7 days to review).
+- Until there's a phone app, the website keeps the two taps: Check in, then Still here?.
