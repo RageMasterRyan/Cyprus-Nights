@@ -180,3 +180,9 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - `log_tap(kind, id, action)`: call, directions, website, book, social, share. Only elements with `data-tap` count (`data-tapfor="taxi:<id>"` credits a taxi's Call button shown on another page). Once per visit each; owners and admins aren't counted.
 - Bar pages have a "Get there" card (Directions, Call for claimed bars, Book on WhatsApp). The phone number moved there from About.
 - Counts only, never who. Sources, taps and hours were counted from 9 December 2026.
+
+## Dashboard holds all owner tools (Dec 2026)
+- Public bar, act and taxi pages no longer show owner tools. Verified owners see one "You run this page / Open your dashboard" card; admins see "Admin tools". Visitors still see the claim card or the verified badge.
+- The dashboard is the same view (bar/act/taxi) with `s.manage = "<view>:<id>"`; `dashView()` renders the header, "See your public page", "Switch business", the bizCard summary and the full tools card (always open). Back out of the dashboard, or a main tab, clears `s.manage`.
+- 💼 Business includes taxi firms the account owns. The account page no longer lists owned businesses and acts.
+- Every Get home button uses the new `.ghbtn` style.

@@ -1132,13 +1132,13 @@ const CHECKIN_M = 150; // how close you must be to the venue's map position, in 
 const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = Math.sin((la2-la1)*r/2)**2 + Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
 const TESTNOTE = `<p class="card" role="note" style="border:2px dashed var(--accent);flex-direction:row;gap:8px"><span aria-hidden="true">🧪</span><span><b>Test profile.</b> This isn’t a real business. The Cyprus Nights team uses it to try out the app, so its shows, deals and reviews are test data. Its owner gets every notification and confirmation step, even for things they did themselves.</span></p>`;
 function barView(k){
+  if(inDash("bar", k)) return dashView("venue", k);
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   return `<button class="back" data-back>← Back</button>${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
-  ${bizCard("venue", k)}
   ${ciCard(k)}
-  ${ownerCard(k)}
+  ${manageCard("venue", k) || ownerCard(k)}
   ${dealsCard(k)}
   ${getThereCard(k)}
   ${bioCard(b)}
@@ -1150,12 +1150,12 @@ function barView(k){
   <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>${reportHtml("venue", k, b.name)}${disputeHtml("venue", k)}`;
 }
 function actView(id){
+  if(inDash("act", id)) return dashView("act", id);
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
   return `<button class="back" data-back>← Back</button>${a.test ? TESTNOTE : ""}${bannerTop(a.banner, a.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${profileActions("act", id, a.name)}${tagsRow("act", id)}
-  ${bizCard("act", id)}
-  ${actOwnerCard(id)}
+  ${manageCard("act", id) || actOwnerCard(id)}
   ${actBio(a)}
   ${linksCard(a.links)}
   ${b ? `<div class="card"><h3>Plays at</h3><button class="card${bgCls(b.banner)}" data-bar="${a.bar}" style="${bgCss(b.banner).slice(1)}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>` : ""}
@@ -1179,6 +1179,7 @@ function taxiRecCard(k){
 }
 function taxiView(k){
   const x = taxis[k]; if(!x) return `<button class="back" data-back>← Back</button><div class="card"><p>This taxi profile isn’t available.</p></div>`;
+  if(inDash("taxi", k)) return dashView("taxi", k);
   const st = openState(k, nowIso(), nowMin());
   const near = BAR_KEYS.filter(b=>BPOS[b]).map(b=>[b, distM(BPOS[k][1],BPOS[k][0],BPOS[b][1],BPOS[b][0])]).filter(z=>z[1]<=800).sort((a,b)=>a[1]-b[1]).slice(0,6);
   return `<button class="back" data-back>← Back</button>${bannerTop(x.banner, x.name)}
@@ -1186,7 +1187,7 @@ function taxiView(k){
   <div class="chips" style="margin:10px 0">${shareBtn("taxi", k)}</div>
   ${x.tel ? `<div class="card"><h3>Get a taxi</h3><a class="cta" href="tel:${x.tel}" data-tap="call">Call ${x.phone}</a><p class="muted">Phone number from the firm’s own website. Agree the fare before you set off.</p></div>` : ""}
   ${taxiRecCard(k)}
-  ${taxiOwnerCard(k)}
+  ${manageCard("taxi", k) || taxiOwnerCard(k)}
   ${x.bio ? `<div class="card"><h3>About</h3><p>${x.bio.replace(/\n/g,"<br>")}</p></div>` : ""}
   <div class="card"><h3>Opening hours</h3>${x.hours ? x.hours.map(l=>`<p>${l}</p>`).join("") : `<p class="muted">Not published. Phone to check they’re working.</p>`}${x.hoursNote ? `<p class="muted">${x.hoursNote}</p>` : ""}</div>
   ${linksCard(x.links)}
@@ -1436,18 +1437,15 @@ app.addEventListener("click", async e=>{
 });
 function acctView(){
   const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
-  const bs = Object.keys(a.owner).filter(k=>a.owner[k]==="verified"), as = Object.keys(a.aown).filter(k=>a.aown[k]==="verified");
   const pend = Object.keys(a.owner).filter(k=>a.owner[k]==="pending").length + Object.keys(a.aown).filter(k=>a.aown[k]==="pending").length;
   return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${esc(a.name)}</h1><p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider}${a.sub ? " · "+esc(a.sub) : ""}</p></div></div>
-  ${vnotesHtml()}${ntHtml("acct:"+a.id)}<div class="card"><h3>Businesses you own</h3>${bs.length ? bs.map(k=>`<button class="card" data-bar="${k}"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}</span></button>`).join("") : `<p class="muted">None yet. Open a bar and choose “Claim this business”.</p>`}</div>
-  <div class="card"><h3>Act profiles you run</h3>${as.length ? as.map(id=>`<button class="card" data-act="${id}"><b>${acts.find(x=>x.id===id).name}</b></button>`).join("") : `<p class="muted">None yet. Open an act and choose “Claim this act profile”.</p>`}</div>
-  ${plansCard()}
+  ${vnotesHtml()}${ntHtml("acct:"+a.id)}  ${plansCard()}
   ${joinedCard()}
   ${myCalCard()}
   ${favsCard()}
   ${followingCard()}
   ${pushCard()}
-  ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification.</p>` : ""}
+  ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Business at the top of the page.</p>` : ""}
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }
 async function googleSignIn(btn){
@@ -2308,7 +2306,7 @@ function tonightView(){
     open = foldCard("tn:open", `Bars open now (${ks.length})`, false, ks.length ? `<p class="muted">Nearest first. Only bars that publish their hours are included.</p>` + ks.slice(0, 30).map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area} · ${kmTxt(k)} away</span></span></button>`).join("") : `<p class="muted">No bars ${where} with published hours are open right now.</p>`);
   }
   const fnote = s.tf.size && unfiltered>list.length ? `<p class="muted">${unfiltered - list.length} more ${unfiltered - list.length===1 ? "show doesn’t" : "shows don’t"} match your filters.</p>` : "";
-  return head() + distChips() + seg + favChip + tfHtml("tn") + shows + fnote + tnDealsHtml(d) + open + `<div class="card"><h3>Getting home</h3><p class="muted">Plan your way home before you go out. Never drink and drive.</p><button data-gh="open">🏠 Get home safe</button></div>`;
+  return head() + distChips() + seg + favChip + tfHtml("tn") + shows + fnote + tnDealsHtml(d) + open + `<div class="card"><h3>Getting home</h3><p class="muted">Plan your way home before you go out. Never drink and drive.</p><button class="ghbtn" data-gh="open" style="align-self:flex-start">${GH_ICON}<span>Get home safe</span></button></div>`;
 }
 app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "tndate" in t.dataset && t.value){ s.tn.date = t.value>nightOf() ? t.value : null; render(true); } });
 app.addEventListener("click", e=>{
@@ -3012,7 +3010,27 @@ s.ui = {upd:null, se:null, cp:null, rr:null, shimg:null};
 // Businesses this account runs (verified claims only; admins see their usual tools on other profiles)
 const myBiz = () => !s.acct ? [] : [
   ...Object.keys(s.owner || {}).filter(k=>s.owner[k]==="verified" && bars[k]).map(k=>({kind:"venue", id:k, name:bars[k].name})),
-  ...Object.keys(s.aown || {}).filter(id=>s.aown[id]==="verified" && acts.some(a=>a.id===id)).map(id=>({kind:"act", id, name:acts.find(a=>a.id===id).name}))];
+  ...Object.keys(s.aown || {}).filter(id=>s.aown[id]==="verified" && acts.some(a=>a.id===id)).map(id=>({kind:"act", id, name:acts.find(a=>a.id===id).name})),
+  ...Object.keys(s.town || {}).filter(k=>s.town[k]==="verified" && taxis[k]).map(k=>({kind:"taxi", id:k, name:taxis[k].name}))];
+const VIEW_OF = {venue:"bar", act:"act", taxi:"taxi"};
+const ownsIt = (kind, id) => (kind==="venue" ? s.owner : kind==="act" ? s.aown : s.town)[id]==="verified";
+const canManage = (kind, id) => !!s.acct && (ownsIt(kind, id) || isAdm());
+const inDash = (view, id) => s.manage===view + ":" + id && canManage(view==="bar" ? "venue" : view, id);
+// On a public page, owners (and admins) get one button to their dashboard instead of the tools
+function manageCard(kind, id){
+  if(!canManage(kind, id)) return "";
+  const own = ownsIt(kind, id), other = !own && claimedByOther(kind==="venue" ? "b" : kind==="act" ? "a" : "t", id);
+  return (other ? verifiedBadge("This profile is claimed and verified by its owner") : "") + `<div class="card" style="border:2px solid var(--accent);flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap"><span style="flex:1;min-width:180px">${own ? `<b>You run this page.</b> Your shows, ${kind==="venue" ? "deals, " : ""}requests, stats and profile settings are in your dashboard.` : `<b>Admin.</b> Edit this profile${kind==="taxi" ? "" : " and its shows"} in the admin tools.`}</span><button class="cta" data-biz="manage" data-kind="${kind}" data-v="${esc(id)}">${own ? "💼 Open your dashboard" : "🛠 Admin tools"}</button></div>`;
+}
+function dashView(kind, id){
+  const name = kind==="venue" ? bars[id].name : kind==="act" ? acts.find(a=>a.id===id).name : taxis[id].name;
+  const test = kind==="venue" ? bars[id].test : kind==="act" ? acts.find(a=>a.id===id).test : false, own = ownsIt(kind, id);
+  const key = (kind==="venue" ? "b:" : kind==="act" ? "a:" : "t:") + id; otState(key).open = true;
+  const tools = kind==="venue" ? ownerCard(id) : kind==="act" ? actOwnerCard(id) : taxiOwnerCard(id);
+  return `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
+    <div class="chips" style="margin:8px 0 4px"><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
+    ${own ? bizCard(kind, id) : ""}${tools}`;
+}
 const bizBtn = () => myBiz().length ? `<button data-biz="go" aria-label="My business: your dashboard" style="white-space:nowrap;padding:0 12px"><span aria-hidden="true">💼</span><span class="bizlbl"> Business</span></button>` : "";
 const bizMatch = (kind, id) => kind==="venue" ? e=>e.bar===id : e=>actsOf(e).includes(id);
 const bizWeek = (kind, id) => events.filter(e=>e.date>=TODAY && e.date<=addDays(TODAY, 6) && bizMatch(kind, id)(e)).sort((x,y)=>x.date<y.date ? -1 : x.date>y.date ? 1 : 0);
@@ -3026,7 +3044,7 @@ function insReady(kind, id){
 }
 const trendTxt = (now, prev, unit) => !now && !prev ? "" : now>prev ? `↑ ${now-prev} more than the week before` : now<prev ? `↓ ${prev-now} fewer than the week before` : "same as the week before";
 function bizCard(kind, id){
-  if(!(kind==="venue" ? s.owner[id]==="verified" : s.aown[id]==="verified")) return "";
+  if(kind==="taxi" || !ownsIt(kind, id)) return "";
   const week = bizWeek(kind, id), reqs = bizReqs(kind, id), rv = unreplied(kind, id), d = insReady(kind, id);
   const goingOf = e => { const x = d && (d.shows || []).find(z=>z.id===e.id); return x ? x.going : null; };
   const todo = [];
@@ -3044,7 +3062,7 @@ function bizCard(kind, id){
     return `<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${e.date===TODAY ? "Tonight" : fmt(e.date)}</b> · ${e.time}<br>${showLink(e)}${kind==="act" ? `<br><span class="muted">${bars[e.bar].name}</span>` : ""}<br><span class="muted">${g==null ? "" : nTxt(g, "person", "people") + " going"}${e.upd ? `${g==null ? "" : " · "}Update posted: “${e.upd}”` : ""}</span></span>
     ${u && u.ev===e.id ? updForm(e) : canUpd ? `<span class="chips"><button data-biz="upd" data-v="${e.id}">📣 Post an update</button></span>` : ""}</div>`; }).join("") : `<p class="muted">Nothing on in the next 7 days.</p>`;
   const quick = `<div class="chips"><button class="cta" data-biz="add">＋ Add a show</button>${kind==="venue" ? `<button data-biz="deals">Post a deal</button>` : ""}<button data-biz="share">Share this week</button><button data-biz="tools">All tools</button></div>`;
-  return `<div class="card" id="bizdash" style="border:2px solid var(--accent)"><h2 style="font-size:20px;margin:0">Your dashboard</h2><p class="muted">Only you can see this. Visitors see the page below it.</p>${quick}
+  return `<div class="card" id="bizdash" style="border:2px solid var(--accent)">${quick}
     <h3 style="margin-top:6px">Needs your attention</h3>${todoHtml}
     <h3 style="margin-top:6px">This week</h3>${stats}
     <h3 style="margin-top:6px">Coming up in the next 7 days</h3><p class="muted">“Post an update” tells everyone going, or with the show in their calendar, about a change such as a later start. It’s for tonight’s and tomorrow’s shows.</p>${weekHtml}
@@ -3074,18 +3092,17 @@ const updSection = e => `<h3 style="font-size:16px">Post an update</h3>${s.ui.up
 function bizPicker(){
   const list = myBiz();
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">My business</h1><p class="muted">Choose which dashboard to open.</p>` +
-    list.map(b=>`<button class="card" data-biz="pick" data-kind="${b.kind}" data-v="${esc(b.id)}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(b.name)}<span><b>${b.name}</b><br><span class="muted">${b.kind==="venue" ? "Bar" : "Act"}${bizReqs(b.kind, b.id).length ? " · " + nTxt(bizReqs(b.kind, b.id).length, "request", "requests") + " waiting" : ""}</span></span></button>`).join("");
+    list.map(b=>`<button class="card" data-biz="pick" data-kind="${b.kind}" data-v="${esc(b.id)}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(b.name)}<span><b>${b.name}</b><br><span class="muted">${b.kind==="venue" ? "Bar" : b.kind==="act" ? "Act" : "Taxi"}${bizReqs(b.kind, b.id).length ? " · " + nTxt(bizReqs(b.kind, b.id).length, "request", "requests") + " waiting" : ""}</span></span></button>`).join("");
 }
 function openBiz(kind, id){
-  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = kind==="venue" ? "bar" : "act"; s.id = id;
-  if(kind==="venue") s.ptab = "schedule"; else s.atab = "schedule";
-  render(false); const el = document.getElementById("bizdash"); if(el) el.scrollIntoView({block:"start"});
+  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = VIEW_OF[kind]; s.id = id; s.manage = s.view + ":" + id;
+  render(false);
 }
-const bizKindHere = () => s.view==="bar" ? "venue" : s.view==="act" ? "act" : null;
+const bizKindHere = () => s.view==="bar" ? "venue" : s.view==="act" ? "act" : s.view==="taxi" ? "taxi" : null;
 function openTool(tab){
   const kind = bizKindHere(); if(!kind) return;
-  const key = (kind==="venue" ? "b:" : "a:") + s.id; Object.assign(otState(key), {open:true, tab}); if(tab!=="edit") s.ed = null;
-  render(true); const el = document.getElementById(kind==="venue" ? "ownercard" : "actowner"); if(el) el.scrollIntoView({block:"start"});
+  const key = (kind==="venue" ? "b:" : kind==="act" ? "a:" : "t:") + s.id; Object.assign(otState(key), {open:true, tab}); if(tab!=="edit") s.ed = null;
+  render(true); const el = document.getElementById(kind==="venue" ? "ownercard" : kind==="act" ? "actowner" : "taxiowner"); if(el) el.scrollIntoView({block:"start"});
 }
 app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "updt" in t.dataset && s.ui.upd) s.ui.upd.text = t.value; });
 app.addEventListener("click", async e=>{
@@ -3094,9 +3111,12 @@ app.addEventListener("click", async e=>{
   if(v==="go"){ const l = myBiz(); if(l.length===1) openBiz(l[0].kind, l[0].id); else { s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "biz"; render(false); } return; }
   if(v==="pick"){ s.stack.pop(); s.view = null; openBiz(b.dataset.kind, b.dataset.v); return; }
   if(v==="upd" || v==="updx" || v==="updsend") return bizUpd(b, v);
+  if(v==="manage"){ s.manage = VIEW_OF[b.dataset.kind] + ":" + b.dataset.v; render(false); return; }
+  if(v==="public"){ s.manage = null; render(false); return; }
+  if(v==="switch"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "biz"; render(false); return; }
   const kind = bizKindHere(); if(!kind) return;
   if(["req","add","stats","deals","tools","shows"].includes(v)){ openTool(v==="tools" ? "shows" : v); return; }
-  if(v==="reviews"){ if(kind==="venue") s.ptab = "reviews"; else s.atab = "reviews"; render(true); const el = document.querySelector(kind==="venue" ? '[data-ptab="reviews"]' : '[data-atab="reviews"]'); if(el) el.scrollIntoView({block:"start"}); return; }
+  if(v==="reviews"){ s.manage = null; if(kind==="venue") s.ptab = "reviews"; else s.atab = "reviews"; render(true); const el = document.querySelector(kind==="venue" ? '[data-ptab="reviews"]' : '[data-atab="reviews"]'); if(el) el.scrollIntoView({block:"start"}); return; }
   if(v==="share"){ s.ui.shimg = {key:kind + ":" + s.id, kind, id:s.id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); return; }
 });
 /* ===== "This week at…" pictures for Instagram stories and posts ===== */

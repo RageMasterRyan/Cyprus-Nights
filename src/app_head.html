@@ -207,8 +207,8 @@ function render(keep){
 }
 app.addEventListener("click", e=>{
   const t = e.target.closest("button,a,[data-bar]"); if(!t || t.tagName==="A") return;
-  if(t.dataset.go){ s.tab=t.dataset.go; s.view=null; s.stack=[]; }
-  else if("back" in t.dataset){ const p=s.stack.pop(); if(p){ s.tab=p.tab; s.view=p.view; s.id=p.id; } else { s.view=null; } }
+  if(t.dataset.go){ s.tab=t.dataset.go; s.view=null; s.stack=[]; s.manage=null; }
+  else if("back" in t.dataset){ if(s.manage===s.view+":"+s.id) s.manage=null; const p=s.stack.pop(); if(p){ s.tab=p.tab; s.view=p.view; s.id=p.id; } else { s.view=null; } }
   else if(t.dataset.bar){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="bar"; s.id=t.dataset.bar; s.checked=false; s.ptab="schedule"; }
   else if(t.dataset.act){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="act"; s.id=t.dataset.act; s.atab="schedule"; }
   else if(t.dataset.taxi){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="taxi"; s.id=t.dataset.taxi; }
