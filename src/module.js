@@ -193,14 +193,14 @@ const nearTaxiCard = k => { const n = nearTaxi(k); if(!n) return ""; return `<di
 function openTaxi(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "taxi"; s.id = k; render(false); }
 // Who posted a show, shown after its time
 const SRC_LABEL = {admin:"posted by Cyprus Nights", owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
-const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,series_id,descr,pic_url";
+const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,series_id,descr,pic_url,update_msg,update_at";
 function setEvents(rows){
   events.length = 0;
   rows.forEach(e=>{
     if(!bars[e.venue_id]) return;
     const ids = (e.act_ids || []).filter(id=>acts.some(a=>a.id===id)), lab = SRC_LABEL[e.source];
     events.push({id:e.id, _k:e.id, oid:e.series_id || undefined, date:e.event_date, bar:e.venue_id, act: ids.length>1 ? ids : ids[0], title:esc(e.title), traw:e.time_text || "",
-      time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : ""});
+      time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : "", upd:esc(e.update_msg || ""), updAt:e.update_at || ""});
   });
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, TODAY);
   MAXI = Math.max(0, idxOf(last));
@@ -611,7 +611,7 @@ function refreshWin(){
 }
 const fmtR = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
 const ASP = [["atmosphere","Atmosphere"],["service","Service"],["drinks","Drinks selection"],["price","Price and value"],["clean","Cleanliness"],["music","Music and sound"]];
-const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${esc(r.user)}${r.mine ? ` <span class="tag">just added</span>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)}, ${pad(r.h)}:${pad(r.m)}–${endOf(r)} · ${r.mine ? "your check-in" : "verified visit"}</span></span></div>`;
+const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${esc(r.user)}${r.mine ? ` <span class="tag">just added</span>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)}, ${pad(r.h)}:${pad(r.m)}–${endOf(r)} · ${r.mine ? "your check-in" : "verified visit"}</span>${replyHtml(r)}</span></div>`;
 const newest = (x,y) => x.date<y.date ? 1 : x.date>y.date ? -1 : (y.ts||0)-(x.ts||0);
 function profileRevs(k){
   const all = vRev(k).slice().sort(newest), shown = all.filter(inWin);
@@ -659,7 +659,7 @@ function whenFields(f, p){
 const titleField = (id, at, val, ph, hint) => `<label class="fl" for="${id}">Event title <span class="tag">shown to the public</span></label><input type="text" id="${id}" data-${at}="title" value="${esc(val)}" placeholder="${esc(ph)}" maxlength="80"><p class="muted">${hint}</p><p class="muted" id="ev-prev" aria-live="polite"></p>`;
 
 // Every tool below saves through a database function that checks who you are and applies the rules.
-const TOOLERR = {sign_in_required:"Please sign in again.", not_owner:"Only the verified owner can do this.", not_allowed:"You can’t change this show.", bad_title:"Please enter the event title.", bad_time:"Please choose a start time.", bad_day:"Please choose a day.", bad_date:"Please pick a date from today onwards.", bad_name:"Please enter a name.", too_long:"Some of the text is too long.", bad_link:"The booking link must start with https://", bad_picture:"That picture couldn’t be saved.", bad_hours:"Please check the opening hours.", already_answered:"This request has already been answered.", too_late:"This date has already passed.", unknown_act:"That act isn’t in our database.", unknown_venue:"That bar isn’t in our database.", bad_venue:"Please enter the bar’s name.", bad_body:"Please write a comment first.", bad_kind:"Please choose every week or one date."};
+const TOOLERR = {sign_in_required:"Please sign in again.", not_owner:"Only the verified owner can do this.", not_allowed:"You can’t change this show.", bad_title:"Please enter the event title.", bad_time:"Please choose a start time.", bad_day:"Please choose a day.", bad_date:"Please pick a date from today onwards.", bad_name:"Please enter a name.", too_long:"Some of the text is too long.", bad_link:"The booking link must start with https://", bad_picture:"That picture couldn’t be saved.", bad_hours:"Please check the opening hours.", already_answered:"This request has already been answered.", too_late:"This date has already passed.", unknown_act:"That act isn’t in our database.", unknown_venue:"That bar isn’t in our database.", bad_venue:"Please enter the bar’s name.", bad_body:"Please write a comment first.", bad_kind:"Please choose every week or one date.", too_soon:"You sent an update a few minutes ago. Please wait 10 minutes before sending another.", bad_message:"Please write an update of 3 to 140 characters.", show_over:"This show has already happened.", unknown_show:"This show is no longer scheduled.", unknown_review:"This review has been removed.", bad_request:"Please check the dates and try again."};
 const toolErr = err => TOOLERR[((err && err.message) || "").trim()] || "Something went wrong and nothing was saved. Please check your connection and try again.";
 const rpc = (name, args) => sb ? sb.rpc(name, args) : Promise.resolve({error:{message:"offline"}});
 const whenArgs = f => ({p_recurrence:f.kind, p_weekday:f.kind==="weekly" ? +f.day : null, p_date:f.kind==="once" ? f.date : null});
@@ -856,8 +856,9 @@ function ownerCard(k){
   else if(o.tab==="add") body = `<p class="muted">${adm ? "" : "Shows you add are marked as posted by the owner. "}A weekly slot replaces automatic listings for that day.</p>${whenFields(f,"own")}${titleField("of-title","of",f.title,"e.g. Quiz night","This becomes the published event title, exactly as you type it. Keep it short and clear.")}
   <label class="fl" for="of-sel">Performer (optional)</label><select id="of-sel" data-of="perfSel">${actOpts(f.perfSel)}</select>
   ${f.perfSel==="__new" ? `<label class="fl" for="of-perf">New act’s name</label><input type="text" id="of-perf" data-of="perf" value="${esc(f.perf)}" placeholder="Name of the act" maxlength="60">` : ""}
+  ${addPicHtml("of", f)}
   ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-own="add" style="margin-top:12px" ${s.tbusy ? "disabled" : ""}>${s.tbusy ? "Saving…" : "Publish to the schedule"}</button>`;
-  else if(o.tab==="shows"){ const list = series(e=>e.bar===k); body = `<p class="muted">Every upcoming show at your bar, whatever its source. Cancelling overrides other sources.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}${sr.acts.length ? `<br><span class="muted">With ${esc(actNames(sr.acts))}</span>` : ""}</span>${cxHtml(sr, sr.acts.length ? esc(actNames(sr.acts))+" will be notified." : "")}</div>`).join("") : `<p class="muted">No upcoming shows.</p>`); }
+  else if(o.tab==="shows"){ const list = series(e=>e.bar===k); body = `<p class="muted">Every upcoming show at your bar, whatever its source. Cancelling overrides other sources.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}${sr.acts.length ? `<br><span class="muted">With ${esc(actNames(sr.acts))}</span>` : ""}</span>${showTools(sr)}${cxHtml(sr, sr.acts.length ? esc(actNames(sr.acts))+" will be notified." : "")}</div>`).join("") : `<p class="muted">No upcoming shows.</p>`); }
   else if(o.tab==="deals") body = dealsTab(k);
   else if(o.tab==="stats") body = insightsHtml("venue", k);
   else if(o.tab==="tags") body = tagsTab("venue", k);
@@ -885,8 +886,9 @@ function actOwnerCard(id){
   <label class="fl" for="af-bar">Bar in ${f.dist}</label><select id="af-bar" data-af="bar">${barOpts(f.bar, f.dist)}</select>
   ${f.bar==="__new" ? `<label class="fl" for="af-nb">New bar’s name</label><input type="text" id="af-nb" data-af="newbar" value="${esc(f.newbar)}" placeholder="Name of the bar" maxlength="60"><p class="muted">If the bar isn’t listed, the owner can’t confirm yet. We’ll keep your request. You can also add the bar to the map with “Add business”.</p>` : ""}
   ${whenFields(f,"aown")}${titleField("af-title","af",f.title,a.act,"This becomes the published event title. Leave it blank to use your profile line shown here.")}
+  ${addPicHtml("af", f)}
   ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-aown="add" style="margin-top:12px" ${s.tbusy ? "disabled" : ""}>${s.tbusy ? "Sending…" : "Send to the bar"}</button>`;
-  else if(o.tab==="shows"){ const list = series(e=>actsOf(e).includes(id)); body = `<p class="muted">Public shows you’re booked on. Cancelling removes it for you and the bar, and tells the bar.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}<br><span class="muted">${bars[sr.bar].name}</span></span>${cxHtml(sr, bars[sr.bar].name+" will be notified.")}</div>`).join("") : `<p class="muted">No public shows yet.</p>`); }
+  else if(o.tab==="shows"){ const list = series(e=>actsOf(e).includes(id)); body = `<p class="muted">Public shows you’re booked on. Cancelling removes it for you and the bar, and tells the bar.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}<br><span class="muted">${bars[sr.bar].name}</span></span>${showTools(sr)}${cxHtml(sr, bars[sr.bar].name+" will be notified.")}</div>`).join("") : `<p class="muted">No public shows yet.</p>`); }
   else if(o.tab==="stats") body = insightsHtml("act", id);
   else if(o.tab==="tags") body = tagsTab("act", id);
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"act",id); body = editForm(key,"act"); }
@@ -942,13 +944,15 @@ app.addEventListener("click", async e=>{
       const {data, error} = await rpc("owner_post_show", Object.assign({p_venue:k, p_act:actId || null, p_title:sel==="__new" ? title+" with "+perf : title, p_time:time}, whenArgs(f)));
       s.tbusy = false;
       if(error){ f.err = toolErr(error); render(true); return; }
-      Object.assign(f, {start:"", end:"", title:"", perf:"", perfSel:"", err:""});
+      const xd = (f.descr || "").trim(), xp = f.pic || "";
+      Object.assign(f, {start:"", end:"", title:"", perf:"", perfSel:"", err:"", descr:"", pic:""});
+      const extra = data.status==="sent" ? (xd || xp ? " You can add the picture and description on the show page once it’s confirmed." : "") : await attachDetails(data.ids, xd, xp);
       if(data.status==="sent"){
         await loadReqs();
-        toolNote("Sent to the act", `${acts.find(x=>x.id===actId).name} has claimed their profile, so they need to confirm this show. It stays private until they do. We’ve sent them a notification.`);
+        toolNote("Sent to the act", `${acts.find(x=>x.id===actId).name} has claimed their profile, so they need to confirm this show. It stays private until they do. We’ve sent them a notification.${extra}`);
       } else {
         await reloadEvents();
-        toolNote("Schedule updated", `Added ${plural(data.added, "show")} to ${bars[k].name}.${actId ? " This act hasn’t claimed their profile, so no confirmation was needed." : ""}${data.removed ? " Replaced "+plural(data.removed, "automatic listing")+" for that day." : ""} Check the calendar and the heat map.`);
+        toolNote("Schedule updated", `Added ${plural(data.added, "show")} to ${bars[k].name}.${actId ? " This act hasn’t claimed their profile, so no confirmation was needed." : ""}${data.removed ? " Replaced "+plural(data.removed, "automatic listing")+" for that day." : ""}${extra} Check the calendar and the heat map.`);
       }
     }
     render(true); return;
@@ -970,10 +974,12 @@ app.addEventListener("click", async e=>{
       const {data, error} = await rpc("act_post_show", Object.assign({p_act:id, p_venue:listed ? bar : null, p_venue_name:listed ? null : nb + " (" + f.dist + ")", p_title:f.title.trim() || unesc(a.act) || unesc(a.name), p_time:time}, whenArgs(f)));
       s.tbusy = false;
       if(error){ f.err = toolErr(error); render(true); return; }
-      Object.assign(f, {start:"", end:"", title:"", newbar:"", err:""});
+      const xd = (f.descr || "").trim(), xp = f.pic || "";
+      Object.assign(f, {start:"", end:"", title:"", newbar:"", err:"", descr:"", pic:""});
+      const extra = data.status==="published" ? await attachDetails(data.ids, xd, xp) : xd || xp ? " You can add the picture and description on the show page once it’s confirmed." : "";
       await Promise.all([loadReqs(), data.status==="published" ? reloadEvents() : null]);
-      if(data.status==="published") toolNote("Show added", `${bars[bar].name} hasn’t been claimed by an owner, so no confirmation was needed. ${plural(data.added, "show")} ${data.added===1 ? "is" : "are"} now on the public schedule.`);
-      else if(data.status==="sent") toolNote("Sent", `Your show was sent to the owner of ${bars[bar].name}. It stays private until they confirm it. We’ve sent them a notification.`);
+      if(data.status==="published") toolNote("Show added", `${bars[bar].name} hasn’t been claimed by an owner, so no confirmation was needed. ${plural(data.added, "show")} ${data.added===1 ? "is" : "are"} now on the public schedule.${extra}`);
+      else if(data.status==="sent") toolNote("Sent", `Your show was sent to the owner of ${bars[bar].name}. It stays private until they confirm it. We’ve sent them a notification.${extra}`);
       else toolNote("Saved", "That bar isn’t listed yet, so no owner can confirm it. We’ve kept your request.");
     }
     render(true);
@@ -1118,6 +1124,7 @@ function barView(k){
   return `<button class="back" data-back>← Back</button>${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
+  ${bizCard("venue", k)}
   ${ciCard(k)}
   ${ownerCard(k)}
   ${dealsCard(k)}
@@ -1134,6 +1141,7 @@ function actView(id){
   return `<button class="back" data-back>← Back</button>${a.test ? TESTNOTE : ""}${bannerTop(a.banner, a.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> <span class="muted">${g ? "from "+g.n+" reviews" : "no reviews yet"}</span></p></div></div>
   ${profileActions("act", id, a.name)}${tagsRow("act", id)}
+  ${bizCard("act", id)}
   ${actOwnerCard(id)}
   ${actBio(a)}
   ${linksCard(a.links)}
@@ -1250,13 +1258,13 @@ function showView(key){
   if(!can.some(c=>c.v===sd.as)) sd.as = can[0] ? can[0].v : "";
   const banner = evPic(e) ? `<div class="banner" style="background:url(${evPic(e)}) center/cover" role="img" aria-label="Picture for ${esc(unesc(e.title))}"></div>` : `<div class="banner" style="background:hsl(${hashOf(e.title)%360} 35% 22%)"><span class="muted">No picture yet</span></div>`;
   const notes = !cms ? `<p class="muted">Loading comments…</p>` : cms.length ? cms.map(n=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:4px"><span><b>${esc(n.author_name)}</b> <span class="tag">${n.as_kind==="venue" ? "Venue owner" : "Performer"}</span> <span class="muted">${cmWhen(n.created_at)}</span></span><span>${esc(n.body).replace(/\n/g,"<br>")}</span>${s.acct && n.user_id===s.acct.id ? `<button data-shw="del" data-v="${n.id}">Delete my comment</button>` : ""}</div>`).join("") : `<p class="muted">No comments yet.</p>`;
-  const manage = can.length || isAdm() ? `<div class="card"><h3>Manage this show</h3>${!can.length ? ADMNOTE : ""}
+  const manage = can.length || isAdm() ? `<div class="card"><h3>Manage this show</h3>${!can.length ? ADMNOTE : ""}${e.date>=TODAY ? updSection(e) : ""}
     <label class="fl">Picture</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="file" accept="image/*" data-shpic aria-label="Choose a picture for this show">${e.pic ? `<button data-shw="rmpic">Remove picture</button>` : ""}</div><p class="muted">The picture is saved straight away and shown publicly for this date. Without one, the performer’s banner or profile picture is used, or else the bar’s.</p>
     <label class="fl" for="sh-desc">About this show</label><textarea id="sh-desc" data-shd="desc" rows="4" maxlength="600" placeholder="What can people expect?">${esc(sd.desc)}</textarea><button class="cta" data-shw="savedesc" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Save</button>
     ${can.length ? `<label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
     <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Post comment</button>` : sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}</div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
   return `${back}${banner}<p class="tag" style="margin-top:12px">${st}</p><h1 style="font-size:26px">${e.title}</h1>
-  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${planShowBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
+  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.upd ? `<p role="note" style="margin-top:10px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px"><span aria-hidden="true">📣</span> <b>Update:</b> ${e.upd}${e.updAt ? ` <span class="muted">(${cmWhen(e.updAt)})</span>` : ""}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${planShowBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
   <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}${e.id ? reportHtml("show", e.id, e.title) : ""}`;
 }
 // Saves the show's description and picture; reloads the schedule so every list shows the change
@@ -1318,7 +1326,7 @@ async function loadReviews(){
   if(error){ console.error("reviews failed", error); return; }
   reviews.length = 0;
   data.forEach(x=>{ if(x.venue_id && !bars[x.venue_id]) return; if(x.kind==="act" && !acts.some(a=>a.id===x.target_id)) return; reviews.push(revFromRow(x)); });
-  _ri.n = -1; await markMine(); render(true);
+  _ri.n = -1; await Promise.all([markMine(), loadReplies()]); render(true);
 }
 // Marks which reviews are yours, so the app can stop you reviewing or claiming a profile you have reviewed. Only you can see this.
 async function markMine(){
@@ -1372,7 +1380,7 @@ const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
 function setAcct(a){ s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
-const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">${ghBtn()}${s.acct ? `<button data-acct="acct" aria-label="Your account">${thumbSpan(s.acct.name,28)} ${esc(s.acct.name.split(" ")[0])}</button>` : `<button data-acct="open">Sign in</button>`}</div>`;
+const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">${ghBtn()}<span style="display:flex;gap:8px;align-items:center;justify-content:flex-end">${bizBtn()}${s.acct ? `<button data-acct="acct" aria-label="Your account" style="white-space:nowrap${myBiz().length ? ";padding:0 8px" : ""}">${thumbSpan(s.acct.name,28)}${myBiz().length ? "" : " " + esc(s.acct.name.split(" ")[0])}</button>` : `<button data-acct="open">Sign in</button>`}</span></div>`;
 function loginView(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Google shares your name and email address with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p><button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button><p class="muted">Facebook and X sign-in are coming later.</p>`;
 }
@@ -1580,7 +1588,7 @@ app.addEventListener("click", e=>{
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button></p></footer>`;
 function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml();
+  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -1796,15 +1804,15 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
   for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
   // A claim removed after a dispute: re-read the profile so it shows as unclaimed
   for(const n of s.vnotes) if(n.kind==="claim_removed" || n.kind==="dispute_upheld"){ if(n.venue_id && bars[n.venue_id]) await refreshVenue(n.venue_id); if(n.act_id && acts.some(a=>a.id===n.act_id)) await refreshAct(n.act_id); }
-  if(s.vnotes.some(n=>(n.kind==="new_show" || n.kind==="show_reminder") && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
+  if(s.vnotes.some(n=>(n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update") && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
@@ -2581,7 +2589,8 @@ function insightsHtml(kind, id){
   const trend = d.views_prev || d.views_7 ? (diff>0 ? `↑ ${diff} more than the week before` : diff<0 ? `↓ ${-diff} fewer than the week before` : "Same as the week before") : "";
   const tile = (big, label, sub) => `<div class="itile"><b>${big}</b><span>${label}</span>${sub ? `<span class="muted">${sub}</span>` : ""}</div>`;
   let tiles = tile(d.views_7, "profile views, last 7 days", trend) + tile(d.views_30, "views, last 30 days", "");
-  if(kind!=="taxi") tiles += tile(d.followers, d.followers===1 ? "follower" : "followers", d.followers_7 ? `+${d.followers_7} this week` : "") + tile(d.favourites, "saved you as a favourite", "");
+  if(kind!=="taxi") tiles += tile(d.followers, d.followers===1 ? "follower" : "followers", d.followers_7 || d.followers_prev ? `+${d.followers_7 || 0} this week, +${d.followers_prev || 0} the week before` : "")
+    + tile(d.going_7 || 0, (d.going_7===1 ? "person" : "people") + " said they’re going, last 7 days", trendTxt(d.going_7 || 0, d.going_prev || 0)) + tile(d.favourites, "saved you as a favourite", "");
   if(kind==="venue") tiles += tile(d.plans, d.plans===1 ? "upcoming night plan includes you" : "upcoming night plans include you", "");
   if(kind==="taxi") tiles += tile(d.plans, d.plans===1 ? "upcoming night plan gets home with you" : "upcoming night plans get home with you", "") + tile(d.recommended, d.recommended===1 ? "bar recommends you" : "bars recommend you", "");
   const shows = kind==="taxi" ? "" : `<h3 style="margin-top:14px">Your next shows</h3>${d.shows && d.shows.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + d.shows.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : `<p class="muted">No shows in the next 30 days. Add one and people can mark themselves as going.</p>`}`;
@@ -2918,5 +2927,299 @@ function openMyPlan(id){
   if(x) openPlanner({...JSON.parse(JSON.stringify(x)), autoName:false, dirty:false}); else openShared(id, "");
 }
 
+/* ===== My business: a dashboard at the top of the owner's own bar or act page ===== */
+s.ui = {upd:null, se:null, cp:null, rr:null, shimg:null};
+// Businesses this account runs (verified claims only; admins see their usual tools on other profiles)
+const myBiz = () => !s.acct ? [] : [
+  ...Object.keys(s.owner || {}).filter(k=>s.owner[k]==="verified" && bars[k]).map(k=>({kind:"venue", id:k, name:bars[k].name})),
+  ...Object.keys(s.aown || {}).filter(id=>s.aown[id]==="verified" && acts.some(a=>a.id===id)).map(id=>({kind:"act", id, name:acts.find(a=>a.id===id).name}))];
+const bizBtn = () => myBiz().length ? `<button data-biz="go" aria-label="My business: your dashboard" style="white-space:nowrap;padding:0 12px"><span aria-hidden="true">💼</span><span class="bizlbl"> Business</span></button>` : "";
+const bizMatch = (kind, id) => kind==="venue" ? e=>e.bar===id : e=>actsOf(e).includes(id);
+const bizWeek = (kind, id) => events.filter(e=>e.date>=TODAY && e.date<=addDays(TODAY, 6) && bizMatch(kind, id)(e)).sort((x,y)=>x.date<y.date ? -1 : x.date>y.date ? 1 : 0);
+const bizReqs = (kind, id) => s.reqs.filter(r=>r.status==="pending" && (kind==="venue" ? r.bar===id && r.from!=="bar" : r.act===id && r.from==="bar"));
+const REPLIES = {};
+const unreplied = (kind, id) => (kind==="venue" ? vRev(id) : aRev(id)).filter(r=>r.id && !REPLIES[r.id] && r.date>=addDays(TODAY, -30));
+function insReady(kind, id){
+  const x = s.ins[kind + ":" + id];
+  if(!x || (x.state==="ready" && Date.now() - x.at > 120000)){ if(!x || x.state!=="loading") loadInsights(kind, id); return null; }
+  return x.state==="ready" ? x.d : null;
+}
+const trendTxt = (now, prev, unit) => !now && !prev ? "" : now>prev ? `↑ ${now-prev} more than the week before` : now<prev ? `↓ ${prev-now} fewer than the week before` : "same as the week before";
+function bizCard(kind, id){
+  if(!(kind==="venue" ? s.owner[id]==="verified" : s.aown[id]==="verified")) return "";
+  const week = bizWeek(kind, id), reqs = bizReqs(kind, id), rv = unreplied(kind, id), d = insReady(kind, id);
+  const goingOf = e => { const x = d && (d.shows || []).find(z=>z.id===e.id); return x ? x.going : null; };
+  const todo = [];
+  if(reqs.length) todo.push([`<b>${nTxt(reqs.length, "booking request", "booking requests")}</b> waiting for your answer.`, `<button class="cta" data-biz="req">See ${reqs.length===1 ? "it" : "them"}</button>`]);
+  if(kind==="venue"){
+    const empty = []; for(let i=0;i<7;i++){ const day = addDays(TODAY, i); if(!week.some(e=>e.date===day)) empty.push(day); }
+    if(empty.length) todo.push([`${empty.length===7 ? "No shows in the next 7 nights." : `No show on ${empty.length===1 ? "1 night" : empty.length + " nights"} this week: ${empty.map(x=>fmt(x).split(" ").slice(0,2).join(" ")).join(", ")}.`}`, `<button data-biz="add">Add a show</button>`]);
+  } else if(!week.length) todo.push(["No gigs in the next 7 days.", `<button data-biz="add">Add a show</button>`]);
+  if(rv.length) todo.push([`<b>${nTxt(rv.length, "review", "reviews")}</b> from the last 30 days without a reply.`, `<button data-biz="reviews">Reply</button>`]);
+  const todoHtml = todo.length ? todo.map(t=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1">${t[0]}</span>${t[1]}</div>`).join("") : `<p><span aria-hidden="true">✓</span> Nothing needs your attention right now.</p>`;
+  const stats = !d ? `<p class="muted" role="status">Loading your numbers…</p>` : `<p>${nTxt(d.views_7, "profile view", "profile views")} in the last 7 days${d.views_prev || d.views_7 ? ` <span class="muted">(${trendTxt(d.views_7, d.views_prev)})</span>` : ""}<br>
+    ${nTxt(d.followers, "follower", "followers")}${d.followers_7 ? ` <span class="muted">(+${d.followers_7} this week)</span>` : ""} · ${nTxt(d.going_7 || 0, "person", "people")} said they’re going this week</p><button class="lnk" data-biz="stats" style="align-self:flex-start">See all your stats</button>`;
+  const u = s.ui.upd;
+  const weekHtml = week.length ? week.map(e=>{ const g = goingOf(e), canUpd = e.date<=addDays(TODAY, 1);
+    return `<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${e.date===TODAY ? "Tonight" : fmt(e.date)}</b> · ${e.time}<br>${showLink(e)}${kind==="act" ? `<br><span class="muted">${bars[e.bar].name}</span>` : ""}<br><span class="muted">${g==null ? "" : nTxt(g, "person", "people") + " going"}${e.upd ? `${g==null ? "" : " · "}Update posted: “${e.upd}”` : ""}</span></span>
+    ${u && u.ev===e.id ? updForm(e) : canUpd ? `<span class="chips"><button data-biz="upd" data-v="${e.id}">📣 Post an update</button></span>` : ""}</div>`; }).join("") : `<p class="muted">Nothing on in the next 7 days.</p>`;
+  const quick = `<div class="chips"><button class="cta" data-biz="add">＋ Add a show</button>${kind==="venue" ? `<button data-biz="deals">Post a deal</button>` : ""}<button data-biz="share">Share this week</button><button data-biz="tools">All tools</button></div>`;
+  return `<div class="card" id="bizdash" style="border:2px solid var(--accent)"><h2 style="font-size:20px;margin:0">Your dashboard</h2><p class="muted">Only you can see this. Visitors see the page below it.</p>${quick}
+    <h3 style="margin-top:6px">Needs your attention</h3>${todoHtml}
+    <h3 style="margin-top:6px">This week</h3>${stats}
+    <h3 style="margin-top:6px">Coming up in the next 7 days</h3><p class="muted">“Post an update” tells everyone going, or with the show in their calendar, about a change such as a later start. It’s for tonight’s and tomorrow’s shows.</p>${weekHtml}
+    ${s.ui.shimg && s.ui.shimg.key===kind+":"+id ? shimgHtml() : ""}</div>`;
+}
+const updForm = e => `<div class="cxbox"><label class="fl" for="upd-text">Update for “${e.title}”</label><input type="text" id="upd-text" data-updt maxlength="140" value="${esc(s.ui.upd.text)}" placeholder="e.g. Starts at 10pm tonight, free entry till 11">
+  <p class="muted">Up to 140 characters. It shows on the show page and is sent as a notification.</p>${s.ui.upd.err ? `<p role="alert" style="color:var(--accent)">${s.ui.upd.err}</p>` : ""}
+  <span class="chips"><button class="cta" data-biz="updsend" data-v="${e.id}" ${s.ui.upd.busy ? "disabled" : ""}>${s.ui.upd.busy ? "Sending…" : "Send update"}</button><button data-biz="updx">Cancel</button></span></div>`;
+async function bizUpd(b, v){
+  if(v==="upd"){ s.ui.upd = {ev:b.dataset.v, text:"", err:"", busy:false}; render(true); const i = document.getElementById("upd-text"); if(i) i.focus(); return; }
+  if(v==="updx"){ s.ui.upd = null; render(true); return; }
+  if(v==="updsend" && s.ui.upd && !s.ui.upd.busy){
+    const u = s.ui.upd, txt = u.text.trim();
+    if(txt.length<3){ u.err = "Please write the update first."; render(true); return; }
+    u.busy = true; u.err = ""; render(true);
+    const {data, error} = await rpc("post_show_update", {p_event:u.ev, p_msg:txt});
+    u.busy = false;
+    if(error){ u.err = toolErr(error); render(true); return; }
+    s.ui.upd = null; await reloadEvents();
+    toolNote("Update sent", data ? `We’ve told ${nTxt(data, "person", "people")} who ${data===1 ? "is" : "are"} going or ${data===1 ? "has" : "have"} the show in their calendar. It’s also shown on the show page.` : "It’s shown on the show page. Nobody has said they’re going yet, so no notifications were sent.");
+    render(true);
+  }
+}
+// On the show page: post or remove a short update
+const updSection = e => `<h3 style="font-size:16px">Post an update</h3>${s.ui.upd && s.ui.upd.ev===e.id ? updForm(e) : `<p class="muted">For a change such as a later start or free entry. Everyone going, or with the show in their calendar, gets a notification.</p><span class="chips"><button data-biz="upd" data-v="${e.id}">📣 Post an update</button>${e.upd ? `<button data-st="clrupd">Remove the current update</button>` : ""}</span>`}`;
+// The picker for owners of more than one bar or act
+function bizPicker(){
+  const list = myBiz();
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">My business</h1><p class="muted">Choose which dashboard to open.</p>` +
+    list.map(b=>`<button class="card" data-biz="pick" data-kind="${b.kind}" data-v="${esc(b.id)}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(b.name)}<span><b>${b.name}</b><br><span class="muted">${b.kind==="venue" ? "Bar" : "Act"}${bizReqs(b.kind, b.id).length ? " · " + nTxt(bizReqs(b.kind, b.id).length, "request", "requests") + " waiting" : ""}</span></span></button>`).join("");
+}
+function openBiz(kind, id){
+  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = kind==="venue" ? "bar" : "act"; s.id = id;
+  if(kind==="venue") s.ptab = "schedule"; else s.atab = "schedule";
+  render(false); const el = document.getElementById("bizdash"); if(el) el.scrollIntoView({block:"start"});
+}
+const bizKindHere = () => s.view==="bar" ? "venue" : s.view==="act" ? "act" : null;
+function openTool(tab){
+  const kind = bizKindHere(); if(!kind) return;
+  const key = (kind==="venue" ? "b:" : "a:") + s.id; Object.assign(otState(key), {open:true, tab}); if(tab!=="edit") s.ed = null;
+  render(true); const el = document.getElementById(kind==="venue" ? "ownercard" : "actowner"); if(el) el.scrollIntoView({block:"start"});
+}
+app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "updt" in t.dataset && s.ui.upd) s.ui.upd.text = t.value; });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-biz]"); if(!b) return;
+  const v = b.dataset.biz;
+  if(v==="go"){ const l = myBiz(); if(l.length===1) openBiz(l[0].kind, l[0].id); else { s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "biz"; render(false); } return; }
+  if(v==="pick"){ s.stack.pop(); s.view = null; openBiz(b.dataset.kind, b.dataset.v); return; }
+  if(v==="upd" || v==="updx" || v==="updsend") return bizUpd(b, v);
+  const kind = bizKindHere(); if(!kind) return;
+  if(["req","add","stats","deals","tools","shows"].includes(v)){ openTool(v==="tools" ? "shows" : v); return; }
+  if(v==="reviews"){ if(kind==="venue") s.ptab = "reviews"; else s.atab = "reviews"; render(true); const el = document.querySelector(kind==="venue" ? '[data-ptab="reviews"]' : '[data-atab="reviews"]'); if(el) el.scrollIntoView({block:"start"}); return; }
+  if(v==="share"){ s.ui.shimg = {key:kind + ":" + s.id, kind, id:s.id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); return; }
+});
+/* ===== "This week at…" pictures for Instagram stories and posts ===== */
+let QR_LOADING = null;
+const loadQR = () => window.qrcode ? Promise.resolve() : QR_LOADING || (QR_LOADING = new Promise((ok, no)=>{
+  const sc = document.createElement("script"); sc.src = "vendor/qrcode-generator-1.4.4.js"; sc.onload = ok; sc.onerror = ()=>{ QR_LOADING = null; no(new Error("qr")); }; document.head.appendChild(sc); }));
+const loadImg = src => new Promise((ok, no)=>{ const im = new Image(); im.onload = ()=>ok(im); im.onerror = no; im.src = src; });
+function wrapText(x, text, maxW, maxLines){
+  const words = String(text).split(/\s+/), lines = []; let cur = "";
+  for(const w of words){ const t = cur ? cur + " " + w : w; if(x.measureText(t).width<=maxW || !cur) cur = t; else { lines.push(cur); cur = w; } }
+  if(cur) lines.push(cur);
+  if(lines.length>maxLines){ lines.length = maxLines; let l = lines[maxLines-1]; while(l.length && x.measureText(l + "…").width>maxW) l = l.slice(0, -1); lines[maxLines-1] = l.trim() + "…"; }
+  return lines;
+}
+const FONT = "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+async function makeShareImg(){
+  const st = s.ui.shimg; if(!st) return;
+  st.busy = true; st.err = ""; if(st.url){ URL.revokeObjectURL(st.url); st.url = null; }
+  const week = bizWeek(st.kind, st.id), name = st.kind==="venue" ? plain(bars[st.id].name) : plain(acts.find(a=>a.id===st.id).name);
+  if(!week.length){ st.busy = false; st.err = "There are no shows in the next 7 days to put on the picture. Add a show first, then try again."; render(true); return; }
+  try{
+    await loadQR();
+    const story = st.fmt==="story", W = 1080, H = story ? 1920 : 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d"), L = 90, R = W - 90;
+    const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#22143a"); bg.addColorStop(.5, "#0B0A10"); bg.addColorStop(1, "#2b1809");
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    const edge = x.createLinearGradient(0, 0, W, H); edge.addColorStop(0, "#F2A541"); edge.addColorStop(1, "#9B5DE5");
+    x.strokeStyle = edge; x.lineWidth = 10; x.beginPath(); x.roundRect(30, 30, W-60, H-60, 48); x.stroke();
+    let y = story ? 150 : 110;
+    try{ const ic = await loadImg("icon-192.png"); x.save(); x.beginPath(); x.roundRect(L, y, 92, 92, 22); x.clip(); x.drawImage(ic, L, y, 92, 92); x.restore(); }catch(err){}
+    x.fillStyle = "#F2A541"; x.font = `700 38px ${FONT}`; x.textBaseline = "middle"; x.fillText("CYPRUS NIGHTS", L + 116, y + 46);
+    y += story ? 190 : 150; x.textBaseline = "alphabetic";
+    x.fillStyle = "#B8B2C4"; x.font = `500 46px ${FONT}`; x.fillText(st.kind==="venue" ? "This week at" : "This week with", L, y);
+    x.fillStyle = "#F4F1EA"; x.font = `800 ${story ? 92 : 80}px ${FONT}`;
+    for(const ln of wrapText(x, name, R - L, 2)){ y += story ? 104 : 90; x.fillText(ln, L, y); }
+    y += story ? 70 : 50;
+    const qrSize = story ? 300 : 230, bottom = H - (story ? 170 : 110) - qrSize, max = story ? 7 : 4;
+    const rows = week.slice(0, max), more = week.length>max, rowH = Math.min(story ? 150 : 140, (bottom - (more ? 120 : 50) - y) / Math.max(1, rows.length));
+    for(const e of rows){
+      x.strokeStyle = "rgba(244,241,234,.18)"; x.lineWidth = 2; x.beginPath(); x.moveTo(L, y); x.lineTo(R, y); x.stroke();
+      const day = e.date===TODAY ? "TONIGHT" : new Date(e.date + "T12:00:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric"}).toUpperCase();
+      x.fillStyle = "#F2A541"; x.font = `700 38px ${FONT}`; x.fillText(day, L, y + 54);
+      x.fillStyle = "#F4F1EA"; x.font = `700 42px ${FONT}`; x.fillText(wrapText(x, plain(e.title), R - L - 250, 1)[0], L + 250, y + 54);
+      const sub = [e.traw ? plain(e.traw) : "", st.kind==="act" ? plain(bars[e.bar].name) : ""].filter(Boolean).join(" · ");
+      x.fillStyle = "#B8B2C4"; x.font = `400 34px ${FONT}`; if(sub) x.fillText(wrapText(x, sub, R - L - 250, 1)[0], L + 250, y + 102);
+      y += rowH;
+    }
+    if(week.length>max){ x.fillStyle = "#B8B2C4"; x.font = `500 36px ${FONT}`; x.fillText(`+ ${week.length - max} more this week on Cyprus Nights`, L, y + 50); }
+    // QR code to the page
+    const url = siteUrl((st.kind==="venue" ? "bar=" : "act=") + encodeURIComponent(st.id)), qr = qrcode(0, "M"); qr.addData(url); qr.make();
+    const n = qr.getModuleCount(), qx = L, qy = H - (story ? 170 : 110) - qrSize, pad2 = 22, cell = (qrSize - pad2*2) / n;
+    x.fillStyle = "#FFFFFF"; x.beginPath(); x.roundRect(qx, qy, qrSize, qrSize, 24); x.fill(); x.fillStyle = "#0B0A10";
+    for(let r=0;r<n;r++) for(let q=0;q<n;q++) if(qr.isDark(r, q)) x.fillRect(qx + pad2 + q*cell, qy + pad2 + r*cell, Math.ceil(cell), Math.ceil(cell));
+    x.fillStyle = "#F4F1EA"; x.font = `700 46px ${FONT}`; x.fillText("Scan to follow", qx + qrSize + 50, qy + qrSize/2 - 16);
+    x.fillStyle = "#B8B2C4"; x.font = `400 34px ${FONT}`; x.fillText("and never miss a show", qx + qrSize + 50, qy + qrSize/2 + 36);
+    const blob = await new Promise(ok=>c.toBlob(ok, "image/png"));
+    if(s.ui.shimg!==st) return;
+    st.blob = blob; st.url = URL.createObjectURL(blob); st.n = week.length; st.name = name;
+  }catch(err){ console.error("share picture failed", err); st.err = "The picture couldn’t be made. Please check your connection and try again."; }
+  st.busy = false; render(true);
+}
+const shimgHtml = () => { const st = s.ui.shimg, fn = "cyprus-nights-this-week.png";
+  return `<div class="cxbox" id="shimg"><h3>Share this week</h3><p class="muted">A picture of your next 7 days for your Instagram story or feed. The QR code opens your page on Cyprus Nights.</p>
+  <div class="chips" role="group" aria-label="Picture shape"><button data-shf="story" aria-pressed="${st.fmt==="story"}" class="${st.fmt==="story" ? "on" : ""}">Story (tall)</button><button data-shf="post" aria-pressed="${st.fmt==="post"}" class="${st.fmt==="post" ? "on" : ""}">Feed post</button></div>
+  ${st.err ? `<p role="alert" style="color:var(--accent)">${st.err}</p><button data-shg="close">Close</button>` : st.busy || !st.url ? `<p class="muted" role="status">Making your picture…</p>`
+  : `<img src="${st.url}" alt="Preview: ${esc(st.name)}, ${nTxt(st.n, "show", "shows")} in the next 7 days, with a QR code to the page" style="width:100%;max-width:${st.fmt==="story" ? 280 : 360}px;align-self:center;border-radius:12px">
+    <div class="chips"><button class="cta" data-shg="share">Share</button><span class="links"><a href="${st.url}" download="${fn}">Download</a></span><button data-shg="close">Close</button></div>`}</div>`; };
+app.addEventListener("click", async e=>{
+  const f = e.target.closest("[data-shf]"), g = e.target.closest("[data-shg]"), st = s.ui.shimg; if(!st || (!f && !g)) return;
+  if(f){ if(st.fmt!==f.dataset.shf){ st.fmt = f.dataset.shf; render(true); makeShareImg(); } return; }
+  if(g.dataset.shg==="close"){ if(st.url) URL.revokeObjectURL(st.url); s.ui.shimg = null; render(true); return; }
+  if(g.dataset.shg==="share" && st.blob){
+    const file = new File([st.blob], "cyprus-nights-this-week.png", {type:"image/png"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:"This week at " + st.name}); }catch(err){} return; }
+    const a = document.createElement("a"); a.href = st.url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    toolNote("Picture saved", "Your phone can’t share pictures straight from the browser, so we’ve downloaded it. Post it from your photos or downloads."); render(true);
+  }
+});
+/* ===== Better show tools: edit, copy to more dates, picture and description when creating ===== */
+function showTools(sr){
+  const se = s.ui.se, cp = s.ui.cp;
+  if(se && se.oid===sr.oid) return editBox(sr);
+  if(cp && cp.oid===sr.oid) return copyBox(sr);
+  return `<span class="chips"><button data-st="edit" data-v="${sr.oid}">Edit</button><button data-st="copy" data-v="${sr.oid}">Copy to more dates</button><button data-show="${sr.es[0]._k}">Picture and details</button></span>`;
+}
+function editBox(sr){
+  const se = s.ui.se, one = se.scope==="one" || sr.es.length===1;
+  return `<div class="cxbox"><p><b>Edit “${sr.title}”</b></p>
+  ${sr.es.length>1 ? `<div class="chips" role="group" aria-label="Which dates"><button data-st="scope" data-v="all" aria-pressed="${!one}" class="${one ? "" : "on"}">All ${sr.es.length} dates</button><button data-st="scope" data-v="one" aria-pressed="${one}" class="${one ? "on" : ""}">Only ${fmt(sr.es[0].date)}</button></div>` : ""}
+  <label class="fl" for="se-title">Event title</label><input type="text" id="se-title" data-se="title" value="${esc(se.title)}" maxlength="80">
+  ${one ? `<label class="fl" for="se-date">Date</label><input type="date" id="se-date" data-se="date" value="${se.date}" min="${TODAY}" max="${addDays(TODAY, 400)}">` : ""}
+  <label class="fl" for="se-start">Start time</label><select id="se-start" data-se="start"><option value="" ${se.start==="" ? "selected" : ""}>Keep: ${esc(sr.es[0].traw || "not published")}</option>${gridOpts(0,1425,se.start)}</select>
+  ${se.start!=="" ? `<label class="fl" for="se-end">End time (optional)</label><select id="se-end" data-se="end">${endOpts(se.end)}</select>` : ""}
+  <p class="muted">Anyone going, or with the show in their calendar, gets a notification about the change.${sr.acts.length || s.view==="act" ? " So does the other side of the show." : ""}</p>
+  ${se.err ? `<p role="alert" style="color:var(--accent)">${se.err}</p>` : ""}
+  <span class="chips"><button class="cta" data-st="save" data-v="${sr.oid}" ${se.busy ? "disabled" : ""}>${se.busy ? "Saving…" : "Save changes"}</button><button data-st="close">Cancel</button></span></div>`;
+}
+function copyBox(sr){
+  const cp = s.ui.cp;
+  return `<div class="cxbox"><p><b>Copy “${sr.title}” to more dates</b></p><p class="muted">Same title, time${sr.acts.length ? ", act" : ""} and description. Followers get one notification for all the new dates.</p>
+  <div class="chips"><button data-st="cpweeks" data-v="${sr.oid}">＋ The next 4 weeks, same day</button></div>
+  <label class="fl" for="cp-date">Add a date</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="date" id="cp-date" data-cpd value="${cp.pick}" min="${TODAY}" max="${addDays(TODAY, 400)}"><button data-st="cpadd">Add</button></div>
+  ${cp.dates.length ? `<div class="chips" aria-label="Dates to copy to">${cp.dates.map(d=>`<button data-st="cprm" data-v="${d}" aria-label="Remove ${fmt(d)}">${fmt(d)} ✕</button>`).join("")}</div>` : `<p class="muted">No dates picked yet.</p>`}
+  ${cp.err ? `<p role="alert" style="color:var(--accent)">${cp.err}</p>` : ""}
+  <span class="chips"><button class="cta" data-st="cpgo" data-v="${sr.oid}" ${cp.busy || !cp.dates.length ? "disabled" : ""}>${cp.busy ? "Copying…" : cp.dates.length ? `Copy to ${nTxt(cp.dates.length, "date", "dates")}` : "Copy"}</button><button data-st="close">Cancel</button></span></div>`;
+}
+const srByOid = oid => series(()=>true).find(x=>x.oid===oid);
+app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset) return;
+  if("se" in t.dataset && s.ui.se){ s.ui.se[t.dataset.se] = t.value; if(t.dataset.se==="start") render(true); }
+  if("cpd" in t.dataset && s.ui.cp) s.ui.cp.pick = t.value;
+});
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-st]"); if(!b) return;
+  const v = b.dataset.st, se = s.ui.se, cp = s.ui.cp;
+  if(v==="close"){ s.ui.se = null; s.ui.cp = null; render(true); return; }
+  if(v==="edit"){ const sr = srByOid(b.dataset.v); if(!sr) return; s.ui.cp = null; s.ui.se = {oid:sr.oid, title:plain(sr.title), date:sr.es[0].date, start:"", end:"", scope:"all", err:"", busy:false}; render(true); return; }
+  if(v==="copy"){ s.ui.se = null; s.ui.cp = {oid:b.dataset.v, dates:[], pick:"", err:"", busy:false}; render(true); return; }
+  if(v==="scope" && se){ se.scope = b.dataset.v; render(true); return; }
+  if(v==="cprm" && cp){ cp.dates = cp.dates.filter(d=>d!==b.dataset.v); render(true); return; }
+  const addD = d => { if(d && d>=TODAY && !cp.dates.includes(d) && cp.dates.length<20) cp.dates.push(d); cp.dates.sort(); };
+  if(v==="cpadd" && cp){ if(!cp.pick || cp.pick<TODAY){ cp.err = "Please pick a date from today onwards."; } else { cp.err = ""; addD(cp.pick); cp.pick = ""; } render(true); return; }
+  if(v==="cpweeks" && cp){ const sr = srByOid(b.dataset.v); if(!sr) return; const last = sr.es[sr.es.length-1].date; for(let i=1;i<=4;i++) addD(addDays(last, 7*i)); cp.err = ""; render(true); return; }
+  if(v==="cpgo" && cp && !cp.busy){
+    const sr = srByOid(b.dataset.v); if(!sr || !cp.dates.length) return;
+    cp.busy = true; cp.err = ""; render(true);
+    const {data, error} = await rpc("copy_show", {p_event:sr.es[0].id, p_dates:cp.dates, p_as:s.view==="bar" ? "venue" : "act"});
+    cp.busy = false;
+    if(error){ cp.err = toolErr(error); render(true); return; }
+    s.ui.cp = null;
+    if(data.status==="sent"){ await loadReqs(); toolNote("Sent for confirmation", `The other side of this show has a verified profile, so they need to confirm the ${nTxt(data.requests, "new date", "new dates")}. We’ve sent them one notification.`); }
+    else { await reloadEvents(); toolNote("Show copied", `Added ${nTxt(data.added, "date", "dates")} to the public schedule. Your followers get one notification for all of them.`); }
+    render(true); return;
+  }
+  if(v==="save" && se && !se.busy){
+    const sr = srByOid(b.dataset.v); if(!sr) return;
+    const one = se.scope==="one" || sr.es.length===1, ids = one ? [sr.es[0].id] : sr.es.map(x=>x.id);
+    const title = se.title.trim(), time = se.start==="" ? (sr.es[0].traw || "") : timeText(se);
+    if(!title){ se.err = "Please enter the event title."; render(true); return; }
+    if(!time){ se.err = "Please choose a start time."; render(true); return; }
+    if(one && (!se.date || se.date<TODAY)){ se.err = "Please pick a date from today onwards."; render(true); return; }
+    se.busy = true; se.err = ""; render(true);
+    const {data, error} = await rpc("edit_shows", {p_ids:ids, p_title:title, p_time:time, p_date:one && se.date!==sr.es[0].date ? se.date : null});
+    se.busy = false;
+    if(error){ se.err = toolErr(error); render(true); return; }
+    s.ui.se = null; await reloadEvents();
+    toolNote(data ? "Show updated" : "Nothing changed", data ? `Changed ${nTxt(data, "date", "dates")}. Anyone going, or with the show in their calendar, has been told.` : "The show already had these details.");
+    render(true); return;
+  }
+  if(v==="clrupd"){ const ev = events.find(x=>x._k===s.id); if(!ev) return; const {error} = await rpc("clear_show_update", {p_event:ev.id}); if(error) toolNote("Not removed", toolErr(error)); else { await reloadEvents(); toolNote("Update removed", "It’s no longer shown on the show page. Notifications already sent can’t be taken back."); } render(true); return; }
+});
+// Picture and description chosen while adding a show; attached once the show is published
+const addPicHtml = (at, f) => `<label class="fl" for="${at}-descr">About this show (optional)</label><textarea id="${at}-descr" data-${at}="descr" rows="3" maxlength="600" placeholder="What can people expect?">${esc(f.descr || "")}</textarea>
+  <label class="fl">Picture (optional)</label><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${f.pic ? `<img src="${f.pic}" alt="Chosen picture" style="width:128px;border-radius:8px">` : ""}<input type="file" accept="image/*" data-addpic="${at}" aria-label="Choose a picture for this show">${f.pic ? `<button data-addpicrm="${at}">Remove picture</button>` : ""}</div>`;
+app.addEventListener("change", e=>{
+  const t = e.target; if(!t.dataset || !("addpic" in t.dataset) || !t.files || !t.files[0]) return;
+  const f = t.dataset.addpic==="of" ? s.of : s.af, rd = new FileReader();
+  rd.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), W = 720, H = 405, r = Math.max(W/im.width, H/im.height), w = W/r, h = H/r; c.width = W; c.height = H; c.getContext("2d").drawImage(im, (im.width-w)/2, (im.height-h)/2, w, h, 0, 0, W, H); f.pic = c.toDataURL("image/jpeg", .8); render(true); }; im.src = rd.result; };
+  rd.readAsDataURL(t.files[0]);
+});
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-addpicrm]"); if(!b) return; (b.dataset.addpicrm==="of" ? s.of : s.af).pic = ""; render(true); });
+// Returns a sentence for the owner's confirmation note
+async function attachDetails(ids, descr, pic){
+  if(!ids || !ids.length || (!descr && !pic)) return "";
+  try{
+    const url = pic ? await uploadPic("show/" + ids[0], pic) : null;
+    const {error} = await rpc("save_series_details", {p_ids:ids, p_descr:descr, p_pic_url:url});
+    if(error) throw error;
+    return " The picture and description were added.";
+  }catch(err){ console.error("show details failed", err); return " The show is published, but the picture or description couldn’t be saved. You can add them on the show page."; }
+}
+/* ===== Owner replies to reviews ===== */
+async function loadReplies(){
+  if(!sb) return;
+  const {data, error} = await sb.from("review_replies").select("review_id,body,as_name,updated_at");
+  if(error){ console.error("replies failed", error); return; }
+  for(const k in REPLIES) delete REPLIES[k];
+  (data || []).forEach(x=>{ REPLIES[x.review_id] = x; });
+}
+const ownsReviewed = r => r.kind==="act" ? s.aown[r.key]==="verified" : s.owner[r.key]==="verified";
+function replyHtml(r){
+  const x = REPLIES[r.id], rr = s.ui.rr, mine = r.id && ownsReviewed(r);
+  if(rr && rr.id===r.id) return `<div class="cxbox"><label class="fl" for="rr-text">Your public reply</label><textarea id="rr-text" data-rrt rows="3" maxlength="600">${esc(rr.text)}</textarea>
+    <p class="muted">Everyone can read your reply. ${x ? "" : "The reviewer gets a notification. "}Keep it friendly: thank them, or explain what you’re doing about a problem.</p>${rr.err ? `<p role="alert" style="color:var(--accent)">${rr.err}</p>` : ""}
+    <span class="chips"><button class="cta" data-rr="send" data-v="${r.id}" ${rr.busy ? "disabled" : ""}>${rr.busy ? "Saving…" : x ? "Save reply" : "Post reply"}</button>${x ? `<button data-rr="del" data-v="${r.id}">Delete reply</button>` : ""}<button data-rr="close">Cancel</button></span></div>`;
+  return (x ? `<div style="margin:8px 0 0 12px;padding-left:12px;border-left:3px solid var(--accent)"><b>Reply from ${esc(x.as_name)}</b><br>${esc(x.body).replace(/\n/g,"<br>")}</div>` : "")
+    + (mine ? `<button class="lnk" data-rr="open" data-v="${r.id}" style="margin-top:6px">${x ? "Edit your reply" : "Reply publicly"}</button>` : "");
+}
+app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "rrt" in t.dataset && s.ui.rr) s.ui.rr.text = t.value; });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-rr]"); if(!b) return;
+  const v = b.dataset.rr, rr = s.ui.rr;
+  if(v==="open"){ s.ui.rr = {id:b.dataset.v, text:REPLIES[b.dataset.v] ? REPLIES[b.dataset.v].body : "", err:"", busy:false}; render(true); const t = document.getElementById("rr-text"); if(t) t.focus(); return; }
+  if(v==="close"){ s.ui.rr = null; render(true); return; }
+  if(!rr || rr.busy) return;
+  const body = v==="del" ? "" : rr.text.trim();
+  if(v==="send" && !body){ rr.err = "Please write your reply first."; render(true); return; }
+  rr.busy = true; rr.err = ""; render(true);
+  const {data, error} = await rpc("reply_review", {p_review:rr.id, p_body:body});
+  rr.busy = false;
+  if(error){ rr.err = toolErr(error); render(true); return; }
+  s.ui.rr = null; await loadReplies();
+  toolNote(data==="deleted" ? "Reply deleted" : "Reply posted", data==="added" ? "Your reply is shown under the review, and the reviewer has been notified." : data==="updated" ? "Your reply was updated." : "Your reply was removed.");
+  render(true);
+});
 render();
 loadData().then(loadReviews);
