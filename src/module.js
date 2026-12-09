@@ -580,14 +580,13 @@ function venueRows(){
   let keys = vis().filter(barOk);
   const val = k => { const a = winScore(k); return a ? a.avg + a.n/1e4 : -1; };
   if(s.sort==="near") keys.sort((a,b)=>kmTo(a)-kmTo(b));
-  else if(s.sort!=="schedule") keys.sort((x,y)=>val(y)-val(x));
-  else keys.sort((x,y)=>(evCount(y)-evCount(x)) || ((bars[y].hours?1:0)-(bars[x].hours?1:0)));
+  else keys.sort((x,y)=>(val(y)-val(x)) || (evCount(y)-evCount(x))); // unrated bars: fullest schedule first
   return `<p class="muted">${keys.length} venues${s.dist==="All" ? "" : s.dist==="Custom" ? " in your drawn area" : " in the "+s.dist+" district"}.</p>${s.dist==="Custom" ? `<div class="chips"><button data-redraw>Redraw area on the map</button></div>` : ""}` + keys.slice(0,s.limit).map(k=>vCard(k,`${dealsOn(k, TODAY).length ? `<span>🍹 Deal today: ${esc(dealsOn(k, TODAY)[0].title)}</span>` : ""}<span>${nextShow(k)}</span>`)).join("") + moreBtn(keys.length);
 }
 function barsList(){
-  const mode = s.sort==="schedule" ? "schedule" : s.sort==="near" ? "near" : "rating";
-  const chips = [["rating","Best rated"],["near","Nearest to the map marker"],["schedule","Most complete schedule"]].map(c=>`<button data-sort="${c[0]}" class="${mode===c[0]?"on":""}">${c[1]}</button>`).join("");
-  return head() + distChips(true) + `<div class="chips">${chips}</div><button class="cta" data-add>Add business</button>` + tfHtml("bars") + dualSlider() + `<div id="list">${venueRows()}</div>`;
+  const mode = s.sort==="near" ? "near" : "rating";
+  const chips = [["rating","Best rated"],["near","Nearest to you"]].map(c=>`<button data-sort="${c[0]}" class="${mode===c[0]?"on":""}" aria-pressed="${mode===c[0]}">${c[1]}</button>`).join("");
+  return head() + distChips(true) + `<button class="cta" data-add>Add business</button>` + tfHtml("bars") + dualSlider() + `<div class="chips" role="group" aria-label="Sort bars" style="margin:4px 0 10px"><span class="muted" style="align-self:center">Sort:</span>${chips}</div><div id="list">${venueRows()}</div>`;
 }
 function actsList(){
   const mode = s.asort==="soonest" ? "soonest" : "rating";
