@@ -3260,8 +3260,8 @@ function searchResults(){
   const sec = (title, n, rows) => n ? `<h2 style="font-size:18px;margin-top:12px">${title} (${n})</h2>` + rows : "";
   const row = (attr, name, sub) => `<button class="card" ${attr} style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(name)}<span style="flex:1;min-width:0;text-align:left"><b>${name}</b><br><span class="muted">${sub}</span></span></button>`;
   const out = sec("Bars", bs.length, bs.map(k=>row(`data-bar="${k}"`, bars[k].name, bars[k].area + (BPOS[k] && s.user ? " · " + kmTxt(k) + " away" : ""))).join(""))
-    + sec("Shows coming up", evs.length, evs.map(e=>row(`data-show="${evKey(e)}"`, e.title, `${fmt(e.date)} · ${e.time} · ${bars[e.bar] ? bars[e.bar].name : ""}`)).join(""))
     + sec("Acts", as.length, as.map(a=>row(`data-act="${a.id}"`, a.name, a.act)).join(""))
+    + sec("Shows coming up", evs.length, evs.map(e=>row(`data-show="${evKey(e)}"`, e.title, `${fmt(e.date)} · ${e.time} · ${bars[e.bar] ? bars[e.bar].name : ""}`)).join(""))
     + sec("Taxis", ts.length, ts.map(k=>row(`data-taxi="${k}"`, taxis[k].name, taxis[k].area)).join(""));
   return out || `<p class="muted">Nothing matches “${esc(s.sq.trim())}”. Try fewer letters, or another spelling: many places have Greek and English names.</p>`;
 }
