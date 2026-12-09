@@ -564,7 +564,13 @@ function taxiListHtml(){
   const nOpen = ks.filter(k=>openState(k,d,t)==="open").length;
   return `<p class="muted">Nearest first, measured from the blue “You” marker. ${nOpen} of ${ks.length} open ${s.mapMode==="heat" ? `at ${hhmm(s.htime)} on ${fmtLong(d)}` : "right now"}.</p>` + ks.map(k=>taxiRow(k, kmTo(k)*1000, openState(k,d,t))).join("");
 }
-const nearTaxiCard = k => { const n = nearTaxi(k); if(!n) return ""; const rec = (BREC[k] || []).filter(x=>taxis[x] && BPOS[x]); return `<div class="card"><h3>Nearest taxi</h3>${(st=>taxiRow(n.k, n.m, st, st==="unknown" ? "" : " now"))(openState(n.k, nowIso(), nowMin()))}${rec.length ? `<h3 style="margin-top:12px">Taxis ${esc(bars[k].name)} recommends</h3>${rec.map(x=>(st=>taxiRow(x, distM(BPOS[k][1],BPOS[k][0],BPOS[x][1],BPOS[x][0]), st, st==="unknown" ? "" : " now"))(openState(x, nowIso(), nowMin()))).join("")}` : ""}<p class="muted">Plan your way home before you go. Never drink and drive.</p></div>`; };
+// A bar's own taxi recommendations, nearest first
+function recTaxisCard(k){
+  const rec = (BREC[k] || []).filter(x=>taxis[x] && BPOS[x]).map(x=>[x, BPOS[k] ? distM(BPOS[k][1],BPOS[k][0],BPOS[x][1],BPOS[x][0]) : 0]).sort((a,b)=>a[1]-b[1]);
+  const own = s.owner[k]==="verified";
+  return `<div class="card"><h3>Recommended taxis</h3>${rec.length ? `<p class="muted">Taxi firms ${esc(bars[k].name)} trusts to get you home.</p>` + rec.map(([x,m])=>(st=>taxiRow(x, m, st, st==="unknown" ? "" : " now"))(openState(x, nowIso(), nowMin()))).join("") : `<p class="muted">${esc(bars[k].name)} hasn’t recommended any taxis yet.${own ? " You can recommend taxi firms in your owner tools, under “Taxis”." : ""}</p>`}</div>`;
+}
+const nearTaxiCard = k => { const n = nearTaxi(k); if(!n) return ""; return `<div class="card"><h3>Nearest taxi</h3>${(st=>taxiRow(n.k, n.m, st, st==="unknown" ? "" : " now"))(openState(n.k, nowIso(), nowMin()))}<p class="muted">Plan your way home before you go. Never drink and drive.</p></div>`; };
 function openTaxi(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "taxi"; s.id = k; render(false); }
 // Who posted a show, shown after its time
 const SRC_LABEL = {admin:"posted by Cyprus Nights", owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
@@ -1363,6 +1369,7 @@ function barView(k){
   ${ownerCard(k)}
   ${bioCard(b)}
   ${linksCard(b.links)}
+  ${recTaxisCard(k)}
   ${nearTaxiCard(k)}
   <div class="seg"><button data-ptab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-ptab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) + book : profileRatings(k)}
