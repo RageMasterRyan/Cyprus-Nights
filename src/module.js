@@ -1170,7 +1170,7 @@ function ciCard(k){
 }
 const CHECKIN_M = 150; // how close you must be to the venue's map position, in metres (plus the device's own accuracy, up to 100 m)
 const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = Math.sin((la2-la1)*r/2)**2 + Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
-const TESTNOTE = `<p class="card" role="note" style="border:2px dashed var(--accent);flex-direction:row;gap:8px"><span aria-hidden="true">🧪</span><span><b>Test profile.</b> Only admin accounts can see it. Its shows, deals and reviews are test data.</span></p>`;
+const TESTNOTE = `<p class="card" role="note" style="border:2px dashed var(--accent);flex-direction:row;gap:8px"><span aria-hidden="true">🧪</span><span><b>Test profile.</b> This isn’t a real business. The Cyprus Nights team uses it to try out the app, so its shows, deals and reviews are test data.</span></p>`;
 function barView(k){
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   const book = b.book ? `<a href="${b.book}">Book a table on WhatsApp</a>` : "";
@@ -1900,19 +1900,11 @@ app.addEventListener("click", async e=>{
 /* ===== Admin: only shown to accounts in the admins table (checked again by every admin function) ===== */
 s.adm = {sub:"pending", vsub:"venue", list:null, state:"idle", claims:null, cstate:"idle", nacts:null, astate:"idle", disputes:null, dstate:"idle", msg:null, confirm:null, busy:null};
 // Admins also see the test bar and act (venues/acts.test_only, migration 026). The page may have loaded before sign-in, so fetch them now.
-async function loadTestProfiles(){
-  const [vr, ar] = await Promise.all([sb.from("venues").select(VENUE_COLS).eq("test_only", true), sb.from("acts").select(ACT_COLS).eq("test_only", true)]);
-  let added = false;
-  (vr.data || []).forEach(v=>{ if(addVenueRow(v)) added = true; });
-  (ar.data || []).forEach(a=>{ if(!acts.some(x=>x.id===a.id)){ acts.push(actEntry(a)); added = true; } });
-  if(added) await reloadEvents();
-}
 async function loadAdminFlag(){
   if(!sb || !s.acct){ return; }
   const {data} = await sb.rpc("is_admin");
   s.acct.admin = data===true;
   if(!s.acct.admin && s.tab==="admin") s.tab = "map";
-  if(s.acct.admin) await loadTestProfiles();
   if(s.acct.admin && s.wantReports){ s.wantReports = false; openAdminReports(); }
 }
 function openAdminReports(){ s.stack = []; s.view = null; s.id = null; s.tab = "admin"; s.adm.sub = "reports"; s.adm.msg = null; render(false); loadAdminQueue(); }

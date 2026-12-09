@@ -41,3 +41,15 @@ begin
     values ('test-bar', array['test-act'], 'TEST live music (admins only)', (now() at time zone 'Asia/Nicosia')::date + d, '9pm', 'owner', adm);
   end loop;
 end $$;
+
+-- Later the same day (migration "test_profiles_public"): the owner wants the test profiles visible to everyone, to see how
+-- ordinary accounts experience them. test_only now only labels them (the app shows a "Test profile" note); policies are back to the originals.
+drop policy if exists "venues public read" on public.venues;
+create policy "venues public read" on public.venues for select to anon, authenticated using (true);
+drop policy if exists "acts public read" on public.acts;
+create policy "acts public read" on public.acts for select to anon, authenticated using (true);
+drop policy if exists "events public read" on public.events;
+create policy "events public read" on public.events for select to anon, authenticated using (cancelled_at is null);
+update public.venues set name = 'TEST Bar (not a real bar)', bio = 'A pretend bar the Cyprus Nights team uses to try out the app. It isn''t a real bar: please don''t go looking for it.' where id = 'test-bar';
+update public.acts set name = 'TEST Act (not a real act)', descr = 'Pretend act for testing', bio = 'A pretend act the Cyprus Nights team uses to try out the app.' where id = 'test-act';
+update public.events set title = 'TEST live music (not a real show)' where venue_id = 'test-bar' and title = 'TEST live music (admins only)';
