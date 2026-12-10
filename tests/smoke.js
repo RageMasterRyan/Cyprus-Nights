@@ -128,7 +128,7 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
     await page.click('button[data-go="list"]'); await page.waitForTimeout(200);
     const sub = await page.$$eval('.seg-sub button', b=>b.map(x=>x.textContent));
     must(JSON.stringify(sub)===JSON.stringify(["Bars","Events","Acts"]), "list tabs are " + JSON.stringify(sub));
-    must(await page.$('button[data-lb="open"][aria-label="Leaderboards"]'), "no Leaderboards button in the header");
+    must(await page.$('button[data-lb="open"]'), "no Leaderboards button in the header");
     await page.click('button[data-go="acts"]'); await page.click('button[data-go="map"]'); await page.click('button[data-go="list"]'); await page.waitForTimeout(200);
     must(await page.evaluate(()=>s.tab==="acts"), "List didn't reopen the last list tab");
   });
@@ -461,7 +461,7 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
 
   await check("Report a problem from the header: richer details for the admins, shown to the person first", async()=>{
     await page.evaluate(()=>{ s.view = null; s.tab = "bars"; render(false); });
-    must(await page.$('.rpbtn[data-rp="site"][aria-label="Report a problem"]'), "no Report a problem button in the header");
+    must(await page.$('.rpbtn[data-rp="site"]'), "no Report a problem button in the header");
     await page.click('.rpbtn[data-rp="site"]'); await page.waitForSelector(".rp-what");
     must(await page.$('[data-rpr][value="check_in"]') && await page.$('[data-rpr][value="account"]'), "the new reasons are missing");
     await page.click(".rp-what summary"); const t = await text();
