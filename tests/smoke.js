@@ -22,9 +22,11 @@ function serve(){
 
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
-const READ_RPC = ["bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
+const READ_RPC = ["member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
 const blocked = [];
-const FAKE_RPC = { current_collection: { month: "2026-12-01", ends: "2026-12-31", venues: ["baracas", "meeting"], needed: 5, visited: ["baracas"], collected: false, mine: [] }, set_show_regular: true, create_challenge: {}, end_challenge: true, my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "baracas", district: "Paphos", swapped: false, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: [] }, swap_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "meeting", district: "Paphos", swapped: true, swaps: 1, swap_cost: 5, points: 7, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: ["Paphos"] }, log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
+const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "prefs", done: false }, { k: "follow", done: false }, { k: "visit", done: true }, { k: "review", done: false }], complete: false, new: 0 },
+  bar_perks: { regular: true, owner: false, count: 1, deals: [{ id: "00000000-0000-0000-0000-0000000000d1", title: "Free shot for Regulars", details: "", from: "2026-12-01", to: "2030-12-31", start: null, end: null, code: null, used: null }] },
+  claim_perk: "K7M2QX", redeem_perk: { ok: true, title: "Free shot for Regulars", name: "Tester" }, follow_member: { following: true, followers: 1 }, friends_board: [], admin_flags: [], admin_resolve: "dismissed", current_collection: { month: "2026-12-01", ends: "2026-12-31", venues: ["baracas", "meeting"], needed: 5, visited: ["baracas"], collected: false, mine: [] }, set_show_regular: true, create_challenge: {}, end_challenge: true, my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "baracas", district: "Paphos", swapped: false, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: [] }, swap_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "meeting", district: "Paphos", swapped: true, swaps: 1, swap_cost: 5, points: 7, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: ["Paphos"] }, log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
   my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [{ v: "baracas", n: "2026-12-04", h: 21 }], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null, badges: [], frame: null, owned: [], freezes: 0, votes_left: 2, my_votes: {} },
   owner_stats: { days: 7, views: 3, views_prev: 1, taps: 1, taps_prev: 0, daily: [{ day: "2026-12-09", n: 3 }], sources: { map: 2, search: 1 }, actions: { directions: 1 }, hours: { "21": 3 }, weekdays: { "3": 3 }, since: "2026-12-09", followers: 2, followers_new: 1, followers_prev: 0, favourites: 0, favourites_new: 0, going: 1, going_prev: 0, calendars: 0, past_shows: [] }, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
   my_insights: { views_7: 3, views_prev: 1, views_30: 5, daily: [], followers: 2, followers_7: 1, followers_prev: 0, going_7: 1, going_prev: 0, favourites: 0, plans: 0, shows: [] } };
@@ -233,7 +235,7 @@ const FAKE_RPC = { current_collection: { month: "2026-12-01", ends: "2026-12-31"
     await page.click('[data-ach="see"]'); await page.waitForTimeout(200);
     must(await page.evaluate(()=>s.view==="acct" && !s.achNew), "See my passport didn't open the account page");
     const t = await text();
-    must(/Night Out Passport/.test(t) && /2 of 22 achievements/.test(t) && /47/.test(t) && /Level 4/.test(t), "the passport didn't show achievements, points and level");
+    must(/Night Out Passport/.test(t) && /2 of 24 achievements/.test(t) && /47/.test(t) && /Level 4/.test(t), "the passport didn't show achievements, points and level");
     must(await page.evaluate(()=>document.querySelectorAll(".ach.ach-on").length===2), "unlocked tiles aren't marked");
     must(/Weekend streak: 2 weekends/.test(t) && !!(await page.$("[data-ach-badge]")) && /Christmas Crawl/.test(t), "streak, badge choice or seasonal achievements are missing");
     const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", earned:80}; const named = reviewHtml({...r, user:"Sam"}), anon = reviewHtml({...r, user:"Anonymous visitor"}); delete REV_BADGE[r.id]; return /Triple Threat · Level 6/.test(named) && !/Triple Threat/.test(anon) ? "ok" : "bad"; });
@@ -356,6 +358,29 @@ const FAKE_RPC = { current_collection: { month: "2026-12-01", ends: "2026-12-31"
     must(/Profile views, last 30 days/.test(await text()), "the 30-day period didn't switch");
     await signIn(); await page.evaluate(id=>openBar(id), id);
     must(await page.evaluate(()=>!document.getElementById("bizdash") && !document.querySelector('[data-biz="go"]')), "a visitor can see the dashboard");
+  });
+
+  await check("Starter quest, show achievements, sharing, Regulars perks, friends and suspicious check-ins", async()=>{
+    await signIn();
+    await page.evaluate(()=>openPassport()); await page.waitForTimeout(700);
+    let t = await page.content();
+    must(/Starter quest/.test(t) && /Follow a bar/.test(t), "the passport has no starter quest");
+    must(/Genre Explorer/.test(t) && /Superfan/.test(t), "the Shows achievements are missing");
+    await page.evaluate(()=>document.querySelector("[data-achshare]").click()); await page.waitForTimeout(2500);
+    must(await page.evaluate(()=>!!document.querySelector('[aria-labelledby="achsh-h"] img')), "sharing an achievement didn't make a picture");
+    await page.click('[data-achsh="close"]');
+    const id = await page.evaluate(()=>BAR_KEYS.find(k=>!bars[k].test));
+    await page.evaluate(id=>openBar(id), id); await page.waitForTimeout(500);
+    must(/Perks for Regulars/.test(await text()), "a Regular doesn't see the perks card");
+    await page.click("[data-perk]"); await page.waitForTimeout(300);
+    must(await page.evaluate(id=>dealsTab(id).includes("Check a Regulars"), id), "the owner's deals tab has no perk code checker");
+    await page.evaluate(()=>{ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name:"Someone", data:{name:"Someone", earned:10, bars:1, unlocked:{}, badges:[], reps:{}}, fs:{followers:0, following:false, following_count:0}}; render(false); });
+    await page.click("[data-mfollow]"); await page.waitForTimeout(300);
+    must(/✓ Following/.test(await text()), "Follow on a trophy page didn't change to Following");
+    await page.evaluate(()=>{ s.lb.period = "friends"; openLeaders(); }); await page.waitForTimeout(400);
+    must(/not following anyone yet/.test(await text()), "the Friends leaderboard has no empty message");
+    const adm = await page.evaluate(()=>{ s.adm.flags = [{user:"u1", name:"Tester", blocked:false, balance:5, week:5, flags:[{reason:"impossible_travel", detail:"Checked in far away", bar:"A bar", at:"2026-12-10T20:00:00Z"}]}]; return adminFlagsHtml(); });
+    must(/Impossible travel/.test(adm) && /Take back points/.test(adm) && /Pause their check-ins/.test(adm), "the admin check-ins list is incomplete");
   });
 
   await browser.close(); srv.close();
