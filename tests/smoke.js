@@ -26,7 +26,7 @@ const READ_RPC = ["member_follow_state", "bar_regulars", "bar_challenges", "publ
 const blocked = [];
 const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "prefs", done: false }, { k: "follow", done: false }, { k: "visit", done: true }, { k: "review", done: false }], complete: false, new: 0 },
   bar_perks: { regular: true, owner: false, count: 1, deals: [{ id: "00000000-0000-0000-0000-0000000000d1", title: "Free shot for Regulars", details: "", from: "2026-12-01", to: "2030-12-31", start: null, end: null, code: null, used: null }] },
-  claim_perk: "K7M2QX", redeem_perk: { ok: true, title: "Free shot for Regulars", name: "Tester" }, follow_member: { following: true, followers: 1 }, friends_board: [], admin_flags: [], admin_resolve: "dismissed", admin_review_flag: { points: 5, reviews: 0, refunded: 0 }, current_collection: { month: "2026-12-01", ends: "2026-12-31", venues: ["baracas", "meeting"], needed: 5, visited: ["baracas"], collected: false, mine: [] }, set_show_regular: true, create_challenge: {}, end_challenge: true, my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "baracas", district: "Paphos", swapped: false, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: [] }, swap_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "meeting", district: "Paphos", swapped: true, swaps: 1, swap_cost: 5, points: 7, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: ["Paphos"] }, log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
+  claim_perk: "K7M2QX", redeem_perk: { ok: true, title: "Free shot for Regulars", name: "Tester" }, follow_member: { following: true, followers: 1 }, friends_board: [], admin_flags: [], admin_overview: { accounts: 3, push: 1, week: { signups: [2,1], active: [3,2], checkins: [12,8], visits: [9,6], reviews: [2,0], follows: [4,4], going: [5,7], views: [120,90] }, top: [{ id: "meeting", name: "The Meeting Bar", visits: 5, checkins: 7, reviews: 1, views: 40 }], points: { balances: 120, holders: 3, earned: 160, spent: 30, taken: 10, biz_balances: 400, biz_earned: 450, biz_spent: 50 }, flags: 0 }, admin_resolve: "dismissed", admin_review_flag: { points: 5, reviews: 0, refunded: 0 }, current_collection: { month: "2026-12-01", ends: "2026-12-31", venues: ["baracas", "meeting"], needed: 5, visited: ["baracas"], collected: false, mine: [] }, set_show_regular: true, create_challenge: {}, end_challenge: true, my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "baracas", district: "Paphos", swapped: false, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: [] }, swap_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "meeting", district: "Paphos", swapped: true, swaps: 1, swap_cost: 5, points: 7, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: ["Paphos"] }, log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
   my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [{ v: "baracas", n: "2026-12-04", h: 21 }], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null, badges: [], frame: null, owned: [], freezes: 0, votes_left: 2, my_votes: {} },
   owner_stats: { days: 7, views: 3, views_prev: 1, taps: 1, taps_prev: 0, daily: [{ day: "2026-12-09", n: 3 }], sources: { map: 2, search: 1 }, actions: { directions: 1 }, hours: { "21": 3 }, weekdays: { "3": 3 }, since: "2026-12-09", followers: 2, followers_new: 1, followers_prev: 0, favourites: 0, favourites_new: 0, going: 1, going_prev: 0, calendars: 0, past_shows: [] }, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
   my_insights: { views_7: 3, views_prev: 1, views_30: 5, daily: [], followers: 2, followers_7: 1, followers_prev: 0, going_7: 1, going_prev: 0, favourites: 0, plans: 0, shows: [] } };
@@ -40,6 +40,7 @@ const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "pre
   async function fresh(url = base){
     if(page) await page.context().close();
     const ctx = await browser.newContext({ ...devices["iPhone 13"], geolocation: { latitude: 34.7575, longitude: 32.4130 }, permissions: ["geolocation"] });
+    if(!fresh.welcome) await ctx.addInitScript(()=>localStorage.setItem("cn-welcomed","1"));
     // Stub database writes (RPC calls to functions that change data) and any plain table writes
     // One handler for everything sent to the database. Read-only lookups go through; known writes get a fake
     // answer; anything else is blocked and fails the run, so a new write can never slip through to real data.
@@ -381,6 +382,21 @@ const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "pre
     must(/not following anyone yet/.test(await text()), "the Friends leaderboard has no empty message");
     const adm = await page.evaluate(()=>{ s.adm.flags = [{user:"u1", name:"Tester", blocked:false, balance:5, week:5, flags:[{id:"f1", reason:"impossible_travel", detail:"Checked in far away", bar:"A bar", at:"2026-12-10T20:00:00Z"}]}]; return adminFlagsHtml(); });
     must(/Impossible travel/.test(adm) && /Not genuine: undo it/.test(adm) && /Genuine</.test(adm) && /Pause their check-ins/.test(adm), "the admin check-ins list is incomplete");
+  });
+
+  await check("First-time welcome (3 steps, districts) and the admin overview", async()=>{
+    fresh.welcome = true; await fresh(); fresh.welcome = false;
+    must(/Welcome to Cyprus Nights/.test(await text()), "the welcome didn't show on a first visit");
+    await page.click('[data-wel="next"]'); await page.waitForTimeout(200);
+    must(/How check-ins work/.test(await text()), "welcome step 2 missing");
+    await page.click('[data-wel="next"]'); await page.waitForTimeout(200);
+    await page.click('[data-weld="Paphos"]'); await page.waitForTimeout(200);
+    must(await page.$('[data-weld="Paphos"][aria-pressed="true"]'), "picking a district in the welcome didn't work");
+    await page.click('[data-wel="done"]'); await page.waitForTimeout(300);
+    must(!(await page.$('[aria-labelledby="wel-h"]')), "the welcome didn't close");
+    must(await page.evaluate(()=>localStorage.getItem("cn-welcomed")==="1" && s.dist==="Paphos"), "finishing the welcome didn't remember it or pick the district");
+    const html = await page.evaluate(o=>{ s.adm.ov = o; return adminOverviewHtml(); }, FAKE_RPC.admin_overview);
+    must(/The last 7 days/.test(html) && /The Meeting Bar/.test(html) && /▲ up from 8 last week/.test(html) && /Points/.test(html), "the admin overview is incomplete");
   });
 
   await browser.close(); srv.close();

@@ -1564,7 +1564,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush(), loadPassport(), loadMission(), loadCollection()]).then(()=>{ if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
+    Promise.all([welcomeAfterLogin(), markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush(), loadPassport(), loadMission(), loadCollection()]).then(()=>{ if(localStorage.getItem("cn-welcome-go")){ localStorage.removeItem("cn-welcome-go"); s.wantPassport = true; } if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -1681,11 +1681,11 @@ app.addEventListener("click", e=>{
     });
   }
 });
-const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button></p></footer>`;
+const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><button class="lnk" data-wel="open" style="color:var(--accent-fg);font-weight:400;padding:0">How it works</button><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button></p></footer>`;
 function render(keep){
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Shows tab
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + unHtml();
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + welcomeHtml() + unHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -1945,7 +1945,7 @@ app.addEventListener("click", async e=>{
   render(true);
 });
 /* ===== Admin: only shown to accounts in the admins table (checked again by every admin function) ===== */
-s.adm = {sub:"pending", vsub:"venue", list:null, state:"idle", claims:null, cstate:"idle", nacts:null, astate:"idle", disputes:null, dstate:"idle", msg:null, confirm:null, busy:null};
+s.adm = {sub:"overview", ov:null, vsub:"venue", list:null, state:"idle", claims:null, cstate:"idle", nacts:null, astate:"idle", disputes:null, dstate:"idle", msg:null, confirm:null, busy:null};
 // Admins also see the test bar and act (venues/acts.test_only, migration 026). The page may have loaded before sign-in, so fetch them now.
 async function loadAdminFlag(){
   if(!sb || !s.acct){ return; }
@@ -1970,15 +1970,16 @@ async function loadAdminQueue(){
   const dr = await sb.rpc("admin_pending_disputes");
   if(dr.error){ s.adm.dstate = "error"; s.adm.disputes = null; } else { s.adm.dstate = "ready"; s.adm.disputes = dr.data || []; }
   await loadAdminReports();
+  await Promise.all([loadOverview(), loadFlags()]);
   if(s.tab==="admin" && !s.view) render(true);
 }
 const catLabel = c => { const [k, v] = String(c || "").split("="); return kindName(v) + (k==="pin" ? " · dropped pin" : k ? " · OpenStreetMap" : ""); };
 const osmLink = r => r.osm_ref ? `https://www.openstreetmap.org/${({N:"node",W:"way",R:"relation"})[r.osm_ref[0]]}/${r.osm_ref.slice(1)}` : `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=19/${r.lat}/${r.lng}`;
 function adminView(){
   const a = s.adm, n = a.list ? a.list.length : 0, cl = a.claims || [], nv = cl.filter(c=>c.kind==="venue").length, nt = cl.filter(c=>c.kind==="taxi").length, na = cl.length - nv - nt;
-  const tabs = `<div class="seg" role="group" aria-label="Admin sections"><button data-adm-tab="pending" class="${a.sub==="pending"?"on":""}" aria-pressed="${a.sub==="pending"}">Pending businesses${n ? " (" + n + ")" : ""}</button><button data-adm-tab="claims" class="${a.sub==="claims"?"on":""}" aria-pressed="${a.sub==="claims"}">Verifications${cl.length ? " (" + cl.length + ")" : ""}</button><button data-adm-tab="acts" class="${a.sub==="acts"?"on":""}" aria-pressed="${a.sub==="acts"}">New acts${a.nacts && a.nacts.length ? " (" + a.nacts.length + ")" : ""}</button><button data-adm-tab="disputes" class="${a.sub==="disputes"?"on":""}" aria-pressed="${a.sub==="disputes"}">Disputes${a.disputes && a.disputes.length ? " (" + a.disputes.length + ")" : ""}</button><button data-adm-tab="reports" class="${a.sub==="reports"?"on":""}" aria-pressed="${a.sub==="reports"}">Reports${a.reports && a.reports.length ? " (" + a.reports.length + ")" : ""}</button><button data-adm-tab="flags" class="${a.sub==="flags"?"on":""}" aria-pressed="${a.sub==="flags"}">Check-ins${a.flags && a.flags.length ? " (" + a.flags.length + ")" : ""}</button></div>`;
+  const tabs = `<div class="seg" role="group" aria-label="Admin sections"><button data-adm-tab="overview" class="${a.sub==="overview"?"on":""}" aria-pressed="${a.sub==="overview"}">Overview</button><button data-adm-tab="pending" class="${a.sub==="pending"?"on":""}" aria-pressed="${a.sub==="pending"}">Pending businesses${n ? " (" + n + ")" : ""}</button><button data-adm-tab="claims" class="${a.sub==="claims"?"on":""}" aria-pressed="${a.sub==="claims"}">Verifications${cl.length ? " (" + cl.length + ")" : ""}</button><button data-adm-tab="acts" class="${a.sub==="acts"?"on":""}" aria-pressed="${a.sub==="acts"}">New acts${a.nacts && a.nacts.length ? " (" + a.nacts.length + ")" : ""}</button><button data-adm-tab="disputes" class="${a.sub==="disputes"?"on":""}" aria-pressed="${a.sub==="disputes"}">Disputes${a.disputes && a.disputes.length ? " (" + a.disputes.length + ")" : ""}</button><button data-adm-tab="reports" class="${a.sub==="reports"?"on":""}" aria-pressed="${a.sub==="reports"}">Reports${a.reports && a.reports.length ? " (" + a.reports.length + ")" : ""}</button><button data-adm-tab="flags" class="${a.sub==="flags"?"on":""}" aria-pressed="${a.sub==="flags"}">Check-ins${a.flags && a.flags.length ? " (" + a.flags.length + ")" : ""}</button></div>`;
   const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}${a.msg.act && acts.some(x=>x.id===a.msg.act) ? `<button data-act="${a.msg.act}">Open ${acts.find(x=>x.id===a.msg.act).name}</button>` : ""}</div>` : "";
-  return head() + `<h2>Admin</h2>` + tabs + msg + (a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + msg + (a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="overview" ? adminOverviewHtml() : adminBizHtml());
 }
 function adminBizHtml(){
   const a = s.adm, n = a.list ? a.list.length : 0;
@@ -2140,7 +2141,7 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{
   const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); return; }
-  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); render(true); return; }
+  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="overview") loadOverview(); render(true); return; }
   const vt = e.target.closest("[data-adm-vtab]"); if(vt){ s.adm.vsub = vt.dataset.admVtab; s.adm.msg = null; s.adm.confirm = null; render(true); }
 });
 /* ===== Going out: start times, sharing, calendar, going, favourites, Tonight and Get home safe ===== */
@@ -3555,6 +3556,86 @@ function rpTarget(kind, id){
   if(kind==="act"){ const a = acts.find(x=>x.id===id); return a ? {name:a.name, attr:`data-act="${id}"`} : null; }
   if(kind==="taxi") return taxis[id] ? {name:taxis[id].name, attr:`data-taxi="${id}"`} : null;
   const e = events.find(x=>x.id===id); return e ? {name:`${e.title} (${fmt(e.date)}, ${bars[e.bar] ? bars[e.bar].name : ""})`, attr:`data-show="${evKey(e)}"`} : null;
+}
+/* ===== First-time welcome: three short screens, ending at the starter quest ===== */
+s.welcome = !localStorage.getItem("cn-welcomed") && !location.search ? {step:0, dists:[]} : null;
+function welcomeHtml(){
+  const w = s.welcome; if(!w) return "";
+  const dots = `<p class="muted" style="margin:0" aria-hidden="true">${[0,1,2].map(i=>i===w.step ? "●" : "○").join(" ")}</p><p class="sr-only">Step ${w.step + 1} of 3</p>`;
+  const body = w.step===0 ? `<h3 id="wel-h" tabindex="-1">Welcome to Cyprus Nights 🌙</h3><p>Bars, live music and what’s on tonight, all over Cyprus.</p>
+      <ul class="wel-l"><li><span aria-hidden="true">🗺️</span> <b>Map</b>: see which bars are open and how they’re rated.</li><li><span aria-hidden="true">🎸</span> <b>Shows</b>: what’s on tonight, or any night you pick.</li>
+      <li><span aria-hidden="true">🍻</span> <b>Bars and Acts</b>: ratings only from people who were really there.</li><li><span aria-hidden="true">🏠</span> <b>Get home</b>: taxis open right now, whenever you need one.</li></ul>`
+    : w.step===1 ? `<h3 id="wel-h" tabindex="-1">How check-ins work</h3>
+      <ol class="wel-l"><li>At a bar, tap <b>Check in</b>.</li><li>30 minutes later, tap <b>Still here?</b> That makes it a verified visit.</li><li>Verified visits earn points, stamps and achievements, and let you review the bar within 7 days.</li></ol>
+      <p class="muted">Your location is only used to check you’re at the bar. It’s never stored. Because only verified visitors can review, ratings stay honest.</p>`
+    : `<h3 id="wel-h" tabindex="-1">Where do you go out?</h3><p>Pick the districts you like. We’ll show you there first${s.acct ? " and save it to your preferences" : ""}. You can change this any time.</p>
+      <div class="chips" role="group" aria-label="Districts you like">${DISTS.map(d=>`<button data-weld="${d}" aria-pressed="${w.dists.includes(d)}" class="${w.dists.includes(d) ? "on" : ""}">${w.dists.includes(d) ? "✓ " : ""}${d}</button>`).join("")}</div>
+      <p>Then try the <b>starter quest</b>: five first steps worth up to <b>35 points</b>, which also unlock weekly missions and monthly collections.</p>`;
+  const nav = w.step < 2 ? `<button class="cta" data-wel="next">Next</button>${w.step ? `<button data-wel="back">Back</button>` : ""}<button data-wel="skip">Skip</button>`
+    : `<button class="cta" data-wel="quest">${s.acct ? "Start the starter quest" : "Sign in and start the quest"}</button><button data-wel="done">Just look around</button><button data-wel="back">Back</button>`;
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="wel-h"><div class="card ach-pop wel">${dots}${body}<div class="chips">${nav}</div></div></div>`;
+}
+function welcomeFocus(){ const h = document.getElementById("wel-h"); if(h) h.focus(); }
+if(s.welcome) setTimeout(welcomeFocus, 600);
+async function welcomeAfterLogin(){
+  const d = JSON.parse(localStorage.getItem("cn-welcome-dist") || "[]"); if(!d.length || !s.acct) return;
+  localStorage.removeItem("cn-welcome-dist");
+  const {data} = await sb.from("profiles").select("like_districts,dislike_districts").eq("id", s.acct.id).maybeSingle();
+  if(data && !(data.like_districts || []).length){
+    const like = d.filter(x=>DISTS.includes(x) && !(data.dislike_districts || []).includes(x));
+    if(like.length) await sb.from("profiles").update({like_districts:like}).eq("id", s.acct.id);
+  }
+}
+async function welcomeFinish(quest){
+  const w = s.welcome; s.welcome = null; localStorage.setItem("cn-welcomed", "1");
+  if(w && w.dists.length){
+    if(w.dists.length===1){ s.dist = w.dists[0]; s.limit = 40; }
+    if(s.acct){ if(!(s.ldist && s.ldist.size)){ const {error} = await sb.from("profiles").update({like_districts:w.dists}).eq("id", s.acct.id); if(!error) s.ldist = new Set(w.dists); } }
+    else localStorage.setItem("cn-welcome-dist", JSON.stringify(w.dists));
+  }
+  if(quest){ if(s.acct){ openPassport(); return; } localStorage.setItem("cn-welcome-go", "1"); goLogin(); return; }
+  render(true);
+}
+app.addEventListener("click", e=>{
+  const d = e.target.closest("[data-weld]");
+  if(d && s.welcome){ const x = d.dataset.weld, l = s.welcome.dists; s.welcome.dists = l.includes(x) ? l.filter(y=>y!==x) : l.concat(x); render(true); const b = document.querySelector(`[data-weld="${x}"]`); if(b) b.focus(); return; }
+  const b = e.target.closest("[data-wel]"); if(!b) return; const v = b.dataset.wel;
+  if(v==="open"){ s.welcome = {step:0, dists:[]}; render(true); welcomeFocus(); return; }
+  if(!s.welcome) return;
+  if(v==="next"){ s.welcome.step++; render(true); welcomeFocus(); }
+  else if(v==="back"){ s.welcome.step = Math.max(0, s.welcome.step - 1); render(true); welcomeFocus(); }
+  else if(v==="skip" || v==="done") welcomeFinish(false);
+  else if(v==="quest") welcomeFinish(true);
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.welcome) welcomeFinish(false); });
+// Admin overview (054): this week against last week, what's waiting, the busiest bars, and the points economy
+async function loadOverview(){
+  const {data, error} = await sb.rpc("admin_overview");
+  s.adm.ov = error ? {err:true} : data; if(s.tab==="admin" && !s.view) render(true);
+}
+const ovChange = (now, prev) => now===prev ? "same as last week" : prev===0 ? `▲ up from 0 last week` : `${now > prev ? "▲ up" : "▼ down"} from ${prev} last week`;
+function adminOverviewHtml(){
+  const a = s.adm, o = a.ov;
+  if(!o) return `<p class="muted" role="status">Loading…</p>`;
+  if(o.err) return `<div class="card"><p>The overview couldn’t be loaded. <button class="lnk" data-adm-tab="overview">Try again</button></p></div>`;
+  const w = o.week, cl = a.claims || [], num = n => (+n || 0).toLocaleString("en-GB");
+  const tile = (label, pair, help) => `<div class="ov-t"><span class="ov-l">${label}</span><b class="ov-n">${num(pair[0])}</b><span class="ov-c">${ovChange(+pair[0], +pair[1])}</span>${help ? `<span class="ov-c">${help}</span>` : ""}</div>`;
+  const waiting = [["pending","Businesses to approve", (a.list || []).length], ["claims","Ownership verifications", cl.length], ["acts","New acts", (a.nacts || []).length],
+                   ["disputes","Disputes", (a.disputes || []).length], ["reports","Problem reports", (a.reports || []).length], ["flags","Flagged check-ins", +o.flags || 0]].filter(x=>x[2] > 0);
+  const p = o.points, top = o.top || [];
+  return `<div class="card"><h3>Waiting for you</h3>${waiting.length ? `<ul class="ov-wait">${waiting.map(([k, l, n])=>`<li><button data-adm-tab="${k}">${l}: <b>${n}</b></button></li>`).join("")}</ul>` : `<p>Nothing is waiting for you. 🎉</p>`}</div>
+    <div class="card"><h3>The last 7 days</h3><p class="muted">Compared with the 7 days before. Test profiles are left out.</p>
+      <div class="ov-grid">${tile("New accounts", w.signups)}${tile("Active people", w.active, "made a verified visit or earned points")}${tile("Check-ins", w.checkins)}${tile("Verified visits", w.visits, "checked in, then “Still here?”")}
+      ${tile("Reviews", w.reviews)}${tile("Follows", w.follows)}${tile("“Going” taps", w.going)}${tile("Profile views", w.views)}</div>
+      <p class="muted" style="margin-top:8px">${num(o.accounts)} accounts in total · ${num(o.push)} with phone notifications on.</p></div>
+    <div class="card"><h3>Busiest bars this week</h3>${top.length ? `<div style="overflow-x:auto"><table class="ov-tb"><caption class="sr-only">The 5 busiest bars in the last 7 days</caption>
+      <thead><tr><th scope="col">Bar</th><th scope="col">Verified visits</th><th scope="col">Check-ins</th><th scope="col">Reviews</th><th scope="col">Views</th></tr></thead>
+      <tbody>${top.map(b=>`<tr><th scope="row">${bars[b.id] ? `<button class="lnk" data-bar="${esc(b.id)}">${esc(b.name)}</button>` : esc(b.name)}</th><td>${num(b.visits)}</td><td>${num(b.checkins)}</td><td>${num(b.reviews)}</td><td>${num(b.views)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="muted">No bar activity yet this week.</p>`}</div>
+    <div class="card"><h3>Points</h3>
+      <p><b>Visitors:</b> ${num(p.balances)} points held by ${num(p.holders)} ${+p.holders===1 ? "person" : "people"}. This week ${num(p.earned)} earned, ${num(p.spent)} spent${+p.taken ? `, ${num(p.taken)} taken back after flagged check-ins` : ""}.</p>
+      <p><b>Bars and acts:</b> ${num(p.biz_balances)} points held. This week ${num(p.biz_earned)} earned and ${num(p.biz_spent)} spent, including challenge payouts.</p>
+      <p class="muted">If points pile up much faster than they’re spent, it may be time for more ways to use them or higher prices.</p></div>`;
 }
 // Suspicious check-ins (050): impossible travel and too many bars in one night
 async function loadFlags(){
