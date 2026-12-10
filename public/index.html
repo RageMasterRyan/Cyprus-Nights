@@ -135,6 +135,10 @@ textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid va
 .ach-lvl{display:flex;gap:12px;align-items:center;margin:4px 0 8px}
 .ach-lvn{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;background:#1b1626;border:2px solid #F2A541;box-shadow:0 0 12px #F2A54166;flex:none}
 .ach-pts{display:flex;flex-direction:column;align-items:center;padding:6px 12px;border-radius:12px;background:#1b1626;border:1px solid #F2A541;flex:none}.ach-pts b{font-size:22px;color:#F2A541}.ach-pts span{font-size:12px}
+.ach-streak{margin:8px 0;padding:8px 12px;border-radius:10px;background:rgba(242,165,65,.1);border:1px solid #F2A54166}
+.ach-badge{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.ach-badge select{min-height:44px}
+.rbadge{white-space:nowrap}
 .ach-g{margin:14px 0 2px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
 .ach-st{margin-top:12px}
 .ach-pop{text-align:center;border-color:#F2A541;box-shadow:0 0 30px #F2A54155;animation:achPop .45s cubic-bezier(.2,1.4,.4,1)}
@@ -1059,7 +1063,7 @@ function refreshWin(){
 }
 const fmtR = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
 const ASP = [["atmosphere","Atmosphere"],["service","Service"],["drinks","Drinks selection"],["price","Price and value"],["clean","Cleanliness"],["music","Music and sound"]];
-const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${esc(r.user)}${r.mine ? ` <span class="tag">just added</span>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)}, ${pad(r.h)}:${pad(r.m)}–${endOf(r)} · ${r.mine ? "your check-in" : "verified visit"}</span>${replyHtml(r)}</span></div>`;
+const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${esc(r.user)}${revBadge(r)}${r.mine ? ` <span class="tag">just added</span>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)}, ${pad(r.h)}:${pad(r.m)}–${endOf(r)} · ${r.mine ? "your check-in" : "verified visit"}</span>${replyHtml(r)}</span></div>`;
 const newest = (x,y) => x.date<y.date ? 1 : x.date>y.date ? -1 : (y.ts||0)-(x.ts||0);
 function profileRevs(k){
   const all = vRev(k).slice().sort(newest), shown = all.filter(inWin);
@@ -1783,7 +1787,7 @@ async function loadReviews(){
   if(error){ console.error("reviews failed", error); return; }
   reviews.length = 0;
   data.forEach(x=>{ if(x.venue_id && !bars[x.venue_id]) return; if(x.kind==="act" && !acts.some(a=>a.id===x.target_id)) return; reviews.push(revFromRow(x)); });
-  _ri.n = -1; await Promise.all([markMine(), loadReplies()]); render(true);
+  _ri.n = -1; await Promise.all([markMine(), loadReplies(), loadReviewBadges()]); render(true);
 }
 // Marks which reviews are yours, so the app can stop you reviewing or claiming a profile you have reviewed. Only you can see this.
 async function markMine(){
@@ -2311,7 +2315,7 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["achievement","streak","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
   for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
   // A claim removed after a dispute: re-read the profile so it shows as unclaimed
@@ -2319,7 +2323,7 @@ async function loadVNotes(){
   if(s.vnotes.some(n=>(n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update") && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || n.kind==="streak" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
@@ -3161,8 +3165,13 @@ const ACH_GROUPS = [
     ["legend","👑","Legend of the Night","Visit 30 different bars.","legend"]]],
   ["Big nights", [
     ["triple","🎯","Triple Threat","Visit 3 bars in one night.","silver"],
-    ["marathon","🏃","Marathon Night","Visit 5 bars in one night.","gold"],
-    ["countdown","🎆","Countdown","Go out on New Year’s Eve.","gold"]]],
+    ["marathon","🏃","Marathon Night","Visit 5 bars in one night.","gold"]]],
+  ["Seasonal", [
+    ["xmas","🎄","Christmas Crawl","Visit 3 different bars between 20 and 26 December.","silver"],
+    ["countdown","🎆","Countdown","Go out on New Year’s Eve.","gold"],
+    ["valentine","💘","Valentine’s Night","Go out on Valentine’s Day (14 February).","bronze"],
+    ["halloween","🎃","Halloween Haunt","Go out on Halloween (31 October).","bronze"],
+    ["summer","☀️","Summer Season","Visit 10 different bars between June and August in one summer.","gold"]]],
   ["Every weekend", [
     ["weekend_4","📅","Weekend Warrior","Go out at least once a weekend, 4 weekends in a row.","silver"],
     ["weekend_8","🔥","Never Miss a Weekend","Keep it going for 8 weekends in a row.","gold"],
@@ -3200,9 +3209,20 @@ async function loadPassport(celebrate){
   localStorage.setItem(key, JSON.stringify([...seen]));
   if(celebrate !== false && fresh.length) s.achNew = fresh;
 }
+function levelOf(pts){ let i = 0; while(i+1 < ACH_LEVELS.length && pts >= ACH_LEVELS[i+1][0]) i++; return {level:i+1, title:ACH_LEVELS[i][1]}; }
+// Badges people chose to show next to their name on reviews (only reviews posted with a name)
+const REV_BADGE = {};
+async function loadReviewBadges(){
+  if(!sb) return;
+  const {data} = await sb.rpc("review_badges");
+  for(const k in REV_BADGE) delete REV_BADGE[k];
+  (data || []).forEach(x=>{ if(ACH[x.badge]) REV_BADGE[x.review_id] = {code:x.badge, earned:x.earned}; });
+}
+const revBadge = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="Anonymous visitor") return ""; const a = ACH[b.code], l = levelOf(b.earned);
+  return ` <span class="tag rbadge" title="${a.name}: ${a.desc}">${a.icon} ${a.name} · Level ${l.level}</span>`; };
 function achScore(){
   const pts = (s.pp && +s.pp.earned) || 0; // levels follow points earned, so spending points later never lowers a level
-  let i = 0; while(i+1 < ACH_LEVELS.length && pts >= ACH_LEVELS[i+1][0]) i++;
+  let i = levelOf(pts).level - 1;
   const next = ACH_LEVELS[i+1];
   return {pts, level:i+1, title:ACH_LEVELS[i][1], next, from:ACH_LEVELS[i][0]};
 }
@@ -3227,6 +3247,8 @@ function passportCard(){
       <span class="ach-bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lvlPct}"><span style="width:${lvlPct}%"></span></span>
       <span class="ach-m">${sc.pts} points earned${sc.next ? ` · ${sc.next[0] - sc.pts} more to reach ${sc.next[1]}` : " · top level reached"}</span></div>
       <div class="ach-pts"><b>${+s.pp.points || 0}</b><span>points</span></div></div>
+    ${streakLine()}
+    ${badgePicker()}
     <details class="ach-st"><summary>How to earn points</summary><ul style="padding-left:18px;margin:8px 0">${PT_WAYS.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">Keep collecting: there’ll be a way to use your points soon.</p></details>
     ${(s.pp.history || []).length ? `<details class="ach-st"><summary>Points history</summary><ul style="padding-left:18px;margin:8px 0">${s.pp.history.map(h=>`<li>${esc(ptLabel(h))}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${new Date(h.t).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}</span></li>`).join("")}</ul></details>` : ""}
     <p class="muted">${un} of ${total} achievements unlocked · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified visit (check in, then “Still here?”) adds a stamp and earns points, and every review counts too.</p>
@@ -3236,6 +3258,24 @@ function passportCard(){
       <p class="muted">Only you can see your stamps. Deleting them keeps the achievements you’ve already unlocked.</p><button data-ach="clear">Delete my stamps</button>` : `<p class="muted">No stamps yet. Check in at a bar, then tap “Still here?” 30 minutes later.</p>`}
     </details></div>`;
 }
+function streakLine(){
+  const n = +s.pp.streak || 0; if(n < 1) return "";
+  return `<p class="ach-streak">🔥 <b>Weekend streak: ${n} weekend${n===1?"":"s"} in a row.</b> ${s.pp.streak_done ? "This weekend is done. See you next weekend!" : "Go out this weekend to keep it going."}</p>`;
+}
+function badgePicker(){
+  const un = Object.keys(s.pp.unlocked || {}).filter(c=>ACH[c]); if(!un.length) return "";
+  const cur = s.pp.badge && ACH[s.pp.badge] ? s.pp.badge : "";
+  return `<div class="ach-badge"><label for="ach-badge-sel"><b>Badge on your reviews</b></label>
+    <select id="ach-badge-sel" data-ach-badge><option value="">No badge</option>${un.map(c=>`<option value="${c}"${c===cur?" selected":""}>${ACH[c].icon} ${ACH[c].name}</option>`).join("")}</select>
+    <span class="ach-m">Shown with your level next to your name, on reviews you post with your name (never on anonymous ones).</span></div>`;
+}
+app.addEventListener("change", async e=>{
+  const sel = e.target.closest("[data-ach-badge]"); if(!sel || !s.acct || !s.pp) return;
+  const badge = sel.value || null;
+  const {error} = await sb.from("profiles").update({badge}).eq("id", s.acct.id);
+  if(error){ toolNote("Not saved", "Your badge couldn’t be saved. Please try again."); sel.value = s.pp.badge || ""; return; }
+  s.pp.badge = badge; await loadReviewBadges(); render(true);
+});
 // The "Achievement unlocked!" pop-up
 function achHtml(){
   if(!s.achNew || !s.achNew.length) return "";
