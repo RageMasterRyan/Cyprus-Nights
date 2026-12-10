@@ -296,3 +296,7 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 ## Check-ins are kept (059)
 - `visits` rows (who, which bar, started_at, confirmed_at) are no longer deleted; `_clean_visits` is a no-op and its cron job was removed. Every function already checks a visit's age (6 hours to confirm, 7 days to review). Location is never stored.
 - Backfilled the owner's 9 Dec 2026 Meeting Bar review with its check-in and confirmation (14:46 Cyprus time, 33 minutes), which created the stamp and its points and achievements (First Round, Sundowner, Trailblazer) through the normal triggers.
+
+## Visitor achievement banners (migration 060)
+- 15 banners in the visitor points shop (30–120 points), each tied to one achievement; buying needs that achievement unlocked (`needs_achievement`). One banner shown at a time (`profiles.banner`), only if owned.
+- Shown with its repeat count on the trophy page, leaderboard / friends board rows, and named reviews (`review_flair.banner`).
