@@ -22,7 +22,7 @@ function serve(){
 
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
-const READ_RPC = ["leaderboard", "review_flair", "bom_standings", "biz_profile", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
+const READ_RPC = ["leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
 const blocked = [];
 const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
   my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [{ v: "baracas", n: "2026-12-04", h: 21 }], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null, badges: [], frame: null, owned: [], freezes: 0, votes_left: 2, my_votes: {} },
@@ -207,6 +207,11 @@ const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_use
     await page.evaluate(()=>{ s.bizp["act:test-act"] = {d:{points:20, level:1, unlocked:{}, progress:{a_show10:[4,10]}, by:{going:[4,4]}, week:4}, at:Date.now()}; });
     const html = await page.evaluate(()=>bizAchCard("act", "test-act"));
     must(/Level 1: Newcomer/.test(html) && /Full Room/.test(html) && /4 of 10/.test(html) && /30 more to reach Level 2/.test(html), "the owner's achievement card didn't show progress");
+    await page.evaluate(()=>{ s.bizp["act:test-act"].d = Object.assign(s.bizp["act:test-act"].d, {can_buy:true, balance:320, owned:["slot:2"], unlocked:{a_show10:new Date().toISOString()}, featured:["a_show10"], banner:null}); });
+    const shop = await page.evaluate(()=>bizShopCard("act", "test-act"));
+    must(/Business shop/.test(shop) && /320 points to spend/.test(shop) && /Third featured award/.test(shop) && /Buy for 150 points/.test(shop) && /Unlock Headliner first/.test(shop) && /Featured award 2/.test(shop), "the business shop didn't show slots, banners and featured choices");
+    const s_ = await page.evaluate(()=>{ s.bflair["venue:meeting"] = {p:200, f:["v_busy10"], b:"flames"}; return bizListFlair("venue", "meeting"); });
+    must(/bban-flames/.test(s_) && /Level 3: Local Favourite/.test(s_) && /Busy Night/.test(s_), "list cards don't show level, banner and featured award");
     await page.evaluate(()=>{ s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 

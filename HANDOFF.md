@@ -231,3 +231,8 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Levels from points: Newcomer, On the Map 50, Local Favourite 150, Hotspot 400, Institution 1000, Legend of the Night 2500.
 - 13 bar achievements (busy nights 10/25/50 check-ins in one night, total check-ins 100/250/1000/2500, reviews, followers, Bar of the Month 1/3) and 13 act achievements (going to one show 10/25/50, in one week 25/75, in one month 100/250, verified attendees 50/500, reviews, followers). List lives in `_biz_achv_list()` and `BIZ_ACH` in the app.
 - Owners get a 'biz_achievement' notification for unlocks and level-ups. Public pages show level and awards (`biz_profile`); the owner dashboard shows progress and a points breakdown.
+
+## Business shop (migration 043)
+- Bars and acts spend the points customers earn them (`biz_buy`, owner only, never admins). Prices are deliberately much higher than the visitor shop because bars earn from every check-in: featured-award slots 2/3/4 cost 300/600/1000; achievement banners 150 to 1500, each needing its achievement first (list in `_biz_shop()` and `BIZ_BAN_PRICE` in the app).
+- Levels use points earned only (`_biz_total` ignores spending); `_biz_balance` is what can be spent.
+- Featured awards (1 free slot; the hardest award fills it if the owner hasn't chosen) and the banner show on the public page and on Bars/Acts list cards (`biz_flair_all`). Set with `biz_set_flair`, which checks slots, unlocked awards and owned banners.

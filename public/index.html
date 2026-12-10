@@ -156,6 +156,24 @@ textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid va
 .bom-win{font-size:17px;margin:0}
 .biz-lv .ach-lvn{display:inline-flex;width:30px;height:30px;font-size:15px;vertical-align:middle}
 .biz-won{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.biz-feat .tag{font-size:15px;padding:6px 12px}
+.biz-lf{display:flex;flex-wrap:wrap;gap:6px}
+.bban{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;margin:0 0 10px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.18)}
+.bban.mini{display:inline-flex;padding:3px 10px;margin:0;font-size:13px;border-radius:999px}
+.bban-flames{background:linear-gradient(90deg,#7a1d0c,#d9480f,#f59f00)}
+.bban-party{background:linear-gradient(90deg,#862e9c,#e64980,#fab005)}
+.bban-hundred{background:linear-gradient(90deg,#5c4813,#c99a2e,#f2c14e)}
+.bban-classic{background:linear-gradient(90deg,#343a40,#868e96,#dee2e6);color:#111;text-shadow:none}
+.bban-talked{background:linear-gradient(90deg,#1c3d5a,#1971c2,#4dabf7)}
+.bban-fans{background:linear-gradient(90deg,#5c0b2e,#c2255c,#f783ac)}
+.bban-bom{background:linear-gradient(90deg,#3d2a00,#b8860b,#ffd43b);color:#1a1200;text-shadow:none}
+.bban-hall{background:linear-gradient(90deg,#2b1a4a,#7048e8,#f2a541)}
+.bban-spot{background:radial-gradient(circle at 20% 50%,#fff3bf 0,#f59f00 18%,#2b1a4a 60%)}
+.bban-head{background:linear-gradient(90deg,#1a0f2e,#9c36b5,#f2a541)}
+.bban-week{background:linear-gradient(90deg,#0b3d2e,#2b8a3e,#69db7c);color:#04210f;text-shadow:none}
+.bban-tour{background:linear-gradient(90deg,#102a43,#1864ab,#3bc9db)}
+.bban-crowd{background:linear-gradient(90deg,#4a1d00,#e8590c,#ffa94d)}
+.bban-famous{background:linear-gradient(90deg,#2b1a4a,#b983ff,#ffd43b)}
 .un-ok{color:#7BD88F;font-weight:600;min-height:1.4em}.un-bad{color:#FFB4A8;min-height:1.4em}
 .un-cost{padding:8px 12px;border-radius:10px;background:rgba(242,165,65,.1);border:1px solid #F2A54166}
 #un-in{width:100%;min-height:44px;font-size:17px}
@@ -701,6 +719,7 @@ async function loadData(){
     loadGoingCounts();
     loadDeals();
     loadBom();
+    loadBizFlair();
     DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
     s.mv = null; // frame the map again now the bars are known (all districts by default)
   }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
@@ -1050,7 +1069,7 @@ app.addEventListener("input", e=>{
 /* ===== Venue list, thumbnails, tabs ===== */
 function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
   ${searchBtn()}<div class="seg"><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button><button data-go="tonight" class="${s.tab==="tonight"?"on":""}">Shows</button><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button>${s.acct && s.acct.admin ? `<button data-go="admin" class="${s.tab==="admin"?"on":""}">Admin</button>` : ""}</div>`; }
-const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
+const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${bizListFlair("venue", k)}${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
   let keys = vis().filter(barOk);
   const needHid = needsOn() ? vis().filter(k=>!barHasNeeds(k)).length : 0;
@@ -1078,7 +1097,7 @@ function actsList(){
   const byName = (x,y) => plain(x.a.name).localeCompare(plain(y.a.name), "en", {sensitivity:"base"});
   const byRating = (x,y) => (x.g ? 0 : 1) - (y.g ? 0 : 1) || (x.g && y.g ? (y.g.avg - x.g.avg) || (y.g.n - x.g.n) : 0) || byName(x,y);
   rows.sort(mode==="soonest" ? (x,y)=>cmp(x.n?key(x.n):"9", y.n?key(y.n):"9") || byName(x,y) : (x,y)=>(isActClaimed(y.a.id) - isActClaimed(x.a.id)) || byRating(x,y));
-  return head() + `<div class="chips">${chips}</div>` + rows.map(({a,g,n})=>`<button class="card${bgCls(a.banner)}" data-act="${a.id}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(a.banner)}">${thumbSpan(a.name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></span>${isActClaimed(a.id) ? `<span class="tag">✓ Verified act</span>` : ""}<span>${a.act}</span><span class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</span></span></button>`).join("") + `<div class="card"><h3>Don’t see an act?</h3><p class="muted">Add a performer who isn’t listed yet. An admin checks every new act before it appears here.</p><button class="cta" data-addact>Add an act</button></div>`;
+  return head() + `<div class="chips">${chips}</div>` + rows.map(({a,g,n})=>`<button class="card${bgCls(a.banner)}" data-act="${a.id}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(a.banner)}">${thumbSpan(a.name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></span>${isActClaimed(a.id) ? `<span class="tag">✓ Verified act</span>` : ""}${bizListFlair("act", a.id)}<span>${a.act}</span><span class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</span></span></button>`).join("") + `<div class="card"><h3>Don’t see an act?</h3><p class="muted">Add a performer who isn’t listed yet. An admin checks every new act before it appears here.</p><button class="cta" data-addact>Add an act</button></div>`;
 }
 function refreshWin(){
   const dual = document.getElementById("dual"), lbl = document.getElementById("winlbl"), wa = document.getElementById("wa"), wb = document.getElementById("wb");
@@ -4001,7 +4020,7 @@ function dashView(kind, id){
   const tools = kind==="venue" ? ownerCard(id) : kind==="act" ? actOwnerCard(id) : taxiOwnerCard(id);
   return `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
     <div class="chips" style="margin:8px 0 4px"><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
-    ${own ? bizCard(kind, id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id)}${tools}`;
+    ${own ? bizCard(kind, id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${tools}`;
 }
 const bizBtn = () => myBiz().length ? `<button data-biz="go" aria-label="My business: your dashboard" style="white-space:nowrap;padding:0 12px"><span aria-hidden="true">💼</span><span class="bizlbl"> Business</span></button>` : "";
 const bizMatch = (kind, id) => kind==="venue" ? e=>e.bar===id : e=>actsOf(e).includes(id);
@@ -4374,13 +4393,83 @@ function bizP(kind, id){
   if(!x || (!x.loading && Date.now() - x.at > 120000)){ loadBizProfile(kind, id); return null; }
   return x.d || null;
 }
-// Public: a small card with the level and the awards won
+// Public: banner ribbon, level and featured awards; every other award behind "All awards"
 function bizLevelCard(kind, id){
   const d = bizP(kind, id); if(!d || !(+d.points)) return "";
   const lv = bizLevelOf(+d.points), won = Object.keys(d.unlocked || {}).filter(c=>BIZ_ACH_BY[c]);
-  return `<div class="card biz-lv"><p style="margin:0"><span class="ach-lvn" aria-hidden="true">${lv.level}</span> <b>Level ${lv.level}: ${lv.title}</b> <span class="muted">· ${d.points} points from people who go here</span></p>
-    ${won.length ? `<ul class="biz-won">${won.map(c=>{ const a = BIZ_ACH_BY[c]; return `<li class="tag t-${a.tier}" title="${a.desc}"><span aria-hidden="true">${a.icon}</span> ${a.name}</li>`; }).join("")}</ul>` : ""}</div>`;
+  const TR = {legend:4, gold:3, silver:2, bronze:1};
+  let feat = (d.featured || []).filter(c=>BIZ_ACH_BY[c] && won.includes(c));
+  if(!feat.length && won.length) feat = [won.slice().sort((x,y)=>TR[BIZ_ACH_BY[y].tier] - TR[BIZ_ACH_BY[x].tier])[0]];
+  const rest = won.filter(c=>!feat.includes(c));
+  const chip = c => { const a = BIZ_ACH_BY[c]; return `<li class="tag t-${a.tier}" title="${a.desc}"><span aria-hidden="true">${a.icon}</span> ${a.name}</li>`; };
+  return `${bizBanner(d.banner)}<div class="card biz-lv"><p style="margin:0"><span class="ach-lvn" aria-hidden="true">${lv.level}</span> <b>Level ${lv.level}: ${lv.title}</b> <span class="muted">· ${d.points} points from people who go here</span></p>
+    ${feat.length ? `<ul class="biz-won biz-feat">${feat.map(chip).join("")}</ul>` : ""}
+    ${rest.length ? `<details class="ach-st"><summary>All awards (${won.length})</summary><ul class="biz-won">${rest.map(chip).join("")}</ul></details>` : ""}</div>`;
 }
+// Achievement banners bought in the business shop
+const BIZ_BANNERS = {
+  flames:["🔥","Busy Night","v_busy10"], party:["🎉","Packed House","v_busy25"], hundred:["💯","Hundred Club","v_ci100"], classic:["🏛️","Thousand Nights","v_ci1000"],
+  talked:["💬","Talked About",null], fans:["❤️","Fan Club",null], bom:["🏆","Bar of the Month","v_bom"], hall:["🌟","Hall of Fame","v_bom3"],
+  spot:["🎤","Full Room","a_show10"], head:["🌟","Headliner","a_show50"], week:["📅","Busy Week","a_week25"], tour:["🚌","On Tour","a_month250"],
+  crowd:["👏","Crowd Pleaser","a_att50"], famous:["👑","Island Famous","a_att500"]
+};
+const bizBanner = b => BIZ_BANNERS[b] ? `<div class="bban bban-${b}"><span aria-hidden="true">${BIZ_BANNERS[b][0]}</span> ${BIZ_BANNERS[b][1]}</div>` : "";
+s.bflair = {};
+async function loadBizFlair(){ if(!sb) return; const {data, error} = await sb.rpc("biz_flair_all"); if(!error && data){ s.bflair = data; render(true); } }
+function bizListFlair(kind, id){
+  const f = s.bflair[kind + ":" + id]; if(!f) return "";
+  const lv = bizLevelOf(+f.p || 0), feat = (f.f || []).filter(c=>BIZ_ACH_BY[c]);
+  return `<span class="biz-lf">${f.b && BIZ_BANNERS[f.b] ? `<span class="bban mini bban-${f.b}"><span aria-hidden="true">${BIZ_BANNERS[f.b][0]}</span> ${BIZ_BANNERS[f.b][1]}</span>` : ""}<span class="tag">Level ${lv.level}: ${lv.title}</span>${feat.map(c=>`<span class="tag t-${BIZ_ACH_BY[c].tier}"><span aria-hidden="true">${BIZ_ACH_BY[c].icon}</span> ${BIZ_ACH_BY[c].name}</span>`).join("")}</span>`;
+}
+// The business points shop, in the owner's dashboard
+const BIZ_SLOTS = [["slot:2","Second featured award",300],["slot:3","Third featured award",600],["slot:4","Fourth featured award",1000]];
+const BIZ_BAN_PRICE = {venue:{flames:150, party:300, hundred:200, classic:800, talked:150, fans:150, bom:500, hall:1500}, act:{spot:150, head:600, week:200, tour:800, crowd:300, famous:1500, talked:150, fans:150}};
+const banAch = (kind, b) => b==="talked" ? (kind==="venue" ? "v_rev10" : "a_rev10") : b==="fans" ? (kind==="venue" ? "v_fol25" : "a_fol25") : BIZ_BANNERS[b][2];
+function bizShopCard(kind, id){
+  const d = bizP(kind, id); if(!d || !d.can_buy) return "";
+  const bal = +d.balance || 0, owned = d.owned || [], has = it => owned.includes(it), won = d.unlocked || {};
+  const slots = 1 + owned.filter(x=>x.startsWith("slot:")).length;
+  const unl = Object.keys(won).filter(c=>BIZ_ACH_BY[c]);
+  const chosen = (d.chosen && d.chosen.length ? d.chosen : d.featured || []).filter(c=>won[c]);
+  const buy = (it, name, price) => bal >= price ? `<button data-bshop="buy" data-v="${it}" data-p="${price}" data-n="${esc(name)}">Buy for ${price} points</button>` : `<button disabled aria-disabled="true">${price} points</button><span class="ach-m">${price - bal} more needed</span>`;
+  const slotRows = BIZ_SLOTS.map(([it, name, price], i)=>`<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎖️</span><span class="shop-tx"><b>${name}</b><span class="ach-m">Shows one more award on your page and in the ${kind==="venue" ? "Bars" : "Acts"} list</span></span><span class="shop-act">${has(it) ? `<span class="tag">✓ Yours</span>` : i && !has(BIZ_SLOTS[i-1][0]) ? `<span class="ach-m">Buy the slot before first</span>` : buy(it, name, price)}</span></li>`).join("");
+  const banRows = Object.keys(BIZ_BAN_PRICE[kind]).map(b=>{ const it = "ban:" + b, price = BIZ_BAN_PRICE[kind][b], need = banAch(kind, b), ok = won[need];
+    return `<li class="shop-row"><span class="shop-pv">${bizBanner(b).replace('class="bban', 'class="bban mini')}</span><span class="shop-tx"><b>${BIZ_BANNERS[b][1]} banner</b><span class="ach-m">${ok ? "You’ve unlocked " + BIZ_ACH_BY[need].name : "Unlock " + BIZ_ACH_BY[need].name + " first (" + (BIZ_ACH_BY[need].desc[0].toLowerCase() + BIZ_ACH_BY[need].desc.slice(1)) + ")"}</span></span><span class="shop-act">${has(it) ? (d.banner===b ? `<span class="tag">✓ Showing</span>` : `<span class="tag">✓ Yours</span>`) : ok ? buy(it, BIZ_BANNERS[b][1] + " banner", price) : `<span class="tag">🔒 ${price} points</span>`}</span></li>`; }).join("");
+  const opts = sel => `<option value="">None</option>` + unl.map(c=>`<option value="${c}"${c===sel?" selected":""}>${BIZ_ACH_BY[c].icon} ${BIZ_ACH_BY[c].name}</option>`).join("");
+  const ownBans = owned.filter(x=>x.startsWith("ban:")).map(x=>x.slice(4)).filter(b=>BIZ_BANNERS[b]);
+  const show = `<div class="ach-badge">${unl.length ? Array.from({length:slots}, (_, i)=>`<label for="bfe${i}"><b>Featured award ${i+1}</b></label><select id="bfe${i}" data-bfe>${opts(chosen[i] || "")}</select>`).join("") : `<p class="muted">Unlock an achievement to feature it here.</p>`}
+    ${ownBans.length ? `<label for="bban-sel"><b>Banner</b></label><select id="bban-sel" data-bban><option value="">No banner</option>${ownBans.map(b=>`<option value="${b}"${b===d.banner?" selected":""}>${BIZ_BANNERS[b][0]} ${BIZ_BANNERS[b][1]}</option>`).join("")}</select>` : ""}
+    ${unl.length || ownBans.length ? `<button class="cta" data-bshop="save">Save what’s shown</button>` : ""}</div>`;
+  return foldCard("dash:bizshop:" + kind, `🛍 Business shop (${bal.toLocaleString("en-GB")} points to spend)`, false, `
+    <p class="muted">Spend the points your customers earn you. Spending never lowers your level. Points have no cash value.</p>
+    <h4 class="ach-g">What’s shown on your page</h4>${show}
+    <h4 class="ach-g">Featured award slots</h4><p class="muted">You get 1 free. If you don’t choose, your hardest award is shown.</p><ul class="shop">${slotRows}</ul>
+    <h4 class="ach-g">Achievement banners</h4><p class="muted">A banner shows on your page and on your card in the ${kind==="venue" ? "Bars" : "Acts"} list. Each one needs its achievement first.</p><ul class="shop">${banRows}</ul>`);
+}
+const BSHOPERR = {not_enough_points:"You don’t have enough points for that yet.", already_owned:"You already have that.", needs_previous_slot:"Buy the slot before it first.", needs_achievement:"Unlock that achievement first.", not_owner:"Only the verified owner can spend these points.", not_enough_slots:"You’ve chosen more awards than you have slots.", not_unlocked:"You can only feature awards you’ve unlocked.", banner_not_owned:"You don’t own that banner yet."};
+const bshopErr = e => { const k = Object.keys(BSHOPERR).find(x=>((e && e.message) || "").includes(x)); return k ? BSHOPERR[k] : "That didn’t work. Please try again."; };
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-bshop]"); if(!b || !s.manage) return;
+  const i = s.manage.indexOf(":"), v = s.manage.slice(0, i), id = s.manage.slice(i + 1), kind = v==="bar" ? "venue" : v;
+  if(kind!=="venue" && kind!=="act") return;
+  if(b.dataset.bshop==="buy"){
+    if(!confirm(`Buy the ${b.dataset.n} for ${b.dataset.p} points?`)) return;
+    b.disabled = true;
+    const {error} = await sb.rpc("biz_buy", {p_kind:kind, p_target:id, p_item:b.dataset.v});
+    if(error){ toolNote("Not bought", bshopErr(error)); render(true); return; }
+    await Promise.all([loadBizProfile(kind, id), loadBizFlair()]);
+    toolNote("Bought!", b.dataset.v.startsWith("ban:") ? "Your banner is now on your page and your list card." : "Choose your extra featured award under “What’s shown on your page”.");
+    render(true); return;
+  }
+  if(b.dataset.bshop==="save"){
+    const featured = [...document.querySelectorAll("[data-bfe]")].map(x=>x.value).filter(Boolean);
+    const sel = document.querySelector("[data-bban]"), banner = sel ? (sel.value || null) : (bizP(kind, id) || {}).banner || null;
+    const {error} = await sb.rpc("biz_set_flair", {p_kind:kind, p_target:id, p_featured:featured, p_banner:banner});
+    if(error){ toolNote("Not saved", bshopErr(error)); return; }
+    await Promise.all([loadBizProfile(kind, id), loadBizFlair()]);
+    toolNote("Saved", "Your page and list card now show your choice."); render(true);
+  }
+});
 function bizTile(a, d){
   const un = d.unlocked && d.unlocked[a.code], pr = (d.progress && d.progress[a.code]) || [0, 1];
   const pct = Math.round(100 * Math.min(pr[0], pr[1]) / pr[1]), t = ACH_TIER[a.tier];
