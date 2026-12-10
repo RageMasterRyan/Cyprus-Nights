@@ -24,7 +24,7 @@ function serve(){
 // Database functions that only read, and may reach the real database
 const READ_RPC = ["leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
 const blocked = [];
-const FAKE_RPC = { my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "baracas", district: "Paphos", swapped: false, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: [] }, swap_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "meeting", district: "Paphos", swapped: true, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: ["Paphos"] }, log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
+const FAKE_RPC = { my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "baracas", district: "Paphos", swapped: false, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: [] }, swap_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "meeting", district: "Paphos", swapped: true, swaps: 1, swap_cost: 5, points: 7, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: ["Paphos"] }, log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
   my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [{ v: "baracas", n: "2026-12-04", h: 21 }], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null, badges: [], frame: null, owned: [], freezes: 0, votes_left: 2, my_votes: {} },
   owner_stats: { days: 7, views: 3, views_prev: 1, taps: 1, taps_prev: 0, daily: [{ day: "2026-12-09", n: 3 }], sources: { map: 2, search: 1 }, actions: { directions: 1 }, hours: { "21": 3 }, weekdays: { "3": 3 }, since: "2026-12-09", followers: 2, followers_new: 1, followers_prev: 0, favourites: 0, favourites_new: 0, going: 1, going_prev: 0, calendars: 0, past_shows: [] }, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
   my_insights: { views_7: 3, views_prev: 1, views_30: 5, daily: [], followers: 2, followers_7: 1, followers_prev: 0, going_7: 1, going_prev: 0, favourites: 0, plans: 0, shows: [] } };
@@ -163,7 +163,7 @@ const FAKE_RPC = { my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_i
       s.view = "acct"; s.fold["acct:passport"] = true; s.fold["acct:prefs"] = true; render(false); return k;
     });
     let t = await text();
-    must(/This week’s mission/.test(t) && /\+15 bonus points/.test(t) && /Swap for another bar/.test(t) && /choose districts you like/.test(t), "the mission card didn't show its steps, swap button and tip");
+    must(/This week’s mission/.test(t) && /\+15 bonus points/.test(t) && /Swap for another bar \(free\)/.test(t) && /choose districts you like/.test(t), "the mission card didn't show its steps, swap button and tip");
     const html = await page.content();
     must(/Weekly mission: visit/.test(html) && /First review of a bar/.test(html) && /First ever review of a bar or an act/.test(html), "mission and first-review points aren't labelled");
     await page.click('[data-pfd="Paphos"]'); await page.waitForTimeout(100);
@@ -173,7 +173,7 @@ const FAKE_RPC = { my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_i
     must(await page.evaluate(()=>!document.querySelector('[data-pf="__save"]').disabled), "changing a district didn't enable Save");
     page.once("dialog", d=>d.accept());
     await page.click('[data-mission="swap"]'); await page.waitForTimeout(700);
-    must(await page.evaluate(()=>s.mission.swapped && !document.querySelector('[data-mission="swap"]')), "swapping didn't update the mission or hide the swap button");
+    must(await page.evaluate(()=>s.mission.swapped && /5 points/.test(document.querySelector('[data-mission="swap"]').textContent)), "after the free swap, the next swap didn't say it costs 5 points");
     await page.evaluate(k=>{ s.mission.venue_id = k; s.view = null; s.stack = []; openBar(k); }, k); await page.waitForTimeout(200);
     must(/This is your mission this week/.test(await text()), "the mission bar's page didn't show the mission banner");
     await page.evaluate(()=>{ s.mission.visited_at = s.mission.reviewed_at = new Date().toISOString(); s.view = "acct"; render(false); });

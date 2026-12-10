@@ -2783,10 +2783,11 @@ function levelCalc(pts, names, base){
   return {level:L, title:lvName(L, names), from:lvStart(L, base), next:[lvStart(L + 1, base), lvName(L + 1, names)]};
 }
 // How points are earned (the database gives them; see migration 037)
-const PT_USES = [["Change your display name", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["A vote for Bar of the Month", "3 points"]];
+const PT_USES = [["Change your display name", "5 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["A vote for Bar of the Month", "3 points"]];
 const PT_WAYS = [["Verified visit (check in, then “Still here?”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
+  if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
   if(h.r==="mission") return /^visit:/.test(h.f) ? "Weekly mission: visit" : "Weekly mission: review";
   if(h.r==="first_review") return /^show:/.test(h.f) ? "First review of a show" : /^act:/.test(h.f) ? "First review of an act" : "First review of a bar";
   return h.r==="visit" ? "Verified visit: " + bar(h.f.split(":")[0]) : h.r==="new_bar" ? "New bar bonus: " + bar(h.f) : h.r==="review" ? "Review" : h.r==="report" ? "Problem report fixed" : h.r==="achievement" ? "Achievement: " + (ACH[h.f] ? ACH[h.f].name : "unlocked") : /^username:/.test(h.f) ? "Changed display name" : /^freeze/.test(h.f) ? "Bought a streak freeze" : /^frame:/.test(h.f) ? "Bought the " + ((SHOP_ITEMS.find(x=>h.f.startsWith(x[0]+":")) || [0,"a"])[1]) : /^slot:/.test(h.f) ? "Bought a badge slot" : /^vote:/.test(h.f) ? "Bar of the Month vote: " + bar(h.f.split(":")[1]) : "Points spent";
@@ -2854,8 +2855,8 @@ function missionCard(){
     <p>Visit <b>${name}</b>${m.district ? ` in ${esc(m.district)}` : ""}.</p>
     <ul class="mission-steps">${step(!!m.visited_at, `Check in, then tap “Still here?” 30 minutes later: <b>+${m.bonus_visit} bonus points</b>`)}${step(!!m.reviewed_at, `Review that visit (within 7 days): <b>+${m.bonus_review} bonus points</b>`)}</ul>
     ${s.missionErr ? `<p role="alert" style="color:var(--accent)">${s.missionErr}</p>` : ""}
-    <div class="chips">${b ? `<button class="cta" data-mission="open">Open ${name}</button>` : ""}${!m.swapped && !m.visited_at ? `<button data-mission="swap">Swap for another bar</button>` : ""}</div>
-    ${!m.swapped && !m.visited_at ? `<p class="muted" style="margin:4px 0 0">You can swap once a week, before you visit.</p>` : ""}${likeHint}</div>`;
+    <div class="chips">${b ? `<button class="cta" data-mission="open">Open ${name}</button>` : ""}${!m.visited_at ? `<button data-mission="swap">${m.swap_cost ? `Swap for another bar (${m.swap_cost} points)` : "Swap for another bar (free)"}</button>` : ""}</div>
+    ${!m.visited_at ? `<p class="muted" style="margin:4px 0 0">${m.swap_cost ? `You’ve used this week’s free swap. Each extra swap costs ${m.swap_cost} points${m.points != null ? ` (you have ${m.points})` : ""}.` : "Your first swap each week is free. After that, each swap costs 5 points."} You can swap until you’ve visited.</p>` : ""}${likeHint}</div>`;
 }
 function missionBanner(k){
   const m = s.mission; if(!m || m.none || m.venue_id!==k || m.reviewed_at) return "";
@@ -2865,11 +2866,12 @@ app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-mission]"); if(!b || !s.mission) return;
   if(b.dataset.mission==="open"){ openBar(s.mission.venue_id); return; }
   if(b.dataset.mission==="swap"){
-    if(!confirm("Swap this week’s mission for another bar? You can only swap once a week.")) return;
+    const c = s.mission.swap_cost || 0;
+    if(!confirm(c ? `Swap this week’s mission for another bar? This swap costs ${c} points.` : "Swap this week’s mission for another bar? Your first swap this week is free; after that, each swap costs 5 points.")) return;
     b.disabled = true; s.missionErr = "";
     const {data, error} = await sb.rpc("swap_mission");
-    if(error){ s.missionErr = /nothing_else/.test(error.message) ? "There’s no other bar that fits your districts right now." : /already/.test(error.message) ? "You’ve already swapped or visited this week." : "That didn’t work. Please try again."; }
-    else { s.mission = data; toolNote("Mission swapped", "Your new mission bar is " + (bars[data.venue_id] ? bars[data.venue_id].name : "ready") + "."); }
+    if(error){ s.missionErr = /nothing_else/.test(error.message) ? "There’s no other bar that fits your districts right now." : /not_enough_points/.test(error.message) ? `You need ${s.mission.swap_cost || 5} points to swap again. Verified visits and reviews earn points.` : /already_visited/.test(error.message) ? "You’ve already visited your mission bar this week, so it can’t be swapped." : "That didn’t work. Please try again."; }
+    else { s.mission = data; if(c) loadPassport(false).then(()=>render(true)); toolNote("Mission swapped", "Your new mission bar is " + (bars[data.venue_id] ? bars[data.venue_id].name : "ready") + "."); }
     render(true);
   }
 });
