@@ -225,3 +225,9 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Streak freezes are used automatically on Monday 6am Cyprus time (cron `streak-freezes`) when the last weekend was missed and there was a streak to keep; frozen weeks bridge the streak and Weekend Warrior runs without counting as a weekend out.
 - Bar of the Month: 3 votes a month, 3 points each, only for bars with a verified visit (stamp), not your own bar or test bars. Votes private (`bom_votes`), totals public via `bom_standings`. Crowned on the 1st at 9am (cron `bar-of-month`), ties share it; winner's owner and voters are notified. Shown on the Bars tab, a Bar of the Month page and the winning bar's page.
 - Frames and extra badges show on the leaderboard and on named reviews (`review_flair`, replaced `review_badges` in the app).
+
+## Points, levels and achievements for bars and acts (migration 042)
+- `biz_points` ledger (kept separately because visits are deleted after 7 days): check-in 1 (once per person per night), verified visit +2, review 5, going to a show 1 (venue and each act, once per person per show), verified visit at the bar on an act's show night 2 ("attend", acts), follow 1, achievements 10/25/50/100 by tier. Never from the business owner's own actions, except on test profiles.
+- Levels from points: Newcomer, On the Map 50, Local Favourite 150, Hotspot 400, Institution 1000, Legend of the Night 2500.
+- 13 bar achievements (busy nights 10/25/50 check-ins in one night, total check-ins 100/250/1000/2500, reviews, followers, Bar of the Month 1/3) and 13 act achievements (going to one show 10/25/50, in one week 25/75, in one month 100/250, verified attendees 50/500, reviews, followers). List lives in `_biz_achv_list()` and `BIZ_ACH` in the app.
+- Owners get a 'biz_achievement' notification for unlocks and level-ups. Public pages show level and awards (`biz_profile`); the owner dashboard shows progress and a points breakdown.

@@ -22,7 +22,7 @@ function serve(){
 
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
-const READ_RPC = ["leaderboard", "review_flair", "bom_standings", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
+const READ_RPC = ["leaderboard", "review_flair", "bom_standings", "biz_profile", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
 const blocked = [];
 const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
   my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [{ v: "baracas", n: "2026-12-04", h: 21 }], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null, badges: [], frame: null, owned: [], freezes: 0, votes_left: 2, my_votes: {} },
@@ -198,6 +198,16 @@ const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_use
     const vst = await page.evaluate(()=>JSON.stringify({note:s.note, n:NOTES.ownerSaved, view:s.view, btn:!!document.querySelector("[data-bom=vote]")}));
     must(/Vote counted/.test(await text()), "voting didn't confirm " + vst);
     await page.evaluate(()=>{ setAcct(null); s.pp = null; s.view = null; s.stack = []; s.tab = "map"; s.note = null; render(false); });
+  });
+
+  await check("Bars and acts: level card on the public page, achievements in the owner's dashboard", async()=>{
+    await page.evaluate(()=>{ s.bizp["venue:meeting"] = {d:{points:64, level:2, unlocked:{v_busy10:new Date().toISOString()}}, at:Date.now()}; s.view = "bar"; s.id = "meeting"; s.stack = []; render(false); });
+    const t = await text();
+    must(/Level 2: On the Map/.test(t) && /Busy Night/.test(t), "the bar's page didn't show its level and award");
+    await page.evaluate(()=>{ s.bizp["act:test-act"] = {d:{points:20, level:1, unlocked:{}, progress:{a_show10:[4,10]}, by:{going:[4,4]}, week:4}, at:Date.now()}; });
+    const html = await page.evaluate(()=>bizAchCard("act", "test-act"));
+    must(/Level 1: Newcomer/.test(html) && /Full Room/.test(html) && /4 of 10/.test(html) && /30 more to reach Level 2/.test(html), "the owner's achievement card didn't show progress");
+    await page.evaluate(()=>{ s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
   await check("Display name: everyone must choose one, and the leaderboard shows display names only", async()=>{
