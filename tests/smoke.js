@@ -277,7 +277,7 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
     must(await page.evaluate(()=>s.view==="acct" && !s.achNew), "See my passport didn't open the account page");
     await page.evaluate(()=>{ document.querySelectorAll("details.foldbox").forEach(d=>s.fold[d.dataset.fold] = true); render(true); });
     const t = await text();
-    must(/Night Out Passport/.test(t) && /2 of 49 achievements/.test(t) && /47/.test(t) && /Level 1: Newcomer/.test(t), "the passport didn't show achievements, points and level");
+    must(/Night Out Passport/.test(t) && /2 of 51 achievements/.test(t) && /47/.test(t) && /Level 1: Newcomer/.test(t), "the passport didn't show achievements, points and level");
     must(await page.evaluate(()=>document.querySelectorAll(".ach.ach-on").length===2), "unlocked tiles aren't marked");
     must(/Weekend streak: 2 weekends/.test(t) && !!(await page.$("[data-ach-badge]")) && /Christmas Crawl/.test(t), "streak, badge choice or seasonal achievements are missing");
     const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", earned:80}; const named = reviewHtml({...r, user:"Sam"}), anon = reviewHtml({...r, user:"Anonymous visitor"}); delete REV_BADGE[r.id]; return /Triple Threat · Level 2/.test(named) && !/Triple Threat/.test(anon) ? "ok" : "bad"; });
@@ -494,6 +494,17 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
     must(await page.evaluate(()=>!!localStorage.getItem(pushAskKey())), "Don't show again wasn't remembered");
     await page.evaluate(()=>{ s.pushAsk = "show"; render(true); }); must(!(await page.$(".pushask")), "the prompt came back after Don't show again");
     await page.evaluate(()=>{ localStorage.removeItem(pushAskKey()); s.pushAsk = "wait"; setAcct(null); render(false); });
+  });
+
+  await check("Optional date of birth fills the age range; Birthday Night is unavailable without it; Epiphany Night exists", async()=>{
+    await page.evaluate(()=>{ setAcct({id:"u-dob", name:"Dob Person", username:"DobPerson", owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"25-34", gender:"na", lives:"paphos", from_country:null, birth_date:null}; s.demoF = null; s.view = "acct"; s.fold["acct:demo"] = true; render(false); });
+    must(await page.$("#da-birth_date"), "no optional date of birth field");
+    await page.fill("#da-birth_date", "1990-05-20"); await page.dispatchEvent("#da-birth_date", "change"); await page.waitForTimeout(100);
+    must(await page.evaluate(()=>s.demoF.age_band===demoBand("1990-05-20") && !document.querySelector("#da-age_band")), "the age range didn't follow the date of birth");
+    const html = await page.evaluate(()=>{ s.demo.birth_date = null; s.pp = s.pp || {unlocked:{}, progress:{}}; return achTile(ACH.birthday) + "||" + (s.demo.birth_date = "1990-05-20", achTile(ACH.birthday)) + "||" + achTile(ACH.epiphany); });
+    const [a, b, c] = html.split("||");
+    must(/Unavailable/.test(a) && /date of birth/.test(a) && !/Unavailable/.test(b) && /Epiphany Night/.test(c), "Birthday Night or Epiphany Night tiles are wrong");
+    await page.evaluate(()=>{ s.demo = undefined; s.demoF = null; setAcct(null); s.view = null; s.tab = "map"; render(false); });
   });
 
   await check("Signed in: Follow and Going buttons respond", async()=>{

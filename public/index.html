@@ -3772,7 +3772,9 @@ const ACH_GROUPS = [
     ["countdown","🎆","Countdown","Go out on New Year’s Eve.","gold"],
     ["valentine","💘","Valentine’s Night","Go out on Valentine’s Day (14 February).","bronze"],
     ["halloween","🎃","Halloween Haunt","Go out on Halloween (31 October).","bronze"],
-    ["summer","☀️","Summer Season","Visit 10 different bars between June and August.","gold"]]],
+    ["summer","☀️","Summer Season","Visit 10 different bars between June and August.","gold"],
+    ["epiphany","🕊️","Epiphany Night","Go out on Epiphany (Fota), 6 January.","silver"],
+    ["birthday","🎂","Birthday Night","Go out on your birthday.","silver"]]],
   ["month","Leaderboard", [
     ["lb_m10","🔟","Top Ten","Finish a month in the top 10 of the people leaderboard.","silver"],
     ["lb_m3","🥉","On the Podium","Finish a month in the top 3.","gold"],
@@ -3904,6 +3906,7 @@ function achTile(a, big){
   const un = s.pp && s.pp.unlocked && s.pp.unlocked[a.code], pr = (s.pp && s.pp.progress && s.pp.progress[a.code]) || [0, 1];
   const pct = Math.round(100 * Math.min(pr[0], pr[1]) / pr[1]), t = ACH_TIER[a.tier];
   const when = un ? new Date(un).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
+  if(a.code==="birthday" && !un && !(s.demo && s.demo.birth_date)) return `<li class="ach ach-off ach-na"><span class="ach-ic" aria-hidden="true">🚫</span><span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span><span class="ach-m"><b>Unavailable:</b> we don’t know your birthday. Add your date of birth under “About you” on your account page to make this one possible. It’s optional and private.</span><span class="ach-m">${t.word} · ${t.pts} points · 🔁 every year</span></span></li>`;
   if(a.hidden && !un) return `<li class="ach ach-off ach-hid"><span class="ach-ic" aria-hidden="true">❔</span><span class="ach-tx"><b>Hidden achievement</b><span class="ach-d">Keep exploring to discover it.</span><span class="ach-m">${t.word} · ${t.pts} points</span></span></li>`;
   return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}${big ? " big" : ""}">
     <span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>
@@ -4223,13 +4226,20 @@ async function loadDemo(){
 }
 function demoForm(f, id){
   const sel = q => `<label for="${id}-${q}"><b>${DEMO_Q[q][0]}</b></label><select id="${id}-${q}" data-demo-q="${q}"><option value=""${f[q] ? "" : " selected"} disabled>Choose…</option>${DEMO_Q[q][1].map(([v,l])=>`<option value="${v}"${f[q]===v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
-  return `<div class="demo-f">${sel("age_band")}${sel("gender")}${sel("lives")}${f.lives==="visitor" ? sel("from_country") : ""}</div>`;
+  const max = new Date(Date.now() - 18*365.25*864e5).toISOString().slice(0,10);
+  const dob = `<label for="${id}-birth_date"><b>Date of birth</b> <span class="muted">(optional)</span></label><input type="date" id="${id}-birth_date" data-demo-q="birth_date" min="1900-01-01" max="${max}" value="${esc(f.birth_date || "")}" aria-describedby="${id}-dob-h"><p class="muted" id="${id}-dob-h" style="margin:2px 0 8px">If you add it, your age range fills in by itself and you can earn the 🎂 Birthday Night achievement. Like your other answers, it’s private.${f.birth_date ? ` <button class="lnk" data-demo-nodob>Remove my date of birth</button>` : ""}</p>`;
+  return `<div class="demo-f">${dob}${f.birth_date ? `<p><b>Age:</b> ${(DEMO_Q.age_band[1].find(x=>x[0]===f.age_band) || [0, "–"])[1]} <span class="muted">(from your date of birth)</span></p>` : sel("age_band")}${sel("gender")}${sel("lives")}${f.lives==="visitor" ? sel("from_country") : ""}</div>`;
 }
+// Age range from a date of birth, the same way the server works it out (null if under 18 or not a date)
+function demoBand(d){ if(!d) return null; const b = new Date(d + "T12:00"), n = new Date(); if(isNaN(b)) return null;
+  let a = n.getFullYear() - b.getFullYear(); if(n.getMonth() < b.getMonth() || (n.getMonth()===b.getMonth() && n.getDate() < b.getDate())) a--;
+  return a < 18 ? null : a < 25 ? "18-24" : a < 35 ? "25-34" : a < 45 ? "35-44" : a < 55 ? "45-54" : a < 65 ? "55-64" : "65+"; }
+app.addEventListener("click", e=>{ if(!e.target.closest("[data-demo-nodob]") || !s.demoF) return; s.demoF.birth_date = ""; s.demoF.saved = false; render(true); });
 const demoDone = f => f.age_band && f.gender && f.lives && (f.lives!=="visitor" || f.from_country);
 function demoHtml(){
   if(!s.acct || s.acct.needUsername || s.un || s.demo !== null || s.view==="acct") return "";
   const f = s.demoF || (s.demoF = {age_band:"", gender:"", lives:"", from_country:"", busy:false, err:""});
-  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="demo-h"><div class="card">
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="demo-h"><div class="card" style="max-height:88vh;overflow:auto">
     <h3 id="demo-h">A few questions about you</h3>
     <p>This helps bars and acts understand who comes to see them. ${DEMO_WHY}</p>
     ${demoForm(f, "dm")}
@@ -4249,15 +4259,17 @@ app.addEventListener("change", e=>{
   const q = e.target.closest("[data-demo-q]"); if(!q || !s.demoF) return;
   s.demoF[q.dataset.demoQ] = q.value; s.demoF.saved = false; s.demoF.err = "";
   if(q.dataset.demoQ==="lives" && q.value!=="visitor") s.demoF.from_country = "";
+  if(q.dataset.demoQ==="birth_date"){ const b = demoBand(q.value); if(q.value && !b){ s.demoF.birth_date = ""; s.demoF.err = "You need to be 18 or over to use Cyprus Nights. Please check the date."; } else if(b) s.demoF.age_band = b; }
   render(true);
 });
 app.addEventListener("click", async e=>{
   const b = e.target.closest('[data-demo="save"]'); if(!b || !s.demoF || !demoDone(s.demoF)) return;
   const f = s.demoF; f.busy = true; f.err = ""; render(true);
-  const {error} = await sb.rpc("set_demographics", {p_age:f.age_band, p_gender:f.gender, p_lives:f.lives, p_from:f.lives==="visitor" ? f.from_country : null});
+  const {error} = await sb.rpc("set_demographics", {p_age:f.age_band, p_gender:f.gender, p_lives:f.lives, p_from:f.lives==="visitor" ? f.from_country : null, p_birth:f.birth_date || null});
   f.busy = false;
-  if(error){ f.err = "That couldn’t be saved. Please try again."; render(true); return; }
-  s.demo = {age_band:f.age_band, gender:f.gender, lives:f.lives, from_country:f.lives==="visitor" ? f.from_country : null};
+  if(error){ f.err = /too_young|bad_birth/.test(error.message || "") ? "Please check your date of birth. You need to be 18 or over." : "That couldn’t be saved. Please try again."; render(true); return; }
+  s.demo = {age_band:f.age_band, gender:f.gender, lives:f.lives, from_country:f.lives==="visitor" ? f.from_country : null, birth_date:f.birth_date || null};
+  if(f.birth_date && typeof loadPassport==="function") loadPassport();
   f.saved = s.view==="acct"; render(true);
 });
 s.un = null; // the "choose / change your display name" box: {val, status, busy, err, change}
