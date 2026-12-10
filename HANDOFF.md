@@ -288,7 +288,7 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 
 ## Visitor achievements: Monthly and Lifetime (058)
 - Defined in `_achv_def()` with a period ('night', 'week', 'month', 'year' or 'life'); repeatable ones are counted per occasion by `_achv_occ`, lifetime totals by `_achv_life`. Points come from the tier (bronze 10, silver 25, gold 50, legendary 100). Passport shows "🔁 Monthly" then "🏛️ Lifetime".
-- Monthly: Triple Threat, Marathon Night, Sundowner, Night Owl (per night); visits 4/12/20, new bars 3/8, 4 weekends, shows 3/8, reviews 3/10 (per month); seasonal ones once a year; hidden Grand Tour (per weekend) and Many Hats (per month).
+- Monthly: Triple Threat, Marathon Night (per night; Sundowner and Night Owl were removed in Dec 2026, migration 065); visits 4/12/20, new bars 3/8, 4 weekends, shows 3/8, reviews 3/10 (per month); seasonal ones once a year; hidden Grand Tour (per weekend) and Many Hats (per month).
 - Lifetime: visits 1/25/100/500, different bars 10/25/50/100, bars in one district 10/25, all districts, one bar on 10/50 nights, weekend streak 4/12/26, shows 10/50/200, Superfan 5/20 nights, music styles 5/10, reviews 1/10/25/100, hidden Trailblazer and Mission Master.
 - A "show" for visitors is a verified visit on a night an act plays at that bar.
 - Acts also have fan achievements: monthly Repeat Crowd / Loyal Crowd (5 / 20 people at 2+ of their shows in a month) and lifetime superfans (10 / 50 / 250 people who saw them on 5+ nights).

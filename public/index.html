@@ -3309,9 +3309,7 @@ const ACH_TIER = {bronze:{pts:10, word:"Bronze"}, silver:{pts:25, word:"Silver"}
 const ACH_GROUPS = [
   ["month","Big nights", [
     ["triple","🎯","Triple Threat","Visit 3 bars in one night.","silver"],
-    ["marathon","🏃","Marathon Night","Visit 5 bars in one night.","gold"],
-    ["sundowner","🌅","Sundowner","Check in before 6pm.","bronze"],
-    ["night_owl","🦉","Night Owl","Check in between 1am and 5am.","bronze"]]],
+    ["marathon","🏃","Marathon Night","Visit 5 bars in one night.","gold"]]],
   ["month","Your month", [
     ["m_visits4","🍻","Out and About","4 verified visits in one month.","bronze"],
     ["m_visits12","🎉","Big Month","12 verified visits in one month.","silver"],
@@ -3438,7 +3436,7 @@ async function loadReviewBadges(){
 // Frames bought with points, shown around a display name. Decorative only: the name itself carries the meaning.
 const FRAMES = {gold:"Gold frame", sunset:"Sunset frame", neon:"Neon frame", legend:"Legend frame"};
 // Achievement banners for visitors (migration 060): bought with points once the achievement is unlocked
-const MEMBER_BANNERS = {owl:["🦉","Night Owl","night_owl",30], triple:["🎯","Triple Threat","triple",50], marathon:["🏃","Marathon Night","marathon",80],
+const MEMBER_BANNERS = {triple:["🎯","Triple Threat","triple",50], marathon:["🏃","Marathon Night","marathon",80],
   party:["🪩","Party Month","m_visits20",80], explorer:["🗺️","Trailfinder","m_new8",50], xmas:["🎄","Christmas Crawl","xmas",50], countdown:["🎆","Countdown","countdown",80],
   trail:["🧭","Trailblazer","trailblazer",50], critic:["⭐","Trusted Critic","critic",50], voice:["🎤","Voice of the Night","voice",80], superfan:["🎸","Superfan","superfan",80],
   season:["🎟️","Season Ticket","weekend_12",80], legend:["👑","Legend of the Night","legend",80], island:["🏝️","Island Hopper","island",120], dream:["🌟","Living the Dream","l_visits500",120]};
