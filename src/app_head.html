@@ -40,6 +40,7 @@ p{margin:0}.muted{color:var(--muted);font-size:14px}
 button{font:inherit;cursor:pointer;min-height:44px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--text);padding:0 16px}
 button[disabled]{opacity:.55;cursor:default}
 .seg{display:flex;background:var(--card);border-radius:26px;padding:4px;gap:4px}
+.seg-sub{margin-top:-4px}.seg-sub button{min-height:36px;font-size:14px}.hbtn{white-space:nowrap;padding:0 10px;font-size:14px}.hdr-stack{display:flex;flex-direction:column;gap:4px;align-items:stretch}.hdr-stack button{min-height:34px}
 .seg button{flex:1;border:0;padding:0 4px;font-size:14px}
 .on{background:var(--accent)!important;color:var(--on-accent)!important;font-weight:500}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -304,7 +305,7 @@ function render(keep){
 }
 app.addEventListener("click", e=>{
   const t = e.target.closest("button,a,[data-bar]"); if(!t || t.tagName==="A") return;
-  if(t.dataset.go){ s.tab=t.dataset.go; s.view=null; s.stack=[]; s.manage=null; }
+  if(t.dataset.go){ s.tab = t.dataset.go==="list" ? (s.ltab || "bars") : t.dataset.go; s.view=null; s.stack=[]; s.manage=null; }
   else if("back" in t.dataset){ if(s.manage===s.view+":"+s.id) s.manage=null; const p=s.stack.pop(); if(p){ s.tab=p.tab; s.view=p.view; s.id=p.id; } else { s.view=null; } }
   else if(t.dataset.bar){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="bar"; s.id=t.dataset.bar; s.checked=false; s.ptab="schedule"; }
   else if(t.dataset.act){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="act"; s.id=t.dataset.act; s.atab="schedule"; }

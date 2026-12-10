@@ -95,15 +95,28 @@ const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "pre
     await page.click('[data-mmode="pins"]');
   });
 
-  for(const [tab, label] of [["tonight", "Shows"], ["bars", "Bars"], ["acts", "Acts"]]){
-    await check(`The ${label} tab shows its list`, async()=>{
-      await page.click(`button[data-go="${tab}"]`); await page.waitForTimeout(250);
+  await check("Main page has two tabs, Map and List; List holds Bars, Events and Acts in that order; Leaderboards is in the header", async()=>{
+    await page.click('button[data-go="map"]'); await page.waitForTimeout(200);
+    const main = await page.$$eval('.seg:not(.seg-sub) button[data-go]', b=>b.map(x=>x.textContent));
+    must(JSON.stringify(main)===JSON.stringify(["Map","List"]), "main tabs are " + JSON.stringify(main));
+    must(!(await page.$('.seg-sub')), "the list's tabs show on the map");
+    await page.click('button[data-go="list"]'); await page.waitForTimeout(200);
+    const sub = await page.$$eval('.seg-sub button', b=>b.map(x=>x.textContent));
+    must(JSON.stringify(sub)===JSON.stringify(["Bars","Events","Acts"]), "list tabs are " + JSON.stringify(sub));
+    must(await page.$('button[data-lb="open"][aria-label="Leaderboards"]'), "no Leaderboards button in the header");
+    await page.click('button[data-go="acts"]'); await page.click('button[data-go="map"]'); await page.click('button[data-go="list"]'); await page.waitForTimeout(200);
+    must(await page.evaluate(()=>s.tab==="acts"), "List didn't reopen the last list tab");
+  });
+
+  for(const [tab, label] of [["tonight", "Events"], ["bars", "Bars"], ["acts", "Acts"]]){
+    await check(`The ${label} list shows its entries`, async()=>{
+      await page.click('button[data-go="list"]'); await page.click(`button[data-go="${tab}"]`); await page.waitForTimeout(250);
       must((await page.$$("[data-bar], [data-act], [data-show]")).length > 0, `nothing listed on the ${label} tab`);
     });
   }
 
-  await check("The Shows tab's month calendar marks days with shows", async()=>{
-    await page.click('button[data-go="tonight"]'); await page.click('[data-tnview="month"]'); await page.waitForTimeout(250);
+  await check("The Events list's month calendar marks days with shows", async()=>{
+    await page.click('button[data-go="list"]'); await page.click('button[data-go="tonight"]'); await page.click('[data-tnview="month"]'); await page.waitForTimeout(250);
     must((await page.$$(".day i")).length > 0, "no days with shows marked on the month calendar");
     await page.click('[data-tnview="day"]');
   });
