@@ -708,7 +708,7 @@ function setEvents(rows){
     if(!bars[e.venue_id]) return;
     const ids = (e.act_ids || []).filter(id=>acts.some(a=>a.id===id)), lab = SRC_LABEL[e.source];
     events.push({id:e.id, _k:e.id, oid:e.series_id || undefined, date:e.event_date, bar:e.venue_id, act: ids.length>1 ? ids : ids[0], title:esc(e.title), traw:e.time_text || "",
-      time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : "", upd:esc(e.update_msg || ""), updAt:e.update_at || ""});
+      time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, src:e.source || "", desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : "", upd:esc(e.update_msg || ""), updAt:e.update_at || ""});
   });
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, TODAY);
   MAXI = Math.max(0, idxOf(last));
@@ -1828,8 +1828,18 @@ function showView(key){
     ${can.length ? `<label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
     <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Post comment</button>` : sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}</div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
   return `${back}${banner}<p class="tag" style="margin-top:12px">${st}</p><h1 style="font-size:26px">${e.title}</h1>
-  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : ""}${e.upd ? `<p role="note" style="margin-top:10px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px"><span aria-hidden="true">📣</span> <b>Update:</b> ${e.upd}${e.updAt ? ` <span class="muted">(${cmWhen(e.updAt)})</span>` : ""}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${planShowBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
+  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : `<p class="muted" style="margin-top:10px">${showSource(e, b)}</p>`}${e.upd ? `<p role="note" style="margin-top:10px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px"><span aria-hidden="true">📣</span> <b>Update:</b> ${e.upd}${e.updAt ? ` <span class="muted">(${cmWhen(e.updAt)})</span>` : ""}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${planShowBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
   <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}${e.id ? reportHtml("show", e.id, e.title) : ""}`;
+}
+// Shows with no description say where their details came from instead
+function showSource(e, b){
+  const s0 = e.src || "", site = /^https?:\/\//.test(b.site || "") ? ` (<a href="${esc(b.site)}" target="_blank" rel="noopener">${esc(b.site.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>)` : "";
+  const from = s0==="venue website" ? `${b.name}’s own website${site}`
+    : s0==="owner" || s0==="bar_confirmed" ? `${b.name}, posted in the app by the bar`
+    : s0==="act" || s0==="act_confirmed" ? `the act, posted in the app${s0==="act_confirmed" ? " and confirmed by the bar" : ""}`
+    : s0==="admin" ? "the Cyprus Nights team"
+    : s0 ? esc(s0) : "a public listing";
+  return `No description yet. These details come from ${from}. Check with the venue before you go.`;
 }
 // Saves the show's description and picture; reloads the schedule so every list shows the change
 async function saveShow(ev, desc, pic){
