@@ -42,6 +42,11 @@ button[disabled]{opacity:.55;cursor:default}
 .seg{display:flex;background:var(--card);border-radius:26px;padding:4px;gap:4px}
 .seg-sub{margin-top:-4px}.seg-sub button{min-height:36px;font-size:14px}.demo-f{display:flex;flex-direction:column;gap:6px;margin:10px 0}.demo-f select{width:100%;min-height:44px}.demo-f label{margin-top:6px}
 .hbtn{white-space:nowrap;padding:0 10px;font-size:14px}.hdr-stack{display:flex;flex-direction:column;gap:4px;align-items:stretch}.hdr-stack button{min-height:34px}
+.adm-nav{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px}.adm-grp{display:flex;flex-direction:column;gap:3px}.adm-gh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#e8e4f0;text-shadow:0 1px 4px #000,0 0 2px #000}.adm-help{margin:6px 2px 10px}
+.alog{list-style:none;padding:0;margin:0}.alog li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}.alog-day{margin:14px 0 4px;font-size:14px}.mem-res{list-style:none;padding:0}.mem-res li{padding:4px 0}
+.hl-sec summary{cursor:pointer}.hl-n{display:inline-block;min-width:22px;padding:0 7px;border-radius:11px;background:rgba(255,255,255,.12);text-align:center;font-size:13px}.hl-list li{padding:3px 0}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid currentColor;margin-left:6px;vertical-align:middle}
+.ann{position:relative;display:flex;gap:8px;align-items:flex-start;background:rgba(242,165,65,.14);border:1px solid var(--accent,#F2A541);border-radius:12px;padding:8px 10px;margin:6px 0 8px}.ann p{margin:0;flex:1}.ann a{color:var(--accent,#F2A541)}.ann-x{flex:none;min-width:36px;min-height:36px;border-radius:18px}
 .seg button{flex:1;border:0;padding:0 4px;font-size:14px}.seg-wrap{flex-wrap:wrap;border-radius:18px}.seg-wrap button{flex:1 1 auto;padding:0 12px;min-height:40px}
 .on{background:var(--accent)!important;color:var(--on-accent)!important;font-weight:500}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -1115,7 +1120,7 @@ app.addEventListener("input", e=>{
   else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
 });
 /* ===== Venue list, thumbnails, tabs ===== */
-function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
+function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${annHtml()}${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
   ${searchBtn()}<div class="seg" role="group" aria-label="Main sections"><button data-go="map" class="${s.tab==="map"?"on":""}" aria-pressed="${s.tab==="map"}">Map</button><button data-go="list" class="${LIST_TABS.includes(s.tab)?"on":""}" aria-pressed="${LIST_TABS.includes(s.tab)}">List</button>${s.acct && s.acct.admin ? `<button data-go="admin" class="${s.tab==="admin"?"on":""}" aria-pressed="${s.tab==="admin"}">Admin</button>` : ""}</div>
   ${LIST_TABS.includes(s.tab) ? `<div class="seg seg-sub" role="group" aria-label="List">${[["bars","Bars"],["tonight","Events"],["acts","Acts"]].map(([k,l])=>`<button data-go="${k}" class="${s.tab===k?"on":""}" aria-pressed="${s.tab===k}">${l}</button>`).join("")}</div>` : ""}`; }
 const LIST_TABS = ["bars","tonight","acts"];
@@ -2579,9 +2584,24 @@ const catLabel = c => { const [k, v] = String(c || "").split("="); return kindNa
 const osmLink = r => r.osm_ref ? `https://www.openstreetmap.org/${({N:"node",W:"way",R:"relation"})[r.osm_ref[0]]}/${r.osm_ref.slice(1)}` : `https://www.openstreetmap.org/?mlat=${r.lat}&mlon=${r.lng}#map=19/${r.lat}/${r.lng}`;
 function adminView(){
   const a = s.adm, n = a.list ? a.list.length : 0, cl = a.claims || [], nv = cl.filter(c=>c.kind==="venue").length, nt = cl.filter(c=>c.kind==="taxi").length, na = cl.length - nv - nt;
-  const tabs = `<div class="seg seg-wrap" role="group" aria-label="Admin sections"><button data-adm-tab="overview" class="${a.sub==="overview"?"on":""}" aria-pressed="${a.sub==="overview"}">Overview</button><button data-adm-tab="pending" class="${a.sub==="pending"?"on":""}" aria-pressed="${a.sub==="pending"}">Pending businesses${n ? " (" + n + ")" : ""}</button><button data-adm-tab="claims" class="${a.sub==="claims"?"on":""}" aria-pressed="${a.sub==="claims"}">Verifications${cl.length ? " (" + cl.length + ")" : ""}</button><button data-adm-tab="acts" class="${a.sub==="acts"?"on":""}" aria-pressed="${a.sub==="acts"}">New acts${a.nacts && a.nacts.length ? " (" + a.nacts.length + ")" : ""}</button><button data-adm-tab="disputes" class="${a.sub==="disputes"?"on":""}" aria-pressed="${a.sub==="disputes"}">Disputes${a.disputes && a.disputes.length ? " (" + a.disputes.length + ")" : ""}</button><button data-adm-tab="reports" class="${a.sub==="reports"?"on":""}" aria-pressed="${a.sub==="reports"}">Reports${a.reports && a.reports.length ? " (" + a.reports.length + ")" : ""}</button><button data-adm-tab="sched" class="${a.sub==="sched"?"on":""}" aria-pressed="${a.sub==="sched"}">Schedule check${a.sched && (a.sched.acts.length + a.sched.gone.length) ? " (" + (a.sched.acts.length + a.sched.gone.length) + ")" : ""}</button><button data-adm-tab="safety" class="${a.sub==="safety"?"on":""}" aria-pressed="${a.sub==="safety"}">Safety${a.safety && a.safety.flags.length ? " (" + a.safety.flags.length + ")" : ""}</button><button data-adm-tab="flags" class="${a.sub==="flags"?"on":""}" aria-pressed="${a.sub==="flags"}">Check-ins${a.flags && a.flags.length ? " (" + a.flags.length + ")" : ""}</button><button data-adm-tab="message" class="${a.sub==="message"?"on":""}" aria-pressed="${a.sub==="message"}">Send a message</button></div>`;
+  const cnt = x => x ? ` (${x})` : "", sc = a.sched ? a.sched.acts.length + a.sched.gone.length : 0, hd = s.hl.data && !s.hl.data.err ? s.hl.data.reminders_due.length + s.hl.data.sites_down.length : 0;
+  const groups = [["Needs you", [["overview","Overview"], ["pending","Suggested bars" + cnt(n)], ["claims","Ownership claims" + cnt(cl.length)], ["acts","New acts" + cnt(a.nacts && a.nacts.length)],
+      ["disputes","Disputes" + cnt(a.disputes && a.disputes.length)], ["reports","Problem reports" + cnt(a.reports && a.reports.length)], ["flags","Flagged check-ins" + cnt(a.flags && a.flags.length)],
+      ["safety","Safety" + cnt(a.safety && a.safety.flags.length)], ["sched","Schedule check" + cnt(sc)]]],
+    ["People", [["members","Members"], ["message","Send a message"], ["banner","Banner"]]],
+    ["Listings", [["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"]]],
+    ["Records", [["activity","Activity log"]]]];
+  const tabs = `<nav class="adm-nav" aria-label="Admin sections">${groups.map(([g, list], gi)=>`<div class="adm-grp"><span class="adm-gh" id="adm-g${gi}">${g}</span><div class="seg seg-wrap" role="group" aria-labelledby="adm-g${gi}">${list.map(([k, l])=>`<button data-adm-tab="${k}" class="${a.sub===k ? "on" : ""}" aria-pressed="${a.sub===k}">${l}</button>`).join("")}</div></div>`).join("")}</nav>`;
   const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}${a.msg.act && acts.some(x=>x.id===a.msg.act) ? `<button data-act="${a.msg.act}">Open ${acts.find(x=>x.id===a.msg.act).name}</button>` : ""}</div>` : "";
-  return head() + `<h2>Admin</h2>` + tabs + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : adminBizHtml());
+  const ADM_HELP = {overview:"How the app is doing this week, and what’s waiting for you.", pending:"Bars that members suggested. Approve them to put them on the map.",
+    claims:"People asking to run a bar, act or taxi profile. Check they’re genuine before approving.", acts:"New act profiles made by members, waiting for a look.",
+    disputes:"Someone says a profile was claimed by the wrong person.", reports:"Problems people reported with the “Report a problem” link.",
+    flags:"Check-ins that looked impossible (too far, too fast). They counted; decide whether they were genuine.", safety:"Accounts the daily check thinks are gaining points too fast, and everyone frozen or banned.",
+    sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
+    message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
+    health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Fold a duplicate bar or act into the one you keep.",
+    feeds:"Add a bar’s calendar so the weekly check picks up its events.", activity:"Who did what in Admin, newest first."};
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
 s.am = {aud:"member", name:"", body:"", busy:false, err:"", ok:"", confirm:false, log:null};
@@ -2617,6 +2637,325 @@ app.addEventListener("click", async e=>{
   m.busy = false; m.confirm = false;
   if(error){ const k = Object.keys(AM_ERR).find(x=>(error.message || "").includes(x)); m.err = k ? AM_ERR[k] : "The message couldn’t be sent. Please try again."; render(true); return; }
   m.ok = `Sent to ${nTxt(+data || 0, "person", "people")}.`; m.body = ""; m.name = ""; render(true); loadMsgLog();
+});
+/* ===== Admin tools (migrations 077–078): activity log, members, merge duplicates, listing health, calendar feeds, banner ===== */
+const admD = iso => iso ? new Date(iso).toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"}) : "";
+const admDay = iso => iso ? new Date(iso + (String(iso).length===10 ? "T12:00:00" : "")).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+async function admCall(fn, args, fail){
+  const {data, error} = await sb.rpc(fn, args || {});
+  if(error){ toolNote("That didn’t work", fail || "Please try again in a moment."); render(true); return {error}; }
+  return {data};
+}
+
+/* --- Activity log --- */
+s.alog = {list:null, done:false, busy:false, err:false};
+const ACT_VERB = {admin_approve_claim:"Approved an ownership claim", admin_decline_claim:"Turned down an ownership claim", admin_approve_act:"Approved a new act",
+  admin_decline_act:"Turned down a new act", admin_approve_submission:"Approved a new bar", admin_decline_submission:"Turned down a new bar",
+  admin_uphold_dispute:"Upheld an ownership dispute", admin_decline_dispute:"Turned down an ownership dispute", admin_review_flag:"Reviewed a flagged check-in",
+  admin_safety_flag:"Answered a safety flag", admin_hold:"Changed a frozen account", resolve_report:"Answered a problem report", admin_act_decide:"Decided a performer name",
+  admin_send_message:"Sent a message", admin_resolve:"Acted on a member’s check-ins", admin_run_schedule_check:"Ran the schedule check", admin_adjust_points:"Adjusted points",
+  admin_freeze:"Froze an account", admin_merge:"Merged duplicate profiles", admin_reminder:"Changed a reminder", admin_run_site_check:"Checked every bar website",
+  admin_feed_add:"Added a calendar feed", admin_feed:"Changed a calendar feed", admin_announce:"Put up a banner", admin_announce_end:"Took down a banner",
+  edit_bar:"Edited a bar", add_bar:"Added a bar", delete_bar:"Deleted a bar", edit_act:"Edited an act", add_act:"Added an act", delete_act:"Deleted an act",
+  edit_show:"Edited a show", add_show:"Added a show", delete_show:"Deleted a show", cancel_show:"Cancelled a show"};
+async function loadActivity(fresh){
+  const L = s.alog; if(L.busy) return;
+  if(fresh){ L.list = null; L.done = false; L.err = false; }
+  L.busy = true;
+  const before = !fresh && L.list && L.list.length ? L.list[L.list.length - 1].id : null;
+  const {data, error} = await sb.rpc("admin_activity", {p_before: before});
+  L.busy = false;
+  if(error){ L.err = true; if(!L.list) L.list = []; }
+  else { L.list = (fresh || !L.list ? [] : L.list).concat(data || []); L.done = (data || []).length < 60; }
+  if(s.tab==="admin" && !s.view) render(true);
+}
+function adminActivityHtml(){
+  const L = s.alog;
+  if(L.list===null) return `<p class="muted" role="status">Loading…</p>`;
+  if(L.err && !L.list.length) return `<div class="card"><p>The activity log couldn’t be loaded. <button class="lnk" data-adm-tab="activity">Try again</button></p></div>`;
+  if(!L.list.length) return `<div class="card"><p class="muted">Nothing recorded yet. Every change an admin makes will be listed here.</p></div>`;
+  let day = "";
+  const rows = L.list.map(x=>{
+    const d = new Date(x.at).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"});
+    const h = d!==day ? `</ul><h4 class="alog-day">${d}</h4><ul class="alog">` : ""; day = d;
+    const extra = x.args && x.args.changed ? ` (${esc([].concat(x.args.changed).join(", "))})` : "";
+    return h + `<li><span class="muted">${new Date(x.at).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"})}</span> <b>${esc(x.who)}</b>: ${esc(ACT_VERB[x.action] || x.action.replace(/_/g, " "))}${x.label ? ` · ${esc(x.label)}` : ""}${extra}</li>`;
+  }).join("");
+  return `<div class="card"><h3>Activity log</h3><p class="muted">Every change made by an admin, newest first: approvals, freezes, messages, edits to bars, acts and shows, and so on.</p>
+    <ul class="alog">${rows}</ul>${L.done ? `<p class="muted">That’s everything.</p>` : `<button data-alog-more${L.busy ? " disabled" : ""}>${L.busy ? "Loading…" : "Show older"}</button>`}</div>`;
+}
+
+/* --- Members --- */
+s.mem = {q:"", res:null, busy:false, sel:null, amt:"", why:"", err:"", confirmBan:false};
+const memStatus = m => m.hold ? (m.hold.status==="banned" ? "⛔ Banned" : "🧊 Frozen since " + admDay(m.hold.since)) : "";
+function adminMembersHtml(){
+  const M = s.mem, m = M.sel;
+  const search = `<div class="card"><h3>Find a member</h3><p class="muted">Search by display name. You’ll see their level, points, recent check-ins and reviews, and the businesses they run.</p>
+    <form data-mem-form class="row" style="gap:8px;flex-wrap:wrap"><label for="mem-q" class="sr-only">Display name</label><input id="mem-q" value="${esc(M.q)}" placeholder="Display name" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:160px">
+    <button class="cta" type="submit"${M.busy ? " disabled" : ""}>${M.busy ? "Searching…" : "Search"}</button></form>
+    ${M.res===null ? "" : !M.res.length ? `<p class="muted" role="status">No member with a display name like that.</p>` :
+      `<ul class="mem-res" aria-label="Matching members">${M.res.map(x=>`<li><button data-mem-open="${esc(x.id)}">${esc(x.name)}</button> <span class="muted">level ${x.level} · joined ${admDay(x.joined)}${x.held ? " · " + (x.held==="banned" ? "banned" : "frozen") : ""}</span></li>`).join("")}</ul>`}</div>`;
+  if(!m) return search;
+  if(m==="loading") return search + `<p class="muted" role="status">Loading…</p>`;
+  const hist = (m.history || []).map(h=>`<li>${esc(ptLabel(h))}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${admDay(h.t)}</span></li>`).join("");
+  const visits = (m.visits || []).map(v=>`<li>${bars[v.venue] ? `<button class="lnk" data-bar="${esc(v.venue)}">${esc(v.name || v.venue)}</button>` : esc(v.name || v.venue)} <span class="muted">${admD(v.at)} · ${v.ok ? "verified" : "not confirmed"}</span></li>`).join("");
+  const revs = (m.reviews || []).map(r=>`<li>${esc(r.name)} <span class="muted">${r.rating ? (+r.rating).toFixed(1) + "★ · " : ""}${admDay(r.at)}</span></li>`).join("");
+  const owns = (m.owns || []).map(o=>`<li><button class="lnk" ${o.kind==="venue" ? `data-bar` : o.kind==="act" ? `data-act` : `data-taxi`}="${esc(o.id)}">${esc(o.name)}</button> <span class="muted">${o.kind==="venue" ? "bar" : o.kind}</span></li>`).join("");
+  const held = m.hold, banned = held && held.status==="banned";
+  return search + `<div class="card" aria-live="polite"><h3>${esc(m.name || "Member")}</h3>
+    <p>Level <b>${m.level}</b> · ${(+m.earned).toLocaleString("en-GB")} points earned · <b>${(+m.balance).toLocaleString("en-GB")}</b> to spend · joined ${admDay(m.joined)}</p>
+    ${held || m.paused ? `<p><b>${memStatus(m)}</b>${held && m.paused ? " · " : ""}${m.paused ? "<b>⏸ Check-ins paused</b>" : ""}</p>` : `<p class="muted">No holds on this account.</p>`}
+    ${m.on_board===false ? `<p class="muted">Hidden from the leaderboard.</p>` : ""}
+    <div class="chips" role="group" aria-label="Account actions">
+      ${m.paused ? `<button data-mem-act="unblock">Turn check-ins back on</button>` : `<button data-mem-act="block">Pause check-ins</button>`}
+      ${!held ? `<button data-mem-act="freeze">Freeze account</button>` : `<button data-mem-act="unfreeze">${banned ? "Lift the ban" : "Unfreeze"}</button>`}
+      ${held && !banned ? (M.confirmBan ? `<button class="cta" data-mem-act="ban">Yes, ban them</button><button data-mem-act="noban">Cancel</button>` : `<button data-mem-act="askban">Ban…</button>`) : ""}
+    </div>
+    <p class="muted">Pausing stops new check-ins and tells them. Freezing is silent: they carry on as normal, but nothing they earn counts until you unfreeze. Banning throws away what was held back.</p></div>
+  <div class="card"><h3>Add or take off points</h3>
+    <p class="muted">Use a minus sign to take points off (for example −20). They get a notification with your reason, and it shows in their points history as “Adjusted by Cyprus Nights”.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end"><div><label for="mem-amt"><b>Points</b></label><input id="mem-amt" data-mem-in="amt" inputmode="numeric" value="${esc(M.amt)}" style="width:110px" placeholder="e.g. 20"></div>
+    <div style="flex:1;min-width:200px"><label for="mem-why"><b>Reason</b> (they’ll see this)</label><input id="mem-why" data-mem-in="why" maxlength="200" value="${esc(M.why)}" placeholder="e.g. Check-in that didn’t register on 9 Dec"></div></div>
+    ${M.err ? `<p class="un-bad" role="alert">${esc(M.err)}</p>` : ""}
+    <button class="cta" data-mem-act="adjust">Change their points</button></div>
+  ${owns ? `<div class="card"><h3>Runs</h3><ul>${owns}</ul></div>` : ""}
+  <div class="card"><details${hist ? " open" : ""}><summary><b>Points history</b> (latest 30)</summary>${hist ? `<ul>${hist}</ul>` : `<p class="muted">No points yet.</p>`}</details></div>
+  <div class="card"><details><summary><b>Recent check-ins</b> (${(m.visits || []).length})</summary>${visits ? `<ul>${visits}</ul>` : `<p class="muted">None yet.</p>`}</details>
+    <details><summary><b>Reviews</b> (${(m.reviews || []).length})</summary>${revs ? `<ul>${revs}</ul>` : `<p class="muted">None yet.</p>`}</details></div>`;
+}
+async function admOpenMember(id){
+  const M = s.mem; M.sel = "loading"; M.err = ""; M.confirmBan = false; render(true);
+  const {data, error} = await sb.rpc("admin_member", {p_user:id});
+  M.sel = error ? null : data; if(error) toolNote("That didn’t work", "The member couldn’t be loaded. Please try again.");
+  render(true);
+}
+
+/* --- Merge duplicates --- */
+s.mg = {kind:"venue", keep:"", drop:"", prev:null, busy:false};
+function mgOptions(kind, sel){
+  const list = kind==="venue" ? Object.entries(bars).map(([id, b])=>[id, b.name + (b.district ? " · " + b.district : "") + (b.test ? " (test)" : "")])
+    : acts.map(a=>[a.id, a.name + (a.test ? " (test)" : "")]);
+  return `<option value="">Choose…</option>` + list.sort((a, b)=>a[1].localeCompare(b[1])).map(([id, l])=>`<option value="${esc(id)}"${id===sel ? " selected" : ""}>${esc(l)} [${esc(id)}]</option>`).join("");
+}
+function adminMergeHtml(){
+  const g = s.mg, p = g.prev, what = g.kind==="venue" ? "bar" : "act";
+  const name = id => g.kind==="venue" ? (bars[id] || {}).name : (acts.find(a=>a.id===id) || {}).name;
+  return `<div class="card"><h3>Merge duplicates</h3>
+    <p class="muted">When the same ${what} is listed twice, keep one and fold the other into it. Its shows, followers, reviews, check-ins, points and achievements move to the one you keep, any missing details (picture, website, phone, tags, hours) are copied across, and the spare is removed.${g.kind==="act" ? " The spare name is remembered, so the schedule check links it to the kept act in future." : ""} This can’t be undone.</p>
+    <div class="chips" role="group" aria-label="What to merge"><button data-mg-kind="venue" class="${g.kind==="venue" ? "on" : ""}" aria-pressed="${g.kind==="venue"}">Bars</button><button data-mg-kind="act" class="${g.kind==="act" ? "on" : ""}" aria-pressed="${g.kind==="act"}">Acts</button></div>
+    <label for="mg-keep"><b>Keep this ${what}</b></label><select id="mg-keep" data-mg-sel="keep">${mgOptions(g.kind, g.keep)}</select>
+    <label for="mg-drop"><b>Fold this spare ${what} into it</b></label><select id="mg-drop" data-mg-sel="drop">${mgOptions(g.kind, g.drop)}</select>
+    ${!p ? `<p><button class="cta" data-mg="check"${!g.keep || !g.drop || g.keep===g.drop || g.busy ? " disabled" : ""}>Check what would move</button></p>` :
+      `<div class="card" style="margin-top:10px" role="status"><p><b>${esc(name(g.drop) || g.drop)}</b> will be folded into <b>${esc(name(g.keep) || g.keep)}</b>. Moving across:</p>
+       <ul><li>${nTxt(+p.events, "show", "shows")}</li><li>${nTxt(+p.followers, "follower", "followers")}</li><li>${nTxt(+p.reviews, "review", "reviews")}</li>${g.kind==="venue" ? `<li>${nTxt(+p.visits, "check-in", "check-ins")}</li>` : ""}<li>${(+p.points).toLocaleString("en-GB")} business points</li></ul>
+       ${p.keep_claimed && p.drop_claimed ? `<p class="un-bad">Both are claimed. They can only be merged if the same person runs both.</p>` : p.drop_claimed ? `<p>The spare is claimed: its owner will run the kept ${what}.</p>` : ""}
+       <div class="chips"><button class="cta" data-mg="go"${g.busy ? " disabled" : ""}>${g.busy ? "Merging…" : "Yes, merge them"}</button><button data-mg="cancel">Cancel</button></div></div>`}
+  </div>`;
+}
+const MG_ERR = {both_claimed:"Both profiles are run by different people, so they can’t be merged.", test_mismatch:"One is a test profile and the other isn’t.", same_profile:"Choose two different profiles.", no_such_profile:"One of them no longer exists."};
+
+/* --- Listing health --- */
+s.hl = {data:null, rem:{venue:"", month:"", note:""}, siteRun:false};
+async function loadHealth(){ const {data, error} = await sb.rpc("admin_listing_health"); s.hl.data = error ? {err:true} : data; if(s.tab==="admin" && !s.view) render(true); }
+function hlList(items, fn){ return items.length ? `<ul class="hl-list">${items.map(fn).join("")}</ul>` : `<p class="muted">Nothing here. 👍</p>`; }
+const hlBar = (id, name) => bars[id] ? `<button class="lnk" data-bar="${esc(id)}">${esc(name)}</button>` : esc(name);
+function adminHealthHtml(){
+  const H = s.hl, d = H.data;
+  if(!d) return `<p class="muted" role="status">Loading…</p>`;
+  if(d.err) return `<div class="card"><p>Listing health couldn’t be loaded. <button class="lnk" data-adm-tab="health">Try again</button></p></div>`;
+  const sec = (title, help, items, fn, open) => `<details class="card hl-sec"${open ? " open" : ""}><summary><b>${title}</b> <span class="hl-n">${items.length}</span></summary><p class="muted">${help}</p>${hlList(items, fn)}</details>`;
+  const r = H.rem;
+  return `<div class="card"><h3>Listing health</h3><p class="muted">Listings that may be out of date or incomplete. Tap a name to open it, then use “🛠 Admin tools” there to fix it.</p></div>
+    <div class="card hl-sec"><h3>Reminders this month and next <span class="hl-n">${d.reminders_due.length}</span></h3>
+      ${hlList(d.reminders_due, x=>`<li>${x.venue ? hlBar(x.venue, x.name) + ": " : ""}${esc(x.note)} <span class="muted">(${MONTHS[x.month - 1]})</span> <button data-rem="done" data-id="${x.id}">Done for this year</button></li>`)}
+      <details><summary>All reminders (${d.reminders.length}) and add one</summary>
+        ${hlList(d.reminders, x=>`<li><b>${MONTHS[x.month - 1]}</b>: ${x.venue ? esc(x.name || x.venue) + ": " : ""}${esc(x.note)}${x.done ? ` <span class="muted">(done ${x.done})</span>` : ""} <button class="lnk" data-rem="delete" data-id="${x.id}">Remove</button></li>`)}
+        <h4>Add a reminder</h4><p class="muted">It shows here every year in the month before and the month itself, until you tick it off for that year.</p>
+        <label for="rem-bar"><b>Bar</b> (optional)</label><select id="rem-bar" data-rem-in="venue"><option value="">None</option>${Object.entries(bars).sort((a, b)=>a[1].name.localeCompare(b[1].name)).map(([id, b])=>`<option value="${esc(id)}"${r.venue===id ? " selected" : ""}>${esc(b.name)}</option>`).join("")}</select>
+        <label for="rem-month"><b>Month</b></label><select id="rem-month" data-rem-in="month"><option value="">Choose…</option>${MONTHS.map((m, i)=>`<option value="${i + 1}"${+r.month===i + 1 ? " selected" : ""}>${m}</option>`).join("")}</select>
+        <label for="rem-note"><b>What to do</b></label><input id="rem-note" data-rem-in="note" maxlength="300" value="${esc(r.note)}" placeholder="e.g. Switch to summer opening hours">
+        <p><button class="cta" data-rem="add">Add reminder</button></p></details></div>
+    ${sec("Websites that don’t load", `Checked every Wednesday morning${d.sites_checked ? ", last on " + admD(d.sites_checked) : ""}. A site that fails twice in a row is probably gone or has moved. <button data-hl-sites${H.siteRun ? " disabled" : ""}>${H.siteRun ? "Checking… (about a minute)" : "Check every website now"}</button>`,
+        d.sites_down, x=>`<li>${hlBar(x.id, x.name)} <span class="muted">${esc(x.url)} · ${esc(x.error || "didn’t load")}${x.fails > 1 ? ` · failed ${x.fails} times in a row` : " · failed once"}</span></li>`, d.sites_down.length > 0)}
+    ${sec("Bars with no events in 60 days", "No shows or events in the last 60 days and none coming up. Worth checking their website or social pages, or adding a calendar feed.",
+        d.quiet, x=>`<li>${hlBar(x.id, x.name)} <span class="muted">${esc(x.district || "")}${x.last ? " · last event " + admDay(x.last) : " · never had one"}</span></li>`)}
+    ${sec("Missing a picture", "Bars and acts with no profile picture.", d.no_pic, x=>`<li>${x.kind==="venue" ? hlBar(x.id, x.name) : `<button class="lnk" data-act="${esc(x.id)}">${esc(x.name)}</button>`} <span class="muted">${x.kind==="venue" ? "bar" : "act"}</span></li>`)}
+    ${sec("Opening hours not changed for a year", "Hours can drift, especially between summer and winter.", d.stale_hours, x=>`<li>${hlBar(x.id, x.name)} <span class="muted">since ${admDay(x.since)}</span></li>`)}
+    ${sec("Acts with no shows in 90 days", "No shows in the last 90 days and none coming up.", d.acts_idle, x=>`<li><button class="lnk" data-act="${esc(x.id)}">${esc(x.name)}</button> <span class="muted">${x.last ? "last show " + admDay(x.last) : "never had one"}</span></li>`)}`;
+}
+
+/* --- Calendar feeds --- */
+s.fd = {list:null, venue:"", url:"", busy:false, err:"", polls:0};
+async function loadFeeds(){
+  const {data, error} = await sb.rpc("admin_feeds"); s.fd.list = error ? [] : data || [];
+  if(s.tab==="admin" && !s.view) render(true);
+  if(s.fd.list.some(f=>f.test==="testing") && s.fd.polls < 10){ s.fd.polls++; setTimeout(()=>{ if(s.tab==="admin" && s.adm.sub==="feeds") loadFeeds(); }, 4000); }
+}
+const FD_ERR = {bad_url:"That doesn’t look like a web address. It should start with https://", no_such_profile:"Choose a bar first.", not_tested:"Test the feed first: it can only be switched on once it has been read."};
+function adminFeedsHtml(){
+  const F = s.fd;
+  const list = F.list===null ? `<p class="muted" role="status">Loading…</p>` : !F.list.length ? `<p class="muted">No calendar feeds yet.</p>` : F.list.map(f=>{
+    const pv = f.preview || {}, items = pv.items || [];
+    const st = f.test==="testing" ? `<p role="status">⏳ Reading the feed…</p>` : f.test==="error" ? `<p class="un-bad">✗ Couldn’t read it: ${esc(f.test_error || "unknown problem")}</p>`
+      : `<p class="un-ok">✓ Read ${admD(f.test_at)}: ${nTxt(+pv.count || 0, "upcoming event", "upcoming events")}${f.test_error ? ". " + esc(f.test_error) : ""}</p>`;
+    return `<div class="card"><h4 style="margin:0">${hlBar(f.venue, f.name)} ${f.enabled ? `<span class="pill">On</span>` : `<span class="pill muted">Off</span>`}</h4>
+      <p class="muted" style="word-break:break-all">${esc(f.url)} · ${f.kind==="tribe" ? "WordPress events" : "calendar file"}</p>${st}
+      ${items.length ? `<details><summary>What it found (first ${items.length})</summary><ul>${items.map(x=>`<li>${admDay(x.date)}${x.time ? " · " + esc(x.time) : ""}: ${esc(x.title)}${x.acts && x.acts.length ? ` <span class="muted">(performers: ${esc(x.acts.join(", "))})</span>` : ""}</li>`).join("")}</ul></details>` : ""}
+      ${f.last_run ? `<p class="muted">Last weekly check ${admD(f.last_run)}: ${f.last_error ? "couldn’t be read (" + esc(f.last_error) + ")" : nTxt(+f.last_new || 0, "new event", "new events") + " added"}.</p>` : ""}
+      <div class="chips">${f.enabled ? `<button data-fd="off" data-id="${f.id}">Switch off</button>` : `<button class="cta" data-fd="on" data-id="${f.id}"${f.test!=="ok" ? " disabled" : ""}>Switch on</button>`}
+      <button data-fd="test" data-id="${f.id}">Test again</button><button data-fd="delete" data-id="${f.id}">Remove</button></div></div>`;
+  }).join("");
+  return `<div class="card"><h3>Calendar feeds</h3>
+    <p class="muted">If a bar publishes its events as a calendar, paste the link here and the weekly schedule check will add its events, just like the five bars it already reads. It works with:</p>
+    <ul class="muted"><li>calendar subscription links ending in <b>.ics</b> (or starting <b>webcal://</b>), from Google, Apple, Outlook and most booking sites</li>
+      <li>a public <b>Google Calendar</b> link (the page link is fine)</li><li>a WordPress site using “The Events Calendar” (paste the site’s <b>/events/</b> page)</li></ul>
+    <p class="muted">You’ll see what it finds before you switch it on.</p>
+    <label for="fd-bar"><b>Bar</b></label><select id="fd-bar" data-fd-in="venue"><option value="">Choose…</option>${Object.entries(bars).sort((a, b)=>a[1].name.localeCompare(b[1].name)).map(([id, b])=>`<option value="${esc(id)}"${F.venue===id ? " selected" : ""}>${esc(b.name)}</option>`).join("")}</select>
+    <label for="fd-url"><b>Calendar link</b></label><input id="fd-url" data-fd-in="url" value="${esc(F.url)}" placeholder="https://…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    ${F.err ? `<p class="un-bad" role="alert">${esc(F.err)}</p>` : ""}
+    <p><button class="cta" data-fd="add"${F.busy ? " disabled" : ""}>${F.busy ? "Adding…" : "Test this feed"}</button></p></div>${list}`;
+}
+
+/* --- Announcement banner --- */
+s.ban = {list:null, body:"", link:"", hours:"24", busy:false, err:"", confirm:false};
+async function loadBanners(){ const {data, error} = await sb.rpc("admin_announcements"); s.ban.list = error ? [] : data || []; if(s.tab==="admin" && !s.view) render(true); }
+const BAN_LEN = [["6","6 hours"],["24","1 day"],["72","3 days"],["168","1 week"],["336","2 weeks"],["720","30 days"]];
+const BAN_ERR = {bad_message:"The message needs between 3 and 200 characters.", bad_link:"The link must start with https://", bad_time:"Choose how long to show it."};
+function adminBannerHtml(){
+  const B = s.ban, live = (B.list || []).find(x=>x.live);
+  return `<div class="card"><h3>Banner for everyone</h3>
+    <p class="muted">A short message at the top of every page, for everyone (signed in or not), until it runs out or you take it down. People can hide it on their phone. Only one banner shows at a time: a new one replaces the old.</p>
+    ${live ? `<div class="ann" style="position:static;margin:8px 0"><p>📣 ${esc(live.body)}</p></div><p>Showing until ${admD(live.ends)}. <button data-ban="end" data-id="${live.id}">Take it down now</button></p>` : `<p><b>No banner is showing.</b></p>`}
+    <label for="ban-body"><b>Message</b></label><textarea id="ban-body" data-ban-in="body" rows="2" maxlength="200" aria-describedby="ban-count">${esc(B.body)}</textarea>
+    <p id="ban-count" class="muted">${B.body.trim().length} of 200 characters</p>
+    <label for="ban-link"><b>Link</b> (optional)</label><input id="ban-link" data-ban-in="link" value="${esc(B.link)}" placeholder="https://…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="ban-len"><b>Show it for</b></label><select id="ban-len" data-ban-in="hours">${BAN_LEN.map(([v, l])=>`<option value="${v}"${B.hours===v ? " selected" : ""}>${l}</option>`).join("")}</select>
+    ${B.err ? `<p class="un-bad" role="alert">${esc(B.err)}</p>` : ""}
+    ${B.confirm ? `<p><b>Show this to everyone${live ? ", replacing the current banner" : ""}?</b></p><div class="chips"><button class="cta" data-ban="go"${B.busy ? " disabled" : ""}>${B.busy ? "Putting it up…" : "Yes, put it up"}</button><button data-ban="cancel">Cancel</button></div>`
+      : `<p><button class="cta" data-ban="ask">Put it up</button></p>`}</div>
+    <div class="card"><h3>Earlier banners</h3>${B.list===null ? `<p class="muted" role="status">Loading…</p>` : !B.list.length ? `<p class="muted">None yet.</p>` :
+      `<ul>${B.list.map(x=>`<li>${esc(x.body)} <span class="muted">· ${admD(x.starts)} to ${admD(x.ended || x.ends)}${x.live ? " · showing now" : ""}${x.by ? " · by " + esc(x.by) : ""}</span></li>`).join("")}</ul>`}</div>`;
+}
+
+/* Everyone: the banner at the top of the page */
+s.ann = null;
+async function loadAnn(){ try { const {data} = await sb.rpc("current_announcement"); s.ann = data || null; } catch(e){ s.ann = null; } render(true); }
+function annHtml(){
+  const a = s.ann; if(!a || !a.body) return "";
+  let hid = ""; try { hid = localStorage.getItem("cn-ann-hide") || ""; } catch(e){}
+  if(hid===String(a.id)) return "";
+  const link = a.link ? ` <a href="${esc(a.link)}"${/^https:/.test(a.link) ? ` target="_blank" rel="noopener"` : ""}>Find out more</a>` : "";
+  return `<div class="ann" role="region" aria-label="Announcement from Cyprus Nights"><p>📣 ${esc(a.body)}${link}</p><button class="ann-x" data-ann-hide aria-label="Hide this announcement">✕</button></div>`;
+}
+setTimeout(loadAnn, 1500); setInterval(loadAnn, 15 * 60 * 1000);
+
+app.addEventListener("input", e=>{
+  const mi = e.target.closest("[data-mem-in]"); if(mi){ s.mem[mi.dataset.memIn] = mi.value; s.mem.err = ""; return; }
+  const ri = e.target.closest("[data-rem-in]"); if(ri){ s.hl.rem[ri.dataset.remIn] = ri.value; return; }
+  const fi = e.target.closest("[data-fd-in]"); if(fi){ s.fd[fi.dataset.fdIn] = fi.value; s.fd.err = ""; return; }
+  const bi = e.target.closest("[data-ban-in]"); if(bi){ s.ban[bi.dataset.banIn] = bi.value; s.ban.err = ""; s.ban.confirm = false; const c = document.getElementById("ban-count"); if(c) c.textContent = s.ban.body.trim().length + " of 200 characters"; return; }
+});
+app.addEventListener("change", e=>{
+  const g = e.target.closest("[data-mg-sel]"); if(g){ s.mg[g.dataset.mgSel] = g.value; s.mg.prev = null; render(true); return; }
+  const ri = e.target.closest("[data-rem-in]"); if(ri){ s.hl.rem[ri.dataset.remIn] = ri.value; return; }
+  const fi = e.target.closest("[data-fd-in]"); if(fi){ s.fd[fi.dataset.fdIn] = fi.value; return; }
+  const bi = e.target.closest("[data-ban-in]"); if(bi){ s.ban[bi.dataset.banIn] = bi.value; return; }
+});
+app.addEventListener("submit", async e=>{
+  const f = e.target.closest("[data-mem-form]"); if(!f) return; e.preventDefault();
+  const M = s.mem; M.q = (document.getElementById("mem-q") || {}).value || ""; if(M.q.trim().length < 2){ M.res = []; render(true); return; }
+  M.busy = true; render(true);
+  const {data, error} = await sb.rpc("admin_member_search", {p_q:M.q.trim()});
+  M.busy = false; M.res = error ? [] : data || []; M.sel = null;
+  if(M.res.length===1) admOpenMember(M.res[0].id); else render(true);
+});
+app.addEventListener("click", async e=>{
+  if(e.target.closest("[data-ann-hide]")){ try { localStorage.setItem("cn-ann-hide", String(s.ann && s.ann.id)); } catch(err){} render(true); return; }
+  if(e.target.closest("[data-alog-more]")){ loadActivity(false); render(true); return; }
+  const mo = e.target.closest("[data-mem-open]"); if(mo){ admOpenMember(mo.dataset.memOpen); return; }
+  const ma = e.target.closest("[data-mem-act]");
+  if(ma){
+    const M = s.mem, m = M.sel, v = ma.dataset.memAct; if(!m || m==="loading") return;
+    if(v==="askban"){ M.confirmBan = true; render(true); return; }
+    if(v==="noban"){ M.confirmBan = false; render(true); return; }
+    let r;
+    if(v==="block" || v==="unblock") r = await admCall("admin_resolve", {p_user:m.id, p_action:v, p_points:null});
+    else if(v==="freeze") r = await admCall("admin_freeze", {p_kind:"member", p_target:m.id});
+    else if(v==="unfreeze" || v==="ban") r = await admCall("admin_hold", {p_kind:"member", p_target:m.id, p_action:v==="ban" ? "ban" : "unfreeze"});
+    else if(v==="adjust"){
+      const n = parseInt(String(M.amt).replace(/[−–]/g, "-"), 10);
+      if(!n || Math.abs(n) > 10000){ M.err = "Enter a number of points, like 20 or −20 (up to 10,000)."; render(true); return; }
+      if(M.why.trim().length < 3){ M.err = "Add a short reason. They’ll see it."; render(true); return; }
+      r = await admCall("admin_adjust_points", {p_user:m.id, p_amount:n, p_reason:M.why.trim()});
+      if(!r.error){ M.amt = ""; M.why = ""; toolNote("Points changed", `${n > 0 ? "Added" : "Took off"} ${Math.abs(n)} points. They now have ${(+r.data).toLocaleString("en-GB")} to spend.`); }
+    }
+    if(r && !r.error){ if(v!=="adjust") toolNote("Done", {block:"Check-ins are paused and they’ve been told.", unblock:"Check-ins are back on and they’ve been told.", freeze:"The account is frozen. They won’t be told.", unfreeze:"Unfrozen: anything held back now counts.", ban:"Banned. What was held back has been thrown away and they’ve been told."}[v]); admOpenMember(m.id); }
+    return;
+  }
+  const mk = e.target.closest("[data-mg-kind]"); if(mk){ s.mg = {kind:mk.dataset.mgKind, keep:"", drop:"", prev:null, busy:false}; render(true); return; }
+  const mb = e.target.closest("[data-mg]");
+  if(mb){
+    const g = s.mg, v = mb.dataset.mg;
+    if(v==="cancel"){ g.prev = null; render(true); return; }
+    if(v==="check"){ const r = await admCall("admin_merge_preview", {p_kind:g.kind, p_keep:g.keep, p_drop:g.drop}); if(!r.error){ g.prev = r.data; render(true); } return; }
+    if(v==="go"){
+      g.busy = true; render(true);
+      const {data, error} = await sb.rpc("admin_merge", {p_kind:g.kind, p_keep:g.keep, p_drop:g.drop});
+      g.busy = false;
+      if(error){ const k = Object.keys(MG_ERR).find(x=>(error.message || "").includes(x)); toolNote("They weren’t merged", k ? MG_ERR[k] : "Please try again in a moment."); render(true); return; }
+      const kept = g.keep, drop = g.drop, kind = g.kind; s.mg = {kind, keep:"", drop:"", prev:null, busy:false};
+      toolNote("Merged", `Everything now sits under ${data.name}.`);
+      if(kind==="venue"){ delete bars[drop]; const bi = BAR_KEYS.indexOf(drop); if(bi >= 0) BAR_KEYS.splice(bi, 1); const {data:vr} = await sb.from("venues").select(VENUE_COLS).eq("id", kept).maybeSingle(); if(vr && bars[kept]) Object.assign(bars[kept], venueEntry(vr)); }
+      else { const {data:ar} = await sb.from("acts").select(ACT_COLS).order("name"); if(ar){ acts.length = 0; ar.forEach(x=>acts.push(actEntry(x))); } }
+      await reloadEvents(); render(true);
+      if(kind==="venue" && bars[kept]) openBar(kept);
+    }
+    return;
+  }
+  const rm = e.target.closest("[data-rem]");
+  if(rm){
+    const v = rm.dataset.rem, R = s.hl.rem;
+    if(v==="add"){
+      if(!R.month || R.note.trim().length < 3){ toolNote("Almost there", "Choose a month and say what to do."); render(true); return; }
+      const r = await admCall("admin_reminder", {p_action:"add", p_venue:R.venue || null, p_month:+R.month, p_note:R.note.trim()}); if(r.error) return;
+      s.hl.rem = {venue:"", month:"", note:""};
+    } else { const r = await admCall("admin_reminder", {p_action:v, p_id:+rm.dataset.id}); if(r.error) return; }
+    loadHealth(); return;
+  }
+  if(e.target.closest("[data-hl-sites]")){
+    const r = await admCall("admin_run_site_check"); if(r.error) return;
+    s.hl.siteRun = true; render(true); setTimeout(()=>{ s.hl.siteRun = false; loadHealth(); }, 60000); return;
+  }
+  const fb = e.target.closest("[data-fd]");
+  if(fb){
+    const F = s.fd, v = fb.dataset.fd;
+    if(v==="add"){
+      if(!F.venue){ F.err = FD_ERR.no_such_profile; render(true); return; }
+      F.busy = true; F.err = ""; render(true);
+      const {error} = await sb.rpc("admin_feed_add", {p_venue:F.venue, p_url:F.url.trim()});
+      F.busy = false;
+      if(error){ const k = Object.keys(FD_ERR).find(x=>(error.message || "").includes(x)); F.err = k ? FD_ERR[k] : "The feed couldn’t be added. Please try again."; render(true); return; }
+      F.url = ""; F.venue = ""; F.polls = 0; loadFeeds(); return;
+    }
+    const {error} = await sb.rpc("admin_feed", {p_id:fb.dataset.id, p_action:v});
+    if(error){ const k = Object.keys(FD_ERR).find(x=>(error.message || "").includes(x)); toolNote("That didn’t work", k ? FD_ERR[k] : "Please try again in a moment."); render(true); return; }
+    F.polls = 0; loadFeeds(); return;
+  }
+  const bb = e.target.closest("[data-ban]");
+  if(bb){
+    const B = s.ban, v = bb.dataset.ban;
+    if(v==="cancel"){ B.confirm = false; render(true); return; }
+    if(v==="end"){ const r = await admCall("admin_announce_end", {p_id:+bb.dataset.id}); if(!r.error){ loadBanners(); loadAnn(); } return; }
+    if(B.body.trim().length < 3){ B.err = BAN_ERR.bad_message; render(true); return; }
+    if(B.link.trim() && !/^https:\/\//i.test(B.link.trim())){ B.err = BAN_ERR.bad_link; render(true); return; }
+    if(v==="ask"){ B.confirm = true; render(true); return; }
+    B.busy = true; render(true);
+    const {error} = await sb.rpc("admin_announce", {p_body:B.body.trim(), p_link:B.link.trim() || null, p_hours:+B.hours});
+    B.busy = false; B.confirm = false;
+    if(error){ const k = Object.keys(BAN_ERR).find(x=>(error.message || "").includes(x)); B.err = k ? BAN_ERR[k] : "The banner couldn’t be put up. Please try again."; render(true); return; }
+    B.body = ""; B.link = ""; toolNote("Banner is up", "Everyone will see it at the top of the page."); loadBanners(); loadAnn(); return;
+  }
 });
 function adminBizHtml(){
   const a = s.adm, n = a.list ? a.list.length : 0;
@@ -2778,7 +3117,7 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{
   const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); return; }
-  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); render(true); return; }
+  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
   const vt = e.target.closest("[data-adm-vtab]"); if(vt){ s.adm.vsub = vt.dataset.admVtab; s.adm.msg = null; s.adm.confirm = null; render(true); }
 });
 /* ===== Going out: start times, sharing, calendar, going, favourites, Tonight and Get home safe ===== */
@@ -3475,7 +3814,7 @@ function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
   if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
   if(h.r==="starter") return h.f==="starter:all" ? "Starter quest complete" : "Starter quest: " + ((SQ_STEPS.find(x=>"starter:" + x[0]===h.f) || [0, "a first step"])[1]).toLowerCase();
-  if(h.r==="adjust") return "Points removed after a check of unusual check-ins";
+  if(h.r==="adjust") return /^admin:/.test(h.f || "") ? "Adjusted by Cyprus Nights: " + (h.f.split(":").slice(2).join(":") || "correction") : "Points removed after a check of unusual check-ins";
   if(h.r==="regular") return "Regular this month: " + bar(h.f.split(":")[0]);
   if(h.r==="collection"){ const [sc, m] = h.f.includes(":") ? h.f.split(":") : ["all", h.f]; return (sc==="all" ? "Island collection: " : sc + " collection: ") + new Date(m + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"}); }
   if(h.r==="challenge") return "Bar challenge complete";
@@ -4449,7 +4788,7 @@ function adminOverviewHtml(){
   if(o.err) return `<div class="card"><p>The overview couldn’t be loaded. <button class="lnk" data-adm-tab="overview">Try again</button></p></div>`;
   const w = o.week, cl = a.claims || [], num = n => (+n || 0).toLocaleString("en-GB");
   const tile = (label, pair, help) => `<div class="ov-t"><span class="ov-l">${label}</span><b class="ov-n">${num(pair[0])}</b><span class="ov-c">${ovChange(+pair[0], +pair[1])}</span>${help ? `<span class="ov-c">${help}</span>` : ""}</div>`;
-  const waiting = [["pending","Businesses to approve", (a.list || []).length], ["claims","Ownership verifications", cl.length], ["acts","New acts", (a.nacts || []).length],
+  const waiting = [["pending","Suggested bars to approve", (a.list || []).length], ["claims","Ownership claims", cl.length], ["acts","New acts", (a.nacts || []).length],
                    ["disputes","Disputes", (a.disputes || []).length], ["reports","Problem reports", (a.reports || []).length], ["flags","Flagged check-ins", +o.flags || 0]].filter(x=>x[2] > 0);
   const p = o.points, top = o.top || [];
   return `<div class="card"><h3>Waiting for you</h3>${waiting.length ? `<ul class="ov-wait">${waiting.map(([k, l, n])=>`<li><button data-adm-tab="${k}">${l}: <b>${n}</b></button></li>`).join("")}</ul>` : `<p>Nothing is waiting for you. 🎉</p>`}</div>

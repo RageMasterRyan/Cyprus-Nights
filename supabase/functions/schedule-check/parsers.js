@@ -93,3 +93,75 @@ export function parseAura(html, url) {
   }
   return out;
 }
+
+// A calendar file (.ics: Google Calendar, Outlook, Apple, most booking sites). Repeating weekly or daily events
+// are expanded for the next 120 days. Times are shown in Cyprus time.
+const CY_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Nicosia", year: "numeric", month: "2-digit", day: "2-digit" });
+const CY_TIME = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Nicosia", hour: "2-digit", minute: "2-digit", hour12: false });
+const icsText = (s) => String(s || "").replace(/\\n/gi, " ").replace(/\\([,;\\])/g, "$1").trim();
+// Local wall-clock time in a named zone -> the real moment.
+function zoned(y, mo, d, h, mi, tz) {
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  try {
+    const f = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+    const p = Object.fromEntries(f.formatToParts(new Date(guess)).map(x => [x.type, x.value]));
+    const asLocal = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute);
+    return new Date(guess - (asLocal - guess));
+  } catch { return new Date(guess); }
+}
+function icsWhen(prop) {
+  if (!prop) return null;
+  const tz = (prop.params.match(/TZID=([^;:]+)/i) || [])[1];
+  const m = prop.value.match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/);
+  if (!m) return null;
+  if (!m[4]) return { allDay: true, date: `${m[1]}-${m[2]}-${m[3]}`, at: new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)) };
+  const at = m[7] ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) : zoned(+m[1], +m[2], +m[3], +m[4], +m[5], tz || "Asia/Nicosia");
+  return { allDay: false, at };
+}
+export function parseIcs(text, fallbackUrl, now = new Date()) {
+  const lines = String(text).replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "").split("\n");
+  const out = [], seen = new Set();
+  const from = new Date(now.getTime() - 86400000), until = new Date(now.getTime() + 120 * 86400000);
+  let ev = null;
+  for (const line of lines) {
+    if (line === "BEGIN:VEVENT") { ev = {}; continue; }
+    if (line === "END:VEVENT") {
+      const start = icsWhen(ev.DTSTART), title = icsText(ev.SUMMARY && ev.SUMMARY.value);
+      if (start && title && !/CANCELLED/i.test(ev.STATUS ? ev.STATUS.value : "")) {
+        const rule = ev.RRULE ? Object.fromEntries(ev.RRULE.value.split(";").map(x => x.split("="))) : null;
+        const times = [start.at];
+        if (rule && /^(DAILY|WEEKLY)$/.test(rule.FREQ)) {
+          const step = (rule.FREQ === "DAILY" ? 1 : 7) * (+rule.INTERVAL || 1) * 86400000;
+          const end = rule.UNTIL ? (icsWhen({ params: "", value: rule.UNTIL }) || {}).at || until : until;
+          const max = +rule.COUNT || 1000;
+          const days = rule.FREQ === "WEEKLY" && rule.BYDAY ? rule.BYDAY.split(",").map(d => ["SU", "MO", "TU", "WE", "TH", "FR", "SA"].indexOf(d.slice(-2))) : null;
+          const base = [start.at];
+          if (days) for (const d of days) { const diff = (d - start.at.getUTCDay() + 7) % 7; if (diff) base.push(new Date(start.at.getTime() + diff * 86400000)); }
+          let n = 0;
+          for (let k = 0; n < max; k++) {
+            const batch = base.map(b => new Date(b.getTime() + k * step)).filter(t => t >= start.at);
+            if (!batch.length || batch[0] > end || batch[0] > until) break;
+            for (const t of batch) if (t <= end && n < max) { if (k || t !== start.at) times.push(t); n++; }
+          }
+        }
+        const sep = title.match(/\s*(?::|\s\|)\s+/);
+        const after = sep ? title.slice(sep.index + sep[0].length) : title;
+        const acts = sep || /\s\+\s/.test(after) || /^DJ\s/i.test(after.trim()) ? splitActs(after) : [];
+        for (const t of times) {
+          if (t < from || t > until) continue;
+          const date = start.allDay ? (times.length === 1 ? start.date : CY_DATE.format(t)) : CY_DATE.format(t);
+          const key = date + "|" + title.toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const [h, mi] = CY_TIME.format(t).split(":");
+          out.push({ date, title: clean(title), time: start.allDay ? "" : hm(h, mi), url: (ev.URL && ev.URL.value) || fallbackUrl, acts });
+        }
+      }
+      ev = null; continue;
+    }
+    if (!ev) continue;
+    const m = line.match(/^([A-Z-]+)((?:;[^:]*)?):(.*)$/);
+    if (m && !(m[1] in ev)) ev[m[1]] = { params: m[2], value: m[3] };
+  }
+  return out;
+}

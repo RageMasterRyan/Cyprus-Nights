@@ -23,9 +23,22 @@ function serve(){
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
 const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01"; // a night in the current month, so Bar of the Month voting stays open in the test
-const READ_RPC = ["member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
+const READ_RPC = ["current_announcement", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
-const FAKE_RPC = { admin_send_message: 3, admin_message_log: [{ at: "2026-12-10T18:00:00Z", audience: "all", name: null, body: "Earlier test message", n: 3, by: "Ryan" }],
+const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "Ryan", action: "admin_merge", label: "ZZ Drop merged into ZZ Keep", args: {} }, { id: 4, at: "2026-12-10T18:30:00Z", who: "Ryan", action: "edit_bar", label: "The Meeting Bar", args: { changed: ["hours"] } }],
+  admin_member_search: [{ id: "m1", name: "NightOwl", level: 3, joined: "2026-12-01T10:00:00Z", held: null }, { id: "m2", name: "NightOwl2", level: 1, joined: "2026-12-02T10:00:00Z", held: "frozen" }],
+  admin_member: { id: "m1", name: "NightOwl", joined: "2026-12-01T10:00:00Z", earned: 120, balance: 95, level: 3, on_board: true, hold: null, paused: false,
+    history: [{ a: 7, r: "adjust", f: "admin:abc:Missed check-in", t: "2026-12-09T10:00:00Z" }], visits: [{ venue: "meeting", name: "The Meeting Bar", at: "2026-12-09T20:00:00Z", ok: true }], reviews: [], owns: [{ kind: "venue", id: "meeting", name: "The Meeting Bar" }] },
+  admin_adjust_points: 102, admin_freeze: "frozen", admin_resolve: "blocked", admin_hold: "unfrozen",
+  admin_merge_preview: { events: 3, followers: 2, reviews: 1, visits: 4, points: 10, keep_claimed: false, drop_claimed: false },
+  admin_listing_health: { reminders_due: [{ id: 1, venue: "meeting", name: "The Meeting Bar", month: 5, note: "Switch to summer hours" }], reminders: [{ id: 1, venue: "meeting", name: "The Meeting Bar", month: 5, note: "Switch to summer hours", done: null }],
+    sites_down: [{ id: "meeting", name: "The Meeting Bar", url: "https://example.com", status: 404, error: "answered 404", fails: 2, at: "2026-12-10T03:00:00Z" }], sites_checked: "2026-12-10T03:00:00Z",
+    quiet: [{ id: "meeting", name: "The Meeting Bar", district: "Paphos", last: "2026-09-01" }], no_pic: [], stale_hours: [], acts_idle: [] },
+  admin_reminder: "ok", admin_run_site_check: "started",
+  admin_feeds: [{ id: "f1", venue: "meeting", name: "The Meeting Bar", url: "https://calendar.google.com/calendar/ical/x/public/basic.ics", kind: "ics", enabled: false, test: "ok", test_error: null,
+    preview: { count: 2, items: [{ date: "2026-12-20", time: "9pm", title: "Quiz night", acts: [] }] }, test_at: "2026-12-10T19:00:00Z", last_run: null }],
+  admin_feed_add: "f2", admin_feed: "ok", admin_announcements: [], admin_announce: 1, admin_announce_end: "ok",
+  admin_send_message: 3, admin_message_log: [{ at: "2026-12-10T18:00:00Z", audience: "all", name: null, body: "Earlier test message", n: 3, by: "Ryan" }],
   my_demographics: { age_band: "25-34", gender: "na", lives: "Paphos", from_country: null }, set_demographics: true,
   audience_stats: { visitors: { people: 9, answered: 8, hidden: false, age_band: { "25-34": 4, "45-54": 3, few: 1 }, gender: { woman: 3, man: 4, few: 1 }, lives: { Paphos: 5, visitor: 3 }, from_country: { uk: 3 } }, followers: { people: 2, answered: 1, hidden: true } },
   starter_quest: { steps: [{ k: "name", done: true }, { k: "prefs", done: false }, { k: "follow", done: false }, { k: "visit", done: true }, { k: "review", done: false }], complete: false, new: 0 },
@@ -331,10 +344,56 @@ const FAKE_RPC = { admin_send_message: 3, admin_message_log: [{ at: "2026-12-10T
     must(/Checking now/.test(await text()), "Run the check now didn't confirm");
     await page.evaluate(()=>{ s.adm.schedRun = false; s.note = null; render(true); });
     await page.click('[data-actq="link"][data-q="q2"]'); await page.waitForTimeout(400);
-    must(/Linked/.test(await text()), "linking an act didn't confirm");
+    { const lt = await text(); must(/Linked/.test(lt), "linking an act didn't confirm: " + lt.slice(0, 600)); }
     const scn = await page.evaluate(()=>{ s.vnotes = [{id:"n3", kind:"schedule_finds", body:"Weekly schedule check"}, {id:"n4", kind:"sched_removed", event_id:"e9", body:"“Karaoke” is no longer on The Meeting Bar’s website."}, {id:"n5", kind:"sched_added", venue_id:"meeting", body:"Cyprus Nights found 2 new shows on your website"}]; return vnotesHtml(); });
     must(/Open schedule check/.test(scn) && /data-sgone="cancel" data-ev="e9"/.test(scn) && /Keep it/.test(scn) && /See your page/.test(scn), "the schedule notifications have no buttons");
     await page.evaluate(()=>{ s.vnotes = []; setAcct(null); s.tab = "map"; render(false); });
+  });
+
+  await check("Admin tools: grouped menu, activity log, members, merge, listing health, calendar feeds and the banner", async()=>{
+    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.view = null; s.stack = []; s.tab = "admin"; s.adm.sub = "overview"; render(false); });
+    await page.waitForTimeout(300);
+    const nav = await text();
+    must(/Needs you/i.test(nav) && /People/i.test(nav) && /Listings/i.test(nav) && /Records/i.test(nav) && /Ownership claims/.test(nav) && /Merge duplicates/.test(nav), "the admin menu isn't grouped");
+    const tab = async k => { await page.click(`[data-adm-tab="${k}"]`); await page.waitForTimeout(450); await page.evaluate(()=>{ s.note = null; render(true); }); return text(); };
+    let t = await tab("activity");
+    must(/Merged duplicate profiles · ZZ Drop merged into ZZ Keep/.test(t) && /Edited a bar · The Meeting Bar \(hours\)/.test(t), "the activity log is wrong");
+    t = await tab("members");
+    await page.fill("#mem-q", "Night"); await page.click('[data-mem-form] button[type=submit]'); await page.waitForTimeout(400);
+    must(/NightOwl2/.test(await text()) && /frozen/.test(await text()), "member search results are missing");
+    await page.click('[data-mem-open="m1"]'); await page.waitForTimeout(400);
+    t = await text();
+    must(/Level 3/.test(t) && /95 to spend/.test(t) && /Adjusted by Cyprus Nights: Missed check-in/.test(t) && /Pause check-ins/.test(t) && /Freeze account/.test(t) && /Runs/.test(t), "the member page is wrong: " + t.slice(0, 900));
+    await page.fill("#mem-amt", "-5"); await page.click('[data-mem-act="adjust"]'); await page.waitForTimeout(200);
+    must(/Add a short reason/.test(await text()), "adjusting without a reason should ask for one");
+    await page.fill("#mem-why", "Duplicate check-in"); await page.click('[data-mem-act="adjust"]'); await page.waitForTimeout(500);
+    must(/Took off 5 points\. They now have 102 to spend/.test(await text()), "adjusting points didn't confirm");
+    await page.evaluate(()=>{ s.note = null; render(true); });
+    t = await tab("merge");
+    await page.selectOption("#mg-keep", "meeting"); await page.waitForTimeout(150);
+    const other = await page.evaluate(()=>Object.keys(bars).find(k=>k!=="meeting"));
+    await page.selectOption("#mg-drop", other); await page.waitForTimeout(150);
+    await page.click('[data-mg="check"]'); await page.waitForTimeout(400);
+    t = await text();
+    must(/3 shows/.test(t) && /2 followers/.test(t) && /4 check-ins/.test(t) && !!(await page.$('[data-mg="go"]')), "the merge preview is wrong");
+    await page.click('[data-mg="cancel"]');
+    t = await tab("health");
+    must(/Switch to summer hours/.test(t) && /Done for this year/.test(t) && /answered 404/.test(t) && /failed 2 times in a row/.test(t) && /Bars with no events in 60 days/.test(t), "listing health is wrong: " + [/Switch to summer hours/, /Done for this year/, /answered 404/, /failed 2 times in a row/, /Bars with no events in 60 days/].map(r=>r.test(t)).join(","));
+    t = await tab("feeds");
+    must(/Read .*2 upcoming events/.test(t) && /Switch on/.test(t) && /Google Calendar/.test(t), "the calendar feeds tab is wrong");
+    await page.click('[data-fd="add"]'); await page.waitForTimeout(200);
+    must(/Choose a bar first/.test(await text()), "adding a feed without a bar should say so");
+    t = await tab("banner");
+    must(/No banner is showing/.test(t), "the banner tab is wrong");
+    await page.fill("#ban-body", "Free entry at all bars tonight"); await page.click('[data-ban="ask"]'); await page.waitForTimeout(200);
+    must(/Show this to everyone\?/.test(await text()), "putting up a banner didn't ask to confirm");
+    await page.click('[data-ban="go"]'); await page.waitForTimeout(500);
+    must(/Banner is up/.test(await text()), "the banner didn't confirm");
+    const ban = await page.evaluate(()=>{ s.note = null; s.ann = {id:77, body:"Free entry at all bars tonight", link:null}; s.tab = "map"; render(true); return !!document.querySelector("[data-ann-hide]") && /Free entry at all bars tonight/.test(document.body.innerText); });
+    must(ban, "the banner doesn't show at the top of the page");
+    await page.click("[data-ann-hide]"); await page.waitForTimeout(200);
+    must(!/Free entry at all bars tonight/.test(await text()), "hiding the banner didn't work");
+    await page.evaluate(()=>{ s.ann = null; try { localStorage.removeItem("cn-ann-hide"); } catch(e){} setAcct(null); s.tab = "map"; s.adm.sub = "overview"; render(false); });
   });
 
   await check("About you: a private form everyone answers once, and owners see only group totals", async()=>{
