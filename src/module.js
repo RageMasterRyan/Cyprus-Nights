@@ -2751,10 +2751,11 @@ const ACH_GROUPS = [
 const ACH = {}; for(const [, list] of ACH_GROUPS) for(const [code, icon, name, desc, tier] of list) ACH[code] = {code, icon, name, desc, tier};
 const ACH_LEVELS = [[0,"New in town"],[25,"Night Rookie"],[75,"Out and About"],[150,"Regular Face"],[300,"Scene Star"],[550,"Night Legend"],[900,"Cyprus Icon"]];
 // How points are earned (the database gives them; see migration 037)
+const PT_USES = [["Change your display name", "5 points"]];
 const PT_WAYS = [["Verified visit (check in, then “Still here?”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
-  return h.r==="visit" ? "Verified visit: " + bar(h.f.split(":")[0]) : h.r==="new_bar" ? "New bar bonus: " + bar(h.f) : h.r==="review" ? "Review" : h.r==="report" ? "Problem report fixed" : h.r==="achievement" ? "Achievement: " + (ACH[h.f] ? ACH[h.f].name : "unlocked") : "Points spent";
+  return h.r==="visit" ? "Verified visit: " + bar(h.f.split(":")[0]) : h.r==="new_bar" ? "New bar bonus: " + bar(h.f) : h.r==="review" ? "Review" : h.r==="report" ? "Problem report fixed" : h.r==="achievement" ? "Achievement: " + (ACH[h.f] ? ACH[h.f].name : "unlocked") : /^username:/.test(h.f) ? "Changed display name" : "Points spent";
 }
 s.pp = null; s.achNew = null;
 async function loadPassport(celebrate){
@@ -2810,7 +2811,7 @@ function passportCard(){
     <div class="chips"><button data-lb="open">🏅 See the leaderboard</button></div>
     ${streakLine()}
     ${badgePicker()}
-    <details class="ach-st"><summary>How to earn points</summary><ul style="padding-left:18px;margin:8px 0">${PT_WAYS.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">Keep collecting: there’ll be a way to use your points soon.</p></details>
+    <details class="ach-st"><summary>How to earn and use points</summary><ul style="padding-left:18px;margin:8px 0">${PT_WAYS.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p><b>Using points</b></p><ul style="padding-left:18px;margin:8px 0">${PT_USES.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">More ways to use points are coming. Spending points never lowers your level or your leaderboard place.</p></details>
     ${(s.pp.history || []).length ? `<details class="ach-st"><summary>Points history</summary><ul style="padding-left:18px;margin:8px 0">${s.pp.history.map(h=>`<li>${esc(ptLabel(h))}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${new Date(h.t).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}</span></li>`).join("")}</ul></details>` : ""}
     <p class="muted">${un} of ${total} achievements unlocked · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified visit (check in, then “Still here?”) adds a stamp and earns points, and every review counts too.</p>
     ${ACH_GROUPS.map(([g, list])=>`<h4 class="ach-g">${g}</h4><ul class="ach-grid">${list.map(x=>achTile(ACH[x[0]])).join("")}</ul>`).join("")}
@@ -2871,7 +2872,7 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.achNew){ s.ac
 s.un = null; // the "choose / change your display name" box: {val, status, busy, err, change}
 const UN_MSG = {too_short:"At least 3 characters, please.", too_long:"20 characters at most, please.", bad_start:"Start with a letter.",
   bad_chars:"Use only letters, numbers and underscores (_), with no spaces.", reserved:"That name isn’t available. Please choose another.",
-  taken:"Someone already has that name. Try another.", too_soon:"You can change your display name once every 30 days.", ok:"✓ That name is available."};
+  taken:"Someone already has that name. Try another.", not_enough_points:"Changing your display name costs 5 points, and you don’t have enough yet. Verified visits and reviews earn points.", ok:"✓ That name is available."};
 function unSuggest(){
   let b = String((s.acct && s.acct.name) || "").split(/\s+/)[0].normalize("NFD").replace(/[^A-Za-z0-9]/g, "");
   if(!/^[A-Za-z]/.test(b)) b = "Night" + b;
@@ -2889,7 +2890,8 @@ function unHtml(){
     <label for="un-in"><b>Display name</b></label>
     <input id="un-in" data-un-in maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(u.val)}" aria-describedby="un-st un-rules">
     <p id="un-st" class="${u.status==="ok" && !u.err ? "un-ok" : "un-bad"}" aria-live="polite">${esc(st)}</p>
-    <p id="un-rules" class="muted">3 to 20 letters, numbers or underscores, starting with a letter. It must be unique. You can change it once every 30 days.</p>
+    <p id="un-rules" class="muted">3 to 20 letters, numbers or underscores, starting with a letter. It must be unique. ${u.change ? "" : "Choosing it now is free; changing it later costs 5 points."}</p>
+    ${u.change ? `<p class="un-cost">Changing your display name costs <b>5 points</b>${s.pp ? `. You have <b>${+s.pp.points || 0}</b>.` : "."} Changing only capital letters is free.</p>` : ""}
     <div class="chips"><button class="cta" data-un="save"${u.busy ? " disabled" : ""}>${u.busy ? "Saving…" : "Save display name"}</button>${u.change ? `<button data-un="cancel">Cancel</button>` : `<button data-un="new">Suggest another</button><button data-acct="out">Sign out</button>`}</div>
   </div></div>`;
 }
@@ -2925,7 +2927,7 @@ app.addEventListener("click", async e=>{
     const first = !s.acct.username;
     s.acct.username = data; s.acct.needUsername = false; s.un = null;
     toolNote(first ? `Welcome, ${data}!` : "Display name changed", first ? "That’s the name people will see on Cyprus Nights. You can change it from your account page." : `Everyone now sees you as ${data}, including on your earlier reviews posted with your name.`);
-    render(true); loadReviews();
+    render(true); loadReviews(); loadPassport(false).then(()=>render(true));
   }
 });
 
