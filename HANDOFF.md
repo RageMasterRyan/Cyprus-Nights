@@ -275,3 +275,9 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Bar check-in achievements count check-ins within 30 days (best 30-day stretch): Hundred Club 100, Crowd Favourite 300, Thousand Nights 1,000, Cyprus Classic 1,500 (codes kept as v_ci100/250/1000/2500).
 - New Regulars group for bars (Regulars in one calendar month): Local Crowd 10, Familiar Faces 25, Home From Home 50, Local Institution 100.
 - Only the top achievement of each group repeats (`_biz_repeatable`): Cyprus Classic (per 30-day block), Local Institution (per month), Word of Mouth, Big Following, Hall of Fame, Island Famous, Week to Remember, On Tour. Busy nights (bar and act) and an act's single-show crowds repeat at every level.
+
+## Business achievements: Monthly and Lifetime (056, replaces the 055 rules)
+- Defined in `_biz_achv_def()` with a period: 'night' (per night or show), 'month' (per calendar month) or 'life'. Monthly and per-night ones repeat (counted by `_biz_occ`); lifetime ones are earned once (`_biz_life`). The dashboard shows a "🔁 Monthly" section, then "🏛️ Lifetime".
+- Bars, monthly: busy nights 10/25/50, check-ins 100/300/1,000/1,500, Regulars 10/25/50/100, reviews 5/20, new followers 10/50, shows hosted 8/20, Bar of the Month. Lifetime: check-ins 100/1,000/5,000/10,000, different Regulars 25/100, reviews 10/50/250, followers 25/100/500, shows hosted 25/100/500, Hall of Fame (3 wins).
+- Acts, monthly: busy show nights 10/25/50, people going to one show 10/25/50, going in a month 25/100/250, verified visits on show nights in a month 50, reviews 5/20, followers 10/50, shows played 4/12. Lifetime: verified visits on show nights 100/500/2,000, reviews 10/50/250, followers 25/100/500, shows played 10/50/200.
+- Shows hosted/played count once the date has passed; a daily job (`biz-daily-awards`, 03:20 UTC) checks yesterday's bars and acts. Past shows were credited quietly when this went live.

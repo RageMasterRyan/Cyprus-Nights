@@ -4868,21 +4868,30 @@ app.addEventListener("click", async e=>{
 // ---------- Points, levels and achievements for bars and acts (migration 042) ----------
 // Customers earn these for the business: check-ins, verified visits, reviews, people going to shows, verified visits on a show night, followers.
 const BIZ_NAMES = ["Newcomer","On the Map","Local Favourite","Hotspot","Institution","Legend of the Night"];
+// Monthly ones (and per-night ones) can be earned again and again; lifetime ones once (migration 056)
 const BIZ_ACH = {
-  venue: [["Busy nights", [["v_busy10","🔥","Busy Night","10 check-ins in one night","bronze"],["v_busy25","🎉","Packed House","25 check-ins in one night","silver"],["v_busy50","🚀","Rammed","50 check-ins in one night","gold"]]],
-          ["Check-ins in 30 days", [["v_ci100","💯","Hundred Club","100 check-ins within 30 days","bronze"],["v_ci250","⭐","Crowd Favourite","300 check-ins within 30 days","silver"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins within 30 days","gold"],["v_ci2500","👑","Cyprus Classic","1,500 check-ins within 30 days (rammed every night)","legend"]]],
-          ["Regulars", [["v_reg10","🙋","Local Crowd","10 Regulars in one month","bronze"],["v_reg25","🍻","Familiar Faces","25 Regulars in one month","silver"],["v_reg50","🏡","Home From Home","50 Regulars in one month","gold"],["v_reg100","🏰","Local Institution","100 Regulars in one month","legend"]]],
-          ["Reviews and fans", [["v_rev10","💬","Talked About","10 reviews","bronze"],["v_rev50","📣","Word of Mouth","50 reviews","silver"],["v_fol25","❤️","Fan Club","25 followers","bronze"],["v_fol100","💞","Big Following","100 followers","silver"]]],
-          ["Bar of the Month", [["v_bom","🏆","Bar of the Month","Win Bar of the Month","gold"],["v_bom3","🌟","Hall of Fame","Win Bar of the Month 3 times","legend"]]]],
-  act: [["Busy show nights", [["a_busy10","🔥","Busy Night","10 verified visits at the bar on one of your show nights","bronze"],["a_busy25","🎉","Packed House","25 verified visits on one show night","silver"],["a_busy50","🚀","Rammed","50 verified visits on one show night","gold"]]],
-        ["Crowds", [["a_show10","🎤","Full Room","10 people going to one show","bronze"],["a_show25","🎸","Packed Out","25 people going to one show","silver"],["a_show50","🌟","Headliner","50 people going to one show","gold"]]],
-        ["Busy weeks and months", [["a_week25","📅","Busy Week","25 people going to your shows in one week","bronze"],["a_week75","🔥","Week to Remember","75 people going in one week","silver"],["a_month100","🗓️","Month of Gigs","100 people going in one month","silver"],["a_month250","🚌","On Tour","250 people going in one month","gold"]]],
-        ["Live crowds", [["a_att50","👏","Crowd Pleaser","50 verified visits on your show nights","silver"],["a_att500","👑","Island Famous","500 verified visits on your show nights","legend"]]],
-        ["Reviews and fans", [["a_rev10","💬","Talked About","10 reviews","bronze"],["a_rev50","📣","Word of Mouth","50 reviews","silver"],["a_fol25","❤️","Fan Club","25 followers","bronze"],["a_fol100","💞","Big Following","100 followers","silver"]]]]
+  venue: [["month","Busy nights", [["v_busy10","🔥","Busy Night","10 check-ins in one night","bronze"],["v_busy25","🎉","Packed House","25 check-ins in one night","silver"],["v_busy50","🚀","Rammed","50 check-ins in one night","gold"]]],
+          ["month","Check-ins in a month", [["vm_ci100","📈","Good Month","100 check-ins in one month","bronze"],["vm_ci300","⭐","Great Month","300 check-ins in one month","silver"],["vm_ci1000","💥","Massive Month","1,000 check-ins in one month","gold"],["vm_ci1500","👑","Month of Legends","1,500 check-ins in one month (rammed every night)","legend"]]],
+          ["month","Regulars in a month", [["v_reg10","🙋","Local Crowd","10 Regulars in one month","bronze"],["v_reg25","🍻","Familiar Faces","25 Regulars in one month","silver"],["v_reg50","🏡","Home From Home","50 Regulars in one month","gold"],["v_reg100","🏰","Local Institution","100 Regulars in one month","legend"]]],
+          ["month","Buzz this month", [["vm_rev5","🗨️","Buzzing","5 reviews in one month","bronze"],["vm_rev20","📣","Talk of the Town","20 reviews in one month","silver"],["vm_fol10","✨","Rising Star","10 new followers in one month","bronze"],["vm_fol50","📈","Trending","50 new followers in one month","silver"]]],
+          ["month","Shows this month", [["vm_host8","🗓️","Full Calendar","8 shows in one month","bronze"],["vm_host20","🎭","A Show Every Night","20 shows in one month","silver"]]],
+          ["month","Bar of the Month", [["v_bom","🏆","Bar of the Month","Win Bar of the Month","gold"]]],
+          ["life","Check-ins", [["v_ci100","💯","Hundred Club","100 check-ins","bronze"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins","silver"],["v_ci5000","🗿","Island Landmark","5,000 check-ins","gold"],["v_ci10000","👑","Cyprus Classic","10,000 check-ins","legend"]]],
+          ["life","Regulars", [["vl_reg25","🤝","Loyal Following","25 different people have been Regulars","silver"],["vl_reg100","🏘️","Community Hub","100 different people have been Regulars","gold"]]],
+          ["life","Reviews and fans", [["v_rev10","💬","Talked About","10 reviews","bronze"],["v_rev50","📣","Word of Mouth","50 reviews","silver"],["v_rev250","💖","Much Loved","250 reviews","gold"],["v_fol25","❤️","Fan Club","25 followers","bronze"],["v_fol100","💞","Big Following","100 followers","silver"],["v_fol500","🌍","Island Favourite","500 followers","gold"]]],
+          ["life","Shows hosted", [["vl_host25","🎤","The Stage Is Set","25 shows","bronze"],["vl_host100","🎸","Live Music Venue","100 shows","silver"],["vl_host500","🏟️","Island Stage","500 shows","gold"]]],
+          ["life","Hall of Fame", [["v_bom3","🌟","Hall of Fame","Win Bar of the Month 3 times","legend"]]]],
+  act: [["month","Busy show nights", [["a_busy10","🔥","Busy Night","10 verified visits at the bar on one of your show nights","bronze"],["a_busy25","🎉","Packed House","25 verified visits on one show night","silver"],["a_busy50","🚀","Rammed","50 verified visits on one show night","gold"]]],
+        ["month","Crowds at one show", [["a_show10","🎤","Full Room","10 people going to one show","bronze"],["a_show25","🎸","Packed Out","25 people going to one show","silver"],["a_show50","🌟","Headliner","50 people going to one show","gold"]]],
+        ["month","Your month", [["am_going25","📅","Busy Month","25 people going to your shows in one month","bronze"],["a_month100","🗓️","Month of Gigs","100 people going in one month","silver"],["a_month250","🚌","On Tour","250 people going in one month","gold"],["am_att50","👏","Big Month","50 verified visits on your show nights in one month","silver"]]],
+        ["month","Buzz this month", [["am_rev5","🗨️","Buzzing","5 reviews in one month","bronze"],["am_rev20","📣","Talk of the Town","20 reviews in one month","silver"],["am_fol10","✨","Rising Star","10 new followers in one month","bronze"],["am_fol50","📈","Trending","50 new followers in one month","silver"]]],
+        ["month","Gigs this month", [["am_gig4","🎶","Weekly Slot","4 shows in one month","bronze"],["am_gig12","🥁","Gigging Machine","12 shows in one month","silver"]]],
+        ["life","Live crowds", [["a_att50","👏","Crowd Pleaser","100 verified visits on your show nights","bronze"],["a_att500","👑","Island Famous","500 verified visits on your show nights","gold"],["a_att2000","🌋","Living Legend","2,000 verified visits on your show nights","legend"]]],
+        ["life","Reviews and fans", [["a_rev10","💬","Talked About","10 reviews","bronze"],["a_rev50","📣","Word of Mouth","50 reviews","silver"],["a_rev250","💖","Much Loved","250 reviews","gold"],["a_fol25","❤️","Fan Club","25 followers","bronze"],["a_fol100","💞","Big Following","100 followers","silver"],["a_fol500","🌍","Island Favourite","500 followers","gold"]]],
+        ["life","Shows played", [["al_gig10","🚐","On the Circuit","10 shows","bronze"],["al_gig50","🎙️","Seasoned Pro","50 shows","silver"],["al_gig200","🏝️","Island Veteran","200 shows","gold"]]]]
 };
-// Only the top achievement of each group can be earned again (busy nights and single-show crowds: every level)
-const BIZ_REPEAT = new Set(["v_busy10","v_busy25","v_busy50","v_ci2500","v_reg100","v_rev50","v_fol100","v_bom3","a_busy10","a_busy25","a_busy50","a_show10","a_show25","a_show50","a_week75","a_month250","a_att500","a_rev50","a_fol100"]);
-const BIZ_ACH_BY = {}; for(const kind in BIZ_ACH) for(const [, list] of BIZ_ACH[kind]) for(const [code, icon, name, desc, tier] of list) BIZ_ACH_BY[code] = {code, icon, name, desc, tier};
+const BIZ_REPEAT = new Set();
+const BIZ_ACH_BY = {}; for(const kind in BIZ_ACH) for(const [per, , list] of BIZ_ACH[kind]) for(const [code, icon, name, desc, tier] of list){ BIZ_ACH_BY[code] = {code, icon, name, desc, tier, per}; if(per==="month") BIZ_REPEAT.add(code); }
 const BIZ_WAYS = {venue:[["Someone checks in","1"],["They tap “Still here?” (a verified visit)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]],
   act:[["Someone says they’re going to your show","1"],["Someone has a verified visit at the bar on your show night","2"],["Someone reviews you","5"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]]};
 const bizLevelOf = pts => levelCalc(pts, BIZ_NAMES, 50);
@@ -4915,17 +4924,17 @@ function bizLevelCard(kind, id){
 const BIZ_BANNERS = {
   flames:["🔥","Busy Night","v_busy10"], party:["🎉","Packed House","v_busy25"], rammed:["🚀","Rammed","v_busy50"], hundred:["💯","Hundred Club","v_ci100"], classic:["🏛️","Thousand Nights","v_ci1000"],
   talked:["💬","Talked About",null], fans:["❤️","Fan Club",null], bom:["🏆","Bar of the Month","v_bom"], hall:["🌟","Hall of Fame","v_bom3"],
-  spot:["🎤","Full Room","a_show10"], head:["🌟","Headliner","a_show50"], week:["📅","Busy Week","a_week25"], tour:["🚌","On Tour","a_month250"],
+  spot:["🎤","Full Room","a_show10"], head:["🌟","Headliner","a_show50"], week:["📅","Busy Month","am_going25"], tour:["🚌","On Tour","a_month250"],
   crowd:["👏","Crowd Pleaser","a_att50"], famous:["👑","Island Famous","a_att500"]
 };
 // How often a repeatable goal was hit and when last (e.g. "365× · last time yesterday"), so one lucky night can't look like every night
 const BAN_ACH = {venue:{flames:"v_busy10", party:"v_busy25", rammed:"v_busy50", hundred:"v_ci100", classic:"v_ci1000", talked:"v_rev10", fans:"v_fol25", bom:"v_bom", hall:"v_bom3"},
-  act:{flames:"a_busy10", party:"a_busy25", rammed:"a_busy50", spot:"a_show10", head:"a_show50", week:"a_week25", tour:"a_month250", crowd:"a_att50", famous:"a_att500", talked:"a_rev10", fans:"a_fol25"}};
+  act:{flames:"a_busy10", party:"a_busy25", rammed:"a_busy50", spot:"a_show10", head:"a_show50", week:"am_going25", tour:"a_month250", crowd:"a_att50", famous:"a_att500", talked:"a_rev10", fans:"a_fol25"}};
 const repCode = (b, kind) => (BAN_ACH[kind || "venue"] || {})[b] || BAN_ACH.act[b];
 function repWhen(code, d){
   if(!d) return "";
   if(/^(a_week|weekend_)/.test(code)) return "last: week of " + new Date(d + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
-  if(/^(a_month|v_bom)/.test(code)) return "last: " + new Date(d + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
+  if(/^(a_month|v_bom|vm_|am_|v_reg)/.test(code)) return "last: " + new Date(d + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
   const word = d===TODAY ? "tonight" : d===addDays(TODAY, -1) ? "yesterday" : d===addDays(TODAY, 1) ? "tomorrow" : new Date(d + "T12:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
   return (d > TODAY ? "next: " : "last time ") + word;
 }
@@ -4997,8 +5006,8 @@ function bizTile(a, d){
   const when = un ? new Date(un).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
   const rp = d.repeats && d.repeats[a.code];
   return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}"><span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>
-    <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span><span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}${BIZ_REPEAT.has(a.code) ? " · 🔁 can be earned again" : ""}</span>${rp ? `<span class="ach-m"><b>${timesTxt(a.code, rp[0])}</b> · ${repWhen(a.code, rp[1])}</span>` : ""}
-    ${un ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${Math.min(pr[0], pr[1])}"><span style="width:${pct}%"></span></span><span class="ach-m">${Math.min(pr[0], pr[1]).toLocaleString("en-GB")} of ${pr[1].toLocaleString("en-GB")}${a.code.startsWith("v_busy") || a.code.startsWith("a_show") || a.code.startsWith("a_week") || a.code.startsWith("a_month") ? " (your best so far)" : a.code.startsWith("v_ci") ? " (your best 30 days so far)" : a.code.startsWith("v_reg") ? " (your best month so far)" : ""}</span>`}</span></li>`;
+    <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span><span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}${BIZ_REPEAT.has(a.code) ? " · 🔁 earned again and again" : ""}</span>${rp ? `<span class="ach-m"><b>${timesTxt(a.code, rp[0])}</b> · ${repWhen(a.code, rp[1])}</span>` : ""}
+    ${un ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${Math.min(pr[0], pr[1])}"><span style="width:${pct}%"></span></span><span class="ach-m">${Math.min(pr[0], pr[1]).toLocaleString("en-GB")} of ${pr[1].toLocaleString("en-GB")}${a.code.startsWith("v_busy") || a.code.startsWith("a_show") || a.code.startsWith("a_week") || a.code.startsWith("a_month") ? " (your best so far)" : BIZ_REPEAT.has(a.code) && !/^(v_busy|a_busy|a_show)/.test(a.code) ? " (your best month so far)" : ""}</span>`}</span></li>`;
 }
 // Owner dashboard: level progress, how points are earned and the achievement grid with progress
 function bizAchCard(kind, id){
@@ -5013,7 +5022,8 @@ function bizAchCard(kind, id){
     <p class="muted">Your level and awards show on your public page. They grow from what your customers do, never from your own visits, so they show people this is a place${kind==="act" ? " (and an act)" : ""} worth going to.</p>
     <details class="ach-st"><summary>How you earn points</summary><ul style="padding-left:18px;margin:8px 0">${BIZ_WAYS[kind].map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">Each person counts once per night for check-ins and once per show for going.</p></details>
     <p class="muted">${won} of ${total} achievements unlocked.</p>
-    ${BIZ_ACH[kind].map(([g, list])=>`<h4 class="ach-g">${g}</h4><ul class="ach-grid">${list.map(x=>bizTile(BIZ_ACH_BY[x[0]], d)).join("")}</ul>`).join("")}`);
+    ${[["month","🔁 Monthly", "Earned again every month (busy nights and single shows: every time). The count shows how often."],["life","🏛️ Lifetime", "Earned once, for your all-time totals."]].map(([per, h, sub])=>`<h3 class="ach-sec">${h}</h3><p class="muted">${sub}</p>`
+      + BIZ_ACH[kind].filter(g=>g[0]===per).map(([, g, list])=>`<h4 class="ach-g">${g}</h4><ul class="ach-grid">${list.map(x=>bizTile(BIZ_ACH_BY[x[0]], d)).join("")}</ul>`).join("")).join("")}`);
 }
 
 </script>
