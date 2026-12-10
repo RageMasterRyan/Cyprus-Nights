@@ -25,6 +25,7 @@ function serve(){
 const READ_RPC = ["follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
 const blocked = [];
 const FAKE_RPC = { log_view: null, log_tap: null,
+  my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [], points: 47, earned: 47, history: [] },
   owner_stats: { days: 7, views: 3, views_prev: 1, taps: 1, taps_prev: 0, daily: [{ day: "2026-12-09", n: 3 }], sources: { map: 2, search: 1 }, actions: { directions: 1 }, hours: { "21": 3 }, weekdays: { "3": 3 }, since: "2026-12-09", followers: 2, followers_new: 1, followers_prev: 0, favourites: 0, favourites_new: 0, going: 1, going_prev: 0, calendars: 0, past_shows: [] }, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
   my_insights: { views_7: 3, views_prev: 1, views_30: 5, daily: [], followers: 2, followers_7: 1, followers_prev: 0, going_7: 1, going_prev: 0, favourites: 0, plans: 0, shows: [] } };
 
@@ -151,6 +152,22 @@ const FAKE_RPC = { log_view: null, log_tap: null,
     await page.click('[data-sort="fit"]'); await page.waitForTimeout(150);
     must(/know you well enough/.test(await text()) && /Sign in to set them/.test(await text()), "For you didn't explain it needs your preferences");
     await page.click('[data-ky="close"]');
+  });
+
+  await check("Night Out Passport: achievements, points and the unlock pop-up", async()=>{
+    await page.evaluate(()=>{
+      setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}});
+      const now = new Date().toISOString();
+      s.pp = {unlocked:{first_round:now, triple:now}, progress:{first_round:[1,1], triple:[3,3], bar_hopper:[3,5]}, stamps:[{v:Object.keys(bars)[0], n:"2026-12-04", h:21}], points:47, earned:47, history:[{a:25, r:"achievement", f:"triple", t:now}]};
+      s.achNew = ["triple"]; render(true);
+    });
+    must(/Achievement unlocked!/.test(await text()) && /Triple Threat/.test(await text()), "the unlock pop-up didn't show");
+    await page.click('[data-ach="see"]'); await page.waitForTimeout(200);
+    must(await page.evaluate(()=>s.view==="acct" && !s.achNew), "See my passport didn't open the account page");
+    const t = await text();
+    must(/Night Out Passport/.test(t) && /2 of 18 achievements/.test(t) && /47/.test(t) && /Level 2/.test(t), "the passport didn't show achievements, points and level");
+    must(await page.evaluate(()=>document.querySelectorAll(".ach.ach-on").length===2), "unlocked tiles aren't marked");
+    await page.evaluate(()=>{ s.acct = null; s.pp = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
   await check("Get home opens with taxis, Bolt and 112", async()=>{

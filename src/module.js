@@ -247,9 +247,10 @@ function openDeepLink(){
   else if(a && acts.some(x=>x.id===a)){ s.stack = []; s.tab = "map"; s.view = "act"; s.id = a; s.atab = "schedule"; render(false); }
   else if(tx && taxis[tx]){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
+  if(q.has("passport")){ if(s.acct) openPassport(); else s.wantPassport = true; }
   if(q.get("admin")==="reports"){ if(isAdm()) openAdminReports(); else s.wantReports = true; }
   if(!s.view) s.vsrc = null;
-  if(["bar","show","act","taxi","plan","myplan","food","admin","src"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
+  if(["bar","show","act","taxi","plan","myplan","food","admin","src","passport"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
 }
 // ----- state -----
 const nowD = new Date();
@@ -295,7 +296,7 @@ Object.assign(NOTES, {
   locOutside: ["You seem to be outside Cyprus", "The map only covers Cyprus, so the blue marker stays where it was. You can drag it to where you’ll be."],
   media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
   cloud: ["Cloud storage not yet implemented", "Cloud storage system not yet implemented. Photo and video uploads will work once it is."],
-  reviewed: ["Review added", "Thanks! Your review is saved. It’s at the top of the reviews, and the rating has been updated."]
+  reviewed: ["Review added", "Thanks! Your review is saved. It’s at the top of the reviews, and the rating has been updated. You’ve also earned 5 points for your Night Out Passport."]
 });
 // ----- map drawing -----
 const vis = () => s.dist==="All" ? BAR_KEYS : s.dist==="Custom" ? (s.area ? BAR_KEYS.filter(k=>BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area)) : []) : BAR_KEYS.filter(k=>bars[k].dist===s.dist);
@@ -1493,6 +1494,7 @@ function acctView(){
   return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${esc(a.name)}</h1><p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider}${a.sub ? " · "+esc(a.sub) : ""}</p></div></div>
   ${ntHtml("acct:"+a.id)}
   ${acctFold("cal", myCalCard(), true)}
+  ${acctFold("passport", passportCard())}
   ${acctFold("notes", vnotesHtml())}
   ${acctFold("plans", plansCard())}
   ${acctFold("joined", joinedCard())}
@@ -1534,7 +1536,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush()]).then(()=>render(true));
+    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush(), loadPassport()]).then(()=>{ if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -1602,8 +1604,8 @@ app.addEventListener("click", e=>{
           if(s.note==="visitLate") s.visits = s.visits.filter(x=>x!==v);
         } else {
           v.conf = Date.now(); v.exp = Date.parse(data);
-          NOTES.visitOk = ["Thank you for taking part!", `Your visit to ${bars[k].name} is verified. You can leave a review for this visit any time in the next 7 days, until ${new Date(v.exp).toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"long"})} at ${hm(v.exp)}. Tap “Write a review” on this page whenever you’re ready. Your location was only used for this check and hasn’t been stored.`];
-          s.note = "visitOk";
+          NOTES.visitOk = ["Thank you for taking part!", `Your visit to ${bars[k].name} is verified. You can leave a review for this visit any time in the next 7 days, until ${new Date(v.exp).toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"long"})} at ${hm(v.exp)}. Tap “Write a review” on this page whenever you’re ready. Your location was only used for this check and hasn’t been stored. It’s also a new stamp in your Night Out Passport, worth 2 points (plus a 3-point bonus if it’s your first visit here).`];
+          s.note = "visitOk"; loadPassport().then(()=>render(true));
         }
       }
       render(true);
@@ -1647,7 +1649,7 @@ app.addEventListener("click", e=>{
       _ri.n = -1;
       if(kind==="venue") vis.venueDone = true; else vis.actsDone.push(target);
       s.rf = null; s.ptab = f.step==="ent" ? "schedule" : "reviews"; s.note = "reviewed";
-      render(false);
+      render(false); loadPassport().then(()=>render(true));
     });
   }
 });
@@ -1655,7 +1657,7 @@ const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px
 function render(keep){
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Shows tab
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml();
+  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -1871,7 +1873,7 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
   for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
   // A claim removed after a dispute: re-read the profile so it shows as unclaimed
@@ -1879,7 +1881,7 @@ async function loadVNotes(){
   if(s.vnotes.some(n=>(n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update") && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
@@ -1890,6 +1892,7 @@ app.addEventListener("click", async e=>{
     if(b.dataset.vn==="aclaim"){ const c = document.querySelector('[data-aown="claim"]'); if(c) c.click(); }
     return;
   }
+  if(b.dataset.vn==="passport"){ openPassport(); return; }
   if(b.dataset.vn==="show"){
     const ev = events.find(x=>x._k===n.event_id);
     if(ev){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = ev._k; s.sd = {as:"", text:"", desc:null, err:""}; render(false); loadComments(ev.id); return; }
@@ -2709,6 +2712,122 @@ app.addEventListener("click", e=>{
   render(true);
 });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.ky){ s.ky = false; render(true); } });
+/* ===== Night Out Passport: achievements (rules and progress live in the database, migration 036) ===== */
+// Tier sets the points and the tile's look (also written in words, never colour alone)
+const ACH_TIER = {bronze:{pts:10, word:"Bronze"}, silver:{pts:25, word:"Silver"}, gold:{pts:50, word:"Gold"}, legend:{pts:100, word:"Legendary"}};
+const ACH_GROUPS = [
+  ["Getting out", [
+    ["first_round","🍻","First Round","Verify your first visit to a bar.","bronze"],
+    ["bar_hopper","🗺️","Bar Hopper","Visit 5 different bars.","bronze"],
+    ["connoisseur","🥃","Connoisseur","Visit 15 different bars.","silver"],
+    ["legend","👑","Legend of the Night","Visit 30 different bars.","legend"]]],
+  ["Big nights", [
+    ["triple","🎯","Triple Threat","Visit 3 bars in one night.","silver"],
+    ["marathon","🏃","Marathon Night","Visit 5 bars in one night.","gold"],
+    ["countdown","🎆","Countdown","Go out on New Year’s Eve.","gold"]]],
+  ["Every weekend", [
+    ["weekend_4","📅","Weekend Warrior","Go out at least once a weekend, 4 weekends in a row.","silver"],
+    ["weekend_8","🔥","Never Miss a Weekend","Keep it going for 8 weekends in a row.","gold"],
+    ["weekend_12","🎟️","Season Ticket","Keep it going for 12 weekends in a row.","legend"]]],
+  ["Explorer", [
+    ["local","🏠","Local Hero","Visit 5 different bars in one district.","silver"],
+    ["regular","🍺","The Regular","Visit the same bar on 5 different nights.","silver"],
+    ["island","🏝️","Island Hopper","Visit a bar in every district.","legend"]]],
+  ["Time of night", [
+    ["sundowner","🌅","Sundowner","Check in before 6pm.","bronze"],
+    ["night_owl","🦉","Night Owl","Check in between 1am and 5am.","bronze"]]],
+  ["Reviews", [
+    ["first_verdict","✍️","First Verdict","Write your first review.","bronze"],
+    ["critic","⭐","Trusted Critic","Write 10 reviews.","silver"],
+    ["voice","🎤","Voice of the Night","Write 25 reviews.","gold"]]]
+];
+const ACH = {}; for(const [, list] of ACH_GROUPS) for(const [code, icon, name, desc, tier] of list) ACH[code] = {code, icon, name, desc, tier};
+const ACH_LEVELS = [[0,"New in town"],[25,"Night Rookie"],[75,"Out and About"],[150,"Regular Face"],[300,"Scene Star"],[550,"Night Legend"],[900,"Cyprus Icon"]];
+// How points are earned (the database gives them; see migration 037)
+const PT_WAYS = [["Verified visit (check in, then “Still here?”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
+function ptLabel(h){
+  const bar = k => bars[k] ? bars[k].name : "a bar";
+  return h.r==="visit" ? "Verified visit: " + bar(h.f.split(":")[0]) : h.r==="new_bar" ? "New bar bonus: " + bar(h.f) : h.r==="review" ? "Review" : h.r==="report" ? "Problem report fixed" : h.r==="achievement" ? "Achievement: " + (ACH[h.f] ? ACH[h.f].name : "unlocked") : "Points spent";
+}
+s.pp = null; s.achNew = null;
+async function loadPassport(celebrate){
+  if(!sb || !s.acct){ s.pp = null; return; }
+  const {data, error} = await sb.rpc("my_passport");
+  if(error || !data) return;
+  s.pp = data;
+  // Celebrate unlocks this phone hasn't shown yet (only recent ones, so a new phone doesn't replay old wins)
+  const key = "cn-ach-seen-" + s.acct.id, seen = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+  const fresh = Object.keys(data.unlocked || {}).filter(c=>ACH[c] && !seen.has(c) && Date.now() - Date.parse(data.unlocked[c]) < 7*864e5);
+  Object.keys(data.unlocked || {}).forEach(c=>seen.add(c));
+  localStorage.setItem(key, JSON.stringify([...seen]));
+  if(celebrate !== false && fresh.length) s.achNew = fresh;
+}
+function achScore(){
+  const pts = (s.pp && +s.pp.earned) || 0; // levels follow points earned, so spending points later never lowers a level
+  let i = 0; while(i+1 < ACH_LEVELS.length && pts >= ACH_LEVELS[i+1][0]) i++;
+  const next = ACH_LEVELS[i+1];
+  return {pts, level:i+1, title:ACH_LEVELS[i][1], next, from:ACH_LEVELS[i][0]};
+}
+function achTile(a, big){
+  const un = s.pp && s.pp.unlocked && s.pp.unlocked[a.code], pr = (s.pp && s.pp.progress && s.pp.progress[a.code]) || [0, 1];
+  const pct = Math.round(100 * Math.min(pr[0], pr[1]) / pr[1]), t = ACH_TIER[a.tier];
+  const when = un ? new Date(un).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
+  return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}${big ? " big" : ""}">
+    <span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>
+    <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span>
+    <span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}</span>
+    ${un || big ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${pr[0]}"><span style="width:${pct}%"></span></span><span class="ach-m">${pr[0]} of ${pr[1]}</span>`}</span></li>`;
+}
+function passportCard(){
+  if(!s.acct) return "";
+  if(!s.pp) return `<div class="card"><h3>🏆 Night Out Passport</h3><p class="muted">Loading your achievements…</p></div>`;
+  const sc = achScore(), un = Object.keys(s.pp.unlocked || {}).filter(c=>ACH[c]).length, total = Object.keys(ACH).length;
+  const st = s.pp.stamps || [], lvlPct = sc.next ? Math.round(100 * (sc.pts - sc.from) / (sc.next[0] - sc.from)) : 100;
+  const nights = new Set(st.map(x=>x.n)).size, barsN = new Set(st.map(x=>x.v)).size;
+  return `<div class="card"><h3>🏆 Night Out Passport</h3>
+    <div class="ach-lvl"><span class="ach-lvn" aria-hidden="true">${sc.level}</span><div style="flex:1"><b>Level ${sc.level}: ${sc.title}</b>
+      <span class="ach-bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lvlPct}"><span style="width:${lvlPct}%"></span></span>
+      <span class="ach-m">${sc.pts} points earned${sc.next ? ` · ${sc.next[0] - sc.pts} more to reach ${sc.next[1]}` : " · top level reached"}</span></div>
+      <div class="ach-pts"><b>${+s.pp.points || 0}</b><span>points</span></div></div>
+    <details class="ach-st"><summary>How to earn points</summary><ul style="padding-left:18px;margin:8px 0">${PT_WAYS.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">Keep collecting: there’ll be a way to use your points soon.</p></details>
+    ${(s.pp.history || []).length ? `<details class="ach-st"><summary>Points history</summary><ul style="padding-left:18px;margin:8px 0">${s.pp.history.map(h=>`<li>${esc(ptLabel(h))}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${new Date(h.t).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}</span></li>`).join("")}</ul></details>` : ""}
+    <p class="muted">${un} of ${total} achievements unlocked · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified visit (check in, then “Still here?”) adds a stamp and earns points, and every review counts too.</p>
+    ${ACH_GROUPS.map(([g, list])=>`<h4 class="ach-g">${g}</h4><ul class="ach-grid">${list.map(x=>achTile(ACH[x[0]])).join("")}</ul>`).join("")}
+    <details class="ach-st"><summary>Your stamps (${st.length})</summary>
+      ${st.length ? `<ul style="padding-left:18px;margin:8px 0">${st.map(x=>`<li>${bars[x.v] ? `<button class="lnk" data-ach-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>` : "A bar no longer listed"} · ${new Date(x.n + "T12:00").toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short", year:"numeric"})}</li>`).join("")}</ul>
+      <p class="muted">Only you can see your stamps. Deleting them keeps the achievements you’ve already unlocked.</p><button data-ach="clear">Delete my stamps</button>` : `<p class="muted">No stamps yet. Check in at a bar, then tap “Still here?” 30 minutes later.</p>`}
+    </details></div>`;
+}
+// The "Achievement unlocked!" pop-up
+function achHtml(){
+  if(!s.achNew || !s.achNew.length) return "";
+  const list = s.achNew.map(c=>ACH[c]).filter(Boolean);
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ach-h"><div class="card ach-pop"><p class="ach-burst" aria-hidden="true">🏆</p><h3 id="ach-h">${list.length===1 ? "Achievement unlocked!" : list.length + " achievements unlocked!"}</h3>
+    <ul class="ach-grid one">${list.map(a=>achTile(a, true)).join("")}</ul>
+    <p><b>+${list.reduce((n,a)=>n + ACH_TIER[a.tier].pts, 0)} points</b></p>
+    <p class="muted">You’re level ${achScore().level}: ${achScore().title}.</p>
+    <div class="chips"><button class="cta" data-ach="see">See my passport</button><button data-ach="close">Nice!</button></div></div></div>`;
+}
+function openPassport(){
+  if(!s.acct){ s.wantPassport = true; goLogin(); return; }
+  s.achNew = null; s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "acct"; s.fold["acct:passport"] = true; render(false);
+  const d = document.querySelector('details[data-fold="acct:passport"]'); if(d){ d.scrollIntoView({block:"start"}); const f = d.querySelector("summary"); if(f) f.focus(); }
+  loadPassport(false).then(()=>render(true));
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-ach],[data-ach-bar]"); if(!b) return;
+  if(b.dataset.achBar){ if(bars[b.dataset.achBar]){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = b.dataset.achBar; s.ptab = "schedule"; render(false); } return; }
+  const v = b.dataset.ach;
+  if(v==="close"){ s.achNew = null; render(true); return; }
+  if(v==="see"){ openPassport(); return; }
+  if(v==="clear"){
+    if(!confirm("Delete all your stamps? Your unlocked achievements stay, but progress towards the rest starts again. This can’t be undone.")) return;
+    const {error} = await sb.from("stamps").delete().eq("user_id", s.acct.id);
+    if(error){ toolNote("Not deleted", "Your stamps couldn’t be deleted. Please try again."); return; }
+    await loadPassport(false); render(true);
+  }
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.achNew){ s.achNew = null; render(true); } });
 // "My plans" on the account page
 function plansCard(){
   const night = nightOf(), up = s.plans.filter(x=>x.date>=night).sort((a,b)=>a.date<b.date ? -1 : 1), old = s.plans.filter(x=>x.date<night);
