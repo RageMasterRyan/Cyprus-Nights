@@ -281,3 +281,7 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Bars, monthly: busy nights 10/25/50, check-ins 100/300/1,000/1,500, Regulars 10/25/50/100, reviews 5/20, new followers 10/50, shows hosted 8/20, Bar of the Month. Lifetime: check-ins 100/1,000/5,000/10,000, different Regulars 25/100, reviews 10/50/250, followers 25/100/500, shows hosted 25/100/500, Hall of Fame (3 wins).
 - Acts, monthly: busy show nights 10/25/50, people going to one show 10/25/50, going in a month 25/100/250, verified visits on show nights in a month 50, reviews 5/20, followers 10/50, shows played 4/12. Lifetime: verified visits on show nights 100/500/2,000, reviews 10/50/250, followers 25/100/500, shows played 10/50/200.
 - Shows hosted/played count once the date has passed; a daily job (`biz-daily-awards`, 03:20 UTC) checks yesterday's bars and acts. Past shows were credited quietly when this went live.
+
+## Shows vs events (057)
+- A show is an event with at least one act on it; anything else (quiz, pool night, party) is an event. Shows hosted/played achievements count shows only; bars' monthly "Full Calendar" counts 8 events of any kind, "Live Every Weekend" 8 shows, "A Show Every Night" 20 shows.
+- Lifetime goals raised: different Regulars 100/500/1,000; followers 25/100/500/1,000; Bar of the Month wins 3 (Repeat Winner) / 10 (Hall of Fame, unlocks the Hall of Fame banner) / 25 (Island Royalty).
