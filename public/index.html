@@ -3272,15 +3272,16 @@ async function loadReviewBadges(){
   if(!sb) return;
   const {data} = await sb.rpc("review_flair");
   for(const k in REV_BADGE) delete REV_BADGE[k];
-  (data || []).forEach(x=>{ REV_BADGE[x.review_id] = {code:ACH[x.badge] ? x.badge : null, extra:(x.badges || []).filter(c=>ACH[c]), frame:FRAMES[x.frame] ? x.frame : null, earned:x.earned}; });
+  (data || []).forEach(x=>{ REV_BADGE[x.review_id] = {code:ACH[x.badge] ? x.badge : null, extra:(x.badges || []).filter(c=>ACH[c]), frame:FRAMES[x.frame] ? x.frame : null, earned:x.earned, reps:x.reps || {}}; });
 }
 // Frames bought with points, shown around a display name. Decorative only: the name itself carries the meaning.
 const FRAMES = {gold:"Gold frame", sunset:"Sunset frame", neon:"Neon frame", legend:"Legend frame"};
 const nameFr = (html, fr) => fr && FRAMES[fr] ? `<span class="fr fr-${fr}" title="${FRAMES[fr]}">${html}</span>` : html;
-const extraBadges = list => (list || []).filter(c=>ACH[c]).map(c=>` <span class="tag rbadge" title="${ACH[c].name}: ${ACH[c].desc}"><span aria-hidden="true">${ACH[c].icon}</span><span class="sr-only">${ACH[c].name}</span></span>`).join("");
+const repTitle = (c, reps) => { const r = reps && reps[c]; return r ? ` (${timesTxt(c, r[0]).toLowerCase()}, ${repWhen(c, r[1])})` : ""; };
+const extraBadges = (list, reps) => (list || []).filter(c=>ACH[c]).map(c=>` <span class="tag rbadge" title="${ACH[c].name}: ${ACH[c].desc}${repTitle(c, reps)}"><span aria-hidden="true">${ACH[c].icon}</span><span class="sr-only">${ACH[c].name}${repTitle(c, reps)}</span>${repTxt(c, reps, true)}</span>`).join("");
 const revName = r => { const b = REV_BADGE[r.id]; return b && r.user!=="Anonymous visitor" ? nameFr(esc(r.user), b.frame) : esc(r.user); };
 const revBadge = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="Anonymous visitor" || (!b.code && !(b.extra || []).length)) return ""; const a = b.code && ACH[b.code], l = levelOf(b.earned);
-  return (a ? ` <span class="tag rbadge" title="${a.name}: ${a.desc}">${a.icon} ${a.name} · Level ${l.level}</span>` : ` <span class="tag rbadge">Level ${l.level}</span>`) + extraBadges(b.extra); };
+  return (a ? ` <span class="tag rbadge" title="${a.name}: ${a.desc}${repTitle(b.code, b.reps)}">${a.icon} ${a.name}${repTxt(b.code, b.reps, true)} · Level ${l.level}</span>` : ` <span class="tag rbadge">Level ${l.level}</span>`) + extraBadges(b.extra, b.reps); };
 function achScore(){
   const pts = (s.pp && +s.pp.earned) || 0; // levels follow points earned, so spending points later never lowers a level
   let i = levelOf(pts).level - 1;
@@ -3294,7 +3295,7 @@ function achTile(a, big){
   return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}${big ? " big" : ""}">
     <span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>
     <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span>
-    <span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}</span>
+    <span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}</span>${un && s.pp && s.pp.repeats && s.pp.repeats[a.code] ? `<span class="ach-m"><b>${timesTxt(a.code, s.pp.repeats[a.code][0])}</b> · ${repWhen(a.code, s.pp.repeats[a.code][1])}</span>` : ""}
     ${un || big ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${pr[0]}"><span style="width:${pct}%"></span></span><span class="ach-m">${pr[0]} of ${pr[1]}</span>`}</span></li>`;
 }
 function passportCard(){
@@ -3329,7 +3330,7 @@ function badgePicker(){
   const un = Object.keys(s.pp.unlocked || {}).filter(c=>ACH[c]); if(!un.length) return "";
   const cur = s.pp.badge && ACH[s.pp.badge] ? s.pp.badge : "";
   return `<div class="ach-badge"><label for="ach-badge-sel"><b>Badge on your reviews</b></label>
-    <select id="ach-badge-sel" data-ach-badge><option value="">No badge</option>${un.map(c=>`<option value="${c}"${c===cur?" selected":""}>${ACH[c].icon} ${ACH[c].name}</option>`).join("")}</select>
+    <select id="ach-badge-sel" data-ach-badge><option value="">No badge</option>${un.map(c=>`<option value="${c}"${c===cur?" selected":""}>${ACH[c].icon} ${ACH[c].name}${repTxt(c, s.pp.repeats, true)}</option>`).join("")}</select>
     ${extraPickers(un, cur)}
     <span class="ach-m">Shown with your level next to your name on the leaderboard and on reviews you post with your name (never on anonymous ones).</span></div>`;
 }
@@ -3339,7 +3340,7 @@ function extraPickers(un, cur){
   const n = badgeSlots(); if(!n) return "";
   const have = (s.pp.badges || []).filter(c=>ACH[c]);
   return Array.from({length:n}, (_, i)=>`<label for="ach-badge-x${i}"><b>${i ? "Third" : "Second"} badge</b></label>
-    <select id="ach-badge-x${i}" data-ach-badgex="${i}"><option value="">No badge</option>${un.map(c=>`<option value="${c}"${c===have[i]?" selected":""}>${ACH[c].icon} ${ACH[c].name}</option>`).join("")}</select>`).join("");
+    <select id="ach-badge-x${i}" data-ach-badgex="${i}"><option value="">No badge</option>${un.map(c=>`<option value="${c}"${c===have[i]?" selected":""}>${ACH[c].icon} ${ACH[c].name}${repTxt(c, s.pp.repeats, true)}</option>`).join("")}</select>`).join("");
 }
 // The points shop: everything here is cosmetic or a convenience, and is paid for only with points earned in the app
 const SHOP_ITEMS = [["frame:gold","Gold frame",25],["frame:sunset","Sunset frame",25],["frame:neon","Neon frame",25],["frame:legend","Legend frame",60],["slot:2","Second badge slot",30],["slot:3","Third badge slot",50],["freeze","Streak freeze",15]];
@@ -3497,7 +3498,7 @@ function leadersView(){
   const hidden = s.acct && s.acct.onLb === false;
   const rows = !d ? `<p class="muted">Loading…</p>` : d.err ? `<p class="muted">The leaderboard couldn’t be loaded. Please try again.</p>` : !d.rows.length ? `<p class="muted">No one has earned points ${lb.period==="month" ? "this month" : ""} yet. Check in at a bar to be first!</p>` :
     `<ol class="lb">${d.rows.map(r=>{ const a = r.badge && ACH[r.badge], l = levelOf(r.earned);
-      return `<li class="${r.me ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b>${nameFr(esc(r.name), r.frame)}</b>${r.me ? " <span class=\"tag\">you</span>" : ""}${extraBadges(r.badges)}<span class="ach-m">${a ? a.icon + " " + a.name + " · " : ""}Level ${l.level}: ${l.title}</span></span><span class="lb-pt"><b>${r.points}</b> pts</span></li>`; }).join("")}</ol>`;
+      return `<li class="${r.me ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b>${nameFr(esc(r.name), r.frame)}</b>${r.me ? " <span class=\"tag\">you</span>" : ""}${extraBadges(r.badges, r.reps)}<span class="ach-m">${a ? a.icon + " " + a.name + repTxt(r.badge, r.reps, true) + " · " : ""}Level ${l.level}: ${l.title}</span></span><span class="lb-pt"><b>${r.points}</b> pts</span></li>`; }).join("")}</ol>`;
   const me = d && d.me && !d.rows.some(r=>r.me) ? `<p class="lb-mine">You’re <b>#${d.me.rank}</b> with <b>${d.me.points}</b> points${lb.period==="month" ? " this month" : ""}.</p>` : "";
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏅 Leaderboard</h1>
     <div class="chips" role="group" aria-label="Period"><button data-lb="month" class="${lb.period==="month"?"on":""}" aria-pressed="${lb.period==="month"}">This month</button><button data-lb="all" class="${lb.period==="all"?"on":""}" aria-pressed="${lb.period==="all"}">All time</button></div>
@@ -4374,7 +4375,8 @@ const BIZ_ACH = {
           ["Check-ins", [["v_ci100","💯","Hundred Club","100 check-ins","bronze"],["v_ci250","⭐","Crowd Favourite","250 check-ins","silver"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins","gold"],["v_ci2500","👑","Cyprus Classic","2,500 check-ins","legend"]]],
           ["Reviews and fans", [["v_rev10","💬","Talked About","10 reviews","bronze"],["v_rev50","📣","Word of Mouth","50 reviews","silver"],["v_fol25","❤️","Fan Club","25 followers","bronze"],["v_fol100","💞","Big Following","100 followers","silver"]]],
           ["Bar of the Month", [["v_bom","🏆","Bar of the Month","Win Bar of the Month","gold"],["v_bom3","🌟","Hall of Fame","Win Bar of the Month 3 times","legend"]]]],
-  act: [["Crowds", [["a_show10","🎤","Full Room","10 people going to one show","bronze"],["a_show25","🎸","Packed Out","25 people going to one show","silver"],["a_show50","🌟","Headliner","50 people going to one show","gold"]]],
+  act: [["Busy show nights", [["a_busy10","🔥","Busy Night","10 verified visits at the bar on one of your show nights","bronze"],["a_busy25","🎉","Packed House","25 verified visits on one show night","silver"],["a_busy50","🚀","Rammed","50 verified visits on one show night","gold"]]],
+        ["Crowds", [["a_show10","🎤","Full Room","10 people going to one show","bronze"],["a_show25","🎸","Packed Out","25 people going to one show","silver"],["a_show50","🌟","Headliner","50 people going to one show","gold"]]],
         ["Busy weeks and months", [["a_week25","📅","Busy Week","25 people going to your shows in one week","bronze"],["a_week75","🔥","Week to Remember","75 people going in one week","silver"],["a_month100","🗓️","Month of Gigs","100 people going in one month","silver"],["a_month250","🚌","On Tour","250 people going in one month","gold"]]],
         ["Live crowds", [["a_att50","👏","Crowd Pleaser","50 verified visits on your show nights","silver"],["a_att500","👑","Island Famous","500 verified visits on your show nights","legend"]]],
         ["Reviews and fans", [["a_rev10","💬","Talked About","10 reviews","bronze"],["a_rev50","📣","Word of Mouth","50 reviews","silver"],["a_fol25","❤️","Fan Club","25 followers","bronze"],["a_fol100","💞","Big Following","100 followers","silver"]]]]
@@ -4404,40 +4406,45 @@ function bizLevelCard(kind, id){
   if(!feat.length && won.length) feat = [won.slice().sort((x,y)=>TR[BIZ_ACH_BY[y].tier] - TR[BIZ_ACH_BY[x].tier])[0]];
   const rest = won.filter(c=>!feat.includes(c));
   const chip = c => { const a = BIZ_ACH_BY[c], r = (d.repeats || {})[c]; return `<li class="tag t-${a.tier}" title="${a.desc}${r ? ` (${r[0]} times, ${repWhen(c, r[1])})` : ""}"><span aria-hidden="true">${a.icon}</span> ${a.name}${repTxt(c, d.repeats, true)}</li>`; };
-  return `${bizBanner(d.banner, d.repeats || {})}<div class="card biz-lv"><p style="margin:0"><span class="ach-lvn" aria-hidden="true">${lv.level}</span> <b>Level ${lv.level}: ${lv.title}</b> <span class="muted">· ${d.points} points from people who go here</span></p>
+  return `${bizBanner(d.banner, d.repeats || {}, false, kind)}<div class="card biz-lv"><p style="margin:0"><span class="ach-lvn" aria-hidden="true">${lv.level}</span> <b>Level ${lv.level}: ${lv.title}</b> <span class="muted">· ${d.points} points from people who go here</span></p>
     ${feat.length ? `<ul class="biz-won biz-feat">${feat.map(chip).join("")}</ul>` : ""}
     ${rest.length ? `<details class="ach-st"><summary>All awards (${won.length})</summary><ul class="biz-won">${rest.map(chip).join("")}</ul></details>` : ""}</div>`;
 }
 // Achievement banners bought in the business shop
 const BIZ_BANNERS = {
-  flames:["🔥","Busy Night","v_busy10"], party:["🎉","Packed House","v_busy25"], hundred:["💯","Hundred Club","v_ci100"], classic:["🏛️","Thousand Nights","v_ci1000"],
+  flames:["🔥","Busy Night","v_busy10"], party:["🎉","Packed House","v_busy25"], rammed:["🚀","Rammed","v_busy50"], hundred:["💯","Hundred Club","v_ci100"], classic:["🏛️","Thousand Nights","v_ci1000"],
   talked:["💬","Talked About",null], fans:["❤️","Fan Club",null], bom:["🏆","Bar of the Month","v_bom"], hall:["🌟","Hall of Fame","v_bom3"],
   spot:["🎤","Full Room","a_show10"], head:["🌟","Headliner","a_show50"], week:["📅","Busy Week","a_week25"], tour:["🚌","On Tour","a_month250"],
   crowd:["👏","Crowd Pleaser","a_att50"], famous:["👑","Island Famous","a_att500"]
 };
 // How often a repeatable goal was hit and when last (e.g. "365× · last time yesterday"), so one lucky night can't look like every night
-const BAN_REP = {hall:"v_bom"};
-const repCode = b => BAN_REP[b] || (BIZ_BANNERS[b] && BIZ_BANNERS[b][2]);
+const BAN_ACH = {venue:{flames:"v_busy10", party:"v_busy25", rammed:"v_busy50", hundred:"v_ci100", classic:"v_ci1000", talked:"v_rev10", fans:"v_fol25", bom:"v_bom", hall:"v_bom3"},
+  act:{flames:"a_busy10", party:"a_busy25", rammed:"a_busy50", spot:"a_show10", head:"a_show50", week:"a_week25", tour:"a_month250", crowd:"a_att50", famous:"a_att500", talked:"a_rev10", fans:"a_fol25"}};
+const repCode = (b, kind) => (BAN_ACH[kind || "venue"] || {})[b] || BAN_ACH.act[b];
 function repWhen(code, d){
   if(!d) return "";
-  if(/^a_week/.test(code)) return "last: week of " + new Date(d + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+  if(/^(a_week|weekend_)/.test(code)) return "last: week of " + new Date(d + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
   if(/^(a_month|v_bom)/.test(code)) return "last: " + new Date(d + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
   const word = d===TODAY ? "tonight" : d===addDays(TODAY, -1) ? "yesterday" : d===addDays(TODAY, 1) ? "tomorrow" : new Date(d + "T12:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
   return (d > TODAY ? "next: " : "last time ") + word;
 }
 const repTxt = (code, reps, short) => { const r = reps && code && reps[code]; if(!r || !r[0]) return ""; return short ? ` ×${r[0]}` : ` · ${r[0]}× · ${repWhen(code, r[1])}`; };
-const bizBanner = (b, reps, mini) => BIZ_BANNERS[b] ? `<div class="bban${mini ? " mini" : ""} bban-${b}"><span aria-hidden="true">${BIZ_BANNERS[b][0]}</span> ${BIZ_BANNERS[b][1]}${reps && reps[repCode(b)] ? `<span class="bban-rep">Hit ${reps[repCode(b)][0]} time${reps[repCode(b)][0]===1?"":"s"} · ${repWhen(repCode(b), reps[repCode(b)][1])}</span>` : ""}</div>` : "";
+const bizBanner = (b, reps, mini, kind) => { if(!BIZ_BANNERS[b]) return ""; const c = repCode(b, kind), r = reps && reps[c];
+  return `<div class="bban${mini ? " mini" : ""} bban-${b}"><span aria-hidden="true">${BIZ_BANNERS[b][0]}</span> ${BIZ_BANNERS[b][1]}${r ? `<span class="bban-rep">${timesTxt(c, r[0])} · ${repWhen(c, r[1])}</span>` : ""}</div>`; };
+// "Hit 12 times" for repeatable goals; milestones say how far past the goal it is ("Reached 7 times over")
+const MILESTONE = /^(v_ci|v_rev|v_fol|a_rev|a_fol|a_att|v_bom3|bar_hopper|connoisseur|legend|critic|voice|local|island|regular)/;
+const timesTxt = (code, n) => MILESTONE.test(code) ? `${n}× over` : `Hit ${n} time${n===1?"":"s"}`;
 s.bflair = {};
 async function loadBizFlair(){ if(!sb) return; const {data, error} = await sb.rpc("biz_flair_all"); if(!error && data){ s.bflair = data; render(true); } }
 function bizListFlair(kind, id){
   const f = s.bflair[kind + ":" + id]; if(!f) return "";
   const lv = bizLevelOf(+f.p || 0), feat = (f.f || []).filter(c=>BIZ_ACH_BY[c]);
-  return `<span class="biz-lf">${f.b && BIZ_BANNERS[f.b] ? `<span class="bban mini bban-${f.b}"><span aria-hidden="true">${BIZ_BANNERS[f.b][0]}</span> ${BIZ_BANNERS[f.b][1]}${repTxt(repCode(f.b), f.r)}</span>` : ""}<span class="tag">Level ${lv.level}: ${lv.title}</span>${feat.map(c=>`<span class="tag t-${BIZ_ACH_BY[c].tier}"><span aria-hidden="true">${BIZ_ACH_BY[c].icon}</span> ${BIZ_ACH_BY[c].name}${repTxt(c, f.r, true)}</span>`).join("")}</span>`;
+  return `<span class="biz-lf">${f.b && BIZ_BANNERS[f.b] ? `<span class="bban mini bban-${f.b}"><span aria-hidden="true">${BIZ_BANNERS[f.b][0]}</span> ${BIZ_BANNERS[f.b][1]}${repTxt(repCode(f.b, kind), f.r)}</span>` : ""}<span class="tag">Level ${lv.level}: ${lv.title}</span>${feat.map(c=>`<span class="tag t-${BIZ_ACH_BY[c].tier}"><span aria-hidden="true">${BIZ_ACH_BY[c].icon}</span> ${BIZ_ACH_BY[c].name}${repTxt(c, f.r, true)}</span>`).join("")}</span>`;
 }
 // The business points shop, in the owner's dashboard
 const BIZ_SLOTS = [["slot:2","Second featured award",300],["slot:3","Third featured award",600],["slot:4","Fourth featured award",1000]];
-const BIZ_BAN_PRICE = {venue:{flames:150, party:300, hundred:200, classic:800, talked:150, fans:150, bom:500, hall:1500}, act:{spot:150, head:600, week:200, tour:800, crowd:300, famous:1500, talked:150, fans:150}};
-const banAch = (kind, b) => b==="talked" ? (kind==="venue" ? "v_rev10" : "a_rev10") : b==="fans" ? (kind==="venue" ? "v_fol25" : "a_fol25") : BIZ_BANNERS[b][2];
+const BIZ_BAN_PRICE = {venue:{flames:150, party:300, rammed:600, hundred:200, classic:800, talked:150, fans:150, bom:500, hall:1500}, act:{flames:150, party:300, rammed:600, spot:150, head:600, week:200, tour:800, crowd:300, famous:1500, talked:150, fans:150}};
+const banAch = (kind, b) => BAN_ACH[kind][b];
 function bizShopCard(kind, id){
   const d = bizP(kind, id); if(!d || !d.can_buy) return "";
   const bal = +d.balance || 0, owned = d.owned || [], has = it => owned.includes(it), won = d.unlocked || {};
@@ -4447,7 +4454,7 @@ function bizShopCard(kind, id){
   const buy = (it, name, price) => bal >= price ? `<button data-bshop="buy" data-v="${it}" data-p="${price}" data-n="${esc(name)}">Buy for ${price} points</button>` : `<button disabled aria-disabled="true">${price} points</button><span class="ach-m">${price - bal} more needed</span>`;
   const slotRows = BIZ_SLOTS.map(([it, name, price], i)=>`<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎖️</span><span class="shop-tx"><b>${name}</b><span class="ach-m">Shows one more award on your page and in the ${kind==="venue" ? "Bars" : "Acts"} list</span></span><span class="shop-act">${has(it) ? `<span class="tag">✓ Yours</span>` : i && !has(BIZ_SLOTS[i-1][0]) ? `<span class="ach-m">Buy the slot before first</span>` : buy(it, name, price)}</span></li>`).join("");
   const banRows = Object.keys(BIZ_BAN_PRICE[kind]).map(b=>{ const it = "ban:" + b, price = BIZ_BAN_PRICE[kind][b], need = banAch(kind, b), ok = won[need];
-    return `<li class="shop-row"><span class="shop-pv">${bizBanner(b, null, true)}</span><span class="shop-tx"><b>${BIZ_BANNERS[b][1]} banner</b><span class="ach-m">${ok ? "You’ve unlocked " + BIZ_ACH_BY[need].name : "Unlock " + BIZ_ACH_BY[need].name + " first (" + (BIZ_ACH_BY[need].desc[0].toLowerCase() + BIZ_ACH_BY[need].desc.slice(1)) + ")"}</span></span><span class="shop-act">${has(it) ? (d.banner===b ? `<span class="tag">✓ Showing</span>` : `<span class="tag">✓ Yours</span>`) : ok ? buy(it, BIZ_BANNERS[b][1] + " banner", price) : `<span class="tag">🔒 ${price} points</span>`}</span></li>`; }).join("");
+    return `<li class="shop-row"><span class="shop-pv">${bizBanner(b, null, true, kind)}</span><span class="shop-tx"><b>${BIZ_BANNERS[b][1]} banner</b><span class="ach-m">${ok ? "You’ve unlocked " + BIZ_ACH_BY[need].name : "Unlock " + BIZ_ACH_BY[need].name + " first (" + (BIZ_ACH_BY[need].desc[0].toLowerCase() + BIZ_ACH_BY[need].desc.slice(1)) + ")"}</span></span><span class="shop-act">${has(it) ? (d.banner===b ? `<span class="tag">✓ Showing</span>` : `<span class="tag">✓ Yours</span>`) : ok ? buy(it, BIZ_BANNERS[b][1] + " banner", price) : `<span class="tag">🔒 ${price} points</span>`}</span></li>`; }).join("");
   const opts = sel => `<option value="">None</option>` + unl.map(c=>`<option value="${c}"${c===sel?" selected":""}>${BIZ_ACH_BY[c].icon} ${BIZ_ACH_BY[c].name}</option>`).join("");
   const ownBans = owned.filter(x=>x.startsWith("ban:")).map(x=>x.slice(4)).filter(b=>BIZ_BANNERS[b]);
   const show = `<div class="ach-badge">${unl.length ? Array.from({length:slots}, (_, i)=>`<label for="bfe${i}"><b>Featured award ${i+1}</b></label><select id="bfe${i}" data-bfe>${opts(chosen[i] || "")}</select>`).join("") : `<p class="muted">Unlock an achievement to feature it here.</p>`}
@@ -4489,7 +4496,7 @@ function bizTile(a, d){
   const when = un ? new Date(un).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
   const rp = d.repeats && d.repeats[a.code];
   return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}"><span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>
-    <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span><span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}</span>${rp ? `<span class="ach-m"><b>Hit ${rp[0]} time${rp[0]===1?"":"s"}</b> · ${repWhen(a.code, rp[1])}</span>` : ""}
+    <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span><span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}</span>${rp ? `<span class="ach-m"><b>${timesTxt(a.code, rp[0])}</b> · ${repWhen(a.code, rp[1])}</span>` : ""}
     ${un ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${Math.min(pr[0], pr[1])}"><span style="width:${pct}%"></span></span><span class="ach-m">${Math.min(pr[0], pr[1]).toLocaleString("en-GB")} of ${pr[1].toLocaleString("en-GB")}${a.code.startsWith("v_busy") || a.code.startsWith("a_show") || a.code.startsWith("a_week") || a.code.startsWith("a_month") ? " (your best so far)" : ""}</span>`}</span></li>`;
 }
 // Owner dashboard: level progress, how points are earned and the achievement grid with progress

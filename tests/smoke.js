@@ -187,7 +187,7 @@ const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_use
     must(/Third badge slot/.test(t) && /You have 1 of 2 ready/.test(t) && !!(await page.$("[data-ach-badgex]")), "badge slots, extra badge choice or streak freezes are missing");
     const html = await page.content(); must(/Bought the Gold frame/.test(html) && /Bar of the Month vote/.test(html), "points history doesn't explain what points were spent on");
     must(await page.evaluate(()=>!!document.querySelector(".fr.fr-gold")), "the frame isn't shown around your name");
-    const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", extra:["first_round"], frame:"neon", earned:80}; const h = reviewHtml({...r, user:"Sam"}), a = reviewHtml({...r, user:"Anonymous visitor"}); delete REV_BADGE[r.id]; return /fr-neon/.test(h) && /First Round/.test(h) && !/fr-neon/.test(a) ? "ok" : "bad"; });
+    const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", extra:["first_round"], frame:"neon", earned:80, reps:{triple:[40, "2026-12-05"], first_round:[120, "2026-12-05"]}}; const h = reviewHtml({...r, user:"Sam"}), a = reviewHtml({...r, user:"Anonymous visitor"}); delete REV_BADGE[r.id]; return /fr-neon/.test(h) && /First Round/.test(h) && /Triple Threat ×40/.test(h) && /×120/.test(h) && !/fr-neon/.test(a) ? "ok" : "bad"; });
     must(shown==="ok" || shown==="no reviews", "frames and extra badges didn't show on a named review, or showed on an anonymous one");
     await page.evaluate(()=>{ s.view = null; s.stack = []; s.tab = "bars"; render(false); });
     must(/Bar of the Month/.test(await text()), "the Bars tab has no Bar of the Month card");
@@ -211,6 +211,8 @@ const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_use
     const shop = await page.evaluate(()=>bizShopCard("act", "test-act"));
     must(/Business shop/.test(shop) && /320 points to spend/.test(shop) && /Third featured award/.test(shop) && /Buy for 150 points/.test(shop) && /Unlock Headliner first/.test(shop) && /Featured award 2/.test(shop), "the business shop didn't show slots, banners and featured choices");
     const s_ = await page.evaluate(()=>{ s.bflair["venue:meeting"] = {p:200, f:["v_busy10"], b:"flames", r:{v_busy10:[365, addDays(TODAY, -1)]}}; return bizListFlair("venue", "meeting"); });
+    const actBan = await page.evaluate(()=>bizBanner("rammed", {a_busy50:[50, addDays(TODAY, -1)]}, false, "act"));
+    must(/Rammed/.test(actBan) && /Hit 50 times · last time yesterday/.test(actBan), "an act's Rammed banner doesn't show how often it was hit");
     must(/bban-flames/.test(s_) && /Level 3: Local Favourite/.test(s_) && /Busy Night/.test(s_) && /365× · last time yesterday/.test(s_) && /×365/.test(s_), "list cards don't show level, banner, featured award and how often it was hit");
     await page.evaluate(()=>{ s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
