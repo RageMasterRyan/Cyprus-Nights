@@ -292,3 +292,7 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Lifetime: visits 1/25/100/500, different bars 10/25/50/100, bars in one district 10/25, all districts, one bar on 10/50 nights, weekend streak 4/12/26, shows 10/50/200, Superfan 5/20 nights, music styles 5/10, reviews 1/10/25/100, hidden Trailblazer and Mission Master.
 - A "show" for visitors is a verified visit on a night an act plays at that bar.
 - Acts also have fan achievements: monthly Repeat Crowd / Loyal Crowd (5 / 20 people at 2+ of their shows in a month) and lifetime superfans (10 / 50 / 250 people who saw them on 5+ nights).
+
+## Check-ins are kept (059)
+- `visits` rows (who, which bar, started_at, confirmed_at) are no longer deleted; `_clean_visits` is a no-op and its cron job was removed. Every function already checks a visit's age (6 hours to confirm, 7 days to review). Location is never stored.
+- Backfilled the owner's 9 Dec 2026 Meeting Bar review with its check-in and confirmation (14:46 Cyprus time, 33 minutes), which created the stamp and its points and achievements (First Round, Sundowner, Trailblazer) through the normal triggers.
