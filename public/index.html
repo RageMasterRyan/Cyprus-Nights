@@ -115,7 +115,7 @@ a.cta{display:inline-flex;align-items:center;justify-content:center;padding:0 18
 .callbtn{flex:none;min-height:44px;min-width:64px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:600;padding:0 12px}
 .testbtn{border:2px dashed var(--accent);color:var(--accent-fg);font-size:13px}
 .itiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.itile{background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px}.itile b{font-size:26px;line-height:1.1}
+.itile{background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px}.itile b{font-size:26px;line-height:1.1}.itile-w{position:relative;display:flex}.itile-w .itile{flex:1;padding-right:40px}.favstar{position:absolute;top:2px;right:2px;min-width:40px;min-height:40px;padding:0;border:0;background:transparent;color:var(--accent);font-size:20px;line-height:1;box-shadow:none}.stsec h3 .favstar{position:static;flex:none}.favstats{border:1px solid var(--accent)}.favstats h3{margin-top:0}
 .ichart{position:relative}.icols{display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line);padding-top:24px}
 .ibar{flex:1;display:flex;align-items:flex-end;justify-content:center;position:relative}.ibar>span{display:block;width:100%;max-width:24px;background:var(--accent);border-radius:4px 4px 0 0}
 .ibar:hover>span{filter:brightness(1.15)}.ibar:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:12px;padding:3px 8px;border-radius:6px;white-space:nowrap;z-index:2;pointer-events:none}
@@ -1695,10 +1695,10 @@ function barView(k){
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+(all.n===1 ? " review" : " reviews") : "no reviews yet"}</span></p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${bizLevelCard("venue", k)}
+  ${dealsCard(k)}${perksCard(k)}
   ${bomBarCard(k)}
-  ${ciCard(k)}${nudgeCard(k)}${challengeCard(k)}${regularsCard(k)}${perksCard(k)}
+  ${ciCard(k)}${nudgeCard(k)}${challengeCard(k)}${regularsCard(k)}
   ${canManage("venue", k) ? "" : ownerCard(k)}
-  ${dealsCard(k)}
   ${getThereCard(k)}
   ${bioCard(b)}
   ${linksCard(b.links)}
@@ -1973,7 +1973,7 @@ function purgeOwnReviews(kind, key){
 const isBarClaimed = k => !!(bars[k] && bars[k].claimedBy);
 const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
-function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
+function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
 const acctBar = () => s.view==="login" ? "" : `<div class="hdr"><div class="hdr-col">${ghBtn()}${rpBtn()}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account: ${esc(s.acct.username || s.acct.name)}">${thumbSpan(s.acct.username || s.acct.name,24)}<span class="acct-nm">${nameFr(esc(s.acct.username || s.acct.name.split(" ")[0]), s.pp && s.pp.frame)}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}</div></div>`;
 function loginView(){
@@ -4057,11 +4057,11 @@ function regularsCard(k){
 }
 // Perks for Regulars (051): secret deals only the bar's Regulars see, each with a one-time code
 function perksCard(k){
-  const p = s.perks[k]; if(!p || (!p.count && !p.owner)) return "";
-  if(!p.regular && !p.owner) return `<div class="card"><h3>👑 ${p.count} secret perk${p.count===1?"":"s"} for Regulars</h3><p class="muted">${esc(bars[k].name)} has ${p.count===1 ? "a perk" : "perks"} only its Regulars can see. Verify visits here on 3 different nights in a month to become a Regular and unlock ${p.count===1 ? "it" : "them"}.</p></div>`;
-  if(!(p.deals || []).length) return "";
-  return `<div class="card"><h3>👑 Perks for Regulars</h3>${p.owner && !p.regular ? `<p class="muted">Only your Regulars see this card. You see it because you run this page.</p>` : ""}${p.deals.map(d=>`<div class="chal"><p><b>${esc(d.title)}</b>${d.details ? `<br>${esc(d.details)}` : ""}</p><p class="muted">${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})}</p>
-    ${p.owner && !p.regular ? `<p class="muted">${d.claimed} code${d.claimed===1?"":"s"} given out · ${d.redeemed} used</p>` : d.code ? `<p class="perk-code" aria-label="Your code is ${d.code.split("").join(" ")}">${d.code}</p><p class="muted">${d.used ? `Used ${new Date(d.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff. It works once."}</p>`
+  const p = s.perks[k]; if(!p || !(p.deals || []).length) return "";
+  const locked = !p.regular && !p.owner;
+  return `<div class="card"><h3>👑 Perks for Regulars</h3>${p.owner && !p.regular ? `<p class="muted">Everyone can see these perks, but only your Regulars can get a code.</p>`
+    : locked ? `<p>${esc(bars[k].name)}’s Regulars get ${p.deals.length===1 ? "this perk" : "these perks"}. <b>Become a Regular</b> by verifying stays here on 3 different nights in a month, and you can get a one-time code for each.</p>` : ""}${p.deals.map(d=>`<div class="chal"><p><b>${esc(d.title)}</b>${d.details ? `<br>${esc(d.details)}` : ""}</p><p class="muted">${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})}</p>
+    ${p.owner && !p.regular ? `<p class="muted">${d.claimed} code${d.claimed===1?"":"s"} given out · ${d.redeemed} used</p>` : locked ? `<p class="muted"><span aria-hidden="true">🔒</span> For Regulars only</p>` : d.code ? `<p class="perk-code" aria-label="Your code is ${d.code.split("").join(" ")}">${d.code}</p><p class="muted">${d.used ? `Used ${new Date(d.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff. It works once."}</p>`
       : d.from > TODAY ? `<p class="muted">Starts ${shortDay(d.from)}.</p>` : `<button class="cta" data-perk="${d.id}" data-v="${k}">Get my code</button>`}</div>`).join("")}</div>`;
 }
 const PERK_ERR = {no_perk:"That deal has ended.", not_started:"That deal hasn’t started yet.", not_regular:"This perk is for Regulars only. Verify visits on 3 different nights in a month to become one.", unknown_code:"That code isn’t one of your deal codes. Check it and try again.", perk_ended:"That deal has ended, so the code can’t be used any more.", not_owner:"Only the bar’s owner can check codes."};
@@ -4641,35 +4641,66 @@ function insightsHtml(kind, id){
   const tile = (big, label, sub) => `<div class="itile"><b>${big}</b><span>${label}</span>${sub ? `<span class="muted">${sub}</span>` : ""}</div>`;
   const what = kind==="venue" ? "bars" : kind==="act" ? "acts" : "taxis";
   const rank = d.rank && d.views ? `<p class="card" style="flex-direction:row;gap:10px;align-items:center;margin:10px 0"><span aria-hidden="true" style="font-size:24px">🏆</span><span><b>#${d.rank} of ${d.rank_of} ${what}${kind==="venue" ? " in " + esc(d.rank_area) : ""}</b> for profile views in the last ${days} days.${d.rank===1 ? " Nobody had more." : ""}</span></p>` : "";
-  let tiles = tile(d.views, "profile views", perTrend(d.views, d.views_prev, days)) + tile(d.taps, d.taps===1 ? "tap on your buttons" : "taps on your buttons", perTrend(d.taps, d.taps_prev, days));
-  if(kind==="venue" && d.checkins!=null) tiles += tile(d.checkins, d.checkins===1 ? "check-in" : "check-ins", `People who checked in to say they were here. ${perTrend(d.checkins, d.checkins_prev, days)}`)
-    + tile(d.stays, d.stays===1 ? "verified stay" : "verified stays", `Checked in, then confirmed they stayed at least 30 minutes.${d.checkins ? ` That’s ${Math.round(100 * Math.min(d.stays, d.checkins) / d.checkins)}% of check-ins.` : ""} ${perTrend(d.stays, d.stays_prev, days)}`);
-  if(kind==="act" && d.stays!=null) tiles += tile(d.stays, d.stays===1 ? "verified stay on your show nights" : "verified stays on your show nights", `People who checked in at the bar and confirmed they stayed. ${perTrend(d.stays, d.stays_prev, days)}`);
-  if(kind!=="taxi") tiles += tile("+" + d.followers_new, d.followers_new===1 ? "new follower" : "new followers", `${nTxt(d.followers, "follower", "followers")} in total. ${perTrend(d.followers_new, d.followers_prev, days)}`)
-    + tile(d.going, (d.going===1 ? "person" : "people") + " said they’re going to your shows", perTrend(d.going, d.going_prev, days))
-    + tile("+" + d.favourites_new, "saved you as a favourite", `${d.favourites} in total`)
-    + tile(d.calendars, d.calendars===1 ? "show added to someone’s calendar" : "shows added to people’s calendars", "");
-  if(snap && kind==="venue") tiles += tile(snap.plans, snap.plans===1 ? "upcoming night plan includes you" : "upcoming night plans include you", "");
-  if(snap && kind==="taxi") tiles += tile(snap.plans, snap.plans===1 ? "upcoming night plan gets home with you" : "upcoming night plans get home with you", "") + tile(snap.recommended, snap.recommended===1 ? "bar recommends you" : "bars recommend you", "");
+  // Every number and chart has a key, so owners can star it and see it under "Your favourite stats" at the top
+  const T = [], S = [];
+  const addT = (key, big, label, sub) => T.push([key, tile(big, label, sub)]);
+  const sec = (key, title, body, empty) => S.push([key, title, body || `<p class="muted">${empty}</p>`]);
+  addT("views", d.views, "profile views", perTrend(d.views, d.views_prev, days));
+  addT("taps", d.taps, d.taps===1 ? "tap on your buttons" : "taps on your buttons", perTrend(d.taps, d.taps_prev, days));
+  if(kind==="venue" && d.checkins!=null){ addT("checkins", d.checkins, d.checkins===1 ? "check-in" : "check-ins", `People who checked in to say they were here. ${perTrend(d.checkins, d.checkins_prev, days)}`);
+    addT("stays", d.stays, d.stays===1 ? "verified stay" : "verified stays", `Checked in, then confirmed they stayed at least 30 minutes.${d.checkins ? ` That’s ${Math.round(100 * Math.min(d.stays, d.checkins) / d.checkins)}% of check-ins.` : ""} ${perTrend(d.stays, d.stays_prev, days)}`); }
+  if(kind==="act" && d.stays!=null) addT("stays", d.stays, d.stays===1 ? "verified stay on your show nights" : "verified stays on your show nights", `People who checked in at the bar and confirmed they stayed. ${perTrend(d.stays, d.stays_prev, days)}`);
+  if(kind==="venue" && d.deal_used!=null) addT("deal_used", d.deal_used, d.deal_used===1 ? "deal redeemed" : "deals redeemed", `One-time codes your staff checked. ${nTxt(d.deal_codes || 0, "code", "codes")} given out in this period. ${perTrend(d.deal_used, d.deal_used_prev, days)}`);
+  if(kind!=="taxi"){ addT("followers", "+" + d.followers_new, d.followers_new===1 ? "new follower" : "new followers", `${nTxt(d.followers, "follower", "followers")} in total. ${perTrend(d.followers_new, d.followers_prev, days)}`);
+    addT("going", d.going, (d.going===1 ? "person" : "people") + " said they’re going to your shows", perTrend(d.going, d.going_prev, days));
+    addT("favourites", "+" + d.favourites_new, "saved you as a favourite", `${d.favourites} in total`);
+    addT("calendars", d.calendars, d.calendars===1 ? "show added to someone’s calendar" : "shows added to people’s calendars", ""); }
+  if(snap && kind==="venue") addT("plans", snap.plans, snap.plans===1 ? "upcoming night plan includes you" : "upcoming night plans include you", "");
+  if(snap && kind==="taxi"){ addT("plans", snap.plans, snap.plans===1 ? "upcoming night plan gets home with you" : "upcoming night plans get home with you", ""); addT("recommended", snap.recommended, snap.recommended===1 ? "bar recommends you" : "bars recommend you", ""); }
   const src = hbars(Object.entries(d.sources || {}).map(([k,n])=>({label:SRC_LBL[k] || SRC_LBL.other, n})), "Where visitors found you");
   const taps = hbars(Object.entries(d.actions || {}).map(([k,n])=>({label:TAP_LBL[k] || k, n})), "What visitors tapped");
-  const wd = d.weekdays || {}, hrs = d.hours || {};
-  const dayRows = DOW.map((l,i)=>({label:l, n:+(wd[i+1] || 0)}));
-  const hourRows = HOUR_BANDS.map(([l,hs])=>({label:l, n:hs.reduce((a,h)=>a + +(hrs[String(h).padStart(2,"0")] || 0), 0)}));
-  const busyDay = dayRows.reduce((a,b)=>b.n>a.n ? b : a), busyHour = hourRows.reduce((a,b)=>b.n>a.n ? b : a);
-  const sec = (title, body, empty) => `<h3 style="margin-top:16px">${title}</h3>${body || `<p class="muted">${empty}</p>`}`;
   const early = new Date(Date.now() - (days-1)*864e5).toISOString().slice(0,10) < STATS_FROM ? `<p class="muted">Counted from ${fmt(STATS_FROM)}, when these numbers started.</p>` : "";
-  const past = kind==="taxi" ? "" : sec("Your recent shows", d.past_shows && d.past_shows.length ? d.past_shows.map(e=>`<div class="row"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted" style="flex:none">${nTxt(e.going, "person", "people")} going</span></div>`).join("") : "", `No shows in the last ${days} days.`);
-  const next = kind==="taxi" || !snap ? "" : `<h3 style="margin-top:16px">Your next shows</h3>${snap.shows && snap.shows.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + snap.shows.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : `<p class="muted">No shows in the next 30 days. Add one and people can mark themselves as going.</p>`}`;
-  return head + rank + `<div class="itiles">${tiles}</div>
-    ${sec(`Profile views, last ${days} days`, d.views ? viewsChart(d.daily || [], `last ${days} days`) : "", "No views yet in this period. Sharing your profile or your QR code is the quickest way to get some.")}
-    ${kind==="taxi" ? "" : audienceHtml(kind, id, days)}
-    ${sec("Where visitors found you", src, "Nothing to show yet.")}${src ? early : ""}
-    ${sec("What visitors tapped", taps, kind==="venue" ? "Nobody has tapped Directions, Call, Book or your links yet in this period." : "Nobody has tapped your links or Share yet in this period.")}
-    ${sec("When people look at you", busyDay.n ? `<p>Most views come on <b>${busyDay.label}</b>${busyHour.n ? `, mostly in the <b>${busyHour.label.toLowerCase()}</b>` : ""}. Posting a show or a deal just before then gets it seen by the most people.</p>` + hbars(dayRows, "Views by day of the week", {keepOrder:true, keepZero:true}) + (busyHour.n ? hbars(hourRows, "Views by time of day", {keepOrder:true, keepZero:true}) : "") : "", "Not enough views yet to tell.")}
-    ${past}${next}
+  // "When…" sections: day of week and time of day, for views, check-ins and verified stays
+  const whenSec = (key, title, wd, hrs, noun, tip, empty) => {
+    const dayRows = DOW.map((l,i)=>({label:l, n:+((wd || {})[i+1] || 0)}));
+    const hourRows = HOUR_BANDS.map(([l,hs])=>({label:l, n:hs.reduce((a,h)=>a + +((hrs || {})[String(h).padStart(2,"0")] || 0), 0)}));
+    const busyDay = dayRows.reduce((a,b)=>b.n>a.n ? b : a), busyHour = hourRows.reduce((a,b)=>b.n>a.n ? b : a);
+    sec(key, title, busyDay.n ? `<p>Most ${noun} come on <b>${busyDay.label}</b>${busyHour.n ? `, mostly in the <b>${busyHour.label.toLowerCase()}</b>` : ""}.${tip ? " " + tip : ""}</p>` + hbars(dayRows, `${title}: by day of the week`, {keepOrder:true, keepZero:true}) + (busyHour.n ? hbars(hourRows, `${title}: by time of day`, {keepOrder:true, keepZero:true}) : "") : "", empty);
+  };
+  sec("views_chart", `Profile views, last ${days} days`, d.views ? viewsChart(d.daily || [], `last ${days} days`) : "", "No views yet in this period. Sharing your profile or your QR code is the quickest way to get some.");
+  if(kind!=="taxi") S.push(["audience", null, audienceHtml(kind, id, days)]);
+  sec("sources", "Where visitors found you", src ? src + early : "", "Nothing to show yet.");
+  sec("tapped", "What visitors tapped", taps, kind==="venue" ? "Nobody has tapped Directions, Call, Book or your links yet in this period." : "Nobody has tapped your links or Share yet in this period.");
+  whenSec("when_views", "When people look at you", d.weekdays, d.hours, "views", "Posting a show or a deal just before then gets it seen by the most people.", "Not enough views yet to tell.");
+  if(kind==="venue" && d.ci_hours){ whenSec("when_checkins", "When people check in", d.ci_weekdays, d.ci_hours, "check-ins", "", "No check-ins in this period yet.");
+    whenSec("when_stays", "When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", "That’s 30 minutes or more after they checked in.", "No verified stays in this period yet."); }
+  if(kind==="act" && d.st_hours) whenSec("when_stays", "When people confirm they stayed at your shows", d.st_weekdays, d.st_hours, "verified stays", "", "No verified stays on your show nights in this period yet.");
+  if(kind==="venue" && d.deal_list) sec("deals", "Your deals", d.deal_list.length ? `<p class="muted">Codes given out and used in this period. Each person gets one code per deal, and each code works once.</p>` + d.deal_list.map(x=>`<div class="row"><span>${x.regulars ? "👑 " : "🍹 "}${esc(x.title)}</span><span class="muted" style="flex:none">${x.used} used of ${nTxt(x.given, "code", "codes")}</span></div>`).join("") : "", "No deal codes given out in this period. Post a deal and people can get a one-time code to show your staff.");
+  if(kind!=="taxi") sec("past_shows", "Your recent shows", d.past_shows && d.past_shows.length ? d.past_shows.map(e=>`<div class="row"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted" style="flex:none">${nTxt(e.going, "person", "people")} going</span></div>`).join("") : "", `No shows in the last ${days} days.`);
+  if(kind!=="taxi" && snap) sec("next_shows", "Your next shows", snap.shows && snap.shows.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + snap.shows.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : "", "No shows in the next 30 days. Add one and people can mark themselves as going.");
+  const favs = favStats(), isFav = k => favs.includes(k);
+  const star = (k, what) => `<button class="favstar" data-favstat="${k}" aria-pressed="${isFav(k)}" aria-label="${isFav(k) ? "Remove" : "Add"} ${esc(what)} ${isFav(k) ? "from" : "to"} your favourite stats" title="${isFav(k) ? "Remove from" : "Add to"} favourites"><span aria-hidden="true">${isFav(k) ? "★" : "☆"}</span></button>`;
+  const tileOut = ([k, h]) => `<div class="itile-w">${h}${star(k, h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 60))}</div>`;
+  const secOut = ([k, title, body]) => title ? `<div class="stsec"><h3 style="margin-top:16px;display:flex;align-items:center;gap:6px"><span style="flex:1">${title}</span>${star(k, title)}</h3>${body}</div>` : `<div class="stsec">${body.replace(/<h3 style="margin-top:16px">([^<]*)<\/h3>/, (m, tt)=>`<h3 style="margin-top:16px;display:flex;align-items:center;gap:6px"><span style="flex:1">${tt}</span>${star(k, tt)}</h3>`)}</div>`;
+  const favT = T.filter(x=>isFav(x[0])), favS = S.filter(x=>isFav(x[0]));
+  const favHtml = `<div class="card favstats"><h3>★ Your favourite stats</h3>${favT.length || favS.length ? (favT.length ? `<div class="itiles">${favT.map(tileOut).join("")}</div>` : "") + favS.map(secOut).join("") : `<p class="muted">Tap the ☆ on any number or chart below to keep it here at the top.</p>`}</div>`;
+  return head + favHtml + rank + `<div class="itiles">${T.filter(x=>!isFav(x[0])).map(tileOut).join("")}</div>
+    ${S.filter(x=>!isFav(x[0])).map(secOut).join("")}
     <p class="muted" style="margin-top:12px">Each visitor counts once per visit to the app, and each button once per visit. Your own visits aren’t counted.</p>`;
 }
+// Favourite stats: kept on the owner's account (084), so they follow them to any phone
+s.favSt = null;
+function favStats(){
+  if(s.favSt===null && sb && s.acct){ s.favSt = []; sb.rpc("my_fav_stats").then(({data, error})=>{ if(!error && Array.isArray(data)){ s.favSt = data; render(true); } }); }
+  return s.favSt || [];
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-favstat]"); if(!b || !s.acct) return;
+  const k = b.dataset.favstat, cur = favStats(), next = cur.includes(k) ? cur.filter(x=>x!==k) : cur.concat(k);
+  s.favSt = next; render(true);
+  const {data, error} = await sb.rpc("set_fav_stats", {p_keys:next});
+  if(error){ s.favSt = cur; toolNote("Not saved", "Your favourite stats couldn’t be saved. Please try again."); render(true); } else if(Array.isArray(data)){ s.favSt = data; }
+});
 app.addEventListener("click", e=>{ const p = e.target.closest("[data-stp]"); if(p){ s.stp = +p.dataset.stp; render(true); return; } if(e.target.closest("[data-ins]")){ const kind = s.view==="bar" ? "venue" : s.view==="taxi" ? "taxi" : "act"; delete s.ins[kind + ":" + s.id]; delete s.ost[kind + ":" + s.id + ":" + (s.stp || 7)]; render(true); } });
 
 /* ===== Tags: what a bar offers and what an act plays. Owners tick them; everyone can filter by them ===== */
@@ -5378,7 +5409,7 @@ function dashView(kind, id){
   const key = (kind==="venue" ? "b:" : kind==="act" ? "a:" : "t:") + id; otState(key).open = true;
   const tools = kind==="venue" ? ownerCard(id) : kind==="act" ? actOwnerCard(id) : taxiOwnerCard(id);
   return `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
-    <div class="chips" style="margin:8px 0 4px"><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
+    <div class="chips" style="margin:8px 0 4px"><button class="cta" data-biz="stats">📊 Stats</button><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
     ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) : ""}${tools}`;
 }
 const lbBtn = () => `<button class="hbtn lbbtn" data-lb="open"><span aria-hidden="true">🏅</span> Leaderboards</button>`;
