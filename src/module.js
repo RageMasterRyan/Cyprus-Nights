@@ -495,16 +495,16 @@ const rangeTitle = ([a,b]) => a===b ? fmtLong(a) : `${fmtShort(a)}${a.slice(0,4)
 const rangeWord = ([a,b]) => a===b ? "on this day" : "in these dates";
 function heatSummary(rg){
   const e = evIn(rg).filter(x=>vis().includes(x.bar)), n = new Set(e.map(x=>x.bar)).size;
-  if(!e.length) return `No shows published ${rangeWord(rg)}.`;
+  if(!e.length) return `No events published ${rangeWord(rg)}.`;
   const byD = {}; evIn(rg).forEach(x=>{ const dd = bars[x.bar] && bars[x.bar].dist; if(dd && (s.dist==="All" || s.dist==="Custom" || dd===s.dist)) byD[dd] = (byD[dd]||0) + 1; });
   const top = Object.entries(byD).sort((x,y)=>y[1]-x[1]).map(([dd,c])=>`${esc(dd)} ${c}`).join(" · ");
-  return `${e.length} show${e.length===1?"":"s"} at ${n} venue${n===1?"":"s"}. Bigger and brighter means more shows.${s.dist==="All" && top ? ` By district: ${top}.` : ""}`;
+  return `${e.length} event${e.length===1?"":"s"} at ${n} venue${n===1?"":"s"}. Bigger and brighter means more events.${s.dist==="All" && top ? ` By district: ${top}.` : ""}`;
 }
 function heatList(rg){
   const many = rg[0]!==rg[1], ks = vis().filter(k=>evIn(rg,k).length).sort((x,y)=>evIn(rg,y).length - evIn(rg,x).length);
-  if(!ks.length) return `<div class="card"><p class="muted">No shows published ${rangeWord(rg)}.</p></div>`;
+  if(!ks.length) return `<div class="card"><p class="muted">No events published ${rangeWord(rg)}.</p></div>`;
   return ks.slice(0,s.limit).map(k=>{ const es = evIn(rg,k).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0), shown = es.slice(0,6);
-    return `<div class="card"><h3>${bars[k].name}${many ? ` <span class="muted" style="font-weight:400">· ${es.length} show${es.length===1?"":"s"}</span>` : ""}</h3>${shown.map(e=>`<p class="${evCls(e).trim()}"${evBg(e)}><b>${many ? fmtShort(e.date)+", " : ""}${e.time}</b> · ${showLink(e)}</p>`).join("")}${es.length>shown.length ? `<p class="muted">and ${es.length-shown.length} more on the bar's page.</p>` : ""}<div class="chips"><button data-bar="${k}">Bar profile</button>${[...new Set(es.flatMap(actsOf))].slice(0,4).map(a=>{ const ac = acts.find(x=>x.id===a); return ac ? `<button data-act="${a}">${ac.name}</button>` : ""; }).join("")}</div></div>`; }).join("") + moreBtn(ks.length);
+    return `<div class="card"><h3>${bars[k].name}${many ? ` <span class="muted" style="font-weight:400">· ${es.length} event${es.length===1?"":"s"}</span>` : ""}</h3>${shown.map(e=>`<p class="${evCls(e).trim()}"${evBg(e)}><b>${many ? fmtShort(e.date)+", " : ""}${e.time}</b> · ${showLink(e)}</p>`).join("")}${es.length>shown.length ? `<p class="muted">and ${es.length-shown.length} more on the bar's page.</p>` : ""}<div class="chips"><button data-bar="${k}">Bar profile</button>${[...new Set(es.flatMap(actsOf))].slice(0,4).map(a=>{ const ac = acts.find(x=>x.id===a); return ac ? `<button data-act="${a}">${ac.name}</button>` : ""; }).join("")}</div></div>`; }).join("") + moreBtn(ks.length);
 }
 function lightsList(d,t){
   const ord = {open:0, unknown:1, closed:2}, all = vis().map(k=>[k, openState(k,d,t*30)]).sort((a,b)=>ord[a[1]]-ord[b[1]]), nOpen = all.filter(x=>x[1]==='open').length;
@@ -556,7 +556,7 @@ function mapView(){
   const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx), L = s.layers;
   const seg = `<div class="seg"><button data-mmode="pins" class="${heat?"":"on"}" aria-pressed="${!heat}">Ratings</button><button data-mmode="heat" class="${heat?"on":""}" aria-pressed="${heat}">Heat map</button></div>`;
   const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="muted">Show:</span><button data-layer="bars" class="${L.bars?"on":""}" aria-pressed="${L.bars}">${L.bars?"✓ ":""}Bars</button><button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}">${L.taxis?"✓ ":""}Taxis</button></div>`;
-  const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}" aria-pressed="${!hb}">Shows</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open bars</button></div>` : "";
+  const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}" aria-pressed="${!hb}">Events</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open bars</button></div>` : "";
   const timed = hb && L.bars || L.taxis, rgOn = L.bars && !hb && !L.taxis, hr = s.hrange || "month", rg = rgOn ? hRange() : [d,d], stepN = rgOn ? (HRANGE[hr][1] || 1) : 1, stepW = stepN===1 ? "day" : stepN===7 ? "week" : "30 days";
   const rangeSeg = rgOn ? `<div class="seg" role="group" aria-label="How many days to show">${Object.entries(HRANGE).map(([k,[lab]])=>`<button data-hrange="${k}" class="${hr===k?"on":""}" aria-pressed="${hr===k}">${lab}</button>`).join("")}</div>` : "";
   const datePick = rgOn && hr==="custom"
@@ -566,7 +566,7 @@ function mapView(){
     ${rangeSeg}${datePick}
     ${timed ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)">` : ""}<div class="chips"><button data-hnow>Right now</button></div></div>` : "";
   const area = heat || !L.bars ? "" : s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : "";
-  const key = [L.bars ? (heat ? (hb ? `Round lights are bars: lit when open, dark when closed.` : `Glows show bars with shows ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}. Bigger and brighter means more shows.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified visits. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
+  const key = [L.bars ? (heat ? (hb ? `Round lights are bars: lit when open, dark when closed.` : `Glows show bars with events ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}. Bigger and brighter means more events.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified visits. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
   const label = "Map of Cyprus" + (L.bars ? " with the bars marked" : "") + (L.taxis ? (L.bars ? " and" : " with") + " taxi firms marked" : "") + ". The same places are listed below.";
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
   const barList = !L.bars ? "" : heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(rgOn ? rg : [d,d])}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
