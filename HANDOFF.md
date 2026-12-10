@@ -300,3 +300,8 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 ## Visitor achievement banners (migration 060)
 - 15 banners in the visitor points shop (30–120 points), each tied to one achievement; buying needs that achievement unlocked (`needs_achievement`). One banner shown at a time (`profiles.banner`), only if owned.
 - Shown with its repeat count on the trophy page, leaderboard / friends board rows, and named reviews (`review_flair.banner`).
+
+## Review photos (migration 061)
+- Points shop: "photos:1" (250, one photo per review) and "photos:4" (1,000, up to 4; needs photos:1 first). One-time unlocks, so only members who play the game can post photos.
+- Photos are resized in the browser (max 1600 px JPEG, under 2 MB), uploaded to pics/review/<user id>/, then attached with add_review_photos (own review only, while the visit's 7-day review window is open, within the unlocked limit, files must exist in that folder). Table review_photos is public-read.
+- The review's author or an admin can remove a photo (remove_review_photo, then the app deletes the file). Reviews deleted by a flag undo cascade their photo rows.
