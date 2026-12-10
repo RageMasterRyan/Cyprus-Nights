@@ -246,3 +246,13 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Verified visit at the mission bar that week: +15 bonus ("mission", ref visit:week). Review of that visit: +15 more (ref review:week). Notification kind "mission" opens the passport.
 - First review bonuses: +10 for the first ever review of a bar or an act ("first_review"), +5 for the first review of an act's show night when the act already had reviews. Points are only announced when they were actually given (ledger dedupe).
 - Changing districts doesn't change the current week's mission; it applies to the next one or to a swap.
+
+## Regulars, hidden achievements, collections, bar challenges, trophy pages, Monday recap (048, 049)
+- Progress nudges: a bar page shows "A verified visit here counts towards…" (new-bar bonus, next bars achievement, Triple Threat/Marathon tonight, Regular progress, collection). Client only (nudgeCard).
+- Regulars: 3+ different nights at a bar in a calendar month; any number per bar. +10 points first time per bar per month ("regular"), 👑 Regular mark on named bar reviews from that month (review_flair.regular), bar page card with count and opted-in names (profiles.show_regular, off by default), owner dashboard count.
+- Hidden achievements (??? tiles until unlocked): Trailblazer (first verified visit ever at a bar), Grand Tour (5 districts in one Fri-Sun weekend), Mission Master (4 full missions), Many Hats (Regular at 3 bars in a month). Not counted in the "x of 22" total.
+- Collections: 10 featured bars a month (2 per district, checked listings), any 5 that month earns the month's collectible (+25). Can't be bought or earned later.
+- Bar challenges: verified bar owner sets nights (2-10), reward (5-100), places (1-500), days (1-60), max 3 running. Cost reward x places is set aside (shop can't spend it; biz_buy uses balance minus _biz_reserved); each finisher's reward moves from the bar's points to the visitor. Owner's own visits don't count except on test profiles.
+- Trophy page: tap a display name (leaderboard, reviews, Regulars list) -> public_profile(): level, frame, badges, achievements, collectibles, bars count, Regular-at count; never which bars. Hidden from leaderboard = hidden page.
+- Monday recap: cron weekly-visitor-recap (Mon 07:25 UTC) -> _weekly_recaps(): one notification for people active in the last 2 weeks, with last week's bars/nights/points, monthly rank and the week's mission (creating it if needed).
+- Designated driver / squad nights were offered and deliberately not built (owner's decision).

@@ -22,9 +22,9 @@ function serve(){
 
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
-const READ_RPC = ["leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
+const READ_RPC = ["bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
 const blocked = [];
-const FAKE_RPC = { my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "baracas", district: "Paphos", swapped: false, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: [] }, swap_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "meeting", district: "Paphos", swapped: true, swaps: 1, swap_cost: 5, points: 7, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: ["Paphos"] }, log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
+const FAKE_RPC = { current_collection: { month: "2026-12-01", ends: "2026-12-31", venues: ["baracas", "meeting"], needed: 5, visited: ["baracas"], collected: false, mine: [] }, set_show_regular: true, create_challenge: {}, end_challenge: true, my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "baracas", district: "Paphos", swapped: false, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: [] }, swap_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "meeting", district: "Paphos", swapped: true, swaps: 1, swap_cost: 5, points: 7, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: ["Paphos"] }, log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
   my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [{ v: "baracas", n: "2026-12-04", h: 21 }], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null, badges: [], frame: null, owned: [], freezes: 0, votes_left: 2, my_votes: {} },
   owner_stats: { days: 7, views: 3, views_prev: 1, taps: 1, taps_prev: 0, daily: [{ day: "2026-12-09", n: 3 }], sources: { map: 2, search: 1 }, actions: { directions: 1 }, hours: { "21": 3 }, weekdays: { "3": 3 }, since: "2026-12-09", followers: 2, followers_new: 1, followers_prev: 0, favourites: 0, favourites_new: 0, going: 1, going_prev: 0, calendars: 0, past_shows: [] }, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
   my_insights: { views_7: 3, views_prev: 1, views_30: 5, daily: [], followers: 2, followers_7: 1, followers_prev: 0, going_7: 1, going_prev: 0, favourites: 0, plans: 0, shows: [] } };
@@ -180,6 +180,48 @@ const FAKE_RPC = { my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_i
     must(/Mission complete!/.test(await text()), "a finished mission didn't say it was complete");
     await page.evaluate(()=>{ setAcct(null); s.pp = null; s.mission = null; s.pf = null; s.note = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
+  await check("Progress nudges, Regulars, bar challenges, collections, hidden achievements and trophy pages", async()=>{
+    const k = await page.evaluate(()=>{
+      setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}}); s.acct.username = "SmokeTester";
+      const k = Object.keys(bars).find(x=>!bars[x].test);
+      s.pp = {unlocked:{trailblazer:new Date().toISOString()}, progress:{bar_hopper:[3,5], triple:[1,3]}, stamps:[{v:"__other", n:nightOf(), h:21}], points:5, earned:5, history:[{a:10, r:"regular", f:k+":2026-12-01", t:new Date().toISOString()}]};
+      s.coll = {month:"2026-12-01", ends:"2026-12-31", venues:[k], needed:5, visited:[], collected:false, mine:["2026-11-01"]};
+      s.regs[k] = {count:4, last_month:2, names:["NightHawk"], me:false, my_nights:2};
+      s.chals[k] = {running:[{id:"c1", nights:3, reward:20, places:50, done:12, ends_at:new Date(Date.now()+864e6).toISOString(), active:true, my_nights:1, me_done:false}], past:[]};
+      s.view = null; s.stack = []; openBar(k); return k;
+    });
+    let t = await text();
+    must(/counts towards/.test(t) && /\+3 bonus points/.test(t) && /Bar Hopper/.test(t) && /Bar 2 tonight: counts towards/.test(t) && /One more night here this month makes you a/.test(t) && /collection/.test(t), "the bar page didn't show progress nudges");
+    must(/Visit on 3 different nights/.test(t) && /\+20 points/.test(t) && /38 of 50 places left/.test(t) && /You: 1 of 3 nights/.test(t), "the bar challenge card is missing or wrong");
+    must(/Regulars this month: 4/.test(t) && /NightHawk/.test(t) && /Last month: 2/.test(t), "the Regulars card is missing or wrong");
+    await page.evaluate(()=>{ s.view = "acct"; s.fold["acct:passport"] = true; render(false); });
+    t = await text();
+    must(/Hidden achievement/.test(t) && /Trailblazer/.test(t) && /1 of 4 hidden ones found/.test(t), "hidden achievements didn't show as ??? tiles, or a found one wasn't revealed");
+    must(/December 2026 collection/.test(t) && /0 of 5/.test(t) && /November 2026/.test(t), "the monthly collection card is missing");
+    await page.evaluate(()=>{ s.member = null; s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name:"NightHawk", data:{name:"NightHawk", earned:150, frame:"gold", badge:"trailblazer", badges:[], unlocked:{trailblazer:"2026-12-01", first_round:"2026-11-01"}, reps:{}, collectibles:["2026-11-01"], regular_at:2, bars:9, since:"2026-10-01"}}; render(false); });
+    t = await text();
+    must(/NightHawk/.test(t) && /Level 8/.test(t) && /9 bars visited/.test(t) && /Regular at 2 bars/.test(t) && /never show which bars/.test(t) && /First Round/.test(t), "the trophy page didn't show level, achievements and counts");
+    await page.evaluate(()=>{ s.member.data = {hidden:true, name:"Shy"}; render(false); });
+    must(/keeps their trophies private/.test(await text()), "a hidden member's trophy page didn't stay private");
+    await page.evaluate(()=>{ setAcct(null); s.pp = null; s.coll = null; s.regs = {}; s.chals = {}; s.member = null; s.note = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
+  });
+
+  await check("Bar owners can set up a challenge from their dashboard", async()=>{
+    const ok = await page.evaluate(()=>{
+      setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{baracas:"verified"}, aown:{}, town:{}});
+      bars.baracas.claimedBy = s.acct.id;
+      s.regs.baracas = {count:3, last_month:1, names:[], me:false, my_nights:0};
+      s.chals.baracas = {running:[], past:[], reserved:0, available:600};
+      return typeof chalToolCard==="function" ? chalToolCard("baracas") : "";
+    });
+    must(/Start a challenge/.test(ok) && /Cost: up to <b>400<\/b>/.test(ok) && /600/.test(ok), "the challenge tool didn't show the form, cost and available points");
+    const low = await page.evaluate(()=>{ s.chals.baracas.available = 100; return chalToolCard("baracas"); });
+    must(/disabled/.test(low) && /You need 300 more business points/.test(low), "the challenge tool didn't stop a challenge the bar can't afford");
+    const reg = await page.evaluate(()=>regDashCard("baracas"));
+    must(/Your Regulars/.test(reg) && /<b>3<\/b> this month/.test(reg), "the owner's Regulars count is missing");
+    await page.evaluate(()=>{ setAcct(null); s.regs = {}; s.chals = {}; s.view = null; s.stack = []; s.tab = "map"; render(false); });
+  });
+
   await check("Night Out Passport: achievements, points and the unlock pop-up", async()=>{
     await page.evaluate(()=>{
       setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}});

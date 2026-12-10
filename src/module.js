@@ -1141,13 +1141,14 @@ const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = 
 const TESTNOTE = `<p class="card" role="note" style="border:2px dashed var(--accent);flex-direction:row;gap:8px"><span aria-hidden="true">🧪</span><span><b>Test profile.</b> This isn’t a real business. The Cyprus Nights team uses it to try out the app, so its shows, deals and reviews are test data. Its owner gets every notification and confirmation step, even for things they did themselves.</span></p>`;
 function barView(k){
   if(inDash("bar", k)) return dashView("venue", k);
+  barExtras(k);
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   return `<button class="back" data-back>← Back</button>${manageCard("venue", k)}${missionBanner(k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+(all.n===1 ? " review" : " reviews") : "no reviews yet"}</span></p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${bizLevelCard("venue", k)}
   ${bomBarCard(k)}
-  ${ciCard(k)}
+  ${ciCard(k)}${nudgeCard(k)}${challengeCard(k)}${regularsCard(k)}
   ${canManage("venue", k) ? "" : ownerCard(k)}
   ${dealsCard(k)}
   ${getThereCard(k)}
@@ -1456,8 +1457,8 @@ function acctFold(key, html, open){
 s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); s.pf = null; s.tfTouched = false;
 async function loadPrefs(){
   if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); return; }
-  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,like_districts,dislike_districts,username,on_leaderboard").eq("id", s.acct.id).maybeSingle();
-  if(data && s.acct){ s.acct.username = data.username || ""; s.acct.onLb = data.on_leaderboard !== false; s.acct.needUsername = !data.username; }
+  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,like_districts,dislike_districts,username,on_leaderboard,show_regular").eq("id", s.acct.id).maybeSingle();
+  if(data && s.acct){ s.acct.username = data.username || ""; s.acct.onLb = data.on_leaderboard !== false; s.acct.showReg = !!data.show_regular; s.acct.needUsername = !data.username; }
   s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
   s.dislikes = new Set((data && data.dislikes) || []); s.refuses = new Set((data && data.refuses) || []);
   s.ldist = new Set((data && data.like_districts) || []); s.ddist = new Set((data && data.dislike_districts) || []);
@@ -1558,7 +1559,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush(), loadPassport(), loadMission()]).then(()=>{ if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
+    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush(), loadPassport(), loadMission(), loadCollection()]).then(()=>{ if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -1627,7 +1628,7 @@ app.addEventListener("click", e=>{
         } else {
           v.conf = Date.now(); v.exp = Date.parse(data);
           NOTES.visitOk = ["Thank you for taking part!", `Your visit to ${bars[k].name} is verified. You can leave a review for this visit any time in the next 7 days, until ${new Date(v.exp).toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"long"})} at ${hm(v.exp)}. Tap “Write a review” on this page whenever you’re ready. Your location was only used for this check and hasn’t been stored. It’s also a new stamp in your Night Out Passport, worth 2 points (plus a 3-point bonus if it’s your first visit here).`];
-          s.note = "visitOk"; Promise.all([loadPassport(), loadMission(), loadVNotes()]).then(()=>render(true));
+          s.note = "visitOk"; Promise.all([loadPassport(), loadMission(), loadVNotes(), loadCollection()]).then(()=>{ if(s.view==="bar" && s.id) barExtras(s.id, true); render(true); });
         }
       }
       render(true);
@@ -1671,7 +1672,7 @@ app.addEventListener("click", e=>{
       _ri.n = -1;
       if(kind==="venue") vis.venueDone = true; else vis.actsDone.push(target);
       s.rf = null; s.ptab = f.step==="ent" ? "schedule" : "reviews"; s.note = "reviewed";
-      render(false); Promise.all([loadPassport(), loadMission(), loadVNotes()]).then(()=>render(true));
+      render(false); Promise.all([loadPassport(), loadMission(), loadVNotes(), loadCollection()]).then(()=>{ if(s.view==="bar" && s.id) barExtras(s.id, true); render(true); });
     });
   }
 });
@@ -1679,7 +1680,7 @@ const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px
 function render(keep){
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Shows tab
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + unHtml();
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + unHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -1903,7 +1904,7 @@ async function loadVNotes(){
   if(s.vnotes.some(n=>(n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update") && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" || n.kind==="weekly_recap" || n.kind==="challenge" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
@@ -2766,9 +2767,14 @@ const ACH_GROUPS = [
   ["Reviews", [
     ["first_verdict","✍️","First Verdict","Write your first review.","bronze"],
     ["critic","⭐","Trusted Critic","Write 10 reviews.","silver"],
-    ["voice","🎤","Voice of the Night","Write 25 reviews.","gold"]]]
+    ["voice","🎤","Voice of the Night","Write 25 reviews.","gold"]]],
+  ["Hidden", [
+    ["trailblazer","🧭","Trailblazer","Be the very first person to verify a visit at a bar.","silver", true],
+    ["grand_tour","🚗","Grand Tour","Visit bars in all 5 districts in one Friday-to-Sunday weekend.","legend", true],
+    ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true],
+    ["many_hats","🎩","Many Hats","Be a Regular at 3 different bars in the same month.","gold", true]]]
 ];
-const ACH = {}; for(const [, list] of ACH_GROUPS) for(const [code, icon, name, desc, tier] of list) ACH[code] = {code, icon, name, desc, tier};
+const ACH = {}; for(const [, list] of ACH_GROUPS) for(const [code, icon, name, desc, tier, hidden] of list) ACH[code] = {code, icon, name, desc, tier, hidden:!!hidden};
 // Levels have no cap. Each level needs 20% more points than the one before: visitors start at 10 points for level 1 to 2,
 // bars and acts at 50 (they earn from every customer). Around the 33rd degree, one more level for a bar takes about a year of 50 check-ins every night.
 // Past the last named level, the top name gains degrees: "1st degree Cyprus Icon", "2nd degree Cyprus Icon"...
@@ -2784,10 +2790,13 @@ function levelCalc(pts, names, base){
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Change your display name", "5 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["A vote for Bar of the Month", "3 points"]];
-const PT_WAYS = [["Verified visit (check in, then “Still here?”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
+const PT_WAYS = [["Verified visit (check in, then “Still here?”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["Collect 5 of this month’s featured bars", "+25"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
   if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
+  if(h.r==="regular") return "Regular this month: " + bar(h.f.split(":")[0]);
+  if(h.r==="collection") return "Monthly collection: " + new Date(h.f + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
+  if(h.r==="challenge") return "Bar challenge complete";
   if(h.r==="mission") return /^visit:/.test(h.f) ? "Weekly mission: visit" : "Weekly mission: review";
   if(h.r==="first_review") return /^show:/.test(h.f) ? "First review of a show" : /^act:/.test(h.f) ? "First review of an act" : "First review of a bar";
   return h.r==="visit" ? "Verified visit: " + bar(h.f.split(":")[0]) : h.r==="new_bar" ? "New bar bonus: " + bar(h.f) : h.r==="review" ? "Review" : h.r==="report" ? "Problem report fixed" : h.r==="achievement" ? "Achievement: " + (ACH[h.f] ? ACH[h.f].name : "unlocked") : /^username:/.test(h.f) ? "Changed display name" : /^freeze/.test(h.f) ? "Bought a streak freeze" : /^frame:/.test(h.f) ? "Bought the " + ((SHOP_ITEMS.find(x=>h.f.startsWith(x[0]+":")) || [0,"a"])[1]) : /^slot:/.test(h.f) ? "Bought a badge slot" : /^vote:/.test(h.f) ? "Bar of the Month vote: " + bar(h.f.split(":")[1]) : "Points spent";
@@ -2812,14 +2821,16 @@ async function loadReviewBadges(){
   if(!sb) return;
   const {data} = await sb.rpc("review_flair");
   for(const k in REV_BADGE) delete REV_BADGE[k];
-  (data || []).forEach(x=>{ REV_BADGE[x.review_id] = {code:ACH[x.badge] ? x.badge : null, extra:(x.badges || []).filter(c=>ACH[c]), frame:FRAMES[x.frame] ? x.frame : null, earned:x.earned, reps:x.reps || {}}; });
+  (data || []).forEach(x=>{ REV_BADGE[x.review_id] = {code:ACH[x.badge] ? x.badge : null, extra:(x.badges || []).filter(c=>ACH[c]), frame:FRAMES[x.frame] ? x.frame : null, earned:x.earned, reps:x.reps || {}, regular:!!x.regular, name:x.name || ""}; });
 }
 // Frames bought with points, shown around a display name. Decorative only: the name itself carries the meaning.
 const FRAMES = {gold:"Gold frame", sunset:"Sunset frame", neon:"Neon frame", legend:"Legend frame"};
 const nameFr = (html, fr) => fr && FRAMES[fr] ? `<span class="fr fr-${fr}" title="${FRAMES[fr]}">${html}</span>` : html;
 const repTitle = (c, reps) => { const r = reps && reps[c]; return r ? ` (${timesTxt(c, r[0]).toLowerCase()}, ${repWhen(c, r[1])})` : ""; };
 const extraBadges = (list, reps) => (list || []).filter(c=>ACH[c]).map(c=>` <span class="tag rbadge" title="${ACH[c].name}: ${ACH[c].desc}${repTitle(c, reps)}"><span aria-hidden="true">${ACH[c].icon}</span><span class="sr-only">${ACH[c].name}${repTitle(c, reps)}</span>${repTxt(c, reps, true)}</span>`).join("");
-const revName = r => { const b = REV_BADGE[r.id]; return b && r.user!=="Anonymous visitor" ? nameFr(esc(r.user), b.frame) : esc(r.user); };
+const revName = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="Anonymous visitor") return esc(r.user);
+  const nm = nameFr(esc(r.user), b.frame), reg = b.regular ? ` <span class="tag" title="Visited on 3 or more nights that month">👑 Regular</span>` : "";
+  return (b.name ? `<button class="lnk" data-member="${esc(b.name)}" aria-label="See ${esc(b.name)}’s trophies">${nm}</button>` : nm) + reg; };
 const revBadge = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="Anonymous visitor" || (!b.code && !(b.extra || []).length)) return ""; const a = b.code && ACH[b.code], l = levelOf(b.earned);
   return (a ? ` <span class="tag rbadge" title="${a.name}: ${a.desc}${repTitle(b.code, b.reps)}">${a.icon} ${a.name}${repTxt(b.code, b.reps, true)} · Level ${l.level}</span>` : ` <span class="tag rbadge">Level ${l.level}</span>`) + extraBadges(b.extra, b.reps); };
 function achScore(){
@@ -2830,6 +2841,7 @@ function achTile(a, big){
   const un = s.pp && s.pp.unlocked && s.pp.unlocked[a.code], pr = (s.pp && s.pp.progress && s.pp.progress[a.code]) || [0, 1];
   const pct = Math.round(100 * Math.min(pr[0], pr[1]) / pr[1]), t = ACH_TIER[a.tier];
   const when = un ? new Date(un).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
+  if(a.hidden && !un) return `<li class="ach ach-off ach-hid"><span class="ach-ic" aria-hidden="true">❔</span><span class="ach-tx"><b>Hidden achievement</b><span class="ach-d">Keep exploring to discover it.</span><span class="ach-m">${t.word} · ${t.pts} points</span></span></li>`;
   return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}${big ? " big" : ""}">
     <span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>
     <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span>
@@ -2875,10 +2887,86 @@ app.addEventListener("click", async e=>{
     render(true);
   }
 });
+// Per-bar extras: regulars (048) and bar challenges (049), fetched once per bar page visit
+s.regs = {}; s.chals = {}; s.xLoading = {};
+function barExtras(k, force){
+  if(!sb || (!force && (s.xLoading[k] || (s.regs[k] && s.chals[k])))) return;
+  s.xLoading[k] = true;
+  Promise.all([sb.rpc("bar_regulars", {p_venue:k}), sb.rpc("bar_challenges", {p_venue:k})]).then(([a, c])=>{
+    s.regs[k] = (a && !a.error && a.data) || {count:0, last_month:0, names:[]};
+    s.chals[k] = (c && !c.error && c.data) || {running:[], past:[]};
+    s.xLoading[k] = false;
+    if((s.view==="bar" || s.view==="dash") && s.id===k) render(true);
+  });
+}
+const shortDay = d => new Date(d).toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
+// "This visit counts towards…": progress shown where it matters, on the bar's own page
+function nudgeCard(k){
+  if(!s.acct || !s.pp) return "";
+  const st = s.pp.stamps || [], pr = s.pp.progress || {}, un = s.pp.unlocked || {}, lines = [];
+  const visited = st.some(x=>x.v===k), tonight = nightOf(), tonightHere = st.some(x=>x.v===k && x.n===tonight);
+  const next = codes => codes.find(c=>!un[c] && pr[c]);
+  if(!visited){
+    lines.push(`New bar for you: <b>+3 bonus points</b> on your first verified visit.`);
+    const c = next(["bar_hopper","connoisseur","legend"]); if(c) lines.push(`Counts towards <b>${ACH[c].name}</b>: ${pr[c][0]} of ${pr[c][1]} bars so far.`);
+  }
+  if(!tonightHere){
+    const n = new Set(st.filter(x=>x.n===tonight).map(x=>x.v)).size;
+    if(n >= 1){ const c = next(["triple","marathon"]); if(c) lines.push(n + 1 >= pr[c][1] ? `One more bar tonight unlocks <b>${ACH[c].name}</b>!` : `Bar ${n + 1} tonight: counts towards <b>${ACH[c].name}</b> (${n} of ${pr[c][1]} so far).`); }
+  }
+  const r = s.regs[k];
+  if(r && !r.me && r.my_nights != null && !tonightHere) lines.push(r.my_nights >= 2 ? `One more night here this month makes you a <b>👑 Regular</b> (+10 points).` : `${r.my_nights} of 3 nights here this month to become a <b>👑 Regular</b>.`);
+  const co = s.coll;
+  if(co && (co.venues || []).includes(k) && !co.collected && !(co.visited || []).includes(k)) lines.push(`Featured in this month’s <b>🎟 collection</b>: ${(co.visited || []).length} of ${co.needed} collected.`);
+  if(!lines.length) return "";
+  return `<div class="card nudge"><h3>🎯 A verified visit here counts towards</h3><ul>${lines.slice(0, 5).map(l=>`<li>${l}</li>`).join("")}</ul></div>`;
+}
+function challengeCard(k){
+  const c = s.chals[k]; if(!c || !(c.running || []).length) return "";
+  return `<div class="card"><h3>🏁 Challenge${c.running.length > 1 ? "s" : ""} from ${esc(bars[k].name)}</h3>${c.running.map(x=>{
+    const left = Math.max(0, x.places - x.done);
+    return `<div class="chal"><p><b>Visit on ${x.nights} different nights by ${shortDay(x.ends_at)}: +${x.reward} points</b>, paid for by the bar.</p>
+      <p class="muted">${left ? `${left} of ${x.places} place${x.places===1?"":"s"} left.` : "All places have been taken."}${s.acct ? (x.me_done ? " ✓ You’ve finished this one!" : ` You: ${Math.min(x.my_nights || 0, x.nights)} of ${x.nights} nights.`) : " Sign in and check in to take part."}</p></div>`; }).join("")}
+    <p class="muted" style="margin:6px 0 0">Nights count when you check in and tap “Still here?” 30 minutes later.</p></div>`;
+}
+function regularsCard(k){
+  const r = s.regs[k]; if(!r) return "";
+  if(!r.count && !r.last_month && !r.me) return "";
+  return `<div class="card"><h3>👑 Regulars this month: ${r.count}</h3>
+    <p class="muted">A Regular has verified visits here on 3 or more different nights this month.${r.last_month ? ` Last month: ${r.last_month}.` : ""}</p>
+    ${r.me ? `<p>You’re a Regular here this month!</p>` : ""}
+    ${(r.names || []).length ? `<p>${r.names.map(n=>`<button class="lnk" data-member="${esc(n)}">${esc(n)}</button>`).join(", ")}${r.count > r.names.length ? ` and ${r.count - r.names.length} more` : ""}</p>` : ""}
+    ${s.acct ? `<p class="muted">Only Regulars who choose to are listed by name. <button class="lnk" data-showreg="${s.acct.showReg ? "off" : "on"}">${s.acct.showReg ? "Stop listing my name" : "List my name when I’m a Regular"}</button></p>` : ""}</div>`;
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-showreg]"); if(!b || !s.acct) return;
+  const on = b.dataset.showreg==="on"; b.disabled = true;
+  const {error} = await sb.rpc("set_show_regular", {p_on:on});
+  if(error){ toolNote("Not saved", "That couldn’t be saved. Please try again."); render(true); return; }
+  s.acct.showReg = on; if(s.id) barExtras(s.id, true);
+  toolNote(on ? "Your name will be listed" : "Your name won’t be listed", on ? "When you’re a Regular at a bar, your display name appears on its page. You can change this any time." : "Bars will only show how many Regulars they have, not your name.");
+  render(true);
+});
+// Monthly collection (048): 10 featured bars, visit any 5 this month for a collectible that can't be earned later
+s.coll = null;
+async function loadCollection(){
+  if(!sb || !s.acct){ s.coll = null; return; }
+  const {data, error} = await sb.rpc("current_collection");
+  if(!error) s.coll = data || null;
+}
+function collectionCard(){
+  const c = s.coll; if(!c || !(c.venues || []).length) return "";
+  const vis = new Set(c.visited || []), n = vis.size;
+  return `<div class="mission coll"><h4>🎟 ${monthName(c.month)} collection <span class="muted" style="font-weight:400">· ends ${new Date(c.ends + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"})}</span></h4>
+    ${c.collected ? `<p><b>Collected!</b> You’ve earned the ${monthName(c.month)} collectible. It can never be earned again after this month.</p>` : `<p>Verify visits at any <b>${c.needed}</b> of these featured bars this month to earn the ${monthName(c.month)} collectible and <b>+25 points</b>. You have ${n} of ${c.needed}. It can’t be bought, and once the month ends it’s gone.</p>`}
+    <ul class="coll-list">${c.venues.filter(v=>bars[v]).map(v=>`<li>${vis.has(v) ? "✓" : "○"} <button class="lnk" data-ach-bar="${esc(v)}">${esc(bars[v].name)}</button> <span class="muted">${esc(bars[v].district || "")}</span></li>`).join("")}</ul>
+    ${(c.mine || []).length ? `<p class="muted" style="margin:6px 0 0">Your collectibles: ${c.mine.map(m=>`🎟 ${monthName(m)}`).join(" · ")}</p>` : ""}</div>`;
+}
 function passportCard(){
   if(!s.acct) return "";
   if(!s.pp) return `<div class="card"><h3>🏆 Night Out Passport</h3><p class="muted">Loading your achievements…</p></div>`;
-  const sc = achScore(), un = Object.keys(s.pp.unlocked || {}).filter(c=>ACH[c]).length, total = Object.keys(ACH).length;
+  const sc = achScore(), un = Object.keys(s.pp.unlocked || {}).filter(c=>ACH[c] && !ACH[c].hidden).length, total = Object.keys(ACH).filter(c=>!ACH[c].hidden).length;
+  const hidAll = Object.keys(ACH).filter(c=>ACH[c].hidden), hidFound = hidAll.filter(c=>s.pp.unlocked && s.pp.unlocked[c]).length;
   const st = s.pp.stamps || [], lvlPct = sc.next ? Math.round(100 * (sc.pts - sc.from) / (sc.next[0] - sc.from)) : 100;
   const nights = new Set(st.map(x=>x.n)).size, barsN = new Set(st.map(x=>x.v)).size;
   return `<div class="card"><h3>🏆 Night Out Passport</h3>
@@ -2888,12 +2976,13 @@ function passportCard(){
       <div class="ach-pts"><b>${+s.pp.points || 0}</b><span>points</span></div></div>
     <div class="chips"><button data-lb="open">🏅 See the leaderboard</button></div>
     ${missionCard()}
+    ${collectionCard()}
     ${streakLine()}
     ${badgePicker()}
     ${shopCard()}
     <details class="ach-st"><summary>How to earn and use points</summary><ul style="padding-left:18px;margin:8px 0">${PT_WAYS.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p><b>Using points</b></p><ul style="padding-left:18px;margin:8px 0">${PT_USES.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">More ways to use points are coming. Spending points never lowers your level or your leaderboard place.</p></details>
     ${(s.pp.history || []).length ? `<details class="ach-st"><summary>Points history</summary><ul style="padding-left:18px;margin:8px 0">${s.pp.history.map(h=>`<li>${esc(ptLabel(h))}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${new Date(h.t).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}</span></li>`).join("")}</ul></details>` : ""}
-    <p class="muted">${un} of ${total} achievements unlocked · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified visit (check in, then “Still here?”) adds a stamp and earns points, and every review counts too.</p>
+    <p class="muted">${un} of ${total} achievements unlocked · ${hidFound} of ${hidAll.length} hidden ones found · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified visit (check in, then “Still here?”) adds a stamp and earns points, and every review counts too.</p>
     ${ACH_GROUPS.map(([g, list])=>`<h4 class="ach-g">${g}</h4><ul class="ach-grid">${list.map(x=>achTile(ACH[x[0]])).join("")}</ul>`).join("")}
     <details class="ach-st"><summary>Your stamps (${st.length})</summary>
       ${st.length ? `<ul style="padding-left:18px;margin:8px 0">${st.map(x=>`<li>${bars[x.v] ? `<button class="lnk" data-ach-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>` : "A bar no longer listed"} · ${new Date(x.n + "T12:00").toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short", year:"numeric"})}</li>`).join("")}</ul>
@@ -3057,7 +3146,7 @@ app.addEventListener("click", async e=>{
     const first = !s.acct.username;
     s.acct.username = data; s.acct.needUsername = false; s.un = null;
     toolNote(first ? `Welcome, ${data}!` : "Display name changed", first ? "That’s the name people will see on Cyprus Nights. You can change it from your account page." : `Everyone now sees you as ${data}, including on your earlier reviews posted with your name.`);
-    render(true); loadReviews(); Promise.all([loadPassport(false), loadMission(), loadVNotes()]).then(()=>render(true));
+    render(true); loadReviews(); Promise.all([loadPassport(false), loadMission(), loadVNotes(), loadCollection()]).then(()=>{ if(s.view==="bar" && s.id) barExtras(s.id, true); render(true); });
   }
 });
 
@@ -3071,12 +3160,36 @@ async function loadLeaders(){
   lb.loading = false; lb.data = error ? {err:true} : data; render(true);
 }
 function openLeaders(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "leaders"; s.lb.data = null; render(false); loadLeaders(); }
+// Public trophy page (049): level, frame, badges, achievements and collectibles; never which bars
+s.member = null;
+function openMember(name){
+  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name, data:null}; render(false);
+  sb.rpc("public_profile", {p_name:name}).then(({data, error})=>{ if(s.member && s.member.name===name){ s.member.data = error ? {err:true} : data; render(true); } });
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-member]"); if(!b) return; e.preventDefault(); openMember(b.dataset.member); });
+function memberView(){
+  const m = s.member, d = m && m.data, back = `<button class="back" data-back>← Back</button>`;
+  if(!d) return back + `<p class="muted">Loading ${esc(m ? m.name : "")}’s trophies…</p>`;
+  if(d.err || d.missing) return back + `<div class="card"><p>We couldn’t find that member.</p></div>`;
+  if(d.hidden) return back + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p class="muted">${esc(d.name)} keeps their trophies private.</p></div>`;
+  const l = levelOf(d.earned), un = Object.keys(d.unlocked || {}).filter(c=>ACH[c]), a = d.badge && ACH[d.badge];
+  const shown = un.slice().sort((x, y)=>(ACH_TIER[ACH[y].tier].pts - ACH_TIER[ACH[x].tier].pts) || (ACH[x].name < ACH[y].name ? -1 : 1));
+  const since = d.since ? new Date(d.since).toLocaleDateString("en-GB", {month:"long", year:"numeric"}) : "";
+  return back + `<div class="card"><h1 style="font-size:26px">${nameFr(esc(d.name), d.frame)}</h1>
+    <p><b>Level ${l.level}: ${l.title}</b> · ${(+d.earned || 0).toLocaleString("en-GB")} points earned${since ? ` · member since ${since}` : ""}</p>
+    ${a || (d.badges || []).length ? `<p>${a ? `${a.icon} ${a.name}${repTxt(d.badge, d.reps, true)}` : ""}${extraBadges(d.badges, d.reps)}</p>` : ""}
+    <p class="muted">${d.bars} bar${d.bars===1?"":"s"} visited${d.regular_at ? ` · a 👑 Regular at ${d.regular_at} bar${d.regular_at===1?"":"s"} this month` : ""} · ${un.length} achievement${un.length===1?"":"s"}</p>
+    ${(d.collectibles || []).length ? `<p>${d.collectibles.map(c=>`🎟 ${monthName(c)}`).join(" · ")}</p>` : ""}
+    <p class="muted" style="margin-top:6px">Trophy pages never show which bars anyone went to.${d.me ? " This is how others see your page." : ""}</p></div>
+    ${shown.length ? `<div class="card"><h3>Achievements</h3><ul class="ach-grid">${shown.map(c=>{ const x = ACH[c], tt = ACH_TIER[x.tier], rp = d.reps && d.reps[c];
+      return `<li class="ach ach-on t-${x.tier}"><span class="ach-ic" aria-hidden="true">${x.icon}</span><span class="ach-tx"><b>${x.name}</b><span class="ach-d">${x.desc}</span><span class="ach-m">${tt.word}${rp ? ` · ${timesTxt(c, rp[0])}` : ""}</span></span></li>`; }).join("")}</ul></div>` : `<div class="card"><p class="muted">No achievements yet.</p></div>`}`;
+}
 function leadersView(){
   const lb = s.lb, d = lb.data, medal = r => r===1 ? "🥇" : r===2 ? "🥈" : r===3 ? "🥉" : "#" + r;
   const hidden = s.acct && s.acct.onLb === false;
   const rows = !d ? `<p class="muted">Loading…</p>` : d.err ? `<p class="muted">The leaderboard couldn’t be loaded. Please try again.</p>` : !d.rows.length ? `<p class="muted">No one has earned points ${lb.period==="month" ? "this month" : ""} yet. Check in at a bar to be first!</p>` :
     `<ol class="lb">${d.rows.map(r=>{ const a = r.badge && ACH[r.badge], l = levelOf(r.earned);
-      return `<li class="${r.me ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b>${nameFr(esc(r.name), r.frame)}</b>${r.me ? " <span class=\"tag\">you</span>" : ""}${extraBadges(r.badges, r.reps)}<span class="ach-m">${a ? a.icon + " " + a.name + repTxt(r.badge, r.reps, true) + " · " : ""}Level ${l.level}: ${l.title}</span></span><span class="lb-pt"><b>${r.points}</b> pts</span></li>`; }).join("")}</ol>`;
+      return `<li class="${r.me ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame)}</button></b>${r.me ? " <span class=\"tag\">you</span>" : ""}${extraBadges(r.badges, r.reps)}<span class="ach-m">${a ? a.icon + " " + a.name + repTxt(r.badge, r.reps, true) + " · " : ""}Level ${l.level}: ${l.title}</span></span><span class="lb-pt"><b>${r.points}</b> pts</span></li>`; }).join("")}</ol>`;
   const me = d && d.me && !d.rows.some(r=>r.me) ? `<p class="lb-mine">You’re <b>#${d.me.rank}</b> with <b>${d.me.points}</b> points${lb.period==="month" ? " this month" : ""}.</p>` : "";
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏅 Leaderboard</h1>
     <div class="chips" role="group" aria-label="Period"><button data-lb="month" class="${lb.period==="month"?"on":""}" aria-pressed="${lb.period==="month"}">This month</button><button data-lb="all" class="${lb.period==="all"?"on":""}" aria-pressed="${lb.period==="all"}">All time</button></div>
@@ -3594,6 +3707,52 @@ function manageCard(kind, id){
   const own = ownsIt(kind, id), other = !own && claimedByOther(kind==="venue" ? "b" : kind==="act" ? "a" : "t", id);
   return (other ? verifiedBadge("This profile is claimed and verified by its owner") : "") + `<div class="card" style="border:2px solid var(--accent);flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap"><span style="flex:1;min-width:180px">${own ? `<b>You run this page.</b> Your shows, ${kind==="venue" ? "deals, " : ""}requests, stats and profile settings are in your dashboard.` : `<b>Admin.</b> Edit this profile${kind==="taxi" ? "" : " and its shows"} in the admin tools.`}</span><button class="cta" data-biz="manage" data-kind="${kind}" data-v="${esc(id)}">${own ? "💼 Open your dashboard" : "🛠 Admin tools"}</button></div>`;
 }
+function regDashCard(id){
+  barExtras(id); const r = s.regs[id]; if(!r) return "";
+  return `<div class="card"><h3>👑 Your Regulars</h3><p><b>${r.count}</b> this month · <b>${r.last_month}</b> last month</p><p class="muted">A Regular has verified visits on 3 or more different nights in a month. You only see how many, plus the display names of Regulars who chose to be listed${(r.names || []).length ? `: ${r.names.map(esc).join(", ")}` : ""}. A challenge is a good way to turn visitors into Regulars.</p></div>`;
+}
+s.chf = {nights:3, reward:20, places:20, days:30, busy:false, err:""};
+function chalToolCard(id){
+  barExtras(id); const c = s.chals[id], f = s.chf; if(!c) return `<div class="card"><h3>🏁 Challenges</h3><p class="muted">Loading…</p></div>`;
+  const cost = f.reward * f.places, avail = c.available == null ? 0 : c.available, run = c.running || [];
+  const opt = (k, lo, hi, step) => { let o = ""; for(let v = lo; v <= hi; v += step) o += `<option value="${v}"${+f[k]===v ? " selected" : ""}>${v}</option>`; return o; };
+  const row = x => `<li><b>${x.nights} nights → +${x.reward} points</b> · ${x.done} of ${x.places} finished · ${x.active ? `ends ${shortDay(x.ends_at)} <button data-chal="end" data-id="${x.id}">End now</button>` : `ended ${shortDay(x.ended_at || x.ends_at)}`}</li>`;
+  return `<div class="card"><h3>🏁 Challenges</h3>
+    <p class="muted">Reward visitors who keep coming back, paid for with your business points. The full cost is set aside while a challenge runs; places nobody uses are given back when it ends. Your own visits don’t count.</p>
+    <p>Business points you can use: <b>${avail.toLocaleString("en-GB")}</b>${c.reserved ? ` (${c.reserved.toLocaleString("en-GB")} set aside for running challenges)` : ""}</p>
+    ${run.length ? `<p><b>Running</b></p><ul>${run.map(row).join("")}</ul>` : ""}
+    ${run.length < 3 ? `<p><b>Start a challenge</b></p>
+    <div class="chal-form">
+      <label>Different nights to visit <select data-chf="nights">${opt("nights", 2, 10, 1)}</select></label>
+      <label>Points each finisher gets <select data-chf="reward">${opt("reward", 5, 100, 5)}</select></label>
+      <label>Places <select data-chf="places">${[1,5,10,20,30,50,75,100,200,500].map(v=>`<option value="${v}"${+f.places===v ? " selected" : ""}>${v}</option>`).join("")}</select></label>
+      <label>Runs for <select data-chf="days">${[7,14,21,30,45,60].map(v=>`<option value="${v}"${+f.days===v ? " selected" : ""}>${v} days</option>`).join("")}</select></label>
+    </div>
+    <p>Visitors see: <b>“Visit on ${f.nights} different nights in the next ${f.days} days: +${f.reward} points.”</b> Cost: up to <b>${cost.toLocaleString("en-GB")}</b> business points.</p>
+    ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}
+    <button class="cta" data-chal="start" ${f.busy || cost > avail ? "disabled" : ""}>${f.busy ? "Starting…" : "Start challenge"}</button>${cost > avail ? `<p class="muted">You need ${(cost - avail).toLocaleString("en-GB")} more business points for this. Try fewer places or a smaller reward.</p>` : ""}` : `<p class="muted">You can run up to 3 challenges at once.</p>`}
+    ${(c.past || []).length ? `<details class="ach-st"><summary>Finished challenges</summary><ul>${c.past.map(row).join("")}</ul></details>` : ""}</div>`;
+}
+app.addEventListener("change", e=>{ const sel = e.target.closest("[data-chf]"); if(!sel) return; s.chf[sel.dataset.chf] = +sel.value; s.chf.err = ""; render(true); const n = app.querySelector(`[data-chf="${sel.dataset.chf}"]`); if(n) n.focus(); });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-chal]"); if(!b) return; const id = s.id, f = s.chf;
+  if(b.dataset.chal==="start"){
+    if(!confirm(`Start this challenge? Up to ${(f.reward * f.places).toLocaleString("en-GB")} business points will be set aside until it ends.`)) return;
+    f.busy = true; f.err = ""; render(true);
+    const {error} = await sb.rpc("create_challenge", {p_venue:id, p_nights:f.nights, p_reward:f.reward, p_places:f.places, p_days:f.days});
+    f.busy = false;
+    if(error) f.err = /not_enough_points/.test(error.message) ? "There aren’t enough business points for this challenge." : /too_many/.test(error.message) ? "You already have 3 challenges running." : "The challenge couldn’t be started. Please try again.";
+    else toolNote("Challenge started", "Visitors can see it on your bar’s page now. Finishers get their points automatically.");
+    barExtras(id, true); render(true); return;
+  }
+  if(b.dataset.chal==="end"){
+    if(!confirm("End this challenge now? Places nobody has used go back to your business points.")) return;
+    b.disabled = true;
+    const {error} = await sb.rpc("end_challenge", {p_id:b.dataset.id});
+    if(error) toolNote("Not ended", "That didn’t work. Please try again."); else toolNote("Challenge ended", "Unused places have gone back to your business points.");
+    barExtras(id, true); render(true);
+  }
+});
 function dashView(kind, id){
   const name = kind==="venue" ? bars[id].name : kind==="act" ? acts.find(a=>a.id===id).name : taxis[id].name;
   const test = kind==="venue" ? bars[id].test : kind==="act" ? acts.find(a=>a.id===id).test : false, own = ownsIt(kind, id);
@@ -3601,7 +3760,7 @@ function dashView(kind, id){
   const tools = kind==="venue" ? ownerCard(id) : kind==="act" ? actOwnerCard(id) : taxiOwnerCard(id);
   return `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
     <div class="chips" style="margin:8px 0 4px"><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
-    ${own ? bizCard(kind, id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${tools}`;
+    ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) : ""}${tools}`;
 }
 const bizBtn = () => myBiz().length ? `<button data-biz="go" aria-label="My business: your dashboard" style="white-space:nowrap;padding:0 12px"><span aria-hidden="true">💼</span><span class="bizlbl"> Business</span></button>` : "";
 const bizMatch = (kind, id) => kind==="venue" ? e=>e.bar===id : e=>actsOf(e).includes(id);
