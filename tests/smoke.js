@@ -22,10 +22,10 @@ function serve(){
 
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
-const READ_RPC = ["leaderboard", "review_badges", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
+const READ_RPC = ["leaderboard", "review_flair", "bom_standings", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
 const blocked = [];
-const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [],
-  my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null },
+const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
+  my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [{ v: "baracas", n: "2026-12-04", h: 21 }], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null, badges: [], frame: null, owned: [], freezes: 0, votes_left: 2, my_votes: {} },
   owner_stats: { days: 7, views: 3, views_prev: 1, taps: 1, taps_prev: 0, daily: [{ day: "2026-12-09", n: 3 }], sources: { map: 2, search: 1 }, actions: { directions: 1 }, hours: { "21": 3 }, weekdays: { "3": 3 }, since: "2026-12-09", followers: 2, followers_new: 1, followers_prev: 0, favourites: 0, favourites_new: 0, going: 1, going_prev: 0, calendars: 0, past_shows: [] }, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
   my_insights: { views_7: 3, views_prev: 1, views_30: 5, daily: [], followers: 2, followers_7: 1, followers_prev: 0, going_7: 1, going_prev: 0, favourites: 0, plans: 0, shows: [] } };
 
@@ -171,6 +171,33 @@ const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_use
     const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", earned:80}; const named = reviewHtml({...r, user:"Sam"}), anon = reviewHtml({...r, user:"Anonymous visitor"}); delete REV_BADGE[r.id]; return /Triple Threat · Level 3/.test(named) && !/Triple Threat/.test(anon) ? "ok" : "bad"; });
     must(shown==="ok" || shown==="no reviews", "the review badge didn't show on a named review, or showed on an anonymous one");
     await page.evaluate(()=>{ s.acct = null; s.pp = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
+  });
+
+  await check("Points shop, frames, extra badges and Bar of the Month", async()=>{
+    const bk = "baracas";
+    await page.evaluate(bk=>{
+      setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}}); s.acct.username = "SmokeTester";
+      const now = new Date().toISOString();
+      s.pp = {unlocked:{first_round:now, triple:now}, progress:{}, stamps:[{v:bk, n:"2026-12-04", h:21}], points:80, earned:120, history:[{a:-25, r:"spend", f:"frame:gold:1765400000", t:now}, {a:-3, r:"spend", f:"vote:"+bk+":1765400001", t:now}],
+        streak:0, badge:"triple", badges:["first_round"], frame:"gold", owned:["frame:gold","slot:2"], freezes:1, votes_left:2, my_votes:{[bk]:1}};
+      s.fold["acct:shop"] = true; s.view = "acct"; render(false);
+    }, bk);
+    const t = await text();
+    must(/Points shop/.test(t) && /Wearing/.test(t) && /Sunset frame/.test(t) && /Buy for 25 points/.test(t), "the points shop didn't show frames");
+    must(/Third badge slot/.test(t) && /You have 1 of 2 ready/.test(t) && !!(await page.$("[data-ach-badgex]")), "badge slots, extra badge choice or streak freezes are missing");
+    const html = await page.content(); must(/Bought the Gold frame/.test(html) && /Bar of the Month vote/.test(html), "points history doesn't explain what points were spent on");
+    must(await page.evaluate(()=>!!document.querySelector(".fr.fr-gold")), "the frame isn't shown around your name");
+    const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", extra:["first_round"], frame:"neon", earned:80}; const h = reviewHtml({...r, user:"Sam"}), a = reviewHtml({...r, user:"Anonymous visitor"}); delete REV_BADGE[r.id]; return /fr-neon/.test(h) && /First Round/.test(h) && !/fr-neon/.test(a) ? "ok" : "bad"; });
+    must(shown==="ok" || shown==="no reviews", "frames and extra badges didn't show on a named review, or showed on an anonymous one");
+    await page.evaluate(()=>{ s.view = null; s.stack = []; s.tab = "bars"; render(false); });
+    must(/Bar of the Month/.test(await text()), "the Bars tab has no Bar of the Month card");
+    await page.click('[data-bom="open"]'); await page.waitForTimeout(800);
+    const b = await text();
+    must(/Votes so far/.test(b) && /2 of 3/.test(b) && !!(await page.$('[data-bom="vote"]')), "the Bar of the Month page didn't show votes and a vote button");
+    await page.click('[data-bom="vote"]'); await page.waitForTimeout(1200);
+    const vst = await page.evaluate(()=>JSON.stringify({note:s.note, n:NOTES.ownerSaved, view:s.view, btn:!!document.querySelector("[data-bom=vote]")}));
+    must(/Vote counted/.test(await text()), "voting didn't confirm " + vst);
+    await page.evaluate(()=>{ setAcct(null); s.pp = null; s.view = null; s.stack = []; s.tab = "map"; s.note = null; render(false); });
   });
 
   await check("Display name: everyone must choose one, and the leaderboard shows display names only", async()=>{
