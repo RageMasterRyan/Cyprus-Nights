@@ -1,0 +1,6 @@
+-- 067 (applied as migration "admin_messages"): admins send a message to one member (by display name), every member,
+-- or every bar/act/taxi owner (test profiles' owners excluded). It becomes a notification of kind 'admin_message'
+-- (push title "Message from Cyprus Nights", added to _push_title). Every send is logged in public.admin_messages
+-- (RLS on, no policies), read through admin_message_log() (admins only, last 20).
+-- Functions: admin_send_message(p_audience text, p_username text, p_body text) returns int (recipients);
+-- errors: not_admin, bad_message (3 to 500 characters), no_such_member, bad_request.

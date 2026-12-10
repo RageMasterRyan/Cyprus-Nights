@@ -25,7 +25,8 @@ function serve(){
 const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01"; // a night in the current month, so Bar of the Month voting stays open in the test
 const READ_RPC = ["member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
-const FAKE_RPC = { my_demographics: { age_band: "25-34", gender: "na", lives: "Paphos", from_country: null }, set_demographics: true,
+const FAKE_RPC = { admin_send_message: 3, admin_message_log: [{ at: "2026-12-10T18:00:00Z", audience: "all", name: null, body: "Earlier test message", n: 3, by: "Ryan" }],
+  my_demographics: { age_band: "25-34", gender: "na", lives: "Paphos", from_country: null }, set_demographics: true,
   audience_stats: { visitors: { people: 9, answered: 8, hidden: false, age_band: { "25-34": 4, "45-54": 3, few: 1 }, gender: { woman: 3, man: 4, few: 1 }, lives: { Paphos: 5, visitor: 3 }, from_country: { uk: 3 } }, followers: { people: 2, answered: 1, hidden: true } },
   starter_quest: { steps: [{ k: "name", done: true }, { k: "prefs", done: false }, { k: "follow", done: false }, { k: "visit", done: true }, { k: "review", done: false }], complete: false, new: 0 },
   bar_perks: { regular: true, owner: false, count: 1, deals: [{ id: "00000000-0000-0000-0000-0000000000d1", title: "Free shot for Regulars", details: "", from: "2026-12-01", to: "2030-12-31", start: null, end: null, code: null, used: null }] },
@@ -292,6 +293,21 @@ const FAKE_RPC = { my_demographics: { age_band: "25-34", gender: "na", lives: "P
     const r = await page.evaluate(()=>[levelOf(64).level, levelOf(65).level, levelOf(143).level, levelOf(1352).title, levelOf(1687).title, levelOf(2090).title,
       bizLevelOf(44, "venue").level, bizLevelOf(45, "venue").level, bizLevelOf(54, "act").level, bizLevelOf(55, "act").level, bizLevelOf(936, "venue").title, bizLevelOf(1168, "venue").title, bizLevelOf(475981, "venue").title, bizLevelOf(475981, "venue").next[0] - 475981]);
     must(JSON.stringify(r)===JSON.stringify([1,2,3,"Legend","Legend · 1st degree","Legend · 2nd degree",1,2,1,2,"Legendary","Legendary · 1st degree","Legendary · 33rd degree",95241]), "levels are wrong: " + JSON.stringify(r));
+  });
+
+  await check("Admins can message one member, every member or every owner; members see it in notifications", async()=>{
+    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.view = null; s.stack = []; s.tab = "admin"; render(false); });
+    await page.waitForTimeout(300); const cover = await page.evaluate(()=>{ const b = document.querySelector("[data-adm-tab=message]"); if(!b) return "no tab"; b.scrollIntoView({block:"center"}); const r = b.getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width/2, r.y + r.height/2); return el && (b.contains(el) ? "ok" : el.outerHTML.slice(0,160)); });
+    must(cover==="ok", "the Send a message tab is covered: " + cover);
+    await page.click('[data-adm-tab="message"]'); await page.waitForTimeout(400);
+    must(/Send a message/.test(await text()) && /Earlier test message/.test(await text()), "the admin message tab or its log is missing");
+    await page.click('[data-am-aud="all"]'); await page.fill('#am-body', 'Free entry at all bars tonight'); await page.click('[data-am="ask"]');
+    must(/Send this to every member\?/.test(await text()), "sending to everyone didn't ask to confirm");
+    await page.click('[data-am="send"]'); await page.waitForTimeout(500);
+    must(/Sent to 3 people/.test(await text()), "the send didn't confirm");
+    const n = await page.evaluate(()=>{ s.vnotes = [{id:"n1", kind:"admin_message", body:"Hello from the team"}]; return vnotesHtml(); });
+    must(/From the Cyprus Nights team/.test(n) && /Hello from the team/.test(n) && /data-vn="ok"/.test(n), "the member's notification is wrong");
+    await page.evaluate(()=>{ s.vnotes = []; setAcct(null); s.tab = "map"; render(false); });
   });
 
   await check("About you: a private form everyone answers once, and owners see only group totals", async()=>{
