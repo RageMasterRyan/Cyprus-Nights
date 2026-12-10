@@ -25,6 +25,7 @@ function serve(){
 const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01"; // a night in the current month, so Bar of the Month voting stays open in the test
 const READ_RPC = ["current_announcement", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
+const SENT = {}; // the last body sent to each stubbed function
 const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "Ryan", action: "admin_merge", label: "ZZ Drop merged into ZZ Keep", args: {} }, { id: 4, at: "2026-12-10T18:30:00Z", who: "Ryan", action: "edit_bar", label: "The Meeting Bar", args: { changed: ["hours"] } }],
   admin_member_search: [{ id: "m1", name: "NightOwl", level: 3, joined: "2026-12-01T10:00:00Z", held: null }, { id: "m2", name: "NightOwl2", level: 1, joined: "2026-12-02T10:00:00Z", held: "frozen" }],
   admin_member: { id: "m1", name: "NightOwl", joined: "2026-12-01T10:00:00Z", earned: 120, balance: 95, level: 3, on_board: true, hold: null, paused: false,
@@ -65,6 +66,7 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
       const url = r.request().url(), method = r.request().method();
       if(url.includes("/rpc/")){
         const fn = url.split("/rpc/")[1].split("?")[0];
+        SENT[fn] = r.request().postData();
         if(fn in FAKE_RPC) return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(FAKE_RPC[fn]) });
         if(READ_RPC.includes(fn)) return r.continue();
         blocked.push(fn); return r.fulfill({ status: 200, contentType: "application/json", body: "null" });
@@ -90,7 +92,7 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
       if(blocked.length) throw new Error("tried to write to the database without a stand-in answer: " + blocked.splice(0).join(", ") + " (add it to FAKE_RPC or READ_RPC in tests/smoke.js)");
       results.push([true, name]); console.log("PASS  " + name);
     }catch(e){
-      results.push([false, name]); console.log("FAIL  " + name + "\n      " + String(e.message || e).split("\n")[0].slice(0, 400));
+      results.push([false, name]); console.log("FAIL  " + name + "\n      " + (process.env.FULLERR ? String(e.message || e).slice(0, 1500) : String(e.message || e).split("\n")[0].slice(0, 400)));
       errors = []; blocked.length = 0;
     }
   }
@@ -454,6 +456,33 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
     await page.click('[data-rp="send"]'); await page.waitForTimeout(250);
     must(/Thanks/.test(await text()), "no thank-you message after sending");
     await page.click('[data-rp="close"]');
+  });
+
+  await check("Report a problem from the header: richer details for the admins, shown to the person first", async()=>{
+    await page.evaluate(()=>{ s.view = null; s.tab = "bars"; render(false); });
+    must(await page.$('.rpbtn[data-rp="site"][aria-label="Report a problem"]'), "no Report a problem button in the header");
+    await page.click('.rpbtn[data-rp="site"]'); await page.waitForSelector(".rp-what");
+    must(await page.$('[data-rpr][value="check_in"]') && await page.$('[data-rpr][value="account"]'), "the new reasons are missing");
+    await page.click(".rp-what summary"); const t = await text();
+    must(/Recent screens/.test(t) && /Location permission/.test(t) && /Bars list/.test(t), "the details we send aren't shown");
+    await page.check('[data-rpr][value="check_in"]'); await page.fill("#rp-d", "Automatic check, please ignore");
+    await page.click('[data-rp="send"]'); await page.waitForFunction(()=>/Thanks/.test(document.body.innerText));
+    const body = JSON.parse(SENT.submit_report || "{}");
+    must(body.p_reason==="check_in" && body.p_context && body.p_context.page==="Bars list" && Array.isArray(body.p_context.recent_screens) && !("lat" in body.p_context), "the report didn't carry the right details");
+    await page.click('[data-rp="close"]');
+  });
+
+  await check("Check-in card: Are you here?, then Confirm you stayed with a Confirm button", async()=>{
+    await signIn();
+    const k = await page.evaluate(()=>Object.keys(bars)[0]);
+    await page.evaluate(k=>{ s.visits = []; s.view = "bar"; s.id = k; render(false); }, k);
+    const card = ()=>page.evaluate(()=>(document.querySelector("#cicard")||{}).innerText || "");
+    let t = await card(); must(/Are you here\?/i.test(t) && !/Been here/i.test(t), "the card should ask Are you here?");
+    await page.evaluate(k=>{ s.visits = [{id:"v1", bar:k, start:Date.now()-5*60000, conf:0}]; render(true); }, k);
+    t = await card(); must(/Confirm you stayed/i.test(t) && /Confirm in \d\d:\d\d/i.test(t) && !/Still here/i.test(t), "waiting state should say Confirm in mm:ss");
+    await page.evaluate(k=>{ s.visits = [{id:"v1", bar:k, start:Date.now()-40*60000, conf:0}]; render(true); }, k);
+    must(await page.$('[data-ci="confirm"]') && (await page.textContent('[data-ci="confirm"]')).trim()==="Confirm", "the confirm button should say Confirm");
+    await page.evaluate(()=>{ s.visits = []; setAcct(null); s.view = null; s.tab = "map"; render(false); });
   });
 
   await check("Signed in: Follow and Going buttons respond", async()=>{

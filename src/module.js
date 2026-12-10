@@ -281,14 +281,14 @@ const thumbBtn = (n,px=88) => `<button class="thumb" data-note="media" aria-labe
 Object.assign(NOTES, {
   claimAct: ["Claiming an act profile", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, performers will be verified before they can send shows to bars."],
   claimBar: ["Claiming a business", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools."],
-  checkin: ["You’re checked in", "We’ve confirmed you’re here. In 30 minutes, come back to this page and tap “Still here?”, or tap “Remind me” to get a notification when it’s time. If you’re still here, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
+  checkin: ["You’re checked in", "We’ve confirmed you’re here. In 30 minutes, come back to this page and tap “Confirm”, or tap “Remind me” to get a notification when it’s time. If you’re still there, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
   visitLeft: ["You don’t seem to be here any more", "Your device says you’re not at this venue right now, so we can’t verify your visit. If you’re still inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
   visitMany: ["Too many check-ins", "You’ve checked in a lot today. Please try again tomorrow."],
   locPoor: ["Location not precise enough", "Your phone’s location is too rough to check you in (more than 250 metres out). Try stepping outside, or turn on precise location for this site, then try again."],
   visitBlocked: ["Check-ins are paused", "Check-ins are paused on your account after a check of some unusual check-ins. If you think that’s a mistake, please use Report a problem at the bottom of the page."],
-  visitSoon: ["Not yet", "“Still here?” opens 30 minutes after you check in."],
+  visitSoon: ["Not yet", "“Confirm” opens 30 minutes after you check in."],
   visitErr: ["Something went wrong", "We couldn’t save that. Please check your connection and try again."],
-  visitLate: ["This check-in has run out", "“Still here?” has to be tapped within 6 hours of checking in. Check in again next time you’re here."],
+  visitLate: ["This check-in has run out", "“Confirm” has to be tapped within 6 hours of checking in. Check in again next time you’re here."],
   locFar: ["You don’t seem to be here", "Your device says you’re not at this venue right now, so you can’t check in. If you’re inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
   locDenied: ["We couldn’t get your location", "Check in needs your device’s location to confirm you’re here. Please allow location for this site in your browser settings and try again. Your location is only used for this check and isn’t stored."],
   locNone: ["Check in isn’t available here yet", "We don’t have this venue’s exact position yet, so we can’t confirm you’re here."],
@@ -1055,7 +1055,7 @@ app.addEventListener("click", e=>{
 });
 (function(){ let last = ""; new MutationObserver(()=>{ const el = document.getElementById("ev-prev"); if(!el) { last = ""; return; } const h = prevHtml(); if(el.dataset.p!==h){ el.dataset.p = h; el.innerHTML = h; } }).observe(app, {childList:true, subtree:true}); })();
 /* ===== Profiles continued ===== */
-/* ===== Verified visits: check in, then "Still here?" 30 minutes later. A verified visit can be reviewed for 7 days. ===== */
+/* ===== Verified visits: check in, then "Confirm" 30 minutes later. A verified visit can be reviewed for 7 days. ===== */
 s.visits = [];
 const VISIT_WAIT = 30*60000, VISIT_LIMIT = 6*3600000;
 async function loadVisits(){
@@ -1071,7 +1071,7 @@ const visitDate = v => { const d = new Date(v.start - (new Date(v.start).getHour
 const visitActs = v => [...new Set(events.filter(e=>e.bar===v.bar && (e.date===isoOf(new Date(v.start)) || e.date===visitDate(v))).flatMap(actsOf))].filter(a=>!ownsAct(a) && acts.some(x=>x.id===a));
 const visitLeft = v => !v.venueDone || visitActs(v).some(a=>!v.actsDone.includes(a));
 const reviewable = k => s.visits.filter(v=>v.bar===k && v.conf && v.exp > Date.now() && visitLeft(v));
-/* ===== Push notifications: the "Still here?" reminder ===== */
+/* ===== Push notifications: the "Confirm you stayed" reminder ===== */
 const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
@@ -1117,7 +1117,7 @@ async function pushOff(){
 }
 function pushCard(){
   let body;
-  if(s.pushOn) body = `<p>🔔 Notifications are on for this device. You’ll get a notification for everything that appears in your Cyprus Nights notifications, such as new shows from bars and acts you follow, and “Still here?” reminders.</p><button data-push="off">Turn off on this device</button>`;
+  if(s.pushOn) body = `<p>🔔 Notifications are on for this device. You’ll get a notification for everything that appears in your Cyprus Nights notifications, such as new shows from bars and acts you follow, and “Confirm you stayed” reminders.</p><button data-push="off">Turn off on this device</button>`;
   else if(PUSH_OK && !(IOS && !STANDALONE)) body = `<p class="muted">Get a notification on this device for everything that appears in your Cyprus Nights notifications, such as new shows from bars and acts you follow.</p>${typeof Notification!=="undefined" && Notification.permission==="denied" ? `<p class="muted">Your browser is blocking notifications from this site. Allow them in your browser or phone settings first.</p>` : `<button class="cta" data-push="on">Turn on notifications</button>`}`;
   else if(IOS) body = `<p class="muted">On iPhone and iPad, notifications work once Cyprus Nights is on your Home Screen: tap Share, then “Add to Home Screen”, and open it from there.</p>`;
   else body = `<p class="muted">This browser can’t receive notifications.</p>`;
@@ -1147,7 +1147,7 @@ app.addEventListener("click", async e=>{
     const {data, error} = await sb.rpc("set_visit_reminder", {p_visit:id});
     if(error) throw error;
     s.rem[id] = Date.parse(data); s.pushOn = true;
-    NOTES.remindOk = ["Reminder set", `We’ll send a notification at ${hm(s.rem[id])} asking if you’re still here. Tap it, then tap “Still here?” to verify your visit.`]; s.note = "remindOk";
+    NOTES.remindOk = ["Reminder set", `We’ll send a notification at ${hm(s.rem[id])} reminding you to confirm you stayed. Tap it, then tap “Confirm” to verify your visit.`]; s.note = "remindOk";
   }catch(err){
     s.note = err && err.message==="denied" ? "pushDenied" : "pushErr";
   }
@@ -1161,12 +1161,12 @@ const countdown = v => { const r = Math.max(0, Math.ceil((VISIT_WAIT - (Date.now
 function ciCard(k){
   const ov = s.acct && openVisit(k), rv = s.acct ? reviewable(k) : [];
   let body;
-  if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive, then confirm you’re still here 30 minutes later. That verifies your visit, so you can review it.</p>`;
-  else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Still here? in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 30 minutes, tap “Still here?” and we’ll check your location again to verify your visit.</p>${remindHtml(ov)}`;
-  else if(ov) body = `<button class="cta" data-ci="confirm">Still here?</button><p class="muted">Checked in at ${hm(ov.start)}. Tap to check your location again and verify your visit. This is available until ${hm(ov.start + VISIT_LIMIT)}.</p>`;
-  else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Your location is only used to check you’re here, and isn’t stored.</p>`;
+  if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 30 minutes later. That verifies your visit, so you can review it.</p>`;
+  else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Confirm in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 30 minutes, tap “Confirm” and we’ll check your location again to confirm you stayed. That verifies your visit.</p>${remindHtml(ov)}`;
+  else if(ov) body = `<button class="cta" data-ci="confirm">Confirm</button><p class="muted">Checked in at ${hm(ov.start)}. Tap “Confirm” and we’ll check your location again to confirm you stayed, which verifies your visit. You can confirm until ${hm(ov.start + VISIT_LIMIT)}.</p>`;
+  else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Tap “Check in” to verify you’re here. Your location is only used for this check, and isn’t stored.</p>`;
   const rev = rv.length ? `<button data-rev="open" style="margin-top:8px">Write a review</button><p class="muted">You have ${rv.length===1 ? "a verified visit" : rv.length + " verified visits"} here you can review. ${rv.length===1 ? `You can review it until ${dayTxt(rv[0].exp)}.` : "Each can be reviewed for 7 days."}</p>` : "";
-  return `<div class="card" id="cicard"><h3>Been here?</h3>${body}${rev}</div>`;
+  return `<div class="card" id="cicard"><h3>${ov ? "Confirm you stayed" : "Are you here?"}</h3>${body}${rev}</div>`;
 }
 const CHECKIN_M = 150; // how close you must be to the venue's map position, in metres (plus the device's own accuracy, up to 100 m)
 const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = Math.sin((la2-la1)*r/2)**2 + Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
@@ -1448,7 +1448,7 @@ const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
 function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.demo = undefined; s.demoF = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
-const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">${ghBtn()}<span style="display:flex;gap:8px;align-items:center;justify-content:flex-end">${myBiz().length ? `<span class="hdr-stack">${bizBtn()}${lbBtn()}</span>` : lbBtn()}${s.acct ? `<button data-acct="acct" aria-label="Your account" style="white-space:nowrap${myBiz().length ? ";padding:0 8px" : ""}">${thumbSpan(s.acct.username || s.acct.name,28)}${myBiz().length ? "" : " " + nameFr(esc(s.acct.username || s.acct.name.split(" ")[0]), s.pp && s.pp.frame)}</button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}</span></div>`;
+const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><span style="display:flex;gap:6px;align-items:center">${ghBtn()}${rpBtn()}</span><span style="display:flex;gap:8px;align-items:center;justify-content:flex-end;min-width:0">${myBiz().length ? `<span class="hdr-stack">${bizBtn()}${lbBtn()}</span>` : lbBtn()}${s.acct ? `<button class="acctbtn" data-acct="acct" aria-label="Your account" style="white-space:nowrap${myBiz().length ? ";padding:0 8px" : ""}">${thumbSpan(s.acct.username || s.acct.name,28)}${myBiz().length ? "" : `<span class="acct-nm">${nameFr(esc(s.acct.username || s.acct.name.split(" ")[0]), s.pp && s.pp.frame)}</span>`}</button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}</span></div>`;
 function loginView(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Google shares your name and email address with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p><button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button><p class="muted">Facebook and X sign-in are coming later.</p>`;
 }
@@ -1774,6 +1774,7 @@ app.addEventListener("click", async e=>{
 });
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><button class="lnk" data-wel="open" style="color:var(--accent-fg);font-weight:400;padding:0">How it works</button><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button></p></footer>`;
 function render(keep){
+  rpTrail();
   if(s.tab==="list") s.tab = s.ltab || "bars";
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
@@ -3298,7 +3299,7 @@ function levelCalc(pts, names, base){
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Change your display name", "5 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"]];
-const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified visit (check in, then “Still here?”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
+const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified visit (check in, then “Confirm”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
   if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
@@ -3387,14 +3388,14 @@ function missionCard(){
   const step = (done, txt) => `<li>${done ? "✓" : "○"} ${txt}${done ? " <span class=\"muted\">(done)</span>" : ""}</li>`;
   return `<div class="mission"><h4>🎯 This week’s mission <span class="muted" style="font-weight:400">· ends ${mDay(m.ends)}</span></h4>
     <p>Visit <b>${name}</b>${m.district ? ` in ${esc(m.district)}` : ""}.</p>
-    <ul class="mission-steps">${step(!!m.visited_at, `Check in, then tap “Still here?” 30 minutes later: <b>+${m.bonus_visit} bonus points</b>`)}${step(!!m.reviewed_at, `Review that visit (within 7 days): <b>+${m.bonus_review} bonus points</b>`)}</ul>
+    <ul class="mission-steps">${step(!!m.visited_at, `Check in, then tap “Confirm” 30 minutes later: <b>+${m.bonus_visit} bonus points</b>`)}${step(!!m.reviewed_at, `Review that visit (within 7 days): <b>+${m.bonus_review} bonus points</b>`)}</ul>
     ${s.missionErr ? `<p role="alert" style="color:var(--accent)">${s.missionErr}</p>` : ""}
     <div class="chips">${b ? `<button class="cta" data-mission="open">Open ${name}</button>` : ""}${!m.visited_at ? `<button data-mission="swap">${m.swap_cost ? `Swap for another bar (${m.swap_cost} points)` : "Swap for another bar (free)"}</button>` : ""}</div>
     ${!m.visited_at ? `<p class="muted" style="margin:4px 0 0">${m.swap_cost ? `You’ve used this week’s free swap. Each extra swap costs ${m.swap_cost} points${m.points != null ? ` (you have ${m.points})` : ""}.` : "Your first swap each week is free. After that, each swap costs 5 points."} You can swap until you’ve visited.</p>` : ""}${likeHint}</div>`;
 }
 function missionBanner(k){
   const m = s.mission; if(!m || m.none || m.locked || m.venue_id!==k || m.reviewed_at) return "";
-  return `<div class="mission"><h4>🎯 This is your mission this week</h4><p>${m.visited_at ? `Visit done, nice one! Review this visit within 7 days for <b>+${m.bonus_review} bonus points</b>.` : `Check in here and tap “Still here?” 30 minutes later for <b>+${m.bonus_visit} bonus points</b>, then review the visit for <b>+${m.bonus_review} more</b>. Ends ${mDay(m.ends)}.`}</p></div>`;
+  return `<div class="mission"><h4>🎯 This is your mission this week</h4><p>${m.visited_at ? `Visit done, nice one! Review this visit within 7 days for <b>+${m.bonus_review} bonus points</b>.` : `Check in here and tap “Confirm” 30 minutes later for <b>+${m.bonus_visit} bonus points</b>, then review the visit for <b>+${m.bonus_review} more</b>. Ends ${mDay(m.ends)}.`}</p></div>`;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-mission]"); if(!b || !s.mission) return;
@@ -3452,7 +3453,7 @@ function challengeCard(k){
     const left = Math.max(0, x.places - x.done);
     return `<div class="chal"><p><b>Visit on ${x.nights} different nights by ${shortDay(x.ends_at)}: +${x.reward} points</b>, paid for by the bar.</p>
       <p class="muted">${left ? `${left} of ${x.places} place${x.places===1?"":"s"} left.` : "All places have been taken."}${s.acct ? (x.me_done ? " ✓ You’ve finished this one!" : ` You: ${Math.min(x.my_nights || 0, x.nights)} of ${x.nights} nights.`) : " Sign in and check in to take part."}</p></div>`; }).join("")}
-    <p class="muted" style="margin:6px 0 0">Nights count when you check in and tap “Still here?” 30 minutes later.</p></div>`;
+    <p class="muted" style="margin:6px 0 0">Nights count when you check in and tap “Confirm” 30 minutes later.</p></div>`;
 }
 function regularsCard(k){
   const r = s.regs[k]; if(!r) return "";
@@ -3516,7 +3517,7 @@ function collectionCard(){
 }
 // Starter quest (050): five first steps that teach the app, checked on the server
 s.sq = null;
-const SQ_STEPS = [["name","Choose your display name"],["prefs","Set your preferences under “Your kind of night”"],["follow","Follow a bar"],["visit","Verify your first visit (check in, then “Still here?” 30 minutes later)"],["review","Write your first review"]];
+const SQ_STEPS = [["name","Choose your display name"],["prefs","Set your preferences under “Your kind of night”"],["follow","Follow a bar"],["visit","Verify your first visit (check in, then “Confirm” 30 minutes later)"],["review","Write your first review"]];
 function starterCard(){
   const q = s.sq; if(!q || q.complete) return "";
   const done = new Set((q.steps || []).filter(x=>x.done).map(x=>x.k));
@@ -3545,12 +3546,12 @@ function passportCard(){
     ${shopCard()}
     <details class="ach-st"><summary>How to earn and use points</summary><ul style="padding-left:18px;margin:8px 0">${PT_WAYS.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p><b>Using points</b></p><ul style="padding-left:18px;margin:8px 0">${PT_USES.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">More ways to use points are coming. Spending points never lowers your level or your leaderboard place.</p></details>
     ${(s.pp.history || []).length ? `<details class="ach-st"><summary>Points history</summary><ul style="padding-left:18px;margin:8px 0">${s.pp.history.map(h=>`<li>${esc(ptLabel(h))}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${new Date(h.t).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}</span></li>`).join("")}</ul></details>` : ""}
-    <p class="muted">${un} of ${total} achievements unlocked · ${hidFound} of ${hidAll.length} hidden ones found · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified visit (check in, then “Still here?”) adds a stamp and earns points, and every review counts too.</p>
+    <p class="muted">${un} of ${total} achievements unlocked · ${hidFound} of ${hidAll.length} hidden ones found · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified visit (check in, then “Confirm”) adds a stamp and earns points, and every review counts too.</p>
     ${[["month","🔁 Monthly","Earned again and again: every big night, every month, every season. The count shows how often."],["life","🏛️ Lifetime","Earned once, for your all-time totals."]].map(([per, h, sub])=>`<h3 class="ach-sec">${h}</h3><p class="muted">${sub}</p>`
       + ACH_GROUPS.filter(g=>g[0]===per).map(([, g, list])=>`<h4 class="ach-g">${g}</h4><ul class="ach-grid">${list.map(x=>achTile(ACH[x[0]])).join("")}</ul>`).join("")).join("")}
     <details class="ach-st"><summary>Your stamps (${st.length})</summary>
       ${st.length ? `<ul style="padding-left:18px;margin:8px 0">${st.map(x=>`<li>${bars[x.v] ? `<button class="lnk" data-ach-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>` : "A bar no longer listed"} · ${new Date(x.n + "T12:00").toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short", year:"numeric"})}</li>`).join("")}</ul>
-      <p class="muted">Only you can see your stamps. Deleting them keeps the achievements you’ve already unlocked.</p><button data-ach="clear">Delete my stamps</button>` : `<p class="muted">No stamps yet. Check in at a bar, then tap “Still here?” 30 minutes later.</p>`}
+      <p class="muted">Only you can see your stamps. Deleting them keeps the achievements you’ve already unlocked.</p><button data-ach="clear">Delete my stamps</button>` : `<p class="muted">No stamps yet. Check in at a bar, then tap “Confirm” 30 minutes later.</p>`}
     </details></div>`;
 }
 function streakLine(){
@@ -4152,9 +4153,9 @@ app.addEventListener("click", async e=>{
 
 /* ===== Report a problem: a discreet link on every listing; admins see reports in Admin ===== */
 const RP_REASONS = {wrong_hours:"The opening hours are wrong", closed:"It has closed down", wrong_info:"The name, phone number or a link is wrong", wrong_location:"It’s in the wrong place on the map",
-  show_cancelled:"This show isn’t happening", offensive:"Something offensive or inappropriate", bug:"Something isn’t working", suggestion:"I have a suggestion", other:"Something else"};
+  show_cancelled:"This show isn’t happening", offensive:"Something offensive or inappropriate", bug:"Something isn’t working", check_in:"Checking in or confirming a visit isn’t working", account:"Something’s wrong with my account or points", suggestion:"I have a suggestion", other:"Something else"};
 const RP_KINDS = {venue:["wrong_hours","closed","wrong_info","wrong_location","offensive","other"], act:["wrong_info","offensive","other"], taxi:["wrong_hours","closed","wrong_info","wrong_location","other"],
-  show:["show_cancelled","wrong_info","offensive","other"], site:["bug","wrong_info","offensive","suggestion","other"]};
+  show:["show_cancelled","wrong_info","offensive","other"], site:["bug","check_in","account","wrong_info","offensive","suggestion","other"]};
 const RP_WHAT = {venue:"bar", act:"act", taxi:"taxi firm", show:"show", site:"page"};
 // Which page a footer report was sent from, in words, for the admins
 function pageLabel(){
@@ -4175,6 +4176,33 @@ function deviceLabel(){
   const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone ? ", installed app" : "";
   return `${os}, ${br}${app}, screen ${innerWidth}×${innerHeight}`;
 }
+// Background details for "Report a problem": recent screens and recent errors, kept only in memory on this device
+const RP_LOG = {trail:[], errs:[], last:""};
+function rpTrail(){ try { const k = s.view ? s.view + (s.id ? ":" + s.id : "") : "tab:" + s.tab; if(k===RP_LOG.last) return; RP_LOG.last = k;
+  RP_LOG.trail.push(new Date().toTimeString().slice(0,8) + " " + pageLabel()); if(RP_LOG.trail.length > 12) RP_LOG.trail.shift(); } catch(e){} }
+function rpErr(where, msg){ RP_LOG.errs.push(new Date().toTimeString().slice(0,8) + " " + String(where).slice(0,60) + ": " + String(msg || "").slice(0,200)); if(RP_LOG.errs.length > 10) RP_LOG.errs.shift(); }
+addEventListener("error", e=>rpErr("page", e.message));
+addEventListener("unhandledrejection", e=>rpErr("page", e.reason && (e.reason.message || e.reason)));
+if(sb){ const rpc0 = sb.rpc.bind(sb); sb.rpc = (fn, args, o) => { const q = rpc0(fn, args, o); try { const th = q.then.bind(q); q.then = (ok, bad) => th(r=>{ if(r && r.error) rpErr(fn, r.error.message); return r; }).then(ok, bad); } catch(e){} return q; }; }
+async function rpPerm(name){ try { const r = await navigator.permissions.query({name}); return r.state; } catch(e){ return "unknown"; } }
+// Everything useful for the admins, without the person's location
+async function rpContext(){
+  const ov = (s.visits || []).filter(v=>!v.conf && Date.now()-v.start < VISIT_LIMIT).map(v=>(bars[v.bar] ? plain(bars[v.bar].name) : v.bar) + ", checked in " + Math.round((Date.now()-v.start)/60000) + " min ago");
+  const c = navigator.connection || {};
+  return {page:pageLabel(), address:location.pathname + location.search + location.hash, screen:{view:s.view || null, tab:s.tab, id:s.id || null, district:s.dist, map:s.mapMode || null},
+    signed_in:!!s.acct, display_name:s.acct ? (s.acct.username || null) : null, owner_of:s.acct ? myBiz().length : 0, admin:!!(s.acct && s.acct.admin),
+    open_check_ins:ov, device:deviceLabel(), browser:navigator.userAgent.slice(0,250), pixel_ratio:devicePixelRatio, language:navigator.language, time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
+    local_time:new Date().toString().slice(0,33), online:navigator.onLine, connection:c.effectiveType || null, installed:!!(matchMedia("(display-mode: standalone)").matches || navigator.standalone),
+    location_permission:await rpPerm("geolocation"), notifications:typeof Notification!=="undefined" ? Notification.permission : "not supported", push_on:!!s.pushOn,
+    offline_helper:!!(navigator.serviceWorker && navigator.serviceWorker.controller), loaded:{bars:Object.keys(bars).length, events:events.length, acts:acts.length, taxis:Object.keys(taxis).length},
+    recent_screens:RP_LOG.trail.slice(), recent_errors:RP_LOG.errs.slice()};
+}
+const RP_CTX_LABELS = [["page","Page"],["address","Address"],["signed_in","Signed in"],["display_name","Display name"],["owner_of","Businesses they run"],["open_check_ins","Check-ins waiting to be confirmed"],["device","Device"],["browser","Browser details"],["language","Language"],["time_zone","Time zone"],["local_time","Their time"],["online","Online"],["connection","Connection"],["installed","Installed as an app"],["location_permission","Location permission"],["notifications","Notifications permission"],["push_on","Phone notifications on"],["offline_helper","Offline helper running"],["loaded","Loaded"],["screen","Screen state"],["recent_screens","Recent screens"],["recent_errors","Recent errors"]];
+function rpCtxHtml(c){
+  const val = v => v==null || v==="" ? "–" : v===true ? "Yes" : v===false ? "No" : Array.isArray(v) ? (v.length ? `<ul style="margin:2px 0 0 18px;padding:0">${v.map(x=>`<li>${esc(String(x))}</li>`).join("")}</ul>` : "None") : typeof v==="object" ? esc(Object.entries(v).filter(([,x])=>x!=null).map(([k,x])=>k + ": " + x).join(", ")) : esc(String(v));
+  return `<dl class="rp-ctx">${RP_CTX_LABELS.filter(([k])=>k in c).map(([k,l])=>`<dt>${l}</dt><dd>${val(c[k])}</dd>`).join("")}</dl>`;
+}
+const rpBtn = () => `<button class="hbtn rpbtn" data-rp="site" aria-label="Report a problem" title="Report a problem"><span aria-hidden="true">⚑</span></button>`;
 s.rp = null; // {kind, id, name, reason, details, err, busy}
 const reportHtml = (kind, id, name) => `<p class="muted" style="font-size:13px;margin-top:${kind==="show" ? "16px" : "4px"}">Something wrong with this ${RP_WHAT[kind]}? <button class="lnk" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}" style="font-size:13px;min-height:44px">Report a problem</button></p>`;
 function rpHtml(){
@@ -4184,13 +4212,15 @@ function rpHtml(){
     ${r.done ? `<p role="status">${r.kind==="site" ? "Thanks. Your report has been sent to the Cyprus Nights team." : "Thanks. Your report has been sent to the Cyprus Nights team, who will check it and fix the listing if it’s wrong."}</p><button class="cta" data-rp="close" style="width:100%">Close</button>` : `
     <fieldset style="border:0;padding:0;margin:0"><legend class="fl">What’s wrong?</legend>${RP_KINDS[r.kind].map(x=>`<label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="radio" name="rp-reason" data-rpr value="${x}" ${r.reason===x ? "checked" : ""} style="width:22px;height:22px">${RP_REASONS[x]}</label>`).join("")}</fieldset>
     <label class="fl" for="rp-d">${r.kind==="site" ? "What happened? What did you expect?" : "Tell us more" + (r.reason==="other" ? "" : " (optional)")}</label><textarea id="rp-d" data-rpd rows="${r.kind==="site" ? 5 : 3}" maxlength="${r.kind==="site" ? 1000 : 500}" placeholder="${r.kind==="site" ? "For example: I tapped Going on a show and nothing happened" : r.kind==="show" ? "For example: the bar says it was moved to Friday" : "For example: they now close at 2am on Saturdays"}">${esc(r.details)}</textarea>
-    <p class="muted">${r.kind==="site" ? `Only the Cyprus Nights team sees reports. We also get the page you were on and your type of phone and browser (${esc(r.device)}), to help us find the problem.${s.acct ? " Your name is included so we can ask you about it." : " You’re not signed in, so we can’t reply to you."}` : `Only the Cyprus Nights team sees reports, with your name so we can ask you about it. The ${RP_WHAT[r.kind]} doesn’t see who reported it.`}</p>
+    <p class="muted">${r.kind==="site" ? `Only the Cyprus Nights team sees reports. To help us find the problem, we also send the page you were on, the last few screens you opened, any errors the app hit, and your type of phone and browser, never your location.${s.acct ? " Your display name is included so we can ask you about it." : " You’re not signed in, so we can’t reply to you."}` : `Only the Cyprus Nights team sees reports, with your name so we can ask you about it. The ${RP_WHAT[r.kind]} doesn’t see who reported it.`}</p>
+    ${r.kind==="site" && r.ctx ? `<details class="rp-what"><summary>See exactly what we’ll send</summary>${rpCtxHtml(r.ctx)}</details>` : ""}
     ${r.err ? `<p role="alert" style="color:var(--accent)">${r.err}</p>` : ""}<div class="chips"><button class="cta" data-rp="send" ${r.busy ? "disabled" : ""}>${r.busy ? "Sending…" : "Send report"}</button><button data-rp="close">Cancel</button></div>`}</div></div>`;
 }
 const RPERR = {need_details:"Please tell us a bit more about what’s wrong.", sign_in_required:"Please sign in to report a listing.", too_many:"You’ve sent a lot of reports today. Please try again tomorrow.", unknown_profile:"This listing isn’t available any more.", bad_reason:"Please choose what’s wrong."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-rp]"); if(!b) return; const v = b.dataset.rp;
-  if(v==="site"){ s.rp = {kind:"site", id:pageLabel(), name:pageLabel(), device:deviceLabel(), reason:"", details:"", err:"", busy:false, done:false}; render(true); const h = document.getElementById("rp-h"); if(h) h.focus(); return; }
+  if(v==="site"){ const pg = pageLabel(); s.rp = {kind:"site", id:pg, name:pg, device:deviceLabel(), reason:"", details:"", err:"", busy:false, done:false, ctx:null}; render(true); const h = document.getElementById("rp-h"); if(h) h.focus();
+    const c = await rpContext(); if(s.rp && s.rp.kind==="site" && !s.rp.ctx){ s.rp.ctx = c; render(true); } return; }
   if(v==="open"){ if(!s.acct){ goLogin(); return; } s.rp = {kind:b.dataset.kind, id:b.dataset.id, name:b.dataset.name, reason:"", details:"", err:"", busy:false, done:false}; render(true); const h = document.getElementById("rp-h"); if(h) h.focus(); return; }
   if(!s.rp) return;
   if(v==="close"){ s.rp = null; render(true); return; }
@@ -4198,11 +4228,12 @@ app.addEventListener("click", async e=>{
     const r = s.rp; if(!r.reason){ r.err = RPERR.bad_reason; render(true); return; }
     if((r.reason==="other" || r.kind==="site") && !r.details.trim()){ r.err = RPERR.need_details; render(true); return; }
     r.busy = true; r.err = ""; render(true);
-    const {error} = await sb.rpc("submit_report", {p_kind:r.kind, p_target:r.id, p_reason:r.reason, p_details:r.details.trim(), p_device:r.device || ""});
+    const {error} = await sb.rpc("submit_report", {p_kind:r.kind, p_target:r.id, p_reason:r.reason, p_details:r.details.trim(), p_device:r.device || "", p_context:r.kind==="site" ? (r.ctx || await rpContext()) : null});
     r.busy = false; if(error){ const k = Object.keys(RPERR).find(x=>(error.message || "").includes(x)); r.err = k ? RPERR[k] : "Your report couldn’t be sent. Please check your connection and try again."; } else r.done = true;
     render(true);
   }
 });
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-rp-member]"); if(!b) return; s.adm.sub = "members"; admOpenMember(b.dataset.rpMember); scrollTo(0,0); });
 app.addEventListener("change", e=>{ const t = e.target; if(s.rp && t.dataset && "rpr" in t.dataset){ s.rp.reason = t.value; s.rp.err = ""; render(true); const c = document.querySelector('[data-rpr][value="' + t.value + '"]'); if(c) c.focus(); } });
 app.addEventListener("input", e=>{ const t = e.target; if(s.rp && t.dataset && "rpd" in t.dataset) s.rp.details = t.value; });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.rp){ s.rp = null; render(true); } });
@@ -4223,7 +4254,7 @@ function welcomeHtml(){
       <ul class="wel-l"><li><span aria-hidden="true">🗺️</span> <b>Map</b>: see which bars are open and how they’re rated.</li><li><span aria-hidden="true">🎸</span> <b>Shows</b>: what’s on tonight, or any night you pick.</li>
       <li><span aria-hidden="true">🍻</span> <b>Bars and Acts</b>: ratings only from people who were really there.</li><li><span aria-hidden="true">🏠</span> <b>Get home</b>: taxis open right now, whenever you need one.</li></ul>`
     : w.step===1 ? `<h3 id="wel-h" tabindex="-1">How check-ins work</h3>
-      <ol class="wel-l"><li>At a bar, tap <b>Check in</b>.</li><li>30 minutes later, tap <b>Still here?</b> That makes it a verified visit.</li><li>Verified visits earn points, stamps and achievements, and let you review the bar within 7 days.</li></ol>
+      <ol class="wel-l"><li>At a bar, tap <b>Check in</b>.</li><li>30 minutes later, tap <b>Confirm</b> That makes it a verified visit.</li><li>Verified visits earn points, stamps and achievements, and let you review the bar within 7 days.</li></ol>
       <p class="muted">Your location is only used to check you’re at the bar. It’s never stored. Because only verified visitors can review, ratings stay honest.</p>`
     : `<h3 id="wel-h" tabindex="-1">Where do you go out?</h3><p>Pick the districts you like. We’ll show you there first${s.acct ? " and save it to your preferences" : ""}. You can change this any time.</p>
       <div class="chips" role="group" aria-label="Districts you like">${DISTS.map(d=>`<button data-weld="${d}" aria-pressed="${w.dists.includes(d)}" class="${w.dists.includes(d) ? "on" : ""}">${w.dists.includes(d) ? "✓ " : ""}${d}</button>`).join("")}</div>
@@ -4282,7 +4313,7 @@ function adminOverviewHtml(){
   const p = o.points, top = o.top || [];
   return `<div class="card"><h3>Waiting for you</h3>${waiting.length ? `<ul class="ov-wait">${waiting.map(([k, l, n])=>`<li><button data-adm-tab="${k}">${l}: <b>${n}</b></button></li>`).join("")}</ul>` : `<p>Nothing is waiting for you. 🎉</p>`}</div>
     <div class="card"><h3>The last 7 days</h3><p class="muted">Compared with the 7 days before. Test profiles are left out.</p>
-      <div class="ov-grid">${tile("New accounts", w.signups)}${tile("Active people", w.active, "made a verified visit or earned points")}${tile("Check-ins", w.checkins)}${tile("Verified visits", w.visits, "checked in, then “Still here?”")}
+      <div class="ov-grid">${tile("New accounts", w.signups)}${tile("Active people", w.active, "made a verified visit or earned points")}${tile("Check-ins", w.checkins)}${tile("Verified visits", w.visits, "checked in, then “Confirm”")}
       ${tile("Reviews", w.reviews)}${tile("Follows", w.follows)}${tile("“Going” taps", w.going)}${tile("Profile views", w.views)}</div>
       <p class="muted" style="margin-top:8px">${num(o.accounts)} accounts in total · ${num(o.push)} with phone notifications on.</p></div>
     <div class="card"><h3>Busiest bars this week</h3>${top.length ? `<div style="overflow-x:auto"><table class="ov-tb"><caption class="sr-only">The 5 busiest bars in the last 7 days</caption>
@@ -4456,8 +4487,9 @@ function adminReportsHtml(){
   return `<p class="muted">Oldest first. “Fixed” means you corrected the problem; “Dismiss” means nothing was wrong or there’s nothing to do. The reporter isn’t notified either way.</p>` + a.reports.map(r=>{ const t = rpTarget(r.kind, r.target_id), busy = a.busy===r.id;
     return `<div class="card"><p class="tag">${r.kind==="site" ? "App or page" : RP_WHAT[r.kind] ? RP_WHAT[r.kind][0].toUpperCase() + RP_WHAT[r.kind].slice(1) : esc(r.kind)}</p><h3>${r.kind==="site" ? esc(r.target_id) : t ? t.name : esc(r.target_id) + " (no longer listed)"}</h3>
       <p><b>${RP_REASONS[r.reason] || esc(r.reason)}</b></p>${r.details ? `<p>${esc(r.details).replace(/\n/g,"<br>")}</p>` : ""}
-      <p class="muted">From ${esc(r.reporter || "a user")} on ${new Date(r.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}${r.same_target>1 ? ` · ${r.same_target} open reports about this ${r.kind==="site" ? "page" : "listing"}` : ""}${r.device ? `<br>Device: ${esc(r.device)}` : ""}</p>
-      <div class="chips">${t ? `<button ${t.attr}>Open it</button>` : ""}<button class="cta" data-rpa="fixed" data-id="${r.id}" ${busy ? "disabled" : ""}>Fixed</button><button data-rpa="dismissed" data-id="${r.id}" ${busy ? "disabled" : ""}>Dismiss</button></div></div>`; }).join("");
+      <p class="muted">From ${esc(r.reporter || "a user")} on ${new Date(r.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}${r.same_target>1 ? ` · ${r.same_target} open reports about this ${r.kind==="site" ? "page" : "listing"}` : ""}${r.device ? `<br>Device: ${esc(r.device)}` : ""}${r.reporter_username ? `<br>Display name: ${esc(r.reporter_username)}` : ""}</p>
+      ${r.context ? `<details class="rp-what"><summary>Details sent with the report</summary>${rpCtxHtml(r.context)}</details>` : ""}
+      <div class="chips">${t ? `<button ${t.attr}>Open it</button>` : ""}${r.reporter_id ? `<button data-rp-member="${r.reporter_id}">Look up the member</button>` : ""}<button class="cta" data-rpa="fixed" data-id="${r.id}" ${busy ? "disabled" : ""}>Fixed</button><button data-rpa="dismissed" data-id="${r.id}" ${busy ? "disabled" : ""}>Dismiss</button></div></div>`; }).join("");
 }
 async function loadAdminReports(){
   s.adm.rstate = "loading";
@@ -4739,7 +4771,7 @@ function dashView(kind, id){
     <div class="chips" style="margin:8px 0 4px"><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
     ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) : ""}${tools}`;
 }
-const lbBtn = () => `<button class="hbtn" data-lb="open" aria-label="Leaderboards"><span aria-hidden="true">🏅</span><span class="bizlbl"> Leaderboards</span></button>`;
+const lbBtn = () => `<button class="hbtn lbbtn" data-lb="open" aria-label="Leaderboards"><span aria-hidden="true">🏅</span><span class="bizlbl"> Leaderboards</span></button>`;
 const bizBtn = () => myBiz().length ? `<button data-biz="go" aria-label="My business: your dashboard" style="white-space:nowrap;padding:0 12px"><span aria-hidden="true">💼</span><span class="bizlbl"> Business</span></button>` : "";
 const bizMatch = (kind, id) => kind==="venue" ? e=>e.bar===id : e=>actsOf(e).includes(id);
 const bizWeek = (kind, id) => events.filter(e=>e.date>=TODAY && e.date<=addDays(TODAY, 6) && bizMatch(kind, id)(e)).sort((x,y)=>x.date<y.date ? -1 : x.date>y.date ? 1 : 0);
@@ -5149,7 +5181,7 @@ function bomView(){
   const can = bomVoteable().filter(k=>bars[k].dist===dist).sort((a,b)=>bars[a].name.localeCompare(bars[b].name));
   const voteRows = !s.acct ? `<p class="muted">Sign in, then check in at bars you go to. You can vote for any bar where you’ve had a verified visit this month.</p><button data-acct="open">Sign in</button>`
     : !s.pp ? `<p class="muted">Loading…</p>`
-    : !can.length ? `<p class="muted">You can vote for ${esc(dist)} bars where you’ve had a verified visit (check in, then “Still here?”) this month. You haven’t had one in ${esc(dist)} yet this month.</p>`
+    : !can.length ? `<p class="muted">You can vote for ${esc(dist)} bars where you’ve had a verified visit (check in, then “Confirm”) this month. You haven’t had one in ${esc(dist)} yet this month.</p>`
     : `<p>You have <b>${left} of 3</b> free ${esc(dist)} votes left this month. You’re level ${levelOf(+s.pp.earned || 0).level}, so each of your votes counts <b>×${fmtV(bomW())}</b>.</p>
        <ul class="shop">${can.map(k=>`<li class="shop-row"><span class="shop-tx"><b>${esc(bars[k].name)}</b><span class="ach-m">${esc(bars[k].area || "")}${mine[k] ? ` · your votes count as ${fmtV(mine[k])}` : ""}</span></span><span class="shop-act">${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote</button>` : ""}</span></li>`).join("")}</ul>
        ${left > 0 ? "" : `<p class="muted">You’ve used your 3 ${esc(dist)} votes this month. You get 3 new ones on the 1st.</p>`}`;
@@ -5209,7 +5241,7 @@ const BIZ_ACH = {
 };
 const BIZ_REPEAT = new Set();
 const BIZ_ACH_BY = {}; for(const kind in BIZ_ACH) for(const [per, , list] of BIZ_ACH[kind]) for(const [code, icon, name, desc, tier] of list){ BIZ_ACH_BY[code] = {code, icon, name, desc, tier, per}; if(per==="month") BIZ_REPEAT.add(code); }
-const BIZ_WAYS = {venue:[["Someone checks in","1"],["They tap “Still here?” (a verified visit)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]],
+const BIZ_WAYS = {venue:[["Someone checks in","1"],["They confirm they stayed (a verified visit)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]],
   act:[["Someone says they’re going to your show","1"],["Someone has a verified visit at the bar on your show night","2"],["Someone reviews you","5"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]]};
 const bizLevelOf = (pts, kind) => levelCalc(pts, BIZ_NAMES, LV_BASE[kind] || LV_BASE.venue);
 s.bizp = {};

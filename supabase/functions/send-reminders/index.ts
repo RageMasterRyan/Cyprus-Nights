@@ -1,4 +1,4 @@
-// send-reminders: sends push notifications: "Still here?" reminders that are due, and a copy of every
+// send-reminders: sends push notifications: "Confirm you stayed" reminders that are due, and a copy of every
 // in-app notification (queued in push_queue by a trigger on notifications).
 // Called straight away when a notification is queued, and once a minute by the database timer (pg_cron) when anything is waiting,
 // with a shared secret from the database vault. Anyone else calling it gets nothing sent.
@@ -50,13 +50,13 @@ Deno.serve(async (req) => {
     }
   };
 
-  // 1. "Still here?" reminders that are due
+  // 1. "Confirm you stayed" reminders that are due
   const { data: due, error } = await sb.rpc("_take_due_reminders");
   if (error) console.error("reminders failed", error.message);
   for (const r of due || []) {
     await sendTo(r.user_id, {
-      title: `Still at ${r.venue_name}?`,
-      body: "It’s been 30 minutes since you checked in. Tap to confirm you’re still here and verify your visit.",
+      title: `Confirm you stayed at ${r.venue_name}`,
+      body: "It’s been 30 minutes since you checked in. Tap here, then tap Confirm to verify your visit.",
       url: `./?bar=${encodeURIComponent(r.venue_id)}`,
       tag: `visit-${r.visit_id}`,
     });
