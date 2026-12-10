@@ -195,6 +195,8 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Logos live in the app itself: public/logos/<venue id>.webp, stored in venues.pic_url as "logos/<id>.webp". picOk() accepts that exact form as well as storage URLs.
 - An owner's own upload replaces pic_url with a storage URL. The database keeps an unchanged value on save, but refuses to set any logos/ path, so nobody can switch back to (or borrow) an imported logo.
 - Toga Toga (v748) was removed: it is a strip club, not a bar. Don't add it back.
+- Bull N' Gold (v1144, permanently closed) and L'Chateau (lchateau-tala, wedding venue) were removed in 070. Don't add them back.
+- Opening hours for many bars were filled in from their websites and Google business listings (10 Dec 2026). Ethers holds winter hours; switch to summer (10:30am–1am) in May.
 - Sites that blocked automated reading were left alone (no disguised user agents or fetch services).
 
 ## Personal suggestions from "Your kind of night" (9 Dec 2026)
