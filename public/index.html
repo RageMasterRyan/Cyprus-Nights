@@ -3244,7 +3244,18 @@ const ACH_GROUPS = [
     ["voice","🎤","Voice of the Night","Write 25 reviews.","gold"]]]
 ];
 const ACH = {}; for(const [, list] of ACH_GROUPS) for(const [code, icon, name, desc, tier] of list) ACH[code] = {code, icon, name, desc, tier};
-const ACH_LEVELS = [[0,"New in town"],[25,"Night Rookie"],[75,"Out and About"],[150,"Regular Face"],[300,"Scene Star"],[550,"Night Legend"],[900,"Cyprus Icon"]];
+// Levels have no cap. Level 1 to 2 takes 10 points, 2 to 3 takes 20, then 40, 80 and so on (each level doubles).
+// Past the last named level, the top name gains degrees: "1st degree Cyprus Icon", "2nd degree Cyprus Icon"...
+const ACH_NAMES = ["New in town","Night Rookie","Out and About","Regular Face","Scene Star","Night Legend","Cyprus Icon"];
+const lvStart = L => 10 * (2 ** (L - 1) - 1); // points needed to reach level L
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th","st","nd","rd"][n % 10] || "th");
+const lvName = (L, names) => L <= names.length ? names[L - 1] : `${ordinal(L - names.length)} degree ${names[names.length - 1]}`;
+function levelCalc(pts, names){
+  pts = Math.max(0, +pts || 0);
+  let L = Math.floor(Math.log2(pts / 10 + 1)) + 1;
+  while(lvStart(L + 1) <= pts) L++; while(L > 1 && lvStart(L) > pts) L--; // guard against rounding
+  return {level:L, title:lvName(L, names), from:lvStart(L), next:[lvStart(L + 1), lvName(L + 1, names)]};
+}
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Change your display name", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["A vote for Bar of the Month", "3 points"]];
 const PT_WAYS = [["Verified visit (check in, then “Still here?”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
@@ -3265,7 +3276,7 @@ async function loadPassport(celebrate){
   localStorage.setItem(key, JSON.stringify([...seen]));
   if(celebrate !== false && fresh.length) s.achNew = fresh;
 }
-function levelOf(pts){ let i = 0; while(i+1 < ACH_LEVELS.length && pts >= ACH_LEVELS[i+1][0]) i++; return {level:i+1, title:ACH_LEVELS[i][1]}; }
+const levelOf = pts => levelCalc(pts, ACH_NAMES);
 // Badges people chose to show next to their name on reviews (only reviews posted with a name)
 const REV_BADGE = {};
 async function loadReviewBadges(){
@@ -3284,9 +3295,7 @@ const revBadge = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="Anonymous 
   return (a ? ` <span class="tag rbadge" title="${a.name}: ${a.desc}${repTitle(b.code, b.reps)}">${a.icon} ${a.name}${repTxt(b.code, b.reps, true)} · Level ${l.level}</span>` : ` <span class="tag rbadge">Level ${l.level}</span>`) + extraBadges(b.extra, b.reps); };
 function achScore(){
   const pts = (s.pp && +s.pp.earned) || 0; // levels follow points earned, so spending points later never lowers a level
-  let i = levelOf(pts).level - 1;
-  const next = ACH_LEVELS[i+1];
-  return {pts, level:i+1, title:ACH_LEVELS[i][1], next, from:ACH_LEVELS[i][0]};
+  return Object.assign({pts}, levelOf(pts));
 }
 function achTile(a, big){
   const un = s.pp && s.pp.unlocked && s.pp.unlocked[a.code], pr = (s.pp && s.pp.progress && s.pp.progress[a.code]) || [0, 1];
@@ -3307,7 +3316,7 @@ function passportCard(){
   return `<div class="card"><h3>🏆 Night Out Passport</h3>
     <div class="ach-lvl"><span class="ach-lvn" aria-hidden="true">${sc.level}</span><div style="flex:1"><b>Level ${sc.level}: ${sc.title}</b>
       <span class="ach-bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lvlPct}"><span style="width:${lvlPct}%"></span></span>
-      <span class="ach-m">${sc.pts} points earned${sc.next ? ` · ${sc.next[0] - sc.pts} more to reach ${sc.next[1]}` : " · top level reached"}</span></div>
+      <span class="ach-m">${sc.pts} points earned · ${(sc.next[0] - sc.pts).toLocaleString("en-GB")} more to reach Level ${sc.level + 1}: ${sc.next[1]}</span></div>
       <div class="ach-pts"><b>${+s.pp.points || 0}</b><span>points</span></div></div>
     <div class="chips"><button data-lb="open">🏅 See the leaderboard</button></div>
     ${streakLine()}
@@ -4369,7 +4378,7 @@ app.addEventListener("click", async e=>{
 
 // ---------- Points, levels and achievements for bars and acts (migration 042) ----------
 // Customers earn these for the business: check-ins, verified visits, reviews, people going to shows, verified visits on a show night, followers.
-const BIZ_LEVELS = [[0,"Newcomer"],[50,"On the Map"],[150,"Local Favourite"],[400,"Hotspot"],[1000,"Institution"],[2500,"Legend of the Night"]];
+const BIZ_NAMES = ["Newcomer","On the Map","Local Favourite","Hotspot","Institution","Legend of the Night"];
 const BIZ_ACH = {
   venue: [["Busy nights", [["v_busy10","🔥","Busy Night","10 check-ins in one night","bronze"],["v_busy25","🎉","Packed House","25 check-ins in one night","silver"],["v_busy50","🚀","Rammed","50 check-ins in one night","gold"]]],
           ["Check-ins", [["v_ci100","💯","Hundred Club","100 check-ins","bronze"],["v_ci250","⭐","Crowd Favourite","250 check-ins","silver"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins","gold"],["v_ci2500","👑","Cyprus Classic","2,500 check-ins","legend"]]],
@@ -4384,7 +4393,7 @@ const BIZ_ACH = {
 const BIZ_ACH_BY = {}; for(const kind in BIZ_ACH) for(const [, list] of BIZ_ACH[kind]) for(const [code, icon, name, desc, tier] of list) BIZ_ACH_BY[code] = {code, icon, name, desc, tier};
 const BIZ_WAYS = {venue:[["Someone checks in","1"],["They tap “Still here?” (a verified visit)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]],
   act:[["Someone says they’re going to your show","1"],["Someone has a verified visit at the bar on your show night","2"],["Someone reviews you","5"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]]};
-function bizLevelOf(pts){ let i = 0; while(i+1 < BIZ_LEVELS.length && pts >= BIZ_LEVELS[i+1][0]) i++; return {level:i+1, title:BIZ_LEVELS[i][1], from:BIZ_LEVELS[i][0], next:BIZ_LEVELS[i+1]}; }
+const bizLevelOf = pts => levelCalc(pts, BIZ_NAMES);
 s.bizp = {};
 async function loadBizProfile(kind, id){
   const key = kind + ":" + id; if(!sb) return;
@@ -4508,7 +4517,7 @@ function bizAchCard(kind, id){
   return foldCard("dash:bizach:" + kind, `🏅 Level ${lv.level}: ${lv.title}`, true, `
     <div class="ach-lvl"><span class="ach-lvn" aria-hidden="true">${lv.level}</span><div style="flex:1"><b>${pts.toLocaleString("en-GB")} points</b>${d.week ? ` <span class="muted">(+${d.week} in the last 7 days)</span>` : ""}
       <span class="ach-bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>
-      <span class="ach-m">${lv.next ? `${lv.next[0] - pts} more to reach Level ${lv.level + 1}: ${lv.next[1]}` : "Top level reached"}</span></div></div>
+      <span class="ach-m">${(lv.next[0] - pts).toLocaleString("en-GB")} more to reach Level ${lv.level + 1}: ${lv.next[1]}</span></div></div>
     <p class="muted">Your level and awards show on your public page. They grow from what your customers do, never from your own visits, so they show people this is a place${kind==="act" ? " (and an act)" : ""} worth going to.</p>
     <details class="ach-st"><summary>How you earn points</summary><ul style="padding-left:18px;margin:8px 0">${BIZ_WAYS[kind].map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">Each person counts once per night for check-ins and once per show for going.</p></details>
     <p class="muted">${won} of ${total} achievements unlocked.</p>
