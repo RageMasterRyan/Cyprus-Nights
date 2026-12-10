@@ -285,3 +285,10 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 ## Shows vs events (057)
 - A show is an event with at least one act on it; anything else (quiz, pool night, party) is an event. Shows hosted/played achievements count shows only; bars' monthly "Full Calendar" counts 8 events of any kind, "Live Every Weekend" 8 shows, "A Show Every Night" 20 shows.
 - Lifetime goals raised: different Regulars 100/500/1,000; followers 25/100/500/1,000; Bar of the Month wins 3 (Repeat Winner) / 10 (Hall of Fame, unlocks the Hall of Fame banner) / 25 (Island Royalty).
+
+## Visitor achievements: Monthly and Lifetime (058)
+- Defined in `_achv_def()` with a period ('night', 'week', 'month', 'year' or 'life'); repeatable ones are counted per occasion by `_achv_occ`, lifetime totals by `_achv_life`. Points come from the tier (bronze 10, silver 25, gold 50, legendary 100). Passport shows "🔁 Monthly" then "🏛️ Lifetime".
+- Monthly: Triple Threat, Marathon Night, Sundowner, Night Owl (per night); visits 4/12/20, new bars 3/8, 4 weekends, shows 3/8, reviews 3/10 (per month); seasonal ones once a year; hidden Grand Tour (per weekend) and Many Hats (per month).
+- Lifetime: visits 1/25/100/500, different bars 10/25/50/100, bars in one district 10/25, all districts, one bar on 10/50 nights, weekend streak 4/12/26, shows 10/50/200, Superfan 5/20 nights, music styles 5/10, reviews 1/10/25/100, hidden Trailblazer and Mission Master.
+- A "show" for visitors is a verified visit on a night an act plays at that bar.
+- Acts also have fan achievements: monthly Repeat Crowd / Loyal Crowd (5 / 20 people at 2+ of their shows in a month) and lifetime superfans (10 / 50 / 250 people who saw them on 5+ nights).

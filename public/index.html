@@ -3240,46 +3240,72 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.ky){ s.ky = f
 /* ===== Night Out Passport: achievements (rules and progress live in the database, migration 036) ===== */
 // Tier sets the points and the tile's look (also written in words, never colour alone)
 const ACH_TIER = {bronze:{pts:10, word:"Bronze"}, silver:{pts:25, word:"Silver"}, gold:{pts:50, word:"Gold"}, legend:{pts:100, word:"Legendary"}};
+// Monthly ones (per night, month, weekend or year) can be earned again and again; Lifetime ones once (migration 058)
 const ACH_GROUPS = [
-  ["Getting out", [
-    ["first_round","🍻","First Round","Verify your first visit to a bar.","bronze"],
-    ["bar_hopper","🗺️","Bar Hopper","Visit 5 different bars.","bronze"],
-    ["connoisseur","🥃","Connoisseur","Visit 15 different bars.","silver"],
-    ["legend","👑","Legend of the Night","Visit 30 different bars.","legend"]]],
-  ["Big nights", [
+  ["month","Big nights", [
     ["triple","🎯","Triple Threat","Visit 3 bars in one night.","silver"],
-    ["marathon","🏃","Marathon Night","Visit 5 bars in one night.","gold"]]],
-  ["Seasonal", [
+    ["marathon","🏃","Marathon Night","Visit 5 bars in one night.","gold"],
+    ["sundowner","🌅","Sundowner","Check in before 6pm.","bronze"],
+    ["night_owl","🦉","Night Owl","Check in between 1am and 5am.","bronze"]]],
+  ["month","Your month", [
+    ["m_visits4","🍻","Out and About","4 verified visits in one month.","bronze"],
+    ["m_visits12","🎉","Big Month","12 verified visits in one month.","silver"],
+    ["m_visits20","🪩","Party Month","20 verified visits in one month.","gold"],
+    ["m_new3","🧭","Explorer","Try 3 bars you’ve never been to in one month.","bronze"],
+    ["m_new8","🗺️","Trailfinder","Try 8 new bars in one month.","silver"],
+    ["m_weekends","📅","Every Weekend","Go out on 4 different weekends (Friday to Sunday) in one month.","silver"],
+    ["m_shows3","🎤","Gig-goer","Catch 3 shows in one month (a verified visit at the bar on a night an act plays).","bronze"],
+    ["m_shows8","🎸","Music Lover","Catch 8 shows in one month.","silver"],
+    ["m_rev3","✍️","Critic of the Month","Write 3 reviews in one month.","bronze"],
+    ["m_rev10","📝","Prolific Critic","Write 10 reviews in one month.","silver"]]],
+  ["month","Seasonal (once a year)", [
     ["xmas","🎄","Christmas Crawl","Visit 3 different bars between 20 and 26 December.","silver"],
     ["countdown","🎆","Countdown","Go out on New Year’s Eve.","gold"],
     ["valentine","💘","Valentine’s Night","Go out on Valentine’s Day (14 February).","bronze"],
     ["halloween","🎃","Halloween Haunt","Go out on Halloween (31 October).","bronze"],
-    ["summer","☀️","Summer Season","Visit 10 different bars between June and August in one summer.","gold"]]],
-  ["Every weekend", [
+    ["summer","☀️","Summer Season","Visit 10 different bars between June and August.","gold"]]],
+  ["month","Hidden", [
+    ["grand_tour","🚗","Grand Tour","Visit bars in all 5 districts in one Friday-to-Sunday weekend.","legend", true],
+    ["many_hats","🎩","Many Hats","Be a Regular at 3 different bars in the same month.","gold", true]]],
+  ["life","Getting out", [
+    ["first_round","🍻","First Round","Verify your first visit to a bar.","bronze"],
+    ["l_visits25","🙂","Familiar Face","25 verified visits.","silver"],
+    ["l_visits100","🌃","Night Life","100 verified visits.","gold"],
+    ["l_visits500","🌟","Living the Dream","500 verified visits.","legend"]]],
+  ["life","Different bars", [
+    ["bar_hopper","🗺️","Bar Hopper","Visit 10 different bars.","bronze"],
+    ["connoisseur","🥃","Connoisseur","Visit 25 different bars.","silver"],
+    ["legend","👑","Legend of the Night","Visit 50 different bars.","gold"],
+    ["l_bars100","🌍","Been Everywhere","Visit 100 different bars.","legend"]]],
+  ["life","Explorer", [
+    ["local","🏠","Local Hero","Visit 10 different bars in one district.","silver"],
+    ["l_local25","🏰","District Royalty","Visit 25 different bars in one district.","gold"],
+    ["island","🏝️","Island Hopper","Visit a bar in every district.","legend"],
+    ["regular","🍺","The Regular","Visit the same bar on 10 different nights.","silver"],
+    ["l_regular50","🛋️","Part of the Furniture","Visit the same bar on 50 different nights.","gold"]]],
+  ["life","Weekend streak", [
     ["weekend_4","📅","Weekend Warrior","Go out at least once a weekend, 4 weekends in a row.","silver"],
-    ["weekend_8","🔥","Never Miss a Weekend","Keep it going for 8 weekends in a row.","gold"],
-    ["weekend_12","🎟️","Season Ticket","Keep it going for 12 weekends in a row.","legend"]]],
-  ["Explorer", [
-    ["local","🏠","Local Hero","Visit 5 different bars in one district.","silver"],
-    ["regular","🍺","The Regular","Visit the same bar on 5 different nights.","silver"],
-    ["island","🏝️","Island Hopper","Visit a bar in every district.","legend"]]],
-  ["Time of night", [
-    ["sundowner","🌅","Sundowner","Check in before 6pm.","bronze"],
-    ["night_owl","🦉","Night Owl","Check in between 1am and 5am.","bronze"]]],
-  ["Shows", [
-    ["genre_explorer","🎶","Genre Explorer","See acts in 5 different music styles (a verified visit at the bar on a night they play).","silver"],
-    ["superfan","🎸","Superfan","See the same act play on 5 different nights.","gold"]]],
-  ["Reviews", [
+    ["weekend_12","🎟️","Season Ticket","Keep it going for 12 weekends in a row.","gold"],
+    ["weekend_26","🔥","Half a Year of Weekends","Keep it going for 26 weekends in a row.","legend"]]],
+  ["life","Shows", [
+    ["l_shows10","🎶","Live Music Fan","Catch 10 shows (a verified visit at the bar on a night an act plays).","bronze"],
+    ["l_shows50","🎤","Front Row","Catch 50 shows.","silver"],
+    ["l_shows200","🏟️","Gig Legend","Catch 200 shows.","gold"],
+    ["superfan","🎸","Superfan","See the same act play on 5 different nights.","gold"],
+    ["l_superfan20","💜","Ultimate Fan","See the same act play on 20 different nights.","legend"],
+    ["genre_explorer","🎼","Genre Explorer","See acts in 5 different music styles.","silver"],
+    ["l_genres10","🎧","Eclectic Ears","See acts in 10 different music styles.","gold"]]],
+  ["life","Reviews", [
     ["first_verdict","✍️","First Verdict","Write your first review.","bronze"],
     ["critic","⭐","Trusted Critic","Write 10 reviews.","silver"],
-    ["voice","🎤","Voice of the Night","Write 25 reviews.","gold"]]],
-  ["Hidden", [
+    ["voice","🎤","Voice of the Night","Write 25 reviews.","gold"],
+    ["l_rev100","🏛️","Island Critic","Write 100 reviews.","legend"]]],
+  ["life","Hidden", [
     ["trailblazer","🧭","Trailblazer","Be the very first person to verify a visit at a bar.","silver", true],
-    ["grand_tour","🚗","Grand Tour","Visit bars in all 5 districts in one Friday-to-Sunday weekend.","legend", true],
-    ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true],
-    ["many_hats","🎩","Many Hats","Be a Regular at 3 different bars in the same month.","gold", true]]]
+    ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true]]]
 ];
-const ACH = {}; for(const [, list] of ACH_GROUPS) for(const [code, icon, name, desc, tier, hidden] of list) ACH[code] = {code, icon, name, desc, tier, hidden:!!hidden};
+const ACH_REPEAT = new Set();
+const ACH = {}; for(const [per, , list] of ACH_GROUPS) for(const [code, icon, name, desc, tier, hidden] of list){ ACH[code] = {code, icon, name, desc, tier, hidden:!!hidden, per}; if(per==="month") ACH_REPEAT.add(code); }
 // Levels have no cap. Each level needs 20% more points than the one before: visitors start at 10 points for level 1 to 2,
 // bars and acts at 50 (they earn from every customer). Around the 33rd degree, one more level for a bar takes about a year of 50 check-ins every night.
 // Past the last named level, the top name gains degrees: "1st degree Cyprus Icon", "2nd degree Cyprus Icon"...
@@ -3356,7 +3382,7 @@ function achTile(a, big){
   return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}${big ? " big" : ""}">
     <span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>
     <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span>
-    <span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}</span>${un && s.pp && s.pp.repeats && s.pp.repeats[a.code] ? `<span class="ach-m"><b>${timesTxt(a.code, s.pp.repeats[a.code][0])}</b> · ${repWhen(a.code, s.pp.repeats[a.code][1])}</span>` : ""}
+    <span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}${ACH_REPEAT.has(a.code) ? " · 🔁 again and again" : ""}</span>${un && s.pp && s.pp.repeats && s.pp.repeats[a.code] ? `<span class="ach-m"><b>${timesTxt(a.code, s.pp.repeats[a.code][0])}</b> · ${repWhen(a.code, s.pp.repeats[a.code][1])}</span>` : ""}
     ${un && !big ? `<button class="lnk ach-sh" data-achshare="${a.code}" aria-label="Share ${a.name}">Share</button>` : ""}${un || big ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${pr[0]}"><span style="width:${pct}%"></span></span><span class="ach-m">${pr[0]} of ${pr[1]}</span>`}</span></li>`;
 }
 // Weekly mission (046_missions.sql): one bar a week, +15 for a verified visit there and +15 for reviewing it.
@@ -3526,7 +3552,8 @@ function passportCard(){
     <details class="ach-st"><summary>How to earn and use points</summary><ul style="padding-left:18px;margin:8px 0">${PT_WAYS.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p><b>Using points</b></p><ul style="padding-left:18px;margin:8px 0">${PT_USES.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">More ways to use points are coming. Spending points never lowers your level or your leaderboard place.</p></details>
     ${(s.pp.history || []).length ? `<details class="ach-st"><summary>Points history</summary><ul style="padding-left:18px;margin:8px 0">${s.pp.history.map(h=>`<li>${esc(ptLabel(h))}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${new Date(h.t).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}</span></li>`).join("")}</ul></details>` : ""}
     <p class="muted">${un} of ${total} achievements unlocked · ${hidFound} of ${hidAll.length} hidden ones found · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified visit (check in, then “Still here?”) adds a stamp and earns points, and every review counts too.</p>
-    ${ACH_GROUPS.map(([g, list])=>`<h4 class="ach-g">${g}</h4><ul class="ach-grid">${list.map(x=>achTile(ACH[x[0]])).join("")}</ul>`).join("")}
+    ${[["month","🔁 Monthly","Earned again and again: every big night, every month, every season. The count shows how often."],["life","🏛️ Lifetime","Earned once, for your all-time totals."]].map(([per, h, sub])=>`<h3 class="ach-sec">${h}</h3><p class="muted">${sub}</p>`
+      + ACH_GROUPS.filter(g=>g[0]===per).map(([, g, list])=>`<h4 class="ach-g">${g}</h4><ul class="ach-grid">${list.map(x=>achTile(ACH[x[0]])).join("")}</ul>`).join("")).join("")}
     <details class="ach-st"><summary>Your stamps (${st.length})</summary>
       ${st.length ? `<ul style="padding-left:18px;margin:8px 0">${st.map(x=>`<li>${bars[x.v] ? `<button class="lnk" data-ach-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>` : "A bar no longer listed"} · ${new Date(x.n + "T12:00").toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short", year:"numeric"})}</li>`).join("")}</ul>
       <p class="muted">Only you can see your stamps. Deleting them keeps the achievements you’ve already unlocked.</p><button data-ach="clear">Delete my stamps</button>` : `<p class="muted">No stamps yet. Check in at a bar, then tap “Still here?” 30 minutes later.</p>`}
@@ -4885,9 +4912,11 @@ const BIZ_ACH = {
         ["month","Crowds at one show", [["a_show10","🎤","Full Room","10 people going to one show","bronze"],["a_show25","🎸","Packed Out","25 people going to one show","silver"],["a_show50","🌟","Headliner","50 people going to one show","gold"]]],
         ["month","Your month", [["am_going25","📅","Busy Month","25 people going to your shows in one month","bronze"],["a_month100","🗓️","Month of Gigs","100 people going in one month","silver"],["a_month250","🚌","On Tour","250 people going in one month","gold"],["am_att50","👏","Big Month","50 verified visits on your show nights in one month","silver"]]],
         ["month","Buzz this month", [["am_rev5","🗨️","Buzzing","5 reviews in one month","bronze"],["am_rev20","📣","Talk of the Town","20 reviews in one month","silver"],["am_fol10","✨","Rising Star","10 new followers in one month","bronze"],["am_fol50","📈","Trending","50 new followers in one month","silver"]]],
+        ["month","Fans this month", [["am_fans5","🔁","Repeat Crowd","5 people came to 2 or more of your shows in one month","bronze"],["am_fans20","🫶","Loyal Crowd","20 people came to 2 or more of your shows in one month","silver"]]],
         ["month","Gigs this month", [["am_gig4","🎶","Weekly Slot","4 shows in one month","bronze"],["am_gig12","🥁","Gigging Machine","12 shows in one month","silver"]]],
         ["life","Live crowds", [["a_att50","👏","Crowd Pleaser","100 verified visits on your show nights","bronze"],["a_att500","👑","Island Famous","500 verified visits on your show nights","gold"],["a_att2000","🌋","Living Legend","2,000 verified visits on your show nights","legend"]]],
         ["life","Reviews and fans", [["a_rev10","💬","Talked About","10 reviews","bronze"],["a_rev50","📣","Word of Mouth","50 reviews","silver"],["a_rev250","💖","Much Loved","250 reviews","gold"],["a_fol25","❤️","Fan Club","25 followers","bronze"],["a_fol100","💞","Big Following","100 followers","silver"],["a_fol500","🌍","Island Favourite","500 followers","gold"],["a_fol1000","💫","Island Icon","1,000 followers","legend"]]],
+        ["life","Superfans", [["al_super10","💜","Fan Base","10 people have seen you on 5 or more nights","silver"],["al_super50","🔥","Cult Following","50 superfans","gold"],["al_super250","🌋","Island Phenomenon","250 superfans","legend"]]],
         ["life","Shows played", [["al_gig10","🚐","On the Circuit","10 shows","bronze"],["al_gig50","🎙️","Seasoned Pro","50 shows","silver"],["al_gig200","🏝️","Island Veteran","200 shows","gold"]]]]
 };
 const BIZ_REPEAT = new Set();
@@ -4933,8 +4962,8 @@ const BAN_ACH = {venue:{flames:"v_busy10", party:"v_busy25", rammed:"v_busy50", 
 const repCode = (b, kind) => (BAN_ACH[kind || "venue"] || {})[b] || BAN_ACH.act[b];
 function repWhen(code, d){
   if(!d) return "";
-  if(/^(a_week|weekend_)/.test(code)) return "last: week of " + new Date(d + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
-  if(/^(a_month|v_bom|vm_|am_|v_reg)/.test(code)) return "last: " + new Date(d + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
+  if(/^(a_week|weekend_|grand_tour)/.test(code)) return "last: week of " + new Date(d + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+  if(/^(a_month|v_bom|vm_|am_|v_reg|m_|many_hats)/.test(code)) return "last: " + new Date(d + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
   const word = d===TODAY ? "tonight" : d===addDays(TODAY, -1) ? "yesterday" : d===addDays(TODAY, 1) ? "tomorrow" : new Date(d + "T12:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
   return (d > TODAY ? "next: " : "last time ") + word;
 }
@@ -4942,7 +4971,7 @@ const repTxt = (code, reps, short) => { const r = reps && code && reps[code]; if
 const bizBanner = (b, reps, mini, kind) => { if(!BIZ_BANNERS[b]) return ""; const c = repCode(b, kind), r = reps && reps[c];
   return `<div class="bban${mini ? " mini" : ""} bban-${b}"><span aria-hidden="true">${BIZ_BANNERS[b][0]}</span> ${BIZ_BANNERS[b][1]}${r ? `<span class="bban-rep">${timesTxt(c, r[0])} · ${repWhen(c, r[1])}</span>` : ""}</div>`; };
 // "Hit 12 times" for repeatable goals; milestones say how far past the goal it is ("Reached 7 times over")
-const MILESTONE = /^(v_rev|v_fol|a_rev|a_fol|a_att|v_bom3|bar_hopper|connoisseur|legend|critic|voice|local|island|regular)/;
+const MILESTONE = /^$/;
 const timesTxt = (code, n) => MILESTONE.test(code) ? `${n}× over` : `Hit ${n} time${n===1?"":"s"}`;
 s.bflair = {};
 async function loadBizFlair(){ if(!sb) return; const {data, error} = await sb.rpc("biz_flair_all"); if(!error && data){ s.bflair = data; render(true); } }
