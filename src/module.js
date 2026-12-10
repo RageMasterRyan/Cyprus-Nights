@@ -1446,40 +1446,45 @@ function acctFold(key, html, open){
 }
 // Preferred "kind of night" tags: one tap = prefer (yellow), two = need (red), three = off.
 // Saved with the account. Needs hide bars and shows that lack them (with a "Show them" switch); prefers only rank (For you, Plan my night).
-s.prefs = new Set(); s.needs = new Set(); s.pf = null; s.tfTouched = false;
+s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.pf = null; s.tfTouched = false;
 async function loadPrefs(){
-  if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); return; }
-  const {data} = await sb.from("profiles").select("prefs,needs").eq("id", s.acct.id).maybeSingle();
+  if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); return; }
+  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses").eq("id", s.acct.id).maybeSingle();
   s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
+  s.dislikes = new Set((data && data.dislikes) || []); s.refuses = new Set((data && data.refuses) || []);
 }
-const pfOf = t => s.pf ? s.pf.m[t] : s.needs.has(t) ? "n" : s.prefs.has(t) ? "p" : "";
+// Each tag is one of: p = prefer, n = need, d = dislike, r = refuse, or off. Tapping goes round in that order.
+const pfSaved = t => s.needs.has(t) ? "n" : s.prefs.has(t) ? "p" : s.dislikes.has(t) ? "d" : s.refuses.has(t) ? "r" : "";
+const pfOf = t => s.pf ? (s.pf.m[t] || "") : pfSaved(t);
+const PF_NEXT = {"":"p", p:"n", n:"d", d:"r", r:""};
+const PF_WORD = {"":"off", p:"prefer", n:"need", d:"dislike", r:"refuse"};
 function prefsCard(){
   const chip = (t, l) => { const v = pfOf(t);
-    return `<button data-pf="${t}" class="${v==="p" ? "on" : v==="n" ? "need" : ""}" aria-label="${l}: ${v==="p" ? "prefer" : v==="n" ? "need" : "off"}. Tap to change.">${v==="p" ? "✓ " : v==="n" ? "‼ Need: " : ""}${l}</button>`; };
-  const all = TF_WHAT.concat(TF_STYLE, TF_PLACE), np = all.filter(t=>pfOf(t)==="p").length, nn = all.filter(t=>pfOf(t)==="n").length;
-  const changed = s.pf && all.some(t=>(s.pf.m[t] || "")!==(s.needs.has(t) ? "n" : s.prefs.has(t) ? "p" : ""));
-  const count = s.prefs.size + s.needs.size;
-  return `<div class="card"><h3>Your kind of night${count ? ` (${count})` : ""}</h3><p class="muted">Tap once for things you <b>prefer</b> (yellow, ✓). Tap again if it’s something you <b>need</b> (red, ‼), such as wheelchair access. Tap a third time to turn it off. Bars and shows without something you <b>need</b> are hidden (you can show them again). What you <b>prefer</b> never hides anything: it puts the bars you’ll like first under “For you” and shapes “Plan my night for me”. Only you can see these.</p>
+    return `<button data-pf="${t}" class="${v==="p" ? "on" : v==="n" ? "need" : v==="d" ? "dislike" : v==="r" ? "refuse" : ""}" aria-label="${l}: ${PF_WORD[v]}. Tap to change.">${v==="p" ? "✓ " : v==="n" ? "‼ Need: " : v==="d" ? "👎 " : v==="r" ? "⛔ Refuse: " : ""}${l}</button>`; };
+  const all = TF_WHAT.concat(TF_STYLE, TF_PLACE), cnt = v => all.filter(t=>pfOf(t)===v).length, np = cnt("p"), nn = cnt("n"), nd = cnt("d"), nr = cnt("r");
+  const changed = s.pf && all.some(t=>pfOf(t)!==pfSaved(t));
+  const count = s.prefs.size + s.needs.size + s.dislikes.size + s.refuses.size;
+  return `<div class="card"><h3>Your kind of night${count ? ` (${count})` : ""}</h3><p class="muted">Each tap moves a tag on: ✓ prefer, ‼ need, 👎 dislike, ⛔ refuse, then off again.</p><ul class="muted" style="margin:0;padding-left:20px;line-height:1.5"><li><b>✓ Prefer:</b> bars with it come first under “For you” and in suggested nights. Nothing is hidden.</li><li><b>‼ Need:</b> bars and shows without it are hidden, such as places without wheelchair access.</li><li><b>👎 Dislike:</b> bars with it move down under “For you” and in suggested nights. Nothing is hidden.</li><li><b>⛔ Refuse:</b> bars with it are hidden and never suggested, such as a place with sports on TV.</li></ul><p class="muted">You can always show hidden places again. Only you can see these.</p>
     <p class="muted" style="margin:6px 0 0">What’s on</p><div class="chips" role="group" aria-label="What’s on">${TF_WHAT.map(t=>chip(t, TAG_V[t])).join("")}</div>
     <p class="muted" style="margin:6px 0 0">Music style</p><div class="chips" role="group" aria-label="Music style">${TF_STYLE.map(t=>chip(t, TAG_A[t])).join("")}</div>
     <p class="muted" style="margin:6px 0 0">The place</p><div class="chips" role="group" aria-label="The place">${TF_PLACE.map(t=>chip(t, TAG_V[t])).join("")}</div>
-    <p class="muted" style="margin:8px 0 0" aria-live="polite">${np} preferred · ${nn} needed</p>
+    <p class="muted" style="margin:8px 0 0" aria-live="polite">${np} preferred · ${nn} needed · ${nd} disliked · ${nr} refused</p>
     ${s.pf && s.pf.err ? `<p role="alert" style="color:var(--accent)">${s.pf.err}</p>` : ""}
-    <div class="chips" style="margin-top:8px"><button class="cta" data-pf="__save" ${!changed || (s.pf && s.pf.busy) ? "disabled" : ""}>${s.pf && s.pf.busy ? "Saving…" : "Save my preferences"}</button>${np + nn ? `<button data-pf="__clear">Clear all</button>` : ""}</div></div>`;
+    <div class="chips" style="margin-top:8px"><button class="cta" data-pf="__save" ${!changed || (s.pf && s.pf.busy) ? "disabled" : ""}>${s.pf && s.pf.busy ? "Saving…" : "Save my preferences"}</button>${np + nn + nd + nr ? `<button data-pf="__clear">Clear all</button>` : ""}</div></div>`;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-pf]"); if(!b) return; const t = b.dataset.pf;
-  if(!s.pf){ const m = {}; s.prefs.forEach(x=>m[x] = "p"); s.needs.forEach(x=>m[x] = "n"); s.pf = {m, busy:false, err:""}; }
+  if(!s.pf){ const m = {}; s.prefs.forEach(x=>m[x] = "p"); s.needs.forEach(x=>m[x] = "n"); s.dislikes.forEach(x=>m[x] = "d"); s.refuses.forEach(x=>m[x] = "r"); s.pf = {m, busy:false, err:""}; }
   if(t==="__clear"){ s.pf.m = {}; render(true); return; }
-  if(t!=="__save"){ const v = s.pf.m[t] || ""; s.pf.m[t] = v==="" ? "p" : v==="p" ? "n" : ""; s.pf.err = ""; render(true); const nb = app.querySelector(`[data-pf="${t}"]`); if(nb) nb.focus(); return; }
+  if(t!=="__save"){ s.pf.m[t] = PF_NEXT[s.pf.m[t] || ""]; s.pf.err = ""; render(true); const nb = app.querySelector(`[data-pf="${t}"]`); if(nb) nb.focus(); return; }
   if(!s.acct || s.pf.busy) return;
   s.pf.busy = true; render(true);
-  const prefs = Object.keys(s.pf.m).filter(x=>s.pf.m[x]==="p"), needs = Object.keys(s.pf.m).filter(x=>s.pf.m[x]==="n");
-  const {error} = await sb.from("profiles").update({prefs, needs}).eq("id", s.acct.id);
+  const of = v => Object.keys(s.pf.m).filter(x=>s.pf.m[x]===v), prefs = of("p"), needs = of("n"), dislikes = of("d"), refuses = of("r");
+  const {error} = await sb.from("profiles").update({prefs, needs, dislikes, refuses}).eq("id", s.acct.id);
   s.pf.busy = false;
   if(error){ s.pf.err = "Your preferences couldn’t be saved. Please try again."; render(true); return; }
-  s.prefs = new Set(prefs); s.needs = new Set(needs); s.pf = null; s.needsOff = false;
-  toolNote("Preferences saved", needs.length ? "Bars and shows without what you need are now hidden on the Shows and Bars tabs and in the planner (you can show them again there). What you like puts bars first under “For you”." : prefs.length ? "What you like now puts bars first under “For you” on the Bars tab, and shapes “Plan my night for me”." : "Your preferences are cleared.");
+  s.prefs = new Set(prefs); s.needs = new Set(needs); s.dislikes = new Set(dislikes); s.refuses = new Set(refuses); s.pf = null; s.needsOff = false;
+  toolNote("Preferences saved", needs.length || refuses.length ? "Places without what you need, or with something you refuse, are now hidden on the Shows and Bars tabs and in the planner. You can show them again there. Your likes and dislikes reorder “For you” and suggested nights." : prefs.length || dislikes.length ? "Your likes and dislikes now reorder bars under “For you” on the Bars tab, and shape “Plan my night for me”." : "Your preferences are cleared.");
   render(true);
 });
 function acctView(){
@@ -2607,7 +2612,7 @@ app.addEventListener("click", async e=>{
    A "need" must be there, a "prefer" only ranks a bar higher.
    Place tags (sea view, wheelchair access...) are about the bar itself.
    What's-on tags (karaoke, rock...) can come from the bar's own tags or from its shows. */
-const hasTaste = () => !!(s.acct && (s.prefs.size || s.needs.size));
+const hasTaste = () => !!(s.acct && (s.prefs.size || s.needs.size || s.dislikes.size || s.refuses.size));
 const tagName = t => (TAG_V[t] || TAG_A[t] || t).replace(/^\W+\s*/u, "");
 function hasTag(k, t, date){
   const tags = bars[k].tags || [];
@@ -2617,18 +2622,23 @@ function hasTag(k, t, date){
   return events.some(e=>e.bar===k && (date ? e.date===date : e.date>=TODAY && e.date<=end) && showMatches(e, t));
 }
 function fitOf(k, date){
-  return {miss:[...s.needs].filter(t=>!hasTag(k, t, date)), likes:[...s.prefs].filter(t=>hasTag(k, t, date))};
+  return {miss:[...s.needs].filter(t=>!hasTag(k, t, date)), likes:[...s.prefs].filter(t=>hasTag(k, t, date)),
+    dis:[...s.dislikes].filter(t=>hasTag(k, t, date)), bad:[...s.refuses].filter(t=>hasTag(k, t, date))};
 }
 function fitLine(f){
   const likes = f.likes.length ? `${f.likes.length} of your likes: ${f.likes.map(tagName).join(", ")}` : "";
-  if(!s.needs.size) return likes ? `♥ ${likes}` : `<span class="muted">None of your likes listed here yet</span>`;
-  return f.miss.length ? `✗ Missing what you need: ${f.miss.map(tagName).join(", ")}` : `✓ Has everything you need${likes ? " · " + likes : ""}`;
+  const dis = f.dis.length ? `👎 You dislike: ${f.dis.map(tagName).join(", ")}` : "";
+  if(f.bad.length) return `⛔ Has something you refuse: ${f.bad.map(tagName).join(", ")}`;
+  if(f.miss.length) return `✗ Missing what you need: ${f.miss.map(tagName).join(", ")}`;
+  const parts = [s.needs.size ? "✓ Has everything you need" : "", likes ? (s.needs.size ? "" : "♥ ") + likes : "", dis].filter(Boolean);
+  return parts.length ? parts.join(" · ") : `<span class="muted">None of your likes listed here yet</span>`;
 }
-// Bars tab, "For you": bars with everything you need first, then by how many of your likes they have
+// Bars tab, "For you": places you refuse or that miss a need last, then likes minus dislikes, then rating
 function fitSort(keys){
   const F = {}, val = k => { const a = winScore(k); return a ? a.avg + a.n/1e4 : -1; };
   keys.forEach(k=>F[k] = fitOf(k));
-  keys.sort((a,b)=>(F[a].miss.length ? 1 : 0) - (F[b].miss.length ? 1 : 0) || F[b].likes.length - F[a].likes.length || val(b) - val(a) || evCount(b) - evCount(a));
+  const out = k => (F[k].bad.length ? 2 : 0) + (F[k].miss.length ? 1 : 0), net = k => F[k].likes.length - F[k].dis.length;
+  keys.sort((a,b)=>out(a) - out(b) || net(b) - net(a) || val(b) - val(a) || evCount(b) - evCount(a));
   return F;
 }
 
@@ -2639,10 +2649,11 @@ function autoPlan(p){
   const from = s.user, date = p.date, pNeeds = [...s.needs].filter(t=>TF_PLACE.includes(t)), wNeeds = [...s.needs].filter(t=>!TF_PLACE.includes(t));
   const near = (a, k) => BPOS[k] ? distM(a.lat, a.lng, BPOS[k][1], BPOS[k][0]) : 1e9;
   const rating = k => { const a = agg(vRev(k)); return a ? a.avg : 0; };
-  const pool = BAR_KEYS.filter(k=>!bars[k].test && BPOS[k] && near(from, k)<=12000 && pNeeds.every(t=>hasTag(k, t, date)));
+  const pool = BAR_KEYS.filter(k=>!bars[k].test && BPOS[k] && near(from, k)<=12000 && pNeeds.every(t=>hasTag(k, t, date)) && ![...s.refuses].some(t=>hasTag(k, t)));
+  const showScore = e => wNeeds.concat([...s.prefs]).filter(t=>showMatches(e, t)).length - [...s.dislikes].filter(t=>showMatches(e, t)).length;
   // The best show at a bar that night, starting no earlier than a given time
   const showAt = (k, after) => events.filter(e=>e.bar===k && e.date===date && showHHMM(e) && minsOf(showHHMM(e))>=after)
-    .sort((a,b)=>(wNeeds.concat([...s.prefs]).filter(t=>showMatches(b, t)).length - wNeeds.concat([...s.prefs]).filter(t=>showMatches(a, t)).length) || minsOf(showHHMM(a)) - minsOf(showHHMM(b)))[0];
+    .sort((a,b)=>(showScore(b) - showScore(a)) || minsOf(showHHMM(a)) - minsOf(showHHMM(b)))[0];
   const openAt = (k, m) => openState(k, m>=1440 ? addDays(date, 1) : date, m % 1440);
   const stops = [], used = new Set(), covered = new Set();
   let at = minsOf("20:00");
@@ -2654,7 +2665,7 @@ function autoPlan(p){
       const ev = showAt(k, stops.length ? at + 45 : at - 60), time = ev ? minsOf(showHHMM(ev)) : at;
       if(openAt(k, time)==="closed") continue;
       const f = fitOf(k, date), newNeeds = wNeeds.filter(t=>!covered.has(t) && hasTag(k, t, date)).length;
-      const score = newNeeds*10 + f.likes.length*3 + (ev ? 4 : 0) + (openAt(k, time)==="open" ? 2 : 0) + rating(k) - (last ? near(last, k)/500 : near(from, k)/3000);
+      const score = newNeeds*10 + f.likes.length*3 - f.dis.length*4 + (ev ? 4 : 0) + (openAt(k, time)==="open" ? 2 : 0) + rating(k) - (last ? near(last, k)/500 : near(from, k)/3000);
       if(!best || score>best.score) best = {k, ev, time, score};
     }
     if(!best) break;
@@ -2662,7 +2673,7 @@ function autoPlan(p){
     used.add(best.k); wNeeds.forEach(t=>{ if(hasTag(best.k, t, date)) covered.add(t); });
     at = best.time + 90;
   }
-  if(!stops.length) return {ok:false, msg:`We couldn’t find a bar near the blue “You” marker${pNeeds.length ? " that lists " + pNeeds.map(tagName).join(" and ") + " and is" : " that’s"} open that night. Move the marker on the map, or try another date.`};
+  if(!stops.length) return {ok:false, msg:`We couldn’t find a bar near the blue “You” marker${s.refuses.size ? " without anything you refuse" : ""}${pNeeds.length ? " that lists " + pNeeds.map(tagName).join(" and ") + " and is" : " that’s"} open that night. Move the marker on the map, or try another date.`};
   p.stops = stops; sortStops(p);
   // A taxi home: one the last bar recommends, else the nearest, open about two hours after the last arrival
   const lastSt = p.stops[p.stops.length-1], c = barPos(lastSt.bar), lm = minsOf(lastSt.time) + 120, iso = lm>=1440 ? addDays(date, 1) : date;
@@ -2860,16 +2871,18 @@ s.tf = new Set();
 const tfGroups = () => [TF_WHAT, TF_STYLE, TF_PLACE].map(g=>g.filter(t=>s.tf.has(t))).filter(g=>g.length);
 // Your needs ("Your kind of night") hide bars and shows that lack them, unless you've chosen to show everything
 s.needsOff = false;
-const needsOn = () => !!(s.acct && s.needs.size && !s.needsOff);
-const barHasNeeds = k => [...s.needs].every(t=>hasTag(k, t));
-const showHasNeeds = e => [...s.needs].every(t=>TF_PLACE.includes(t) ? hasTag(e.bar, t) : showMatches(e, t));
+// Refuses hide every bar that has them, and those bars' shows
+const needsOn = () => !!(s.acct && (s.needs.size || s.refuses.size) && !s.needsOff);
+const barRefused = k => [...s.refuses].some(t=>hasTag(k, t));
+const barHasNeeds = k => [...s.needs].every(t=>hasTag(k, t)) && !barRefused(k);
+const showHasNeeds = e => [...s.needs].every(t=>TF_PLACE.includes(t) ? hasTag(e.bar, t) : showMatches(e, t)) && !barRefused(e.bar);
 const tfShowOk = e => tfGroups().every(g=>g.some(t=>showMatches(e, t)));
 const showOk = e => (!needsOn() || showHasNeeds(e)) && tfShowOk(e);
 function needNote(hidden, what){
-  if(!s.acct || !s.needs.size) return "";
-  const names = [...s.needs].map(tagName).join(", ");
-  if(s.needsOff) return `<div class="card" style="flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" style="flex:1;min-width:180px">Showing all ${what}, including those without what you need (${names}).</span><button data-needs="on">Hide them again</button></div>`;
-  return hidden ? `<div class="card" style="flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" style="flex:1;min-width:180px">Hiding ${hidden} ${what} without what you need (${names}), from “Your kind of night”.</span><button data-needs="off">Show them</button></div>` : "";
+  if(!s.acct || !(s.needs.size || s.refuses.size)) return "";
+  const why = [s.needs.size ? "without what you need (" + [...s.needs].map(tagName).join(", ") + ")" : "", s.refuses.size ? "with something you refuse (" + [...s.refuses].map(tagName).join(", ") + ")" : ""].filter(Boolean).join(" or ");
+  if(s.needsOff) return `<div class="card" style="flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" style="flex:1;min-width:180px">Showing all ${what}, including those ${why}.</span><button data-needs="on">Hide them again</button></div>`;
+  return hidden ? `<div class="card" style="flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" style="flex:1;min-width:180px">Hiding ${hidden} ${what} ${why}, from “Your kind of night”.</span><button data-needs="off">Show them</button></div>` : "";
 }
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-needs]"); if(!b) return; s.needsOff = b.dataset.needs==="off"; render(true); });
 // A bar matches by its own tags, or by an upcoming show that matches
