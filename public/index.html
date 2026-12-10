@@ -115,7 +115,7 @@ a.cta{display:inline-flex;align-items:center;justify-content:center;padding:0 18
 .callbtn{flex:none;min-height:44px;min-width:64px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:600;padding:0 12px}
 .testbtn{border:2px dashed var(--accent);color:var(--accent-fg);font-size:13px}
 .itiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.itile{background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px}.itile b{font-size:26px;line-height:1.1}.itile-w{position:relative;display:flex}.itile-w .itile{flex:1;padding-right:40px}.favstar{position:absolute;top:2px;right:2px;min-width:40px;min-height:40px;padding:0;border:0;background:transparent;color:var(--accent);font-size:20px;line-height:1;box-shadow:none}.stsec h3 .favstar{position:static;flex:none}.favstats{border:1px solid var(--accent)}.favstats h3{margin-top:0}
+.itile{background:var(--bg);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px}.itile b{font-size:26px;line-height:1.1}.itile-w{position:relative;display:flex}.itile-w .itile{flex:1;padding-right:40px}.favstar{position:absolute;top:2px;right:2px;min-width:40px;min-height:40px;padding:0;border:0;background:transparent;color:var(--accent);font-size:20px;line-height:1;box-shadow:none}.stsec h3 .favstar{position:static;flex:none}.favstats{border:1px solid var(--accent)}.whogo{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:6px}.whogo li{display:flex;align-items:center;gap:8px}.favstats h3{margin-top:0}
 .ichart{position:relative}.icols{display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line);padding-top:24px}
 .ibar{flex:1;display:flex;align-items:flex-end;justify-content:center;position:relative}.ibar>span{display:block;width:100%;max-width:24px;background:var(--accent);border-radius:4px 4px 0 0}
 .ibar:hover>span{filter:brightness(1.15)}.ibar:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:12px;padding:3px 8px;border-radius:6px;white-space:nowrap;z-index:2;pointer-events:none}
@@ -5270,16 +5270,15 @@ function sharedPlanView(){
   const evs = stops.map(x=>x.ev && events.find(e=>e.id===x.ev)).filter(e=>e && !evPast(e)), notGoing = evs.filter(e=>!s.going.has(e.id));
   const list = stops.length ? stops.map((x,i)=>{ const e = x.ev && events.find(z=>z.id===x.ev);
     return `<div class="card" style="flex-direction:row;gap:12px;align-items:flex-start"><span class="tag" style="font-size:18px">${i+1}</span><span style="flex:1;min-width:0"><b>${esc(x.time)}</b> · <button class="lnk" data-bar="${x.bar}">${bars[x.bar].name}</button><br><span class="muted">${bars[x.bar].area}</span>${e ? `<br>🎵 ${showLink(e)} <span class="muted">· ${e.time}</span>` : ""}</span></div>`; }).join("") : `<div class="card"><p class="muted">No stops yet.</p></div>`;
-  const who = `${esc(d.owner || "Someone")}${(d.members || []).length ? ", " + d.members.map(esc).join(", ") : ""}`;
   let act = "";
   if(d.is_owner) act = `<p>This is your plan.</p><button class="cta" data-spl="edit">Open it in the planner</button>`;
   else if(d.is_member) act = `<p><b>✓ You’re in.</b> You’ll get a notification if ${esc(d.owner || "the planner")} changes the date, the stops or the taxi.</p><div class="chips">${notGoing.length ? `<button class="cta" data-spl="going">＋ Going to ${notGoing.length===1 ? "the show" : `all ${notGoing.length} shows`}</button>` : ""}<button data-spl="leave">Leave this plan</button></div>`;
-  else act = `<p class="muted">Tap “I’m in” to join. ${esc(d.owner || "The planner")} sees your first name and initial, and you’ll hear if the plan changes.</p><button class="cta" data-spl="join" ${sp.busy ? "disabled" : ""}>${s.acct ? (sp.busy ? "Joining…" : "I’m in") : "Sign in to say I’m in"}</button>`;
+  else act = `<p class="muted">Tap “I’m in” to join. ${esc(d.owner || "The planner")} sees your display name, and you’ll hear if the plan changes.</p><button class="cta" data-spl="join" ${sp.busy ? "disabled" : ""}>${s.acct ? (sp.busy ? "Joining…" : "I’m in") : "Sign in to say I’m in"}</button>`;
   return back + `<p class="tag">${d.date<night ? "This night has passed" : d.date===night ? "Tonight" : "Night out"}</p><h1 style="font-size:26px">${esc(d.name)}</h1><p class="muted">${fmtLong(d.date)} · planned by ${esc(d.owner || "a Cyprus Nights user")}</p>
     <div class="card">${act}${sp.err ? `<p role="alert" style="color:var(--accent)">${sp.err}</p>` : ""}</div>
     <h2 style="font-size:20px">The night</h2>${list}
     ${tx ? `<div class="card"><h3>Getting home</h3><p><button class="lnk" data-taxi="${d.taxi}">🚕 ${tx.name}</button></p>${tx.tel ? `<a class="callbtn" href="tel:${tx.tel}" data-tap="call" data-tapfor="taxi:${d.taxi}">Call ${tx.phone}</a>` : ""}<p class="muted">Never drink and drive.</p></div>` : ""}
-    <div class="card"><h3>Who’s in (${1 + (d.members || []).length})</h3><p>${who}</p></div>`;
+    ${whoGoingCard(d.owner, d.members || [], d.is_owner)}`;
 }
 const SPERR = {own_plan:"This is your own plan.", too_many:"This plan already has the most people it can have (30).", not_found:"This plan isn’t shared any more. Ask for a new link."};
 app.addEventListener("click", async e=>{
@@ -5308,12 +5307,17 @@ async function loadPlanShare(p){
   p.shareState = "ready"; p.shared = !!(data && data.shared); p.members = data ? data.members || [] : [];
   if(s.plan===p && s.view==="plan") render(true);
 }
+// Who's going on a plan: display names only (usernames), never real names
+function whoGoingCard(owner, members, meOwner){
+  const me = s.acct && s.acct.username, rows = [[owner || "A Cyprus Nights member", "planner"]].concat(members.map(n=>[n || "A Cyprus Nights member", ""]));
+  return `<div class="card"><h3>Who’s going (${rows.length})</h3><ul class="whogo">${rows.map(([n, r], i)=>`<li>${thumbSpan(n, 28)}<span><b>${esc(n)}</b>${r ? ` <span class="muted">· planner</span>` : ""}${(i===0 ? meOwner : !meOwner && me && n===me) ? ` <span class="muted">· you</span>` : ""}</span></li>`).join("")}</ul><p class="muted">Shown by display name only.</p></div>`;
+}
 function planFriendsHtml(p){
   if(!s.acct) return "";
   if(!p.id) return `<div class="card"><h3>Friends</h3><p class="muted">Save your plan first, then you can invite friends to it with a link.</p></div>`;
   if(!p.shareState){ loadPlanShare(p); return ""; } if(p.shareState==="loading") return "";
   const m = p.members || [];
-  return `<div class="card"><h3>Friends${m.length ? ` (${m.length} in)` : ""}</h3>${m.length ? `<p>✓ ${m.map(esc).join(", ")}</p>` : ""}<p class="muted">${p.shared ? "Anyone with your link can see this plan and tap “I’m in”. They hear about changes to the date, stops and taxi." : "Send friends a link to this plan. They can tap “I’m in” and will hear about any changes."}</p>
+  return whoGoingCard(s.acct.username, m, true) + `<div class="card"><h3>Invite friends</h3><p class="muted">${p.shared ? "Anyone with your link can see this plan and tap “I’m in”. They hear about changes to the date, stops and taxi." : "Send friends a link to this plan. They can tap “I’m in” and will hear about any changes."}</p>
     <div class="chips"><button class="cta" data-pfr="invite">${p.shared ? "↗ Send the link again" : "↗ Invite friends"}</button>${p.shared ? `<button data-pfr="stop">Stop sharing</button>` : ""}</div></div>`;
 }
 app.addEventListener("click", async e=>{

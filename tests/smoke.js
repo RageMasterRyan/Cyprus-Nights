@@ -514,6 +514,8 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
     const t = await text();
     must(await page.evaluate(()=>s.view==="myplan") && /Test night out/.test(t) && /21:00/.test(t) && /Home with/i.test(t), "the plan page did not open: " + JSON.stringify(await page.evaluate(()=>[s.view, s.id, document.body.innerText.slice(0,400)])));
     must(await page.$('[data-mp="edit"]') && await page.$('[data-mp="share"]') && await page.$('[data-mp="del"]'), "the plan page needs Edit, Share and Delete");
+    const who = await page.evaluate(()=>whoGoingCard("NightHawk99", ["PaphosPete", null], true));
+    must(/Who’s going \(3\)/.test(who) && /NightHawk99/.test(who) && /planner/.test(who) && /PaphosPete/.test(who) && /A Cyprus Nights member/.test(who) && /display name only/.test(who), "the plan's Who's going list is wrong");
     await page.click('[data-mp="edit"]'); must(await page.evaluate(()=>s.view==="plan" && s.plan && s.plan.id==="p-test"), "Edit didn't open the planner");
     await page.click("[data-back]"); must(await page.evaluate(()=>s.view==="myplan"), "Back from the planner didn't return to the plan page");
     await page.evaluate(()=>{ s.plans = []; s.plan = null; setAcct(null); s.view = null; s.stack = []; s.tab = "map"; render(false); });
