@@ -3913,8 +3913,8 @@ function bizLevelCard(kind, id){
   let feat = (d.featured || []).filter(c=>BIZ_ACH_BY[c] && won.includes(c));
   if(!feat.length && won.length) feat = [won.slice().sort((x,y)=>TR[BIZ_ACH_BY[y].tier] - TR[BIZ_ACH_BY[x].tier])[0]];
   const rest = won.filter(c=>!feat.includes(c));
-  const chip = c => { const a = BIZ_ACH_BY[c]; return `<li class="tag t-${a.tier}" title="${a.desc}"><span aria-hidden="true">${a.icon}</span> ${a.name}</li>`; };
-  return `${bizBanner(d.banner)}<div class="card biz-lv"><p style="margin:0"><span class="ach-lvn" aria-hidden="true">${lv.level}</span> <b>Level ${lv.level}: ${lv.title}</b> <span class="muted">· ${d.points} points from people who go here</span></p>
+  const chip = c => { const a = BIZ_ACH_BY[c], r = (d.repeats || {})[c]; return `<li class="tag t-${a.tier}" title="${a.desc}${r ? ` (${r[0]} times, ${repWhen(c, r[1])})` : ""}"><span aria-hidden="true">${a.icon}</span> ${a.name}${repTxt(c, d.repeats, true)}</li>`; };
+  return `${bizBanner(d.banner, d.repeats || {})}<div class="card biz-lv"><p style="margin:0"><span class="ach-lvn" aria-hidden="true">${lv.level}</span> <b>Level ${lv.level}: ${lv.title}</b> <span class="muted">· ${d.points} points from people who go here</span></p>
     ${feat.length ? `<ul class="biz-won biz-feat">${feat.map(chip).join("")}</ul>` : ""}
     ${rest.length ? `<details class="ach-st"><summary>All awards (${won.length})</summary><ul class="biz-won">${rest.map(chip).join("")}</ul></details>` : ""}</div>`;
 }
@@ -3925,13 +3925,24 @@ const BIZ_BANNERS = {
   spot:["🎤","Full Room","a_show10"], head:["🌟","Headliner","a_show50"], week:["📅","Busy Week","a_week25"], tour:["🚌","On Tour","a_month250"],
   crowd:["👏","Crowd Pleaser","a_att50"], famous:["👑","Island Famous","a_att500"]
 };
-const bizBanner = b => BIZ_BANNERS[b] ? `<div class="bban bban-${b}"><span aria-hidden="true">${BIZ_BANNERS[b][0]}</span> ${BIZ_BANNERS[b][1]}</div>` : "";
+// How often a repeatable goal was hit and when last (e.g. "365× · last time yesterday"), so one lucky night can't look like every night
+const BAN_REP = {hall:"v_bom"};
+const repCode = b => BAN_REP[b] || (BIZ_BANNERS[b] && BIZ_BANNERS[b][2]);
+function repWhen(code, d){
+  if(!d) return "";
+  if(/^a_week/.test(code)) return "last: week of " + new Date(d + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+  if(/^(a_month|v_bom)/.test(code)) return "last: " + new Date(d + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
+  const word = d===TODAY ? "tonight" : d===addDays(TODAY, -1) ? "yesterday" : d===addDays(TODAY, 1) ? "tomorrow" : new Date(d + "T12:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
+  return (d > TODAY ? "next: " : "last time ") + word;
+}
+const repTxt = (code, reps, short) => { const r = reps && code && reps[code]; if(!r || !r[0]) return ""; return short ? ` ×${r[0]}` : ` · ${r[0]}× · ${repWhen(code, r[1])}`; };
+const bizBanner = (b, reps, mini) => BIZ_BANNERS[b] ? `<div class="bban${mini ? " mini" : ""} bban-${b}"><span aria-hidden="true">${BIZ_BANNERS[b][0]}</span> ${BIZ_BANNERS[b][1]}${reps && reps[repCode(b)] ? `<span class="bban-rep">Hit ${reps[repCode(b)][0]} time${reps[repCode(b)][0]===1?"":"s"} · ${repWhen(repCode(b), reps[repCode(b)][1])}</span>` : ""}</div>` : "";
 s.bflair = {};
 async function loadBizFlair(){ if(!sb) return; const {data, error} = await sb.rpc("biz_flair_all"); if(!error && data){ s.bflair = data; render(true); } }
 function bizListFlair(kind, id){
   const f = s.bflair[kind + ":" + id]; if(!f) return "";
   const lv = bizLevelOf(+f.p || 0), feat = (f.f || []).filter(c=>BIZ_ACH_BY[c]);
-  return `<span class="biz-lf">${f.b && BIZ_BANNERS[f.b] ? `<span class="bban mini bban-${f.b}"><span aria-hidden="true">${BIZ_BANNERS[f.b][0]}</span> ${BIZ_BANNERS[f.b][1]}</span>` : ""}<span class="tag">Level ${lv.level}: ${lv.title}</span>${feat.map(c=>`<span class="tag t-${BIZ_ACH_BY[c].tier}"><span aria-hidden="true">${BIZ_ACH_BY[c].icon}</span> ${BIZ_ACH_BY[c].name}</span>`).join("")}</span>`;
+  return `<span class="biz-lf">${f.b && BIZ_BANNERS[f.b] ? `<span class="bban mini bban-${f.b}"><span aria-hidden="true">${BIZ_BANNERS[f.b][0]}</span> ${BIZ_BANNERS[f.b][1]}${repTxt(repCode(f.b), f.r)}</span>` : ""}<span class="tag">Level ${lv.level}: ${lv.title}</span>${feat.map(c=>`<span class="tag t-${BIZ_ACH_BY[c].tier}"><span aria-hidden="true">${BIZ_ACH_BY[c].icon}</span> ${BIZ_ACH_BY[c].name}${repTxt(c, f.r, true)}</span>`).join("")}</span>`;
 }
 // The business points shop, in the owner's dashboard
 const BIZ_SLOTS = [["slot:2","Second featured award",300],["slot:3","Third featured award",600],["slot:4","Fourth featured award",1000]];
@@ -3946,7 +3957,7 @@ function bizShopCard(kind, id){
   const buy = (it, name, price) => bal >= price ? `<button data-bshop="buy" data-v="${it}" data-p="${price}" data-n="${esc(name)}">Buy for ${price} points</button>` : `<button disabled aria-disabled="true">${price} points</button><span class="ach-m">${price - bal} more needed</span>`;
   const slotRows = BIZ_SLOTS.map(([it, name, price], i)=>`<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎖️</span><span class="shop-tx"><b>${name}</b><span class="ach-m">Shows one more award on your page and in the ${kind==="venue" ? "Bars" : "Acts"} list</span></span><span class="shop-act">${has(it) ? `<span class="tag">✓ Yours</span>` : i && !has(BIZ_SLOTS[i-1][0]) ? `<span class="ach-m">Buy the slot before first</span>` : buy(it, name, price)}</span></li>`).join("");
   const banRows = Object.keys(BIZ_BAN_PRICE[kind]).map(b=>{ const it = "ban:" + b, price = BIZ_BAN_PRICE[kind][b], need = banAch(kind, b), ok = won[need];
-    return `<li class="shop-row"><span class="shop-pv">${bizBanner(b).replace('class="bban', 'class="bban mini')}</span><span class="shop-tx"><b>${BIZ_BANNERS[b][1]} banner</b><span class="ach-m">${ok ? "You’ve unlocked " + BIZ_ACH_BY[need].name : "Unlock " + BIZ_ACH_BY[need].name + " first (" + (BIZ_ACH_BY[need].desc[0].toLowerCase() + BIZ_ACH_BY[need].desc.slice(1)) + ")"}</span></span><span class="shop-act">${has(it) ? (d.banner===b ? `<span class="tag">✓ Showing</span>` : `<span class="tag">✓ Yours</span>`) : ok ? buy(it, BIZ_BANNERS[b][1] + " banner", price) : `<span class="tag">🔒 ${price} points</span>`}</span></li>`; }).join("");
+    return `<li class="shop-row"><span class="shop-pv">${bizBanner(b, null, true)}</span><span class="shop-tx"><b>${BIZ_BANNERS[b][1]} banner</b><span class="ach-m">${ok ? "You’ve unlocked " + BIZ_ACH_BY[need].name : "Unlock " + BIZ_ACH_BY[need].name + " first (" + (BIZ_ACH_BY[need].desc[0].toLowerCase() + BIZ_ACH_BY[need].desc.slice(1)) + ")"}</span></span><span class="shop-act">${has(it) ? (d.banner===b ? `<span class="tag">✓ Showing</span>` : `<span class="tag">✓ Yours</span>`) : ok ? buy(it, BIZ_BANNERS[b][1] + " banner", price) : `<span class="tag">🔒 ${price} points</span>`}</span></li>`; }).join("");
   const opts = sel => `<option value="">None</option>` + unl.map(c=>`<option value="${c}"${c===sel?" selected":""}>${BIZ_ACH_BY[c].icon} ${BIZ_ACH_BY[c].name}</option>`).join("");
   const ownBans = owned.filter(x=>x.startsWith("ban:")).map(x=>x.slice(4)).filter(b=>BIZ_BANNERS[b]);
   const show = `<div class="ach-badge">${unl.length ? Array.from({length:slots}, (_, i)=>`<label for="bfe${i}"><b>Featured award ${i+1}</b></label><select id="bfe${i}" data-bfe>${opts(chosen[i] || "")}</select>`).join("") : `<p class="muted">Unlock an achievement to feature it here.</p>`}
@@ -3986,8 +3997,9 @@ function bizTile(a, d){
   const un = d.unlocked && d.unlocked[a.code], pr = (d.progress && d.progress[a.code]) || [0, 1];
   const pct = Math.round(100 * Math.min(pr[0], pr[1]) / pr[1]), t = ACH_TIER[a.tier];
   const when = un ? new Date(un).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
+  const rp = d.repeats && d.repeats[a.code];
   return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}"><span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>
-    <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span><span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}</span>
+    <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span><span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}</span>${rp ? `<span class="ach-m"><b>Hit ${rp[0]} time${rp[0]===1?"":"s"}</b> · ${repWhen(a.code, rp[1])}</span>` : ""}
     ${un ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${Math.min(pr[0], pr[1])}"><span style="width:${pct}%"></span></span><span class="ach-m">${Math.min(pr[0], pr[1]).toLocaleString("en-GB")} of ${pr[1].toLocaleString("en-GB")}${a.code.startsWith("v_busy") || a.code.startsWith("a_show") || a.code.startsWith("a_week") || a.code.startsWith("a_month") ? " (your best so far)" : ""}</span>`}</span></li>`;
 }
 // Owner dashboard: level progress, how points are earned and the achievement grid with progress

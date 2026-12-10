@@ -210,8 +210,8 @@ const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_use
     await page.evaluate(()=>{ s.bizp["act:test-act"].d = Object.assign(s.bizp["act:test-act"].d, {can_buy:true, balance:320, owned:["slot:2"], unlocked:{a_show10:new Date().toISOString()}, featured:["a_show10"], banner:null}); });
     const shop = await page.evaluate(()=>bizShopCard("act", "test-act"));
     must(/Business shop/.test(shop) && /320 points to spend/.test(shop) && /Third featured award/.test(shop) && /Buy for 150 points/.test(shop) && /Unlock Headliner first/.test(shop) && /Featured award 2/.test(shop), "the business shop didn't show slots, banners and featured choices");
-    const s_ = await page.evaluate(()=>{ s.bflair["venue:meeting"] = {p:200, f:["v_busy10"], b:"flames"}; return bizListFlair("venue", "meeting"); });
-    must(/bban-flames/.test(s_) && /Level 3: Local Favourite/.test(s_) && /Busy Night/.test(s_), "list cards don't show level, banner and featured award");
+    const s_ = await page.evaluate(()=>{ s.bflair["venue:meeting"] = {p:200, f:["v_busy10"], b:"flames", r:{v_busy10:[365, addDays(TODAY, -1)]}}; return bizListFlair("venue", "meeting"); });
+    must(/bban-flames/.test(s_) && /Level 3: Local Favourite/.test(s_) && /Busy Night/.test(s_) && /365× · last time yesterday/.test(s_) && /×365/.test(s_), "list cards don't show level, banner, featured award and how often it was hit");
     await page.evaluate(()=>{ s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
