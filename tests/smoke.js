@@ -94,7 +94,14 @@ const FAKE_RPC = { admin_send_message: 3, admin_message_log: [{ at: "2026-12-10T
     await page.click('[data-mmode="heat"]'); await page.waitForTimeout(200);
     must(await page.$("#hd") && await page.$("#ht"), "heat map date or time control missing");
     await page.click('[data-hstep="1"]'); await page.click("[data-hnow]");
-    await page.click('[data-layer="taxis"]'); await page.click('[data-layer="taxis"]');
+    await page.click('[data-hmode="shows"]'); await page.waitForTimeout(150);
+    must(await page.$('[data-hrange="month"].on'), "shows heat map doesn't open on a month");
+    await page.click('[data-hrange="week"]'); await page.click('[data-hstep="7"]');
+    await page.click('[data-hrange="custom"]'); must(await page.$("#hf") && await page.$("#hto"), "your-dates pickers missing");
+    await page.fill("#hf", await page.$eval("#hf", x=>x.min)); must(/show|No shows/.test(await page.textContent("#hsum")), "range summary missing");
+    await page.click('[data-hrange="month"]');
+    await page.click('[data-layer="taxis"]'); must(!(await page.$("[data-hrange]")), "range buttons should hide with taxis on"); await page.click('[data-layer="taxis"]');
+    await page.click('[data-hmode="bars"]');
     await page.click('[data-mmode="pins"]');
   });
 

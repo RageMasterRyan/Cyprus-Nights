@@ -368,7 +368,9 @@ function drawMap(){
   const heat = s.mapMode==="heat" && !s.pinning, d = idxDate(s.hidx), showBars = s.pinning || s.layers.bars, showTaxis = !s.pinning && s.layers.taxis;
   const P = k => [wX(BPOS[k][0])*sc+tx, wY(BPOS[k][1])*sc+ty];
   if(heat && showBars && s.hmode==="shows"){
-    vis().forEach(k=>{ const c = evOn(d,k).length; if(!c) return; const [X,Y] = P(k), r = 26+14*Math.min(c,4), g = ctx.createRadialGradient(X,Y,0,X,Y,r); g.addColorStop(0,"rgba(255,90,54,.95)"); g.addColorStop(.5,"rgba(242,165,65,.45)"); g.addColorStop(1,"rgba(242,165,65,0)"); ctx.globalAlpha = Math.min(1,.45+.2*c); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,r,0,7); ctx.fill(); ctx.globalAlpha = 1; });
+    const rg = hRange(), cnt = {}; evIn(rg).forEach(e=>{ cnt[e.bar] = (cnt[e.bar]||0) + 1; });
+    const mx = Math.max(1, ...vis().map(k=>cnt[k]||0)), per = Math.max(1, mx/4);
+    vis().forEach(k=>{ const c = (cnt[k]||0)/per; if(!c) return; const [X,Y] = P(k), r = 26+14*Math.min(c,4), g = ctx.createRadialGradient(X,Y,0,X,Y,r); g.addColorStop(0,"rgba(255,90,54,.95)"); g.addColorStop(.5,"rgba(242,165,65,.45)"); g.addColorStop(1,"rgba(242,165,65,0)"); ctx.globalAlpha = Math.min(1,.45+.2*c); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,r,0,7); ctx.fill(); ctx.globalAlpha = 1; });
   }
   ctx.font = "700 12px Inter,system-ui,sans-serif";
   const lights = heat && s.hmode==="bars", pool = showBars ? vis() : [];
@@ -479,14 +481,30 @@ function attachMap(cv){
 window.addEventListener("resize", ()=>{ const cv = document.getElementById("mapcv"); if(cv){ initMap(); } });
 const fmtLong = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
 const evOn = (d,k) => events.filter(e=>e.date===d && (!k || e.bar===k));
-function heatSummary(d){
-  const e = evOn(d), n = new Set(e.map(x=>x.bar)).size;
-  return e.length ? `${e.length} show${e.length===1?"":"s"} at ${n} venue${n===1?"":"s"}. Bigger and brighter means more shows.` : "No shows published on this day.";
+// The shows heat map covers a range of days: one day, a week or a month from the chosen date, or the visitor's own dates
+// (for example their holiday). It opens on a month, so the first view shows the most going on.
+const HRANGE = {day:["Day",1], week:["Week",7], month:["Month",30], custom:["Your dates",0]};
+const hRange = () => {
+  const r = s.layers.taxis ? "day" : s.hrange || "month"; // with taxis on, the map is about one night at a set time
+  if(r==="custom"){ const a = s.hfrom || idxDate(s.hidx), b = s.hto || a; return a<=b ? [a,b] : [b,a]; }
+  return [idxDate(s.hidx), idxDate(s.hidx + HRANGE[r][1] - 1)];
+};
+const evIn = ([a,b],k) => events.filter(e=>e.date>=a && e.date<=b && (!k || e.bar===k));
+const fmtShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const rangeTitle = ([a,b]) => a===b ? fmtLong(a) : `${fmtShort(a)}${a.slice(0,4)!==b.slice(0,4) ? " " + a.slice(0,4) : ""} to ${fmtShort(b)} ${b.slice(0,4)}`;
+const rangeWord = ([a,b]) => a===b ? "on this day" : "in these dates";
+function heatSummary(rg){
+  const e = evIn(rg).filter(x=>vis().includes(x.bar)), n = new Set(e.map(x=>x.bar)).size;
+  if(!e.length) return `No shows published ${rangeWord(rg)}.`;
+  const byD = {}; evIn(rg).forEach(x=>{ const dd = bars[x.bar] && bars[x.bar].dist; if(dd && (s.dist==="All" || s.dist==="Custom" || dd===s.dist)) byD[dd] = (byD[dd]||0) + 1; });
+  const top = Object.entries(byD).sort((x,y)=>y[1]-x[1]).map(([dd,c])=>`${esc(dd)} ${c}`).join(" · ");
+  return `${e.length} show${e.length===1?"":"s"} at ${n} venue${n===1?"":"s"}. Bigger and brighter means more shows.${s.dist==="All" && top ? ` By district: ${top}.` : ""}`;
 }
-function heatList(d){
-  const ks = vis().filter(k=>evOn(d,k).length);
-  if(!ks.length) return `<div class="card"><p class="muted">No shows published on this day.</p></div>`;
-  return ks.map(k=>`<div class="card"><h3>${bars[k].name}</h3>${evOn(d,k).map(e=>`<p class="${evCls(e).trim()}"${evBg(e)}><b>${e.time}</b> · ${showLink(e)}</p>`).join("")}<div class="chips"><button data-bar="${k}">Bar profile</button>${[...new Set(evOn(d,k).flatMap(actsOf))].map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div></div>`).join("");
+function heatList(rg){
+  const many = rg[0]!==rg[1], ks = vis().filter(k=>evIn(rg,k).length).sort((x,y)=>evIn(rg,y).length - evIn(rg,x).length);
+  if(!ks.length) return `<div class="card"><p class="muted">No shows published ${rangeWord(rg)}.</p></div>`;
+  return ks.slice(0,s.limit).map(k=>{ const es = evIn(rg,k).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0), shown = es.slice(0,6);
+    return `<div class="card"><h3>${bars[k].name}${many ? ` <span class="muted" style="font-weight:400">· ${es.length} show${es.length===1?"":"s"}</span>` : ""}</h3>${shown.map(e=>`<p class="${evCls(e).trim()}"${evBg(e)}><b>${many ? fmtShort(e.date)+", " : ""}${e.time}</b> · ${showLink(e)}</p>`).join("")}${es.length>shown.length ? `<p class="muted">and ${es.length-shown.length} more on the bar's page.</p>` : ""}<div class="chips"><button data-bar="${k}">Bar profile</button>${[...new Set(es.flatMap(actsOf))].slice(0,4).map(a=>{ const ac = acts.find(x=>x.id===a); return ac ? `<button data-act="${a}">${ac.name}</button>` : ""; }).join("")}</div></div>`; }).join("") + moreBtn(ks.length);
 }
 function lightsList(d,t){
   const ord = {open:0, unknown:1, closed:2}, all = vis().map(k=>[k, openState(k,d,t*30)]).sort((a,b)=>ord[a[1]]-ord[b[1]]), nOpen = all.filter(x=>x[1]==='open').length;
@@ -494,11 +512,12 @@ function lightsList(d,t){
 }
 function updateHeat(){
   const d = idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");
-  if(dl) dl.textContent = fmtLong(d) + (s.hmode==="bars" || s.layers.taxis ? ", " + hhmm(s.htime) : "");
+  const rgOn = s.hmode!=="bars" && s.layers.bars && !s.layers.taxis;
+  if(dl) dl.textContent = rgOn ? rangeTitle(hRange()) : fmtLong(d) + (s.hmode==="bars" || s.layers.taxis ? ", " + hhmm(s.htime) : "");
   const di = document.getElementById("hd"); if(di && di.value!==d) di.value = d;
   const tx = document.getElementById("txlist"); if(tx) tx.innerHTML = taxiListHtml();
-  if(sm && s.hmode==="shows") sm.textContent = heatSummary(d);
-  if(l && s.mapMode==="heat") l.innerHTML = s.hmode==="bars" ? lightsList(d,s.htime) : heatList(d);
+  if(sm && s.hmode!=="bars") sm.textContent = heatSummary(hRange());
+  if(l && s.mapMode==="heat") l.innerHTML = s.hmode==="bars" ? lightsList(d,s.htime) : heatList(rgOn ? hRange() : [d,d]);
   if(tl) tl.textContent = hhmm(s.htime);
   redraw();
 }
@@ -538,15 +557,19 @@ function mapView(){
   const seg = `<div class="seg"><button data-mmode="pins" class="${heat?"":"on"}" aria-pressed="${!heat}">Ratings</button><button data-mmode="heat" class="${heat?"on":""}" aria-pressed="${heat}">Heat map</button></div>`;
   const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="muted">Show:</span><button data-layer="bars" class="${L.bars?"on":""}" aria-pressed="${L.bars}">${L.bars?"✓ ":""}Bars</button><button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}">${L.taxis?"✓ ":""}Taxis</button></div>`;
   const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}" aria-pressed="${!hb}">Shows</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open bars</button></div>` : "";
-  const timed = hb && L.bars || L.taxis;
-  const when = heat ? `<div class="card"><h3 id="hdl">${fmtLong(d)}${timed ? ", "+hhmm(s.htime) : ""}</h3>${L.bars && !hb ? `<p class="muted" id="hsum">${heatSummary(d)}</p>` : ""}
-    <label class="muted" for="hd">Date</label><div class="chips"><button data-hstep="-1" aria-label="Previous day">‹</button><input type="date" id="hd" data-hdate value="${d}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><button data-hstep="1" aria-label="Next day">›</button></div>
+  const timed = hb && L.bars || L.taxis, rgOn = L.bars && !hb && !L.taxis, hr = s.hrange || "month", rg = rgOn ? hRange() : [d,d], stepN = rgOn ? (HRANGE[hr][1] || 1) : 1, stepW = stepN===1 ? "day" : stepN===7 ? "week" : "30 days";
+  const rangeSeg = rgOn ? `<div class="seg" role="group" aria-label="How many days to show">${Object.entries(HRANGE).map(([k,[lab]])=>`<button data-hrange="${k}" class="${hr===k?"on":""}" aria-pressed="${hr===k}">${lab}</button>`).join("")}</div>` : "";
+  const datePick = rgOn && hr==="custom"
+    ? `<p class="muted">Pick the dates you’re here, for example your holiday, to see where the most is going on.</p><div class="chips"><label class="muted" for="hf">From</label><input type="date" id="hf" data-hfrom value="${rg[0]}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><label class="muted" for="hto">To</label><input type="date" id="hto" data-hto value="${rg[1]}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"></div>`
+    : `<label class="muted" for="hd">${rgOn && stepN>1 ? "Starting" : "Date"}</label><div class="chips"><button data-hstep="${-stepN}" aria-label="Previous ${stepW}">‹</button><input type="date" id="hd" data-hdate value="${d}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><button data-hstep="${stepN}" aria-label="Next ${stepW}">›</button></div>`;
+  const when = heat ? `<div class="card"><h3 id="hdl">${rgOn ? rangeTitle(rg) : fmtLong(d) + (timed ? ", "+hhmm(s.htime) : "")}</h3>${L.bars && !hb ? `<p class="muted" id="hsum">${heatSummary(rg)}</p>` : ""}
+    ${rangeSeg}${datePick}
     ${timed ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)">` : ""}<div class="chips"><button data-hnow>Right now</button></div></div>` : "";
   const area = heat || !L.bars ? "" : s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : "";
-  const key = [L.bars ? (heat ? (hb ? `Round lights are bars: lit when open, dark when closed.` : `Glows show bars with shows on this day. Bigger and brighter means more shows.`) : `Round pins are bars, showing their average rating from verified visits. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
+  const key = [L.bars ? (heat ? (hb ? `Round lights are bars: lit when open, dark when closed.` : `Glows show bars with shows ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}. Bigger and brighter means more shows.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified visits. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
   const label = "Map of Cyprus" + (L.bars ? " with the bars marked" : "") + (L.taxis ? (L.bars ? " and" : " with") + " taxi firms marked" : "") + ". The same places are listed below.";
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
-  const barList = !L.bars ? "" : heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(d)}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
+  const barList = !L.bars ? "" : heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(rgOn ? rg : [d,d])}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
   return head() + seg + layers + sub + area + key + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div>` + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
     + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Positions are approximate. Not for navigation.</p>`
@@ -562,6 +585,7 @@ app.addEventListener("click", e=>{
   } else if(m){ s.mapMode = m.dataset.mmode; s.drawing = false; s.custom = false; render(true); }
   else if(e.target.closest("[data-layer]")){ const l = e.target.closest("[data-layer]").dataset.layer; s.layers[l] = !s.layers[l]; if(l==="bars" && !s.layers.bars){ s.drawing = false; s.custom = false; } render(true); }
   else if(hm){ s.hmode = hm.dataset.hmode; render(true); }
+  else if(e.target.closest("[data-hrange]")){ const r = e.target.closest("[data-hrange]").dataset.hrange; if(r==="custom" && (s.hrange||"month")!=="custom"){ const [a,b] = hRange(); s.hfrom = a; s.hto = b; } s.hrange = r; s.limit = 40; render(true); }
   else if(st){ s.hidx = Math.min(MAXI, Math.max(0, s.hidx + +st.dataset.hstep)); render(true); }
   else if(hn){ const n = new Date(); s.hidx = Math.min(MAXI, Math.max(0, idxOf(isoOf(n)))); s.htime = n.getHours()*2 + (n.getMinutes()>=30?1:0); render(true); }
   else if(ar){ const a = ar.dataset.area; if(a==="redraw"){ startDraw(false); return; } if(a==="cancel"){ s.drawing = false; s.custom = false; } else if(a==="clear"){ s.area = null; s.drawing = false; s.custom = false; if(s.dist==="Custom") s.dist = "All"; } render(true); }
@@ -581,6 +605,7 @@ app.addEventListener("input", e=>{
   const t = e.target; if(!t.dataset) return;
   if("hdate" in t.dataset){ if(!t.value) return; const i = idxOf(t.value); s.hidx = Math.min(MAXI, Math.max(0, i)); render(true); }
   else if("ht" in t.dataset){ s.htime = +t.value; updateHeat(); }
+  else if("hfrom" in t.dataset || "hto" in t.dataset){ if(!t.value) return; s["hfrom" in t.dataset ? "hfrom" : "hto"] = t.value; s.limit = 40; updateHeat(); const h = document.getElementById("hdl"); if(h) h.textContent = rangeTitle(hRange()); }
   else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
 });
 /* ===== Venue list, thumbnails, tabs ===== */
