@@ -4064,7 +4064,7 @@ function perksCard(k){
     ${p.owner && !p.regular ? `<p class="muted">${d.claimed} code${d.claimed===1?"":"s"} given out · ${d.redeemed} used</p>` : d.code ? `<p class="perk-code" aria-label="Your code is ${d.code.split("").join(" ")}">${d.code}</p><p class="muted">${d.used ? `Used ${new Date(d.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff. It works once."}</p>`
       : d.from > TODAY ? `<p class="muted">Starts ${shortDay(d.from)}.</p>` : `<button class="cta" data-perk="${d.id}" data-v="${k}">Get my code</button>`}</div>`).join("")}</div>`;
 }
-const PERK_ERR = {no_perk:"That perk has ended.", not_started:"That perk hasn’t started yet.", not_regular:"This perk is for Regulars only. Verify visits on 3 different nights in a month to become one.", unknown_code:"That code isn’t one of your perk codes. Check it and try again.", perk_ended:"That perk has ended, so the code can’t be used any more.", not_owner:"Only the bar’s owner can check codes."};
+const PERK_ERR = {no_perk:"That deal has ended.", not_started:"That deal hasn’t started yet.", not_regular:"This perk is for Regulars only. Verify visits on 3 different nights in a month to become one.", unknown_code:"That code isn’t one of your deal codes. Check it and try again.", perk_ended:"That deal has ended, so the code can’t be used any more.", not_owner:"Only the bar’s owner can check codes."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-perk]"); if(!b) return;
   if(!s.acct){ goLogin(); return; }
@@ -5153,13 +5153,21 @@ function dealWhen(d){
   return `${d.from_date<=TODAY ? "Every day until" : fmt(d.from_date) + " to"} ${fmt(d.to_date)}, ${t}`;
 }
 const dealRow = d => `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>🍹 ${esc(d.title)}</b></span><span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</div>`;
-const dealsCard = k => (DEALS[k] || []).length ? `<div class="card"><h3>Deals</h3>${DEALS[k].map(dealRow).join("")}<p class="muted">Posted by the bar. Check with them if you’re not sure.</p></div>` : "";
+function dealCode(k, d){
+  const o = (((s.perks[k] || {}).open) || []).find(x=>x.id===d.id) || {};
+  if(o.claimed != null) return `<span class="muted">${o.claimed} code${o.claimed===1?"":"s"} given out · ${o.redeemed} used</span>`;
+  if(o.code) return `<span class="perk-code" aria-label="Your code is ${o.code.split("").join(" ")}">${o.code}</span><span class="muted">${o.used ? `Used ${new Date(o.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff to get the deal. It works once."}</span>`;
+  if(d.from_date > TODAY) return `<span class="muted">Starts ${shortDay(d.from_date)}. Come back then for your one-time code.</span>`;
+  return `<button class="cta" data-perk="${d.id}" data-v="${k}" style="align-self:flex-start">${s.acct ? "Get my one-time code" : "Sign in to get your one-time code"}</button>`;
+}
+const dealsCard = k => { if(!(DEALS[k] || []).length) return ""; barExtras(k);
+  return `<div class="card"><h3>Deals</h3>${DEALS[k].map(d=>dealRow(d).replace(/<\/div>$/, dealCode(k, d) + "</div>")).join("")}<p class="muted">Each deal works with a one-time code: get yours here and show it to the staff. Posted by the bar, so check with them if you’re not sure.</p></div>`; };
 s.dl = {title:"", details:"", from:"", to:"", timed:false, start:"18:00", end:"20:00", err:"", busy:false};
 const DLERR = {bad_title:"Please give the deal a short title (3 to 80 characters).", bad_dates:"Please pick dates from today, no longer than 30 days, starting within the next 60 days.", bad_times:"Please give a start and end time that are different.", too_many:"You can have up to 5 deals running or coming up. End one first."};
 function dealsTab(k){
   const f = s.dl; if(!f.from) f.from = TODAY; if(!f.to || f.to<f.from) f.to = f.from;
   const mine = DEALS[k] || []; barExtras(k); const perks = ((s.perks[k] || {}).deals || []);
-  return `<p class="muted">Post a short offer, like “2-for-1 cocktails 6–8pm”. It shows on your page and in the Events list. People who follow you get a notification, at most once a day.</p>
+  return `<p class="muted">Post a short offer, like “2-for-1 cocktails 6–8pm”. It shows on your page and in the Events list. Each person gets a one-time code to show your staff, so every deal is used once per person. People who follow you get a notification, at most once a day.</p>
     <label class="fl" for="dl-t">Deal</label><input type="text" id="dl-t" data-dl="title" maxlength="80" value="${esc(f.title)}" placeholder="e.g. 2-for-1 cocktails">
     <label class="fl" for="dl-d">Details (optional)</label><textarea id="dl-d" data-dl="details" rows="2" maxlength="300" placeholder="e.g. House cocktails only, at the bar">${esc(f.details)}</textarea>
     <div style="display:flex;gap:10px"><div style="flex:1"><label class="fl" for="dl-f">From</label><input type="date" id="dl-f" data-dl="from" value="${f.from}" min="${TODAY}" max="${addDays(TODAY, 60)}"></div><div style="flex:1"><label class="fl" for="dl-u">Until</label><input type="date" id="dl-u" data-dl="to" value="${f.to}" min="${f.from}" max="${addDays(f.from, 30)}"></div></div>
@@ -5167,9 +5175,9 @@ function dealsTab(k){
     <label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-dl="regs" ${f.regs ? "checked" : ""} style="width:22px;height:22px">👑 Only for my Regulars (a secret perk with a one-time code for each Regular)</label>
     ${f.timed ? `<div style="display:flex;gap:10px"><div style="flex:1"><label class="fl" for="dl-s">From</label><input type="time" id="dl-s" data-dl="start" value="${f.start}"></div><div style="flex:1"><label class="fl" for="dl-e">Until</label><input type="time" id="dl-e" data-dl="end" value="${f.end}"></div></div>` : ""}
     ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-dla="post" data-v="${k}" style="margin-top:10px" ${f.busy ? "disabled" : ""}>${f.busy ? "Posting…" : "Post deal"}</button>
-    <h3 style="margin-top:16px">Your deals</h3>${mine.length || perks.length ? mine.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${esc(d.title)}</b><br><span class="muted">${dealWhen(d)}</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`).join("")
+    <h3 style="margin-top:16px">Your deals</h3>${mine.length || perks.length ? mine.map(d=>{ const o = (((s.perks[k] || {}).open) || []).find(x=>x.id===d.id); return `<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${esc(d.title)}</b><br><span class="muted">${dealWhen(d)}${o && o.claimed != null ? ` · ${o.claimed} code${o.claimed===1?"":"s"} given out, ${o.redeemed} used` : ""}</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`; }).join("")
       + perks.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>👑 ${esc(d.title)}</b><br><span class="muted">Regulars only · ${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})} · ${d.claimed} code${d.claimed===1?"":"s"} given out, ${d.redeemed} used</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`).join("") : `<p class="muted">No deals running.</p>`}
-    <h3 style="margin-top:16px">Check a Regulars’ perk code</h3><p class="muted">When a Regular shows you their code, type it here. Each code works once.</p>
+    <h3 style="margin-top:16px">Check a deal code</h3><p class="muted">Every deal works with a one-time code. When someone shows you their code, type it here. Each code works once.</p>
     <div class="row" style="gap:8px;align-items:flex-end"><div style="flex:1"><label class="fl" for="pc-in">Code</label><input type="text" id="pc-in" data-pcin maxlength="10" autocapitalize="characters" autocomplete="off" value="${esc(s.pc.code)}" placeholder="e.g. K7M2QX"></div><button class="cta" data-pccheck="${k}" ${s.pc.busy ? "disabled" : ""}>Check code</button></div>
     ${s.pc.msg ? `<p role="status" style="margin-top:8px">${s.pc.msg}</p>` : ""}`;
 }

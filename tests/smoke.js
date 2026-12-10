@@ -572,7 +572,11 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
     await page.evaluate(id=>openBar(id), id); await page.waitForTimeout(500);
     must(/Perks for Regulars/.test(await text()), "a Regular doesn't see the perks card");
     await page.click("[data-perk]"); await page.waitForTimeout(300);
-    must(await page.evaluate(id=>dealsTab(id).includes("Check a Regulars"), id), "the owner's deals tab has no perk code checker");
+    must(await page.evaluate(id=>dealsTab(id).includes("Check a deal code"), id), "the owner's deals tab has no deal code checker");
+    const dc = await page.evaluate(id=>{ DEALS[id] = [{id:"dd1", venue_id:id, title:"2-for-1 cocktails", details:"", from_date:TODAY, to_date:TODAY, start_time:null, end_time:null}];
+      const p = s.perks[id] || (s.perks[id] = {count:0, deals:[]}); p.open = []; const a = dealsCard(id); p.open = [{id:"dd1", code:"AB12CD", used:null}]; const b = dealsCard(id); delete DEALS[id]; return [a, b]; }, id);
+    must(/one-time code/.test(dc[0]) && /data-perk="dd1"/.test(dc[0]), "an everyday deal has no Get my one-time code button");
+    must(/AB12CD/.test(dc[1]) && /works once/.test(dc[1]), "an everyday deal doesn't show the person's code");
     await page.evaluate(()=>{ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name:"Someone", data:{name:"Someone", earned:10, bars:1, unlocked:{}, badges:[], reps:{}}, fs:{followers:0, following:false, following_count:0}}; render(false); });
     await page.click("[data-mfollow]"); await page.waitForTimeout(300);
     must(/✓ Following/.test(await text()), "Follow on a trophy page didn't change to Following");
