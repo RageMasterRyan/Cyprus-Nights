@@ -1,7 +1,7 @@
 // schedule-check: once a week (database timer, Monday morning) reads the published schedules of five bars
 // and adds new events straight away (the show page says the details came from the bar's website). Performer names
 // are linked to act profiles, or sent to Admin -> Schedule check when unclear; shows that vanish from a website are flagged.
-// Only the database timer can run it: it must send the shared secret from the database vault.
+// Only the database can start it (the Monday timer, or an admin's Run the check now): it must send the shared secret from the database vault.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { meetingAssetUrl, parseMeeting, parseTribe, parseWix, parseAura } from "./parsers.js";
 
@@ -52,5 +52,6 @@ Deno.serve(async (req) => {
     }
   }
   await sb.rpc("_sched_notify", { p_new: total });
+  await sb.rpc("_sched_finish", { p_report: { new: total, bars: report } });
   return json({ new: total, report });
 });
