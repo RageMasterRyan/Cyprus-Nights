@@ -284,8 +284,6 @@ Object.assign(NOTES, {
   checkin: ["You’re checked in", "We’ve confirmed you’re here. In 30 minutes, come back to this page and tap “Still here?”, or tap “Remind me” to get a notification when it’s time. If you’re still here, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
   visitLeft: ["You don’t seem to be here any more", "Your device says you’re not at this venue right now, so we can’t verify your visit. If you’re still inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
   visitMany: ["Too many check-ins", "You’ve checked in a lot today. Please try again tomorrow."],
-  visitTravel: ["Check-in paused", "Your last check-in was at a bar far away from here only a short time ago, so we couldn’t check you in. If that’s a mistake, please use Report a problem at the bottom of the page."],
-  visitNight: ["That’s a lot of bars!", "You’ve checked in at 8 different bars tonight, which is the limit for one night. Have a great rest of your night, and get home safe."],
   locPoor: ["Location not precise enough", "Your phone’s location is too rough to check you in (more than 250 metres out). Try stepping outside, or turn on precise location for this site, then try again."],
   visitBlocked: ["Check-ins are paused", "Check-ins are paused on your account after a check of some unusual check-ins. If you think that’s a mistake, please use Report a problem at the bottom of the page."],
   visitSoon: ["Not yet", "“Still here?” opens 30 minutes after you check in."],
@@ -1625,7 +1623,6 @@ app.addEventListener("click", e=>{
       if(act==="start"){
         const {data, error} = await sb.rpc("start_visit", {p_venue:k, ...pos});
         if(error) s.note = /not_here/.test(error.message) ? "locFar" : /too_many/.test(error.message) ? "visitMany" : /poor_accuracy/.test(error.message) ? "locPoor" : /checkins_blocked/.test(error.message) ? "visitBlocked" : "visitErr";
-        else if(((data || [])[0] || {}).refused) s.note = data[0].refused==="night_limit" ? "visitNight" : "visitTravel";
         else { const row = (data || [])[0]; if(row && !s.visits.some(v=>v.id===row.id)) s.visits.unshift({id:row.id, bar:k, start:Date.parse(row.started_at), conf:0, exp:0, venueDone:false, actsDone:[]}); s.note = "checkin"; }
       } else {
         const v = openVisit(k); if(!v){ render(true); return; }
@@ -3567,27 +3564,33 @@ function adminFlagsHtml(){
   const a = s.adm, list = a.flags;
   if(a.flagsErr) return `<p class="muted">The list couldn’t be loaded. Please try again.</p>`;
   if(!list) return `<p class="muted" role="status">Loading…</p>`;
-  const intro = `<p class="muted">Check-ins the app refused because they looked wrong: a check-in too far from the last one to travel in time, or more than 8 different bars in one night. Nothing is taken away automatically. You decide.</p>`;
-  if(!list.length) return intro + `<div class="card"><p>Nothing suspicious right now.</p></div>`;
+  const intro = `<p class="muted">Check-ins that looked impossible: too far from the person’s last check-in to travel there in time, or more than 8 different bars in one night. They were accepted as normal and are waiting for you. <b>Genuine</b> clears the flag. <b>Not genuine</b> undoes that check-in completely: its points, its stamp, any review written from it, anything it unlocked that no longer holds, the points the bar and acts earned from it, and any challenge points the bar paid out because of it, which go back to the bar.</p>`;
+  if(!list.length) return intro + `<div class="card"><p>Nothing to review right now.</p></div>`;
   return intro + list.map(u=>`<div class="card"><h3>${esc(u.name)}${u.blocked ? ` <span class="tag">check-ins paused</span>` : ""}</h3>
     <p class="muted">Points balance ${u.balance} · earned in the last 7 days ${u.week}</p>
-    ${(u.flags || []).length ? `<ul style="padding-left:18px;margin:6px 0">${u.flags.map(f=>`<li><b>${FLAG_WHY[f.reason] || f.reason}</b>${f.bar ? ` at ${esc(f.bar)}` : ""}: ${esc(f.detail || "")} <span class="muted">${new Date(f.at).toLocaleString("en-GB",{day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"})}</span></li>`).join("")}</ul>` : ""}
-    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end">
-      ${(u.flags || []).length ? `<button data-flag="dismiss" data-u="${u.user}">Looks fine, dismiss</button>` : ""}
-      <span style="display:flex;gap:6px;align-items:flex-end"><span><label class="fl" for="fl-${u.user}">Points</label><input type="number" id="fl-${u.user}" min="1" max="100000" value="${Math.max(1, u.week || 1)}" style="width:96px"></span><button data-flag="take_back" data-u="${u.user}">Take back points</button></span>
-      <button data-flag="${u.blocked ? "unblock" : "block"}" data-u="${u.user}">${u.blocked ? "Turn check-ins back on" : "Pause their check-ins"}</button></div>
-    <p class="muted" style="margin-top:6px">They get a short notification for any action except dismissing, telling them they can use Report a problem if it’s a mistake.</p></div>`).join("");
+    ${(u.flags || []).map(f=>`<div class="chal"><p><b>${FLAG_WHY[f.reason] || f.reason}</b>${f.bar ? ` at ${esc(f.bar)}` : ""}: ${esc(f.detail || "")} <span class="muted">${new Date(f.at).toLocaleString("en-GB",{day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"})}</span></p>
+      <div class="chips"><button data-flagr="ok" data-f="${f.id}">Genuine</button><button data-flagr="undo" data-f="${f.id}">Not genuine: undo it</button></div></div>`).join("")}
+    <div class="chips" style="margin-top:8px"><button data-flag="${u.blocked ? "unblock" : "block"}" data-u="${u.user}">${u.blocked ? "Turn check-ins back on" : "Pause their check-ins"}</button></div>
+    <p class="muted" style="margin-top:6px">They get a short notification when a check-in is undone or their check-ins are paused, telling them they can use Report a problem if it’s a mistake.</p></div>`).join("");
 }
 app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-flagr]"); if(!b || !isAdm()) return;
+  const ok = b.dataset.flagr==="ok";
+  if(!ok && !confirm("Undo this check-in? Its points, stamp and any review from it are removed, along with anything it unlocked that no longer holds. Points bars and acts earned from it are removed, and challenge points a bar paid because of it go back to the bar. This can’t be reversed.")) return;
+  b.disabled = true;
+  const {data, error} = await sb.rpc("admin_review_flag", {p_flag:b.dataset.f, p_genuine:ok});
+  if(error) toolNote("That didn’t work", toolErr(error));
+  else toolNote(ok ? "Marked as genuine" : "Check-in undone", ok ? "The flag is cleared and nothing was changed." : `${data.points} point${data.points===1?"":"s"} taken off their account${data.reviews ? `, ${data.reviews} review${data.reviews===1?"":"s"} removed` : ""}${data.refunded ? `, and ${data.refunded} challenge points returned to the bar` : ""}. They’ve been told.`);
+  loadFlags();
+});
+app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-flag]"); if(!b || !isAdm()) return;
-  const act = b.dataset.flag, u = b.dataset.u, inp = document.getElementById("fl-" + u), pts = inp ? parseInt(inp.value, 10) : null;
-  if(act==="take_back" && !(pts > 0)){ toolNote("How many points?", "Type the number of points to take back."); return; }
-  if(act==="take_back" && !confirm(`Take back ${pts} points from this account? This also lowers their level and leaderboard points.`)) return;
+  const act = b.dataset.flag, u = b.dataset.u;
   if(act==="block" && !confirm("Pause this account’s check-ins? They can’t check in or confirm visits until you turn check-ins back on.")) return;
   b.disabled = true;
-  const {error} = await sb.rpc("admin_resolve", {p_user:u, p_action:act, p_points:act==="take_back" ? pts : null});
-  if(error){ toolNote("That didn’t work", toolErr(error)); }
-  else toolNote("Done", {dismiss:"The flags are cleared.", take_back:`${pts} points taken back.`, block:"Their check-ins are paused.", unblock:"Their check-ins are back on."}[act]);
+  const {error} = await sb.rpc("admin_resolve", {p_user:u, p_action:act});
+  if(error) toolNote("That didn’t work", toolErr(error));
+  else toolNote("Done", act==="block" ? "Their check-ins are paused." : "Their check-ins are back on.");
   loadFlags();
 });
 function adminReportsHtml(){
