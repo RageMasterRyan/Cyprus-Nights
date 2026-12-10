@@ -2754,17 +2754,18 @@ const ACH_GROUPS = [
     ["voice","🎤","Voice of the Night","Write 25 reviews.","gold"]]]
 ];
 const ACH = {}; for(const [, list] of ACH_GROUPS) for(const [code, icon, name, desc, tier] of list) ACH[code] = {code, icon, name, desc, tier};
-// Levels have no cap. Level 1 to 2 takes 10 points, 2 to 3 takes 20, then 40, 80 and so on (each level doubles).
+// Levels have no cap. Each level needs 20% more points than the one before: visitors start at 10 points for level 1 to 2,
+// bars and acts at 50 (they earn from every customer). Around the 33rd degree, one more level for a bar takes about a year of 50 check-ins every night.
 // Past the last named level, the top name gains degrees: "1st degree Cyprus Icon", "2nd degree Cyprus Icon"...
 const ACH_NAMES = ["New in town","Night Rookie","Out and About","Regular Face","Scene Star","Night Legend","Cyprus Icon"];
-const lvStart = L => 10 * (2 ** (L - 1) - 1); // points needed to reach level L
+const lvStart = (L, base) => Math.round(base * 5 * (1.2 ** (L - 1) - 1)); // points needed to reach level L
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th","st","nd","rd"][n % 10] || "th");
 const lvName = (L, names) => L <= names.length ? names[L - 1] : `${ordinal(L - names.length)} degree ${names[names.length - 1]}`;
-function levelCalc(pts, names){
-  pts = Math.max(0, +pts || 0);
-  let L = Math.floor(Math.log2(pts / 10 + 1)) + 1;
-  while(lvStart(L + 1) <= pts) L++; while(L > 1 && lvStart(L) > pts) L--; // guard against rounding
-  return {level:L, title:lvName(L, names), from:lvStart(L), next:[lvStart(L + 1), lvName(L + 1, names)]};
+function levelCalc(pts, names, base){
+  pts = Math.max(0, +pts || 0); base = base || 10;
+  let L = Math.floor(Math.log(pts / (base * 5) + 1) / Math.log(1.2)) + 1;
+  while(lvStart(L + 1, base) <= pts) L++; while(L > 1 && lvStart(L, base) > pts) L--; // guard against rounding
+  return {level:L, title:lvName(L, names), from:lvStart(L, base), next:[lvStart(L + 1, base), lvName(L + 1, names)]};
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Change your display name", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["A vote for Bar of the Month", "3 points"]];
@@ -3903,7 +3904,7 @@ const BIZ_ACH = {
 const BIZ_ACH_BY = {}; for(const kind in BIZ_ACH) for(const [, list] of BIZ_ACH[kind]) for(const [code, icon, name, desc, tier] of list) BIZ_ACH_BY[code] = {code, icon, name, desc, tier};
 const BIZ_WAYS = {venue:[["Someone checks in","1"],["They tap “Still here?” (a verified visit)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]],
   act:[["Someone says they’re going to your show","1"],["Someone has a verified visit at the bar on your show night","2"],["Someone reviews you","5"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]]};
-const bizLevelOf = pts => levelCalc(pts, BIZ_NAMES);
+const bizLevelOf = pts => levelCalc(pts, BIZ_NAMES, 50);
 s.bizp = {};
 async function loadBizProfile(kind, id){
   const key = kind + ":" + id; if(!sb) return;

@@ -165,10 +165,10 @@ const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_use
     await page.click('[data-ach="see"]'); await page.waitForTimeout(200);
     must(await page.evaluate(()=>s.view==="acct" && !s.achNew), "See my passport didn't open the account page");
     const t = await text();
-    must(/Night Out Passport/.test(t) && /2 of 22 achievements/.test(t) && /47/.test(t) && /Level 3/.test(t), "the passport didn't show achievements, points and level");
+    must(/Night Out Passport/.test(t) && /2 of 22 achievements/.test(t) && /47/.test(t) && /Level 4/.test(t), "the passport didn't show achievements, points and level");
     must(await page.evaluate(()=>document.querySelectorAll(".ach.ach-on").length===2), "unlocked tiles aren't marked");
     must(/Weekend streak: 2 weekends/.test(t) && !!(await page.$("[data-ach-badge]")) && /Christmas Crawl/.test(t), "streak, badge choice or seasonal achievements are missing");
-    const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", earned:80}; const named = reviewHtml({...r, user:"Sam"}), anon = reviewHtml({...r, user:"Anonymous visitor"}); delete REV_BADGE[r.id]; return /Triple Threat · Level 4/.test(named) && !/Triple Threat/.test(anon) ? "ok" : "bad"; });
+    const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", earned:80}; const named = reviewHtml({...r, user:"Sam"}), anon = reviewHtml({...r, user:"Anonymous visitor"}); delete REV_BADGE[r.id]; return /Triple Threat · Level 6/.test(named) && !/Triple Threat/.test(anon) ? "ok" : "bad"; });
     must(shown==="ok" || shown==="no reviews", "the review badge didn't show on a named review, or showed on an anonymous one");
     await page.evaluate(()=>{ s.acct = null; s.pp = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
@@ -200,25 +200,25 @@ const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_use
     await page.evaluate(()=>{ setAcct(null); s.pp = null; s.view = null; s.stack = []; s.tab = "map"; s.note = null; render(false); });
   });
 
-  await check("Levels have no cap: each level doubles, then the top name gains degrees", async()=>{
-    const r = await page.evaluate(()=>[levelOf(9).level, levelOf(10).level, levelOf(30).level, levelOf(630).title, levelOf(1270).title, levelOf(10*(2**262 - 1)).title, bizLevelOf(310).title, bizLevelOf(630).title, bizLevelOf(10*(2**517 - 1)).title, levelOf(70).next[0]]);
-    must(JSON.stringify(r)===JSON.stringify([1,2,3,"Cyprus Icon","1st degree Cyprus Icon","256th degree Cyprus Icon","Legend of the Night","1st degree Legend of the Night","512th degree Legend of the Night",150]), "levels are wrong: " + JSON.stringify(r));
+  await check("Levels have no cap: each needs 20% more, then the top name gains degrees", async()=>{
+    const r = await page.evaluate(()=>[levelOf(9).level, levelOf(10).level, levelOf(22).level, levelOf(99).title, levelOf(129).title, bizLevelOf(49).level, bizLevelOf(50).level, bizLevelOf(372).title, bizLevelOf(496).title, bizLevelOf(254918).title, bizLevelOf(254919).title, bizLevelOf(254919).next[0] - 254919]);
+    must(JSON.stringify(r)===JSON.stringify([1,2,3,"Cyprus Icon","1st degree Cyprus Icon",1,2,"Legend of the Night","1st degree Legend of the Night","32nd degree Legend of the Night","33rd degree Legend of the Night",51033]), "levels are wrong: " + JSON.stringify(r));
   });
 
   await check("Bars and acts: level card on the public page, achievements in the owner's dashboard", async()=>{
     await page.evaluate(()=>{ s.bizp["venue:meeting"] = {d:{points:64, level:2, unlocked:{v_busy10:new Date().toISOString()}}, at:Date.now()}; s.view = "bar"; s.id = "meeting"; s.stack = []; render(false); });
     const t = await text();
-    must(/Level 3: Local Favourite/.test(t) && /Busy Night/.test(t), "the bar's page didn't show its level and award");
+    must(/Level 2: On the Map/.test(t) && /Busy Night/.test(t), "the bar's page didn't show its level and award");
     await page.evaluate(()=>{ s.bizp["act:test-act"] = {d:{points:20, level:1, unlocked:{}, progress:{a_show10:[4,10]}, by:{going:[4,4]}, week:4}, at:Date.now()}; });
     const html = await page.evaluate(()=>bizAchCard("act", "test-act"));
-    must(/Level 2: On the Map/.test(html) && /Full Room/.test(html) && /4 of 10/.test(html) && /10 more to reach Level 3/.test(html), "the owner's achievement card didn't show progress");
+    must(/Level 1: Newcomer/.test(html) && /Full Room/.test(html) && /4 of 10/.test(html) && /30 more to reach Level 2/.test(html), "the owner's achievement card didn't show progress");
     await page.evaluate(()=>{ s.bizp["act:test-act"].d = Object.assign(s.bizp["act:test-act"].d, {can_buy:true, balance:320, owned:["slot:2"], unlocked:{a_show10:new Date().toISOString()}, featured:["a_show10"], banner:null}); });
     const shop = await page.evaluate(()=>bizShopCard("act", "test-act"));
     must(/Business shop/.test(shop) && /320 points to spend/.test(shop) && /Third featured award/.test(shop) && /Buy for 150 points/.test(shop) && /Unlock Headliner first/.test(shop) && /Featured award 2/.test(shop), "the business shop didn't show slots, banners and featured choices");
     const s_ = await page.evaluate(()=>{ s.bflair["venue:meeting"] = {p:200, f:["v_busy10"], b:"flames", r:{v_busy10:[365, addDays(TODAY, -1)]}}; return bizListFlair("venue", "meeting"); });
     const actBan = await page.evaluate(()=>bizBanner("rammed", {a_busy50:[50, addDays(TODAY, -1)]}, false, "act"));
     must(/Rammed/.test(actBan) && /Hit 50 times · last time yesterday/.test(actBan), "an act's Rammed banner doesn't show how often it was hit");
-    must(/bban-flames/.test(s_) && /Level 5: Institution/.test(s_) && /Busy Night/.test(s_) && /365× · last time yesterday/.test(s_) && /×365/.test(s_), "list cards don't show level, banner, featured award and how often it was hit");
+    must(/bban-flames/.test(s_) && /Level 4: Hotspot/.test(s_) && /Busy Night/.test(s_) && /365× · last time yesterday/.test(s_) && /×365/.test(s_), "list cards don't show level, banner, featured award and how often it was hit");
     await page.evaluate(()=>{ s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
