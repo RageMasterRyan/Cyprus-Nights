@@ -1,0 +1,2 @@
+-- 073: Bars leaderboard metric 'events' (every past event, with or without an act). 'shows' stays act-only.
+-- Applied directly as migration leaderboard_events_hosted; see that for the function edits to _lb_scores_raw and biz_leaderboard.
