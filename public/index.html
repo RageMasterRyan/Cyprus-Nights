@@ -5200,6 +5200,7 @@ s.bom = null;
 async function loadBom(){ if(!sb) return; const {data, error} = await sb.rpc("bom_standings"); if(!error && data){ s.bom = data; render(true); } }
 const monthName = m => new Date(m + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
 const bomWins = k => ((s.bom && s.bom.winners) || []).filter(w=>w.v===k);
+const boyWins = k => ((s.bom && s.bom.year_winners) || []).filter(w=>w.v===k);
 // Bar of the Month is per district (063): each district has its own winner, and everyone has 3 votes per district
 const bomLatest = d => { const w = ((s.bom && s.bom.winners) || []).filter(x=>!d || (x.d || (bars[x.v] && bars[x.v].dist))===d); if(!w.length) return []; const m = w.map(x=>x.m).sort().pop(); return w.filter(x=>x.m===m && bars[x.v]); };
 const bomLeft = d => s.pp ? Math.max(0, 3 - (+((s.pp.votes_by || {})[d]) || 0)) : 0;
@@ -5215,10 +5216,19 @@ function bomStrip(){
   return `<div class="card bom-strip"><span aria-hidden="true" style="font-size:24px">🏆</span><div style="flex:1"><b>Bar of the Month</b><br><span class="muted">${lw.length ? `${monthName(lw[0].m)}: ${lw.map(x=>`${esc(bars[x.v].name)} (${esc(x.d || bars[x.v].dist || "")})`).join(", ")}` : "One winner for each district, crowned on the 1st of the month."}</span></div><button data-bom="open">Vote</button></div>`;
 }
 function bomBarCard(k){
-  const wins = bomWins(k), canVote = s.pp && bomVoteable().includes(k), mine = s.pp && s.pp.my_votes && s.pp.my_votes[k], d = bars[k].dist, left = bomLeft(d);
-  if(!wins.length && !canVote) return "";
-  return `<div class="card">${wins.length ? `<p class="bom-win">🏆 <b>Bar of the Month in ${esc(d || "its district")}</b> · ${wins.map(w=>monthName(w.m)).join(", ")}</p><p class="muted">Voted for by people who went there.</p>` : ""}
+  const wins = bomWins(k), ywins = boyWins(k), canVote = s.pp && bomVoteable().includes(k), mine = s.pp && s.pp.my_votes && s.pp.my_votes[k], d = bars[k].dist, left = bomLeft(d);
+  if(!wins.length && !ywins.length && !canVote) return "";
+  return `<div class="card">${ywins.length ? `<p class="bom-win">👑 <b>Bar of the Year in ${esc(d || "its district")}</b> · ${ywins.map(w=>w.y).join(", ")}</p>` : ""}${wins.length ? `<p class="bom-win">🏆 <b>Bar of the Month in ${esc(d || "its district")}</b> · ${wins.map(w=>monthName(w.m)).join(", ")}</p><p class="muted">Voted for by people who went there.</p>` : ""}
     ${canVote ? `<p>${mine ? `Your votes for ${esc(bars[k].name)} this month count as ${fmtV(mine)}.` : `You’ve been here this month, so you can vote for ${esc(bars[k].name)} as ${esc(d)}’s Bar of the Month.`}</p>${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote (free)</button> <span class="ach-m">${left} of 3 ${esc(d)} votes left this month · each counts ×${fmtV(bomW())}</span>` : `<p class="muted">You’ve used your 3 ${esc(d)} votes this month. You get 3 new ones on the 1st.</p>`}` : ""}</div>`;
+}
+// Bar of the Year (072): every Bar of the Month vote also counts towards the year, per district; crowned on 1 January
+function boyCard(dist){
+  const d = s.bom; if(!d) return "";
+  const yr = d.year || new Date().getFullYear(), top = (d.year_top || []).filter(x=>bars[x.v] && x.d===dist);
+  const last = (d.year_winners || []).filter(x=>x.d===dist && bars[x.v]), ly = last.length ? Math.max(...last.map(x=>x.y)) : null;
+  return `<div class="card"><h3>👑 Bar of the Year ${yr} in ${esc(dist)}</h3><p class="muted">Every Bar of the Month vote counts towards Bar of the Year too. The bar with the most votes over the whole year wins its district, crowned on 1 January.</p>
+    ${ly ? `<p><b>${ly} winner:</b> ${last.filter(x=>x.y===ly).map(x=>`<button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>`).join(" and ")}</p>` : ""}
+    ${top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${fmtV(x.n)}</b> ${vWord(x.n)}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this year.</p>`}</div>`;
 }
 function openBom(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bom"; render(false); loadBom(); if(s.acct) loadPassport(false).then(()=>render(true)); }
 function bomView(){
@@ -5237,7 +5247,8 @@ function bomView(){
     <div class="chips mini" role="group" aria-label="District">${DISTS.map(x=>`<button data-bomd="${x}" class="${x===dist?"on":""}" aria-pressed="${x===dist}">${x}${s.ldist && s.ldist.has(x) ? " ♥" : ""}</button>`).join("")}</div>
     ${lw.length ? `<div class="card"><h3>Last winner in ${esc(dist)}</h3>${lw.map(x=>`<button class="card" data-bar="${esc(x.v)}"><b>${esc(bars[x.v].name)}</b><br><span class="muted">${monthName(x.m)} · ${fmtV(x.n)} ${vWord(x.n)}</span></button>`).join("")}</div>` : ""}
     <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${fmtV(x.n)}</b> ${vWord(x.n)}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
-    <div class="card"><h3>Your ${esc(dist)} votes</h3>${voteRows}</div>`;
+    <div class="card"><h3>Your ${esc(dist)} votes</h3>${voteRows}</div>
+    ${boyCard(dist)}`;
 }
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-bomd]"); if(!b) return; s.bomD = b.dataset.bomd; render(true); });
 const BOMERR = {not_visited:"You can only vote for bars where you’ve had a verified visit this month.", own_bar:"You can’t vote for a bar you run.", no_votes_left:"You’ve used your 3 free votes for that district this month. You get 3 new ones on the 1st."};
@@ -5264,14 +5275,14 @@ const BIZ_ACH = {
           ["month","Regulars in a month", [["v_reg10","🙋","Local Crowd","10 Regulars in one month","bronze"],["v_reg25","🍻","Familiar Faces","25 Regulars in one month","silver"],["v_reg50","🏡","Home From Home","50 Regulars in one month","gold"],["v_reg100","🏰","Local Institution","100 Regulars in one month","legend"]]],
           ["month","Buzz this month", [["vm_rev5","🗨️","Buzzing","5 reviews in one month","bronze"],["vm_rev20","📣","Talk of the Town","20 reviews in one month","silver"],["vm_fol10","✨","Rising Star","10 new followers in one month","bronze"],["vm_fol50","📈","Trending","50 new followers in one month","silver"]]],
           ["month","What’s on this month", [["vm_host8","🗓️","Full Calendar","8 events of any kind in one month (quiz, pool, shows…)","bronze"],["vm_show8","🎸","Live Every Weekend","8 shows with an act in one month","silver"],["vm_host20","🎭","A Show Every Night","20 shows with an act in one month","gold"]]],
-          ["month","Bar of the Month", [["v_bom","🏆","Bar of the Month","Win Bar of the Month in your district","gold"]]],
+          ["month","Bar of the Month and Year", [["v_bom","🏆","Bar of the Month","Win Bar of the Month in your district","gold"],["v_boy","👑","Bar of the Year","Win Bar of the Year in your district: the most Bar of the Month votes over the whole year","legend"]]],
           ["month","Leaderboards", [["vlb_d3","🥉","District Podium","Finish a month in the top 3 for points in your district","silver"],["vlb_d1","🥇","District Champion","Finish a month top for points in your district","gold"],["vlb_i1","🏝️","Island Champion","Finish a month top for points on the whole island","legend"],["vlb_ci1","🚪","Busiest in the District","Most check-ins in your district in a month","silver"],["vlb_fol1","📈","Most Followed This Month","Most new followers in your district in a month","silver"]]],
           ["life","Check-ins", [["v_ci100","💯","Hundred Club","100 check-ins","bronze"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins","silver"],["v_ci5000","🗿","Island Landmark","5,000 check-ins","gold"],["v_ci10000","👑","Cyprus Classic","10,000 check-ins","legend"]]],
           ["life","Regulars", [["vl_reg100","🤝","Loyal Following","100 different people have been Regulars","silver"],["vl_reg500","🏘️","Community Hub","500 different people have been Regulars","gold"],["vl_reg1000","🏝️","Island Home","1,000 different people have been Regulars","legend"]]],
           ["life","Reviews and fans", [["v_rev10","💬","Talked About","10 reviews","bronze"],["v_rev50","📣","Word of Mouth","50 reviews","silver"],["v_rev250","💖","Much Loved","250 reviews","gold"],["v_fol25","❤️","Fan Club","25 followers","bronze"],["v_fol100","💞","Big Following","100 followers","silver"],["v_fol500","🌍","Island Favourite","500 followers","gold"],["v_fol1000","💫","Island Icon","1,000 followers","legend"]]],
           ["life","Shows hosted", [["vl_host25","🎤","The Stage Is Set","25 shows with an act","bronze"],["vl_host100","🎸","Live Music Venue","100 shows with an act","silver"],["vl_host500","🏟️","Island Stage","500 shows with an act","gold"]]],
           ["life","Leaderboard titles", [["vl_lb3","👑","Reigning Champion","District Champion in 3 different months","gold"],["vl_lb12","🏰","Dynasty","District Champion in 12 different months","legend"]]],
-          ["life","Bar of the Month wins", [["v_bom3","🥈","Repeat Winner","Win Bar of the Month 3 times","silver"],["v_bom10","🌟","Hall of Fame","Win Bar of the Month 10 times","gold"],["v_bom25","👑","Island Royalty","Win Bar of the Month 25 times","legend"]]]],
+          ["life","Bar of the Month and Year wins", [["v_bom3","🥈","Repeat Winner","Win Bar of the Month 3 times","silver"],["v_bom10","🌟","Hall of Fame","Win Bar of the Month 10 times","gold"],["v_bom25","👑","Island Royalty","Win Bar of the Month 25 times","legend"],["v_boy3","🏰","Triple Crown","Win Bar of the Year 3 times","legend"]]]],
   act: [["month","Busy show nights", [["a_busy10","🔥","Busy Night","10 verified visits at the bar on one of your show nights","bronze"],["a_busy25","🎉","Packed House","25 verified visits on one show night","silver"],["a_busy50","🚀","Rammed","50 verified visits on one show night","gold"]]],
         ["month","Crowds at one show", [["a_show10","🎤","Full Room","10 people going to one show","bronze"],["a_show25","🎸","Packed Out","25 people going to one show","silver"],["a_show50","🌟","Headliner","50 people going to one show","gold"]]],
         ["month","Your month", [["am_going25","📅","Busy Month","25 people going to your shows in one month","bronze"],["a_month100","🗓️","Month of Gigs","100 people going in one month","silver"],["a_month250","🚌","On Tour","250 people going in one month","gold"],["am_att50","👏","Big Month","50 verified visits on your show nights in one month","silver"]]],
@@ -5417,7 +5428,7 @@ function bizAchCard(kind, id){
     <p class="muted">Your level and awards show on your public page. They grow from what your customers do, never from your own visits, so they show people this is a place${kind==="act" ? " (and an act)" : ""} worth going to.</p>
     <details class="ach-st"><summary>How you earn points</summary><ul style="padding-left:18px;margin:8px 0">${BIZ_WAYS[kind].map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">Each person counts once per night for check-ins and once per show for going.</p></details>
     <p class="muted">${won} of ${total} achievements unlocked.</p>
-    ${[["month","🔁 Monthly", "Earned again every month (busy nights and single shows: every time). The count shows how often."],["life","🏛️ Lifetime", "Earned once, for your all-time totals."]].map(([per, h, sub])=>`<h3 class="ach-sec">${h}</h3><p class="muted">${sub}</p>`
+    ${[["month","🔁 Monthly", "Earned again every month (busy nights and single shows: every time; Bar of the Year: every year). The count shows how often."],["life","🏛️ Lifetime", "Earned once, for your all-time totals."]].map(([per, h, sub])=>`<h3 class="ach-sec">${h}</h3><p class="muted">${sub}</p>`
       + BIZ_ACH[kind].filter(g=>g[0]===per).map(([, g, list])=>`<h4 class="ach-g">${g}</h4><ul class="ach-grid">${list.map(x=>bizTile(BIZ_ACH_BY[x[0]], d)).join("")}</ul>`).join("")).join("")}`);
 }
 

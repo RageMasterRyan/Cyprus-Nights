@@ -294,6 +294,8 @@ const FAKE_RPC = { admin_send_message: 3, admin_message_log: [{ at: "2026-12-10T
     const vst = await page.evaluate(()=>JSON.stringify({note:s.note, n:NOTES.ownerSaved, view:s.view, btn:!!document.querySelector("[data-bom=vote]")}));
     must(/Vote counted/.test(await text()), "voting didn't confirm " + vst);
     must(!/Boost/.test(await text()) && /counts ×/.test(await text()), "the Bar of the Month page should show the vote weight and no paid boosts");
+    await page.waitForFunction(()=>/Bar of the Year \d{4} in/.test(document.body.innerText), null, {timeout:8000}).catch(()=>{});
+    must(/Bar of the Year \d{4} in/.test(await text()), "the Bar of the Month page should show the Bar of the Year race");
     await page.evaluate(()=>{ setAcct(null); s.pp = null; s.view = null; s.stack = []; s.tab = "map"; s.note = null; render(false); });
   });
 
