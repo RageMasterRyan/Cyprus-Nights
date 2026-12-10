@@ -270,3 +270,8 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 ## Welcome screens and admin overview (054)
 - First visit (no `cn-welcomed` in localStorage and no link parameters) shows a 3-step welcome: what the app is, how check-ins work, pick districts. It ends at the starter quest (signed out: sign in first, then the passport opens). "How it works" in the footer reopens it. Districts picked while signed out are stored locally and saved as like_districts after sign-in, only if the account has none.
 - Admin → Overview (first admin tab): `admin_overview()` (admins only) gives this week vs last week (sign-ups, active people, check-ins, verified visits, reviews, follows, Going, views), the 5 busiest bars, what's waiting, and visitor/business points totals. Test profiles are excluded.
+
+## Business achievement rework (055)
+- Bar check-in achievements count check-ins within 30 days (best 30-day stretch): Hundred Club 100, Crowd Favourite 300, Thousand Nights 1,000, Cyprus Classic 1,500 (codes kept as v_ci100/250/1000/2500).
+- New Regulars group for bars (Regulars in one calendar month): Local Crowd 10, Familiar Faces 25, Home From Home 50, Local Institution 100.
+- Only the top achievement of each group repeats (`_biz_repeatable`): Cyprus Classic (per 30-day block), Local Institution (per month), Word of Mouth, Big Following, Hall of Fame, Island Famous, Week to Remember, On Tour. Busy nights (bar and act) and an act's single-show crowds repeat at every level.

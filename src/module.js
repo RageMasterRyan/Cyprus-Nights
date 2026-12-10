@@ -4374,7 +4374,8 @@ app.addEventListener("click", async e=>{
 const BIZ_NAMES = ["Newcomer","On the Map","Local Favourite","Hotspot","Institution","Legend of the Night"];
 const BIZ_ACH = {
   venue: [["Busy nights", [["v_busy10","🔥","Busy Night","10 check-ins in one night","bronze"],["v_busy25","🎉","Packed House","25 check-ins in one night","silver"],["v_busy50","🚀","Rammed","50 check-ins in one night","gold"]]],
-          ["Check-ins", [["v_ci100","💯","Hundred Club","100 check-ins","bronze"],["v_ci250","⭐","Crowd Favourite","250 check-ins","silver"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins","gold"],["v_ci2500","👑","Cyprus Classic","2,500 check-ins","legend"]]],
+          ["Check-ins in 30 days", [["v_ci100","💯","Hundred Club","100 check-ins within 30 days","bronze"],["v_ci250","⭐","Crowd Favourite","300 check-ins within 30 days","silver"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins within 30 days","gold"],["v_ci2500","👑","Cyprus Classic","1,500 check-ins within 30 days (rammed every night)","legend"]]],
+          ["Regulars", [["v_reg10","🙋","Local Crowd","10 Regulars in one month","bronze"],["v_reg25","🍻","Familiar Faces","25 Regulars in one month","silver"],["v_reg50","🏡","Home From Home","50 Regulars in one month","gold"],["v_reg100","🏰","Local Institution","100 Regulars in one month","legend"]]],
           ["Reviews and fans", [["v_rev10","💬","Talked About","10 reviews","bronze"],["v_rev50","📣","Word of Mouth","50 reviews","silver"],["v_fol25","❤️","Fan Club","25 followers","bronze"],["v_fol100","💞","Big Following","100 followers","silver"]]],
           ["Bar of the Month", [["v_bom","🏆","Bar of the Month","Win Bar of the Month","gold"],["v_bom3","🌟","Hall of Fame","Win Bar of the Month 3 times","legend"]]]],
   act: [["Busy show nights", [["a_busy10","🔥","Busy Night","10 verified visits at the bar on one of your show nights","bronze"],["a_busy25","🎉","Packed House","25 verified visits on one show night","silver"],["a_busy50","🚀","Rammed","50 verified visits on one show night","gold"]]],
@@ -4383,6 +4384,8 @@ const BIZ_ACH = {
         ["Live crowds", [["a_att50","👏","Crowd Pleaser","50 verified visits on your show nights","silver"],["a_att500","👑","Island Famous","500 verified visits on your show nights","legend"]]],
         ["Reviews and fans", [["a_rev10","💬","Talked About","10 reviews","bronze"],["a_rev50","📣","Word of Mouth","50 reviews","silver"],["a_fol25","❤️","Fan Club","25 followers","bronze"],["a_fol100","💞","Big Following","100 followers","silver"]]]]
 };
+// Only the top achievement of each group can be earned again (busy nights and single-show crowds: every level)
+const BIZ_REPEAT = new Set(["v_busy10","v_busy25","v_busy50","v_ci2500","v_reg100","v_rev50","v_fol100","v_bom3","a_busy10","a_busy25","a_busy50","a_show10","a_show25","a_show50","a_week75","a_month250","a_att500","a_rev50","a_fol100"]);
 const BIZ_ACH_BY = {}; for(const kind in BIZ_ACH) for(const [, list] of BIZ_ACH[kind]) for(const [code, icon, name, desc, tier] of list) BIZ_ACH_BY[code] = {code, icon, name, desc, tier};
 const BIZ_WAYS = {venue:[["Someone checks in","1"],["They tap “Still here?” (a verified visit)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]],
   act:[["Someone says they’re going to your show","1"],["Someone has a verified visit at the bar on your show night","2"],["Someone reviews you","5"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]]};
@@ -4434,7 +4437,7 @@ const repTxt = (code, reps, short) => { const r = reps && code && reps[code]; if
 const bizBanner = (b, reps, mini, kind) => { if(!BIZ_BANNERS[b]) return ""; const c = repCode(b, kind), r = reps && reps[c];
   return `<div class="bban${mini ? " mini" : ""} bban-${b}"><span aria-hidden="true">${BIZ_BANNERS[b][0]}</span> ${BIZ_BANNERS[b][1]}${r ? `<span class="bban-rep">${timesTxt(c, r[0])} · ${repWhen(c, r[1])}</span>` : ""}</div>`; };
 // "Hit 12 times" for repeatable goals; milestones say how far past the goal it is ("Reached 7 times over")
-const MILESTONE = /^(v_ci|v_rev|v_fol|a_rev|a_fol|a_att|v_bom3|bar_hopper|connoisseur|legend|critic|voice|local|island|regular)/;
+const MILESTONE = /^(v_rev|v_fol|a_rev|a_fol|a_att|v_bom3|bar_hopper|connoisseur|legend|critic|voice|local|island|regular)/;
 const timesTxt = (code, n) => MILESTONE.test(code) ? `${n}× over` : `Hit ${n} time${n===1?"":"s"}`;
 s.bflair = {};
 async function loadBizFlair(){ if(!sb) return; const {data, error} = await sb.rpc("biz_flair_all"); if(!error && data){ s.bflair = data; render(true); } }
@@ -4498,8 +4501,8 @@ function bizTile(a, d){
   const when = un ? new Date(un).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
   const rp = d.repeats && d.repeats[a.code];
   return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}"><span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>
-    <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span><span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}</span>${rp ? `<span class="ach-m"><b>${timesTxt(a.code, rp[0])}</b> · ${repWhen(a.code, rp[1])}</span>` : ""}
-    ${un ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${Math.min(pr[0], pr[1])}"><span style="width:${pct}%"></span></span><span class="ach-m">${Math.min(pr[0], pr[1]).toLocaleString("en-GB")} of ${pr[1].toLocaleString("en-GB")}${a.code.startsWith("v_busy") || a.code.startsWith("a_show") || a.code.startsWith("a_week") || a.code.startsWith("a_month") ? " (your best so far)" : ""}</span>`}</span></li>`;
+    <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span><span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}${BIZ_REPEAT.has(a.code) ? " · 🔁 can be earned again" : ""}</span>${rp ? `<span class="ach-m"><b>${timesTxt(a.code, rp[0])}</b> · ${repWhen(a.code, rp[1])}</span>` : ""}
+    ${un ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${Math.min(pr[0], pr[1])}"><span style="width:${pct}%"></span></span><span class="ach-m">${Math.min(pr[0], pr[1]).toLocaleString("en-GB")} of ${pr[1].toLocaleString("en-GB")}${a.code.startsWith("v_busy") || a.code.startsWith("a_show") || a.code.startsWith("a_week") || a.code.startsWith("a_month") ? " (your best so far)" : a.code.startsWith("v_ci") ? " (your best 30 days so far)" : a.code.startsWith("v_reg") ? " (your best month so far)" : ""}</span>`}</span></li>`;
 }
 // Owner dashboard: level progress, how points are earned and the achievement grid with progress
 function bizAchCard(kind, id){
