@@ -281,7 +281,7 @@ function calView(inner){
 }
 const app = document.getElementById("app");
 function head(){
-  return `<div><h1>Cyprus Nights</h1><p class="muted">Real listings from the bars’ own sites, rated by verified visitors.</p></div>
+  return `<div><h1>Cyprus Nights</h1><p class="muted">Real listings from the bars’ own sites, rated by verified stayors.</p></div>
   <div class="seg"><button data-go="bars" class="${s.tab==="bars"?"on":""}">Bars</button><button data-go="acts" class="${s.tab==="acts"?"on":""}">Acts</button><button data-go="cal" class="${s.tab==="cal"?"on":""}">Calendar</button><button data-go="map" class="${s.tab==="map"?"on":""}">Map</button></div>`;
 }
 function barsList(){
@@ -366,7 +366,7 @@ function ratingsCard(k){
 }
 function actRatingsCard(id){
   const all = agg(aRev(id));
-  const recent = aRev(id).sort((x,y)=>x.date<y.date?1:-1).slice(0,10).map(r=>`<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${r.user}<br>${r.text}<br><span class="muted">Saw the show at ${bars[r.bar].name} on ${fmt(r.date)} · verified visit</span>${replyHtml(r)}</span></div>`).join("");
+  const recent = aRev(id).sort((x,y)=>x.date<y.date?1:-1).slice(0,10).map(r=>`<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${r.user}<br>${r.text}<br><span class="muted">Saw the show at ${bars[r.bar].name} on ${fmt(r.date)} · verified stay</span>${replyHtml(r)}</span></div>`).join("");
   return `<div class="card"><h3>Audience ratings</h3><p class="muted">${all ? all.avg.toFixed(1)+" from "+all.n+" reviews" : "No reviews yet"}. Only people who were at the venue during the show can rate a performer, and it never affects the bar’s score.</p>${recent}</div>`;
 }
 const rateTag = (k,mode) => { const m = mode==="schedule" ? "overall" : mode, a = scoreOf(k,m); return a && (m==="overall" || a.n>=3) ? a.avg.toFixed(1)+" ("+a.n+")" : "not enough yet"; };
@@ -379,7 +379,7 @@ function actRatingsCard(id){
   const venues = [...new Set(aRev(id).map(r=>r.bar))];
   const perVenue = venues.map(b=>({b, g:agg(aRev(id).filter(r=>r.bar===b))})).sort((x,y)=>y.g.avg-x.g.avg);
   const rows = perVenue.map(v=>`<div class="row" style="align-items:center"><button data-bar="${v.b}" style="min-height:44px;border:0;padding:0;text-align:left;flex:1">${bars[v.b].name}</button><span>${v.g.avg.toFixed(1)} (${v.g.n})</span></div>`).join("");
-  const recent = aRev(id).sort((x,y)=>x.date<y.date?1:-1).slice(0,10).map(r=>`<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${r.user}<br>${r.text}<br><span class="muted">Saw the show at ${bars[r.bar].name} on ${fmt(r.date)} · verified visit</span>${replyHtml(r)}</span></div>`).join("");
+  const recent = aRev(id).sort((x,y)=>x.date<y.date?1:-1).slice(0,10).map(r=>`<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${r.user}<br>${r.text}<br><span class="muted">Saw the show at ${bars[r.bar].name} on ${fmt(r.date)} · verified stay</span>${replyHtml(r)}</span></div>`).join("");
   return `<div class="card"><h3>Rating by venue</h3><p class="muted">Overall ${all ? all.avg.toFixed(1)+" from "+all.n+" reviews" : "no reviews"}. Each venue’s rating only counts reviews from shows at that venue, and never affects the venue’s own score.</p>${rows || '<p class="muted">No reviews yet.</p>'}</div><div class="card"><h3>Recent reviews</h3>${recent || '<p class="muted">No reviews yet.</p>'}</div>`;
 }
 const venueCard = (k,mode,extra) => `<button class="card" data-bar="${k}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>${bars[k].name}</h2><span class="tag">${rateTag(k,mode)}</span></div><p class="muted">${bars[k].area}</p><p class="tag">${bars[k].level}</p>${extra}<p class="muted">${hoursLine(k)}</p></button>`;
