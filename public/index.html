@@ -132,6 +132,7 @@ textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid va
 .ach.ach-on.t-gold .ach-ic,.ach.ach-on.t-legend .ach-ic{background:radial-gradient(circle,#F2A54155,transparent 70%)}
 .ach-bar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0 2px}
 .ach-bar>span{display:block;height:100%;background:linear-gradient(90deg,#F2A541,#C17BF2);border-radius:3px}
+.mission{margin:10px 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(242,165,65,.55);background:linear-gradient(135deg,rgba(242,165,65,.12),rgba(180,90,255,.10))}.mission h4{margin:0 0 6px;font-size:16px}.mission p{margin:4px 0}.mission.done{border-color:rgba(110,220,140,.6);background:rgba(110,220,140,.10)}.mission-steps{list-style:none;padding:0;margin:6px 0 8px;line-height:1.6}
 .ach-lvl{display:flex;gap:12px;align-items:center;margin:4px 0 8px}
 .ach-lvn{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;background:#1b1626;border:2px solid #F2A541;box-shadow:0 0 12px #F2A54166;flex:none}
 .ach-pts{display:flex;flex-direction:column;align-items:center;padding:6px 12px;border-radius:12px;background:#1b1626;border:1px solid #F2A541;flex:none}.ach-pts b{font-size:22px;color:#F2A541}.ach-pts span{font-size:12px}
@@ -1632,7 +1633,7 @@ const TESTNOTE = `<p class="card" role="note" style="border:2px dashed var(--acc
 function barView(k){
   if(inDash("bar", k)) return dashView("venue", k);
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
-  return `<button class="back" data-back>← Back</button>${manageCard("venue", k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}
+  return `<button class="back" data-back>← Back</button>${manageCard("venue", k)}${missionBanner(k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+(all.n===1 ? " review" : " reviews") : "no reviews yet"}</span></p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${bizLevelCard("venue", k)}
@@ -1943,45 +1944,60 @@ function acctFold(key, html, open){
 }
 // Preferred "kind of night" tags: one tap = prefer (yellow), two = need (red), three = off.
 // Saved with the account. Needs hide bars and shows that lack them (with a "Show them" switch); prefers only rank (For you, Plan my night).
-s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.pf = null; s.tfTouched = false;
+s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); s.pf = null; s.tfTouched = false;
 async function loadPrefs(){
-  if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); return; }
-  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,username,on_leaderboard").eq("id", s.acct.id).maybeSingle();
+  if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); return; }
+  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,like_districts,dislike_districts,username,on_leaderboard").eq("id", s.acct.id).maybeSingle();
   if(data && s.acct){ s.acct.username = data.username || ""; s.acct.onLb = data.on_leaderboard !== false; s.acct.needUsername = !data.username; }
   s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
   s.dislikes = new Set((data && data.dislikes) || []); s.refuses = new Set((data && data.refuses) || []);
+  s.ldist = new Set((data && data.like_districts) || []); s.ddist = new Set((data && data.dislike_districts) || []);
 }
 // Each tag is one of: p = prefer, n = need, d = dislike, r = refuse, or off. Tapping goes round in that order.
 const pfSaved = t => s.needs.has(t) ? "n" : s.prefs.has(t) ? "p" : s.dislikes.has(t) ? "d" : s.refuses.has(t) ? "r" : "";
 const pfOf = t => s.pf ? (s.pf.m[t] || "") : pfSaved(t);
+const dSaved = d => s.ldist.has(d) ? "l" : s.ddist.has(d) ? "x" : "";
+const dOf = d => s.pf ? (s.pf.m["dist:" + d] || "") : dSaved(d);
+const D_NEXT = {"":"l", l:"x", x:""}, D_WORD = {"":"off", l:"like", x:"dislike"};
+function pfInit(){ const m = {}; s.prefs.forEach(x=>m[x] = "p"); s.needs.forEach(x=>m[x] = "n"); s.dislikes.forEach(x=>m[x] = "d"); s.refuses.forEach(x=>m[x] = "r"); s.ldist.forEach(d=>m["dist:"+d] = "l"); s.ddist.forEach(d=>m["dist:"+d] = "x"); s.pf = {m, busy:false, err:""}; }
 const PF_NEXT = {"":"p", p:"n", n:"d", d:"r", r:""};
 const PF_WORD = {"":"off", p:"prefer", n:"need", d:"dislike", r:"refuse"};
 function prefsCard(){
   const chip = (t, l) => { const v = pfOf(t);
     return `<button data-pf="${t}" class="${v==="p" ? "on" : v==="n" ? "need" : v==="d" ? "dislike" : v==="r" ? "refuse" : ""}" aria-label="${l}: ${PF_WORD[v]}. Tap to change.">${v==="p" ? "✓ " : v==="n" ? "‼ Need: " : v==="d" ? "👎 " : v==="r" ? "⛔ Refuse: " : ""}${l}</button>`; };
   const all = TF_WHAT.concat(TF_STYLE, TF_PLACE), cnt = v => all.filter(t=>pfOf(t)===v).length, np = cnt("p"), nn = cnt("n"), nd = cnt("d"), nr = cnt("r");
-  const changed = s.pf && all.some(t=>pfOf(t)!==pfSaved(t));
-  const count = s.prefs.size + s.needs.size + s.dislikes.size + s.refuses.size;
+  const changed = s.pf && (all.some(t=>pfOf(t)!==pfSaved(t)) || DISTS.some(d=>dOf(d)!==dSaved(d)));
+  const count = s.prefs.size + s.needs.size + s.dislikes.size + s.refuses.size + s.ldist.size + s.ddist.size;
+  const dchip = d => { const v = dOf(d); return `<button data-pfd="${d}" class="${v==="l" ? "on" : v==="x" ? "dislike" : ""}" aria-label="${d}: ${D_WORD[v]}. Tap to change.">${v==="l" ? "♥ " : v==="x" ? "👎 " : ""}${d}</button>`; };
+  const nl = DISTS.filter(d=>dOf(d)==="l").length, nx = DISTS.filter(d=>dOf(d)==="x").length;
   return `<div class="card"><h3>Your kind of night${count ? ` (${count})` : ""}</h3><p class="muted">Each tap moves a tag on: ✓ prefer, ‼ need, 👎 dislike, ⛔ refuse, then off again.</p><ul class="muted" style="margin:0;padding-left:20px;line-height:1.5"><li><b>✓ Prefer:</b> bars with it come first under “For you” and in suggested nights. Nothing is hidden.</li><li><b>‼ Need:</b> bars and shows without it are hidden, such as places without wheelchair access.</li><li><b>👎 Dislike:</b> bars with it move down under “For you” and in suggested nights. Nothing is hidden.</li><li><b>⛔ Refuse:</b> bars with it are hidden and never suggested, such as a place with sports on TV.</li></ul><p class="muted">You can always show hidden places again. Only you can see these.</p>
     <p class="muted" style="margin:6px 0 0">What’s on</p><div class="chips" role="group" aria-label="What’s on">${TF_WHAT.map(t=>chip(t, TAG_V[t])).join("")}</div>
     <p class="muted" style="margin:6px 0 0">Music style</p><div class="chips" role="group" aria-label="Music style">${TF_STYLE.map(t=>chip(t, TAG_A[t])).join("")}</div>
     <p class="muted" style="margin:6px 0 0">The place</p><div class="chips" role="group" aria-label="The place">${TF_PLACE.map(t=>chip(t, TAG_V[t])).join("")}</div>
-    <p class="muted" style="margin:8px 0 0" aria-live="polite">${np} preferred · ${nn} needed · ${nd} disliked · ${nr} refused</p>
+    <p class="muted" style="margin:10px 0 0"><b>Districts</b>: tap once for ♥ like, twice for 👎 dislike, a third time for off. Your weekly mission comes from a district you like, and never from one you dislike. Changes apply to next Monday’s mission, or to a swap.</p><div class="chips" role="group" aria-label="Districts">${DISTS.map(dchip).join("")}</div>
+    <p class="muted" style="margin:8px 0 0" aria-live="polite">${np} preferred · ${nn} needed · ${nd} disliked · ${nr} refused · ${nl} district${nl===1?"":"s"} liked · ${nx} disliked</p>
     ${s.pf && s.pf.err ? `<p role="alert" style="color:var(--accent)">${s.pf.err}</p>` : ""}
-    <div class="chips" style="margin-top:8px"><button class="cta" data-pf="__save" ${!changed || (s.pf && s.pf.busy) ? "disabled" : ""}>${s.pf && s.pf.busy ? "Saving…" : "Save my preferences"}</button>${np + nn + nd + nr ? `<button data-pf="__clear">Clear all</button>` : ""}</div></div>`;
+    <div class="chips" style="margin-top:8px"><button class="cta" data-pf="__save" ${!changed || (s.pf && s.pf.busy) ? "disabled" : ""}>${s.pf && s.pf.busy ? "Saving…" : "Save my preferences"}</button>${np + nn + nd + nr + nl + nx ? `<button data-pf="__clear">Clear all</button>` : ""}</div></div>`;
 }
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-pfd]"); if(!b) return; const d = b.dataset.pfd;
+  if(!s.pf) pfInit();
+  s.pf.m["dist:" + d] = D_NEXT[s.pf.m["dist:" + d] || ""]; s.pf.err = ""; render(true);
+  const nb = app.querySelector(`[data-pfd="${d}"]`); if(nb) nb.focus();
+});
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-pf]"); if(!b) return; const t = b.dataset.pf;
-  if(!s.pf){ const m = {}; s.prefs.forEach(x=>m[x] = "p"); s.needs.forEach(x=>m[x] = "n"); s.dislikes.forEach(x=>m[x] = "d"); s.refuses.forEach(x=>m[x] = "r"); s.pf = {m, busy:false, err:""}; }
+  if(!s.pf) pfInit();
   if(t==="__clear"){ s.pf.m = {}; render(true); return; }
   if(t!=="__save"){ s.pf.m[t] = PF_NEXT[s.pf.m[t] || ""]; s.pf.err = ""; render(true); const nb = app.querySelector(`[data-pf="${t}"]`); if(nb) nb.focus(); return; }
   if(!s.acct || s.pf.busy) return;
   s.pf.busy = true; render(true);
   const of = v => Object.keys(s.pf.m).filter(x=>s.pf.m[x]===v), prefs = of("p"), needs = of("n"), dislikes = of("d"), refuses = of("r");
-  const {error} = await sb.from("profiles").update({prefs, needs, dislikes, refuses}).eq("id", s.acct.id);
+  const like_districts = DISTS.filter(d=>s.pf.m["dist:"+d]==="l"), dislike_districts = DISTS.filter(d=>s.pf.m["dist:"+d]==="x");
+  const {error} = await sb.from("profiles").update({prefs, needs, dislikes, refuses, like_districts, dislike_districts}).eq("id", s.acct.id);
   s.pf.busy = false;
   if(error){ s.pf.err = "Your preferences couldn’t be saved. Please try again."; render(true); return; }
-  s.prefs = new Set(prefs); s.needs = new Set(needs); s.dislikes = new Set(dislikes); s.refuses = new Set(refuses); s.pf = null; s.needsOff = false;
+  s.prefs = new Set(prefs); s.needs = new Set(needs); s.dislikes = new Set(dislikes); s.refuses = new Set(refuses); s.ldist = new Set(like_districts); s.ddist = new Set(dislike_districts); s.pf = null; s.needsOff = false;
   toolNote("Preferences saved", needs.length || refuses.length ? "Places without what you need, or with something you refuse, are now hidden on the Shows and Bars tabs and in the planner. You can show them again there. Your likes and dislikes reorder “For you” and suggested nights." : prefs.length || dislikes.length ? "Your likes and dislikes now reorder bars under “For you” on the Bars tab, and shape “Plan my night for me”." : "Your preferences are cleared.");
   render(true);
 });
@@ -2033,7 +2049,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush(), loadPassport()]).then(()=>{ if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
+    Promise.all([markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush(), loadPassport(), loadMission()]).then(()=>{ if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -2102,7 +2118,7 @@ app.addEventListener("click", e=>{
         } else {
           v.conf = Date.now(); v.exp = Date.parse(data);
           NOTES.visitOk = ["Thank you for taking part!", `Your visit to ${bars[k].name} is verified. You can leave a review for this visit any time in the next 7 days, until ${new Date(v.exp).toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"long"})} at ${hm(v.exp)}. Tap “Write a review” on this page whenever you’re ready. Your location was only used for this check and hasn’t been stored. It’s also a new stamp in your Night Out Passport, worth 2 points (plus a 3-point bonus if it’s your first visit here).`];
-          s.note = "visitOk"; loadPassport().then(()=>render(true));
+          s.note = "visitOk"; Promise.all([loadPassport(), loadMission(), loadVNotes()]).then(()=>render(true));
         }
       }
       render(true);
@@ -2146,7 +2162,7 @@ app.addEventListener("click", e=>{
       _ri.n = -1;
       if(kind==="venue") vis.venueDone = true; else vis.actsDone.push(target);
       s.rf = null; s.ptab = f.step==="ent" ? "schedule" : "reviews"; s.note = "reviewed";
-      render(false); loadPassport().then(()=>render(true));
+      render(false); Promise.all([loadPassport(), loadMission(), loadVNotes()]).then(()=>render(true));
     });
   }
 });
@@ -2378,7 +2394,7 @@ async function loadVNotes(){
   if(s.vnotes.some(n=>(n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update") && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || n.kind==="streak" || n.kind==="streak_frozen" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
@@ -3259,9 +3275,11 @@ function levelCalc(pts, names, base){
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Change your display name", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["A vote for Bar of the Month", "3 points"]];
-const PT_WAYS = [["Verified visit (check in, then “Still here?”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
+const PT_WAYS = [["Verified visit (check in, then “Still here?”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
+  if(h.r==="mission") return /^visit:/.test(h.f) ? "Weekly mission: visit" : "Weekly mission: review";
+  if(h.r==="first_review") return /^show:/.test(h.f) ? "First review of a show" : /^act:/.test(h.f) ? "First review of an act" : "First review of a bar";
   return h.r==="visit" ? "Verified visit: " + bar(h.f.split(":")[0]) : h.r==="new_bar" ? "New bar bonus: " + bar(h.f) : h.r==="review" ? "Review" : h.r==="report" ? "Problem report fixed" : h.r==="achievement" ? "Achievement: " + (ACH[h.f] ? ACH[h.f].name : "unlocked") : /^username:/.test(h.f) ? "Changed display name" : /^freeze/.test(h.f) ? "Bought a streak freeze" : /^frame:/.test(h.f) ? "Bought the " + ((SHOP_ITEMS.find(x=>h.f.startsWith(x[0]+":")) || [0,"a"])[1]) : /^slot:/.test(h.f) ? "Bought a badge slot" : /^vote:/.test(h.f) ? "Bar of the Month vote: " + bar(h.f.split(":")[1]) : "Points spent";
 }
 s.pp = null; s.achNew = null;
@@ -3308,6 +3326,44 @@ function achTile(a, big){
     <span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}</span>${un && s.pp && s.pp.repeats && s.pp.repeats[a.code] ? `<span class="ach-m"><b>${timesTxt(a.code, s.pp.repeats[a.code][0])}</b> · ${repWhen(a.code, s.pp.repeats[a.code][1])}</span>` : ""}
     ${un || big ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${pr[0]}"><span style="width:${pct}%"></span></span><span class="ach-m">${pr[0]} of ${pr[1]}</span>`}</span></li>`;
 }
+// Weekly mission (046_missions.sql): one bar a week, +15 for a verified visit there and +15 for reviewing it.
+s.mission = null; s.missionErr = "";
+async function loadMission(){
+  if(!sb || !s.acct){ s.mission = null; return; }
+  const {data, error} = await sb.rpc("my_mission");
+  if(!error) s.mission = data || null;
+}
+const mDay = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"short"});
+function missionCard(){
+  const m = s.mission; if(!m) return "";
+  const likeHint = !(m.likes || []).length ? `<p class="muted" style="margin:6px 0 0">Tip: choose districts you like under “Your kind of night” to get missions near you. Until then missions come from any district you haven’t disliked.</p>` : "";
+  if(m.none) return `<div class="mission"><h4>🎯 This week’s mission</h4><p>We couldn’t find a bar that fits your districts and the things you refuse this week. Try liking more districts under “Your kind of night”.</p></div>`;
+  const b = bars[m.venue_id], name = b ? esc(b.name) : "your mission bar";
+  if(m.visited_at && m.reviewed_at) return `<div class="mission done"><h4>✅ Mission complete!</h4><p>You visited and reviewed ${name} this week and earned <b>+30 bonus points</b>. A new mission arrives on Monday.</p></div>`;
+  const step = (done, txt) => `<li>${done ? "✓" : "○"} ${txt}${done ? " <span class=\"muted\">(done)</span>" : ""}</li>`;
+  return `<div class="mission"><h4>🎯 This week’s mission <span class="muted" style="font-weight:400">· ends ${mDay(m.ends)}</span></h4>
+    <p>Visit <b>${name}</b>${m.district ? ` in ${esc(m.district)}` : ""}.</p>
+    <ul class="mission-steps">${step(!!m.visited_at, `Check in, then tap “Still here?” 30 minutes later: <b>+${m.bonus_visit} bonus points</b>`)}${step(!!m.reviewed_at, `Review that visit (within 7 days): <b>+${m.bonus_review} bonus points</b>`)}</ul>
+    ${s.missionErr ? `<p role="alert" style="color:var(--accent)">${s.missionErr}</p>` : ""}
+    <div class="chips">${b ? `<button class="cta" data-mission="open">Open ${name}</button>` : ""}${!m.swapped && !m.visited_at ? `<button data-mission="swap">Swap for another bar</button>` : ""}</div>
+    ${!m.swapped && !m.visited_at ? `<p class="muted" style="margin:4px 0 0">You can swap once a week, before you visit.</p>` : ""}${likeHint}</div>`;
+}
+function missionBanner(k){
+  const m = s.mission; if(!m || m.none || m.venue_id!==k || m.reviewed_at) return "";
+  return `<div class="mission"><h4>🎯 This is your mission this week</h4><p>${m.visited_at ? `Visit done, nice one! Review this visit within 7 days for <b>+${m.bonus_review} bonus points</b>.` : `Check in here and tap “Still here?” 30 minutes later for <b>+${m.bonus_visit} bonus points</b>, then review the visit for <b>+${m.bonus_review} more</b>. Ends ${mDay(m.ends)}.`}</p></div>`;
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-mission]"); if(!b || !s.mission) return;
+  if(b.dataset.mission==="open"){ openBar(s.mission.venue_id); return; }
+  if(b.dataset.mission==="swap"){
+    if(!confirm("Swap this week’s mission for another bar? You can only swap once a week.")) return;
+    b.disabled = true; s.missionErr = "";
+    const {data, error} = await sb.rpc("swap_mission");
+    if(error){ s.missionErr = /nothing_else/.test(error.message) ? "There’s no other bar that fits your districts right now." : /already/.test(error.message) ? "You’ve already swapped or visited this week." : "That didn’t work. Please try again."; }
+    else { s.mission = data; toolNote("Mission swapped", "Your new mission bar is " + (bars[data.venue_id] ? bars[data.venue_id].name : "ready") + "."); }
+    render(true);
+  }
+});
 function passportCard(){
   if(!s.acct) return "";
   if(!s.pp) return `<div class="card"><h3>🏆 Night Out Passport</h3><p class="muted">Loading your achievements…</p></div>`;
@@ -3320,6 +3376,7 @@ function passportCard(){
       <span class="ach-m">${sc.pts} points earned · ${(sc.next[0] - sc.pts).toLocaleString("en-GB")} more to reach Level ${sc.level + 1}: ${sc.next[1]}</span></div>
       <div class="ach-pts"><b>${+s.pp.points || 0}</b><span>points</span></div></div>
     <div class="chips"><button data-lb="open">🏅 See the leaderboard</button></div>
+    ${missionCard()}
     ${streakLine()}
     ${badgePicker()}
     ${shopCard()}
@@ -3489,7 +3546,7 @@ app.addEventListener("click", async e=>{
     const first = !s.acct.username;
     s.acct.username = data; s.acct.needUsername = false; s.un = null;
     toolNote(first ? `Welcome, ${data}!` : "Display name changed", first ? "That’s the name people will see on Cyprus Nights. You can change it from your account page." : `Everyone now sees you as ${data}, including on your earlier reviews posted with your name.`);
-    render(true); loadReviews(); loadPassport(false).then(()=>render(true));
+    render(true); loadReviews(); Promise.all([loadPassport(false), loadMission(), loadVNotes()]).then(()=>render(true));
   }
 });
 
