@@ -4999,7 +4999,9 @@ const bomWins = k => ((s.bom && s.bom.winners) || []).filter(w=>w.v===k);
 // Bar of the Month is per district (063): each district has its own winner, and everyone has 3 votes per district
 const bomLatest = d => { const w = ((s.bom && s.bom.winners) || []).filter(x=>!d || (x.d || (bars[x.v] && bars[x.v].dist))===d); if(!w.length) return []; const m = w.map(x=>x.m).sort().pop(); return w.filter(x=>x.m===m && bars[x.v]); };
 const bomLeft = d => s.pp ? Math.max(0, 3 - (+((s.pp.votes_by || {})[d]) || 0)) : 0;
-const bomVoteable = () => !s.pp ? [] : [...new Set((s.pp.stamps || []).map(x=>x.v))].filter(k=>bars[k] && !bars[k].test && !canManage("venue", k));
+// You can only vote for a bar where you've had a verified visit this month (Cyprus time)
+const bomMonth = () => (s.bom && s.bom.month) || new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,7) + "-01";
+const bomVoteable = () => { if(!s.pp) return []; const mo = bomMonth().slice(0,7); return [...new Set((s.pp.stamps || []).filter(x=>String(x.n || "").slice(0,7)===mo).map(x=>x.v))].filter(k=>bars[k] && !bars[k].test && !canManage("venue", k)); };
 const bomDist = () => { const v = bomVoteable()[0]; return s.bomD || [...(s.ldist || [])][0] || (s.dist && DISTS.includes(s.dist) ? s.dist : v ? bars[v].dist : DISTS[0]); };
 function bomStrip(){
   const lw = bomLatest();
@@ -5009,7 +5011,7 @@ function bomBarCard(k){
   const wins = bomWins(k), canVote = s.pp && bomVoteable().includes(k), mine = s.pp && s.pp.my_votes && s.pp.my_votes[k], d = bars[k].dist, left = bomLeft(d);
   if(!wins.length && !canVote) return "";
   return `<div class="card">${wins.length ? `<p class="bom-win">🏆 <b>Bar of the Month in ${esc(d || "its district")}</b> · ${wins.map(w=>monthName(w.m)).join(", ")}</p><p class="muted">Voted for by people who went there.</p>` : ""}
-    ${canVote ? `<p>${mine ? `You’ve given ${esc(bars[k].name)} ${mine} vote${mine===1?"":"s"} this month.` : `You’ve been here, so you can vote for ${esc(bars[k].name)} as ${esc(d)}’s Bar of the Month.`}</p>${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote (3 points)</button> <span class="ach-m">${left} of 3 ${esc(d)} votes left this month</span>` : `<p class="muted">You’ve used your 3 ${esc(d)} votes this month. You get 3 new ones on the 1st.</p>`}` : ""}</div>`;
+    ${canVote ? `<p>${mine ? `You’ve given ${esc(bars[k].name)} ${mine} vote${mine===1?"":"s"} this month.` : `You’ve been here this month, so you can vote for ${esc(bars[k].name)} as ${esc(d)}’s Bar of the Month.`}</p>${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote (3 points)</button> <span class="ach-m">${left} of 3 ${esc(d)} votes left this month</span>` : `<p class="muted">You’ve used your 3 ${esc(d)} votes this month. You get 3 new ones on the 1st.</p>`}` : ""}</div>`;
 }
 function openBom(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bom"; render(false); loadBom(); if(s.acct) loadPassport(false).then(()=>render(true)); }
 function bomView(){
@@ -5018,21 +5020,21 @@ function bomView(){
   const lw = bomLatest(dist), mine = (s.pp && s.pp.my_votes) || {}, left = bomLeft(dist);
   const can = bomVoteable().filter(k=>bars[k].dist===dist).sort((a,b)=>bars[a].name.localeCompare(bars[b].name));
   const pts = s.pp ? +s.pp.points || 0 : 0;
-  const voteRows = !s.acct ? `<p class="muted">Sign in, then check in at bars you go to. You can vote for any bar where you’ve had a verified visit.</p><button data-acct="open">Sign in</button>`
+  const voteRows = !s.acct ? `<p class="muted">Sign in, then check in at bars you go to. You can vote for any bar where you’ve had a verified visit this month.</p><button data-acct="open">Sign in</button>`
     : !s.pp ? `<p class="muted">Loading…</p>`
-    : !can.length ? `<p class="muted">You can vote for ${esc(dist)} bars where you’ve had a verified visit (check in, then “Still here?”). You haven’t got any in ${esc(dist)} yet.</p>`
+    : !can.length ? `<p class="muted">You can vote for ${esc(dist)} bars where you’ve had a verified visit (check in, then “Still here?”) this month. You haven’t had one in ${esc(dist)} yet this month.</p>`
     : `<p>You have <b>${left} of 3</b> ${esc(dist)} votes left this month and <b>${pts}</b> points. Each vote costs 3 points. You can give one bar more than one vote.</p>
        <ul class="shop">${can.map(k=>`<li class="shop-row"><span class="shop-tx"><b>${esc(bars[k].name)}</b><span class="ach-m">${esc(bars[k].area || "")}${mine[k] ? ` · your votes: ${mine[k]}` : ""}</span></span><span class="shop-act">${left > 0 && pts >= 3 ? `<button data-bom="vote" data-v="${esc(k)}">Vote</button>` : ""}</span></li>`).join("")}</ul>
        ${left > 0 && pts < 3 ? `<p class="muted">You need 3 points to vote. Verified visits and reviews earn points.</p>` : ""}`;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏆 Bar of the Month</h1>
-    <p class="muted">Every month each district crowns its own Bar of the Month, voted for by people who actually went. You get 3 votes per district each month, each costs 3 points, and you can only vote for bars where you’ve had a verified visit. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
+    <p class="muted">Every month each district crowns its own Bar of the Month, voted for by people who actually went. You get 3 votes per district each month, each costs 3 points, and you can only vote for bars where you’ve had a verified visit this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
     <div class="chips mini" role="group" aria-label="District">${DISTS.map(x=>`<button data-bomd="${x}" class="${x===dist?"on":""}" aria-pressed="${x===dist}">${x}${s.ldist && s.ldist.has(x) ? " ♥" : ""}</button>`).join("")}</div>
     ${lw.length ? `<div class="card"><h3>Last winner in ${esc(dist)}</h3>${lw.map(x=>`<button class="card" data-bar="${esc(x.v)}"><b>${esc(bars[x.v].name)}</b><br><span class="muted">${monthName(x.m)} · ${x.n} vote${x.n===1?"":"s"}</span></button>`).join("")}</div>` : ""}
     <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${x.n}</b> vote${x.n===1?"":"s"}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
     <div class="card"><h3>Your ${esc(dist)} votes</h3>${voteRows}</div>`;
 }
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-bomd]"); if(!b) return; s.bomD = b.dataset.bomd; render(true); });
-const BOMERR = {not_visited:"You can only vote for bars where you’ve had a verified visit.", own_bar:"You can’t vote for a bar you run.", no_votes_left:"You’ve used your 3 votes for that district this month. You get 3 new ones on the 1st.", not_enough_points:"Each vote costs 3 points, and you don’t have enough yet."};
+const BOMERR = {not_visited:"You can only vote for bars where you’ve had a verified visit this month.", own_bar:"You can’t vote for a bar you run.", no_votes_left:"You’ve used your 3 votes for that district this month. You get 3 new ones on the 1st.", not_enough_points:"Each vote costs 3 points, and you don’t have enough yet."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-bom]"); if(!b) return;
   if(b.dataset.bom==="open"){ openBom(); return; }
