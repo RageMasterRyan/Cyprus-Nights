@@ -343,7 +343,8 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
     await page.click('[data-schedrun]'); await page.waitForTimeout(400);
     must(/Checking now/.test(await text()), "Run the check now didn't confirm");
     await page.evaluate(()=>{ s.adm.schedRun = false; s.note = null; render(true); });
-    await page.click('[data-actq="link"][data-q="q2"]'); await page.waitForTimeout(400);
+    await page.click('[data-actq="link"][data-q="q2"]');
+    await page.waitForFunction(()=>/Linked/.test(document.body.innerText), null, {timeout:4000}).catch(()=>{});
     { const lt = await text(); must(/Linked/.test(lt), "linking an act didn't confirm: " + lt.slice(0, 600)); }
     const scn = await page.evaluate(()=>{ s.vnotes = [{id:"n3", kind:"schedule_finds", body:"Weekly schedule check"}, {id:"n4", kind:"sched_removed", event_id:"e9", body:"“Karaoke” is no longer on The Meeting Bar’s website."}, {id:"n5", kind:"sched_added", venue_id:"meeting", body:"Cyprus Nights found 2 new shows on your website"}]; return vnotesHtml(); });
     must(/Open schedule check/.test(scn) && /data-sgone="cancel" data-ev="e9"/.test(scn) && /Keep it/.test(scn) && /See your page/.test(scn), "the schedule notifications have no buttons");
