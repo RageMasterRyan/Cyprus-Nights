@@ -323,3 +323,4 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
   Visitor levels are computed in the app only (levelCalc); business levels in _biz_level(points, kind) and the app (bizLevelOf(points, kind)).
 - Main page has two tabs, Map and List (plus Admin for admins). List holds Bars, Events (was Shows; s.tab "tonight") and Acts, in that order; List reopens the last list tab (s.ltab). A 🏅 Leaderboards button sits in the header: where 💼 Business is for visitors, stacked under Business for owners.
 - Ratings map: bars with no reviews (green ?) are drawn first, so rated pins sit on top; a tap on overlapping pins prefers the rated one.
+- Leaderboards open on All time and show Level as the main figure with "N points earned" as a note (ranked by points earned, so equal levels are split by points). This month shows "+N points this month". Bars/acts Points metric is labelled "Level" for all time.
