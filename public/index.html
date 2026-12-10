@@ -3431,7 +3431,7 @@ function levelCalc(pts, names, base){
   return {level:L, title:lvName(L, names), from:lvStart(L, base), next:[lvStart(L + 1, base), lvName(L + 1, names)]};
 }
 // How points are earned (the database gives them; see migration 037)
-const PT_USES = [["Change your display name", "5 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["A vote for Bar of the Month", "3 points"]];
+const PT_USES = [["Change your display name", "5 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["Boost a Bar of the Month vote (your 3 votes per district are free)", "10, 40, 90, 160 then 250 points"]];
 const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified visit (check in, then “Still here?”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
@@ -3443,7 +3443,7 @@ function ptLabel(h){
   if(h.r==="challenge") return "Bar challenge complete";
   if(h.r==="mission") return /^visit:/.test(h.f) ? "Weekly mission: visit" : "Weekly mission: review";
   if(h.r==="first_review") return /^show:/.test(h.f) ? "First review of a show" : /^act:/.test(h.f) ? "First review of an act" : "First review of a bar";
-  return h.r==="visit" ? "Verified visit: " + bar(h.f.split(":")[0]) : h.r==="new_bar" ? "New bar bonus: " + bar(h.f) : h.r==="review" ? "Review" : h.r==="report" ? "Problem report fixed" : h.r==="achievement" ? "Achievement: " + (ACH[h.f] ? ACH[h.f].name : "unlocked") : /^username:/.test(h.f) ? "Changed display name" : /^freeze/.test(h.f) ? "Bought a streak freeze" : /^frame:/.test(h.f) ? "Bought the " + ((SHOP_ITEMS.find(x=>h.f.startsWith(x[0]+":")) || [0,"a"])[1]) : /^slot:/.test(h.f) ? "Bought a badge slot" : /^vote:/.test(h.f) ? "Bar of the Month vote: " + bar(h.f.split(":")[1]) : "Points spent";
+  return h.r==="visit" ? "Verified visit: " + bar(h.f.split(":")[0]) : h.r==="new_bar" ? "New bar bonus: " + bar(h.f) : h.r==="review" ? "Review" : h.r==="report" ? "Problem report fixed" : h.r==="achievement" ? "Achievement: " + (ACH[h.f] ? ACH[h.f].name : "unlocked") : /^username:/.test(h.f) ? "Changed display name" : /^freeze/.test(h.f) ? "Bought a streak freeze" : /^frame:/.test(h.f) ? "Bought the " + ((SHOP_ITEMS.find(x=>h.f.startsWith(x[0]+":")) || [0,"a"])[1]) : /^slot:/.test(h.f) ? "Bought a badge slot" : /^vote:/.test(h.f) ? "Bar of the Month vote: " + bar(h.f.split(":")[1]) : /^boost:/.test(h.f) ? "Bar of the Month boost: " + bar(h.f.split(":")[1]) : "Points spent";
 }
 s.pp = null; s.achNew = null;
 async function loadPassport(celebrate){
@@ -5133,6 +5133,11 @@ const bomWins = k => ((s.bom && s.bom.winners) || []).filter(w=>w.v===k);
 // Bar of the Month is per district (063): each district has its own winner, and everyone has 3 votes per district
 const bomLatest = d => { const w = ((s.bom && s.bom.winners) || []).filter(x=>!d || (x.d || (bars[x.v] && bars[x.v].dist))===d); if(!w.length) return []; const m = w.map(x=>x.m).sort().pop(); return w.filter(x=>x.m===m && bars[x.v]); };
 const bomLeft = d => s.pp ? Math.max(0, 3 - (+((s.pp.votes_by || {})[d]) || 0)) : 0;
+const bomBoosts = d => s.pp ? (+((s.pp.boosts_by || {})[d]) || 0) : 0;
+const bomBoostCost = d => 10 * (bomBoosts(d) + 1) ** 2;
+const bomW = () => s.pp ? (+s.pp.vote_weight || 1) : 1;
+const fmtV = n => { n = +n || 0; return (Math.round(n * 10) / 10).toString(); };
+const vWord = n => (+n === 1 ? "vote" : "votes");
 // You can only vote for a bar where you've had a verified visit this month (Cyprus time)
 const bomMonth = () => (s.bom && s.bom.month) || new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,7) + "-01";
 const bomVoteable = () => { if(!s.pp) return []; const mo = bomMonth().slice(0,7); return [...new Set((s.pp.stamps || []).filter(x=>String(x.n || "").slice(0,7)===mo).map(x=>x.v))].filter(k=>bars[k] && !bars[k].test && !canManage("venue", k)); };
@@ -5145,7 +5150,7 @@ function bomBarCard(k){
   const wins = bomWins(k), canVote = s.pp && bomVoteable().includes(k), mine = s.pp && s.pp.my_votes && s.pp.my_votes[k], d = bars[k].dist, left = bomLeft(d);
   if(!wins.length && !canVote) return "";
   return `<div class="card">${wins.length ? `<p class="bom-win">🏆 <b>Bar of the Month in ${esc(d || "its district")}</b> · ${wins.map(w=>monthName(w.m)).join(", ")}</p><p class="muted">Voted for by people who went there.</p>` : ""}
-    ${canVote ? `<p>${mine ? `You’ve given ${esc(bars[k].name)} ${mine} vote${mine===1?"":"s"} this month.` : `You’ve been here this month, so you can vote for ${esc(bars[k].name)} as ${esc(d)}’s Bar of the Month.`}</p>${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote (3 points)</button> <span class="ach-m">${left} of 3 ${esc(d)} votes left this month</span>` : `<p class="muted">You’ve used your 3 ${esc(d)} votes this month. You get 3 new ones on the 1st.</p>`}` : ""}</div>`;
+    ${canVote ? `<p>${mine ? `Your votes for ${esc(bars[k].name)} this month count as ${fmtV(mine)}.` : `You’ve been here this month, so you can vote for ${esc(bars[k].name)} as ${esc(d)}’s Bar of the Month.`}</p>${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote (free)</button> <span class="ach-m">${left} of 3 ${esc(d)} votes left this month · each counts ×${fmtV(bomW())}</span>` : `<p class="muted">You’ve used your 3 free ${esc(d)} votes this month. You can still <button class="lnk" data-bom="open">boost with points</button>.</p>`}` : ""}</div>`;
 }
 function openBom(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bom"; render(false); loadBom(); if(s.acct) loadPassport(false).then(()=>render(true)); }
 function bomView(){
@@ -5153,25 +5158,34 @@ function bomView(){
   const top = ((d && d.top) || []).filter(x=>bars[x.v] && (x.d || bars[x.v].dist)===dist);
   const lw = bomLatest(dist), mine = (s.pp && s.pp.my_votes) || {}, left = bomLeft(dist);
   const can = bomVoteable().filter(k=>bars[k].dist===dist).sort((a,b)=>bars[a].name.localeCompare(bars[b].name));
-  const pts = s.pp ? +s.pp.points || 0 : 0;
+  const pts = s.pp ? +s.pp.points || 0 : 0, boosts = bomBoosts(dist), cost = bomBoostCost(dist);
   const voteRows = !s.acct ? `<p class="muted">Sign in, then check in at bars you go to. You can vote for any bar where you’ve had a verified visit this month.</p><button data-acct="open">Sign in</button>`
     : !s.pp ? `<p class="muted">Loading…</p>`
     : !can.length ? `<p class="muted">You can vote for ${esc(dist)} bars where you’ve had a verified visit (check in, then “Still here?”) this month. You haven’t had one in ${esc(dist)} yet this month.</p>`
-    : `<p>You have <b>${left} of 3</b> ${esc(dist)} votes left this month and <b>${pts}</b> points. Each vote costs 3 points. You can give one bar more than one vote.</p>
-       <ul class="shop">${can.map(k=>`<li class="shop-row"><span class="shop-tx"><b>${esc(bars[k].name)}</b><span class="ach-m">${esc(bars[k].area || "")}${mine[k] ? ` · your votes: ${mine[k]}` : ""}</span></span><span class="shop-act">${left > 0 && pts >= 3 ? `<button data-bom="vote" data-v="${esc(k)}">Vote</button>` : ""}</span></li>`).join("")}</ul>
-       ${left > 0 && pts < 3 ? `<p class="muted">You need 3 points to vote. Verified visits and reviews earn points.</p>` : ""}`;
+    : `<p>You have <b>${left} of 3</b> free ${esc(dist)} votes left this month. You’re level ${levelOf(+s.pp.earned || 0).level}, so each of your votes counts <b>×${fmtV(bomW())}</b>.</p>
+       <p class="muted">${boosts < 5 ? `Boosts: extra votes paid with points. Your next ${esc(dist)} boost costs <b>${cost} points</b> (you have ${pts}). ${5 - boosts} of 5 boosts left this month. A boost counts ×1, whatever your level.` : `You’ve used all 5 ${esc(dist)} boosts this month.`}</p>
+       <ul class="shop">${can.map(k=>`<li class="shop-row"><span class="shop-tx"><b>${esc(bars[k].name)}</b><span class="ach-m">${esc(bars[k].area || "")}${mine[k] ? ` · your votes count as ${fmtV(mine[k])}` : ""}</span></span><span class="shop-act">${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote</button>` : ""}${boosts < 5 ? ` <button data-bom="boost" data-v="${esc(k)}" ${pts < cost ? "disabled" : ""}>Boost (${cost} points)</button>` : ""}</span></li>`).join("")}</ul>
+       ${boosts < 5 && pts < cost ? `<p class="muted">You need ${cost} points for your next boost. Verified visits and reviews earn points.</p>` : ""}`;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏆 Bar of the Month</h1>
-    <p class="muted">Every month each district crowns its own Bar of the Month, voted for by people who actually went. You get 3 votes per district each month, each costs 3 points, and you can only vote for bars where you’ve had a verified visit this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
+    <p class="muted">Every month each district crowns its own Bar of the Month, voted for by people who actually went. You get 3 free votes per district each month, and they count for more as your level goes up (×1 at first, ×2 from level 10, ×3 from level 20). You can add up to 5 boosts per district with points (10, 40, 90, 160 then 250 points). The bar with the most votes wins. You can only vote for bars where you’ve had a verified visit this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
     <div class="chips mini" role="group" aria-label="District">${DISTS.map(x=>`<button data-bomd="${x}" class="${x===dist?"on":""}" aria-pressed="${x===dist}">${x}${s.ldist && s.ldist.has(x) ? " ♥" : ""}</button>`).join("")}</div>
-    ${lw.length ? `<div class="card"><h3>Last winner in ${esc(dist)}</h3>${lw.map(x=>`<button class="card" data-bar="${esc(x.v)}"><b>${esc(bars[x.v].name)}</b><br><span class="muted">${monthName(x.m)} · ${x.n} vote${x.n===1?"":"s"}</span></button>`).join("")}</div>` : ""}
-    <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${x.n}</b> vote${x.n===1?"":"s"}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
+    ${lw.length ? `<div class="card"><h3>Last winner in ${esc(dist)}</h3>${lw.map(x=>`<button class="card" data-bar="${esc(x.v)}"><b>${esc(bars[x.v].name)}</b><br><span class="muted">${monthName(x.m)} · ${fmtV(x.n)} ${vWord(x.n)}</span></button>`).join("")}</div>` : ""}
+    <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${fmtV(x.n)}</b> ${vWord(x.n)}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
     <div class="card"><h3>Your ${esc(dist)} votes</h3>${voteRows}</div>`;
 }
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-bomd]"); if(!b) return; s.bomD = b.dataset.bomd; render(true); });
-const BOMERR = {not_visited:"You can only vote for bars where you’ve had a verified visit this month.", own_bar:"You can’t vote for a bar you run.", no_votes_left:"You’ve used your 3 votes for that district this month. You get 3 new ones on the 1st.", not_enough_points:"Each vote costs 3 points, and you don’t have enough yet."};
+const BOMERR = {not_visited:"You can only vote for bars where you’ve had a verified visit this month.", own_bar:"You can’t vote for a bar you run.", no_votes_left:"You’ve used your 3 free votes for that district this month. You get 3 new ones on the 1st.", no_boosts_left:"You’ve used all 5 boosts for that district this month.", challenge_points:"You’ve won points from this bar’s own challenge this month, so you can’t boost it. Your free votes still count.", not_enough_points:"You don’t have enough points for that boost yet."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-bom]"); if(!b) return;
   if(b.dataset.bom==="open"){ openBom(); return; }
+  if(b.dataset.bom==="boost" && s.acct){
+    b.disabled = true;
+    const {data, error} = await sb.rpc("boost_bar", {p_venue:b.dataset.v});
+    if(error){ const k = Object.keys(BOMERR).find(x=>(error.message || "").includes(x)); toolNote("Boost not counted", k ? BOMERR[k] : "Your boost couldn’t be counted. Please try again."); render(true); return; }
+    await Promise.all([loadPassport(false), loadBom()]);
+    toolNote("Boost counted", `${bars[b.dataset.v] ? esc(bars[b.dataset.v].name) : "That bar"} got an extra vote. ${data > 0 ? `${data} boost${data===1?"":"s"} left in that district this month.` : "That was your last boost in that district this month."}`);
+    render(true); return;
+  }
   if(b.dataset.bom==="vote" && s.acct){
     b.disabled = true;
     const {data, error} = await sb.rpc("vote_bar", {p_venue:b.dataset.v});
