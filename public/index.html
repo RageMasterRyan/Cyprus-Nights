@@ -3372,15 +3372,18 @@ const ACH_GROUPS = [
 ];
 const ACH_REPEAT = new Set();
 const ACH = {}; for(const [per, , list] of ACH_GROUPS) for(const [code, icon, name, desc, tier, hidden] of list){ ACH[code] = {code, icon, name, desc, tier, hidden:!!hidden, per}; if(per==="month") ACH_REPEAT.add(code); }
-// Levels have no cap. Each level needs 20% more points than the one before: visitors start at 10 points for level 1 to 2,
-// bars and acts at 50 (they earn from every customer). Around the 33rd degree, one more level for a bar takes about a year of 50 check-ins every night.
-// Past the last named level, the top name gains degrees: "1st degree Cyprus Icon", "2nd degree Cyprus Icon"...
-const ACH_NAMES = ["New in town","Night Rookie","Out and About","Regular Face","Scene Star","Night Legend","Cyprus Icon"];
+// Levels have no cap. Level 1 to 2 costs one first night out; each level after costs 20% more than the one before.
+// Visitors: 65 = full starter quest 35 + verified visit 2 + new-bar bonus 3 + review 5 + First Round 10 + First Verdict 10.
+// Bars: 45 = a first busy night (10 people check in and verify 30, a review 5, Busy Night 10).
+// Acts: 55 = 10 going 10 + 10 verified on the show night 20 + a review 5 + Busy Night 10 + Full Room 10.
+// Levels 1-10 have names (visitors a noun, businesses the matching adjective); past 10: "Legend · 1st degree", "Legendary · 2nd degree"...
+const ACH_NAMES = ["Newcomer","Explorer","Familiar Face","Crowd Favourite","Star","Hero","Celebrity","Famous Face","Icon","Legend"];
+const LV_BASE = {member:65, venue:45, act:55};
 const lvStart = (L, base) => Math.round(base * 5 * (1.2 ** (L - 1) - 1)); // points needed to reach level L
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th","st","nd","rd"][n % 10] || "th");
-const lvName = (L, names) => L <= names.length ? names[L - 1] : `${ordinal(L - names.length)} degree ${names[names.length - 1]}`;
+const lvName = (L, names) => L <= names.length ? names[L - 1] : `${names[names.length - 1]} · ${ordinal(L - names.length)} degree`;
 function levelCalc(pts, names, base){
-  pts = Math.max(0, +pts || 0); base = base || 10;
+  pts = Math.max(0, +pts || 0); base = base || LV_BASE.member;
   let L = Math.floor(Math.log(pts / (base * 5) + 1) / Math.log(1.2)) + 1;
   while(lvStart(L + 1, base) <= pts) L++; while(L > 1 && lvStart(L, base) > pts) L--; // guard against rounding
   return {level:L, title:lvName(L, names), from:lvStart(L, base), next:[lvStart(L + 1, base), lvName(L + 1, names)]};
@@ -5050,7 +5053,7 @@ app.addEventListener("click", async e=>{
 
 // ---------- Points, levels and achievements for bars and acts (migration 042) ----------
 // Customers earn these for the business: check-ins, verified visits, reviews, people going to shows, verified visits on a show night, followers.
-const BIZ_NAMES = ["Newcomer","On the Map","Local Favourite","Hotspot","Institution","Legend of the Night"];
+const BIZ_NAMES = ["New Find","Discovered","Familiar","Favoured","Stellar","Heroic","Celebrated","Famous","Iconic","Legendary"];
 // Monthly ones (and per-night ones) can be earned again and again; lifetime ones once (migration 056)
 const BIZ_ACH = {
   venue: [["month","Busy nights", [["v_busy10","🔥","Busy Night","10 check-ins in one night","bronze"],["v_busy25","🎉","Packed House","25 check-ins in one night","silver"],["v_busy50","🚀","Rammed","50 check-ins in one night","gold"]]],
@@ -5083,7 +5086,7 @@ const BIZ_REPEAT = new Set();
 const BIZ_ACH_BY = {}; for(const kind in BIZ_ACH) for(const [per, , list] of BIZ_ACH[kind]) for(const [code, icon, name, desc, tier] of list){ BIZ_ACH_BY[code] = {code, icon, name, desc, tier, per}; if(per==="month") BIZ_REPEAT.add(code); }
 const BIZ_WAYS = {venue:[["Someone checks in","1"],["They tap “Still here?” (a verified visit)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]],
   act:[["Someone says they’re going to your show","1"],["Someone has a verified visit at the bar on your show night","2"],["Someone reviews you","5"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]]};
-const bizLevelOf = pts => levelCalc(pts, BIZ_NAMES, 50);
+const bizLevelOf = (pts, kind) => levelCalc(pts, BIZ_NAMES, LV_BASE[kind] || LV_BASE.venue);
 s.bizp = {};
 async function loadBizProfile(kind, id){
   const key = kind + ":" + id; if(!sb) return;
@@ -5099,7 +5102,7 @@ function bizP(kind, id){
 // Public: banner ribbon, level and featured awards; every other award behind "All awards"
 function bizLevelCard(kind, id){
   const d = bizP(kind, id); if(!d || !(+d.points)) return "";
-  const lv = bizLevelOf(+d.points), won = Object.keys(d.unlocked || {}).filter(c=>BIZ_ACH_BY[c]);
+  const lv = bizLevelOf(+d.points, kind), won = Object.keys(d.unlocked || {}).filter(c=>BIZ_ACH_BY[c]);
   const TR = {legend:4, gold:3, silver:2, bronze:1};
   let feat = (d.featured || []).filter(c=>BIZ_ACH_BY[c] && won.includes(c));
   if(!feat.length && won.length) feat = [won.slice().sort((x,y)=>TR[BIZ_ACH_BY[y].tier] - TR[BIZ_ACH_BY[x].tier])[0]];
@@ -5137,7 +5140,7 @@ s.bflair = {};
 async function loadBizFlair(){ if(!sb) return; const {data, error} = await sb.rpc("biz_flair_all"); if(!error && data){ s.bflair = data; render(true); } }
 function bizListFlair(kind, id){
   const f = s.bflair[kind + ":" + id]; if(!f) return "";
-  const lv = bizLevelOf(+f.p || 0), feat = (f.f || []).filter(c=>BIZ_ACH_BY[c]);
+  const lv = bizLevelOf(+f.p || 0, kind), feat = (f.f || []).filter(c=>BIZ_ACH_BY[c]);
   return `<span class="biz-lf">${f.b && BIZ_BANNERS[f.b] ? `<span class="bban mini bban-${f.b}"><span aria-hidden="true">${BIZ_BANNERS[f.b][0]}</span> ${BIZ_BANNERS[f.b][1]}${repTxt(repCode(f.b, kind), f.r)}</span>` : ""}<span class="tag">Level ${lv.level}: ${lv.title}</span>${feat.map(c=>`<span class="tag t-${BIZ_ACH_BY[c].tier}"><span aria-hidden="true">${BIZ_ACH_BY[c].icon}</span> ${BIZ_ACH_BY[c].name}${repTxt(c, f.r, true)}</span>`).join("")}</span>`;
 }
 // The business points shop, in the owner's dashboard
@@ -5202,7 +5205,7 @@ function bizTile(a, d){
 function bizAchCard(kind, id){
   const d = bizP(kind, id);
   if(!d) return `<div class="card"><h3>🏅 Level and achievements</h3><p class="muted" role="status">Loading…</p></div>`;
-  const pts = +d.points || 0, lv = bizLevelOf(pts), pct = lv.next ? Math.round(100 * (pts - lv.from) / (lv.next[0] - lv.from)) : 100;
+  const pts = +d.points || 0, lv = bizLevelOf(pts, kind), pct = lv.next ? Math.round(100 * (pts - lv.from) / (lv.next[0] - lv.from)) : 100;
   const won = Object.keys(d.unlocked || {}).filter(c=>BIZ_ACH_BY[c]).length, total = Object.keys(BIZ_ACH_BY).filter(c=>c[0]===(kind==="venue" ? "v" : "a")).length;
   return foldCard("dash:bizach:" + kind, `🏅 Level ${lv.level}: ${lv.title}`, true, `
     <div class="ach-lvl"><span class="ach-lvn" aria-hidden="true">${lv.level}</span><div style="flex:1"><b>${pts.toLocaleString("en-GB")} points</b>${d.week ? ` <span class="muted">(+${d.week} in the last 7 days)</span>` : ""}
