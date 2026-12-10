@@ -3309,7 +3309,7 @@ async function loadPassport(celebrate){
   if(!sb || !s.acct){ s.pp = null; return; }
   if(!s.sq || !s.sq.complete){
     const sq = await sb.rpc("starter_quest");
-    if(!sq.error && sq.data){ s.sq = sq.data; if(sq.data.new > 0 && !s.note) toolNote(sq.data.complete ? "Starter quest complete!" : "Starter quest", sq.data.complete ? `+${sq.data.new} points. You’ve done all five first steps. Welcome to Cyprus Nights!` : `+${sq.data.new} points for your first steps. Keep going: see the Starter quest in your Night Out Passport.`); }
+    if(!sq.error && sq.data){ if(sq.data.complete && (!s.sq || !s.sq.complete) && ((s.mission && s.mission.locked) || (s.coll && s.coll.locked))) Promise.all([loadMission(), loadCollection()]).then(()=>render(true)); s.sq = sq.data; if(sq.data.new > 0 && !s.note) toolNote(sq.data.complete ? "Starter quest complete!" : "Starter quest", sq.data.complete ? `+${sq.data.new} points. You’ve done all five first steps. Welcome to Cyprus Nights!` : `+${sq.data.new} points for your first steps. Keep going: see the Starter quest in your Night Out Passport.`); }
   }
   const {data, error} = await sb.rpc("my_passport");
   if(error || !data) return;
@@ -3365,6 +3365,7 @@ async function loadMission(){
 const mDay = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"short"});
 function missionCard(){
   const m = s.mission; if(!m) return "";
+  if(m.locked) return `<div class="mission"><h4>🔒 Weekly missions</h4><p>Finish the starter quest above to unlock weekly missions: a bar picked for you each week, with up to <b>+30 bonus points</b>.</p></div>`;
   const likeHint = !(m.likes || []).length ? `<p class="muted" style="margin:6px 0 0">Tip: choose districts you like under “Your kind of night” to get missions near you. Until then missions come from any district you haven’t disliked.</p>` : "";
   if(m.none) return `<div class="mission"><h4>🎯 This week’s mission</h4><p>We couldn’t find a bar that fits your districts and the things you refuse this week. Try liking more districts under “Your kind of night”.</p></div>`;
   const b = bars[m.venue_id], name = b ? esc(b.name) : "your mission bar";
@@ -3378,7 +3379,7 @@ function missionCard(){
     ${!m.visited_at ? `<p class="muted" style="margin:4px 0 0">${m.swap_cost ? `You’ve used this week’s free swap. Each extra swap costs ${m.swap_cost} points${m.points != null ? ` (you have ${m.points})` : ""}.` : "Your first swap each week is free. After that, each swap costs 5 points."} You can swap until you’ve visited.</p>` : ""}${likeHint}</div>`;
 }
 function missionBanner(k){
-  const m = s.mission; if(!m || m.none || m.venue_id!==k || m.reviewed_at) return "";
+  const m = s.mission; if(!m || m.none || m.locked || m.venue_id!==k || m.reviewed_at) return "";
   return `<div class="mission"><h4>🎯 This is your mission this week</h4><p>${m.visited_at ? `Visit done, nice one! Review this visit within 7 days for <b>+${m.bonus_review} bonus points</b>.` : `Check in here and tap “Still here?” 30 minutes later for <b>+${m.bonus_visit} bonus points</b>, then review the visit for <b>+${m.bonus_review} more</b>. Ends ${mDay(m.ends)}.`}</p></div>`;
 }
 app.addEventListener("click", async e=>{
@@ -3425,7 +3426,7 @@ function nudgeCard(k){
   const r = s.regs[k];
   if(r && !r.me && r.my_nights != null && !tonightHere) lines.push(r.my_nights >= 2 ? `One more night here this month makes you a <b>👑 Regular</b> (+10 points).` : `${r.my_nights} of 3 nights here this month to become a <b>👑 Regular</b>.`);
   const co = s.coll;
-  if(co && (co.venues || []).includes(k) && !co.collected && !(co.visited || []).includes(k)) lines.push(`Featured in this month’s <b>🎟 collection</b>: ${(co.visited || []).length} of ${co.needed} collected.`);
+  if(co && !co.locked && (co.venues || []).includes(k) && !co.collected && !(co.visited || []).includes(k)) lines.push(`Featured in this month’s <b>🎟 collection</b>: ${(co.visited || []).length} of ${co.needed} collected.`);
   if(!lines.length) return "";
   return `<div class="card nudge"><h3>🎯 A verified visit here counts towards</h3><ul>${lines.slice(0, 5).map(l=>`<li>${l}</li>`).join("")}</ul></div>`;
 }
@@ -3482,6 +3483,7 @@ async function loadCollection(){
 }
 function collectionCard(){
   const c = s.coll; if(!c || !(c.venues || []).length) return "";
+  if(c.locked) return `<div class="mission coll"><h4>🔒 Monthly collections</h4><p>Finish the starter quest to unlock monthly collections: visit 5 of the month’s featured bars for a collectible you can only earn that month, and <b>+25 points</b>.</p></div>`;
   const vis = new Set(c.visited || []), n = vis.size;
   return `<div class="mission coll"><h4>🎟 ${monthName(c.month)} collection <span class="muted" style="font-weight:400">· ends ${new Date(c.ends + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"})}</span></h4>
     ${c.collected ? `<p><b>Collected!</b> You’ve earned the ${monthName(c.month)} collectible. It can never be earned again after this month.</p>` : `<p>Verify visits at any <b>${c.needed}</b> of these featured bars this month to earn the ${monthName(c.month)} collectible and <b>+25 points</b>. You have ${n} of ${c.needed}. It can’t be bought, and once the month ends it’s gone.</p>`}
@@ -3495,7 +3497,7 @@ function starterCard(){
   const q = s.sq; if(!q || q.complete) return "";
   const done = new Set((q.steps || []).filter(x=>x.done).map(x=>x.k));
   return `<div class="mission"><h4>🚀 Starter quest <span class="muted" style="font-weight:400">· ${done.size} of 5 done</span></h4>
-    <p>Your first steps on Cyprus Nights: <b>+5 points</b> each, and <b>+10 more</b> when you’ve done all five.</p>
+    <p>Your first steps on Cyprus Nights: <b>+5 points</b> each, and <b>+10 more</b> when you’ve done all five. Finishing it also unlocks weekly missions and monthly collections.</p>
     <ul class="mission-steps">${SQ_STEPS.map(([k, txt])=>`<li>${done.has(k) ? "✓" : "○"} ${txt}${done.has(k) ? ` <span class="muted">(done)</span>` : ""}</li>`).join("")}</ul></div>`;
 }
 function passportCard(){
