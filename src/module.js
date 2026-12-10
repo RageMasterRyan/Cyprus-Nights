@@ -1790,7 +1790,7 @@ function render(keep){
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + welcomeHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + welcomeHtml() + unHtml() + demoHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -2987,6 +2987,55 @@ const sortStops = p => p.stops.sort((a,b)=>minsOf(a.time)-minsOf(b.time));
 function keepDraft(){ const p = s.plan; if(!p) return; p.dirty = true; try{ localStorage.setItem(PLAN_DRAFT, JSON.stringify(p)); }catch(err){} }
 function dropDraft(){ try{ localStorage.removeItem(PLAN_DRAFT); }catch(err){} }
 function readDraft(){ try{ const p = JSON.parse(localStorage.getItem(PLAN_DRAFT) || "null"); return p && Array.isArray(p.stops) ? p : null; }catch(err){ return null; } }
+function sharePlan(p){
+  const lines = p.stops.filter(x=>bars[x.bar]).map((x,i)=>{ const ev = x.ev && events.find(z=>z.id===x.ev); return `${i+1}. ${x.time} ${plain(bars[x.bar].name)}${ev ? ` – ${plain(ev.title)}` : ""}`; });
+  const tx2 = p.taxi && taxis[p.taxi];
+  shareIt(plain(p.name), `${plain(p.name)} – ${fmtLong(p.date)}\n${lines.join("\n")}${tx2 ? `\nHome: ${plain(tx2.name)}${tx2.phone ? " " + tx2.phone : ""}` : ""}\nPlanned on Cyprus Nights`, siteUrl(p.stops[0] ? "bar=" + encodeURIComponent(p.stops[0].bar) : ""));
+}
+// A saved plan's own page: what's planned, with Edit, Share and Delete
+function showMyPlan(id){
+  const x = s.plans.find(z=>z.id===id); if(!x) return;
+  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "myplan"; s.id = id; s.plan = {...JSON.parse(JSON.stringify(x)), autoName:false, dirty:false}; s.planMsg = null; render(false); scrollTo(0,0);
+}
+function myPlanView(){
+  const x = s.plans.find(z=>z.id===s.id), back = `<button class="back" data-back>← Back</button>`;
+  if(!x) return back + `<div class="card"><p>This plan isn’t there any more. It may have been deleted.</p></div>`;
+  if(!s.plan || s.plan.id!==x.id || s.plan.dirty) s.plan = {...JSON.parse(JSON.stringify(x)), autoName:false, dirty:false};
+  const p = s.plan, night = nightOf(), past = x.date < night, stops = x.stops.filter(z=>bars[z.bar]);
+  const when = `${fmtLong(x.date)}${x.date===night ? " (tonight)" : past ? " (past)" : ""}`;
+  const stopsHtml = stops.length ? `<ol class="mp-stops">${stops.map(z=>{ const ev = z.ev && events.find(e=>e.id===z.ev), b = bars[z.bar];
+      return `<li><span class="mp-time">${esc(z.time || "")}</span><span><button class="lnk" data-bar="${z.bar}">${b.name}</button> <span class="muted">${b.area}</span>${ev ? `<br><button class="lnk" data-show="${evKey(ev)}">🎤 ${ev.title}</button>${s.going && s.going.has(ev.id) ? ` <span class="tag">Going</span>` : ""}` : ""}</span></li>`; }).join("")}</ol>` : `<p class="muted">No stops yet. Tap Edit to add some.</p>`;
+  const tx = x.taxi && taxis[x.taxi];
+  const home = tx ? `<div class="card"><h3>🚕 Home with</h3><p><button class="lnk" data-taxi="${x.taxi}">${tx.name}</button>${tx.phone ? ` · <a href="tel:${esc(tx.phone)}">Call ${esc(tx.phone)}</a>` : ""}</p></div>` : `<div class="card"><h3>🚕 Getting home</h3><p class="muted">No taxi chosen yet. Tap Edit to pick one.</p></div>`;
+  const notGoing = past ? [] : stops.map(z=>z.ev && events.find(e=>e.id===z.ev)).filter(e=>e && !evPast(e) && !(s.going && s.going.has(e.id)));
+  return back + `<div><p class="tag">Your plan</p><h1 style="font-size:26px">${esc(x.name)}</h1><p class="muted">${when} · ${stops.length===1 ? "1 stop" : stops.length + " stops"}</p></div>
+    <div class="card"><div class="chips"><button class="cta" data-mp="edit">✏️ Edit</button>${stops.length ? `<button data-mp="share">↗ Share</button>` : ""}${notGoing.length ? `<button data-mp="going">＋ Going to ${notGoing.length===1 ? "this show" : `all ${notGoing.length} shows`}</button>` : ""}<button data-mp="del">🗑 Delete</button></div>${past ? `<p class="muted">This night has passed. Tap Edit and pick a new date to reuse the plan.</p>` : ""}</div>
+    <div class="card"><h3>The night</h3>${stopsHtml}</div>${home}${planFriendsHtml(p)}`;
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-mp]"); if(!b || s.view!=="myplan") return;
+  const x = s.plans.find(z=>z.id===s.id); if(!x) return; const v = b.dataset.mp;
+  if(v==="edit"){ openPlanner({...JSON.parse(JSON.stringify(x)), autoName:false, dirty:false}); return; }
+  if(v==="share"){ sharePlan(x); return; }
+  if(v==="going"){
+    b.disabled = true; let n = 0;
+    for(const ev of x.stops.map(z=>z.ev && events.find(q=>q.id===z.ev)).filter(q=>q && !evPast(q) && !s.going.has(q.id))){
+      const {data, error} = await sb.rpc("set_going", {p_event:ev.id, p_on:true});
+      if(!error){ s.going.set(ev.id, data && data.remind_at); GOING[ev.id] = (GOING[ev.id] || 0) + 1; n++; }
+    }
+    toolNote(n ? "You’re going!" : "Couldn’t update", n ? `You’re going to ${n===1 ? "1 show" : n + " shows"}. We’ll remind you an hour before each one starts.` : "Something went wrong. Please try again.");
+    render(true); return;
+  }
+  if(v==="del"){
+    if(!confirm(`Delete “${plain(x.name)}”? This can’t be undone.`)) return;
+    b.disabled = true;
+    const {error} = await sb.rpc("delete_plan", {p_id:x.id});
+    if(error){ toolNote("Couldn’t delete", "We couldn’t delete the plan. Please try again."); render(true); return; }
+    s.plans = s.plans.filter(z=>z.id!==x.id); s.plan = null;
+    const bk = s.stack.pop(); if(bk){ s.tab = bk.tab; s.view = bk.view; s.id = bk.id; } else s.view = null;
+    toolNote("Plan deleted", `“${esc(x.name)}” was deleted.`); render(false);
+  }
+});
 function openPlanner(plan){
   s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "plan"; s.id = null;
   s.plan = plan; s.pq = ""; s.planMsg = null; render(false);
@@ -3102,11 +3151,7 @@ app.addEventListener("click", async e=>{
     p.id = data; p.name = name; p.dirty = false; dropDraft(); await loadPlans();
     toolNote("Plan saved", `“${esc(name)}” is saved. You’ll find it under “My plans” on your account page.`); render(true); return;
   }
-  if(v==="share"){
-    const lines = p.stops.map((x,i)=>{ const ev = x.ev && events.find(z=>z.id===x.ev); return `${i+1}. ${x.time} ${plain(bars[x.bar].name)}${ev ? ` – ${plain(ev.title)}` : ""}`; });
-    const tx2 = p.taxi && taxis[p.taxi];
-    shareIt(plain(p.name), `${plain(p.name)} – ${fmtLong(p.date)}\n${lines.join("\n")}${tx2 ? `\nHome: ${plain(tx2.name)}${tx2.phone ? " " + tx2.phone : ""}` : ""}\nPlanned on Cyprus Nights`, siteUrl(p.stops[0] ? "bar=" + encodeURIComponent(p.stops[0].bar) : "")); return;
-  }
+  if(v==="share"){ sharePlan(p); return; }
   if(v==="going"){
     b.disabled = true; let n = 0;
     for(const ev of p.stops.map(x=>x.ev && events.find(z=>z.id===x.ev)).filter(z=>z && !evPast(z) && !s.going.has(z.id))){
@@ -3952,7 +3997,7 @@ app.addEventListener("click", e=>{
   const o = e.target.closest("[data-planopen]"); if(o){
     const id = o.dataset.planopen;
     if(id==="new"){ const d = readDraft(); openPlanner(d && !d.id && d.date>=nightOf() ? d : newPlan(null)); return; }
-    const x = s.plans.find(z=>z.id===id); if(x) openPlanner({...JSON.parse(JSON.stringify(x)), autoName:false, dirty:false});
+    showMyPlan(id);
     return;
   }
   const n = e.target.closest("[data-plannight]"); if(n){ const d = readDraft(), date = n.dataset.plannight; openPlanner(d && !d.id && d.date===date ? d : newPlan(date)); return; }
@@ -4717,7 +4762,7 @@ function planFriendsHtml(p){
     <div class="chips"><button class="cta" data-pfr="invite">${p.shared ? "↗ Send the link again" : "↗ Invite friends"}</button>${p.shared ? `<button data-pfr="stop">Stop sharing</button>` : ""}</div></div>`;
 }
 app.addEventListener("click", async e=>{
-  const b = e.target.closest("[data-pfr]"); if(!b || s.view!=="plan" || !s.plan || !s.plan.id) return; const p = s.plan;
+  const b = e.target.closest("[data-pfr]"); if(!b || (s.view!=="plan" && s.view!=="myplan") || !s.plan || !s.plan.id) return; const p = s.plan;
   if(b.dataset.pfr==="invite"){
     if(p.dirty){ toolNote("Save first", "Please save your changes first, so friends see the latest plan."); render(true); return; }
     b.disabled = true; const {data, error} = await sb.rpc("share_plan", {p_id:p.id});
@@ -4737,7 +4782,7 @@ app.addEventListener("click", e=>{ const b = e.target.closest("[data-spopen]"); 
 // From a notification or ?myplan=: your own plan opens in the planner, a plan you joined opens read-only
 function openMyPlan(id){
   const x = s.plans.find(z=>z.id===id);
-  if(x) openPlanner({...JSON.parse(JSON.stringify(x)), autoName:false, dirty:false}); else openShared(id, "");
+  if(x) showMyPlan(id); else openShared(id, "");
 }
 
 /* ===== My business: a dashboard at the top of the owner's own bar or act page ===== */

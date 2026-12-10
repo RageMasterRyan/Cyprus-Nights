@@ -507,6 +507,18 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
     await page.evaluate(()=>{ s.demo = undefined; s.demoF = null; setAcct(null); s.view = null; s.tab = "map"; render(false); });
   });
 
+  await check("A saved plan opens its own page with Edit, Share and Delete", async()=>{
+    await signIn();
+    await page.evaluate(()=>{ const k = Object.keys(bars)[0], tk = Object.keys(taxis)[0]; s.plans = [{id:"p-test", name:"Test night out", date:addDays(nightOf(), 2), stops:[{bar:k, ev:null, time:"21:00"}], taxi:tk}]; s.fold["acct:plans"] = true; s.view = "acct"; s.stack = []; render(false); });
+    await page.click('[data-planopen="p-test"]'); await page.waitForTimeout(150);
+    const t = await text();
+    must(await page.evaluate(()=>s.view==="myplan") && /Test night out/.test(t) && /21:00/.test(t) && /Home with/i.test(t), "the plan page did not open: " + JSON.stringify(await page.evaluate(()=>[s.view, s.id, document.body.innerText.slice(0,400)])));
+    must(await page.$('[data-mp="edit"]') && await page.$('[data-mp="share"]') && await page.$('[data-mp="del"]'), "the plan page needs Edit, Share and Delete");
+    await page.click('[data-mp="edit"]'); must(await page.evaluate(()=>s.view==="plan" && s.plan && s.plan.id==="p-test"), "Edit didn't open the planner");
+    await page.click("[data-back]"); must(await page.evaluate(()=>s.view==="myplan"), "Back from the planner didn't return to the plan page");
+    await page.evaluate(()=>{ s.plans = []; s.plan = null; setAcct(null); s.view = null; s.stack = []; s.tab = "map"; render(false); });
+  });
+
   await check("Signed in: Follow and Going buttons respond", async()=>{
     await signIn();
     await page.evaluate(()=>openBar(BAR_KEYS.find(k=>!bars[k].test)));
