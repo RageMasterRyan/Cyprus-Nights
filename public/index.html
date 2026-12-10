@@ -988,12 +988,13 @@ function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><
 const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
   let keys = vis().filter(barOk);
+  const needHid = needsOn() ? vis().filter(k=>!barHasNeeds(k)).length : 0;
   const val = k => { const a = winScore(k); return a ? a.avg + a.n/1e4 : -1; };
   const F = s.sort==="fit" && hasTaste() ? fitSort(keys) : null;
   if(s.sort==="near") keys.sort((a,b)=>kmTo(a)-kmTo(b));
   else if(!F) keys.sort((x,y)=>(val(y)-val(x)) || (evCount(y)-evCount(x))); // unrated bars: fullest schedule first
   const fitNote = F ? `<p class="muted">Bars with everything you need come first, then those with the most of what you like.</p>` : "";
-  return `<p class="muted">${keys.length} venues${s.dist==="All" ? "" : s.dist==="Custom" ? " in your drawn area" : " in the "+s.dist+" district"}.</p>${s.dist==="Custom" ? `<div class="chips"><button data-redraw>Redraw area on the map</button></div>` : ""}` + fitNote + keys.slice(0,s.limit).map(k=>vCard(k,`${F ? `<span>${fitLine(F[k])}</span>` : ""}${dealsOn(k, TODAY).length ? `<span>🍹 Deal today: ${esc(dealsOn(k, TODAY)[0].title)}</span>` : ""}<span>${nextShow(k)}</span>`)).join("") + moreBtn(keys.length);
+  return `<p class="muted">${keys.length} venues${s.dist==="All" ? "" : s.dist==="Custom" ? " in your drawn area" : " in the "+s.dist+" district"}.</p>${s.dist==="Custom" ? `<div class="chips"><button data-redraw>Redraw area on the map</button></div>` : ""}` + needNote(needHid, "bars") + fitNote + keys.slice(0,s.limit).map(k=>vCard(k,`${F ? `<span>${fitLine(F[k])}</span>` : ""}${dealsOn(k, TODAY).length ? `<span>🍹 Deal today: ${esc(dealsOn(k, TODAY)[0].title)}</span>` : ""}<span>${nextShow(k)}</span>`)).join("") + moreBtn(keys.length);
 }
 function barsList(){
   const mode = s.sort==="near" ? "near" : s.sort==="fit" && hasTaste() ? "fit" : "rating";
@@ -1852,13 +1853,12 @@ function acctFold(key, html, open){
   return m ? foldCard("acct:" + key, m[1], !!open, m[2]) : (html || "");
 }
 // Preferred "kind of night" tags: one tap = prefer (yellow), two = need (red), three = off.
-// Saved with the account. Both become the starting filters; needs will also drive plan suggestions later.
+// Saved with the account. Needs hide bars and shows that lack them (with a "Show them" switch); prefers only rank (For you, Plan my night).
 s.prefs = new Set(); s.needs = new Set(); s.pf = null; s.tfTouched = false;
 async function loadPrefs(){
   if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); return; }
   const {data} = await sb.from("profiles").select("prefs,needs").eq("id", s.acct.id).maybeSingle();
   s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
-  if(!s.tfTouched && !s.tf.size) [...s.prefs, ...s.needs].forEach(x=>s.tf.add(x));
 }
 const pfOf = t => s.pf ? s.pf.m[t] : s.needs.has(t) ? "n" : s.prefs.has(t) ? "p" : "";
 function prefsCard(){
@@ -1867,7 +1867,7 @@ function prefsCard(){
   const all = TF_WHAT.concat(TF_STYLE, TF_PLACE), np = all.filter(t=>pfOf(t)==="p").length, nn = all.filter(t=>pfOf(t)==="n").length;
   const changed = s.pf && all.some(t=>(s.pf.m[t] || "")!==(s.needs.has(t) ? "n" : s.prefs.has(t) ? "p" : ""));
   const count = s.prefs.size + s.needs.size;
-  return `<div class="card"><h3>Your kind of night${count ? ` (${count})` : ""}</h3><p class="muted">Tap once for things you <b>prefer</b> (yellow, ✓). Tap again if it’s something you <b>need</b> (red, ‼), such as wheelchair access. Tap a third time to turn it off. These become your starting filters on the Shows and Bars tabs and in the night planner, and we’ll use your needs to suggest nights out that suit you. Only you can see them.</p>
+  return `<div class="card"><h3>Your kind of night${count ? ` (${count})` : ""}</h3><p class="muted">Tap once for things you <b>prefer</b> (yellow, ✓). Tap again if it’s something you <b>need</b> (red, ‼), such as wheelchair access. Tap a third time to turn it off. Bars and shows without something you <b>need</b> are hidden (you can show them again). What you <b>prefer</b> never hides anything: it puts the bars you’ll like first under “For you” and shapes “Plan my night for me”. Only you can see these.</p>
     <p class="muted" style="margin:6px 0 0">What’s on</p><div class="chips" role="group" aria-label="What’s on">${TF_WHAT.map(t=>chip(t, TAG_V[t])).join("")}</div>
     <p class="muted" style="margin:6px 0 0">Music style</p><div class="chips" role="group" aria-label="Music style">${TF_STYLE.map(t=>chip(t, TAG_A[t])).join("")}</div>
     <p class="muted" style="margin:6px 0 0">The place</p><div class="chips" role="group" aria-label="The place">${TF_PLACE.map(t=>chip(t, TAG_V[t])).join("")}</div>
@@ -1886,8 +1886,8 @@ app.addEventListener("click", async e=>{
   const {error} = await sb.from("profiles").update({prefs, needs}).eq("id", s.acct.id);
   s.pf.busy = false;
   if(error){ s.pf.err = "Your preferences couldn’t be saved. Please try again."; render(true); return; }
-  s.prefs = new Set(prefs); s.needs = new Set(needs); s.pf = null; s.tf = new Set([...prefs, ...needs]); s.tfTouched = true;
-  toolNote("Preferences saved", prefs.length + needs.length ? "The Shows and Bars tabs and the night planner now start with these filters." : "Your preferences are cleared, so the filters start empty.");
+  s.prefs = new Set(prefs); s.needs = new Set(needs); s.pf = null; s.needsOff = false;
+  toolNote("Preferences saved", needs.length ? "Bars and shows without what you need are now hidden on the Shows and Bars tabs and in the planner (you can show them again there). What you like puts bars first under “For you”." : prefs.length ? "What you like now puts bars first under “For you” on the Bars tab, and shapes “Plan my night for me”." : "Your preferences are cleared.");
   render(true);
 });
 function acctView(){
@@ -2755,7 +2755,9 @@ function tonightView(){
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, night);
   let list = events.filter(e=>e.date===d && here.has(e.bar));
   if(T.fav) list = list.filter(isFavShow);
-  const unfiltered = list.length; list = list.filter(showOk);
+  const needHid = needsOn() ? list.filter(e=>!showHasNeeds(e)).length : 0;
+  if(needsOn()) list = list.filter(showHasNeeds);
+  const unfiltered = list.length; list = list.filter(tfShowOk);
   const key = e => startOf(e) || Infinity, km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 999;
   list.sort((x,y)=>(key(x) - key(y)) || (km(x) - km(y)));
   const seg = `<div class="card"><h3>${isTonight ? "Tonight, " : d===addDays(night, 1) ? "Tomorrow, " : ""}${fmtLong(d)}</h3><label class="muted" for="tn-date">Choose a date</label><div class="chips"><button data-tnstep="-1" aria-label="Previous day" ${isTonight ? "disabled" : ""}>‹</button><input type="date" id="tn-date" data-tndate value="${d}" min="${night}" max="${last}" style="flex:1;min-width:0"><button data-tnstep="1" aria-label="Next day" ${d>=last ? "disabled" : ""}>›</button></div><div class="chips">${isTonight ? "" : `<button data-tnstep="0">Back to tonight</button>`}<button class="cta" data-plannight="${d}">🗓 Plan this night</button></div></div>`;
@@ -2769,7 +2771,7 @@ function tonightView(){
     open = foldCard("tn:open", `Bars open now (${ks.length})`, false, ks.length ? `<p class="muted">Nearest first. Only bars that publish their hours are included.</p>` + ks.slice(0, 30).map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area} · ${kmTxt(k)} away</span></span></button>`).join("") : `<p class="muted">No bars ${where} with published hours are open right now.</p>`);
   }
   const fnote = s.tf.size && unfiltered>list.length ? `<p class="muted">${unfiltered - list.length} more ${unfiltered - list.length===1 ? "show doesn’t" : "shows don’t"} match your filters.</p>` : "";
-  return head() + tnViewSeg() + distChips(true) + seg + favChip + tfHtml("tn") + shows + fnote + tnDealsHtml(d) + open + GETHOME_CARD();
+  return head() + tnViewSeg() + distChips(true) + seg + favChip + tfHtml("tn") + needNote(needHid, "shows") + shows + fnote + tnDealsHtml(d) + open + GETHOME_CARD();
 }
 app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "tndate" in t.dataset && t.value){ s.tn.date = t.value>nightOf() ? t.value : null; render(true); } });
 app.addEventListener("click", e=>{
@@ -3264,9 +3266,23 @@ function showMatches(e, t){
 }
 s.tf = new Set();
 const tfGroups = () => [TF_WHAT, TF_STYLE, TF_PLACE].map(g=>g.filter(t=>s.tf.has(t))).filter(g=>g.length);
-const showOk = e => tfGroups().every(g=>g.some(t=>showMatches(e, t)));
+// Your needs ("Your kind of night") hide bars and shows that lack them, unless you've chosen to show everything
+s.needsOff = false;
+const needsOn = () => !!(s.acct && s.needs.size && !s.needsOff);
+const barHasNeeds = k => [...s.needs].every(t=>hasTag(k, t));
+const showHasNeeds = e => [...s.needs].every(t=>TF_PLACE.includes(t) ? hasTag(e.bar, t) : showMatches(e, t));
+const tfShowOk = e => tfGroups().every(g=>g.some(t=>showMatches(e, t)));
+const showOk = e => (!needsOn() || showHasNeeds(e)) && tfShowOk(e);
+function needNote(hidden, what){
+  if(!s.acct || !s.needs.size) return "";
+  const names = [...s.needs].map(tagName).join(", ");
+  if(s.needsOff) return `<div class="card" style="flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" style="flex:1;min-width:180px">Showing all ${what}, including those without what you need (${names}).</span><button data-needs="on">Hide them again</button></div>`;
+  return hidden ? `<div class="card" style="flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap"><span class="muted" style="flex:1;min-width:180px">Hiding ${hidden} ${what} without what you need (${names}), from “Your kind of night”.</span><button data-needs="off">Show them</button></div>` : "";
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-needs]"); if(!b) return; s.needsOff = b.dataset.needs==="off"; render(true); });
 // A bar matches by its own tags, or by an upcoming show that matches
 function barOk(k){
+  if(needsOn() && !barHasNeeds(k)) return false;
   const gs = tfGroups(); if(!gs.length) return true;
   const tags = bars[k].tags || [], up = events.filter(e=>e.bar===k && e.date>=TODAY);
   return gs.every(g=>g.some(t=>(TF_STYLE.includes(t) ? false : tags.includes(t)) || up.some(e=>showMatches(e, t))));
