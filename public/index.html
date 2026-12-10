@@ -139,6 +139,16 @@ textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid va
 .ach-badge{display:flex;flex-direction:column;gap:4px;margin:8px 0}
 .ach-badge select{min-height:44px}
 .rbadge{white-space:nowrap}
+.un-ok{color:#7BD88F;font-weight:600;min-height:1.4em}.un-bad{color:#FFB4A8;min-height:1.4em}
+#un-in{width:100%;min-height:44px;font-size:17px}
+.lb{list-style:none;padding:0;margin:0}
+.lb li{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+.lb li:last-child{border-bottom:0}
+.lb .lb-rk{width:40px;text-align:center;font-size:20px;font-weight:700;flex:none}
+.lb .lb-nm{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.lb .lb-pt{flex:none;text-align:right}.lb .lb-pt b{color:#F2A541;font-size:18px}
+.lb li.lb-me{background:rgba(242,165,65,.12);border-radius:10px;outline:1px solid #F2A54188}
+.lb-mine{margin:10px 0 0;padding-top:10px;border-top:1px dashed rgba(255,255,255,.2)}
 .ach-g{margin:14px 0 2px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
 .ach-st{margin-top:12px}
 .ach-pop{text-align:center;border-color:#F2A541;box-shadow:0 0 30px #F2A54155;animation:achPop .45s cubic-bezier(.2,1.4,.4,1)}
@@ -689,10 +699,11 @@ function openDeepLink(){
   else if(a && acts.some(x=>x.id===a)){ s.stack = []; s.tab = "map"; s.view = "act"; s.id = a; s.atab = "schedule"; render(false); }
   else if(tx && taxis[tx]){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
+  if(q.has("leaders")){ s.stack = []; s.tab = "map"; openLeaders(); }
   if(q.has("passport")){ if(s.acct) openPassport(); else s.wantPassport = true; }
   if(q.get("admin")==="reports"){ if(isAdm()) openAdminReports(); else s.wantReports = true; }
   if(!s.view) s.vsrc = null;
-  if(["bar","show","act","taxi","plan","myplan","food","admin","src","passport"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
+  if(["bar","show","act","taxi","plan","myplan","food","admin","src","passport","leaders"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
 }
 // ----- state -----
 const nowD = new Date();
@@ -1771,7 +1782,7 @@ app.addEventListener("change", e=>{
 // The publishable key is meant to be public: what it can read or change is limited by row-level security in the database.
 const SB_URL = "https://wisabofypanacfgxlcmf.supabase.co", SB_KEY = "sb_publishable_rnl0rl80fLXWqsY_6PmlfQ_7H6kMAmU";
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
-const pubName = a => { if(!a) return ""; const w = a.name.trim().split(/\s+/); return w.length>1 ? w[0]+" "+w[w.length-1][0]+"." : a.name; };
+const pubName = a => a ? (a.username || "") : ""; // the public display name (migration 039); real names stay private
 function acctFrom(u){
   if(!u) return null;
   const md = u.user_metadata || {}, name = (md.full_name || md.name || (u.email || "").split("@")[0] || "You").trim();
@@ -1813,7 +1824,7 @@ async function doClaim(kind, key, purge){
   if(purge){ purgeOwnReviews(kind, key); s.note = "reviewsRemoved"; } else s.note = kind==="venue" ? "claimBar" : kind==="taxi" ? "claimTaxi" : "claimAct";
   render(true);
 }
-const REVERR = {sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified visits can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
+const REVERR = {username_required:"Please choose a display name first (on your account page) to post a review with your name, or post it anonymously.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified visits can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
 const PROVNAME = {google:"Google", facebook:"Facebook", twitter:"X"};
 Object.assign(s, {acct:null, cc:null});
 app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset || !("cslide" in t.dataset) || +t.value<98 || !s.cc) return; const c = s.cc; s.cc = null; render(true); doClaim(c.kind, c.key, true); });
@@ -1841,7 +1852,7 @@ const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
 function setAcct(a){ s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
-const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">${ghBtn()}<span style="display:flex;gap:8px;align-items:center;justify-content:flex-end">${bizBtn()}${s.acct ? `<button data-acct="acct" aria-label="Your account" style="white-space:nowrap${myBiz().length ? ";padding:0 8px" : ""}">${thumbSpan(s.acct.name,28)}${myBiz().length ? "" : " " + esc(s.acct.name.split(" ")[0])}</button>` : `<button data-acct="open">Sign in</button>`}</span></div>`;
+const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">${ghBtn()}<span style="display:flex;gap:8px;align-items:center;justify-content:flex-end">${bizBtn()}${s.acct ? `<button data-acct="acct" aria-label="Your account" style="white-space:nowrap${myBiz().length ? ";padding:0 8px" : ""}">${thumbSpan(s.acct.username || s.acct.name,28)}${myBiz().length ? "" : " " + esc(s.acct.username || s.acct.name.split(" ")[0])}</button>` : `<button data-acct="open">Sign in</button>`}</span></div>`;
 function loginView(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Google shares your name and email address with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p><button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button><p class="muted">Facebook and X sign-in are coming later.</p>`;
 }
@@ -1892,7 +1903,8 @@ function acctFold(key, html, open){
 s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.pf = null; s.tfTouched = false;
 async function loadPrefs(){
   if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); return; }
-  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses").eq("id", s.acct.id).maybeSingle();
+  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,username,on_leaderboard").eq("id", s.acct.id).maybeSingle();
+  if(data && s.acct){ s.acct.username = data.username || ""; s.acct.onLb = data.on_leaderboard !== false; s.acct.needUsername = !data.username; }
   s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
   s.dislikes = new Set((data && data.dislikes) || []); s.refuses = new Set((data && data.refuses) || []);
 }
@@ -1933,7 +1945,7 @@ app.addEventListener("click", async e=>{
 function acctView(){
   const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
   const pend = Object.keys(a.owner).filter(k=>a.owner[k]==="pending").length + Object.keys(a.aown).filter(k=>a.aown[k]==="pending").length;
-  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${esc(a.name)}</h1><p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider}${a.sub ? " · "+esc(a.sub) : ""}</p></div></div>
+  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${a.username ? esc(a.username) : esc(a.name)}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p>` : ""}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider}${a.sub ? " · "+esc(a.sub) : ""}</p></div></div>
   ${ntHtml("acct:"+a.id)}
   ${acctFold("cal", myCalCard(), true)}
   ${acctFold("passport", passportCard())}
@@ -2099,7 +2111,7 @@ const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px
 function render(keep){
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Shows tab
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml();
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + unHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -3247,6 +3259,7 @@ function passportCard(){
       <span class="ach-bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${lvlPct}"><span style="width:${lvlPct}%"></span></span>
       <span class="ach-m">${sc.pts} points earned${sc.next ? ` · ${sc.next[0] - sc.pts} more to reach ${sc.next[1]}` : " · top level reached"}</span></div>
       <div class="ach-pts"><b>${+s.pp.points || 0}</b><span>points</span></div></div>
+    <div class="chips"><button data-lb="open">🏅 See the leaderboard</button></div>
     ${streakLine()}
     ${badgePicker()}
     <details class="ach-st"><summary>How to earn points</summary><ul style="padding-left:18px;margin:8px 0">${PT_WAYS.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">Keep collecting: there’ll be a way to use your points soon.</p></details>
@@ -3306,6 +3319,102 @@ app.addEventListener("click", async e=>{
   }
 });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.achNew){ s.achNew = null; render(true); } });
+/* ===== Display names: unique, chosen by everyone, used for anything public (migration 039) ===== */
+s.un = null; // the "choose / change your display name" box: {val, status, busy, err, change}
+const UN_MSG = {too_short:"At least 3 characters, please.", too_long:"20 characters at most, please.", bad_start:"Start with a letter.",
+  bad_chars:"Use only letters, numbers and underscores (_), with no spaces.", reserved:"That name isn’t available. Please choose another.",
+  taken:"Someone already has that name. Try another.", too_soon:"You can change your display name once every 30 days.", ok:"✓ That name is available."};
+function unSuggest(){
+  let b = String((s.acct && s.acct.name) || "").split(/\s+/)[0].normalize("NFD").replace(/[^A-Za-z0-9]/g, "");
+  if(!/^[A-Za-z]/.test(b)) b = "Night" + b;
+  return (b.slice(0,1).toUpperCase() + b.slice(1)).slice(0, 14) + "_" + (10 + Math.floor(Math.random() * 90));
+}
+function unOpen(change){ s.un = {val: change ? (s.acct.username || "") : unSuggest(), status:"", busy:false, err:"", change:!!change}; render(true); unCheck(); const i = document.getElementById("un-in"); if(i){ i.focus(); i.select(); } }
+function unHtml(){
+  if(!s.acct){ s.un = null; return ""; }
+  if(!s.un && s.acct.needUsername){ s.un = {val:unSuggest(), status:"", busy:false, err:"", change:false}; setTimeout(unCheck, 0); }
+  if(!s.un) return "";
+  const u = s.un, st = u.err || (u.status ? UN_MSG[u.status] || "" : "");
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="un-h"><div class="card">
+    <h3 id="un-h">${u.change ? "Change your display name" : "Choose your display name"}</h3>
+    <p>${u.change ? "This is the name everyone sees." : "Before you carry on, pick the name people will see on Cyprus Nights."} It’s shown on reviews you post with your name, on night plans you share and on the leaderboard. Your Google name stays private.</p>
+    <label for="un-in"><b>Display name</b></label>
+    <input id="un-in" data-un-in maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(u.val)}" aria-describedby="un-st un-rules">
+    <p id="un-st" class="${u.status==="ok" && !u.err ? "un-ok" : "un-bad"}" aria-live="polite">${esc(st)}</p>
+    <p id="un-rules" class="muted">3 to 20 letters, numbers or underscores, starting with a letter. It must be unique. You can change it once every 30 days.</p>
+    <div class="chips"><button class="cta" data-un="save"${u.busy ? " disabled" : ""}>${u.busy ? "Saving…" : "Save display name"}</button>${u.change ? `<button data-un="cancel">Cancel</button>` : `<button data-un="new">Suggest another</button><button data-acct="out">Sign out</button>`}</div>
+  </div></div>`;
+}
+let _unT = 0;
+async function unCheck(){
+  const u = s.un; if(!u || !sb) return;
+  const v = u.val.trim(), my = ++_unT;
+  const {data} = await sb.rpc("username_status", {p_name:v});
+  if(my !== _unT || s.un !== u) return;
+  u.status = s.acct.username && v.toLowerCase() === s.acct.username.toLowerCase() && u.change ? "" : (data || "");
+  const el = document.getElementById("un-st");
+  if(el){ el.textContent = u.err || UN_MSG[u.status] || ""; el.className = u.status==="ok" ? "un-ok" : "un-bad"; }
+}
+app.addEventListener("input", e=>{
+  if(!e.target.matches("[data-un-in]") || !s.un) return;
+  s.un.val = e.target.value; s.un.err = ""; s.un.status = "";
+  const el = document.getElementById("un-st"); if(el) el.textContent = "";
+  clearTimeout(unCheck._t); unCheck._t = setTimeout(unCheck, 350);
+});
+app.addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.matches("[data-un-in]")){ e.preventDefault(); const b = document.querySelector('[data-un="save"]'); if(b) b.click(); } });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-un]"); if(!b) return;
+  const v = b.dataset.un;
+  if(v==="change"){ unOpen(true); return; }
+  if(v==="cancel"){ s.un = null; render(true); return; }
+  if(v==="new"){ s.un.val = unSuggest(); s.un.err = ""; s.un.status = ""; render(true); unCheck(); return; }
+  if(v==="save"){
+    const u = s.un; if(!u || u.busy) return;
+    u.busy = true; render(true);
+    const {data, error} = await sb.rpc("set_username", {p_name:u.val.trim()});
+    u.busy = false;
+    if(error){ const code = (error.message || "").trim(); u.err = UN_MSG[code] || "Your display name couldn’t be saved. Please try again."; render(true); const i = document.getElementById("un-in"); if(i) i.focus(); return; }
+    const first = !s.acct.username;
+    s.acct.username = data; s.acct.needUsername = false; s.un = null;
+    toolNote(first ? `Welcome, ${data}!` : "Display name changed", first ? "That’s the name people will see on Cyprus Nights. You can change it from your account page." : `Everyone now sees you as ${data}, including on your earlier reviews posted with your name.`);
+    render(true); loadReviews();
+  }
+});
+
+/* ===== Leaderboard: points earned, display names only ===== */
+s.lb = {period:"month", data:null, loading:false};
+async function loadLeaders(){
+  if(!sb) return;
+  const lb = s.lb, period = lb.period; lb.loading = true;
+  const {data, error} = await sb.rpc("leaderboard", {p_period:period});
+  if(s.lb.period !== period) return;
+  lb.loading = false; lb.data = error ? {err:true} : data; render(true);
+}
+function openLeaders(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "leaders"; s.lb.data = null; render(false); loadLeaders(); }
+function leadersView(){
+  const lb = s.lb, d = lb.data, medal = r => r===1 ? "🥇" : r===2 ? "🥈" : r===3 ? "🥉" : "#" + r;
+  const hidden = s.acct && s.acct.onLb === false;
+  const rows = !d ? `<p class="muted">Loading…</p>` : d.err ? `<p class="muted">The leaderboard couldn’t be loaded. Please try again.</p>` : !d.rows.length ? `<p class="muted">No one has earned points ${lb.period==="month" ? "this month" : ""} yet. Check in at a bar to be first!</p>` :
+    `<ol class="lb">${d.rows.map(r=>{ const a = r.badge && ACH[r.badge], l = levelOf(r.earned);
+      return `<li class="${r.me ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b>${esc(r.name)}</b>${r.me ? " <span class=\"tag\">you</span>" : ""}<span class="ach-m">${a ? a.icon + " " + a.name + " · " : ""}Level ${l.level}: ${l.title}</span></span><span class="lb-pt"><b>${r.points}</b> pts</span></li>`; }).join("")}</ol>`;
+  const me = d && d.me && !d.rows.some(r=>r.me) ? `<p class="lb-mine">You’re <b>#${d.me.rank}</b> with <b>${d.me.points}</b> points${lb.period==="month" ? " this month" : ""}.</p>` : "";
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏅 Leaderboard</h1>
+    <div class="chips" role="group" aria-label="Period"><button data-lb="month" class="${lb.period==="month"?"on":""}" aria-pressed="${lb.period==="month"}">This month</button><button data-lb="all" class="${lb.period==="all"?"on":""}" aria-pressed="${lb.period==="all"}">All time</button></div>
+    <p class="muted">Points earned from verified visits, reviews, fixed problem reports and achievements. Only display names are shown, never where anyone went.${d && d.total ? ` ${d.total} ${d.total===1?"person":"people"} on the board.` : ""}</p>
+    <div class="card">${rows}${me}</div>
+    ${s.acct ? `<div class="card"><p>${hidden ? "You’re hidden from the leaderboard. Your points still count." : `You appear as <b>${esc(s.acct.username || "")}</b>.`}</p><button data-lb="${hidden ? "show" : "hide"}">${hidden ? "Show me on the leaderboard" : "Hide me from the leaderboard"}</button></div>` : `<p class="muted">Sign in, choose a display name and check in at bars to join.</p>`}`;
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-lb]"); if(!b) return;
+  const v = b.dataset.lb;
+  if(v==="open"){ openLeaders(); return; }
+  if(v==="month" || v==="all"){ s.lb.period = v; s.lb.data = null; render(true); loadLeaders(); return; }
+  if((v==="hide" || v==="show") && s.acct){
+    const on = v==="show", {error} = await sb.from("profiles").update({on_leaderboard:on}).eq("id", s.acct.id);
+    if(error){ toolNote("Not saved", "That couldn’t be saved. Please try again."); return; }
+    s.acct.onLb = on; s.lb.data = null; render(true); loadLeaders();
+  }
+});
 // "My plans" on the account page
 function plansCard(){
   const night = nightOf(), up = s.plans.filter(x=>x.date>=night).sort((a,b)=>a.date<b.date ? -1 : 1), old = s.plans.filter(x=>x.date<night);

@@ -22,9 +22,9 @@ function serve(){
 
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
-const READ_RPC = ["review_badges", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
+const READ_RPC = ["leaderboard", "review_badges", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
 const blocked = [];
-const FAKE_RPC = { log_view: null, log_tap: null,
+const FAKE_RPC = { log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [],
   my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null },
   owner_stats: { days: 7, views: 3, views_prev: 1, taps: 1, taps_prev: 0, daily: [{ day: "2026-12-09", n: 3 }], sources: { map: 2, search: 1 }, actions: { directions: 1 }, hours: { "21": 3 }, weekdays: { "3": 3 }, since: "2026-12-09", followers: 2, followers_new: 1, followers_prev: 0, favourites: 0, favourites_new: 0, going: 1, going_prev: 0, calendars: 0, past_shows: [] }, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
   my_insights: { views_7: 3, views_prev: 1, views_30: 5, daily: [], followers: 2, followers_7: 1, followers_prev: 0, going_7: 1, going_prev: 0, favourites: 0, plans: 0, shows: [] } };
@@ -171,6 +171,19 @@ const FAKE_RPC = { log_view: null, log_tap: null,
     const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", earned:80}; const named = reviewHtml({...r, user:"Sam"}), anon = reviewHtml({...r, user:"Anonymous visitor"}); delete REV_BADGE[r.id]; return /Triple Threat · Level 3/.test(named) && !/Triple Threat/.test(anon) ? "ok" : "bad"; });
     must(shown==="ok" || shown==="no reviews", "the review badge didn't show on a named review, or showed on an anonymous one");
     await page.evaluate(()=>{ s.acct = null; s.pp = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
+  });
+
+  await check("Display name: everyone must choose one, and the leaderboard shows display names only", async()=>{
+    await page.evaluate(()=>{ setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke Test", owner:{}, aown:{}, town:{}}); s.acct.needUsername = true; render(true); });
+    await page.waitForTimeout(300);
+    must(/Choose your display name/.test(await text()) && !!(await page.$("#un-in")), "signing in without a display name didn't ask for one");
+    await page.fill("#un-in", "SmokeTester"); await page.click('[data-un="save"]'); await page.waitForTimeout(300);
+    must(await page.evaluate(()=>s.acct.username==="SmokeTester" && !document.querySelector("#un-h")), "saving the display name didn't work");
+    await page.evaluate(()=>{ document.querySelectorAll(".modal").forEach(m=>{ const b = m.querySelector("button"); if(b) b.click(); }); s.view = null; render(false); openLeaders(); });
+    await page.waitForTimeout(1500);
+    const t = await text();
+    must(/Leaderboard/.test(t) && /Only display names are shown/.test(t) && /This month/.test(t), "the leaderboard didn't open");
+    await page.evaluate(()=>{ setAcct(null); s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
   await check("Get home opens with taxis, Bolt and 112", async()=>{
