@@ -188,7 +188,8 @@ const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "pre
       setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}}); s.acct.username = "SmokeTester";
       const k = Object.keys(bars).find(x=>!bars[x].test);
       s.pp = {unlocked:{trailblazer:new Date().toISOString()}, progress:{bar_hopper:[3,5], triple:[1,3]}, stamps:[{v:"__other", n:nightOf(), h:21}], points:5, earned:5, history:[{a:10, r:"regular", f:k+":2026-12-01", t:new Date().toISOString()}]};
-      s.coll = {month:"2026-12-01", ends:"2026-12-31", venues:[k], needed:5, visited:[], collected:false, mine:["2026-11-01"]};
+      const d = bars[k].dist || "Paphos";
+      s.coll = {month:"2026-12-01", ends:"2026-12-31", locked:false, sets:[{scope:"all", venues:[k], needed:5, reward:50, have:0, visited:[], collected:false}, {scope:d, venues:[k], needed:3, reward:15, have:1, visited:[], collected:false}], mine_all:[{month:"2026-11-01", scope:"all"}, {month:"2026-11-01", scope:"Limassol"}]};
       s.regs[k] = {count:4, last_month:2, names:["NightHawk"], me:false, my_nights:2};
       s.chals[k] = {running:[{id:"c1", nights:3, reward:20, places:50, done:12, ends_at:new Date(Date.now()+864e6).toISOString(), active:true, my_nights:1, me_done:false}], past:[]};
       s.view = null; s.stack = []; openBar(k); return k;
@@ -200,8 +201,8 @@ const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "pre
     await page.evaluate(()=>{ s.view = "acct"; s.fold["acct:passport"] = true; render(false); });
     t = await text();
     must(/Hidden achievement/.test(t) && /Trailblazer/.test(t) && /1 of 4 hidden ones found/.test(t), "hidden achievements didn't show as ??? tiles, or a found one wasn't revealed");
-    must(/December 2026 collection/.test(t) && /0 of 5/.test(t) && /November 2026/.test(t), "the monthly collection card is missing");
-    await page.evaluate(()=>{ s.member = null; s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name:"NightHawk", data:{name:"NightHawk", earned:150, frame:"gold", badge:"trailblazer", badges:[], unlocked:{trailblazer:"2026-12-01", first_round:"2026-11-01"}, reps:{}, collectibles:["2026-11-01"], regular_at:2, bars:9, since:"2026-10-01"}}; render(false); });
+    must(/December 2026 collections/.test(t) && /Island collection/.test(t) && /0 of 5 districts/.test(t) && /1 of 3/.test(t) && /Limassol · November 2026/.test(t), "the monthly collections card is missing or wrong");
+    await page.evaluate(()=>{ s.member = null; s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name:"NightHawk", data:{name:"NightHawk", earned:150, frame:"gold", badge:"trailblazer", badges:[], unlocked:{trailblazer:"2026-12-01", first_round:"2026-11-01"}, reps:{}, collectibles:[{month:"2026-11-01", scope:"all"}, {month:"2026-11-01", scope:"Paphos"}], regular_at:2, bars:9, since:"2026-10-01"}}; render(false); });
     t = await text();
     must(/NightHawk/.test(t) && /Level 8/.test(t) && /9 bars visited/.test(t) && /Regular at 2 bars/.test(t) && /never show which bars/.test(t) && /First Round/.test(t), "the trophy page didn't show level, achievements and counts");
     await page.evaluate(()=>{ s.member.data = {hidden:true, name:"Shy"}; render(false); });

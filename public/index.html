@@ -174,6 +174,7 @@ textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid va
 .mb-voice{background:linear-gradient(90deg,#2b1a4a,#9c36b5,#f2a541)}.mb-superfan{background:linear-gradient(90deg,#4a1d00,#e8590c,#b983ff)}.mb-season{background:linear-gradient(90deg,#102a43,#1864ab,#3bc9db)}
 .mb-legend{background:linear-gradient(90deg,#3d2a00,#b8860b,#ffd43b);color:#1a1200;text-shadow:none}.mb-island{background:linear-gradient(90deg,#0b4f6c,#0ca678,#ffd43b)}.mb-dream{background:linear-gradient(90deg,#2b1a4a,#b983ff,#ffd43b,#ff8787)}
 .rph{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.rph-i{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.rph img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}.rph .lnk{font-size:13px;padding:0}
+.coll-set{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line)}.coll-set h5{margin:0 0 4px;font-size:15px}.coll-set summary{cursor:pointer;padding:4px 0}
 .shop-ban{min-width:0}.shop-ban .bban.mini{font-size:12px}
 .bban-flames{background:linear-gradient(90deg,#7a1d0c,#d9480f,#f59f00)}
 .bban-party{background:linear-gradient(90deg,#862e9c,#e64980,#fab005)}
@@ -3378,14 +3379,14 @@ function levelCalc(pts, names, base){
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Change your display name", "5 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["A vote for Bar of the Month", "3 points"]];
-const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified visit (check in, then “Still here?”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["Collect 5 of this month’s featured bars", "+25"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
+const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified visit (check in, then “Still here?”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit", "5"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
   if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
   if(h.r==="starter") return h.f==="starter:all" ? "Starter quest complete" : "Starter quest: " + ((SQ_STEPS.find(x=>"starter:" + x[0]===h.f) || [0, "a first step"])[1]).toLowerCase();
   if(h.r==="adjust") return "Points removed after a check of unusual check-ins";
   if(h.r==="regular") return "Regular this month: " + bar(h.f.split(":")[0]);
-  if(h.r==="collection") return "Monthly collection: " + new Date(h.f + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
+  if(h.r==="collection"){ const [sc, m] = h.f.includes(":") ? h.f.split(":") : ["all", h.f]; return (sc==="all" ? "Island collection: " : sc + " collection: ") + new Date(m + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"}); }
   if(h.r==="challenge") return "Bar challenge complete";
   if(h.r==="mission") return /^visit:/.test(h.f) ? "Weekly mission: visit" : "Weekly mission: review";
   if(h.r==="first_review") return /^show:/.test(h.f) ? "First review of a show" : /^act:/.test(h.f) ? "First review of an act" : "First review of a bar";
@@ -3520,7 +3521,9 @@ function nudgeCard(k){
   const r = s.regs[k];
   if(r && !r.me && r.my_nights != null && !tonightHere) lines.push(r.my_nights >= 2 ? `One more night here this month makes you a <b>👑 Regular</b> (+10 points).` : `${r.my_nights} of 3 nights here this month to become a <b>👑 Regular</b>.`);
   const co = s.coll;
-  if(co && !co.locked && (co.venues || []).includes(k) && !co.collected && !(co.visited || []).includes(k)) lines.push(`Featured in this month’s <b>🎟 collection</b>: ${(co.visited || []).length} of ${co.needed} collected.`);
+  if(co && !co.locked) collSets(co).filter(x=>x.venues.includes(k) && !x.collected && !(x.visited || []).includes(k)).forEach(x=>lines.push(x.scope==="all"
+    ? `Featured in this month’s <b>🏝️ island collection</b>: ${x.have} of ${x.needed} districts covered${(x.visited || []).some(v=>bars[v] && bars[v].dist===bars[k].dist) ? " (you already have " + esc(bars[k].dist) + ")" : ""}.`
+    : `Featured in this month’s <b>🎟 ${esc(x.scope)} collection</b>: ${x.have} of ${x.needed} collected.`));
   if(!lines.length) return "";
   return `<div class="card nudge"><h3>🎯 A verified visit here counts towards</h3><ul>${lines.slice(0, 5).map(l=>`<li>${l}</li>`).join("")}</ul></div>`;
 }
@@ -3568,21 +3571,29 @@ app.addEventListener("click", async e=>{
   toolNote(on ? "Your name will be listed" : "Your name won’t be listed", on ? "When you’re a Regular at a bar, your display name appears on its page. You can change this any time." : "Bars will only show how many Regulars they have, not your name.");
   render(true);
 });
-// Monthly collection (048): 10 featured bars, visit any 5 this month for a collectible that can't be earned later
+// Monthly collections (062): one per district (visit 3 of its 5 featured bars, +15) and one for the island (a featured bar in every district, +50)
 s.coll = null;
 async function loadCollection(){
   if(!sb || !s.acct){ s.coll = null; return; }
   const {data, error} = await sb.rpc("current_collection");
   if(!error) s.coll = data || null;
 }
+const collName = (m, sc) => sc && sc!=="all" ? `🎟 ${esc(sc)} · ${monthName(m)}` : `🏝️ Island · ${monthName(m)}`;
+const collSets = c => (c && c.sets) || (c && (c.venues || []).length ? [{scope:"all", venues:c.venues, needed:c.needed, reward:50, have:(c.visited || []).length, visited:c.visited, collected:c.collected}] : []);
 function collectionCard(){
-  const c = s.coll; if(!c || !(c.venues || []).length) return "";
-  if(c.locked) return `<div class="mission coll"><h4>🔒 Monthly collections</h4><p>Finish the starter quest to unlock monthly collections: visit 5 of the month’s featured bars for a collectible you can only earn that month, and <b>+25 points</b>.</p></div>`;
-  const vis = new Set(c.visited || []), n = vis.size;
-  return `<div class="mission coll"><h4>🎟 ${monthName(c.month)} collection <span class="muted" style="font-weight:400">· ends ${new Date(c.ends + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"})}</span></h4>
-    ${c.collected ? `<p><b>Collected!</b> You’ve earned the ${monthName(c.month)} collectible. It can never be earned again after this month.</p>` : `<p>Verify visits at any <b>${c.needed}</b> of these featured bars this month to earn the ${monthName(c.month)} collectible and <b>+25 points</b>. You have ${n} of ${c.needed}. It can’t be bought, and once the month ends it’s gone.</p>`}
-    <ul class="coll-list">${c.venues.filter(v=>bars[v]).map(v=>`<li>${vis.has(v) ? "✓" : "○"} <button class="lnk" data-ach-bar="${esc(v)}">${esc(bars[v].name)}</button> <span class="muted">${esc(bars[v].district || "")}</span></li>`).join("")}</ul>
-    ${(c.mine || []).length ? `<p class="muted" style="margin:6px 0 0">Your collectibles: ${c.mine.map(m=>`🎟 ${monthName(m)}`).join(" · ")}</p>` : ""}</div>`;
+  const c = s.coll, sets = collSets(c); if(!sets.length) return "";
+  if(c.locked) return `<div class="mission coll"><h4>🔒 Monthly collections</h4><p>Finish the starter quest to unlock monthly collections: one for each district and one for the whole island, each with a collectible you can only earn that month and bonus points.</p></div>`;
+  const ends = new Date(c.ends + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+  const liked = [...(s.ldist || [])];
+  const list = x => { const vis = new Set(x.visited || []); return `<ul class="coll-list">${x.venues.filter(v=>bars[v]).map(v=>`<li>${vis.has(v) ? "✓" : "○"} <button class="lnk" data-ach-bar="${esc(v)}">${esc(bars[v].name)}</button>${x.scope==="all" ? ` <span class="muted">${esc(bars[v].dist || "")}</span>` : ""}</li>`).join("")}</ul>`; };
+  const isle = sets.find(x=>x.scope==="all"), dists = sets.filter(x=>x.scope!=="all").sort((a,b)=>(liked.includes(b.scope) - liked.includes(a.scope)) || a.scope.localeCompare(b.scope));
+  const isleHtml = isle ? `<div class="coll-set"><h5>🏝️ Island collection <span class="tag">+${isle.reward} points</span></h5>${isle.collected ? `<p><b>✓ Collected!</b> You’ve earned the ${monthName(c.month)} island collectible.</p>` : `<p>Verify a visit at one of these featured bars in <b>every district</b> this month. You’ve covered ${isle.have} of ${isle.needed} districts.</p>`}${list(isle)}</div>` : "";
+  const distHtml = dists.map(x=>`<details class="coll-set"${x.collected ? "" : liked.includes(x.scope) ? " open" : ""}><summary><b>🎟 ${esc(x.scope)}</b> <span class="muted">${x.collected ? "✓ Collected" : `${x.have} of ${x.needed}`}</span> <span class="tag">+${x.reward} points</span>${liked.includes(x.scope) ? ` <span class="muted">♥ your district</span>` : ""}</summary>${x.collected ? `<p><b>✓ Collected!</b> You’ve earned the ${esc(x.scope)} ${monthName(c.month)} collectible.</p>` : `<p>Verify visits at any <b>${x.needed}</b> of these ${esc(x.scope)} bars this month.</p>`}${list(x)}</details>`).join("");
+  const mine = c.mine_all || (c.mine || []).map(m=>({month:m, scope:"all"}));
+  return `<div class="mission coll"><h4>🎟 ${monthName(c.month)} collections <span class="muted" style="font-weight:400">· end ${ends}</span></h4>
+    <p class="muted">Six collections this month: one for each district and one for the whole island. Collectibles can’t be bought, and once the month ends they’re gone.</p>
+    ${isleHtml}${distHtml}
+    ${mine.length ? `<p class="muted" style="margin:8px 0 0">Your collectibles: ${mine.map(x=>collName(x.month, x.scope)).join(" · ")}</p>` : ""}</div>`;
 }
 // Starter quest (050): five first steps that teach the app, checked on the server
 s.sq = null;
@@ -3842,7 +3853,7 @@ function memberView(){
     <p><b>Level ${l.level}: ${l.title}</b> · ${(+d.earned || 0).toLocaleString("en-GB")} points earned${since ? ` · member since ${since}` : ""}</p>
     ${a || (d.badges || []).length ? `<p>${a ? `${a.icon} ${a.name}${repTxt(d.badge, d.reps, true)}` : ""}${extraBadges(d.badges, d.reps)}</p>` : ""}
     <p class="muted">${d.bars} bar${d.bars===1?"":"s"} visited${d.regular_at ? ` · a 👑 Regular at ${d.regular_at} bar${d.regular_at===1?"":"s"} this month` : ""} · ${un.length} achievement${un.length===1?"":"s"}</p>
-    ${(d.collectibles || []).length ? `<p>${d.collectibles.map(c=>`🎟 ${monthName(c)}`).join(" · ")}</p>` : ""}
+    ${(d.collectibles || []).length ? `<p>${d.collectibles.map(c=>typeof c==="string" ? collName(c, "all") : collName(c.month, c.scope)).join(" · ")}</p>` : ""}
     ${m.fs ? `<p class="muted">👥 ${m.fs.followers} follower${m.fs.followers===1?"":"s"} · following ${m.fs.following_count}${m.fs.follows_you ? " · follows you" : ""}</p>` : ""}
     ${!d.me ? `<button data-mfollow="${esc(d.name)}" aria-pressed="${!!(m.fs && m.fs.following)}" class="${m.fs && m.fs.following ? "on" : "cta"}">${m.fs && m.fs.following ? "✓ Following" : "Follow"}</button>` : ""}
     <p class="muted" style="margin-top:6px">Trophy pages never show which bars anyone went to.${d.me ? " This is how others see your page." : " Following someone shows them on your Friends leaderboard and tells you when they unlock achievements. It never shows where they go."}</p></div>

@@ -305,3 +305,8 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Points shop: "photos:1" (250, one photo per review) and "photos:4" (1,000, up to 4; needs photos:1 first). One-time unlocks, so only members who play the game can post photos.
 - Photos are resized in the browser (max 1600 px JPEG, under 2 MB), uploaded to pics/review/<user id>/, then attached with add_review_photos (own review only, while the visit's 7-day review window is open, within the unlocked limit, files must exist in that folder). Table review_photos is public-read.
 - The review's author or an admin can remove a photo (remove_review_photo, then the app deletes the file). Reviews deleted by a flag undo cascade their photo rows.
+
+## District and island collections (migration 062)
+- Each month has six collections (collections keyed by month + scope): one per district (5 featured bars with websites; verify visits at 3 → district collectible, +15) and one island set (2 featured bars per district; verify a visit at one in every district → island collectible, +50).
+- collectibles are keyed (user, month, scope); ledger ref is "<scope>:<month>". current_collection() returns `sets` (plus the island set at the top level for older app copies). Undoing a flagged check-in takes back any collectible it no longer earns. Still locked until the starter quest is done.
+- Bar objects in the app use `.dist` for the district (not `.district`).
