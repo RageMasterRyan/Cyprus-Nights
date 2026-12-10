@@ -572,7 +572,7 @@ function mapView(){
   const barList = !L.bars ? "" : heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(rgOn ? rg : [d,d])}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
   return head() + seg + layers + sub + area + key + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div>` + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
-    + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Positions are approximate. Not for navigation.</p>`
+    + `<p class="muted" id="mapstatus">${mapStatusText()}</p><details class="maphelp"><summary>How to use the map</summary><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Positions are approximate, so don’t use this map for navigation.</p></details><p class="muted mapcredit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) and © Overture Maps Foundation</p>`
     + taxiList + sorts + barList;
 }
 app.addEventListener("click", e=>{
@@ -609,7 +609,7 @@ app.addEventListener("input", e=>{
   else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
 });
 /* ===== Venue list, thumbnails, tabs ===== */
-function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${annHtml()}${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
+function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${annHtml()}${pushAskHtml()}${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
   ${searchBtn()}<div class="seg" role="group" aria-label="Main sections"><button data-go="map" class="${s.tab==="map"?"on":""}" aria-pressed="${s.tab==="map"}">Map</button><button data-go="list" class="${LIST_TABS.includes(s.tab)?"on":""}" aria-pressed="${LIST_TABS.includes(s.tab)}">List</button>${s.acct && s.acct.admin ? `<button data-go="admin" class="${s.tab==="admin"?"on":""}" aria-pressed="${s.tab==="admin"}">Admin</button>` : ""}</div>
   ${LIST_TABS.includes(s.tab) ? `<div class="seg seg-sub" role="group" aria-label="List">${[["bars","Bars"],["tonight","Events"],["acts","Acts"]].map(([k,l])=>`<button data-go="${k}" class="${s.tab===k?"on":""}" aria-pressed="${s.tab===k}">${l}</button>`).join("")}</div>` : ""}`; }
 const LIST_TABS = ["bars","tonight","acts"];
@@ -1250,6 +1250,17 @@ s.fold = {};
 const foldCard = (key, title, openByDefault, body) => { const o = key in s.fold ? s.fold[key] : openByDefault;
   return `<details class="card fold" data-fold="${key}" ${o ? "open" : ""}><summary><h3>${title}</h3><span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.dataset && "fold" in d.dataset && d.isConnected) s.fold[d.dataset.fold] = d.open; }, true);
+// A plain collapsible block (not a card) whose open state is kept between re-renders
+const foldBox = (key, openByDefault, summary, body, cls) => { const o = key in s.fold ? s.fold[key] : openByDefault;
+  return `<details class="foldbox ${cls || ""}" data-fold="${key}" ${o ? "open" : ""}><summary>${summary}<span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
+// Achievements as collapsible sections and categories, with how many are unlocked in each
+function achSections(groups, tile, isOn, keyPre, subs){
+  return [["month","🔁 Repeatable", subs.month],["life","🏛️ Lifetime", subs.life]].map(([per, h, sub])=>{
+    const gs = groups.filter(g=>g[0]===per), all = gs.flatMap(g=>g[2]), won = all.filter(x=>isOn(x[0])).length;
+    return foldBox(keyPre + "-" + per, true, `<h3 class="ach-sec">${h} <span class="muted ach-cnt">${won} of ${all.length}</span></h3>`, `<p class="muted">${sub}</p>`
+      + gs.map(([, g, list])=>foldBox(keyPre + "-" + per + "-" + g, false, `<h4 class="ach-g">${g} <span class="muted ach-cnt">${list.filter(x=>isOn(x[0])).length} of ${list.length}</span></h4>`, `<ul class="ach-grid">${list.map(tile).join("")}</ul>`, "ach-cat")).join(""), "ach-per");
+  }).join("");
+}
 // Also note it on click (the toggle event comes later, and the page may have been redrawn by then)
 app.addEventListener("click", e=>{ const sm = e.target.closest("details.fold > summary"); if(sm){ const d = sm.parentElement; s.fold[d.dataset.fold] = !d.open; } }, true);
 
@@ -1446,7 +1457,7 @@ function purgeOwnReviews(kind, key){
 const isBarClaimed = k => !!(bars[k] && bars[k].claimedBy);
 const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
-function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.demo = undefined; s.demoF = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
+function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
 const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><span style="display:flex;gap:6px;align-items:center">${ghBtn()}${rpBtn()}</span><span style="display:flex;gap:8px;align-items:center;justify-content:flex-end;min-width:0">${myBiz().length ? `<span class="hdr-stack">${bizBtn()}${lbBtn()}</span>` : lbBtn()}${s.acct ? `<button class="acctbtn" data-acct="acct" aria-label="Your account" style="white-space:nowrap${myBiz().length ? ";padding:0 8px" : ""}">${thumbSpan(s.acct.username || s.acct.name,28)}${myBiz().length ? "" : `<span class="acct-nm">${nameFr(esc(s.acct.username || s.acct.name.split(" ")[0]), s.pp && s.pp.frame)}</span>`}</button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}</span></div>`;
 function loginView(){
@@ -1605,7 +1616,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([welcomeAfterLogin(), markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush(), loadPassport(), loadMission(), loadCollection()]).then(()=>{ if(localStorage.getItem("cn-welcome-go")){ localStorage.removeItem("cn-welcome-go"); s.wantPassport = true; } if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
+    Promise.all([welcomeAfterLogin(), markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush().then(()=>{ if(s.pushAsk==="wait") s.pushAsk = "show"; }), loadPassport(), loadMission(), loadCollection()]).then(()=>{ if(localStorage.getItem("cn-welcome-go")){ localStorage.removeItem("cn-welcome-go"); s.wantPassport = true; } if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -2331,6 +2342,22 @@ function adminBannerHtml(){
 /* Everyone: the banner at the top of the page */
 s.ann = null;
 async function loadAnn(){ try { const {data} = await sb.rpc("current_announcement"); s.ann = data || null; } catch(e){ s.ann = null; } render(true); }
+// Signed-in people without notifications on this device are asked each time the app loads, unless they said "Don't show again"
+s.pushAsk = "wait"; // "wait" until the device has been checked, then "show" or "hidden"
+const pushAskKey = () => "cn-push-ask-off-" + (s.acct ? s.acct.id : "");
+function pushAskHtml(){
+  if(!s.acct || s.pushOn || s.pushAsk!=="show" || s.view==="login") return "";
+  try { if(localStorage.getItem(pushAskKey())) return ""; } catch(e){}
+  let body, on = "";
+  if(PUSH_OK && !(IOS && !STANDALONE) && Notification.permission!=="denied"){ body = "Get told on this phone when bars and acts you follow add shows, when a show you’re going to changes, and when it’s time to confirm your stay."; on = `<button class="cta" data-push="on">Turn on</button>`; }
+  else if(PUSH_OK && Notification.permission==="denied") body = "Your browser is blocking notifications from Cyprus Nights. To get them, allow notifications for this site in your browser or phone settings, then reload the page.";
+  else if(IOS && !STANDALONE) body = "On iPhone and iPad, notifications work once Cyprus Nights is on your Home Screen: tap Share, then “Add to Home Screen”, and open it from there.";
+  else return "";
+  return `<div class="card pushask" role="region" aria-label="Turn on notifications"><p style="margin:0"><b>🔔 Turn on notifications?</b> ${body}</p><div class="chips" style="margin-top:8px">${on}<button data-pask="later">Not now</button><button data-pask="never">Don’t show again</button></div></div>`;
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-pask]"); if(!b) return;
+  if(b.dataset.pask==="never"){ try { localStorage.setItem(pushAskKey(), "1"); } catch(err){} }
+  s.pushAsk = "hidden"; render(true); });
 function annHtml(){
   const a = s.ann; if(!a || !a.body) return "";
   let hid = ""; try { hid = localStorage.getItem("cn-ann-hide") || ""; } catch(e){}
@@ -3507,13 +3534,13 @@ function collectionCard(){
   const liked = [...(s.ldist || [])];
   const list = x => { const vis = new Set(x.visited || []); return `<ul class="coll-list">${x.venues.filter(v=>bars[v]).map(v=>`<li>${vis.has(v) ? "✓" : "○"} <button class="lnk" data-ach-bar="${esc(v)}">${esc(bars[v].name)}</button>${x.scope==="all" ? ` <span class="muted">${esc(bars[v].dist || "")}</span>` : ""}</li>`).join("")}</ul>`; };
   const isle = sets.find(x=>x.scope==="all"), dists = sets.filter(x=>x.scope!=="all").sort((a,b)=>(liked.includes(b.scope) - liked.includes(a.scope)) || a.scope.localeCompare(b.scope));
-  const isleHtml = isle ? `<div class="coll-set"><h5>🏝️ Island collection <span class="tag">+${isle.reward} points</span></h5>${isle.collected ? `<p><b>✓ Collected!</b> You’ve earned the ${monthName(c.month)} island collectible.</p>` : `<p>Verify a visit at one of these featured bars in <b>every district</b> this month. You’ve covered ${isle.have} of ${isle.needed} districts.</p>`}${list(isle)}</div>` : "";
+  const isleHtml = isle ? `<details class="coll-set" data-fold="coll-isle" ${("coll-isle" in s.fold ? s.fold["coll-isle"] : !isle.collected) ? "open" : ""}><summary><b>🏝️ Island collection</b> <span class="muted">${isle.collected ? "✓ Collected" : `${isle.have} of ${isle.needed} districts`}</span> <span class="tag">+${isle.reward} points</span></summary>${isle.collected ? `<p><b>✓ Collected!</b> You’ve earned the ${monthName(c.month)} island collectible.</p>` : `<p>Verify a visit at one of these featured bars in <b>every district</b> this month. You’ve covered ${isle.have} of ${isle.needed} districts.</p>`}${list(isle)}</details>` : "";
   const distHtml = dists.map(x=>`<details class="coll-set"${x.collected ? "" : liked.includes(x.scope) ? " open" : ""}><summary><b>🎟 ${esc(x.scope)}</b> <span class="muted">${x.collected ? "✓ Collected" : `${x.have} of ${x.needed}`}</span> <span class="tag">+${x.reward} points</span>${liked.includes(x.scope) ? ` <span class="muted">♥ your district</span>` : ""}</summary>${x.collected ? `<p><b>✓ Collected!</b> You’ve earned the ${esc(x.scope)} ${monthName(c.month)} collectible.</p>` : `<p>Verify visits at any <b>${x.needed}</b> of these ${esc(x.scope)} bars this month.</p>`}${list(x)}</details>`).join("");
   const mine = c.mine_all || (c.mine || []).map(m=>({month:m, scope:"all"}));
-  return `<div class="mission coll"><h4>🎟 ${monthName(c.month)} collections <span class="muted" style="font-weight:400">· end ${ends}</span></h4>
+  return `<div class="mission coll">${foldBox("coll-all", true, `<h4>🎟 ${monthName(c.month)} collections <span class="muted" style="font-weight:400">· end ${ends}</span></h4>`, `
     <p class="muted">Six collections this month: one for each district and one for the whole island. Collectibles can’t be bought, and once the month ends they’re gone.</p>
     ${isleHtml}${distHtml}
-    ${mine.length ? `<p class="muted" style="margin:8px 0 0">Your collectibles: ${mine.map(x=>collName(x.month, x.scope)).join(" · ")}</p>` : ""}</div>`;
+    ${mine.length ? `<p class="muted" style="margin:8px 0 0">Your collectibles: ${mine.map(x=>collName(x.month, x.scope)).join(" · ")}</p>` : ""}`)}</div>`;
 }
 // Starter quest (050): five first steps that teach the app, checked on the server
 s.sq = null;
@@ -3547,8 +3574,7 @@ function passportCard(){
     <details class="ach-st"><summary>How to earn and use points</summary><ul style="padding-left:18px;margin:8px 0">${PT_WAYS.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p><b>Using points</b></p><ul style="padding-left:18px;margin:8px 0">${PT_USES.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">More ways to use points are coming. Spending points never lowers your level or your leaderboard place.</p></details>
     ${(s.pp.history || []).length ? `<details class="ach-st"><summary>Points history</summary><ul style="padding-left:18px;margin:8px 0">${s.pp.history.map(h=>`<li>${esc(ptLabel(h))}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${new Date(h.t).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}</span></li>`).join("")}</ul></details>` : ""}
     <p class="muted">${un} of ${total} achievements unlocked · ${hidFound} of ${hidAll.length} hidden ones found · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified visit (check in, then “Confirm”) adds a stamp and earns points, and every review counts too.</p>
-    ${[["month","🔁 Monthly","Earned again and again: every big night, every month, every season. The count shows how often."],["life","🏛️ Lifetime","Earned once, for your all-time totals."]].map(([per, h, sub])=>`<h3 class="ach-sec">${h}</h3><p class="muted">${sub}</p>`
-      + ACH_GROUPS.filter(g=>g[0]===per).map(([, g, list])=>`<h4 class="ach-g">${g}</h4><ul class="ach-grid">${list.map(x=>achTile(ACH[x[0]])).join("")}</ul>`).join("")).join("")}
+    ${foldBox("ach-all", true, `<h3 class="ach-sec">🏆 Achievements <span class="muted ach-cnt">${un} of ${total}</span></h3>`, achSections(ACH_GROUPS, x=>achTile(ACH[x[0]]), c=>!!(s.pp.unlocked || {})[c], "pp", {month:"Earned again and again: some every big night, some every month, some every season or year. The count shows how often.", life:"Earned once, for your all-time totals."}), "ach-top")}
     <details class="ach-st"><summary>Your stamps (${st.length})</summary>
       ${st.length ? `<ul style="padding-left:18px;margin:8px 0">${st.map(x=>`<li>${bars[x.v] ? `<button class="lnk" data-ach-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>` : "A bar no longer listed"} · ${new Date(x.n + "T12:00").toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short", year:"numeric"})}</li>`).join("")}</ul>
       <p class="muted">Only you can see your stamps. Deleting them keeps the achievements you’ve already unlocked.</p><button data-ach="clear">Delete my stamps</button>` : `<p class="muted">No stamps yet. Check in at a bar, then tap “Confirm” 30 minutes later.</p>`}
@@ -5370,7 +5396,5 @@ function bizAchCard(kind, id){
       <span class="ach-m">${(lv.next[0] - pts).toLocaleString("en-GB")} more to reach Level ${lv.level + 1}: ${lv.next[1]}</span></div></div>
     <p class="muted">Your level and awards show on your public page. They grow from what your customers do, never from your own visits, so they show people this is a place${kind==="act" ? " (and an act)" : ""} worth going to.</p>
     <details class="ach-st"><summary>How you earn points</summary><ul style="padding-left:18px;margin:8px 0">${BIZ_WAYS[kind].map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">Each person counts once per night for check-ins and once per show for going.</p></details>
-    <p class="muted">${won} of ${total} achievements unlocked.</p>
-    ${[["month","🔁 Monthly", "Earned again every month (busy nights and single shows: every time; Bar of the Year: every year). The count shows how often."],["life","🏛️ Lifetime", "Earned once, for your all-time totals."]].map(([per, h, sub])=>`<h3 class="ach-sec">${h}</h3><p class="muted">${sub}</p>`
-      + BIZ_ACH[kind].filter(g=>g[0]===per).map(([, g, list])=>`<h4 class="ach-g">${g}</h4><ul class="ach-grid">${list.map(x=>bizTile(BIZ_ACH_BY[x[0]], d)).join("")}</ul>`).join("")).join("")}`);
+    ${foldBox("bach-all-" + kind, true, `<h3 class="ach-sec">🏆 Achievements <span class="muted ach-cnt">${won} of ${total}</span></h3>`, achSections(BIZ_ACH[kind], x=>bizTile(BIZ_ACH_BY[x[0]], d), c=>!!(d.unlocked || {})[c], "bach-" + kind, {month:"Earned again and again: busy nights and single shows every time they happen, monthly awards every month, Bar of the Year every year. The count shows how often.", life:"Earned once, for your all-time totals."}), "ach-top")}`);
 }

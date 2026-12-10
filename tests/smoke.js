@@ -237,7 +237,7 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
     must(/counts towards/.test(t) && /\+3 bonus points/.test(t) && /Bar Hopper/.test(t) && /Bar 2 tonight: counts towards/.test(t) && /One more night here this month makes you a/.test(t) && /collection/.test(t), "the bar page didn't show progress nudges");
     must(/Visit on 3 different nights/.test(t) && /\+20 points/.test(t) && /38 of 50 places left/.test(t) && /You: 1 of 3 nights/.test(t), "the bar challenge card is missing or wrong");
     must(/Regulars this month: 4/.test(t) && /NightHawk/.test(t) && /Last month: 2/.test(t), "the Regulars card is missing or wrong");
-    await page.evaluate(()=>{ s.view = "acct"; s.fold["acct:passport"] = true; render(false); });
+    await page.evaluate(()=>{ s.view = "acct"; s.fold["acct:passport"] = true; render(false); document.querySelectorAll("details.foldbox").forEach(d=>s.fold[d.dataset.fold] = true); render(true); });
     t = await text();
     must(/Hidden achievement/.test(t) && /Trailblazer/.test(t) && /1 of 4 hidden ones found/.test(t), "hidden achievements didn't show as ??? tiles, or a found one wasn't revealed");
     must(/December 2026 collections/.test(t) && /Island collection/.test(t) && /0 of 5 districts/.test(t) && /1 of 3/.test(t) && /Limassol · November 2026/.test(t), "the monthly collections card is missing or wrong");
@@ -275,6 +275,7 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
     must(/Achievement unlocked!/.test(await text()) && /Triple Threat/.test(await text()), "the unlock pop-up didn't show");
     await page.click('[data-ach="see"]'); await page.waitForTimeout(200);
     must(await page.evaluate(()=>s.view==="acct" && !s.achNew), "See my passport didn't open the account page");
+    await page.evaluate(()=>{ document.querySelectorAll("details.foldbox").forEach(d=>s.fold[d.dataset.fold] = true); render(true); });
     const t = await text();
     must(/Night Out Passport/.test(t) && /2 of 49 achievements/.test(t) && /47/.test(t) && /Level 1: Newcomer/.test(t), "the passport didn't show achievements, points and level");
     must(await page.evaluate(()=>document.querySelectorAll(".ach.ach-on").length===2), "unlocked tiles aren't marked");
@@ -483,6 +484,16 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
     await page.evaluate(k=>{ s.visits = [{id:"v1", bar:k, start:Date.now()-40*60000, conf:0}]; render(true); }, k);
     must(await page.$('[data-ci="confirm"]') && (await page.textContent('[data-ci="confirm"]')).trim()==="Confirm", "the confirm button should say Confirm");
     await page.evaluate(()=>{ s.visits = []; setAcct(null); s.view = null; s.tab = "map"; render(false); });
+  });
+
+  await check("Notifications prompt: shown to signed-in people with notifications off, with Not now and Don't show again", async()=>{
+    await signIn(); await page.evaluate(()=>{ s.pushOn = false; s.pushAsk = "show"; s.view = null; s.tab = "map"; localStorage.removeItem(pushAskKey()); render(false); });
+    must(await page.$(".pushask") && /Turn on notifications\?/i.test(await text()), "the notifications prompt didn't show");
+    await page.click('[data-pask="later"]'); must(!(await page.$(".pushask")), "Not now didn't hide the prompt");
+    await page.evaluate(()=>{ s.pushAsk = "show"; render(true); }); await page.click('[data-pask="never"]');
+    must(await page.evaluate(()=>!!localStorage.getItem(pushAskKey())), "Don't show again wasn't remembered");
+    await page.evaluate(()=>{ s.pushAsk = "show"; render(true); }); must(!(await page.$(".pushask")), "the prompt came back after Don't show again");
+    await page.evaluate(()=>{ localStorage.removeItem(pushAskKey()); s.pushAsk = "wait"; setAcct(null); render(false); });
   });
 
   await check("Signed in: Follow and Going buttons respond", async()=>{
