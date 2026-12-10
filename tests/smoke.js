@@ -22,12 +22,12 @@ function serve(){
 
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
-const READ_RPC = ["member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan"];
+const READ_RPC = ["member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "prefs", done: false }, { k: "follow", done: false }, { k: "visit", done: true }, { k: "review", done: false }], complete: false, new: 0 },
   bar_perks: { regular: true, owner: false, count: 1, deals: [{ id: "00000000-0000-0000-0000-0000000000d1", title: "Free shot for Regulars", details: "", from: "2026-12-01", to: "2030-12-31", start: null, end: null, code: null, used: null }] },
   claim_perk: "K7M2QX", redeem_perk: { ok: true, title: "Free shot for Regulars", name: "Tester" }, follow_member: { following: true, followers: 1 }, friends_board: [], admin_flags: [], admin_overview: { accounts: 3, push: 1, week: { signups: [2,1], active: [3,2], checkins: [12,8], visits: [9,6], reviews: [2,0], follows: [4,4], going: [5,7], views: [120,90] }, top: [{ id: "meeting", name: "The Meeting Bar", visits: 5, checkins: 7, reviews: 1, views: 40 }], points: { balances: 120, holders: 3, earned: 160, spent: 30, taken: 10, biz_balances: 400, biz_earned: 450, biz_spent: 50 }, flags: 0 }, admin_resolve: "dismissed", admin_review_flag: { points: 5, reviews: 0, refunded: 0 }, current_collection: { month: "2026-12-01", ends: "2026-12-31", venues: ["baracas", "meeting"], needed: 5, visited: ["baracas"], collected: false, mine: [] }, set_show_regular: true, create_challenge: {}, end_challenge: true, my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "baracas", district: "Paphos", swapped: false, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: [] }, swap_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "meeting", district: "Paphos", swapped: true, swaps: 1, swap_cost: 5, points: 7, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: ["Paphos"] }, log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
-  my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [{ v: "baracas", n: "2026-12-04", h: 21 }], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null, badges: [], frame: null, owned: [], freezes: 0, votes_left: 2, my_votes: {} },
+  my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [{ v: "baracas", n: "2026-12-04", h: 21 }], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null, badges: [], frame: null, owned: [], freezes: 0, votes_left: 2, votes_by: { Paphos: 1 }, my_votes: {} },
   owner_stats: { days: 7, views: 3, views_prev: 1, taps: 1, taps_prev: 0, daily: [{ day: "2026-12-09", n: 3 }], sources: { map: 2, search: 1 }, actions: { directions: 1 }, hours: { "21": 3 }, weekdays: { "3": 3 }, since: "2026-12-09", followers: 2, followers_new: 1, followers_prev: 0, favourites: 0, favourites_new: 0, going: 1, going_prev: 0, calendars: 0, past_shows: [] }, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
   my_insights: { views_7: 3, views_prev: 1, views_30: 5, daily: [], followers: 2, followers_7: 1, followers_prev: 0, going_7: 1, going_prev: 0, favourites: 0, plans: 0, shows: [] } };
 
@@ -237,7 +237,7 @@ const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "pre
     await page.click('[data-ach="see"]'); await page.waitForTimeout(200);
     must(await page.evaluate(()=>s.view==="acct" && !s.achNew), "See my passport didn't open the account page");
     const t = await text();
-    must(/Night Out Passport/.test(t) && /2 of 46 achievements/.test(t) && /47/.test(t) && /Level 4/.test(t), "the passport didn't show achievements, points and level");
+    must(/Night Out Passport/.test(t) && /2 of 51 achievements/.test(t) && /47/.test(t) && /Level 4/.test(t), "the passport didn't show achievements, points and level");
     must(await page.evaluate(()=>document.querySelectorAll(".ach.ach-on").length===2), "unlocked tiles aren't marked");
     must(/Weekend streak: 2 weekends/.test(t) && !!(await page.$("[data-ach-badge]")) && /Christmas Crawl/.test(t), "streak, badge choice or seasonal achievements are missing");
     const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", earned:80}; const named = reviewHtml({...r, user:"Sam"}), anon = reviewHtml({...r, user:"Anonymous visitor"}); delete REV_BADGE[r.id]; return /Triple Threat · Level 6/.test(named) && !/Triple Threat/.test(anon) ? "ok" : "bad"; });
@@ -251,7 +251,7 @@ const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "pre
       setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}}); s.acct.username = "SmokeTester";
       const now = new Date().toISOString();
       s.pp = {unlocked:{first_round:now, triple:now}, progress:{}, stamps:[{v:bk, n:"2026-12-04", h:21}], points:80, earned:120, history:[{a:-25, r:"spend", f:"frame:gold:1765400000", t:now}, {a:-3, r:"spend", f:"vote:"+bk+":1765400001", t:now}],
-        streak:0, badge:"triple", badges:["first_round"], frame:"gold", owned:["frame:gold","slot:2"], freezes:1, votes_left:2, my_votes:{[bk]:1}};
+        streak:0, badge:"triple", badges:["first_round"], frame:"gold", owned:["frame:gold","slot:2"], freezes:1, votes_left:2, votes_by:{[bars[bk].dist]:1}, my_votes:{[bk]:1}};
       s.fold["acct:shop"] = true; s.view = "acct"; render(false);
     }, bk);
     const t = await text();
@@ -265,7 +265,7 @@ const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "pre
     must(/Bar of the Month/.test(await text()), "the Bars tab has no Bar of the Month card");
     await page.click('[data-bom="open"]'); await page.waitForTimeout(800);
     const b = await text();
-    must(/Votes so far/.test(b) && /2 of 3/.test(b) && !!(await page.$('[data-bom="vote"]')), "the Bar of the Month page didn't show votes and a vote button");
+    must(/votes so far/i.test(b) && /2 of 3/.test(b) && !!(await page.$('[data-bom="vote"]')), "the Bar of the Month page didn't show votes and a vote button");
     await page.click('[data-bom="vote"]'); await page.waitForTimeout(1200);
     const vst = await page.evaluate(()=>JSON.stringify({note:s.note, n:NOTES.ownerSaved, view:s.view, btn:!!document.querySelector("[data-bom=vote]")}));
     must(/Vote counted/.test(await text()), "voting didn't confirm " + vst);
@@ -379,7 +379,7 @@ const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "pre
     await page.evaluate(()=>{ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name:"Someone", data:{name:"Someone", earned:10, bars:1, unlocked:{}, badges:[], reps:{}}, fs:{followers:0, following:false, following_count:0}}; render(false); });
     await page.click("[data-mfollow]"); await page.waitForTimeout(300);
     must(/✓ Following/.test(await text()), "Follow on a trophy page didn't change to Following");
-    await page.evaluate(()=>{ s.lb.period = "friends"; openLeaders(); }); await page.waitForTimeout(400);
+    await page.evaluate(()=>{ s.lb.kind = "member"; s.lb.who = "friends"; openLeaders(); }); await page.waitForTimeout(400);
     must(/not following anyone yet/.test(await text()), "the Friends leaderboard has no empty message");
     const adm = await page.evaluate(()=>{ s.adm.flags = [{user:"u1", name:"Tester", blocked:false, balance:5, week:5, flags:[{id:"f1", reason:"impossible_travel", detail:"Checked in far away", bar:"A bar", at:"2026-12-10T20:00:00Z"}]}]; return adminFlagsHtml(); });
     must(/Impossible travel/.test(adm) && /Not genuine: undo it/.test(adm) && /Genuine</.test(adm) && /Pause their check-ins/.test(adm), "the admin check-ins list is incomplete");
@@ -398,6 +398,26 @@ const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "pre
     must(await page.evaluate(()=>localStorage.getItem("cn-welcomed")==="1" && s.dist==="Paphos"), "finishing the welcome didn't remember it or pick the district");
     const html = await page.evaluate(o=>{ s.adm.ov = o; return adminOverviewHtml(); }, FAKE_RPC.admin_overview);
     must(/The last 7 days/.test(html) && /The Meeting Bar/.test(html) && /▲ up from 8 last week/.test(html) && /Points/.test(html), "the admin overview is incomplete");
+  });
+
+  await check("Leaderboards for people, bars and acts, linked to the map's area; Bar of the Month per district", async()=>{
+    await fresh();
+    await page.evaluate(()=>{ s.dist = "Paphos"; s.view = null; s.tab = "map"; render(false); });
+    await page.click('[data-lb="area"]'); await page.waitForTimeout(1500);
+    let t = await text();
+    must(/Leaderboards/.test(t) && /Ranked by/.test(t) && /Showing bars in Paphos/.test(t), "the bars leaderboard didn't open for the map's district");
+    must(!/couldn’t be loaded/.test(t), "the bars leaderboard failed to load");
+    await page.selectOption('[data-lbm]', 'followers'); await page.waitForTimeout(1200);
+    must(await page.evaluate(()=>s.lb.metric.venue==="followers" && !!s.lb.data && !s.lb.data.err), "changing the stat didn't reload the leaderboard");
+    await page.click('[data-lb="all"]'); await page.waitForTimeout(1200);
+    must(/Followers/.test(await text()) && await page.evaluate(()=>s.lb.period==="all"), "All time didn't work");
+    await page.click('[data-lbk="act"]'); await page.waitForTimeout(1200);
+    t = await text();
+    must(/acts that played at bars in/.test(t) && !/couldn’t be loaded/.test(t), "the acts leaderboard didn't load");
+    await page.click('[data-lbk="member"]'); await page.waitForTimeout(800);
+    must(/Points earned from verified visits/.test(await text()), "the people leaderboard is missing");
+    const bom = await page.evaluate(()=>{ s.bom = {month:"2026-12-01", top:[], winners:[{m:"2026-11-01", v:"baracas", n:4, d:"Paphos"}]}; s.bomD = "Paphos"; return bomView(); });
+    must(/Last winner in Paphos/.test(bom) && /3 votes per district/.test(bom), "Bar of the Month isn't per district");
   });
 
   await browser.close(); srv.close();

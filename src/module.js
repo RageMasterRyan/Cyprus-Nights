@@ -547,7 +547,7 @@ function mapView(){
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
   const barList = !L.bars ? "" : heat ? `<div id="hlist">${hb ? lightsList(d,s.htime) : heatList(d)}</div>` : `<div id="maplist" style="display:flex;flex-direction:column;gap:12px">${mapListHtml()}</div>`;
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
-  return head() + seg + layers + sub + area + key + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div>` + distChips(true) + when
+  return head() + seg + layers + sub + area + key + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div>` + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
     + `<p class="muted" id="mapstatus">${mapStatusText()}</p><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Map data © Overture Maps Foundation, including © OpenStreetMap contributors (ODbL). Positions are approximate. Not for navigation.</p>`
     + taxiList + sorts + barList;
 }
@@ -572,6 +572,7 @@ app.addEventListener("click", e=>{
     if(s.dist==="Paphos") s.user = {lng:32.4126, lat:34.7570};
     else if(s.dist!=="All"){ const ks = vis().filter(k=>BPOS[k]).sort((a,b)=>BPOS[a][0]-BPOS[b][0]), c = ks[Math.floor(ks.length/2)]; if(c) s.user = {lng:BPOS[c][0], lat:BPOS[c][1]}; }
     render(true);
+    if(s.view==="leaders"){ s.lb.data = null; render(true); loadLeaders(); }
   }
   else if(e.target.closest("[data-more]")){ s.limit += 40; render(true); }
 });
@@ -2818,6 +2819,10 @@ const ACH_GROUPS = [
     ["valentine","💘","Valentine’s Night","Go out on Valentine’s Day (14 February).","bronze"],
     ["halloween","🎃","Halloween Haunt","Go out on Halloween (31 October).","bronze"],
     ["summer","☀️","Summer Season","Visit 10 different bars between June and August.","gold"]]],
+  ["month","Leaderboard", [
+    ["lb_m10","🔟","Top Ten","Finish a month in the top 10 of the people leaderboard.","silver"],
+    ["lb_m3","🥉","On the Podium","Finish a month in the top 3.","gold"],
+    ["lb_m1","🥇","Number One","Finish a month top of the leaderboard.","legend"]]],
   ["month","Hidden", [
     ["grand_tour","🚗","Grand Tour","Visit bars in all 5 districts in one Friday-to-Sunday weekend.","legend", true],
     ["many_hats","🎩","Many Hats","Be a Regular at 3 different bars in the same month.","gold", true]]],
@@ -2854,6 +2859,9 @@ const ACH_GROUPS = [
     ["critic","⭐","Trusted Critic","Write 10 reviews.","silver"],
     ["voice","🎤","Voice of the Night","Write 25 reviews.","gold"],
     ["l_rev100","🏛️","Island Critic","Write 100 reviews.","legend"]]],
+  ["life","Leaderboard", [
+    ["l_lb_m10","📊","Leaderboard Regular","Finish in the top 10 in 6 different months.","gold"],
+    ["l_lb_m1","👑","Hall of Legends","Finish top of the leaderboard in 3 different months.","legend"]]],
   ["life","Hidden", [
     ["trailblazer","🧭","Trailblazer","Be the very first person to verify a visit at a bar.","silver", true],
     ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true]]]
@@ -3305,19 +3313,26 @@ app.addEventListener("click", async e=>{
 });
 
 /* ===== Leaderboard: points earned, display names only ===== */
-s.lb = {period:"month", data:null, loading:false};
+s.lb = {kind:"member", period:"month", who:"all", metric:{venue:"points", act:"points"}, data:null, loading:false};
+// Bars and acts leaderboards (063): every tracked stat, this month or all time, for the bars in the map's district or drawn area
+const LB_METRICS = {
+  venue:[["points","Points",""],["checkins","Check-ins",""],["visits","Verified visits",""],["followers","New followers","Followers"],["regulars","Regulars",""],["reviews","Reviews",""],["rating","Rating","Rating"],["going","People going to shows",""],["shows","Shows hosted",""],["views","Profile views",""],["favourites","Favourites",""],["bom","Bar of the Month votes","Bar of the Month wins"]],
+  act:[["points","Points",""],["going","People going to shows",""],["visits","Verified visits on show nights",""],["followers","New followers","Followers"],["fans","Repeat crowd",""],["reviews","Reviews",""],["rating","Rating",""],["shows","Shows played",""],["views","Profile views",""],["favourites","Favourites",""]]};
+const lbMetricName = (kind, m, period) => { const x = LB_METRICS[kind].find(y=>y[0]===m) || LB_METRICS[kind][0]; return period==="all" && x[2] ? x[2] : x[1]; };
+const lbArea = () => s.dist==="All" || !s.dist ? null : vis().filter(k=>bars[k] && !bars[k].test);
+const lbAreaName = () => s.dist==="Custom" ? `your drawn area (${(lbArea() || []).length} bars)` : s.dist && s.dist!=="All" ? s.dist : "all of Cyprus";
 async function loadLeaders(){
   if(!sb) return;
-  const lb = s.lb, period = lb.period; lb.loading = true;
-  if(period==="friends"){
-    if(!s.acct){ lb.loading = false; lb.data = {rows:[], friends:true}; render(true); return; }
-    const {data, error} = await sb.rpc("friends_board", {p_period:"month"});
-    if(s.lb.period !== period) return;
-    lb.loading = false; lb.data = error ? {err:true} : {friends:true, rows:(data || []).map(r=>({...r, badges:[], reps:{}}))}; render(true); return;
+  const lb = s.lb, key = JSON.stringify([lb.kind, lb.period, lb.who, lb.kind==="member" ? "" : lb.metric[lb.kind], lb.kind==="member" ? "" : lbArea()]); lb.key = key; lb.loading = true;
+  const done = (data) => { if(s.lb.key !== key) return; lb.loading = false; lb.data = data; render(true); };
+  if(lb.kind==="member" && lb.who==="friends"){
+    if(!s.acct){ done({rows:[], friends:true}); return; }
+    const {data, error} = await sb.rpc("friends_board", {p_period:lb.period});
+    done(error ? {err:true} : {friends:true, rows:(data || []).map(r=>({...r, badges:[], reps:{}}))}); return;
   }
-  const {data, error} = await sb.rpc("leaderboard", {p_period:period});
-  if(s.lb.period !== period) return;
-  lb.loading = false; lb.data = error ? {err:true} : data; render(true);
+  if(lb.kind==="member"){ const {data, error} = await sb.rpc("leaderboard", {p_period:lb.period}); done(error ? {err:true} : data); return; }
+  const {data, error} = await sb.rpc("biz_leaderboard", {p_kind:lb.kind, p_metric:lb.metric[lb.kind], p_period:lb.period, p_venues:lbArea()});
+  done(error ? {err:true} : data);
 }
 function openLeaders(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "leaders"; s.lb.data = null; render(false); loadLeaders(); }
 // Public trophy page (049): level, frame, badges, achievements and collectibles; never which bars
@@ -3356,31 +3371,63 @@ function memberView(){
     ${shown.length ? `<div class="card"><h3>Achievements</h3><ul class="ach-grid">${shown.map(c=>{ const x = ACH[c], tt = ACH_TIER[x.tier], rp = d.reps && d.reps[c];
       return `<li class="ach ach-on t-${x.tier}"><span class="ach-ic" aria-hidden="true">${x.icon}</span><span class="ach-tx"><b>${x.name}</b><span class="ach-d">${x.desc}</span><span class="ach-m">${tt.word}${rp ? ` · ${timesTxt(c, rp[0])}` : ""}</span></span></li>`; }).join("")}</ul></div>` : `<div class="card"><p class="muted">No achievements yet.</p></div>`}`;
 }
-function leadersView(){
+function bizLbRows(){
+  const lb = s.lb, d = lb.data, kind = lb.kind, m = lb.metric[kind], medal = r => r===1 ? "🥇" : r===2 ? "🥈" : r===3 ? "🥉" : "#" + r;
+  if(!d) return `<p class="muted">Loading…</p>`;
+  if(d.err) return `<p class="muted">The leaderboard couldn’t be loaded. Please try again.</p>`;
+  const rows = (d.rows || []).filter(r=>kind==="venue" ? bars[r.id] : acts.some(a=>a.id===r.id));
+  if(!rows.length) return `<p class="muted">Nothing to rank ${lb.period==="month" ? "this month" : "yet"} for ${esc(lbAreaName())}.${m==="rating" ? " A rating needs at least 3 reviews." : ""}</p>`;
+  const val = r => m==="rating" ? `★ ${(+r.n).toFixed(1)}` : `<b>${(+r.n).toLocaleString("en-GB")}</b>`;
+  return `<ol class="lb">${rows.map(r=>{ const a = kind==="act" && acts.find(x=>x.id===r.id), mine = canManage(kind, r.id);
+    return `<li class="${mine ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" ${kind==="venue" ? `data-bar="${esc(r.id)}">${esc(bars[r.id].name)}` : `data-act="${esc(r.id)}">${esc(a.name)}`}</button></b>${mine ? ` <span class="tag">yours</span>` : ""}<span class="ach-m">${kind==="venue" ? esc(bars[r.id].dist || "") : ""}</span></span><span class="lb-pt">${val(r)}</span></li>`; }).join("")}</ol>
+    ${d.total > rows.length ? `<p class="muted">Showing the top ${rows.length} of ${d.total}.</p>` : ""}`;
+}
+function memberLbRows(){
   const lb = s.lb, d = lb.data, medal = r => r===1 ? "🥇" : r===2 ? "🥈" : r===3 ? "🥉" : "#" + r;
   const hidden = s.acct && s.acct.onLb === false;
   const rows = !d ? `<p class="muted">Loading…</p>` : d.err ? `<p class="muted">The leaderboard couldn’t be loaded. Please try again.</p>` : d.friends && d.rows.length <= 1 ? `<p class="muted">You’re not following anyone yet. Tap a name here or on a review to open their trophy page, then tap <b>Follow</b>. You’ll see them here, ranked by points this month, and hear when they unlock achievements.</p>` : !d.rows.length ? `<p class="muted">No one has earned points ${lb.period==="month" ? "this month" : ""} yet. Check in at a bar to be first!</p>` :
     `<ol class="lb">${d.rows.map(r=>{ const a = r.badge && ACH[r.badge], l = levelOf(r.earned);
       return `<li class="${r.me ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame)}</button></b>${r.me ? " <span class=\"tag\">you</span>" : ""}${r.banner && MEMBER_BANNERS[r.banner] ? " " + memberBanner(r.banner, r.reps, true) : ""}${extraBadges(r.badges, r.reps)}<span class="ach-m">${a ? a.icon + " " + a.name + repTxt(r.badge, r.reps, true) + " · " : ""}Level ${l.level}: ${l.title}</span></span><span class="lb-pt"><b>${r.points}</b> pts</span></li>`; }).join("")}</ol>`;
   const me = d && d.me && !d.rows.some(r=>r.me) ? `<p class="lb-mine">You’re <b>#${d.me.rank}</b> with <b>${d.me.points}</b> points${lb.period==="month" ? " this month" : ""}.</p>` : "";
-  return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏅 Leaderboard</h1>
-    <div class="chips" role="group" aria-label="Period"><button data-lb="month" class="${lb.period==="month"?"on":""}" aria-pressed="${lb.period==="month"}">This month</button><button data-lb="all" class="${lb.period==="all"?"on":""}" aria-pressed="${lb.period==="all"}">All time</button>${s.acct ? `<button data-lb="friendsTab" class="${lb.period==="friends"?"on":""}" aria-pressed="${lb.period==="friends"}">👥 Friends</button>` : ""}</div>
-    <p class="muted">Points earned from verified visits, reviews, fixed problem reports and achievements. Only display names are shown, never where anyone went.${d && d.total ? ` ${d.total} ${d.total===1?"person":"people"} on the board.` : ""}</p>
+  return {rows, me, hidden};
+}
+function leadersView(){
+  const lb = s.lb, d = lb.data, kind = lb.kind;
+  const tab = (k, l) => `<button data-lbk="${k}" class="${kind===k?"on":""}" aria-pressed="${kind===k}">${l}</button>`;
+  const per = `<div class="chips" role="group" aria-label="Period"><button data-lb="month" class="${lb.period==="month"?"on":""}" aria-pressed="${lb.period==="month"}">This month</button><button data-lb="all" class="${lb.period==="all"?"on":""}" aria-pressed="${lb.period==="all"}">All time</button></div>`;
+  let body;
+  if(kind==="member"){
+    const {rows, me, hidden} = memberLbRows();
+    body = `${per}${s.acct ? `<div class="chips mini" role="group" aria-label="Who"><button data-lb="everyone" class="${lb.who!=="friends"?"on":""}" aria-pressed="${lb.who!=="friends"}">Everyone</button><button data-lb="friendsTab" class="${lb.who==="friends"?"on":""}" aria-pressed="${lb.who==="friends"}">👥 Friends</button></div>` : ""}
+    <p class="muted">Points earned from verified visits, reviews, fixed problem reports and achievements. Only display names are shown, never where anyone went.${d && d.total ? ` ${d.total} ${d.total===1?"person":"people"} on the board.` : ""} At the end of each month the top 10 earn leaderboard achievements.</p>
     <div class="card">${rows}${me}</div>
     ${s.acct ? `<div class="card"><p>${hidden ? "You’re hidden from the leaderboard. Your points still count." : `You appear as <b>${esc(s.acct.username || "")}</b>.`}</p><button data-lb="${hidden ? "show" : "hide"}">${hidden ? "Show me on the leaderboard" : "Hide me from the leaderboard"}</button></div>` : `<p class="muted">Sign in, choose a display name and check in at bars to join.</p>`}`;
+  } else {
+    const m = lb.metric[kind];
+    body = `${per}<label class="fl" for="lb-metric">Ranked by</label><select id="lb-metric" data-lbm>${LB_METRICS[kind].map(x=>`<option value="${x[0]}" ${x[0]===m?"selected":""}>${lbMetricName(kind, x[0], lb.period)}</option>`).join("")}</select>
+    <div class="card lb-area"><p>📍 Showing ${kind==="venue" ? "bars" : "acts that played at bars"} in <b>${esc(lbAreaName())}</b>${lb.period==="month" ? " this month" : ""}.</p>${distChips(true)}<p class="muted">The same area as the map. Pick a district, or tap Custom to draw an area.</p></div>
+    <div class="card">${bizLbRows()}</div>
+    <p class="muted">${kind==="venue" ? "Test profiles aren’t ranked. At the end of each month, the top bars in each district earn leaderboard achievements: District Champion and District Podium for points, plus the busiest and most followed bar in each district." : "Test profiles aren’t ranked. At the end of each month the top acts on the island earn leaderboard achievements: Act of the Month, Podium Act and Top Ten Act for points, plus Biggest Crowds for people going."}</p>`;
+  }
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏅 Leaderboards</h1>
+    <div class="chips" role="group" aria-label="Leaderboard">${tab("member","People")}${tab("venue","Bars")}${tab("act","Acts")}</div>${body}`;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-lb]"); if(!b) return;
   const v = b.dataset.lb;
   if(v==="open"){ openLeaders(); return; }
-  if(v==="month" || v==="all" || v==="friendsTab"){ s.lb.period = v==="friendsTab" ? "friends" : v; s.lb.data = null; render(true); loadLeaders(); return; }
-  if(v==="friends"){ s.lb.period = "friends"; openLeaders(); return; }
+  if(v==="month" || v==="all"){ s.lb.period = v; s.lb.data = null; render(true); loadLeaders(); return; }
+  if(v==="friendsTab" || v==="everyone"){ s.lb.who = v==="friendsTab" ? "friends" : "all"; s.lb.data = null; render(true); loadLeaders(); return; }
+  if(v==="friends"){ s.lb.kind = "member"; s.lb.who = "friends"; openLeaders(); return; }
+  if(v==="area"){ s.lb.kind = "venue"; openLeaders(); return; }
   if((v==="hide" || v==="show") && s.acct){
     const on = v==="show", {error} = await sb.from("profiles").update({on_leaderboard:on}).eq("id", s.acct.id);
     if(error){ toolNote("Not saved", "That couldn’t be saved. Please try again."); return; }
     s.acct.onLb = on; s.lb.data = null; render(true); loadLeaders();
   }
 });
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-lbk]"); if(!b) return; s.lb.kind = b.dataset.lbk; s.lb.data = null; render(true); loadLeaders(); });
+app.addEventListener("change", e=>{ const t = e.target; if(!t.dataset || !("lbm" in t.dataset)) return; s.lb.metric[s.lb.kind] = t.value; s.lb.data = null; render(true); loadLeaders(); });
 // "My plans" on the account page
 function plansCard(){
   const night = nightOf(), up = s.plans.filter(x=>x.date>=night).sort((a,b)=>a.date<b.date ? -1 : 1), old = s.plans.filter(x=>x.date<night);
@@ -4445,37 +4492,43 @@ s.bom = null;
 async function loadBom(){ if(!sb) return; const {data, error} = await sb.rpc("bom_standings"); if(!error && data){ s.bom = data; render(true); } }
 const monthName = m => new Date(m + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
 const bomWins = k => ((s.bom && s.bom.winners) || []).filter(w=>w.v===k);
-const bomLatest = () => { const w = (s.bom && s.bom.winners) || []; if(!w.length) return []; const m = w.map(x=>x.m).sort().pop(); return w.filter(x=>x.m===m && bars[x.v]); };
+// Bar of the Month is per district (063): each district has its own winner, and everyone has 3 votes per district
+const bomLatest = d => { const w = ((s.bom && s.bom.winners) || []).filter(x=>!d || (x.d || (bars[x.v] && bars[x.v].dist))===d); if(!w.length) return []; const m = w.map(x=>x.m).sort().pop(); return w.filter(x=>x.m===m && bars[x.v]); };
+const bomLeft = d => s.pp ? Math.max(0, 3 - (+((s.pp.votes_by || {})[d]) || 0)) : 0;
 const bomVoteable = () => !s.pp ? [] : [...new Set((s.pp.stamps || []).map(x=>x.v))].filter(k=>bars[k] && !bars[k].test && !canManage("venue", k));
+const bomDist = () => { const v = bomVoteable()[0]; return s.bomD || [...(s.ldist || [])][0] || (s.dist && DISTS.includes(s.dist) ? s.dist : v ? bars[v].dist : DISTS[0]); };
 function bomStrip(){
   const lw = bomLatest();
-  return `<div class="card bom-strip"><span aria-hidden="true" style="font-size:24px">🏆</span><div style="flex:1"><b>Bar of the Month</b><br><span class="muted">${lw.length ? `${monthName(lw[0].m)}: ${lw.map(x=>esc(bars[x.v].name)).join(" and ")}` : "The first winner is crowned on 1 January."}</span></div><button data-bom="open">Vote</button></div>`;
+  return `<div class="card bom-strip"><span aria-hidden="true" style="font-size:24px">🏆</span><div style="flex:1"><b>Bar of the Month</b><br><span class="muted">${lw.length ? `${monthName(lw[0].m)}: ${lw.map(x=>`${esc(bars[x.v].name)} (${esc(x.d || bars[x.v].dist || "")})`).join(", ")}` : "One winner for each district, crowned on the 1st of the month."}</span></div><button data-bom="open">Vote</button></div>`;
 }
 function bomBarCard(k){
-  const wins = bomWins(k), canVote = s.pp && bomVoteable().includes(k), mine = s.pp && s.pp.my_votes && s.pp.my_votes[k];
+  const wins = bomWins(k), canVote = s.pp && bomVoteable().includes(k), mine = s.pp && s.pp.my_votes && s.pp.my_votes[k], d = bars[k].dist, left = bomLeft(d);
   if(!wins.length && !canVote) return "";
-  return `<div class="card">${wins.length ? `<p class="bom-win">🏆 <b>Bar of the Month</b> · ${wins.map(w=>monthName(w.m)).join(", ")}</p><p class="muted">Voted for by people who went there.</p>` : ""}
-    ${canVote ? `<p>${mine ? `You’ve given ${esc(bars[k].name)} ${mine} vote${mine===1?"":"s"} this month.` : `You’ve been here, so you can vote for ${esc(bars[k].name)} as Bar of the Month.`}</p>${+s.pp.votes_left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote (3 points)</button> <span class="ach-m">${s.pp.votes_left} of 3 votes left this month</span>` : `<p class="muted">You’ve used your 3 votes this month. You get 3 new ones on the 1st.</p>`}` : ""}</div>`;
+  return `<div class="card">${wins.length ? `<p class="bom-win">🏆 <b>Bar of the Month in ${esc(d || "its district")}</b> · ${wins.map(w=>monthName(w.m)).join(", ")}</p><p class="muted">Voted for by people who went there.</p>` : ""}
+    ${canVote ? `<p>${mine ? `You’ve given ${esc(bars[k].name)} ${mine} vote${mine===1?"":"s"} this month.` : `You’ve been here, so you can vote for ${esc(bars[k].name)} as ${esc(d)}’s Bar of the Month.`}</p>${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote (3 points)</button> <span class="ach-m">${left} of 3 ${esc(d)} votes left this month</span>` : `<p class="muted">You’ve used your 3 ${esc(d)} votes this month. You get 3 new ones on the 1st.</p>`}` : ""}</div>`;
 }
 function openBom(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bom"; render(false); loadBom(); if(s.acct) loadPassport(false).then(()=>render(true)); }
 function bomView(){
-  const d = s.bom, month = d && d.month ? monthName(d.month) : "this month", top = ((d && d.top) || []).filter(x=>bars[x.v]);
-  const lw = bomLatest(), mine = (s.pp && s.pp.my_votes) || {}, left = s.pp ? +s.pp.votes_left : 0;
-  const can = bomVoteable().sort((a,b)=>bars[a].name.localeCompare(bars[b].name));
+  const d = s.bom, month = d && d.month ? monthName(d.month) : "this month", dist = bomDist();
+  const top = ((d && d.top) || []).filter(x=>bars[x.v] && (x.d || bars[x.v].dist)===dist);
+  const lw = bomLatest(dist), mine = (s.pp && s.pp.my_votes) || {}, left = bomLeft(dist);
+  const can = bomVoteable().filter(k=>bars[k].dist===dist).sort((a,b)=>bars[a].name.localeCompare(bars[b].name));
   const pts = s.pp ? +s.pp.points || 0 : 0;
   const voteRows = !s.acct ? `<p class="muted">Sign in, then check in at bars you go to. You can vote for any bar where you’ve had a verified visit.</p><button data-acct="open">Sign in</button>`
     : !s.pp ? `<p class="muted">Loading…</p>`
-    : !can.length ? `<p class="muted">You can vote for bars where you’ve had a verified visit (check in, then “Still here?”). You haven’t got any yet.</p>`
-    : `<p>You have <b>${left} of 3</b> votes left this month and <b>${pts}</b> points. Each vote costs 3 points. You can give one bar more than one vote.</p>
+    : !can.length ? `<p class="muted">You can vote for ${esc(dist)} bars where you’ve had a verified visit (check in, then “Still here?”). You haven’t got any in ${esc(dist)} yet.</p>`
+    : `<p>You have <b>${left} of 3</b> ${esc(dist)} votes left this month and <b>${pts}</b> points. Each vote costs 3 points. You can give one bar more than one vote.</p>
        <ul class="shop">${can.map(k=>`<li class="shop-row"><span class="shop-tx"><b>${esc(bars[k].name)}</b><span class="ach-m">${esc(bars[k].area || "")}${mine[k] ? ` · your votes: ${mine[k]}` : ""}</span></span><span class="shop-act">${left > 0 && pts >= 3 ? `<button data-bom="vote" data-v="${esc(k)}">Vote</button>` : ""}</span></li>`).join("")}</ul>
        ${left > 0 && pts < 3 ? `<p class="muted">You need 3 points to vote. Verified visits and reviews earn points.</p>` : ""}`;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏆 Bar of the Month</h1>
-    <p class="muted">Every month, people who actually went to a bar vote for their favourite. You get 3 votes a month, each costs 3 points, and you can only vote for bars where you’ve had a verified visit. The winner is crowned on the 1st and shows the award on its page. Votes are private: only the totals are shown.</p>
-    ${lw.length ? `<div class="card"><h3>Last winner</h3>${lw.map(x=>`<button class="card" data-bar="${esc(x.v)}"><b>${esc(bars[x.v].name)}</b><br><span class="muted">${monthName(x.m)} · ${x.n} vote${x.n===1?"":"s"}</span></button>`).join("")}</div>` : ""}
-    <div class="card"><h3>Votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${x.n}</b> vote${x.n===1?"":"s"}</span></li>`).join("")}</ol>` : `<p class="muted">No votes yet this month. Be the first!</p>`}</div>
-    <div class="card"><h3>Your votes</h3>${voteRows}</div>`;
+    <p class="muted">Every month each district crowns its own Bar of the Month, voted for by people who actually went. You get 3 votes per district each month, each costs 3 points, and you can only vote for bars where you’ve had a verified visit. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
+    <div class="chips mini" role="group" aria-label="District">${DISTS.map(x=>`<button data-bomd="${x}" class="${x===dist?"on":""}" aria-pressed="${x===dist}">${x}${s.ldist && s.ldist.has(x) ? " ♥" : ""}</button>`).join("")}</div>
+    ${lw.length ? `<div class="card"><h3>Last winner in ${esc(dist)}</h3>${lw.map(x=>`<button class="card" data-bar="${esc(x.v)}"><b>${esc(bars[x.v].name)}</b><br><span class="muted">${monthName(x.m)} · ${x.n} vote${x.n===1?"":"s"}</span></button>`).join("")}</div>` : ""}
+    <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${x.n}</b> vote${x.n===1?"":"s"}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
+    <div class="card"><h3>Your ${esc(dist)} votes</h3>${voteRows}</div>`;
 }
-const BOMERR = {not_visited:"You can only vote for bars where you’ve had a verified visit.", own_bar:"You can’t vote for a bar you run.", no_votes_left:"You’ve used your 3 votes this month. You get 3 new ones on the 1st.", not_enough_points:"Each vote costs 3 points, and you don’t have enough yet."};
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-bomd]"); if(!b) return; s.bomD = b.dataset.bomd; render(true); });
+const BOMERR = {not_visited:"You can only vote for bars where you’ve had a verified visit.", own_bar:"You can’t vote for a bar you run.", no_votes_left:"You’ve used your 3 votes for that district this month. You get 3 new ones on the 1st.", not_enough_points:"Each vote costs 3 points, and you don’t have enough yet."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-bom]"); if(!b) return;
   if(b.dataset.bom==="open"){ openBom(); return; }
@@ -4499,21 +4552,25 @@ const BIZ_ACH = {
           ["month","Regulars in a month", [["v_reg10","🙋","Local Crowd","10 Regulars in one month","bronze"],["v_reg25","🍻","Familiar Faces","25 Regulars in one month","silver"],["v_reg50","🏡","Home From Home","50 Regulars in one month","gold"],["v_reg100","🏰","Local Institution","100 Regulars in one month","legend"]]],
           ["month","Buzz this month", [["vm_rev5","🗨️","Buzzing","5 reviews in one month","bronze"],["vm_rev20","📣","Talk of the Town","20 reviews in one month","silver"],["vm_fol10","✨","Rising Star","10 new followers in one month","bronze"],["vm_fol50","📈","Trending","50 new followers in one month","silver"]]],
           ["month","What’s on this month", [["vm_host8","🗓️","Full Calendar","8 events of any kind in one month (quiz, pool, shows…)","bronze"],["vm_show8","🎸","Live Every Weekend","8 shows with an act in one month","silver"],["vm_host20","🎭","A Show Every Night","20 shows with an act in one month","gold"]]],
-          ["month","Bar of the Month", [["v_bom","🏆","Bar of the Month","Win Bar of the Month","gold"]]],
+          ["month","Bar of the Month", [["v_bom","🏆","Bar of the Month","Win Bar of the Month in your district","gold"]]],
+          ["month","Leaderboards", [["vlb_d3","🥉","District Podium","Finish a month in the top 3 for points in your district","silver"],["vlb_d1","🥇","District Champion","Finish a month top for points in your district","gold"],["vlb_i1","🏝️","Island Champion","Finish a month top for points on the whole island","legend"],["vlb_ci1","🚪","Busiest in the District","Most check-ins in your district in a month","silver"],["vlb_fol1","📈","Most Followed This Month","Most new followers in your district in a month","silver"]]],
           ["life","Check-ins", [["v_ci100","💯","Hundred Club","100 check-ins","bronze"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins","silver"],["v_ci5000","🗿","Island Landmark","5,000 check-ins","gold"],["v_ci10000","👑","Cyprus Classic","10,000 check-ins","legend"]]],
           ["life","Regulars", [["vl_reg100","🤝","Loyal Following","100 different people have been Regulars","silver"],["vl_reg500","🏘️","Community Hub","500 different people have been Regulars","gold"],["vl_reg1000","🏝️","Island Home","1,000 different people have been Regulars","legend"]]],
           ["life","Reviews and fans", [["v_rev10","💬","Talked About","10 reviews","bronze"],["v_rev50","📣","Word of Mouth","50 reviews","silver"],["v_rev250","💖","Much Loved","250 reviews","gold"],["v_fol25","❤️","Fan Club","25 followers","bronze"],["v_fol100","💞","Big Following","100 followers","silver"],["v_fol500","🌍","Island Favourite","500 followers","gold"],["v_fol1000","💫","Island Icon","1,000 followers","legend"]]],
           ["life","Shows hosted", [["vl_host25","🎤","The Stage Is Set","25 shows with an act","bronze"],["vl_host100","🎸","Live Music Venue","100 shows with an act","silver"],["vl_host500","🏟️","Island Stage","500 shows with an act","gold"]]],
+          ["life","Leaderboard titles", [["vl_lb3","👑","Reigning Champion","District Champion in 3 different months","gold"],["vl_lb12","🏰","Dynasty","District Champion in 12 different months","legend"]]],
           ["life","Bar of the Month wins", [["v_bom3","🥈","Repeat Winner","Win Bar of the Month 3 times","silver"],["v_bom10","🌟","Hall of Fame","Win Bar of the Month 10 times","gold"],["v_bom25","👑","Island Royalty","Win Bar of the Month 25 times","legend"]]]],
   act: [["month","Busy show nights", [["a_busy10","🔥","Busy Night","10 verified visits at the bar on one of your show nights","bronze"],["a_busy25","🎉","Packed House","25 verified visits on one show night","silver"],["a_busy50","🚀","Rammed","50 verified visits on one show night","gold"]]],
         ["month","Crowds at one show", [["a_show10","🎤","Full Room","10 people going to one show","bronze"],["a_show25","🎸","Packed Out","25 people going to one show","silver"],["a_show50","🌟","Headliner","50 people going to one show","gold"]]],
         ["month","Your month", [["am_going25","📅","Busy Month","25 people going to your shows in one month","bronze"],["a_month100","🗓️","Month of Gigs","100 people going in one month","silver"],["a_month250","🚌","On Tour","250 people going in one month","gold"],["am_att50","👏","Big Month","50 verified visits on your show nights in one month","silver"]]],
         ["month","Buzz this month", [["am_rev5","🗨️","Buzzing","5 reviews in one month","bronze"],["am_rev20","📣","Talk of the Town","20 reviews in one month","silver"],["am_fol10","✨","Rising Star","10 new followers in one month","bronze"],["am_fol50","📈","Trending","50 new followers in one month","silver"]]],
         ["month","Fans this month", [["am_fans5","🔁","Repeat Crowd","5 people came to 2 or more of your shows in one month","bronze"],["am_fans20","🫶","Loyal Crowd","20 people came to 2 or more of your shows in one month","silver"]]],
+        ["month","Leaderboards", [["alb_i10","🔟","Top Ten Act","Finish a month in the island’s top 10 acts for points","bronze"],["alb_i3","🥉","Podium Act","Finish a month in the top 3 acts","silver"],["alb_i1","🥇","Act of the Month","Finish a month as the top act on the island","gold"],["alb_go1","👥","Biggest Crowds","Most people going to your shows in a month","silver"]]],
         ["month","Gigs this month", [["am_gig4","🎶","Weekly Slot","4 shows in one month","bronze"],["am_gig12","🥁","Gigging Machine","12 shows in one month","silver"]]],
         ["life","Live crowds", [["a_att50","👏","Crowd Pleaser","100 verified visits on your show nights","bronze"],["a_att500","👑","Island Famous","500 verified visits on your show nights","gold"],["a_att2000","🌋","Living Legend","2,000 verified visits on your show nights","legend"]]],
         ["life","Reviews and fans", [["a_rev10","💬","Talked About","10 reviews","bronze"],["a_rev50","📣","Word of Mouth","50 reviews","silver"],["a_rev250","💖","Much Loved","250 reviews","gold"],["a_fol25","❤️","Fan Club","25 followers","bronze"],["a_fol100","💞","Big Following","100 followers","silver"],["a_fol500","🌍","Island Favourite","500 followers","gold"],["a_fol1000","💫","Island Icon","1,000 followers","legend"]]],
         ["life","Superfans", [["al_super10","💜","Fan Base","10 people have seen you on 5 or more nights","silver"],["al_super50","🔥","Cult Following","50 superfans","gold"],["al_super250","🌋","Island Phenomenon","250 superfans","legend"]]],
+        ["life","Leaderboard titles", [["al_lb3","📀","Chart Topper","Act of the Month 3 times","gold"],["al_lb12","🎖️","Island Headliner","Act of the Month 12 times","legend"]]],
         ["life","Shows played", [["al_gig10","🚐","On the Circuit","10 shows","bronze"],["al_gig50","🎙️","Seasoned Pro","50 shows","silver"],["al_gig200","🏝️","Island Veteran","200 shows","gold"]]]]
 };
 const BIZ_REPEAT = new Set();
@@ -4560,7 +4617,7 @@ const repCode = (b, kind) => (BAN_ACH[kind || "venue"] || {})[b] || BAN_ACH.act[
 function repWhen(code, d){
   if(!d) return "";
   if(/^(a_week|weekend_|grand_tour)/.test(code)) return "last: week of " + new Date(d + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
-  if(/^(a_month|v_bom|vm_|am_|v_reg|m_|many_hats)/.test(code)) return "last: " + new Date(d + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
+  if(/^(a_month|v_bom|vm_|am_|v_reg|m_|many_hats|vlb_|alb_|lb_m)/.test(code)) return "last: " + new Date(d + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
   const word = d===TODAY ? "tonight" : d===addDays(TODAY, -1) ? "yesterday" : d===addDays(TODAY, 1) ? "tomorrow" : new Date(d + "T12:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
   return (d > TODAY ? "next: " : "last time ") + word;
 }
