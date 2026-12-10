@@ -1411,7 +1411,7 @@ function purgeOwnReviews(kind, key){
 const isBarClaimed = k => !!(bars[k] && bars[k].claimedBy);
 const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
-function setAcct(a){ s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
+function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.demo = undefined; s.demoF = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
 const acctBar = () => s.view==="login" ? "" : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">${ghBtn()}<span style="display:flex;gap:8px;align-items:center;justify-content:flex-end">${myBiz().length ? `<span class="hdr-stack">${bizBtn()}${lbBtn()}</span>` : lbBtn()}${s.acct ? `<button data-acct="acct" aria-label="Your account" style="white-space:nowrap${myBiz().length ? ";padding:0 8px" : ""}">${thumbSpan(s.acct.username || s.acct.name,28)}${myBiz().length ? "" : " " + nameFr(esc(s.acct.username || s.acct.name.split(" ")[0]), s.pp && s.pp.frame)}</button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}</span></div>`;
 function loginView(){
@@ -1467,6 +1467,7 @@ async function loadPrefs(){
   if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); return; }
   const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,like_districts,dislike_districts,username,on_leaderboard,show_regular").eq("id", s.acct.id).maybeSingle();
   if(data && s.acct){ s.acct.username = data.username || ""; s.acct.onLb = data.on_leaderboard !== false; s.acct.showReg = !!data.show_regular; s.acct.needUsername = !data.username; }
+  loadDemo();
   s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
   s.dislikes = new Set((data && data.dislikes) || []); s.refuses = new Set((data && data.refuses) || []);
   s.ldist = new Set((data && data.like_districts) || []); s.ddist = new Set((data && data.dislike_districts) || []);
@@ -1531,6 +1532,7 @@ function acctView(){
   ${acctFold("plans", plansCard())}
   ${acctFold("joined", joinedCard())}
   ${acctFold("prefs", prefsCard())}
+  ${demoCard()}
   ${acctFold("favs", favsCard())}
   ${acctFold("following", followingCard())}
   ${acctFold("push", pushCard())}
@@ -1741,7 +1743,7 @@ function render(keep){
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + welcomeHtml() + unHtml();
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + welcomeHtml() + unHtml() + demoHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -3256,6 +3258,60 @@ app.addEventListener("click", async e=>{
 });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.achNew){ s.achNew = null; render(true); } });
 /* ===== Display names: unique, chosen by everyone, used for anything public (migration 039) ===== */
+/* ===== About you (private): age range, gender, where you live. Only group totals reach bar and act owners' stats (migration 066) ===== */
+const DEMO_Q = {
+  age_band:["Age", [["18-24","18 to 24"],["25-34","25 to 34"],["35-44","35 to 44"],["45-54","45 to 54"],["55-64","55 to 64"],["65+","65 or over"],["na","Prefer not to say"]]],
+  gender:["Gender", [["woman","Woman"],["man","Man"],["nonbinary","Non-binary"],["self","I describe myself another way"],["na","Prefer not to say"]]],
+  lives:["Where do you live?", [["Famagusta","In Cyprus: Famagusta district"],["Larnaca","In Cyprus: Larnaca district"],["Limassol","In Cyprus: Limassol district"],["Nicosia","In Cyprus: Nicosia district"],["Paphos","In Cyprus: Paphos district"],["visitor","I’m visiting Cyprus"],["na","Prefer not to say"]]],
+  from_country:["Where are you visiting from?", [["uk","United Kingdom"],["greece","Greece"],["russia","Russia"],["ukraine","Ukraine"],["israel","Israel"],["germany","Germany"],["poland","Poland"],["scandinavia","Scandinavia"],["other_eu","Another EU country"],["other","Somewhere else"],["na","Prefer not to say"]]]};
+const demoLbl = (q, v) => q==="lives" && v==="visitor" ? "Visiting from abroad" : v==="few" ? "Smaller groups (fewer than 3 people each)" : ((DEMO_Q[q][1].find(x=>x[0]===v) || [0, v])[1]).replace(/^In Cyprus: /, "");
+const DEMO_WHY = "These answers are private. Nobody else ever sees them, not other members and not bar or act owners. Owners only see totals for groups of at least 5 people, such as “40% aged 25 to 34”, so they know who their audience is. Every question has “Prefer not to say”.";
+s.demo = undefined; s.demoF = null; // undefined: not loaded; null: not answered yet
+async function loadDemo(){
+  if(!sb || !s.acct) return;
+  const {data, error} = await sb.rpc("my_demographics");
+  if(error) return; // stays undefined, so no box is forced on anyone if loading fails
+  s.demo = data || null; render(true);
+}
+function demoForm(f, id){
+  const sel = q => `<label for="${id}-${q}"><b>${DEMO_Q[q][0]}</b></label><select id="${id}-${q}" data-demo-q="${q}"><option value=""${f[q] ? "" : " selected"} disabled>Choose…</option>${DEMO_Q[q][1].map(([v,l])=>`<option value="${v}"${f[q]===v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+  return `<div class="demo-f">${sel("age_band")}${sel("gender")}${sel("lives")}${f.lives==="visitor" ? sel("from_country") : ""}</div>`;
+}
+const demoDone = f => f.age_band && f.gender && f.lives && (f.lives!=="visitor" || f.from_country);
+function demoHtml(){
+  if(!s.acct || s.acct.needUsername || s.un || s.demo !== null || s.view==="acct") return "";
+  const f = s.demoF || (s.demoF = {age_band:"", gender:"", lives:"", from_country:"", busy:false, err:""});
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="demo-h"><div class="card">
+    <h3 id="demo-h">A few questions about you</h3>
+    <p>This helps bars and acts understand who comes to see them. ${DEMO_WHY}</p>
+    ${demoForm(f, "dm")}
+    ${f.err ? `<p class="un-bad" role="alert">${esc(f.err)}</p>` : ""}
+    <div class="chips"><button class="cta" data-demo="save"${f.busy || !demoDone(f) ? " disabled" : ""}>${f.busy ? "Saving…" : "Save"}</button><button data-acct="out">Sign out</button></div>
+    <p class="muted">You can change these any time under “About you” on your account page.</p>
+  </div></div>`;
+}
+function demoCard(){
+  if(!s.acct || s.demo === undefined) return "";
+  const f = s.demoF || (s.demoF = Object.assign({from_country:"", busy:false, err:""}, s.demo || {age_band:"", gender:"", lives:""}));
+  return foldCard("acct:demo", "🔒 About you (private)", false, `<p class="muted">${DEMO_WHY}</p>${demoForm(f, "da")}
+    ${f.err ? `<p class="un-bad" role="alert">${esc(f.err)}</p>` : ""}${f.saved ? `<p class="un-ok" role="status">Saved.</p>` : ""}
+    <button class="cta" data-demo="save"${f.busy || !demoDone(f) ? " disabled" : ""}>${f.busy ? "Saving…" : "Save"}</button>`);
+}
+app.addEventListener("change", e=>{
+  const q = e.target.closest("[data-demo-q]"); if(!q || !s.demoF) return;
+  s.demoF[q.dataset.demoQ] = q.value; s.demoF.saved = false; s.demoF.err = "";
+  if(q.dataset.demoQ==="lives" && q.value!=="visitor") s.demoF.from_country = "";
+  render(true);
+});
+app.addEventListener("click", async e=>{
+  const b = e.target.closest('[data-demo="save"]'); if(!b || !s.demoF || !demoDone(s.demoF)) return;
+  const f = s.demoF; f.busy = true; f.err = ""; render(true);
+  const {error} = await sb.rpc("set_demographics", {p_age:f.age_band, p_gender:f.gender, p_lives:f.lives, p_from:f.lives==="visitor" ? f.from_country : null});
+  f.busy = false;
+  if(error){ f.err = "That couldn’t be saved. Please try again."; render(true); return; }
+  s.demo = {age_band:f.age_band, gender:f.gender, lives:f.lives, from_country:f.lives==="visitor" ? f.from_country : null};
+  f.saved = s.view==="acct"; render(true);
+});
 s.un = null; // the "choose / change your display name" box: {val, status, busy, err, change}
 const UN_MSG = {too_short:"At least 3 characters, please.", too_long:"20 characters at most, please.", bad_start:"Start with a letter.",
   bad_chars:"Use only letters, numbers and underscores (_), with no spaces.", reserved:"That name isn’t available. Please choose another.",
@@ -3537,6 +3593,35 @@ async function loadOwnerStats(kind, id, days){
   s.ost[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()};
   render(true);
 }
+// Who the audience is: group totals from members' private "About you" answers (migration 066)
+s.aud = {}; s.audW = "visitors";
+async function loadAudience(kind, id, days){
+  const key = kind + ":" + id + ":" + days; s.aud[key] = {state:"loading"};
+  const {data, error} = await sb.rpc("audience_stats", {p_kind:kind, p_target:id, p_days:days});
+  s.aud[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()}; render(true);
+}
+function audienceHtml(kind, id, days){
+  const key = kind + ":" + id + ":" + days, a = s.aud[key];
+  if(!a || (a.state==="ready" && Date.now() - a.at > 120000)){ if(!a || a.state!=="loading") loadAudience(kind, id, days); }
+  const groups = kind==="act" ? [["visitors","Verified visits on your show nights"],["going","Going to your shows"],["followers","Followers"]] : [["visitors","Verified visitors"],["followers","Followers"]];
+  const w = groups.some(g=>g[0]===s.audW) ? s.audW : "visitors";
+  const chips = `<div class="chips" role="group" aria-label="Which people">${groups.map(([k,l])=>`<button data-audw="${k}" class="${w===k?"on":""}" aria-pressed="${w===k}">${l}</button>`).join("")}</div>`;
+  const intro = `<p class="muted">From members’ private “About you” answers. You only ever see totals for groups of at least 5 people who answered, never who anyone is. ${w==="followers" ? "Everyone following you now." : `People from the last ${days} days.`}</p>`;
+  let body;
+  if(!a || a.state==="loading") body = `<p class="muted" role="status">Loading…</p>`;
+  else if(a.state==="error") body = `<p class="muted">This couldn’t be loaded.</p>`;
+  else {
+    const g = a.d[w] || {};
+    if(g.hidden) body = `<p class="muted">${g.answered ? `${g.answered} of ${g.people} ${g.people===1 ? "person has" : "people have"} answered so far.` : `${nTxt(g.people || 0, "person", "people")} in this group.`} It shows once at least 5 people have answered, so nobody can be picked out.</p>`;
+    else {
+      const ord = q => DEMO_Q[q][1].map(x=>x[0]).concat("few");
+      const bars_ = (q, label) => { const c = g[q] || {}; const rows = ord(q).filter(v=>c[v]).map(v=>({label:demoLbl(q, v), n:+c[v]})); return rows.length ? `<h4 style="margin:12px 0 4px">${label}</h4>` + hbars(rows, label, {keepOrder:true}) : ""; };
+      body = `<p>${g.answered} of ${nTxt(g.people, "person", "people")} answered.</p>${bars_("age_band", "Age")}${bars_("gender", "Gender")}${bars_("lives", "Where they live")}${bars_("from_country", "Visitors from abroad: where they’re from")}`;
+    }
+  }
+  return `<h3 style="margin-top:16px">Who your audience is</h3>${chips}${intro}${body}`;
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-audw]"); if(b){ s.audW = b.dataset.audw; render(true); } });
 function insightsHtml(kind, id){
   const days = s.stp || 7, okey = kind + ":" + id + ":" + days, o = s.ost[okey];
   if(!o || (o.state==="ready" && Date.now() - o.at > 120000)){ if(!o || o.state!=="loading") loadOwnerStats(kind, id, days); }
@@ -3568,6 +3653,7 @@ function insightsHtml(kind, id){
   const next = kind==="taxi" || !snap ? "" : `<h3 style="margin-top:16px">Your next shows</h3>${snap.shows && snap.shows.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + snap.shows.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : `<p class="muted">No shows in the next 30 days. Add one and people can mark themselves as going.</p>`}`;
   return head + rank + `<div class="itiles">${tiles}</div>
     ${sec(`Profile views, last ${days} days`, d.views ? viewsChart(d.daily || [], `last ${days} days`) : "", "No views yet in this period. Sharing your profile or your QR code is the quickest way to get some.")}
+    ${kind==="taxi" ? "" : audienceHtml(kind, id, days)}
     ${sec("Where visitors found you", src, "Nothing to show yet.")}${src ? early : ""}
     ${sec("What visitors tapped", taps, kind==="venue" ? "Nobody has tapped Directions, Call, Book or your links yet in this period." : "Nobody has tapped your links or Share yet in this period.")}
     ${sec("When people look at you", busyDay.n ? `<p>Most views come on <b>${busyDay.label}</b>${busyHour.n ? `, mostly in the <b>${busyHour.label.toLowerCase()}</b>` : ""}. Posting a show or a deal just before then gets it seen by the most people.</p>` + hbars(dayRows, "Views by day of the week", {keepOrder:true, keepZero:true}) + (busyHour.n ? hbars(hourRows, "Views by time of day", {keepOrder:true, keepZero:true}) : "") : "", "Not enough views yet to tell.")}

@@ -25,7 +25,9 @@ function serve(){
 const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01"; // a night in the current month, so Bar of the Month voting stays open in the test
 const READ_RPC = ["member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
-const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "prefs", done: false }, { k: "follow", done: false }, { k: "visit", done: true }, { k: "review", done: false }], complete: false, new: 0 },
+const FAKE_RPC = { my_demographics: { age_band: "25-34", gender: "na", lives: "Paphos", from_country: null }, set_demographics: true,
+  audience_stats: { visitors: { people: 9, answered: 8, hidden: false, age_band: { "25-34": 4, "45-54": 3, few: 1 }, gender: { woman: 3, man: 4, few: 1 }, lives: { Paphos: 5, visitor: 3 }, from_country: { uk: 3 } }, followers: { people: 2, answered: 1, hidden: true } },
+  starter_quest: { steps: [{ k: "name", done: true }, { k: "prefs", done: false }, { k: "follow", done: false }, { k: "visit", done: true }, { k: "review", done: false }], complete: false, new: 0 },
   bar_perks: { regular: true, owner: false, count: 1, deals: [{ id: "00000000-0000-0000-0000-0000000000d1", title: "Free shot for Regulars", details: "", from: "2026-12-01", to: "2030-12-31", start: null, end: null, code: null, used: null }] },
   claim_perk: "K7M2QX", redeem_perk: { ok: true, title: "Free shot for Regulars", name: "Tester" }, follow_member: { following: true, followers: 1 }, friends_board: [], admin_flags: [], admin_overview: { accounts: 3, push: 1, week: { signups: [2,1], active: [3,2], checkins: [12,8], visits: [9,6], reviews: [2,0], follows: [4,4], going: [5,7], views: [120,90] }, top: [{ id: "meeting", name: "The Meeting Bar", visits: 5, checkins: 7, reviews: 1, views: 40 }], points: { balances: 120, holders: 3, earned: 160, spent: 30, taken: 10, biz_balances: 400, biz_earned: 450, biz_spent: 50 }, flags: 0 }, admin_resolve: "dismissed", admin_review_flag: { points: 5, reviews: 0, refunded: 0 }, current_collection: { month: "2026-12-01", ends: "2026-12-31", venues: ["baracas", "meeting"], needed: 5, visited: ["baracas"], collected: false, mine: [] }, set_show_regular: true, create_challenge: {}, end_challenge: true, my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "baracas", district: "Paphos", swapped: false, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: [] }, swap_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "meeting", district: "Paphos", swapped: true, swaps: 1, swap_cost: 5, points: 7, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: ["Paphos"] }, log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
   my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [{ v: "baracas", n: THIS_MONTH_DAY, h: 21 }], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null, badges: [], frame: null, owned: [], freezes: 0, votes_left: 2, votes_by: { Paphos: 1 }, my_votes: {} },
@@ -290,6 +292,19 @@ const FAKE_RPC = { starter_quest: { steps: [{ k: "name", done: true }, { k: "pre
     const r = await page.evaluate(()=>[levelOf(64).level, levelOf(65).level, levelOf(143).level, levelOf(1352).title, levelOf(1687).title, levelOf(2090).title,
       bizLevelOf(44, "venue").level, bizLevelOf(45, "venue").level, bizLevelOf(54, "act").level, bizLevelOf(55, "act").level, bizLevelOf(936, "venue").title, bizLevelOf(1168, "venue").title, bizLevelOf(475981, "venue").title, bizLevelOf(475981, "venue").next[0] - 475981]);
     must(JSON.stringify(r)===JSON.stringify([1,2,3,"Legend","Legend · 1st degree","Legend · 2nd degree",1,2,1,2,"Legendary","Legendary · 1st degree","Legendary · 33rd degree",95241]), "levels are wrong: " + JSON.stringify(r));
+  });
+
+  await check("About you: a private form everyone answers once, and owners see only group totals", async()=>{
+    await page.evaluate(()=>{ setAcct({id:"u-demo", name:"Demo Person", username:"DemoPerson", owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = null; s.demoF = null; s.view = null; s.tab = "map"; render(false); });
+    must(/A few questions about you/.test(await text()) && /Prefer not to say/.test(await page.content()), "the About you box didn't appear");
+    must(await page.$eval('[data-demo="save"]', b=>b.disabled), "Save should wait until every question is answered");
+    await page.selectOption('#dm-age_band', '25-34'); await page.selectOption('#dm-gender', 'na'); await page.selectOption('#dm-lives', 'visitor');
+    must(await page.$('#dm-from_country'), "visitors weren't asked where they're from");
+    await page.selectOption('#dm-from_country', 'uk'); await page.click('[data-demo="save"]'); await page.waitForTimeout(400);
+    must(await page.evaluate(()=>s.demo && s.demo.from_country==="uk") && !/A few questions about you/.test(await text()), "the answers didn't save or the box didn't close");
+    const html = await page.evaluate(d=>{ s.aud["venue:meeting:7"] = {state:"ready", at:Date.now(), d}; return audienceHtml("venue", "meeting", 7) + "||" + (s.audW = "followers", audienceHtml("venue", "meeting", 7)); }, FAKE_RPC.audience_stats).catch(e=>String(e));
+    must(/Who your audience is/.test(html) && /25 to 34/.test(html) && /Smaller groups/.test(html) && /United Kingdom/.test(html) && /at least 5 people have answered/.test(html), "the owner's audience section is wrong: " + html.slice(0, 200));
+    await page.evaluate(()=>{ s.audW = "visitors"; setAcct(null); s.demo = undefined; render(false); });
   });
 
   await check("Bars and acts: level card on the public page, achievements in the owner's dashboard", async()=>{
