@@ -1,5 +1,6 @@
 // schedule-check: once a week (database timer, Monday morning) reads the published schedules of five bars
-// and stores any new events as proposals. Nothing goes live until an admin taps Add in Admin -> Schedule check.
+// and adds new events straight away (the show page says the details came from the bar's website). Performer names
+// are linked to act profiles, or sent to Admin -> Schedule check when unclear; shows that vanish from a website are flagged.
 // Only the database timer can run it: it must send the shared secret from the database vault.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { meetingAssetUrl, parseMeeting, parseTribe, parseWix, parseAura } from "./parsers.js";
