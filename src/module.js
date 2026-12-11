@@ -1257,18 +1257,25 @@ async function nativeRpc(fn, args){
   if(res.status >= 300){ const d = typeof res.data==="string" ? (()=>{ try{ return JSON.parse(res.data); }catch(e){ return {message:res.data}; } })() : res.data; throw new Error((d && (d.message || d.hint)) || ("http " + res.status)); }
   return typeof res.data==="string" ? (()=>{ try{ return JSON.parse(res.data); }catch(e){ return res.data; } })() : res.data;
 }
+// Admin test diary: what the tracker did, kept on this phone only (last 150 lines)
+const tlog = msg => { try{ const L = JSON.parse(localStorage.getItem("cn-tlog") || "[]"); L.push([Date.now(), msg]); localStorage.setItem("cn-tlog", JSON.stringify(L.slice(-150))); }catch(err){} };
+let tlogLastLoc = 0;
 const durTxt = m => { m = Math.round(m); const h = Math.floor(m/60), r = m%60; return h ? `${h} h${r ? " " + r + " min" : ""}` : `${r} min`; };
 async function trackRun(){
   const t = s.track; if(!t || !BGL) return;
   if(trackWatch===null){
+    tlog("Started watching location (" + ((bars[t.bar] || {}).name || t.bar) + ")");
     try{
       trackWatch = await BGL.addWatcher({backgroundTitle:"Checking your visit to " + plain((bars[t.bar] || {}).name || "the bar"),
         backgroundMessage:"Stops by itself when you leave or the bar closes. Tap to open Cyprus Nights.", requestPermissions:true, stale:false, distanceFilter:20},
         (loc, err)=>{
-          if(err){ if(err.code==="NOT_AUTHORIZED") trackStop("denied"); else console.error("tracking", err); return; }
-          trackLoc = {lat:loc.latitude, lng:loc.longitude, acc:loc.accuracy || 0, at:Date.now()}; trackTick();
+          if(err){ tlog("Location error: " + (err.code || "") + " " + (err.message || "")); if(err.code==="NOT_AUTHORIZED") trackStop("denied"); else console.error("tracking", err); return; }
+          trackLoc = {lat:loc.latitude, lng:loc.longitude, acc:loc.accuracy || 0, at:Date.now()};
+          const bp = BPOS[t.bar];
+          if(bp && Date.now() - tlogLastLoc > 5*60000){ tlogLastLoc = Date.now(); tlog(`Location: ${Math.round(distM(trackLoc.lat, trackLoc.lng, bp[0], bp[1]))} m from the bar (accuracy ${Math.round(trackLoc.acc)} m)`); }
+          trackTick();
         });
-    }catch(err){ console.error("tracking failed to start", err); trackStop("failed"); return; }
+    }catch(err){ tlog("Couldn't start watching: " + (err && err.message)); console.error("tracking failed to start", err); trackStop("failed"); return; }
   }
   if(!trackTimer) trackTimer = setInterval(trackTick, 60000);
 }
@@ -1276,6 +1283,8 @@ async function trackTick(){
   const t = s.track; if(!t || !trackLoc || trackBusy) return;
   const now = Date.now(), b = BPOS[t.bar]; if(!b) return;
   const far = distM(trackLoc.lat, trackLoc.lng, b[0], b[1]) > CHECKIN_M + Math.min(trackLoc.acc, 100);
+  if(far && !trackFarSince) tlog(`Looks like you've moved away (${Math.round(distM(trackLoc.lat, trackLoc.lng, b[0], b[1]))} m). Checking again in 2 minutes`);
+  if(!far && trackFarSince) tlog("Back near the bar");
   trackFarSince = far ? (trackFarSince || now) : 0;
   const args = {p_visit:t.visit, p_lat:trackLoc.lat, p_lng:trackLoc.lng, p_acc:trackLoc.acc};
   trackBusy = true;
@@ -1284,11 +1293,12 @@ async function trackTick(){
       if(now - t.start < VISIT_WAIT + 20000) return;
       try{
         const exp = await nativeRpc("confirm_visit", args);
-        t.conf = now; t.ping = now; saveTrack();
+        t.conf = now; t.ping = now; saveTrack(); tlog("✅ Stay verified automatically (30 minutes)");
         const v = s.visits.find(x=>x.id===t.visit); if(v){ v.conf = now; v.exp = Date.parse(exp); }
         NOTES.visitOk = ["Thank you for taking part!", `Your stay at ${bars[t.bar].name} is verified. We’ll keep checking until you leave or the bar closes, then stop by themselves, and your review will show how long you stayed. You can review this visit for the next 7 days.`];
         s.note = "visitOk"; Promise.all([loadPassport(), loadMission(), loadVNotes(), loadCollection()]).then(()=>render(true)); render(true);
       }catch(err){
+        tlog("Verify at 30 minutes failed: " + err.message);
         if(/not_here/.test(err.message)){ NOTES.trackGone = ["You’d left before 30 minutes", "We couldn’t verify this stay because you weren’t at the bar 30 minutes after checking in."]; trackStop("gone", "trackGone"); }
         else if(/too_late|unknown_visit|checkins_blocked/.test(err.message)) trackStop("gone");
         else console.error("confirm failed", err);
@@ -1298,17 +1308,18 @@ async function trackTick(){
     // After the stay is confirmed: a check every 25 minutes, when the phone has been away for 2 minutes, or at closing time
     if(now - t.ping >= TRACK_EVERY || (trackFarSince && now - trackFarSince >= 120000) || (t.close && now >= t.close)){
       const r = await nativeRpc("visit_ping", args);
-      t.ping = now; saveTrack();
+      t.ping = now; saveTrack(); tlog("Check: " + ((r && r.status) || "?") + (r && r.minutes ? ` (${durTxt(r.minutes)} so far)` : ""));
       if(r && r.status!=="here" && r.status!=="poor_accuracy"){
         const v = s.visits.find(x=>x.id===t.visit); if(v){ v.auto = true; v.left = now; }
         NOTES.trackDone = ["Your stay is recorded", `You stayed at ${bars[t.bar].name} for ${durTxt(r.minutes || 0)}. We’ve stopped checking your location.`];
         trackStop("done", "trackDone");
       }
     }
-  }catch(err){ console.error("tracking check failed", err); }
+  }catch(err){ tlog("Check failed: " + (err && err.message)); console.error("tracking check failed", err); }
   finally{ trackBusy = false; }
 }
 async function trackStop(why, note){
+  tlog("Stopped checking (" + why + ")");
   if(trackWatch!==null){ try{ await BGL.removeWatcher({id:trackWatch}); }catch(err){} }
   trackWatch = null; if(trackTimer){ clearInterval(trackTimer); trackTimer = null; }
   trackLoc = null; trackFarSince = 0; s.track = null; saveTrack();
@@ -1322,7 +1333,8 @@ async function trackBegin(v, k){
     const LN = window.Capacitor.Plugins.LocalNotifications; if(LN) await LN.requestPermissions(); // Android 13+ needs it to show the "checking your visit" notification
   }catch(err){}
   const {data, error} = await sb.rpc("set_visit_auto", {p_visit:v.id, p_on:true});
-  if(error) return false;
+  if(error){ tlog("Couldn't switch on automatic checking: " + error.message); return false; }
+  tlog("Checked in, automatic checking chosen");
   v.auto = true; v.close = data && data.close_at ? Date.parse(data.close_at) : v.start + 6*3600000;
   s.track = {visit:v.id, bar:k, start:v.start, conf:0, ping:0, close:v.close}; saveTrack();
   trackRun(); return true;
@@ -1335,7 +1347,15 @@ async function trackResume(){
   const v = s.visits.find(x=>x.id===t.visit);
   if(!v || v.left || (!v.conf && Date.now() - v.start > VISIT_LIMIT)){ s.track = null; saveTrack(); return; }
   if(v.conf && !t.conf){ t.conf = v.conf; t.ping = Date.now(); }
-  s.track = t; trackRun();
+  tlog("App reopened, carrying on checking"); s.track = t; trackRun();
+}
+function tlogCard(){
+  if(!CAN_TRACK || !(s.acct && s.acct.admin)) return "";
+  let L = []; try{ L = JSON.parse(localStorage.getItem("cn-tlog") || "[]"); }catch(err){}
+  const hm = ms => new Date(ms).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+  return `<details class="cxbox" id="tlog"><summary><b>🛠 What the app did</b> <span class="muted">(admin test diary, this phone only)</span></summary>
+    ${L.length ? `<ol class="tlog">${L.slice().reverse().map(([at,m])=>`<li><span class="muted">${new Date(at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})} ${hm(at)}</span> ${esc(m)}</li>`).join("")}</ol>` : `<p class="muted">Nothing yet. Check in with “Check automatically” and the steps appear here.</p>`}
+    <button data-tlog="refresh">Refresh</button> <button data-tlog="clear">Clear the diary</button></details>`;
 }
 const ciChoiceHtml = k => `<div class="cxbox" id="cichoice"><h3>How should we confirm your stay?</h3>
   <button class="cta" data-ci="start" data-mode="auto">📍 Check automatically</button>
@@ -1357,7 +1377,7 @@ function barView(k){
   ${bizLevelCard("venue", k)}
   ${dealsCard(k)}${perksCard(k)}
   ${bomBarCard(k)}
-  ${ciCard(k)}${nudgeCard(k)}${challengeCard(k)}${regularsCard(k)}
+  ${ciCard(k)}${tlogCard()}${nudgeCard(k)}${challengeCard(k)}${regularsCard(k)}
   ${canManage("venue", k) ? "" : ownerCard(k)}
   ${getThereCard(k)}
   ${bioCard(b)}
@@ -1863,6 +1883,8 @@ function redrawRF(){
   const nc = document.getElementById("rfc"); if(nc) nc.scrollTop = top;
 }
 app.addEventListener("click", e=>{
+  const tl = e.target.closest("[data-tlog]");
+  if(tl){ if(tl.dataset.tlog==="clear"){ try{ localStorage.removeItem("cn-tlog"); }catch(err){} } render(true); const d = document.getElementById("tlog"); if(d) d.open = true; return; }
   const c = e.target.closest("[data-ci]"), r = e.target.closest("[data-rev]"), p = e.target.closest("[data-ptab]");
   if(p){ s.ptab = p.dataset.ptab; render(true); return; }
   if(c){
