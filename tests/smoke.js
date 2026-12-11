@@ -26,7 +26,7 @@ const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Ni
 const READ_RPC = ["beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
-const FAKE_RPC = { log_client_error: null, admin_client_errors: [], admin_client_errors_clear: null, use_owner_code: "bad_code", admin_owner_code: "OWNER-K7QPMX", admin_owner_code_cancel: null,
+const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false, friends:0}, friend_request: "requested", friend_respond: "friends", friend_remove: "removed", my_friends: {friends:[], incoming:[], sent:[]}, friend_review_ids: [], edit_my_review: null, send_plan_to_friend: "tok", friend_plan_link: null, log_client_error: null, admin_client_errors: [], admin_client_errors_clear: null, use_owner_code: "bad_code", admin_owner_code: "OWNER-K7QPMX", admin_owner_code_cancel: null,
   admin_owner_codes: [{ code: "OWNER-AB3CDE", kind: "venue", id: "x", name: "Test Pub", note: "Phoned their website number", at: "2026-12-11T18:00:00Z", expires: "2026-12-25T18:00:00Z", used_by: null, used_at: null, cancelled: false, state: "live" },
     { code: "OWNER-ZZ9ZZZ", kind: "act", id: "y", name: "Test Band", note: null, at: "2026-12-01T18:00:00Z", expires: "2026-12-15T18:00:00Z", used_by: "SamTheMan", used_at: "2026-12-02T18:00:00Z", cancelled: false, state: "used" }],
   beta_status: { required: true, ok: true }, redeem_beta_code: "ok", admin_beta_make: "NIGHT-NEW22", admin_beta_set: null, admin_beta_required: null,
@@ -750,11 +750,13 @@ const FAKE_RPC = { log_client_error: null, admin_client_errors: [], admin_client
       const p = s.perks[id] || (s.perks[id] = {count:0, deals:[]}); p.open = []; const a = dealsCard(id); p.open = [{id:"dd1", code:"AB12CD", used:null}]; const b = dealsCard(id); delete DEALS[id]; return [a, b]; }, id);
     must(/one-time code/.test(dc[0]) && /data-perk="dd1"/.test(dc[0]), "an everyday deal has no Get my one-time code button");
     must(/AB12CD/.test(dc[1]) && /works once/.test(dc[1]), "an everyday deal doesn't show the person's code");
-    await page.evaluate(()=>{ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name:"Someone", data:{name:"Someone", earned:10, bars:1, unlocked:{}, badges:[], reps:{}}, fs:{followers:0, following:false, following_count:0}}; render(false); });
-    await page.click("[data-mfollow]"); await page.waitForTimeout(300);
-    must(/✓ Following/.test(await text()), "Follow on a trophy page didn't change to Following");
+    await page.evaluate(()=>{ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name:"Someone", data:{name:"Someone", earned:10, bars:1, unlocked:{}, badges:[], reps:{}}, fs:{friend:false, sent:false, incoming:false, friends:0}}; render(false); });
+    await page.click('[data-mfriend="add"]'); await page.waitForTimeout(300);
+    must(SENT.friend_request && /Someone/.test(SENT.friend_request), "Add friend didn't send a friend request");
+    must(/Friend request sent/.test(await text()), "Add friend on a trophy page didn't change to Friend request sent");
+    must(await page.evaluate(()=>{ s.member.fs = {friend:false, sent:false, incoming:true, friends:0}; render(true); return !!document.querySelector('[data-mfriend="accept"]'); }), "an incoming friend request has no Accept button");
     await page.evaluate(()=>{ s.lb.kind = "member"; s.lb.who = "friends"; openLeaders(); }); await page.waitForTimeout(400);
-    must(/not following anyone yet/.test(await text()), "the Friends leaderboard has no empty message");
+    must(/haven’t added any friends yet/.test(await text()), "the Friends leaderboard has no empty message");
     const adm = await page.evaluate(()=>{ s.adm.flags = [{user:"u1", name:"Tester", blocked:false, balance:5, week:5, flags:[{id:"f1", reason:"impossible_travel", detail:"Checked in far away", bar:"A bar", at:"2026-12-10T20:00:00Z"}]}]; return adminFlagsHtml(); });
     must(/Impossible travel/.test(adm) && /Not genuine: undo it/.test(adm) && /Genuine</.test(adm) && /Pause their check-ins/.test(adm), "the admin check-ins list is incomplete");
   });
