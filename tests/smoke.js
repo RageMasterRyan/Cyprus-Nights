@@ -30,7 +30,7 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
   admin_member_search: [{ id: "m1", name: "NightOwl", level: 3, joined: "2026-12-01T10:00:00Z", held: null }, { id: "m2", name: "NightOwl2", level: 1, joined: "2026-12-02T10:00:00Z", held: "frozen" }],
   admin_member: { id: "m1", name: "NightOwl", joined: "2026-12-01T10:00:00Z", earned: 120, balance: 95, level: 3, on_board: true, hold: null, paused: false,
     history: [{ a: 7, r: "adjust", f: "admin:abc:Missed check-in", t: "2026-12-09T10:00:00Z" }], visits: [{ venue: "meeting", name: "The Meeting Bar", at: "2026-12-09T20:00:00Z", ok: true }], reviews: [], owns: [{ kind: "venue", id: "meeting", name: "The Meeting Bar" }] },
-  admin_adjust_points: 102, admin_freeze: "frozen", admin_resolve: "blocked", admin_hold: "unfrozen",
+  admin_adjust_points: 102, admin_ban_member: { visits: 4, reviews: 1, points: 120, biz_achievements: 1, status: "banned" }, admin_ban_summary: { visits: 4, reviews: 1, points: 120, votes: 2, follows: 3, biz_achievements: 1, reason: "Spoofed location" }, admin_freeze: "frozen", admin_resolve: "blocked", admin_hold: "unfrozen",
   admin_merge_preview: { events: 3, followers: 2, reviews: 1, visits: 4, points: 10, keep_claimed: false, drop_claimed: false },
   admin_listing_health: { reminders_due: [{ id: 1, venue: "meeting", name: "The Meeting Bar", month: 5, note: "Switch to summer hours" }], reminders: [{ id: 1, venue: "meeting", name: "The Meeting Bar", month: 5, note: "Switch to summer hours", done: null }],
     sites_down: [{ id: "meeting", name: "The Meeting Bar", url: "https://example.com", status: 404, error: "answered 404", fails: 2, at: "2026-12-10T03:00:00Z" }], sites_checked: "2026-12-10T03:00:00Z",
@@ -427,6 +427,17 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
     must(/Add a short reason/.test(await text()), "adjusting without a reason should ask for one");
     await page.fill("#mem-why", "Duplicate check-in"); await calm(); await page.click('[data-mem-act="adjust"]'); await page.waitForTimeout(500);
     must(/Took off 5 points\. They now have 102 to spend/.test(await text()), "adjusting points didn't confirm");
+    await page.evaluate(()=>{ s.note = null; render(true); });
+    await calm(); await page.click('[data-mem-act="ask:ban"]'); await page.waitForTimeout(200);
+    must(/Ban and remove everything\?/.test(await text()) && !!(await page.$("#ban-why")), "the ban confirmation didn't show");
+    await page.fill("#ban-why", "Spoofed location"); await calm(); await page.click('[data-mem-act="ban"]'); await page.waitForTimeout(500);
+    must(/Removed from the app: 4 check-ins, 1 reviews and 120 points, and 1 bar or act achievements/.test(await text()) && SENT.admin_ban_member && JSON.parse(SENT.admin_ban_member).p_reason==="Spoofed location", "banning didn't confirm or didn't send the reason");
+    await page.evaluate(()=>{ s.note = null; s.mem.sel = Object.assign({}, s.mem.sel, {hold:{status:"banned", since:"2026-12-11T10:00:00Z"}}); s.mem.vault = {visits:4, reviews:1, points:120, votes:2, follows:3, biz_achievements:1, reason:"Spoofed location"}; render(true); });
+    t = await text();
+    must(/The ban is holding: 4 check-ins, 1 reviews, 120 points/.test(t) && !!(await page.$('[data-mem-act="ask:restore"]')) && !!(await page.$('[data-mem-act="ask:reset"]')) && !(await page.$('[data-mem-act="ask:ban"]')), "a banned member should offer restore and reset");
+    await calm(); await page.click('[data-mem-act="ask:reset"]'); await page.waitForTimeout(200);
+    must(/can’t be undone/.test(await text()), "the reset confirmation should warn that it can't be undone");
+    await calm(); await page.click('[data-mem-act="noconfirm"]');
     await page.evaluate(()=>{ s.note = null; render(true); });
     t = await tab("merge");
     await page.selectOption("#mg-keep", "meeting"); await page.waitForTimeout(150);

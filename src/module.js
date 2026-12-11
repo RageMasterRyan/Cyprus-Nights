@@ -533,6 +533,9 @@ function updateHeat(){
 }
 // A fresh position, never an old saved one. In the Android app this asks the phone's GPS directly
 // (the built-in web viewer can return a location from hours ago); on the website it waits for a new reading.
+// A random code for this install, sent with check-ins so the anti-cheat checks can spot one phone used by several accounts.
+// It says nothing about the person and isn't used for anything else.
+const DEVICE = (()=>{ try{ let d = localStorage.getItem("cn-dev"); if(!d){ d = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem("cn-dev", d); } return d; }catch(err){ return null; } })();
 function getFix(ok, fail){
   let done = false, best = null, wid = null, nid = null, t1 = null, t2 = null;
   const BG = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
@@ -546,7 +549,7 @@ function getFix(ok, fail){
   if(BG){
     BG.addWatcher({requestPermissions:true, stale:false}, (loc, err)=>{
       if(err) return end(null, {code: err.code==="NOT_AUTHORIZED" ? 1 : 2});
-      take({coords:{latitude:loc.latitude, longitude:loc.longitude, accuracy:loc.accuracy || 999}});
+      take({coords:{latitude:loc.latitude, longitude:loc.longitude, accuracy:loc.accuracy || 999}, mock:loc.simulated===true});
     }).then(id=>{ nid = id; if(done) BG.removeWatcher({id}).catch(()=>{}); }).catch(()=>end(null, {code:2}));
     return;
   }
@@ -1296,7 +1299,7 @@ async function trackRun(){
         backgroundMessage:"Stops by itself when you leave or the bar closes. Tap to open Cyprus Nights.", requestPermissions:true, stale:false, distanceFilter:20},
         (loc, err)=>{
           if(err){ tlog("Location error: " + (err.code || "") + " " + (err.message || "")); if(err.code==="NOT_AUTHORIZED") trackStop("denied"); else console.error("tracking", err); return; }
-          trackLoc = {lat:loc.latitude, lng:loc.longitude, acc:loc.accuracy || 0, at:Date.now()};
+          trackLoc = {lat:loc.latitude, lng:loc.longitude, acc:loc.accuracy || 0, at:Date.now(), mock:loc.simulated===true};
           const bp = BPOS[t.bar];
           if(bp && Date.now() - tlogLastLoc > 5*60000){ tlogLastLoc = Date.now(); tlog(`Location: ${Math.round(distM(trackLoc.lat, trackLoc.lng, bp[0], bp[1]))} m from the bar (accuracy ${Math.round(trackLoc.acc)} m)`); }
           trackTick();
@@ -1312,7 +1315,7 @@ async function trackTick(){
   if(far && !trackFarSince) tlog(`Looks like you've moved away (${Math.round(distM(trackLoc.lat, trackLoc.lng, b[0], b[1]))} m). Checking again in 2 minutes`);
   if(!far && trackFarSince) tlog("Back near the bar");
   trackFarSince = far ? (trackFarSince || now) : 0;
-  const args = {p_visit:t.visit, p_lat:trackLoc.lat, p_lng:trackLoc.lng, p_acc:trackLoc.acc};
+  const args = {p_visit:t.visit, p_lat:trackLoc.lat, p_lng:trackLoc.lng, p_acc:trackLoc.acc, p_mock:!!trackLoc.mock, p_device:DEVICE};
   trackBusy = true;
   try{
     if(!t.conf){
@@ -2071,7 +2074,7 @@ app.addEventListener("click", e=>{
     c.disabled = true; c.textContent = "Checking your location…";
     // The position goes to the server only to compare it with the venue's; it isn't stored anywhere.
     getFix(async p => {
-      const pos = {p_lat:p.coords.latitude, p_lng:p.coords.longitude, p_acc:p.coords.accuracy || 0};
+      const pos = {p_lat:p.coords.latitude, p_lng:p.coords.longitude, p_acc:p.coords.accuracy || 0, p_mock:!!p.mock, p_device:DEVICE};
       if(act==="start"){
         const {data, error} = await sb.rpc("start_visit", {p_venue:k, ...pos});
         if(error) s.note = /not_here/.test(error.message) ? "locFar" : /too_many/.test(error.message) ? "visitMany" : /poor_accuracy/.test(error.message) ? "locPoor" : /checkins_blocked/.test(error.message) ? "visitBlocked" : "visitErr";
@@ -2665,6 +2668,16 @@ function adminActivityHtml(){
 
 /* --- Members --- */
 s.mem = {q:"", res:null, busy:false, sel:null, amt:"", why:"", err:"", confirmBan:false};
+// Ban, restore and reset (migration 100): ban moves everything into a locked store; restore puts it back; reset deletes it
+const BAN_TXT = {
+  ban:["Ban and remove everything?", "Everything they’ve done disappears from the app straight away and their check-ins are turned off. They get a short notice. You can undo this later.", "Yes, ban them"],
+  restore:["Unban and restore everything?", "Their account works again and everything comes back exactly as it was: check-ins, reviews, points, achievements, votes and follows, plus the points bars and acts got from them.", "Yes, unban and restore"],
+  reset:["Unban and reset to zero?", "Their account works again, but everything held by the ban is deleted for good: check-ins, reviews, points, achievements, plans and shop items. Their display name and settings stay. This can’t be undone.", "Yes, unban and reset"]};
+const banConfirmHtml = (v, m) => `<div class="card" role="alertdialog" aria-labelledby="ban-h" style="border-color:var(--accent)"><h4 id="ban-h">${BAN_TXT[v][0]}</h4><p>${BAN_TXT[v][1]}</p>
+  ${v==="ban" ? `<label for="ban-why"><b>Reason</b> (only admins see this)</label><input id="ban-why" data-mem-in="banWhy" maxlength="300" value="${esc(s.mem.banWhy || "")}" placeholder="e.g. Spoofed location at 6 bars on 12 Dec">` : ""}
+  <div class="chips"><button class="cta" data-mem-act="${v}">${BAN_TXT[v][2]}</button><button data-mem-act="noconfirm">Cancel</button></div></div>`;
+const banSummaryHtml = m => { const b = s.mem.vault; if(!b) return `<p class="muted" role="status">Loading what the ban is holding…</p>`;
+  return `<p>🔒 The ban is holding: <b>${b.visits}</b> check-ins, <b>${b.reviews}</b> reviews, <b>${(+b.points).toLocaleString("en-GB")}</b> points, <b>${b.votes}</b> votes and <b>${b.follows}</b> follows${b.biz_achievements ? `, plus <b>${b.biz_achievements}</b> bar or act achievements they caused` : ""}.${b.reason ? ` <span class="muted">Reason: ${esc(b.reason)}</span>` : ""}</p>`; };
 const memStatus = m => m.hold ? (m.hold.status==="banned" ? "⛔ Banned" : "🧊 Frozen since " + admDay(m.hold.since)) : "";
 function adminMembersHtml(){
   const M = s.mem, m = M.sel;
@@ -2687,10 +2700,12 @@ function adminMembersHtml(){
     <p>🔗 Signs in with: ${(m.connected || []).length ? m.connected.map(c=>`<b>${esc(PROVIDER_NAME[c.provider] || c.provider)}</b> <span class="muted">(since ${admDay(c.since)})</span>`).join(", ") : `<span class="muted">unknown</span>`}</p>
     <div class="chips" role="group" aria-label="Account actions">
       ${m.paused ? `<button data-mem-act="unblock">Turn check-ins back on</button>` : `<button data-mem-act="block">Pause check-ins</button>`}
-      ${!held ? `<button data-mem-act="freeze">Freeze account</button>` : `<button data-mem-act="unfreeze">${banned ? "Lift the ban" : "Unfreeze"}</button>`}
-      ${held && !banned ? (M.confirmBan ? `<button class="cta" data-mem-act="ban">Yes, ban them</button><button data-mem-act="noban">Cancel</button>` : `<button data-mem-act="askban">Ban…</button>`) : ""}
+      ${banned ? "" : !held ? `<button data-mem-act="freeze">Freeze account</button>` : `<button data-mem-act="unfreeze">Unfreeze</button>`}
+      ${banned ? `<button data-mem-act="ask:restore">Unban and restore everything…</button><button data-mem-act="ask:reset">Unban and reset to zero…</button>` : `<button data-mem-act="ask:ban">Ban and remove everything…</button>`}
     </div>
-    <p class="muted">Pausing stops new check-ins and tells them. Freezing is silent: they carry on as normal, but nothing they earn counts until you unfreeze. Banning throws away what was held back.</p></div>
+    ${banned ? banSummaryHtml(m) : ""}
+    ${M.confirm ? banConfirmHtml(M.confirm, m) : ""}
+    <p class="muted">Pausing stops new check-ins and tells them. Freezing is silent: they carry on as normal, but nothing they earn counts until you unfreeze. <b>Banning</b> hides everything they’ve ever done (check-ins, stays, reviews and photos, points, votes, follows) everywhere in the app, takes back points and achievements bars and acts got because of them, and turns their check-ins off. Nothing is deleted: you can unban and restore it all exactly as it was, or unban and reset the account to zero.</p></div>
   <div class="card"><h3>Add or take off points</h3>
     <p class="muted">Use a minus sign to take points off (for example −20). They get a notification with your reason, and it shows in their points history as “Adjusted by Cyprus Nights”.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end"><div><label for="mem-amt"><b>Points</b></label><input id="mem-amt" data-mem-in="amt" inputmode="numeric" value="${esc(M.amt)}" style="width:110px" placeholder="e.g. 20"></div>
@@ -2703,10 +2718,11 @@ function adminMembersHtml(){
     <details><summary><b>Reviews</b> (${(m.reviews || []).length})</summary>${revs ? `<ul>${revs}</ul>` : `<p class="muted">None yet.</p>`}</details></div>`;
 }
 async function admOpenMember(id){
-  const M = s.mem; M.sel = "loading"; M.err = ""; M.confirmBan = false; render(true);
+  const M = s.mem; M.sel = "loading"; M.err = ""; M.confirm = null; M.banWhy = ""; render(true);
   const {data, error} = await sb.rpc("admin_member", {p_user:id});
-  M.sel = error ? null : data; if(error) toolNote("That didn’t work", "The member couldn’t be loaded. Please try again.");
+  M.sel = error ? null : data; M.vault = null; if(error) toolNote("That didn’t work", "The member couldn’t be loaded. Please try again.");
   render(true);
+  if(data && data.hold && data.hold.status==="banned"){ const b = await sb.rpc("admin_ban_summary", {p_user:id}); M.vault = b.error ? {visits:"?", reviews:"?", points:0, votes:"?", follows:"?"} : b.data; render(true); }
 }
 
 /* --- Merge duplicates --- */
@@ -2867,13 +2883,23 @@ app.addEventListener("submit", async e=>{
 app.addEventListener("click", async e=>{
   if(e.target.closest("[data-ann-hide]")){ try { localStorage.setItem("cn-ann-hide", String(s.ann && s.ann.id)); } catch(err){} render(true); return; }
   if(e.target.closest("[data-alog-more]")){ loadActivity(false); render(true); return; }
-  const mo = e.target.closest("[data-mem-open]"); if(mo){ admOpenMember(mo.dataset.memOpen); return; }
+  const mo = e.target.closest("[data-mem-open]"); if(mo){ if(mo.dataset.admGoto){ s.adm.sub = "members"; scrollTo(0,0); } admOpenMember(mo.dataset.memOpen); return; }
   const ma = e.target.closest("[data-mem-act]");
   if(ma){
     const M = s.mem, m = M.sel, v = ma.dataset.memAct; if(!m || m==="loading") return;
-    if(v==="askban"){ M.confirmBan = true; render(true); return; }
-    if(v==="noban"){ M.confirmBan = false; render(true); return; }
+    if(v.startsWith("ask:")){ M.confirm = v.slice(4); render(true); const c = document.getElementById("ban-h"); if(c) c.scrollIntoView({block:"center"}); return; }
+    if(v==="noconfirm"){ M.confirm = null; render(true); return; }
     let r;
+    if(v==="ban" || v==="restore" || v==="reset"){
+      ma.disabled = true; ma.textContent = "Working…";
+      r = await admCall("admin_ban_member", {p_user:m.id, p_action:v, p_reason:v==="ban" ? (M.banWhy || "").trim() || null : null});
+      M.confirm = null;
+      if(!r.error){ const d = r.data || {};
+        toolNote({ban:"Banned", restore:"Unbanned and restored", reset:"Unbanned and reset"}[v],
+          v==="ban" ? `Removed from the app: ${d.visits || 0} check-ins, ${d.reviews || 0} reviews and ${(+d.points || 0).toLocaleString("en-GB")} points${d.biz_achievements ? `, and ${d.biz_achievements} bar or act achievements they caused were taken back` : ""}. Check-ins are off and they’ve been told.`
+          : v==="restore" ? "Everything they did is back exactly as it was, and they’ve been told." : "Their account works again from zero, and they’ve been told."); }
+      admOpenMember(m.id); return;
+    }
     if(v==="block" || v==="unblock") r = await admCall("admin_resolve", {p_user:m.id, p_action:v, p_points:null});
     else if(v==="freeze") r = await admCall("admin_freeze", {p_kind:"member", p_target:m.id});
     else if(v==="unfreeze" || v==="ban") r = await admCall("admin_hold", {p_kind:"member", p_target:m.id, p_action:v==="ban" ? "ban" : "unfreeze"});
@@ -2884,7 +2910,7 @@ app.addEventListener("click", async e=>{
       r = await admCall("admin_adjust_points", {p_user:m.id, p_amount:n, p_reason:M.why.trim()});
       if(!r.error){ M.amt = ""; M.why = ""; toolNote("Points changed", `${n > 0 ? "Added" : "Took off"} ${Math.abs(n)} points. They now have ${(+r.data).toLocaleString("en-GB")} to spend.`); }
     }
-    if(r && !r.error){ if(v!=="adjust") toolNote("Done", {block:"Check-ins are paused and they’ve been told.", unblock:"Check-ins are back on and they’ve been told.", freeze:"The account is frozen. They won’t be told.", unfreeze:"Unfrozen: anything held back now counts.", ban:"Banned. What was held back has been thrown away and they’ve been told."}[v]); admOpenMember(m.id); }
+    if(r && !r.error){ if(v!=="adjust") toolNote("Done", {block:"Check-ins are paused and they’ve been told.", unblock:"Check-ins are back on and they’ve been told.", freeze:"The account is frozen. They won’t be told.", unfreeze:"Unfrozen: anything held back now counts."}[v]); admOpenMember(m.id); }
     return;
   }
   const mk = e.target.closest("[data-mg-kind]"); if(mk){ s.mg = {kind:mk.dataset.mgKind, keep:"", drop:"", prev:null, busy:false}; render(true); return; }
@@ -5281,7 +5307,8 @@ async function loadFlags(){
   const {data, error} = await sb.rpc("admin_flags");
   s.adm.flags = error ? null : (data || []); s.adm.flagsErr = !!error; render(true);
 }
-const FLAG_WHY = {impossible_travel:"Impossible travel", night_limit:"Too many bars in one night"};
+const FLAG_WHY = {impossible_travel:"Impossible travel", night_limit:"Too many bars in one night", mock_location:"Fake-location app", frozen_gps:"Frozen GPS (identical readings)",
+  pin_perfect:"Location copied from the map pin", odd_accuracy:"Impossible 0 m accuracy", shared_device:"Phone shared with another account"};
 function adminFlagsHtml(){
   const a = s.adm, list = a.flags;
   if(a.flagsErr) return `<p class="muted">The list couldn’t be loaded. Please try again.</p>`;
@@ -5430,7 +5457,7 @@ function adminSafetyHtml(){
     : `<div class="card"><p>Nothing flagged right now.</p></div>`;
   const holds = d.holds.length ? d.holds.map(h=>`<div class="card"><h3>${esc(h.name || h.t)} <span class="tag">${SAFE_KIND[h.k]}</span> <span class="tag">${h.status==="banned" ? "Banned" : "Frozen"}</span></h3>
       <p class="muted">Since ${safeWhen(h.since)}${h.status==="frozen" ? ` · ${h.pts} point${+h.pts===1?"":"s"} held back so far` : ""}</p>
-      <div class="chips">${h.status==="frozen" ? `<button data-hold="unfreeze" data-k="${h.k}" data-t="${esc(h.t)}">Unfreeze</button><button data-hold="ban" data-k="${h.k}" data-t="${esc(h.t)}">Ban</button>` : `<button data-hold="unfreeze" data-k="${h.k}" data-t="${esc(h.t)}">Lift the ban</button>`}</div></div>`).join("")
+      <div class="chips">${h.status==="frozen" ? `<button data-hold="unfreeze" data-k="${h.k}" data-t="${esc(h.t)}">Unfreeze</button><button data-hold="ban" data-k="${h.k}" data-t="${esc(h.t)}">Ban</button>` : (h.k==="member" ? `<button data-mem-open="${esc(h.t)}" data-adm-goto="members">Unban (restore or reset)…</button>` : `<button data-hold="unfreeze" data-k="${h.k}" data-t="${esc(h.t)}">Lift the ban</button>`)}</div></div>`).join("")
     : `<p class="muted">No frozen or banned accounts.</p>`;
   return intro + `<h3>Flagged</h3>` + flags + `<h3 style="margin-top:16px">Frozen and banned</h3>
     <p class="muted"><b>Frozen</b> accounts work as normal for their owner, so they aren’t tipped off. Behind the scenes their points, the points they give bars and acts, their Bar of the Month votes, follows and Going taps don’t count, and their new reviews are hidden from everyone else. A frozen bar or act also drops out of leaderboards and Bar of the Month. <b>Unfreeze</b> puts all of it on the records. <b>Ban</b> throws it away; a banned member’s check-ins are turned off and they’re told, and a banned bar or act stops earning points but keeps its page.</p>` + holds;
@@ -5447,11 +5474,11 @@ app.addEventListener("click", async e=>{
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-hold]"); if(!b || !isAdm()) return;
   const ban = b.dataset.hold==="ban", kind = b.dataset.k;
-  if(ban && !confirm(kind==="member" ? "Ban this member? Everything held back since the freeze (points, reviews, votes, and points they gave bars and acts) is thrown away, their check-ins are turned off and they’re told. This can’t be undone." : "Ban this business? Points held back since the freeze are thrown away, and it stops earning points and appearing on leaderboards and in Bar of the Month. Its page and shows stay up. The owner is told.")) return;
-  if(!ban && !confirm("Unfreeze? Everything held back is put on the records straight away.")) return;
+  if(ban && !confirm(kind==="member" ? "Ban this member? Everything they’ve ever done (check-ins, reviews, points, votes, follows, and points they gave bars and acts) disappears from the app, their check-ins are turned off and they’re told. Nothing is deleted: open them under Admin → Members to unban and restore, or unban and reset." : "Ban this business? Points held back since the freeze are thrown away, and it stops earning points and appearing on leaderboards and in Bar of the Month. Its page and shows stay up. The owner is told.")) return;
+  if(!ban && !confirm(b.dataset.banned ? "Unban and restore everything they did, exactly as it was?" : "Unfreeze? Everything held back is put on the records straight away.")) return;
   b.disabled = true;
   const {error} = await sb.rpc("admin_hold", {p_kind:kind, p_target:b.dataset.t, p_action:ban ? "ban" : "unfreeze"});
-  if(error) toolNote("That didn’t work", toolErr(error)); else toolNote(ban ? "Banned" : "Unfrozen", ban ? "Everything held back was thrown away." : "Everything held back is now on the records.");
+  if(error) toolNote("That didn’t work", toolErr(error)); else toolNote(ban ? "Banned" : "Unfrozen", ban ? (kind==="member" ? "Everything they did is hidden and their check-ins are off. To undo it, open them under Admin → Members." : "Everything held back was thrown away.") : "Everything held back is now on the records.");
   loadSafety();
 });
 function adminReportsHtml(){
