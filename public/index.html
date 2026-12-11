@@ -6041,11 +6041,22 @@ app.addEventListener("click", async e=>{
   if(s.tab==="admin" && s.adm.sub==="sched") loadSched(); else render(true);
 });
 async function loadSafety(){
-  const {data, error} = await sb.rpc("admin_safety");
-  s.adm.safety = error ? null : data; s.adm.safetyErr = !!error; if(s.tab==="admin") render(true);
+  const [{data, error}, ties] = await Promise.all([sb.rpc("admin_safety"), sb.rpc("admin_ban_ties")]);
+  s.adm.safety = error ? null : data; s.adm.safetyErr = !!error; s.adm.ties = ties.error ? [] : (ties.data || []); if(s.tab==="admin") render(true);
 }
 const SAFE_WHY = {fast_points:"Gaining points unusually fast", many_visits:"Lots of verified stays", new_accounts:"Check-ins mostly from brand-new accounts"};
 const SAFE_KIND = {member:"Member", venue:"Bar", act:"Act"};
+function banTiesHtml(){
+  const L = s.adm.ties || [];
+  const pl = (n, w) => `${n} ${w}${+n===1 ? "" : "s"}`;
+  const intro = `<h3 style="margin-top:16px">Bars linked to banned accounts</h3><p class="muted">When a member is banned, we note which bars they voted for in Bar of the Month, checked in at or reviewed. If lots of banned accounts point at the same bar, the bar may be encouraging cheating. It’s worth a look, but it isn’t proof: cheaters also visit real bars. You get a notification when 3, 5 or 10 banned accounts have voted for the same bar. Accounts unbanned with <b>restore</b> are taken off this list; ones reset to zero stay on it.</p>`;
+  if(!L.length) return intro + `<div class="card"><p>No bars linked to banned accounts.</p></div>`;
+  return intro + L.map(b=>`<details class="card"><summary><b>${esc(b.name)}</b>${b.district ? ` <span class="muted">· ${esc(b.district)}</span>` : ""}<br>
+      <span>${pl(b.voters, "banned voter")} · ${pl(b.accounts, "banned account")} in all</span></summary>
+      <p class="muted">${pl(b.votes, "vote")}, ${pl(b.checkins, "check-in")} and ${pl(b.reviews, "review")} from banned accounts. Last ban ${safeWhen(b.last_ban)}.</p>
+      <ul>${b.people.map(m=>`<li><b>${esc(m.name)}</b>${m.still_banned ? "" : ` <span class="tag">Reset and unbanned</span>`}: ${pl(m.votes, "vote")}, ${pl(m.checkins, "check-in")}, ${pl(m.reviews, "review")}${m.reason ? ` · <span class="muted">${esc(m.reason)}</span>` : ""} <span class="muted">· banned ${safeWhen(m.at)}</span></li>`).join("")}</ul>
+      <div class="chips"><button data-bar="${esc(b.id)}">Open the bar</button></div></details>`).join("");
+}
 const safeWhen = d => new Date(d).toLocaleString("en-GB",{day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
 function adminSafetyHtml(){
   const a = s.adm, d = a.safety;
@@ -6061,7 +6072,7 @@ function adminSafetyHtml(){
       <div class="chips">${h.status==="frozen" ? `<button data-hold="unfreeze" data-k="${h.k}" data-t="${esc(h.t)}">Unfreeze</button><button data-hold="ban" data-k="${h.k}" data-t="${esc(h.t)}">Ban</button>` : (h.k==="member" ? `<button data-mem-open="${esc(h.t)}" data-adm-goto="members">Unban (restore or reset)…</button>` : `<button data-hold="unfreeze" data-k="${h.k}" data-t="${esc(h.t)}">Lift the ban</button>`)}</div></div>`).join("")
     : `<p class="muted">No frozen or banned accounts.</p>`;
   return intro + `<h3>Flagged</h3>` + flags + `<h3 style="margin-top:16px">Frozen and banned</h3>
-    <p class="muted"><b>Frozen</b> accounts work as normal for their owner, so they aren’t tipped off. Behind the scenes their points, the points they give bars and acts, their Bar of the Month votes, follows and Going taps don’t count, and their new reviews are hidden from everyone else. A frozen bar or act also drops out of leaderboards and Bar of the Month. <b>Unfreeze</b> puts all of it on the records. <b>Ban</b> throws it away; a banned member’s check-ins are turned off and they’re told, and a banned bar or act stops earning points but keeps its page.</p>` + holds;
+    <p class="muted"><b>Frozen</b> accounts work as normal for their owner, so they aren’t tipped off. Behind the scenes their points, the points they give bars and acts, their Bar of the Month votes, follows and Going taps don’t count, and their new reviews are hidden from everyone else. A frozen bar or act also drops out of leaderboards and Bar of the Month. <b>Unfreeze</b> puts all of it on the records. <b>Ban</b> throws it away; a banned member’s check-ins are turned off and they’re told, and a banned bar or act stops earning points but keeps its page.</p>` + holds + banTiesHtml();
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-safe]"); if(!b || !isAdm()) return;
