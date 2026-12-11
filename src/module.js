@@ -4933,9 +4933,9 @@ function hofView(){
     return "Last checked in " + (days <= 0 ? "today" : days===1 ? "yesterday" : days < 30 ? days + " days ago" : "on " + new Date(d).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"})); };
   const list = !h ? `<p class="muted">Loading…</p>` : h.err ? `<p class="muted">The Hall of Fame couldn’t be loaded. Please try again.</p>` : !h.length
     ? `<p class="muted">Nobody is in the Hall of Fame yet. It takes finishing <b>#1 on the island-wide points leaderboard in 3 separate months</b>, so the first names will take a while. Could it be you?</p>`
-    : `<ol class="lb">${h.map(r=>`<li><span class="lb-rk" aria-hidden="true">🏛</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${founderTag(r.name)}${tagLn(r.name)}<span class="ach-m">#1 in ${r.wins} months · last on ${mo(r.last_win)} · ${ago(r.last_checkin)}</span></span></li>`).join("")}</ol>`;
+    : `<ol class="lb">${h.map(r=>`<li><span class="lb-rk" aria-hidden="true">🏛</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${founderTag(r.name)}${tagLn(r.name)}<span class="ach-m">${r.entries > 1 ? `Entry ${r.entry} of ${r.entries}: in the Hall of Fame ${r.entries} times` : "Hall of Fame entry"} · got in ${mo(r.entered)}</span><span class="ach-m">#1 in ${r.wins} months · ${r.toward_next ? `${r.toward_next} of 3 wins towards the next entry` : "0 of 3 wins towards the next entry"} · ${ago(r.last_checkin)}</span></span></li>`).join("")}</ol>`;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏛 Hall of Fame</h1>
-    <div class="card"><p style="margin-top:0">The Hall of Fame can’t be bought with points. The only way in is to finish <b>#1 on the island-wide points leaderboard in 3 separate months</b>. Once you’re in, you stay in.</p>
+    <div class="card"><p style="margin-top:0">The Hall of Fame can’t be bought with points. The only way in is to finish <b>#1 on the island-wide points leaderboard in 3 separate months</b>. Once you’re in, you stay in. Then the count starts again: every 3 more wins earns another entry, and every entry comes with its own badge. 2nd and 3rd place earn a badge too, but don’t count as wins.</p>
     <p class="muted" style="margin-bottom:0">Sorted by who went out most recently. It shows when each member last checked in, never where.</p></div>
     <div class="card">${list}</div>`;
 }
@@ -7305,6 +7305,12 @@ function badgeInfo(c){
   if((m = /^lvl:(\d+)$/.exec(c))) return {icon:lvlIcon(+m[1]), name:`Level ${m[1]}`, desc:`Reached Level ${m[1]}`};
   if((m = /^col:(\d{4}-\d{2})-\d{2}\|(.+)$/.exec(c))) return {icon:m[2]==="all" ? "🏝️" : "🎟", name:`${m[2]==="all" ? "Island" : m[2]} collection · ${MONTHS[+m[1].slice(5)-1]} ${m[1].slice(0,4)}`, desc:"A monthly collectible"};
   if(c==="founder") return {icon:"🌱", name:"Beta Founder", desc:"Here from the start"};
+  if((m = /^hof:(\d+)$/.exec(c))) return {icon:"🏛", name:`Hall of Fame${+m[1] > 1 ? " · entry " + m[1] : ""}`, desc:`Into the Hall of Fame${+m[1] > 1 ? " for the " + ordinal(+m[1]) + " time" : ""}`};
+  if((m = /^lb:([a-z]+1)(?:_p([23]))?:(\d{4})-(\d{2})$/.exec(c))){
+    const place = m[2] ? +m[2] : 1, when = MONTHS[+m[4]-1] + " " + m[3];
+    const board = {m1:"Points leaderboard", d1:"District points", i1:"Island points", ci1:"District check-ins", fol1:"District new followers", go1:"Most people going"}[m[1]] || "Leaderboard";
+    return {icon:["🥇","🥈","🥉"][place-1], name:`${place===1 ? "1st" : place===2 ? "2nd" : "3rd"} · ${board} · ${when}`, desc:`Finished ${place===1 ? "1st" : place===2 ? "2nd" : "3rd"} on the ${board.toLowerCase().replace(/ leaderboard$/, "")} leaderboard for ${when}`};
+  }
   if((m = /^bom:(\d{4})-(\d{2})$/.exec(c))) return {icon:"🏆", name:`Bar of the Month · ${MONTHS[+m[2]-1]} ${m[1]}`, desc:`Voted Bar of the Month for ${MONTHS[+m[2]-1]} ${m[1]}`};
   if((m = /^boy:(\d{4})$/.exec(c))) return {icon:"👑", name:`Bar of the Year ${m[1]}`, desc:`Voted Bar of the Year ${m[1]}`};
   if(typeof BIZ_ACH_BY!=="undefined" && BIZ_ACH_BY[c]) return {icon:BIZ_ACH_BY[c].icon, name:BIZ_ACH_BY[c].name, desc:BIZ_ACH_BY[c].desc};
@@ -7317,20 +7323,27 @@ function myBadgeChoices(){
   const lv = achScore().level; LEVEL_BADGES.filter(n=>n <= lv).forEach(n=>out.push("lvl:" + n));
   (s.myCols || []).forEach(c=>out.push("col:" + String(c.month).slice(0,10) + "|" + c.scope));
   if(ownsItem("founder")) out.push("founder");
+  (s.myLb || []).forEach(c=>out.push("lb:" + c));
+  for(let i = 1; i <= (s.myHof || 0); i++) out.push("hof:" + i);
   return out;
 }
-async function loadMyCols(){ if(!sb || !s.acct || !s.acct.username) return; const {data} = await sb.rpc("public_profile", {p_name:s.acct.username}); s.myCols = (data && data.collectibles) || []; render(true); }
+async function loadMyCols(){ if(!sb || !s.acct || !s.acct.username) return; const {data} = await sb.rpc("public_profile", {p_name:s.acct.username}); s.myCols = (data && data.collectibles) || []; s.myLb = (data && data.lb) || []; s.myHof = +(data && data.hof) || 0; render(true); }
 
 /* ===== Business looks (108): name colours, frames and a tagline for bars and acts, at 10 times the member price ===== */
 s.bwins = {};
-async function loadBizWins(id){
-  if(!sb || s.bwins[id]) return; s.bwins[id] = [];
-  const [m, y] = await Promise.all([sb.from("bom_winners").select("month").eq("venue_id", id), sb.from("boy_winners").select("year").eq("venue_id", id)]);
-  s.bwins[id] = [...((m.data || []).map(x=>"bom:" + String(x.month).slice(0, 7))), ...((y.data || []).map(x=>"boy:" + x.year))]; render(true);
+async function loadBizWins(id, kind){
+  kind = kind || "venue"; const key = kind==="venue" ? id : kind + ":" + id;
+  if(!sb || s.bwins[key]) return; s.bwins[key] = [];
+  const none = Promise.resolve({data:[]});
+  const [m, y, l] = await Promise.all([kind==="venue" ? sb.from("bom_winners").select("month").eq("venue_id", id) : none, kind==="venue" ? sb.from("boy_winners").select("year").eq("venue_id", id) : none,
+    sb.from("lb_awards").select("code,month").eq("kind", kind).eq("target", id)]);
+  s.bwins[key] = [...((m.data || []).map(x=>"bom:" + String(x.month).slice(0, 7))), ...((y.data || []).map(x=>"boy:" + x.year)),
+    ...((l.data || []).filter(x=>/^(d1|i1|ci1|fol1|go1)(_p[23])?$/.test(x.code)).sort((a,b)=>a.month<b.month?1:-1).map(x=>"lb:" + x.code + ":" + String(x.month).slice(0, 7)))]; render(true);
 }
 function bizBadgeChoices(kind, id, d){
   const lv = bizLevelOf(+d.points || 0, kind).level, out = LEVEL_BADGES.filter(n=>n <= lv).map(n=>"lvl:" + n);
-  if(kind==="venue"){ if(!s.bwins[id]) loadBizWins(id); out.push(...(s.bwins[id] || [])); }
+  const key = kind==="venue" ? id : kind + ":" + id;
+  if(!s.bwins[key]) loadBizWins(id, kind); out.push(...(s.bwins[key] || []));
   return out;
 }
 const bizFl = (kind, id) => (s.bflair || {})[kind + ":" + id] || {};
