@@ -2483,7 +2483,7 @@ function render(keep){
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + fbHtml() + welcomeHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + fbHtml() + welcomeHtml() + unHtml() + demoHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -4480,6 +4480,13 @@ const COVERS = {aegean:["Aegean",80,"Deep sea blues"], sunset:["Sunset",80,"Oran
 const actNm = id => { const a = acts.find(x=>x.id===id); return a ? a.name : "an act"; };
 const revTargetName = r => r.kind==="act" ? actNm(r.target) : (bars[r.target] ? bars[r.target].name : "a bar");
 async function loadNamedRevs(){ if(!sb || !s.acct) return; const {data} = await sb.rpc("my_named_reviews"); s.namedRevs = data || []; if(s.view==="shop") render(true); }
+// Owners choose which shop: their own points, or one of their businesses' points
+function shopPickView(){
+  const pts = s.pp ? +s.pp.points || 0 : null;
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">🛍 Points shop</h1><p class="muted">Which points do you want to spend?</p>
+    <button class="card" data-shop="mine" style="flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left"><span aria-hidden="true" style="font-size:28px">🙋</span><span><b>My points shop</b><br><span class="muted">Your own points${pts != null ? ` (${pts} to spend)` : ""}: name colours, frames, banners and more</span></span></button>
+    ${myBiz().filter(x=>x.kind!=="taxi").map(x=>`<button class="card" data-shop="biz" data-kind="${x.kind}" data-v="${esc(x.id)}" style="flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left">${thumbSpan(x.name)}<span><b>${esc(x.name)}: Business shop</b><br><span class="muted">${x.kind==="venue" ? "Bar" : "Act"} business points: badges, highlights${x.kind==="venue" ? ", deal slots" : ""} and more</span></span></button>`).join("")}`;
+}
 function openShop(){
   if(!s.acct){ goLogin(); return; }
   s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "shop"; render(false);
@@ -4502,7 +4509,11 @@ app.addEventListener("change", async e=>{
 const SHOPERR = {not_available:"That isn’t available during the beta.", no_longer_available:"That collectible is no longer sold.", needs_level_10:"The gold cover is for Level 10 and up.", needs_achievement:"Unlock that achievement first.", not_enough_points:"You don’t have enough points for that yet.", already_owned:"You already have that.", needs_slot_2:"Buy the second badge slot first.", needs_photos_1:"Unlock Review photos first.", freeze_limit:"You can hold up to 2 streak freezes at a time."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-shop]"); if(!b) return;
-  if(b.dataset.shop==="open"){ openShop(); return; }
+  if(b.dataset.shop==="open"){ if(myBiz().some(x=>x.kind!=="taxi")){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "shoppick"; render(false); } else openShop(); return; }
+  if(b.dataset.shop==="mine"){ if(s.view==="shoppick") s.view = s.stack.pop().view; openShop(); return; }
+  if(b.dataset.shop==="biz"){ const kind = b.dataset.kind, key = "dash:bizshop:" + kind; if(s.view==="shoppick") s.stack.pop();
+    s.fold[key] = true; openBiz(kind, b.dataset.v);
+    setTimeout(()=>{ const el = document.querySelector(`[data-fold="${key}"]`); if(el) el.scrollIntoView({block:"start"}); }, 60); return; }
   if(!s.acct || !s.pp) return;
   if(b.dataset.shop==="passport"){ s.view = "acct"; s.fold["acct:passport"] = true; render(false); return; }
   if(b.dataset.shop==="style" || b.dataset.shop==="cover"){
@@ -5715,15 +5726,15 @@ function manageCard(kind, id){
 }
 function regDashCard(id){
   barExtras(id); const r = s.regs[id]; if(!r) return "";
-  return `<div class="card"><h3>👑 Your Regulars</h3><p><b>${r.count}</b> this month · <b>${r.last_month}</b> last month</p><p class="muted">A Regular has verified stays on 3 or more different nights in a month. You only see how many, plus the display names of Regulars who chose to be listed${(r.names || []).length ? `: ${r.names.map(esc).join(", ")}` : ""}. A challenge is a good way to turn visitors into Regulars.</p></div>`;
+  return foldCard("dash:regs", `👑 Your Regulars (${r.count} this month)`, false, `<p><b>${r.count}</b> this month · <b>${r.last_month}</b> last month</p><p class="muted">A Regular has verified stays on 3 or more different nights in a month. You only see how many, plus the display names of Regulars who chose to be listed${(r.names || []).length ? `: ${r.names.map(esc).join(", ")}` : ""}. A challenge is a good way to turn visitors into Regulars.</p>`);
 }
 s.chf = {nights:3, reward:20, places:20, days:30, busy:false, err:""};
 function chalToolCard(id){
-  barExtras(id); const c = s.chals[id], f = s.chf; if(!c) return `<div class="card"><h3>🏁 Challenges</h3><p class="muted">Loading…</p></div>`;
+  barExtras(id); const c = s.chals[id], f = s.chf; if(!c) return foldCard("dash:chal", "🏁 Challenges", false, `<p class="muted">Loading…</p>`);
   const cost = f.reward * f.places, avail = c.available == null ? 0 : c.available, run = c.running || [];
   const opt = (k, lo, hi, step) => { let o = ""; for(let v = lo; v <= hi; v += step) o += `<option value="${v}"${+f[k]===v ? " selected" : ""}>${v}</option>`; return o; };
   const row = x => `<li><b>${x.nights} nights → +${x.reward} points</b> · ${x.done} of ${x.places} finished · ${x.active ? `ends ${shortDay(x.ends_at)} <button data-chal="end" data-id="${x.id}">End now</button>` : `ended ${shortDay(x.ended_at || x.ends_at)}`}</li>`;
-  return `<div class="card"><h3>🏁 Challenges</h3>
+  return foldCard("dash:chal", `🏁 Challenges${run.length ? ` (${run.length} running)` : ""}`, false, `
     <p class="muted">Reward visitors who keep coming back, paid for with your business points. The full cost is set aside while a challenge runs; places nobody uses are given back when it ends. Your own visits don’t count.</p>
     <p>Business points you can use: <b>${avail.toLocaleString("en-GB")}</b>${c.reserved ? ` (${c.reserved.toLocaleString("en-GB")} set aside for running challenges)` : ""}</p>
     ${run.length ? `<p><b>Running</b></p><ul>${run.map(row).join("")}</ul>` : ""}
@@ -5737,7 +5748,7 @@ function chalToolCard(id){
     <p>Visitors see: <b>“Visit on ${f.nights} different nights in the next ${f.days} days: +${f.reward} points.”</b> Cost: up to <b>${cost.toLocaleString("en-GB")}</b> business points.</p>
     ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}
     <button class="cta" data-chal="start" ${f.busy || cost > avail ? "disabled" : ""}>${f.busy ? "Starting…" : "Start challenge"}</button>${cost > avail ? `<p class="muted">You need ${(cost - avail).toLocaleString("en-GB")} more business points for this. Try fewer places or a smaller reward.</p>` : ""}` : `<p class="muted">You can run up to 3 challenges at once.</p>`}
-    ${(c.past || []).length ? `<details class="ach-st"><summary>Finished challenges</summary><ul>${c.past.map(row).join("")}</ul></details>` : ""}</div>`;
+    ${(c.past || []).length ? `<details class="ach-st"><summary>Finished challenges</summary><ul>${c.past.map(row).join("")}</ul></details>` : ""}`);
 }
 app.addEventListener("change", e=>{ const sel = e.target.closest("[data-chf]"); if(!sel) return; s.chf[sel.dataset.chf] = +sel.value; s.chf.err = ""; render(true); const n = app.querySelector(`[data-chf="${sel.dataset.chf}"]`); if(n) n.focus(); });
 app.addEventListener("click", async e=>{

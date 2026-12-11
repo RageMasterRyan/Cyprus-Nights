@@ -302,6 +302,11 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
     must(/Points shop/.test(t) && /Wearing/.test(t) && /Sunset frame/.test(t) && /Buy for 25 points/.test(t), "the points shop page didn't show frames");
     must(/Third badge slot/.test(t) && /You have 1 of 2 ready/.test(t), "badge slots or streak freezes are missing from the shop");
     must(/Gold name/.test(t) && /Majestic purple/.test(t) && /Arcane frame/.test(t) && /Limited collectibles/.test(t) && /Beta Founder/.test(t) && /Beach night theme/.test(t) && /Pin a review/.test(t) && /Midnight cover/.test(t) && /Reach Level 10 first/.test(t) && /Choose your mission/.test(t) && /Review media/.test(t) && /Review videos/.test(t) && /2500 points/.test(t), "name colours, plan themes, pinning, covers (gold locked below Level 10) or mission choice are missing: " + t.slice(0, 300));
+    const pick = await page.evaluate(()=>{ const k = Object.keys(bars).find(x=>!bars[x].test) || Object.keys(bars)[0], was = s.owner[k]; s.owner[k] = "verified";
+      const h = shopPickView(), ch = chalToolCard(k), rg = (s.regs[k] = s.regs[k] || {count:0, last_month:0, names:[]}, regDashCard(k)); if(was===undefined) delete s.owner[k]; else s.owner[k] = was;
+      return [/My points shop/.test(h) && /Business shop/.test(h) && /data-shop="biz"/.test(h), /<details[^>]*data-fold="dash:chal"/.test(ch), /<details[^>]*data-fold="dash:regs"/.test(rg)]; });
+    must(pick[0], "owners aren't offered a choice between their points shop and their business shop");
+    must(pick[1] && pick[2], "the Challenges and Your Regulars boxes on the dashboard can't be folded");
     await page.click('[data-back]'); await page.waitForTimeout(200);
     must(!!(await page.$("[data-ach-badgex]")), "the extra badge choice is missing from the passport");
     const html = await page.content(); must(/Bought the Gold frame/.test(html) && /Bar of the Month vote/.test(html), "points history doesn't explain what points were spent on");
