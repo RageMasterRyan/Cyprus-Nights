@@ -16,6 +16,15 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      # A throwaway database the backup is restored into each night, to prove it can be restored
+      restoretest:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: restoretest
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
     env:
       DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
@@ -46,7 +55,37 @@ jobs:
           $PGB/pg_dump "$DB_URL" --no-owner --no-privileges -n public | gzip -9 > "backup-$STAMP/public-schema.sql.gz"
           # Row counts, so a backup can be checked at a glance
           $PGB/psql "$DB_URL" -At -c "select relname || ': ' || n_live_tup from pg_stat_user_tables where schemaname='public' order by relname" > "backup-$STAMP/row-counts.txt"
+          # Exact row counts of the most important tables, used by the restore test below
+          $PGB/psql "$DB_URL" -At -F ' ' -c "select 'venues', count(*) from public.venues union all select 'acts', count(*) from public.acts
+            union all select 'events', count(*) from public.events union all select 'reviews', count(*) from public.reviews
+            union all select 'profiles', count(*) from public.profiles union all select 'visits', count(*) from public.visits
+            union all select 'stamps', count(*) from public.stamps union all select 'points_ledger', count(*) from public.points_ledger
+            union all select 'achievements', count(*) from public.achievements union all select 'claims', count(*) from public.claims" > "backup-$STAMP/exact-counts.txt"
+          cat "backup-$STAMP/exact-counts.txt"
           ls -la "backup-$STAMP"
+      - name: Restore test (puts the copy into a throwaway database and checks nothing is missing)
+        # A failed test never stops the backup being kept: it only marks the run with a warning
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          PGB=/usr/lib/postgresql/17/bin
+          T="postgresql://postgres:restoretest@localhost:5432/postgres"
+          # Supabase's own roles, so the copy's permissions can be put back
+          for r in anon authenticated service_role authenticator supabase_admin supabase_auth_admin supabase_storage_admin dashboard_user; do
+            $PGB/psql "$T" -qc "create role $r" 2>/dev/null || true
+          done
+          $PGB/psql "$T" -qc 'create extension if not exists pgcrypto; create extension if not exists "uuid-ossp"; create extension if not exists citext;' || true
+          $PGB/pg_restore -d "$T" --no-owner --no-privileges "backup-$STAMP/database.dump" 2> restore-errors.txt
+          echo "Messages while restoring (Supabase-only extensions such as pg_net and pg_cron are expected not to exist here): $(grep -c 'ERROR' restore-errors.txt)"
+          ok=1
+          { echo "### Restore test for $STAMP"; echo "| Table | In the live database | In the restored copy |"; echo "|---|---|---|"; } >> "$GITHUB_STEP_SUMMARY"
+          while read -r tbl want; do
+            got=$($PGB/psql "$T" -At -c "select count(*) from public.$tbl" 2>/dev/null || echo "missing")
+            echo "| $tbl | $want | $got |" >> "$GITHUB_STEP_SUMMARY"
+            [ "$got" = "$want" ] || { ok=0; echo "::warning::Restore test: $tbl has $got rows in the restored copy but $want in the live database"; }
+          done < "backup-$STAMP/exact-counts.txt"
+          rm -f restore-errors.txt
+          if [ $ok = 1 ]; then echo "✅ The backup restored completely." | tee -a "$GITHUB_STEP_SUMMARY"; else echo "⚠️ The restore test found missing rows." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; fi
       - name: Download the files in public storage (review photos and pictures)
         run: |
           set -euo pipefail

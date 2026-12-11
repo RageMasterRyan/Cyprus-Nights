@@ -35,3 +35,6 @@ Secrets kept in the Supabase Vault (push keys, timer secret) are not in the back
 
 - GitHub pauses scheduled jobs in a repository with no activity for 60 days. Any upload restarts them.
 - GitHub emails the account owner if a backup fails.
+
+## Nightly restore test
+Each night, before the copy is locked, the job restores it into a throwaway database on GitHub's computer and checks that the main tables (bars, acts, events, reviews, accounts, visits, stamps, points, achievements, claims) have exactly as many rows as the live database. The result is shown on the run's summary page. If the test ever fails, the backup is still kept, but the run shows a warning.
