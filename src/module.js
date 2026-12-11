@@ -255,7 +255,9 @@ function openDeepLink(){
   const sh = q.get("show"), ev = sh && events.find(e=>e._k===sh);
   const a = q.get("act"), tx = q.get("taxi"), src = q.get("src");
   s.vsrc = src==="qr" ? "qr" : src==="push" ? "push" : "link";
-  if(b && bars[b]){ s.stack = []; s.tab = "map"; s.view = "bar"; s.id = b; s.ptab = "schedule"; render(false); }
+  if(b && bars[b]){ s.stack = []; s.tab = "map"; s.view = "bar"; s.id = b; s.ptab = "schedule"; render(false);
+    if(q.get("ci")==="1"){ s.ciHi = b; setTimeout(()=>{ s.ciHi = null; }, 8000);
+      setTimeout(()=>{ const c = document.getElementById("cicard"); if(!c) return; c.scrollIntoView({block:"center"}); const btn = c.querySelector("button:not([disabled])"); if(btn) btn.focus({preventScroll:true}); }, 700); } }
   else if(sh){ s.stack = []; s.tab = "map"; s.view = "show"; s.id = ev ? ev._k : sh; s.sd = {as:"", text:"", desc:null, err:""}; render(false); if(ev) loadComments(ev.id); } // a show that's gone says so
   else if(a && acts.some(x=>x.id===a)){ s.stack = []; s.tab = "map"; s.view = "act"; s.id = a; s.atab = "schedule"; render(false); }
   else if(tx && taxis[tx]){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
@@ -1328,7 +1330,7 @@ function ciCard(k){
   else if(ov) body = `<button class="cta" data-ci="confirm">Confirm</button><p class="muted">Checked in at ${hm(ov.start)}. Tap “Confirm” and we’ll check your location again to confirm you stayed, which verifies your visit. You can confirm until ${hm(ov.start + VISIT_LIMIT)}.</p>`;
   else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Tap “Check in” to verify you’re here. Your location is only used for this check, and isn’t stored.</p>`;
   const rev = rv.length ? `<button data-rev="open" style="margin-top:8px">Write a review</button><p class="muted">You have ${rv.length===1 ? "a verified stay" : rv.length + " verified stays"} here you can review. ${rv.length===1 ? `You can review it until ${dayTxt(rv[0].exp)}.` : "Each can be reviewed for 7 days."}</p>` : "";
-  return `<div class="card" id="cicard"><h3>${tv ? "Checking your stay" : ov ? "Confirm you stayed" : "Are you here?"}</h3>${body}${rev}</div>`;
+  return `<div class="card${s.ciHi===k ? " ci-hi" : ""}" id="cicard"><h3>${tv ? "Checking your stay" : ov ? "Confirm you stayed" : "Are you here?"}</h3>${body}${rev}</div>`;
 }
 /* ===== Automatic stay tracking (phone app only, migration 094). After a Check in, the app confirms the stay at 30 minutes,
    then checks every 30 minutes, and whenever the phone moves away, until the person leaves or the bar closes. ===== */
@@ -6175,7 +6177,7 @@ function dashView(kind, id){
   const tools = kind==="venue" ? ownerCard(id) : kind==="act" ? actOwnerCard(id) : taxiOwnerCard(id);
   return `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
     <div class="chips" style="margin:8px 0 4px"><button class="cta" data-biz="stats">📊 Stats</button><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
-    ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) + thanksCard(id) : ""}${kind==="venue" ? (FB_TOOLS ? fbImportCard(id) : "") : ""}${kind==="taxi" || kind==="venue" ? closuresCard(kind, id) : ""}${tools}`;
+    ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) + thanksCard(id) : ""}${kind==="venue" ? posterCard(id) : ""}${kind==="venue" ? (FB_TOOLS ? fbImportCard(id) : "") : ""}${kind==="taxi" || kind==="venue" ? closuresCard(kind, id) : ""}${tools}`;
 }
 const shopBtn = () => `<button class="hbtn shopbtn" data-shop="open"><span aria-hidden="true">🛍</span> Points shop</button>`;
 const lbBtn = () => `<button class="hbtn lbbtn" data-lb="open"><span aria-hidden="true">🏅</span> Leaderboards</button>`;
@@ -7377,4 +7379,66 @@ app.addEventListener("click", async e=>{
   if(error){ const c = Object.keys(TL_ERR).find(k=>(error.message || "").includes(k)); toolNote("Not saved", c ? TL_ERR[c] : bshopErr(error)); render(true); return; }
   if(s.btl) delete s.btl[key];
   await loadBizFlair(); toolNote("Saved", what==="tagline" ? (val ? "Your tagline now shows under your name." : "Your tagline is gone.") : "Your page now shows your new look."); render(true);
+});
+
+/* ===== Check-in posters (bars): a printable A5 poster and a table card with a QR code that opens the bar's page
+   ready to check in (?bar=<id>&src=qr&ci=1). Made on the phone; nothing is uploaded. ===== */
+s.poster = {};
+const POSTER_FMT = {a5:{w:1748, h:2480, label:"A5 poster", file:"poster-a5"}, card:{w:1240, h:1748, label:"Table card (A6)", file:"table-card-a6"}};
+function posterCard(id){
+  const st = s.poster[id] || {fmt:"a5"}, f = POSTER_FMT[st.fmt];
+  const chips = Object.entries(POSTER_FMT).map(([k, v])=>`<button data-postfmt="${k}" aria-pressed="${st.fmt===k}" class="${st.fmt===k ? "on" : ""}">${v.label}</button>`).join("");
+  const out = st.err ? `<p role="alert" style="color:var(--accent)">${st.err}</p>` : st.busy ? `<p class="muted" role="status">Making your poster…</p>`
+    : st.url ? `<img src="${st.url}" alt="Preview of the ${f.label.toLowerCase()} for ${esc(bars[id].name)}, with a QR code to check in" style="width:100%;max-width:260px;align-self:center;border-radius:8px;margin:8px 0">
+      <div class="chips"><span class="links"><a class="cta" href="${st.url}" download="cyprus-nights-${f.file}.png" style="text-decoration:none">⬇️ Download</a></span>${IN_APP ? "" : `<button data-poster="print">🖨 Print</button>`}</div>` : "";
+  return `<details class="card foldbox" data-fold="poster:${esc(id)}" ${s.fold["poster:" + id] ? "open" : ""}><summary><h3 style="display:inline">🪧 Check-in posters</h3></summary>
+    <p class="muted">Put one by the door or the bar, and table cards on the tables. Scanning the QR code opens your page on Cyprus Nights, ready to check in, so customers earn points, unlock your perks and become your Regulars.</p>
+    <div class="chips" role="group" aria-label="Poster size">${chips}</div>
+    <button class="cta" data-poster="make" style="margin-top:8px">Make the ${f.label.toLowerCase()}</button>${out}
+    <p class="muted" style="margin-bottom:0">Print it on normal paper at 100% size (A5 or A6). It works in colour or black and white.</p></details>`;
+}
+async function makePoster(id){
+  const st = s.poster[id];
+  try{
+    await loadQR();
+    const f = POSTER_FMT[st.fmt], W = f.w, H = f.h, k = W / 1240, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d"), L = 100*k, R = W - 100*k, name = plain(bars[id].name);
+    const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#22143a"); bg.addColorStop(.55, "#0B0A10"); bg.addColorStop(1, "#2b1809");
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    const ctr = (txt, y) => { const w = x.measureText(txt).width; x.fillText(txt, (W - w)/2, y); };
+    let y = 150*k;
+    x.fillStyle = "#F2A541"; x.font = `800 ${64*k}px ${FONT}`; ctr("CYPRUS NIGHTS", y);
+    y += 150*k; x.fillStyle = "#F4F1EA"; x.font = `800 ${110*k}px ${FONT}`; ctr("Check in here", y);
+    x.fillStyle = "#B8B2C4"; x.font = `600 ${58*k}px ${FONT}`;
+    for(const ln of wrapText(x, name, R - L, 2)){ y += 90*k; ctr(ln, y); }
+    const url = siteUrl("bar=" + encodeURIComponent(id) + "&src=qr&ci=1"), qr = qrcode(0, "M"); qr.addData(url); qr.make();
+    const qs = Math.min(W - 2*L, H * .38), qx = (W - qs)/2, qy = y + 70*k, n = qr.getModuleCount(), pad = qs*.07, cell = (qs - pad*2)/n;
+    x.fillStyle = "#FFFFFF"; x.beginPath(); x.roundRect(qx, qy, qs, qs, 40*k); x.fill(); x.fillStyle = "#0B0A10";
+    for(let r=0;r<n;r++) for(let q=0;q<n;q++) if(qr.isDark(r, q)) x.fillRect(qx + pad + q*cell, qy + pad + r*cell, Math.ceil(cell), Math.ceil(cell));
+    y = qy + qs + 110*k;
+    x.fillStyle = "#F4F1EA"; x.font = `700 ${50*k}px ${FONT}`; ctr("Scan with your phone camera", y);
+    const steps = ["📍  Tap Check in to say you’re here", "⏱  Stay 30 minutes and confirm", "⭐  Earn points, unlock perks and become a Regular"];
+    x.font = `500 ${40*k}px ${FONT}`; x.fillStyle = "#D9D4E4";
+    for(const sp of steps){ y += 76*k; if(y > H - 160*k) break; ctr(sp, y); }
+    x.fillStyle = "#F2A541"; x.font = `700 ${44*k}px ${FONT}`; ctr("cyprusnights.com", H - 90*k);
+    const blob = await new Promise(ok=>c.toBlob(ok, "image/png"));
+    if(s.poster[id]!==st) return;
+    if(st.url) URL.revokeObjectURL(st.url);
+    st.url = URL.createObjectURL(blob);
+  }catch(err){ console.error("poster failed", err); st.err = "The poster couldn’t be made. Please check your connection and try again."; }
+  st.busy = false; render(true);
+}
+app.addEventListener("click", e=>{
+  const fb = e.target.closest("[data-postfmt]"), pb = e.target.closest("[data-poster]");
+  if(!fb && !pb) return;
+  const id = s.id; if(!bars[id]) return;
+  const st = s.poster[id] = s.poster[id] || {fmt:"a5"};
+  if(fb){ if(st.url) URL.revokeObjectURL(st.url); s.poster[id] = {fmt:fb.dataset.postfmt}; render(true); return; }
+  if(pb.dataset.poster==="make"){ st.busy = true; st.err = ""; render(true); makePoster(id); return; }
+  if(pb.dataset.poster==="print" && st.url){
+    const w = window.open("", "_blank"); if(!w) return;
+    const f = POSTER_FMT[st.fmt];
+    w.document.write(`<!DOCTYPE html><title>Cyprus Nights poster</title><style>@page{size:${st.fmt==="a5" ? "A5" : "A6"};margin:0}html,body{margin:0}img{width:100%;height:auto;display:block}</style><img src="${st.url}" alt="${esc(f.label)}" onload="setTimeout(()=>{focus();print()},200)">`);
+    w.document.close();
+  }
 });
