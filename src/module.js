@@ -5289,8 +5289,12 @@ function welcomeHtml(){
       <p>Then try the <b>starter quest</b>: five first steps worth up to <b>35 points</b>, which also unlock weekly missions and monthly collections.</p>`;
   const nav = w.step < 2 ? `<button class="cta" data-wel="next">Next</button>${w.step ? `<button data-wel="back">Back</button>` : ""}<button data-wel="skip">Skip</button>`
     : `<button class="cta" data-wel="quest">${s.acct ? "Start the starter quest" : "Sign in and start the quest"}</button><button data-wel="done">Just look around</button><button data-wel="back">Back</button>`;
-  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="wel-h"><div class="card ach-pop wel">${dots}${body}<div class="chips">${nav}</div></div></div>`;
+  // Pop in once: the page redraws several times while it loads, and the box shouldn't bounce each time
+  if(!welPopAt) welPopAt = Date.now();
+  const gone = Date.now() - welPopAt, pop = gone < 450 ? ` wel-pop" style="animation-delay:-${gone}ms` : "";
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="wel-h"><div class="card ach-pop wel${pop}">${dots}${body}<div class="chips">${nav}</div></div></div>`;
 }
+let welPopAt = 0;
 function welcomeFocus(){ const h = document.getElementById("wel-h"); if(h) h.focus(); }
 if(s.welcome) setTimeout(welcomeFocus, 600);
 async function welcomeAfterLogin(){
