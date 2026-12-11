@@ -237,6 +237,7 @@ async function loadData(){
     loadBizFlair();
     loadHighlights();
     loadClosures();
+    loadFounders(); loadAppFlags();
     DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
     s.mv = null; // frame the map again now the bars are known (all districts by default)
   }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
@@ -1870,7 +1871,7 @@ function render(keep){
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + fbHtml() + welcomeHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + fbHtml() + welcomeHtml() + unHtml() + demoHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -3454,7 +3455,7 @@ function levelCalc(pts, names, base){
   return {level:L, title:lvName(L, names), from:lvStart(L, base), next:[lvStart(L + 1, base), lvName(L + 1, names)]};
 }
 // How points are earned (the database gives them; see migration 037)
-const PT_USES = [["Change your display name", "5 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A plan theme", "30 points"], ["Pin a review to your trophy page", "50 points"], ["A name colour (Gold, Sunset, Neon or Legend’s glow)", "60 to 150 points"], ["A passport cover", "80 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds), after the beta", "2,500 points"]];
+const PT_USES = [["Change your display name", "5 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Majestic purple frame", "60 points"], ["Animated frames (Fire, Ice, Leaves, Lightning, Sparkling gold, Aurora, Diamond, Arcane)", "400 to 3,000 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A plan theme", "30 points"], ["Pin a review to your trophy page", "50 points"], ["A name colour (Gold, Sunset, Neon or Majestic purple)", "60 to 150 points"], ["Animated name colours, up to the Arcane name", "300 to 2,500 points"], ["Beta Founder, a limited collectible sold only during the beta", "1,000 points"], ["A passport cover", "80 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds), after the beta", "2,500 points"]];
 const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay", "5"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
@@ -3470,6 +3471,8 @@ function ptLabel(h){
   if(/^theme:/.test(h.f || "")) return "Bought a plan theme: " + ((PLAN_THEMES[h.f.slice(6)] || ["theme"])[0]);
   if(/^cover:/.test(h.f || "")) return "Bought a passport cover: " + ((COVERS[h.f.slice(6)] || ["cover"])[0]);
   if(h.f==="pin") return "Bought review pinning";
+  if(/^founder/.test(h.f || "")) return "Bought the Beta Founder collectible";
+  if(/^frame:/.test(h.f || "")) return "Bought the " + (FRAMES[h.f.split(":")[1]] || "frame");
   if(/^video/.test(h.f || "")) return "Unlocked review videos";
   if(/^photos:/.test(h.f || "")) return h.f==="photos:4" ? "Unlocked more review photos" : "Unlocked review photos";
   if(/^ban:/.test(h.f || "")) return "Bought a banner: " + ((MEMBER_BANNERS[h.f.slice(4)] || [0, "achievement"])[1]);
@@ -3506,7 +3509,15 @@ async function loadReviewBadges(){
   (data || []).forEach(x=>{ REV_BADGE[x.review_id] = {code:ACH[x.badge] ? x.badge : null, extra:(x.badges || []).filter(c=>ACH[c]), frame:FRAMES[x.frame] ? x.frame : null, earned:x.earned, reps:x.reps || {}, regular:!!x.regular, name:x.name || "", banner:MEMBER_BANNERS[x.banner] ? x.banner : null}; });
 }
 // Frames bought with points, shown around a display name. Decorative only: the name itself carries the meaning.
-const FRAMES = {gold:"Gold frame", sunset:"Sunset frame", neon:"Neon frame", legend:"Legend frame"};
+const FRAMES = {gold:"Gold frame", sunset:"Sunset frame", neon:"Neon frame", legend:"Majestic purple frame",
+  fire:"Fire frame", ice:"Ice frame", leaves:"Leaves frame", lightning:"Lightning frame", sparkle:"Sparkling gold frame", aurora:"Aurora frame", diamond:"Diamond frame", arcane:"Arcane frame"};
+// Shop descriptions; animated ones are listed under their own heading (090)
+const FRAME_INFO = {legend:"A slow purple glow, for true regulars", fire:"Flickering flames", ice:"Frosted and glowing", leaves:"Green, with a leaf blowing in the breeze", lightning:"Flashes like a storm", sparkle:"Gold that twinkles", aurora:"The colours of the northern lights, always moving", diamond:"Icy white, with a glint of light", arcane:"The top tier: magical, with arcane missiles flying around your name"};
+const ANIMATED = ["fire","ice","leaves","lightning","sparkle","aurora","diamond","arcane"];
+// Beta Founders (090): members who bought the limited Beta Founder collectible
+const FOUNDERS = new Set();
+async function loadFounders(){ if(!sb) return; const {data} = await sb.rpc("beta_founders"); FOUNDERS.clear(); (data || []).forEach(n=>FOUNDERS.add(typeof n==="string" ? n : n.beta_founders)); }
+const founderTag = n => n && FOUNDERS.has(n) ? ` <span class="tag beta-founder" title="Bought the limited Beta Founder collectible during the beta">🌱 Beta Founder</span>` : "";
 // Achievement banners for visitors (migration 060): bought with points once the achievement is unlocked
 const MEMBER_BANNERS = {triple:["🎯","Triple Threat","triple",50], marathon:["🏃","Marathon Night","marathon",80],
   party:["🪩","Party Month","m_visits20",80], explorer:["🗺️","Trailfinder","m_new8",50], xmas:["🎄","Christmas Crawl","xmas",50], countdown:["🎆","Countdown","countdown",80],
@@ -3515,13 +3526,15 @@ const MEMBER_BANNERS = {triple:["🎯","Triple Threat","triple",50], marathon:["
 const memberBanner = (k, reps, mini) => { const b = MEMBER_BANNERS[k]; if(!b) return ""; const r = reps && reps[b[2]];
   return `<div class="bban${mini ? " mini" : ""} mb-${k}"><span aria-hidden="true">${b[0]}</span> ${b[1]}${r ? `<span class="bban-rep">${mini ? "×" + r[0] : timesTxt(b[2], r[0]) + " · " + repWhen(b[2], r[1])}</span>` : ""}</div>`; };
 // Name colours bought with points (087). Decorative only: the name itself carries the meaning.
-const NAME_STYLES = {gold:["Gold name",60,"Warm gold lettering"], sunset:["Sunset name",80,"An orange-to-pink fade"], neon:["Neon name",100,"A bright neon glow"], glow:["Legend’s glow",150,"A slow purple glow, like the Legend frame"]};
+const NAME_STYLES = {gold:["Gold name",60,"Warm gold lettering"], sunset:["Sunset name",80,"An orange-to-pink fade"], neon:["Neon name",100,"A bright neon glow"], glow:["Majestic purple",150,"A slow purple glow, like the Majestic purple frame"],
+  fire:["Fire name",300,"Letters that flicker like flames"], ice:["Ice name",300,"Frosty, glowing letters"], leaves:["Leaves name",300,"Shades of green drifting through"], lightning:["Lightning name",400,"Flashes like a storm"],
+  sparkle:["Sparkling gold",600,"Gold with a shine that sweeps across"], aurora:["Aurora name",800,"Northern-lights colours, always moving"], diamond:["Diamond name",1200,"Bright white with a diamond glint"], arcane:["Arcane name",2500,"The top tier: magical, with arcane missiles flying around"]};
 const nameSt = (html, st) => st && NAME_STYLES[st] ? `<span class="ns ns-${st}">${html}</span>` : html;
 const nameFr = (html, fr, st) => { const h = nameSt(html, st); return fr && FRAMES[fr] ? `<span class="fr fr-${fr}" title="${FRAMES[fr]}">${h}</span>` : h; };
 const repTitle = (c, reps) => { const r = reps && reps[c]; return r ? ` (${timesTxt(c, r[0]).toLowerCase()}, ${repWhen(c, r[1])})` : ""; };
 const extraBadges = (list, reps) => (list || []).filter(c=>ACH[c]).map(c=>` <span class="tag rbadge" title="${ACH[c].name}: ${ACH[c].desc}${repTitle(c, reps)}"><span aria-hidden="true">${ACH[c].icon}</span><span class="sr-only">${ACH[c].name}${repTitle(c, reps)}</span>${repTxt(c, reps, true)}</span>`).join("");
 const revName = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="Anonymous visitor") return esc(r.user);
-  const nm = nameFr(esc(r.user), b.frame, REV_STYLE[r.id]), reg = b.regular ? ` <span class="tag" title="Visited on 3 or more nights that month">👑 Regular</span>` : "";
+  const nm = nameFr(esc(r.user), b.frame, REV_STYLE[r.id]) + founderTag(b.name), reg = b.regular ? ` <span class="tag" title="Visited on 3 or more nights that month">👑 Regular</span>` : "";
   return (b.name ? `<button class="lnk" data-member="${esc(b.name)}" aria-label="See ${esc(b.name)}’s trophies">${nm}</button>` : nm) + reg + (b.banner ? " " + memberBanner(b.banner, b.reps, true) : ""); };
 const revBadge = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="Anonymous visitor" || (!b.code && !(b.extra || []).length)) return ""; const a = b.code && ACH[b.code], l = levelOf(b.earned);
   return (a ? ` <span class="tag rbadge" title="${a.name}: ${a.desc}${repTitle(b.code, b.reps)}">${a.icon} ${a.name}${repTxt(b.code, b.reps, true)} · Level ${l.level}</span>` : ` <span class="tag rbadge">Level ${l.level}</span>`) + extraBadges(b.extra, b.reps); };
@@ -3798,15 +3811,17 @@ function extraPickers(un, cur){
     <select id="ach-badge-x${i}" data-ach-badgex="${i}"><option value="">No badge</option>${un.map(c=>`<option value="${c}"${c===have[i]?" selected":""}>${ACH[c].icon} ${ACH[c].name}${repTxt(c, s.pp.repeats, true)}</option>`).join("")}</select>`).join("");
 }
 // The points shop: everything here is cosmetic or a convenience, and is paid for only with points earned in the app
-const SHOP_ITEMS = [["frame:gold","Gold frame",25],["frame:sunset","Sunset frame",25],["frame:neon","Neon frame",25],["frame:legend","Legend frame",60],["slot:2","Second badge slot",30],["slot:3","Third badge slot",50],["freeze","Streak freeze",15]];
+const SHOP_ITEMS = [["frame:gold","Gold frame",25],["frame:sunset","Sunset frame",25],["frame:neon","Neon frame",25],["frame:legend","Majestic purple frame",60],["frame:fire","Fire frame",400],["frame:ice","Ice frame",400],["frame:leaves","Leaves frame",400],["frame:lightning","Lightning frame",500],["frame:sparkle","Sparkling gold frame",750],["frame:aurora","Aurora frame",1000],["frame:diamond","Diamond frame",1500],["frame:arcane","Arcane frame",3000],["slot:2","Second badge slot",30],["slot:3","Third badge slot",50],["freeze","Streak freeze",15]];
 function shopView(){
   const back = `<button class="back" data-back>← Back</button>`;
   if(!s.acct) return back + `<div class="card"><p>Please sign in to use the points shop.</p></div>`;
   if(!s.pp) return back + `<h1 style="font-size:26px">🛍 Points shop</h1><p class="muted">Loading your points…</p>`;
   const pts = +s.pp.points || 0, me = esc(s.acct.username || "You"), wear = s.pp.frame, fz = +s.pp.freezes || 0;
   const buyBtn = (it, name, price, extra) => pts >= price ? `<button data-shop="buy" data-v="${it}" data-p="${price}" data-n="${esc(name)}">Buy for ${price} points</button>` : `<button disabled aria-disabled="true">${price} points</button><span class="ach-m">${price - pts} more needed</span>`;
-  const frames = SHOP_ITEMS.filter(x=>x[0].startsWith("frame:")).map(([it, name, price])=>{ const f = it.slice(6), own = ownsItem(it);
-    return `<li class="shop-row"><span class="shop-pv">${nameFr(me, f)}</span><span class="shop-tx"><b>${name}</b>${f==="legend" ? `<span class="ach-m">A slow glow, for true regulars</span>` : ""}</span><span class="shop-act">${own ? (wear===f ? `<span class="tag">✓ Wearing</span><button data-shop="wear" data-v="">Take off</button>` : `<button data-shop="wear" data-v="${f}">Wear it</button>`) : buyBtn(it, name, price)}</span></li>`; }).join("");
+  const frRow = ([it, name, price])=>{ const f = it.slice(6), own = ownsItem(it);
+    return `<li class="shop-row"><span class="shop-pv">${nameFr(me, f)}</span><span class="shop-tx"><b>${name}</b>${FRAME_INFO[f] ? `<span class="ach-m">${FRAME_INFO[f]}</span>` : ""}</span><span class="shop-act">${own ? (wear===f ? `<span class="tag">✓ Wearing</span><button data-shop="wear" data-v="">Take off</button>` : `<button data-shop="wear" data-v="${f}">Wear it</button>`) : buyBtn(it, name, price)}</span></li>`; };
+  const frAll = SHOP_ITEMS.filter(x=>x[0].startsWith("frame:"));
+  const frames = frAll.filter(x=>!ANIMATED.includes(x[0].slice(6))).map(frRow).join(""), framesA = frAll.filter(x=>ANIMATED.includes(x[0].slice(6))).map(frRow).join("");
   const slots = [["slot:2","Second badge slot",30],["slot:3","Third badge slot",50]].map(([it, name, price])=>`<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎖️</span><span class="shop-tx"><b>${name}</b><span class="ach-m">Show ${it==="slot:2" ? "two" : "three"} badges next to your name</span></span><span class="shop-act">${ownsItem(it) ? `<span class="tag">✓ Yours</span>` : it==="slot:3" && !ownsItem("slot:2") ? `<span class="ach-m">Buy the second slot first</span>` : buyBtn(it, name, price)}</span></li>`).join("");
   const freeze = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">🧊</span><span class="shop-tx"><b>Streak freeze</b><span class="ach-m">Miss a weekend and your streak carries on. Used automatically on Monday morning. You have ${fz} of 2 ready.</span></span><span class="shop-act">${fz >= 2 ? `<span class="tag">2 ready (the most you can hold)</span>` : buyBtn("freeze", "Streak freeze", 15)}</span></li>`;
   const photos = [["photos:1","Review photos",250,"Add a photo to each review you write"],["photos:4","More review photos",1000,"Add up to 4 photos to each review"]].map(([it, name, price, d])=>`<li class="shop-row"><span class="shop-pv" aria-hidden="true">${it==="photos:1" ? "📷" : "🖼️"}</span><span class="shop-tx"><b>${name}</b><span class="ach-m">${d}. Yours for good.</span></span><span class="shop-act">${ownsItem(it) ? `<span class="tag">✓ Unlocked</span>` : it==="photos:4" && !ownsItem("photos:1") ? `<button disabled aria-disabled="true">🔒 ${price} points</button><span class="ach-m">Unlock Review photos first</span>` : buyBtn(it, name, price)}</span></li>`).join("");
@@ -3817,8 +3832,9 @@ function shopView(){
       ? (wearB===k ? `<span class="tag">✓ Showing</span><button data-shop="banner" data-v="">Take it down</button>` : `<button data-shop="banner" data-v="${k}">Show it</button>`)
       : un[code] ? buyBtn(it, name + " banner", price) : `<button disabled aria-disabled="true">🔒 ${price} points</button><span class="ach-m">Unlock ${a && a.hidden ? "a hidden achievement" : (a ? a.name : name)} first</span>`}</span></li>`; }).join("");
   const lvl = achScore().level, wearS = s.pp.style, wearC = s.pp.cover;
-  const names = Object.entries(NAME_STYLES).map(([k, [name, price, d]])=>{ const it = "name:" + k, own = ownsItem(it);
-    return `<li class="shop-row"><span class="shop-pv">${nameSt(me, k)}</span><span class="shop-tx"><b>${name}</b><span class="ach-m">${d}. Shows on your account button, the leaderboard, your trophy page and reviews you post with your name.</span></span><span class="shop-act">${own ? (wearS===k ? `<span class="tag">✓ Using</span><button data-shop="style" data-v="">Turn it off</button>` : `<button data-shop="style" data-v="${k}">Use it</button>`) : buyBtn(it, name, price)}</span></li>`; }).join("");
+  const nmRow = ([k, [name, price, d]])=>{ const it = "name:" + k, own = ownsItem(it);
+    return `<li class="shop-row"><span class="shop-pv">${nameSt(me, k)}</span><span class="shop-tx"><b>${name}</b><span class="ach-m">${d}. Shows on your account button, the leaderboard, your trophy page and reviews you post with your name.</span></span><span class="shop-act">${own ? (wearS===k ? `<span class="tag">✓ Using</span><button data-shop="style" data-v="">Turn it off</button>` : `<button data-shop="style" data-v="${k}">Use it</button>`) : buyBtn(it, name, price)}</span></li>`; };
+  const names = Object.entries(NAME_STYLES).filter(([k])=>!ANIMATED.includes(k)).map(nmRow).join(""), namesA = Object.entries(NAME_STYLES).filter(([k])=>ANIMATED.includes(k)).map(nmRow).join("");
   const covers = Object.entries(COVERS).map(([k, [name, price, d, need]])=>{ const it = "cover:" + k, own = ownsItem(it);
     return `<li class="shop-row"><span class="shop-pv"><span class="cov-sw cov-${k}" aria-hidden="true"></span></span><span class="shop-tx"><b>${name} cover</b><span class="ach-m">${d}${need ? ` · for Level ${need} and up` : ""}</span></span><span class="shop-act">${own ? (wearC===k ? `<span class="tag">✓ On your passport</span><button data-shop="cover" data-v="">Take it off</button>` : `<button data-shop="cover" data-v="${k}">Use it</button>`) : need && lvl < need ? `<button disabled aria-disabled="true">🔒 ${price} points</button><span class="ach-m">Reach Level ${need} first (you’re Level ${lvl})</span>` : buyBtn(it, name + " cover", price)}</span></li>`; }).join("");
   const themes = Object.entries(PLAN_THEMES).map(([k, [name, icon, d]])=>{ const it = "theme:" + k, own = ownsItem(it);
@@ -3828,9 +3844,13 @@ function shopView(){
     ${ownsItem("pin") ? (!nr ? `<span class="ach-m">Loading your reviews…</span>` : !nr.length ? `<span class="ach-m">You haven’t posted a review with your name yet.</span>` : `<label for="pin-sel"><b>Pinned review</b></label><select id="pin-sel" data-pinrev><option value="">Nothing pinned</option>${nr.map(r=>`<option value="${r.id}"${r.id===pinSel ? " selected" : ""}>${esc(revTargetName(r))} · ${"★".repeat(r.rating || 0)}${r.body ? " · " + esc(r.body.slice(0, 50)) : ""}</option>`).join("")}</select>`) : ""}</span>
     <span class="shop-act">${ownsItem("pin") ? `<span class="tag">✓ Yours</span>` : buyBtn("pin", "review pinning", 50)}</span></li>`;
   const pick = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎯</span><span class="shop-tx"><b>Choose your mission</b><span class="ach-m">Instead of a random swap, see 3 bars that fit you and pick one. Use it on your weekly mission card in your passport: 15 points each time.</span></span><span class="shop-act"><button data-shop="passport">Open my passport</button></span></li>`;
+  const limited = LIMITED.map(([it, icon, name, price, d, flag])=>{ const open = !!(APP_FLAGS[flag]);
+    return `<li class="shop-row"><span class="shop-pv" aria-hidden="true">${icon}</span><span class="shop-tx"><b>${name}</b><span class="ach-m">${d}</span><span class="ach-m"><b>${open ? "Limited: only until the beta ends, then never sold again." : "No longer available."}</b></span></span><span class="shop-act">${ownsItem(it) ? `<span class="tag">✓ Yours for good</span>` : open ? buyBtn(it, name, price) : `<button disabled aria-disabled="true">Sold out</button>`}</span></li>`; }).join("");
   return back + `<h1 style="font-size:26px">🛍 Points shop</h1>
     <div class="card"><p style="margin:0"><b style="font-size:22px">${pts}</b> points to spend <span class="muted">· Level ${lvl}</span></p><p class="muted" style="margin:6px 0 0">Spend points on extras. Spending never lowers your level or your leaderboard place, and nothing here changes rankings or votes. Points have no cash value. Earn more with verified stays, reviews and missions.</p></div>
-    <div class="card"><h3>Your name</h3><h4 class="ach-g">Name colours</h4><ul class="shop">${names}</ul><h4 class="ach-g">Frames around your name</h4><ul class="shop">${frames}</ul></div>
+    <div class="card"><h3>Your name</h3><h4 class="ach-g">Name colours</h4><ul class="shop">${names}</ul><h4 class="ach-g">Frames around your name</h4><ul class="shop">${frames}</ul>
+      <h4 class="ach-g">✨ Animated name colours</h4><ul class="shop">${namesA}</ul><h4 class="ach-g">✨ Animated frames</h4><p class="muted">The Arcane name and frame are the top tier.</p><ul class="shop">${framesA}</ul></div>
+    <div class="card"><h3>🌱 Limited collectibles</h3><p class="muted">One-time buys, only sold for a limited time. Once they’re gone, they’re gone.</p><ul class="shop">${limited}</ul></div>
     <div class="card"><h3>Show off</h3><h4 class="ach-g">Achievement banners</h4><p class="muted">Show off an achievement with a banner on your trophy page, on the leaderboard and on reviews you post with your name. One at a time; it shows how often you’ve earned it.</p><ul class="shop">${banners}</ul>
       <h4 class="ach-g">Badge slots</h4><ul class="shop">${slots}</ul><h4 class="ach-g">Your trophy page</h4><ul class="shop">${pin}</ul></div>
     <div class="card"><h3>Passport covers</h3><p class="muted">A design for the top of your Night Out Passport and your trophy page.</p><ul class="shop">${covers}</ul></div>
@@ -3838,6 +3858,10 @@ function shopView(){
       <h4 class="ach-g">Missions and streaks</h4><ul class="shop">${pick}${freeze}</ul></div>
     <div class="card"><h3>Review media</h3><p class="muted">One-time unlocks: photos and videos on reviews are for members who’ve played along.</p><ul class="shop">${photos}${video}</ul></div>`;
 }
+// Limited collectibles (090): [item, icon, name, price, description, app flag that keeps it on sale]
+const LIMITED = [["founder","🌱","Beta Founder",1000,"Show you were here from the start: a Beta Founder tag next to your name on reviews, the leaderboard and your trophy page.","beta"]];
+const APP_FLAGS = {};
+async function loadAppFlags(){ if(!sb) return; const {data} = await sb.from("app_flags").select("key,on_"); (data || []).forEach(x=>APP_FLAGS[x.key] = x.on_); }
 const PLAN_THEMES = {beach:["Beach night","🏖️","Sand and sea colours"], xmas:["Christmas","🎄","Red, green and a sprinkle of snow"], birthday:["Birthday","🎂","Balloons and party colours"], neon:["Neon","🪩","Bright club colours"]};
 const COVERS = {aegean:["Aegean",80,"Deep sea blues"], sunset:["Sunset",80,"Orange and pink, like a Paphos sunset"], midnight:["Midnight",80,"Dark sky and stars"], gold:["Gold",80,"Shining gold",10]};
 const actNm = id => { const a = acts.find(x=>x.id===id); return a ? a.name : "an act"; };
@@ -3862,7 +3886,7 @@ app.addEventListener("change", async e=>{
   if(error){ toolNote("Not saved", "The theme couldn’t be changed. Please try again."); sel.value = x.theme || ""; return; }
   x.theme = sel.value || null; if(s.plan && s.plan.id===x.id) s.plan.theme = x.theme; render(true);
 });
-const SHOPERR = {not_available:"That isn’t available during the beta.", needs_level_10:"The gold cover is for Level 10 and up.", needs_achievement:"Unlock that achievement first.", not_enough_points:"You don’t have enough points for that yet.", already_owned:"You already have that.", needs_slot_2:"Buy the second badge slot first.", needs_photos_1:"Unlock Review photos first.", freeze_limit:"You can hold up to 2 streak freezes at a time."};
+const SHOPERR = {not_available:"That isn’t available during the beta.", no_longer_available:"That collectible is no longer sold.", needs_level_10:"The gold cover is for Level 10 and up.", needs_achievement:"Unlock that achievement first.", not_enough_points:"You don’t have enough points for that yet.", already_owned:"You already have that.", needs_slot_2:"Buy the second badge slot first.", needs_photos_1:"Unlock Review photos first.", freeze_limit:"You can hold up to 2 streak freezes at a time."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-shop]"); if(!b) return;
   if(b.dataset.shop==="open"){ openShop(); return; }
@@ -3878,8 +3902,8 @@ app.addEventListener("click", async e=>{
     b.disabled = true;
     const {error} = await sb.rpc("buy_item", {p_item:b.dataset.v});
     if(error){ const k = Object.keys(SHOPERR).find(x=>(error.message || "").includes(x)); toolNote("Not bought", k ? SHOPERR[k] : "That couldn’t be bought. Please try again."); render(true); return; }
-    await loadPassport(false); await loadReviewBadges(); if(b.dataset.v==="pin") loadNamedRevs();
-    toolNote("Bought!", b.dataset.v.startsWith("frame:") ? "Your new frame is on. You can change it any time in the points shop." : b.dataset.v.startsWith("ban:") ? "Your banner is up on your trophy page, the leaderboard and your named reviews." : b.dataset.v==="freeze" ? "Your streak freeze is ready. If you miss a weekend, it’s used automatically." : b.dataset.v.startsWith("name:") ? "Your new name colour is on. You can switch it off any time here." : b.dataset.v.startsWith("cover:") ? "Your new cover is on your passport and trophy page." : b.dataset.v.startsWith("theme:") ? "Open any of your plans and choose the theme under “Theme”." : b.dataset.v==="pin" ? "Choose the review to pin just below." : b.dataset.v==="video" ? "You can now add a video of up to 20 seconds to each review you write." : b.dataset.v.startsWith("photos:") ? (b.dataset.v==="photos:4" ? "You can now add up to 4 photos to each review you write." : "You can now add a photo to each review you write.") : "Pick your extra badge under “Badge on your reviews”.");
+    await loadPassport(false); await loadReviewBadges(); if(b.dataset.v==="pin") loadNamedRevs(); if(b.dataset.v==="founder") await loadFounders();
+    toolNote("Bought!", b.dataset.v==="founder" ? "Welcome, Beta Founder! Your tag now shows next to your name." : b.dataset.v.startsWith("frame:") ? "Your new frame is on. You can change it any time in the points shop." : b.dataset.v.startsWith("ban:") ? "Your banner is up on your trophy page, the leaderboard and your named reviews." : b.dataset.v==="freeze" ? "Your streak freeze is ready. If you miss a weekend, it’s used automatically." : b.dataset.v.startsWith("name:") ? "Your new name colour is on. You can switch it off any time here." : b.dataset.v.startsWith("cover:") ? "Your new cover is on your passport and trophy page." : b.dataset.v.startsWith("theme:") ? "Open any of your plans and choose the theme under “Theme”." : b.dataset.v==="pin" ? "Choose the review to pin just below." : b.dataset.v==="video" ? "You can now add a video of up to 20 seconds to each review you write." : b.dataset.v.startsWith("photos:") ? (b.dataset.v==="photos:4" ? "You can now add up to 4 photos to each review you write." : "You can now add a photo to each review you write.") : "Pick your extra badge under “Badge on your reviews”.");
     render(true); return;
   }
   if(b.dataset.shop==="banner"){
@@ -4114,7 +4138,7 @@ function memberView(){
   const since = d.since ? new Date(d.since).toLocaleDateString("en-GB", {month:"long", year:"numeric"}) : "";
   const pr = d.pinned, prName = pr ? (pr.kind==="act" ? actNm(pr.target) : (bars[pr.venue || pr.target] ? bars[pr.venue || pr.target].name : "a bar")) : "";
   const pinned = pr ? `<div class="card pinrev"><h3>📌 Pinned review</h3><p><b>${esc(prName)}</b> · <span aria-label="${pr.rating} out of 5 stars">${"★".repeat(pr.rating || 0)}${"☆".repeat(5 - (pr.rating || 0))}</span>${pr.date ? ` <span class="muted">· ${new Date(pr.date + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"})}</span>` : ""}</p>${pr.body ? `<p>“${esc(pr.body)}”</p>` : ""}</div>` : "";
-  return back + `<div class="card${COVERS[d.cover] ? " cov cov-" + d.cover : ""}">${d.banner ? memberBanner(d.banner, d.reps) : ""}<h1 style="font-size:26px">${nameFr(esc(d.name), d.frame, d.style)}</h1>
+  return back + `<div class="card${COVERS[d.cover] ? " cov cov-" + d.cover : ""}">${d.banner ? memberBanner(d.banner, d.reps) : ""}<h1 style="font-size:26px">${nameFr(esc(d.name), d.frame, d.style)}${founderTag(d.name)}</h1>
     <p><b>Level ${l.level}: ${l.title}</b> · ${(+d.earned || 0).toLocaleString("en-GB")} points earned${since ? ` · member since ${since}` : ""}</p>
     ${a || (d.badges || []).length ? `<p>${a ? `${a.icon} ${a.name}${repTxt(d.badge, d.reps, true)}` : ""}${extraBadges(d.badges, d.reps)}</p>` : ""}
     <p class="muted">${d.bars} bar${d.bars===1?"":"s"} visited${d.regular_at ? ` · a 👑 Regular at ${d.regular_at} bar${d.regular_at===1?"":"s"} this month` : ""} · ${un.length} achievement${un.length===1?"":"s"}</p>
@@ -4145,9 +4169,22 @@ function memberLbRows(){
   const hidden = s.acct && s.acct.onLb === false;
   const rows = !d ? `<p class="muted">Loading…</p>` : d.err ? `<p class="muted">The leaderboard couldn’t be loaded. Please try again.</p>` : d.friends && d.rows.length <= 1 ? `<p class="muted">You’re not following anyone yet. Tap a name here or on a review to open their trophy page, then tap <b>Follow</b>. You’ll see them here, ranked by points this month, and hear when they unlock achievements.</p>` : !d.rows.length ? `<p class="muted">No one has earned points ${lb.period==="month" ? "this month" : ""} yet. Check in at a bar to be first!</p>` :
     `<ol class="lb">${d.rows.map(r=>{ const a = r.badge && ACH[r.badge], l = levelOf(r.earned);
-      return `<li class="${r.me ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${r.me ? " <span class=\"tag\">you</span>" : ""}${r.banner && MEMBER_BANNERS[r.banner] ? " " + memberBanner(r.banner, r.reps, true) : ""}${extraBadges(r.badges, r.reps)}<span class="ach-m">${a ? a.icon + " " + a.name + repTxt(r.badge, r.reps, true) + " · " : ""}Level ${l.level}: ${l.title}</span></span><span class="lb-pt">${lbPts(lb.period, +r.points, l)}</span></li>`; }).join("")}</ol>`;
+      return `<li class="${r.me ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${founderTag(r.name)}${r.me ? " <span class=\"tag\">you</span>" : ""}${r.banner && MEMBER_BANNERS[r.banner] ? " " + memberBanner(r.banner, r.reps, true) : ""}${extraBadges(r.badges, r.reps)}<span class="ach-m">${a ? a.icon + " " + a.name + repTxt(r.badge, r.reps, true) + " · " : ""}Level ${l.level}: ${l.title}</span></span><span class="lb-pt">${lbPts(lb.period, +r.points, l)}</span></li>`; }).join("")}</ol>`;
   const me = d && d.me && !d.rows.some(r=>r.me) ? `<p class="lb-mine">You’re <b>#${d.me.rank}</b>${lb.period==="all" ? ` with <b>${(+d.me.points).toLocaleString("en-GB")}</b> points earned (Level ${levelOf(d.me.points).level})` : ` with <b>${d.me.points}</b> points this month`}.</p>` : "";
   return {rows, me, hidden};
+}
+// Hall of Fame (090): earned, never bought. #1 on the island-wide points leaderboard in 3 separate months.
+function hofView(){
+  const h = s.hof, mo = d => new Date(String(d).slice(0, 10) + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
+  const ago = d => { if(!d) return "No check-ins yet"; const days = Math.floor((Date.now() - new Date(d)) / 864e5);
+    return "Last checked in " + (days <= 0 ? "today" : days===1 ? "yesterday" : days < 30 ? days + " days ago" : "on " + new Date(d).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"})); };
+  const list = !h ? `<p class="muted">Loading…</p>` : h.err ? `<p class="muted">The Hall of Fame couldn’t be loaded. Please try again.</p>` : !h.length
+    ? `<p class="muted">Nobody is in the Hall of Fame yet. It takes finishing <b>#1 on the island-wide points leaderboard in 3 separate months</b>, so the first names will take a while. Could it be you?</p>`
+    : `<ol class="lb">${h.map(r=>`<li><span class="lb-rk" aria-hidden="true">🏛</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${founderTag(r.name)}<span class="ach-m">#1 in ${r.wins} months · last on ${mo(r.last_win)} · ${ago(r.last_checkin)}</span></span></li>`).join("")}</ol>`;
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏛 Hall of Fame</h1>
+    <div class="card"><p style="margin-top:0">The Hall of Fame can’t be bought with points. The only way in is to finish <b>#1 on the island-wide points leaderboard in 3 separate months</b>. Once you’re in, you stay in.</p>
+    <p class="muted" style="margin-bottom:0">Sorted by who went out most recently. It shows when each member last checked in, never where.</p></div>
+    <div class="card">${list}</div>`;
 }
 function leadersView(){
   const lb = s.lb, d = lb.data, kind = lb.kind;
@@ -4168,12 +4205,15 @@ function leadersView(){
     <p class="muted">${kind==="venue" ? "Test profiles aren’t ranked. At the end of each month, the top bars in each district earn leaderboard achievements: District Champion and District Podium for points, plus the busiest and most followed bar in each district." : "Test profiles aren’t ranked. At the end of each month the top acts on the island earn leaderboard achievements: Act of the Month, Podium Act and Top Ten Act for points, plus Biggest Crowds for people going."}</p>`;
   }
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏅 Leaderboards</h1>
+    <p><button data-lb="hof">🏛 Hall of Fame</button></p>
     <div class="chips" role="group" aria-label="Leaderboard">${tab("member","People")}${tab("venue","Bars")}${tab("act","Acts")}</div>${body}`;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-lb]"); if(!b) return;
   const v = b.dataset.lb;
   if(v==="open"){ openLeaders(); return; }
+  if(v==="hof"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "hof"; s.hof = null; render(false);
+    const {data, error} = await sb.rpc("hall_of_fame"); s.hof = error ? {err:true} : (data || []); if(s.view==="hof") render(true); return; }
   if(v==="month" || v==="all"){ s.lb.period = v; s.lb.data = null; render(true); loadLeaders(); return; }
   if(v==="friendsTab" || v==="everyone"){ s.lb.who = v==="friendsTab" ? "friends" : "all"; s.lb.data = null; render(true); loadLeaders(); return; }
   if(v==="friends"){ s.lb.kind = "member"; s.lb.who = "friends"; openLeaders(); return; }
