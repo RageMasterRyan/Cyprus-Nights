@@ -608,7 +608,7 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
     must(ticked, "the Regular pass clock didn't tick (first reading: " + c1 + ")");
     await page.click('[data-rpass="close"]'); await page.waitForTimeout(200);
     must(!(await page.$(".passwrap")), "the Regular pass didn't close");
-    const lockedHtml = await page.evaluate(()=>{ const k = Object.keys(s.perks)[0]; const p = s.perks[k], was = p.regular; p.regular = false; const h = perksCard(k) + dealsCard(k); p.regular = was; return h; });
+    const lockedHtml = await page.evaluate(()=>{ const k = Object.keys(s.perks).find(x=>(s.perks[x].ongoing || []).length) || Object.keys(s.perks)[0]; const p = s.perks[k], was = p.regular; p.regular = false; const h = perksCard(k) + dealsCard(k); p.regular = was; return h; });
     must(/Free shot for Regulars/.test(lockedHtml) && /10% off drinks/.test(lockedHtml) && /Become a Regular/.test(lockedHtml) && /For Regulars only/.test(lockedHtml) && /Only .* Regulars can get a code/.test(lockedHtml) && !/data-perk=/.test(lockedHtml) && !/data-rpass/.test(lockedHtml), "people who aren't Regulars can't see the Regulars' perks clearly");
     await page.click("[data-perk]"); await page.waitForTimeout(300);
     must(/Your code is/.test(await text()) && /K7M2QX/.test(await text()), "getting a deal code didn't show the code straight away");
