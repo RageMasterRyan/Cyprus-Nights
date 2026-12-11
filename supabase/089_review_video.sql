@@ -68,3 +68,6 @@ begin
 end $$;
 revoke all on function public.remove_review_video(uuid) from public, anon;
 grant execute on function public.remove_review_video(uuid) to authenticated;
+
+-- Paused for the beta (applied as review_video_paused): buy_item refuses 'video' with not_available,
+-- because the beta's storage is too small for videos. Remove that line from buy_item to open it.
