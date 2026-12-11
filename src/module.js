@@ -3541,13 +3541,49 @@ function regularsCard(k){
 }
 // Perks for Regulars (051): secret deals only the bar's Regulars see, each with a one-time code
 function perksCard(k){
-  const p = s.perks[k]; if(!p || !(p.deals || []).length) return "";
+  const p = s.perks[k]; if(!p || !(p.ongoing || []).length) return "";
   const locked = !p.regular && !p.owner;
-  return `<div class="card"><h3>👑 Perks for Regulars</h3>${p.owner && !p.regular ? `<p class="muted">Everyone can see these perks, but only your Regulars can get a code.</p>`
-    : locked ? `<p>${esc(bars[k].name)}’s Regulars get ${p.deals.length===1 ? "this perk" : "these perks"}. <b>Become a Regular</b> by verifying stays here on 3 different nights in a month, and you can get a one-time code for each.</p>` : ""}${p.deals.map(d=>`<div class="chal"><p><b>${esc(d.title)}</b>${d.details ? `<br>${esc(d.details)}` : ""}</p><p class="muted">${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})}</p>
-    ${p.owner && !p.regular ? `<p class="muted">${d.claimed} code${d.claimed===1?"":"s"} given out · ${d.redeemed} used</p>` : locked ? `<p class="muted"><span aria-hidden="true">🔒</span> For Regulars only</p>` : d.code ? `<p class="perk-code" aria-label="Your code is ${d.code.split("").join(" ")}">${d.code}</p><p class="muted">${d.used ? `Used ${new Date(d.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff. It works once."}</p>`
-      : d.from > TODAY ? `<p class="muted">Starts ${shortDay(d.from)}.</p>` : `<button class="cta" data-perk="${d.id}" data-v="${k}">Get my code</button>`}</div>`).join("")}</div>`;
+  return `<div class="card"><h3>👑 Perks for Regulars</h3><p class="muted">${p.owner && !p.regular ? "Everyone can see these. Your Regulars show their live Regular pass to get them, every visit." : p.regular ? "You’re a Regular here, so these are yours every visit. Show your Regular pass to the staff." : `Ongoing perks for ${esc(bars[k].name)}’s Regulars, every visit. <b>Become a Regular</b> by verifying stays here on 3 different nights in a month.`}</p>
+    <ul class="perklist">${p.ongoing.map(x=>`<li><b>${esc(x.title)}</b>${x.details ? `<br><span class="muted">${esc(x.details)}</span>` : ""}${locked ? `<br><span class="muted"><span aria-hidden="true">🔒</span> For Regulars only</span>` : ""}</li>`).join("")}</ul>
+    ${p.regular ? `<button class="cta" data-rpass="${k}">👑 Show my Regular pass</button>` : ""}</div>${s.ui.pass===k ? regPassHtml(k) : ""}`;
 }
+// The live Regular pass: a ticking clock and moving shine, so staff can tell it isn't a screenshot
+function regPassHtml(k){
+  const p = s.perks[k] || {};
+  return `<div class="passwrap" role="dialog" aria-modal="true" aria-labelledby="pass-h"><div class="pass"><p class="pass-crown" aria-hidden="true">👑</p><h2 id="pass-h">Regular at ${esc(bars[k].name)}</h2>
+    <p class="pass-name">${esc(p.name || (s.acct && s.acct.username) || "")}</p><p class="pass-clock" id="pass-clock" aria-live="off">${passClock()}</p>
+    <p class="muted">Show this to the staff. The clock ticks and the card shimmers, so a screenshot won’t work.</p>
+    <ul class="perklist">${(p.ongoing || []).map(x=>`<li><b>${esc(x.title)}</b></li>`).join("")}</ul><button class="cta" data-rpass="close">Done</button></div></div>`;
+}
+const passClock = () => new Date().toLocaleString("en-GB", {timeZone:"Asia/Nicosia", weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", second:"2-digit"});
+setInterval(()=>{ const el = document.getElementById("pass-clock"); if(el) el.textContent = passClock(); }, 1000);
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-rpass]"); if(!b) return; s.ui.pass = b.dataset.rpass==="close" ? null : b.dataset.rpass; render(true); if(s.ui.pass){ const c = document.querySelector('[data-rpass="close"]'); if(c) c.focus(); } });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.ui.pass){ s.ui.pass = null; render(true); } });
+// Owner tool: ongoing perks for Regulars (086)
+s.op = {id:null, title:"", details:"", err:"", busy:false};
+function ongoingPerksTool(k){
+  const list = ((s.perks[k] || {}).ongoing) || [], f = s.op;
+  return `<h3 style="margin-top:16px">👑 Perks for Regulars</h3><p class="muted">Ongoing benefits your Regulars get every visit, like “10% off drinks”. No codes: a Regular shows their live Regular pass, with a ticking clock so a screenshot won’t work. You can change them any time. Up to 5.</p>
+    ${list.length ? list.map(x=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${esc(x.title)}</b>${x.details ? `<br><span class="muted">${esc(x.details)}</span>` : ""}</span><button data-opa="edit" data-v="${x.id}">Change</button><button data-opa="del" data-v="${x.id}">Remove</button></div>`).join("") : `<p class="muted">No perks yet.</p>`}
+    ${f.id || list.length < 5 ? `<label class="fl" for="op-t">${f.id ? "Change the perk" : "New perk"}</label><input type="text" id="op-t" data-op="title" maxlength="60" value="${esc(f.title)}" placeholder="e.g. 10% off all drinks">
+    <label class="fl" for="op-d">Details (optional)</label><input type="text" id="op-d" data-op="details" maxlength="200" value="${esc(f.details)}" placeholder="e.g. Every night, not with other offers">
+    ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<div class="chips"><button class="cta" data-opa="save" data-v="${k}" ${f.busy ? "disabled" : ""}>${f.id ? "Save change" : "Add perk"}</button>${f.id ? `<button data-opa="cancel">Cancel</button>` : ""}</div>` : ""}`;
+}
+app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "op" in t.dataset){ s.op[t.dataset.op] = t.value; s.op.err = ""; } });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-opa]"); if(!b) return; const f = s.op, a = b.dataset.opa, k = s.id;
+  if(a==="cancel"){ s.op = {id:null, title:"", details:"", err:"", busy:false}; render(true); return; }
+  if(a==="edit"){ const x = (((s.perks[k] || {}).ongoing) || []).find(z=>z.id===b.dataset.v); if(x) s.op = {id:x.id, title:x.title, details:x.details || "", err:"", busy:false}; render(true); const el = document.getElementById("op-t"); if(el) el.focus(); return; }
+  if(a==="del"){ if(!confirm("Remove this perk? Your Regulars won’t see it any more.")) return; b.disabled = true; const {error} = await sb.rpc("delete_regular_perk", {p_id:b.dataset.v}); if(error) toolNote("Couldn’t remove it", toolErr(error)); barExtras(k, true); render(true); return; }
+  if(a==="save"){
+    if(f.title.trim().length<3){ f.err = "Please give the perk a short title (3 to 60 characters)."; render(true); return; }
+    f.busy = true; render(true);
+    const {error} = await sb.rpc("save_regular_perk", {p_venue:b.dataset.v, p_id:f.id, p_title:f.title.trim(), p_details:f.details.trim()});
+    f.busy = false;
+    if(error){ f.err = (error.message || "").includes("too_many") ? "You can have up to 5 perks. Remove one first." : "That couldn’t be saved. Please try again."; render(true); return; }
+    s.op = {id:null, title:"", details:"", err:"", busy:false}; barExtras(b.dataset.v, true); toolNote("Saved", "Your Regulars can see it now on your page."); render(true);
+  }
+});
 const PERK_ERR = {no_perk:"That deal has ended.", not_started:"That deal hasn’t started yet.", not_regular:"This perk is for Regulars only. Verify visits on 3 different nights in a month to become one.", unknown_code:"That code isn’t one of your deal codes. Check it and try again.", perk_ended:"That deal has ended, so the code can’t be used any more.", not_owner:"Only the bar’s owner can check codes."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-perk]"); if(!b) return;
@@ -4675,8 +4711,17 @@ function dealCode(k, d){
   if(d.from_date > TODAY) return `<span class="muted">Starts ${shortDay(d.from_date)}. Come back then for your one-time code.</span>`;
   return `<button class="cta" data-perk="${d.id}" data-v="${k}" style="align-self:flex-start">${s.acct ? "Get my one-time code" : "Sign in to get your one-time code"}</button>`;
 }
-const dealsCard = k => { if(!(DEALS[k] || []).length) return ""; barExtras(k);
-  return `<div class="card"><h3>Deals</h3>${DEALS[k].map(d=>dealRow(d).replace(/<\/div>$/, dealCode(k, d) + "</div>")).join("")}<p class="muted">Each deal works with a one-time code: get yours here and show it to the staff. Posted by the bar, so check with them if you’re not sure.</p></div>`; };
+function regDealRow(k, d){
+  const p = s.perks[k] || {}, locked = !p.regular && !p.owner;
+  const base = `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>👑 ${esc(d.title)}</b> <span class="tag">Regulars only</span></span><span class="muted">${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}`;
+  const tail = p.owner && !p.regular ? `<span class="muted">${d.claimed} code${d.claimed===1?"":"s"} given out · ${d.redeemed} used</span>`
+    : locked ? `<span class="muted"><span aria-hidden="true">🔒</span> Only ${esc(bars[k].name)}’s Regulars can get a code. Verify stays here on 3 different nights in a month to become one.</span>`
+    : d.code ? `<span class="perk-code" aria-label="Your code is ${d.code.split("").join(" ")}">${d.code}</span><span class="muted">${d.used ? `Used ${new Date(d.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff to get the deal. It works once."}</span>`
+    : d.from > TODAY ? `<span class="muted">Starts ${shortDay(d.from)}.</span>` : `<button class="cta" data-perk="${d.id}" data-v="${k}" style="align-self:flex-start">Get my one-time code</button>`;
+  return base + tail + `</div>`;
+}
+const dealsCard = k => { barExtras(k); const pub = DEALS[k] || [], regs = ((s.perks[k] || {}).deals) || []; if(!pub.length && !regs.length) return "";
+  return `<div class="card"><h3>Deals</h3>${pub.map(d=>dealRow(d).replace(/<\/div>$/, dealCode(k, d) + "</div>")).join("")}${regs.map(d=>regDealRow(k, d)).join("")}<p class="muted">Each deal works once per person, with a one-time code: get yours here and show it to the staff. Posted by the bar, so check with them if you’re not sure.</p></div>`; };
 s.dl = {title:"", details:"", from:"", to:"", timed:false, start:"18:00", end:"20:00", err:"", busy:false};
 const DLERR = {bad_title:"Please give the deal a short title (3 to 80 characters).", bad_dates:"Please pick dates from today, no longer than 30 days, starting within the next 60 days.", bad_times:"Please give a start and end time that are different.", too_many:"You can have up to 5 deals running or coming up. End one first."};
 function dealsTab(k){
@@ -4687,14 +4732,15 @@ function dealsTab(k){
     <label class="fl" for="dl-d">Details (optional)</label><textarea id="dl-d" data-dl="details" rows="2" maxlength="300" placeholder="e.g. House cocktails only, at the bar">${esc(f.details)}</textarea>
     <div style="display:flex;gap:10px"><div style="flex:1"><label class="fl" for="dl-f">From</label><input type="date" id="dl-f" data-dl="from" value="${f.from}" min="${TODAY}" max="${addDays(TODAY, 60)}"></div><div style="flex:1"><label class="fl" for="dl-u">Until</label><input type="date" id="dl-u" data-dl="to" value="${f.to}" min="${f.from}" max="${addDays(f.from, 30)}"></div></div>
     <label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-dl="timed" ${f.timed ? "checked" : ""} style="width:22px;height:22px">Only at certain times each day</label>
-    <label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-dl="regs" ${f.regs ? "checked" : ""} style="width:22px;height:22px">👑 Only for my Regulars (a secret perk with a one-time code for each Regular)</label>
+    <label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-dl="regs" ${f.regs ? "checked" : ""} style="width:22px;height:22px">👑 Only for my Regulars (each Regular gets a one-time code)</label>
     ${f.timed ? `<div style="display:flex;gap:10px"><div style="flex:1"><label class="fl" for="dl-s">From</label><input type="time" id="dl-s" data-dl="start" value="${f.start}"></div><div style="flex:1"><label class="fl" for="dl-e">Until</label><input type="time" id="dl-e" data-dl="end" value="${f.end}"></div></div>` : ""}
     ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-dla="post" data-v="${k}" style="margin-top:10px" ${f.busy ? "disabled" : ""}>${f.busy ? "Posting…" : "Post deal"}</button>
     <h3 style="margin-top:16px">Your deals</h3>${mine.length || perks.length ? mine.map(d=>{ const o = (((s.perks[k] || {}).open) || []).find(x=>x.id===d.id); return `<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${esc(d.title)}</b><br><span class="muted">${dealWhen(d)}${o && o.claimed != null ? ` · ${o.claimed} code${o.claimed===1?"":"s"} given out, ${o.redeemed} used` : ""}</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`; }).join("")
-      + perks.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>👑 ${esc(d.title)}</b><br><span class="muted">Regulars only · ${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})} · ${d.claimed} code${d.claimed===1?"":"s"} given out, ${d.redeemed} used</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`).join("") : `<p class="muted">No deals running.</p>`}
+      + perks.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>👑 ${esc(d.title)}</b><br><span class="muted">Regulars-only deal · ${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})} · ${d.claimed} code${d.claimed===1?"":"s"} given out, ${d.redeemed} used</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`).join("") : `<p class="muted">No deals running.</p>`}
     <h3 style="margin-top:16px">Check a deal code</h3><p class="muted">Every deal works with a one-time code. When someone shows you their code, type it here. Each code works once.</p>
     <div class="row" style="gap:8px;align-items:flex-end"><div style="flex:1"><label class="fl" for="pc-in">Code</label><input type="text" id="pc-in" data-pcin maxlength="10" autocapitalize="characters" autocomplete="off" value="${esc(s.pc.code)}" placeholder="e.g. K7M2QX"></div><button class="cta" data-pccheck="${k}" ${s.pc.busy ? "disabled" : ""}>Check code</button></div>
-    ${s.pc.msg ? `<p role="status" style="margin-top:8px">${s.pc.msg}</p>` : ""}`;
+    ${s.pc.msg ? `<p role="status" style="margin-top:8px">${s.pc.msg}</p>` : ""}
+    ${ongoingPerksTool(k)}`;
 }
 s.pc = {code:"", msg:"", busy:false};
 app.addEventListener("input", e=>{ if(e.target.dataset && "pcin" in e.target.dataset){ s.pc.code = e.target.value; s.pc.msg = ""; } });
