@@ -4797,8 +4797,9 @@ app.addEventListener("click", async e=>{
 });
 /* ===== Safety: daily check for points gained too fast, freeze / unfreeze / ban (migration 069) ===== */
 async function loadSched(){
-  const [{data, error}, cc] = await Promise.all([sb.rpc("admin_schedule_review"), sb.rpc("admin_cancel_checks")]);
-  s.adm.sched = error ? null : data; s.adm.schedErr = !!error; s.adm.cchk = cc && !cc.error ? cc.data || [] : []; if(s.tab==="admin") render(true);
+  sb.rpc("admin_cancel_checks").then(cc=>{ s.adm.cchk = cc && !cc.error ? cc.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); }); // separate, so the rest never waits for it
+  const {data, error} = await sb.rpc("admin_schedule_review");
+  s.adm.sched = error ? null : data; s.adm.schedErr = !!error; if(s.tab==="admin") render(true);
 }
 const schedDay = x => new Date(x + "T12:00:00").toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short"});
 function adminSchedHtml(){
