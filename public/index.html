@@ -334,7 +334,7 @@ function nextShow(k){
 function barSched(k){
   const b = bars[k], mine = events.filter(e=>e.bar===k).sort((x,y)=>x.date<y.date?-1:1);
   const up = mine.filter(e=>e.date>=TODAY).slice(0,8), past = mine.filter(e=>e.date<TODAY).reverse().slice(0,8);
-  const about = b.about ? `<div class="card"><h3>Schedule</h3><p>${b.about}</p><p class="muted">Bars that publish their lineup as text get a full listing here, and show up first when people sort by schedule.</p></div>` : "";
+  const about = b.about ? foldCard("b:"+k+":sched", "Schedule", true, `<p>${b.about}</p><p class="muted">Bars that publish their lineup as text get a full listing here, and show up first when people sort by schedule.</p>`) : "";
   const rows = l => l.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b><br>${showLink(e)}<br><span class="muted">${e.time}</span><span class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</span></span></div>`).join("");
   return about + (up.length ? foldCard("b:"+k+":up", "Upcoming", true, rows(up)) : "") + (past.length ? foldCard("b:"+k+":past", "Past shows", false, `<p class="muted">How it went: no reviews yet.</p>${rows(past)}`) : "");
 }
@@ -1275,7 +1275,7 @@ function pcalHtml(key){
   for(let d=1; d<=n; d++){ const iso = `${y}-${pad(m+1)}-${pad(d)}`, c = events.filter(e=>e.date===iso && match(e)).length; cells += `<button class="day ${iso===st.day?"sel":""}" data-pcal="d" data-key="${key}" data-v="${iso}" ${iso<LAUNCH?"disabled":""}>${d}${c?`<i>${c}</i>`:""}</button>`; }
   const evs = events.filter(e=>e.date===st.day && match(e));
   const list = evs.length ? evs.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b> · ${e.date<TODAY?"Past":e.date===TODAY?"Today":"Upcoming"}<br>${showLink(e)}<br><span class="muted">${e.time}${e.date<TODAY?" · how it went: "+howItWent(e):""}</span><span class="chips">${kind==="b" ? actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("") : `<button data-bar="${e.bar}">Open ${bars[e.bar].name}</button>`}</span></span></div>`).join("") : `<p class="muted">Nothing published for ${fmt(st.day)}.</p>`;
-  return `<div class="card"><h3>Calendar</h3><div class="nav"><button data-pcal="m" data-key="${key}" data-v="-1" aria-label="Previous month" ${st.mi<=MIN?"disabled":""}>‹</button><b>${first.toLocaleString("en-GB",{month:"long",year:"numeric"})}</b><button data-pcal="m" data-key="${key}" data-v="1" aria-label="Next month" ${st.mi>=MAX?"disabled":""}>›</button></div><div class="grid"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>${cells}</div><p class="muted">The number on a day is how many shows are published.</p>${list}</div>`;
+  return foldCard(key + ":cal", "Calendar", true, `<div class="nav"><button data-pcal="m" data-key="${key}" data-v="-1" aria-label="Previous month" ${st.mi<=MIN?"disabled":""}>‹</button><b>${first.toLocaleString("en-GB",{month:"long",year:"numeric"})}</b><button data-pcal="m" data-key="${key}" data-v="1" aria-label="Next month" ${st.mi>=MAX?"disabled":""}>›</button></div><div class="grid"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>${cells}</div><p class="muted">The number on a day is how many shows are published.</p>${list}`);
 }
 app.addEventListener("click", e=>{
   const c = e.target.closest("[data-pcal]"); if(!c) return;

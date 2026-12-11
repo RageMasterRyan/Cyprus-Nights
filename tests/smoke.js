@@ -309,6 +309,8 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
     const home = await page.evaluate(()=>{ const was = [s.view, s.tab, s.stack.slice(), s.id]; s.stack = [{tab:"map"}, {tab:"bars", view:"bar"}]; s.view = "shop"; render(true);
       const btn = document.querySelector("[data-home]"); if(!btn) return "no button"; btn.click(); const ok = !s.view && s.tab==="map" && !s.stack.length && !document.querySelector("[data-home]");
       s.view = was[0]; s.tab = was[1]; s.stack = was[2]; s.id = was[3]; render(true); return ok; });
+    const cal = await page.evaluate(()=>{ const k = Object.keys(bars)[0], a = acts[0]; return [/<details[^>]*data-fold="b:[^"]*:cal"/.test(pcalHtml("b:" + k)), /<details[^>]*data-fold="a:[^"]*:cal"/.test(pcalHtml("a:" + a.id))]; });
+    must(cal[0] && cal[1], "the Calendar on bar and act pages can't be folded on its own");
     must(home===true, "the Map button in the header didn't take you straight back to the map (" + home + ")");
     must(pick[1] && pick[2], "the Challenges and Your Regulars boxes on the dashboard can't be folded");
     await page.click('[data-back]'); await page.waitForTimeout(200);
