@@ -67,7 +67,7 @@ jobs:
         # A failed test never stops the backup being kept: it only marks the run with a warning
         continue-on-error: true
         run: |
-          set -uo pipefail
+          set +e -uo pipefail   # GitHub starts steps with -e; pg_restore always reports a few expected messages
           PGB=/usr/lib/postgresql/17/bin
           T="postgresql://postgres:restoretest@localhost:5432/postgres"
           # Supabase's own roles, so the copy's permissions can be put back
@@ -75,7 +75,7 @@ jobs:
             $PGB/psql "$T" -qc "create role $r" 2>/dev/null || true
           done
           $PGB/psql "$T" -qc 'create extension if not exists pgcrypto; create extension if not exists "uuid-ossp"; create extension if not exists citext;' || true
-          $PGB/pg_restore -d "$T" --no-owner --no-privileges "backup-$STAMP/database.dump" 2> restore-errors.txt
+          $PGB/pg_restore -d "$T" --no-owner --no-privileges "backup-$STAMP/database.dump" 2> restore-errors.txt || true
           echo "Messages while restoring (Supabase-only extensions such as pg_net and pg_cron are expected not to exist here): $(grep -c 'ERROR' restore-errors.txt)"
           ok=1
           { echo "### Restore test for $STAMP"; echo "| Table | In the live database | In the restored copy |"; echo "|---|---|---|"; } >> "$GITHUB_STEP_SUMMARY"
