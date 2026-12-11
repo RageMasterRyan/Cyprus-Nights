@@ -303,6 +303,7 @@ Object.assign(NOTES, {
   locDenied: ["We couldn’t get your location", "Check in needs your device’s location to confirm you’re here. Please allow location for this site in your browser settings and try again. Your location is only used for this check and isn’t stored."],
   locNone: ["Check in isn’t available here yet", "We don’t have this venue’s exact position yet, so we can’t confirm you’re here."],
   signinOff: ["That sign-in option isn’t switched on yet", "Sign-in needs one more setup step before it works. Please try again later."],
+  ownCodeOk: ["You’re verified 🎉", "The owner tools are open for you now, just below. Welcome to Cyprus Nights."],
   claimErr: ["Your claim wasn’t saved", "Something went wrong while saving your claim. Please check your connection and try again."],
   venuesErr: ["Bars and shows didn’t load", "We couldn’t reach the database, so bars, acts and shows can’t be shown right now. Please check your connection and reload the page."],
   signinErr: ["Sign-in didn’t work", "Something went wrong while connecting to Google. Please check your internet connection and try again."],
@@ -985,7 +986,7 @@ function ownerCard(k){
   const adm = isAdm() && s.owner[k]!=="verified", st = adm ? "verified" : s.owner[k];
   const badge = adm && claimedByOther("b",k) ? verifiedBadge("This business is claimed and verified by its owner") : "";
   if(st!=="verified" && claimedByOther("b",k)) return verifiedBadge("This business is claimed and verified by its owner");
-  if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>`}${fbVerifyHtml("venue", k)}</div>`;
+  if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>`}${fbVerifyHtml("venue", k)}${ownCodeHtml("venue", k)}</div>`;
   const key = "b:"+k, o = otState(key), f = s.of;
   const reqs = s.reqs.filter(r=>r.bar===k && r.from!=="bar" && r.status==="pending"), sent = s.reqs.filter(r=>r.bar===k && r.from==="bar").slice().reverse();
   const tabs = [["req","Requests"+(reqs.length ? " ("+reqs.length+")" : "")],["add","Add a show"],["shows","Shows"],["deals","Deals"],["stats","Your stats"],["tags","Tags"],["taxis","Taxis"],["edit","Edit profile"]];
@@ -1012,7 +1013,7 @@ function actOwnerCard(id){
   const adm = isAdm() && s.aown[id]!=="verified", st = adm ? "verified" : s.aown[id], a = acts.find(x=>x.id===id);
   const badge = adm && claimedByOther("a",id) ? verifiedBadge("This act profile is claimed and verified by the act") : "";
   if(st!=="verified" && claimedByOther("a",id)) return verifiedBadge("This act profile is claimed and verified by the act");
-  if(st!=="verified") return `<div class="card"><h3>Are you this act?</h3><p class="muted">Verified acts can send shows to the bars they play. The bar owner confirms each one before it appears publicly.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-aown="claim">${s.acct ? "Claim this act profile" : "Sign in to claim this act profile"}</button>`}${fbVerifyHtml("act", id)}</div>`;
+  if(st!=="verified") return `<div class="card"><h3>Are you this act?</h3><p class="muted">Verified acts can send shows to the bars they play. The bar owner confirms each one before it appears publicly.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-aown="claim">${s.acct ? "Claim this act profile" : "Sign in to claim this act profile"}</button>`}${fbVerifyHtml("act", id)}${ownCodeHtml("act", id)}</div>`;
   const key = "a:"+id, o = otState(key), f = s.af;
   const mine = s.reqs.filter(r=>r.act===id && !(r.from==="bar" && r.status==="pending")).slice().reverse(), inc = s.reqs.filter(r=>r.act===id && r.from==="bar" && r.status==="pending");
   const stat = {cancelled:"Cancelled", pending:"Waiting for the bar owner", confirmed:"Confirmed, now public", declined:"Declined by the bar owner", unlisted:"Bar isn’t listed yet, so nobody can confirm it"};
@@ -1489,7 +1490,7 @@ function taxiOwnerCard(k){
   const adm = isAdm() && s.town[k]!=="verified", st = adm ? "verified" : s.town[k];
   const badge = adm && claimedByOther("t",k) ? verifiedBadge("This taxi profile is claimed and verified by its owner") : "";
   if(st!=="verified" && claimedByOther("t",k)) return verifiedBadge("This taxi profile is claimed and verified by its owner");
-  if(st!=="verified") return `<div class="card"><h3>Run this taxi firm?</h3><p class="muted">Verified owners can keep the phone number, opening hours, pictures and links up to date here.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-town="claim">${s.acct ? "Claim this taxi profile" : "Sign in to claim this taxi profile"}</button>`}</div>`;
+  if(st!=="verified") return `<div class="card"><h3>Run this taxi firm?</h3><p class="muted">Verified owners can keep the phone number, opening hours, pictures and links up to date here.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-town="claim">${s.acct ? "Claim this taxi profile" : "Sign in to claim this taxi profile"}</button>`}${ownCodeHtml("taxi", k)}</div>`;
   const key = "t:"+k, o = otState(key); if(o.tab!=="stats") o.tab = "edit";
   let body;
   if(o.tab==="stats") body = insightsHtml("taxi", k); else { if(!s.ed || s.ed.key!==key) startEdit(key,"taxi",k); body = editForm(key,"taxi"); }
@@ -1702,6 +1703,37 @@ async function loadClaims(){
   (data || []).forEach(c=>{ if(c.status==="rejected") return; (c.kind==="venue" ? a.owner : c.kind==="taxi" ? a.town : a.aown)[c.target_id] = c.status; });
 }
 const CLAIMERR = {claimed_by_other:"claimedOther"};
+/* ===== Owner verification codes (member side): "I have a verification code" on a business page ===== */
+const OCUSE = {bad_code:"That code isn’t right. Check it and try again; capitals, spaces and dashes don’t matter.", wrong_business:"That code is for a different business. Open the business it was made for and enter it there.",
+  already_used:"That code has already been used. Ask us for a new one through ⚑ Report a problem.", expired:"That code has run out. Ask us for a new one through ⚑ Report a problem.",
+  too_many_tries:"Too many tries. Please wait an hour and try again.", already:"You’re already the verified owner.",
+  delete_reviews_first:"You’ve reviewed this business yourself. Owners can’t review their own business, so tap Claim first to remove your reviews, then enter the code.",
+  beta_code_required:"You need a beta invite code first. Open your account page to enter it."};
+function ownCodeHtml(kind, id){
+  if(!s.acct) return "";
+  const key = kind + ":" + id, o = s.ocu && s.ocu.key===key ? s.ocu : null;
+  return `<details class="ocu" data-ocu-key="${esc(key)}" style="margin-top:10px"${o || s.ocuOpen===key ? " open" : ""}><summary>I have a verification code</summary>
+    <p class="muted">If Cyprus Nights gave you a code for this ${kind==="act" ? "act" : "business"}, enter it here to be verified straight away.</p>
+    <label for="ocu-${esc(id)}">Verification code</label><input id="ocu-${esc(id)}" data-ocu-in="${kind}" value="${o ? esc(o.code) : ""}" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="OWNER-XXXXXX">
+    ${o && o.err ? `<p class="un-bad" role="alert">${esc(o.err)}</p>` : ""}
+    <button class="cta" data-ocu="${kind}:${esc(id)}" style="margin-top:8px"${o && o.busy ? " disabled" : ""}>${o && o.busy ? "Checking…" : "Verify me"}</button></details>`;
+}
+app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.ocu")) s.ocuOpen = d.open ? d.dataset.ocuKey : null; }, true);
+app.addEventListener("input", e=>{ const f = e.target.closest("[data-ocu-in]"); if(!f) return; const id = f.id.slice(4), key = f.dataset.ocuIn + ":" + id;
+  if(!s.ocu || s.ocu.key!==key) s.ocu = {key, code:"", err:null}; s.ocu.code = f.value; });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-ocu]"); if(!b || !sb || !s.acct) return;
+  const key = b.dataset.ocu, i = key.indexOf(":"), kind = key.slice(0, i), id = key.slice(i+1);
+  const inp = document.getElementById("ocu-" + id), code = inp ? inp.value : "";
+  s.ocu = {key, code, err:null, busy:true}; render(true);
+  const {data, error} = await sb.rpc("use_owner_code", {p_kind:kind, p_target:id, p_code:code});
+  const r = error ? (error.message || "").trim() : data;
+  if(r!=="verified"){ s.ocu = {key, code, err:OCUSE[r] || "That didn’t work. Please check your connection and try again."}; render(true); return; }
+  s.ocu = null;
+  (kind==="venue" ? s.owner : kind==="taxi" ? s.town : s.aown)[id] = "verified";
+  if(kind==="venue" && bars[id]) bars[id].claimedBy = s.acct.id; else if(kind==="taxi" && taxis[id]) taxis[id].claimedBy = s.acct.id; else ACT_CLAIMED[id] = s.acct.id;
+  s.note = "ownCodeOk"; render(true); loadClaims();
+});
 async function doClaim(kind, key, purge){
   if(!sb || !s.acct){ goLogin(); return; }
   if(purge){ const {error} = await sb.rpc("delete_my_reviews_for", {p_kind:kind, p_target:key}); if(error){ s.note = "claimErr"; render(true); return; } }
@@ -1870,9 +1902,12 @@ function acctView(){
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }
 /* ===== Verify a claim instantly through the official Facebook page ===== */
+// Facebook verification and the Facebook events import are hidden until their backend is finished (Meta app review).
+// Everything stays built: set this to true to show them again.
+var FB_TOOLS = false;
 const fbPageOf = (kind, id) => { const x = kind==="venue" ? bars[id] : acts.find(a=>a.id===id); return ((x && x.links) || []).find(u=>/(^|\/\/|\.)(facebook\.com|fb\.com|fb\.me)\//i.test(u)) || ""; };
 function fbVerifyHtml(kind, id){
-  const page = fbPageOf(kind, id); if(!page || !PROVIDERS.facebook) return "";
+  const page = fbPageOf(kind, id); if(!FB_TOOLS || !page || !PROVIDERS.facebook) return "";
   const busy = s.fbBusy===kind+":"+id;
   return `<div class="fbv"><p class="muted"><b>Or verify instantly with Facebook:</b> if you manage this ${kind==="venue" ? "business" : "act"}’s official Facebook page (<a href="${esc(page)}" target="_blank" rel="noopener">${esc(page.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>), sign in with Facebook and allow Cyprus Nights to see the list of Pages you manage. If this page is one of them, you’re verified straight away. We only look at that list once and never post anything.</p>
     <button data-fbv="${kind}" data-id="${esc(id)}"${busy ? " disabled" : ""}>${busy ? "Opening Facebook…" : "📘 Verify with Facebook"}</button></div>`;
@@ -2622,12 +2657,12 @@ function adminView(){
   const groups = [["Needs you", [["overview","Overview"], ["pending","Suggested bars" + cnt(n)], ["claims","Ownership claims" + cnt(cl.length)], ["acts","New acts" + cnt(a.nacts && a.nacts.length)],
       ["disputes","Disputes" + cnt(a.disputes && a.disputes.length)], ["reports","Problem reports" + cnt(a.reports && a.reports.length)], ["flags","Flagged check-ins" + cnt(a.flags && a.flags.length)],
       ["safety","Safety" + cnt(a.safety && a.safety.flags.length)], ["sched","Schedule check" + cnt(sc)]]],
-    ["People", [["members","Members"], ["beta","Beta invites"], ["message","Send a message"], ["banner","Banner"]]],
+    ["People", [["members","Members"], ["beta","Beta invites"], ["owner","Owner codes"], ["message","Send a message"], ["banner","Banner"]]],
     ["Listings", [["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"]]],
     ["Records", [["activity","Activity log"]]]];
   const tabs = `<nav class="adm-nav" aria-label="Admin sections">${groups.map(([g, list], gi)=>`<div class="adm-grp"><span class="adm-gh" id="adm-g${gi}">${g}</span><div class="seg seg-wrap" role="group" aria-labelledby="adm-g${gi}">${list.map(([k, l])=>`<button data-adm-tab="${k}" class="${a.sub===k ? "on" : ""}" aria-pressed="${a.sub===k}">${l}</button>`).join("")}</div></div>`).join("")}</nav>`;
   const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}${a.msg.act && acts.some(x=>x.id===a.msg.act) ? `<button data-act="${a.msg.act}">Open ${acts.find(x=>x.id===a.msg.act).name}</button>` : ""}</div>` : "";
-  const ADM_HELP = {beta:"Invite friends to the closed beta. Each code can be used by as many people as you choose; share it as a link.", overview:"How the app is doing this week, and what’s waiting for you.", pending:"Bars that members suggested. Approve them to put them on the map.",
+  const ADM_HELP = {owner:"Verify a real owner with a one-time code. Phone the number on the business’s own website or sign, or hand the code over in person, then they type it on their page.", beta:"Invite friends to the closed beta. Each code can be used by as many people as you choose; share it as a link.", overview:"How the app is doing this week, and what’s waiting for you.", pending:"Bars that members suggested. Approve them to put them on the map.",
     claims:"People asking to run a bar, act or taxi profile. Check they’re genuine before approving.", acts:"New act profiles made by members, waiting for a look.",
     disputes:"Someone says a profile was claimed by the wrong person.", reports:"Problems people reported with the “Report a problem” link.",
     flags:"Check-ins that looked impossible (too far, too fast). They counted; decide whether they were genuine.", safety:"Accounts the daily check thinks are gaining points too fast, and everyone frozen or banned.",
@@ -2635,7 +2670,7 @@ function adminView(){
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
     health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Fold a duplicate bar or act into the one you keep.",
     feeds:"Add a bar’s calendar so the weekly check picks up its events.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
 s.am = {aud:"member", name:"", body:"", busy:false, err:"", ok:"", confirm:false, log:null};
@@ -2743,6 +2778,72 @@ app.addEventListener("click", async e=>{
   if(st){ st.disabled = true; const {error} = await sb.rpc("admin_beta_set", {p_code:st.dataset.bset, p_active:st.dataset.on==="1"});
     s.adm.msg = error ? "That didn’t work. Please try again." : st.dataset.on==="1" ? "That code works again." : "That code is turned off. Anyone who already joined with it keeps their account.";
     await loadAdmBeta(); }
+});
+/* ===== Owner verification codes (admin side) ===== */
+async function loadAdmOwner(){
+  const {data, error} = await sb.rpc("admin_owner_codes");
+  s.adm.oc = error ? null : data; s.adm.ocErr = !!error; if(s.tab==="admin") render(true);
+}
+const OC_KIND = {venue:"Bar", act:"Act", taxi:"Taxi firm"};
+const ocName = (k, id) => k==="venue" ? (bars[id] && bars[id].name) : k==="taxi" ? (taxis[id] && taxis[id].name) : ((acts.find(x=>x.id===id) || {}).name);
+function ocMatches(q){
+  q = q.trim().toLowerCase(); if(q.length < 2) return [];
+  const out = [];
+  Object.keys(bars).forEach(id=>{ if((bars[id].name || "").toLowerCase().includes(q)) out.push(["venue", id, bars[id].name]); });
+  acts.forEach(a=>{ if((a.name || "").toLowerCase().includes(q)) out.push(["act", a.id, a.name]); });
+  Object.keys(taxis).forEach(id=>{ if((taxis[id].name || "").toLowerCase().includes(q)) out.push(["taxi", id, taxis[id].name]); });
+  return out.slice(0, 8);
+}
+function adminOwnerHtml(){
+  const a = s.adm, f = a.of = a.of || {q:"", pick:null, note:"", replace:false, made:null};
+  const how = `<div class="card"><h3>How it works</h3><ol style="margin:0;padding-left:20px">
+    <li>Find the business below and make a code. Each code works once, for that business only, and runs out after 14 days.</li>
+    <li>Get it to the real owner in a way only they could receive it: phone the number on the business’s own website or sign, or hand it over in person.</li>
+    <li>They sign in, open the business’s page and tap <b>I have a verification code</b>. The owner tools unlock straight away.</li></ol></div>`;
+  let pick;
+  if(f.made) pick = `<div class="card" role="status" style="border-color:var(--accent)"><h3>Code for ${esc(f.made.name)}</h3>
+      <p style="font-family:monospace;font-size:1.5em;letter-spacing:2px;margin:6px 0">${esc(f.made.code)}</p>
+      <p class="muted">Read or give this to the owner. They type it on ${esc(f.made.name)}’s page under “I have a verification code”. It works once and runs out in 14 days.</p>
+      <div class="chips"><button data-oc="copy">Copy code</button><button data-oc="again">Make another code</button></div></div>`;
+  else if(f.pick){ const [k, id] = f.pick, nm = ocName(k, id) || id;
+    pick = `<div class="card"><h3>${esc(nm)} <span class="tag">${OC_KIND[k]}</span></h3>
+      <label for="oc-note">How will you give them the code? <span class="muted">(optional, only you see this)</span></label>
+      <input id="oc-note" data-ocin="note" value="${esc(f.note)}" maxlength="120" placeholder="e.g. Phoned the number on their website">
+      ${f.replace ? `<div class="card" role="alert" style="margin-top:8px"><p>${esc(nm)} already has a verified owner. A new code lets someone else take it over, and the current owner will be told. Only do this if you’re sure the current owner is wrong.</p>
+        <div class="chips"><button class="cta" data-oc="make-replace">Yes, make a takeover code</button><button data-oc="no-replace">Cancel</button></div></div>` : ""}
+      ${f.err ? `<p class="un-bad" role="alert">${esc(f.err)}</p>` : ""}
+      <div class="chips" style="margin-top:10px"><button class="cta" data-oc="make">Make verification code</button><button data-oc="clear">Choose a different business</button></div></div>`; }
+  else { const m = ocMatches(f.q);
+    pick = `<div class="card"><h3>Make a code</h3><label for="oc-q">Find the bar, act or taxi firm</label>
+      <input id="oc-q" data-ocin="q" value="${esc(f.q)}" maxlength="60" placeholder="Start typing a name" autocomplete="off">
+      ${f.q.trim().length>=2 ? (m.length ? `<div class="chips" style="margin-top:8px">${m.map(([k,id,nm])=>`<button data-ocpick="${k}:${esc(id)}">${esc(nm)} · ${OC_KIND[k]}</button>`).join("")}</div>` : `<p class="muted">Nothing matches “${esc(f.q.trim())}”.</p>`) : ""}</div>`; }
+  const ST = {live:"Waiting to be used", used:"Used", cancelled:"Cancelled", expired:"Ran out"};
+  const list = a.ocErr ? `<p class="muted">The list couldn’t be loaded. Please try again.</p>` : !a.oc ? `<p class="muted" role="status">Loading…</p>` : !a.oc.length ? `<div class="card"><p>No codes made yet.</p></div>` :
+    a.oc.map(c=>`<div class="card"${c.state==="live" ? "" : ` style="opacity:.7"`}><h3 style="font-family:monospace;letter-spacing:1px">${esc(c.code)} <span class="tag">${ST[c.state] || c.state}</span></h3>
+      <p>${esc(c.name || c.id)} <span class="muted">· ${OC_KIND[c.kind] || c.kind}</span></p>
+      <p class="muted">Made ${safeWhen(c.at)}${c.note ? ` · ${esc(c.note)}` : ""}${c.state==="used" ? `<br>Used by ${esc(c.used_by || "a member")} ${safeWhen(c.used_at)}` : c.state==="live" ? `<br>Runs out ${safeWhen(c.expires)}` : ""}</p>
+      ${c.state==="live" ? `<div class="chips"><button data-occancel="${esc(c.code)}">Cancel this code</button></div>` : ""}</div>`).join("");
+  return how + pick + `<h3 style="margin-top:16px">Codes you’ve made</h3>` + list;
+}
+app.addEventListener("input", e=>{ const f = e.target.closest("[data-ocin]"); if(!f || !s.adm.of) return; s.adm.of[f.dataset.ocin] = f.value;
+  if(f.dataset.ocin==="q"){ const pos = f.selectionStart; render(true); const n = document.getElementById("oc-q"); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(err){} } } });
+const OCERR = {has_owner:null, unknown_profile:"That business couldn’t be found.", not_admin:"Only admins can make codes."};
+app.addEventListener("click", async e=>{
+  if(!isAdm() || s.tab!=="admin") return;
+  const f = s.adm.of = s.adm.of || {q:"", pick:null, note:"", replace:false, made:null};
+  const pk = e.target.closest("[data-ocpick]");
+  if(pk){ const i = pk.dataset.ocpick.indexOf(":"); f.pick = [pk.dataset.ocpick.slice(0, i), pk.dataset.ocpick.slice(i+1)]; f.err = null; f.replace = false; render(true); return; }
+  const cc = e.target.closest("[data-occancel]");
+  if(cc){ cc.disabled = true; const {error} = await sb.rpc("admin_owner_code_cancel", {p_code:cc.dataset.occancel});
+    s.adm.msg = error ? "That didn’t work. Please try again." : "That code is cancelled and can’t be used."; await loadAdmOwner(); return; }
+  const b = e.target.closest("[data-oc]"); if(!b) return; const v = b.dataset.oc;
+  if(v==="clear" || v==="again"){ s.adm.of = {q:"", pick:null, note:"", replace:false, made:null}; render(true); return; }
+  if(v==="no-replace"){ f.replace = false; render(true); return; }
+  if(v==="copy"){ try{ await navigator.clipboard.writeText(f.made.code); s.adm.msg = "Code copied."; }catch(err){ s.adm.msg = `The code is ${f.made.code}`; } render(true); return; }
+  if(v==="make" || v==="make-replace"){ b.disabled = true;
+    const [k, id] = f.pick, {data, error} = await sb.rpc("admin_owner_code", {p_kind:k, p_target:id, p_note:f.note, p_replace:v==="make-replace"});
+    if(error){ const m = (error.message || "").trim(); if(m==="has_owner"){ f.replace = true; f.err = null; } else f.err = OCERR[m] || "That didn’t work. Please try again."; render(true); return; }
+    s.adm.of = {q:"", pick:null, note:"", replace:false, made:{code:data, name:ocName(k, id) || id}}; await loadAdmOwner(); return; }
 });
 function adminMsgHtml(){
   const m = s.am, many = m.aud!=="member";
@@ -3294,7 +3395,7 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{
   const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); return; }
-  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
+  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
   const vt = e.target.closest("[data-adm-vtab]"); if(vt){ s.adm.vsub = vt.dataset.admVtab; s.adm.msg = null; s.adm.confirm = null; render(true); }
 });
 /* ===== Going out: start times, sharing, calendar, going, favourites, Tonight and Get home safe ===== */
@@ -5550,7 +5651,7 @@ function adminSchedHtml(){
       <div class="chips">${x.url ? `<a class="callbtn" href="${esc(x.url)}" target="_blank" rel="noopener">Open the post</a>` : ""}<button data-bar="${esc(x.venue)}">Open the bar</button>
       <button data-fbp="added" data-v="${esc(x.id)}">✓ I’ve added it</button><button data-fbp="dismissed" data-v="${esc(x.id)}">Not a show</button></div></div>`).join("")
       : `<p class="muted">Nothing waiting.</p>`);
-  return intro + last + fbHtml + `<h3>Cancelled shows to check</h3><p class="muted">If our check added a show that was never real, mark it as our mistake and the cancellation won’t count towards anyone’s schedule reliability.</p>` + cchk + `<h3 style="margin-top:16px">Performer names to confirm</h3>` + actCards + `<h3 style="margin-top:16px">Gone from a website</h3>` + gone + `<h3 style="margin-top:16px">Added in the last two weeks</h3>` + added;
+  return intro + last + (FB_TOOLS ? fbHtml : "") + `<h3>Cancelled shows to check</h3><p class="muted">If our check added a show that was never real, mark it as our mistake and the cancellation won’t count towards anyone’s schedule reliability.</p>` + cchk + `<h3 style="margin-top:16px">Performer names to confirm</h3>` + actCards + `<h3 style="margin-top:16px">Gone from a website</h3>` + gone + `<h3 style="margin-top:16px">Added in the last two weeks</h3>` + added;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-schedrun]"); if(!b || !isAdm()) return;
@@ -5970,7 +6071,7 @@ function dashView(kind, id){
   const tools = kind==="venue" ? ownerCard(id) : kind==="act" ? actOwnerCard(id) : taxiOwnerCard(id);
   return `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
     <div class="chips" style="margin:8px 0 4px"><button class="cta" data-biz="stats">📊 Stats</button><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
-    ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) + thanksCard(id) : ""}${kind==="venue" ? fbImportCard(id) : ""}${kind==="taxi" || kind==="venue" ? closuresCard(kind, id) : ""}${tools}`;
+    ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) + thanksCard(id) : ""}${kind==="venue" ? (FB_TOOLS ? fbImportCard(id) : "") : ""}${kind==="taxi" || kind==="venue" ? closuresCard(kind, id) : ""}${tools}`;
 }
 const shopBtn = () => `<button class="hbtn shopbtn" data-shop="open"><span aria-hidden="true">🛍</span> Points shop</button>`;
 const lbBtn = () => `<button class="hbtn lbbtn" data-lb="open"><span aria-hidden="true">🏅</span> Leaderboards</button>`;

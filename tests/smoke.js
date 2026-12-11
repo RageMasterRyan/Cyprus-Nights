@@ -26,7 +26,10 @@ const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Ni
 const READ_RPC = ["beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
-const FAKE_RPC = { beta_status: { required: true, ok: true }, redeem_beta_code: "ok", admin_beta_make: "NIGHT-NEW22", admin_beta_set: null, admin_beta_required: null,
+const FAKE_RPC = { use_owner_code: "bad_code", admin_owner_code: "OWNER-K7QPMX", admin_owner_code_cancel: null,
+  admin_owner_codes: [{ code: "OWNER-AB3CDE", kind: "venue", id: "x", name: "Test Pub", note: "Phoned their website number", at: "2026-12-11T18:00:00Z", expires: "2026-12-25T18:00:00Z", used_by: null, used_at: null, cancelled: false, state: "live" },
+    { code: "OWNER-ZZ9ZZZ", kind: "act", id: "y", name: "Test Band", note: null, at: "2026-12-01T18:00:00Z", expires: "2026-12-15T18:00:00Z", used_by: "SamTheMan", used_at: "2026-12-02T18:00:00Z", cancelled: false, state: "used" }],
+  beta_status: { required: true, ok: true }, redeem_beta_code: "ok", admin_beta_make: "NIGHT-NEW22", admin_beta_set: null, admin_beta_required: null,
   admin_beta: { required: true, members: 2, codes: [{ code: "NIGHT-AB3CD", label: "Sam from work", max: 5, uses: 2, active: true, at: "2026-12-11T18:00:00Z", who: ["SamTheMan", "not named yet"] }, { code: "NIGHT-ZZ9ZZ", label: null, max: 1, uses: 1, active: false, at: "2026-12-10T18:00:00Z", who: ["OldPal"] }] },
   thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "Ryan", action: "admin_merge", label: "ZZ Drop merged into ZZ Keep", args: {} }, { id: 4, at: "2026-12-10T18:30:00Z", who: "Ryan", action: "edit_bar", label: "The Meeting Bar", args: { changed: ["hours"] } }],
   admin_member_search: [{ id: "m1", name: "NightOwl", level: 3, joined: "2026-12-01T10:00:00Z", held: null }, { id: "m2", name: "NightOwl2", level: 1, joined: "2026-12-02T10:00:00Z", held: "frozen" }],
@@ -614,6 +617,7 @@ const FAKE_RPC = { beta_status: { required: true, ok: true }, redeem_beta_code: 
 
   await check("Import my Facebook events: the owner's card shows the connected page, and admins see posts that may be shows", async()=>{
     const r = await page.evaluate(async()=>{ const wait=ms=>new Promise(x=>setTimeout(x,ms));
+      FB_TOOLS = true; // hidden for now, but still built and tested
       const k = BAR_KEYS.find(x=>fbPageOf("venue", x) && !bars[x].test);
       setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername=false; s.demo={age_band:"na",gender:"na",lives:"na"}; s.pushAsk="off"; s.note=null; s.un=null; s.achNew=null; s.fbi = {};
       s.view="bar"; s.id=k; s.manage = "bar:" + k; render(false); await wait(400);
@@ -624,16 +628,18 @@ const FAKE_RPC = { beta_status: { required: true, ok: true }, redeem_beta_code: 
       s.manage = null; s.view = null; s.tab = "admin"; render(false); await wait(200);
       const tb = document.querySelector('[data-adm-tab="sched"]'); if(tb) tb.click(); await wait(800);
       out.admin = document.body.textContent;
+      FB_TOOLS = false; out.adminHidden = !/Facebook posts that may be shows/.test(adminSchedHtml()); out.adminShown = (FB_TOOLS = true, /Facebook posts that may be shows/.test(adminSchedHtml())); FB_TOOLS = false;
       s.tab = "map"; setAcct(null); render(false);
       return out; });
     must(/Reading The Meeting Bar Paphos every Monday/.test(r.card) && /5 shows have come from it/.test(r.card) && /Check now/.test(r.card) && /Stop importing/.test(r.card), "the Facebook events card is wrong: " + r.card.slice(0,300));
     must(/Import my Facebook events/.test(r.off) || r.off==="OFFNOTE", "the not-connected card should offer to connect (or explain Facebook is off)");
     must(/Facebook posts that may be shows/.test(r.admin) && /Live tonight: The Crazy Cowboy/.test(r.admin), "admins should see Facebook posts that may be shows");
+    must(r.adminHidden && r.adminShown, "Facebook posts should be hidden while the Facebook tools are switched off (and shown when on)");
   });
 
   await check("Verify with Facebook: shown on claimable profiles with a Facebook page, and explains each result", async()=>{
     const r = await page.evaluate(async()=>{ const wait=ms=>new Promise(x=>setTimeout(x,ms));
-      const p0 = PROVIDERS, inv = FBV_CALL, lc = loadClaims; PROVIDERS = {google:true, facebook:true, twitter:false};
+      const p0 = PROVIDERS, inv = FBV_CALL, lc = loadClaims; PROVIDERS = {google:true, facebook:true, twitter:false}; FB_TOOLS = true;
       const k = BAR_KEYS.find(x=>fbPageOf("venue", x) && !bars[x].claimedBy && !bars[x].test);
       setAcct({id:"u-fb", name:"T", username:"Tester", owner:{}, aown:{}, town:{}}); s.acct.needUsername=false; s.demo={age_band:"na",gender:"na",lives:"na"}; s.pushAsk="off"; s.note=null; s.un=null; s.achNew=null;
       s.view="bar"; s.id=k; render(false); await wait(150);
@@ -644,6 +650,7 @@ const FAKE_RPC = { beta_status: { required: true, ok: true }, redeem_beta_code: 
       FBV_CALL = async(b)=>{ out.sent = b; return {data:{ok:true, status:"verified", page:"The Page"}, error:null}; };
       sessionStorage.setItem("cn-fbverify", JSON.stringify({kind:"venue", id:k})); await fbVerifyFinish("tok"); out.ok = NOTES.fbvRes.join(" | ");
       PROVIDERS = {google:true, facebook:false, twitter:false}; render(true); out.hiddenWhenOff = !document.querySelector('[data-fbv]');
+      PROVIDERS = {google:true, facebook:true, twitter:false}; FB_TOOLS = false; render(true); out.hiddenWhenOff = out.hiddenWhenOff && !document.querySelector('[data-fbv]');
       PROVIDERS = p0; FBV_CALL = inv; loadClaims = lc; s.note = null; s.view = null; setAcct(null); render(false);
       return out; });
     must(r.btn && /Verify with Facebook/.test(r.text) && /facebook\.com/.test(r.text), "the Verify with Facebook button is missing");
@@ -781,6 +788,32 @@ const FAKE_RPC = { beta_status: { required: true, ok: true }, redeem_beta_code: 
     must(await page.evaluate(()=>!localStorage.getItem("cn-invite")), "the used invite wasn't forgotten");
     const h = await page.evaluate(d=>{ s.adm.beta = d; s.adm.betaErr = false; return adminBetaHtml(); }, FAKE_RPC.admin_beta);
     must(/Invite needed/.test(h) && /NIGHT-AB3CD/.test(h) && /Sam from work/.test(h) && /Used 2 of 5/.test(h) && /SamTheMan/.test(h) && /data-bshare="NIGHT-AB3CD"/.test(h) && /Turned off/.test(h) && !/data-bshare="NIGHT-ZZ9ZZ"/.test(h), "Admin → Beta invites is missing something");
+  });
+
+  await check("Owner verification codes: enter a code on a business page, and Admin → Owner codes", async()=>{
+    await fresh();
+    const k = await page.evaluate(()=>{ loadClaims = async()=>{}; /* the real one would read this pretend account's claims from the live database */ const k = Object.keys(bars).find(x=>!bars[x].claimedBy); setAcct({id:"00000000-0000-0000-0000-0000000000ab", name:"Tester", owner:{}, aown:{}, town:{}}); s.acct.username = "Tester"; s.beta = {required:true, ok:true}; s.view = "bar"; s.id = k; s.stack = []; render(false); return k; });
+    must(/I have a verification code/.test(await text()), "the code box is missing from an unclaimed bar");
+    await page.click('details.ocu summary'); await page.fill('[data-ocu-in="venue"]', "owner-wrong1");
+    await page.click('[data-ocu]'); await page.waitForTimeout(500);
+    must(/That code isn’t right/.test(await text()), "a wrong code didn't show a friendly message");
+    must(JSON.parse(SENT.use_owner_code).p_target===k && JSON.parse(SENT.use_owner_code).p_kind==="venue", "the code wasn't sent for this bar");
+    FAKE_RPC.use_owner_code = "verified";
+    await page.fill('[data-ocu-in="venue"]', "OWNER-K7QPMX"); await page.click('[data-ocu]'); await page.waitForTimeout(600);
+    const t2 = await text();
+    must(/You’re verified/.test(t2) && await page.evaluate(k=>s.owner[k]==="verified" && bars[k].claimedBy===s.acct.id, k), "a right code didn't verify the owner");
+    must(!/I have a verification code/.test(t2) && !/Own this business\?/.test(t2), "the claim box should go away after verifying");
+    FAKE_RPC.use_owner_code = "bad_code";
+    await page.evaluate(()=>{ s.note = null; s.acct.admin = true; s.tab = "admin"; s.view = null; s.adm.sub = "owner"; s.adm.oc = null; render(false); loadAdmOwner(); });
+    await page.waitForTimeout(600);
+    let t = await text();
+    must(/How it works/.test(t) && /OWNER-AB3CDE/.test(t) && /Waiting to be used/.test(t) && /Used by SamTheMan/.test(t), "Admin → Owner codes didn't list the codes");
+    const nm = await page.evaluate(k=>bars[k].name, k);
+    await page.fill('#oc-q', nm.slice(0, 5)); await page.waitForTimeout(300);
+    await page.click(`[data-ocpick="venue:${k}"]`); await page.fill('#oc-note', "Phoned them");
+    await page.click('[data-oc="make"]'); await page.waitForTimeout(600);
+    must(/OWNER-K7QPMX/.test(await text()), "making a code didn't show it");
+    must(JSON.parse(SENT.admin_owner_code).p_target===k && JSON.parse(SENT.admin_owner_code).p_note==="Phoned them", "the code wasn't made for the chosen bar");
   });
 
   await check("Leaderboards for people, bars and acts, linked to the map's area; Bar of the Month per district", async()=>{
