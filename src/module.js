@@ -296,6 +296,7 @@ Object.assign(NOTES, {
   visitErr: ["Something went wrong", "We couldn’t save that. Please check your connection and try again."],
   visitLate: ["This check-in has run out", "“Confirm” has to be tapped within 6 hours of checking in. Check in again next time you’re here."],
   locFar: ["You don’t seem to be here", "Your device says you’re not at this venue right now, so you can’t check in. If you’re inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
+  locFail: ["We couldn’t find you just now", "Your phone didn’t give us a fresh location in time. Step outside or near a window if you can, check location is switched on, and try again."],
   locDenied: ["We couldn’t get your location", "Check in needs your device’s location to confirm you’re here. Please allow location for this site in your browser settings and try again. Your location is only used for this check and isn’t stored."],
   locNone: ["Check in isn’t available here yet", "We don’t have this venue’s exact position yet, so we can’t confirm you’re here."],
   signinOff: ["Google sign-in isn’t switched on yet", "Sign-in needs one more setup step before it works. Please try again later."],
@@ -527,13 +528,35 @@ function updateHeat(){
   if(tl) tl.textContent = hhmm(s.htime);
   redraw();
 }
+// A fresh position, never an old saved one. In the Android app this asks the phone's GPS directly
+// (the built-in web viewer can return a location from hours ago); on the website it waits for a new reading.
+function getFix(ok, fail){
+  let done = false, best = null, wid = null, nid = null, t1 = null, t2 = null;
+  const BG = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
+  const end = (p, err) => { if(done) return; done = true; clearTimeout(t1); clearTimeout(t2);
+    if(wid!==null) navigator.geolocation.clearWatch(wid);
+    if(nid!==null) BG.removeWatcher({id:nid}).catch(()=>{});
+    p ? ok(p) : fail(err || {code:3}); };
+  const take = p => { if(done) return; if(!best || p.coords.accuracy < best.coords.accuracy) best = p; if(p.coords.accuracy <= 60) end(p); };
+  t1 = setTimeout(()=>{ if(best) end(best); }, 8000);
+  t2 = setTimeout(()=>end(best, {code:3}), 25000);
+  if(BG){
+    BG.addWatcher({requestPermissions:true, stale:false}, (loc, err)=>{
+      if(err) return end(null, {code: err.code==="NOT_AUTHORIZED" ? 1 : 2});
+      take({coords:{latitude:loc.latitude, longitude:loc.longitude, accuracy:loc.accuracy || 999}});
+    }).then(id=>{ nid = id; if(done) BG.removeWatcher({id}).catch(()=>{}); }).catch(()=>end(null, {code:2}));
+    return;
+  }
+  if(!navigator.geolocation) return end(null, {code:2});
+  wid = navigator.geolocation.watchPosition(p=>{ if(Date.now() - p.timestamp > 30000) return; take(p); }, err=>{ if(err.code===1) end(null, err); }, {enableHighAccuracy:true, maximumAge:0, timeout:25000});
+}
 // "Use my location": move the blue marker to the device's position and centre the map on it.
 // The position only moves the marker on this page; it isn't stored or sent anywhere.
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-locate]"); if(!b) return;
   if(!navigator.geolocation){ s.note = "locMapNone"; render(true); return; }
   b.disabled = true; b.innerHTML = `<span aria-hidden="true">📍</span> Finding you…`;
-  navigator.geolocation.getCurrentPosition(p=>{
+  getFix(p=>{
     const lat = p.coords.latitude, lng = p.coords.longitude;
     if(lat<34.4 || lat>35.8 || lng<32.1 || lng>34.7){ s.note = "locOutside"; render(true); return; }
     s.user = {lat, lng};
@@ -544,7 +567,7 @@ app.addEventListener("click", e=>{
     const W = cv ? cv._w : 360, H = cv ? cv._h : 500;
     s.mv = {cx:wX(lng), cy:wY(lat), sc:Math.max(scMin(W), Math.min(1, W/2/Math.max(wX(lng)-x0, x1-wX(lng)), H/2/Math.max(wY(lat)-y0, y1-wY(lat))))};
     render(true);
-  }, err=>{ s.note = err.code===1 ? "locMapDenied" : "locMapFail"; render(true); }, {enableHighAccuracy:true, timeout:15000, maximumAge:60000});
+  }, err=>{ s.note = err.code===1 ? "locMapDenied" : "locMapFail"; render(true); });
 });
 function mapListHtml(){
   const rk = ranks();
@@ -1908,7 +1931,7 @@ app.addEventListener("click", e=>{
     if(!navigator.geolocation){ s.note = "locDenied"; render(true); return; }
     c.disabled = true; c.textContent = "Checking your location…";
     // The position goes to the server only to compare it with the venue's; it isn't stored anywhere.
-    navigator.geolocation.getCurrentPosition(async p => {
+    getFix(async p => {
       const pos = {p_lat:p.coords.latitude, p_lng:p.coords.longitude, p_acc:p.coords.accuracy || 0};
       if(act==="start"){
         const {data, error} = await sb.rpc("start_visit", {p_venue:k, ...pos});
@@ -1929,7 +1952,7 @@ app.addEventListener("click", e=>{
         }
       }
       render(true);
-    }, () => { s.note = "locDenied"; render(true); }, {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+    }, err => { s.note = err && err.code===1 ? "locDenied" : "locFail"; render(true); });
     return;
   }
   if(!r || s.view!=="bar") return;
@@ -3248,9 +3271,9 @@ function ghHtml(){
 }
 function ghLocate(then){
   if(!navigator.geolocation){ s.gh.err = "This phone can’t share its location with the app."; s.gh.busy = null; render(true); return; }
-  navigator.geolocation.getCurrentPosition(p=>{ if(!s.gh) return; s.gh.pos = {lat:p.coords.latitude, lng:p.coords.longitude}; s.gh.busy = null; s.gh.err = ""; then ? then() : render(true); },
+  getFix(p=>{ if(!s.gh) return; s.gh.pos = {lat:p.coords.latitude, lng:p.coords.longitude}; s.gh.busy = null; s.gh.err = ""; then ? then() : render(true); },
     err=>{ if(!s.gh) return; s.gh.busy = null; s.gh.err = err.code===1 ? "Location is turned off for this site. You can allow it in your browser’s settings." : "We couldn’t find your location. Please try again."; render(true); },
-    {enableHighAccuracy:true, timeout:15000, maximumAge:60000});
+  );
 }
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-gh]"); if(!b) return;
