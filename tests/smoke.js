@@ -704,6 +704,16 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
     await page.evaluate(id=>{ setAcct({ id: "00000000-0000-0000-0000-0000000000aa", name: "Test owner", owner: {[id]: "verified"}, aown: {}, town: {} }); s.view = null; render(false); }, id);
     await page.click('[data-biz="go"]'); await page.waitForTimeout(300);
     must(await page.evaluate(id=>s.view==="bar" && s.id===id && !!document.getElementById("bizdash"), id), "My business didn't open the owner's dashboard");
+    // First visit: the welcome tour opens, steps forward and back, "Show me" opens the right tool, and it doesn't come back once done
+    must(/Step 1 of 7/.test(await text()) && /Welcome to your dashboard/.test(await text()), "the owner welcome tour didn't open on the first visit");
+    await page.click('[data-tour="next"]'); await page.waitForTimeout(150);
+    must(/Step 2 of 7/.test(await text()) && /Add your shows/.test(await text()), "the tour's Next button didn't move on");
+    await page.click('[data-tour="go"]'); await page.waitForTimeout(300);
+    must(await page.evaluate(()=>!s.tour && !!document.querySelector('#ownercard [data-otab="add"].on') && localStorage.getItem("cn-tour:venue:" + s.id)==="1"), "the tour's Show me didn't open Add a show and finish the tour");
+    await page.click('[data-tour="start"]'); await page.waitForTimeout(150);
+    must(/Step 1 of 7/.test(await text()), "Take the tour didn't start it again");
+    await page.click('[data-tour="done"]'); await page.waitForTimeout(150);
+    must(await page.evaluate(()=>!document.getElementById("tour-h")), "Skip the tour didn't close it");
     must(/Needs your attention/.test(await text()) && /See all your stats/.test(await text()), "the dashboard is missing its sections");
     must(await page.$('[data-biz="stats"].cta'), "the dashboard has no Stats button at the top");
     await page.click('#bizdash [data-biz="tools"]'); await page.waitForTimeout(250);

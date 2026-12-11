@@ -6176,8 +6176,8 @@ function dashView(kind, id){
   const key = (kind==="venue" ? "b:" : kind==="act" ? "a:" : "t:") + id; otState(key).open = true;
   const tools = kind==="venue" ? ownerCard(id) : kind==="act" ? actOwnerCard(id) : taxiOwnerCard(id);
   return `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
-    <div class="chips" style="margin:8px 0 4px"><button class="cta" data-biz="stats">📊 Stats</button><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
-    ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) + thanksCard(id) : ""}${kind==="venue" ? posterCard(id) : ""}${kind==="venue" ? (FB_TOOLS ? fbImportCard(id) : "") : ""}${kind==="taxi" || kind==="venue" ? closuresCard(kind, id) : ""}${tools}`;
+    <div class="chips" style="margin:8px 0 4px"><button class="cta" data-biz="stats">📊 Stats</button><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && kind!=="taxi" ? `<button data-tour="start">🧭 Take the tour</button>` : ""}${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
+    ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) + thanksCard(id) : ""}${kind==="venue" ? posterCard(id) : ""}${kind==="venue" ? (FB_TOOLS ? fbImportCard(id) : "") : ""}${kind==="taxi" || kind==="venue" ? closuresCard(kind, id) : ""}${tools}${own && kind!=="taxi" ? tourHtml(kind, id) : ""}`;
 }
 const shopBtn = () => `<button class="hbtn shopbtn" data-shop="open"><span aria-hidden="true">🛍</span> Points shop</button>`;
 const lbBtn = () => `<button class="hbtn lbbtn" data-lb="open"><span aria-hidden="true">🏅</span> Leaderboards</button>`;
@@ -7440,5 +7440,52 @@ app.addEventListener("click", e=>{
     const f = POSTER_FMT[st.fmt];
     w.document.write(`<!DOCTYPE html><title>Cyprus Nights poster</title><style>@page{size:${st.fmt==="a5" ? "A5" : "A6"};margin:0}html,body{margin:0}img{width:100%;height:auto;display:block}</style><img src="${st.url}" alt="${esc(f.label)}" onload="setTimeout(()=>{focus();print()},200)">`);
     w.document.close();
+  }
+});
+
+/* ===== Welcome tour for new owners: the first time an owner opens their dashboard, a short step-by-step tour
+   shows what brings people in. It can be taken again from the dashboard's "Take the tour" button. ===== */
+s.tour = null;
+const TOUR_KEY = (kind, id) => "cn-tour:" + kind + ":" + id;
+function tourSteps(kind){
+  const v = kind==="venue";
+  return [
+    ["👋", "Welcome to your dashboard", `This page is only for you (and the Cyprus Nights team). Here’s a one-minute tour of the tools that bring people ${v ? "through your door" : "to your shows"}.`, null],
+    ["🎸", v ? "Add your shows" : "Add your shows and answer bookings", v ? "Add tonight’s band, quiz or DJ under <b>Add a show</b>. Everyone who follows your bar gets a notification, and the show appears on the map and in the Events list." : "Add your gigs under <b>Add a show</b>, and answer bars’ booking requests under <b>Requests</b>. Everyone who follows you gets a notification about each new show.", "add"],
+    ...(v ? [["🎁", "Deals and perks for Regulars", "Post a deal with one-time codes, or a perk for your <b>Regulars</b> (people who come 3 nights in a month). Everyone can see them on your page, which gives people a reason to come back.", "deals"]] : []),
+    ["📊", "Your stats", `See how many people view your page, when people check in and stay, which nights work best, and a monthly report card you can share.${v ? " Nobody is ever named." : ""}`, "stats"],
+    v ? ["🪧", "Check-in posters", "Print a poster for the door and cards for the tables. Customers scan the QR code and check in, which earns them points and makes them your Regulars.", "poster"]
+      : ["📸", "Share your week", "Make a “This week” picture of your upcoming shows for your Instagram story, with a QR code to your page.", "share"],
+    ["🏅", "Points, levels and your shop", `Every check-in, stay, review and follower earns ${v ? "your bar" : "you"} points. Climb the levels, win the monthly leaderboards, and spend points on name colours, frames, banners and a tagline.`, "shop"],
+    ["✅", "That’s the tour", "You can take it again any time from the <b>🧭 Take the tour</b> button at the top of your dashboard. Stuck? Tap <b>⚑ Report a problem</b> and we’ll help.", null]
+  ];
+}
+function tourHtml(kind, id){
+  let done = true; try{ done = !!localStorage.getItem(TOUR_KEY(kind, id)); }catch(_){}
+  if(!s.tour && !done && !s.welcome) s.tour = {kind, id, i:0};
+  const st = s.tour; if(!st || st.kind!==kind || st.id!==id) return "";
+  const steps = tourSteps(kind), i = Math.min(st.i, steps.length - 1), [ic, title, text, go] = steps[i], last = i===steps.length - 1;
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="tour-h"><div class="card"><p class="muted" style="margin:0">Step ${i + 1} of ${steps.length}</p>
+    <h3 id="tour-h"><span aria-hidden="true">${ic}</span> ${title}</h3><p>${text}</p>
+    <div class="chips">${i ? `<button data-tour="back">‹ Back</button>` : ""}${go ? `<button data-tour="go" data-v="${go}">Show me</button>` : ""}<button class="cta" data-tour="${last ? "done" : "next"}">${last ? "Finish" : "Next ›"}</button></div>
+    ${last ? "" : `<button class="lnk" data-tour="done" style="margin-top:6px">Skip the tour</button>`}</div></div>`;
+}
+function tourEnd(){ const st = s.tour; if(st){ try{ localStorage.setItem(TOUR_KEY(st.kind, st.id), "1"); }catch(_){} } s.tour = null; }
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-tour]"); if(!b) return;
+  const v = b.dataset.tour, kind = bizKindHere();
+  if(v==="start"){ if(kind) s.tour = {kind, id:s.id, i:0}; render(true); return; }
+  const st = s.tour; if(!st) return;
+  if(v==="next"){ st.i++; render(true); return; }
+  if(v==="back"){ st.i = Math.max(0, st.i - 1); render(true); return; }
+  if(v==="done"){ tourEnd(); render(true); return; }
+  if(v==="go"){
+    const go = b.dataset.v, id = st.id; tourEnd();
+    if(["add","deals","stats"].includes(go)){ openTool(go); return; }
+    if(go==="share"){ s.ui.shimg = {key:kind + ":" + id, kind, id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); return; }
+    if(go==="poster") s.fold["poster:" + id] = true;
+    render(true);
+    const el = go==="poster" ? document.querySelector(`[data-fold="poster:${CSS.escape(id)}"]`) : (document.querySelector("[data-bshop]") || {closest:()=>null}).closest(".card, details");
+    if(el) el.scrollIntoView({block:"start"});
   }
 });
