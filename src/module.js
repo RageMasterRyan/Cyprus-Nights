@@ -1179,6 +1179,7 @@ async function pushOff(){
 function pushCard(){
   let body;
   if(s.pushOn) body = `<p>🔔 Notifications are on for this device. You’ll get a notification for everything that appears in your Cyprus Nights notifications, such as new shows from bars and acts you follow, and “Confirm you stayed” reminders.</p><button data-push="off">Turn off on this device</button>`;
+  else if(IN_APP) body = `<p class="muted">Notifications in the Cyprus Nights app are coming in a later version of the app. Until then, you can turn them on by opening cyprusnights.com in your phone’s browser.</p>`;
   else if(PUSH_OK && !(IOS && !STANDALONE)) body = `<p class="muted">Get a notification on this device for everything that appears in your Cyprus Nights notifications, such as new shows from bars and acts you follow.</p>${typeof Notification!=="undefined" && Notification.permission==="denied" ? `<p class="muted">Your browser is blocking notifications from this site. Allow them in your browser or phone settings first.</p>` : `<button class="cta" data-push="on">Turn on notifications</button>`}`;
   else if(IOS) body = `<p class="muted">On iPhone and iPad, notifications work once Cyprus Nights is on your Home Screen: tap Share, then “Add to Home Screen”, and open it from there.</p>`;
   else body = `<p class="muted">This browser can’t receive notifications.</p>`;
@@ -1656,8 +1657,31 @@ async function googleSignIn(btn){
   // Sign-in leaves the page, so remember where to come back to.
   const back = s.stack[s.stack.length-1] || {tab:s.tab, view:null, id:null};
   try { sessionStorage.setItem("cn-return", JSON.stringify(back)); } catch(err) {}
+  if(IN_APP){
+    // Inside the phone app Google refuses sign-in in the app's own window, so it opens in the phone's browser and comes back by a link
+    const {data, error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:APP_LOGIN, skipBrowserRedirect:true}});
+    if(error || !data || !data.url){ s.note = "signinErr"; render(true); return; }
+    try{ await window.Capacitor.Plugins.Browser.open({url:data.url}); }catch(err){ s.note = "signinErr"; render(true); }
+    render(true);
+    return;
+  }
   const {error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo: location.origin + location.pathname}});
   if(error){ s.note = "signinErr"; render(true); }
+}
+// Phone app (Capacitor): the Google sign-in link comes back here
+const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const APP_LOGIN = "com.cyprusnights.app://login";
+if(IN_APP && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
+  window.Capacitor.Plugins.App.addListener("appUrlOpen", async ({url})=>{
+    if(!url || !url.startsWith(APP_LOGIN)) return;
+    try{ await window.Capacitor.Plugins.Browser.close(); }catch(err){}
+    const q = new URLSearchParams((url.split("#")[1] || url.split("?")[1] || ""));
+    let res;
+    if(q.get("access_token") && q.get("refresh_token")) res = await sb.auth.setSession({access_token:q.get("access_token"), refresh_token:q.get("refresh_token")});
+    else if(q.get("code")) res = await sb.auth.exchangeCodeForSession(q.get("code"));
+    if(!res || res.error){ s.note = "signinErr"; render(true); return; }
+    afterSignIn(); render(false);
+  });
 }
 function afterSignIn(){
   let p = null; try { p = JSON.parse(sessionStorage.getItem("cn-return") || "null"); sessionStorage.removeItem("cn-return"); } catch(err) {}

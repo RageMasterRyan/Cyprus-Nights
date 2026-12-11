@@ -1,0 +1,13 @@
+{
+  "appId": "com.cyprusnights.app",
+  "appName": "Cyprus Nights",
+  "webDir": "../public",
+  "server": {
+    "url": "https://cyprusnights.com",
+    "androidScheme": "https",
+    "allowNavigation": ["cyprusnights.com", "*.cyprusnights.com", "*.supabase.co"]
+  },
+  "android": {
+    "backgroundColor": "#0B0A10"
+  }
+}
