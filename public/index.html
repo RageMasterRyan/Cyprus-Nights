@@ -4313,9 +4313,10 @@ app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-perk]"); if(!b) return;
   if(!s.acct){ goLogin(); return; }
   b.disabled = true;
-  const {error} = await sb.rpc("claim_perk", {p_deal:b.dataset.perk});
+  const {data, error} = await sb.rpc("claim_perk", {p_deal:b.dataset.perk});
   if(error){ const x = Object.keys(PERK_ERR).find(z=>(error.message || "").includes(z)); toolNote("No code yet", x ? PERK_ERR[x] : "That didn’t work. Please try again."); }
-  barExtras(b.dataset.v, true); render(true);
+  else toolNote("Your one-time code", `Your code is <b class="perk-code">${esc(String(data || ""))}</b>. Show it to the staff to get the deal. It works once, and it stays on the bar’s page under the deal.`);
+  await barExtras(b.dataset.v, true); render(true);
 });
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-showreg]"); if(!b || !s.acct) return;
@@ -5509,19 +5510,22 @@ function dealWhen(d){
 const dealRow = d => `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>🍹 ${esc(d.title)}</b></span><span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</div>`;
 function dealCode(k, d){
   const o = (((s.perks[k] || {}).open) || []).find(x=>x.id===d.id) || {};
-  if(o.claimed != null) return `<span class="muted">${o.claimed} code${o.claimed===1?"":"s"} given out · ${o.redeemed} used</span>`;
+  const stats = o.claimed != null ? `<span class="muted">As the owner: ${o.claimed} code${o.claimed===1?"":"s"} given out · ${o.redeemed} used</span>` : "";
+  return dealCodeMine(k, d, o) + stats;
+}
+function dealCodeMine(k, d, o){
   if(o.code) return `<span class="perk-code" aria-label="Your code is ${o.code.split("").join(" ")}">${o.code}</span><span class="muted">${o.used ? `Used ${new Date(o.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff to get the deal. It works once."}</span>`;
   if(d.from_date > TODAY) return `<span class="muted">Starts ${shortDay(d.from_date)}. Come back then for your one-time code.</span>`;
   return `<button class="cta" data-perk="${d.id}" data-v="${k}" style="align-self:flex-start">${s.acct ? "Get my one-time code" : "Sign in to get your one-time code"}</button>`;
 }
 function regDealRow(k, d){
-  const p = s.perks[k] || {}, locked = !p.regular && !p.owner;
+  const p = s.perks[k] || {}, locked = !p.regular;
   const base = `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>👑 ${esc(d.title)}</b> <span class="tag">Regulars only</span></span><span class="muted">${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}`;
-  const tail = p.owner && !p.regular ? `<span class="muted">${d.claimed} code${d.claimed===1?"":"s"} given out · ${d.redeemed} used</span>`
-    : locked ? `<span class="muted"><span aria-hidden="true">🔒</span> Only ${esc(bars[k].name)}’s Regulars can get a code. Verify stays here on 3 different nights in a month to become one.</span>`
+  const stats = p.owner ? `<span class="muted">As the owner: ${d.claimed} code${d.claimed===1?"":"s"} given out · ${d.redeemed} used</span>` : "";
+  const tail = locked ? `<span class="muted"><span aria-hidden="true">🔒</span> Only ${esc(bars[k].name)}’s Regulars can get a code. Verify stays here on 3 different nights in a month to become one.</span>`
     : d.code ? `<span class="perk-code" aria-label="Your code is ${d.code.split("").join(" ")}">${d.code}</span><span class="muted">${d.used ? `Used ${new Date(d.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff to get the deal. It works once."}</span>`
     : d.from > TODAY ? `<span class="muted">Starts ${shortDay(d.from)}.</span>` : `<button class="cta" data-perk="${d.id}" data-v="${k}" style="align-self:flex-start">Get my one-time code</button>`;
-  return base + tail + `</div>`;
+  return base + tail + stats + `</div>`;
 }
 const dealsCard = k => { barExtras(k); const pub = DEALS[k] || [], regs = ((s.perks[k] || {}).deals) || []; if(!pub.length && !regs.length) return "";
   return `<div class="card"><h3>Deals</h3>${pub.map(d=>dealRow(d).replace(/<\/div>$/, dealCode(k, d) + "</div>")).join("")}${regs.map(d=>regDealRow(k, d)).join("")}<p class="muted">Each deal works once per person, with a one-time code: get yours here and show it to the staff. Posted by the bar, so check with them if you’re not sure.</p></div>`; };

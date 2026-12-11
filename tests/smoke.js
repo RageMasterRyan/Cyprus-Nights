@@ -611,6 +611,8 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
     const lockedHtml = await page.evaluate(()=>{ const k = Object.keys(s.perks)[0]; const p = s.perks[k], was = p.regular; p.regular = false; const h = perksCard(k) + dealsCard(k); p.regular = was; return h; });
     must(/Free shot for Regulars/.test(lockedHtml) && /10% off drinks/.test(lockedHtml) && /Become a Regular/.test(lockedHtml) && /For Regulars only/.test(lockedHtml) && /Only .* Regulars can get a code/.test(lockedHtml) && !/data-perk=/.test(lockedHtml) && !/data-rpass/.test(lockedHtml), "people who aren't Regulars can't see the Regulars' perks clearly");
     await page.click("[data-perk]"); await page.waitForTimeout(300);
+    must(/Your code is/.test(await text()) && /K7M2QX/.test(await text()), "getting a deal code didn't show the code straight away");
+    await page.evaluate(()=>{ s.note = ""; render(true); });
     must(await page.evaluate(id=>dealsTab(id).includes("Check a deal code") && dealsTab(id).includes("Add perk") && dealsTab(id).includes("10% off drinks"), id), "the owner's deals tab has no deal code checker");
     const dc = await page.evaluate(id=>{ DEALS[id] = [{id:"dd1", venue_id:id, title:"2-for-1 cocktails", details:"", from_date:TODAY, to_date:TODAY, start_time:null, end_time:null}];
       const p = s.perks[id] || (s.perks[id] = {count:0, deals:[]}); p.open = []; const a = dealsCard(id); p.open = [{id:"dd1", code:"AB12CD", used:null}]; const b = dealsCard(id); delete DEALS[id]; return [a, b]; }, id);
