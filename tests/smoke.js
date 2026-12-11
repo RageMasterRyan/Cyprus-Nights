@@ -600,9 +600,11 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
     const id = await page.evaluate(()=>BAR_KEYS.find(k=>!bars[k].test));
     await page.evaluate(id=>openBar(id), id); await page.waitForTimeout(500);
     must(/Perks for Regulars/.test(await text()) && /10% off drinks/.test(await text()) && /Regulars only/.test(await text()), "a Regular doesn't see the perks card and the Regulars-only deal");
-    await page.click("[data-rpass]"); await page.waitForTimeout(300);
-    const c1 = await page.textContent("#pass-clock"); await page.waitForTimeout(1200); const c2 = await page.textContent("#pass-clock");
-    must(/Regular at/.test(await text()) && /Tester/.test(await text()) && c1 !== c2, "the Regular pass didn't open with a ticking clock");
+    await page.click("[data-rpass]"); await page.waitForSelector("#pass-clock", {timeout:5000}).catch(()=>{});
+    const c1 = await page.textContent("#pass-clock").catch(()=>null);
+    const ticked = c1 !== null && await page.waitForFunction(c=>{ const el = document.getElementById("pass-clock"); return el && el.textContent !== c; }, c1, {timeout:5000}).then(()=>true).catch(()=>false);
+    must(/Regular at/.test(await text()) && /Tester/.test(await text()), "the Regular pass didn't open with the member's name");
+    must(ticked, "the Regular pass clock didn't tick (first reading: " + c1 + ")");
     await page.click('[data-rpass="close"]'); await page.waitForTimeout(200);
     must(!(await page.$(".passwrap")), "the Regular pass didn't close");
     const lockedHtml = await page.evaluate(()=>{ const k = Object.keys(s.perks)[0]; const p = s.perks[k], was = p.regular; p.regular = false; const h = perksCard(k) + dealsCard(k); p.regular = was; return h; });
