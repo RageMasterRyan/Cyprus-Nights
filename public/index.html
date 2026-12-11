@@ -1271,21 +1271,28 @@ function profileRevs(k){
 s.rel = {};
 function loadRel(kind, id, force){ const key = kind + ":" + id; if(!sb || (!force && s.rel[key])) return; s.rel[key] = {loading:true};
   sb.rpc("schedule_reliability", {p_kind:kind, p_id:id}).then(({data, error})=>{ s.rel[key] = error || !data ? {err:true} : data; render(true); }); }
-function relCard(kind, id){
+// Owner stats: cancellations of your shows, by you and by the other side, with reasons (owner-only, 091)
+function relBody(kind, id){
   const key = kind + ":" + id; loadRel(kind, id); const r = s.rel[key];
-  if(!r || r.loading) return foldCard("rel:" + key, "📅 Schedule reliability", false, `<p class="muted">Loading…</p>`);
-  if(r.err) return "";
-  const tot = +r.total || 0, late = +r.late || 0, pct = tot ? Math.round(100 * late / tot) : 0;
-  const head = tot ? `📅 Schedule reliability: ${100 - pct}% kept` : "📅 Schedule reliability";
-  const daysBefore = x => { const d = Math.round((new Date(x.date + "T21:00") - new Date(x.cancelled_at)) / 864e5); return d <= 0 ? "on the day" : d===1 ? "1 day before" : d + " days before"; };
-  const whoTxt = x => x.as==="venue" ? `by the bar${x.who ? ` (${esc(x.who)})` : ""}` : x.as==="act" ? `by the act${x.who ? ` (${esc(x.who)})` : ""}` : "(who cancelled wasn’t recorded)";
-  const split = late ? ` ${[r.by_bar ? `${r.by_bar} by the bar` : "", r.by_act ? `${r.by_act} by the act` : "", r.unknown ? `${r.unknown} not recorded` : ""].filter(Boolean).join(", ")}.` : "";
-  const list = (r.list || []).map(x=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${esc(x.title)}</b> · ${fmt(x.date)}${kind==="act" && bars[x.venue] ? ` at ${esc(bars[x.venue].name)}` : ""}</span><span class="muted">Cancelled ${whoTxt(x)}, ${daysBefore(x)}</span>${x.reason ? `<span>“${esc(x.reason)}”</span>` : `<span class="muted">No reason was given (cancelled before reasons were required).</span>`}</div>`).join("");
-  const body = !tot ? `<p class="muted">No shows in the last 12 months yet, so there’s nothing to measure.</p>`
-    : `<p><b>${late}</b> of <b>${tot}</b> show${tot===1 ? "" : "s"} in the last 12 months ${late===1 ? "was" : "were"} cancelled (${pct}%).${split}</p>
-      <p class="muted">Only cancellations made more than an hour after a show was added count, so quick fixes of a mistake don’t. Includes shows coming up.</p>
-      ${late ? `<h4 class="ach-g">Cancelled shows</h4>${list}` : `<p>Every show went ahead as planned. 🎉</p>`}`;
-  return foldCard("rel:" + key, head, false, body);
+  if(!r || r.loading) return `<p class="muted" role="status">Loading…</p>`;
+  if(r.err) return `<p class="muted">This couldn’t be loaded.</p>`;
+  const tot = +r.total || 0, late = +r.late || 0, pct = tot ? Math.round(100 * late / tot) : 0, me = kind==="venue" ? "you (the bar)" : "you (the act)", them = kind==="venue" ? "acts" : "bars";
+  if(!tot) return `<p class="muted">No shows in the last 12 months yet, so there’s nothing to measure.</p>`;
+  const show18 = x => new Date(x.date + "T18:00"), notice = x => { const h = Math.round((show18(x) - new Date(x.cancelled_at)) / 36e5); return h <= 0 ? "on the day" : h < 24 ? `${h} hour${h===1 ? "" : "s"} before` : `${Math.round(h / 24)} day${Math.round(h / 24)===1 ? "" : "s"} before`; };
+  const whoTxt = x => x.side==="you" ? `<b>you</b>` : x.side==="them" ? `<b>${esc(x.who || (x.as==="act" ? "the act" : "the bar"))}</b> (${x.as==="act" ? "act" : "bar"})` : "someone (not recorded, from before reasons were required)";
+  const when = x => new Date(x).toLocaleDateString("en-GB", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
+  const tiles = `<div class="itiles">
+    <div class="itile"><b>${100 - pct}%</b><span>of ${tot} show${tot===1 ? "" : "s"} went ahead or are still on</span></div>
+    <div class="itile"><b>${r.by_you || 0}</b><span>cancelled by ${me}</span></div>
+    <div class="itile"><b>${r.by_them || 0}</b><span>cancelled by ${them}</span></div>
+    <div class="itile"><b>${r.last_minute || 0}</b><span>cancelled less than 24 hours before</span></div>
+    ${late ? `<div class="itile"><b>${r.avg_notice_days} days</b><span>average notice given</span></div>` : ""}</div>`;
+  const parts = (r.partners || []).length ? `<h4 class="ach-g">${kind==="venue" ? "By act you booked" : "By bar you played"}</h4>` + r.partners.map(x=>`<div class="row"><span>${esc(x.name)}</span><span class="muted" style="flex:none">${nTxt(x.shows, "show", "shows")} · ${x.by_them} cancelled by them · ${x.by_you} by you</span></div>`).join("") : "";
+  const list = late ? `<h4 class="ach-g">Every cancellation</h4>` + (r.list || []).map(x=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px">
+      <span><b>${esc(x.title)}</b> · ${fmt(x.date)}${kind==="act" && bars[x.venue] ? ` at ${esc(bars[x.venue].name)}` : ""}</span>
+      <span class="muted">Cancelled by ${whoTxt(x)}, ${notice(x)} · added ${when(x.created_at)}, cancelled ${when(x.cancelled_at)}${x.pending ? " · being checked by Cyprus Nights" : ""}</span>
+      ${x.reason ? `<span>“${esc(x.reason)}”</span>` : `<span class="muted">No reason was given.</span>`}</div>`).join("") : `<p>Every show went ahead as planned. 🎉</p>`;
+  return `<p class="muted">Shows dated in the last 12 months or coming up. Only cancellations made more than an hour after a show was added count, so quick fixes of a mistake don’t. Only you can see this.</p>${tiles}${parts}${list}`;
 }
 /* ===== Profile calendars ===== */
 function pcalHtml(key){
@@ -1373,7 +1380,7 @@ function cxHtml(sr, otherTxt){
   const scope = sr.es.length>1 ? `<div class="chips"><button data-cxs="all" class="${one?"":"on"}">All ${sr.es.length} dates</button><button data-cxs="one" class="${one?"on":""}">Only ${fmt(sr.es[0].date)}</button></div>` : "";
   const why = (c.reason || "").trim(), ok = why.length >= 10;
   const reasonBox = `<label class="fl" for="cx-r"><b>Why is it cancelled?</b> (required)</label><textarea id="cx-r" data-cxr rows="3" maxlength="300" placeholder="e.g. The bar is closed for a private party">${esc(c.reason || "")}</textarea>
-    <p class="muted" style="margin-top:4px">At least 10 characters. Your reason is shown publicly with the cancellation, and anyone going is told. Shows cancelled more than an hour after they were added count towards your <b>schedule reliability</b>, which everyone can see.</p>`;
+    <p class="muted" style="margin-top:4px">At least 10 characters. Your reason is sent to anyone going and to the other side (the bar or the act). Shows cancelled more than an hour after they were added appear in your and their owner stats.</p>`;
   return `<div class="cxbox"><p><b>Cancel “${sr.title}”?</b> It will be removed from the public schedule, the calendar and the heat map. This overrides any other source for this show. ${otherTxt}</p>${scope}${reasonBox}
   ${left>0 ? `<button class="cxwait" disabled id="cxbtn">Confirm cancellation (${left})</button>` : !ok ? `<button disabled aria-disabled="true">Write a reason to confirm</button>` : `<div class="slidebox"><span>Slide to confirm cancellation</span><input type="range" class="slide" min="0" max="100" value="0" data-slide="${sr.oid}" aria-label="Slide to confirm cancellation"></div>`}
   <button data-cx="abort">Keep the show</button></div>`;
@@ -1841,7 +1848,7 @@ function barView(k){
   ${recTaxisCard(k)}
   ${nearTaxiCard(k)}
   <div class="seg"><button data-ptab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-ptab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
-  ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) + relCard("venue", k) : profileRatings(k)}
+  ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) : profileRatings(k)}
   <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>${reportHtml("venue", k, b.name)}${disputeHtml("venue", k)}`;
 }
 function actView(id){
@@ -1856,7 +1863,7 @@ function actView(id){
   ${linksCard(a.links)}
   ${b ? `<div class="card"><h3>Plays at</h3><button class="card${bgCls(b.banner)}" data-bar="${a.bar}" style="${bgCss(b.banner).slice(1)}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>` : ""}
   <div class="seg"><button data-atab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-atab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
-  ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + foldCard("a:"+a.id+":sched", "Schedule", true, `${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}`) + relCard("act", a.id)}${reportHtml("act", id, a.name)}${disputeHtml("act", id)}`;
+  ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + foldCard("a:"+a.id+":sched", "Schedule", true, `${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}`)}${reportHtml("act", id, a.name)}${disputeHtml("act", id)}`;
 }
 function taxiOwnerCard(k){
   const adm = isAdm() && s.town[k]!=="verified", st = adm ? "verified" : s.town[k];
@@ -5060,6 +5067,7 @@ function insightsHtml(kind, id){
     whenSec("when_stays", "When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", "That’s 30 minutes or more after they checked in.", "No verified stays in this period yet."); }
   if(kind==="act" && d.st_hours) whenSec("when_stays", "When people confirm they stayed at your shows", d.st_weekdays, d.st_hours, "verified stays", "", "No verified stays on your show nights in this period yet.");
   if(kind==="venue" && d.deal_list) sec("deals", "Your deals", d.deal_list.length ? `<p class="muted">Codes given out and used in this period. Each person gets one code per deal, and each code works once.</p>` + d.deal_list.map(x=>`<div class="row"><span>${x.regulars ? "👑 " : "🍹 "}${esc(x.title)}</span><span class="muted" style="flex:none">${x.used} used of ${nTxt(x.given, "code", "codes")}</span></div>`).join("") : "", "No deal codes given out in this period. Post a deal and people can get a one-time code to show your staff.");
+  if(kind!=="taxi") sec("cancels", "📅 Cancelled shows", relBody(kind, id), "");
   if(kind!=="taxi") sec("past_shows", "Your recent shows", d.past_shows && d.past_shows.length ? d.past_shows.map(e=>`<div class="row"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted" style="flex:none">${nTxt(e.going, "person", "people")} going</span></div>`).join("") : "", `No shows in the last ${days} days.`);
   if(kind!=="taxi" && snap) sec("next_shows", "Your next shows", snap.shows && snap.shows.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + snap.shows.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : "", "No shows in the next 30 days. Add one and people can mark themselves as going.");
   const favs = favStats(), isFav = k => favs.includes(k);
