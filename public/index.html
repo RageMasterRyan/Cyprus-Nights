@@ -963,7 +963,7 @@ Object.assign(NOTES, {
   media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
   cloud: ["Cloud storage not yet implemented", "Cloud storage system not yet implemented. Photo and video uploads will work once it is."],
   revEdited: ["Review updated", "Your changes are saved, and the rating has been updated. The review now shows “(edited)”."],
-  reviewed: ["Review added", "Thanks! Your review is saved. It’s at the top of the reviews, and the rating has been updated. You’ve also earned 5 points for your Night Out Passport."]
+  reviewed: ["Review added", "Thanks! Your review is saved. It’s at the top of the reviews, and the rating has been updated. You’ve also earned points for your Night Out Passport: 5 for a stay you confirmed by hand, and up to 20 for a long stay the app checked automatically."]
 });
 // ----- map drawing -----
 const vis = () => s.dist==="All" ? BAR_KEYS : s.dist==="Custom" ? (s.area ? BAR_KEYS.filter(k=>BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area)) : []) : BAR_KEYS.filter(k=>bars[k].dist===s.dist);
@@ -4731,7 +4731,8 @@ const ACH_GROUPS = [
     ["m_shows3","🎤","Gig-goer","Catch 3 shows in one month (a verified stay at the bar on a night an act plays).","bronze"],
     ["m_shows8","🎸","Music Lover","Catch 8 shows in one month.","silver"],
     ["m_rev3","✍️","Critic of the Month","Write 3 reviews in one month.","bronze"],
-    ["m_rev10","📝","Prolific Critic","Write 10 reviews in one month.","silver"]]],
+    ["m_rev10","📝","Prolific Critic","Write 10 reviews in one month.","silver"],
+    ["m_stay90_3","🌙","Long Nights","Review 3 stays of 90 minutes or more in one month (stays the app checked automatically).","silver"]]],
   ["month","Seasonal (once a year)", [
     ["xmas","🎄","Christmas Crawl","Visit 3 different bars between 20 and 26 December.","silver"],
     ["countdown","🎆","Countdown","Go out on New Year’s Eve.","gold"],
@@ -4780,6 +4781,11 @@ const ACH_GROUPS = [
     ["critic","⭐","Trusted Critic","Write 10 reviews.","silver"],
     ["voice","🎤","Voice of the Night","Write 25 reviews.","gold"],
     ["l_rev100","🏛️","Island Critic","Write 100 reviews.","legend"]]],
+  ["life","Staying a while", [
+    ["stayed_while","🛋️","Stayed a While","Review a stay of 90 minutes or more (a stay the app checked automatically).","silver"],
+    ["l_stay90_10","🕰️","In No Rush","Review 10 stays of 90 minutes or more.","gold"],
+    ["settled_in","🏡","Settled In","Review a stay of 3 hours or more (a stay the app checked automatically).","gold"],
+    ["l_stay180_10","🔔","Closing Time Crew","Review 10 stays of 3 hours or more.","legend"]]],
   ["life","Leaderboard", [
     ["l_lb_m10","📊","Leaderboard Regular","Finish in the top 10 in 6 different months.","gold"],
     ["l_lb_m1","👑","Hall of Legends","Finish top of the leaderboard in 3 different months.","legend"]]],
@@ -4807,7 +4813,7 @@ function levelCalc(pts, names, base){
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Name colours and frames: from Stone and Driftwood up to the Majestic tier (Celestial, Dragonfire, Infinity)", "15 to 8,750 points"], ["A tagline under your name", "300 points"], ["Beta Founder, a limited collectible sold only during the beta", "150 points"], ["Extra badge slots (second to fifth)", "60 / 150 / 400 / 900 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "20 points"], ["A plan theme", "25 points"], ["Pin a review to your trophy page", "40 points"], ["A passport cover (Gold is for Level 10 and up)", "100 / 250 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds), after the beta", "2,500 points"], ["Change your display name", "500 points"]];
-const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay", "5"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
+const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
   if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
