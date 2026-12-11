@@ -23,7 +23,7 @@ function serve(){
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
 const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01"; // a night in the current month, so Bar of the Month voting stays open in the test
-const READ_RPC = ["beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
+const READ_RPC = ["taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
 const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false, friends:0}, friend_request: "requested", friend_respond: "friends", friend_remove: "removed", my_friends: {friends:[], incoming:[], sent:[]}, friend_review_ids: [], edit_my_review: null, send_plan_to_friend: "tok", friend_plan_link: null, log_client_error: null, admin_client_errors: [], admin_client_errors_clear: null, use_owner_code: "bad_code", admin_owner_code: "OWNER-K7QPMX", admin_owner_code_cancel: null,
@@ -311,8 +311,10 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
     must(!!(await page.$('.hdr .shopbtn')), "signed-in members should have a Points shop button in the header");
     must(/Beta/.test(await page.textContent(".betabar")) && !!(await page.$('.betabar [data-rp="site"][data-reason="suggestion"]')) && /Send feedback/.test(await page.textContent("footer")), "the Beta label or the feedback links are missing");
     await page.click('[data-shop="open"].cta'); await page.waitForTimeout(300);
+    must(await page.evaluate(()=>document.querySelectorAll('details[data-fold^="shop:t:"]').length===7 && !document.querySelector('details[data-fold="shop:t:majestic"]').open), "the shop's style tiers aren't separate folded sections");
+    await page.evaluate(()=>{ ["tagline","limited","show","covers","nights","media"].concat(STYLE_TIERS.map(x=>"t:" + x[0])).forEach(k=>s.fold["shop:" + k] = true); render(true); });
     const t = await text();
-    must(/Points shop/.test(t) && /Wearing/.test(t) && /Sunset frame/.test(t) && /Buy for 25 points/.test(t), "the points shop page didn't show frames");
+    must(/Points shop/.test(t) && /Wearing/.test(t) && /Sunset frame/.test(t) && /Buy for 60 points/.test(t) && /Stone name/.test(t) && /Infinity frame/.test(t) && /Full animation/.test(t) && /Tagline/.test(t), "the points shop page didn't show the tiered names and frames");
     must(/Third badge slot/.test(t) && /You have 1 of 2 ready/.test(t), "badge slots or streak freezes are missing from the shop");
     must(/Gold name/.test(t) && /Majestic purple/.test(t) && /Arcane frame/.test(t) && /Limited collectibles/.test(t) && /Beta Founder/.test(t) && /Beach night theme/.test(t) && /Pin a review/.test(t) && /Midnight cover/.test(t) && /Reach Level 10 first/.test(t) && /Choose your mission/.test(t) && /Review media/.test(t) && /Review videos/.test(t) && /2500 points/.test(t), "name colours, plan themes, pinning, covers (gold locked below Level 10) or mission choice are missing: " + t.slice(0, 300));
     const pick = await page.evaluate(()=>{ const k = Object.keys(bars).find(x=>!bars[x].test) || Object.keys(bars)[0], was = s.owner[k]; s.owner[k] = "verified";

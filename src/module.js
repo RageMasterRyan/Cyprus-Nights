@@ -1457,7 +1457,7 @@ function barView(k){
   barExtras(k);
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   return `<button class="back" data-back>← Back</button>${manageCard("venue", k)}${missionBanner(k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}${closureNotice(k)}
-  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p>${BPOS[k] ? `<button class="lnk muted" data-dirask="${esc(k)}" aria-label="${esc(b.area)}: get directions"><span aria-hidden="true">📍</span> ${b.area}</button>` : `<span class="muted">${b.area}</span>`}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> ${all ? `<button class="lnk muted" data-allrev="venue|${esc(k)}">from ${all.n}${all.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${bizNm("venue", k, b.name)}</h1>${bizTag("venue", k)}<p>${BPOS[k] ? `<button class="lnk muted" data-dirask="${esc(k)}" aria-label="${esc(b.area)}: get directions"><span aria-hidden="true">📍</span> ${b.area}</button>` : `<span class="muted">${b.area}</span>`}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> ${all ? `<button class="lnk muted" data-allrev="venue|${esc(k)}">from ${all.n}${all.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${bizLevelCard("venue", k)}
   ${dealsCard(k)}${perksCard(k)}
@@ -1477,7 +1477,7 @@ function actView(id){
   if(inDash("act", id)) return dashView("act", id);
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
   return `<button class="back" data-back>← Back</button>${manageCard("act", id)}${a.test ? TESTNOTE : ""}${bannerTop(a.banner, a.name)}
-  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${a.name}</h1><p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> ${g ? `<button class="lnk muted" data-allrev="act|${esc(id)}">from ${g.n}${g.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${bizNm("act", id, a.name)}</h1>${bizTag("act", id)}<p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> ${g ? `<button class="lnk muted" data-allrev="act|${esc(id)}">from ${g.n}${g.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
   ${profileActions("act", id, a.name)}${tagsRow("act", id)}
   ${bizLevelCard("act", id)}
   ${canManage("act", id) ? "" : actOwnerCard(id)}
@@ -4158,7 +4158,7 @@ function levelCalc(pts, names, base){
   return {level:L, title:lvName(L, names), from:lvStart(L, base), next:[lvStart(L + 1, base), lvName(L + 1, names)]};
 }
 // How points are earned (the database gives them; see migration 037)
-const PT_USES = [["Change your display name", "5 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Majestic purple frame", "60 points"], ["Animated frames (Fire, Ice, Leaves, Lightning, Sparkling gold, Aurora, Diamond, Arcane)", "400 to 3,000 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A plan theme", "30 points"], ["Pin a review to your trophy page", "50 points"], ["A name colour (Gold, Sunset, Neon or Majestic purple)", "60 to 150 points"], ["Animated name colours, up to the Arcane name", "300 to 2,500 points"], ["Beta Founder, a limited collectible sold only during the beta", "1,000 points"], ["A passport cover", "80 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds), after the beta", "2,500 points"]];
+const PT_USES = [["Name colours and frames: from Stone and Driftwood up to the Majestic tier (Celestial, Dragonfire, Infinity)", "15 to 8,750 points"], ["A tagline under your name", "300 points"], ["Beta Founder, a limited collectible sold only during the beta", "150 points"], ["Extra badge slots (second to fifth)", "60 / 150 / 400 / 900 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "20 points"], ["A plan theme", "25 points"], ["Pin a review to your trophy page", "40 points"], ["A passport cover (Gold is for Level 10 and up)", "100 / 250 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds), after the beta", "2,500 points"], ["Change your display name", "500 points"]];
 const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay", "5"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
@@ -4209,14 +4209,16 @@ async function loadReviewBadges(){
   for(const k in REV_STYLE) delete REV_STYLE[k];
   ((st && !st.error && st.data) || []).forEach(x=>{ if(NAME_STYLES[x.style]) REV_STYLE[x.review_id] = x.style; });
   for(const k in REV_BADGE) delete REV_BADGE[k];
-  (data || []).forEach(x=>{ REV_BADGE[x.review_id] = {code:ACH[x.badge] ? x.badge : null, extra:(x.badges || []).filter(c=>ACH[c]), frame:FRAMES[x.frame] ? x.frame : null, earned:x.earned, reps:x.reps || {}, regular:!!x.regular, name:x.name || "", banner:MEMBER_BANNERS[x.banner] ? x.banner : null}; });
+  (data || []).forEach(x=>{ REV_BADGE[x.review_id] = {code:ACH[x.badge] ? x.badge : null, extra:(x.badges || []).filter(c=>badgeInfo(c)), frame:FRAMES[x.frame] ? x.frame : null, earned:x.earned, reps:x.reps || {}, regular:!!x.regular, name:x.name || "", banner:MEMBER_BANNERS[x.banner] ? x.banner : null}; });
 }
 // Frames bought with points, shown around a display name. Decorative only: the name itself carries the meaning.
-const FRAMES = {gold:"Gold frame", sunset:"Sunset frame", neon:"Neon frame", legend:"Majestic purple frame",
-  fire:"Fire frame", ice:"Ice frame", leaves:"Leaves frame", lightning:"Lightning frame", sparkle:"Sparkling gold frame", aurora:"Aurora frame", diamond:"Diamond frame", arcane:"Arcane frame"};
-// Shop descriptions; animated ones are listed under their own heading (090)
-const FRAME_INFO = {legend:"A slow purple glow, for true regulars", fire:"Flickering flames", ice:"Frosted and glowing", leaves:"Green, with a leaf blowing in the breeze", lightning:"Flashes like a storm", sparkle:"Gold that twinkles", aurora:"The colours of the northern lights, always moving", diamond:"Icy white, with a glint of light", arcane:"The top tier: magical, with arcane missiles flying around your name"};
-const ANIMATED = ["fire","ice","leaves","lightning","sparkle","aurora","diamond","arcane"];
+const STYLE_CAT = [{"id": "stone", "n": "stone", "f": "stone", "label": "Stone", "tier": "everyday", "anim": 0, "price": 15, "fprice": 20, "d": "Plain grey stone. Everyone starts somewhere"}, {"id": "wood", "n": "wood", "f": "wood", "label": "Driftwood", "tier": "everyday", "anim": 0, "price": 15, "fprice": 20, "d": "Warm, weathered wood"}, {"id": "clay", "n": "clay", "f": "clay", "label": "Terracotta", "tier": "everyday", "anim": 0, "price": 20, "fprice": 25, "d": "Sun-baked clay, like an old village pot"}, {"id": "bronze", "n": "bronze", "f": "bronze", "label": "Bronze", "tier": "everyday", "anim": 0, "price": 30, "fprice": 40, "d": "Bronze, like a third-place medal"}, {"id": "copper", "n": "copper", "f": "copper", "label": "Copper", "tier": "everyday", "anim": 0, "price": 30, "fprice": 40, "d": "Polished copper"}, {"id": "sunset", "n": "sunset", "f": "sunset", "label": "Sunset", "tier": "bright", "anim": 0, "price": 50, "fprice": 60, "d": "An orange-to-pink fade"}, {"id": "neon", "n": "neon", "f": "neon", "label": "Neon", "tier": "bright", "anim": 0, "price": 50, "fprice": 60, "d": "A bright neon glow"}, {"id": "candy", "n": "candy", "f": "candy", "label": "Candy", "tier": "bright", "anim": 0, "price": 50, "fprice": 60, "d": "Pink and blue, like a fairground"}, {"id": "silver", "n": "silver", "f": "silver", "label": "Silver", "tier": "metal", "anim": 0, "price": 60, "fprice": 75, "d": "Bright silver"}, {"id": "gold", "n": "gold", "f": "gold", "label": "Gold", "tier": "metal", "anim": 0, "price": 100, "fprice": 125, "d": "Warm gold"}, {"id": "pearl", "n": "pearl", "f": "pearl", "label": "Pearl", "tier": "metal", "anim": 0, "price": 150, "fprice": 190, "d": "Soft pearly white with a hint of colour"}, {"id": "platinum", "n": "platinum", "f": "platinum", "label": "Platinum", "tier": "metal", "anim": 0, "price": 200, "fprice": 250, "d": "Cool, rare platinum"}, {"id": "amethyst", "n": "amethyst", "f": "amethyst", "label": "Amethyst", "tier": "gem", "anim": 0, "price": 250, "fprice": 310, "d": "Deep purple gemstone"}, {"id": "sapphire", "n": "sapphire", "f": "sapphire", "label": "Sapphire", "tier": "gem", "anim": 0, "price": 350, "fprice": 440, "d": "Rich royal-blue sapphire"}, {"id": "emerald", "n": "emerald", "f": "emerald", "label": "Emerald", "tier": "gem", "anim": 0, "price": 350, "fprice": 440, "d": "Vivid emerald green"}, {"id": "ruby", "n": "ruby", "f": "ruby", "label": "Ruby", "tier": "gem", "anim": 0, "price": 400, "fprice": 500, "d": "Blood-red ruby"}, {"id": "majestic", "n": "glow", "f": "legend", "label": "Majestic purple", "tier": "anim", "anim": 1, "price": 450, "fprice": 560, "d": "A slow purple glow"}, {"id": "ocean", "n": "ocean", "f": "ocean", "label": "Ocean", "tier": "anim", "anim": 1, "price": 500, "fprice": 625, "d": "Waves of blue rolling through"}, {"id": "ember", "n": "ember", "f": "ember", "label": "Embers", "tier": "anim", "anim": 1, "price": 550, "fprice": 690, "d": "Glowing embers that pulse softly"}, {"id": "fire", "n": "fire", "f": "fire", "label": "Fire", "tier": "anim", "anim": 2, "price": 800, "fprice": 1000, "d": "Flickering flames"}, {"id": "ice", "n": "ice", "f": "ice", "label": "Ice", "tier": "anim", "anim": 2, "price": 800, "fprice": 1000, "d": "Frosted and glowing"}, {"id": "leaves", "n": "leaves", "f": "leaves", "label": "Leaves", "tier": "anim", "anim": 2, "price": 800, "fprice": 1000, "d": "Green, with leaves blowing in the breeze"}, {"id": "lightning", "n": "lightning", "f": "lightning", "label": "Lightning", "tier": "anim", "anim": 2, "price": 1000, "fprice": 1250, "d": "Flashes like a storm"}, {"id": "sparkle", "n": "sparkle", "f": "sparkle", "label": "Sparkling gold", "tier": "anim", "anim": 2, "price": 1300, "fprice": 1625, "d": "Gold that shines and twinkles"}, {"id": "diamond", "n": "diamond", "f": "diamond", "label": "Diamond", "tier": "anim", "anim": 3, "price": 1800, "fprice": 2250, "d": "Bright white with a glint of light"}, {"id": "aurora", "n": "aurora", "f": "aurora", "label": "Aurora", "tier": "magic", "anim": 2, "price": 2200, "fprice": 2750, "d": "The colours of the northern lights, always moving"}, {"id": "galaxy", "n": "galaxy", "f": "galaxy", "label": "Galaxy", "tier": "magic", "anim": 3, "price": 2700, "fprice": 3375, "d": "A night sky with drifting stars"}, {"id": "arcane", "n": "arcane", "f": "arcane", "label": "Arcane", "tier": "magic", "anim": 3, "price": 3200, "fprice": 4000, "d": "Purple magic with arcane missiles flying around"}, {"id": "phoenix", "n": "phoenix", "f": "phoenix", "label": "Phoenix", "tier": "magic", "anim": 3, "price": 3800, "fprice": 4750, "d": "Flames that rise and are reborn, with sparks flying up"}, {"id": "celestial", "n": "celestial", "f": "celestial", "label": "Celestial", "tier": "majestic", "anim": 3, "price": 4500, "fprice": 5625, "d": "A golden sun and silver moon circling your name"}, {"id": "dragon", "n": "dragon", "f": "dragon", "label": "Dragonfire", "tier": "majestic", "anim": 3, "price": 5500, "fprice": 6875, "d": "Shimmering dragon scales and a sweep of dragon fire"}, {"id": "infinity", "n": "infinity", "f": "infinity", "label": "Infinity", "tier": "majestic", "anim": 3, "price": 7000, "fprice": 8750, "d": "Every colour at once, endlessly shifting, with stars in orbit. The rarest thing in Cyprus Nights"}];
+// One catalogue for name colours and frames (108). Prices match public._style_catalog(); frames cost a quarter more.
+const STYLE_TIERS = [["everyday","🪨 Everyday","Simple looks for your first few points."],["bright","🎨 Bright colours","Fun, loud colours."],["metal","🥈 Precious metals","Silver, gold, pearl and platinum."],["gem","💎 Gemstones","Rare stones that say you’ve been around."],["anim","✨ Animated","These move. The more they move, the rarer they are."],["magic","🔮 Magical","Spells, stars and fire birds."],["majestic","👑 Majestic","Things that can’t exist in real life. The rarest looks in Cyprus Nights."]];
+const MOTION = ["", "Gentle movement", "Lively movement", "Full animation"];
+const FRAMES = Object.fromEntries(STYLE_CAT.map(c=>[c.f, c.label + " frame"]));
+const FRAME_INFO = Object.fromEntries(STYLE_CAT.map(c=>[c.f, c.d]));
+const ANIMATED = STYLE_CAT.filter(c=>c.anim).flatMap(c=>[c.f, c.n]);
 // Beta Founders (090): members who bought the limited Beta Founder collectible
 const FOUNDERS = new Set();
 async function loadFounders(){ if(!sb) return; const {data} = await sb.rpc("beta_founders"); FOUNDERS.clear(); (data || []).forEach(n=>FOUNDERS.add(typeof n==="string" ? n : n.beta_founders)); }
@@ -4229,16 +4231,14 @@ const MEMBER_BANNERS = {triple:["🎯","Triple Threat","triple",50], marathon:["
 const memberBanner = (k, reps, mini) => { const b = MEMBER_BANNERS[k]; if(!b) return ""; const r = reps && reps[b[2]];
   return `<div class="bban${mini ? " mini" : ""} mb-${k}"><span aria-hidden="true">${b[0]}</span> ${b[1]}${r ? `<span class="bban-rep">${mini ? "×" + r[0] : timesTxt(b[2], r[0]) + " · " + repWhen(b[2], r[1])}</span>` : ""}</div>`; };
 // Name colours bought with points (087). Decorative only: the name itself carries the meaning.
-const NAME_STYLES = {gold:["Gold name",60,"Warm gold lettering"], sunset:["Sunset name",80,"An orange-to-pink fade"], neon:["Neon name",100,"A bright neon glow"], glow:["Majestic purple",150,"A slow purple glow, like the Majestic purple frame"],
-  fire:["Fire name",300,"Letters that flicker like flames"], ice:["Ice name",300,"Frosty, glowing letters"], leaves:["Leaves name",300,"Shades of green drifting through"], lightning:["Lightning name",400,"Flashes like a storm"],
-  sparkle:["Sparkling gold",600,"Gold with a shine that sweeps across"], aurora:["Aurora name",800,"Northern-lights colours, always moving"], diamond:["Diamond name",1200,"Bright white with a diamond glint"], arcane:["Arcane name",2500,"The top tier: magical, with arcane missiles flying around"]};
+const NAME_STYLES = Object.fromEntries(STYLE_CAT.map(c=>[c.n, [c.label + (c.id==="majestic" ? "" : " name"), c.price, c.d]]));
 const nameSt = (html, st) => st && NAME_STYLES[st] ? `<span class="ns ns-${st}">${html}</span>` : html;
 const nameFr = (html, fr, st) => { const h = nameSt(html, st); return fr && FRAMES[fr] ? `<span class="fr fr-${fr}" title="${FRAMES[fr]}">${h}</span>` : h; };
 const repTitle = (c, reps) => { const r = reps && reps[c]; return r ? ` (${timesTxt(c, r[0]).toLowerCase()}, ${repWhen(c, r[1])})` : ""; };
-const extraBadges = (list, reps) => (list || []).filter(c=>ACH[c]).map(c=>` <span class="tag rbadge" title="${ACH[c].name}: ${ACH[c].desc}${repTitle(c, reps)}"><span aria-hidden="true">${ACH[c].icon}</span><span class="sr-only">${ACH[c].name}${repTitle(c, reps)}</span>${repTxt(c, reps, true)}</span>`).join("");
+const extraBadges = (list, reps) => (list || []).map(c=>[c, badgeInfo(c)]).filter(x=>x[1]).map(([c, b])=>` <span class="tag rbadge" title="${b.name}: ${b.desc}${ACH[c] ? repTitle(c, reps) : ""}"><span aria-hidden="true">${b.icon}</span><span class="sr-only">${b.name}${ACH[c] ? repTitle(c, reps) : ""}</span>${ACH[c] ? repTxt(c, reps, true) : /^lvl:/.test(c) ? `<span aria-hidden="true">${c.slice(4)}</span>` : ""}</span>`).join("");
 const revName = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="A Cyprus Nights member") return esc(r.user);
   const nm = nameFr(esc(r.user), b.frame, REV_STYLE[r.id]) + founderTag(b.name), reg = b.regular ? ` <span class="tag" title="Visited on 3 or more nights that month">👑 Regular</span>` : "";
-  return (b.name ? `<button class="lnk" data-member="${esc(b.name)}" aria-label="See ${esc(b.name)}’s trophies">${nm}</button>` : nm) + reg + (b.banner ? " " + memberBanner(b.banner, b.reps, true) : ""); };
+  return (b.name ? `<button class="lnk" data-member="${esc(b.name)}" aria-label="See ${esc(b.name)}’s trophies">${nm}</button>` : nm) + tagLn(b.name) + reg + (b.banner ? " " + memberBanner(b.banner, b.reps, true) : ""); };
 const revBadge = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="A Cyprus Nights member" || (!b.code && !(b.extra || []).length)) return ""; const a = b.code && ACH[b.code], l = levelOf(b.earned);
   return (a ? ` <span class="tag rbadge" title="${a.name}: ${a.desc}${repTitle(b.code, b.reps)}">${a.icon} ${a.name}${repTxt(b.code, b.reps, true)} · Level ${l.level}</span>` : ` <span class="tag rbadge">Level ${l.level}</span>`) + extraBadges(b.extra, b.reps); };
 function achScore(){
@@ -4507,15 +4507,17 @@ function badgePicker(){
     <span class="ach-m">Shown with your level next to your name on the leaderboard and on your reviews .</span></div>`;
 }
 const ownsItem = it => s.pp && (s.pp.owned || []).includes(it);
-const badgeSlots = () => ownsItem("slot:3") ? 2 : ownsItem("slot:2") ? 1 : 0; // extra slots on top of the first badge
+const badgeSlots = () => ["slot:2","slot:3","slot:4","slot:5"].filter(ownsItem).length; // extra slots on top of the first badge
 function extraPickers(un, cur){
   const n = badgeSlots(); if(!n) return "";
-  const have = (s.pp.badges || []).filter(c=>ACH[c]);
-  return Array.from({length:n}, (_, i)=>`<label for="ach-badge-x${i}"><b>${i ? "Third" : "Second"} badge</b></label>
-    <select id="ach-badge-x${i}" data-ach-badgex="${i}"><option value="">No badge</option>${un.map(c=>`<option value="${c}"${c===have[i]?" selected":""}>${ACH[c].icon} ${ACH[c].name}${repTxt(c, s.pp.repeats, true)}</option>`).join("")}</select>`).join("");
+  if(s.myCols===undefined){ s.myCols = null; loadMyCols(); }
+  const ch = myBadgeChoices(), have = (s.pp.badges || []).filter(c=>badgeInfo(c));
+  const WORD = ["Second","Third","Fourth","Fifth"];
+  return Array.from({length:n}, (_, i)=>`<label for="ach-badge-x${i}"><b>${WORD[i]} badge</b></label>
+    <select id="ach-badge-x${i}" data-ach-badgex="${i}"><option value="">No badge</option>${ch.map(c=>{ const b = badgeInfo(c); return `<option value="${c}"${c===have[i]?" selected":""}>${b.icon} ${b.name}${ACH[c] ? repTxt(c, s.pp.repeats, true) : ""}</option>`; }).join("")}</select>`).join("") + `<span class="ach-m">Extra badges can be achievements, level badges or collectibles.</span>`;
 }
 // The points shop: everything here is cosmetic or a convenience, and is paid for only with points earned in the app
-const SHOP_ITEMS = [["frame:gold","Gold frame",25],["frame:sunset","Sunset frame",25],["frame:neon","Neon frame",25],["frame:legend","Majestic purple frame",60],["frame:fire","Fire frame",400],["frame:ice","Ice frame",400],["frame:leaves","Leaves frame",400],["frame:lightning","Lightning frame",500],["frame:sparkle","Sparkling gold frame",750],["frame:aurora","Aurora frame",1000],["frame:diamond","Diamond frame",1500],["frame:arcane","Arcane frame",3000],["slot:2","Second badge slot",30],["slot:3","Third badge slot",50],["freeze","Streak freeze",15]];
+const SHOP_ITEMS = STYLE_CAT.map(c=>["frame:" + c.f, c.label + " frame", c.fprice]);
 function shopView(){
   const back = `<button class="back" data-back>← Back</button>`;
   if(!s.acct) return back + `<div class="card"><p>Please sign in to use the points shop.</p></div>`;
@@ -4523,11 +4525,12 @@ function shopView(){
   const pts = +s.pp.points || 0, me = esc(s.acct.username || "You"), wear = s.pp.frame, fz = +s.pp.freezes || 0;
   const buyBtn = (it, name, price, extra) => pts >= price ? `<button data-shop="buy" data-v="${it}" data-p="${price}" data-n="${esc(name)}">Buy for ${price} points</button>` : `<button disabled aria-disabled="true">${price} points</button><span class="ach-m">${price - pts} more needed</span>`;
   const frRow = ([it, name, price])=>{ const f = it.slice(6), own = ownsItem(it);
-    return `<li class="shop-row"><span class="shop-pv">${nameFr(me, f)}</span><span class="shop-tx"><b>${name}</b>${FRAME_INFO[f] ? `<span class="ach-m">${FRAME_INFO[f]}</span>` : ""}</span><span class="shop-act">${own ? (wear===f ? `<span class="tag">✓ Wearing</span><button data-shop="wear" data-v="">Take off</button>` : `<button data-shop="wear" data-v="${f}">Wear it</button>`) : buyBtn(it, name, price)}</span></li>`; };
+    return `<li class="shop-row"><span class="shop-pv">${nameFr(me, f)}</span><span class="shop-tx"><b>${name}</b>${motionTag(f)}${FRAME_INFO[f] ? `<span class="ach-m">${FRAME_INFO[f]}</span>` : ""}</span><span class="shop-act">${own ? (wear===f ? `<span class="tag">✓ Wearing</span><button data-shop="wear" data-v="">Take off</button>` : `<button data-shop="wear" data-v="${f}">Wear it</button>`) : buyBtn(it, name, price)}</span></li>`; };
   const frAll = SHOP_ITEMS.filter(x=>x[0].startsWith("frame:"));
   const frames = frAll.filter(x=>!ANIMATED.includes(x[0].slice(6))).map(frRow).join(""), framesA = frAll.filter(x=>ANIMATED.includes(x[0].slice(6))).map(frRow).join("");
-  const slots = [["slot:2","Second badge slot",30],["slot:3","Third badge slot",50]].map(([it, name, price])=>`<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎖️</span><span class="shop-tx"><b>${name}</b><span class="ach-m">Show ${it==="slot:2" ? "two" : "three"} badges next to your name</span></span><span class="shop-act">${ownsItem(it) ? `<span class="tag">✓ Yours</span>` : it==="slot:3" && !ownsItem("slot:2") ? `<span class="ach-m">Buy the second slot first</span>` : buyBtn(it, name, price)}</span></li>`).join("");
-  const freeze = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">🧊</span><span class="shop-tx"><b>Streak freeze</b><span class="ach-m">Miss a weekend and your streak carries on. Used automatically on Monday morning. You have ${fz} of 2 ready.</span></span><span class="shop-act">${fz >= 2 ? `<span class="tag">2 ready (the most you can hold)</span>` : buyBtn("freeze", "Streak freeze", 15)}</span></li>`;
+  const SLOT_W = {"slot:2":"two","slot:3":"three","slot:4":"four","slot:5":"five"};
+  const slots = [["slot:2","Second badge slot",60],["slot:3","Third badge slot",150],["slot:4","Fourth badge slot",400],["slot:5","Fifth badge slot",900]].map(([it, name, price], i, arr)=>`<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎖️</span><span class="shop-tx"><b>${name}</b><span class="ach-m">Show ${SLOT_W[it]} badges next to your name: achievements, level badges or collectibles</span></span><span class="shop-act">${ownsItem(it) ? `<span class="tag">✓ Yours</span>` : i && !ownsItem(arr[i-1][0]) ? `<span class="ach-m">Buy the ${arr[i-1][1].toLowerCase()} first</span>` : buyBtn(it, name, price)}</span></li>`).join("");
+  const freeze = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">🧊</span><span class="shop-tx"><b>Streak freeze</b><span class="ach-m">Miss a weekend and your streak carries on. Used automatically on Monday morning. You have ${fz} of 2 ready.</span></span><span class="shop-act">${fz >= 2 ? `<span class="tag">2 ready (the most you can hold)</span>` : buyBtn("freeze", "Streak freeze", 20)}</span></li>`;
   const photos = [["photos:1","Review photos",250,"Add a photo to each review you write"],["photos:4","More review photos",1000,"Add up to 4 photos to each review"]].map(([it, name, price, d])=>`<li class="shop-row"><span class="shop-pv" aria-hidden="true">${it==="photos:1" ? "📷" : "🖼️"}</span><span class="shop-tx"><b>${name}</b><span class="ach-m">${d}. Yours for good.</span></span><span class="shop-act">${ownsItem(it) ? `<span class="tag">✓ Unlocked</span>` : it==="photos:4" && !ownsItem("photos:1") ? `<button disabled aria-disabled="true">🔒 ${price} points</button><span class="ach-m">Unlock Review photos first</span>` : buyBtn(it, name, price)}</span></li>`).join("");
   const video = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎬</span><span class="shop-tx"><b>Review videos</b><span class="ach-m">Add one video, up to 20 seconds, to each review you write. Yours for good.</span></span><span class="shop-act">${ownsItem("video") ? `<span class="tag">✓ Unlocked</span>` : `<button disabled aria-disabled="true">2500 points</button><span class="ach-m">Not available during the beta: our test database isn’t big enough to store videos yet. It will open after the beta.</span>`}</span></li>`;
   const un = s.pp.unlocked || {}, wearB = s.pp.banner;
@@ -4537,37 +4540,49 @@ function shopView(){
       : un[code] ? buyBtn(it, name + " banner", price) : `<button disabled aria-disabled="true">🔒 ${price} points</button><span class="ach-m">Unlock ${a && a.hidden ? "a hidden achievement" : (a ? a.name : name)} first</span>`}</span></li>`; }).join("");
   const lvl = achScore().level, wearS = s.pp.style, wearC = s.pp.cover;
   const nmRow = ([k, [name, price, d]])=>{ const it = "name:" + k, own = ownsItem(it);
-    return `<li class="shop-row"><span class="shop-pv">${nameSt(me, k)}</span><span class="shop-tx"><b>${name}</b><span class="ach-m">${d}. Shows on your account button, the leaderboard, your trophy page and your reviews.</span></span><span class="shop-act">${own ? (wearS===k ? `<span class="tag">✓ Using</span><button data-shop="style" data-v="">Turn it off</button>` : `<button data-shop="style" data-v="${k}">Use it</button>`) : buyBtn(it, name, price)}</span></li>`; };
+    return `<li class="shop-row"><span class="shop-pv">${nameSt(me, k)}</span><span class="shop-tx"><b>${name}</b>${motionTag(k)}<span class="ach-m">${d}. Shows on your account button, the leaderboard, your trophy page and your reviews.</span></span><span class="shop-act">${own ? (wearS===k ? `<span class="tag">✓ Using</span><button data-shop="style" data-v="">Turn it off</button>` : `<button data-shop="style" data-v="${k}">Use it</button>`) : buyBtn(it, name, price)}</span></li>`; };
   const names = Object.entries(NAME_STYLES).filter(([k])=>!ANIMATED.includes(k)).map(nmRow).join(""), namesA = Object.entries(NAME_STYLES).filter(([k])=>ANIMATED.includes(k)).map(nmRow).join("");
   const covers = Object.entries(COVERS).map(([k, [name, price, d, need]])=>{ const it = "cover:" + k, own = ownsItem(it);
     return `<li class="shop-row"><span class="shop-pv"><span class="cov-sw cov-${k}" aria-hidden="true"></span></span><span class="shop-tx"><b>${name} cover</b><span class="ach-m">${d}${need ? ` · for Level ${need} and up` : ""}</span></span><span class="shop-act">${own ? (wearC===k ? `<span class="tag">✓ On your passport</span><button data-shop="cover" data-v="">Take it off</button>` : `<button data-shop="cover" data-v="${k}">Use it</button>`) : need && lvl < need ? `<button disabled aria-disabled="true">🔒 ${price} points</button><span class="ach-m">Reach Level ${need} first (you’re Level ${lvl})</span>` : buyBtn(it, name + " cover", price)}</span></li>`; }).join("");
   const themes = Object.entries(PLAN_THEMES).map(([k, [name, icon, d]])=>{ const it = "theme:" + k, own = ownsItem(it);
-    return `<li class="shop-row"><span class="shop-pv"><span class="pt-sw pth-${k}" aria-hidden="true">${icon}</span></span><span class="shop-tx"><b>${name} theme</b><span class="ach-m">${d}</span></span><span class="shop-act">${own ? `<span class="tag">✓ Yours</span><span class="ach-m">Choose it on any of your plans</span>` : buyBtn(it, name + " plan theme", 30)}</span></li>`; }).join("");
+    return `<li class="shop-row"><span class="shop-pv"><span class="pt-sw pth-${k}" aria-hidden="true">${icon}</span></span><span class="shop-tx"><b>${name} theme</b><span class="ach-m">${d}</span></span><span class="shop-act">${own ? `<span class="tag">✓ Yours</span><span class="ach-m">Choose it on any of your plans</span>` : buyBtn(it, name + " plan theme", 25)}</span></li>`; }).join("");
   const nr = s.namedRevs, pinSel = s.pp.pinned_review || "";
   const pin = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">📌</span><span class="shop-tx"><b>Pin a review</b><span class="ach-m">Put your favourite review at the top of your trophy page. It stays where it is on the bar’s page, so ratings aren’t affected. Only reviews posted with your name can be pinned.</span>
     ${ownsItem("pin") ? (!nr ? `<span class="ach-m">Loading your reviews…</span>` : !nr.length ? `<span class="ach-m">You haven’t posted a review with your name yet.</span>` : `<label for="pin-sel"><b>Pinned review</b></label><select id="pin-sel" data-pinrev><option value="">Nothing pinned</option>${nr.map(r=>`<option value="${r.id}"${r.id===pinSel ? " selected" : ""}>${esc(revTargetName(r))} · ${"★".repeat(r.rating || 0)}${r.body ? " · " + esc(r.body.slice(0, 50)) : ""}</option>`).join("")}</select>`) : ""}</span>
-    <span class="shop-act">${ownsItem("pin") ? `<span class="tag">✓ Yours</span>` : buyBtn("pin", "review pinning", 50)}</span></li>`;
+    <span class="shop-act">${ownsItem("pin") ? `<span class="tag">✓ Yours</span>` : buyBtn("pin", "review pinning", 40)}</span></li>`;
   const pick = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎯</span><span class="shop-tx"><b>Choose your mission</b><span class="ach-m">Instead of a random swap, see 3 bars that fit you and pick one. Use it on your weekly mission card in your passport: 15 points each time.</span></span><span class="shop-act"><button data-shop="passport">Open my passport</button></span></li>`;
   const limited = LIMITED.map(([it, icon, name, price, d, flag])=>{ const open = !!(APP_FLAGS[flag]);
     return `<li class="shop-row"><span class="shop-pv" aria-hidden="true">${icon}</span><span class="shop-tx"><b>${name}</b><span class="ach-m">${d}</span><span class="ach-m"><b>${open ? "Limited: only until the beta ends, then never sold again." : "No longer available."}</b></span></span><span class="shop-act">${ownsItem(it) ? `<span class="tag">✓ Yours for good</span>` : open ? buyBtn(it, name, price) : `<button disabled aria-disabled="true">Sold out</button>`}</span></li>`; }).join("");
+  const tl = s.pp.tagline != null ? s.pp.tagline : (TAGLINES[s.acct.username] || ""), tEd = s.tlEdit != null ? s.tlEdit : tl, tProb = tagProblem(tEd);
+  const tagline = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">✍️</span><span class="shop-tx"><b>Tagline</b><span class="ach-m">One line of your own under your name, wherever it shows: the leaderboard, plans, reviews and your trophy page. Up to 60 characters. No links, and nothing rude: we check every word.</span>
+    ${ownsItem("tagline") ? `<label for="tl-in"><b>Your tagline</b></label><input id="tl-in" maxlength="60" autocomplete="off" value="${esc(tEd)}" data-tlin placeholder="e.g. Here for the karaoke"><span class="ach-m" aria-live="polite">${tProb ? TL_ERR[tProb] : `${60 - tEd.length} characters left`}</span>
+      <span class="shop-act"><button class="cta" data-shop="tagline" ${tProb ? "disabled" : ""}>Save tagline</button>${tl ? `<button data-shop="tagline-off">Remove it</button>` : ""}</span>
+      ${tEd && !tProb ? `<span class="ach-m">Preview: ${nameFr(me, wear, s.pp.style)}<span class="tagln">${esc(tEd)}</span></span>` : ""}` : ""}</span>
+    <span class="shop-act">${ownsItem("tagline") ? `<span class="tag">✓ Yours</span>` : buyBtn("tagline", "tagline", 300)}</span></li>`;
+  const byTier = tk => STYLE_CAT.filter(c=>c.tier===tk);
+  const tiers = STYLE_TIERS.map(([tk, title, d])=>{ const cs = byTier(tk), lo = Math.min(...cs.map(c=>c.price)), hi = Math.max(...cs.map(c=>c.fprice));
+    return foldCard("shop:t:" + tk, `${title} <span class="muted">· ${lo.toLocaleString("en-GB")} to ${hi.toLocaleString("en-GB")} points</span>`, false,
+      `<p class="muted">${d}</p><h4 class="ach-g">Name colours</h4><ul class="shop">${cs.map(c=>nmRow([c.n, NAME_STYLES[c.n]])).join("")}</ul><h4 class="ach-g">Frames around your name</h4><ul class="shop">${cs.map(c=>frRow(["frame:" + c.f, FRAMES[c.f], c.fprice])).join("")}</ul>`); }).join("");
   return back + `<h1 style="font-size:26px">🛍 Points shop</h1>
-    <div class="card"><p style="margin:0"><b style="font-size:22px">${pts}</b> points to spend <span class="muted">· Level ${lvl}</span></p><p class="muted" style="margin:6px 0 0">Spend points on extras. Spending never lowers your level or your leaderboard place, and nothing here changes rankings or votes. Points have no cash value. Earn more with verified stays, reviews and missions.</p></div>
-    <div class="card"><h3>Your name</h3><h4 class="ach-g">Name colours</h4><ul class="shop">${names}</ul><h4 class="ach-g">Frames around your name</h4><ul class="shop">${frames}</ul>
-      <h4 class="ach-g">✨ Animated name colours</h4><ul class="shop">${namesA}</ul><h4 class="ach-g">✨ Animated frames</h4><p class="muted">The Arcane name and frame are the top tier.</p><ul class="shop">${framesA}</ul></div>
-    <div class="card"><h3>🌱 Limited collectibles</h3><p class="muted">One-time buys, only sold for a limited time. Once they’re gone, they’re gone.</p><ul class="shop">${limited}</ul></div>
-    <div class="card"><h3>Show off</h3><h4 class="ach-g">Achievement banners</h4><p class="muted">Show off an achievement with a banner on your trophy page, on the leaderboard and on your reviews. One at a time; it shows how often you’ve earned it.</p><ul class="shop">${banners}</ul>
-      <h4 class="ach-g">Badge slots</h4><ul class="shop">${slots}</ul><h4 class="ach-g">Your trophy page</h4><ul class="shop">${pin}</ul></div>
-    <div class="card"><h3>Passport covers</h3><p class="muted">A design for the top of your Night Out Passport and your trophy page.</p><ul class="shop">${covers}</ul></div>
-    <div class="card"><h3>Nights out</h3><h4 class="ach-g">Plan themes</h4><p class="muted">Dress up a night plan. Friends see the theme when they open your invite. 30 points each, yours for good.</p><ul class="shop">${themes}</ul>
-      <h4 class="ach-g">Missions and streaks</h4><ul class="shop">${pick}${freeze}</ul></div>
-    <div class="card"><h3>Review media</h3><p class="muted">One-time unlocks: photos and videos on reviews are for members who’ve played along.</p><ul class="shop">${photos}${video}</ul></div>`;
+    <div class="card"><p style="margin:0"><b style="font-size:22px">${pts}</b> points to spend <span class="muted">· Level ${lvl}</span></p><p class="muted" style="margin:6px 0 0">Spend points on extras. Spending never lowers your level or your leaderboard place, and nothing here changes rankings or votes. Points have no cash value. Earn more with verified stays, reviews and missions. Tap a section to open it.</p></div>
+    <h2 class="ach-g" style="margin-top:14px">Your name</h2>
+    ${foldCard("shop:tagline", "✍️ Tagline · 300 points", false, `<ul class="shop">${tagline}</ul>`)}
+    ${tiers}
+    <h2 class="ach-g" style="margin-top:14px">Everything else</h2>
+    ${foldCard("shop:limited", "🌱 Limited collectibles", true, `<p class="muted">One-time buys, only sold for a limited time. Once they’re gone, they’re gone.</p><ul class="shop">${limited}</ul>`)}
+    ${foldCard("shop:show", "🎖️ Banners and badges", false, `<h4 class="ach-g">Achievement banners</h4><p class="muted">Show off an achievement with a banner on your trophy page, on the leaderboard and on your reviews. One at a time; it shows how often you’ve earned it.</p><ul class="shop">${banners}</ul>
+      <h4 class="ach-g">Badge slots</h4><p class="muted">Badges can be achievements, level badges (you get one at Level 3, 5, 8, 10 and more) or collectibles. Choose them in your passport.</p><ul class="shop">${slots}</ul><h4 class="ach-g">Your trophy page</h4><ul class="shop">${pin}</ul>`)}
+    ${foldCard("shop:covers", "📘 Passport covers", false, `<p class="muted">A design for the top of your Night Out Passport and your trophy page.</p><ul class="shop">${covers}</ul>`)}
+    ${foldCard("shop:nights", "🌙 Nights out", false, `<h4 class="ach-g">Plan themes</h4><p class="muted">Dress up a night plan. Friends see the theme when they open your invite. 25 points each, yours for good.</p><ul class="shop">${themes}</ul>
+      <h4 class="ach-g">Missions and streaks</h4><ul class="shop">${pick}${freeze}</ul>`)}
+    ${foldCard("shop:media", "📷 Review media", false, `<p class="muted">One-time unlocks: photos and videos on reviews are for members who’ve played along.</p><ul class="shop">${photos}${video}</ul>`)}`;
 }
 // Limited collectibles (090): [item, icon, name, price, description, app flag that keeps it on sale]
-const LIMITED = [["founder","🌱","Beta Founder",1000,"Show you were here from the start: a Beta Founder tag next to your name on reviews, the leaderboard and your trophy page.","beta"]];
+const LIMITED = [["founder","🌱","Beta Founder",150,"Show you were here from the start: a Beta Founder tag next to your name on reviews, the leaderboard and your trophy page.","beta"]];
 const APP_FLAGS = {};
 async function loadAppFlags(){ if(!sb) return; const {data} = await sb.from("app_flags").select("key,on_"); (data || []).forEach(x=>APP_FLAGS[x.key] = x.on_); if(s.view==="shop") render(true); }
 const PLAN_THEMES = {beach:["Beach night","🏖️","Sand and sea colours"], xmas:["Christmas","🎄","Red, green and a sprinkle of snow"], birthday:["Birthday","🎂","Balloons and party colours"], neon:["Neon","🪩","Bright club colours"]};
-const COVERS = {aegean:["Aegean",80,"Deep sea blues"], sunset:["Sunset",80,"Orange and pink, like a Paphos sunset"], midnight:["Midnight",80,"Dark sky and stars"], gold:["Gold",80,"Shining gold",10]};
+const COVERS = {aegean:["Aegean",100,"Deep sea blues"], sunset:["Sunset",100,"Orange and pink, like a Paphos sunset"], midnight:["Midnight",100,"Dark sky and stars"], gold:["Gold",250,"Shining gold",10]};
 const actNm = id => { const a = acts.find(x=>x.id===id); return a ? a.name : "an act"; };
 const revTargetName = r => r.kind==="act" ? actNm(r.target) : (bars[r.target] ? bars[r.target].name : "a bar");
 async function loadNamedRevs(){ if(!sb || !s.acct) return; const {data} = await sb.rpc("my_named_reviews"); s.namedRevs = data || []; if(s.view==="shop") render(true); }
@@ -4744,7 +4759,7 @@ app.addEventListener("click", async e=>{
 s.un = null; // the "choose / change your display name" box: {val, status, busy, err, change}
 const UN_MSG = {too_short:"At least 3 characters, please.", too_long:"20 characters at most, please.", bad_start:"Start with a letter.",
   bad_chars:"Use only letters, numbers and underscores (_), with no spaces.", reserved:"That name isn’t available. Please choose another.",
-  taken:"Someone already has that name. Try another.", not_enough_points:"Changing your display name costs 5 points, and you don’t have enough yet. Verified stays and reviews earn points.", ok:"✓ That name is available."};
+  taken:"Someone already has that name. Try another.", not_enough_points:"Changing your display name costs 500 points, and you don’t have enough yet. Verified stays and reviews earn points.", ok:"✓ That name is available."};
 function unSuggest(){
   const W = ["Night", "Moon", "Neon", "Sunset", "Harbour", "Cocktail", "Disco", "Encore", "Starlight", "Midnight"], N = ["Owl", "Rover", "Dancer", "Fox", "Wanderer", "Hopper", "Spark", "Tide"];
   let b = W[Math.floor(Math.random() * W.length)] + N[Math.floor(Math.random() * N.length)];
@@ -4764,7 +4779,7 @@ function unHtml(){
     <input id="un-in" data-un-in maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(u.val)}" aria-describedby="un-st un-rules">
     <p id="un-st" class="${u.status==="ok" && !u.err ? "un-ok" : "un-bad"}" aria-live="polite">${esc(st)}</p>
     <p id="un-rules" class="muted">3 to 20 letters, numbers or underscores, starting with a letter. It must be unique. ${u.change ? "" : "Choosing it now is free; changing it later costs 5 points."}</p>
-    ${u.change ? `<p class="un-cost">Changing your display name costs <b>5 points</b>${s.pp ? `. You have <b>${+s.pp.points || 0}</b>.` : "."} Changing only capital letters is free.</p>` : ""}
+    ${u.change ? `<p class="un-cost">Changing your display name costs <b>500 points</b>${s.pp ? `. You have <b>${+s.pp.points || 0}</b>.` : "."} Changing only capital letters is free.</p>` : ""}
     <div class="chips"><button class="cta" data-un="save"${u.busy ? " disabled" : ""}>${u.busy ? "Saving…" : "Save display name"}</button>${u.change ? `<button data-un="cancel">Cancel</button>` : `<button data-un="new">Suggest another</button><button data-acct="out">Sign out</button>`}</div>
   </div></div>`;
 }
@@ -4870,7 +4885,7 @@ function memberView(){
   const since = d.since ? new Date(d.since).toLocaleDateString("en-GB", {month:"long", year:"numeric"}) : "";
   const pr = d.pinned, prName = pr ? (pr.kind==="act" ? actNm(pr.target) : (bars[pr.venue || pr.target] ? bars[pr.venue || pr.target].name : "a bar")) : "";
   const pinned = pr ? `<div class="card pinrev"><h3>📌 Pinned review</h3><p><b>${esc(prName)}</b> · <span aria-label="${pr.rating} out of 5 stars">${"★".repeat(pr.rating || 0)}${"☆".repeat(5 - (pr.rating || 0))}</span>${pr.date ? ` <span class="muted">· ${new Date(pr.date + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"})}</span>` : ""}</p>${pr.body ? `<p>“${esc(pr.body)}”</p>` : ""}</div>` : "";
-  return back + `<div class="card${COVERS[d.cover] ? " cov cov-" + d.cover : ""}">${d.banner ? memberBanner(d.banner, d.reps) : ""}<h1 style="font-size:26px">${nameFr(esc(d.name), d.frame, d.style)}${founderTag(d.name)}</h1>
+  return back + `<div class="card${COVERS[d.cover] ? " cov cov-" + d.cover : ""}">${d.banner ? memberBanner(d.banner, d.reps) : ""}<h1 style="font-size:26px">${nameFr(esc(d.name), d.frame, d.style)}${founderTag(d.name)}</h1>${d.tagline ? `<p class="tagln" style="margin-top:-4px">${esc(d.tagline)}</p>` : ""}
     <p><b>Level ${l.level}: ${l.title}</b> · ${(+d.earned || 0).toLocaleString("en-GB")} points earned${since ? ` · member since ${since}` : ""}</p>
     ${a || (d.badges || []).length ? `<p>${a ? `${a.icon} ${a.name}${repTxt(d.badge, d.reps, true)}` : ""}${extraBadges(d.badges, d.reps)}</p>` : ""}
     <p class="muted">${d.bars} bar${d.bars===1?"":"s"} visited${d.regular_at ? ` · a 👑 Regular at ${d.regular_at} bar${d.regular_at===1?"":"s"} this month` : ""} · ${un.length} achievement${un.length===1?"":"s"}</p>
@@ -4890,7 +4905,7 @@ function bizLbRows(){
   // Points: all time shows points earned, this month points gained; the level always sits next to the name
   const val = r => m==="rating" ? `★ ${(+r.n).toFixed(1)}` : m==="points" ? lbPts(lb.period, +r.n, bizLevelOf(+r.n, kind)) : `<b>${(+r.n).toLocaleString("en-GB")}</b>`;
   return `<ol class="lb">${rows.map(r=>{ const a = kind==="act" && acts.find(x=>x.id===r.id), mine = canManage(kind, r.id);
-    return `<li class="${mine ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" ${kind==="venue" ? `data-bar="${esc(r.id)}">${esc(bars[r.id].name)}` : `data-act="${esc(r.id)}">${esc(a.name)}`}</button></b>${mine ? ` <span class="tag">yours</span>` : ""}<span class="ach-m">${[kind==="venue" ? esc(bars[r.id].dist || "") : "", (lv=>`Level ${lv.level}: ${lv.title}`)(bizLevelOf(m==="points" && lb.period==="all" ? +r.n : +((s.bflair || {})[kind + ":" + r.id] || {}).p || 0, kind))].filter(Boolean).join(" · ")}</span></span><span class="lb-pt">${val(r)}</span></li>`; }).join("")}</ol>
+    return `<li class="${mine ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" ${kind==="venue" ? `data-bar="${esc(r.id)}">${bizNm("venue", r.id, esc(bars[r.id].name))}` : `data-act="${esc(r.id)}">${bizNm("act", r.id, esc(a.name))}`}</button></b>${bizTag(kind, r.id, true)}${mine ? ` <span class="tag">yours</span>` : ""}<span class="ach-m">${[kind==="venue" ? esc(bars[r.id].dist || "") : "", (lv=>`Level ${lv.level}: ${lv.title}`)(bizLevelOf(m==="points" && lb.period==="all" ? +r.n : +((s.bflair || {})[kind + ":" + r.id] || {}).p || 0, kind))].filter(Boolean).join(" · ")}</span></span><span class="lb-pt">${val(r)}</span></li>`; }).join("")}</ol>
     ${d.total > rows.length ? `<p class="muted">Showing the top ${rows.length} of ${d.total}.</p>` : ""}`;
 }
 const lbPts = (period, n, lv) => period==="all"
@@ -4899,9 +4914,9 @@ const lbPts = (period, n, lv) => period==="all"
 function memberLbRows(){
   const lb = s.lb, d = lb.data, medal = r => r===1 ? "🥇" : r===2 ? "🥈" : r===3 ? "🥉" : "#" + r;
   const hidden = s.acct && s.acct.onLb === false;
-  const rows = !d ? `<p class="muted">Loading…</p>` : d.err ? `<p class="muted">The leaderboard couldn’t be loaded. Please try again.</p>` : d.friends && d.rows.length <= 1 ? `<p class="muted">You haven’t added any friends yet. Open someone’s trophy page and tap 👋 Add friend. Once they accept, they appear here.<b>Follow</b>. You’ll see them here, ranked by points this month, and hear when they unlock achievements.</p>` : !d.rows.length ? `<p class="muted">No one has earned points ${lb.period==="month" ? "this month" : ""} yet. Check in at a bar to be first!</p>` :
+  const rows = !d ? `<p class="muted">Loading…</p>` : d.err ? `<p class="muted">The leaderboard couldn’t be loaded. Please try again.</p>` : d.friends && d.rows.length <= 1 ? `<p class="muted">You haven’t added any friends yet. Open someone’s trophy page and tap 👋 Add friend. Once they accept, they’ll show here, ranked by points this month.</p>` : !d.rows.length ? `<p class="muted">No one has earned points ${lb.period==="month" ? "this month" : ""} yet. Check in at a bar to be first!</p>` :
     `<ol class="lb">${d.rows.map(r=>{ const a = r.badge && ACH[r.badge], l = levelOf(r.earned);
-      return `<li class="${r.me ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${founderTag(r.name)}${r.me ? " <span class=\"tag\">you</span>" : ""}${r.banner && MEMBER_BANNERS[r.banner] ? " " + memberBanner(r.banner, r.reps, true) : ""}${extraBadges(r.badges, r.reps)}<span class="ach-m">${a ? a.icon + " " + a.name + repTxt(r.badge, r.reps, true) + " · " : ""}Level ${l.level}: ${l.title}</span></span><span class="lb-pt">${lbPts(lb.period, +r.points, l)}</span></li>`; }).join("")}</ol>`;
+      return `<li class="${r.me ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${founderTag(r.name)}${tagLn(r.name)}${r.me ? " <span class=\"tag\">you</span>" : ""}${r.banner && MEMBER_BANNERS[r.banner] ? " " + memberBanner(r.banner, r.reps, true) : ""}${extraBadges(r.badges, r.reps)}<span class="ach-m">${a ? a.icon + " " + a.name + repTxt(r.badge, r.reps, true) + " · " : ""}Level ${l.level}: ${l.title}</span></span><span class="lb-pt">${lbPts(lb.period, +r.points, l)}</span></li>`; }).join("")}</ol>`;
   const me = d && d.me && !d.rows.some(r=>r.me) ? `<p class="lb-mine">You’re <b>#${d.me.rank}</b>${lb.period==="all" ? ` with <b>${(+d.me.points).toLocaleString("en-GB")}</b> points earned (Level ${levelOf(d.me.points).level})` : ` with <b>${d.me.points}</b> points this month`}.</p>` : "";
   return {rows, me, hidden};
 }
@@ -4912,7 +4927,7 @@ function hofView(){
     return "Last checked in " + (days <= 0 ? "today" : days===1 ? "yesterday" : days < 30 ? days + " days ago" : "on " + new Date(d).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"})); };
   const list = !h ? `<p class="muted">Loading…</p>` : h.err ? `<p class="muted">The Hall of Fame couldn’t be loaded. Please try again.</p>` : !h.length
     ? `<p class="muted">Nobody is in the Hall of Fame yet. It takes finishing <b>#1 on the island-wide points leaderboard in 3 separate months</b>, so the first names will take a while. Could it be you?</p>`
-    : `<ol class="lb">${h.map(r=>`<li><span class="lb-rk" aria-hidden="true">🏛</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${founderTag(r.name)}<span class="ach-m">#1 in ${r.wins} months · last on ${mo(r.last_win)} · ${ago(r.last_checkin)}</span></span></li>`).join("")}</ol>`;
+    : `<ol class="lb">${h.map(r=>`<li><span class="lb-rk" aria-hidden="true">🏛</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${founderTag(r.name)}${tagLn(r.name)}<span class="ach-m">#1 in ${r.wins} months · last on ${mo(r.last_win)} · ${ago(r.last_checkin)}</span></span></li>`).join("")}</ol>`;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏛 Hall of Fame</h1>
     <div class="card"><p style="margin-top:0">The Hall of Fame can’t be bought with points. The only way in is to finish <b>#1 on the island-wide points leaderboard in 3 separate months</b>. Once you’re in, you stay in.</p>
     <p class="muted" style="margin-bottom:0">Sorted by who went out most recently. It shows when each member last checked in, never where.</p></div>
@@ -6045,7 +6060,7 @@ async function loadPlanShare(p){
 // Who's going on a plan: display names only (usernames), never real names
 function whoGoingCard(owner, members, meOwner){
   const me = s.acct && s.acct.username, rows = [[owner || "A Cyprus Nights member", "planner"]].concat(members.map(n=>[n || "A Cyprus Nights member", ""]));
-  return `<div class="card"><h3>Who’s going (${rows.length})</h3><ul class="whogo">${rows.map(([n, r], i)=>`<li>${thumbSpan(n, 28)}<span><b>${esc(n)}</b>${r ? ` <span class="muted">· planner</span>` : ""}${(i===0 ? meOwner : !meOwner && me && n===me) ? ` <span class="muted">· you</span>` : ""}</span></li>`).join("")}</ul><p class="muted">Shown by display name only.</p></div>`;
+  return `<div class="card"><h3>Who’s going (${rows.length})</h3><ul class="whogo">${rows.map(([n, r], i)=>`<li>${thumbSpan(n, 28)}<span><b>${esc(n)}</b>${r ? ` <span class="muted">· planner</span>` : ""}${tagLn(n)}${(i===0 ? meOwner : !meOwner && me && n===me) ? ` <span class="muted">· you</span>` : ""}</span></li>`).join("")}</ul><p class="muted">Shown by display name only.</p></div>`;
 }
 function planFriendsHtml(p){
   if(!s.acct) return "";
@@ -6837,10 +6852,10 @@ function bizLevelCard(kind, id){
   const d = bizP(kind, id); if(!d || !(+d.points)) return "";
   const lv = bizLevelOf(+d.points, kind), won = Object.keys(d.unlocked || {}).filter(c=>BIZ_ACH_BY[c]);
   const TR = {legend:4, gold:3, silver:2, bronze:1};
-  let feat = (d.featured || []).filter(c=>BIZ_ACH_BY[c] && won.includes(c));
+  let feat = (d.featured || []).filter(c=>(BIZ_ACH_BY[c] && won.includes(c)) || /^(lvl|bom|boy):/.test(c));
   if(!feat.length && won.length) feat = [won.slice().sort((x,y)=>TR[BIZ_ACH_BY[y].tier] - TR[BIZ_ACH_BY[x].tier])[0]];
   const rest = won.filter(c=>!feat.includes(c));
-  const chip = c => { const a = BIZ_ACH_BY[c], r = (d.repeats || {})[c]; return `<li class="tag t-${a.tier}" title="${a.desc}${r ? ` (${r[0]} times, ${repWhen(c, r[1])})` : ""}"><span aria-hidden="true">${a.icon}</span> ${a.name}${repTxt(c, d.repeats, true)}</li>`; };
+  const chip = c => { if(!BIZ_ACH_BY[c]){ const b = badgeInfo(c); return b ? `<li class="tag t-gold" title="${b.desc}"><span aria-hidden="true">${b.icon}</span> ${b.name}</li>` : ""; } const a = BIZ_ACH_BY[c], r = (d.repeats || {})[c]; return `<li class="tag t-${a.tier}" title="${a.desc}${r ? ` (${r[0]} times, ${repWhen(c, r[1])})` : ""}"><span aria-hidden="true">${a.icon}</span> ${a.name}${repTxt(c, d.repeats, true)}</li>`; };
   return `${bizBanner(d.banner, d.repeats || {}, false, kind)}<div class="card biz-lv"><p style="margin:0"><span class="ach-lvn" aria-hidden="true">${lv.level}</span> <b>Level ${lv.level}: ${lv.title}</b> <span class="muted">· ${d.points} points from people who go here</span></p>
     ${feat.length ? `<ul class="biz-won biz-feat">${feat.map(chip).join("")}</ul>` : ""}
     ${rest.length ? `<details class="ach-st"><summary>All awards (${won.length})</summary><ul class="biz-won">${rest.map(chip).join("")}</ul></details>` : ""}</div>`;
@@ -6873,11 +6888,11 @@ s.bflair = {};
 async function loadBizFlair(){ if(!sb) return; const {data, error} = await sb.rpc("biz_flair_all"); if(!error && data){ s.bflair = data; render(true); } }
 function bizListFlair(kind, id){
   const f = s.bflair[kind + ":" + id]; if(!f) return "";
-  const lv = bizLevelOf(+f.p || 0, kind), feat = (f.f || []).filter(c=>BIZ_ACH_BY[c]);
-  return `<span class="biz-lf">${f.b && BIZ_BANNERS[f.b] ? `<span class="bban mini bban-${f.b}"><span aria-hidden="true">${BIZ_BANNERS[f.b][0]}</span> ${BIZ_BANNERS[f.b][1]}${repTxt(repCode(f.b, kind), f.r)}</span>` : ""}<span class="tag">Level ${lv.level}: ${lv.title}</span>${feat.map(c=>`<span class="tag t-${BIZ_ACH_BY[c].tier}"><span aria-hidden="true">${BIZ_ACH_BY[c].icon}</span> ${BIZ_ACH_BY[c].name}${repTxt(c, f.r, true)}</span>`).join("")}</span>`;
+  const lv = bizLevelOf(+f.p || 0, kind), feat = (f.f || []).filter(c=>BIZ_ACH_BY[c]), featX = (f.f || []).filter(c=>!BIZ_ACH_BY[c] && badgeInfo(c));
+  return `<span class="biz-lf">${f.b && BIZ_BANNERS[f.b] ? `<span class="bban mini bban-${f.b}"><span aria-hidden="true">${BIZ_BANNERS[f.b][0]}</span> ${BIZ_BANNERS[f.b][1]}${repTxt(repCode(f.b, kind), f.r)}</span>` : ""}<span class="tag">Level ${lv.level}: ${lv.title}</span>${feat.map(c=>`<span class="tag t-${BIZ_ACH_BY[c].tier}"><span aria-hidden="true">${BIZ_ACH_BY[c].icon}</span> ${BIZ_ACH_BY[c].name}${repTxt(c, f.r, true)}</span>`).join("")}${featX.map(c=>{ const x = badgeInfo(c); return `<span class="tag t-gold"><span aria-hidden="true">${x.icon}</span> ${x.name}</span>`; }).join("")}</span>`;
 }
 // The business points shop, in the owner's dashboard
-const BIZ_SLOTS = [["slot:2","Second featured award",300],["slot:3","Third featured award",600],["slot:4","Fourth featured award",1000]];
+const BIZ_SLOTS = [["slot:2","Second featured award",300],["slot:3","Third featured award",600],["slot:4","Fourth featured award",1000],["slot:5","Fifth featured award",2500]];
 const BIZ_BAN_PRICE = {venue:{flames:150, party:300, rammed:600, hundred:200, classic:800, talked:150, fans:150, bom:500, hall:1500}, act:{flames:150, party:300, rammed:600, spot:150, head:600, week:200, tour:800, crowd:300, famous:1500, talked:150, fans:150}};
 const banAch = (kind, b) => BAN_ACH[kind][b];
 function bizShopCard(kind, id){
@@ -6885,14 +6900,15 @@ function bizShopCard(kind, id){
   const bal = +d.balance || 0, owned = d.owned || [], has = it => owned.includes(it), won = d.unlocked || {};
   const slots = 1 + owned.filter(x=>x.startsWith("slot:")).length;
   const unl = Object.keys(won).filter(c=>BIZ_ACH_BY[c]);
-  const chosen = (d.chosen && d.chosen.length ? d.chosen : d.featured || []).filter(c=>won[c]);
+  const chosen = (d.chosen && d.chosen.length ? d.chosen : d.featured || []).filter(c=>won[c] || /^(lvl|bom|boy):/.test(c));
+  const extraB = bizBadgeChoices(kind, id, d);
   const buy = (it, name, price) => bal >= price ? `<button data-bshop="buy" data-v="${it}" data-p="${price}" data-n="${esc(name)}">Buy for ${price} points</button>` : `<button disabled aria-disabled="true">${price} points</button><span class="ach-m">${price - bal} more needed</span>`;
   const slotRows = BIZ_SLOTS.map(([it, name, price], i)=>`<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎖️</span><span class="shop-tx"><b>${name}</b><span class="ach-m">Shows one more award on your page and in the ${kind==="venue" ? "Bars" : "Acts"} list</span></span><span class="shop-act">${has(it) ? `<span class="tag">✓ Yours</span>` : i && !has(BIZ_SLOTS[i-1][0]) ? `<span class="ach-m">Buy the slot before first</span>` : buy(it, name, price)}</span></li>`).join("");
   const banRows = Object.keys(BIZ_BAN_PRICE[kind]).map(b=>{ const it = "ban:" + b, price = BIZ_BAN_PRICE[kind][b], need = banAch(kind, b), ok = won[need];
     return `<li class="shop-row"><span class="shop-pv">${bizBanner(b, null, true, kind)}</span><span class="shop-tx"><b>${BIZ_BANNERS[b][1]} banner</b><span class="ach-m">${ok ? "You’ve unlocked " + BIZ_ACH_BY[need].name : "Unlock " + BIZ_ACH_BY[need].name + " first (" + (BIZ_ACH_BY[need].desc[0].toLowerCase() + BIZ_ACH_BY[need].desc.slice(1)) + ")"}</span></span><span class="shop-act">${has(it) ? (d.banner===b ? `<span class="tag">✓ Showing</span>` : `<span class="tag">✓ Yours</span>`) : ok ? buy(it, BIZ_BANNERS[b][1] + " banner", price) : `<span class="tag">🔒 ${price} points</span>`}</span></li>`; }).join("");
-  const opts = sel => `<option value="">None</option>` + unl.map(c=>`<option value="${c}"${c===sel?" selected":""}>${BIZ_ACH_BY[c].icon} ${BIZ_ACH_BY[c].name}</option>`).join("");
+  const opts = sel => `<option value="">None</option>` + unl.map(c=>`<option value="${c}"${c===sel?" selected":""}>${BIZ_ACH_BY[c].icon} ${BIZ_ACH_BY[c].name}</option>`).join("") + extraB.map(c=>{ const b = badgeInfo(c); return `<option value="${c}"${c===sel?" selected":""}>${b.icon} ${b.name}</option>`; }).join("");
   const ownBans = owned.filter(x=>x.startsWith("ban:")).map(x=>x.slice(4)).filter(b=>BIZ_BANNERS[b]);
-  const show = `<div class="ach-badge">${unl.length ? Array.from({length:slots}, (_, i)=>`<label for="bfe${i}"><b>Featured award ${i+1}</b></label><select id="bfe${i}" data-bfe>${opts(chosen[i] || "")}</select>`).join("") : `<p class="muted">Unlock an achievement to feature it here.</p>`}
+  const show = `<div class="ach-badge">${unl.length || extraB.length ? Array.from({length:slots}, (_, i)=>`<label for="bfe${i}"><b>Featured award ${i+1}</b></label><select id="bfe${i}" data-bfe>${opts(chosen[i] || "")}</select>`).join("") : `<p class="muted">Unlock an achievement to feature it here.</p>`}
     ${ownBans.length ? `<label for="bban-sel"><b>Banner</b></label><select id="bban-sel" data-bban><option value="">No banner</option>${ownBans.map(b=>`<option value="${b}"${b===d.banner?" selected":""}>${BIZ_BANNERS[b][0]} ${BIZ_BANNERS[b][1]}</option>`).join("")}</select>` : ""}
     ${unl.length || ownBans.length ? `<button class="cta" data-bshop="save">Save what’s shown</button>` : ""}</div>`;
   const dsl = 5 + owned.filter(x=>x.startsWith("dslot:")).length, nx = dsl + 1, nxp = 50 * (nx - 4);
@@ -6902,7 +6918,8 @@ function bizShopCard(kind, id){
     <p class="muted">Spend the points your customers earn you. Spending never lowers your level. Points have no cash value.</p>
     <h4 class="ach-g">What’s shown on your page</h4>${show}
     <h4 class="ach-g">Featured award slots</h4><p class="muted">You get 1 free. If you don’t choose, your hardest award is shown.</p><ul class="shop">${slotRows}</ul>
-    <h4 class="ach-g">Achievement banners</h4><p class="muted">A banner shows on your page and on your card in the ${kind==="venue" ? "Bars" : "Acts"} list. Each one needs its achievement first.</p><ul class="shop">${banRows}</ul>${dealSlots}${hlInfo}`);
+    <h4 class="ach-g">Achievement banners</h4><p class="muted">A banner shows on your page and on your card in the ${kind==="venue" ? "Bars" : "Acts"} list. Each one needs its achievement first.</p><ul class="shop">${banRows}</ul>${dealSlots}${hlInfo}
+    <h4 class="ach-g">Your name and tagline</h4><p class="muted">The same name colours, frames and tagline members can buy, for your ${kind==="venue" ? "bar" : "act"}’s name on your page and on the leaderboard. Tap a section to open it.</p>${bizLookHtml(kind, id, d, bal, buy)}`);
 }
 const BSHOPERR = {not_enough_points:"You don’t have enough points for that yet.", already_owned:"You already have that.", needs_previous_slot:"Buy the slot before it first.", needs_achievement:"Unlock that achievement first.", not_owner:"Only the verified owner can spend these points.", not_enough_slots:"You’ve chosen more awards than you have slots.", not_unlocked:"You can only feature awards you’ve unlocked.", banner_not_owned:"You don’t own that banner yet."};
 const bshopErr = e => { const k = Object.keys(BSHOPERR).find(x=>((e && e.message) || "").includes(x)); return k ? BSHOPERR[k] : "That didn’t work. Please try again."; };
@@ -7242,4 +7259,98 @@ app.addEventListener("click", async e=>{
   if(error) toolNote("Couldn’t send", /not_friends/.test(error.message) ? "You can only send plans to friends." : "Something went wrong. Please try again.");
   else { s.plan.shared = true; toolNote("Plan sent", `${name} has been sent your plan. They can open it from their notifications and tap “I’m in”.`); }
   render(true);
+});
+
+/* ===== Shop extras (108): motion labels, taglines, level badges and collectibles in badge slots ===== */
+const MOTION_BY = {}; STYLE_CAT.forEach(c=>{ MOTION_BY[c.n] = c.anim; MOTION_BY[c.f] = c.anim; });
+function motionTag(k){ const m = MOTION_BY[k]; return m ? ` <span class="tag">✨ ${MOTION[m]}</span>` : ""; }
+const TAGLINES = {};
+async function loadTaglines(){ if(!sb) return; const {data} = await sb.rpc("taglines"); Object.keys(TAGLINES).forEach(k=>delete TAGLINES[k]); Object.assign(TAGLINES, data || {}); render(true); }
+setTimeout(loadTaglines, 0);
+function tagLn(name){ const t = name && TAGLINES[name]; return t ? `<span class="tagln">${esc(t)}</span>` : ""; }
+const TL_ERR = {too_short:"A bit longer, please (at least 2 characters).", too_long:"That’s over 60 characters.", one_line:"Keep it to one line.", no_links:"No links, web addresses or @handles, please.", not_allowed:"That has a word we don’t allow. Please try something else.", tagline_not_owned:"Unlock the tagline in the points shop first."};
+// A quick check while typing; the server does the real check
+function tagProblem(v){
+  const t = (v || "").trim(); if(!t) return null; if(t.length < 2) return "too_short"; if(t.length > 60) return "too_long";
+  const n = t.toLowerCase().replace(/[013457@$!|]/g, ch=>({"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","@":"a","$":"s","!":"i","|":"i"})[ch]);
+  if(/(https?|www\.|\.(com|net|org|cy|io|co|uk|me|app|ly)\b|@[a-z0-9_]{2,})/.test(n)) return "no_links";
+  const sq = n.replace(/[^a-z]/g, ""), sq1 = sq.replace(/(.)\1+/g, "$1");
+  if(/(f[^a-z ]+c?k|sh[^a-z ]+t|c[^a-z ]+nt|b[^a-z ]+tch)/.test(n) || /(fuck|fuk|shit|cunt|nigg|whore|slut|bitch|pussy|porn|wank|twat|retard)/.test(sq) || /(fuck|shit|cunt|niger|niga|whore|slut|bitch)/.test(sq1)) return "not_allowed";
+  return null;
+}
+document.addEventListener("input", e=>{ const el = e.target.closest("[data-tlin]"); if(!el) return; s.tlEdit = el.value; const pos = el.selectionStart; render(true); const n = document.getElementById("tl-in"); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(_){} } });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest('[data-shop="tagline"],[data-shop="tagline-off"]'); if(!b || !s.acct) return;
+  const off = b.dataset.shop==="tagline-off", val = off ? "" : (s.tlEdit != null ? s.tlEdit : (TAGLINES[s.acct.username] || ""));
+  b.disabled = true;
+  const {data, error} = await sb.rpc("set_tagline", {p_text:val});
+  if(error){ const c = Object.keys(TL_ERR).find(k=>(error.message || "").includes(k)); toolNote("Tagline not saved", c ? TL_ERR[c] : "That didn’t save. Please try again."); render(true); return; }
+  if(s.pp) s.pp.tagline = data || ""; s.tlEdit = null;
+  if(data) TAGLINES[s.acct.username] = data; else delete TAGLINES[s.acct.username];
+  toolNote(off ? "Tagline removed" : "Tagline saved", off ? "Your tagline is gone. You can add a new one any time." : "Your tagline now shows under your name."); render(true);
+});
+// Badges beyond achievements: level badges, collectibles, Beta Founder (members); level, Bar of the Month and Bar of the Year (bars and acts)
+const LEVEL_BADGES = [3,5,8,10,12,15,20,25,30,40,50,75,100];
+const lvlIcon = n => n >= 50 ? "🏆" : n >= 30 ? "👑" : n >= 20 ? "💫" : n >= 10 ? "🌟" : "⭐";
+function badgeInfo(c){
+  if(!c) return null;
+  if(ACH[c]) return {icon:ACH[c].icon, name:ACH[c].name, desc:ACH[c].desc};
+  let m;
+  if((m = /^lvl:(\d+)$/.exec(c))) return {icon:lvlIcon(+m[1]), name:`Level ${m[1]}`, desc:`Reached Level ${m[1]}`};
+  if((m = /^col:(\d{4}-\d{2})-\d{2}\|(.+)$/.exec(c))) return {icon:m[2]==="all" ? "🏝️" : "🎟", name:`${m[2]==="all" ? "Island" : m[2]} collection · ${MONTHS[+m[1].slice(5)-1]} ${m[1].slice(0,4)}`, desc:"A monthly collectible"};
+  if(c==="founder") return {icon:"🌱", name:"Beta Founder", desc:"Here from the start"};
+  if((m = /^bom:(\d{4})-(\d{2})$/.exec(c))) return {icon:"🏆", name:`Bar of the Month · ${MONTHS[+m[2]-1]} ${m[1]}`, desc:`Voted Bar of the Month for ${MONTHS[+m[2]-1]} ${m[1]}`};
+  if((m = /^boy:(\d{4})$/.exec(c))) return {icon:"👑", name:`Bar of the Year ${m[1]}`, desc:`Voted Bar of the Year ${m[1]}`};
+  if(typeof BIZ_ACH_BY!=="undefined" && BIZ_ACH_BY[c]) return {icon:BIZ_ACH_BY[c].icon, name:BIZ_ACH_BY[c].name, desc:BIZ_ACH_BY[c].desc};
+  return null;
+}
+// The badges you can put in your extra slots
+function myBadgeChoices(){
+  const pp = s.pp || {}, out = [];
+  Object.keys(pp.unlocked || {}).filter(c=>ACH[c]).forEach(c=>out.push(c));
+  const lv = achScore().level; LEVEL_BADGES.filter(n=>n <= lv).forEach(n=>out.push("lvl:" + n));
+  (s.myCols || []).forEach(c=>out.push("col:" + String(c.month).slice(0,10) + "|" + c.scope));
+  if(ownsItem("founder")) out.push("founder");
+  return out;
+}
+async function loadMyCols(){ if(!sb || !s.acct || !s.acct.username) return; const {data} = await sb.rpc("public_profile", {p_name:s.acct.username}); s.myCols = (data && data.collectibles) || []; render(true); }
+
+/* ===== Business looks (108): name colours, frames and a tagline for bars and acts, at 10 times the member price ===== */
+s.bwins = {};
+async function loadBizWins(id){
+  if(!sb || s.bwins[id]) return; s.bwins[id] = [];
+  const [m, y] = await Promise.all([sb.from("bom_winners").select("month").eq("venue_id", id), sb.from("boy_winners").select("year").eq("venue_id", id)]);
+  s.bwins[id] = [...((m.data || []).map(x=>"bom:" + String(x.month).slice(0, 7))), ...((y.data || []).map(x=>"boy:" + x.year))]; render(true);
+}
+function bizBadgeChoices(kind, id, d){
+  const lv = bizLevelOf(+d.points || 0, kind).level, out = LEVEL_BADGES.filter(n=>n <= lv).map(n=>"lvl:" + n);
+  if(kind==="venue"){ if(!s.bwins[id]) loadBizWins(id); out.push(...(s.bwins[id] || [])); }
+  return out;
+}
+const bizFl = (kind, id) => (s.bflair || {})[kind + ":" + id] || {};
+function bizNm(kind, id, html){ const f = bizFl(kind, id); return f.fr || f.st ? nameFr(html, FRAMES[f.fr] ? f.fr : null, NAME_STYLES[f.st] ? f.st : null) : html; }
+function bizTag(kind, id, inline){ const tl = bizFl(kind, id).tl; return tl ? (inline ? `<span class="tagln">${esc(tl)}</span>` : `<p class="tagln" style="margin:-2px 0 4px">${esc(tl)}</p>`) : ""; }
+function bizLookHtml(kind, id, d, bal, buy){
+  const owned = d.owned || [], has = it => owned.includes(it), f = bizFl(kind, id), name = kind==="venue" ? (bars[id] || {}).name : actNm(id), nm = esc(name || "");
+  const tlKey = kind + ":" + id, tEd = (s.btl || {})[tlKey] != null ? s.btl[tlKey] : (f.tl || ""), tProb = tagProblem(tEd);
+  const tag = `<ul class="shop"><li class="shop-row"><span class="shop-pv" aria-hidden="true">✍️</span><span class="shop-tx"><b>Tagline</b><span class="ach-m">One line under your name on your page and on the leaderboard, up to 60 characters. No links, nothing rude.</span>
+    ${has("tagline") ? `<label for="btl-in"><b>Your tagline</b></label><input id="btl-in" maxlength="60" autocomplete="off" value="${esc(tEd)}" data-btlin="${esc(tlKey)}" placeholder="e.g. Live music every Friday"><span class="ach-m" aria-live="polite">${tProb ? TL_ERR[tProb] : `${60 - tEd.length} characters left`}</span>
+      <span class="shop-act"><button class="cta" data-bshop="look" data-what="tagline" ${tProb ? "disabled" : ""}>Save tagline</button>${f.tl ? `<button data-bshop="look" data-what="tagline" data-v="">Remove it</button>` : ""}</span>` : ""}</span>
+    <span class="shop-act">${has("tagline") ? `<span class="tag">✓ Yours</span>` : buy("tagline", "tagline", 3000)}</span></li></ul>`;
+  const row = (it, label, price, pv, what, val, cur) => `<li class="shop-row"><span class="shop-pv">${pv}</span><span class="shop-tx"><b>${label}</b>${motionTag(val)}</span><span class="shop-act">${has(it) ? (cur===val ? `<span class="tag">✓ Using</span><button data-bshop="look" data-what="${what}" data-v="">Take it off</button>` : `<button data-bshop="look" data-what="${what}" data-v="${val}">Use it</button>`) : buy(it, label, price)}</span></li>`;
+  const tiers = STYLE_TIERS.map(([tk, title])=>{ const cs = STYLE_CAT.filter(c=>c.tier===tk);
+    return foldCard("dash:blook:" + tk, `${title} <span class="muted">· ${(Math.min(...cs.map(c=>c.price))*10).toLocaleString("en-GB")} to ${(Math.max(...cs.map(c=>c.fprice))*10).toLocaleString("en-GB")} points</span>`, false,
+      `<h4 class="ach-g">Name colours</h4><ul class="shop">${cs.map(c=>row("name:" + c.n, NAME_STYLES[c.n][0], c.price*10, nameSt(nm, c.n), "style", c.n, f.st)).join("")}</ul><h4 class="ach-g">Frames</h4><ul class="shop">${cs.map(c=>row("frame:" + c.f, FRAMES[c.f], c.fprice*10, nameFr(nm, c.f), "frame", c.f, f.fr)).join("")}</ul>`); }).join("");
+  return foldCard("dash:blook:tagline", "✍️ Tagline · 3,000 points", false, tag) + tiers;
+}
+document.addEventListener("input", e=>{ const el = e.target.closest("[data-btlin]"); if(!el) return; (s.btl = s.btl || {})[el.dataset.btlin] = el.value; const pos = el.selectionStart; render(true); const n = document.getElementById("btl-in"); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(_){} } });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest('[data-bshop="look"]'); if(!b || !s.manage) return;
+  const i = s.manage.indexOf(":"), v = s.manage.slice(0, i), id = s.manage.slice(i + 1), kind = v==="bar" ? "venue" : v, what = b.dataset.what;
+  const key = kind + ":" + id, val = what==="tagline" && !("v" in b.dataset) ? ((s.btl || {})[key] != null ? s.btl[key] : (bizFl(kind, id).tl || "")) : (b.dataset.v || "");
+  b.disabled = true;
+  const {error} = await sb.rpc("biz_set_look", {p_kind:kind, p_target:id, p_what:what, p_val:val});
+  if(error){ const c = Object.keys(TL_ERR).find(k=>(error.message || "").includes(k)); toolNote("Not saved", c ? TL_ERR[c] : bshopErr(error)); render(true); return; }
+  if(s.btl) delete s.btl[key];
+  await loadBizFlair(); toolNote("Saved", what==="tagline" ? (val ? "Your tagline now shows under your name." : "Your tagline is gone.") : "Your page now shows your new look."); render(true);
 });
