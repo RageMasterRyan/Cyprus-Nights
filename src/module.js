@@ -970,7 +970,7 @@ async function saveEdit(){
 const telOf = p => String(p || "").replace(/[^\d+]/g, "");
 function getThereCard(k){
   const b = bars[k], p = BPOS[k];
-  const dir = p ? `<a class="callbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p[1]},${p[0]}" target="_blank" rel="noopener" data-tap="directions">🧭 Directions<span class="sr-only"> (opens Google Maps)</span></a>` : "";
+  const dir = p ? `<a class="callbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p[1]},${p[0]}" target="_blank" rel="noopener" data-tap="directions" data-dirask="${esc(k)}">🧭 Directions<span class="sr-only"> (asks before opening your maps app)</span></a>` : "";
   const call = b.phoneShown && telOf(b.phone) ? `<a class="callbtn" href="tel:${telOf(b.phone)}" data-tap="call">📞 Call ${b.phone}</a>` : "";
   const book = b.book ? `<a class="callbtn" href="${b.book}" target="_blank" rel="noopener" data-tap="book">💬 Book a table on WhatsApp<span class="sr-only"> (opens WhatsApp)</span></a>` : "";
   return dir || call || book ? `<div class="card"><h3>Get there</h3><div class="chips">${dir}${call}${book}</div></div>` : "";
@@ -1456,7 +1456,7 @@ function barView(k){
   barExtras(k);
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   return `<button class="back" data-back>← Back</button>${manageCard("venue", k)}${missionBanner(k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}${closureNotice(k)}
-  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+(all.n===1 ? " review" : " reviews") : "no reviews yet"}</span></p></div></div>
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p>${BPOS[k] ? `<button class="lnk muted" data-dirask="${esc(k)}" aria-label="${esc(b.area)}: get directions"><span aria-hidden="true">📍</span> ${b.area}</button>` : `<span class="muted">${b.area}</span>`}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+(all.n===1 ? " review" : " reviews") : "no reviews yet"}</span></p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${bizLevelCard("venue", k)}
   ${dealsCard(k)}${perksCard(k)}
@@ -1771,7 +1771,7 @@ const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
 function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.beta = null; s.bc = null; s.ids = null; s.idsAsk = null; s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
-const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}${appBtn()}</div></div>`;
+const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}${appBtn()}${supBtn()}</div></div>`;
 function loginView(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Whichever you choose shares your name (and email address, if it has one) with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p>
   <button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button>
@@ -2348,14 +2348,16 @@ app.addEventListener("click", e=>{
   if(v==="give"){ const r = document.querySelector('.betabar [data-rp="site"]'); if(r) r.click(); }
 });
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><button class="lnk" data-wel="open" style="color:var(--accent-fg);font-weight:400;padding:0">How it works</button><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button><button class="lnk" data-rp="site" data-reason="suggestion" style="color:var(--accent-fg);font-weight:400;padding:0">Send feedback</button></p>${DONATE_URL ? `<p style="margin:10px 0 0">${pintBtn()}</p><p class="muted" style="margin:8px 0 0">Cyprus Nights is free and run by one person. A pint keeps it going; you get nothing in return but our thanks.</p>` : ""}</footer>`;
+const SCROLL_AT = {}; const pageKey = () => [s.tab, s.view || "", s.id || ""].join("|");
 function render(keep){
+  if(!keep && pageKey._last) SCROLL_AT[pageKey._last] = scrollY; // remember where you were on the page you’re leaving, for Back
   rpTrail();
   if(s.tab==="list") s.tab = s.ltab || "bars";
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
-  if(!keep) window.scrollTo(0,0);
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
+  if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
 }
@@ -4560,7 +4562,7 @@ function shopView(){
 // Limited collectibles (090): [item, icon, name, price, description, app flag that keeps it on sale]
 const LIMITED = [["founder","🌱","Beta Founder",1000,"Show you were here from the start: a Beta Founder tag next to your name on reviews, the leaderboard and your trophy page.","beta"]];
 const APP_FLAGS = {};
-async function loadAppFlags(){ if(!sb) return; const {data} = await sb.from("app_flags").select("key,on_"); (data || []).forEach(x=>APP_FLAGS[x.key] = x.on_); }
+async function loadAppFlags(){ if(!sb) return; const {data} = await sb.from("app_flags").select("key,on_"); (data || []).forEach(x=>APP_FLAGS[x.key] = x.on_); if(s.view==="shop") render(true); }
 const PLAN_THEMES = {beach:["Beach night","🏖️","Sand and sea colours"], xmas:["Christmas","🎄","Red, green and a sprinkle of snow"], birthday:["Birthday","🎂","Balloons and party colours"], neon:["Neon","🪩","Bright club colours"]};
 const COVERS = {aegean:["Aegean",80,"Deep sea blues"], sunset:["Sunset",80,"Orange and pink, like a Paphos sunset"], midnight:["Midnight",80,"Dark sky and stars"], gold:["Gold",80,"Shining gold",10]};
 const actNm = id => { const a = acts.find(x=>x.id===id); return a ? a.name : "an act"; };
@@ -5466,6 +5468,10 @@ async function checkAppVersion(){
   render(true);
 }
 const appUpdate = () => IN_APP && APP_LATEST && APP_MINE && APP_MINE < APP_LATEST.versionCode;
+const supBtn = () => DONATE_URL ? `<button class="hbtn supbtn" data-support><span aria-hidden="true">🍺</span> Support us<span class="sr-only"> (opens Buy Me a Coffee)</span></button>` : "";
+app.addEventListener("click", async e=>{ if(!e.target.closest("[data-support]")) return;
+  if(IN_APP && window.Capacitor.Plugins.Browser){ try{ await window.Capacitor.Plugins.Browser.open({url:DONATE_URL}); return; }catch(err){} }
+  window.open(DONATE_URL, "_blank", "noopener"); });
 const appBtn = () => !s.acct ? "" : IN_APP ? (appUpdate() ? `<button class="hbtn appbtn" data-getapp><span aria-hidden="true">📲</span> Update the app</button>` : "")
   : `<button class="hbtn appbtn" data-getapp><span aria-hidden="true">📲</span> Get the app</button>`;
 function getAppView(){
@@ -7095,3 +7101,18 @@ function reportError(msg, stack){
 }
 addEventListener("error", e=>reportError(e.message, e.error && e.error.stack));
 addEventListener("unhandledrejection", e=>{ const r = e.reason || {}; reportError(r.message || String(r), r.stack); });
+
+/* ===== Directions: the address and the Directions button both ask before leaving for the maps app ===== */
+app.addEventListener("click", e=>{
+  const a = e.target.closest("[data-dirask]"); if(!a || a.dataset.go) return;
+  e.preventDefault(); e.stopPropagation(); s.dirAsk = a.dataset.dirask; render(true);
+  const go = document.querySelector('.modal [data-go="maps"]'); if(go) go.focus();
+}, true);
+app.addEventListener("click", e=>{ if(e.target.closest("[data-dirno]") || (s.dirAsk && e.target.closest('[data-go="maps"]'))){ setTimeout(()=>{ s.dirAsk = null; render(true); }, 0); } });
+function dirAskHtml(){
+  const k = s.dirAsk, b = bars[k], p = BPOS[k]; if(!b || !p) return "";
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="dir-h"><div class="card"><h3 id="dir-h">🧭 Directions to ${esc(b.name)}?</h3>
+    <p>This opens your maps app with the route to ${esc(b.name)}${b.area ? `, ${esc(b.area)}` : ""}.</p>
+    <div class="chips"><a class="cta" data-go="maps" data-tap="directions" data-tapfor="venue:${esc(k)}" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p[1]},${p[0]}" target="_blank" rel="noopener" style="text-decoration:none">Open maps</a><button data-dirno>Cancel</button></div></div></div>`;
+}
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.dirAsk){ s.dirAsk = null; render(true); } });
