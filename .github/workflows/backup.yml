@@ -35,6 +35,7 @@ jobs:
       - name: Download the database
         run: |
           set -euo pipefail
+          DB_URL=$(printf '%s' "$DB_URL" | tr -d '\r\n\t ')   # copy-and-paste can add an invisible line break
           STAMP=$(date -u +%Y-%m-%d)
           mkdir -p "backup-$STAMP/files"
           echo "STAMP=$STAMP" >> "$GITHUB_ENV"
@@ -49,6 +50,7 @@ jobs:
       - name: Download the files in public storage (review photos and pictures)
         run: |
           set -euo pipefail
+          DB_URL=$(printf '%s' "$DB_URL" | tr -d '\r\n\t ')   # copy-and-paste can add an invisible line break
           /usr/lib/postgresql/17/bin/psql "$DB_URL" -At -F $'\t' -c "select o.bucket_id, o.name from storage.objects o join storage.buckets b on b.id = o.bucket_id where b.public and o.name not like '%/.emptyFolderPlaceholder'" > objects.tsv || true
           n=0
           while IFS=$'\t' read -r bucket name; do
@@ -61,6 +63,7 @@ jobs:
       - name: Lock the backup with the backup password
         run: |
           set -euo pipefail
+          BACKUP_PASSWORD=$(printf '%s' "$BACKUP_PASSWORD" | sed -e 's/[[:space:]]*$//')   # ignore a pasted line break at the end
           tar -czf "backup-$STAMP.tar.gz" "backup-$STAMP"
           gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 \
               -o "cyprus-nights-backup-$STAMP.tar.gz.gpg" "backup-$STAMP.tar.gz" 3<<< "$BACKUP_PASSWORD"
