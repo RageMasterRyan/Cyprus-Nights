@@ -26,7 +26,9 @@ const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Ni
 const READ_RPC = ["beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
-const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "Ryan", action: "admin_merge", label: "ZZ Drop merged into ZZ Keep", args: {} }, { id: 4, at: "2026-12-10T18:30:00Z", who: "Ryan", action: "edit_bar", label: "The Meeting Bar", args: { changed: ["hours"] } }],
+const FAKE_RPC = { beta_status: { required: true, ok: true }, redeem_beta_code: "ok", admin_beta_make: "NIGHT-NEW22", admin_beta_set: null, admin_beta_required: null,
+  admin_beta: { required: true, members: 2, codes: [{ code: "NIGHT-AB3CD", label: "Sam from work", max: 5, uses: 2, active: true, at: "2026-12-11T18:00:00Z", who: ["SamTheMan", "not named yet"] }, { code: "NIGHT-ZZ9ZZ", label: null, max: 1, uses: 1, active: false, at: "2026-12-10T18:00:00Z", who: ["OldPal"] }] },
+  thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "Ryan", action: "admin_merge", label: "ZZ Drop merged into ZZ Keep", args: {} }, { id: 4, at: "2026-12-10T18:30:00Z", who: "Ryan", action: "edit_bar", label: "The Meeting Bar", args: { changed: ["hours"] } }],
   admin_member_search: [{ id: "m1", name: "NightOwl", level: 3, joined: "2026-12-01T10:00:00Z", held: null }, { id: "m2", name: "NightOwl2", level: 1, joined: "2026-12-02T10:00:00Z", held: "frozen" }],
   admin_member: { id: "m1", name: "NightOwl", joined: "2026-12-01T10:00:00Z", earned: 120, balance: 95, level: 3, on_board: true, hold: null, paused: false,
     history: [{ a: 7, r: "adjust", f: "admin:abc:Missed check-in", t: "2026-12-09T10:00:00Z" }], visits: [{ venue: "meeting", name: "The Meeting Bar", at: "2026-12-09T20:00:00Z", ok: true }], reviews: [], owns: [{ kind: "venue", id: "meeting", name: "The Meeting Bar" }] },
@@ -762,6 +764,23 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
     must(await page.evaluate(()=>localStorage.getItem("cn-welcomed")==="1" && s.dist==="Paphos"), "finishing the welcome didn't remember it or pick the district");
     const html = await page.evaluate(o=>{ s.adm.ov = o; return adminOverviewHtml(); }, FAKE_RPC.admin_overview);
     must(/The last 7 days/.test(html) && /The Meeting Bar/.test(html) && /▲ up from 8 last week/.test(html) && /Points/.test(html), "the admin overview is incomplete");
+  });
+
+  await check("Beta invites: invite link, code screen after sign-in, and Admin → Beta invites", async()=>{
+    await fresh(base + "?invite=NIGHT-AB3CD");
+    must(await page.evaluate(()=>localStorage.getItem("cn-invite")==="NIGHT-AB3CD" && !/invite=/.test(location.search)), "the invite link wasn't saved or the address wasn't tidied");
+    must(/You’ve been invited to the Cyprus Nights beta/.test(await text()) && /NIGHT-AB3CD/.test(await text()), "the invite banner didn't show for a signed-out visitor");
+    await page.evaluate(()=>{ setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"", owner:{}, aown:{}, town:{}}); s.acct.username = ""; s.acct.needUsername = true; s.beta = {required:true, ok:false}; render(false); });
+    let t1 = await text();
+    must(/Cyprus Nights is in beta/.test(t1) && !/Choose your display name/.test(t1), "the code screen didn't show first, before the display name");
+    must(await page.$eval('#bc-in', el=>el.value)==="NIGHT-AB3CD", "the saved invite code wasn't filled in");
+    await page.click('[data-bc="go"]'); await page.waitForTimeout(400);
+    t1 = await text();
+    must(!/Cyprus Nights is in beta/.test(t1) && /You’re in!/.test(t1), "joining with the code didn't work");
+    must(JSON.parse(SENT.redeem_beta_code).p_code==="NIGHT-AB3CD", "the code wasn't sent");
+    must(await page.evaluate(()=>!localStorage.getItem("cn-invite")), "the used invite wasn't forgotten");
+    const h = await page.evaluate(d=>{ s.adm.beta = d; s.adm.betaErr = false; return adminBetaHtml(); }, FAKE_RPC.admin_beta);
+    must(/Invite needed/.test(h) && /NIGHT-AB3CD/.test(h) && /Sam from work/.test(h) && /Used 2 of 5/.test(h) && /SamTheMan/.test(h) && /data-bshare="NIGHT-AB3CD"/.test(h) && /Turned off/.test(h) && !/data-bshare="NIGHT-ZZ9ZZ"/.test(h), "Admin → Beta invites is missing something");
   });
 
   await check("Leaderboards for people, bars and acts, linked to the map's area; Bar of the Month per district", async()=>{

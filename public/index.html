@@ -910,6 +910,7 @@ Object.assign(NOTES, {
   locMapDenied: ["We couldn’t get your location", "Please allow location for this site in your browser settings and try again. You can also drag the blue marker to where you’ll be. Your location only moves the marker on this page and isn’t stored or sent anywhere."],
   locMapFail: ["We couldn’t get your location", "Your device didn’t give a position in time. Please try again, or drag the blue marker to where you’ll be."],
   locMapNone: ["Location isn’t available", "This browser can’t share your location. You can drag the blue marker to where you’ll be instead."],
+  betaNeed: ["Invite code needed", "Cyprus Nights is in a closed beta. Enter your invite code to start checking in."],
   locOutside: ["You’re outside Cyprus right now", "“Use my location” only works when you’re in Cyprus. From outside Cyprus you can still use the map: drag the blue “You” marker to where you’ll be, and distances, the nearest bars and taxis all work from there."],
   media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
   cloud: ["Cloud storage not yet implemented", "Cloud storage system not yet implemented. Photo and video uploads will work once it is."],
@@ -1253,7 +1254,7 @@ app.addEventListener("input", e=>{
   else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
 });
 /* ===== Venue list, thumbnails, tabs ===== */
-function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${annHtml()}${pushAskHtml()}${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
+function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${annHtml()}${inviteBannerHtml()}${pushAskHtml()}${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
   ${searchBtn()}<div class="seg" role="group" aria-label="Main sections"><button data-go="map" class="${s.tab==="map"?"on":""}" aria-pressed="${s.tab==="map"}">Map</button><button data-go="list" class="${LIST_TABS.includes(s.tab)?"on":""}" aria-pressed="${LIST_TABS.includes(s.tab)}">List</button>${s.acct && s.acct.admin ? `<button data-go="admin" class="${s.tab==="admin"?"on":""}" aria-pressed="${s.tab==="admin"}">Admin</button>` : ""}</div>
   ${LIST_TABS.includes(s.tab) ? `<div class="seg seg-sub" role="group" aria-label="List">${[["bars","Bars"],["tonight","Events"],["acts","Acts"]].map(([k,l])=>`<button data-go="${k}" class="${s.tab===k?"on":""}" aria-pressed="${s.tab===k}">${l}</button>`).join("")}</div>` : ""}`; }
 const LIST_TABS = ["bars","tonight","acts"];
@@ -1762,6 +1763,9 @@ const visitActs = v => [...new Set(events.filter(e=>e.bar===v.bar && (e.date===i
 const visitLeft = v => !v.venueDone || visitActs(v).some(a=>!v.actsDone.includes(a));
 const reviewable = k => s.visits.filter(v=>v.bar===k && v.conf && v.exp > Date.now() && visitLeft(v));
 /* ===== Push notifications: the "Confirm you stayed" reminder ===== */
+// Beta invite links (?invite=NIGHT-XXXXX): keep the code on this device until it's used, and tidy the address
+try{ const q = new URLSearchParams(location.search), iv = q.get("invite");
+  if(iv){ localStorage.setItem("cn-invite", iv.slice(0, 20)); q.delete("invite"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } }catch(err){}
 const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); // running inside the phone app
 const APP_LOGIN = "com.cyprusnights.app://login";
 // In the Android app, notifications come through Firebase (the PushNotifications plugin); on the website, through the browser.
@@ -2308,7 +2312,7 @@ async function doClaim(kind, key, purge){
   if(purge){ purgeOwnReviews(kind, key); s.note = "reviewsRemoved"; } else s.note = kind==="venue" ? "claimBar" : kind==="taxi" ? "claimTaxi" : "claimAct";
   render(true);
 }
-const REVERR = {username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified stays can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
+const REVERR = {beta_code_required:"Please enter your beta invite code first.", username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified stays can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
 const PROVNAME = {google:"Google", facebook:"Facebook", twitter:"X"};
 Object.assign(s, {acct:null, cc:null});
 app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset || !("cslide" in t.dataset) || +t.value<98 || !s.cc) return; const c = s.cc; s.cc = null; render(true); doClaim(c.kind, c.key, true); });
@@ -2334,7 +2338,7 @@ function purgeOwnReviews(kind, key){
 const isBarClaimed = k => !!(bars[k] && bars[k].claimedBy);
 const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
-function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.ids = null; s.idsAsk = null; s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
+function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.beta = null; s.bc = null; s.ids = null; s.idsAsk = null; s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
 const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}</div></div>`;
 function loginView(){
@@ -2640,7 +2644,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([welcomeAfterLogin(), markMine(), loadClaims(), loadVNotes(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush().then(()=>{ if(s.pushAsk==="wait") s.pushAsk = "show"; }), loadPassport(), loadMission(), loadCollection()]).then(()=>{ if(localStorage.getItem("cn-welcome-go")){ localStorage.removeItem("cn-welcome-go"); s.wantPassport = true; } if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
+    Promise.all([welcomeAfterLogin(), markMine(), loadClaims(), loadVNotes(), loadBeta(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush().then(()=>{ if(s.pushAsk==="wait") s.pushAsk = "show"; }), loadPassport(), loadMission(), loadCollection()]).then(()=>{ if(localStorage.getItem("cn-welcome-go")){ localStorage.removeItem("cn-welcome-go"); s.wantPassport = true; } if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -2728,7 +2732,7 @@ app.addEventListener("click", e=>{
       const pos = {p_lat:p.coords.latitude, p_lng:p.coords.longitude, p_acc:p.coords.accuracy || 0, p_mock:!!p.mock, p_device:DEVICE};
       if(act==="start"){
         const {data, error} = await sb.rpc("start_visit", {p_venue:k, ...pos});
-        if(error) s.note = /not_here/.test(error.message) ? "locFar" : /too_many/.test(error.message) ? "visitMany" : /poor_accuracy/.test(error.message) ? "locPoor" : /checkins_blocked/.test(error.message) ? "visitBlocked" : "visitErr";
+        if(error) s.note = /not_here/.test(error.message) ? "locFar" : /too_many/.test(error.message) ? "visitMany" : /poor_accuracy/.test(error.message) ? "locPoor" : /beta_code_required/.test(error.message) ? "betaNeed" : /checkins_blocked/.test(error.message) ? "visitBlocked" : "visitErr";
         else { const row = (data || [])[0]; if(row && !s.visits.some(v=>v.id===row.id)) s.visits.unshift({id:row.id, bar:k, start:Date.parse(row.started_at), conf:0, exp:0, venueDone:false, actsDone:[]}); s.note = "checkin";
           const v = row && s.visits.find(x=>x.id===row.id);
           if(v && c.dataset.mode==="auto"){ if(await trackBegin(v, k)){ NOTES.trackOn = ["Checked in", `You’re checked in at ${bars[k].name}. We’ll confirm your stay automatically at about ${hm(v.start + VISIT_WAIT)}. You don’t need to do anything else.`]; s.note = "trackOn"; } } }
@@ -2915,7 +2919,7 @@ function render(keep){
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + welcomeHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -3219,12 +3223,12 @@ function adminView(){
   const groups = [["Needs you", [["overview","Overview"], ["pending","Suggested bars" + cnt(n)], ["claims","Ownership claims" + cnt(cl.length)], ["acts","New acts" + cnt(a.nacts && a.nacts.length)],
       ["disputes","Disputes" + cnt(a.disputes && a.disputes.length)], ["reports","Problem reports" + cnt(a.reports && a.reports.length)], ["flags","Flagged check-ins" + cnt(a.flags && a.flags.length)],
       ["safety","Safety" + cnt(a.safety && a.safety.flags.length)], ["sched","Schedule check" + cnt(sc)]]],
-    ["People", [["members","Members"], ["message","Send a message"], ["banner","Banner"]]],
+    ["People", [["members","Members"], ["beta","Beta invites"], ["message","Send a message"], ["banner","Banner"]]],
     ["Listings", [["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"]]],
     ["Records", [["activity","Activity log"]]]];
   const tabs = `<nav class="adm-nav" aria-label="Admin sections">${groups.map(([g, list], gi)=>`<div class="adm-grp"><span class="adm-gh" id="adm-g${gi}">${g}</span><div class="seg seg-wrap" role="group" aria-labelledby="adm-g${gi}">${list.map(([k, l])=>`<button data-adm-tab="${k}" class="${a.sub===k ? "on" : ""}" aria-pressed="${a.sub===k}">${l}</button>`).join("")}</div></div>`).join("")}</nav>`;
   const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}${a.msg.act && acts.some(x=>x.id===a.msg.act) ? `<button data-act="${a.msg.act}">Open ${acts.find(x=>x.id===a.msg.act).name}</button>` : ""}</div>` : "";
-  const ADM_HELP = {overview:"How the app is doing this week, and what’s waiting for you.", pending:"Bars that members suggested. Approve them to put them on the map.",
+  const ADM_HELP = {beta:"Invite friends to the closed beta. Each code can be used by as many people as you choose; share it as a link.", overview:"How the app is doing this week, and what’s waiting for you.", pending:"Bars that members suggested. Approve them to put them on the map.",
     claims:"People asking to run a bar, act or taxi profile. Check they’re genuine before approving.", acts:"New act profiles made by members, waiting for a look.",
     disputes:"Someone says a profile was claimed by the wrong person.", reports:"Problems people reported with the “Report a problem” link.",
     flags:"Check-ins that looked impossible (too far, too fast). They counted; decide whether they were genuine.", safety:"Accounts the daily check thinks are gaining points too fast, and everyone frozen or banned.",
@@ -3232,13 +3236,115 @@ function adminView(){
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
     health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Fold a duplicate bar or act into the one you keep.",
     feeds:"Add a bar’s calendar so the weekly check picks up its events.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
 s.am = {aud:"member", name:"", body:"", busy:false, err:"", ok:"", confirm:false, log:null};
 async function loadMsgLog(){ const {data, error} = await sb.rpc("admin_message_log"); s.am.log = error ? [] : data || []; if(s.tab==="admin") render(true); }
 const AM_AUD = {member:"One member", all:"Every member", owners:"Every bar, act and taxi owner"};
 const AM_ERR = {no_such_member:"There’s no member with that display name.", bad_message:"The message needs between 3 and 500 characters.", not_admin:"Only admins can send messages."};
+// ---- Beta invite codes ----
+s.beta = null; // {required, ok} for the signed-in account
+const savedInvite = () => { try{ return localStorage.getItem("cn-invite") || ""; }catch(e){ return ""; } };
+const betaNeeded = () => !!(s.acct && s.beta && s.beta.required && !s.beta.ok && s.view!=="login");
+async function loadBeta(){
+  if(!sb || !s.acct){ s.beta = null; return; }
+  const {data} = await sb.rpc("beta_status"); s.beta = data || null;
+  if(betaNeeded()){ s.bc = s.bc || {val:savedInvite(), err:"", busy:false}; if(s.bc.val && !s.bc.tried){ s.bc.tried = true; await redeemBeta(); } }
+  else if(s.beta && s.beta.ok){ try{ localStorage.removeItem("cn-invite"); }catch(e){} }
+}
+const BETA_ERR = {bad_code:"That code doesn’t match any invite. Check it with the friend who sent it.", code_used_up:"That invite has already been used up. Ask for a new one.",
+  too_many_tries:"Too many tries. Please wait an hour and try again.", other:"That didn’t work just now. Please try again."};
+async function redeemBeta(){
+  const b = s.bc; if(!b || b.busy) return;
+  if(!b.val.trim()){ b.err = "Please type your invite code."; render(true); return; }
+  b.busy = true; b.err = ""; render(true);
+  const {data, error} = await sb.rpc("redeem_beta_code", {p_code:b.val});
+  b.busy = false;
+  if(!error && data==="ok"){
+    s.beta = {...s.beta, ok:true}; s.bc = null; try{ localStorage.removeItem("cn-invite"); }catch(e){}
+    NOTES.betaIn = ["You’re in! 🎉", "Welcome to the Cyprus Nights beta. Everything is unlocked: check in at bars, leave reviews and earn points. If anything looks wrong, use ⚑ Report a problem at the top."]; s.note = "betaIn";
+  } else b.err = BETA_ERR[data] || BETA_ERR.other;
+  render(true);
+}
+function betaHtml(){
+  if(!betaNeeded()) return "";
+  const b = s.bc = s.bc || {val:savedInvite(), err:"", busy:false};
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bc-h"><div class="card">
+    <h3 id="bc-h">🎟️ Cyprus Nights is in beta</h3>
+    <p>Right now Cyprus Nights is open to invited testers only. Enter the invite code a friend gave you to finish joining.</p>
+    <label for="bc-in">Invite code</label>
+    <input id="bc-in" data-bc-in value="${esc(b.val)}" placeholder="NIGHT-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20">
+    ${b.err ? `<p role="alert" style="color:#FF8A80">${esc(b.err)}</p>` : ""}
+    <div class="chips" style="margin-top:10px"><button class="cta" data-bc="go"${b.busy ? " disabled" : ""}>${b.busy ? "Checking…" : "Join the beta"}</button><button data-acct="out">Sign out</button></div>
+    <p class="muted" style="margin-top:10px">No code? You can still look around without signing in. Check-ins, reviews and points open up once you’re in.</p>
+  </div></div>`;
+}
+app.addEventListener("input", e=>{ if(e.target.matches("[data-bc-in]") && s.bc){ s.bc.val = e.target.value; s.bc.err = ""; } });
+app.addEventListener("keydown", e=>{ if(e.key==="Enter" && e.target.matches("[data-bc-in]")){ e.preventDefault(); redeemBeta(); } });
+app.addEventListener("click", e=>{ if(e.target.closest('[data-bc="go"]')) redeemBeta(); });
+function inviteBannerHtml(){
+  if(s.acct) return "";
+  const iv = savedInvite(); if(!iv) return "";
+  return `<div class="card" role="region" aria-label="Your invite" style="border-color:var(--accent)"><p style="margin:0">🎟️ <b>You’ve been invited to the Cyprus Nights beta.</b> Sign in to join; your invite code <b>${esc(iv)}</b> is saved and will be used automatically.</p><div class="chips" style="margin-top:8px"><button class="cta" data-acct="open">Sign in to join</button></div></div>`;
+}
+// Admin → Beta invites
+async function loadAdmBeta(){
+  const {data, error} = await sb.rpc("admin_beta");
+  s.adm.beta = error ? null : data; s.adm.betaErr = !!error; if(s.tab==="admin") render(true);
+}
+const inviteLink = c => `https://cyprusnights.com/?invite=${encodeURIComponent(c)}`;
+function adminBetaHtml(){
+  const a = s.adm, d = a.beta;
+  if(a.betaErr) return `<p class="muted">The invite list couldn’t be loaded. Please try again.</p>`;
+  if(!d) return `<p class="muted" role="status">Loading…</p>`;
+  const f = a.bf = a.bf || {label:"", max:"1"};
+  const sw = `<div class="card"><h3>Who can join</h3>
+    <p>${d.required ? "🔒 <b>Invite needed.</b> New accounts must enter a code before they can check in, review, vote or claim a business. People who joined before codes started, and admins, are already in." : "🔓 <b>Open to everyone.</b> Anyone who signs in can use everything; codes aren’t asked for."}</p>
+    <button data-bq="${d.required ? "open" : "close"}">${d.required ? "Open the app to everyone…" : "Turn invite codes back on"}</button>
+    ${a.bconfirm ? `<div class="card" role="alert" style="margin-top:8px"><p>Open Cyprus Nights to everyone? Anyone who signs in will be able to use everything without a code. You can turn codes back on at any time.</p><div class="chips"><button class="cta" data-bq="open-yes">Yes, open it</button><button data-bq="no">Keep invite only</button></div></div>` : ""}
+    <p class="muted">${d.members} ${+d.members===1 ? "person has" : "people have"} joined with a code so far.</p></div>`;
+  const make = `<div class="card"><h3>Make an invite</h3>
+    <label for="bf-l">Who is it for? <span class="muted">(only you see this)</span></label><input id="bf-l" data-bf="label" value="${esc(f.label)}" maxlength="60" placeholder="e.g. Sam from work">
+    <label for="bf-m">How many people can use it?</label>
+    <select id="bf-m" data-bf="max">${[["1","1 person"],["5","5 people"],["20","20 people"],["100","100 people"]].map(([v,l])=>`<option value="${v}"${f.max===v?" selected":""}>${l}</option>`).join("")}</select>
+    <div class="chips" style="margin-top:10px"><button class="cta" data-bmake>Make invite code</button></div></div>`;
+  const list = d.codes.length ? d.codes.map(c=>`<div class="card"${c.active ? "" : ` style="opacity:.6"`}><h3 style="font-family:monospace;letter-spacing:1px">${esc(c.code)}${c.active ? "" : ` <span class="tag">Turned off</span>`}${c.uses>=c.max ? ` <span class="tag">Used up</span>` : ""}</h3>
+      ${c.label ? `<p>For: <b>${esc(c.label)}</b></p>` : ""}
+      <p class="muted">Used ${c.uses} of ${c.max} · made ${safeWhen(c.at)}${c.who.length ? `<br>Joined: ${c.who.map(esc).join(", ")}` : ""}</p>
+      <div class="chips">${c.active && c.uses<c.max ? `<button data-bshare="${esc(c.code)}">📤 Share invite</button><button data-bcopy="${esc(c.code)}">Copy link</button>` : ""}<button data-bset="${esc(c.code)}" data-on="${c.active ? "0" : "1"}">${c.active ? "Turn off" : "Turn back on"}</button></div></div>`).join("")
+    : `<div class="card"><p>No invite codes yet. Make one above.</p></div>`;
+  return sw + make + `<h3 style="margin-top:16px">Your invite codes</h3>` + list;
+}
+app.addEventListener("input", e=>{ const f = e.target.closest("[data-bf]"); if(f && s.adm.bf) s.adm.bf[f.dataset.bf] = f.value; });
+app.addEventListener("change", e=>{ const f = e.target.closest("[data-bf]"); if(f && s.adm.bf) s.adm.bf[f.dataset.bf] = f.value; });
+app.addEventListener("click", async e=>{
+  if(!isAdm()) return;
+  const q = e.target.closest("[data-bq]");
+  if(q){ const v = q.dataset.bq;
+    if(v==="open"){ s.adm.bconfirm = true; render(true); return; }
+    if(v==="no"){ s.adm.bconfirm = false; render(true); return; }
+    q.disabled = true; s.adm.bconfirm = false;
+    const {error} = await sb.rpc("admin_beta_required", {p_on: v==="close"});
+    s.adm.msg = error ? "That didn’t work. Please try again." : v==="close" ? "Invite codes are on again: new accounts need a code." : "Cyprus Nights is now open to everyone.";
+    await loadAdmBeta(); if(s.acct) loadBeta(); return; }
+  if(e.target.closest("[data-bmake]")){
+    const f = s.adm.bf || {label:"", max:"1"};
+    const {data, error} = await sb.rpc("admin_beta_make", {p_label:f.label, p_max:+f.max || 1});
+    if(error){ s.adm.msg = "That didn’t work. Please try again."; render(true); return; }
+    s.adm.bf = {label:"", max:"1"}; s.adm.msg = `New invite code: ${data}. Use 📤 Share invite to send it.`; await loadAdmBeta(); return; }
+  const sh = e.target.closest("[data-bshare]");
+  if(sh){ const c = sh.dataset.bshare, text = `You’re invited to try Cyprus Nights, the app for nights out in Cyprus 🌙 Your invite code is ${c}. Open this link and sign in to join:`;
+    if(navigator.share){ try{ await navigator.share({title:"Cyprus Nights invite", text, url:inviteLink(c)}); }catch(err){} }
+    else { try{ await navigator.clipboard.writeText(text + " " + inviteLink(c)); s.adm.msg = "Invite copied. Paste it into a message to your friend."; }catch(err){ s.adm.msg = `Send your friend this link: ${inviteLink(c)}`; } render(true); }
+    return; }
+  const cp = e.target.closest("[data-bcopy]");
+  if(cp){ const l = inviteLink(cp.dataset.bcopy); try{ await navigator.clipboard.writeText(l); s.adm.msg = "Invite link copied."; }catch(err){ s.adm.msg = `Invite link: ${l}`; } render(true); return; }
+  const st = e.target.closest("[data-bset]");
+  if(st){ st.disabled = true; const {error} = await sb.rpc("admin_beta_set", {p_code:st.dataset.bset, p_active:st.dataset.on==="1"});
+    s.adm.msg = error ? "That didn’t work. Please try again." : st.dataset.on==="1" ? "That code works again." : "That code is turned off. Anyone who already joined with it keeps their account.";
+    await loadAdmBeta(); }
+});
 function adminMsgHtml(){
   const m = s.am, many = m.aud!=="member";
   const log = m.log === null ? `<p class="muted" role="status">Loading…</p>` : !m.log.length ? `<p class="muted">Nothing sent yet.</p>` :
@@ -3789,7 +3895,7 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{
   const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); return; }
-  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
+  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
   const vt = e.target.closest("[data-adm-vtab]"); if(vt){ s.adm.vsub = vt.dataset.admVtab; s.adm.msg = null; s.adm.confirm = null; render(true); }
 });
 /* ===== Going out: start times, sharing, calendar, going, favourites, Tonight and Get home safe ===== */
@@ -5124,6 +5230,7 @@ function unSuggest(){
 function unOpen(change){ s.un = {val: change ? (s.acct.username || "") : unSuggest(), status:"", busy:false, err:"", change:!!change}; render(true); unCheck(); const i = document.getElementById("un-in"); if(i){ i.focus(); i.select(); } }
 function unHtml(){
   if(!s.acct){ s.un = null; return ""; }
+  if(betaNeeded()) return ""; // the invite code comes first
   if(!s.un && s.acct.needUsername){ s.un = {val:unSuggest(), status:"", busy:false, err:"", change:false}; setTimeout(unCheck, 0); }
   if(!s.un) return "";
   const u = s.un, st = u.err || (u.status ? UN_MSG[u.status] || "" : "");
