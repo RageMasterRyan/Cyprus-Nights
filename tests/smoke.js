@@ -576,6 +576,28 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
     await page.evaluate(()=>{ s.demo = undefined; s.demoF = null; setAcct(null); s.view = null; s.tab = "map"; render(false); });
   });
 
+  await check("Connected accounts: see which sign-ins are linked, connect another, and never remove the last one", async()=>{
+    const r = await page.evaluate(async()=>{ const wait=ms=>new Promise(x=>setTimeout(x,ms));
+      let ids=[{provider:"google", identity_data:{email:"me@example.com"}}];
+      const g0 = sb.auth.getUserIdentities, u0 = sb.auth.unlinkIdentity, l0 = sb.auth.linkIdentity, p0 = PROVIDERS;
+      sb.auth.getUserIdentities = async()=>({data:{identities:ids}}); sb.auth.unlinkIdentity = async(i)=>{ ids = ids.filter(x=>x!==i); return {error:null}; };
+      sb.auth.linkIdentity = async()=>({data:{url:null}, error:{message:"Manual linking is disabled"}});
+      PROVIDERS = {google:true, facebook:true, twitter:false};
+      setAcct({id:"u-ids", name:"T", username:"Tester", owner:{}, aown:{}, town:{}}); s.acct.needUsername=false; s.demo={age_band:"na",gender:"na",lives:"na"}; s.pushAsk="off"; s.note=null; s.un=null; s.achNew=null;
+      s.view="acct"; render(false); await wait(200);
+      const box = ()=>{ const h=[...document.querySelectorAll('summary,h3')].find(x=>/Connected accounts/.test(x.textContent)); const d=h&&(h.closest('details')||h.closest('.card')); if(d && d.tagName==="DETAILS") d.open=true; return d ? d.textContent : ""; };
+      const out = {one:box()};
+      document.querySelector('[data-ids="link"][data-p="facebook"]').click(); await wait(150); out.off = s.note; s.note=null;
+      ids.push({provider:"facebook", identity_data:{}}); s.ids=null; render(true); await wait(150);
+      document.querySelector('[data-ids="ask"][data-p="google"]').click(); await wait(80);
+      document.querySelector('[data-ids="unlink"][data-p="google"]').click(); await wait(200); out.after = box(); out.note = s.note;
+      sb.auth.getUserIdentities = g0; sb.auth.unlinkIdentity = u0; sb.auth.linkIdentity = l0; PROVIDERS = p0; s.note = null; s.view = null; setAcct(null); render(false);
+      return out; });
+    must(/Google: ✅ connected/.test(r.one) && /can’t be removed/.test(r.one) && /Connect Facebook/.test(r.one) && /X: not connected · not available yet/.test(r.one), "the connected accounts box is wrong: " + r.one.slice(0,300));
+    must(r.off==="linkOff", "connecting without manual linking switched on should explain it");
+    must(r.note==="linkGone" && /Connect Google/.test(r.after) && /Facebook: ✅ connected/.test(r.after) && /can’t be removed/.test(r.after), "removing a sign-in didn't work: " + r.after.slice(0,300));
+  });
+
   await check("A saved plan opens its own page with Edit, Share and Delete", async()=>{
     await signIn();
     await page.evaluate(()=>{ const k = Object.keys(bars)[0], tk = Object.keys(taxis)[0]; s.plans = [{id:"p-test", name:"Test night out", date:addDays(nightOf(), 2), stops:[{bar:k, ev:null, time:"21:00"}], taxi:tk}]; s.fold["acct:plans"] = true; s.view = "acct"; s.stack = []; render(false); });

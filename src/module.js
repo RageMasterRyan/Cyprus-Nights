@@ -296,6 +296,8 @@ Object.assign(NOTES, {
   visitErr: ["Something went wrong", "We couldn’t save that. Please check your connection and try again."],
   visitLate: ["This check-in has run out", "“Confirm” has to be tapped within 6 hours of checking in. Check in again next time you’re here."],
   locFar: ["You don’t seem to be here", "Your device says you’re not at this venue right now, so you can’t check in. If you’re inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
+  linkOff: ["Connecting accounts isn’t switched on yet", "This needs one more setup step on our side. Please try again later."],
+  linkErr: ["That didn’t work", "We couldn’t connect or remove that account just now. Please try again."],
   locFail: ["We couldn’t find you just now", "Your phone didn’t give us a fresh location in time. Step outside or near a window if you can, check location is switched on, and try again."],
   locDenied: ["We couldn’t get your location", "Check in needs your device’s location to confirm you’re here. Please allow location for this site in your browser settings and try again. Your location is only used for this check and isn’t stored."],
   locNone: ["Check in isn’t available here yet", "We don’t have this venue’s exact position yet, so we can’t confirm you’re here."],
@@ -1676,7 +1678,7 @@ function purgeOwnReviews(kind, key){
 const isBarClaimed = k => !!(bars[k] && bars[k].claimedBy);
 const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
-function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
+function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.ids = null; s.idsAsk = null; s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
 const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account: ${esc(s.acct.username || s.acct.name)}">${thumbSpan(s.acct.username || s.acct.name,24)}<span class="acct-nm">${nameFr(esc(s.acct.username || s.acct.name.split(" ")[0]), s.pp && s.pp.frame, s.pp && s.pp.style)}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}</div></div>`;
 function loginView(){
@@ -1804,9 +1806,70 @@ function acctView(){
   ${acctFold("favs", favsCard())}
   ${acctFold("following", followingCard())}
   ${acctFold("push", pushCard())}
+  ${acctFold("links", idsCard())}
   ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Business at the top of the page.</p>` : ""}
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }
+/* ===== Connected accounts: one Cyprus Nights account, signed in with any of Google, Facebook or X ===== */
+s.ids = null; s.idsBusy = null; s.idsAsk = null;
+async function loadIdentities(){
+  if(!sb || !s.acct) return;
+  const {data, error} = await sb.auth.getUserIdentities();
+  if(error){ if(!/session missing/i.test(error.message)) console.error("identities failed", error); s.ids = false; render(true); return; }
+  s.ids = (data && data.identities) || []; render(true);
+}
+function idsCard(){
+  if(s.ids===null){ loadIdentities(); return `<div class="card"><h3>🔗 Connected accounts</h3><p class="muted">Loading…</p></div>`; }
+  if(s.ids===false) return `<div class="card"><h3>🔗 Connected accounts</h3><p class="muted">We couldn’t load your connected accounts just now. Please try again later.</p></div>`;
+  const one = s.ids.length <= 1;
+  const row = p => {
+    const id = s.ids.find(x=>x.provider===p), nm = PROVIDER_NAME[p];
+    if(id){
+      const who = id.identity_data && (id.identity_data.email || id.identity_data.user_name || id.identity_data.preferred_username);
+      const ask = s.idsAsk===p;
+      return `<li><b>${nm}</b>: ✅ connected${who ? ` <span class="muted">(${esc(who)})</span>` : ""}
+        ${one ? `<span class="muted"> · your only sign-in, so it can’t be removed</span>` : ask
+          ? `<div class="chips"><button class="cta" data-ids="unlink" data-p="${p}">Yes, remove ${nm}</button><button data-ids="noask">Keep it</button></div>`
+          : ` <button class="lnk" data-ids="ask" data-p="${p}">Remove</button>`}</li>`;
+    }
+    return `<li><b>${nm}</b>: not connected ${PROVIDERS[p] ? `<button data-ids="link" data-p="${p}"${s.idsBusy===p ? " disabled" : ""}>${s.idsBusy===p ? `Opening ${nm}…` : `Connect ${nm}`}</button>` : `<span class="muted">· not available yet</span>`}</li>`;
+  };
+  return `<div class="card"><h3>🔗 Connected accounts</h3>
+    <p class="muted">Connect more than one so you can sign in with any of them and always reach the same account, points and history. Connecting only proves the accounts are yours; we never post anything or see your passwords.</p>
+    <ul class="ids">${["google","facebook","twitter"].map(row).join("")}</ul></div>`;
+}
+async function linkProvider(p){
+  s.idsBusy = p; render(true);
+  try{ sessionStorage.setItem("cn-return", JSON.stringify({tab:s.tab, view:s.view, id:s.id})); sessionStorage.setItem("cn-linking", p); }catch(err){}
+  const {data, error} = await sb.auth.linkIdentity({provider:p, options: IN_APP ? {redirectTo:APP_LOGIN, skipBrowserRedirect:true} : {redirectTo: location.origin + location.pathname}});
+  if(error || !data || !data.url){
+    s.idsBusy = null; try{ sessionStorage.removeItem("cn-linking"); }catch(err){}
+    s.note = error && /manual linking/i.test(error.message) ? "linkOff" : "linkErr"; render(true); return;
+  }
+  if(IN_APP){ try{ await window.Capacitor.Plugins.Browser.open({url:data.url}); }catch(err){ s.note = "linkErr"; } s.idsBusy = null; render(true); }
+  else location.assign(data.url);
+}
+async function unlinkProvider(p){
+  const id = (s.ids || []).find(x=>x.provider===p); s.idsAsk = null;
+  if(!id || s.ids.length <= 1){ render(true); return; }
+  const {error} = await sb.auth.unlinkIdentity(id);
+  if(error){ s.note = "linkErr"; render(true); return; }
+  NOTES.linkGone = ["Removed", `${PROVIDER_NAME[p]} is no longer connected. You can still sign in with your other connected accounts.`];
+  s.note = "linkGone"; s.ids = null; render(true);
+}
+// Coming back from connecting an account (or from a sign-in that failed): show what happened
+function linkResult(err){
+  let p = null; try{ p = sessionStorage.getItem("cn-linking"); sessionStorage.removeItem("cn-linking"); }catch(e){}
+  if(err){
+    NOTES.linkFail = [p ? `${PROVIDER_NAME[p] || "That account"} wasn’t connected` : "That didn’t work",
+      /already linked|already exists|already been registered/i.test(err) ? "That account is already used by a different Cyprus Nights account. Sign in with it, or ask us to merge the two (use Report a problem)." : "Something went wrong or it was cancelled. Please try again."];
+    s.note = "linkFail"; s.ids = null; return true;
+  }
+  if(p){ NOTES.linkOk = ["Connected", `${PROVIDER_NAME[p]} is now connected. You can sign in with it any time and reach this same account.`]; s.note = "linkOk"; s.ids = null; return true; }
+  return false;
+}
+{ const h = new URLSearchParams((location.hash || "").slice(1) || location.search.slice(1)), e = h.get("error_description");
+  if(e){ linkResult(e) || (s.note = "signinErr"); try{ history.replaceState(null, "", location.pathname); }catch(err){} } }
 // Which sign-in options are switched on in Supabase (Facebook and X appear once the owner turns them on)
 var PROVIDERS = {google:true};
 const PROVIDER_NAME = {google:"Google", facebook:"Facebook", twitter:"X"};
@@ -1843,6 +1906,7 @@ if(IN_APP && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
     if(!url || !url.startsWith(APP_LOGIN)) return;
     try{ await window.Capacitor.Plugins.Browser.close(); }catch(err){}
     const q = new URLSearchParams((url.split("#")[1] || url.split("?")[1] || ""));
+    if(q.get("error_description")){ linkResult(q.get("error_description")) || (s.note = "signinErr"); render(true); return; }
     let res;
     if(q.get("access_token") && q.get("refresh_token")) res = await sb.auth.setSession({access_token:q.get("access_token"), refresh_token:q.get("refresh_token")});
     else if(q.get("code")) res = await sb.auth.exchangeCodeForSession(q.get("code"));
@@ -1857,7 +1921,7 @@ function afterSignIn(){
   if(p.view==="plan"){ s.plan = readDraft() || newPlan(null); s.pq = ""; s.planMsg = null; }
   const ok = !p.view || p.view==="plan" || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="taxi" ? !!taxis[p.id] : p.view==="show" || p.view==="add" || p.view==="addact" || p.view==="splan" || p.view==="search");
   s.view = ok ? p.view : null; s.id = ok ? p.id : null;
-  NOTES.ownerSaved = ["Signed in", `You’re signed in as ${esc(s.acct.name)}.`]; s.note = "ownerSaved";
+  if(!linkResult(null)){ NOTES.ownerSaved = ["Signed in", `You’re signed in as ${esc(s.acct.name)}.`]; s.note = "ownerSaved"; }
   return true;
 }
 if(sb) sb.auth.onAuthStateChange((ev, session) => {
@@ -1918,6 +1982,11 @@ function redrawRF(){
   const nc = document.getElementById("rfc"); if(nc) nc.scrollTop = top;
 }
 app.addEventListener("click", e=>{
+  const ib = e.target.closest("[data-ids]");
+  if(ib){ const a = ib.dataset.ids, p = ib.dataset.p;
+    if(a==="link") linkProvider(p); else if(a==="unlink") unlinkProvider(p);
+    else { s.idsAsk = a==="ask" ? p : null; render(true); }
+    return; }
   const tl = e.target.closest("[data-tlog]");
   if(tl){ if(tl.dataset.tlog==="clear"){ try{ localStorage.removeItem("cn-tlog"); }catch(err){} } render(true); const d = document.getElementById("tlog"); if(d) d.open = true; return; }
   const c = e.target.closest("[data-ci]"), r = e.target.closest("[data-rev]"), p = e.target.closest("[data-ptab]");
@@ -2558,6 +2627,7 @@ function adminMembersHtml(){
     <p>Level <b>${m.level}</b> · ${(+m.earned).toLocaleString("en-GB")} points earned · <b>${(+m.balance).toLocaleString("en-GB")}</b> to spend · joined ${admDay(m.joined)}</p>
     ${held || m.paused ? `<p><b>${memStatus(m)}</b>${held && m.paused ? " · " : ""}${m.paused ? "<b>⏸ Check-ins paused</b>" : ""}</p>` : `<p class="muted">No holds on this account.</p>`}
     ${m.on_board===false ? `<p class="muted">Hidden from the leaderboard.</p>` : ""}
+    <p>🔗 Signs in with: ${(m.connected || []).length ? m.connected.map(c=>`<b>${esc(PROVIDER_NAME[c.provider] || c.provider)}</b> <span class="muted">(since ${admDay(c.since)})</span>`).join(", ") : `<span class="muted">unknown</span>`}</p>
     <div class="chips" role="group" aria-label="Account actions">
       ${m.paused ? `<button data-mem-act="unblock">Turn check-ins back on</button>` : `<button data-mem-act="block">Pause check-ins</button>`}
       ${!held ? `<button data-mem-act="freeze">Freeze account</button>` : `<button data-mem-act="unfreeze">${banned ? "Lift the ban" : "Unfreeze"}</button>`}
