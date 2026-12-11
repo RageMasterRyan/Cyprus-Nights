@@ -527,8 +527,12 @@ function barsList(){
 }
 s.t0 = 0; s.t1 = 48; // time-of-visit window in half hours over the full day; start after end means overnight
 const hhmm = v => v===48 ? "24:00" : pad(Math.floor(v/2)) + ":" + pad((v%2)*30);
-const inWin = r => { const v = r.h*2 + (r.m>=30 ? 1 : 0), a = s.t0, b = s.t1; return a===b ? false : a<b ? (v>=a && v<b) : (v>=a || v<b); };
-const fullWin = () => s.t0===0 && s.t1===48;
+s.wd = null; // night of the week for the time-of-visit filter (0 = Sunday); null = any day, and then the hours can't be narrowed
+// A visit that started before 6am counts as the night before (1am on Saturday is Friday night).
+const nightDow = r => { const d = new Date((r.date || "") + "T12:00:00"); if(isNaN(d)) return -1; const w = d.getDay(); return r.h < 6 ? (w+6)%7 : w; };
+const WD_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const inWin = r => { if(s.wd!=null && nightDow(r)!==s.wd) return false; const v = r.h*2 + (r.m>=30 ? 1 : 0), a = s.t0, b = s.t1; return a===b ? false : a<b ? (v>=a && v<b) : (v>=a || v<b); };
+const fullWin = () => s.wd==null && s.t0===0 && s.t1===48;
 const winScore = k => agg(vRev(k).filter(inWin));
 const winTag = k => { const a = winScore(k); return a ? a.avg.toFixed(1)+" ("+a.n+")" : "no reviews at this time yet"; };
 const BAR_KEYS = [];
@@ -604,7 +608,9 @@ app.addEventListener("input", e=>{
   if(l && s.view==="bar") l.innerHTML = profileRevs(s.id);
 });
 function winLabel(){
-  return fullWin() ? "Any time of day. Slide the two nodes to choose a time window." : `Visits that started from ${hhmm(s.t0)} to ${hhmm(s.t1)}${s.t0>s.t1 ? " (overnight)" : ""}.`;
+  if(s.wd==null) return "Any day, any time. Pick a night of the week first, then slide the two nodes to choose the hours: 10pm on a Monday and 10pm on a Friday are very different nights.";
+  const night = WD_NAMES[s.wd] + " nights";
+  return s.t0===0 && s.t1===48 ? `${night}, any time. Slide the two nodes to choose the hours. Visits after midnight count as the night before.` : `${night}: visits that started from ${hhmm(s.t0)} to ${hhmm(s.t1)}${s.t0>s.t1 ? " (overnight)" : ""}. Visits after midnight count as the night before.`;
 }
 function trackBg(){
   const pa = (s.t0/48*100).toFixed(2), pb = (s.t1/48*100).toFixed(2), off = "var(--line)", on = "var(--accent)";
@@ -613,7 +619,9 @@ function trackBg(){
   return `linear-gradient(to right, ${on} 0%, ${on} ${pb}%, ${off} ${pb}%, ${off} ${pa}%, ${on} ${pa}%, ${on} 100%)`;
 }
 function dualSlider(){
-  return `<div class="card"><h3>Time of visit</h3><p class="muted" id="winlbl">${winLabel()}</p><div style="display:flex;gap:12px;align-items:center"><div style="flex:1"><div class="dual" id="dual" style="--bgrad:${trackBg()}"><input type="range" id="wa" data-win="a" min="0" max="48" step="1" value="${s.t0}" aria-label="Start time"><input type="range" id="wb" data-win="b" min="0" max="48" step="1" value="${s.t1}" aria-label="End time"></div><div class="ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div><button data-invert aria-label="Invert the selected hours">Invert</button></div><div class="chips" style="margin-top:8px"><button data-winall>Full day</button></div></div>`;
+  const off = s.wd==null ? ` disabled aria-describedby="winlbl"` : ``;
+  const days = [[null,"Any day"],[1,"Mon"],[2,"Tue"],[3,"Wed"],[4,"Thu"],[5,"Fri"],[6,"Sat"],[0,"Sun"]].map(([v,l])=>`<button data-wday="${v==null ? "" : v}" class="${s.wd===v ? "on" : ""}" aria-pressed="${s.wd===v}"${v==null ? "" : ` aria-label="${WD_NAMES[v]} night"`}>${l}</button>`).join("");
+  return `<div class="card"><h3>Time of visit</h3><div class="chips" role="group" aria-label="Night of the week" style="margin-bottom:8px">${days}</div><p class="muted" id="winlbl">${winLabel()}</p><div style="display:flex;gap:12px;align-items:center${s.wd==null ? ";opacity:.45" : ""}"><div style="flex:1"><div class="dual" id="dual" style="--bgrad:${trackBg()}"><input type="range" id="wa" data-win="a" min="0" max="48" step="1" value="${s.t0}" aria-label="Start time"${off}><input type="range" id="wb" data-win="b" min="0" max="48" step="1" value="${s.t1}" aria-label="End time"${off}></div><div class="ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div><button data-invert aria-label="Invert the selected hours"${off}>Invert</button></div><div class="chips" style="margin-top:8px"><button data-winall${off}>Full day</button></div></div>`;
 }
 function winControls(){ return dualSlider(); }
 function profileHead(k){
@@ -639,6 +647,13 @@ app.addEventListener("input", e=>{
   if(!t.dataset || !t.dataset.win) return;
   if(t.dataset.win==="a") s.t0 = +t.value; else s.t1 = +t.value;
   refreshWin();
+});
+app.addEventListener("click", e=>{
+  const d = e.target.closest("[data-wday]");
+  if(!d) return;
+  s.wd = d.dataset.wday==="" ? null : +d.dataset.wday;
+  if(s.wd==null){ s.t0 = 0; s.t1 = 48; }
+  render(true);
 });
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-invert],[data-winall]");
