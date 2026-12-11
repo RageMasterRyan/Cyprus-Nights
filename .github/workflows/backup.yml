@@ -1,0 +1,75 @@
+# Nightly database backup (free alternative to Supabase's paid backups).
+# Downloads the database (public, auth and storage schemas) and the files in public storage buckets,
+# locks them with the BACKUP_PASSWORD secret (AES-256), and keeps each night's copy for 30 days.
+# The repository is public, so the copy is only ever stored encrypted. See BACKUPS.md to download or restore.
+name: Nightly backup
+on:
+  schedule:
+    - cron: "23 0 * * *"   # about 2:23am Cyprus time
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+      PUBLIC_STORAGE: https://wisabofypanacfgxlcmf.supabase.co/storage/v1/object/public
+    steps:
+      - name: Check the two secrets are set
+        run: |
+          [ -n "$DB_URL" ] || { echo "::error::The SUPABASE_DB_URL secret is missing (see BACKUPS.md)"; exit 1; }
+          [ -n "$BACKUP_PASSWORD" ] || { echo "::error::The BACKUP_PASSWORD secret is missing (see BACKUPS.md)"; exit 1; }
+      - name: Install the PostgreSQL 17 tools
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17 > /dev/null
+          /usr/lib/postgresql/17/bin/pg_dump --version
+      - name: Download the database
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +%Y-%m-%d)
+          mkdir -p "backup-$STAMP/files"
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          PGB=/usr/lib/postgresql/17/bin
+          # Full copy (structure + data) of our tables, the sign-in accounts and the storage file list
+          $PGB/pg_dump "$DB_URL" -Fc --no-owner --no-privileges -n public -n auth -n storage -f "backup-$STAMP/database.dump"
+          # A plain readable copy of just the app's own tables too, in case it's ever needed without tools
+          $PGB/pg_dump "$DB_URL" --no-owner --no-privileges -n public | gzip -9 > "backup-$STAMP/public-schema.sql.gz"
+          # Row counts, so a backup can be checked at a glance
+          $PGB/psql "$DB_URL" -At -c "select relname || ': ' || n_live_tup from pg_stat_user_tables where schemaname='public' order by relname" > "backup-$STAMP/row-counts.txt"
+          ls -la "backup-$STAMP"
+      - name: Download the files in public storage (review photos and pictures)
+        run: |
+          set -euo pipefail
+          /usr/lib/postgresql/17/bin/psql "$DB_URL" -At -F $'\t' -c "select o.bucket_id, o.name from storage.objects o join storage.buckets b on b.id = o.bucket_id where b.public and o.name not like '%/.emptyFolderPlaceholder'" > objects.tsv || true
+          n=0
+          while IFS=$'\t' read -r bucket name; do
+            [ -n "$name" ] || continue
+            mkdir -p "backup-$STAMP/files/$bucket/$(dirname "$name")"
+            enc=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$name")
+            curl -fsS --retry 3 -o "backup-$STAMP/files/$bucket/$name" "$PUBLIC_STORAGE/$bucket/$enc" && n=$((n+1)) || echo "could not download $bucket/$name"
+          done < objects.tsv
+          echo "$n files downloaded"
+      - name: Lock the backup with the backup password
+        run: |
+          set -euo pipefail
+          tar -czf "backup-$STAMP.tar.gz" "backup-$STAMP"
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 \
+              -o "cyprus-nights-backup-$STAMP.tar.gz.gpg" "backup-$STAMP.tar.gz" 3<<< "$BACKUP_PASSWORD"
+          rm -rf "backup-$STAMP" "backup-$STAMP.tar.gz" objects.tsv
+          ls -la cyprus-nights-backup-*.gpg
+      - name: Keep it for 30 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyprus-nights-backup-${{ env.STAMP }}
+          path: cyprus-nights-backup-*.gpg
+          retention-days: 30
+          compression-level: 0
