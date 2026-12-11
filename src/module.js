@@ -309,7 +309,7 @@ Object.assign(NOTES, {
   locMapDenied: ["We couldn’t get your location", "Please allow location for this site in your browser settings and try again. You can also drag the blue marker to where you’ll be. Your location only moves the marker on this page and isn’t stored or sent anywhere."],
   locMapFail: ["We couldn’t get your location", "Your device didn’t give a position in time. Please try again, or drag the blue marker to where you’ll be."],
   locMapNone: ["Location isn’t available", "This browser can’t share your location. You can drag the blue marker to where you’ll be instead."],
-  locOutside: ["You seem to be outside Cyprus", "The map only covers Cyprus, so the blue marker stays where it was. You can drag it to where you’ll be."],
+  locOutside: ["You’re outside Cyprus right now", "“Use my location” only works when you’re in Cyprus. From outside Cyprus you can still use the map: drag the blue “You” marker to where you’ll be, and distances, the nearest bars and taxis all work from there."],
   media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
   cloud: ["Cloud storage not yet implemented", "Cloud storage system not yet implemented. Photo and video uploads will work once it is."],
   reviewed: ["Review added", "Thanks! Your review is saved. It’s at the top of the reviews, and the rating has been updated. You’ve also earned 5 points for your Night Out Passport."]
@@ -340,8 +340,16 @@ const fitCore = (W,H) => {
 };
 const SCMAX = 3;
 const scMin = W => W/2.6e5;
+// The map can't be dragged or zoomed out beyond a box around Cyprus
+const MAPBOX = [wX(32.22), wY(35.72), wX(34.65), wY(34.52)];
+function clampView(v, W, H){
+  const hw = W/2/v.sc, hh = H/2/v.sc, [x0, y0, x1, y1] = MAPBOX;
+  v.cx = x1-x0 <= 2*hw ? (x0+x1)/2 : Math.min(x1-hw, Math.max(x0+hw, v.cx));
+  v.cy = y1-y0 <= 2*hh ? (y0+y1)/2 : Math.min(y1-hh, Math.max(y0+hh, v.cy));
+}
 function drawMap(){
   const cv = document.getElementById("mapcv"); if(!cv || !s.mv) return;
+  clampView(s.mv, cv._w, cv._h);
   const ctx = cv.getContext("2d"), dpr = cv._dpr, W = cv._w, H = cv._h, v = s.mv, sc = v.sc, tx = W/2 - v.cx*sc, ty = H/2 - v.cy*sc;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle = MAPD.ocean ? "#12283A" : "#1B1924"; ctx.fillRect(0,0,W,H);
