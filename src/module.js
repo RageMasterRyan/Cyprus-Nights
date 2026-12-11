@@ -296,6 +296,7 @@ Object.assign(NOTES, {
   visitErr: ["Something went wrong", "We couldn’t save that. Please check your connection and try again."],
   visitLate: ["This check-in has run out", "“Confirm” has to be tapped within 6 hours of checking in. Check in again next time you’re here."],
   locFar: ["You don’t seem to be here", "Your device says you’re not at this venue right now, so you can’t check in. If you’re inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
+  fbvErr: ["That didn’t work", "We couldn’t open Facebook just now. Please try again."],
   linkOff: ["Connecting accounts isn’t switched on yet", "This needs one more setup step on our side. Please try again later."],
   linkErr: ["That didn’t work", "We couldn’t connect or remove that account just now. Please try again."],
   locFail: ["We couldn’t find you just now", "Your phone didn’t give us a fresh location in time. Step outside or near a window if you can, check location is switched on, and try again."],
@@ -972,7 +973,7 @@ function ownerCard(k){
   const adm = isAdm() && s.owner[k]!=="verified", st = adm ? "verified" : s.owner[k];
   const badge = adm && claimedByOther("b",k) ? verifiedBadge("This business is claimed and verified by its owner") : "";
   if(st!=="verified" && claimedByOther("b",k)) return verifiedBadge("This business is claimed and verified by its owner");
-  if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>`}</div>`;
+  if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>`}${fbVerifyHtml("venue", k)}</div>`;
   const key = "b:"+k, o = otState(key), f = s.of;
   const reqs = s.reqs.filter(r=>r.bar===k && r.from!=="bar" && r.status==="pending"), sent = s.reqs.filter(r=>r.bar===k && r.from==="bar").slice().reverse();
   const tabs = [["req","Requests"+(reqs.length ? " ("+reqs.length+")" : "")],["add","Add a show"],["shows","Shows"],["deals","Deals"],["stats","Your stats"],["tags","Tags"],["taxis","Taxis"],["edit","Edit profile"]];
@@ -999,7 +1000,7 @@ function actOwnerCard(id){
   const adm = isAdm() && s.aown[id]!=="verified", st = adm ? "verified" : s.aown[id], a = acts.find(x=>x.id===id);
   const badge = adm && claimedByOther("a",id) ? verifiedBadge("This act profile is claimed and verified by the act") : "";
   if(st!=="verified" && claimedByOther("a",id)) return verifiedBadge("This act profile is claimed and verified by the act");
-  if(st!=="verified") return `<div class="card"><h3>Are you this act?</h3><p class="muted">Verified acts can send shows to the bars they play. The bar owner confirms each one before it appears publicly.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-aown="claim">${s.acct ? "Claim this act profile" : "Sign in to claim this act profile"}</button>`}</div>`;
+  if(st!=="verified") return `<div class="card"><h3>Are you this act?</h3><p class="muted">Verified acts can send shows to the bars they play. The bar owner confirms each one before it appears publicly.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-aown="claim">${s.acct ? "Claim this act profile" : "Sign in to claim this act profile"}</button>`}${fbVerifyHtml("act", id)}</div>`;
   const key = "a:"+id, o = otState(key), f = s.af;
   const mine = s.reqs.filter(r=>r.act===id && !(r.from==="bar" && r.status==="pending")).slice().reverse(), inc = s.reqs.filter(r=>r.act===id && r.from==="bar" && r.status==="pending");
   const stat = {cancelled:"Cancelled", pending:"Waiting for the bar owner", confirmed:"Confirmed, now public", declined:"Declined by the bar owner", unlisted:"Bar isn’t listed yet, so nobody can confirm it"};
@@ -1810,6 +1811,55 @@ function acctView(){
   ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Business at the top of the page.</p>` : ""}
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }
+/* ===== Verify a claim instantly through the official Facebook page ===== */
+const fbPageOf = (kind, id) => { const x = kind==="venue" ? bars[id] : acts.find(a=>a.id===id); return ((x && x.links) || []).find(u=>/(^|\/\/|\.)(facebook\.com|fb\.com|fb\.me)\//i.test(u)) || ""; };
+function fbVerifyHtml(kind, id){
+  const page = fbPageOf(kind, id); if(!page || !PROVIDERS.facebook) return "";
+  const busy = s.fbBusy===kind+":"+id;
+  return `<div class="fbv"><p class="muted"><b>Or verify instantly with Facebook:</b> if you manage this ${kind==="venue" ? "business" : "act"}’s official Facebook page (<a href="${esc(page)}" target="_blank" rel="noopener">${esc(page.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>), sign in with Facebook and allow Cyprus Nights to see the list of Pages you manage. If this page is one of them, you’re verified straight away. We only look at that list once and never post anything.</p>
+    <button data-fbv="${kind}" data-id="${esc(id)}"${busy ? " disabled" : ""}>${busy ? "Opening Facebook…" : "📘 Verify with Facebook"}</button></div>`;
+}
+async function fbVerifyStart(kind, id){
+  if(!s.acct){ goLogin(); return; }
+  s.fbBusy = kind+":"+id; render(true);
+  if(s.ids===null || s.ids===undefined) await loadIdentities();
+  const linked = Array.isArray(s.ids) && s.ids.some(x=>x.provider==="facebook");
+  try{ sessionStorage.setItem("cn-fbverify", JSON.stringify({kind, id})); sessionStorage.setItem("cn-return", JSON.stringify({tab:s.tab, view:s.view, id:s.id})); if(!linked) sessionStorage.setItem("cn-linking", "facebook"); }catch(err){}
+  const options = {scopes:"pages_show_list", ...(IN_APP ? {redirectTo:APP_LOGIN, skipBrowserRedirect:true} : {redirectTo: location.origin + location.pathname})};
+  const {data, error} = linked ? await sb.auth.signInWithOAuth({provider:"facebook", options}) : await sb.auth.linkIdentity({provider:"facebook", options});
+  if(error || !data || !data.url){
+    s.fbBusy = null; try{ sessionStorage.removeItem("cn-fbverify"); sessionStorage.removeItem("cn-linking"); }catch(err){}
+    s.note = error && /manual linking/i.test(error.message) ? "linkOff" : "fbvErr"; render(true); return;
+  }
+  if(IN_APP){ try{ await window.Capacitor.Plugins.Browser.open({url:data.url}); }catch(err){ s.note = "fbvErr"; } s.fbBusy = null; render(true); }
+  else location.assign(data.url);
+}
+const FBV_MSG = {
+  no_fb_page:"We don’t have a Facebook page saved for this profile, so we can’t check it this way. Your claim can still be verified by our team.",
+  fb_token:"Facebook didn’t let us check your Pages this time. Please try again.",
+  not_your_facebook:"The Facebook account you used isn’t the one connected to your Cyprus Nights account. Please try again with the same Facebook account.",
+  no_permission:"We couldn’t see your Pages. Facebook needs you to allow Cyprus Nights to see the Pages you manage. Please try again and leave that box ticked.",
+  fb_failed:"Facebook didn’t answer properly. Please try again in a few minutes.",
+  claimed_by_other:"Someone else is already verified for this profile. If you think that’s wrong, use “Report a problem”.",
+  delete_reviews_first:"You’ve reviewed this profile, so you need to delete your reviews of it first (tap Claim to see how).",
+};
+var FBV_CALL = body => sb.functions.invoke("fb-verify", {body});
+// Back from Facebook with its access token: ask our server to check the Pages
+async function fbVerifyFinish(token){
+  let p = null; try{ p = JSON.parse(sessionStorage.getItem("cn-fbverify") || "null"); sessionStorage.removeItem("cn-fbverify"); }catch(err){}
+  if(!p || !token) return;
+  const nm = p.kind==="venue" ? (bars[p.id] ? unesc(bars[p.id].name) : "this business") : ((acts.find(a=>a.id===p.id) || {}).name ? unesc(acts.find(a=>a.id===p.id).name) : "this act");
+  const {data, error} = await FBV_CALL({kind:p.kind, id:p.id, token});
+  if(error || !data){ NOTES.fbvRes = ["That didn’t work", "We couldn’t check your Facebook Pages just now. Please try again."]; s.note = "fbvRes"; render(true); return; }
+  if(data.ok){
+    NOTES.fbvRes = ["You’re verified 🎉", `You manage ${esc(data.page || "its Facebook page")}, so you’re now verified for ${esc(nm)}. Your owner tools are unlocked under 💼 Business.`];
+    s.note = "fbvRes"; await loadClaims(); render(true); return;
+  }
+  const msg = data.error==="no_match"
+    ? `None of the Facebook Pages you manage${(data.pages || []).length ? ` (${data.pages.map(esc).join(", ")})` : ""} is the page we have for ${esc(nm)}. If our link is wrong, use “Report a problem” on its page, or wait for our team to verify your claim.`
+    : (FBV_MSG[data.error] || "Something went wrong. Please try again.");
+  NOTES.fbvRes = ["Not verified yet", msg]; s.note = "fbvRes"; render(true);
+}
 /* ===== Connected accounts: one Cyprus Nights account, signed in with any of Google, Facebook or X ===== */
 s.ids = null; s.idsBusy = null; s.idsAsk = null;
 async function loadIdentities(){
@@ -1911,7 +1961,9 @@ if(IN_APP && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
     if(q.get("access_token") && q.get("refresh_token")) res = await sb.auth.setSession({access_token:q.get("access_token"), refresh_token:q.get("refresh_token")});
     else if(q.get("code")) res = await sb.auth.exchangeCodeForSession(q.get("code"));
     if(!res || res.error){ s.note = "signinErr"; render(true); return; }
+    const ptok = q.get("provider_token") || (res.data && res.data.session && res.data.session.provider_token);
     afterSignIn(); render(false);
+    if(ptok) fbVerifyFinish(ptok);
   });
 }
 function afterSignIn(){
@@ -1926,6 +1978,7 @@ function afterSignIn(){
 }
 if(sb) sb.auth.onAuthStateChange((ev, session) => {
   const u = session ? session.user : null;
+  if(session && session.provider_token && sessionStorage.getItem("cn-fbverify")){ const tok = session.provider_token; setTimeout(()=>fbVerifyFinish(tok), 300); }
   if((s.acct ? s.acct.id : null) === (u ? u.id : null)) return;
   setTimeout(() => { // run outside the auth callback, as the Supabase docs advise
     setAcct(acctFrom(u));
@@ -1982,6 +2035,8 @@ function redrawRF(){
   const nc = document.getElementById("rfc"); if(nc) nc.scrollTop = top;
 }
 app.addEventListener("click", e=>{
+  const fv = e.target.closest("[data-fbv]");
+  if(fv){ fbVerifyStart(fv.dataset.fbv, fv.dataset.id); return; }
   const ib = e.target.closest("[data-ids]");
   if(ib){ const a = ib.dataset.ids, p = ib.dataset.p;
     if(a==="link") linkProvider(p); else if(a==="unlink") unlinkProvider(p);

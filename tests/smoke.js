@@ -99,7 +99,7 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
       if(blocked.length) throw new Error("tried to write to the database without a stand-in answer: " + blocked.splice(0).join(", ") + " (add it to FAKE_RPC or READ_RPC in tests/smoke.js)");
       results.push([true, name]); console.log("PASS  " + name);
     }catch(e){
-      results.push([false, name]); console.log("FAIL  " + name + "\n      " + (process.env.FULLERR ? String(e.message || e).slice(0, 1500) : String(e.message || e).split("\n")[0].slice(0, 400)));
+      results.push([false, name]); console.log("FAIL  " + name + "\n      " + (process.env.FULLERR ? String(e.message || e).slice(0, 1500) : String(e.message || e).split("\n").slice(0, 4).join(" / ").slice(0, 600)));
       errors = []; blocked.length = 0;
     }
   }
@@ -596,6 +596,27 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
     must(/Google: ✅ connected/.test(r.one) && /can’t be removed/.test(r.one) && /Connect Facebook/.test(r.one) && /X: not connected · not available yet/.test(r.one), "the connected accounts box is wrong: " + r.one.slice(0,300));
     must(r.off==="linkOff", "connecting without manual linking switched on should explain it");
     must(r.note==="linkGone" && /Connect Google/.test(r.after) && /Facebook: ✅ connected/.test(r.after) && /can’t be removed/.test(r.after), "removing a sign-in didn't work: " + r.after.slice(0,300));
+  });
+
+  await check("Verify with Facebook: shown on claimable profiles with a Facebook page, and explains each result", async()=>{
+    const r = await page.evaluate(async()=>{ const wait=ms=>new Promise(x=>setTimeout(x,ms));
+      const p0 = PROVIDERS, inv = FBV_CALL, lc = loadClaims; PROVIDERS = {google:true, facebook:true, twitter:false};
+      const k = BAR_KEYS.find(x=>fbPageOf("venue", x) && !bars[x].claimedBy && !bars[x].test);
+      setAcct({id:"u-fb", name:"T", username:"Tester", owner:{}, aown:{}, town:{}}); s.acct.needUsername=false; s.demo={age_band:"na",gender:"na",lives:"na"}; s.pushAsk="off"; s.note=null; s.un=null; s.achNew=null;
+      s.view="bar"; s.id=k; render(false); await wait(150);
+      const out = {btn: !!document.querySelector('[data-fbv="venue"]'), text: (document.querySelector('.fbv') || {}).textContent || ""};
+      loadClaims = async()=>{};
+      FBV_CALL = async(b)=>({data:{error:"no_match", pages:["My Other Page"]}, error:null});
+      sessionStorage.setItem("cn-fbverify", JSON.stringify({kind:"venue", id:k})); await fbVerifyFinish("tok"); out.miss = NOTES.fbvRes.join(" | ");
+      FBV_CALL = async(b)=>{ out.sent = b; return {data:{ok:true, status:"verified", page:"The Page"}, error:null}; };
+      sessionStorage.setItem("cn-fbverify", JSON.stringify({kind:"venue", id:k})); await fbVerifyFinish("tok"); out.ok = NOTES.fbvRes.join(" | ");
+      PROVIDERS = {google:true, facebook:false, twitter:false}; render(true); out.hiddenWhenOff = !document.querySelector('[data-fbv]');
+      PROVIDERS = p0; FBV_CALL = inv; loadClaims = lc; s.note = null; s.view = null; setAcct(null); render(false);
+      return out; });
+    must(r.btn && /Verify with Facebook/.test(r.text) && /facebook\.com/.test(r.text), "the Verify with Facebook button is missing");
+    must(/My Other Page/.test(r.miss) && /Not verified yet/.test(r.miss), "a non-matching page should be explained: " + r.miss);
+    must(/You’re verified/.test(r.ok) && r.sent && r.sent.token==="tok" && r.sent.kind==="venue", "a matching page should verify: " + r.ok);
+    must(r.hiddenWhenOff, "the button must not show while Facebook sign-in is switched off");
   });
 
   await check("A saved plan opens its own page with Edit, Share and Delete", async()=>{
