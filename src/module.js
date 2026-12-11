@@ -1615,13 +1615,13 @@ const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null
 const pubName = a => a ? (a.username || "") : ""; // the public display name (migration 039); real names stay private
 function acctFrom(u){
   if(!u) return null;
-  const md = u.user_metadata || {}, name = (md.full_name || md.name || (u.email || "").split("@")[0] || "You").trim();
-  return {id:u.id, provider:(u.app_metadata || {}).provider || "google", name, sub:u.email || "", owner:{}, aown:{}, town:{}};
+  // Only the display name (username) is ever shown. We don't read a name or email from Google, Facebook or X.
+  return {id:u.id, provider:(u.app_metadata || {}).provider || "google", name:"", sub:"", owner:{}, aown:{}, town:{}};
 }
 /* ----- reviews and claims, saved in Supabase ----- */
 const revFromRow = x => { const mm = x.visit_minute==null ? 1200 : x.visit_minute, h = Math.floor(mm/60), m = mm%60;
   return {id:x.id, kind:x.kind, key:x.target_id, bar:x.venue_id, date:x.visit_date || String(x.created_at || "").slice(0,10), h, m, dur:x.visit_minutes || 60, auto:x.visit_auto===true, slot:slotOf(h),
-    rating:+x.rating, aspects:x.aspects || null, text:x.body || "", user:x.shown_as==="name" && x.author_name ? x.author_name : "Anonymous visitor", ts:Date.parse(x.created_at) || 0}; };
+    rating:+x.rating, aspects:x.aspects || null, text:x.body || "", user:x.shown_as==="name" && x.author_name ? x.author_name : "A Cyprus Nights member", ts:Date.parse(x.created_at) || 0}; };
 async function loadReviews(){
   if(!sb) return;
   const {data, error} = await sb.from("reviews").select("*").order("created_at", {ascending:false}).limit(5000);
@@ -1654,7 +1654,7 @@ async function doClaim(kind, key, purge){
   if(purge){ purgeOwnReviews(kind, key); s.note = "reviewsRemoved"; } else s.note = kind==="venue" ? "claimBar" : kind==="taxi" ? "claimTaxi" : "claimAct";
   render(true);
 }
-const REVERR = {username_required:"Please choose a display name first (on your account page) to post a review with your name, or post it anonymously.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified stays can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
+const REVERR = {username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified stays can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
 const PROVNAME = {google:"Google", facebook:"Facebook", twitter:"X"};
 Object.assign(s, {acct:null, cc:null});
 app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset || !("cslide" in t.dataset) || +t.value<98 || !s.cc) return; const c = s.cc; s.cc = null; render(true); doClaim(c.kind, c.key, true); });
@@ -1682,7 +1682,7 @@ const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
 function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.ids = null; s.idsAsk = null; s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
-const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account: ${esc(s.acct.username || s.acct.name)}">${thumbSpan(s.acct.username || s.acct.name,24)}<span class="acct-nm">${nameFr(esc(s.acct.username || s.acct.name.split(" ")[0]), s.pp && s.pp.frame, s.pp && s.pp.style)}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}</div></div>`;
+const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}</div></div>`;
 function loginView(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Whichever you choose shares your name (and email address, if it has one) with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p>
   <button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button>
@@ -1796,7 +1796,7 @@ app.addEventListener("click", async e=>{
 function acctView(){
   const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
   const pend = Object.keys(a.owner).filter(k=>a.owner[k]==="pending").length + Object.keys(a.aown).filter(k=>a.aown[k]==="pending").length;
-  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${a.username ? esc(a.username) : esc(a.name)}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p>` : ""}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider || "Google"}${a.sub ? " · "+esc(a.sub) : ""}</p></div></div>
+  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.username || "?",72)}<div><h1 style="font-size:24px">${a.username ? esc(a.username) : "Choose a display name"}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p>` : ""}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider || "Google"}</p></div></div>
   ${ntHtml("acct:"+a.id)}
   ${acctFold("cal", myCalCard(), true)}
   ${acctFold("passport", passportCard())}
@@ -1974,7 +1974,7 @@ function afterSignIn(){
   if(p.view==="plan"){ s.plan = readDraft() || newPlan(null); s.pq = ""; s.planMsg = null; }
   const ok = !p.view || p.view==="plan" || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="taxi" ? !!taxis[p.id] : p.view==="show" || p.view==="add" || p.view==="addact" || p.view==="splan" || p.view==="search");
   s.view = ok ? p.view : null; s.id = ok ? p.id : null;
-  if(!linkResult(null)){ NOTES.ownerSaved = ["Signed in", `You’re signed in as ${esc(s.acct.name)}.`]; s.note = "ownerSaved"; }
+  if(!linkResult(null)){ NOTES.ownerSaved = ["Signed in", s.acct.username ? `You’re signed in as ${esc(s.acct.username)}.` : "You’re signed in."]; s.note = "ownerSaved"; }
   return true;
 }
 if(sb) sb.auth.onAuthStateChange((ev, session) => {
@@ -1996,7 +1996,7 @@ app.addEventListener("click", e=>{
   else if(v==="acct"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "acct"; render(false); syncPush().then(()=>{ if(s.view==="acct") render(true); }); } // check the device again, in case notifications were allowed or blocked elsewhere
   else if(v==="out"){ t.disabled = true; pushUnlink().finally(()=>{ setAcct(null); s.stack = []; s.view = null; render(false); if(sb) sb.auth.signOut(); }); } // this device stops getting this account's notifications
 });
-Object.assign(NOTES, {ownReview:["You can’t review your own profile", "You’ve claimed this business, so you can’t review it. Reviews from owners and performers would be biased, so they aren’t accepted."], claimedOther:["Already claimed", "Another account has already claimed this profile. Disputes with proof of ownership will be possible later."]});
+Object.assign(NOTES, {needName:["Choose a display name first", "Reviews always show your display name, never your real name. Choose one on your account page (tap My account at the top), then come back to write your review."], ownReview:["You can’t review your own profile", "You’ve claimed this business, so you can’t review it. Reviews from owners and performers would be biased, so they aren’t accepted."], claimedOther:["Already claimed", "Another account has already claimed this profile. Disputes with proof of ownership will be possible later."]});
 
 /* ===== Check-in and review flow ===== */
 function tick(){
@@ -2009,7 +2009,7 @@ setInterval(tick, 1000);
 function rfHtml(){
   const f = s.rf; if(!f) return "";
   const b = bars[f.k], rate = (key,label) => `<div><p>${label}</p><div style="display:flex;gap:6px">${[1,2,3,4,5].map(v=>`<button data-rev="rate" data-asp="${key}" data-val="${v}" class="${f.r[key]===v?"on":""}" style="flex:1;padding:0" aria-label="${label} ${v} out of 5">${v}</button>`).join("")}</div></div>`;
-  const pn = pubName(s.acct), asBox = `<p class="muted" style="margin-top:12px">How should your name appear?</p><div class="chips"><button data-rev="as" data-v="anon" class="${f.as!=="name"?"on":""}" aria-pressed="${f.as!=="name"}">Anonymous</button><button data-rev="as" data-v="name" class="${f.as==="name"?"on":""}" aria-pressed="${f.as==="name"}">${esc(pn)}</button></div><p class="muted">${f.as==="name" ? "Your review will show “"+esc(pn)+"” and link to nothing else about you." : "Your review will show “Anonymous visitor”. We still know it’s a real verified stay."}</p>`, textBox = `<label class="muted" for="rtext">In your own words (optional)</label><textarea id="rtext" data-rtext rows="4" placeholder="Tell people about your visit">${esc(f.text)}</textarea>${asBox}`;
+  const pn = pubName(s.acct), asBox = `<p class="muted" style="margin-top:12px">Your review will show your display name, <b>${esc(pn)}</b>, and nothing else about you.</p>`, textBox = `<label class="muted" for="rtext">In your own words (optional)</label><textarea id="rtext" data-rtext rows="4" placeholder="Tell people about your visit">${esc(f.text)}</textarea>${asBox}`;
   const lim = ownsItem("photos:4") ? 4 : ownsItem("photos:1") ? 1 : 0, pics = f.pics || [];
   const photoBox = lim ? `<div class="rf-ph"><p style="margin:12px 0 6px"><b>📷 Photos</b> <span class="muted">(${lim===1 ? "1 photo" : "up to 4"})</span></p>${pics.length ? `<span class="rph">${pics.map((u,i)=>`<span class="rph-i"><img src="${u}" alt="Photo ${i+1} you’re adding"><button class="lnk" data-rev="unpic" data-i="${i}" aria-label="Remove photo ${i+1}">Remove</button></span>`).join("")}</span>` : ""}${pics.length < lim ? `<label class="fl" for="rf-pics">${pics.length ? "Add another photo" : lim===1 ? "Add a photo" : "Add photos"}</label><input type="file" id="rf-pics" data-revpics accept="image/jpeg,image/png,image/webp" ${lim>1 ? "multiple" : ""}>` : ""}<p class="muted">Photos show with your review for everyone to see. Please only post photos of the place and the night, not of people who haven’t agreed.</p></div>`
     : `<p class="muted" style="margin-top:12px">📷 Want to add photos? Unlock photo uploads in the points shop: 250 points for one photo per review, then 1,000 points for up to 4.</p>`;
@@ -2096,7 +2096,7 @@ app.addEventListener("click", e=>{
   }
   if(!r || s.view!=="bar") return;
   const f = s.rf, v = r.dataset.rev;
-  if(v==="open"){ if(!s.acct){ goLogin(); return; } if(ownsBar(s.id)){ s.note = "ownReview"; render(true); return; } s.rf = {k:s.id, step:"visit", vid:null, r:{}, text:"", act:null, as:"anon", err:""}; render(true); return; }
+  if(v==="open"){ if(!s.acct){ goLogin(); return; } if(ownsBar(s.id)){ s.note = "ownReview"; render(true); return; } if(!s.acct.username){ s.note = "needName"; render(true); return; } s.rf = {k:s.id, step:"visit", vid:null, r:{}, text:"", act:null, as:"name", err:""}; render(true); return; }
   if(!f) return;
   if(v==="close"){ s.rf = null; render(true); }
   else if(v==="visit"){ f.vid = r.dataset.id; f.step = "choose"; f.r = {}; f.act = null; f.err = ""; redrawRF(); }
@@ -2104,7 +2104,6 @@ app.addEventListener("click", e=>{
   else if(v==="venue"){ f.step = "venue"; f.err = ""; redrawRF(); }
   else if(v==="ent"){ f.step = "ent"; f.err = ""; redrawRF(); }
   else if(v==="back"){ f.step = "choose"; f.err = ""; redrawRF(); }
-  else if(v==="as"){ f.as = r.dataset.v; redrawRF(); }
   else if(v==="rate"){ f.r[r.dataset.asp] = +r.dataset.val; f.err = ""; redrawRF(); }
   else if(v==="pickact"){ f.act = r.dataset.id; f.err = ""; redrawRF(); }
   else if(v==="unpic"){ (f.pics || []).splice(+r.dataset.i, 1); redrawRF(); }
@@ -2123,14 +2122,14 @@ app.addEventListener("click", e=>{
       kind = "act"; target = f.act; rating = f.r.show;
     }
     if(!sb || !s.acct){ goLogin(); return; }
-    const text = (f.text || "").trim(), shown = f.as==="name" ? "name" : "anon";
+    const text = (f.text || "").trim(), shown = "name";
     f.busy = true; r.disabled = true; r.textContent = "Saving…";
     sb.rpc("submit_visit_review", {p_visit:vis.id, p_kind:kind, p_target:target, p_rating:rating, p_aspects:aspects, p_body:text, p_shown_as:shown}).then(({data, error})=>{
       f.busy = false;
       if(error){ f.err = REVERR[(error.message || "").trim()] || "We couldn’t save your review. Please check your connection and try again."; redrawRF(); return; }
       if((f.pics || []).length) addRevPhotos(data, f.pics);
       if(f.video) addRevVideo(data, f.video);
-      reviews.push({id:data, kind, key:target, bar:f.k, date:isoOf(st), h:st.getHours(), m:st.getMinutes(), dur, slot:slotOf(st.getHours()), rating, aspects, text, user:shown==="name" ? pubName(s.acct) : "Anonymous visitor", uid:s.acct.id, ts:Date.now(), mine:true});
+      reviews.push({id:data, kind, key:target, bar:f.k, date:isoOf(st), h:st.getHours(), m:st.getMinutes(), dur, slot:slotOf(st.getHours()), rating, aspects, text, user:shown==="name" ? pubName(s.acct) : "A Cyprus Nights member", uid:s.acct.id, ts:Date.now(), mine:true});
       _ri.n = -1;
       if(kind==="venue") vis.venueDone = true; else vis.actsDone.push(target);
       s.rf = null; s.ptab = f.step==="ent" ? "schedule" : "reviews"; s.note = "reviewed";
@@ -3930,10 +3929,10 @@ const nameSt = (html, st) => st && NAME_STYLES[st] ? `<span class="ns ns-${st}">
 const nameFr = (html, fr, st) => { const h = nameSt(html, st); return fr && FRAMES[fr] ? `<span class="fr fr-${fr}" title="${FRAMES[fr]}">${h}</span>` : h; };
 const repTitle = (c, reps) => { const r = reps && reps[c]; return r ? ` (${timesTxt(c, r[0]).toLowerCase()}, ${repWhen(c, r[1])})` : ""; };
 const extraBadges = (list, reps) => (list || []).filter(c=>ACH[c]).map(c=>` <span class="tag rbadge" title="${ACH[c].name}: ${ACH[c].desc}${repTitle(c, reps)}"><span aria-hidden="true">${ACH[c].icon}</span><span class="sr-only">${ACH[c].name}${repTitle(c, reps)}</span>${repTxt(c, reps, true)}</span>`).join("");
-const revName = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="Anonymous visitor") return esc(r.user);
+const revName = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="A Cyprus Nights member") return esc(r.user);
   const nm = nameFr(esc(r.user), b.frame, REV_STYLE[r.id]) + founderTag(b.name), reg = b.regular ? ` <span class="tag" title="Visited on 3 or more nights that month">👑 Regular</span>` : "";
   return (b.name ? `<button class="lnk" data-member="${esc(b.name)}" aria-label="See ${esc(b.name)}’s trophies">${nm}</button>` : nm) + reg + (b.banner ? " " + memberBanner(b.banner, b.reps, true) : ""); };
-const revBadge = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="Anonymous visitor" || (!b.code && !(b.extra || []).length)) return ""; const a = b.code && ACH[b.code], l = levelOf(b.earned);
+const revBadge = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="A Cyprus Nights member" || (!b.code && !(b.extra || []).length)) return ""; const a = b.code && ACH[b.code], l = levelOf(b.earned);
   return (a ? ` <span class="tag rbadge" title="${a.name}: ${a.desc}${repTitle(b.code, b.reps)}">${a.icon} ${a.name}${repTxt(b.code, b.reps, true)} · Level ${l.level}</span>` : ` <span class="tag rbadge">Level ${l.level}</span>`) + extraBadges(b.extra, b.reps); };
 function achScore(){
   const pts = (s.pp && +s.pp.earned) || 0; // levels follow points earned, so spending points later never lowers a level
@@ -4198,7 +4197,7 @@ function badgePicker(){
   return `<div class="ach-badge"><label for="ach-badge-sel"><b>Badge on your reviews</b></label>
     <select id="ach-badge-sel" data-ach-badge><option value="">No badge</option>${un.map(c=>`<option value="${c}"${c===cur?" selected":""}>${ACH[c].icon} ${ACH[c].name}${repTxt(c, s.pp.repeats, true)}</option>`).join("")}</select>
     ${extraPickers(un, cur)}
-    <span class="ach-m">Shown with your level next to your name on the leaderboard and on reviews you post with your name (never on anonymous ones).</span></div>`;
+    <span class="ach-m">Shown with your level next to your name on the leaderboard and on your reviews .</span></div>`;
 }
 const ownsItem = it => s.pp && (s.pp.owned || []).includes(it);
 const badgeSlots = () => ownsItem("slot:3") ? 2 : ownsItem("slot:2") ? 1 : 0; // extra slots on top of the first badge
@@ -4231,7 +4230,7 @@ function shopView(){
       : un[code] ? buyBtn(it, name + " banner", price) : `<button disabled aria-disabled="true">🔒 ${price} points</button><span class="ach-m">Unlock ${a && a.hidden ? "a hidden achievement" : (a ? a.name : name)} first</span>`}</span></li>`; }).join("");
   const lvl = achScore().level, wearS = s.pp.style, wearC = s.pp.cover;
   const nmRow = ([k, [name, price, d]])=>{ const it = "name:" + k, own = ownsItem(it);
-    return `<li class="shop-row"><span class="shop-pv">${nameSt(me, k)}</span><span class="shop-tx"><b>${name}</b><span class="ach-m">${d}. Shows on your account button, the leaderboard, your trophy page and reviews you post with your name.</span></span><span class="shop-act">${own ? (wearS===k ? `<span class="tag">✓ Using</span><button data-shop="style" data-v="">Turn it off</button>` : `<button data-shop="style" data-v="${k}">Use it</button>`) : buyBtn(it, name, price)}</span></li>`; };
+    return `<li class="shop-row"><span class="shop-pv">${nameSt(me, k)}</span><span class="shop-tx"><b>${name}</b><span class="ach-m">${d}. Shows on your account button, the leaderboard, your trophy page and your reviews.</span></span><span class="shop-act">${own ? (wearS===k ? `<span class="tag">✓ Using</span><button data-shop="style" data-v="">Turn it off</button>` : `<button data-shop="style" data-v="${k}">Use it</button>`) : buyBtn(it, name, price)}</span></li>`; };
   const names = Object.entries(NAME_STYLES).filter(([k])=>!ANIMATED.includes(k)).map(nmRow).join(""), namesA = Object.entries(NAME_STYLES).filter(([k])=>ANIMATED.includes(k)).map(nmRow).join("");
   const covers = Object.entries(COVERS).map(([k, [name, price, d, need]])=>{ const it = "cover:" + k, own = ownsItem(it);
     return `<li class="shop-row"><span class="shop-pv"><span class="cov-sw cov-${k}" aria-hidden="true"></span></span><span class="shop-tx"><b>${name} cover</b><span class="ach-m">${d}${need ? ` · for Level ${need} and up` : ""}</span></span><span class="shop-act">${own ? (wearC===k ? `<span class="tag">✓ On your passport</span><button data-shop="cover" data-v="">Take it off</button>` : `<button data-shop="cover" data-v="${k}">Use it</button>`) : need && lvl < need ? `<button disabled aria-disabled="true">🔒 ${price} points</button><span class="ach-m">Reach Level ${need} first (you’re Level ${lvl})</span>` : buyBtn(it, name + " cover", price)}</span></li>`; }).join("");
@@ -4249,7 +4248,7 @@ function shopView(){
     <div class="card"><h3>Your name</h3><h4 class="ach-g">Name colours</h4><ul class="shop">${names}</ul><h4 class="ach-g">Frames around your name</h4><ul class="shop">${frames}</ul>
       <h4 class="ach-g">✨ Animated name colours</h4><ul class="shop">${namesA}</ul><h4 class="ach-g">✨ Animated frames</h4><p class="muted">The Arcane name and frame are the top tier.</p><ul class="shop">${framesA}</ul></div>
     <div class="card"><h3>🌱 Limited collectibles</h3><p class="muted">One-time buys, only sold for a limited time. Once they’re gone, they’re gone.</p><ul class="shop">${limited}</ul></div>
-    <div class="card"><h3>Show off</h3><h4 class="ach-g">Achievement banners</h4><p class="muted">Show off an achievement with a banner on your trophy page, on the leaderboard and on reviews you post with your name. One at a time; it shows how often you’ve earned it.</p><ul class="shop">${banners}</ul>
+    <div class="card"><h3>Show off</h3><h4 class="ach-g">Achievement banners</h4><p class="muted">Show off an achievement with a banner on your trophy page, on the leaderboard and on your reviews. One at a time; it shows how often you’ve earned it.</p><ul class="shop">${banners}</ul>
       <h4 class="ach-g">Badge slots</h4><ul class="shop">${slots}</ul><h4 class="ach-g">Your trophy page</h4><ul class="shop">${pin}</ul></div>
     <div class="card"><h3>Passport covers</h3><p class="muted">A design for the top of your Night Out Passport and your trophy page.</p><ul class="shop">${covers}</ul></div>
     <div class="card"><h3>Nights out</h3><h4 class="ach-g">Plan themes</h4><p class="muted">Dress up a night plan. Friends see the theme when they open your invite. 30 points each, yours for good.</p><ul class="shop">${themes}</ul>
@@ -4440,8 +4439,8 @@ const UN_MSG = {too_short:"At least 3 characters, please.", too_long:"20 charact
   bad_chars:"Use only letters, numbers and underscores (_), with no spaces.", reserved:"That name isn’t available. Please choose another.",
   taken:"Someone already has that name. Try another.", not_enough_points:"Changing your display name costs 5 points, and you don’t have enough yet. Verified stays and reviews earn points.", ok:"✓ That name is available."};
 function unSuggest(){
-  let b = String((s.acct && s.acct.name) || "").split(/\s+/)[0].normalize("NFD").replace(/[^A-Za-z0-9]/g, "");
-  if(!/^[A-Za-z]/.test(b)) b = "Night" + b;
+  const W = ["Night", "Moon", "Neon", "Sunset", "Harbour", "Cocktail", "Disco", "Encore", "Starlight", "Midnight"], N = ["Owl", "Rover", "Dancer", "Fox", "Wanderer", "Hopper", "Spark", "Tide"];
+  let b = W[Math.floor(Math.random() * W.length)] + N[Math.floor(Math.random() * N.length)];
   return (b.slice(0,1).toUpperCase() + b.slice(1)).slice(0, 14) + "_" + (10 + Math.floor(Math.random() * 90));
 }
 function unOpen(change){ s.un = {val: change ? (s.acct.username || "") : unSuggest(), status:"", busy:false, err:"", change:!!change}; render(true); unCheck(); const i = document.getElementById("un-in"); if(i){ i.focus(); i.select(); } }
@@ -4452,7 +4451,7 @@ function unHtml(){
   const u = s.un, st = u.err || (u.status ? UN_MSG[u.status] || "" : "");
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="un-h"><div class="card">
     <h3 id="un-h">${u.change ? "Change your display name" : "Choose your display name"}</h3>
-    <p>${u.change ? "This is the name everyone sees." : "Before you carry on, pick the name people will see on Cyprus Nights."} It’s shown on reviews you post with your name, on night plans you share and on the leaderboard. Your Google name stays private.</p>
+    <p>${u.change ? "This is the name everyone sees." : "Before you carry on, pick the name people will see on Cyprus Nights."} It’s shown on your reviews, on night plans you share and on the leaderboard. Your Google name stays private.</p>
     <label for="un-in"><b>Display name</b></label>
     <input id="un-in" data-un-in maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(u.val)}" aria-describedby="un-st un-rules">
     <p id="un-st" class="${u.status==="ok" && !u.err ? "un-ok" : "un-bad"}" aria-live="polite">${esc(st)}</p>
