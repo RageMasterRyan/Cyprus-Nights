@@ -683,7 +683,7 @@ const VENUE_COLS = "id,name,area,district,lat,lng,phone,website,bio,tier,source,
 function venueEntry(v){
   const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc(v.bio || "");
   return {test:!!v.test_only, tags:v.tags || [], name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
-    level: v.level || (lines.length ? "Opening hours published" : "Opening hours not published"),
+    level: (lines.length && /hours not published/i.test(v.level || "")) ? "Opening hours published" : (v.level || (lines.length ? "Opening hours published" : "Opening hours not published")), // older labels said "not published" before hours were found
     source: esc(v.source || "Public listing"),
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
     bio: claimed ? bio : "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website]),
@@ -2397,7 +2397,7 @@ app.addEventListener("click", async e=>{
 function acctView(){
   const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
   const pend = Object.keys(a.owner).filter(k=>a.owner[k]==="pending").length + Object.keys(a.aown).filter(k=>a.aown[k]==="pending").length;
-  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${a.username ? esc(a.username) : esc(a.name)}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p>` : ""}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider}${a.sub ? " · "+esc(a.sub) : ""}</p></div></div>
+  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.name,72)}<div><h1 style="font-size:24px">${a.username ? esc(a.username) : esc(a.name)}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p>` : ""}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider || "Google"}${a.sub ? " · "+esc(a.sub) : ""}</p></div></div>
   ${ntHtml("acct:"+a.id)}
   ${acctFold("cal", myCalCard(), true)}
   ${acctFold("passport", passportCard())}
@@ -2856,7 +2856,7 @@ app.addEventListener("click", e=>{
   s.fbAsk = false; render(true);
   if(v==="give"){ const r = document.querySelector('.betabar [data-rp="site"]'); if(r) r.click(); }
 });
-const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><button class="lnk" data-wel="open" style="color:var(--accent-fg);font-weight:400;padding:0">How it works</button><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button><button class="lnk" data-rp="site" data-reason="suggestion" style="color:var(--accent-fg);font-weight:400;padding:0">Send feedback</button></p>${DONATE_URL ? `<p style="margin:10px 0 0">${pintBtn()} <span class="muted">Cyprus Nights is free and run by one person. A pint keeps it going; you get nothing in return but our thanks.</span></p>` : ""}</footer>`;
+const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><button class="lnk" data-wel="open" style="color:var(--accent-fg);font-weight:400;padding:0">How it works</button><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button><button class="lnk" data-rp="site" data-reason="suggestion" style="color:var(--accent-fg);font-weight:400;padding:0">Send feedback</button></p>${DONATE_URL ? `<p style="margin:10px 0 0">${pintBtn()}</p><p class="muted" style="margin:8px 0 0">Cyprus Nights is free and run by one person. A pint keeps it going; you get nothing in return but our thanks.</p>` : ""}</footer>`;
 function render(keep){
   rpTrail();
   if(s.tab==="list") s.tab = s.ltab || "bars";
@@ -5345,7 +5345,7 @@ async function loadAudience(kind, id, days){
 function audienceHtml(kind, id, days){
   const key = kind + ":" + id + ":" + days, a = s.aud[key];
   if(!a || (a.state==="ready" && Date.now() - a.at > 120000)){ if(!a || a.state!=="loading") loadAudience(kind, id, days); }
-  const groups = kind==="act" ? [["visitors","Verified stays on your show nights"],["going","Going to your shows"],["followers","Followers"]] : [["visitors","Verified stayors"],["followers","Followers"]];
+  const groups = kind==="act" ? [["visitors","Verified stays on your show nights"],["going","Going to your shows"],["followers","Followers"]] : [["visitors","People with a verified stay"],["followers","Followers"]];
   const w = groups.some(g=>g[0]===s.audW) ? s.audW : "visitors";
   const chips = `<div class="chips" role="group" aria-label="Which people">${groups.map(([k,l])=>`<button data-audw="${k}" class="${w===k?"on":""}" aria-pressed="${w===k}">${l}</button>`).join("")}</div>`;
   const intro = `<p class="muted">From members’ private “About you” answers. You only ever see totals for groups of at least 5 people who answered, never who anyone is. ${w==="followers" ? "Everyone following you now." : `People from the last ${days} days.`}</p>`;
@@ -5805,11 +5805,10 @@ function welcomeHtml(){
   const w = s.welcome; if(!w) return "";
   const dots = `<p class="muted" style="margin:0" aria-hidden="true">${[0,1,2].map(i=>i===w.step ? "●" : "○").join(" ")}</p><p class="sr-only">Step ${w.step + 1} of 3</p>`;
   const body = w.step===0 ? `<h3 id="wel-h" tabindex="-1">Welcome to Cyprus Nights 🌙</h3><p>Bars, live music and what’s on tonight, all over Cyprus.</p>
-      <ul class="wel-l"><li><span aria-hidden="true">🗺️</span> <b>Map</b>: see which bars are open and how they’re rated.</li><li><span aria-hidden="true">🎸</span> <b>Shows</b>: what’s on tonight, or any night you pick.</li>
-      <li><span aria-hidden="true">🍻</span> <b>Bars and Acts</b>: ratings only from people who were really there.</li><li><span aria-hidden="true">🏠</span> <b>Get home</b>: taxis open right now, whenever you need one.</li></ul>`
+      <ul class="wel-l"><li><span aria-hidden="true">🗺️</span> <b>Map</b>: see which bars are open and how they’re rated.</li><li><span aria-hidden="true">📋</span> <b>List</b>: bars, events and acts, with ratings only from people who were really there.</li><li><span aria-hidden="true">🏠</span> <b>Get home</b>: taxis open right now, whenever you need one.</li></ul>`
     : w.step===1 ? `<h3 id="wel-h" tabindex="-1">How check-ins work</h3>
-      <ol class="wel-l"><li>At a bar, tap <b>Check in</b>.</li><li>30 minutes later, tap <b>Confirm</b> That makes it a verified stay.</li><li>Verified stays earn points, stamps and achievements, and let you review the bar within 7 days.</li></ol>
-      <p class="muted">Your location is only used to check you’re at the bar. It’s never stored. Because only verified stayors can review, ratings stay honest.</p>`
+      <ol class="wel-l"><li>At a bar, tap <b>Check in</b>.</li><li>30 minutes later, tap <b>Confirm</b>. That makes it a verified stay.${IN_APP ? " Or let the app check for you automatically." : ""}</li><li>Verified stays earn points, stamps and achievements, and let you review the bar within 7 days.</li></ol>
+      <p class="muted">Your location is only used to check you’re at the bar. It’s never stored. Only people with a verified stay can leave a review, so ratings stay honest.</p>`
     : `<h3 id="wel-h" tabindex="-1">Where do you go out?</h3><p>Pick the districts you like. We’ll show you there first${s.acct ? " and save it to your preferences" : ""}. You can change this any time.</p>
       <div class="chips" role="group" aria-label="Districts you like">${DISTS.map(d=>`<button data-weld="${d}" aria-pressed="${w.dists.includes(d)}" class="${w.dists.includes(d) ? "on" : ""}">${w.dists.includes(d) ? "✓ " : ""}${d}</button>`).join("")}</div>
       <p>Then try the <b>starter quest</b>: five first steps worth up to <b>35 points</b>, which also unlock weekly missions and monthly collections.</p>`;
