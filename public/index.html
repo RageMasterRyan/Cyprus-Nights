@@ -899,7 +899,7 @@ Object.assign(NOTES, {
   locFail: ["We couldn’t find you just now", "Your phone didn’t give us a fresh location in time. Step outside or near a window if you can, check location is switched on, and try again."],
   locDenied: ["We couldn’t get your location", "Check in needs your device’s location to confirm you’re here. Please allow location for this site in your browser settings and try again. Your location is only used for this check and isn’t stored."],
   locNone: ["Check in isn’t available here yet", "We don’t have this venue’s exact position yet, so we can’t confirm you’re here."],
-  signinOff: ["Google sign-in isn’t switched on yet", "Sign-in needs one more setup step before it works. Please try again later."],
+  signinOff: ["That sign-in option isn’t switched on yet", "Sign-in needs one more setup step before it works. Please try again later."],
   claimErr: ["Your claim wasn’t saved", "Something went wrong while saving your claim. Please check your connection and try again."],
   venuesErr: ["Bars and shows didn’t load", "We couldn’t reach the database, so bars, acts and shows can’t be shown right now. Please check your connection and reload the page."],
   signinErr: ["Sign-in didn’t work", "Something went wrong while connecting to Google. Please check your internet connection and try again."],
@@ -2280,7 +2280,10 @@ function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.demo = undefined
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
 const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account: ${esc(s.acct.username || s.acct.name)}">${thumbSpan(s.acct.username || s.acct.name,24)}<span class="acct-nm">${nameFr(esc(s.acct.username || s.acct.name.split(" ")[0]), s.pp && s.pp.frame, s.pp && s.pp.style)}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}</div></div>`;
 function loginView(){
-  return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Google shares your name and email address with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p><button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button><p class="muted">Facebook and X sign-in are coming later.</p>`;
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Whichever you choose shares your name (and email address, if it has one) with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p>
+  <button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button>
+  ${PROVIDERS.facebook ? `<button class="card" data-acct="facebook" style="min-height:56px"><b>Continue with Facebook</b></button>` : ""}
+  ${PROVIDERS.twitter ? `<button class="card" data-acct="twitter" style="min-height:56px"><b>Continue with X</b></button>` : ""}`;
 }
 /* ===== Following bars and acts: a notification, with a link, when they add a show ===== */
 s.follows = new Set();
@@ -2404,28 +2407,37 @@ function acctView(){
   ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Business at the top of the page.</p>` : ""}
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }
-async function googleSignIn(btn){
+// Which sign-in options are switched on in Supabase (Facebook and X appear once the owner turns them on)
+var PROVIDERS = {google:true};
+const PROVIDER_NAME = {google:"Google", facebook:"Facebook", twitter:"X"};
+async function loadProviders(){
+  try{ const r = await fetch(SB_URL + "/auth/v1/settings", {headers:{apikey:SB_KEY}}), j = await r.json();
+    if(j && j.external){ PROVIDERS = {google:!!j.external.google, facebook:!!j.external.facebook, twitter:!!j.external.twitter}; if(s.view==="login") render(true); } }catch(err){}
+}
+if(sb) loadProviders();
+async function googleSignIn(btn, provider){
+  provider = provider || "google";
   if(!sb){ s.note = "signinErr"; render(true); return; }
-  if(btn){ btn.disabled = true; btn.innerHTML = "<b>Opening Google…</b>"; }
+  if(btn){ btn.disabled = true; btn.innerHTML = `<b>Opening ${PROVIDER_NAME[provider]}…</b>`; }
   try {
     const r = await fetch(SB_URL + "/auth/v1/settings", {headers:{apikey:SB_KEY}}), j = await r.json();
-    if(!j.external || !j.external.google){ s.note = "signinOff"; render(true); return; }
+    if(!j.external || !j.external[provider]){ s.note = "signinOff"; render(true); return; }
   } catch(err){ s.note = "signinErr"; render(true); return; }
   // Sign-in leaves the page, so remember where to come back to.
   const back = s.stack[s.stack.length-1] || {tab:s.tab, view:null, id:null};
   try { sessionStorage.setItem("cn-return", JSON.stringify(back)); } catch(err) {}
   if(IN_APP){
     // Inside the phone app Google refuses sign-in in the app's own window, so it opens in the phone's browser and comes back by a link
-    const {data, error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo:APP_LOGIN, skipBrowserRedirect:true}});
+    const {data, error} = await sb.auth.signInWithOAuth({provider, options:{redirectTo:APP_LOGIN, skipBrowserRedirect:true}});
     if(error || !data || !data.url){ s.note = "signinErr"; render(true); return; }
     try{ await window.Capacitor.Plugins.Browser.open({url:data.url}); }catch(err){ s.note = "signinErr"; render(true); }
     render(true);
     return;
   }
-  const {error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo: location.origin + location.pathname}});
+  const {error} = await sb.auth.signInWithOAuth({provider, options:{redirectTo: location.origin + location.pathname}});
   if(error){ s.note = "signinErr"; render(true); }
 }
-// Phone app (Capacitor): the Google sign-in link comes back here
+// Phone app (Capacitor): the sign-in link (Google, Facebook or X) comes back here
 if(IN_APP && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
   window.Capacitor.Plugins.App.addListener("appUrlOpen", async ({url})=>{
     if(!url || !url.startsWith(APP_LOGIN)) return;
@@ -2462,7 +2474,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
 app.addEventListener("click", e=>{
   const t = e.target.closest("[data-acct]"); if(!t) return; const v = t.dataset.acct;
   if(v==="open") goLogin();
-  else if(v==="google") googleSignIn(t);
+  else if(v==="google" || v==="facebook" || v==="twitter") googleSignIn(t, v);
   else if(v==="acct"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "acct"; render(false); syncPush().then(()=>{ if(s.view==="acct") render(true); }); } // check the device again, in case notifications were allowed or blocked elsewhere
   else if(v==="out"){ t.disabled = true; pushUnlink().finally(()=>{ setAcct(null); s.stack = []; s.view = null; render(false); if(sb) sb.auth.signOut(); }); } // this device stops getting this account's notifications
 });
