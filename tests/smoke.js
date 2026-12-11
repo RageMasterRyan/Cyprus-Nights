@@ -433,6 +433,14 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
     must(/up to <b>7 deals<\/b>/.test(vshop) && /Deal slot 8/.test(vshop) && /Buy for 200 points/.test(vshop) && /The one after costs 250 points/.test(vshop) && /Highlight a show/.test(vshop), "deal slots (rising price) or highlight info are missing from the bar's business shop");
     const thx = await page.evaluate(()=>{ s.manage = "bar:meeting"; s.thanks.meeting = {regulars:4, slots:7}; s.fold["dash:thanks:meeting"] = true; const h = thanksCard("meeting"); s.thanks.meeting = {regulars:4, next:new Date(Date.now()+3*864e5).toISOString()}; const h2 = thanksCard("meeting"); s.manage = null; return h + "||" + h2; });
     must(/Thank your Regulars/.test(thx) && /4 Regulars/.test(thx) && /Cost: <b>40 points/.test(thx) && /You can do it again on/.test(thx), "the thank-your-Regulars tool is wrong: " + thx.slice(0, 200));
+    const cl = await page.evaluate(()=>{ const k = "meeting", d1 = addDays(TODAY, 1), w = HRS[k];
+      CLOSED[k] = [{id:"c1", kind:"venue", from:TODAY, to:addDays(TODAY, 2), note:"Staff holiday"}, {id:"c2", kind:"venue", from:addDays(TODAY, 10), to:addDays(TODAY, 10), note:""}];
+      const shut = [0,1,2,3,4,5,6].every(i=>{ const iso = addDays(TODAY, i % 3); return openState(k, iso, 22*60)==="closed"; });
+      const notice = closureNotice(k);
+      s.manage = "bar:meeting"; s.fold["dash:closed:venue:meeting"] = true; const tool = closuresCard("venue", "meeting"); s.manage = null;
+      delete CLOSED[k]; const back = !w || [0,1,2,3,4,5,6].some(i=>openState(k, addDays(TODAY, i), 22*60)==="open");
+      return JSON.stringify({shut, back, notice:/Closed now, back open on/.test(notice) && /Staff holiday/.test(notice) && /Closed on/.test(notice), tool:/Closed days \(2\)/.test(tool) && /One day/.test(tool) && /until a return date/.test(tool) && /Remove/.test(tool)}); });
+    must(cl===JSON.stringify({shut:true, back:true, notice:true, tool:true}), "closed days don't close the bar, or the notice or owner tool is wrong: " + cl);
     const hl = await page.evaluate(()=>{ const e = events.find(x=>x.date>=TODAY); if(!e) return "none"; const a = hlRow(e); HL.add(e.id); const c = tonightCard(e); HL.delete(e.id); return /Highlight it \(100 points\)/.test(a) && /evhl/.test(c) && /✨ Highlighted/.test(c) ? "ok" : "bad"; });
     must(hl==="ok" || hl==="none", "highlighting a show didn't show the button, or the outline and label in the Events list");
     const s_ = await page.evaluate(()=>{ s.bflair["venue:meeting"] = {p:200, f:["v_busy10"], b:"flames", r:{v_busy10:[365, addDays(TODAY, -1)]}}; return bizListFlair("venue", "meeting"); });

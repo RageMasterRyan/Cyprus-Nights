@@ -45,11 +45,14 @@ const mapStatusText = () => MAPD.state==="ready" ? "Real streets and buildings a
 // ----- hours -----
 const HM = (o,c) => [o*60, c*60];
 const HRS = {}; // opening hours per weekday (index 0 is Sunday), from the database
+const CLOSED = {}; // closed periods per bar or taxi firm (088), loaded from the database
+const isoPrev = iso => { const d = new Date(iso+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()-1); return d.toISOString().slice(0,10); };
+const closedOn = (k, iso) => (CLOSED[k] || []).some(c=>iso>=c.from && iso<=c.to);
 function openState(k, iso, min){
-  const w = HRS[k]; if(!w) return "unknown";
+  const w = HRS[k]; if(!w) return closedOn(k, iso) ? "closed" : "unknown";
   const d = new Date(iso+"T12:00:00").getDay(), a = w[d], p = w[(d+6)%7];
-  if(a && min>=a[0] && min<a[1]) return "open";
-  if(p && p[1]>1440 && min+1440<p[1]) return "open";
+  if(a && min>=a[0] && min<a[1] && !closedOn(k, iso)) return "open";
+  if(p && p[1]>1440 && min+1440<p[1] && !closedOn(k, isoPrev(iso))) return "open";
   return "closed";
 }
 const STATE_TXT = {open:"Open", closed:"Closed", unknown:"Opening hours not published"};
@@ -233,6 +236,7 @@ async function loadData(){
     loadBom();
     loadBizFlair();
     loadHighlights();
+    loadClosures();
     DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
     s.mv = null; // frame the map again now the bars are known (all districts by default)
   }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
@@ -1176,7 +1180,7 @@ function barView(k){
   if(inDash("bar", k)) return dashView("venue", k);
   barExtras(k);
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
-  return `<button class="back" data-back>← Back</button>${manageCard("venue", k)}${missionBanner(k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}
+  return `<button class="back" data-back>← Back</button>${manageCard("venue", k)}${missionBanner(k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}${closureNotice(k)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${b.name}</h1><p class="muted">${b.area}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+(all.n===1 ? " review" : " reviews") : "no reviews yet"}</span></p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${bizLevelCard("venue", k)}
@@ -1227,7 +1231,7 @@ function taxiView(k){
   if(inDash("taxi", k)) return dashView("taxi", k);
   const st = openState(k, nowIso(), nowMin());
   const near = BAR_KEYS.filter(b=>BPOS[b]).map(b=>[b, distM(BPOS[k][1],BPOS[k][0],BPOS[b][1],BPOS[b][0])]).filter(z=>z[1]<=800).sort((a,b)=>a[1]-b[1]).slice(0,6);
-  return `<button class="back" data-back>← Back</button>${manageCard("taxi", k)}${bannerTop(x.banner, x.name)}
+  return `<button class="back" data-back>← Back</button>${manageCard("taxi", k)}${bannerTop(x.banner, x.name)}${closureNotice(k)}
   <div style="display:flex;gap:14px;align-items:center">${thumbSpan(x.name,88)}<div><h1 style="font-size:26px">${x.name}</h1><p class="muted">${x.area}</p><p style="display:flex;gap:8px;align-items:center">${ltHtml(st)} ${st==="open" ? "Open now" : st==="closed" ? "Closed now" : "Opening hours not published"}</p></div></div>
   <div class="chips" style="margin:10px 0">${shareBtn("taxi", k)}</div>
   ${x.tel ? `<div class="card"><h3>Get a taxi</h3><a class="cta" href="tel:${x.tel}" data-tap="call">Call ${x.phone}</a><p class="muted">Phone number from the firm’s own website. Agree the fare before you set off.</p></div>` : ""}
@@ -2007,7 +2011,7 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["sched_added","sched_removed","schedule_finds","safety_flag","account_notice","admin_message","achievement","streak","streak_frozen","bar_of_month","biz_achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined","regular_perk","regular_thanks","perk_used"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["sched_added","sched_removed","schedule_finds","safety_flag","account_notice","admin_message","achievement","streak","streak_frozen","bar_of_month","biz_achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined","regular_perk","regular_thanks","perk_used","venue_closed"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
   for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
   // A claim removed after a dispute: re-read the profile so it shows as unclaimed
@@ -2015,7 +2019,7 @@ async function loadVNotes(){
   if(s.vnotes.some(n=>(n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update") && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${n.kind==="admin_message" ? `<b>📣 From the Cyprus Nights team</b><br>` : ""}${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" || n.kind==="regular_perk" || n.kind==="regular_thanks" || n.kind==="perk_used" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_added" ? `${n.event_id && events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See your page</button>` : n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">See your profile</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_removed" && n.event_id ? `<button class="cta" data-sgone="cancel" data-ev="${n.event_id}" data-id="${n.id}">Cancel it in the app</button><button data-sgone="keep" data-ev="${n.event_id}" data-id="${n.id}">Keep it</button>` : n.kind==="schedule_finds" && isAdm() ? `<button class="cta" data-vn="sched" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="safety_flag" && isAdm() ? `<button class="cta" data-vn="safety" data-id="${n.id}">Open safety checks</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" || n.kind==="weekly_recap" || n.kind==="challenge" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${n.kind==="admin_message" ? `<b>📣 From the Cyprus Nights team</b><br>` : ""}${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" || n.kind==="regular_perk" || n.kind==="regular_thanks" || n.kind==="perk_used" || n.kind==="venue_closed" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_added" ? `${n.event_id && events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See your page</button>` : n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">See your profile</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_removed" && n.event_id ? `<button class="cta" data-sgone="cancel" data-ev="${n.event_id}" data-id="${n.id}">Cancel it in the app</button><button data-sgone="keep" data-ev="${n.event_id}" data-id="${n.id}">Keep it</button>` : n.kind==="schedule_finds" && isAdm() ? `<button class="cta" data-vn="sched" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="safety_flag" && isAdm() ? `<button class="cta" data-vn="safety" data-id="${n.id}">Open safety checks</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" || n.kind==="weekly_recap" || n.kind==="challenge" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
@@ -5029,7 +5033,7 @@ function dashView(kind, id){
   const tools = kind==="venue" ? ownerCard(id) : kind==="act" ? actOwnerCard(id) : taxiOwnerCard(id);
   return `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
     <div class="chips" style="margin:8px 0 4px"><button class="cta" data-biz="stats">📊 Stats</button><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
-    ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) + thanksCard(id) : ""}${tools}`;
+    ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) + thanksCard(id) : ""}${kind==="taxi" || kind==="venue" ? closuresCard(kind, id) : ""}${tools}`;
 }
 const shopBtn = () => `<button class="hbtn shopbtn" data-shop="open"><span aria-hidden="true">🛍</span> Points shop</button>`;
 const lbBtn = () => `<button class="hbtn lbbtn" data-lb="open"><span aria-hidden="true">🏅</span> Leaderboards</button>`;
@@ -5524,6 +5528,63 @@ function hlRow(e){
 }
 // Thank your Regulars (087): send this month's and last month's Regulars bonus points from the bar's own points
 s.thanks = {}; s.thanksLoading = {}; s.thanksForm = {};
+/* ===== Closed periods (088): a single closed day, or a close-and-return range, set by the owner ===== */
+const clTxt = c => c.from===c.to ? `Closed on ${fmtLong(c.from)}` : `Closed from ${fmtLong(c.from)}, back open on ${fmtLong(addDays(c.to, 1))}`;
+async function loadClosures(){
+  if(!sb) return;
+  const {data, error} = await sb.from("closures").select("id,kind,target,from_date,to_date,note").gte("to_date", addDays(TODAY, -1)).order("from_date");
+  if(error) return;
+  for(const k in CLOSED) delete CLOSED[k];
+  (data || []).forEach(r=>{ (CLOSED[r.target] || (CLOSED[r.target] = [])).push({id:r.id, kind:r.kind, from:r.from_date, to:r.to_date, note:r.note || ""}); });
+  render(true);
+}
+// Shown near the top of a bar's or taxi firm's page: closed today, or closed soon
+function closureNotice(k){
+  const list = (CLOSED[k] || []).filter(c=>c.to >= TODAY);
+  if(!list.length) return "";
+  const now = list.find(c=>c.from <= TODAY), soon = list.filter(c=>c !== now && c.from <= addDays(TODAY, 60));
+  if(!now && !soon.length) return "";
+  return `<div class="card closed-note" role="note"><h3>🚪 ${now ? (now.from===now.to ? "Closed today" : `Closed now, back open on ${fmtLong(addDays(now.to, 1))}`) : "Closed soon"}</h3>${now && now.note ? `<p>${esc(now.note)}</p>` : ""}
+    ${soon.length ? `<ul class="cl-list">${soon.map(c=>`<li>${clTxt(c)}${c.note ? ` <span class="muted">· ${esc(c.note)}</span>` : ""}</li>`).join("")}</ul>` : ""}</div>`;
+}
+s.clf = {};
+function closuresCard(kind, id){
+  const key = kind + ":" + id, f = s.clf[key] || (s.clf[key] = {mode:"day", from:addDays(TODAY, 1), back:addDays(TODAY, 2), note:"", err:"", busy:false});
+  const list = (CLOSED[id] || []).filter(c=>c.to >= TODAY);
+  const to = f.mode==="day" ? f.from : (f.back ? addDays(f.back, -1) : "");
+  const clash = kind==="venue" && f.from && to && to >= f.from ? events.filter(e=>e.bar===id && !e.cancelled && e.date>=f.from && e.date<=to) : [];
+  const body = `<p class="muted">Closing for a day, a holiday or the winter? Add it here. On those days your ${kind==="venue" ? "bar" : "firm"} shows as closed on the map and your page, whatever your weekly hours say.${kind==="venue" ? " Followers are told when a closure starts within the next 30 days." : ""}</p>
+    ${list.length ? `<h4 class="ach-g">Coming up</h4><ul class="cl-list">${list.map(c=>`<li><span>${clTxt(c)}${c.note ? ` <span class="muted">· ${esc(c.note)}</span>` : ""}</span> <button data-cl="del" data-v="${c.id}" aria-label="Remove: ${esc(clTxt(c))}">Remove</button></li>`).join("")}</ul>` : `<p class="muted">No closed days set.</p>`}
+    <h4 class="ach-g">Add a closure</h4>
+    <div class="seg" role="group" aria-label="Kind of closure"><button data-cl="mode" data-v="day" class="${f.mode==="day" ? "on" : ""}" aria-pressed="${f.mode==="day"}">One day</button><button data-cl="mode" data-v="range" class="${f.mode==="range" ? "on" : ""}" aria-pressed="${f.mode==="range"}">From a date until a return date</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:140px"><label class="fl" for="cl-from">${f.mode==="day" ? "Closed on" : "Closed from"}</label><input type="date" id="cl-from" data-clf="from" value="${f.from}" min="${TODAY}" max="${addDays(TODAY, 730)}"></div>
+    ${f.mode==="range" ? `<div style="flex:1;min-width:140px"><label class="fl" for="cl-back">Back open on</label><input type="date" id="cl-back" data-clf="back" value="${f.back}" min="${addDays(f.from || TODAY, 1)}" max="${addDays(TODAY, 1100)}"></div>` : ""}</div>
+    <label class="fl" for="cl-note">Reason (optional)</label><input type="text" id="cl-note" data-clf="note" maxlength="120" value="${esc(f.note)}" placeholder="e.g. Closed for the winter, private party">
+    ${clash.length ? `<p class="muted" role="note">⚠️ You have ${nTxt(clash.length, "show", "shows")} on those dates (${clash.slice(0, 3).map(e=>esc(e.title) + " on " + fmt(e.date)).join(", ")}${clash.length > 3 ? "…" : ""}). Cancel ${clash.length===1 ? "it" : "them"} under your shows so people going are told.</p>` : ""}
+    ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}
+    <button class="cta" data-cl="add" ${f.busy ? "disabled" : ""}>${f.busy ? "Saving…" : "Add this closure"}</button>`;
+  return foldCard("dash:closed:" + key, `🚪 Closed days${list.length ? ` (${list.length})` : ""}`, false, body);
+}
+const CLERR = {not_owner:"Only the verified owner can change closed days.", bad_dates:"Please pick dates from today onwards. The return date must be after the closing date, and one closure can be up to a year.", bad_note:"Please keep the reason under 120 characters.", too_many:"You can have up to 20 closures coming up. Remove one first."};
+const clKey = () => { const m = s.manage || ""; const i = m.indexOf(":"); if(i < 0) return null; const v = m.slice(0, i), id = m.slice(i + 1); return {kind:v==="bar" ? "venue" : v, id}; };
+app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset || !("clf" in t.dataset)) return; const k = clKey(); if(!k) return; const f = s.clf[k.kind + ":" + k.id]; if(!f) return; f[t.dataset.clf] = t.value; if(t.dataset.clf==="from" && f.back && f.back <= t.value) f.back = addDays(t.value, 1); if(t.dataset.clf!=="note") render(true); });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-cl]"); if(!b || !sb) return;
+  const k = clKey(); if(!k) return; const f = s.clf[k.kind + ":" + k.id]; if(!f) return;
+  const v = b.dataset.cl;
+  if(v==="mode"){ f.mode = b.dataset.v; f.err = ""; render(true); return; }
+  if(v==="del"){ if(!confirm("Remove this closure? You’ll show as open on those days again, by your weekly hours.")) return; b.disabled = true; const {error} = await sb.rpc("delete_closure", {p_id:b.dataset.v}); if(error){ toolNote("Not removed", CLERR[Object.keys(CLERR).find(x=>(error.message || "").includes(x))] || "That couldn’t be removed. Please try again."); render(true); return; } await loadClosures(); toolNote("Closure removed", "Those days show your normal hours again."); return; }
+  if(v==="add"){
+    const to = f.mode==="day" ? f.from : (f.back ? addDays(f.back, -1) : "");
+    if(!f.from || !to || to < f.from){ f.err = f.mode==="day" ? "Please choose the day you’re closed." : "Please choose a return date after the closing date."; render(true); return; }
+    f.busy = true; f.err = ""; render(true);
+    const {error} = await sb.rpc("add_closure", {p_kind:k.kind, p_target:k.id, p_from:f.from, p_to:to, p_note:f.note.trim() || null});
+    f.busy = false;
+    if(error){ f.err = CLERR[Object.keys(CLERR).find(x=>(error.message || "").includes(x))] || "That couldn’t be saved. Please try again."; render(true); return; }
+    s.clf[k.kind + ":" + k.id] = null; await loadClosures();
+    toolNote("Closure added", (f.mode==="day" ? "You’ll show as closed on " + fmtLong(f.from) : "You’ll show as closed from " + fmtLong(f.from) + " until " + fmtLong(f.back)) + ".");
+  }
+});
 function thanksCard(k){
   const x = s.thanks[k];
   if(!x){ if(sb && !s.thanksLoading[k]){ s.thanksLoading[k] = true; sb.rpc("thanks_info", {p_venue:k}).then(({data})=>{ s.thanks[k] = data || {regulars:0}; s.thanksLoading[k] = false; render(true); }); } return ""; }
