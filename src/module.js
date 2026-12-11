@@ -661,7 +661,7 @@ function refreshWin(){
 }
 const fmtR = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
 const ASP = [["atmosphere","Atmosphere"],["service","Service"],["drinks","Drinks selection"],["price","Price and value"],["clean","Cleanliness"],["music","Music and sound"]];
-const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${r.mine ? ` <span class="tag">just added</span>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)}, ${pad(r.h)}:${pad(r.m)}–${endOf(r)} · ${r.mine ? "your check-in" : "verified stay"}</span>${replyHtml(r)}</span></div>`;
+const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${r.mine ? ` <span class="tag">just added</span>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)}, ${pad(r.h)}:${pad(r.m)}–${endOf(r)} · ${r.mine ? "your check-in" : "verified stay"}</span>${replyHtml(r)}</span></div>`;
 const newest = (x,y) => x.date<y.date ? 1 : x.date>y.date ? -1 : (y.ts||0)-(x.ts||0);
 function profileRevs(k){
   const all = vRev(k).slice().sort(newest), shown = all.filter(inWin);
@@ -1410,7 +1410,7 @@ async function loadReviews(){
   if(error){ console.error("reviews failed", error); return; }
   reviews.length = 0;
   data.forEach(x=>{ if(x.venue_id && !bars[x.venue_id]) return; if(x.kind==="act" && !acts.some(a=>a.id===x.target_id)) return; reviews.push(revFromRow(x)); });
-  _ri.n = -1; await Promise.all([markMine(), loadReplies(), loadReviewBadges(), loadRevPhotos()]); render(true);
+  _ri.n = -1; await Promise.all([markMine(), loadReplies(), loadReviewBadges(), loadRevPhotos(), loadRevVideos()]); render(true);
 }
 // Marks which reviews are yours, so the app can stop you reviewing or claiming a profile you have reviewed. Only you can see this.
 async function markMine(){
@@ -1647,7 +1647,9 @@ function rfHtml(){
   const pn = pubName(s.acct), asBox = `<p class="muted" style="margin-top:12px">How should your name appear?</p><div class="chips"><button data-rev="as" data-v="anon" class="${f.as!=="name"?"on":""}" aria-pressed="${f.as!=="name"}">Anonymous</button><button data-rev="as" data-v="name" class="${f.as==="name"?"on":""}" aria-pressed="${f.as==="name"}">${esc(pn)}</button></div><p class="muted">${f.as==="name" ? "Your review will show “"+esc(pn)+"” and link to nothing else about you." : "Your review will show “Anonymous visitor”. We still know it’s a real verified stay."}</p>`, textBox = `<label class="muted" for="rtext">In your own words (optional)</label><textarea id="rtext" data-rtext rows="4" placeholder="Tell people about your visit">${esc(f.text)}</textarea>${asBox}`;
   const lim = ownsItem("photos:4") ? 4 : ownsItem("photos:1") ? 1 : 0, pics = f.pics || [];
   const photoBox = lim ? `<div class="rf-ph"><p style="margin:12px 0 6px"><b>📷 Photos</b> <span class="muted">(${lim===1 ? "1 photo" : "up to 4"})</span></p>${pics.length ? `<span class="rph">${pics.map((u,i)=>`<span class="rph-i"><img src="${u}" alt="Photo ${i+1} you’re adding"><button class="lnk" data-rev="unpic" data-i="${i}" aria-label="Remove photo ${i+1}">Remove</button></span>`).join("")}</span>` : ""}${pics.length < lim ? `<label class="fl" for="rf-pics">${pics.length ? "Add another photo" : lim===1 ? "Add a photo" : "Add photos"}</label><input type="file" id="rf-pics" data-revpics accept="image/jpeg,image/png,image/webp" ${lim>1 ? "multiple" : ""}>` : ""}<p class="muted">Photos show with your review for everyone to see. Please only post photos of the place and the night, not of people who haven’t agreed.</p></div>`
-    : `<p class="muted" style="margin-top:12px">📷 Want to add photos? Unlock photo uploads in the points shop on your account page: 250 points for one photo per review, then 1,000 points for up to 4.</p>`;
+    : `<p class="muted" style="margin-top:12px">📷 Want to add photos? Unlock photo uploads in the points shop: 250 points for one photo per review, then 1,000 points for up to 4.</p>`;
+  const vd = f.video;
+  const videoBox = ownsItem("video") ? `<div class="rf-ph"><p style="margin:12px 0 6px"><b>🎬 Video</b> <span class="muted">(1 video, up to 20 seconds)</span></p>${vd ? `<span class="rvd"><video src="${vd.url}" controls playsinline preload="metadata" aria-label="The video you’re adding"></video><span class="muted">${vd.secs.toFixed(1)} seconds</span><button class="lnk" data-rev="unvid" aria-label="Remove the video">Remove</button></span>` : `<label class="fl" for="rf-vid">Add a video</label><input type="file" id="rf-vid" data-revvid accept="video/mp4,video/quicktime,video/webm">`}<p class="muted">Up to 20 seconds and 50 MB. If your phone’s video is too big, record at a lower quality (1080p rather than 4K). Videos show with your review for everyone to see; please only film the place and the night, not people who haven’t agreed.</p></div>` : "";
   let body;
   const v = s.visits.find(x=>x.id===f.vid), vTxt = v ? `${dayTxt(v.start)}, ${hm(v.start)}–${hm(v.conf)}` : "";
   if(f.step==="visit"){
@@ -1658,8 +1660,8 @@ function rfHtml(){
   else if(f.step==="ent"){
     const ta = v ? visitActs(v).filter(a=>!v.actsDone.includes(a)) : [];
     if(!ta.length) body = `<h3>Entertainment</h3><p>${v && visitActs(v).length ? "You’ve already reviewed the entertainment for this visit." : `There was no scheduled entertainment at ${b.name} on the night of your visit, so there’s nothing to review. You can only review shows you were here for.`}</p><button class="cta" data-rev="back">Back</button><button data-rev="close">Close</button>`;
-    else body = `<h3>Rate the entertainment</h3><p class="muted">Acts on at ${b.name} on the night of your visit</p><div class="chips">${ta.map(a=>`<button data-rev="pickact" data-id="${a}" class="${f.act===a?"on":""}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>${rate("show","Overall rating of the act")}${textBox}${photoBox}${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
-  } else body = `<h3>Rate the venue</h3><p class="muted">${b.name}. Rate each part of your visit from 1 to 5.</p>${ASP.map(a=>rate(a[0],a[1])).join("")}${textBox}${photoBox}${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
+    else body = `<h3>Rate the entertainment</h3><p class="muted">Acts on at ${b.name} on the night of your visit</p><div class="chips">${ta.map(a=>`<button data-rev="pickact" data-id="${a}" class="${f.act===a?"on":""}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>${rate("show","Overall rating of the act")}${textBox}${photoBox}${videoBox}${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
+  } else body = `<h3>Rate the venue</h3><p class="muted">${b.name}. Rate each part of your visit from 1 to 5.</p>${ASP.map(a=>rate(a[0],a[1])).join("")}${textBox}${photoBox}${videoBox}${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
   return `<div class="modal" id="rfm" role="dialog" aria-modal="true" aria-label="Leave a review"><div class="card" id="rfc" style="max-height:88vh;overflow:auto">${body}</div></div>`;
 }
 function redrawRF(){
@@ -1714,6 +1716,7 @@ app.addEventListener("click", e=>{
   else if(v==="rate"){ f.r[r.dataset.asp] = +r.dataset.val; f.err = ""; redrawRF(); }
   else if(v==="pickact"){ f.act = r.dataset.id; f.err = ""; redrawRF(); }
   else if(v==="unpic"){ (f.pics || []).splice(+r.dataset.i, 1); redrawRF(); }
+  else if(v==="unvid"){ if(f.video) URL.revokeObjectURL(f.video.url); f.video = null; redrawRF(); }
   else if(v==="submit"){
     if(f.busy) return;
     const vis = s.visits.find(x=>x.id===f.vid); if(!vis){ f.step = "visit"; redrawRF(); return; }
@@ -1734,6 +1737,7 @@ app.addEventListener("click", e=>{
       f.busy = false;
       if(error){ f.err = REVERR[(error.message || "").trim()] || "We couldn’t save your review. Please check your connection and try again."; redrawRF(); return; }
       if((f.pics || []).length) addRevPhotos(data, f.pics);
+      if(f.video) addRevVideo(data, f.video);
       reviews.push({id:data, kind, key:target, bar:f.k, date:isoOf(st), h:st.getHours(), m:st.getMinutes(), dur, slot:slotOf(st.getHours()), rating, aspects, text, user:shown==="name" ? pubName(s.acct) : "Anonymous visitor", uid:s.acct.id, ts:Date.now(), mine:true});
       _ri.n = -1;
       if(kind==="venue") vis.venueDone = true; else vis.actsDone.push(target);
@@ -1756,6 +1760,55 @@ async function addRevPhotos(rid, pics){
     await loadRevPhotos(); render(true);
   }catch(err){ console.error("review photos", err); toolNote("Photos not added", "Your review is saved, but its photos couldn’t be uploaded. Please check your connection."); }
 }
+// Uploads a review's video to your own folder in the review-video store, then attaches it
+async function addRevVideo(rid, v){
+  try{
+    const ext = /quicktime/.test(v.file.type) ? "mov" : /webm/.test(v.file.type) ? "webm" : "mp4";
+    const path = s.acct.id + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2,8) + "." + ext;
+    toolNote("Uploading your video", "Your review is saved. The video is uploading now; keep the app open for a moment.");
+    const {error} = await sb.storage.from("review-video").upload(path, v.file, {contentType:v.file.type || "video/mp4", upsert:false});
+    if(error) throw error;
+    const {error:e2} = await sb.rpc("add_review_video", {p_review:rid, p_path:path, p_seconds:Math.round(v.secs * 10) / 10});
+    if(e2){ await sb.storage.from("review-video").remove([path]); throw e2; }
+    URL.revokeObjectURL(v.url); await loadRevVideos(); toolNote("Video added", "Your video is up on your review."); render(true);
+  }catch(err){ console.error("review video", err); toolNote("Video not added", /too_long/.test((err && err.message) || "") ? "Your review is saved, but the video is longer than 20 seconds." : "Your review is saved, but the video couldn’t be uploaded. Please check your connection; videos need to be under 50 MB."); }
+}
+// Reads a chosen video's length in the browser before it's uploaded
+const videoSecs = file => new Promise((ok, bad)=>{ const u = URL.createObjectURL(file), v = document.createElement("video"); v.preload = "metadata"; v.muted = true;
+  v.onloadedmetadata = () => { const d = v.duration; if(!isFinite(d)){ v.currentTime = 1e6; v.ontimeupdate = () => { v.ontimeupdate = null; ok([v.duration, u]); }; } else ok([d, u]); };
+  v.onerror = () => { URL.revokeObjectURL(u); bad(new Error("unreadable")); }; v.src = u; });
+app.addEventListener("change", async e=>{
+  const t = e.target; if(!t.dataset || !("revvid" in t.dataset) || !s.rf || !t.files || !t.files[0]) return;
+  const f = s.rf, file = t.files[0];
+  if(file.size > 50 * 1024 * 1024){ f.err = "That video is bigger than 50 MB. Try recording at a lower quality, or a shorter clip."; redrawRF(); return; }
+  let got = null; try{ got = await videoSecs(file); }catch(_){ got = null; }
+  if(!got || !isFinite(got[0])){ if(got) URL.revokeObjectURL(got[1]); f.err = "That video couldn’t be read. Please try an MP4 or a video from your phone’s camera."; }
+  else if(got[0] > 20.5){ URL.revokeObjectURL(got[1]); f.err = `That video is ${Math.round(got[0])} seconds long. Videos can be up to 20 seconds; trim it on your phone first.`; }
+  else { f.video = {file, url:got[1], secs:got[0]}; f.err = ""; }
+  t.value = ""; redrawRF();
+});
+// Videos on reviews (unlocked with points). Anyone can see them.
+const REV_VIDEOS = {};
+const videoUrl = path => sb ? sb.storage.from("review-video").getPublicUrl(path).data.publicUrl : "";
+async function loadRevVideos(){
+  if(!sb) return;
+  const {data, error} = await sb.from("review_videos").select("id,review_id,path,seconds");
+  if(error){ console.error("review videos failed", error); return; }
+  for(const k in REV_VIDEOS) delete REV_VIDEOS[k];
+  (data || []).forEach(x=>{ REV_VIDEOS[x.review_id] = x; });
+}
+const revVideoHtml = r => { const x = REV_VIDEOS[r.id]; if(!x) return "";
+  const canDel = s.acct && (r.uid===s.acct.id || s.acct.admin);
+  return `<span class="rvd"><video src="${esc(videoUrl(x.path))}" controls playsinline preload="metadata" aria-label="Video from this review, ${(+x.seconds).toFixed(0)} seconds"></video>${canDel ? `<button class="lnk" data-rvd="${x.id}" aria-label="Remove the video">Remove video</button>` : ""}</span><br>`; };
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-rvd]"); if(!b || !sb || !s.acct) return;
+  if(!confirm("Remove this video from the review?")) return;
+  b.disabled = true;
+  const {data, error} = await sb.rpc("remove_review_video", {p_id:b.dataset.rvd});
+  if(error){ toolNote("Not removed", "The video couldn’t be removed. Please try again."); b.disabled = false; return; }
+  if(data) await sb.storage.from("review-video").remove([data]);
+  await loadRevVideos(); render(true);
+});
 // Shrinks a photo in the browser so it uploads quickly (and stays under the 2 MB limit)
 function shrinkPhoto(file){
   return new Promise((ok, bad)=>{
@@ -3401,7 +3454,7 @@ function levelCalc(pts, names, base){
   return {level:L, title:lvName(L, names), from:lvStart(L, base), next:[lvStart(L + 1, base), lvName(L + 1, names)]};
 }
 // How points are earned (the database gives them; see migration 037)
-const PT_USES = [["Change your display name", "5 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A plan theme", "30 points"], ["Pin a review to your trophy page", "50 points"], ["A name colour (Gold, Sunset, Neon or Night glow)", "60 to 150 points"], ["A passport cover", "80 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"]];
+const PT_USES = [["Change your display name", "5 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["A frame around your name (Gold, Sunset or Neon)", "25 points"], ["The Legend frame", "60 points"], ["A second badge slot / a third badge slot", "30 / 50 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "15 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A plan theme", "30 points"], ["Pin a review to your trophy page", "50 points"], ["A name colour (Gold, Sunset, Neon or Night glow)", "60 to 150 points"], ["A passport cover", "80 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds)", "2,500 points"]];
 const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay", "5"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
@@ -3417,6 +3470,7 @@ function ptLabel(h){
   if(/^theme:/.test(h.f || "")) return "Bought a plan theme: " + ((PLAN_THEMES[h.f.slice(6)] || ["theme"])[0]);
   if(/^cover:/.test(h.f || "")) return "Bought a passport cover: " + ((COVERS[h.f.slice(6)] || ["cover"])[0]);
   if(h.f==="pin") return "Bought review pinning";
+  if(/^video/.test(h.f || "")) return "Unlocked review videos";
   if(/^photos:/.test(h.f || "")) return h.f==="photos:4" ? "Unlocked more review photos" : "Unlocked review photos";
   if(/^ban:/.test(h.f || "")) return "Bought a banner: " + ((MEMBER_BANNERS[h.f.slice(4)] || [0, "achievement"])[1]);
   if(h.r==="mission") return /^visit:/.test(h.f) ? "Weekly mission: visit" : "Weekly mission: review";
@@ -3756,6 +3810,7 @@ function shopView(){
   const slots = [["slot:2","Second badge slot",30],["slot:3","Third badge slot",50]].map(([it, name, price])=>`<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎖️</span><span class="shop-tx"><b>${name}</b><span class="ach-m">Show ${it==="slot:2" ? "two" : "three"} badges next to your name</span></span><span class="shop-act">${ownsItem(it) ? `<span class="tag">✓ Yours</span>` : it==="slot:3" && !ownsItem("slot:2") ? `<span class="ach-m">Buy the second slot first</span>` : buyBtn(it, name, price)}</span></li>`).join("");
   const freeze = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">🧊</span><span class="shop-tx"><b>Streak freeze</b><span class="ach-m">Miss a weekend and your streak carries on. Used automatically on Monday morning. You have ${fz} of 2 ready.</span></span><span class="shop-act">${fz >= 2 ? `<span class="tag">2 ready (the most you can hold)</span>` : buyBtn("freeze", "Streak freeze", 15)}</span></li>`;
   const photos = [["photos:1","Review photos",250,"Add a photo to each review you write"],["photos:4","More review photos",1000,"Add up to 4 photos to each review"]].map(([it, name, price, d])=>`<li class="shop-row"><span class="shop-pv" aria-hidden="true">${it==="photos:1" ? "📷" : "🖼️"}</span><span class="shop-tx"><b>${name}</b><span class="ach-m">${d}. Yours for good.</span></span><span class="shop-act">${ownsItem(it) ? `<span class="tag">✓ Unlocked</span>` : it==="photos:4" && !ownsItem("photos:1") ? `<button disabled aria-disabled="true">🔒 ${price} points</button><span class="ach-m">Unlock Review photos first</span>` : buyBtn(it, name, price)}</span></li>`).join("");
+  const video = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎬</span><span class="shop-tx"><b>Review videos</b><span class="ach-m">Add one video, up to 20 seconds, to each review you write. Yours for good.</span></span><span class="shop-act">${ownsItem("video") ? `<span class="tag">✓ Unlocked</span>` : buyBtn("video", "Review videos unlock", 2500)}</span></li>`;
   const un = s.pp.unlocked || {}, wearB = s.pp.banner;
   const banners = Object.entries(MEMBER_BANNERS).map(([k, [icon, name, code, price]])=>{ const it = "ban:" + k, own = ownsItem(it), a = ACH[code];
     return `<li class="shop-row"><span class="shop-pv shop-ban">${memberBanner(k, s.pp.repeats, true)}</span><span class="shop-tx"><b>${name} banner</b><span class="ach-m">Needs the ${a ? a.name : name} achievement${a && !a.hidden ? `: ${a.desc}` : ""}</span></span><span class="shop-act">${own
@@ -3781,7 +3836,7 @@ function shopView(){
     <div class="card"><h3>Passport covers</h3><p class="muted">A design for the top of your Night Out Passport and your trophy page.</p><ul class="shop">${covers}</ul></div>
     <div class="card"><h3>Nights out</h3><h4 class="ach-g">Plan themes</h4><p class="muted">Dress up a night plan. Friends see the theme when they open your invite. 30 points each, yours for good.</p><ul class="shop">${themes}</ul>
       <h4 class="ach-g">Missions and streaks</h4><ul class="shop">${pick}${freeze}</ul></div>
-    <div class="card"><h3>Review photos</h3><p class="muted">A one-time unlock: photos on reviews are for members who’ve played along.</p><ul class="shop">${photos}</ul></div>`;
+    <div class="card"><h3>Review media</h3><p class="muted">One-time unlocks: photos and videos on reviews are for members who’ve played along.</p><ul class="shop">${photos}${video}</ul></div>`;
 }
 const PLAN_THEMES = {beach:["Beach night","🏖️","Sand and sea colours"], xmas:["Christmas","🎄","Red, green and a sprinkle of snow"], birthday:["Birthday","🎂","Balloons and party colours"], neon:["Neon","🪩","Bright club colours"]};
 const COVERS = {aegean:["Aegean",80,"Deep sea blues"], sunset:["Sunset",80,"Orange and pink, like a Paphos sunset"], midnight:["Midnight",80,"Dark sky and stars"], gold:["Gold",80,"Shining gold",10]};
@@ -3824,7 +3879,7 @@ app.addEventListener("click", async e=>{
     const {error} = await sb.rpc("buy_item", {p_item:b.dataset.v});
     if(error){ const k = Object.keys(SHOPERR).find(x=>(error.message || "").includes(x)); toolNote("Not bought", k ? SHOPERR[k] : "That couldn’t be bought. Please try again."); render(true); return; }
     await loadPassport(false); await loadReviewBadges(); if(b.dataset.v==="pin") loadNamedRevs();
-    toolNote("Bought!", b.dataset.v.startsWith("frame:") ? "Your new frame is on. You can change it any time in the points shop." : b.dataset.v.startsWith("ban:") ? "Your banner is up on your trophy page, the leaderboard and your named reviews." : b.dataset.v==="freeze" ? "Your streak freeze is ready. If you miss a weekend, it’s used automatically." : b.dataset.v.startsWith("name:") ? "Your new name colour is on. You can switch it off any time here." : b.dataset.v.startsWith("cover:") ? "Your new cover is on your passport and trophy page." : b.dataset.v.startsWith("theme:") ? "Open any of your plans and choose the theme under “Theme”." : b.dataset.v==="pin" ? "Choose the review to pin just below." : b.dataset.v.startsWith("photos:") ? (b.dataset.v==="photos:4" ? "You can now add up to 4 photos to each review you write." : "You can now add a photo to each review you write.") : "Pick your extra badge under “Badge on your reviews”.");
+    toolNote("Bought!", b.dataset.v.startsWith("frame:") ? "Your new frame is on. You can change it any time in the points shop." : b.dataset.v.startsWith("ban:") ? "Your banner is up on your trophy page, the leaderboard and your named reviews." : b.dataset.v==="freeze" ? "Your streak freeze is ready. If you miss a weekend, it’s used automatically." : b.dataset.v.startsWith("name:") ? "Your new name colour is on. You can switch it off any time here." : b.dataset.v.startsWith("cover:") ? "Your new cover is on your passport and trophy page." : b.dataset.v.startsWith("theme:") ? "Open any of your plans and choose the theme under “Theme”." : b.dataset.v==="pin" ? "Choose the review to pin just below." : b.dataset.v==="video" ? "You can now add a video of up to 20 seconds to each review you write." : b.dataset.v.startsWith("photos:") ? (b.dataset.v==="photos:4" ? "You can now add up to 4 photos to each review you write." : "You can now add a photo to each review you write.") : "Pick your extra badge under “Badge on your reviews”.");
     render(true); return;
   }
   if(b.dataset.shop==="banner"){
