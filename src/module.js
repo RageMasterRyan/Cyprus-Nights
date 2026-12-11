@@ -1897,6 +1897,7 @@ function acctView(){
   ${acctFold("favs", favsCard())}
   ${acctFold("following", followingCard())}
   ${acctFold("push", pushCard())}
+  ${acctFold("fx", fxCard())}
   ${acctFold("links", idsCard())}
   ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Business at the top of the page.</p>` : ""}
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
@@ -2659,10 +2660,10 @@ function adminView(){
       ["safety","Safety" + cnt(a.safety && a.safety.flags.length)], ["sched","Schedule check" + cnt(sc)]]],
     ["People", [["members","Members"], ["beta","Beta invites"], ["owner","Owner codes"], ["message","Send a message"], ["banner","Banner"]]],
     ["Listings", [["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"]]],
-    ["Records", [["activity","Activity log"]]]];
+    ["Records", [["activity","Activity log"], ["errors","App errors" + cnt(a.errs && a.errs.length)]]]];
   const tabs = `<nav class="adm-nav" aria-label="Admin sections">${groups.map(([g, list], gi)=>`<div class="adm-grp"><span class="adm-gh" id="adm-g${gi}">${g}</span><div class="seg seg-wrap" role="group" aria-labelledby="adm-g${gi}">${list.map(([k, l])=>`<button data-adm-tab="${k}" class="${a.sub===k ? "on" : ""}" aria-pressed="${a.sub===k}">${l}</button>`).join("")}</div></div>`).join("")}</nav>`;
   const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}${a.msg.act && acts.some(x=>x.id===a.msg.act) ? `<button data-act="${a.msg.act}">Open ${acts.find(x=>x.id===a.msg.act).name}</button>` : ""}</div>` : "";
-  const ADM_HELP = {owner:"Verify a real owner with a one-time code. Phone the number on the business’s own website or sign, or hand the code over in person, then they type it on their page.", beta:"Invite friends to the closed beta. Each code can be used by as many people as you choose; share it as a link.", overview:"How the app is doing this week, and what’s waiting for you.", pending:"Bars that members suggested. Approve them to put them on the map.",
+  const ADM_HELP = {errors:"Things that broke on people’s phones or browsers in the last 30 days, grouped by message. No personal details are sent. Clear one once it’s fixed.", owner:"Verify a real owner with a one-time code. Phone the number on the business’s own website or sign, or hand the code over in person, then they type it on their page.", beta:"Invite friends to the closed beta. Each code can be used by as many people as you choose; share it as a link.", overview:"How the app is doing this week, and what’s waiting for you.", pending:"Bars that members suggested. Approve them to put them on the map.",
     claims:"People asking to run a bar, act or taxi profile. Check they’re genuine before approving.", acts:"New act profiles made by members, waiting for a look.",
     disputes:"Someone says a profile was claimed by the wrong person.", reports:"Problems people reported with the “Report a problem” link.",
     flags:"Check-ins that looked impossible (too far, too fast). They counted; decide whether they were genuine.", safety:"Accounts the daily check thinks are gaining points too fast, and everyone frozen or banned.",
@@ -2670,7 +2671,7 @@ function adminView(){
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
     health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Fold a duplicate bar or act into the one you keep.",
     feeds:"Add a bar’s calendar so the weekly check picks up its events.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
 s.am = {aud:"member", name:"", body:"", busy:false, err:"", ok:"", confirm:false, log:null};
@@ -2845,6 +2846,23 @@ app.addEventListener("click", async e=>{
     if(error){ const m = (error.message || "").trim(); if(m==="has_owner"){ f.replace = true; f.err = null; } else f.err = OCERR[m] || "That didn’t work. Please try again."; render(true); return; }
     s.adm.of = {q:"", pick:null, note:"", replace:false, made:{code:data, name:ocName(k, id) || id}}; await loadAdmOwner(); return; }
 });
+async function loadAdmErrors(){
+  const {data, error} = await sb.rpc("admin_client_errors");
+  s.adm.errs = error ? null : data; s.adm.errsErr = !!error; if(s.tab==="admin") render(true);
+}
+function adminErrorsHtml(){
+  const a = s.adm;
+  if(a.errsErr) return `<p class="muted">The error list couldn’t be loaded. Please try again.</p>`;
+  if(!a.errs) return `<p class="muted" role="status">Loading…</p>`;
+  if(!a.errs.length) return `<div class="card"><p>🎉 Nothing has broken in the last 30 days.</p></div>`;
+  return `<div class="chips"><button data-errclr="__all">Clear all</button></div>` + a.errs.map(x=>`<div class="card"><h3 style="font-family:monospace;font-size:14px;word-break:break-word">${esc(x.msg)}</h3>
+    <p class="muted">${x.n} time${x.n===1 ? "" : "s"} · ${x.people} signed-in ${x.people===1 ? "person" : "people"} · last ${safeWhen(x.last)}<br>Where: ${(x.places || []).filter(Boolean).map(esc).join(", ") || "unknown"} · On: ${(x.apps || []).filter(Boolean).map(esc).join(", ")}</p>
+    ${x.stack ? `<details><summary>Technical details</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(x.stack)}</pre></details>` : ""}
+    <div class="chips"><button data-errclr="${esc(x.msg)}">Fixed: clear it</button></div></div>`).join("");
+}
+app.addEventListener("click", async e=>{ const b = e.target.closest("[data-errclr]"); if(!b || !isAdm()) return; b.disabled = true;
+  const {error} = await sb.rpc("admin_client_errors_clear", {p_msg:b.dataset.errclr==="__all" ? null : b.dataset.errclr});
+  s.adm.msg = error ? "That didn’t work. Please try again." : "Cleared."; await loadAdmErrors(); });
 function adminMsgHtml(){
   const m = s.am, many = m.aud!=="member";
   const log = m.log === null ? `<p class="muted" role="status">Loading…</p>` : !m.log.length ? `<p class="muted">Nothing sent yet.</p>` :
@@ -3395,7 +3413,7 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{
   const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); return; }
-  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
+  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
   const vt = e.target.closest("[data-adm-vtab]"); if(vt){ s.adm.vsub = vt.dataset.admVtab; s.adm.msg = null; s.adm.confirm = null; render(true); }
 });
 /* ===== Going out: start times, sharing, calendar, going, favourites, Tonight and Get home safe ===== */
@@ -6908,3 +6926,172 @@ function bizAchCard(kind, id){
     <details class="ach-st"><summary>How you earn points</summary><ul style="padding-left:18px;margin:8px 0">${BIZ_WAYS[kind].map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">Each person counts once per night for check-ins and once per show for going.</p></details>
     ${foldBox("bach-all-" + kind, true, `<h3 class="ach-sec">🏆 Achievements <span class="muted ach-cnt">${won} of ${total}</span></h3>`, achSections(BIZ_ACH[kind], x=>bizTile(BIZ_ACH_BY[x[0]], d), c=>!!(d.unlocked || {})[c], "bach-" + kind, {month:"Earned again and again: busy nights and single shows every time they happen, monthly awards every month, Bar of the Year every year. The count shows how often.", life:"Earned once, for your all-time totals."}), "ach-top")}`);
 }
+
+/* ===== Sounds, vibration and confetti =====
+   Little rewards for checking in, verified stays, reviews, achievements and levelling up.
+   Sounds are made on the fly with Web Audio (no sound files). Each person can turn sounds and vibration off on their account page.
+   Confetti is skipped for people who ask their phone for reduced motion; it never blocks taps. */
+const FX = {sound: localStorage.getItem("cn-sound")!=="off", buzz: localStorage.getItem("cn-buzz")!=="off"};
+let FX_AC = null;
+function fxAudio(){
+  if(!FX_AC){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; try{ FX_AC = new C(); }catch(err){ return null; } }
+  if(FX_AC.state==="suspended") FX_AC.resume().catch(()=>{});
+  return FX_AC;
+}
+// Phones only allow sound after a tap, so get the audio ready on the first one
+document.addEventListener("pointerdown", ()=>{ if(FX.sound) fxAudio(); }, {once:true, capture:true});
+function fxTone(f, at, dur, type, vol, f2){
+  const c = fxAudio(); if(!c) return;
+  const t0 = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(f, t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+const fxSparkle = (from, n) => { for(let i = 0; i < n; i++) fxTone(1800 + Math.random() * 1600, from + i * 0.07 + Math.random() * 0.03, 0.12, "sine", 0.05); };
+const FX_SOUND = {
+  checkin: () => { fxTone(659, 0, 0.16, "sine", 0.16); fxTone(988, 0.1, 0.4, "sine", 0.16); },
+  stay: () => { [523, 659, 784, 1047].forEach((f, i)=>fxTone(f, i * 0.09, i===3 ? 0.6 : 0.2, "triangle", 0.16)); fxSparkle(0.4, 4); },
+  review: () => { fxTone(784, 0, 0.14, "triangle", 0.14); fxTone(1175, 0.1, 0.3, "triangle", 0.14); fxTone(1568, 0.24, 0.25, "sine", 0.08); },
+  coin: () => { fxTone(988, 0, 0.07, "square", 0.05); fxTone(1319, 0.07, 0.25, "square", 0.05); },
+  verified: () => FX_SOUND.achievement(),
+  achievement: (big) => {
+    const notes = big ? [392, 523, 659, 784, 1047, 1319] : [523, 659, 784, 1047];
+    notes.forEach((f, i)=>{ const last = i===notes.length-1; fxTone(f, i * 0.11, last ? 0.9 : 0.18, "triangle", 0.17); fxTone(f / 2, i * 0.11, last ? 0.9 : 0.18, "sine", 0.06); });
+    fxSparkle(notes.length * 0.11, big ? 10 : 6);
+  },
+  levelup: () => { fxTone(260, 0, 0.45, "sawtooth", 0.05, 1040); [523, 659, 784, 1047].forEach(f=>fxTone(f, 0.45, 1.1, "triangle", 0.11)); fxSparkle(0.5, 10); }
+};
+const FX_BUZZ = {checkin:[30], stay:[40,60,40], review:[30,40,30], coin:[20], verified:[60,40,60,40,120], achievement:[60,40,60,40,120], levelup:[80,50,80,50,200]};
+function fxBuzz(kind){
+  if(!FX.buzz) return; const pat = FX_BUZZ[kind] || [30];
+  const H = IN_APP && window.Capacitor.Plugins.Haptics;
+  if(H){ let at = 0; pat.forEach((d, i)=>{ if(i % 2===0) setTimeout(()=>{ try{ H.vibrate({duration:d}); }catch(err){} }, at); at += d; }); return; }
+  try{ if(navigator.vibrate) navigator.vibrate(pat); }catch(err){}
+}
+const FX_COLORS = {bronze:["#CD7F32","#E8A86B","#8C5523","#F2A541","#FFF1DE"], silver:["#C0C6D0","#FFFFFF","#8A93A6","#B8D8FF","#E6ECF5"],
+  gold:["#F2A541","#FFD95A","#FFF1B8","#E08A1E","#FFFFFF"], legend:["#B57BFF","#7B3FE4","#FF8AF0","#FFD95A","#6FE3FF"],
+  stay:["#F2A541","#4FD1C5","#FFFFFF","#FF8AF0"], levelup:["#FFD95A","#B57BFF","#F2A541","#FFFFFF","#6FE3FF"]};
+function fxConfetti(theme, icons, count){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = document.createElement("canvas"), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr; cv.setAttribute("aria-hidden", "true");
+  cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";
+  document.body.appendChild(cv); const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const cols = FX_COLORS[theme] || FX_COLORS.gold, P = [];
+  for(let i = 0; i < count; i++){ const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 9, ic = icons && icons.length && Math.random() < 0.12;
+    P.push({x:W/2 + (Math.random() - 0.5) * 40, y:H * 0.38, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 6, r:Math.random() * 6, vr:(Math.random() - 0.5) * 0.3,
+      w:6 + Math.random() * 6, h:4 + Math.random() * 5, c:cols[i % cols.length], round:Math.random() < 0.3, ic:ic ? icons[i % icons.length] : null}); }
+  const t0 = performance.now(), life = 2800;
+  (function step(now){
+    const k = (now - t0) / life; g.clearRect(0, 0, W, H);
+    if(k >= 1){ cv.remove(); return; }
+    g.globalAlpha = k < 0.7 ? 1 : (1 - k) / 0.3;
+    P.forEach(p=>{ p.vy += 0.28; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r);
+      if(p.ic){ g.font = "22px serif"; g.textAlign = "center"; g.fillText(p.ic, 0, 0); }
+      else { g.fillStyle = p.c; if(p.round){ g.beginPath(); g.arc(0, 0, p.w / 2, 0, Math.PI * 2); g.fill(); } else g.fillRect(-p.w/2, -p.h/2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); }
+      g.restore(); });
+    requestAnimationFrame(step);
+  })(t0);
+}
+function fx(kind, opt){
+  opt = opt || {};
+  if(FX.sound && !document.hidden && FX_SOUND[kind]) try{ FX_SOUND[kind](opt.big); }catch(err){}
+  fxBuzz(kind);
+  if(kind==="achievement" || kind==="verified") fxConfetti(opt.theme || "gold", opt.icons, opt.big ? 220 : 140);
+  else if(kind==="levelup") fxConfetti("levelup", ["⭐","🌙"], 240);
+  else if(kind==="stay") fxConfetti("stay", ["🍻"], 90);
+}
+// Watch what the app shows and celebrate the good moments (works whichever button or background check caused them)
+const FX_NOTES = {checkin:"checkin", trackOn:"checkin", visitOk:"stay", reviewed:"review", ownCodeOk:"verified", betaIn:"verified"};
+let fxLastNote = null, fxLastAch = null, fxLevelSeen = null;
+function fxWatch(){
+  if(s.note!==fxLastNote){ fxLastNote = s.note; if(s.note && FX_NOTES[s.note]) fx(FX_NOTES[s.note]); }
+  if(s.achNew && s.achNew!==fxLastAch && s.achNew.length){
+    fxLastAch = s.achNew; const list = s.achNew.map(c=>ACH[c]).filter(Boolean), rank = {bronze:1, silver:2, gold:3, legend:4};
+    const top = list.slice().sort((a, b)=>(rank[b.tier]||0) - (rank[a.tier]||0))[0] || {};
+    setTimeout(()=>fx("achievement", {theme:top.tier, icons:list.map(a=>a.icon), big:top.tier==="legend" || list.length > 2}), 150);
+  }
+  if(s.acct && s.pp){ const lv = achScore().level, key = "cn-lvl-" + s.acct.id, was = +localStorage.getItem(key) || 0;
+    if(lv > was){ localStorage.setItem(key, String(lv)); if(was && fxLevelSeen===s.acct.id){ const l = achScore();
+        NOTES.levelUp = ["Level up! ⭐", `You’re now <b>Level ${l.level}: ${esc(l.title)}</b>. Keep going: ${l.next[0] - l.pts} more points to ${esc(l.next[1])}.`];
+        setTimeout(()=>{ if(!s.note){ s.note = "levelUp"; render(true); } fx("levelup"); }, s.achNew ? 3200 : 300); } }
+    fxLevelSeen = s.acct.id; }
+}
+const fxRender0 = render;
+render = function(keep){ fxRender0(keep); try{ fxWatch(); }catch(err){} };
+function fxCard(){
+  const tg = (k, on, l) => `<button data-fxset="${k}" aria-pressed="${on}" class="${on ? "on" : ""}">${on ? "✓ " : ""}${l}: ${on ? "on" : "off"}</button>`;
+  return `<div class="card"><h3>🔊 Sounds and vibration</h3><p class="muted">Little sounds, a buzz and confetti when you check in, verify a stay, review, unlock an achievement or level up.</p>
+    <div class="chips">${tg("sound", FX.sound, "Sounds")}${tg("buzz", FX.buzz, "Vibration")}<button data-fxset="try">▶ Try it</button></div></div>`;
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-fxset]"); if(!b) return; const k = b.dataset.fxset;
+  if(k==="try"){ fx("achievement", {theme:"gold", icons:["🏆","🍻"]}); return; }
+  FX[k] = !FX[k]; localStorage.setItem(k==="sound" ? "cn-sound" : "cn-buzz", FX[k] ? "on" : "off"); if(k==="sound" && FX.sound) fx("coin"); render(true); });
+
+/* ===== Phone app extras (only inside the Android app) =====
+   Share sheet for links and pictures, saving downloads, camera for pictures, links that open the app, and a dark status bar. */
+if(IN_APP && window.Capacitor.Plugins){
+  const P = window.Capacitor.Plugins;
+  const b64 = blob => new Promise((ok, no)=>{ const r = new FileReader(); r.onload = ()=>ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
+  async function shareBlob(blob, name, title){
+    const fsys = P.Filesystem, sh = P.Share; if(!fsys || !sh) throw new Error("no_share");
+    const safe = (name || "cyprus-nights").replace(/[^\w.\-]+/g, "-");
+    const w = await fsys.writeFile({path:safe, data:await b64(blob), directory:"CACHE"});
+    await sh.share({title:title || "Cyprus Nights", files:[w.uri], dialogTitle:title || "Share"});
+  }
+  // The web share calls already in the app now open the phone's own share sheet
+  if(P.Share){
+    navigator.canShare = () => true;
+    navigator.share = async d => {
+      d = d || {};
+      if(d.files && d.files.length) return shareBlob(d.files[0], d.files[0].name, d.title);
+      return P.Share.share({title:d.title, text:d.text, url:d.url, dialogTitle:"Share"});
+    };
+  }
+  // Downloads (calendar files, pictures, report cards) don't work inside the app, so hand them to the share sheet
+  // ("Save to Files", Drive, WhatsApp, Calendar...). The app download itself opens in the browser.
+  document.addEventListener("click", async e=>{
+    const a = e.target.closest("a[download]"); if(!a) return;
+    e.preventDefault();
+    if(/\.apk(\?|$)/.test(a.getAttribute("href") || "")){ try{ await P.Browser.open({url:new URL(a.getAttribute("href"), location.href).href}); }catch(err){} return; }
+    try{ const blob = await (await fetch(a.href)).blob(); await shareBlob(blob, a.getAttribute("download") || "cyprus-nights", "Save or share"); }
+    catch(err){ if(!/cancel/i.test(String(err && err.message))){ NOTES.saveErr = ["That didn’t work", "We couldn’t save that file just now. Please try again."]; s.note = "saveErr"; render(true); } }
+  }, true);
+  // Picture boxes: offer "Take a photo" as well as "Choose from your photos"
+  if(P.Camera) document.addEventListener("click", async e=>{
+    const inp = e.target.closest('input[type="file"]'); if(!inp || !/^image/.test(inp.accept || "")) return;
+    e.preventDefault();
+    try{
+      const ph = await P.Camera.getPhoto({source:"PROMPT", resultType:"uri", quality:85, correctOrientation:true,
+        promptLabelHeader:"Add a picture", promptLabelPhoto:"Choose from your photos", promptLabelPicture:"Take a photo", promptLabelCancel:"Cancel"});
+      const blob = await (await fetch(ph.webPath)).blob(), file = new File([blob], "photo." + (ph.format || "jpg"), {type:blob.type || "image/jpeg"});
+      const dt = new DataTransfer(); dt.items.add(file); inp.files = dt.files; inp.dispatchEvent(new Event("change", {bubbles:true}));
+    }catch(err){ /* closing the picker isn't an error */ }
+  }, true);
+  // Links to cyprusnights.com (invites, shows, shared plans) open here instead of in the browser
+  if(P.App) P.App.addListener("appUrlOpen", ({url})=>{
+    try{ const u = new URL(url); if(/(^|\.)cyprusnights\.com$/.test(u.hostname) && u.href!==location.href) location.href = u.pathname + u.search + u.hash; }catch(err){}
+  });
+  if(P.StatusBar){ try{ P.StatusBar.setStyle({style:"DARK"}); P.StatusBar.setBackgroundColor({color:"#0B0A10"}); }catch(err){} }
+}
+/* ===== Offline message (website and app) ===== */
+function offlineBar(){
+  let el = document.getElementById("offbar");
+  if(navigator.onLine){ if(el) el.remove(); return; }
+  if(el) return; el = document.createElement("div"); el.id = "offbar"; el.setAttribute("role", "status");
+  el.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;background:#2a1f3d;color:#fff;border:1px solid #F2A541;border-radius:14px;padding:10px 14px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)";
+  el.innerHTML = "📶 <b>You’re offline.</b> No signal here? Things you’ve already opened still show. Check-ins, reviews and points will work again once you’re back online.";
+  document.body.appendChild(el);
+}
+addEventListener("online", offlineBar); addEventListener("offline", offlineBar); offlineBar();
+/* ===== Error reports: when something breaks on someone's phone, admins see it (no personal details are sent) ===== */
+const ERR_SENT = new Set();
+function reportError(msg, stack){
+  msg = String(msg || "").slice(0, 300); if(!sb || !msg || ERR_SENT.size >= 10 || ERR_SENT.has(msg)) return; ERR_SENT.add(msg);
+  if(/ResizeObserver|Script error\.?$|extension:\/\//.test(msg)) return;
+  sb.rpc("log_client_error", {p_msg:msg, p_stack:String(stack || "").slice(0, 1500), p_where:(s.view || s.tab || "") + "", p_app:IN_APP ? "android " + (APP_MINE || "?") : "web",
+    p_ua:navigator.userAgent.slice(0, 200)}).then(()=>{}, ()=>{});
+}
+addEventListener("error", e=>reportError(e.message, e.error && e.error.stack));
+addEventListener("unhandledrejection", e=>{ const r = e.reason || {}; reportError(r.message || String(r), r.stack); });

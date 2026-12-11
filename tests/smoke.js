@@ -26,7 +26,7 @@ const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Ni
 const READ_RPC = ["beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
-const FAKE_RPC = { use_owner_code: "bad_code", admin_owner_code: "OWNER-K7QPMX", admin_owner_code_cancel: null,
+const FAKE_RPC = { log_client_error: null, admin_client_errors: [], admin_client_errors_clear: null, use_owner_code: "bad_code", admin_owner_code: "OWNER-K7QPMX", admin_owner_code_cancel: null,
   admin_owner_codes: [{ code: "OWNER-AB3CDE", kind: "venue", id: "x", name: "Test Pub", note: "Phoned their website number", at: "2026-12-11T18:00:00Z", expires: "2026-12-25T18:00:00Z", used_by: null, used_at: null, cancelled: false, state: "live" },
     { code: "OWNER-ZZ9ZZZ", kind: "act", id: "y", name: "Test Band", note: null, at: "2026-12-01T18:00:00Z", expires: "2026-12-15T18:00:00Z", used_by: "SamTheMan", used_at: "2026-12-02T18:00:00Z", cancelled: false, state: "used" }],
   beta_status: { required: true, ok: true }, redeem_beta_code: "ok", admin_beta_make: "NIGHT-NEW22", admin_beta_set: null, admin_beta_required: null,

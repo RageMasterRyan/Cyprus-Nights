@@ -43,6 +43,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
+          include-hidden-files: true # serves .well-known/assetlinks.json (links open the Android app)
       # GitHub sometimes can't find the uploaded site straight away ("No artifacts named github-pages"),
       # so wait and try again before giving up.
       - id: deployment

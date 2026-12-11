@@ -25,6 +25,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- cyprusnights.com links (invites, shows, shared plans) open in the app -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="cyprusnights.com" />
+                <data android:scheme="https" android:host="www.cyprusnights.com" />
+            </intent-filter>
+
             <!-- Google sign-in comes back to the app through this link -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -52,4 +61,5 @@
     <!-- Location: only asked when someone finds bars near them or checks in -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
 </manifest>
