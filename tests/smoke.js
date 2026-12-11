@@ -306,6 +306,10 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
       const h = shopPickView(), ch = chalToolCard(k), rg = (s.regs[k] = s.regs[k] || {count:0, last_month:0, names:[]}, regDashCard(k)); if(was===undefined) delete s.owner[k]; else s.owner[k] = was;
       return [/My points shop/.test(h) && /Business shop/.test(h) && /data-shop="biz"/.test(h), /<details[^>]*data-fold="dash:chal"/.test(ch), /<details[^>]*data-fold="dash:regs"/.test(rg)]; });
     must(pick[0], "owners aren't offered a choice between their points shop and their business shop");
+    const home = await page.evaluate(()=>{ const was = [s.view, s.tab, s.stack.slice(), s.id]; s.stack = [{tab:"map"}, {tab:"bars", view:"bar"}]; s.view = "shop"; render(true);
+      const btn = document.querySelector("[data-home]"); if(!btn) return "no button"; btn.click(); const ok = !s.view && s.tab==="map" && !s.stack.length && !document.querySelector("[data-home]");
+      s.view = was[0]; s.tab = was[1]; s.stack = was[2]; s.id = was[3]; render(true); return ok; });
+    must(home===true, "the Map button in the header didn't take you straight back to the map (" + home + ")");
     must(pick[1] && pick[2], "the Challenges and Your Regulars boxes on the dashboard can't be folded");
     await page.click('[data-back]'); await page.waitForTimeout(200);
     must(!!(await page.$("[data-ach-badgex]")), "the extra badge choice is missing from the passport");

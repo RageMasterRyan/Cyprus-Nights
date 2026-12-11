@@ -1479,7 +1479,7 @@ const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
 function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
-const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account: ${esc(s.acct.username || s.acct.name)}">${thumbSpan(s.acct.username || s.acct.name,24)}<span class="acct-nm">${nameFr(esc(s.acct.username || s.acct.name.split(" ")[0]), s.pp && s.pp.frame, s.pp && s.pp.style)}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}</div></div>`;
+const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account: ${esc(s.acct.username || s.acct.name)}">${thumbSpan(s.acct.username || s.acct.name,24)}<span class="acct-nm">${nameFr(esc(s.acct.username || s.acct.name.split(" ")[0]), s.pp && s.pp.frame, s.pp && s.pp.style)}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}</div></div>`;
 function loginView(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Google shares your name and email address with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p><button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button><p class="muted">Facebook and X sign-in are coming later.</p>`;
 }
@@ -4586,6 +4586,10 @@ function rpCtxHtml(c){
   const val = v => v==null || v==="" ? "–" : v===true ? "Yes" : v===false ? "No" : Array.isArray(v) ? (v.length ? `<ul style="margin:2px 0 0 18px;padding:0">${v.map(x=>`<li>${esc(String(x))}</li>`).join("")}</ul>` : "None") : typeof v==="object" ? esc(Object.entries(v).filter(([,x])=>x!=null).map(([k,x])=>k + ": " + x).join(", ")) : esc(String(v));
   return `<dl class="rp-ctx">${RP_CTX_LABELS.filter(([k])=>k in c).map(([k,l])=>`<dt>${l}</dt><dd>${val(c[k])}</dd>`).join("")}</dl>`;
 }
+// One tap back to the map from anywhere, however deep (hidden when already there)
+const mapBtn = () => !s.view && s.tab==="map" ? "" : `<button class="hbtn mapbtn" data-home><span aria-hidden="true">🗺️</span> Map</button>`;
+app.addEventListener("click", e=>{ if(!e.target.closest("[data-home]")) return;
+  s.stack = []; s.view = null; s.id = null; s.manage = null; s.pinning = null; s.tab = "map"; render(false); });
 const rpBtn = () => `<button class="hbtn rpbtn" data-rp="site"><span aria-hidden="true">⚑</span> Report a problem</button>`;
 s.rp = null; // {kind, id, name, reason, details, err, busy}
 const reportHtml = (kind, id, name) => `<p class="muted" style="font-size:13px;margin-top:${kind==="show" ? "16px" : "4px"}">Something wrong with this ${RP_WHAT[kind]}? <button class="lnk" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}" style="font-size:13px;min-height:44px">Report a problem</button></p>`;
