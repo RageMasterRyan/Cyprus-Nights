@@ -2338,7 +2338,7 @@ app.addEventListener("click", async e=>{
 // Your donation page. Leave it empty to hide the pint button everywhere.
 const DONATE_URL = "https://buymeacoffee.com/CyprusNights";
 const pintBtn = cls => DONATE_URL ? `<a class="${cls || "pintbtn"}" href="${DONATE_URL}" target="_blank" rel="noopener">🍺 Buy Cyprus Nights a pint</a>` : "";
-const betaBar = () => `<div class="betabar"><span class="beta-tag">Beta</span><span class="beta-tx">Cyprus Nights is new and still being built.</span><button class="lnk" data-rp="site" data-reason="suggestion">Tell us what you think</button></div>`;
+const betaBar = () => `<div class="betabar"><span class="beta-tag">Beta</span><span class="beta-tx">Cyprus Nights is new and still being built.</span><button class="lnk" data-rp="site" data-reason="suggestion">Tell us what you think</button> <a class="lnk" href="testers.html">Tester guide</a></div>`;
 // A one-off "how's it going?" prompt on the 4th day someone opens the app, then at most once a month if they say "later"
 (function(){ try {
   const today = new Date().toISOString().slice(0, 10), days = JSON.parse(localStorage.getItem("cn-fb-days") || "[]");
@@ -2781,7 +2781,7 @@ app.addEventListener("click", async e=>{
     if(error){ s.adm.msg = "That didn’t work. Please try again."; render(true); return; }
     s.adm.bf = {label:"", max:"1"}; s.adm.msg = `New invite code: ${data}. Use 📤 Share invite to send it.`; await loadAdmBeta(); return; }
   const sh = e.target.closest("[data-bshare]");
-  if(sh){ const c = sh.dataset.bshare, text = `You’re invited to try Cyprus Nights, the app for nights out in Cyprus 🌙 Your invite code is ${c}. Open this link and sign in to join:`;
+  if(sh){ const c = sh.dataset.bshare, text = `You’re invited to try Cyprus Nights, the app for nights out in Cyprus 🌙 Your invite code is ${c}. Open this link and sign in to join (and there's a short tester guide at cyprusnights.com/testers.html):`;
     if(navigator.share){ try{ await navigator.share({title:"Cyprus Nights invite", text, url:inviteLink(c)}); }catch(err){} }
     else { try{ await navigator.clipboard.writeText(text + " " + inviteLink(c)); s.adm.msg = "Invite copied. Paste it into a message to your friend."; }catch(err){ s.adm.msg = `Send your friend this link: ${inviteLink(c)}`; } render(true); }
     return; }
