@@ -1155,7 +1155,30 @@ const reviewable = k => s.visits.filter(v=>v.bar===k && v.conf && v.exp > Date.n
 /* ===== Push notifications: the "Confirm you stayed" reminder ===== */
 const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); // running inside the phone app
 const APP_LOGIN = "com.cyprusnights.app://login";
-const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+// In the Android app, notifications come through Firebase (the PushNotifications plugin); on the website, through the browser.
+const NP = IN_APP && window.Capacitor.Plugins ? window.Capacitor.Plugins.PushNotifications : null;
+let NPERM = "default", NTOKEN = null;
+const PUSH_OK = NP ? true : "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const notePerm = () => NP ? NPERM : (typeof Notification!=="undefined" ? Notification.permission : "default");
+const npPerm = r => r && r.receive==="granted" ? "granted" : r && r.receive==="denied" ? "denied" : "default";
+let npWait = null;
+// Ask Firebase for this phone's token (it arrives through the "registration" event)
+function npToken(){
+  return new Promise((res, rej)=>{ npWait = {res, rej}; NP.register().catch(rej); setTimeout(()=>rej(new Error("timeout")), 20000); });
+}
+if(NP){
+  NP.addListener("registration", tk=>{ NTOKEN = tk.value; if(npWait){ npWait.res(tk.value); npWait = null; } });
+  NP.addListener("registrationError", err=>{ console.error("app push registration failed", err); if(npWait){ npWait.rej(new Error("register")); npWait = null; } });
+  // A notification arrived while the app is open: refresh the in-app list so it shows straight away
+  NP.addListener("pushNotificationReceived", ()=>{ if(typeof loadVNotes==="function") loadVNotes().then(()=>render(true)).catch(()=>{}); });
+  // Tapping a notification opens the page it's about
+  NP.addListener("pushNotificationActionPerformed", a=>{
+    const u = a && a.notification && a.notification.data && a.notification.data.url;
+    if(u){ try{ const to = new URL(u, location.origin + "/"); if(to.origin===location.origin) location.href = to.href; }catch(err){} }
+  });
+  NP.createChannel({id:"cn-default", name:"Cyprus Nights", description:"Shows, reminders and updates", importance:4, visibility:1}).catch(()=>{});
+  NP.checkPermissions().then(r=>{ NPERM = npPerm(r); }).catch(()=>{});
+}
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
 let swReg = null;
@@ -1169,6 +1192,13 @@ async function loadReminders(){
 const b64ToU8 = x => { const s2 = (x + "===".slice((x.length+3)%4)).replace(/-/g,"+").replace(/_/g,"/"), raw = atob(s2); return Uint8Array.from(raw, c=>c.charCodeAt(0)); };
 // Ask permission (must run straight from a tap), subscribe this device and save it to the account
 async function enablePush(){
+  if(NP){
+    NPERM = npPerm(await NP.requestPermissions());
+    if(NPERM!=="granted") throw new Error("denied");
+    const tk = await npToken();
+    const {error} = await sb.rpc("save_app_push", {p_token:tk}); if(error) throw error;
+    s.pushOn = true; return;
+  }
   const perm = Notification.permission==="granted" ? "granted" : await Notification.requestPermission();
   if(perm!=="granted") throw new Error("denied");
   const reg = swReg || await navigator.serviceWorker.ready;
@@ -1183,6 +1213,15 @@ async function enablePush(){
 // Is this device getting push notifications for the signed-in account? Re-saving keeps the device linked to whoever is signed in.
 s.pushOn = false;
 async function syncPush(){
+  if(NP){
+    if(!sb || !s.acct){ s.pushOn = false; return; }
+    try{ NPERM = npPerm(await NP.checkPermissions()); }catch(err){}
+    if(NPERM!=="granted"){ s.pushOn = false; return; }
+    s.pushOn = true; // allowed on this phone, so don't ask again
+    try{ const tk = NTOKEN || await npToken(); const {error} = await sb.rpc("save_app_push", {p_token:tk}); if(error) console.error("saving this phone for notifications failed; tried again next time", error); }
+    catch(err){ console.error("app push check failed", err); }
+    return;
+  }
   if(!PUSH_OK || !sb || !s.acct || Notification.permission!=="granted"){ s.pushOn = false; return; }
   try{
     const reg = swReg || await navigator.serviceWorker.ready;
@@ -1199,6 +1238,7 @@ async function syncPush(){
 }
 // Signing out unlinks this phone from the account but leaves notifications allowed, so signing back in turns them straight back on
 async function pushUnlink(){
+  if(NP){ try{ if(NTOKEN && sb && s.acct) await sb.rpc("delete_app_push", {p_token:NTOKEN}); }catch(err){ console.error("push unlink failed", err); } s.pushOn = false; return; }
   try{
     const reg = swReg || await navigator.serviceWorker.ready, sub = reg && await reg.pushManager.getSubscription();
     if(sub && sb && s.acct) await sb.rpc("delete_push_sub", {p_endpoint:sub.endpoint});
@@ -1206,6 +1246,7 @@ async function pushUnlink(){
   s.pushOn = false;
 }
 async function pushOff(){
+  if(NP){ try{ if(NTOKEN && sb && s.acct) await sb.rpc("delete_app_push", {p_token:NTOKEN}); await NP.unregister(); NTOKEN = null; }catch(err){ console.error("push off failed", err); } s.pushOn = false; return; }
   try{
     const reg = swReg || await navigator.serviceWorker.ready, sub = reg && await reg.pushManager.getSubscription();
     if(sub){ if(sb && s.acct) await sb.rpc("delete_push_sub", {p_endpoint:sub.endpoint}); await sub.unsubscribe(); }
@@ -1215,7 +1256,8 @@ async function pushOff(){
 function pushCard(){
   let body;
   if(s.pushOn) body = `<p>🔔 Notifications are on for this device. You’ll get a notification for everything that appears in your Cyprus Nights notifications, such as new shows from bars and acts you follow, and “Confirm you stayed” reminders.</p><button data-push="off">Turn off on this device</button>`;
-  else if(IN_APP) body = `<p class="muted">Notifications in the Cyprus Nights app are coming in a later version of the app. Until then, you can turn them on by opening cyprusnights.com in your phone’s browser.</p>`;
+  else if(NP) body = `<p class="muted">Get a notification on this phone for everything that appears in your Cyprus Nights notifications, such as new shows from bars and acts you follow.</p>${NPERM==="denied" ? `<p class="muted">Your phone is blocking notifications from Cyprus Nights. Turn them on in your phone’s Settings → Apps → Cyprus Nights → Notifications, then come back here.</p>` : ""}<button data-push="on">🔔 Turn on notifications</button>`;
+  else if(IN_APP) body = `<p class="muted">To get notifications in the app, please install the newest version of the Cyprus Nights app.</p>`;
   else if(PUSH_OK && !(IOS && !STANDALONE)) body = `<p class="muted">Get a notification on this device for everything that appears in your Cyprus Nights notifications, such as new shows from bars and acts you follow.</p>${typeof Notification!=="undefined" && Notification.permission==="denied" ? `<p class="muted">Your browser is blocking notifications from this site. Allow them in your browser or phone settings first.</p>` : `<button class="cta" data-push="on">Turn on notifications</button>`}`;
   else if(IOS) body = `<p class="muted">On iPhone and iPad, notifications work once Cyprus Nights is on your Home Screen: tap Share, then “Add to Home Screen”, and open it from there.</p>`;
   else body = `<p class="muted">This browser can’t receive notifications.</p>`;
@@ -2842,8 +2884,9 @@ function pushAskHtml(){
   if(!s.acct || s.pushOn || s.pushAsk!=="show" || s.view==="login") return "";
   try { if(localStorage.getItem(pushAskKey())) return ""; } catch(e){}
   let body, on = "";
-  if(PUSH_OK && !(IOS && !STANDALONE) && Notification.permission!=="denied"){ body = "Get told on this phone when bars and acts you follow add shows, when a show you’re going to changes, and when it’s time to confirm your stay."; on = `<button class="cta" data-push="on">Turn on</button>`; }
-  else if(PUSH_OK && Notification.permission==="denied") body = "Your browser is blocking notifications from Cyprus Nights. To get them, allow notifications for this site in your browser or phone settings, then reload the page.";
+  if(PUSH_OK && !(IOS && !STANDALONE) && notePerm()!=="denied"){ body = "Get told on this phone when bars and acts you follow add shows, when a show you’re going to changes, and when it’s time to confirm your stay."; on = `<button class="cta" data-push="on">Turn on</button>`; }
+  else if(NP && notePerm()==="denied") body = "Your phone is blocking notifications from Cyprus Nights. To get them, go to your phone’s Settings → Apps → Cyprus Nights → Notifications and turn them on.";
+  else if(PUSH_OK && notePerm()==="denied") body = "Your browser is blocking notifications from Cyprus Nights. To get them, allow notifications for this site in your browser or phone settings, then reload the page.";
   else if(IOS && !STANDALONE) body = "On iPhone and iPad, notifications work once Cyprus Nights is on your Home Screen: tap Share, then “Add to Home Screen”, and open it from there.";
   else return "";
   return `<div class="card pushask" role="region" aria-label="Turn on notifications"><p style="margin:0"><b>🔔 Turn on notifications?</b> ${body}</p><div class="chips" style="margin-top:8px">${on}<button data-pask="later">Not now</button><button data-pask="never">Don’t show again</button></div></div>`;
@@ -3252,7 +3295,7 @@ app.addEventListener("click", async e=>{
     s.going.set(id, data && data.remind_at); GOING[id] = (GOING[id] || 0) + 1;
     const r = data && data.remind_at ? new Date(data.remind_at) : null;
     const when = r ? `at ${hm(r)}${isoOf(r)!==nightOf() ? " on " + dayTxt(r) : ""}` : "";
-    const push = !PUSH_OK || (IOS && !STANDALONE) ? "" : Notification.permission==="granted" ? " It will come to this phone too." : ` <button class="lnk" data-going-push>Get it on this phone too</button>`;
+    const push = !PUSH_OK || (IOS && !STANDALONE) ? "" : notePerm()==="granted" ? " It will come to this phone too." : ` <button class="lnk" data-going-push>Get it on this phone too</button>`;
     toolNote("You’re going!", r ? `We’ll remind you ${when}, an hour before it starts${startOf(ev || {}) ? "" : " (the start time isn’t clear, so we’ll remind you at 6pm)"}. If the show is cancelled, we’ll let you know.${push}` : `It starts soon, so there’s no reminder. Have a great night!`);
   } else { s.going.delete(id); GOING[id] = Math.max(0, (GOING[id] || 0) - 1); }
   render(true);
@@ -5167,7 +5210,7 @@ async function rpContext(){
     signed_in:!!s.acct, display_name:s.acct ? (s.acct.username || null) : null, owner_of:s.acct ? myBiz().length : 0, admin:!!(s.acct && s.acct.admin),
     open_check_ins:ov, device:deviceLabel(), browser:navigator.userAgent.slice(0,250), pixel_ratio:devicePixelRatio, language:navigator.language, time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone,
     local_time:new Date().toString().slice(0,33), online:navigator.onLine, connection:c.effectiveType || null, installed:!!(matchMedia("(display-mode: standalone)").matches || navigator.standalone),
-    location_permission:await rpPerm("geolocation"), notifications:typeof Notification!=="undefined" ? Notification.permission : "not supported", push_on:!!s.pushOn,
+    location_permission:await rpPerm("geolocation"), notifications:NP ? "app: " + NPERM : typeof Notification!=="undefined" ? Notification.permission : "not supported", push_on:!!s.pushOn,
     offline_helper:!!(navigator.serviceWorker && navigator.serviceWorker.controller), loaded:{bars:Object.keys(bars).length, events:events.length, acts:acts.length, taxis:Object.keys(taxis).length},
     recent_screens:RP_LOG.trail.slice(), recent_errors:RP_LOG.errs.slice()};
 }

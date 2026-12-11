@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "241409556845",
+    "project_id": "cyprus-nights-512d0",
+    "storage_bucket": "cyprus-nights-512d0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:241409556845:android:f509615e6a09d6c9c61a64",
+        "android_client_info": {
+          "package_name": "com.cyprusnights.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCI1Prh8fbF3wRCU8_1GESel4N9zKVSanY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
