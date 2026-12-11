@@ -1562,6 +1562,7 @@ function showView(key){
 function showSource(e, b){
   const s0 = e.src || "", site = /^https?:\/\//.test(b.site || "") ? ` (<a href="${esc(b.site)}" target="_blank" rel="noopener">${esc(b.site.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>)` : "";
   const from = s0==="venue website" ? `${b.name}’s own website${site}`
+    : s0==="facebook page" ? `${b.name}’s Facebook page`
     : s0==="owner" || s0==="bar_confirmed" ? `${b.name}, posted in the app by the bar`
     : s0==="act" || s0==="act_confirmed" ? `the act, posted in the app${s0==="act_confirmed" ? " and confirmed by the bar" : ""}`
     : s0==="admin" ? "the Cyprus Nights team"
@@ -1963,7 +1964,7 @@ if(IN_APP && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
     if(!res || res.error){ s.note = "signinErr"; render(true); return; }
     const ptok = q.get("provider_token") || (res.data && res.data.session && res.data.session.provider_token);
     afterSignIn(); render(false);
-    if(ptok) fbVerifyFinish(ptok);
+    if(ptok) fbTokenBack(ptok);
   });
 }
 function afterSignIn(){
@@ -1978,7 +1979,7 @@ function afterSignIn(){
 }
 if(sb) sb.auth.onAuthStateChange((ev, session) => {
   const u = session ? session.user : null;
-  if(session && session.provider_token && sessionStorage.getItem("cn-fbverify")){ const tok = session.provider_token; setTimeout(()=>fbVerifyFinish(tok), 300); }
+  if(session && session.provider_token && (sessionStorage.getItem("cn-fbverify") || sessionStorage.getItem("cn-fbimport"))){ const tok = session.provider_token; setTimeout(()=>fbTokenBack(tok), 300); }
   if((s.acct ? s.acct.id : null) === (u ? u.id : null)) return;
   setTimeout(() => { // run outside the auth callback, as the Supabase docs advise
     setAcct(acctFrom(u));
@@ -2035,6 +2036,8 @@ function redrawRF(){
   const nc = document.getElementById("rfc"); if(nc) nc.scrollTop = top;
 }
 app.addEventListener("click", e=>{
+  const fi = e.target.closest("[data-fbi]");
+  if(fi){ fbImportAct(fi.dataset.fbi, fi.dataset.id); return; }
   const fv = e.target.closest("[data-fbv]");
   if(fv){ fbVerifyStart(fv.dataset.fbv, fv.dataset.id); return; }
   const ib = e.target.closest("[data-ids]");
@@ -5316,6 +5319,7 @@ app.addEventListener("click", async e=>{
 });
 /* ===== Safety: daily check for points gained too fast, freeze / unfreeze / ban (migration 069) ===== */
 async function loadSched(){
+  sb.rpc("admin_fb_posts").then(fp=>{ s.adm.fbp = fp && !fp.error ? fp.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); });
   sb.rpc("admin_cancel_checks").then(cc=>{ s.adm.cchk = cc && !cc.error ? cc.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); }); // separate, so the rest never waits for it
   const {data, error} = await sb.rpc("admin_schedule_review");
   s.adm.sched = error ? null : data; s.adm.schedErr = !!error; if(s.tab==="admin") render(true);
@@ -5352,7 +5356,14 @@ function adminSchedHtml(){
       <p class="muted">Our website check added this show${x.url ? ` from <a href="${esc(x.url)}" target="_blank" rel="noopener">this page</a>` : ""}. Was it a real show? Until you decide, the cancellation counts as normal.</p>
       <div class="chips"><button class="cta" data-cchk="real" data-ev="${x.id}">Real show, real cancellation</button><button data-cchk="err" data-ev="${x.id}">Our mistake: never a real show</button></div></div>`).join("")
     : `<p class="muted">No cancelled website-check shows to look at.</p>`;
-  return intro + last + `<h3>Cancelled shows to check</h3><p class="muted">If our check added a show that was never real, mark it as our mistake and the cancellation won’t count towards anyone’s schedule reliability.</p>` + cchk + `<h3 style="margin-top:16px">Performer names to confirm</h3>` + actCards + `<h3 style="margin-top:16px">Gone from a website</h3>` + gone + `<h3 style="margin-top:16px">Added in the last two weeks</h3>` + added;
+  const fbp = a.fbp || [];
+  const fbHtml = `<h3>Facebook posts that may be shows</h3><p class="muted">From bars that import their Facebook page. Facebook Events are added automatically; ordinary posts that mention live music, a DJ, a quiz, a time and so on wait here. Add the show yourself from the bar’s page if it’s real, then mark it.</p>`
+    + (fbp.length ? fbp.map(x=>`<div class="card"><p><b>${esc(x.name)}</b> <span class="muted">· posted ${x.at ? new Date(x.at).toLocaleString("en-GB",{weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : ""}</span></p>
+      <p style="white-space:pre-wrap">${esc((x.message || "").slice(0, 600))}${(x.message || "").length > 600 ? "…" : ""}</p>
+      <div class="chips">${x.url ? `<a class="callbtn" href="${esc(x.url)}" target="_blank" rel="noopener">Open the post</a>` : ""}<button data-bar="${esc(x.venue)}">Open the bar</button>
+      <button data-fbp="added" data-v="${esc(x.id)}">✓ I’ve added it</button><button data-fbp="dismissed" data-v="${esc(x.id)}">Not a show</button></div></div>`).join("")
+      : `<p class="muted">Nothing waiting.</p>`);
+  return intro + last + fbHtml + `<h3>Cancelled shows to check</h3><p class="muted">If our check added a show that was never real, mark it as our mistake and the cancellation won’t count towards anyone’s schedule reliability.</p>` + cchk + `<h3 style="margin-top:16px">Performer names to confirm</h3>` + actCards + `<h3 style="margin-top:16px">Gone from a website</h3>` + gone + `<h3 style="margin-top:16px">Added in the last two weeks</h3>` + added;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-schedrun]"); if(!b || !isAdm()) return;
@@ -5384,6 +5395,9 @@ app.addEventListener("click", async e=>{
   loadSched();
 });
 app.addEventListener("click", async e=>{
+  const fb = e.target.closest("[data-fbp]");
+  if(fb && s.acct){ fb.disabled = true; const {error} = await sb.rpc("admin_fb_post_decide", {p_id:fb.dataset.v, p_status:fb.dataset.fbp});
+    if(!error) s.adm.fbp = (s.adm.fbp || []).filter(x=>x.id!==fb.dataset.v); else { s.note = "linkErr"; } render(true); return; }
   const b = e.target.closest("[data-cchk]"); if(!b || !s.acct) return; b.disabled = true;
   const real = b.dataset.cchk==="real", {error} = await sb.rpc("admin_cancel_decide", {p_event:b.dataset.ev, p_real:real});
   if(error) toolNote("That didn’t work", toolErr(error)); else { toolNote(real ? "Counted" : "Marked as our mistake", real ? "It stays as a normal cancellation." : "This cancellation no longer counts towards anyone’s schedule reliability."); s.rel = {}; }
@@ -5758,7 +5772,7 @@ function dashView(kind, id){
   const tools = kind==="venue" ? ownerCard(id) : kind==="act" ? actOwnerCard(id) : taxiOwnerCard(id);
   return `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
     <div class="chips" style="margin:8px 0 4px"><button class="cta" data-biz="stats">📊 Stats</button><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
-    ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) + thanksCard(id) : ""}${kind==="taxi" || kind==="venue" ? closuresCard(kind, id) : ""}${tools}`;
+    ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) + thanksCard(id) : ""}${kind==="venue" ? fbImportCard(id) : ""}${kind==="taxi" || kind==="venue" ? closuresCard(kind, id) : ""}${tools}`;
 }
 const shopBtn = () => `<button class="hbtn shopbtn" data-shop="open"><span aria-hidden="true">🛍</span> Points shop</button>`;
 const lbBtn = () => `<button class="hbtn lbbtn" data-lb="open"><span aria-hidden="true">🏅</span> Leaderboards</button>`;
@@ -6310,6 +6324,91 @@ app.addEventListener("click", async e=>{
     toolNote("Closure added", (f.mode==="day" ? "You’ll show as closed on " + fmtLong(f.from) : "You’ll show as closed from " + fmtLong(f.from) + " until " + fmtLong(f.back)) + ".");
   }
 });
+/* ===== Import my Facebook events (bars) ===== */
+s.fbi = {}; s.fbiAsk = null;
+var FBI_CALL = body => sb.functions.invoke("fb-import", {body});
+async function loadFbImport(k){
+  const {data, error} = await sb.rpc("fb_import_status", {p_venue:k});
+  s.fbi[k] = error ? {err:true} : (data || {connected:false}); render(true);
+}
+function fbImportCard(k){
+  if(!fbPageOf("venue", k)) return "";
+  const x = s.fbi[k];
+  if(x===undefined){ if(sb){ s.fbi[k] = null; loadFbImport(k); } return ""; }
+  if(x===null) return "";
+  const page = fbPageOf("venue", k), pageTxt = esc(page.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""));
+  let body;
+  if(x.err) body = `<p class="muted">We couldn’t load this just now.</p>`;
+  else if(!x.connected) body = `<p>Let Cyprus Nights read your official Facebook page (<a href="${esc(page)}" target="_blank" rel="noopener">${pageTxt}</a>) every Monday:</p>
+    <ul><li><b>Facebook Events</b> you create are added here as shows automatically, marked “from the bar’s Facebook page”.</li>
+    <li><b>Posts that look like a show</b> (“Live tonight…”) are checked by our team before they’re added.</li></ul>
+    <p class="muted">You sign in with Facebook and allow Cyprus Nights to see your Pages and read their posts and events. We keep only a key for this one page, locked away on our server, use it only to read, never post, and you can stop at any time.</p>
+    ${PROVIDERS.facebook ? `<button class="cta" data-fbi="connect" data-id="${esc(k)}"${s.fbBusy==="imp:"+k ? " disabled" : ""}>${s.fbBusy==="imp:"+k ? "Opening Facebook…" : "📘 Import my Facebook events"}</button>` : `<p class="muted">Facebook sign-in isn’t switched on yet, so this can’t be set up today.</p>`}`;
+  else {
+    const last = x.last_run_at ? new Date(x.last_run_at).toLocaleString("en-GB", {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : null;
+    body = `<p>✅ Reading <b>${esc(x.page_name || "your page")}</b> every Monday. ${nTxt(+x.total || 0, "show has", "shows have")} come from it so far.</p>
+      <p class="muted">${last ? `Last checked ${last}${x.last_error ? "" : `: ${nTxt(+x.last_new || 0, "new event", "new events")} added${x.last_posts ? `, ${nTxt(+x.last_posts, "post", "posts")} sent to our team to check` : ""}.`}` : "Not checked yet."}</p>
+      ${x.last_error ? `<p class="un-bad" role="alert">The last check didn’t work: Facebook said “${esc(x.last_error)}”. If you changed your Facebook password or removed Cyprus Nights from Facebook, connect it again.</p>` : ""}
+      <div class="chips"><button data-fbi="run" data-id="${esc(k)}">🔄 Check now</button>
+      ${x.last_error ? `<button data-fbi="connect" data-id="${esc(k)}">Connect again</button>` : ""}
+      ${s.fbiAsk===k ? `<button class="cta" data-fbi="off" data-id="${esc(k)}">Yes, stop importing</button><button data-fbi="keep" data-id="${esc(k)}">Keep it</button>` : `<button data-fbi="ask" data-id="${esc(k)}">Stop importing</button>`}</div>
+      <p class="muted">Stopping deletes our key for your page straight away. Shows already added stay; you can cancel them as normal.</p>`;
+  }
+  return foldCard("dash:fbi:" + k, "📘 Facebook events", !x.connected || !!x.last_error, body);
+}
+async function fbImportStart(k){
+  if(!s.acct){ goLogin(); return; }
+  s.fbBusy = "imp:" + k; render(true);
+  if(s.ids===null || s.ids===undefined) await loadIdentities();
+  const linked = Array.isArray(s.ids) && s.ids.some(x=>x.provider==="facebook");
+  try{ sessionStorage.setItem("cn-fbimport", JSON.stringify({venue:k})); sessionStorage.setItem("cn-return", JSON.stringify({tab:s.tab, view:s.view, id:s.id})); if(!linked) sessionStorage.setItem("cn-linking", "facebook"); }catch(err){}
+  const options = {scopes:"pages_show_list,pages_read_engagement", ...(IN_APP ? {redirectTo:APP_LOGIN, skipBrowserRedirect:true} : {redirectTo: location.origin + location.pathname})};
+  const {data, error} = linked ? await sb.auth.signInWithOAuth({provider:"facebook", options}) : await sb.auth.linkIdentity({provider:"facebook", options});
+  if(error || !data || !data.url){
+    s.fbBusy = null; try{ sessionStorage.removeItem("cn-fbimport"); sessionStorage.removeItem("cn-linking"); }catch(err){}
+    s.note = error && /manual linking/i.test(error.message) ? "linkOff" : "fbvErr"; render(true); return;
+  }
+  if(IN_APP){ try{ await window.Capacitor.Plugins.Browser.open({url:data.url}); }catch(err){ s.note = "fbvErr"; } s.fbBusy = null; render(true); }
+  else location.assign(data.url);
+}
+async function fbImportFinish(token){
+  let p = null; try{ p = JSON.parse(sessionStorage.getItem("cn-fbimport") || "null"); sessionStorage.removeItem("cn-fbimport"); }catch(err){}
+  if(!p || !token) return;
+  NOTES.fbiRes = ["Connecting your Facebook page…", "This takes a few seconds."]; s.note = "fbiRes"; render(true);
+  const {data, error} = await FBI_CALL({action:"connect", venue:p.venue, token});
+  if(error || !data){ NOTES.fbiRes = ["That didn’t work", "We couldn’t connect your Facebook page just now. Please try again."]; s.note = "fbiRes"; render(true); return; }
+  if(data.ok){
+    NOTES.fbiRes = ["Your Facebook page is connected 🎉", `We’ll read ${esc(data.page || "your page")} every Monday.${data.error ? "" : ` First check: ${nTxt(+data.added || 0, "new event", "new events")} added${data.posts ? `, and ${nTxt(+data.posts, "post", "posts")} sent to our team to check` : ""}.`}`];
+    s.note = "fbiRes"; delete s.fbi[p.venue]; await reloadEvents(); render(true); return;
+  }
+  const msg = data.error==="not_set_up" ? "This needs one more setup step on our side (the Facebook app keys). Please try again later."
+    : data.error==="no_match" ? `None of the Facebook Pages you manage${(data.pages || []).length ? ` (${data.pages.map(esc).join(", ")})` : ""} is the page we have for this bar. If our link is wrong, use “Report a problem” on the bar’s page.`
+    : (FBV_MSG[data.error] || "Something went wrong. Please try again.");
+  NOTES.fbiRes = ["Not connected", msg]; s.note = "fbiRes"; render(true);
+}
+// Back from Facebook with its key: hand it to whichever step asked for it
+function fbTokenBack(token){
+  if(!token) return;
+  if(sessionStorage.getItem("cn-fbimport")) fbImportFinish(token);
+  else if(sessionStorage.getItem("cn-fbverify")) fbVerifyFinish(token);
+}
+async function fbImportAct(a, k){
+  if(a==="connect") return fbImportStart(k);
+  if(a==="ask" || a==="keep"){ s.fbiAsk = a==="ask" ? k : null; render(true); return; }
+  if(a==="off"){
+    s.fbiAsk = null; const {error} = await sb.rpc("fb_import_off", {p_venue:k});
+    NOTES.fbiRes = error ? ["That didn’t work", "Please try again."] : ["Stopped", "We’ve stopped reading your Facebook page and deleted our key for it."];
+    s.note = "fbiRes"; delete s.fbi[k]; render(true); return;
+  }
+  if(a==="run"){
+    const {error} = await sb.rpc("fb_import_run", {p_venue:k});
+    NOTES.fbiRes = !error ? ["Checking now", "We’re reading your Facebook page. New events appear in a minute or two."]
+      : /too_soon/.test(error.message) ? ["Just checked", "Your page was checked in the last few minutes. Please wait a moment before checking again."]
+      : ["That didn’t work", "Please try again."];
+    s.note = "fbiRes"; render(true);
+    if(!error) setTimeout(()=>{ delete s.fbi[k]; reloadEvents().then(()=>render(true)); }, 45000);
+  }
+}
 function thanksCard(k){
   const x = s.thanks[k];
   if(!x){ if(sb && !s.thanksLoading[k]){ s.thanksLoading[k] = true; sb.rpc("thanks_info", {p_venue:k}).then(({data})=>{ s.thanks[k] = data || {regulars:0}; s.thanksLoading[k] = false; render(true); }); } return ""; }
