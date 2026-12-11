@@ -23,10 +23,10 @@ function serve(){
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
 const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01"; // a night in the current month, so Bar of the Month voting stays open in the test
-const READ_RPC = ["current_announcement", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
+const READ_RPC = ["current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
-const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "Ryan", action: "admin_merge", label: "ZZ Drop merged into ZZ Keep", args: {} }, { id: 4, at: "2026-12-10T18:30:00Z", who: "Ryan", action: "edit_bar", label: "The Meeting Bar", args: { changed: ["hours"] } }],
+const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "Ryan", action: "admin_merge", label: "ZZ Drop merged into ZZ Keep", args: {} }, { id: 4, at: "2026-12-10T18:30:00Z", who: "Ryan", action: "edit_bar", label: "The Meeting Bar", args: { changed: ["hours"] } }],
   admin_member_search: [{ id: "m1", name: "NightOwl", level: 3, joined: "2026-12-01T10:00:00Z", held: null }, { id: "m2", name: "NightOwl2", level: 1, joined: "2026-12-02T10:00:00Z", held: "frozen" }],
   admin_member: { id: "m1", name: "NightOwl", joined: "2026-12-01T10:00:00Z", earned: 120, balance: 95, level: 3, on_board: true, hold: null, paused: false,
     history: [{ a: 7, r: "adjust", f: "admin:abc:Missed check-in", t: "2026-12-09T10:00:00Z" }], visits: [{ venue: "meeting", name: "The Meeting Bar", at: "2026-12-09T20:00:00Z", ok: true }], reviews: [], owns: [{ kind: "venue", id: "meeting", name: "The Meeting Bar" }] },
@@ -292,11 +292,17 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
       const now = new Date().toISOString();
       s.pp = {unlocked:{first_round:now, triple:now}, progress:{}, stamps:[{v:bk, n:new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01", h:21}], points:80, earned:120, history:[{a:-25, r:"spend", f:"frame:gold:1765400000", t:now}, {a:-3, r:"spend", f:"vote:"+bk+":1765400001", t:now}],
         streak:0, badge:"triple", badges:["first_round"], frame:"gold", owned:["frame:gold","slot:2"], freezes:1, votes_left:2, votes_by:{[bars[bk].dist]:1}, my_votes:{[bk]:1}};
-      s.fold["acct:shop"] = true; s.view = "acct"; render(false);
+      s.view = "acct"; render(false);
     }, bk);
+    must(!/Buy for 25 points/.test(await text()) && !!(await page.$('[data-shop="open"].cta')), "the passport should link to the points shop instead of containing it");
+    must(!!(await page.$('.hdr .shopbtn')), "signed-in members should have a Points shop button in the header");
+    await page.click('[data-shop="open"].cta'); await page.waitForTimeout(300);
     const t = await text();
-    must(/Points shop/.test(t) && /Wearing/.test(t) && /Sunset frame/.test(t) && /Buy for 25 points/.test(t), "the points shop didn't show frames");
-    must(/Third badge slot/.test(t) && /You have 1 of 2 ready/.test(t) && !!(await page.$("[data-ach-badgex]")), "badge slots, extra badge choice or streak freezes are missing");
+    must(/Points shop/.test(t) && /Wearing/.test(t) && /Sunset frame/.test(t) && /Buy for 25 points/.test(t), "the points shop page didn't show frames");
+    must(/Third badge slot/.test(t) && /You have 1 of 2 ready/.test(t), "badge slots or streak freezes are missing from the shop");
+    must(/Gold name/.test(t) && /Night glow/.test(t) && /Beach night theme/.test(t) && /Pin a review/.test(t) && /Midnight cover/.test(t) && /Reach Level 10 first/.test(t) && /Choose your mission/.test(t), "name colours, plan themes, pinning, covers (gold locked below Level 10) or mission choice are missing: " + t.slice(0, 300));
+    await page.click('[data-back]'); await page.waitForTimeout(200);
+    must(!!(await page.$("[data-ach-badgex]")), "the extra badge choice is missing from the passport");
     const html = await page.content(); must(/Bought the Gold frame/.test(html) && /Bar of the Month vote/.test(html), "points history doesn't explain what points were spent on");
     must(await page.evaluate(()=>!!document.querySelector(".fr.fr-gold")), "the frame isn't shown around your name");
     const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", extra:["first_round"], frame:"neon", earned:80, reps:{triple:[40, "2026-12-05"], first_round:[120, "2026-12-05"]}}; const h = reviewHtml({...r, user:"Sam"}), a = reviewHtml({...r, user:"Anonymous visitor"}); delete REV_BADGE[r.id]; return /fr-neon/.test(h) && /First Round/.test(h) && /Triple Threat ×40/.test(h) && /×120/.test(h) && !/fr-neon/.test(a) ? "ok" : "bad"; });
@@ -423,6 +429,12 @@ const FAKE_RPC = { admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "R
     await page.evaluate(()=>{ s.bizp["act:test-act"].d = Object.assign(s.bizp["act:test-act"].d, {can_buy:true, balance:320, owned:["slot:2"], unlocked:{a_show10:new Date().toISOString()}, featured:["a_show10"], banner:null}); });
     const shop = await page.evaluate(()=>bizShopCard("act", "test-act"));
     must(/Business shop/.test(shop) && /320 points to spend/.test(shop) && /Third featured award/.test(shop) && /Buy for 150 points/.test(shop) && /Unlock Headliner first/.test(shop) && /Featured award 2/.test(shop), "the business shop didn't show slots, banners and featured choices");
+    const vshop = await page.evaluate(()=>{ s.bizp["venue:meeting"] = {d:{points:200, level:3, can_buy:true, balance:900, owned:["dslot:6","dslot:7"], unlocked:{}}, at:Date.now()}; return bizShopCard("venue", "meeting"); });
+    must(/up to <b>7 deals<\/b>/.test(vshop) && /Deal slot 8/.test(vshop) && /Buy for 200 points/.test(vshop) && /The one after costs 250 points/.test(vshop) && /Highlight a show/.test(vshop), "deal slots (rising price) or highlight info are missing from the bar's business shop");
+    const thx = await page.evaluate(()=>{ s.manage = "bar:meeting"; s.thanks.meeting = {regulars:4, slots:7}; s.fold["dash:thanks:meeting"] = true; const h = thanksCard("meeting"); s.thanks.meeting = {regulars:4, next:new Date(Date.now()+3*864e5).toISOString()}; const h2 = thanksCard("meeting"); s.manage = null; return h + "||" + h2; });
+    must(/Thank your Regulars/.test(thx) && /4 Regulars/.test(thx) && /Cost: <b>40 points/.test(thx) && /You can do it again on/.test(thx), "the thank-your-Regulars tool is wrong: " + thx.slice(0, 200));
+    const hl = await page.evaluate(()=>{ const e = events.find(x=>x.date>=TODAY); if(!e) return "none"; const a = hlRow(e); HL.add(e.id); const c = tonightCard(e); HL.delete(e.id); return /Highlight it \(100 points\)/.test(a) && /evhl/.test(c) && /✨ Highlighted/.test(c) ? "ok" : "bad"; });
+    must(hl==="ok" || hl==="none", "highlighting a show didn't show the button, or the outline and label in the Events list");
     const s_ = await page.evaluate(()=>{ s.bflair["venue:meeting"] = {p:200, f:["v_busy10"], b:"flames", r:{v_busy10:[365, addDays(TODAY, -1)]}}; return bizListFlair("venue", "meeting"); });
     const actBan = await page.evaluate(()=>bizBanner("rammed", {a_busy50:[50, addDays(TODAY, -1)]}, false, "act"));
     must(/Rammed/.test(actBan) && /Hit 50 times · last time yesterday/.test(actBan), "an act's Rammed banner doesn't show how often it was hit");
