@@ -24,7 +24,7 @@ const DISTRICTS: [RegExp, string][] = [
 const DAILY_LIMIT = 20;
 const norm = (s: string) => s.toLowerCase().replace(/^the\s+/, "").replace(/[^\p{L}\p{N}]+/gu, "");
 
-const UA = { "User-Agent": "CyprusNights/1.0 (+https://ragemasterryan.github.io/Cyprus-Nights/)" };
+const UA = { "User-Agent": "CyprusNights/1.0 (+https://cyprusnights.com/)" };
 const PIN_KINDS = new Set(["bar", "pub", "nightclub", "restaurant", "cafe", "other"]);
 const districtOf = (a: any) => {
   const t = [a.state_district, a.county, a.state, a.city, a.town, a.municipality].filter(Boolean).join(" ");
