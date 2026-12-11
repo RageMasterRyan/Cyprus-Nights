@@ -1771,7 +1771,7 @@ const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
 function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.beta = null; s.bc = null; s.ids = null; s.idsAsk = null; s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
-const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}</div></div>`;
+const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}${appBtn()}</div></div>`;
 function loginView(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Whichever you choose shares your name (and email address, if it has one) with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p>
   <button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button>
@@ -2353,7 +2353,7 @@ function render(keep){
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -5437,6 +5437,41 @@ function rpCtxHtml(c){
 }
 // One tap back to the map from anywhere, however deep (hidden when already there)
 const mapBtn = () => !s.view && s.tab==="map" ? "" : `<button class="hbtn mapbtn" data-home><span aria-hidden="true">🗺️</span> Map</button>`;
+/* ===== Get the app (beta): download page, and "update ready" inside the app ===== */
+// public/app/latest.json says which app version is newest; the app compares it with its own version number.
+// Every version is signed with the same permanent key, so new versions install over the old one.
+const APP_DL = "/app/cyprus-nights.apk";
+let APP_LATEST = null, APP_MINE = null;
+async function checkAppVersion(){
+  try{ const r = await fetch("/app/latest.json?t=" + Date.now(), {cache:"no-store"}); if(r.ok) APP_LATEST = await r.json(); }catch(err){}
+  if(IN_APP){ try{ const A = window.Capacitor.Plugins.App; if(A && A.getInfo){ const i = await A.getInfo(); APP_MINE = parseInt(i.build, 10) || 1; } }catch(err){} }
+  render(true);
+}
+const appUpdate = () => IN_APP && APP_LATEST && APP_MINE && APP_MINE < APP_LATEST.versionCode;
+const appBtn = () => !s.acct ? "" : IN_APP ? (appUpdate() ? `<button class="hbtn appbtn" data-getapp><span aria-hidden="true">📲</span> Update the app</button>` : "")
+  : `<button class="hbtn appbtn" data-getapp><span aria-hidden="true">📲</span> Get the app</button>`;
+function getAppView(){
+  const L = APP_LATEST, ver = L ? L.versionName : "beta", size = L && L.size ? `, ${L.size}` : "";
+  const dl = `<a class="cta" href="${APP_DL}" download="cyprus-nights.apk" style="display:inline-block;text-decoration:none;margin-top:8px">⬇️ Download for Android (version ${esc(ver)}${esc(size)})</a>`;
+  const steps = `<ol style="padding-left:20px;margin:8px 0">
+      <li>Tap <b>Download</b>. If your browser warns that the file might be harmful, tap <b>Download anyway</b>.</li>
+      <li>Open the file from the download notification, or from your <b>Files</b> app → <b>Downloads</b>.</li>
+      <li>Android may say it can’t install apps from this source. Tap <b>Settings</b>, switch on <b>Allow from this source</b>, go back and tap <b>Install</b>.</li>
+      <li>If <b>Google Play Protect</b> says it doesn’t recognise the app, tap <b>More details</b> → <b>Install anyway</b>. It says this about every app that isn’t from the Play Store yet.</li>
+      <li>Open <b>Cyprus Nights</b> and sign in.</li></ol>`;
+  if(IN_APP) return head() + `<h2>📲 ${appUpdate() ? "A new version of the app is ready" : "You have the latest app"}</h2>
+    <div class="card">${appUpdate() ? `<p>Version ${esc(ver)} is ready. It installs over the one you have, and you stay signed in.</p>${dl}${steps}` : `<p>You’re using the newest test version. We’ll show <b>📲 Update the app</b> at the top when there’s a new one.</p>`}</div>`;
+  return head() + `<h2>📲 Get the Cyprus Nights app</h2>
+    <div class="card"><h3>The app is in testing</h3>
+      <p>Cyprus Nights will be on <b>Google Play</b> and the <b>App Store</b> once they’ve checked and approved it. Until then, Android phones can install the test app straight from us.</p></div>
+    <div class="card"><h3>Android phones</h3>${dl}${steps}
+      <p class="muted"><b>Had an earlier test app?</b> Uninstall it first, just this once. From this version on, updates install over the top and you stay signed in; the app shows <b>📲 Update the app</b> when a new one is ready.</p></div>
+    <div class="card"><h3>iPhone</h3><p>There’s no iPhone app yet. Use cyprusnights.com in Safari: tap the <b>Share</b> button, then <b>Add to Home Screen</b>, and it opens like an app. Notifications work from there too.</p></div>
+    <div class="card"><h3>Rather not install anything?</h3><p>You can test almost everything right here on the website: the map, events, check-ins, reviews, points, missions and notifications. The app adds two things: it can confirm your stay automatically while your phone is locked, and its notifications are more reliable.</p></div>`;
+}
+app.addEventListener("click", e=>{ if(!e.target.closest("[data-getapp]")) return;
+  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "getapp"; render(false); scrollTo(0, 0); if(!APP_LATEST) checkAppVersion(); });
+setTimeout(checkAppVersion, 3000);
 app.addEventListener("click", e=>{ if(!e.target.closest("[data-home]")) return;
   s.stack = []; s.view = null; s.id = null; s.manage = null; s.pinning = null; s.tab = "map"; render(false); });
 const rpBtn = () => `<button class="hbtn rpbtn" data-rp="site"><span aria-hidden="true">⚑</span> Report a problem</button>`;

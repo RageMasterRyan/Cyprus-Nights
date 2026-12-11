@@ -816,6 +816,17 @@ const FAKE_RPC = { use_owner_code: "bad_code", admin_owner_code: "OWNER-K7QPMX",
     must(JSON.parse(SENT.admin_owner_code).p_target===k && JSON.parse(SENT.admin_owner_code).p_note==="Phoned them", "the code wasn't made for the chosen bar");
   });
 
+  await check("Get the app: header button for signed-in visitors opens the install guide", async()=>{
+    await fresh();
+    must(!(await page.$('[data-getapp]')), "Get the app shouldn't show before signing in");
+    await page.evaluate(()=>{ s.note = null; setAcct({id:"00000000-0000-0000-0000-0000000000ac", name:"T", owner:{}, aown:{}, town:{}}); s.acct.username = "Tester"; s.acct.needUsername = false; s.beta = {required:true, ok:true}; s.pushAsk = "off"; s.demo = {age_band:"na",gender:"na",lives:"na"}; render(false); });
+    await page.click('[data-getapp]'); await page.waitForTimeout(1200);
+    const t = await text();
+    must(/Get the Cyprus Nights app/.test(t) && /Google Play/.test(t) && /Install anyway/.test(t) && /Uninstall it first, just this once/.test(t) && /test almost everything right here on the website/.test(t), "the install guide is incomplete");
+    must(/version 0\.2 beta/.test(t), "the guide should name the latest version from latest.json");
+    must(await page.$eval('a[href="/app/cyprus-nights.apk"]', a=>a.hasAttribute("download")), "the download link is missing");
+  });
+
   await check("Leaderboards for people, bars and acts, linked to the map's area; Bar of the Month per district", async()=>{
     await fresh();
     await page.evaluate(()=>{ s.dist = "Paphos"; s.view = null; s.tab = "map"; render(false); });

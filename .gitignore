@@ -5,3 +5,7 @@ node_modules/
 __pycache__/
 .DS_Store
 *.apk
+*.keystore
+*.jks
+keystore.properties
+!public/app/cyprus-nights.apk
