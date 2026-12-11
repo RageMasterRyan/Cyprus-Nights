@@ -10,8 +10,11 @@ begin
   if old.status = 'pending' and new.status <> 'pending' and new.decided_at is null then new.decided_at := now(); end if;
   return new;
 end $$;
-drop trigger if exists booking_decided on public.booking_requests;
-create trigger booking_decided before update on public.booking_requests for each row execute function public._booking_decided();
+do $t$ begin
+  if not exists (select 1 from pg_trigger where tgname = 'booking_decided' and tgrelid = 'public.booking_requests'::regclass) then
+    create trigger booking_decided before update on public.booking_requests for each row execute function public._booking_decided();
+  end if;
+end $t$;
 
 -- hour of the day (0-23) from a deal time like '18:00'; null means all day
 create or replace function public._hr(p text) returns int language sql immutable set search_path = '' as $$

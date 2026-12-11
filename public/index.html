@@ -119,6 +119,7 @@ a.cta{display:inline-flex;align-items:center;justify-content:center;padding:0 18
 .ichart{position:relative}.icols{display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line);padding-top:24px}
 .ibar{flex:1;display:flex;align-items:flex-end;justify-content:center;position:relative}.ibar>span{display:block;width:100%;max-width:24px;background:var(--accent);border-radius:4px 4px 0 0}
 .ibar:hover>span{filter:brightness(1.15)}.ibar:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:12px;padding:3px 8px;border-radius:6px;white-space:nowrap;z-index:2;pointer-events:none}
+.rclist{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px}.rclist li{display:flex;gap:8px}
 .hbl{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:8px}.hbl li{display:grid;grid-template-columns:minmax(0,42%) 1fr auto;gap:10px;align-items:center;font-size:14px}.hbl-t{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}.hbl-t>span{display:block;height:100%;background:var(--accent);border-radius:5px}
 .ibar:first-child:hover::after{left:0;transform:none}.ibar:last-child:hover::after{left:auto;right:0;transform:none}
 .iaxis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}.iy{font-size:12px;color:var(--muted);margin:2px 0 0}
@@ -2524,7 +2525,7 @@ function render(keep){
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + fbHtml() + welcomeHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + welcomeHtml() + unHtml() + demoHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -2740,7 +2741,7 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["sched_added","sched_removed","schedule_finds","safety_flag","cancel_check","account_notice","admin_message","achievement","streak","streak_frozen","bar_of_month","biz_achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined","regular_perk","regular_thanks","perk_used","venue_closed"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["sched_added","sched_removed","schedule_finds","safety_flag","cancel_check","account_notice","admin_message","achievement","streak","streak_frozen","bar_of_month","biz_achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined","regular_perk","regular_thanks","perk_used","venue_closed","report_card"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
   for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
   // A claim removed after a dispute: re-read the profile so it shows as unclaimed
@@ -2748,7 +2749,7 @@ async function loadVNotes(){
   if(s.vnotes.some(n=>(n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update") && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${n.kind==="admin_message" ? `<b>📣 From the Cyprus Nights team</b><br>` : ""}${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" || n.kind==="regular_perk" || n.kind==="regular_thanks" || n.kind==="perk_used" || n.kind==="venue_closed" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_added" ? `${n.event_id && events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See your page</button>` : n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">See your profile</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_removed" && n.event_id ? `<button class="cta" data-sgone="cancel" data-ev="${n.event_id}" data-id="${n.id}">Cancel it in the app</button><button data-sgone="keep" data-ev="${n.event_id}" data-id="${n.id}">Keep it</button>` : n.kind==="schedule_finds" && isAdm() ? `<button class="cta" data-vn="sched" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="cancel_check" && isAdm() ? `<button class="cta" data-vn="cchk" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="safety_flag" && isAdm() ? `<button class="cta" data-vn="safety" data-id="${n.id}">Open safety checks</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" || n.kind==="weekly_recap" || n.kind==="challenge" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${n.kind==="admin_message" ? `<b>📣 From the Cyprus Nights team</b><br>` : ""}${esc(n.body)}</span><span class="chips">${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" || n.kind==="regular_perk" || n.kind==="regular_thanks" || n.kind==="perk_used" || n.kind==="venue_closed" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_added" ? `${n.event_id && events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See your page</button>` : n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">See your profile</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_removed" && n.event_id ? `<button class="cta" data-sgone="cancel" data-ev="${n.event_id}" data-id="${n.id}">Cancel it in the app</button><button data-sgone="keep" data-ev="${n.event_id}" data-id="${n.id}">Keep it</button>` : n.kind==="schedule_finds" && isAdm() ? `<button class="cta" data-vn="sched" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="report_card" ? `<button class="cta" data-vn="rcard" data-id="${n.id}">Open my report card</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="cancel_check" && isAdm() ? `<button class="cta" data-vn="cchk" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="safety_flag" && isAdm() ? `<button class="cta" data-vn="safety" data-id="${n.id}">Open safety checks</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" || n.kind==="weekly_recap" || n.kind==="challenge" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
@@ -2776,6 +2777,10 @@ app.addEventListener("click", async e=>{
   if(b.dataset.vn==="plan" && n.plan_id){ openMyPlan(n.plan_id); return; }
   if(b.dataset.vn==="reports" && isAdm()){ openAdminReports(); return; }
   if(b.dataset.vn==="sched" && isAdm()){ s.stack = []; s.view = null; s.id = null; s.tab = "admin"; s.adm.sub = "sched"; s.adm.msg = null; render(false); loadAdminQueue(); loadSched(); return; }
+  if(b.dataset.vn==="rcard"){
+    const kind = n.act_id && acts.some(a=>a.id===n.act_id) ? "act" : n.venue_id && bars[n.venue_id] ? "venue" : null, id = kind==="act" ? n.act_id : n.venue_id;
+    if(kind){ s.rcSel = s.rcSel || {}; s.rcSel[kind + ":" + id] = monthStart(-1); openBiz(kind, id); openTool("stats"); setTimeout(()=>{ const el = document.getElementById("rcard"); if(el) el.scrollIntoView({block:"start"}); }, 400); return; }
+  }
   if(b.dataset.vn==="cchk" && isAdm()){ s.stack = []; s.view = null; s.id = null; s.tab = "admin"; s.adm.sub = "sched"; s.adm.msg = null; render(false); loadAdminQueue(); loadSched(); return; }
   if(b.dataset.vn==="safety" && isAdm()){ s.stack = []; s.view = null; s.id = null; s.tab = "admin"; s.adm.sub = "safety"; s.adm.msg = null; render(false); loadAdminQueue(); loadSafety(); return; }
   if(b.dataset.vn==="open" && bars[n.venue_id]){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = n.venue_id; render(false); return; }
@@ -5067,6 +5072,7 @@ function insightsHtml(kind, id){
     whenSec("when_stays", "When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", "That’s 30 minutes or more after they checked in.", "No verified stays in this period yet."); }
   if(kind==="act" && d.st_hours) whenSec("when_stays", "When people confirm they stayed at your shows", d.st_weekdays, d.st_hours, "verified stays", "", "No verified stays on your show nights in this period yet.");
   if(kind==="venue" && d.deal_list) sec("deals", "Your deals", d.deal_list.length ? `<p class="muted">Codes given out and used in this period. Each person gets one code per deal, and each code works once.</p>` + d.deal_list.map(x=>`<div class="row"><span>${x.regulars ? "👑 " : "🍹 "}${esc(x.title)}</span><span class="muted" style="flex:none">${x.used} used of ${nTxt(x.given, "code", "codes")}</span></div>`).join("") : "", "No deal codes given out in this period. Post a deal and people can get a one-time code to show your staff.");
+  if(kind!=="taxi"){ S.unshift(["report_card", "📋 Monthly report card", `<div id="rcard">${reportCardHtml(kind, id)}</div>`]); plusSections(kind, id, days, sec); }
   if(kind!=="taxi") sec("cancels", "📅 Cancelled shows", relBody(kind, id), "");
   if(kind!=="taxi") sec("past_shows", "Your recent shows", d.past_shows && d.past_shows.length ? d.past_shows.map(e=>`<div class="row"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted" style="flex:none">${nTxt(e.going, "person", "people")} going</span></div>`).join("") : "", `No shows in the last ${days} days.`);
   if(kind!=="taxi" && snap) sec("next_shows", "Your next shows", snap.shows && snap.shows.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + snap.shows.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : "", "No shows in the next 30 days. Add one and people can mark themselves as going.");
@@ -5095,6 +5101,164 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{ const p = e.target.closest("[data-stp]"); if(p){ s.stp = +p.dataset.stp; render(true); return; } if(e.target.closest("[data-ins]")){ const kind = s.view==="bar" ? "venue" : s.view==="taxi" ? "taxi" : "act"; delete s.ins[kind + ":" + s.id]; delete s.ost[kind + ":" + s.id + ":" + (s.stp || 7)]; render(true); } });
 
+/* ===== More owner stats (093): which shows work, customer flow, loyalty, deals, reviews, district, plans; acts: pull, best bars, fans ===== */
+s.oip = {}; s.rc = {};
+async function loadOip(kind, id, days){
+  const key = kind + ":" + id + ":" + days; s.oip[key] = {state:"loading"};
+  const {data, error} = await sb.rpc("owner_insights_plus", {p_kind:kind, p_id:id, p_days:days});
+  s.oip[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()};
+  render(true);
+}
+const vName = id => bars[id] ? esc(plain(bars[id].name)) : "Another bar";
+const avgTxt = v => v==null ? "–" : fmtV(v);
+function plusSections(kind, id, days, sec){
+  const key = kind + ":" + id + ":" + days, o = s.oip[key];
+  if(!o || (o.state==="ready" && Date.now() - o.at > 120000)){ if(!o || o.state!=="loading") loadOip(kind, id, days); }
+  if(!o || o.state!=="ready"){ sec("more_loading", "More stats", o && o.state==="error" ? `<p class="muted">These stats couldn’t be loaded.</p>` : `<p class="muted" role="status">Loading…</p>`, ""); return; }
+  const d = o.d, row = (l, r) => `<div class="row"><span>${l}</span><span class="muted" style="flex:none;text-align:right">${r}</span></div>`;
+  const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+  // Views turning into actions
+  const f = d.funnel || {};
+  sec("funnel", "From looking to going", f.views ? `<p class="muted">What happened after people looked at your page in the last ${days} days.</p>` +
+    hbars([{label:"Looked at your page", n:+f.views}, {label:"Followed you", n:+f.follows}, {label:"Said they’re going to a show", n:+f.going}, {label:kind==="venue" ? "Verified a stay" : "Verified a stay at your shows", n:+f.stays}], "From looking to going", {keepOrder:true, keepZero:true}) +
+    `<p>${pct(f.follows, f.views)} of views led to a follow, and ${pct(f.going, f.views)} to someone saying they’re going.</p>` : "", `No page views in the last ${days} days yet.`);
+  // Bookings
+  const b = d.bookings || {}, bt = (+b.sent || 0) + (+b.received || 0);
+  sec("bookings", "Booking requests", bt ? row("Sent by you", b.sent) + row(kind==="venue" ? "Sent to you by acts" : "Sent to you by bars", b.received) + row("Confirmed", b.confirmed) + row("Declined", b.declined) + row("Still waiting", b.pending) + row("Cancelled", b.cancelled) +
+    row("How long you take to answer", b.my_hours==null ? "Not enough answers yet" : fmtV(b.my_hours) + " hours on average") + row(kind==="venue" ? "How long acts take to answer you" : "How long bars take to answer you", b.their_hours==null ? "Not enough answers yet" : fmtV(b.their_hours) + " hours on average") +
+    `<p class="muted">Answer times are counted from 11 December 2026, when we started recording them.</p>` : "", `No booking requests in the last ${days} days.`);
+  if(kind==="venue"){
+    const se = d.shows_effect || {};
+    sec("shows_effect", "Which nights bring people in", (se.act_nights || se.event_nights) ? `<p class="muted">Average verified stays per night in the last ${days} days.</p>` +
+      row(`🎤 Nights with an act (${se.act_nights})`, avgTxt(se.act_avg) + " a night") + row(`🎱 Nights with an event but no act (${se.event_nights})`, avgTxt(se.event_avg) + " a night") + row(`Nights with nothing on (${se.plain_nights})`, avgTxt(se.plain_avg) + " a night") +
+      ((d.top_acts || []).length ? `<h4>Your acts, last 12 months</h4>` + d.top_acts.map(a=>row(`${esc(a.name)} · ${nTxt(a.shows, "show", "shows")}`, `${avgTxt(a.stays)} stays · ${avgTxt(a.going)} going, on average`)).join("") : "") +
+      ((d.top_kinds || []).length ? `<h4>By kind of act</h4>` + d.top_kinds.map(k=>row(`${esc(TAG_A[k.tag] || k.tag)} · ${nTxt(k.nights, "night", "nights")}`, avgTxt(k.stays) + " stays a night")).join("") : "") : "", `No shows or events in the last ${days} days.`);
+    const fl = d.flow || {};
+    sec("flow", "Where your customers go before and after", fl.people ? `<p class="muted">From verified stays in the last 12 months. A bar only shows when 3 or more of your customers went there the same night, so nobody can be picked out.</p>` +
+      `<p>${nTxt(fl.with_other, "person", "people")} of ${fl.people} also verified a stay at another bar the same night.</p>` +
+      ((fl.before || []).length ? `<h4>Before coming to you</h4>` + fl.before.map(x=>row(vName(x.id), nTxt(x.n, "person", "people"))).join("") : "") +
+      ((fl.after || []).length ? `<h4>After leaving you</h4>` + fl.after.map(x=>row(vName(x.id), nTxt(x.n, "person", "people"))).join("") : "") +
+      (!(fl.before || []).length && !(fl.after || []).length ? `<p class="muted">No other bar has 3 or more of your customers yet.</p>` : "") : "", "No verified stays in the last 12 months yet.");
+    const ly = d.loyalty || {};
+    sec("loyalty", "New and returning customers", ly.people || ly.cohort ? (ly.people ? `<p>In the last ${days} days, <b>${ly.new}</b> ${ly.new===1 ? "was a first visit" : "were first visits"} and <b>${ly.returning}</b> ${ly.returning===1 ? "was someone coming back" : "were people coming back"}.</p>` + hbars([{label:"First time", n:+ly.new}, {label:"Coming back", n:+ly.returning}], "New and returning", {keepOrder:true, keepZero:true}) : "") +
+      (ly.cohort ? `<p>Of the ${nTxt(ly.cohort, "person", "people")} whose first visit was 1–4 months ago, <b>${ly.came_back}</b> (${pct(ly.came_back, ly.cohort)}) came back within 30 days.</p>` : "") : "", `No verified stays in the last ${days} days yet.`);
+    const de = d.deal_effect || [];
+    sec("deal_effect", "Did your deals work?", de.length ? `<p class="muted">Verified stays per day during each deal’s hours, against the same days and hours in the 4 weeks before it started. Other things change too, like the weather, so treat it as a guide.</p>` +
+      de.map(x=>{ const up = x.before ? Math.round(100 * (x.during - x.before) / x.before) : null;
+        return row(`🍹 ${esc(x.title)} · ${nTxt(x.days, "day", "days")} · ${nTxt(x.used, "code used", "codes used")}`, `${fmtV(x.during)} a day vs ${fmtV(x.before)} before${up==null ? "" : up>0 ? ` · <b>up ${up}%</b>` : up<0 ? ` · down ${-up}%` : " · no change"}`); }).join("") : "", `No deals ran in the last ${days} days.`);
+    const rt = d.review_talk || {}, asp = Object.entries(rt.aspects || {}), ASP = {atmosphere:"Atmosphere", music:"Music", drinks:"Drinks", service:"Service", price:"Price", clean:"Cleanliness"};
+    sec("review_talk", "What your reviews say", rt.count ? `<p class="muted">From ${nTxt(rt.count, "review", "reviews")} in the last 12 months.</p>` +
+      (asp.length ? `<h4>Scores out of 5</h4>` + asp.sort((a,b)=>b[1]-a[1]).map(([k,v])=>row(ASP[k] || esc(k), fmtV(v))).join("") : "") +
+      (Object.keys(rt.by_day || {}).length ? `<h4>Rating by night of the visit</h4>` + [1,2,3,4,5,6,0].filter(i=>rt.by_day[i]).map(i=>row(DOW[(i+6)%7], `${fmtV(rt.by_day[i].avg)} ★ from ${nTxt(rt.by_day[i].n, "review", "reviews")}`)).join("") : "") +
+      ((rt.words || []).length ? `<h4>Words people use most</h4><p>${rt.words.map(w=>`<span style="display:inline-block;margin:2px;padding:2px 8px;border:1px solid var(--line, #444);border-radius:999px">${esc(w.w)} <span class="muted">×${w.n}</span></span>`).join(" ")}</p>` : "") : "", "No reviews in the last 12 months yet.");
+    const di = d.district || {};
+    sec("district", `You and other bars in ${esc(di.name || "your district")}`, di.bars ? `<p class="muted">Compared with the average of ${di.bars} bars in ${esc(di.name)}. Other bars are never named.</p>` +
+      row(`Verified stays, last ${days} days`, `You: <b>${di.my_stays}</b> · average: ${avgTxt(di.stays_avg)}`) +
+      row("Rating, last 12 months", `You: <b>${di.my_rating==null ? "no reviews" : fmtV(di.my_rating)}</b> · average: ${di.rating_avg==null ? "–" : fmtV(di.rating_avg)}`) +
+      row(`People going per show, last ${days} days`, `You: <b>${avgTxt(di.my_going)}</b> · average: ${avgTxt(di.going_avg)}`) : "", "Not enough bars in your district to compare yet.");
+    const pl = d.plans || {};
+    sec("plan_pos", "Where you sit in people’s night plans", pl.plans ? `<p>${nTxt(pl.plans, "night plan", "night plans")} made in the last ${days} days include you.</p>` +
+      hbars([{label:"First stop", n:+pl.first}, {label:"In the middle", n:+pl.middle}, {label:"Last stop", n:+pl.last}, {label:"The only stop", n:+pl.only}], "Where you sit in night plans", {keepOrder:true, keepZero:true}) : "", `No night plans made in the last ${days} days include you yet.`);
+  } else {
+    const p = d.pull || {};
+    sec("pull", "How many people you bring in", p.shows ? `<p>At your ${nTxt(p.shows, "show", "shows")} in the last ${days} days, an average of <b>${avgTxt(p.stays)}</b> ${+p.stays===1 ? "person" : "people"} verified a stay and <b>${avgTxt(p.going)}</b> said they were going.</p>` +
+      `<p>On other nights at the same bars, the average was <b>${avgTxt(p.base)}</b> verified stays.${p.base!=null && p.stays!=null && +p.stays > +p.base ? " That’s the difference you make." : ""}</p>` : "", `No shows in the last ${days} days.`);
+    sec("best_bars", "Your best bars", (d.best_bars || []).length ? `<p class="muted">Last 12 months, averages per show.</p>` + d.best_bars.map(x=>row(`${vName(x.id)} · ${nTxt(x.shows, "show", "shows")}`, `${avgTxt(x.stays)} stays · ${avgTxt(x.going)} going${x.rating!=null ? ` · ${fmtV(x.rating)} ★` : ""}`)).join("") : "", "No shows in the last 12 months yet.");
+    const fa = d.fans || {};
+    sec("fans", "Fans who follow you around", fa.people ? `<p class="muted">People who verified a stay at your shows in the last 12 months. Never named.</p>` +
+      row("Came to at least one show", fa.people) + row("Came to 2 or more", fa.repeat) + row("Followed you to 2 or more bars", fa.multi_bar) + row("Superfans: 5 or more shows", fa.super) : "", "No verified stays at your shows in the last 12 months yet.");
+  }
+}
+/* ===== Monthly report card ===== */
+const monthStart = off => { const d = new Date(TODAY + "T12:00:00"); d.setDate(1); d.setMonth(d.getMonth() + off); return d.toISOString().slice(0, 7) + "-01"; };
+async function loadRc(kind, id, m){
+  const key = kind + ":" + id + ":" + m; s.rc[key] = {state:"loading"};
+  const {data, error} = await sb.rpc("report_card", {p_kind:kind, p_id:id, p_month:m});
+  s.rc[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()};
+  render(true);
+}
+function rcLines(d){
+  const L = [], ch = (a, b) => b ? (a>b ? ` (up from ${b})` : a<b ? ` (down from ${b})` : " (same as before)") : "";
+  L.push(["🧾", `${nTxt(d.stays, "verified stay", "verified stays")}${ch(d.stays, d.stays_prev)}`]);
+  if(d.best_night) L.push(["🌟", `Best night: ${fmt(d.best_night.night)}, ${nTxt(d.best_night.n, "stay", "stays")}${d.best_night.show ? ` (${plain(d.best_night.show)})` : ""}`]);
+  if(d.biggest_show) L.push(["🎤", `Biggest show: ${plain(d.biggest_show.title)}, ${nTxt(d.biggest_show.going, "person", "people")} going`]);
+  L.push(["📅", `${nTxt(d.shows, "show or event", "shows and events")}`]);
+  L.push(["➕", `${nTxt(d.followers_new, "new follower", "new followers")}, ${d.followers} in total`]);
+  if(d.reviews) L.push(["⭐", `${fmtV(d.rating)} from ${nTxt(d.reviews, "review", "reviews")}${d.rating_prev!=null ? ` (${+d.rating >= +d.rating_prev ? "up from" : "down from"} ${fmtV(d.rating_prev)})` : ""}`]);
+  if(d.rank) L.push(["🏆", `#${d.rank} of ${d.ranked} for points in ${d.area}`]);
+  return L;
+}
+function reportCardHtml(kind, id){
+  const st = s.rcSel = s.rcSel || {}, m = st[kind + ":" + id] || monthStart(-1), key = kind + ":" + id + ":" + m, o = s.rc[key];
+  if(!o) loadRc(kind, id, m);
+  const chips = `<div class="chips" role="group" aria-label="Month">${[[monthStart(-1), monthName(monthStart(-1))], [monthStart(0), "This month so far"]].map(([v,l])=>`<button data-rcm="${v}" aria-pressed="${v===m}" class="${v===m ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  if(!o || o.state==="loading") return chips + `<p class="muted" role="status">Loading your report card…</p>`;
+  if(o.state==="error") return chips + `<p class="muted">Your report card couldn’t be loaded.</p>`;
+  return chips + `<ul class="rclist" aria-label="Report card for ${monthName(m)}">${rcLines(o.d).map(([i,t])=>`<li><span aria-hidden="true">${i}</span> ${esc(t)}</li>`).join("")}</ul>
+    <button data-rcshare="${kind}:${id}">📸 Share as a picture</button>`;
+}
+app.addEventListener("click", e=>{
+  const c = e.target.closest("[data-rcm]"); if(!c) return;
+  const kind = bizKindHere(); if(!kind) return; s.rcSel = s.rcSel || {}; s.rcSel[kind + ":" + s.id] = c.dataset.rcm; render(true);
+});
+s.rcShare = null;
+async function makeRcImg(){
+  const st = s.rcShare; if(!st) return;
+  const o = s.rc[st.kind + ":" + st.id + ":" + st.m]; if(!o || o.state!=="ready"){ st.busy = false; st.err = "Load the report card first."; render(true); return; }
+  try{
+    await loadQR();
+    const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d"), L = 90, R = W - 90, name = st.kind==="venue" ? plain(bars[st.id].name) : plain(acts.find(a=>a.id===st.id).name);
+    const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#22143a"); bg.addColorStop(.5, "#0B0A10"); bg.addColorStop(1, "#2b1809");
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    const edge = x.createLinearGradient(0, 0, W, H); edge.addColorStop(0, "#F2A541"); edge.addColorStop(1, "#9B5DE5");
+    x.strokeStyle = edge; x.lineWidth = 10; x.beginPath(); x.roundRect(30, 30, W-60, H-60, 48); x.stroke();
+    let y = 150;
+    try{ const ic = await loadImg("icon-192.png"); x.save(); x.beginPath(); x.roundRect(L, y, 92, 92, 22); x.clip(); x.drawImage(ic, L, y, 92, 92); x.restore(); }catch(err){}
+    x.fillStyle = "#F2A541"; x.font = `700 38px ${FONT}`; x.textBaseline = "middle"; x.fillText("CYPRUS NIGHTS", L + 116, y + 46); x.textBaseline = "alphabetic";
+    y += 210; x.fillStyle = "#B8B2C4"; x.font = `600 46px ${FONT}`; x.fillText((st.m===monthStart(0) ? "SO FAR IN " : "") + monthName(st.m).toUpperCase(), L, y);
+    x.fillStyle = "#F4F1EA"; x.font = `800 88px ${FONT}`;
+    for(const ln of wrapText(x, name, R - L, 2)){ y += 100; x.fillText(ln, L, y); }
+    y += 40;
+    for(const [ic, t] of rcLines(o.d)){
+      y += 18; x.strokeStyle = "rgba(244,241,234,.18)"; x.lineWidth = 2; x.beginPath(); x.moveTo(L, y); x.lineTo(R, y); x.stroke();
+      x.font = `52px ${FONT}`; x.fillStyle = "#FFFFFF"; x.fillText(ic, L, y + 70);
+      x.font = `600 40px ${FONT}`; x.fillStyle = "#F4F1EA"; const ls = wrapText(x, t, R - L - 100, 2);
+      ls.forEach((ln, i)=>x.fillText(ln, L + 100, y + 64 + i*50)); y += 64 + (ls.length - 1)*50 + 22;
+    }
+    const url = siteUrl((st.kind==="venue" ? "bar=" : "act=") + encodeURIComponent(st.id) + "&src=qr"), qr = qrcode(0, "M"); qr.addData(url); qr.make();
+    const qrSize = 260, n = qr.getModuleCount(), qx = L, qy = H - 150 - qrSize, pad2 = 20, cell = (qrSize - pad2*2) / n;
+    x.fillStyle = "#FFFFFF"; x.beginPath(); x.roundRect(qx, qy, qrSize, qrSize, 24); x.fill(); x.fillStyle = "#0B0A10";
+    for(let r=0;r<n;r++) for(let q=0;q<n;q++) if(qr.isDark(r, q)) x.fillRect(qx + pad2 + q*cell, qy + pad2 + r*cell, Math.ceil(cell), Math.ceil(cell));
+    x.fillStyle = "#F4F1EA"; x.font = `700 46px ${FONT}`; x.fillText("Thank you!", qx + qrSize + 50, qy + qrSize/2 - 16);
+    x.fillStyle = "#B8B2C4"; x.font = `400 34px ${FONT}`; x.fillText("Scan to follow us on Cyprus Nights", qx + qrSize + 50, qy + qrSize/2 + 36);
+    const blob = await new Promise(ok=>c.toBlob(ok, "image/png"));
+    if(s.rcShare!==st) return;
+    st.blob = blob; st.url = URL.createObjectURL(blob); st.name = name;
+  }catch(err){ console.error("report card picture failed", err); st.err = "The picture couldn’t be made. Please check your connection and try again."; }
+  st.busy = false; render(true);
+}
+function rcShareHtml(){
+  const st = s.rcShare; if(!st) return "";
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rcsh-h"><div class="card ach-pop"><h3 id="rcsh-h">Share your report card</h3>
+    <p class="muted">A picture for your Instagram story, to thank your customers. It shows only the numbers on your report card, never who came.</p>
+    ${st.err ? `<p role="alert" style="color:var(--accent)">${st.err}</p>` : st.busy || !st.url ? `<p class="muted" role="status">Making your picture…</p>` : `<img src="${st.url}" alt="Preview: ${esc(st.name)} report card for ${monthName(st.m)}" style="width:100%;max-width:280px;align-self:center;border-radius:12px">`}
+    <div class="chips">${st.url ? `<button class="cta" data-rcsh="share">Share</button><span class="links"><a href="${st.url}" download="cyprus-nights-report-card.png">Download</a></span>` : ""}<button data-rcsh="close">Close</button></div></div></div>`;
+}
+app.addEventListener("click", async e=>{
+  const o = e.target.closest("[data-rcshare]");
+  if(o){ const i = o.dataset.rcshare.indexOf(":"), kind = o.dataset.rcshare.slice(0, i), id = o.dataset.rcshare.slice(i + 1);
+    if(s.rcShare && s.rcShare.url) URL.revokeObjectURL(s.rcShare.url);
+    s.rcShare = {kind, id, m:(s.rcSel || {})[kind + ":" + id] || monthStart(-1), busy:true}; render(true); makeRcImg(); return; }
+  const g = e.target.closest("[data-rcsh]"), st = s.rcShare; if(!g || !st) return;
+  if(g.dataset.rcsh==="close"){ if(st.url) URL.revokeObjectURL(st.url); s.rcShare = null; render(true); return; }
+  if(g.dataset.rcsh==="share" && st.blob){
+    const file = new File([st.blob], "cyprus-nights-report-card.png", {type:"image/png"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:st.name + " on Cyprus Nights"}); }catch(err){} return; }
+    const a = document.createElement("a"); a.href = st.url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    toolNote("Picture saved", "Your phone can’t share pictures straight from the browser, so we’ve downloaded it. Post it from your photos or downloads."); render(true);
+  }
+});
 /* ===== Tags: what a bar offers and what an act plays. Owners tick them; everyone can filter by them ===== */
 const TAG_V = {live_music:"🎸 Live music", dj:"🎧 DJ", karaoke:"🎤 Karaoke", quiz:"❓ Quiz night", sports:"⚽ Sports on TV", comedy:"😂 Comedy", dancing:"💃 Dancing",
   sea_view:"🌊 Sea view", outdoor:"🌿 Outdoor seating", happy_hour:"🍹 Happy hour", cocktails:"🍸 Cocktails", craft_beer:"🍺 Craft beer", food:"🍽 Serves food", pool_darts:"🎱 Pool or darts", lgbtq:"🏳️‍🌈 LGBTQ+ friendly", wheelchair:"♿ Wheelchair access"};
