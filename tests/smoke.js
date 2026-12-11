@@ -300,6 +300,7 @@ const FAKE_RPC = { log_client_error: null, admin_client_errors: [], admin_client
   await check("Points shop, frames, extra badges and Bar of the Month", async()=>{
     const bk = "baracas";
     await page.evaluate(bk=>{
+      localStorage.setItem("cn-lvl-00000000-0000-0000-0000-0000000000aa", "999"); // no "Level up!" message in this check
       setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}}); s.acct.username = "SmokeTester";
       const now = new Date().toISOString();
       s.pp = {unlocked:{first_round:now, triple:now}, progress:{}, stamps:[{v:bk, n:new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01", h:21}], points:80, earned:120, history:[{a:-25, r:"spend", f:"frame:gold:1765400000", t:now}, {a:-3, r:"spend", f:"vote:"+bk+":1765400001", t:now}],
@@ -823,8 +824,27 @@ const FAKE_RPC = { log_client_error: null, admin_client_errors: [], admin_client
     await page.click('[data-getapp]'); await page.waitForTimeout(1200);
     const t = await text();
     must(/Get the Cyprus Nights app/.test(t) && /Google Play/.test(t) && /Install anyway/.test(t) && /Uninstall it first, just this once/.test(t) && /test almost everything right here on the website/.test(t), "the install guide is incomplete");
-    must(/version 0\.2 beta/.test(t), "the guide should name the latest version from latest.json");
+    must(/version 0\.3 beta/.test(t), "the guide should name the latest version from latest.json");
     must(await page.$eval('a[href="/app/cyprus-nights.apk"]', a=>a.hasAttribute("download")), "the download link is missing");
+  });
+
+  await check("Celebrations: confetti and a Level up message, and the sounds setting", async()=>{
+    await fresh();
+    const r = await page.evaluate(async()=>{ const wait = ms=>new Promise(x=>setTimeout(x, ms));
+      localStorage.removeItem("cn-lvl-00000000-0000-0000-0000-0000000000ad");
+      setAcct({id:"00000000-0000-0000-0000-0000000000ad", name:"T", owner:{}, aown:{}, town:{}}); s.acct.username = "Tester"; s.acct.needUsername = false; s.beta = {required:true, ok:true}; s.pushAsk = "off"; s.demo = {age_band:"na",gender:"na",lives:"na"};
+      s.pp = {unlocked:{}, progress:{}, stamps:[], points:0, earned:0, history:[], badges:[], owned:[]}; render(true);
+      s.pp = Object.assign({}, s.pp, {earned:400}); render(true); await wait(500);
+      const out = {lvl:s.note==="levelUp" && /Level up/.test(document.body.textContent), canvas:!!document.querySelector("canvas[aria-hidden]")};
+      s.note = null; s.achNew = ["triple"]; render(true); await wait(400); out.ach = !!document.querySelector("canvas[aria-hidden]");
+      s.achNew = null; s.view = "acct"; render(false); return out; });
+    must(r.lvl, "levelling up didn't show the Level up message");
+    must(r.canvas && r.ach, "confetti didn't appear");
+    must(/Sounds and vibration/.test(await text()), "the account page is missing the sounds setting");
+    await page.evaluate(()=>{ s.fold = s.fold || {}; s.fold["acct:fx"] = true; render(true); });
+    await page.click('[data-fxset="sound"]');
+    must(await page.evaluate(()=>localStorage.getItem("cn-sound")==="off" && FX.sound===false), "turning sounds off didn't stick");
+    await page.click('[data-fxset="sound"]');
   });
 
   await check("Leaderboards for people, bars and acts, linked to the map's area; Bar of the Month per district", async()=>{
