@@ -296,6 +296,7 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
     }, bk);
     must(!/Buy for 25 points/.test(await text()) && !!(await page.$('[data-shop="open"].cta')), "the passport should link to the points shop instead of containing it");
     must(!!(await page.$('.hdr .shopbtn')), "signed-in members should have a Points shop button in the header");
+    must(/Beta/.test(await page.textContent(".betabar")) && !!(await page.$('.betabar [data-rp="site"][data-reason="suggestion"]')) && /Send feedback/.test(await page.textContent("footer")), "the Beta label or the feedback links are missing");
     await page.click('[data-shop="open"].cta'); await page.waitForTimeout(300);
     const t = await text();
     must(/Points shop/.test(t) && /Wearing/.test(t) && /Sunset frame/.test(t) && /Buy for 25 points/.test(t), "the points shop page didn't show frames");

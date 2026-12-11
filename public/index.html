@@ -256,6 +256,14 @@ div[style*="flex:1"]{min-width:0}
 .closed-note h3{margin:0}
 .cl-list{list-style:none;padding:0;margin:6px 0}
 .cl-list li{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+
+/* Beta strip and pint button */
+.betabar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;margin:0 0 8px;padding:6px 10px;border-radius:10px;background:rgba(23,21,31,.75);border:1px solid rgba(192,107,242,.35)}
+.beta-tag{font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:11px;padding:2px 8px;border-radius:999px;color:#17151F;background:linear-gradient(90deg,#F2A541,#C06BF2)}
+.beta-tx{opacity:.85}
+.betabar .lnk{font-size:13px;padding:0;color:var(--accent-fg)}
+.pintbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;font-weight:700;text-decoration:none;color:#17151F;background:linear-gradient(90deg,#F5C451,#F2A541);box-shadow:0 0 12px rgba(242,165,65,.35)}
+.pintbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -2012,7 +2020,7 @@ const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
 function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
-const acctBar = () => s.view==="login" ? "" : `<div class="hdr"><div class="hdr-col">${ghBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account: ${esc(s.acct.username || s.acct.name)}">${thumbSpan(s.acct.username || s.acct.name,24)}<span class="acct-nm">${nameFr(esc(s.acct.username || s.acct.name.split(" ")[0]), s.pp && s.pp.frame, s.pp && s.pp.style)}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}</div></div>`;
+const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account: ${esc(s.acct.username || s.acct.name)}">${thumbSpan(s.acct.username || s.acct.name,24)}<span class="acct-nm">${nameFr(esc(s.acct.username || s.acct.name.split(" ")[0]), s.pp && s.pp.frame, s.pp && s.pp.style)}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}</div></div>`;
 function loginView(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Google shares your name and email address with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p><button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button><p class="muted">Facebook and X sign-in are coming later.</p>`;
 }
@@ -2336,14 +2344,36 @@ app.addEventListener("click", async e=>{
   if(data) await sb.storage.from("pics").remove([data]);
   await loadRevPhotos(); render(true);
 });
-const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><button class="lnk" data-wel="open" style="color:var(--accent-fg);font-weight:400;padding:0">How it works</button><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button></p></footer>`;
+/* ===== Beta label, feedback prompt and "Buy Cyprus Nights a pint" ===== */
+// Your donation page. Leave it empty to hide the pint button everywhere.
+const DONATE_URL = "";
+const pintBtn = cls => DONATE_URL ? `<a class="${cls || "pintbtn"}" href="${DONATE_URL}" target="_blank" rel="noopener">🍺 Buy Cyprus Nights a pint</a>` : "";
+const betaBar = () => `<div class="betabar"><span class="beta-tag">Beta</span><span class="beta-tx">Cyprus Nights is new and still being built.</span><button class="lnk" data-rp="site" data-reason="suggestion">Tell us what you think</button></div>`;
+// A one-off "how's it going?" prompt on the 4th day someone opens the app, then at most once a month if they say "later"
+(function(){ try {
+  const today = new Date().toISOString().slice(0, 10), days = JSON.parse(localStorage.getItem("cn-fb-days") || "[]");
+  if(!days.includes(today)){ days.push(today); localStorage.setItem("cn-fb-days", JSON.stringify(days.slice(-10))); }
+  const st = localStorage.getItem("cn-fb") || "", next = localStorage.getItem("cn-fb-next") || "";
+  s.fbAsk = st!=="done" && days.length >= 4 && (!next || today >= next) && !location.search;
+} catch(e){ s.fbAsk = false; } })();
+const fbHtml = () => !s.fbAsk || s.welcome || s.un || s.rp || s.view==="login" || (s.acct && s.acct.needUsername) ? "" : `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="fb-h"><div class="card"><h3 id="fb-h">How’s Cyprus Nights so far?</h3>
+  <p>You’re one of the first people using the app, so your thoughts really shape it. What’s great, what’s confusing, what’s missing? Even one line helps.</p>
+  <div class="chips"><button class="cta" data-fb="give">Send feedback</button><button data-fb="later">Maybe later</button><button data-fb="never">Don’t ask again</button></div>
+  ${DONATE_URL ? `<p class="muted" style="margin-top:12px">Enjoying it? It’s free and run by one person. ${pintBtn("lnk")}</p>` : ""}</div></div>`;
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-fb]"); if(!b) return; const v = b.dataset.fb;
+  try { if(v==="later"){ const d = new Date(); d.setDate(d.getDate() + 30); localStorage.setItem("cn-fb-next", d.toISOString().slice(0, 10)); } else localStorage.setItem("cn-fb", "done"); } catch(err){}
+  s.fbAsk = false; render(true);
+  if(v==="give"){ const r = document.querySelector('.betabar [data-rp="site"]'); if(r) r.click(); }
+});
+const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><button class="lnk" data-wel="open" style="color:var(--accent-fg);font-weight:400;padding:0">How it works</button><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button><button class="lnk" data-rp="site" data-reason="suggestion" style="color:var(--accent-fg);font-weight:400;padding:0">Send feedback</button></p>${DONATE_URL ? `<p style="margin:10px 0 0">${pintBtn()} <span class="muted">Cyprus Nights is free and run by one person. A pint keeps it going; you get nothing in return but our thanks.</span></p>` : ""}</footer>`;
 function render(keep){
   rpTrail();
   if(s.tab==="list") s.tab = s.ltab || "bars";
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + welcomeHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + fbHtml() + welcomeHtml() + unHtml() + demoHtml();
   if(!keep) window.scrollTo(0,0);
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
@@ -5008,7 +5038,7 @@ function rpHtml(){
 const RPERR = {need_details:"Please tell us a bit more about what’s wrong.", sign_in_required:"Please sign in to report a listing.", too_many:"You’ve sent a lot of reports today. Please try again tomorrow.", unknown_profile:"This listing isn’t available any more.", bad_reason:"Please choose what’s wrong."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-rp]"); if(!b) return; const v = b.dataset.rp;
-  if(v==="site"){ const pg = pageLabel(); s.rp = {kind:"site", id:pg, name:pg, device:deviceLabel(), reason:"", details:"", err:"", busy:false, done:false, ctx:null}; render(true); const h = document.getElementById("rp-h"); if(h) h.focus();
+  if(v==="site"){ const pg = pageLabel(); s.rp = {kind:"site", id:pg, name:pg, device:deviceLabel(), reason:b.dataset.reason || "", details:"", err:"", busy:false, done:false, ctx:null}; render(true); const h = document.getElementById("rp-h"); if(h) h.focus();
     const c = await rpContext(); if(s.rp && s.rp.kind==="site" && !s.rp.ctx){ s.rp.ctx = c; render(true); } return; }
   if(v==="open"){ if(!s.acct){ goLogin(); return; } s.rp = {kind:b.dataset.kind, id:b.dataset.id, name:b.dataset.name, reason:"", details:"", err:"", busy:false, done:false}; render(true); const h = document.getElementById("rp-h"); if(h) h.focus(); return; }
   if(!s.rp) return;
