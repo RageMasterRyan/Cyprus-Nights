@@ -1790,7 +1790,7 @@ app.addEventListener("click", async e=>{
 });
 /* ===== Beta label, feedback prompt and "Buy Cyprus Nights a pint" ===== */
 // Your donation page. Leave it empty to hide the pint button everywhere.
-const DONATE_URL = "https://revolut.me/ryanhart";
+const DONATE_URL = "https://buymeacoffee.com/CyprusNights";
 const pintBtn = cls => DONATE_URL ? `<a class="${cls || "pintbtn"}" href="${DONATE_URL}" target="_blank" rel="noopener">🍺 Buy Cyprus Nights a pint</a>` : "";
 const betaBar = () => `<div class="betabar"><span class="beta-tag">Beta</span><span class="beta-tx">Cyprus Nights is new and still being built.</span><button class="lnk" data-rp="site" data-reason="suggestion">Tell us what you think</button></div>`;
 // A one-off "how's it going?" prompt on the 4th day someone opens the app, then at most once a month if they say "later"
