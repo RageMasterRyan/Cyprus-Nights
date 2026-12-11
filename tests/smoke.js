@@ -44,6 +44,7 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
   audience_stats: { visitors: { people: 9, answered: 8, hidden: false, age_band: { "25-34": 4, "45-54": 3, few: 1 }, gender: { woman: 3, man: 4, few: 1 }, lives: { Paphos: 5, visitor: 3 }, from_country: { uk: 3 } }, followers: { people: 2, answered: 1, hidden: true } },
   starter_quest: { steps: [{ k: "name", done: true }, { k: "prefs", done: false }, { k: "follow", done: false }, { k: "visit", done: true }, { k: "review", done: false }], complete: false, new: 0 },
   bar_perks: { regular: true, owner: false, count: 1, name: "Tester", open: [], ongoing: [{ id: "00000000-0000-0000-0000-0000000000e1", title: "10% off drinks", details: "Every night" }], deals: [{ id: "00000000-0000-0000-0000-0000000000d1", title: "Free shot for Regulars", details: "", from: "2026-12-01", to: "2030-12-31", start: null, end: null, code: null, used: null }] },
+  stay_stats: { stays: 10, auto: 4, avg: 135, median: 120, bands: { under1: 1, h1_2: 1, h2_3: 1, h3plus: 1 }, by_day: { "5": { avg: 150, n: 3 } }, show_avg: 160, show_n: 2, plain_avg: 100, plain_n: 2, by_bar: null }, my_visit_tracking: [],
   owner_insights_plus: { funnel: { views: 40, follows: 4, going: 6, stays: 9 }, bookings: { sent: 2, received: 1, confirmed: 2, declined: 0, pending: 1, cancelled: 0, my_hours: 3.5, their_hours: null },
     shows_effect: { act_nights: 4, act_avg: 3.5, event_nights: 2, event_avg: 2, plain_nights: 24, plain_avg: 0.5 }, top_acts: [{ id: "a1", name: "DJ Test", shows: 3, stays: 4, going: 2 }], top_kinds: [{ tag: "rock", nights: 3, stays: 4 }],
     flow: { people: 12, with_other: 5, before: [], after: [] }, loyalty: { people: 9, new: 6, returning: 3, cohort: 4, came_back: 2 },
@@ -330,6 +331,15 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
       const keys = S.map(x=>x[0]).join(","), all = S.map(x=>x[2]).join(" ");
       return [keys, /up 50%/.test(all) && /DJ Test/.test(all) && /came back within 30 days/.test(all) && /friendly/.test(all) && /average of 40 bars/.test(all) && /3.5 hours/.test(all),
         /Best night/.test(rc) && /#2 of 40 for points in Paphos/.test(rc) && /data-rcshare/.test(rc)]; }, [FAKE_RPC.owner_insights_plus, FAKE_RPC.report_card]);
+    const stay = await page.evaluate(async (ST)=>{ const k = Object.keys(bars).find(x=>!bars[x].test) || Object.keys(bars)[0];
+      s.stay["venue:" + k + ":30"] = {state:"ready", at:Date.now(), d:ST}; const S = []; staySection("venue", k, 30, (key, title, body, empty)=>S.push(body || empty));
+      const ra = reviewHtml({id:"r1", kind:"venue", key:k, bar:k, date:TODAY, h:21, m:40, dur:135, auto:true, rating:4, aspects:null, text:"Good", user:"Anon", ts:0});
+      const rm = reviewHtml({id:"r2", kind:"venue", key:k, bar:k, date:TODAY, h:21, m:40, dur:45, auto:false, rating:4, aspects:null, text:"Good", user:"Anon", ts:0});
+      return [/2 h 15 min/.test(S[0]) && /4 of your 10 verified stays/.test(S[0]) && /Show nights/.test(S[0]),
+        /Stay checked automatically · Stayed 2 h 15 min, arrived 21:40/.test(ra), /Stay confirmed by hand · Stayed at least 30 minutes, arrived 21:40/.test(rm) && !/45 min/.test(rm), CAN_TRACK===false]; }, FAKE_RPC.stay_stats);
+    must(stay[0], "owner stats don't show how long people stay from automatic stays");
+    must(stay[1] && stay[2], "reviews don't say whether the stay was checked automatically or by hand");
+    must(stay[3], "the website thinks it can track stays automatically");
     must(/funnel,bookings,shows_effect,flow,loyalty,deal_effect,review_talk,district,plan_pos/.test(plus[0]), "the new owner stats sections are missing (" + plus[0] + ")");
     must(plus[1], "the new owner stats don't show their numbers");
     must(plus[2], "the monthly report card doesn't show its numbers or the share button");

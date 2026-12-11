@@ -1261,7 +1261,7 @@ function refreshWin(){
 }
 const fmtR = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
 const ASP = [["atmosphere","Atmosphere"],["service","Service"],["drinks","Drinks selection"],["price","Price and value"],["clean","Cleanliness"],["music","Music and sound"]];
-const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${r.mine ? ` <span class="tag">just added</span>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)}, ${pad(r.h)}:${pad(r.m)}–${endOf(r)} · ${r.mine ? "your check-in" : "verified stay"}</span>${replyHtml(r)}</span></div>`;
+const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${r.mine ? ` <span class="tag">just added</span>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)} · ${r.auto ? `Stay checked automatically · Stayed ${durTxt(r.dur)}, arrived ${pad(r.h)}:${pad(r.m)}` : `Stay confirmed by hand · Stayed at least 30 minutes, arrived ${pad(r.h)}:${pad(r.m)}`}</span>${replyHtml(r)}</span></div>`;
 const newest = (x,y) => x.date<y.date ? 1 : x.date>y.date ? -1 : (y.ts||0)-(x.ts||0);
 function profileRevs(k){
   const all = vRev(k).slice().sort(newest), shown = all.filter(inWin);
@@ -1708,6 +1708,11 @@ async function loadVisits(){
   if(!sb || !s.acct){ s.visits = []; return; }
   const {data, error} = await sb.rpc("my_visits");
   if(!error) s.visits = (data || []).map(v=>({id:v.id, bar:v.venue_id, start:Date.parse(v.started_at), conf:v.confirmed_at ? Date.parse(v.confirmed_at) : 0, exp:v.expires_at ? Date.parse(v.expires_at) : 0, venueDone:!!v.venue_reviewed, actsDone:v.acts_reviewed || []}));
+  if(!error && IN_APP){
+    const tr = await sb.rpc("my_visit_tracking");
+    if(!tr.error) for(const x of tr.data || []){ const v = s.visits.find(y=>y.id===x.id); if(v){ v.auto = !!x.auto; v.left = x.left_at ? Date.parse(x.left_at) : 0; v.close = x.close_at ? Date.parse(x.close_at) : 0; } }
+    if(!s.track || trackWatch===null) trackResume();
+  }
 }
 const openVisit = k => s.visits.find(v=>v.bar===k && !v.conf && Date.now()-v.start < VISIT_LIMIT);
 const hm = ms => { const d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
@@ -1718,6 +1723,8 @@ const visitActs = v => [...new Set(events.filter(e=>e.bar===v.bar && (e.date===i
 const visitLeft = v => !v.venueDone || visitActs(v).some(a=>!v.actsDone.includes(a));
 const reviewable = k => s.visits.filter(v=>v.bar===k && v.conf && v.exp > Date.now() && visitLeft(v));
 /* ===== Push notifications: the "Confirm you stayed" reminder ===== */
+const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); // running inside the phone app
+const APP_LOGIN = "com.cyprusnights.app://login";
 const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
@@ -1820,15 +1827,122 @@ Object.assign(NOTES, {
 });
 const countdown = v => { const r = Math.max(0, Math.ceil((VISIT_WAIT - (Date.now()-v.start))/1000)); return pad(Math.floor(r/60)) + ":" + pad(r%60); };
 function ciCard(k){
-  const ov = s.acct && openVisit(k), rv = s.acct ? reviewable(k) : [];
+  const ov = s.acct && openVisit(k), rv = s.acct ? reviewable(k) : [], tv = s.acct && s.track && s.track.bar===k && s.track.conf ? s.visits.find(v=>v.id===s.track.visit) : null;
   let body;
   if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 30 minutes later. That verifies your visit, so you can review it.</p>`;
+  else if(s.ciChoice===k && !ov) body = ciChoiceHtml(k);
+  else if(ov && ov.auto && s.track && s.track.visit===ov.id) body = `<button disabled>Checking automatically</button><p class="muted">Checked in at ${hm(ov.start)}. We’ll confirm your stay at about ${hm(ov.start + VISIT_WAIT)} without you needing to tap anything. Keep your phone with you.</p><button data-ci="manual">Confirm by hand instead</button>`;
+  else if(tv) body = `<p>✅ Your stay is verified. We’re checking until you leave or the bar closes${tv.close ? ` at ${hm(tv.close)}` : ""}, then we’ll stop by ourselves.</p><button data-ci="stop">Stop checking now</button>`;
   else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Confirm in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 30 minutes, tap “Confirm” and we’ll check your location again to confirm you stayed. That verifies your visit.</p>${remindHtml(ov)}`;
   else if(ov) body = `<button class="cta" data-ci="confirm">Confirm</button><p class="muted">Checked in at ${hm(ov.start)}. Tap “Confirm” and we’ll check your location again to confirm you stayed, which verifies your visit. You can confirm until ${hm(ov.start + VISIT_LIMIT)}.</p>`;
   else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Tap “Check in” to verify you’re here. Your location is only used for this check, and isn’t stored.</p>`;
   const rev = rv.length ? `<button data-rev="open" style="margin-top:8px">Write a review</button><p class="muted">You have ${rv.length===1 ? "a verified stay" : rv.length + " verified stays"} here you can review. ${rv.length===1 ? `You can review it until ${dayTxt(rv[0].exp)}.` : "Each can be reviewed for 7 days."}</p>` : "";
-  return `<div class="card" id="cicard"><h3>${ov ? "Confirm you stayed" : "Are you here?"}</h3>${body}${rev}</div>`;
+  return `<div class="card" id="cicard"><h3>${tv ? "Checking your stay" : ov ? "Confirm you stayed" : "Are you here?"}</h3>${body}${rev}</div>`;
 }
+/* ===== Automatic stay tracking (phone app only, migration 094). After a Check in, the app confirms the stay at 30 minutes,
+   then checks every 30 minutes, and whenever the phone moves away, until the person leaves or the bar closes. ===== */
+const BGL = IN_APP && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
+const CAN_TRACK = !!BGL;
+const TRACK_EVERY = 25*60000;  // a "still here" check at least this often (the server ends a visit after 50 minutes without one)
+let trackWatch = null, trackTimer = null, trackLoc = null, trackBusy = false, trackFarSince = 0;
+const saveTrack = () => { try{ if(s.track) localStorage.setItem("cn-track", JSON.stringify(s.track)); else localStorage.removeItem("cn-track"); }catch(err){} };
+// Calls the database through the phone's own connection, which keeps working when the app is in the background
+async function nativeRpc(fn, args){
+  let {data:{session}} = await sb.auth.getSession();
+  if(!session || session.expires_at*1000 < Date.now() + 120000){ const r = await sb.auth.refreshSession(); session = r.data && r.data.session; }
+  if(!session) throw new Error("sign_in_required");
+  const H = window.Capacitor.Plugins.CapacitorHttp;
+  const res = await H.post({url:SB_URL + "/rest/v1/rpc/" + fn, headers:{apikey:SB_KEY, Authorization:"Bearer " + session.access_token, "Content-Type":"application/json"}, data:args});
+  if(res.status >= 300){ const d = typeof res.data==="string" ? (()=>{ try{ return JSON.parse(res.data); }catch(e){ return {message:res.data}; } })() : res.data; throw new Error((d && (d.message || d.hint)) || ("http " + res.status)); }
+  return typeof res.data==="string" ? (()=>{ try{ return JSON.parse(res.data); }catch(e){ return res.data; } })() : res.data;
+}
+const durTxt = m => { m = Math.round(m); const h = Math.floor(m/60), r = m%60; return h ? `${h} h${r ? " " + r + " min" : ""}` : `${r} min`; };
+async function trackRun(){
+  const t = s.track; if(!t || !BGL) return;
+  if(trackWatch===null){
+    try{
+      trackWatch = await BGL.addWatcher({backgroundTitle:"Checking your visit to " + plain((bars[t.bar] || {}).name || "the bar"),
+        backgroundMessage:"Stops by itself when you leave or the bar closes. Tap to open Cyprus Nights.", requestPermissions:true, stale:false, distanceFilter:20},
+        (loc, err)=>{
+          if(err){ if(err.code==="NOT_AUTHORIZED") trackStop("denied"); else console.error("tracking", err); return; }
+          trackLoc = {lat:loc.latitude, lng:loc.longitude, acc:loc.accuracy || 0, at:Date.now()}; trackTick();
+        });
+    }catch(err){ console.error("tracking failed to start", err); trackStop("failed"); return; }
+  }
+  if(!trackTimer) trackTimer = setInterval(trackTick, 60000);
+}
+async function trackTick(){
+  const t = s.track; if(!t || !trackLoc || trackBusy) return;
+  const now = Date.now(), b = BPOS[t.bar]; if(!b) return;
+  const far = distM(trackLoc.lat, trackLoc.lng, b[0], b[1]) > CHECKIN_M + Math.min(trackLoc.acc, 100);
+  trackFarSince = far ? (trackFarSince || now) : 0;
+  const args = {p_visit:t.visit, p_lat:trackLoc.lat, p_lng:trackLoc.lng, p_acc:trackLoc.acc};
+  trackBusy = true;
+  try{
+    if(!t.conf){
+      if(now - t.start < VISIT_WAIT + 20000) return;
+      try{
+        const exp = await nativeRpc("confirm_visit", args);
+        t.conf = now; t.ping = now; saveTrack();
+        const v = s.visits.find(x=>x.id===t.visit); if(v){ v.conf = now; v.exp = Date.parse(exp); }
+        NOTES.visitOk = ["Thank you for taking part!", `Your stay at ${bars[t.bar].name} is verified. We’ll keep checking until you leave or the bar closes, then stop by themselves, and your review will show how long you stayed. You can review this visit for the next 7 days.`];
+        s.note = "visitOk"; Promise.all([loadPassport(), loadMission(), loadVNotes(), loadCollection()]).then(()=>render(true)); render(true);
+      }catch(err){
+        if(/not_here/.test(err.message)){ NOTES.trackGone = ["You’d left before 30 minutes", "We couldn’t verify this stay because you weren’t at the bar 30 minutes after checking in."]; trackStop("gone", "trackGone"); }
+        else if(/too_late|unknown_visit|checkins_blocked/.test(err.message)) trackStop("gone");
+        else console.error("confirm failed", err);
+      }
+      return;
+    }
+    // After the stay is confirmed: a check every 25 minutes, when the phone has been away for 2 minutes, or at closing time
+    if(now - t.ping >= TRACK_EVERY || (trackFarSince && now - trackFarSince >= 120000) || (t.close && now >= t.close)){
+      const r = await nativeRpc("visit_ping", args);
+      t.ping = now; saveTrack();
+      if(r && r.status!=="here" && r.status!=="poor_accuracy"){
+        const v = s.visits.find(x=>x.id===t.visit); if(v){ v.auto = true; v.left = now; }
+        NOTES.trackDone = ["Your stay is recorded", `You stayed at ${bars[t.bar].name} for ${durTxt(r.minutes || 0)}. We’ve stopped checking your location.`];
+        trackStop("done", "trackDone");
+      }
+    }
+  }catch(err){ console.error("tracking check failed", err); }
+  finally{ trackBusy = false; }
+}
+async function trackStop(why, note){
+  if(trackWatch!==null){ try{ await BGL.removeWatcher({id:trackWatch}); }catch(err){} }
+  trackWatch = null; if(trackTimer){ clearInterval(trackTimer); trackTimer = null; }
+  trackLoc = null; trackFarSince = 0; s.track = null; saveTrack();
+  if(why==="denied"){ NOTES.trackDenied = ["Location is off for Cyprus Nights", "Automatic checking needs location permission. You can still confirm your stay by hand: tap Confirm 30 minutes after checking in."]; note = "trackDenied"; }
+  if(note) s.note = note;
+  render(true);
+}
+async function trackBegin(v, k){
+  if(!CAN_TRACK) return false;
+  try{
+    const LN = window.Capacitor.Plugins.LocalNotifications; if(LN) await LN.requestPermissions(); // Android 13+ needs it to show the "checking your visit" notification
+  }catch(err){}
+  const {data, error} = await sb.rpc("set_visit_auto", {p_visit:v.id, p_on:true});
+  if(error) return false;
+  v.auto = true; v.close = data && data.close_at ? Date.parse(data.close_at) : v.start + 6*3600000;
+  s.track = {visit:v.id, bar:k, start:v.start, conf:0, ping:0, close:v.close}; saveTrack();
+  trackRun(); return true;
+}
+// Pick up where we left off if the app was closed while checking
+async function trackResume(){
+  if(!CAN_TRACK || !s.acct) return;
+  let t = null; try{ t = JSON.parse(localStorage.getItem("cn-track") || "null"); }catch(err){}
+  if(!t) return;
+  const v = s.visits.find(x=>x.id===t.visit);
+  if(!v || v.left || (!v.conf && Date.now() - v.start > VISIT_LIMIT)){ s.track = null; saveTrack(); return; }
+  if(v.conf && !t.conf){ t.conf = v.conf; t.ping = Date.now(); }
+  s.track = t; trackRun();
+}
+const ciChoiceHtml = k => `<div class="cxbox" id="cichoice"><h3>How should we confirm your stay?</h3>
+  <button class="cta" data-ci="start" data-mode="auto">📍 Check automatically</button>
+  <p class="muted">The app checks you’re still here, so you don’t need to come back and tap. It confirms your stay after 30 minutes, then checks every 30 minutes until you leave or ${esc(plain(bars[k].name))} closes, and then stops by itself. Your review will show how long you stayed. While it’s checking, your phone shows a notification. Your phone will ask to let Cyprus Nights use your location and show notifications.</p>
+  <button data-ci="start" data-mode="manual">✋ I’ll confirm by hand</button>
+  <p class="muted">Tap Confirm 30 minutes after checking in. Your review will say you stayed at least 30 minutes.</p>
+  <button data-ci="cancel">Not now</button></div>`;
+
 const CHECKIN_M = 150; // how close you must be to the venue's map position, in metres (plus the device's own accuracy, up to 100 m)
 const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = Math.sin((la2-la1)*r/2)**2 + Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
 const TESTNOTE = `<p class="card" role="note" style="border:2px dashed var(--accent);flex-direction:row;gap:8px"><span aria-hidden="true">🧪</span><span><b>Test profile.</b> This isn’t a real business. The Cyprus Nights team uses it to try out the app, so its shows, deals and reviews are test data. Its owner gets every notification and confirmation step, even for things they did themselves.</span></p>`;
@@ -2058,7 +2172,7 @@ function acctFrom(u){
 }
 /* ----- reviews and claims, saved in Supabase ----- */
 const revFromRow = x => { const mm = x.visit_minute==null ? 1200 : x.visit_minute, h = Math.floor(mm/60), m = mm%60;
-  return {id:x.id, kind:x.kind, key:x.target_id, bar:x.venue_id, date:x.visit_date || String(x.created_at || "").slice(0,10), h, m, dur:x.visit_minutes || 60, slot:slotOf(h),
+  return {id:x.id, kind:x.kind, key:x.target_id, bar:x.venue_id, date:x.visit_date || String(x.created_at || "").slice(0,10), h, m, dur:x.visit_minutes || 60, auto:x.visit_auto===true, slot:slotOf(h),
     rating:+x.rating, aspects:x.aspects || null, text:x.body || "", user:x.shown_as==="name" && x.author_name ? x.author_name : "Anonymous visitor", ts:Date.parse(x.created_at) || 0}; };
 async function loadReviews(){
   if(!sb) return;
@@ -2268,8 +2382,6 @@ async function googleSignIn(btn){
   if(error){ s.note = "signinErr"; render(true); }
 }
 // Phone app (Capacitor): the Google sign-in link comes back here
-const IN_APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-const APP_LOGIN = "com.cyprusnights.app://login";
 if(IN_APP && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
   window.Capacitor.Plugins.App.addListener("appUrlOpen", async ({url})=>{
     if(!url || !url.startsWith(APP_LOGIN)) return;
@@ -2355,6 +2467,20 @@ app.addEventListener("click", e=>{
   if(c){
     const k = s.id, act = c.dataset.ci;
     if(!s.acct){ goLogin(); return; }
+    if(act==="cancel"){ s.ciChoice = null; render(true); return; }
+    if(act==="manual" || act==="stop"){
+      const t = s.track; if(!t){ render(true); return; }
+      c.disabled = true;
+      sb.rpc("set_visit_auto", {p_visit:t.visit, p_on:false}).then(({error})=>{
+        const v = s.visits.find(x=>x.id===t.visit);
+        if(act==="manual" && v) v.auto = false;
+        if(act==="stop" && v){ v.left = Date.now(); NOTES.trackStopped = ["Stopped checking", "We’ve stopped checking your location. Your stay is still verified, and your review will show how long you stayed until now."]; }
+        trackStop("user", error ? "visitErr" : act==="stop" ? "trackStopped" : null);
+      });
+      return;
+    }
+    if(act==="start" && CAN_TRACK && !c.dataset.mode){ s.ciChoice = k; render(true); return; }
+    s.ciChoice = null;
     if(!BPOS[k]){ s.note = "locNone"; render(true); return; }
     if(!navigator.geolocation){ s.note = "locDenied"; render(true); return; }
     c.disabled = true; c.textContent = "Checking your location…";
@@ -2364,7 +2490,9 @@ app.addEventListener("click", e=>{
       if(act==="start"){
         const {data, error} = await sb.rpc("start_visit", {p_venue:k, ...pos});
         if(error) s.note = /not_here/.test(error.message) ? "locFar" : /too_many/.test(error.message) ? "visitMany" : /poor_accuracy/.test(error.message) ? "locPoor" : /checkins_blocked/.test(error.message) ? "visitBlocked" : "visitErr";
-        else { const row = (data || [])[0]; if(row && !s.visits.some(v=>v.id===row.id)) s.visits.unshift({id:row.id, bar:k, start:Date.parse(row.started_at), conf:0, exp:0, venueDone:false, actsDone:[]}); s.note = "checkin"; }
+        else { const row = (data || [])[0]; if(row && !s.visits.some(v=>v.id===row.id)) s.visits.unshift({id:row.id, bar:k, start:Date.parse(row.started_at), conf:0, exp:0, venueDone:false, actsDone:[]}); s.note = "checkin";
+          const v = row && s.visits.find(x=>x.id===row.id);
+          if(v && c.dataset.mode==="auto"){ if(await trackBegin(v, k)){ NOTES.trackOn = ["Checked in", `You’re checked in at ${bars[k].name}. We’ll confirm your stay automatically at about ${hm(v.start + VISIT_WAIT)}. You don’t need to do anything else.`]; s.note = "trackOn"; } } }
       } else {
         const v = openVisit(k); if(!v){ render(true); return; }
         const {data, error} = await sb.rpc("confirm_visit", {p_visit:v.id, ...pos});
@@ -5096,7 +5224,7 @@ function insightsHtml(kind, id){
     whenSec("when_stays", "When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", "That’s 30 minutes or more after they checked in.", "No verified stays in this period yet."); }
   if(kind==="act" && d.st_hours) whenSec("when_stays", "When people confirm they stayed at your shows", d.st_weekdays, d.st_hours, "verified stays", "", "No verified stays on your show nights in this period yet.");
   if(kind==="venue" && d.deal_list) sec("deals", "Your deals", d.deal_list.length ? `<p class="muted">Codes given out and used in this period. Each person gets one code per deal, and each code works once.</p>` + d.deal_list.map(x=>`<div class="row"><span>${x.regulars ? "👑 " : "🍹 "}${esc(x.title)}</span><span class="muted" style="flex:none">${x.used} used of ${nTxt(x.given, "code", "codes")}</span></div>`).join("") : "", "No deal codes given out in this period. Post a deal and people can get a one-time code to show your staff.");
-  if(kind!=="taxi"){ S.unshift(["report_card", "📋 Monthly report card", `<div id="rcard">${reportCardHtml(kind, id)}</div>`]); plusSections(kind, id, days, sec); }
+  if(kind!=="taxi"){ S.unshift(["report_card", "📋 Monthly report card", `<div id="rcard">${reportCardHtml(kind, id)}</div>`]); staySection(kind, id, days, sec); plusSections(kind, id, days, sec); }
   if(kind!=="taxi") sec("cancels", "📅 Cancelled shows", relBody(kind, id), "");
   if(kind!=="taxi") sec("past_shows", "Your recent shows", d.past_shows && d.past_shows.length ? d.past_shows.map(e=>`<div class="row"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted" style="flex:none">${nTxt(e.going, "person", "people")} going</span></div>`).join("") : "", `No shows in the last ${days} days.`);
   if(kind!=="taxi" && snap) sec("next_shows", "Your next shows", snap.shows && snap.shows.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + snap.shows.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : "", "No shows in the next 30 days. Add one and people can mark themselves as going.");
@@ -5192,6 +5320,28 @@ function plusSections(kind, id, days, sec){
     sec("fans", "Fans who follow you around", fa.people ? `<p class="muted">People who verified a stay at your shows in the last 12 months. Never named.</p>` +
       row("Came to at least one show", fa.people) + row("Came to 2 or more", fa.repeat) + row("Followed you to 2 or more bars", fa.multi_bar) + row("Superfans: 5 or more shows", fa.super) : "", "No verified stays at your shows in the last 12 months yet.");
   }
+}
+/* ===== How long people stay (094): automatic stays only ===== */
+s.stay = {};
+async function loadStay(kind, id, days){
+  const key = kind + ":" + id + ":" + days; s.stay[key] = {state:"loading"};
+  const {data, error} = await sb.rpc("stay_stats", {p_kind:kind, p_id:id, p_days:days});
+  s.stay[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()};
+  render(true);
+}
+function staySection(kind, id, days, sec){
+  const key = kind + ":" + id + ":" + days, o = s.stay[key];
+  if(!o || (o.state==="ready" && Date.now() - o.at > 120000)){ if(!o || o.state!=="loading") loadStay(kind, id, days); }
+  if(!o || o.state!=="ready"){ sec("stay_len", "⏱ How long people stay", o && o.state==="error" ? `<p class="muted">This couldn’t be loaded.</p>` : `<p class="muted" role="status">Loading…</p>`, ""); return; }
+  const d = o.d, row = (l, r) => `<div class="row"><span>${l}</span><span class="muted" style="flex:none;text-align:right">${r}</span></div>`;
+  const note = `<p class="muted">From people who let the Cyprus Nights phone app check their stay automatically: ${d.auto} of your ${nTxt(d.stays, "verified stay", "verified stays")} in the last ${days} days${d.stays ? ` (${Math.round(100 * d.auto / d.stays)}%)` : ""}. Stays confirmed by hand only tell us people stayed at least 30 minutes, so they aren’t counted here.</p>`;
+  const b = d.bands || {}, DAYS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
+  sec("stay_len", "⏱ How long people stay", d.auto ? note + `<p>On average people stay <b>${durTxt(d.avg)}</b>${d.median!=null ? `, and half stay longer than ${durTxt(d.median)}` : ""}.</p>` +
+    hbars([{label:"Under 1 hour", n:+b.under1}, {label:"1 to 2 hours", n:+b.h1_2}, {label:"2 to 3 hours", n:+b.h2_3}, {label:"3 hours or more", n:+b.h3plus}], "How long people stay", {keepOrder:true, keepZero:true}) +
+    (Object.keys(d.by_day || {}).length ? `<h4>By night of the week</h4>` + [1,2,3,4,5,6,0].filter(i=>d.by_day[i]).map(i=>row(DAYS[i], `${durTxt(d.by_day[i].avg)} on average · ${nTxt(d.by_day[i].n, "stay", "stays")}`)).join("") : "") +
+    (kind==="venue" && (d.show_n || d.plain_n) ? `<h4>Show nights and other nights</h4>` + row(`🎤 Nights with an act (${nTxt(d.show_n, "stay", "stays")})`, d.show_avg!=null ? durTxt(d.show_avg) : "–") + row(`Other nights (${nTxt(d.plain_n, "stay", "stays")})`, d.plain_avg!=null ? durTxt(d.plain_avg) : "–") : "") +
+    (kind==="act" && (d.by_bar || []).length ? `<h4>At each bar on your show nights</h4>` + d.by_bar.map(x=>row(`${vName(x.id)} · ${nTxt(x.n, "stay", "stays")}`, durTxt(x.avg))).join("") : "")
+    : "", `No automatic stays in the last ${days} days yet. This fills up as people use the Cyprus Nights phone app and let it check their stay automatically.`);
 }
 /* ===== Monthly report card ===== */
 const monthStart = off => { const d = new Date(TODAY + "T12:00:00"); d.setDate(1); d.setMonth(d.getMonth() + off); return d.toISOString().slice(0, 7) + "-01"; };
