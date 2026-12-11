@@ -23,7 +23,7 @@ function serve(){
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
 const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01"; // a night in the current month, so Bar of the Month voting stays open in the test
-const READ_RPC = ["beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
+const READ_RPC = ["admin_cancel_checks", "schedule_reliability", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
 const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "Ryan", action: "admin_merge", label: "ZZ Drop merged into ZZ Keep", args: {} }, { id: 4, at: "2026-12-10T18:30:00Z", who: "Ryan", action: "edit_bar", label: "The Meeting Bar", args: { changed: ["hours"] } }],
@@ -310,6 +310,17 @@ const FAKE_RPC = { thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id
       const btn = document.querySelector("[data-home]"); if(!btn) return "no button"; btn.click(); const ok = !s.view && s.tab==="map" && !s.stack.length && !document.querySelector("[data-home]");
       s.view = was[0]; s.tab = was[1]; s.stack = was[2]; s.id = was[3]; render(true); return ok; });
     const cal = await page.evaluate(()=>{ const k = Object.keys(bars)[0], a = acts[0]; return [/<details[^>]*data-fold="b:[^"]*:cal"/.test(pcalHtml("b:" + k)), /<details[^>]*data-fold="a:[^"]*:cal"/.test(pcalHtml("a:" + a.id))]; });
+    const rel = await page.evaluate(()=>{ const k = Object.keys(bars)[0];
+      s.rel["venue:" + k] = {total:20, late:2, by_bar:1, by_act:1, unknown:0, list:[{id:"x1", title:"Quiz night", date:TODAY, venue:k, cancelled_at:new Date().toISOString(), as:"act", who:"DJ Test", reason:"The DJ is ill tonight."}]};
+      const h = relCard("venue", k); delete s.rel["venue:" + k];
+      s.cx = {oid:"o1", t0:Date.now() - 9000, scope:"all", reason:""}; const sr = {oid:"o1", title:"Quiz", es:[{date:TODAY}]}; const c1 = cxHtml(sr, ""); s.cx.reason = "Closed for a private party"; const c2 = cxHtml(sr, ""); s.cx = null;
+      s.adm.cchk = [{id:"e1", title:"Live band", date:TODAY, venue_name:"Bar", as:"venue", who:"Bar", reason:"Band cancelled", url:""}]; const was = s.adm.sched; s.adm.sched = {last:null, acts:[], gone:[], added:[]}; const a = adminSchedHtml(); s.adm.sched = was; s.adm.cchk = [];
+      return [/90% kept/.test(h) && /1 by the bar, 1 by the act/.test(h) && /DJ is ill/.test(h) && /by the act \(DJ Test\)/.test(h),
+        /Why is it cancelled/.test(c1) && /Write a reason to confirm/.test(c1) && !/data-slide/.test(c1) && /data-slide/.test(c2),
+        /Cancelled shows to check/.test(a) && /data-cchk="err"/.test(a) && /Our mistake/.test(a)]; });
+    must(rel[0], "the schedule reliability box doesn't show the share kept, who cancelled and why");
+    must(rel[1], "cancelling a show doesn't require a reason");
+    must(rel[2], "admins can't mark a cancelled website-check show as our mistake");
     must(cal[0] && cal[1], "the Calendar on bar and act pages can't be folded on its own");
     must(home===true, "the Map button in the header didn't take you straight back to the map (" + home + ")");
     must(pick[1] && pick[2], "the Challenges and Your Regulars boxes on the dashboard can't be folded");
