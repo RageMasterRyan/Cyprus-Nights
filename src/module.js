@@ -18,14 +18,19 @@ async function loadMap(){
   MAPD.state = "loading";
   try{
     const get = async n => { const r = await fetch("data/"+n); if(!r.ok) throw new Error(n); return r.json(); };
-    const [oc, ri, rp, bp] = await Promise.all(["ocean.json","roads_island.json","roads_paphos.json","bld_paphos.json"].map(get));
+    // The coastline and main roads come first so the map shows quickly on slow phones; Paphos streets and buildings follow.
+    const later = Promise.all(["roads_paphos.json","bld_paphos.json"].map(get));
+    later.catch(()=>{});
+    const [oc, ri] = await Promise.all(["ocean.json","roads_island.json"].map(get));
     const op = new Path2D(); let ex0=1e9, ey0=1e9, ex1=-1e9, ey1=-1e9;
     for(const r of oc){ let x=0, y=0; for(let i=0;i<r.length;i+=2){ x += r[i]; y += r[i+1]; if(i) op.lineTo(x*COSP,-y); else op.moveTo(x*COSP,-y); ex0 = Math.min(ex0,x*COSP); ex1 = Math.max(ex1,x*COSP); ey0 = Math.min(ey0,-y); ey1 = Math.max(ey1,-y); } op.closePath(); }
     MAPD.ocean = op; MAPD.ext = [ex0,ey0,ex1,ey1];
     const ig = {}, pg = {}, im = {m:"M", T:"T", p:"P", s:"S"};
     ri.forEach(([c,a])=>{ (ig[im[c]] = ig[im[c]] || []).push(a); });
-    rp.forEach(([c,a])=>{ (pg[c] = pg[c] || []).push(a); });
     for(const c in ig) MAPD.island[c] = pathOf(ig[c]);
+    MAPD.state = "ready"; drawMap();
+    const [rp, bp] = await later;
+    rp.forEach(([c,a])=>{ (pg[c] = pg[c] || []).push(a); });
     for(const c in pg) MAPD.paphos[c] = pathOf(pg[c]);
     let total = 0; bp.forEach(b=>{ total += b.length; });
     const pts = new Float32Array(total), st = new Uint32Array(bp.length+1), bb = new Float32Array(bp.length*4);
@@ -37,7 +42,7 @@ async function loadMap(){
     });
     st[bp.length] = o; MAPD.bpts = pts; MAPD.bstart = st; MAPD.bbox = bb; MAPD.bn = bp.length;
     MAPD.state = "ready";
-  }catch(err){ MAPD.state = "error"; }
+  }catch(err){ if(MAPD.state!=="ready") MAPD.state = "error"; }
   drawMap();
   const m = document.getElementById("mapstatus"); if(m) m.textContent = mapStatusText();
 }
