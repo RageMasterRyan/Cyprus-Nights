@@ -293,6 +293,7 @@ const thumbSpan = (n,px=56) => `<span class="thumb" aria-hidden="true" style="${
 const thumbBtn = (n,px=88) => `<button class="thumb" data-note="media" aria-label="Photos from the verified owner. Not available yet." style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</button>`;
 Object.assign(NOTES, {
   claimAct: ["Claiming an act profile", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, performers will be verified before they can send shows to bars."],
+  claimSent: ["Request sent", "Thanks! We’ve got your request and will check it’s you using the ways you chose. Once we’re sure, we’ll give you a verification code. Enter it here (Claim, then I have a verification code) to unlock the owner tools."],
   claimBar: ["Claiming a business", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools."],
   checkin: ["You’re checked in", "We’ve confirmed you’re here. In 30 minutes, come back to this page and tap “Confirm”, or tap “Remind me” to get a notification when it’s time. If you’re still there, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
   visitLeft: ["You don’t seem to be here any more", "Your device says you’re not at this venue right now, so we can’t verify your visit. If you’re still inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
@@ -999,7 +1000,7 @@ function ownerCard(k){
   const adm = isAdm() && s.owner[k]!=="verified", st = adm ? "verified" : s.owner[k];
   const badge = adm && claimedByOther("b",k) ? verifiedBadge("This business is claimed and verified by its owner") : "";
   if(st!=="verified" && claimedByOther("b",k)) return verifiedBadge("This business is claimed and verified by its owner");
-  if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>`}${fbVerifyHtml("venue", k)}${ownCodeHtml("venue", k)}</div>`;
+  if(st!=="verified") return `<div class="card"><h3>Own this business?</h3><p class="muted">Verified owners can post their own schedule here. It is shown as posted by the owner and replaces older automatic listings.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p><button data-own="claim">🔑 I have a verification code</button>` : `<button data-own="claim">${s.acct ? "Claim this business" : "Sign in to claim this business"}</button>`}${fbVerifyHtml("venue", k)}</div>`;
   const key = "b:"+k, o = otState(key), f = s.of;
   const reqs = s.reqs.filter(r=>r.bar===k && r.from!=="bar" && r.status==="pending"), sent = s.reqs.filter(r=>r.bar===k && r.from==="bar").slice().reverse();
   const tabs = [["req","Requests"+(reqs.length ? " ("+reqs.length+")" : "")],["add","Add a show"],["shows","Shows"],["deals","Deals"],["stats","Your stats"],["tags","Tags"],["taxis","Taxis"],["edit","Edit profile"]];
@@ -1026,7 +1027,7 @@ function actOwnerCard(id){
   const adm = isAdm() && s.aown[id]!=="verified", st = adm ? "verified" : s.aown[id], a = acts.find(x=>x.id===id);
   const badge = adm && claimedByOther("a",id) ? verifiedBadge("This act profile is claimed and verified by the act") : "";
   if(st!=="verified" && claimedByOther("a",id)) return verifiedBadge("This act profile is claimed and verified by the act");
-  if(st!=="verified") return `<div class="card"><h3>Are you this act?</h3><p class="muted">Verified acts can send shows to the bars they play. The bar owner confirms each one before it appears publicly.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-aown="claim">${s.acct ? "Claim this act profile" : "Sign in to claim this act profile"}</button>`}${fbVerifyHtml("act", id)}${ownCodeHtml("act", id)}</div>`;
+  if(st!=="verified") return `<div class="card"><h3>Are you this act?</h3><p class="muted">Verified acts can send shows to the bars they play. The bar owner confirms each one before it appears publicly.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p><button data-aown="claim">🔑 I have a verification code</button>` : `<button data-aown="claim">${s.acct ? "Claim this act profile" : "Sign in to claim this act profile"}</button>`}${fbVerifyHtml("act", id)}</div>`;
   const key = "a:"+id, o = otState(key), f = s.af;
   const mine = s.reqs.filter(r=>r.act===id && !(r.from==="bar" && r.status==="pending")).slice().reverse(), inc = s.reqs.filter(r=>r.act===id && r.from==="bar" && r.status==="pending");
   const stat = {cancelled:"Cancelled", pending:"Waiting for the bar owner", confirmed:"Confirmed, now public", declined:"Declined by the bar owner", unlisted:"Bar isn’t listed yet, so nobody can confirm it"};
@@ -1503,7 +1504,7 @@ function taxiOwnerCard(k){
   const adm = isAdm() && s.town[k]!=="verified", st = adm ? "verified" : s.town[k];
   const badge = adm && claimedByOther("t",k) ? verifiedBadge("This taxi profile is claimed and verified by its owner") : "";
   if(st!=="verified" && claimedByOther("t",k)) return verifiedBadge("This taxi profile is claimed and verified by its owner");
-  if(st!=="verified") return `<div class="card"><h3>Run this taxi firm?</h3><p class="muted">Verified owners can keep the phone number, opening hours, pictures and links up to date here.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p>` : `<button data-town="claim">${s.acct ? "Claim this taxi profile" : "Sign in to claim this taxi profile"}</button>`}${ownCodeHtml("taxi", k)}</div>`;
+  if(st!=="verified") return `<div class="card"><h3>Run this taxi firm?</h3><p class="muted">Verified owners can keep the phone number, opening hours, pictures and links up to date here.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p><button data-town="claim">🔑 I have a verification code</button>` : `<button data-town="claim">${s.acct ? "Claim this taxi profile" : "Sign in to claim this taxi profile"}</button>`}</div>`;
   const key = "t:"+k, o = otState(key); if(o.tab!=="stats") o.tab = "edit";
   let body;
   if(o.tab==="stats") body = insightsHtml("taxi", k); else { if(!s.ed || s.ed.key!==key) startEdit(key,"taxi",k); body = editForm(key,"taxi"); }
@@ -1716,6 +1717,21 @@ async function loadClaims(){
   (data || []).forEach(c=>{ if(c.status==="rejected") return; (c.kind==="venue" ? a.owner : c.kind==="taxi" ? a.town : a.aown)[c.target_id] = c.status; });
 }
 const CLAIMERR = {claimed_by_other:"claimedOther"};
+// How a claimant can show they own the business (123)
+const CLAIM_HOW = {in_person:["🤝", "Meet in person or show you at the business"], phone:["📞", "Call the phone number the business publishes (website, Google, signage)"], email:["✉️", "Email from the address on the business’s own website"], social:["📱", "A message from the business’s official Facebook or Instagram page"], other:["💬", "Something else (explain below)"]};
+// Admin: make a code for a claimant, verify instantly with a delay + slide, copy the code
+app.addEventListener("click", async e=>{
+  const m = e.target.closest("[data-clmake]"), cp = e.target.closest("[data-clcopy]"); if(!(m || cp) || !isAdm()) return;
+  if(cp){ try{ await navigator.clipboard.writeText(cp.dataset.clcopy); cp.textContent = "Copied ✓"; }catch(_){ cp.textContent = "Copy didn’t work: select it by hand"; } return; }
+  const a = s.adm, c = a.claims && a.claims.find(x=>x.id===m.dataset.clmake); if(!c) return;
+  a.busy = c.id; render(true);
+  const {data, error} = await sb.rpc("admin_owner_code", {p_kind:c.kind, p_target:c.target_id, p_note:"Claim by " + c.claimant_name, p_replace:!!c.already_owned});
+  a.busy = null;
+  if(error){ a.msg = {text:"The code couldn’t be made. Please try again."}; render(true); return; }
+  a.ccode = {id:c.id, code:data}; a.msg = {text:`Code made for ${esc(c.claimant_name)}. It also shows under Owner codes.`}; render(true);
+});
+app.addEventListener("input", e=>{ const r = e.target.closest && e.target.closest("[data-clslide]"); if(!r || +r.value < 98) return;
+  r.disabled = true; const y = document.querySelector(`[data-adm="claim-approve-yes"][data-id="${r.dataset.clslide}"]`); if(y) y.click(); });
 /* ===== Owner verification codes (member side): "I have a verification code" on a business page ===== */
 const OCUSE = {bad_code:"That code isn’t right. Check it and try again; capitals, spaces and dashes don’t matter.", wrong_business:"That code is for a different business. Open the business it was made for and enter it there.",
   already_used:"That code has already been used. Ask us for a new one through ⚑ Report a problem.", expired:"That code has run out. Ask us for a new one through ⚑ Report a problem.",
@@ -1746,6 +1762,74 @@ app.addEventListener("click", async e=>{
   (kind==="venue" ? s.owner : kind==="taxi" ? s.town : s.aown)[id] = "verified";
   if(kind==="venue" && bars[id]) bars[id].claimedBy = s.acct.id; else if(kind==="taxi" && taxis[id]) taxis[id].claimedBy = s.acct.id; else ACT_CLAIMED[id] = s.acct.id;
   s.note = "ownCodeOk"; render(true); loadClaims();
+});
+/* ===== Claim pop-up: enter a code, or apply for one and say how we can check it's you ===== */
+const CLAIM_APPLY_ERR = {need_how:"Please tick at least one way we can check it’s you.", need_note:"Please explain in the box how else we can check it’s you.", claimed_by_other:"Someone else is already the verified owner. If that’s wrong, tell us through ⚑ Report a problem.", beta_code_required:"You need a beta invite code first. Open your account page to enter it."};
+function claimTargetName(kind, key){ return kind==="venue" ? (bars[key] ? bars[key].name : "this business") : kind==="taxi" ? (taxis[key] ? taxis[key].name : "this taxi firm") : ((acts.find(x=>x.id===key) || {}).name || "this act"); }
+function claimFormHtml(){
+  const c = s.claimF; if(!c || !s.acct) return "";
+  const nm = esc(claimTargetName(c.kind, c.key)), what = c.kind==="act" ? "act" : c.kind==="taxi" ? "taxi firm" : "business";
+  const st = (c.kind==="venue" ? s.owner : c.kind==="taxi" ? s.town : s.aown)[c.key], pending = st==="pending";
+  const nrev = ownRevCount(c.kind, c.key);
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="clf-h"><div class="card"><button class="mx" data-clf="close" aria-label="Close">✕</button>
+    <h3 id="clf-h">Claim ${nm}</h3>
+    <p class="muted">Only the real owner can run this ${what} on Cyprus Nights, so we check it’s you first.</p>
+    <h4>1. Have a verification code?</h4>
+    <p class="muted">If Cyprus Nights gave you a code for this ${what}, enter it to be verified straight away.</p>
+    <label for="clf-code">Verification code</label><input id="clf-code" data-clf-in="code" value="${esc(c.code)}" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="OWNER-XXXXXX">
+    ${c.codeErr ? `<p class="un-bad" role="alert">${esc(c.codeErr)}</p>` : ""}
+    <button class="cta" data-clf="code" style="margin-top:8px"${c.busy ? " disabled" : ""}>${c.busy==="code" ? "Checking…" : "Verify me"}</button>
+    ${pending ? `<p class="muted" style="margin-top:14px">Your request for a code is saved and waiting for us. We’ll be in touch.</p>` : `
+    <h4 style="margin-top:18px">2. Need a code? Tell us how we can check it’s you</h4>
+    <p class="muted">Tick every way that works for you. We’ll get in touch and give you a code once we’re sure.</p>
+    <fieldset class="clf-how"><legend class="sr-only">Ways we can check it’s you</legend>
+    ${Object.entries(CLAIM_HOW).map(([k,[ic,lbl]])=>`<label class="chk"><input type="checkbox" data-clf-how="${k}"${c.how.includes(k) ? " checked" : ""}> ${ic} ${esc(lbl)}</label>`).join("")}</fieldset>
+    <label for="clf-note">Anything else we should know${c.how.includes("other") ? " (needed)" : " (optional)"}</label>
+    <textarea id="clf-note" data-clf-in="note" rows="3" maxlength="600" placeholder="For example: I’m the manager, ask for me at the bar on Friday nights.">${esc(c.note)}</textarea>
+    ${nrev ? `<label class="chk" style="margin-top:8px"><input type="checkbox" data-clf-purge${c.purge ? " checked" : ""}> Remove my ${nrev} review${nrev===1?"":"s"} of ${nm}. Owners can’t review their own ${what}, so this is needed to claim it.</label>` : ""}
+    ${c.err ? `<p class="un-bad" role="alert">${esc(c.err)}</p>` : ""}
+    <button class="cta" data-clf="apply" style="margin-top:8px"${c.busy ? " disabled" : ""}>${c.busy==="apply" ? "Sending…" : "Send my request"}</button>`}
+    <button data-clf="close" style="margin-top:12px">Not now</button></div></div>`;
+}
+app.addEventListener("click", e=>{
+  const b = e.target.closest('[data-own="claim"],[data-aown="claim"],[data-town="claim"]'); if(!b) return;
+  const kind = b.dataset.own ? "venue" : b.dataset.aown ? "act" : "taxi";
+  if(kind==="venue" && s.view!=="bar" || kind==="act" && s.view!=="act" || kind==="taxi" && s.view!=="taxi") return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if(!s.acct){ goLogin(); return; }
+  if(claimedByOther(kind==="venue" ? "b" : kind==="act" ? "a" : "t", s.id)){ s.note = "claimedOther"; render(true); return; }
+  s.claimF = {kind, key:s.id, how:[], note:"", code:"", purge:false, err:null, codeErr:null, busy:null}; render(true);
+}, true);
+app.addEventListener("input", e=>{ const c = s.claimF; if(!c) return; const f = e.target.closest("[data-clf-in]"); if(f) c[f.dataset.clfIn] = f.value; });
+app.addEventListener("change", e=>{ const c = s.claimF; if(!c) return;
+  const h = e.target.closest("[data-clf-how]"); if(h){ const k = h.dataset.clfHow; c.how = h.checked ? [...new Set([...c.how, k])] : c.how.filter(x=>x!==k); render(true); return; }
+  if(e.target.closest("[data-clf-purge]")) c.purge = e.target.checked; });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-clf]"); if(!b) return; const c = s.claimF; if(!c) return; const v = b.dataset.clf;
+  if(v==="close"){ s.claimF = null; render(true); return; }
+  if(!sb || !s.acct) return;
+  if(v==="code"){
+    c.busy = "code"; c.codeErr = null; render(true);
+    const {data, error} = await sb.rpc("use_owner_code", {p_kind:c.kind, p_target:c.key, p_code:c.code});
+    const r = error ? (error.message || "").trim() : data; c.busy = null;
+    if(r!=="verified"){ c.codeErr = OCUSE[r] || "That didn’t work. Please check your connection and try again."; render(true); return; }
+    (c.kind==="venue" ? s.owner : c.kind==="taxi" ? s.town : s.aown)[c.key] = "verified";
+    if(c.kind==="venue" && bars[c.key]) bars[c.key].claimedBy = s.acct.id; else if(c.kind==="taxi" && taxis[c.key]) taxis[c.key].claimedBy = s.acct.id; else ACT_CLAIMED[c.key] = s.acct.id;
+    s.claimF = null; s.note = "ownCodeOk"; render(true); loadClaims(); return;
+  }
+  if(v==="apply"){
+    const nrev = ownRevCount(c.kind, c.key);
+    if(!c.how.length && !c.note.trim()){ c.err = CLAIM_APPLY_ERR.need_how; render(true); return; }
+    if(c.how.includes("other") && !c.note.trim()){ c.err = CLAIM_APPLY_ERR.need_note; render(true); return; }
+    if(nrev && !c.purge){ c.err = "Please tick the box to remove your reviews first. Owners can’t review their own business."; render(true); return; }
+    c.busy = "apply"; c.err = null; render(true);
+    if(nrev){ const {error} = await sb.rpc("delete_my_reviews_for", {p_kind:c.kind, p_target:c.key}); if(error){ c.busy = null; c.err = "We couldn’t remove your reviews just now. Please try again."; render(true); return; } purgeOwnReviews(c.kind, c.key); }
+    const {error} = await sb.rpc("apply_claim", {p_kind:c.kind, p_target:c.key, p_how:c.how, p_note:c.note});
+    c.busy = null;
+    if(error){ const m = (error.message || "").trim(); c.err = CLAIM_APPLY_ERR[m] || "That didn’t send. Please check your connection and try again."; if(nrev) await loadReviews(); render(true); return; }
+    (c.kind==="venue" ? s.owner : c.kind==="taxi" ? s.town : s.aown)[c.key] = "pending";
+    s.claimF = null; s.note = "claimSent"; render(true);
+  }
 });
 async function doClaim(kind, key, purge){
   if(!sb || !s.acct){ goLogin(); return; }
@@ -2373,7 +2457,7 @@ function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();
@@ -3314,8 +3398,13 @@ function adminClaimsHtml(nv, na, nt){
       <p>Claimed by <b>${esc(c.claimant_name)}</b>${c.claimant_email ? ` · <a href="mailto:${esc(c.claimant_email)}">${esc(c.claimant_email)}</a>` : ""}</p>
       <p class="muted">Sent on ${new Date(c.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}. ${open}</p>
       ${c.already_owned ? `<p class="tag">This profile already has a verified ${c.kind==="act" ? "account" : "owner"}.</p>` : ""}
-      ${conf ? `<p><b>${conf==="approve" ? `Approve ${esc(c.claimant_name)} for ${esc(c.target_name)}?` : `Decline this claim?`}</b> ${conf==="approve" ? "They’ll be told they’re verified." : "They’ll be told it wasn’t approved."}</p><div class="chips"><button class="cta" data-adm="claim-${conf}-yes" data-id="${c.id}" ${busy?"disabled":""}>${busy ? "Saving…" : conf==="approve" ? "Yes, approve" : "Yes, decline"}</button><button data-adm="claim-no">Go back</button></div>`
-        : `<div class="chips"><button class="cta" data-adm="claim-approve" data-id="${c.id}" ${busy?"disabled":""}>Approve</button><button data-adm="claim-decline" data-id="${c.id}" ${busy?"disabled":""}>Decline</button></div>`}
+      ${(c.proof_how || []).length || c.proof_note ? `<div class="card" style="background:rgba(255,255,255,.04)"><p style="margin:0"><b>How they say we can check it’s them:</b></p>${(c.proof_how || []).length ? `<ul>${c.proof_how.map(h=>`<li>${CLAIM_HOW[h] ? CLAIM_HOW[h][1] : esc(h)}</li>`).join("")}</ul>` : ""}${c.proof_note ? `<p style="margin:0">“${esc(c.proof_note).replace(/\n/g, "<br>")}”</p>` : ""}</div>` : `<p class="muted">They didn’t say how we can check (an older claim).</p>`}
+      ${a.ccode && a.ccode.id===c.id ? `<div class="card" style="border-color:var(--accent)"><p style="margin:0">Code for ${esc(c.claimant_name)}: <b style="font-size:20px;letter-spacing:1px">${esc(a.ccode.code)}</b></p><p class="muted">Send it to them the way they chose above (call the published number, email, message the page…). They enter it in the Claim form on ${esc(c.target_name)}’s page and are verified straight away.</p><div class="chips"><button data-clcopy="${esc(a.ccode.code)}">Copy the code</button></div></div>` : ""}
+      ${conf==="approve" ? `<p><b>Verify ${esc(c.claimant_name)} for ${esc(c.target_name)} right now?</b> Only do this if you’ve already checked it’s them (for example in person). They get the owner tools straight away.</p>
+        <label for="clsl-${c.id}">${a.slideReady===c.id ? "Slide all the way to confirm" : "Wait a moment, then slide to confirm…"}</label><input type="range" id="clsl-${c.id}" class="slide" data-clslide="${c.id}" min="0" max="100" value="0" ${a.slideReady===c.id && !busy ? "" : "disabled"}>
+        <div class="chips"><button data-adm="claim-no">Go back</button><button hidden data-adm="claim-approve-yes" data-id="${c.id}"></button></div>`
+        : conf ? `<p><b>Decline this claim?</b> They’ll be told it wasn’t approved.</p><div class="chips"><button class="cta" data-adm="claim-decline-yes" data-id="${c.id}" ${busy?"disabled":""}>${busy ? "Saving…" : "Yes, decline"}</button><button data-adm="claim-no">Go back</button></div>`
+        : `<div class="chips"><button class="cta" data-clmake="${c.id}" ${busy?"disabled":""}>🔑 Make them a code</button><button data-adm="claim-approve" data-id="${c.id}" ${busy?"disabled":""}>⚡ Verify now</button><button data-adm="claim-decline" data-id="${c.id}" ${busy?"disabled":""}>Decline</button></div>`}
     </div>`; }).join("");
 }
 function adminActsHtml(){
@@ -3388,7 +3477,9 @@ app.addEventListener("click", async e=>{
   if(v==="reload"){ loadAdminQueue(); render(true); return; }
   if(v==="decline"){ a.confirm = id; a.msg = null; render(true); return; }
   if(v==="decline-no" || v==="claim-no"){ a.confirm = null; render(true); return; }
-  if(v==="claim-approve" || v==="claim-decline"){ a.confirm = {id, what: v.slice(6)}; a.msg = null; render(true); return; }
+  if(v==="claim-approve" || v==="claim-decline"){ a.confirm = {id, what: v.slice(6)}; a.msg = null; a.slideReady = null;
+    if(v==="claim-approve") setTimeout(()=>{ if(a.confirm && a.confirm.id===id && a.confirm.what==="approve"){ a.slideReady = id; render(true); } }, 3000);
+    render(true); return; }
   if(v==="dsp-uphold"){ a.confirm = {id, what:"uphold", t0:Date.now()}; a.msg = null; render(true); return; }
   if(v==="dsp-decline"){ a.confirm = {id, what:"decline"}; a.msg = null; render(true); return; }
   if(v==="dsp-decline-yes"){
@@ -7616,7 +7707,7 @@ app.addEventListener("click", async e=>{
 
 /* ===== Pop-ups: tap outside to close, and a ✕ at the top (testers' reports, Dec 2026) ===== */
 // The pop-up's own close control: Close, Cancel, Not now, Maybe later, Skip… Pop-ups without one (must-answer ones) stay open.
-const SHUT_SEL = '[data-shut],[data-arclose],[data-reclose],[data-dirno],[data-ach="close"],[data-achsh="close"],[data-gh="close"],[data-ky="close"],[data-rcsh="close"],[data-rp="close"],[data-fb="later"],[data-tour="done"],[data-un="cancel"],[data-cc="cancel"],[data-rev="close"],[data-wel="skip"],[data-wel="done"]';
+const SHUT_SEL = '[data-clf="close"],[data-shut],[data-arclose],[data-reclose],[data-dirno],[data-ach="close"],[data-achsh="close"],[data-gh="close"],[data-ky="close"],[data-rcsh="close"],[data-rp="close"],[data-fb="later"],[data-tour="done"],[data-un="cancel"],[data-cc="cancel"],[data-rev="close"],[data-wel="skip"],[data-wel="done"]';
 function modalShut(m){ const c = m.querySelector(".card") || m; return [...c.querySelectorAll(SHUT_SEL)].filter(b=>!b.classList.contains("mx") && !b.disabled).pop(); }
 document.addEventListener("click", e=>{
   const m = e.target.classList && e.target.classList.contains("modal") ? e.target : null; if(!m) return;

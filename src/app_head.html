@@ -30,6 +30,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 @media (min-width:561px){body::before{background:linear-gradient(rgba(11,10,16,.05),rgba(11,10,16,.12) 28%,rgba(11,10,16,.74) 48%,rgba(11,10,16,.9)),url(bg.webp) center top/560px auto no-repeat;background-color:var(--bg)}.logo-space{height:4px}}
 /* Inner pages (a bar, an act, a show, your account) dim the photo so text stays readable. */
 body.inner::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(11,10,16,.72);pointer-events:none}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-weight:normal}.chk input{width:auto;margin-top:3px}.clf-how{border:0;padding:0;margin:0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);position:relative;color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.45}
@@ -225,7 +226,7 @@ textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid va
 @keyframes achGlow{from{filter:drop-shadow(0 0 4px #F2A541)}to{filter:drop-shadow(0 0 18px #C17BF2)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 input[type=range]{box-sizing:border-box;max-width:100%;min-width:0}
-button,.card,.modal .card{box-sizing:border-box;max-width:100%}
+button,.card,.modal .card{box-sizing:border-box;max-width:100%;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain}
 div[style*="flex:1"]{min-width:0}
 
 /* Points shop extras (087) */

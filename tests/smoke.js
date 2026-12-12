@@ -827,13 +827,24 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
   await check("Owner verification codes: enter a code on a business page, and Admin → Owner codes", async()=>{
     await fresh();
     const k = await page.evaluate(()=>{ loadClaims = async()=>{}; /* the real one would read this pretend account's claims from the live database */ const k = Object.keys(bars).find(x=>!bars[x].claimedBy); setAcct({id:"00000000-0000-0000-0000-0000000000ab", name:"Tester", owner:{}, aown:{}, town:{}}); s.acct.username = "Tester"; s.beta = {required:true, ok:true}; s.view = "bar"; s.id = k; s.stack = []; render(false); return k; });
-    must(/I have a verification code/.test(await text()), "the code box is missing from an unclaimed bar");
-    await page.click('details.ocu summary'); await page.fill('[data-ocu-in="venue"]', "owner-wrong1");
-    await page.click('[data-ocu]'); await page.waitForTimeout(500);
+    await page.click('[data-own="claim"]'); await page.waitForTimeout(300);
+    must(/I have a verification code|Have a verification code\?/.test(await text()) && /Need a code\? Tell us how/.test(await text()), "the claim pop-up didn't open with both a code box and the apply form");
+    await page.click('[data-clf="apply"]'); await page.waitForTimeout(200);
+    must(/tick at least one way/.test(await text()), "applying with nothing ticked wasn't stopped");
+    await page.check('[data-clf-how="phone"]'); await page.check('[data-clf-how="other"]'); await page.click('[data-clf="apply"]'); await page.waitForTimeout(200);
+    must(/explain in the box/.test(await text()), "Something else without a note wasn't stopped");
+    await page.fill('#clf-note', "I'm the manager"); FAKE_RPC.apply_claim = "pending"; await page.click('[data-clf="apply"]'); await page.waitForTimeout(500);
+    const ap = JSON.parse(SENT.apply_claim || "{}");
+    must(ap.p_target===k && ap.p_how.join()==="phone,other" && ap.p_note==="I'm the manager", "the request wasn't sent with the chosen ways: " + SENT.apply_claim);
+    must(/Request sent/.test(await text()) && await page.evaluate(k=>s.owner[k]==="pending" && !s.claimF, k), "sending didn't mark the claim as waiting");
+    await page.evaluate(()=>{ s.note = null; render(true); });
+    await page.click('[data-own="claim"]'); await page.waitForTimeout(300);
+    await page.fill('[data-clf-in="code"]', "owner-wrong1");
+    await page.click('[data-clf="code"]'); await page.waitForTimeout(500);
     must(/That code isn’t right/.test(await text()), "a wrong code didn't show a friendly message");
     must(JSON.parse(SENT.use_owner_code).p_target===k && JSON.parse(SENT.use_owner_code).p_kind==="venue", "the code wasn't sent for this bar");
     FAKE_RPC.use_owner_code = "verified";
-    await page.fill('[data-ocu-in="venue"]', "OWNER-K7QPMX"); await page.click('[data-ocu]'); await page.waitForTimeout(600);
+    await page.fill('[data-clf-in="code"]', "OWNER-K7QPMX"); await page.click('[data-clf="code"]'); await page.waitForTimeout(600);
     const t2 = await text();
     must(/You’re verified/.test(t2) && await page.evaluate(k=>s.owner[k]==="verified" && bars[k].claimedBy===s.acct.id, k), "a right code didn't verify the owner");
     must(!/I have a verification code/.test(t2) && !/Own this business\?/.test(t2), "the claim box should go away after verifying");
