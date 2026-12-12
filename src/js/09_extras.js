@@ -668,6 +668,8 @@ function badgeInfo(c){
   if((m = /^lvl:(\d+)$/.exec(c))) return {icon:lvlIcon(+m[1]), name:`Level ${m[1]}`, desc:`Reached Level ${m[1]}`};
   if((m = /^col:(\d{4}-\d{2})-\d{2}\|(.+)$/.exec(c))) return {icon:m[2]==="all" ? "🏝️" : "🎟", name:`${m[2]==="all" ? "Island" : m[2]} collection · ${MONTHS[+m[1].slice(5)-1]} ${m[1].slice(0,4)}`, desc:"A monthly collectible"};
   if(c==="founder") return {icon:"🌱", name:"Beta Founder", desc:"Here from the start"};
+  if((m = /^bday:(\d{4})$/.exec(c))) return {icon:"🎂", name:`Birthday ${m[1]}`, desc:`A birthday gift from Cyprus Nights in ${m[1]}`};
+  if((m = /^anniv:(\d+)$/.exec(c))) return {icon:"🎉", name:`${m[1]} year${+m[1]===1 ? "" : "s"} on Cyprus Nights`, desc:`Celebrated ${m[1]} year${+m[1]===1 ? "" : "s"} on Cyprus Nights`};
   if((m = /^hof:(\d+)$/.exec(c))) return {icon:"🏛", name:`Hall of Fame${+m[1] > 1 ? " · entry " + m[1] : ""}`, desc:`Into the Hall of Fame${+m[1] > 1 ? " for the " + ordinal(+m[1]) + " time" : ""}`};
   if((m = /^lb:([a-z]+1)(?:_p([23]))?:(\d{4})-(\d{2})$/.exec(c))){
     const place = m[2] ? +m[2] : 1, when = MONTHS[+m[4]-1] + " " + m[3];
@@ -688,9 +690,11 @@ function myBadgeChoices(){
   if(ownsItem("founder")) out.push("founder");
   (s.myLb || []).forEach(c=>out.push("lb:" + c));
   for(let i = 1; i <= (s.myHof || 0); i++) out.push("hof:" + i);
+  (s.myGifts || []).forEach(y=>out.push("bday:" + y));
   return out;
 }
-async function loadMyCols(){ if(!sb || !s.acct || !s.acct.username) return; const {data} = await sb.rpc("public_profile", {p_name:s.acct.username}); s.myCols = (data && data.collectibles) || []; s.myLb = (data && data.lb) || []; s.myHof = +(data && data.hof) || 0; render(true); }
+async function loadMyCols(){ if(!sb || !s.acct || !s.acct.username) return; const {data} = await sb.rpc("public_profile", {p_name:s.acct.username}); s.myCols = (data && data.collectibles) || []; s.myLb = (data && data.lb) || []; s.myHof = +(data && data.hof) || 0;
+  const {data:g} = await sb.from("gifts").select("year").eq("kind", "member").eq("target", s.acct.id).eq("occasion", "birthday"); s.myGifts = (g || []).map(x=>x.year).sort((a,b)=>b-a); render(true); }
 
 /* ===== Business looks (108): name colours, frames and a tagline for bars and acts, at 10 times the member price ===== */
 s.bwins = {};
@@ -700,8 +704,9 @@ async function loadBizWins(id, kind){
   const none = Promise.resolve({data:[]});
   const [m, y, l] = await Promise.all([kind==="venue" ? sb.from("bom_winners").select("month").eq("venue_id", id) : none, kind==="venue" ? sb.from("boy_winners").select("year").eq("venue_id", id) : none,
     sb.from("lb_awards").select("code,month").eq("kind", kind).eq("target", id)]);
+  const {data:gf} = await sb.from("gifts").select("n").eq("kind", kind).eq("target", id).eq("occasion", "anniversary");
   s.bwins[key] = [...((m.data || []).map(x=>"bom:" + String(x.month).slice(0, 7))), ...((y.data || []).map(x=>"boy:" + x.year)),
-    ...((l.data || []).filter(x=>/^(d1|i1|ci1|fol1|go1)(_p[23])?$/.test(x.code)).sort((a,b)=>a.month<b.month?1:-1).map(x=>"lb:" + x.code + ":" + String(x.month).slice(0, 7)))]; render(true);
+    ...((l.data || []).filter(x=>/^(d1|i1|ci1|fol1|go1)(_p[23])?$/.test(x.code)).sort((a,b)=>a.month<b.month?1:-1).map(x=>"lb:" + x.code + ":" + String(x.month).slice(0, 7))), ...((gf || []).map(x=>"anniv:" + x.n))]; render(true);
 }
 function bizBadgeChoices(kind, id, d){
   const lv = bizLevelOf(+d.points || 0, kind).level, out = LEVEL_BADGES.filter(n=>n <= lv).map(n=>"lvl:" + n);
@@ -1035,6 +1040,8 @@ function biInfo(x){
     else if(/^lb:/.test(x.code)){ what = "A collectible for a top 3 finish on a monthly leaderboard."; how = b.desc + "."; }
     else if(/^hof:/.test(x.code)){ what = "The Hall of Fame: 3 first places on the island-wide points leaderboard."; how = b.desc + "."; }
     else if(/^col:/.test(x.code)){ what = "A limited monthly collection: visit every bar in it that month."; how = b.desc + "."; }
+    else if(/^bday:/.test(x.code)){ what = "A birthday gift: members who add their date of birth get points and this badge from Cyprus Nights on their birthday, every year."; how = b.desc + "."; }
+    else if(/^anniv:/.test(x.code)){ what = "An anniversary gift: bars and acts get points and this badge every year on the day they were verified on Cyprus Nights."; how = b.desc + "."; }
     else if(x.code==="founder"){ what = "A limited collectible, only available during the beta."; how = "Bought during the Cyprus Nights beta, to show they were here from the start."; }
     else { what = "A collectible badge."; how = b.desc; }
   }

@@ -915,6 +915,23 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Who’s going \(2\)/.test(t) && /Pal/.test(t), "a new member didn't show up after refreshing");
   });
 
+  await check("Birthday and anniversary gifts: a celebration pop-up and dated badges", async()=>{
+    await fresh();
+    const r = await page.evaluate(async()=>{
+      loadVNotes = async()=>{}; let confetti = 0; const f0 = fx; fx = (kind)=>{ if(kind==="achievement") confetti++; };
+      setAcct({id:"00000000-0000-0000-0000-0000000000b1", name:"G", owner:{}, aown:{}, town:{}}); s.acct.username = "Gifty"; s.beta = {required:true, ok:true};
+      localStorage.removeItem("cn-vpop-" + s.acct.id);
+      s.vnotes = [{id:"ng1", kind:"gift", body:"🎂 Happy birthday, Gifty! Here’s a gift of 50 points from Cyprus Nights, and your Birthday 2026 badge.", created_at:new Date().toISOString()}];
+      s.view = null; s.tab = "map"; s.note = null; render(false); await new Promise(r=>setTimeout(r, 400));
+      const t1 = document.body.innerText; fx = f0;
+      s.myGifts = [2026];
+      return {pop:/Good news!/.test(t1) && /Happy birthday, Gifty/.test(t1) && /🎁/.test(t1), passport:!!document.querySelector('.modal [data-vn="passport"]'), confetti,
+        bday:(badgeInfo("bday:2026") || {}).name, anniv:(badgeInfo("anniv:2") || {}).name, one:(badgeInfo("anniv:1") || {}).name, pick:myBadgeChoices().includes("bday:2026")};
+    });
+    must(r.pop && r.passport && r.confetti===1, "the birthday gift didn't pop up as a celebration: " + JSON.stringify(r));
+    must(r.bday==="Birthday 2026" && r.anniv==="2 years on Cyprus Nights" && r.one==="1 year on Cyprus Nights" && r.pick, "gift badges are wrong: " + JSON.stringify(r));
+  });
+
   await check("See how others see me: your trophy page previewed as a friend and as a stranger", async()=>{
     await fresh();
     const r = await page.evaluate(()=>{
