@@ -23,7 +23,7 @@ function serve(){
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
 const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01"; // a night in the current month, so Bar of the Month voting stays open in the test
-const READ_RPC = ["taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
+const READ_RPC = ["member_looks", "taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
 const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false, friends:0}, friend_request: "requested", friend_respond: "friends", friend_remove: "removed", my_friends: {friends:[], incoming:[], sent:[]}, friend_review_ids: [], edit_my_review: null, send_plan_to_friend: "tok", friend_plan_link: null, log_client_error: null, admin_client_errors: [], admin_client_errors_clear: null, use_owner_code: "bad_code", admin_owner_code: "OWNER-K7QPMX", admin_owner_code_cancel: null,
@@ -177,6 +177,22 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
   await check("Search finds bars", async()=>{
     await page.evaluate(()=>openSearch()); await page.fill("#sr-q", "pub"); await page.waitForTimeout(200);
     must((await page.$$("#app [data-bar], [data-bar]")).length > 0, "search for “pub” found no bars");
+  });
+
+  await check("Typing in search survives a background refresh (testers' report: search box lost what you typed)", async()=>{
+    await page.evaluate(()=>openSearch()); await page.fill("#sr-q", ""); await page.click("#sr-q"); await page.keyboard.type("me");
+    await page.evaluate(()=>{ render(true); render(); });
+    await page.keyboard.type("et"); await page.waitForTimeout(150);
+    const st = await page.evaluate(()=>({v:(document.getElementById("sr-q") || {}).value, f:document.activeElement && document.activeElement.id}));
+    must(st.v==="meet" && st.f==="sr-q", "after a refresh the search box had “" + st.v + "” and focus on " + st.f);
+  });
+
+  await check("Pop-ups close when you tap outside them and have a ✕ at the top", async()=>{
+    await page.evaluate(()=>{ s.view = null; s.tab = "map"; s.rp = null; render(false); });
+    await page.click('[data-rp="site"]'); await page.waitForTimeout(250);
+    must(await page.$(".modal .mx"), "the report form has no ✕ at the top");
+    await page.mouse.click(5, 5); await page.waitForTimeout(250);
+    must(!(await page.$(".modal")), "tapping outside didn't close the report form");
   });
 
   await check("Plan a night: nearest bars list, bar search, adding a stop and the show filter", async()=>{

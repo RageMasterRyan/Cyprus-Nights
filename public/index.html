@@ -26,8 +26,8 @@
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(11,10,16,.05),rgba(11,10,16,.12) 28%,rgba(11,10,16,.74) 48%,rgba(11,10,16,.9)),url(bg.webp) center top/cover no-repeat;background-color:var(--bg);pointer-events:none}
 /* The neon Cyprus Nights logo is part of the background photo. On the main screens we leave space so it shows above the content.
    The logo ends about 37% of the way down the photo (690 of 1846 px); the photo is 852 px wide. */
-.logo-space{height:calc(max(81vw, 37.4vh) - 100px);min-height:120px}
-@media (min-width:561px){body::before{background:linear-gradient(rgba(11,10,16,.05),rgba(11,10,16,.12) 28%,rgba(11,10,16,.74) 48%,rgba(11,10,16,.9)),url(bg.webp) center top/560px auto no-repeat;background-color:var(--bg)}.logo-space{height:353px}}
+.logo-space{height:4px}
+@media (min-width:561px){body::before{background:linear-gradient(rgba(11,10,16,.05),rgba(11,10,16,.12) 28%,rgba(11,10,16,.74) 48%,rgba(11,10,16,.9)),url(bg.webp) center top/560px auto no-repeat;background-color:var(--bg)}.logo-space{height:4px}}
 /* Inner pages (a bar, an act, a show, your account) dim the photo so text stays readable. */
 body.inner::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(11,10,16,.72);pointer-events:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -106,7 +106,7 @@ button.thumb{cursor:pointer}
 .lt.closed{background:#2B2838;border:2px solid #6D6682;box-sizing:border-box}
 .lt.q{background:#8E5BD6;color:#fff}
 a.cta{display:inline-flex;align-items:center;justify-content:center;padding:0 18px;text-decoration:none}
-@media (max-width:359px){.bizlbl{display:none}}.acct-nm{overflow:hidden;text-overflow:ellipsis;min-width:0}.maphelp summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent-fg)}.mapcredit{font-size:12px;margin-top:2px}.mapcredit a{color:inherit}
+@media (max-width:359px){.bizlbl{display:none}}.acct-nm{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto;display:flex;justify-content:center}.acctbtn{min-width:0;max-width:100%;overflow:hidden;gap:6px}.acct-nm .fr{flex:0 1 auto;max-width:100%;white-space:nowrap;padding:0 4px;line-height:1.35}.acct-nm.nm-m{font-size:13px}.acct-nm.nm-s{font-size:12px;letter-spacing:-.02em}.acctbtn.nm-long>.thumb,.acctbtn.nm-long>span:first-child:not(.acct-nm){display:none}.maphelp summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent-fg)}.mapcredit{font-size:12px;margin-top:2px}.mapcredit a{color:inherit}
 .foldbox>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.foldbox>summary::-webkit-details-marker{display:none}.foldbox>summary>h3,.foldbox>summary>h4{margin:0}.foldbox>summary .chev{transition:transform .15s}.foldbox:not([open])>summary .chev{transform:rotate(-90deg)}.ach-cnt{font-weight:400;font-size:14px}.ach-cat{margin-left:4px}
 .mp-stops{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}.mp-stops li{display:flex;gap:12px;align-items:flex-start}.mp-time{font-weight:700;min-width:52px;color:var(--accent-fg)}
 .rp-what{margin:10px 0}.rp-what summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent-fg)}.rp-ctx{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:13px;margin:6px 0 0}.rp-ctx dt{color:var(--muted,#aaa)}.rp-ctx dd{margin:0;overflow-wrap:anywhere}
@@ -366,6 +366,10 @@ div[style*="flex:1"]{min-width:0}
 @media (forced-colors:active){.ns-candy,.ns-silver,.ns-pearl,.ns-platinum,.ns-ocean,.ns-galaxy,.ns-phoenix,.ns-celestial,.ns-dragon,.ns-chroma,.ns-infinity,.ns-stone,.ns-wood,.ns-bronze{color:CanvasText;-webkit-text-stroke:0;background:none;filter:none}}
 .beta-founder{font-size:12px}
 .ci-hi{outline:3px solid var(--accent);outline-offset:3px;animation:ciHi 1.2s ease 2}@keyframes ciHi{50%{outline-color:transparent}}@media (prefers-reduced-motion:reduce){.ci-hi{animation:none}}
+.beta-links{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.lvtag{display:inline-block;font-size:12px;font-weight:600;padding:0 6px;border-radius:8px;background:rgba(192,107,242,.18);color:var(--text);vertical-align:middle;white-space:nowrap}
+.mx{position:absolute;top:6px;right:6px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:18px;line-height:1;z-index:2;background:rgba(255,255,255,.08);border:1px solid var(--line,#3A3547)}
+.modal>.card:has(>.mx)>:is(h1,h2,h3):first-of-type,.modal>.card:has(>.mx)>.mx+*{padding-right:44px}
 </style>
 </head>
 <body>
@@ -2452,7 +2456,7 @@ const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
 function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.beta = null; s.bc = null; s.ids = null; s.idsAsk = null; s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
-const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}${appBtn()}${supBtn()}</div></div>`;
+const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn${s.acct.username && s.acct.username.length>8 ? " nm-long" : ""}" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm${s.acct.username && s.acct.username.length>12 ? " nm-s" : s.acct.username && s.acct.username.length>8 ? " nm-m" : ""}">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}${appBtn()}${supBtn()}</div></div>`;
 function loginView(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Whichever you choose shares your name (and email address, if it has one) with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p>
   <button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button>
@@ -2566,7 +2570,7 @@ app.addEventListener("click", async e=>{
 function acctView(){
   const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
   const pend = Object.keys(a.owner).filter(k=>a.owner[k]==="pending").length + Object.keys(a.aown).filter(k=>a.aown[k]==="pending").length;
-  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.username || "?",72)}<div><h1 style="font-size:24px">${a.username ? esc(a.username) : "Choose a display name"}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p>` : ""}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider || "Google"}</p></div></div>
+  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.username || "?",72)}<div><h1 style="font-size:24px">${a.username ? whoNm(a.username, {link:false}) : "Choose a display name"}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p>` : ""}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider || "Google"}</p></div></div>
   ${ntHtml("acct:"+a.id)}
   ${acctFold("cal", myCalCard(), true)}
   ${acctFold("passport", passportCard())}
@@ -3011,7 +3015,7 @@ app.addEventListener("click", async e=>{
 // Your donation page. Leave it empty to hide the pint button everywhere.
 const DONATE_URL = "https://buymeacoffee.com/CyprusNights";
 const pintBtn = cls => DONATE_URL ? `<a class="${cls || "pintbtn"}" href="${DONATE_URL}" target="_blank" rel="noopener">🍺 Buy Cyprus Nights a pint</a>` : "";
-const betaBar = () => `<div class="betabar"><span class="beta-tag">Beta</span><span class="beta-tx">Cyprus Nights is new and still being built.</span><button class="lnk" data-rp="site" data-reason="suggestion">Tell us what you think</button> <a class="lnk" href="testers.html">Tester guide</a></div>`;
+const betaBar = () => `<div class="betabar"><span class="beta-tag">Beta</span><span class="beta-tx">Cyprus Nights is new and still being built.</span><span class="beta-links"><button class="lnk" data-rp="site" data-reason="suggestion">Tell us what you think</button><a class="lnk" href="testers.html">Tester guide</a></span></div>`;
 // A one-off "how's it going?" prompt on the 4th day someone opens the app, then at most once a month if they say "later"
 (function(){ try {
   const today = new Date().toISOString().slice(0, 10), days = JSON.parse(localStorage.getItem("cn-fb-days") || "[]");
@@ -3038,8 +3042,11 @@ function render(keep){
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
+  // Keep the box you're typing in (and the phone keyboard) through background refreshes
+  const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
   app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
+  if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
 }
@@ -3666,10 +3673,15 @@ function adminMembersHtml(){
     ${banned ? banSummaryHtml(m) : ""}
     ${M.confirm ? banConfirmHtml(M.confirm, m) : ""}
     <p class="muted">Pausing stops new check-ins and tells them. Freezing is silent: they carry on as normal, but nothing they earn counts until you unfreeze. <b>Banning</b> hides everything they’ve ever done (check-ins, stays, reviews and photos, points, votes, follows) everywhere in the app, takes back points and achievements bars and acts got because of them, and turns their check-ins off. Nothing is deleted: you can unban and restore it all exactly as it was, or unban and reset the account to zero.</p></div>
+  <div class="card"><h3>Their reports</h3><p class="muted">${m.reports_muted ? "🔇 Their reports are <b>muted</b>: they’re still saved, but you’re not notified and they don’t appear in the open list. They aren’t told." : "Members can send as many reports as they like. If someone is flooding you, mute their reports. They won’t be told."}</p>
+    <button data-mem-mute="${m.reports_muted ? "off" : "on"}">${m.reports_muted ? "Unmute their reports" : "Mute their reports"}</button></div>
   <div class="card"><h3>Add or take off points</h3>
     <p class="muted">Use a minus sign to take points off (for example −20). They get a notification with your reason, and it shows in their points history as “Adjusted by Cyprus Nights”.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end"><div><label for="mem-amt"><b>Points</b></label><input id="mem-amt" data-mem-in="amt" inputmode="numeric" value="${esc(M.amt)}" style="width:110px" placeholder="e.g. 20"></div>
     <div style="flex:1;min-width:200px"><label for="mem-why"><b>Reason</b> (they’ll see this)</label><input id="mem-why" data-mem-in="why" maxlength="200" value="${esc(M.why)}" placeholder="e.g. Check-in that didn’t register on 9 Dec"></div></div>
+    <fieldset class="chips" style="border:0;padding:0;margin:8px 0 0"><legend class="muted" style="padding:0">What are the points for?</legend>
+      <label class="chip"><input type="radio" name="mem-kind" data-mem-kind="earned"${M.spend ? "" : " checked"}> Earned: they count towards level and leaderboards</label>
+      <label class="chip"><input type="radio" name="mem-kind" data-mem-kind="spend"${M.spend ? " checked" : ""}> Just for spending in the shop</label></fieldset>
     ${M.err ? `<p class="un-bad" role="alert">${esc(M.err)}</p>` : ""}
     <button class="cta" data-mem-act="adjust">Change their points</button></div>
   ${owns ? `<div class="card"><h3>Runs</h3><ul>${owns}</ul></div>` : ""}
@@ -3868,7 +3880,7 @@ app.addEventListener("click", async e=>{
       const n = parseInt(String(M.amt).replace(/[−–]/g, "-"), 10);
       if(!n || Math.abs(n) > 10000){ M.err = "Enter a number of points, like 20 or −20 (up to 10,000)."; render(true); return; }
       if(M.why.trim().length < 3){ M.err = "Add a short reason. They’ll see it."; render(true); return; }
-      r = await admCall("admin_adjust_points", {p_user:m.id, p_amount:n, p_reason:M.why.trim()});
+      r = await admCall("admin_adjust_points", {p_user:m.id, p_amount:n, p_reason:M.why.trim(), p_spend_only:!!M.spend && n>0});
       if(!r.error){ M.amt = ""; M.why = ""; toolNote("Points changed", `${n > 0 ? "Added" : "Took off"} ${Math.abs(n)} points. They now have ${(+r.data).toLocaleString("en-GB")} to spend.`); }
     }
     if(r && !r.error){ if(v!=="adjust") toolNote("Done", {block:"Check-ins are paused and they’ve been told.", unblock:"Check-ins are back on and they’ve been told.", freeze:"The account is frozen. They won’t be told.", unfreeze:"Unfrozen: anything held back now counts."}[v]); admOpenMember(m.id); }
@@ -4845,11 +4857,12 @@ function levelCalc(pts, names, base){
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Name colours and frames: from Stone and Driftwood up to the Majestic tier (Celestial, Dragonfire, Chromaflair, Infinity)", "15 to 11,250 points"], ["A tagline under your name", "300 points"], ["Beta Founder, a limited collectible sold only during the beta", "150 points"], ["Extra badge slots (second to fifth)", "60 / 150 / 400 / 900 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "20 points"], ["A plan theme", "25 points"], ["Pin a review to your trophy page", "40 points"], ["A passport cover (Gold is for Level 10 and up)", "100 / 250 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds), after the beta", "2,500 points"], ["Change your display name", "500 points"]];
-const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
+const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
   if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
   if(h.r==="starter") return h.f==="starter:all" ? "Starter quest complete" : "Starter quest: " + ((SQ_STEPS.find(x=>"starter:" + x[0]===h.f) || [0, "a first step"])[1]).toLowerCase();
+  if(h.r==="grant") return "From Cyprus Nights, to spend: " + ((h.f || "").split(":").slice(2).join(":") || "gift");
   if(h.r==="adjust") return /^admin:/.test(h.f || "") ? "Adjusted by Cyprus Nights: " + (h.f.split(":").slice(2).join(":") || "correction") : "Points removed after a check of unusual check-ins";
   if(h.r==="regular") return "Regular this month: " + bar(h.f.split(":")[0]);
   if(h.r==="collection"){ const [sc, m] = h.f.includes(":") ? h.f.split(":") : ["all", h.f]; return (sc==="all" ? "Island collection: " : sc + " collection: ") + new Date(m + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"}); }
@@ -5051,7 +5064,7 @@ function regularsCard(k){
   return `<div class="card"><h3>👑 Regulars this month: ${r.count}</h3>
     <p class="muted">A Regular has verified stays here on 3 or more different nights this month.${r.last_month ? ` Last month: ${r.last_month}.` : ""}</p>
     ${r.me ? `<p>You’re a Regular here this month!</p>` : ""}
-    ${(r.names || []).length ? `<p>${r.names.map(n=>`<button class="lnk" data-member="${esc(n)}">${esc(n)}</button>`).join(", ")}${r.count > r.names.length ? ` and ${r.count - r.names.length} more` : ""}</p>` : ""}
+    ${(r.names || []).length ? `<p>${r.names.map(n=>whoNm(n, {nolevel:true})).join(", ")}${r.count > r.names.length ? ` and ${r.count - r.names.length} more` : ""}</p>` : ""}
     ${s.acct ? `<p class="muted">Only Regulars who choose to are listed by name. <button class="lnk" data-showreg="${s.acct.showReg ? "off" : "on"}">${s.acct.showReg ? "Stop listing my name" : "List my name when I’m a Regular"}</button></p>` : ""}</div>`;
 }
 // Perks for Regulars (051): secret deals only the bar's Regulars see, each with a one-time code
@@ -6746,7 +6759,7 @@ async function loadPlanShare(p){
 // Who's going on a plan: display names only (usernames), never real names
 function whoGoingCard(owner, members, meOwner){
   const me = s.acct && s.acct.username, rows = [[owner || "A Cyprus Nights member", "planner"]].concat(members.map(n=>[n || "A Cyprus Nights member", ""]));
-  return `<div class="card"><h3>Who’s going (${rows.length})</h3><ul class="whogo">${rows.map(([n, r], i)=>`<li>${thumbSpan(n, 28)}<span><b>${esc(n)}</b>${r ? ` <span class="muted">· planner</span>` : ""}${tagLn(n)}${(i===0 ? meOwner : !meOwner && me && n===me) ? ` <span class="muted">· you</span>` : ""}</span></li>`).join("")}</ul><p class="muted">Shown by display name only.</p></div>`;
+  return `<div class="card"><h3>Who’s going (${rows.length})</h3><ul class="whogo">${rows.map(([n, r], i)=>`<li>${thumbSpan(n, 28)}<span><b>${whoNm(n)}</b>${r ? ` <span class="muted">· planner</span>` : ""}${tagLn(n)}${(i===0 ? meOwner : !meOwner && me && n===me) ? ` <span class="muted">· you</span>` : ""}</span></li>`).join("")}</ul><p class="muted">Shown by display name only.</p></div>`;
 }
 function planFriendsHtml(p){
   if(!s.acct) return "";
@@ -6940,7 +6953,7 @@ app.addEventListener("click", async e=>{
   const kind = bizKindHere(); if(!kind) return;
   if(["req","add","stats","deals","tools","shows"].includes(v)){ openTool(v==="tools" ? "shows" : v); return; }
   if(v==="reviews"){ s.manage = null; if(kind==="venue") s.ptab = "reviews"; else s.atab = "reviews"; render(true); const el = document.querySelector(kind==="venue" ? '[data-ptab="reviews"]' : '[data-atab="reviews"]'); if(el) el.scrollIntoView({block:"start"}); return; }
-  if(v==="share"){ s.ui.shimg = {key:kind + ":" + s.id, kind, id:s.id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); return; }
+  if(v==="share"){ s.ui.shimg = {key:kind + ":" + s.id, kind, id:s.id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); const el = document.getElementById("shimg"); if(el){ el.scrollIntoView({behavior:"smooth", block:"start"}); const h = el.querySelector("h3"); if(h){ h.tabIndex = -1; h.focus({preventScroll:true}); } } return; }
 });
 /* ===== "This week at…" pictures for Instagram stories and posts ===== */
 let QR_LOADING = null;
@@ -7918,9 +7931,9 @@ function friendsCard(){
   const inc = f.incoming || [], fr = f.friends || [], sent = f.sent || [];
   const nm = x => `<button class="lnk" data-member="${esc(x.name)}">${nameFr(esc(x.name), x.frame, x.style)}</button>`;
   return `<div class="card"><h3>🤝 Friends${inc.length ? ` (${inc.length} new request${inc.length===1?"":"s"})` : ` (${fr.length})`}</h3>
-    ${inc.length ? `<h4>Friend requests</h4>${inc.map(x=>`<div class="row"><span><b>${esc(x.name)}</b> wants to be friends</span><span class="chips"><button class="cta" data-frq="accept" data-n="${esc(x.name)}">✓ Accept</button><button data-frq="decline" data-n="${esc(x.name)}">Decline</button></span></div>`).join("")}` : ""}
+    ${inc.length ? `<h4>Friend requests</h4>${inc.map(x=>`<div class="row"><span><b>${whoNm(x.name)}</b> wants to be friends</span><span class="chips"><button class="cta" data-frq="accept" data-n="${esc(x.name)}">✓ Accept</button><button data-frq="decline" data-n="${esc(x.name)}">Decline</button></span></div>`).join("")}` : ""}
     ${fr.length ? `<h4>Your friends</h4><p>${fr.map(nm).join(" · ")}</p>` : `<p class="muted">No friends yet. Open someone’s trophy page (tap their name on the leaderboard or a review) and tap 👋 Add friend. They need to accept.</p>`}
-    ${sent.length ? `<p class="muted">Waiting for: ${sent.map(x=>esc(x.name)).join(", ")}</p>` : ""}
+    ${sent.length ? `<p class="muted">Waiting for: ${sent.map(x=>whoNm(x.name, {nolevel:true})).join(", ")}</p>` : ""}
     <label for="fr-add"><b>Add a friend by display name</b></label><div class="row" style="gap:8px"><input id="fr-add" autocomplete="off" maxlength="30" placeholder="Their display name"><button data-frq="add">Send request</button></div>
     <p class="muted">Friends see each other on the Friends leaderboard and can send each other night plans. Nobody sees where you go.</p></div>`;
 }
@@ -8162,6 +8175,53 @@ app.addEventListener("click", e=>{
     if(el) el.scrollIntoView({block:"start"});
   }
 });
+
+app.addEventListener("change", e=>{ const k = e.target.closest && e.target.closest("[data-mem-kind]"); if(k && s.mem){ s.mem.spend = k.dataset.memKind==="spend"; } });
+
+/* ===== Name looks everywhere: colour, frame and level next to any member's name (member_looks, migration 113) ===== */
+const LOOKS = {}, LOOKS_WANT = new Set(); let looksTimer = 0;
+function looksFetch(){
+  looksTimer = 0; if(!sb || !LOOKS_WANT.size) return;
+  const names = [...LOOKS_WANT].slice(0, 60); names.forEach(n=>{ LOOKS_WANT.delete(n); LOOKS[n] = LOOKS[n] || {}; });
+  sb.rpc("member_looks", {p_names:names}).then(({data})=>{ if(data){ Object.assign(LOOKS, data); render(true); } });
+}
+function lookOf(n){ if(!n) return null; if(!(n in LOOKS)){ LOOKS_WANT.add(n); if(!looksTimer) looksTimer = setTimeout(looksFetch, 120); return null; } return LOOKS[n]; }
+// A member's name in their colour and frame, with their level title; plain text until their looks arrive
+function whoNm(n, opts){
+  const L = lookOf(n), mine = s.acct && n===s.acct.username, fr = mine && s.pp ? s.pp.frame : L && L.frame, st = mine && s.pp ? s.pp.style : L && L.style;
+  const lv = L && L.level ? lvName(L.level, ACH_NAMES) : null;
+  const nm = nameFr(esc(n), FRAMES[fr] ? fr : null, NAME_STYLES[st] ? st : null);
+  return (opts && opts.link === false ? nm : `<button class="lnk" data-member="${esc(n)}" aria-label="See ${esc(n)}’s trophies">${nm}</button>`) + founderTag(n) + (lv && !(opts && opts.nolevel) ? ` <span class="lvtag">Lv ${L.level} · ${esc(lv)}</span>` : "");
+}
+
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-mem-mute]"); if(!b || !isAdm() || !s.mem || !s.mem.sel || !s.mem.sel.id) return;
+  const on = b.dataset.memMute==="on", m = s.mem.sel; b.disabled = true;
+  const {error} = await sb.rpc("admin_mute_reports", {p_user:m.id, p_mute:on});
+  if(error){ toolNote("Couldn’t change that", "Please try again."); } else { m.reports_muted = on; toolNote(on ? "Reports muted" : "Reports unmuted", on ? `${esc(m.name)}’s reports will be saved quietly.` : `You’ll be notified about ${esc(m.name)}’s reports again.`); }
+  render(true);
+});
+
+/* ===== Pop-ups: tap outside to close, and a ✕ at the top (testers' reports, Dec 2026) ===== */
+// The pop-up's own close control: Close, Cancel, Not now, Maybe later, Skip… Pop-ups without one (must-answer ones) stay open.
+const SHUT_SEL = '[data-shut],[data-arclose],[data-reclose],[data-dirno],[data-ach="close"],[data-achsh="close"],[data-gh="close"],[data-ky="close"],[data-rcsh="close"],[data-rp="close"],[data-fb="later"],[data-tour="done"],[data-un="cancel"],[data-cc="cancel"],[data-rev="close"],[data-wel="skip"],[data-wel="done"]';
+function modalShut(m){ const c = m.querySelector(".card") || m; return [...c.querySelectorAll(SHUT_SEL)].filter(b=>!b.classList.contains("mx") && !b.disabled).pop(); }
+document.addEventListener("click", e=>{
+  const m = e.target.classList && e.target.classList.contains("modal") ? e.target : null; if(!m) return;
+  const b = modalShut(m); if(b){ e.preventDefault(); b.click(); }
+});
+document.addEventListener("click", e=>{
+  const x = e.target.closest && e.target.closest(".mx"); if(!x) return;
+  const m = x.closest(".modal"), b = m && modalShut(m); if(b) b.click();
+});
+function decorateModals(){
+  document.querySelectorAll(".modal").forEach(m=>{
+    const c = m.querySelector(":scope > .card"); if(!c || c.querySelector(":scope > .mx") || !modalShut(m)) return;
+    const x = document.createElement("button"); x.type = "button"; x.className = "mx"; x.setAttribute("aria-label", "Close"); x.textContent = "✕";
+    c.style.position = c.style.position || "relative"; c.prepend(x);
+  });
+}
+new MutationObserver(()=>decorateModals()).observe(document.body, {childList:true, subtree:true});
 
 </script>
 </body>
