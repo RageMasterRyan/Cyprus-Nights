@@ -965,10 +965,11 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       const t1 = document.body.innerText; fx = f0;
       s.myGifts = [2026];
       return {pop:/Good news!/.test(t1) && /Happy birthday, Gifty/.test(t1) && /🎁/.test(t1), passport:!!document.querySelector('.modal [data-vn="passport"]'), confetti,
-        bday:(badgeInfo("bday:2026") || {}).name, anniv:(badgeInfo("anniv:2") || {}).name, one:(badgeInfo("anniv:1") || {}).name, pick:myBadgeChoices().includes("bday:2026")};
+        bday:(badgeInfo("bday:2026") || {}).name, anniv:(badgeInfo("anniv:2") || {}).name, one:(badgeInfo("anniv:1") || {}).name, pick:myBadgeChoices().includes("bday:2026"), first:(()=>{ s.pp = s.pp || {}; s.pp.unlocked = {}; s.pp.owned = []; s.myCols = []; const h = badgePicker(); return /<select id="ach-badge-sel"[^]*value="bday:2026"/.test(h) && /Your collectibles:[^]*Birthday 2026/.test(h); })()};
     });
     must(r.pop && r.passport && r.confetti===1, "the birthday gift didn't pop up as a celebration: " + JSON.stringify(r));
     must(r.bday==="Birthday 2026" && r.anniv==="2 years on Cyprus Nights" && r.one==="1 year on Cyprus Nights" && r.pick, "gift badges are wrong: " + JSON.stringify(r));
+    must(r.first, "the birthday badge can't be chosen for the free first badge slot, or isn't listed with your collectibles");
   });
 
   await check("Map: the open bars list shows only open bars, nearest first", async()=>{
