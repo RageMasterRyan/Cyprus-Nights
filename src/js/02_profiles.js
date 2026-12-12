@@ -878,12 +878,13 @@ app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.dataset && "fo
 // A plain collapsible block (not a card) whose open state is kept between re-renders
 const foldBox = (key, openByDefault, summary, body, cls) => { const o = key in s.fold ? s.fold[key] : openByDefault;
   return `<details class="foldbox ${cls || ""}" data-fold="${key}" ${o ? "open" : ""}><summary>${summary}<span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
+const ACH_G_ICON = {"Big nights": "🎉", "Your month": "📅", "Seasonal (once a year)": "🎄", "Leaderboard": "🏅", "Hidden": "❔", "Getting out": "🚶", "Different bars": "🍻", "Explorer": "🧭", "Weekend streak": "🔥", "Shows": "🎤", "Reviews": "✍️", "Staying a while": "⏳", "Friends": "👥", "Bar of the Month and Year wins": "👑", "Check-ins": "📍", "Leaderboard titles": "🏅", "Live crowds": "🎶", "Regulars": "⭐", "Reviews and fans": "💬", "Shows hosted": "🎪", "Shows played": "🎸", "Superfans": "💖", "Verified stays": "✅", "Bar of the Month and Year": "👑", "Busy nights (check-ins)": "🌃", "Busy show nights": "🎆", "Buzz this month": "📣", "Check-ins in a month": "📍", "Crowds at one show": "🙌", "Fans this month": "💖", "Gigs this month": "🎸", "Leaderboards": "🏅", "Nights people stayed": "⏳", "Regulars in a month": "⭐", "Verified stays in a month": "✅", "What’s on this month": "🗓️"};
 // Achievements as collapsible sections and categories, with how many are unlocked in each
 function achSections(groups, tile, isOn, keyPre, subs){
   return [["month","🔁 Repeatable", subs.month],["life","🏛️ Lifetime", subs.life]].map(([per, h, sub])=>{
     const gs = groups.filter(g=>g[0]===per), all = gs.flatMap(g=>g[2]), won = all.filter(x=>isOn(x[0])).length;
     return foldBox(keyPre + "-" + per, true, `<h3 class="ach-sec">${h} <span class="muted ach-cnt">${won} of ${all.length}</span></h3>`, `<p class="muted">${sub}</p>`
-      + gs.map(([, g, list])=>foldBox(keyPre + "-" + per + "-" + g, false, `<h4 class="ach-g">${g} <span class="muted ach-cnt">${list.filter(x=>isOn(x[0])).length} of ${list.length}</span></h4>`, `<ul class="ach-grid">${list.map(tile).join("")}</ul>`, "ach-cat")).join(""), "ach-per");
+      + gs.map(([, g, list])=>foldBox(keyPre + "-" + per + "-" + g, false, `<h4 class="ach-g"><span aria-hidden="true">${ACH_G_ICON[g] || "🏆"}</span> ${g} <span class="muted ach-cnt">${list.filter(x=>isOn(x[0])).length} of ${list.length}</span></h4>`, `<ul class="ach-grid">${list.map(tile).join("")}</ul>`, "ach-cat")).join(""), "ach-per");
   }).join("");
 }
 // Also note it on click (the toggle event comes later, and the page may have been redrawn by then)
