@@ -192,12 +192,12 @@ const NAME_STYLES = Object.fromEntries(STYLE_CAT.map(c=>[c.n, [c.label + (c.id==
 const nameSt = (html, st) => st && NAME_STYLES[st] ? `<span class="ns ns-${st}">${html}</span>` : html;
 const nameFr = (html, fr, st) => { const h = nameSt(html, st); return fr && FRAMES[fr] ? `<span class="fr fr-${fr}" title="${FRAMES[fr]}">${h}</span>` : h; };
 const repTitle = (c, reps) => { const r = reps && reps[c]; return r ? ` (${timesTxt(c, r[0]).toLowerCase()}, ${repWhen(c, r[1])})` : ""; };
-const extraBadges = (list, reps) => (list || []).map(c=>[c, badgeInfo(c)]).filter(x=>x[1]).map(([c, b])=>` <span class="tag rbadge" title="${b.name}: ${b.desc}${ACH[c] ? repTitle(c, reps) : ""}"><span aria-hidden="true">${b.icon}</span><span class="sr-only">${b.name}${ACH[c] ? repTitle(c, reps) : ""}</span>${ACH[c] ? repTxt(c, reps, true) : /^lvl:/.test(c) ? `<span aria-hidden="true">${c.slice(4)}</span>` : ""}</span>`).join("");
+const extraBadges = (list, reps) => (list || []).map(c=>[c, badgeInfo(c)]).filter(x=>x[1]).map(([c, b])=>` <span class="tag rbadge" title="${b.name}: ${b.desc}${ACH[c] ? repTitle(c, reps) : ""}"${biA("m", c, reps && reps[c])}><span aria-hidden="true">${b.icon}</span><span class="sr-only">${b.name}${ACH[c] ? repTitle(c, reps) : ""}</span>${ACH[c] ? repTxt(c, reps, true) : /^lvl:/.test(c) ? `<span aria-hidden="true">${c.slice(4)}</span>` : ""}</span>`).join("");
 const revName = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="A Cyprus Nights member") return esc(r.user);
   const nm = nameFr(esc(r.user), b.frame, REV_STYLE[r.id]) + founderTag(b.name), reg = b.regular ? ` <span class="tag" title="Visited on 3 or more nights that month">👑 Regular</span>` : "";
   return (b.name ? `<button class="lnk" data-member="${esc(b.name)}" aria-label="See ${esc(b.name)}’s trophies">${nm}</button>` : nm) + tagLn(b.name) + reg + (b.banner ? " " + memberBanner(b.banner, b.reps, true) : ""); };
 const revBadge = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="A Cyprus Nights member" || (!b.code && !(b.extra || []).length)) return ""; const a = b.code && ACH[b.code], l = levelOf(b.earned);
-  return (a ? ` <span class="tag rbadge" title="${a.name}: ${a.desc}${repTitle(b.code, b.reps)}">${a.icon} ${a.name}${repTxt(b.code, b.reps, true)} · Level ${l.level}</span>` : ` <span class="tag rbadge">Level ${l.level}</span>`) + extraBadges(b.extra, b.reps); };
+  return (a ? ` <span class="tag rbadge" title="${a.name}: ${a.desc}${repTitle(b.code, b.reps)}"${biA("m", b.code, b.reps && b.reps[b.code])}>${a.icon} ${a.name}${repTxt(b.code, b.reps, true)} · Level ${l.level}</span>` : ` <span class="tag rbadge">Level ${l.level}</span>`) + extraBadges(b.extra, b.reps); };
 function achScore(){
   const pts = (s.pp && +s.pp.earned) || 0; // levels follow points earned, so spending points later never lowers a level
   return Object.assign({pts}, levelOf(pts));
@@ -906,7 +906,7 @@ function memberView(){
   const pinned = pr ? `<div class="card pinrev"><h3>📌 Pinned review</h3><p><b>${esc(prName)}</b> · <span aria-label="${pr.rating} out of 5 stars">${"★".repeat(pr.rating || 0)}${"☆".repeat(5 - (pr.rating || 0))}</span>${pr.date ? ` <span class="muted">· ${new Date(pr.date + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"})}</span>` : ""}</p>${pr.body ? `<p>“${esc(pr.body)}”</p>` : ""}</div>` : "";
   return back + asBar + `<div class="card${COVERS[d.cover] ? " cov cov-" + d.cover : ""}">${d.banner ? memberBanner(d.banner, d.reps) : ""}<h1 style="font-size:26px">${nameFr(esc(d.name), d.frame, d.style)}${founderTag(d.name)}</h1>${d.tagline ? `<p class="tagln" style="margin-top:-4px">${esc(d.tagline)}</p>` : ""}
     <p><b>Level ${l.level}: ${l.title}</b> · ${(+d.earned || 0).toLocaleString("en-GB")} points earned${since ? ` · member since ${since}` : ""}</p>
-    ${a || (d.badges || []).length ? `<p>${a ? `${a.icon} ${a.name}${repTxt(d.badge, d.reps, true)}` : ""}${extraBadges(d.badges, d.reps)}</p>` : ""}
+    ${a || (d.badges || []).length ? `<p>${a ? `<span class="tag rbadge"${biA("m", d.badge, d.reps && d.reps[d.badge])}>${a.icon} ${a.name}${repTxt(d.badge, d.reps, true)}</span>` : ""}${extraBadges(d.badges, d.reps)}</p><p class="muted" style="font-size:12px;margin-top:-4px">Tap a badge to see what it’s for.</p>` : ""}
     <p class="muted">${d.bars} bar${d.bars===1?"":"s"} visited${d.regular_at ? ` · a 👑 Regular at ${d.regular_at} bar${d.regular_at===1?"":"s"}` : ""} · ${un.length} achievement${un.length===1?"":"s"}</p>
     ${(d.collectibles || []).length ? `<p>${d.collectibles.map(c=>typeof c==="string" ? collName(c, "all") : collName(c.month, c.scope)).join(" · ")}</p>` : ""}
     ${m.fs ? `<p class="muted">🤝 ${m.fs.friends} friend${m.fs.friends===1?"":"s"}</p>` : ""}

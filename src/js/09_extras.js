@@ -194,10 +194,10 @@ function bizLevelCard(kind, id){
   let feat = (d.featured || []).filter(c=>(BIZ_ACH_BY[c] && won.includes(c)) || /^(lvl|bom|boy):/.test(c));
   if(!feat.length && won.length) feat = [won.slice().sort((x,y)=>TR[BIZ_ACH_BY[y].tier] - TR[BIZ_ACH_BY[x].tier])[0]];
   const rest = won.filter(c=>!feat.includes(c));
-  const chip = c => { if(!BIZ_ACH_BY[c]){ const b = badgeInfo(c); return b ? `<li class="tag t-gold" title="${b.desc}"><span aria-hidden="true">${b.icon}</span> ${b.name}</li>` : ""; } const a = BIZ_ACH_BY[c], r = (d.repeats || {})[c]; return `<li class="tag t-${a.tier}" title="${a.desc}${r ? ` (${r[0]} times, ${repWhen(c, r[1])})` : ""}"><span aria-hidden="true">${a.icon}</span> ${a.name}${repTxt(c, d.repeats, true)}</li>`; };
+  const chip = c => { if(!BIZ_ACH_BY[c]){ const b = badgeInfo(c); return b ? `<li class="tag t-gold" title="${b.desc}"${biA("m", c)}><span aria-hidden="true">${b.icon}</span> ${b.name}</li>` : ""; } const a = BIZ_ACH_BY[c], r = (d.repeats || {})[c]; return `<li class="tag t-${a.tier}" title="${a.desc}${r ? ` (${r[0]} times, ${repWhen(c, r[1])})` : ""}"${biA("b", c, r)}><span aria-hidden="true">${a.icon}</span> ${a.name}${repTxt(c, d.repeats, true)}</li>`; };
   return `${bizBanner(d.banner, d.repeats || {}, false, kind)}<div class="card biz-lv"><p style="margin:0"><span class="ach-lvn" aria-hidden="true">${lv.level}</span> <b>Level ${lv.level}: ${lv.title}</b> <span class="muted">· ${d.points} points from people who go here</span></p>
     ${feat.length ? `<ul class="biz-won biz-feat">${feat.map(chip).join("")}</ul>` : ""}
-    ${rest.length ? `<details class="ach-st"><summary>All awards (${won.length})</summary><ul class="biz-won">${rest.map(chip).join("")}</ul></details>` : ""}</div>`;
+    ${rest.length ? `<details class="ach-st"><summary>All awards (${won.length})</summary><ul class="biz-won">${rest.map(chip).join("")}</ul></details>` : ""}${won.length || feat.length ? `<p class="muted" style="font-size:12px;margin:6px 0 0">Tap an award to see what it’s for.</p>` : ""}</div>`;
 }
 // Achievement banners bought in the business shop
 const BIZ_BANNERS = {
@@ -219,7 +219,7 @@ function repWhen(code, d){
 }
 const repTxt = (code, reps, short) => { const r = reps && code && reps[code]; if(!r || !r[0]) return ""; return short ? ` ×${r[0]}` : ` · ${r[0]}× · ${repWhen(code, r[1])}`; };
 const bizBanner = (b, reps, mini, kind) => { if(!BIZ_BANNERS[b]) return ""; const c = repCode(b, kind), r = reps && reps[c];
-  return `<div class="bban${mini ? " mini" : ""} bban-${b}"><span aria-hidden="true">${BIZ_BANNERS[b][0]}</span> ${BIZ_BANNERS[b][1]}${r ? `<span class="bban-rep">${timesTxt(c, r[0])} · ${repWhen(c, r[1])}</span>` : ""}</div>`; };
+  return `<div class="bban${mini ? " mini" : ""} bban-${b}"${biA("ban", b, r, kind)}><span aria-hidden="true">${BIZ_BANNERS[b][0]}</span> ${BIZ_BANNERS[b][1]}${r ? `<span class="bban-rep">${timesTxt(c, r[0])} · ${repWhen(c, r[1])}</span>` : ""}</div>`; };
 // "Hit 12 times" for repeatable goals; milestones say how far past the goal it is ("Reached 7 times over")
 const MILESTONE = /^$/;
 const timesTxt = (code, n) => MILESTONE.test(code) ? `${n}× over` : `Hit ${n} time${n===1?"":"s"}`;
@@ -999,4 +999,54 @@ app.addEventListener("click", async e=>{
     if(error) c.sendErr = "The chat couldn’t be deleted. Please try again."; else c.msgs = [];
   }
   s.convos = null; render(true);
+});
+
+/* ===== Tap a badge, award or banner to see what it's for (testers' request, Dec 2026) ===== */
+const biA = (t, code, rep, kind) => code ? ` data-bi="${t}" data-bic="${esc(code)}"${rep && rep[0] ? ` data-bir="${rep[0]}|${rep[1] || ""}"` : ""}${kind ? ` data-bik="${kind}"` : ""} role="button" tabindex="0"` : "";
+s.bi = null;
+function biInfo(x){
+  const rep = x.rep, lines = [];
+  let icon = "🏅", name = "", what = "", how = "", tier = "", per = "";
+  if(x.t==="ban"){
+    const B = BIZ_BANNERS[x.code]; if(!B) return null;
+    const c = repCode(x.code, x.kind), a = c && (BIZ_ACH_BY[c] || ACH[c]);
+    icon = B[0]; name = B[1] + " banner"; what = "A banner the owner chose from their points shop to show off an award they’ve earned.";
+    if(a){ how = a.desc; tier = a.tier; per = a.per; }
+  } else if(x.t==="b"){
+    const a = BIZ_ACH_BY[x.code]; if(!a) return null;
+    icon = a.icon; name = a.name; how = a.desc; tier = a.tier; per = a.per;
+    what = a.per==="month" ? "A repeatable award for bars and acts: earned again every time they hit the goal." : "A lifetime award for bars and acts: earned once, for all-time totals.";
+  } else {
+    const a = ACH[x.code], b = badgeInfo(x.code); if(!b) return null;
+    icon = b.icon; name = b.name;
+    if(a){ how = a.desc; tier = a.tier; per = a.per; what = a.per==="month" ? "A repeatable achievement: members earn it again each time they hit the goal." : "A lifetime achievement: earned once, for all-time totals."; }
+    else if(/^lvl:/.test(x.code)){ what = "A level badge. Levels go up with the points a member earns by going out, verifying stays and reviewing."; how = b.desc + "."; }
+    else if(/^(bom|boy):/.test(x.code)){ what = "A collectible award from the members’ votes."; how = b.desc + "."; }
+    else if(/^lb:/.test(x.code)){ what = "A collectible for a top 3 finish on a monthly leaderboard."; how = b.desc + "."; }
+    else if(/^hof:/.test(x.code)){ what = "The Hall of Fame: 3 first places on the island-wide points leaderboard."; how = b.desc + "."; }
+    else if(/^col:/.test(x.code)){ what = "A limited monthly collection: visit every bar in it that month."; how = b.desc + "."; }
+    else if(x.code==="founder"){ what = "A limited collectible, only available during the beta."; how = "Bought during the Cyprus Nights beta, to show they were here from the start."; }
+    else { what = "A collectible badge."; how = b.desc; }
+  }
+  if(tier && ACH_TIER[tier]) lines.push(ACH_TIER[tier].word + (per ? " · " + (per==="month" ? "repeatable" : "lifetime") : ""));
+  if(rep && +rep[0]) lines.push(`Earned ${rep[0]} time${+rep[0]===1 ? "" : "s"}${rep[1] ? " · " + repWhen(x.code==="" ? "" : (x.t==="ban" ? repCode(x.code, x.kind) : x.code), rep[1]) : ""}`);
+  return {icon, name, what, how, lines};
+}
+function biHtml(){
+  const i = biInfo(s.bi); if(!i){ s.bi = null; return ""; }
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bi-h"><div class="card ach-pop" style="text-align:center">
+    <div style="font-size:48px;line-height:1.1" aria-hidden="true">${i.icon}</div><h3 id="bi-h">${esc(i.name)}</h3>
+    ${i.lines.map(l=>`<p class="muted" style="margin:2px 0">${esc(l)}</p>`).join("")}
+    ${i.how ? `<p><b>How it’s earned:</b> ${esc(i.how)}</p>` : ""}<p class="muted">${esc(i.what)}</p>
+    <button class="cta" data-shut data-biclose>Got it</button></div></div>`;
+}
+function biOpen(el){ const r = el.dataset.bir ? el.dataset.bir.split("|") : null; s.bi = {t:el.dataset.bi, code:el.dataset.bic, kind:el.dataset.bik || "", rep:r}; render(true); const b = document.querySelector("[data-biclose]"); if(b) b.focus(); }
+document.addEventListener("click", e=>{
+  if(e.target.closest("[data-biclose]")){ s.bi = null; render(true); return; }
+  const el = e.target.closest("[data-bi]"); if(!el || e.target.closest("a,button:not([data-bi])")) return;
+  e.preventDefault(); biOpen(el);
+});
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape" && s.bi){ s.bi = null; render(true); return; }
+  const el = e.target.closest && e.target.closest("[data-bi]"); if(el && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); biOpen(el); }
 });

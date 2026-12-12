@@ -990,6 +990,21 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ s.chat = null; s.vnotes = []; s.vpop = null; s.friends = null; s.convos = null; s.acct = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
+  await check("Tapping a badge, award or banner explains it", async()=>{
+    await page.evaluate(()=>{ s.view = null; s.stack = []; s.tab = "map"; render(false); });
+    const r = await page.evaluate(async()=>{ const wait = ms=>new Promise(x=>setTimeout(x, ms)), out = {};
+      const tryOne = async html=>{ const d = document.createElement("div"); d.innerHTML = html; document.body.appendChild(d); d.querySelector("[data-bi]").click(); await wait(150); const txt = (document.querySelector("#bi-h") || {}).textContent + " | " + ((document.querySelector("#bi-h") || {}).parentElement || {}).textContent; s.bi = null; render(true); d.remove(); return txt; };
+      out.member = await tryOne(extraBadges(["triple"], {triple:[3, "2026-12-05"]}));
+      out.biz = await tryOne(`<ul>${bizBanner("flames", {v_busy10:[12, "2026-12-05"]}, false, "venue")}</ul>`);
+      const code = Object.keys(BIZ_ACH_BY)[0]; out.award = await tryOne(`<span class="tag"${biA("b", code, [2, "2026-12-01"])}>x</span>`);
+      out.level = await tryOne(extraBadges(["lvl:5"], {}));
+      return out; });
+    must(/Triple Threat/.test(r.member) && /How it’s earned/.test(r.member) && /Earned 3 times/.test(r.member), "a member badge didn't explain itself: " + r.member);
+    must(/Busy Night banner/.test(r.biz) && /Earned 12 times/.test(r.biz), "a banner didn't explain itself: " + r.biz);
+    must(/How it’s earned/.test(r.award) && /Earned 2 times/.test(r.award), "a bar or act award didn't explain itself: " + r.award);
+    must(/Level 5/.test(r.level) && /level badge/.test(r.level), "a level badge didn't explain itself: " + r.level);
+  });
+
   await check("Start again from zero: account page asks, waits, then a slide starts the account again", async()=>{
     FAKE_RPC.my_fresh_start = { visits: 2, reviews: 1, points: 55 };
     await fresh(); await signIn();

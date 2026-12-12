@@ -3262,7 +3262,7 @@ function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();
@@ -5447,12 +5447,12 @@ const NAME_STYLES = Object.fromEntries(STYLE_CAT.map(c=>[c.n, [c.label + (c.id==
 const nameSt = (html, st) => st && NAME_STYLES[st] ? `<span class="ns ns-${st}">${html}</span>` : html;
 const nameFr = (html, fr, st) => { const h = nameSt(html, st); return fr && FRAMES[fr] ? `<span class="fr fr-${fr}" title="${FRAMES[fr]}">${h}</span>` : h; };
 const repTitle = (c, reps) => { const r = reps && reps[c]; return r ? ` (${timesTxt(c, r[0]).toLowerCase()}, ${repWhen(c, r[1])})` : ""; };
-const extraBadges = (list, reps) => (list || []).map(c=>[c, badgeInfo(c)]).filter(x=>x[1]).map(([c, b])=>` <span class="tag rbadge" title="${b.name}: ${b.desc}${ACH[c] ? repTitle(c, reps) : ""}"><span aria-hidden="true">${b.icon}</span><span class="sr-only">${b.name}${ACH[c] ? repTitle(c, reps) : ""}</span>${ACH[c] ? repTxt(c, reps, true) : /^lvl:/.test(c) ? `<span aria-hidden="true">${c.slice(4)}</span>` : ""}</span>`).join("");
+const extraBadges = (list, reps) => (list || []).map(c=>[c, badgeInfo(c)]).filter(x=>x[1]).map(([c, b])=>` <span class="tag rbadge" title="${b.name}: ${b.desc}${ACH[c] ? repTitle(c, reps) : ""}"${biA("m", c, reps && reps[c])}><span aria-hidden="true">${b.icon}</span><span class="sr-only">${b.name}${ACH[c] ? repTitle(c, reps) : ""}</span>${ACH[c] ? repTxt(c, reps, true) : /^lvl:/.test(c) ? `<span aria-hidden="true">${c.slice(4)}</span>` : ""}</span>`).join("");
 const revName = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="A Cyprus Nights member") return esc(r.user);
   const nm = nameFr(esc(r.user), b.frame, REV_STYLE[r.id]) + founderTag(b.name), reg = b.regular ? ` <span class="tag" title="Visited on 3 or more nights that month">👑 Regular</span>` : "";
   return (b.name ? `<button class="lnk" data-member="${esc(b.name)}" aria-label="See ${esc(b.name)}’s trophies">${nm}</button>` : nm) + tagLn(b.name) + reg + (b.banner ? " " + memberBanner(b.banner, b.reps, true) : ""); };
 const revBadge = r => { const b = REV_BADGE[r.id]; if(!b || r.user==="A Cyprus Nights member" || (!b.code && !(b.extra || []).length)) return ""; const a = b.code && ACH[b.code], l = levelOf(b.earned);
-  return (a ? ` <span class="tag rbadge" title="${a.name}: ${a.desc}${repTitle(b.code, b.reps)}">${a.icon} ${a.name}${repTxt(b.code, b.reps, true)} · Level ${l.level}</span>` : ` <span class="tag rbadge">Level ${l.level}</span>`) + extraBadges(b.extra, b.reps); };
+  return (a ? ` <span class="tag rbadge" title="${a.name}: ${a.desc}${repTitle(b.code, b.reps)}"${biA("m", b.code, b.reps && b.reps[b.code])}>${a.icon} ${a.name}${repTxt(b.code, b.reps, true)} · Level ${l.level}</span>` : ` <span class="tag rbadge">Level ${l.level}</span>`) + extraBadges(b.extra, b.reps); };
 function achScore(){
   const pts = (s.pp && +s.pp.earned) || 0; // levels follow points earned, so spending points later never lowers a level
   return Object.assign({pts}, levelOf(pts));
@@ -6161,7 +6161,7 @@ function memberView(){
   const pinned = pr ? `<div class="card pinrev"><h3>📌 Pinned review</h3><p><b>${esc(prName)}</b> · <span aria-label="${pr.rating} out of 5 stars">${"★".repeat(pr.rating || 0)}${"☆".repeat(5 - (pr.rating || 0))}</span>${pr.date ? ` <span class="muted">· ${new Date(pr.date + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"})}</span>` : ""}</p>${pr.body ? `<p>“${esc(pr.body)}”</p>` : ""}</div>` : "";
   return back + asBar + `<div class="card${COVERS[d.cover] ? " cov cov-" + d.cover : ""}">${d.banner ? memberBanner(d.banner, d.reps) : ""}<h1 style="font-size:26px">${nameFr(esc(d.name), d.frame, d.style)}${founderTag(d.name)}</h1>${d.tagline ? `<p class="tagln" style="margin-top:-4px">${esc(d.tagline)}</p>` : ""}
     <p><b>Level ${l.level}: ${l.title}</b> · ${(+d.earned || 0).toLocaleString("en-GB")} points earned${since ? ` · member since ${since}` : ""}</p>
-    ${a || (d.badges || []).length ? `<p>${a ? `${a.icon} ${a.name}${repTxt(d.badge, d.reps, true)}` : ""}${extraBadges(d.badges, d.reps)}</p>` : ""}
+    ${a || (d.badges || []).length ? `<p>${a ? `<span class="tag rbadge"${biA("m", d.badge, d.reps && d.reps[d.badge])}>${a.icon} ${a.name}${repTxt(d.badge, d.reps, true)}</span>` : ""}${extraBadges(d.badges, d.reps)}</p><p class="muted" style="font-size:12px;margin-top:-4px">Tap a badge to see what it’s for.</p>` : ""}
     <p class="muted">${d.bars} bar${d.bars===1?"":"s"} visited${d.regular_at ? ` · a 👑 Regular at ${d.regular_at} bar${d.regular_at===1?"":"s"}` : ""} · ${un.length} achievement${un.length===1?"":"s"}</p>
     ${(d.collectibles || []).length ? `<p>${d.collectibles.map(c=>typeof c==="string" ? collName(c, "all") : collName(c.month, c.scope)).join(" · ")}</p>` : ""}
     ${m.fs ? `<p class="muted">🤝 ${m.fs.friends} friend${m.fs.friends===1?"":"s"}</p>` : ""}
@@ -8180,10 +8180,10 @@ function bizLevelCard(kind, id){
   let feat = (d.featured || []).filter(c=>(BIZ_ACH_BY[c] && won.includes(c)) || /^(lvl|bom|boy):/.test(c));
   if(!feat.length && won.length) feat = [won.slice().sort((x,y)=>TR[BIZ_ACH_BY[y].tier] - TR[BIZ_ACH_BY[x].tier])[0]];
   const rest = won.filter(c=>!feat.includes(c));
-  const chip = c => { if(!BIZ_ACH_BY[c]){ const b = badgeInfo(c); return b ? `<li class="tag t-gold" title="${b.desc}"><span aria-hidden="true">${b.icon}</span> ${b.name}</li>` : ""; } const a = BIZ_ACH_BY[c], r = (d.repeats || {})[c]; return `<li class="tag t-${a.tier}" title="${a.desc}${r ? ` (${r[0]} times, ${repWhen(c, r[1])})` : ""}"><span aria-hidden="true">${a.icon}</span> ${a.name}${repTxt(c, d.repeats, true)}</li>`; };
+  const chip = c => { if(!BIZ_ACH_BY[c]){ const b = badgeInfo(c); return b ? `<li class="tag t-gold" title="${b.desc}"${biA("m", c)}><span aria-hidden="true">${b.icon}</span> ${b.name}</li>` : ""; } const a = BIZ_ACH_BY[c], r = (d.repeats || {})[c]; return `<li class="tag t-${a.tier}" title="${a.desc}${r ? ` (${r[0]} times, ${repWhen(c, r[1])})` : ""}"${biA("b", c, r)}><span aria-hidden="true">${a.icon}</span> ${a.name}${repTxt(c, d.repeats, true)}</li>`; };
   return `${bizBanner(d.banner, d.repeats || {}, false, kind)}<div class="card biz-lv"><p style="margin:0"><span class="ach-lvn" aria-hidden="true">${lv.level}</span> <b>Level ${lv.level}: ${lv.title}</b> <span class="muted">· ${d.points} points from people who go here</span></p>
     ${feat.length ? `<ul class="biz-won biz-feat">${feat.map(chip).join("")}</ul>` : ""}
-    ${rest.length ? `<details class="ach-st"><summary>All awards (${won.length})</summary><ul class="biz-won">${rest.map(chip).join("")}</ul></details>` : ""}</div>`;
+    ${rest.length ? `<details class="ach-st"><summary>All awards (${won.length})</summary><ul class="biz-won">${rest.map(chip).join("")}</ul></details>` : ""}${won.length || feat.length ? `<p class="muted" style="font-size:12px;margin:6px 0 0">Tap an award to see what it’s for.</p>` : ""}</div>`;
 }
 // Achievement banners bought in the business shop
 const BIZ_BANNERS = {
@@ -8205,7 +8205,7 @@ function repWhen(code, d){
 }
 const repTxt = (code, reps, short) => { const r = reps && code && reps[code]; if(!r || !r[0]) return ""; return short ? ` ×${r[0]}` : ` · ${r[0]}× · ${repWhen(code, r[1])}`; };
 const bizBanner = (b, reps, mini, kind) => { if(!BIZ_BANNERS[b]) return ""; const c = repCode(b, kind), r = reps && reps[c];
-  return `<div class="bban${mini ? " mini" : ""} bban-${b}"><span aria-hidden="true">${BIZ_BANNERS[b][0]}</span> ${BIZ_BANNERS[b][1]}${r ? `<span class="bban-rep">${timesTxt(c, r[0])} · ${repWhen(c, r[1])}</span>` : ""}</div>`; };
+  return `<div class="bban${mini ? " mini" : ""} bban-${b}"${biA("ban", b, r, kind)}><span aria-hidden="true">${BIZ_BANNERS[b][0]}</span> ${BIZ_BANNERS[b][1]}${r ? `<span class="bban-rep">${timesTxt(c, r[0])} · ${repWhen(c, r[1])}</span>` : ""}</div>`; };
 // "Hit 12 times" for repeatable goals; milestones say how far past the goal it is ("Reached 7 times over")
 const MILESTONE = /^$/;
 const timesTxt = (code, n) => MILESTONE.test(code) ? `${n}× over` : `Hit ${n} time${n===1?"":"s"}`;
@@ -8985,6 +8985,56 @@ app.addEventListener("click", async e=>{
     if(error) c.sendErr = "The chat couldn’t be deleted. Please try again."; else c.msgs = [];
   }
   s.convos = null; render(true);
+});
+
+/* ===== Tap a badge, award or banner to see what it's for (testers' request, Dec 2026) ===== */
+const biA = (t, code, rep, kind) => code ? ` data-bi="${t}" data-bic="${esc(code)}"${rep && rep[0] ? ` data-bir="${rep[0]}|${rep[1] || ""}"` : ""}${kind ? ` data-bik="${kind}"` : ""} role="button" tabindex="0"` : "";
+s.bi = null;
+function biInfo(x){
+  const rep = x.rep, lines = [];
+  let icon = "🏅", name = "", what = "", how = "", tier = "", per = "";
+  if(x.t==="ban"){
+    const B = BIZ_BANNERS[x.code]; if(!B) return null;
+    const c = repCode(x.code, x.kind), a = c && (BIZ_ACH_BY[c] || ACH[c]);
+    icon = B[0]; name = B[1] + " banner"; what = "A banner the owner chose from their points shop to show off an award they’ve earned.";
+    if(a){ how = a.desc; tier = a.tier; per = a.per; }
+  } else if(x.t==="b"){
+    const a = BIZ_ACH_BY[x.code]; if(!a) return null;
+    icon = a.icon; name = a.name; how = a.desc; tier = a.tier; per = a.per;
+    what = a.per==="month" ? "A repeatable award for bars and acts: earned again every time they hit the goal." : "A lifetime award for bars and acts: earned once, for all-time totals.";
+  } else {
+    const a = ACH[x.code], b = badgeInfo(x.code); if(!b) return null;
+    icon = b.icon; name = b.name;
+    if(a){ how = a.desc; tier = a.tier; per = a.per; what = a.per==="month" ? "A repeatable achievement: members earn it again each time they hit the goal." : "A lifetime achievement: earned once, for all-time totals."; }
+    else if(/^lvl:/.test(x.code)){ what = "A level badge. Levels go up with the points a member earns by going out, verifying stays and reviewing."; how = b.desc + "."; }
+    else if(/^(bom|boy):/.test(x.code)){ what = "A collectible award from the members’ votes."; how = b.desc + "."; }
+    else if(/^lb:/.test(x.code)){ what = "A collectible for a top 3 finish on a monthly leaderboard."; how = b.desc + "."; }
+    else if(/^hof:/.test(x.code)){ what = "The Hall of Fame: 3 first places on the island-wide points leaderboard."; how = b.desc + "."; }
+    else if(/^col:/.test(x.code)){ what = "A limited monthly collection: visit every bar in it that month."; how = b.desc + "."; }
+    else if(x.code==="founder"){ what = "A limited collectible, only available during the beta."; how = "Bought during the Cyprus Nights beta, to show they were here from the start."; }
+    else { what = "A collectible badge."; how = b.desc; }
+  }
+  if(tier && ACH_TIER[tier]) lines.push(ACH_TIER[tier].word + (per ? " · " + (per==="month" ? "repeatable" : "lifetime") : ""));
+  if(rep && +rep[0]) lines.push(`Earned ${rep[0]} time${+rep[0]===1 ? "" : "s"}${rep[1] ? " · " + repWhen(x.code==="" ? "" : (x.t==="ban" ? repCode(x.code, x.kind) : x.code), rep[1]) : ""}`);
+  return {icon, name, what, how, lines};
+}
+function biHtml(){
+  const i = biInfo(s.bi); if(!i){ s.bi = null; return ""; }
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="bi-h"><div class="card ach-pop" style="text-align:center">
+    <div style="font-size:48px;line-height:1.1" aria-hidden="true">${i.icon}</div><h3 id="bi-h">${esc(i.name)}</h3>
+    ${i.lines.map(l=>`<p class="muted" style="margin:2px 0">${esc(l)}</p>`).join("")}
+    ${i.how ? `<p><b>How it’s earned:</b> ${esc(i.how)}</p>` : ""}<p class="muted">${esc(i.what)}</p>
+    <button class="cta" data-shut data-biclose>Got it</button></div></div>`;
+}
+function biOpen(el){ const r = el.dataset.bir ? el.dataset.bir.split("|") : null; s.bi = {t:el.dataset.bi, code:el.dataset.bic, kind:el.dataset.bik || "", rep:r}; render(true); const b = document.querySelector("[data-biclose]"); if(b) b.focus(); }
+document.addEventListener("click", e=>{
+  if(e.target.closest("[data-biclose]")){ s.bi = null; render(true); return; }
+  const el = e.target.closest("[data-bi]"); if(!el || e.target.closest("a,button:not([data-bi])")) return;
+  e.preventDefault(); biOpen(el);
+});
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape" && s.bi){ s.bi = null; render(true); return; }
+  const el = e.target.closest && e.target.closest("[data-bi]"); if(el && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); biOpen(el); }
 });
 
 </script>
