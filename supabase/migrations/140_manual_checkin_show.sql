@@ -1,0 +1,3 @@
+-- 140: a stay confirmed by hand now counts for a show if the check-in itself happened while the show was on
+-- (listed start to start + 2 hours). Automatic stays keep the 15-minute overlap rule. Applied as migration
+-- manual_checkin_counts_for_show; the full function is in the live database (see the weekly schema snapshot).

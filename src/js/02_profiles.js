@@ -510,7 +510,7 @@ const hm = ms => { const d = new Date(ms); return pad(d.getHours()) + ":" + pad(
 const dayTxt = ms => new Date(ms).toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
 // The visit's night: the date it started, or the day before if it started after midnight but before 6am
 const visitDate = v => { const d = new Date(v.start - (new Date(v.start).getHours() < 6 ? 86400000 : 0)); return isoOf(d); };
-// Acts this stay can review: only shows an automatic stay overlapped (the server works it out). Acts that were on that night
+// Acts this stay can review: shows the stay covered: an automatic stay overlapping it, or a check-in by hand during it (the server works it out). Acts that were on that night
 // but not covered are in visitActsOn, so the review screen can explain why.
 const visitActsOn = v => (v.actsOn || [...new Set(events.filter(e=>e.bar===v.bar && (e.date===isoOf(new Date(v.start)) || e.date===visitDate(v))).flatMap(actsOf))]).filter(a=>!ownsAct(a) && acts.some(x=>x.id===a));
 const visitActs = v => (v.showActs || []).filter(a=>!ownsAct(a) && acts.some(x=>x.id===a));
@@ -796,18 +796,33 @@ function tlogCard(){
     ${L.length ? `<ol class="tlog">${L.slice().reverse().map(([at,m])=>`<li><span class="muted">${new Date(at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})} ${hm(at)}</span> ${esc(m)}</li>`).join("")}</ol>` : `<p class="muted">Nothing yet. Check in with “Check automatically” and the steps appear here.</p>`}
     <button data-tlog="refresh">Refresh</button> <button data-tlog="clear">Clear the diary</button></details>`;
 }
-// A show is on here tonight: a stay confirmed by hand only proves 30 minutes, so it can't cover the show
+// A show is on here tonight: a check-in by hand counts for the show only if it happens while the show is on (listed start + 2h)
 const showsTonight = k => events.filter(e=>e.bar===k && e.date===nightOf() && !e.cancelled && actsOf(e).length);
+// When a show starts (same rule as the database's _show_start): times before 6am belong to the night of the listed date.
+function showStartAt(e){
+  const t = e.time || ""; let h, mi, m = /(\d{1,2})(?::(\d{2}))?\s*(?:[–-]\s*\d{1,2}(?::\d{2})?\s*)?(am|pm)/i.exec(t);
+  if(m){ h = +m[1]; mi = +(m[2]||0); if(h<1 || h>12 || mi>59) return null; if(m[3].toLowerCase()==="pm" && h<12) h += 12; if(m[3].toLowerCase()==="am" && h===12) h = 0; }
+  else { m = /(?:^|[^\d])([01]?\d|2[0-3])[:.]([0-5]\d)(?!\d)/.exec(t); if(!m) return null; h = +m[1]; mi = +m[2]; }
+  const d = new Date(e.date + "T00:00:00"); if(h<6) d.setDate(d.getDate()+1); d.setHours(h, mi, 0, 0); return d;
+}
+const SHOW_LEN = 2*3600e3; // a show is counted as lasting 2 hours from its listed start
+const showHM = d => d.toLocaleTimeString("en-GB", {hour:"numeric", minute:"2-digit"});
+// Shows tonight that a check-in by hand right now would miss because they haven't started yet.
+// Empty when a show is on now (checking in now counts), has no start time, or is over.
+function showsNotStarted(k){
+  const ev = showsTonight(k), now = Date.now();
+  if(ev.some(e=>{ const st = showStartAt(e); return !st || (now >= +st && now < +st + SHOW_LEN); })) return [];
+  return ev.filter(e=>{ const st = showStartAt(e); return st && now < +st; });
+}
 function ciShowHtml(k){
-  const c = s.ciShow, ev = showsTonight(k), names = [...new Set(ev.flatMap(actsOf))].map(a=>(acts.find(x=>x.id===a) || {}).name).filter(Boolean);
-  const start = c.act==="start";
+  const ev = showsNotStarted(k), names = [...new Set(ev.flatMap(actsOf))].map(a=>(acts.find(x=>x.id===a) || {}).name).filter(Boolean);
+  const st = ev.length ? showStartAt(ev[0]) : null, until = st ? showHM(new Date(+st + SHOW_LEN)) : "";
   return `<div class="cxbox" id="cishow" role="alert"><h3>🎤 There’s a show here tonight</h3>
-  <p>${esc(names.join(" and ") || "An act")} ${names.length > 1 ? "are" : "is"} on at ${esc(plain(bars[k].name))}${ev[0] && ev[0].time ? ` from ${esc(ev[0].time)}` : ""}.</p>
-  <p>A stay you confirm by hand only shows you were here for 30 minutes, not when the show was on. So it <b>won’t unlock a review of the show</b> and <b>won’t count as a stay for the act</b>. Your visit to the bar still counts as normal.</p>
-  ${CAN_TRACK ? `<button class="cta" data-ci="${start ? "start" : "toauto"}" data-mode="auto">📍 Check automatically instead</button><p class="muted">The app keeps checking you’re here, so your stay covers the show.</p>`
-    : `<p class="muted">Automatic checking needs the Cyprus Nights Android app. <button class="lnk" data-getapp>Get the app</button></p>`}
-  <button data-ci="${start ? "start" : "confirm"}" data-mode="manual" data-sure="1">${start ? "✋ Check in by hand anyway" : "✋ Confirm by hand anyway"}</button>
-  <button data-ci="cishowwait">Wait, not now</button></div>`;
+  <p>${esc(names.join(" and ") || "An act")} ${names.length > 1 ? "are" : "is"} on at ${esc(plain(bars[k].name))}${st ? ` from ${esc(showHM(st))}` : ""}.</p>
+  <p>If you check in by hand now, before the show starts, your visit <b>won’t count for the show</b>: no review of the show and no stay for the act. Check in by hand while the show is on${st ? ` (${esc(showHM(st))} to ${esc(until)})` : ""} and it counts. Your visit to the bar counts either way.</p>
+  ${CAN_TRACK ? `<button class="cta" data-ci="start" data-mode="auto">📍 Check automatically instead</button><p class="muted">The app keeps checking you’re here, so your stay counts for the show if you’re still here when it’s on.</p>` : ""}
+  <button data-ci="cishowwait">⏰ Wait until the show starts</button>
+  <button data-ci="start" data-mode="manual" data-sure="1">✋ Check in now anyway</button></div>`;
 }
 const ciChoiceHtml = k => `<div class="cxbox" id="cichoice"><h3>How should we confirm your stay?</h3>
   <button class="cta" data-ci="start" data-mode="auto">📍 Check automatically</button>

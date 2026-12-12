@@ -591,23 +591,25 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click('[data-rp="close"]');
   });
 
-  await check("Show nights: checking in by hand warns it won't cover the show, and the review explains why", async()=>{
+  await check("Show nights: checking in by hand before the show warns and offers to wait; during the show it counts", async()=>{
     await signIn();
     const k = await page.evaluate(()=>Object.keys(bars)[0]);
-    const aid = await page.evaluate(k=>{ const a = acts[0].id; events.push({id:"ev-show-t", _k:"ev-show-t", date:nightOf(), bar:k, act:a, title:"Test show", traw:"9pm", time:"9pm", src:"", desc:"", pic:"", upd:"", updAt:""});
-      s.visits = []; s.ciShow = null; s.view = "bar"; s.id = k; render(false); return a; }, k);
-    await page.click('[data-ci="start"]'); await page.waitForTimeout(150);
+    const hm = d => String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+    const soon = await page.evaluate(()=>{ const d = new Date(Date.now()+40*60000); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); });
+    const aid = await page.evaluate(([k, tm])=>{ const a = acts[0].id; events.push({id:"ev-show-t", _k:"ev-show-t", date:nightOf(), bar:k, act:a, title:"Test show", traw:tm, time:tm, src:"", desc:"", pic:"", upd:"", updAt:""});
+      s.visits = []; s.ciShow = null; s.view = "bar"; s.id = k; render(false); return a; }, [k, soon]);
+    await page.click('[data-ci="start"][data-mode="manual"], [data-ci="start"]'); await page.waitForTimeout(150);
     let c = await page.evaluate(()=>(document.querySelector("#cishow")||{}).innerText || "");
-    must(/show here tonight/.test(c) && /won’t unlock a review of the show/.test(c) && /won’t count as a stay for the act/.test(c), "no warning before checking in by hand: " + c);
+    must(/show here tonight/.test(c) && /won’t count for the show/.test(c) && /while the show is on/.test(c), "no warning before checking in by hand ahead of the show: " + c);
     must(!!(await page.$('#cishow [data-ci="start"][data-sure]')) && !!(await page.$('#cishow [data-ci="cishowwait"]')), "the warning needs 'anyway' and 'wait' buttons");
     await page.click('[data-ci="cishowwait"]'); await page.waitForTimeout(100);
     must(!(await page.$("#cishow")) && !SENT.start_visit, "Wait should close the warning without checking in");
-    await page.evaluate(k=>{ s.visits = [{id:"v-show", bar:k, start:Date.now()-40*60000, conf:0}]; render(true); }, k);
-    await page.click('[data-ci="confirm"]'); await page.waitForTimeout(150);
-    must(/Confirm by hand anyway/.test(await page.evaluate(()=>(document.querySelector("#cishow")||{}).innerText || "")), "confirming by hand on a show night should warn too");
+    const during = await page.evaluate(k=>{ const e = events.find(e=>e.id==="ev-show-t"); const d = new Date(Date.now()-30*60000);
+      e.time = e.traw = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); return showsNotStarted(k).length; }, k);
+    must(during===0, "checking in while the show is on shouldn't warn");
     const r = await page.evaluate(([k, a])=>{ const v = {id:"v-show", bar:k, start:Date.now()-60*60000, conf:Date.now()-20*60000, exp:Date.now()+6*864e5, venueDone:false, actsDone:[], auto:false, showActs:[], actsOn:[a]};
       s.ciShow = null; s.visits = [v]; return {can:visitActs(v).length, on:visitActsOn(v).length}; }, [k, aid]);
-    must(r.can===0 && r.on===1, "a hand-confirmed stay shouldn't be able to review the act: " + JSON.stringify(r));
+    must(r.can===0 && r.on===1, "a stay the server says doesn't cover the show shouldn't be able to review the act: " + JSON.stringify(r));
     await page.evaluate(()=>{ events.splice(events.findIndex(e=>e.id==="ev-show-t"), 1); s.visits = []; s.ciShow = null; setAcct(null); s.view = null; s.tab = "map"; render(false); });
   });
 
