@@ -3504,6 +3504,8 @@ async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
   const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,member,created_at").eq("read", false).in("kind", ["sched_added","sched_removed","schedule_finds","safety_flag","cancel_check","account_notice","admin_message","achievement","streak","streak_frozen","bar_of_month","biz_achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","plan_invite","member_follow","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined","regular_perk","regular_thanks","perk_used","venue_closed","report_card","friend_message"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
+  // Someone joined the plan you're looking at: re-read who's going straight away
+  if(s.plan && s.plan.id && s.vnotes.some(n=>n.kind==="plan_joined" && n.plan_id===s.plan.id)) s.plan.shareAt = 0;
   for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
   // A claim removed after a dispute: re-read the profile so it shows as unclaimed
   for(const n of s.vnotes) if(n.kind==="claim_removed" || n.kind==="dispute_upheld"){ if(n.venue_id && bars[n.venue_id]) await refreshVenue(n.venue_id); if(n.act_id && acts.some(a=>a.id===n.act_id)) await refreshAct(n.act_id); }
@@ -5323,7 +5325,7 @@ function myPlanView(){
   const themePick = `<div class="card"><h3>🎨 Theme</h3>${ownThemes.length ? `<label for="mp-theme" class="sr-only">Plan theme</label><select id="mp-theme" data-mptheme><option value="">No theme</option>${ownThemes.map(k=>`<option value="${k}"${x.theme===k ? " selected" : ""}>${PLAN_THEMES[k][1]} ${PLAN_THEMES[k][0]}</option>`).join("")}</select><p class="muted">Friends see the theme when they open your invite.</p>` : `<p class="muted">Dress up this plan with a theme, like Beach night or Birthday. Themes are 30 points each in the <button class="lnk" data-shop="open">points shop</button>.</p>`}</div>`;
   return back + `<div class="${x.theme ? "pth pth-" + x.theme : ""}"><p class="tag">${x.theme ? PLAN_THEMES[x.theme][1] + " " : ""}Your plan</p><h1 style="font-size:26px">${esc(x.name)}</h1><p class="muted">${when} · ${stops.length===1 ? "1 stop" : stops.length + " stops"}</p></div>
     <div class="card"><div class="chips"><button class="cta" data-mp="edit">✏️ Edit</button>${stops.length ? `<button data-mp="share">↗ Share</button>` : ""}${notGoing.length ? `<button data-mp="going">＋ Going to ${notGoing.length===1 ? "this show" : `all ${notGoing.length} shows`}</button>` : ""}<button data-mp="del">🗑 Delete</button></div>${past ? `<p class="muted">This night has passed. Tap Edit and pick a new date to reuse the plan.</p>` : ""}</div>
-    <div class="card"><h3>The night</h3>${stopsHtml}</div>${home}${past ? "" : planVisCard(x)}${planFriendsHtml(p)}${themePick}`;
+    ${planWhoHtml(p)}<div class="card"><h3>The night</h3>${stopsHtml}</div>${home}${past ? "" : planVisCard(x)}${planFriendsHtml(p, true)}${themePick}`;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-mp]"); if(!b || s.view!=="myplan") return;
@@ -7724,22 +7726,30 @@ app.addEventListener("click", async e=>{
 });
 // In the planner: invite friends, see who's in, stop sharing
 async function loadPlanShare(p){
-  if(!p || !p.id || p.shareState) return; p.shareState = "loading";
+  if(!p || !p.id || p.shareState==="loading" || (p.shareState && Date.now() - (p.shareAt || 0) < 30000)) return;
+  if(!p.shareState) p.shareState = "loading"; p.shareAt = Date.now();
   const {data} = await sb.rpc("get_shared_plan", {p_id:p.id, p_token:null});
+  const was = JSON.stringify(p.members || null) + p.shared;
   p.shareState = "ready"; p.shared = !!(data && data.shared); p.members = data ? data.members || [] : [];
-  if(s.plan===p && s.view==="plan") render(true);
+  if(s.plan===p && (s.view==="plan" || s.view==="myplan") && was !== JSON.stringify(p.members) + p.shared) render(true);
 }
 // Who's going on a plan: display names only (usernames), never real names
 function whoGoingCard(owner, members, meOwner){
   const me = s.acct && s.acct.username, rows = [[owner || "A Cyprus Nights member", "planner"]].concat(members.map(n=>[n || "A Cyprus Nights member", ""]));
   return `<div class="card"><h3>Who’s going (${rows.length})</h3><ul class="whogo">${rows.map(([n, r], i)=>`<li>${thumbSpan(n, 28)}<span><b>${whoNm(n)}</b>${r ? ` <span class="muted">· planner</span>` : ""}${tagLn(n)}${(i===0 ? meOwner : !meOwner && me && n===me) ? ` <span class="muted">· you</span>` : ""}</span></li>`).join("")}</ul><p class="muted">Shown by display name only.</p></div>`;
 }
-function planFriendsHtml(p){
+// Who's going on your own plan, kept up to date (re-read at most every 30 seconds while the page is open)
+function planWhoHtml(p){
+  if(!s.acct || !p.id) return "";
+  loadPlanShare(p); if(!p.shareState || p.shareState==="loading") return "";
+  return whoGoingCard(s.acct.username, p.members || [], true);
+}
+function planFriendsHtml(p, noWho){
   if(!s.acct) return "";
   if(!p.id) return `<div class="card"><h3>Friends</h3><p class="muted">Save your plan first, then you can invite friends to it with a link.</p></div>`;
-  if(!p.shareState){ loadPlanShare(p); return ""; } if(p.shareState==="loading") return "";
+  loadPlanShare(p); if(!p.shareState || p.shareState==="loading") return "";
   const m = p.members || [];
-  return whoGoingCard(s.acct.username, m, true) + `<div class="card"><h3>Invite friends</h3><p class="muted">${p.shared ? "Anyone with your link can see this plan and tap “I’m in”. They hear about changes to the date, stops and taxi." : "Send friends a link to this plan. They can tap “I’m in” and will hear about any changes."}</p>
+  return (noWho ? "" : whoGoingCard(s.acct.username, m, true)) + `<div class="card"><h3>Invite friends</h3><p class="muted">${p.shared ? "Anyone with your link can see this plan and tap “I’m in”. They hear about changes to the date, stops and taxi." : "Send friends a link to this plan. They can tap “I’m in” and will hear about any changes."}</p>
     <div class="chips"><button class="cta" data-pfr="invite">${p.shared ? "↗ Send the link again" : "↗ Invite friends"}</button>${p.shared ? `<button data-pfr="stop">Stop sharing</button>` : ""}</div>${planSendHtml(p)}</div>`;
 }
 app.addEventListener("click", async e=>{

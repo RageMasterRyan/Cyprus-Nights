@@ -879,6 +879,22 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/You and Pal are now friends/.test(await text()), "no confirmation after accepting");
   });
 
+  await check("Your plan's page shows who's going near the top, and picks up someone joining", async()=>{
+    FAKE_RPC.get_shared_plan = {id:"p-who", shared:true, members:[], owner:"WhoTest", is_owner:true, is_member:false, visibility:"invite"};
+    await fresh();
+    await page.evaluate(()=>{ const k = Object.keys(bars)[0];
+      setAcct({id:"00000000-0000-0000-0000-0000000000af", name:"W", owner:{}, aown:{}, town:{}}); s.acct.username = "WhoTest"; s.beta = {required:true, ok:true};
+      s.plans = [{id:"p-who", name:"Who night", date:addDays(nightOf(), 2), stops:[{bar:k, ev:null, time:"21:00"}], taxi:null, vis:"invite"}];
+      s.view = "acct"; s.stack = []; render(false); showMyPlan("p-who"); });
+    await page.waitForTimeout(700);
+    let t = await text();
+    must(/Who’s going \(1\)/.test(t) && t.indexOf("Who’s going") < t.indexOf("The night"), "Who's going should be above The night");
+    FAKE_RPC.get_shared_plan = {...FAKE_RPC.get_shared_plan, members:["Pal"]};
+    await page.evaluate(()=>{ s.plan.shareAt = 0; render(true); }); await page.waitForTimeout(700);
+    t = await text();
+    must(/Who’s going \(2\)/.test(t) && /Pal/.test(t), "a new member didn't show up after refreshing");
+  });
+
   await check("See how others see me: your trophy page previewed as a friend and as a stranger", async()=>{
     await fresh();
     const r = await page.evaluate(()=>{

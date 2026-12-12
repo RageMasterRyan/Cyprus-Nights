@@ -498,22 +498,30 @@ app.addEventListener("click", async e=>{
 });
 // In the planner: invite friends, see who's in, stop sharing
 async function loadPlanShare(p){
-  if(!p || !p.id || p.shareState) return; p.shareState = "loading";
+  if(!p || !p.id || p.shareState==="loading" || (p.shareState && Date.now() - (p.shareAt || 0) < 30000)) return;
+  if(!p.shareState) p.shareState = "loading"; p.shareAt = Date.now();
   const {data} = await sb.rpc("get_shared_plan", {p_id:p.id, p_token:null});
+  const was = JSON.stringify(p.members || null) + p.shared;
   p.shareState = "ready"; p.shared = !!(data && data.shared); p.members = data ? data.members || [] : [];
-  if(s.plan===p && s.view==="plan") render(true);
+  if(s.plan===p && (s.view==="plan" || s.view==="myplan") && was !== JSON.stringify(p.members) + p.shared) render(true);
 }
 // Who's going on a plan: display names only (usernames), never real names
 function whoGoingCard(owner, members, meOwner){
   const me = s.acct && s.acct.username, rows = [[owner || "A Cyprus Nights member", "planner"]].concat(members.map(n=>[n || "A Cyprus Nights member", ""]));
   return `<div class="card"><h3>Who’s going (${rows.length})</h3><ul class="whogo">${rows.map(([n, r], i)=>`<li>${thumbSpan(n, 28)}<span><b>${whoNm(n)}</b>${r ? ` <span class="muted">· planner</span>` : ""}${tagLn(n)}${(i===0 ? meOwner : !meOwner && me && n===me) ? ` <span class="muted">· you</span>` : ""}</span></li>`).join("")}</ul><p class="muted">Shown by display name only.</p></div>`;
 }
-function planFriendsHtml(p){
+// Who's going on your own plan, kept up to date (re-read at most every 30 seconds while the page is open)
+function planWhoHtml(p){
+  if(!s.acct || !p.id) return "";
+  loadPlanShare(p); if(!p.shareState || p.shareState==="loading") return "";
+  return whoGoingCard(s.acct.username, p.members || [], true);
+}
+function planFriendsHtml(p, noWho){
   if(!s.acct) return "";
   if(!p.id) return `<div class="card"><h3>Friends</h3><p class="muted">Save your plan first, then you can invite friends to it with a link.</p></div>`;
-  if(!p.shareState){ loadPlanShare(p); return ""; } if(p.shareState==="loading") return "";
+  loadPlanShare(p); if(!p.shareState || p.shareState==="loading") return "";
   const m = p.members || [];
-  return whoGoingCard(s.acct.username, m, true) + `<div class="card"><h3>Invite friends</h3><p class="muted">${p.shared ? "Anyone with your link can see this plan and tap “I’m in”. They hear about changes to the date, stops and taxi." : "Send friends a link to this plan. They can tap “I’m in” and will hear about any changes."}</p>
+  return (noWho ? "" : whoGoingCard(s.acct.username, m, true)) + `<div class="card"><h3>Invite friends</h3><p class="muted">${p.shared ? "Anyone with your link can see this plan and tap “I’m in”. They hear about changes to the date, stops and taxi." : "Send friends a link to this plan. They can tap “I’m in” and will hear about any changes."}</p>
     <div class="chips"><button class="cta" data-pfr="invite">${p.shared ? "↗ Send the link again" : "↗ Invite friends"}</button>${p.shared ? `<button data-pfr="stop">Stop sharing</button>` : ""}</div>${planSendHtml(p)}</div>`;
 }
 app.addEventListener("click", async e=>{

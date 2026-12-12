@@ -211,6 +211,8 @@ async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
   const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,member,created_at").eq("read", false).in("kind", ["sched_added","sched_removed","schedule_finds","safety_flag","cancel_check","account_notice","admin_message","achievement","streak","streak_frozen","bar_of_month","biz_achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","plan_invite","member_follow","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined","regular_perk","regular_thanks","perk_used","venue_closed","report_card","friend_message"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
+  // Someone joined the plan you're looking at: re-read who's going straight away
+  if(s.plan && s.plan.id && s.vnotes.some(n=>n.kind==="plan_joined" && n.plan_id===s.plan.id)) s.plan.shareAt = 0;
   for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
   // A claim removed after a dispute: re-read the profile so it shows as unclaimed
   for(const n of s.vnotes) if(n.kind==="claim_removed" || n.kind==="dispute_upheld"){ if(n.venue_id && bars[n.venue_id]) await refreshVenue(n.venue_id); if(n.act_id && acts.some(a=>a.id===n.act_id)) await refreshAct(n.act_id); }
