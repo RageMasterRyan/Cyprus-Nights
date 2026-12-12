@@ -1078,6 +1078,27 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/development notes \(2\)/.test(copied) && /\[Fix, Urgent, To do\] About bar “The Meeting Bar”: Map pins overlap/.test(copied) && /Copied!/.test(await text()), "Copy for Claude gave the wrong text: " + copied);
   });
 
+  await check("Admin stats: tiles, growth charts with tables, busiest bars and period switch", async()=>{
+    const tr = []; for(let i = 29; i >= 0; i--){ const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); tr.push({day:d, signups:i===3 ? 2 : 0, checkins:i % 5 ? 1 : 3, devices:i < 2 ? 4 : 0}); }
+    FAKE_RPC.admin_stats = { days:30, people:{members:40, named:38, new:12, beta_in:30, active_1:5, active_7:14, active_30:25, push:20},
+      activity:{checkins:64, stays:40, auto_stays:12, reviews:9, messages:31, views:410}, business:{owners:6, owned_bars:4, owned_acts:2, claims_waiting:1, bars:106, acts:19, shows_ahead:113},
+      points:{given:2150, spent:500, biz_given:900, biz_spent:120}, top_bars:[{name:"The Meeting Bar", district:"Paphos", n:22}, {name:"Baracas", district:"Paphos", n:9}],
+      districts:[{district:"Paphos", n:50}, {district:"Limassol", n:14}], hours:{"21":10, "22":30, "0":12}, devices:{app_7:6, web_7:20, today:4, since:"2026-12-12"},
+      beta:{codes:3, used:30}, health:{errors_7:2, reports_open:1, flags_open:0}, trend:tr };
+    await fresh();
+    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.pushAsk = "off"; s.view = null; s.stack = []; s.tab = "admin"; s.adm.sub = "overview"; render(false); });
+    await page.waitForTimeout(300); await calm();
+    await page.evaluate(()=>{ document.querySelector("details.adm-all").open = true; });
+    await page.click('[data-adm-tab="stats"]'); await page.waitForTimeout(600); await calm();
+    let t = await text();
+    must(/40\s*members/.test(t) && /14\s*active this week/.test(t) && /63% of check-ins/.test(t) && /Check-ins, last 30 days: \d+ in all/.test(t) && /opened the Android app/.test(t) && /app errors/.test(t), "the stats page is missing numbers: " + t.slice(t.indexOf("People"), t.indexOf("People") + 600));
+    must(await page.evaluate(()=>document.querySelectorAll(".ast-fig svg[role=img]").length===3 && document.querySelectorAll(".ast-tbl").length===3), "the growth charts or their tables are missing");
+    await page.evaluate(()=>{ document.querySelector('details[data-fold="ast:where"]').open = true; });
+    must(/The Meeting Bar/.test(await text()) && /22:00/.test(await text()), "busiest bars or hours missing");
+    await page.click('[data-ast="7"]'); await page.waitForTimeout(400);
+    must(JSON.parse(SENT.admin_stats || "{}").p_days===7, "switching the period didn't reload the stats");
+  });
+
   await check("Start again from zero: account page asks, waits, then a slide starts the account again", async()=>{
     FAKE_RPC.my_fresh_start = { visits: 2, reviews: 1, points: 55 };
     await fresh(); await signIn();

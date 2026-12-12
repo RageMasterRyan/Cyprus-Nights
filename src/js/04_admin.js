@@ -304,7 +304,7 @@ function adminView(){
       ["safety","Safety" + cnt(a.safety && a.safety.flags.length)], ["sched","Schedule check" + cnt(sc)]]],
     ["People", [["members","Members"], ["beta","Beta invites"], ["owner","Owner codes"], ["message","Send a message"], ["banner","Banner"]]],
     ["Listings", [["bizadm","Bars and acts"], ["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"]]],
-    ["Records", [["devnotes","Dev notes"], ["activity","Activity log"], ["errors","App errors" + cnt(a.errs && a.errs.length)]]]];
+    ["Records", [["stats","📈 Stats"], ["devnotes","Dev notes"], ["activity","Activity log"], ["errors","App errors" + cnt(a.errs && a.errs.length)]]]];
   // Tidy menu: only sections that need you right now are shown up top; everything else sits in "All admin tools"
   const tbtn = ([k, l]) => `<button data-adm-tab="${k}" class="${a.sub===k ? "on" : ""}" aria-pressed="${a.sub===k}">${l}</button>`;
   const busy = groups[0][1].filter(([k, l])=>k==="overview" || /\(\d+\)$/.test(l) || a.sub===k), waiting = busy.filter(([k, l])=>/\(\d+\)$/.test(l)).length;
@@ -316,11 +316,11 @@ function adminView(){
     claims:"People asking to run a bar, act or taxi profile. Check they’re genuine before approving.", acts:"New act profiles made by members, waiting for a look.",
     disputes:"Someone says a profile was claimed by the wrong person.", reports:"Problems people reported with the “Report a problem” link.",
     flags:"Check-ins that looked impossible (too far, too fast). They counted; decide whether they were genuine.", safety:"Accounts the daily check thinks are gaining points too fast, and everyone frozen or banned.",
-    sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", devnotes:"Your own to-do list for the app: things to fix, change, add or remove, ideas and questions. Only admins see these. Copy a batch to paste to Claude.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
+    sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", stats:"How Cyprus Nights is doing: members, activity, businesses, points, the busiest bars and hours, growth and app health. Counts only, nobody is named.", devnotes:"Your own to-do list for the app: things to fix, change, add or remove, ideas and questions. Only admins see these. Copy a batch to paste to Claude.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
     health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Fold a duplicate bar or act into the one you keep.",
     feeds:"Add a bar’s calendar so the weekly check picks up its events.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.adm-all")) s.adm.allTools = d.open; }, true);
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
@@ -769,6 +769,48 @@ app.addEventListener("click", async e=>{
     if(!r.error){ D.form = null; loadDevNotes(); }
   }
 });
+
+
+/* --- Stats (migration 133) --- */
+s.ast = {days:30, d:null, busy:false, err:false};
+async function loadAdmStats(){ const A = s.ast; A.busy = true; A.err = false; render(true);
+  const {data, error} = await sb.rpc("admin_stats", {p_days:A.days}); A.busy = false; A.err = !!error; A.d = error ? A.d : data; if(s.tab==="admin") render(true); }
+function astBars(rows, label, val, max){ max = max || Math.max(1, ...rows.map(val));
+  return `<ul class="ast-bars">${rows.map(r=>`<li><span class="ast-l">${label(r)}</span><span class="ast-t" aria-hidden="true"><span style="width:${Math.max(2, Math.round(val(r) / max * 100))}%"></span></span><b>${val(r)}</b></li>`).join("")}</ul>`; }
+function astTrend(tr, key, title){
+  const max = Math.max(1, ...tr.map(x=>x[key])), W = 300, H = 70, bw = W / tr.length;
+  const total = tr.reduce((a, x)=>a + x[key], 0), best = tr.reduce((a, x)=>x[key] > a[key] ? x : a, tr[0]);
+  const lbl = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+  return `<figure class="ast-fig"><figcaption><b>${title}</b>, last 30 days: ${total} in all${total ? `, most on ${lbl(best.day)} (${best[key]})` : ""}.</figcaption>
+    <svg viewBox="0 0 ${W} ${H + 14}" role="img" aria-label="${title} per day for the last 30 days. ${total} in all." style="width:100%;height:auto;display:block">
+      <line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
+      ${tr.map((x, i)=>{ const h = x[key] ? Math.max(2, x[key] / max * (H - 4)) : 0; return h ? `<rect x="${(i * bw + 1).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="var(--accent)"><title>${lbl(x.day)}: ${x[key]}</title></rect>` : ""; }).join("")}
+      <text x="0" y="${H + 12}" font-size="10" fill="currentColor" opacity=".7">${lbl(tr[0].day)}</text><text x="${W}" y="${H + 12}" font-size="10" fill="currentColor" opacity=".7" text-anchor="end">Today</text></svg>
+    <details><summary class="muted">Show as a table</summary><table class="ast-tbl"><thead><tr><th scope="col">Day</th><th scope="col">${title}</th></tr></thead><tbody>${tr.slice().reverse().map(x=>`<tr><td>${lbl(x.day)}</td><td>${x[key]}</td></tr>`).join("")}</tbody></table></details></figure>`;
+}
+function admStatsHtml(){
+  const A = s.ast, d = A.d;
+  const per = `<div class="seg" role="group" aria-label="Period">${[[7,"7 days"],[30,"30 days"],[90,"90 days"],[365,"A year"]].map(([n, l])=>`<button data-ast="${n}" class="${A.days===n ? "on" : ""}" aria-pressed="${A.days===n}">${l}</button>`).join("")}</div>`;
+  if(!d) return `<div class="card">${per}<p class="muted" role="status">${A.err ? "The stats couldn’t be loaded. <button class='lnk' data-ast='" + A.days + "'>Try again</button>" : "Loading…"}</p></div>`;
+  const n = x => (+x || 0).toLocaleString("en-GB"), P = d.people, Ac = d.activity, B = d.business, Pt = d.points, Dv = d.devices, Hl = d.health;
+  const tile = (v, l, sub) => `<div class="ast-tile"><b>${n(v)}</b><span>${l}</span>${sub ? `<span class="muted">${sub}</span>` : ""}</div>`;
+  const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "–";
+  const per1 = A.days===365 ? "this year" : `last ${A.days} days`;
+  const hrs = Object.entries(d.hours || {}).map(([h, c])=>({h:+h, c})).sort((a, b)=>((a.h + 18) % 24) - ((b.h + 18) % 24));
+  return `<div class="card">${per}<p class="muted" style="margin:6px 0 0">Numbers marked “${per1}” follow this choice. ${A.busy ? "Updating…" : ""}</p></div>
+  ${foldCard("ast:people", "👥 People", true, `<div class="ast-grid">${tile(P.members, "members", `${n(P.named)} with a display name`)}${tile(P.new, "new members", per1)}${tile(P.active_1, "active today", "checked in, earned points or messaged")}${tile(P.active_7, "active this week")}${tile(P.active_30, "active this month")}${tile(P.push, "with notifications on", pct(P.push, P.members) + " of members")}</div>`)}
+  ${foldCard("ast:activity", "📍 Activity", true, `<div class="ast-grid">${tile(Ac.checkins, "check-ins", per1)}${tile(Ac.stays, "verified stays", pct(Ac.stays, Ac.checkins) + " of check-ins")}${tile(Ac.auto_stays, "stays tracked by the app")}${tile(Ac.reviews, "reviews", per1)}${tile(Ac.messages, "friend messages", per1)}${tile(Ac.views, "profile views", per1)}</div>`)}
+  ${foldCard("ast:trend", "📈 Growth", true, (d.trend && d.trend.length ? astTrend(d.trend, "checkins", "Check-ins") + astTrend(d.trend, "signups", "New members") + astTrend(d.trend, "devices", "Phones and computers that opened the app") : "") +
+    `<div class="ast-grid">${tile(Dv.app_7, "opened the Android app", "last 7 days")}${tile(Dv.web_7, "opened the website", "last 7 days")}${tile(Dv.today, "opened it today")}${tile(d.beta.used, "joined with a beta code", n(d.beta.codes) + " codes still open")}</div>${Dv.since ? "" : `<p class="muted">Counting app and website opens starts after your next upload, one tick per phone or computer per day.</p>`}`)}
+  ${foldCard("ast:biz", "💼 Businesses", false, `<div class="ast-grid">${tile(B.bars, "bars on the map")}${tile(B.acts, "acts")}${tile(B.owned_bars, "bars with a verified owner", pct(B.owned_bars, B.bars))}${tile(B.owned_acts, "acts run by the act")}${tile(B.owners, "verified owners")}${tile(B.claims_waiting, "claims waiting")}${tile(B.shows_ahead, "shows in the next 30 days")}</div>`)}
+  ${foldCard("ast:points", "🪙 Points", false, `<div class="ast-grid">${tile(Pt.given, "member points earned", per1)}${tile(Pt.spent, "member points spent", pct(Pt.spent, Pt.given) + " of what was earned")}${tile(Pt.biz_given, "business points earned", per1)}${tile(Pt.biz_spent, "business points spent")}</div>`)}
+  ${foldCard("ast:where", "🍻 Busiest bars and districts", false, `<h4>Bars with the most check-ins (${per1})</h4>${d.top_bars.length ? astBars(d.top_bars, r=>esc(r.name) + ` <span class="muted">${esc(r.district || "")}</span>`, r=>r.n) : `<p class="muted">No check-ins yet.</p>`}
+    <h4>Districts</h4>${d.districts.length ? astBars(d.districts, r=>esc(r.district), r=>r.n) : `<p class="muted">No check-ins yet.</p>`}
+    <h4>When people check in (Cyprus time)</h4>${hrs.length ? astBars(hrs, r=>String(r.h).padStart(2, "0") + ":00", r=>r.c) : `<p class="muted">No check-ins yet.</p>`}`)}
+  ${foldCard("ast:health", "🩺 Health", true, `<div class="ast-grid">${tile(Hl.errors_7, "app errors", "last 7 days")}${tile(Hl.reports_open, "open problem reports")}${tile(Hl.flags_open, "frozen or banned accounts")}</div>
+    <div class="chips">${Hl.errors_7 ? `<button data-adm-tab="errors">See the errors</button>` : ""}${Hl.reports_open ? `<button data-adm-tab="reports">See the reports</button>` : ""}<button data-adm-tab="safety">Safety</button></div>`)}`;
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-ast]"); if(!b) return; s.ast.days = +b.dataset.ast; loadAdmStats(); });
 
 /* --- Members --- */
 s.mem = {q:"", res:null, busy:false, sel:null, amt:"", why:"", err:"", confirmBan:false};
@@ -1490,6 +1532,6 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{
   const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); return; }
-  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="devnotes") loadDevNotes(); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
+  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="devnotes") loadDevNotes(); if(s.adm.sub==="stats") loadAdmStats(); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
   const vt = e.target.closest("[data-adm-vtab]"); if(vt){ s.adm.vsub = vt.dataset.admVtab; s.adm.msg = null; s.adm.confirm = null; render(true); }
 });

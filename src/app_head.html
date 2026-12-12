@@ -415,6 +415,12 @@ html::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 .dn-row{border-top:1px solid rgba(255,255,255,.12);padding:10px 0}
 .dn-done p{opacity:.7}
 #dn-body,#dn-copy{width:100%;box-sizing:border-box}
+.ast-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0}
+.ast-tile{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;background:rgba(255,255,255,.06)}
+.ast-tile b{font-size:22px}.ast-tile span{font-size:13px}
+.ast-bars{list-style:none;padding:0;margin:4px 0 10px}.ast-bars li{display:grid;grid-template-columns:minmax(90px,40%) 1fr auto;gap:8px;align-items:center;margin:4px 0}
+.ast-t{height:10px;border-radius:5px;background:rgba(255,255,255,.08)}.ast-t span{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.ast-fig{margin:6px 0 14px}.ast-fig figcaption{margin-bottom:4px}.ast-tbl{border-collapse:collapse;width:100%}.ast-tbl td,.ast-tbl th{padding:2px 6px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}
 </style>
 </head>
 <body>
