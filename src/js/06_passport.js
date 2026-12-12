@@ -212,7 +212,7 @@ function achTile(a, big){
     const cost = Math.floor(achPts(a) / 2), have = (s.pp && +s.pp.points) || 0, ask = s.revAsk===a.code;
     const btn = !s.acct ? "" : ask ? `<span class="ach-m" role="alert"><b>Spend ${cost} points to reveal this secret?</b></span><span class="chips"><button class="cta" data-reveal="go" data-v="${a.code}">Yes, reveal it</button><button data-reveal="no">Not now</button></span>`
       : have >= cost ? `<button data-reveal="ask" data-v="${a.code}">🔍 Reveal the secret for ${cost} points</button>` : `<button disabled aria-disabled="true">🔍 Reveal for ${cost} points</button><span class="ach-m">You have ${have} points</span>`;
-    return `<li class="ach ach-off ach-hid"><span class="ach-ic" aria-hidden="true">❔</span><span class="ach-tx"><b>Hidden achievement</b><span class="ach-d">Keep exploring to discover it, or reveal how to unlock it for half of what it’s worth.</span><span class="ach-m">${t.word} · ${achPts(a)} points</span>${s.revErr===a.code ? `<span class="un-bad" role="alert">That didn’t work. Please try again.</span>` : ""}${btn}</span></li>`;
+    return `<li class="ach ach-off ach-hid"><span class="ach-ic" aria-hidden="true">❔</span><span class="ach-tx"><b>${a.name}</b> <span class="tag">❔ Hidden</span><span class="ach-d">How to unlock it is a secret. Keep exploring to discover it, or reveal it for half of what it’s worth.</span><span class="ach-m">${t.word} · ${achPts(a)} points</span>${s.revErr===a.code ? `<span class="un-bad" role="alert">That didn’t work. Please try again.</span>` : ""}${btn}</span></li>`;
   }
   return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}${big ? " big" : ""}">
     <span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>

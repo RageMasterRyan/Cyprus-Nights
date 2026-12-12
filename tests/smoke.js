@@ -213,7 +213,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Regulars: 4/.test(t) && /NightHawk/.test(t) && /each within 30 days/.test(t), "the Regulars card is missing or wrong");
     await page.evaluate(()=>{ s.view = "acct"; s.fold["acct:passport"] = true; render(false); document.querySelectorAll("details.foldbox").forEach(d=>s.fold[d.dataset.fold] = true); render(true); });
     t = await text();
-    must(/Hidden achievement/.test(t) && /Trailblazer/.test(t) && /1 of 8 hidden ones found/.test(t), "hidden achievements didn't show as ??? tiles, or a found one wasn't revealed");
+    must(/How to unlock it is a secret/.test(t) && /Old Haunt/.test(t) && !/Go back to a bar a year/.test(t) && /Trailblazer/.test(t) && /1 of 8 hidden ones found/.test(t), "hidden achievements didn't show as ??? tiles, or a found one wasn't revealed");
     // reveal a secret for half its points
     FAKE_RPC.reveal_hidden = 62;
     must(/Reveal the secret for 62 points/.test(t) || /Reveal for 62 points/.test(t), "the reveal button for Old Haunt (half of 125) is missing");
