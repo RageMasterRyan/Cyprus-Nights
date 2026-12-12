@@ -928,7 +928,9 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       s.pp = Object.assign({}, s.pp, {earned:400}); render(true); await wait(500);
       const out = {lvl:s.note==="levelUp" && /Level up/.test(document.body.textContent), canvas:!!document.querySelector("canvas[aria-hidden]")};
       s.note = null; s.achNew = ["triple"]; render(true); await wait(400); out.ach = !!document.querySelector("canvas[aria-hidden]");
+      fxConfetti("gold", ["🏆","🤝"], 500); fxConfetti("gold", ["🏆"], 500); out.one = document.querySelectorAll("canvas[aria-hidden]").length <= 1;
       s.achNew = null; s.view = "acct"; render(false); return out; });
+    must(r.one, "two confetti bursts ran at the same time");
     must(r.lvl, "levelling up didn't show the Level up message");
     must(r.canvas && r.ach, "confetti didn't appear");
     must(/Sounds and vibration/.test(await text()), "the account page is missing the sounds setting");
