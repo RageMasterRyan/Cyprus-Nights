@@ -3,7 +3,7 @@
 --    (29 February birthdays are celebrated on 28 February in other years).
 --  * Bars and acts get 100 points, a notification to their owner and an "<N> years on Cyprus Nights" badge on the
 --    anniversary of the day their owner was verified.
---  * Runs every morning at 06:13 UTC (08:13 Cyprus time in winter, 09:13 in summer). Frozen or banned accounts are skipped.
+--  * Runs at midnight Cyprus time (see 139: cron 21:00 and 22:00 UTC). Frozen or banned accounts are skipped.
 --  * Members only see their own gift rows (they would reveal a birthday); business gift rows are public.
 
 alter table public.claims add column if not exists verified_at timestamptz;
