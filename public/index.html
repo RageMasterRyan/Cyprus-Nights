@@ -5357,6 +5357,7 @@ function ptLabel(h){
   if(/^name:/.test(h.f || "")) return "Bought the " + ((NAME_STYLES[h.f.slice(5)] || ["name colour"])[0]).toLowerCase();
   if(/^theme:/.test(h.f || "")) return "Bought a plan theme: " + ((PLAN_THEMES[h.f.slice(6)] || ["theme"])[0]);
   if(/^cover:/.test(h.f || "")) return "Bought a passport cover: " + ((COVERS[h.f.slice(6)] || ["cover"])[0]);
+  if(/^reveal:/.test(h.f || "")) return "Revealed a hidden achievement" + (ACH[h.f.split(":")[1]] ? ": " + ACH[h.f.split(":")[1]].name : "");
   if(h.f==="pin") return "Bought review pinning";
   if(/^founder/.test(h.f || "")) return "Bought the Beta Founder collectible";
   if(/^frame:/.test(h.f || "")) return "Bought the " + (FRAMES[h.f.split(":")[1]] || "frame");
@@ -5434,10 +5435,16 @@ function achTile(a, big){
   const pct = Math.round(100 * Math.min(pr[0], pr[1]) / pr[1]), t = ACH_TIER[a.tier];
   const when = un ? new Date(un).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
   if(a.code==="birthday" && !un && !(s.demo && s.demo.birth_date)) return `<li class="ach ach-off ach-na"><span class="ach-ic" aria-hidden="true">🚫</span><span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span><span class="ach-m"><b>Unavailable:</b> we don’t know your birthday. Add your date of birth under “About you” on your account page to make this one possible. It’s optional and private.</span><span class="ach-m">${t.word} · ${t.pts} points · 🔁 every year</span></span></li>`;
-  if(a.hidden && !un) return `<li class="ach ach-off ach-hid"><span class="ach-ic" aria-hidden="true">❔</span><span class="ach-tx"><b>Hidden achievement</b><span class="ach-d">Keep exploring to discover it.</span><span class="ach-m">${t.word} · ${t.pts} points</span></span></li>`;
+  const revealed = a.hidden && !un && s.pp && (s.pp.owned || []).includes("reveal:" + a.code);
+  if(a.hidden && !un && !revealed){
+    const cost = Math.floor(achPts(a) / 2), have = (s.pp && +s.pp.points) || 0, ask = s.revAsk===a.code;
+    const btn = !s.acct ? "" : ask ? `<span class="ach-m" role="alert"><b>Spend ${cost} points to reveal this secret?</b></span><span class="chips"><button class="cta" data-reveal="go" data-v="${a.code}">Yes, reveal it</button><button data-reveal="no">Not now</button></span>`
+      : have >= cost ? `<button data-reveal="ask" data-v="${a.code}">🔍 Reveal the secret for ${cost} points</button>` : `<button disabled aria-disabled="true">🔍 Reveal for ${cost} points</button><span class="ach-m">You have ${have} points</span>`;
+    return `<li class="ach ach-off ach-hid"><span class="ach-ic" aria-hidden="true">❔</span><span class="ach-tx"><b>Hidden achievement</b><span class="ach-d">Keep exploring to discover it, or reveal how to unlock it for half of what it’s worth.</span><span class="ach-m">${t.word} · ${achPts(a)} points</span>${s.revErr===a.code ? `<span class="un-bad" role="alert">That didn’t work. Please try again.</span>` : ""}${btn}</span></li>`;
+  }
   return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}${big ? " big" : ""}">
     <span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>
-    <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span>
+    <span class="ach-tx"><b>${a.name}</b>${revealed ? ` <span class="tag">🔓 Secret revealed</span>` : ""}<span class="ach-d">${a.desc}</span>
     <span class="ach-m">${t.word} · ${achPts(a)} points · ${un ? "Unlocked " + when : "Locked"}${ACH_REPEAT.has(a.code) ? " · 🔁 again and again" : ""}</span>${un && s.pp && s.pp.repeats && s.pp.repeats[a.code] ? `<span class="ach-m"><b>${timesTxt(a.code, s.pp.repeats[a.code][0])}</b> · ${repWhen(a.code, s.pp.repeats[a.code][1])}</span>` : ""}
     ${un && !big ? `<button class="lnk ach-sh" data-achshare="${a.code}" aria-label="Share ${a.name}">Share</button>` : ""}${un || big ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${pr[0]}"><span style="width:${pct}%"></span></span><span class="ach-m">${pr[0]} of ${pr[1]}</span>`}</span></li>`;
 }
@@ -6215,6 +6222,23 @@ app.addEventListener("click", e=>{
 });
 const planShowBtn = e => evPast(e) ? "" : `<button data-planshow="${e.id}">🗓 Add to a plan</button>`;
 
+
+/* Reveal a hidden achievement's secret for half the points it's worth (127_reveal_hidden.sql) */
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-reveal]"); if(!b) return;
+  const v = b.dataset.reveal;
+  if(v==="ask"){ s.revAsk = b.dataset.v; s.revErr = null; render(true); return; }
+  if(v==="no"){ s.revAsk = null; render(true); return; }
+  if(v==="go"){
+    const code = b.dataset.v; b.disabled = true; b.textContent = "Revealing…";
+    const {data, error} = await sb.rpc("reveal_hidden", {p_code: code});
+    s.revAsk = null;
+    if(error){ s.revErr = code; render(true); return; }
+    s.revErr = null;
+    if(s.pp){ s.pp.owned = (s.pp.owned || []).concat("reveal:" + code); s.pp.points = (+s.pp.points || 0) - (+data || 0); }
+    render(true);
+  }
+});
 /* ===== Owner stats ("Your stats" in owner tools): views, followers, favourites, going and plans (my_insights, migration 025) ===== */
 // Views are counted once per profile per browser session, without saying who looked. Owners and admins looking at their own profile aren't counted.
 s.ins = {}; s.ost = {};
