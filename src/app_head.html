@@ -106,6 +106,9 @@ label.fl{display:block;margin:10px 0 4px;color:var(--muted);font-size:14px}
 .betabar .beta-links .lnk{min-height:36px}
 footer a,footer .lnk{display:inline-flex;align-items:center;min-height:44px}.mapcredit a,.mapcredit summary{display:inline-flex;align-items:center;min-height:44px}
 details.ach-st>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+html,body{overscroll-behavior-y:contain}
+#ptr{position:fixed;top:0;left:50%;margin-left:-110px;width:220px;text-align:center;padding:10px 12px;border-radius:0 0 14px 14px;background:rgba(23,21,31,.95);border:1px solid rgba(192,107,242,.45);border-top:0;color:var(--text);font-weight:600;z-index:60;transform:translateY(-60px);opacity:0;pointer-events:none;transition:opacity .15s}
+#ptr.on{opacity:1}
 .rp-prof{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.rp-pbtn{min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 14px;font-weight:600}
 .lnk{background:none;border:0;padding:4px 0;min-height:44px;color:var(--text);font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .banner{width:100%;aspect-ratio:16/9;border-radius:14px;display:flex;align-items:center;justify-content:center;background-size:cover}

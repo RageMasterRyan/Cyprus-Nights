@@ -1,0 +1,35 @@
+# Makes a readable copy of the database structure (tables, rules and functions, no data) on request
+# or every Monday, and keeps it for 14 days as a download on the run. Used when working on the app.
+name: Database structure snapshot
+on:
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Install the PostgreSQL 17 tools
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17 > /dev/null
+      - name: Copy the structure
+        run: |
+          set -euo pipefail
+          DB_URL=$(printf '%s' "$DB_URL" | tr -d '\r\n\t ')
+          /usr/lib/postgresql/17/bin/pg_dump "$DB_URL" --schema-only --no-owner --no-privileges -n public -f schema.sql
+          # Never keep anything that looks like a key or password
+          if grep -nEi "(secret|bearer|password|apikey|service_role)[^a-z].{0,8}'[A-Za-z0-9_.-]{24,}" schema.sql; then echo "::error::Something that looks like a key is in the structure; not saved"; exit 1; fi
+          wc -l schema.sql
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schema
+          path: schema.sql
+          retention-days: 14

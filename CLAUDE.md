@@ -3,7 +3,7 @@
 Read `HANDOFF.md` first. It lists the product decisions the owner has already made; do not reopen them.
 
 ## Working rules
-- The app is currently two source files. Edit `src/`, never `public/index.html` (it is generated). Run `./build.sh` and fix any syntax error before testing.
+- The app's source is `src/app_head.html` plus `src/js/NN_*.js` (one script split by theme, joined in number order). Edit `src/`, never `public/index.html` (it is generated). Run `./build.sh` and fix any syntax error before testing.
 - Keep it accessible: real buttons and labels, visible focus, no information carried by colour alone.
 - All user-facing text is plain, friendly English. Cypriot place names keep their usual spelling.
 - Anything described as test data must stay labelled as test data in the UI until the real backend replaces it.
@@ -15,5 +15,5 @@ Read `HANDOFF.md` first. It lists the product decisions the owner has already ma
 1. DONE: repo RageMasterRyan/Cyprus-Nights, published by GitHub Actions to https://ragemasterryan.github.io/Cyprus-Nights/ (privacy.html and terms.html live there too).
 2. DONE: Google sign-in works through Supabase Auth (fake accounts and test bypasses removed; profiles row is created on first sign-in).
 3. DONE: the app reads and writes Supabase for venues, acts, shows, claims, reviews, owner and act tools, comments, cancellations, booking requests and pictures.
-4. Build owner verification (edge function sending a one-time code to the phone or email published on the venue's own website).
+4. DONE: owner verification by one-time codes made in Admin (see docs/FEATURES.md).
 5. DONE: the app reads venues only from the database, which already excludes the non-bar entries.

@@ -2,111 +2,37 @@
 // They load the built app (public/) in a phone-sized browser against the REAL database, signed out, the way a
 // visitor sees it, and walk through the main journeys. Anything that would write to the database is stubbed,
 // so running the checks never changes real data. A failed check stops the upload.
-const http = require("http"), fs = require("fs"), path = require("path");
-const { chromium, devices } = require("playwright");
-
-const ROOT = path.join(__dirname, "..", "public");
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".bin": "application/octet-stream" };
-
-function serve(){
-  return new Promise(res=>{
-    const srv = http.createServer((req, out)=>{
-      let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if(p.endsWith("/")) p += "index.html";
-      const f = path.join(ROOT, path.normalize(p));
-      if(!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()){ out.writeHead(404); out.end(); return; }
-      out.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(out);
-    });
-    srv.listen(0, "127.0.0.1", ()=>res(srv));
-  });
-}
-
-// Every database write the checks could trigger is answered here instead of reaching Supabase
-// Database functions that only read, and may reach the real database
-const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01"; // a night in the current month, so Bar of the Month voting stays open in the test
-const READ_RPC = ["member_looks", "open_plans", "my_regular_bars", "member_journey", "taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
-const blocked = [];
-const SENT = {}; // the last body sent to each stubbed function
-const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false, friends:0}, friend_request: "requested", friend_respond: "friends", friend_remove: "removed", my_friends: {friends:[], incoming:[], sent:[]}, friend_review_ids: [], edit_my_review: null, send_plan_to_friend: "tok", friend_plan_link: null, log_client_error: null, admin_client_errors: [], admin_client_errors_clear: null, use_owner_code: "bad_code", admin_owner_code: "OWNER-K7QPMX", admin_owner_code_cancel: null,
-  admin_owner_codes: [{ code: "OWNER-AB3CDE", kind: "venue", id: "x", name: "Test Pub", note: "Phoned their website number", at: "2026-12-11T18:00:00Z", expires: "2026-12-25T18:00:00Z", used_by: null, used_at: null, cancelled: false, state: "live" },
-    { code: "OWNER-ZZ9ZZZ", kind: "act", id: "y", name: "Test Band", note: null, at: "2026-12-01T18:00:00Z", expires: "2026-12-15T18:00:00Z", used_by: "SamTheMan", used_at: "2026-12-02T18:00:00Z", cancelled: false, state: "used" }],
-  beta_status: { required: true, ok: true }, redeem_beta_code: "ok", admin_beta_make: "NIGHT-NEW22", admin_beta_set: null, admin_beta_required: null,
-  admin_beta: { required: true, members: 2, codes: [{ code: "NIGHT-AB3CD", label: "Sam from work", max: 5, uses: 2, active: true, at: "2026-12-11T18:00:00Z", who: ["SamTheMan", "not named yet"] }, { code: "NIGHT-ZZ9ZZ", label: null, max: 1, uses: 1, active: false, at: "2026-12-10T18:00:00Z", who: ["OldPal"] }] },
-  thanks_info: { regulars: 0, slots: 5 }, admin_activity: [{ id: 5, at: "2026-12-10T19:00:00Z", who: "Ryan", action: "admin_merge", label: "ZZ Drop merged into ZZ Keep", args: {} }, { id: 4, at: "2026-12-10T18:30:00Z", who: "Ryan", action: "edit_bar", label: "The Meeting Bar", args: { changed: ["hours"] } }],
-  admin_member_search: [{ id: "m1", name: "NightOwl", level: 3, joined: "2026-12-01T10:00:00Z", held: null }, { id: "m2", name: "NightOwl2", level: 1, joined: "2026-12-02T10:00:00Z", held: "frozen" }],
-  admin_member: { id: "m1", name: "NightOwl", joined: "2026-12-01T10:00:00Z", earned: 120, balance: 95, level: 3, on_board: true, hold: null, paused: false,
-    history: [{ a: 7, r: "adjust", f: "admin:abc:Missed check-in", t: "2026-12-09T10:00:00Z" }], visits: [{ venue: "meeting", name: "The Meeting Bar", at: "2026-12-09T20:00:00Z", ok: true }], reviews: [], owns: [{ kind: "venue", id: "meeting", name: "The Meeting Bar" }] },
-  admin_adjust_points: 102, admin_ban_member: { visits: 4, reviews: 1, points: 120, biz_achievements: 1, status: "banned" }, admin_ban_summary: { visits: 4, reviews: 1, points: 120, votes: 2, follows: 3, biz_achievements: 1, reason: "Spoofed location" }, admin_freeze: "frozen", admin_resolve: "blocked", admin_hold: "unfrozen",
-  admin_merge_preview: { events: 3, followers: 2, reviews: 1, visits: 4, points: 10, keep_claimed: false, drop_claimed: false },
-  admin_listing_health: { reminders_due: [{ id: 1, venue: "meeting", name: "The Meeting Bar", month: 5, note: "Switch to summer hours" }], reminders: [{ id: 1, venue: "meeting", name: "The Meeting Bar", month: 5, note: "Switch to summer hours", done: null }],
-    sites_down: [{ id: "meeting", name: "The Meeting Bar", url: "https://example.com", status: 404, error: "answered 404", fails: 2, at: "2026-12-10T03:00:00Z" }], sites_checked: "2026-12-10T03:00:00Z",
-    quiet: [{ id: "meeting", name: "The Meeting Bar", district: "Paphos", last: "2026-09-01" }], no_pic: [], stale_hours: [], acts_idle: [] },
-  admin_reminder: "ok", admin_run_site_check: "started",
-  admin_feeds: [{ id: "f1", venue: "meeting", name: "The Meeting Bar", url: "https://calendar.google.com/calendar/ical/x/public/basic.ics", kind: "ics", enabled: false, test: "ok", test_error: null,
-    preview: { count: 2, items: [{ date: "2026-12-20", time: "9pm", title: "Quiz night", acts: [] }] }, test_at: "2026-12-10T19:00:00Z", last_run: null }],
-  admin_feed_add: "f2", admin_feed: "ok", admin_announcements: [], admin_announce: 1, admin_announce_end: "ok",
-  admin_send_message: 3, admin_message_log: [{ at: "2026-12-10T18:00:00Z", audience: "all", name: null, body: "Earlier test message", n: 3, by: "Ryan" }],
-  my_demographics: { age_band: "25-34", gender: "na", lives: "Paphos", from_country: null }, set_demographics: true,
-  audience_stats: { visitors: { people: 9, answered: 8, hidden: false, age_band: { "25-34": 4, "45-54": 3, few: 1 }, gender: { woman: 3, man: 4, few: 1 }, lives: { Paphos: 5, visitor: 3 }, from_country: { uk: 3 } }, followers: { people: 2, answered: 1, hidden: true } },
-  starter_quest: { steps: [{ k: "name", done: true }, { k: "prefs", done: false }, { k: "follow", done: false }, { k: "visit", done: true }, { k: "review", done: false }], complete: false, new: 0 },
-  bar_perks: { regular: true, owner: false, count: 1, name: "Tester", open: [], ongoing: [{ id: "00000000-0000-0000-0000-0000000000e1", title: "10% off drinks", details: "Every night" }], deals: [{ id: "00000000-0000-0000-0000-0000000000d1", title: "Free shot for Regulars", details: "", from: "2026-12-01", to: "2030-12-31", start: null, end: null, code: null, used: null }] },
-  stay_stats: { stays: 10, auto: 4, avg: 135, median: 120, bands: { under1: 1, h1_2: 1, h2_3: 1, h3plus: 1 }, by_day: { "5": { avg: 150, n: 3 } }, show_avg: 160, show_n: 2, plain_avg: 100, plain_n: 2, by_bar: null }, my_visit_tracking: [],
-  owner_insights_plus: { funnel: { views: 40, follows: 4, going: 6, stays: 9 }, bookings: { sent: 2, received: 1, confirmed: 2, declined: 0, pending: 1, cancelled: 0, my_hours: 3.5, their_hours: null },
-    shows_effect: { act_nights: 4, act_avg: 3.5, event_nights: 2, event_avg: 2, plain_nights: 24, plain_avg: 0.5 }, top_acts: [{ id: "a1", name: "DJ Test", shows: 3, stays: 4, going: 2 }], top_kinds: [{ tag: "rock", nights: 3, stays: 4 }],
-    flow: { people: 12, with_other: 5, before: [], after: [] }, loyalty: { people: 9, new: 6, returning: 3, cohort: 4, came_back: 2 },
-    deal_effect: [{ id: "d1", title: "2-for-1 cocktails", days: 5, during: 3, before: 2, used: 4 }], review_talk: { count: 3, aspects: { music: 4.5 }, by_day: { "5": { avg: 4.7, n: 3 } }, words: [{ w: "friendly", n: 2 }] },
-    district: { name: "Paphos", bars: 40, stays_avg: 2.1, rating_avg: 4.2, going_avg: 1, my_stays: 9, my_rating: 4.7, my_going: 2 }, plans: { plans: 3, first: 1, middle: 1, last: 1, only: 0 } },
-  report_card: { month: "2026-11-01", stays: 14, stays_prev: 10, best_night: { night: "2026-11-21", n: 5, show: "Quiz night" }, biggest_show: { title: "Live band", date: "2026-11-14", going: 6 }, shows: 8, followers_new: 3, followers: 20, rating: 4.6, rating_prev: 4.4, reviews: 5, rank: 2, ranked: 40, area: "Paphos" },
-  admin_cancel_checks: [], admin_snoozed_reports: [], admin_hours_alerts: [], admin_ban_ties: [{id:"v1138", name:"Ethers", district:"Paphos", accounts:3, voters:3, votes:3, checkins:5, reviews:1, last_ban:"2026-12-10T21:00:00Z", people:[{name:"SpoofKing", votes:1, checkins:2, reviews:1, reason:"Spoofed location", at:"2026-12-10T21:00:00Z", still_banned:true},{name:"FakeFox", votes:1, checkins:2, reviews:0, reason:null, at:"2026-12-09T21:00:00Z", still_banned:false},{name:"GhostGPS", votes:1, checkins:1, reviews:0, reason:"Frozen GPS", at:"2026-12-08T21:00:00Z", still_banned:true}]}], fb_import_status: { connected: true, enabled: true, page_name: "The Meeting Bar Paphos", page_url: "https://www.facebook.com/themeetingbar", last_run_at: "2026-12-07T05:52:00Z", last_new: 2, last_posts: 1, last_error: null, total: 5 }, fb_import_run: null, fb_import_off: null, admin_fb_posts: [{ id: "fp1", venue: "meeting", name: "The Meeting Bar", message: "Live tonight: The Crazy Cowboy from 9pm!", url: "https://www.facebook.com/p1", at: "2026-12-10T12:00:00Z" }], admin_fb_post_decide: null, schedule_reliability: { total: 0, late: 0, partners: [], list: [] }, claim_perk: "K7M2QX", redeem_perk: { ok: true, title: "Free shot for Regulars", name: "Tester" }, follow_member: { following: true, followers: 1 }, friends_board: [], admin_flags: [], admin_run_schedule_check: "started", admin_schedule_review: { last: { started: "2026-12-07T05:37:00Z", finished: "2026-12-07T05:38:00Z", manual: false, report: { new: 6, bars: { "The Meeting Bar": { read: 82, new: 4 }, "Bor Dello": { error: "answered 503" } } } }, acts: [{ id: "q1", name: "MANIC MIKE", venue: "Du Soleil", suggest: null, suggest_name: null, events: [{ title: "Sunday Session", date: "2099-01-03" }] }, { id: "q2", name: "Ms Debonairs Drag Extravaganza", venue: "The Meeting Bar", suggest: "ms", suggest_name: "Ms Debonairs", events: [{ title: "Ms Debonairs Drag Extravaganza", date: "2099-12-18" }] }], gone: [{ event: "e9", title: "Karaoke", date: "2099-12-21", venue: "The Meeting Bar", claimed: false }], added: [{ title: "Chris Andre", date: "2099-12-19", venue: "The Meeting Bar", url: "https://themeetingbar.com/", event: "e8" }] }, admin_act_decide: "ms", sched_gone_decide: "kept", admin_safety: { flags: [{ id: "sf1", k: "member", t: "u-x", name: "FastFred", reason: "fast_points", detail: "420 points earned in the last 24 hours", at: "2026-12-10T02:07:00Z" }], holds: [{ k: "venue", t: "v9", name: "Speedy Bar", status: "frozen", since: "2026-12-09T02:07:00Z", pts: 85 }] }, admin_safety_flag: "frozen", admin_hold: "unfrozen", admin_overview: { accounts: 3, push: 1, week: { signups: [2,1], active: [3,2], checkins: [12,8], visits: [9,6], reviews: [2,0], follows: [4,4], going: [5,7], views: [120,90] }, top: [{ id: "meeting", name: "The Meeting Bar", visits: 5, checkins: 7, reviews: 1, views: 40 }], points: { balances: 120, holders: 3, earned: 160, spent: 30, taken: 10, biz_balances: 400, biz_earned: 450, biz_spent: 50 }, flags: 0 }, admin_resolve: "dismissed", admin_review_flag: { points: 5, reviews: 0, refunded: 0 }, current_collection: { month: "2026-12-01", ends: "2026-12-31", venues: ["baracas", "meeting"], needed: 5, visited: ["baracas"], collected: false, mine: [] }, set_show_regular: true, create_challenge: {}, end_challenge: true, my_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "baracas", district: "Paphos", swapped: false, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: [] }, swap_mission: { week: "2026-12-07", ends: "2026-12-13", venue_id: "meeting", district: "Paphos", swapped: true, swaps: 1, swap_cost: 5, points: 7, visited_at: null, reviewed_at: null, bonus_visit: 15, bonus_review: 15, likes: ["Paphos"] }, log_view: null, log_tap: null, username_status: "ok", set_username: "SmokeTester", my_reviews: [], buy_item: null, vote_bar: 2,
-  my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [{ v: "baracas", n: THIS_MONTH_DAY, h: 21 }], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null, badges: [], frame: null, owned: [], freezes: 0, votes_left: 2, votes_by: { Paphos: 1 }, my_votes: {} },
-  my_fav_stats: [], set_fav_stats: null, owner_stats: { days: 7, ci_hours: { "22": 5, "23": 3 }, ci_weekdays: { "5": 6, "6": 2 }, st_hours: { "23": 6 }, st_weekdays: { "6": 6 }, deal_codes: 4, deal_used: 3, deal_used_prev: 1, deal_list: [{ title: "2-for-1 cocktails", regulars: false, given: 4, used: 3 }], checkins: 8, checkins_prev: 5, stays: 6, stays_prev: 3, views: 3, views_prev: 1, taps: 1, taps_prev: 0, daily: [{ day: "2026-12-09", n: 3 }], sources: { map: 2, search: 1 }, actions: { directions: 1 }, hours: { "21": 3 }, weekdays: { "3": 3 }, since: "2026-12-09", followers: 2, followers_new: 1, followers_prev: 0, favourites: 0, favourites_new: 0, going: 1, going_prev: 0, calendars: 0, past_shows: [] }, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
-  my_insights: { views_7: 3, views_prev: 1, views_30: 5, daily: [], followers: 2, followers_7: 1, followers_prev: 0, going_7: 1, going_prev: 0, favourites: 0, plans: 0, shows: [] } };
+// Quick mode: `ONLY=review node tests/smoke.js` runs only the checks whose name contains "review" (any case;
+// several words separated by commas). FULLERR=1 prints whole error messages.
+const fs = require("fs"), path = require("path");
+const H = require("./harness");
+const { serve, chromium, devices, READ_RPC, FAKE_RPC, SENT, blocked, THIS_MONTH_DAY, must } = H;
+const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).filter(Boolean);
 
 (async()=>{
   const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}/`;
   const browser = await chromium.launch();
   const results = [];
-  let page, errors;
+  let page, errors = [], skipped = 0;
 
   async function fresh(url = base){
     if(page) await page.context().close();
-    const ctx = await browser.newContext({ ...devices["iPhone 13"], geolocation: { latitude: 34.7575, longitude: 32.4130 }, permissions: ["geolocation"] });
-    if(!fresh.welcome) await ctx.addInitScript(()=>localStorage.setItem("cn-welcomed","1"));
-    // Stub database writes (RPC calls to functions that change data) and any plain table writes
-    // One handler for everything sent to the database. Read-only lookups go through; known writes get a fake
-    // answer; anything else is blocked and fails the run, so a new write can never slip through to real data.
-    await ctx.route("**/rest/v1/**", r=>{
-      const url = r.request().url(), method = r.request().method();
-      if(url.includes("/rpc/")){
-        const fn = url.split("/rpc/")[1].split("?")[0];
-        SENT[fn] = r.request().postData();
-        if(fn in FAKE_RPC) return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(FAKE_RPC[fn]) });
-        if(READ_RPC.includes(fn)) return r.continue();
-        blocked.push(fn); return r.fulfill({ status: 200, contentType: "application/json", body: "null" });
-      }
-      if(method !== "GET" && method !== "HEAD"){ blocked.push(method + " " + url.split("/rest/v1/")[1].split("?")[0]); return r.fulfill({ status: 204, body: "" }); }
-      return r.continue();
-    });
-    page = await ctx.newPage(); errors = [];
-    page.on("pageerror", e=>errors.push("Page error: " + e.message));
-    page.on("console", m=>{ if(m.type()==="error" && !/Failed to load resource|favicon/.test(m.text())) errors.push("Console error: " + m.text()); });
-    await page.goto(url);
-    await page.waitForFunction(()=>typeof DATA!=="undefined" && DATA==="ready", null, { timeout: 45000 });
-    await page.waitForTimeout(600);
+    errors.length = 0;
+    page = await H.openPage(browser, url, { welcome: !!fresh.welcome, errors });
   }
-  const text = ()=>page.evaluate(()=>document.body.innerText);
-  const must = (ok, msg)=>{ if(!ok) throw new Error(msg); };
-  const openMenu = async()=>{ if(!(await page.$("#hmenu-panel"))){ await page.click("[data-hmenu]"); await page.waitForSelector("#hmenu-panel"); } };
-  const signIn = ()=>page.evaluate(()=>{ setAcct({ id: "00000000-0000-0000-0000-0000000000aa", name: "Test visitor", owner: {}, aown: {}, town: {} }); render(false); });
+  const { text, openMenu, signIn } = H.helpers(()=>page);
 
   async function check(name, fn){
+    if(ONLY.length && !ONLY.some(w=>name.toLowerCase().includes(w))){ skipped++; return; }
+    const t0 = Date.now();
     try{
       await fn();
       if(errors.length) throw new Error(errors.join(" | "));
       if(blocked.length) throw new Error("tried to write to the database without a stand-in answer: " + blocked.splice(0).join(", ") + " (add it to FAKE_RPC or READ_RPC in tests/smoke.js)");
-      results.push([true, name]); console.log("PASS  " + name);
+      results.push([true, name]); console.log("PASS  " + name + (process.env.TIMES ? `  (${((Date.now()-t0)/1000).toFixed(1)} s)` : ""));
     }catch(e){
       results.push([false, name]); console.log("FAIL  " + name + "\n      " + (process.env.FULLERR ? String(e.message || e).slice(0, 1500) : String(e.message || e).split("\n").slice(0, 4).join(" / ").slice(0, 600)));
-      errors = []; blocked.length = 0;
+      errors.length = 0; blocked.length = 0;
     }
   }
 
@@ -1004,8 +930,24 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
     must(/Last winner in Paphos/.test(bom) && /3 free votes per district/.test(bom), "Bar of the Month isn't per district");
   });
 
+  await check("Pull down at the top of a page refreshes and comes back to the same page", async()=>{
+    await fresh();
+    const k = await page.evaluate(()=>{ const k = BAR_KEYS[0]; s.view = "bar"; s.id = k; s.stack = [{tab:"map", view:null, id:null}]; render(false); scrollTo(0,0); return k; });
+    const fire = (type, y)=>page.evaluate(([type, y])=>{ const el = document.querySelector("#app h2, #app h1") || document.body;
+      const t = new Touch({identifier:1, target:el, clientX:200, clientY:y});
+      el.dispatchEvent(new TouchEvent(type, {touches: type==="touchend" ? [] : [t], changedTouches:[t], bubbles:true})); }, [type, y]);
+    await fire("touchstart", 100); await fire("touchmove", 160);
+    must(/Pull down to refresh/.test(await page.textContent("#ptr")), "the pull hint didn't show");
+    await fire("touchmove", 330);
+    must(/Let go to refresh/.test(await page.textContent("#ptr")), "the let-go hint didn't show");
+    const nav = page.waitForNavigation(); await fire("touchend", 330); await nav;
+    await page.waitForFunction(()=>typeof DATA!=="undefined" && DATA==="ready", null, { timeout: 45000 }); await page.waitForTimeout(400);
+    const st = await page.evaluate(()=>[s.view, s.id, s.stack.length]);
+    must(st[0]==="bar" && st[1]===k && st[2]===1, "after refreshing it didn't return to the same bar page: " + st.join(","));
+  });
+
   await browser.close(); srv.close();
   const failed = results.filter(r=>!r[0]).length;
-  console.log(`\n${results.length - failed} of ${results.length} checks passed.`);
+  console.log(`\n${results.length - failed} of ${results.length} checks passed.` + (skipped ? ` (${skipped} skipped by ONLY)` : ""));
   process.exit(failed ? 1 : 0);
 })().catch(e=>{ console.error(e); process.exit(1); });

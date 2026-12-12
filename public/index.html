@@ -106,6 +106,9 @@ label.fl{display:block;margin:10px 0 4px;color:var(--muted);font-size:14px}
 .betabar .beta-links .lnk{min-height:36px}
 footer a,footer .lnk{display:inline-flex;align-items:center;min-height:44px}.mapcredit a,.mapcredit summary{display:inline-flex;align-items:center;min-height:44px}
 details.ach-st>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+html,body{overscroll-behavior-y:contain}
+#ptr{position:fixed;top:0;left:50%;margin-left:-110px;width:220px;text-align:center;padding:10px 12px;border-radius:0 0 14px 14px;background:rgba(23,21,31,.95);border:1px solid rgba(192,107,242,.45);border-top:0;color:var(--text);font-weight:600;z-index:60;transform:translateY(-60px);opacity:0;pointer-events:none;transition:opacity .15s}
+#ptr.on{opacity:1}
 .rp-prof{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.rp-pbtn{min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 14px;font-weight:600}
 .lnk{background:none;border:0;padding:4px 0;min-height:44px;color:var(--text);font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .banner{width:100%;aspect-ratio:16/9;border-radius:14px;display:flex;align-items:center;justify-content:center;background-size:cover}
@@ -936,8 +939,42 @@ async function loadData(){
     s.mv = null; // frame the map again now the bars are known (all districts by default)
   }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
   render(true);
-  openDeepLink();
+  if(!ptrRestore()) openDeepLink();
 }
+/* ===== Pull down to refresh =====
+   At the very top of a page, dragging down and letting go reloads everything (new shows, opening hours and so on)
+   and comes back to the same page. Not on the map itself, in pop-ups or while typing. */
+const PTR_GO = 90;
+function ptrRestore(){
+  let p = null; try{ p = JSON.parse(sessionStorage.getItem("cn-ptr") || "null"); sessionStorage.removeItem("cn-ptr"); }catch(e){}
+  if(!p || location.search) return false;
+  const ok = !p.view || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="taxi" ? !!taxis[p.id] : p.view==="show" ? events.some(e=>e._k===p.id) : !["review","myplan","splan"].includes(p.view));
+  if(!ok) return false;
+  s.tab = p.tab || "map"; s.view = p.view || null; s.id = p.id || null; s.stack = Array.isArray(p.stack) ? p.stack : [];
+  render(false); return true;
+}
+(function ptrSetup(){
+  const bar = document.createElement("div"); bar.id = "ptr"; bar.setAttribute("aria-live", "polite"); document.body.appendChild(bar);
+  let y0 = null, dy = 0;
+  const blocked = el => !!(el.closest && el.closest(".modal,canvas,.mapwrap,input,textarea,select,[contenteditable],.hscroll"));
+  const show = (txt, h) => { bar.textContent = txt; bar.style.transform = `translateY(${Math.min(h, 120) - 60}px)`; bar.classList.toggle("on", h > 8); };
+  document.addEventListener("touchstart", e=>{
+    y0 = (window.scrollY <= 0 && e.touches.length===1 && !blocked(e.target) && DATA==="ready") ? e.touches[0].clientY : null; dy = 0;
+  }, {passive:true});
+  document.addEventListener("touchmove", e=>{
+    if(y0===null) return;
+    dy = (e.touches[0].clientY - y0) * 0.5;
+    if(dy <= 0 || window.scrollY > 0){ show("", 0); return; }
+    show(dy >= PTR_GO ? "↻ Let go to refresh" : "↓ Pull down to refresh", dy);
+  }, {passive:true});
+  document.addEventListener("touchend", ()=>{
+    if(y0===null) return; y0 = null;
+    if(dy < PTR_GO){ show("", 0); return; }
+    show("Refreshing…", PTR_GO);
+    try{ sessionStorage.setItem("cn-ptr", JSON.stringify({tab:s.tab, view:s.view, id:s.id, stack:s.stack})); }catch(e){}
+    location.reload();
+  });
+})();
 // Links such as ?bar=<id> (used by notifications) open that bar's page
 function openDeepLink(){
   const q = new URLSearchParams(location.search), b = q.get("bar");

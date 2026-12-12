@@ -5,19 +5,20 @@ A nightlife app for Cyprus: bars and entertainers, their schedules, verified-vis
 This folder is a handoff from a long chat session. **Start with `HANDOFF.md`**, then `CLAUDE.md`.
 
 ## What is here
-- `src/app_head.html`, `src/module.js`: the whole prototype (vanilla JS, no framework). `./build.sh` joins them into `public/index.html`.
+- `src/app_head.html`, `src/js/ (one script split into numbered files)`: the whole prototype (vanilla JS, no framework). `./build.sh` joins them into `public/index.html`.
 - `public/`: the built app plus its data files (map vectors from Overture Maps, `venues.json`, `bg.jpg`).
-- `data/`: discovery-database CSVs, `build_venues.py` (CSV to `public/data/venues.json`), `seed_export.json`, the entertainment spreadsheet.
+- `archive/data/` (old, not used by the app): discovery-database CSVs, `build_venues.py` (CSV to `public/data/venues.json`), `seed_export.json`, the entertainment spreadsheet.
 - `supabase/`: schema, functions and seed SQL for the real backend (already applied to the Supabase project, see HANDOFF).
-- `tests/`: Playwright scripts used to check flows (serve `public/` on port 8765 first).
+- `tests/`: `smoke.js` (the checks run before every upload), `walkthrough.js`, and `harness.js` (shared set-up).
+- `docs/FEATURES.md`: detailed notes and owner decisions per feature. `archive/`: old material, not used.
 
 ## Run it
 ```
 cd public && python3 -m http.server 8765      # then open http://localhost:8765
 ./build.sh                                     # after editing src/
-python3 data/make_seed_sql.py                  # regenerate supabase/seed.sql
+python3 archive/data/make_seed_sql.py  # old: regenerate archive/seed.sql
 ```
-Tests: `pip install playwright`, then `python3 tests/t20.py` (needs Chrome; the scripts point at /usr/bin/google-chrome with --no-sandbox, adjust as needed). Some older assertions assume the sign-in flow, see HANDOFF.
+Checks: `node tests/smoke.js` (all), `ONLY=word node tests/smoke.js` (just matching checks), `node tests/walkthrough.js` (screenshots and a list of small buttons, overflow and errors in tests/out/).
 
 ## Status in one line
-The prototype is complete and runs on invented test data with fake sign-in. The Supabase database exists and is seeded, but the app is not wired to it yet.
+Live closed beta at https://cyprusnights.com with a real Supabase backend and a beta Android app. See HANDOFF.md.

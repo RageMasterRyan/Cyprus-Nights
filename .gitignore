@@ -9,3 +9,4 @@ __pycache__/
 *.jks
 keystore.properties
 !public/app/cyprus-nights.apk
+tests/out/

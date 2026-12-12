@@ -1,0 +1,703 @@
+let MAXI = 0; // last day the heat map can show; set once shows load
+const idxDate = i => isoOf(new Date(2026,10,29+i));
+const idxOf = d => Math.round((new Date(d+"T12:00:00") - new Date("2026-11-29T12:00:00"))/86400000);
+/* ===== Map: real vector data (Overture Maps) drawn on a canvas ===== */
+const SHORT = {}; // short map labels, filled from venue names as they load
+const BPOS = {}; // pin positions [lng, lat], from the database
+const COSP = Math.cos(35*Math.PI/180);
+const wX = lng => (lng-32)*1e5*COSP, wY = lat => -(lat-34)*1e5;
+const toLng = X => 32 + X/COSP/1e5, toLat = Y => 34 - Y/1e5;
+const PLACES = [["Nicosia",33.3823,35.1856],["Limassol",33.0226,34.6823],["Larnaca",33.6232,34.9229],["Paphos",32.4297,34.7754],["Polis",32.4259,35.0366],["Kyrenia",33.3190,35.3364],["Famagusta",33.9500,35.1250],["Ayia Napa",34.0120,34.9880]];
+const AREAS = [["Kato Paphos",32.4090,34.7560],["Old Town",32.4205,34.7790],["Tombs of the Kings",32.4110,34.7700],["Chlorakas",32.3990,34.8020]];
+const MAPD = {state:"idle", ocean:null, island:{}, paphos:{}, bpts:null, bstart:null, bbox:null, bn:0};
+const ROADSTYLE = {f:["#38334C",1.5,.6,.5], v:["#3A364E",4,.8,.25], U:["#48435F",7,1,.1], R:["#4B4666",7,1,.08], p:["#4B4666",5,1,.2], "3":["#5E5880",9,1.2,.03], S:["#756F9B",11,1.3,.004], P:["#A28D6A",14,1.5,0], T:["#B8975A",16,1.7,0], M:["#D1A24C",18,2,0]};
+const ROADORDER = ["f","v","U","R","p","3","S","P","T","M"];
+function pathOf(lines){ const p = new Path2D(); for(const a of lines){ let x=0, y=0; for(let i=0;i<a.length;i+=2){ x += a[i]; y += a[i+1]; if(i) p.lineTo(x*COSP,-y); else p.moveTo(x*COSP,-y); } } return p; }
+async function loadMap(){
+  if(MAPD.state!=="idle") return;
+  MAPD.state = "loading";
+  try{
+    const get = async n => { const r = await fetch("data/"+n); if(!r.ok) throw new Error(n); return r.json(); };
+    // The coastline and main roads come first so the map shows quickly on slow phones; Paphos streets and buildings follow.
+    const later = Promise.all(["roads_paphos.json","bld_paphos.json"].map(get));
+    later.catch(()=>{});
+    const [oc, ri] = await Promise.all(["ocean.json","roads_island.json"].map(get));
+    const op = new Path2D(); let ex0=1e9, ey0=1e9, ex1=-1e9, ey1=-1e9;
+    for(const r of oc){ let x=0, y=0; for(let i=0;i<r.length;i+=2){ x += r[i]; y += r[i+1]; if(i) op.lineTo(x*COSP,-y); else op.moveTo(x*COSP,-y); ex0 = Math.min(ex0,x*COSP); ex1 = Math.max(ex1,x*COSP); ey0 = Math.min(ey0,-y); ey1 = Math.max(ey1,-y); } op.closePath(); }
+    MAPD.ocean = op; MAPD.ext = [ex0,ey0,ex1,ey1];
+    const ig = {}, pg = {}, im = {m:"M", T:"T", p:"P", s:"S"};
+    ri.forEach(([c,a])=>{ (ig[im[c]] = ig[im[c]] || []).push(a); });
+    for(const c in ig) MAPD.island[c] = pathOf(ig[c]);
+    MAPD.state = "ready"; drawMap();
+    const [rp, bp] = await later;
+    rp.forEach(([c,a])=>{ (pg[c] = pg[c] || []).push(a); });
+    for(const c in pg) MAPD.paphos[c] = pathOf(pg[c]);
+    let total = 0; bp.forEach(b=>{ total += b.length; });
+    const pts = new Float32Array(total), st = new Uint32Array(bp.length+1), bb = new Float32Array(bp.length*4);
+    let o = 0;
+    bp.forEach((b,k)=>{
+      st[k] = o; let x=0, y=0, x0=1e9, y0=1e9, x1=-1e9, y1=-1e9;
+      for(let i=0;i<b.length;i+=2){ x += b[i]; y += b[i+1]; const X = x*COSP, Y = -y; pts[o++] = X; pts[o++] = Y; if(X<x0) x0=X; if(X>x1) x1=X; if(Y<y0) y0=Y; if(Y>y1) y1=Y; }
+      bb[k*4] = x0; bb[k*4+1] = y0; bb[k*4+2] = x1; bb[k*4+3] = y1;
+    });
+    st[bp.length] = o; MAPD.bpts = pts; MAPD.bstart = st; MAPD.bbox = bb; MAPD.bn = bp.length;
+    MAPD.state = "ready";
+  }catch(err){ if(MAPD.state!=="ready") MAPD.state = "error"; }
+  drawMap();
+  const m = document.getElementById("mapstatus"); if(m) m.textContent = mapStatusText();
+}
+const mapStatusText = () => MAPD.state==="ready" ? "Real streets and buildings are loaded. Zoom in to see them." : MAPD.state==="error" ? "The map files couldn’t be loaded, so only the pins are shown." : "Loading streets and buildings…";
+// ----- hours -----
+const HM = (o,c) => [o*60, c*60];
+const HRS = {}; // opening hours per weekday (index 0 is Sunday), from the database
+const CLOSED = {}; // closed periods per bar or taxi firm (088), loaded from the database
+const isoPrev = iso => { const d = new Date(iso+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()-1); return d.toISOString().slice(0,10); };
+const closedOn = (k, iso) => (CLOSED[k] || []).some(c=>iso>=c.from && iso<=c.to);
+function openState(k, iso, min){
+  const w = HRS[k]; if(!w) return closedOn(k, iso) ? "closed" : "unknown";
+  const d = new Date(iso+"T12:00:00").getDay(), a = w[d], p = w[(d+6)%7];
+  if(a && min>=a[0] && min<a[1] && !closedOn(k, iso)) return "open";
+  if(p && p[1]>1440 && min+1440<p[1] && !closedOn(k, isoPrev(iso))) return "open";
+  return "closed";
+}
+const STATE_TXT = {open:"Open", closed:"Closed", unknown:"Opening hours not published"};
+/* ===== Bars, acts and shows: all loaded from the Supabase database ===== */
+const DISTS = ["Paphos","Limassol","Larnaca","Nicosia","Ayia Napa"];
+const TIERN = {S:"Own website scanned", 1:"Headline venue, unverified", 2:"Active venue, unverified", 3:"Listing only. Facebook and Instagram pages aren’t read until Meta approves access"};
+// Pictures are only shown from this project's public "pics" folder
+const PIC_BASE = "https://wisabofypanacfgxlcmf.supabase.co/storage/v1/object/public/pics/";
+// Pictures are either uploads in our storage, or a logo we imported from the bar's own website,
+// kept in the app itself (logos/<id>.webp). An owner's upload replaces the logo in the database.
+const picOk = u => typeof u==="string" && ((u.startsWith(PIC_BASE) && !/[()'"\s\\]/.test(u)) || /^logos\/[a-z0-9-]+\.webp$/.test(u));
+// ----- profile links (website and social media) -----
+const LINK_RE = /^https:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/[^\s<>"']*)?$/;
+const cleanLinks = l => (Array.isArray(l) ? l : []).map(u=>typeof u==="string" ? u.trim().replace(/^http:\/\//i, "https://") : "").filter(u=>LINK_RE.test(u) && u.length<=300);
+// What people type: add https:// when it's missing
+const normLink = u => { u = u.trim(); if(!u) return ""; if(/^http:\/\//i.test(u)) u = "https://" + u.slice(7); else if(!/^https:\/\//i.test(u)) u = "https://" + u.replace(/^\/+/, ""); return u; };
+const LINK_SITES = [[/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "Facebook"], [/(^|\.)instagram\.com$/, "Instagram"], [/(^|\.)tiktok\.com$/, "TikTok"], [/(^|\.)(youtube\.com|youtu\.be)$/, "YouTube"],
+  [/(^|\.)(x\.com|twitter\.com)$/, "X (Twitter)"], [/(^|\.)spotify\.com$/, "Spotify"], [/(^|\.)soundcloud\.com$/, "SoundCloud"], [/(^|\.)(wa\.me|whatsapp\.com)$/, "WhatsApp"],
+  [/(^|\.)linktr\.ee$/, "Linktree"], [/(^|\.)bandcamp\.com$/, "Bandcamp"], [/^music\.apple\.com$/, "Apple Music"], [/(^|\.)tripadvisor\.[a-z.]+$/, "Tripadvisor"],
+  [/(^|\.)threads\.(net|com)$/, "Threads"], [/(^|\.)mixcloud\.com$/, "Mixcloud"], [/^(maps\.app\.goo\.gl|maps\.google\.[a-z.]+)$/, "Google Maps"], [/(^|\.)(t\.me|telegram\.me)$/, "Telegram"]];
+// A link's label: the site's name for well-known sites, otherwise just the main address (e.g. themeetingbar.com)
+const linkLabel = u => { let h = ""; try{ h = new URL(u).hostname.toLowerCase(); }catch(err){ return "Website"; } const m = LINK_SITES.find(x=>x[0].test(h)); return m ? m[1] : h.replace(/^www\./, ""); };
+const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3><div class="chips links">${list.map(u=>`<a href="${esc(u)}" data-tap="link" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(u))}<span class="sr-only"> (opens in a new tab)</span></a>`).join("")}</div></div>` : "";
+const VENUE_COLS = "id,kind,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
+// Text from the database is escaped once here, so the screens can show it as it is.
+// A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
+function venueEntry(v){
+  const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc(v.bio || "");
+  return {test:!!v.test_only, evOnly:v.kind==="event_venue", tags:v.tags || [], name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
+    level: (lines.length && /hours not published/i.test(v.level || "")) ? "Opening hours published" : (v.level || (lines.length ? "Opening hours published" : "Opening hours not published")), // older labels said "not published" before hours were found
+    source: esc(v.source || "Public listing"),
+    hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
+    bio: claimed ? bio : "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website]),
+    about: claimed ? "" : bio || (v.seed ? "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet." : "")};
+}
+// Turn a venues row into the app's bar entry (used at start-up and when someone adds a business)
+function addVenueRow(v){
+  const k = v.id;
+  if(v.lat==null || v.lng==null || bars[k]) return false;
+  bars[k] = Object.assign(venueEntry(v), {week:[], upcoming:[]});
+  BAR_KEYS.push(k); BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
+  if(v.hours) HRS[k] = v.hours;
+  if(bars[k].pic) PICS[bars[k].name] = bars[k].pic;
+  return true;
+}
+// Re-reads one venue after its owner changes it
+async function refreshVenue(k){
+  const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", k).maybeSingle(); if(!v || !bars[k]) return;
+  delete PICS[bars[k].name]; Object.assign(bars[k], venueEntry(v)); SHORT[k] = shortName(v.name);
+  if(v.hours) HRS[k] = v.hours; else delete HRS[k];
+  if(bars[k].pic) PICS[bars[k].name] = bars[k].pic;
+}
+let DATA = "loading"; // loading, ready or error
+const ACT_CLAIMED = {};
+// Map labels: drop trailing descriptions such as "Live Music & Sports Bar" so pins stay readable
+const shortName = n => { const m = n.match(/^(.{3,}?)\s+(Live Music|Sports Bar|Irish Bar|Bar &|Bar and|Lounge)(?=\s|$)/), x = m ? m[1] : n; return x.length>22 ? x.slice(0,21)+"…" : x; }; // drawn on the map canvas, so not escaped
+const ACT_COLS = "id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by,tags,test_only";
+function actEntry(a){
+  if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by; else delete ACT_CLAIMED[a.id];
+  const x = {id:a.id, test:!!a.test_only, tags:a.tags || [], name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : "", links:cleanLinks(a.links)};
+  if(x.pic) PICS[x.name] = x.pic;
+  return x;
+}
+async function refreshAct(id){
+  const {data:a} = await sb.from("acts").select(ACT_COLS).eq("id", id).maybeSingle(); const i = acts.findIndex(x=>x.id===id); if(!a || i<0) return;
+  delete PICS[acts[i].name]; acts[i] = actEntry(a);
+}
+/* ===== Taxis (Transport tab): firms with their own website and phone number, at a taxi place on OpenStreetMap ===== */
+const TAXI_COLS = "id,name,area,district,lat,lng,phone,website,bio,hours,hours_lines,hours_note,level,links,pic_url,banner_url,source,claimed_by";
+const taxis = {}, TAXI_KEYS = [];
+function taxiEntry(t){
+  const lines = (t.hours_lines || []).filter(Boolean);
+  return {name:esc(t.name), area:esc(t.area || (t.district ? t.district + " district" : "Cyprus")), dist:t.district, phone:esc(t.phone || ""), tel:(t.phone || "").replace(/[^+0-9]/g, ""), site:t.website || "",
+    bio:esc(t.bio || ""), hours: lines.length ? lines.map(esc) : null, hoursNote:esc(t.hours_note || ""), level:esc(t.level || (lines.length ? "Opening hours published" : "Opening hours not published")),
+    source:esc(t.source || "Public listing"), links:cleanLinks(t.links).length ? cleanLinks(t.links) : cleanLinks([t.website]), pic:picOk(t.pic_url) ? t.pic_url : "", banner:picOk(t.banner_url) ? t.banner_url : "", claimedBy:t.claimed_by};
+}
+function addTaxiRow(t){
+  const k = t.id; if(t.lat==null || t.lng==null || taxis[k]) return;
+  taxis[k] = taxiEntry(t); TAXI_KEYS.push(k); BPOS[k] = [t.lng, t.lat]; SHORT[k] = shortName(t.name);
+  if(t.hours) HRS[k] = t.hours;
+  if(taxis[k].pic) PICS[taxis[k].name] = taxis[k].pic;
+}
+async function refreshTaxi(k){
+  const {data:t} = await sb.from("taxis").select(TAXI_COLS).eq("id", k).maybeSingle(); if(!t || !taxis[k]) return;
+  delete PICS[taxis[k].name]; Object.assign(taxis[k], taxiEntry(t)); SHORT[k] = shortName(t.name);
+  if(t.hours) HRS[k] = t.hours; else delete HRS[k];
+  if(taxis[k].pic) PICS[taxis[k].name] = taxis[k].pic;
+}
+// Taxis in the chosen district (a drawn area keeps all of them, so you can still find a ride home)
+const tvis = () => s.dist==="All" || s.dist==="Custom" ? TAXI_KEYS : TAXI_KEYS.filter(k=>taxis[k].dist===s.dist);
+const nowIso = () => isoOf(new Date());
+const nowMin = () => { const n = new Date(); return n.getHours()*60 + n.getMinutes(); };
+const mTxt = m => m<1000 ? Math.round(m/10)*10 + " m" : (m/1000).toFixed(1) + " km";
+const walkTxt = m => m<=1500 ? `about ${Math.max(1, Math.round(m/80))} min walk` : "too far to walk";
+const TSTATE = {open:"Open", closed:"Closed", unknown:"Hours not published, phone to check"};
+const ltHtml = st => st==="unknown" ? `<span class="lt q" aria-hidden="true">?</span>` : `<span class="lt ${st}" aria-hidden="true"></span>`;
+function nearTaxi(k){
+  const b = BPOS[k]; if(!b) return null; let best = null, bd = Infinity;
+  TAXI_KEYS.forEach(t=>{ const d = distM(b[1], b[0], BPOS[t][1], BPOS[t][0]); if(d<bd){ bd = d; best = t; } });
+  return best ? {k:best, m:bd} : null;
+}
+const taxiRow = (k, m, st, tail) => { const x = taxis[k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(st)}<button class="lnk" data-taxi="${k}" style="flex:1;min-width:0;text-align:left"><b>${x.name}</b><br><span class="muted" style="font-weight:400">${mTxt(m)} away, ${walkTxt(m)} · ${TSTATE[st]}${tail || ""}${recN(k) ? `<br>👍 ${recTxt(k)}` : ""}</span></button>${x.tel ? `<a class="callbtn" href="tel:${x.tel}" data-tap="call" data-tapfor="taxi:${k}" aria-label="Call ${x.name}">Call</a>` : ""}</div>`; };
+/* ===== Taxi recommendations: bar owners vouch for taxi firms; there are no public taxi ratings ===== */
+var TREC = {}, BREC = {}; // taxi -> bars recommending it; bar -> taxis it recommends
+async function loadTaxiRecs(){
+  const {data, error} = await sb.rpc("taxi_recommendations");
+  if(error){ console.error("taxi recommendations failed", error); return; }
+  TREC = {}; BREC = {};
+  (data || []).forEach(r=>{ if(!taxis[r.taxi_id] || !bars[r.venue_id]) return; (TREC[r.taxi_id] = TREC[r.taxi_id] || []).push(r.venue_id); (BREC[r.venue_id] = BREC[r.venue_id] || []).push(r.taxi_id); });
+  if(DATA==="ready") render(true);
+}
+const recN = k => (TREC[k] || []).length;
+const recTxt = k => { const n = recN(k); return n ? `Recommended by ${n} ${n===1 ? "bar" : "bars"}` : ""; };
+const recBtn = (v, k) => { const on = (BREC[v] || []).includes(k); return `<button data-trec="${v}" data-taxi-id="${k}" class="${on ? "on" : ""}" aria-pressed="${on}">${on ? "✓ Recommended" : "Recommend"}</button>`; };
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-trec]"); if(!b) return;
+  const v = b.dataset.trec, k = b.dataset.taxiId, on = !(BREC[v] || []).includes(k);
+  b.disabled = true;
+  const {error} = await sb.rpc("set_taxi_rec", {p_venue:v, p_taxi:k, p_on:on});
+  if(error){
+    const m = /own_taxi/.test(error.message) ? "You can’t recommend a taxi firm you run." : /too_many/.test(error.message) ? "A bar can recommend up to 30 taxi firms." : /not_owner/.test(error.message) ? "Only the bar’s verified owner can recommend taxis." : "Something went wrong saving that. Please try again.";
+    toolNote("Couldn’t update", m); render(true); return;
+  }
+  if(on){ (TREC[k] = TREC[k] || []).push(v); (BREC[v] = BREC[v] || []).push(k); }
+  else { TREC[k] = (TREC[k] || []).filter(x=>x!==v); BREC[v] = (BREC[v] || []).filter(x=>x!==k); }
+  render(true);
+});
+// Taxis are shown open or closed at the heat map's chosen date and time, or right now on the plain map
+const taxiWhen = () => s.mapMode==="heat" ? [idxDate(s.hidx), s.htime*30] : [nowIso(), nowMin()];
+function taxiListHtml(){
+  const [d, t] = taxiWhen(), ks = tvis().slice().sort((a,b)=>kmTo(a)-kmTo(b));
+  if(!ks.length) return `<p class="muted">No verified taxis in this district yet. Try “All districts”.</p>`;
+  const nOpen = ks.filter(k=>openState(k,d,t)==="open").length;
+  return `<p class="muted">Nearest first, measured from the blue “You” marker. ${nOpen} of ${ks.length} open ${s.mapMode==="heat" ? `at ${hhmm(s.htime)} on ${fmtLong(d)}` : "right now"}.</p>` + ks.map(k=>taxiRow(k, kmTo(k)*1000, openState(k,d,t))).join("");
+}
+// A bar's own taxi recommendations, nearest first
+function recTaxisCard(k){
+  const rec = (BREC[k] || []).filter(x=>taxis[x] && BPOS[x]).map(x=>[x, BPOS[k] ? distM(BPOS[k][1],BPOS[k][0],BPOS[x][1],BPOS[x][0]) : 0]).sort((a,b)=>a[1]-b[1]);
+  const own = s.owner[k]==="verified";
+  return `<div class="card"><h3>Recommended taxis</h3>${rec.length ? `<p class="muted">Taxi firms ${esc(bars[k].name)} trusts to get you home.</p>` + rec.map(([x,m])=>(st=>taxiRow(x, m, st, st==="unknown" ? "" : " now"))(openState(x, nowIso(), nowMin()))).join("") : `<p class="muted">${esc(bars[k].name)} hasn’t recommended any taxis yet.${own ? " You can recommend taxi firms in your owner tools, under “Taxis”." : ""}</p>`}</div>`;
+}
+const nearTaxiCard = k => { const n = nearTaxi(k); if(!n) return ""; return `<div class="card"><h3>Nearest taxi</h3>${(st=>taxiRow(n.k, n.m, st, st==="unknown" ? "" : " now"))(openState(n.k, nowIso(), nowMin()))}<p class="muted">Plan your way home before you go. Never drink and drive.</p></div>`; };
+function openTaxi(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "taxi"; s.id = k; render(false); }
+// Who posted a show, shown after its time
+const SRC_LABEL = {admin:"posted by Cyprus Nights", owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
+const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,series_id,descr,pic_url,update_msg,update_at";
+function setEvents(rows){
+  events.length = 0;
+  rows.forEach(e=>{
+    if(!bars[e.venue_id]) return;
+    const ids = (e.act_ids || []).filter(id=>acts.some(a=>a.id===id)), lab = SRC_LABEL[e.source];
+    events.push({id:e.id, _k:e.id, oid:e.series_id || undefined, date:e.event_date, bar:e.venue_id, act: ids.length>1 ? ids : ids[0], title:esc(e.title), traw:e.time_text || "",
+      time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, src:e.source || "", desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : "", upd:esc(e.update_msg || ""), updAt:e.update_at || ""});
+  });
+  const last = events.reduce((m,e)=>e.date>m ? e.date : m, TODAY);
+  MAXI = Math.max(0, idxOf(last));
+}
+// Re-reads the public schedule after a change
+async function reloadEvents(){
+  const {data, error} = await sb.from("events").select(EV_COLS).order("event_date");
+  if(!error && data) setEvents(data);
+}
+async function loadData(){
+  if(!sb){ DATA = "error"; s.note = "venuesErr"; render(true); return; }
+  try{
+    const [vr, ar, er, tr] = await Promise.all([
+      sb.from("venues").select(VENUE_COLS).order("seed").order("name"),
+      sb.from("acts").select(ACT_COLS).order("name"),
+      sb.from("events").select(EV_COLS).order("event_date"),
+      sb.from("taxis").select(TAXI_COLS).order("name")
+    ]);
+    for(const r of [vr, ar, er]) if(r.error) throw r.error;
+    vr.data.forEach(addVenueRow);
+    ar.data.forEach(a=>{ acts.push(actEntry(a)); });
+    setEvents(er.data);
+    if(tr.error) console.error("taxis failed", tr.error); else tr.data.forEach(addTaxiRow); // the rest of the app still works without taxis
+    loadFollowerCounts(); // numbers only; not needed for the rest of the page
+    loadTaxiRecs();
+    loadGoingCounts();
+    loadDeals();
+    loadBom();
+    loadBizFlair();
+    loadHighlights();
+    loadClosures();
+    loadFounders(); loadAppFlags();
+    DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
+    s.mv = null; // frame the map again now the bars are known (all districts by default)
+  }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
+  render(true);
+  if(!ptrRestore()) openDeepLink();
+}
+/* ===== Pull down to refresh =====
+   At the very top of a page, dragging down and letting go reloads everything (new shows, opening hours and so on)
+   and comes back to the same page. Not on the map itself, in pop-ups or while typing. */
+const PTR_GO = 90;
+function ptrRestore(){
+  let p = null; try{ p = JSON.parse(sessionStorage.getItem("cn-ptr") || "null"); sessionStorage.removeItem("cn-ptr"); }catch(e){}
+  if(!p || location.search) return false;
+  const ok = !p.view || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="taxi" ? !!taxis[p.id] : p.view==="show" ? events.some(e=>e._k===p.id) : !["review","myplan","splan"].includes(p.view));
+  if(!ok) return false;
+  s.tab = p.tab || "map"; s.view = p.view || null; s.id = p.id || null; s.stack = Array.isArray(p.stack) ? p.stack : [];
+  render(false); return true;
+}
+(function ptrSetup(){
+  const bar = document.createElement("div"); bar.id = "ptr"; bar.setAttribute("aria-live", "polite"); document.body.appendChild(bar);
+  let y0 = null, dy = 0;
+  const blocked = el => !!(el.closest && el.closest(".modal,canvas,.mapwrap,input,textarea,select,[contenteditable],.hscroll"));
+  const show = (txt, h) => { bar.textContent = txt; bar.style.transform = `translateY(${Math.min(h, 120) - 60}px)`; bar.classList.toggle("on", h > 8); };
+  document.addEventListener("touchstart", e=>{
+    y0 = (window.scrollY <= 0 && e.touches.length===1 && !blocked(e.target) && DATA==="ready") ? e.touches[0].clientY : null; dy = 0;
+  }, {passive:true});
+  document.addEventListener("touchmove", e=>{
+    if(y0===null) return;
+    dy = (e.touches[0].clientY - y0) * 0.5;
+    if(dy <= 0 || window.scrollY > 0){ show("", 0); return; }
+    show(dy >= PTR_GO ? "↻ Let go to refresh" : "↓ Pull down to refresh", dy);
+  }, {passive:true});
+  document.addEventListener("touchend", ()=>{
+    if(y0===null) return; y0 = null;
+    if(dy < PTR_GO){ show("", 0); return; }
+    show("Refreshing…", PTR_GO);
+    try{ sessionStorage.setItem("cn-ptr", JSON.stringify({tab:s.tab, view:s.view, id:s.id, stack:s.stack})); }catch(e){}
+    location.reload();
+  });
+})();
+// Links such as ?bar=<id> (used by notifications) open that bar's page
+function openDeepLink(){
+  const q = new URLSearchParams(location.search), b = q.get("bar");
+  const sh = q.get("show"), ev = sh && events.find(e=>e._k===sh);
+  const a = q.get("act"), tx = q.get("taxi"), src = q.get("src");
+  s.vsrc = src==="qr" ? "qr" : src==="push" ? "push" : "link";
+  if(b && bars[b]){ s.stack = []; s.tab = "map"; s.view = "bar"; s.id = b; s.ptab = "schedule"; render(false);
+    if(q.get("ci")==="1"){ s.ciHi = b; setTimeout(()=>{ s.ciHi = null; }, 8000);
+      setTimeout(()=>{ const c = document.getElementById("cicard"); if(!c) return; c.scrollIntoView({block:"center"}); const btn = c.querySelector("button:not([disabled])"); if(btn) btn.focus({preventScroll:true}); }, 700); } }
+  else if(sh){ s.stack = []; s.tab = "map"; s.view = "show"; s.id = ev ? ev._k : sh; s.sd = {as:"", text:"", desc:null, err:""}; render(false); if(ev) loadComments(ev.id); } // a show that's gone says so
+  else if(a && acts.some(x=>x.id===a)){ s.stack = []; s.tab = "map"; s.view = "act"; s.id = a; s.atab = "schedule"; render(false); }
+  else if(tx && taxis[tx]){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
+  else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
+  if(q.has("leaders")){ s.stack = []; s.tab = "map"; openLeaders(); }
+  if(q.get("member")){ s.stack = []; s.tab = "map"; openMember(q.get("member")); }
+  if(q.has("passport")){ if(s.acct) openPassport(); else s.wantPassport = true; }
+  if(q.get("admin")==="reports"){ if(isAdm()) openAdminReports(); else s.wantReports = true; }
+  if(!s.view) s.vsrc = null;
+  if(["bar","show","act","taxi","plan","myplan","food","admin","src","passport","leaders","member"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
+}
+// ----- state -----
+const nowD = new Date();
+Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:false}, hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
+const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
+const inArea = k => s.dist!=="Custom" || !s.area || inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
+function kmTo(k){ const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+const kmTxt = k => { const d = kmTo(k); return d<1 ? Math.round(d*10)*100 + " m" : d.toFixed(1) + " km"; };
+function ranks(){
+  const list = vis().filter(inArea).map(k=>({k, g:agg(vRev(k))})).filter(x=>x.g).sort((a,b)=>b.g.avg-a.g.avg), pos = {};
+  list.forEach((x,i)=>{ pos[x.k] = i+1; });
+  return {pos, n:list.length};
+}
+// ----- thumbnails (placeholders for owner-uploaded pictures) -----
+const initials = n => n.replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(w=>w && !/^(the|and|at|as)$/i.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join("");
+const PICS = {};
+// A profile's banner behind a link card (added to the card's own style), and at the top of the profile page
+const bgCss = u => u ? `;background:linear-gradient(rgba(11,10,16,.55),rgba(11,10,16,.88)),url(${u}) center/cover` : "";
+const bgCls = u => u ? " pbg" : "";
+const bannerTop = (u, name) => u ? `<div class="banner pbanner" style="background:url(${u}) center/cover" role="img" aria-label="Banner picture for ${esc(unesc(name))}"></div>` : "";
+const thumbStyle = (n,px) => PICS[n] ? `width:${px}px;height:${px}px;background:url(${PICS[n]}) center/cover` :  `width:${px}px;height:${px}px;background:hsl(${hashOf(n)%360} 35% 24%);font-size:${Math.round(px/3)}px`;
+const thumbSpan = (n,px=56) => `<span class="thumb" aria-hidden="true" style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</span>`;
+const thumbBtn = (n,px=88) => `<button class="thumb" data-note="media" aria-label="Photos from the verified owner. Not available yet." style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</button>`;
+Object.assign(NOTES, {
+  claimAct: ["Claiming an act profile", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, performers will be verified before they can send shows to bars."],
+  claimSent: ["Request sent", "Thanks! We’ve got your request and will check it’s you using the ways you chose. Once we’re sure, we’ll give you a verification code. Enter it here (Claim, then I have a verification code) to unlock the owner tools."],
+  claimBar: ["Claiming a business", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools."],
+  checkin: ["You’re checked in", "We’ve confirmed you’re here. In 30 minutes, come back to this page and tap “Confirm”, or tap “Remind me” to get a notification when it’s time. If you’re still there, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
+  visitLeft: ["You don’t seem to be here any more", "Your device says you’re not at this venue right now, so we can’t verify your visit. If you’re still inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
+  visitMany: ["Too many check-ins", "You’ve checked in a lot today. Please try again tomorrow."],
+  locPoor: ["Location not precise enough", "Your phone’s location is too rough to check you in (more than 250 metres out). Try stepping outside, or turn on precise location for this site, then try again."],
+  visitBlocked: ["Check-ins are paused", "Check-ins are paused on your account after a check of some unusual check-ins. If you think that’s a mistake, please use Report a problem at the bottom of the page."],
+  visitSoon: ["Not yet", "“Confirm” opens 30 minutes after you check in."],
+  visitErr: ["Something went wrong", "We couldn’t save that. Please check your connection and try again."],
+  visitLate: ["This check-in has run out", "“Confirm” has to be tapped within 6 hours of checking in. Check in again next time you’re here."],
+  locFar: ["You don’t seem to be here", "Your device says you’re not at this venue right now, so you can’t check in. If you’re inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
+  fbvErr: ["That didn’t work", "We couldn’t open Facebook just now. Please try again."],
+  linkOff: ["Connecting accounts isn’t switched on yet", "This needs one more setup step on our side. Please try again later."],
+  linkErr: ["That didn’t work", "We couldn’t connect or remove that account just now. Please try again."],
+  locFail: ["We couldn’t find you just now", "Your phone didn’t give us a fresh location in time. Step outside or near a window if you can, check location is switched on, and try again."],
+  locDenied: ["We couldn’t get your location", "Check in needs your device’s location to confirm you’re here. Please allow location for this site in your browser settings and try again. Your location is only used for this check and isn’t stored."],
+  locNone: ["Check in isn’t available here yet", "We don’t have this venue’s exact position yet, so we can’t confirm you’re here."],
+  signinOff: ["That sign-in option isn’t switched on yet", "Sign-in needs one more setup step before it works. Please try again later."],
+  ownCodeOk: ["You’re verified 🎉", "The owner tools are open for you now, just below. Welcome to Cyprus Nights."],
+  claimErr: ["Your claim wasn’t saved", "Something went wrong while saving your claim. Please check your connection and try again."],
+  venuesErr: ["Bars and shows didn’t load", "We couldn’t reach the database, so bars, acts and shows can’t be shown right now. Please check your connection and reload the page."],
+  signinErr: ["Sign-in didn’t work", "Something went wrong while connecting to Google. Please check your internet connection and try again."],
+  locMapDenied: ["We couldn’t get your location", "Please allow location for this site in your browser settings and try again. You can also drag the blue marker to where you’ll be. Your location only moves the marker on this page and isn’t stored or sent anywhere."],
+  locMapFail: ["We couldn’t get your location", "Your device didn’t give a position in time. Please try again, or drag the blue marker to where you’ll be."],
+  locMapNone: ["Location isn’t available", "This browser can’t share your location. You can drag the blue marker to where you’ll be instead."],
+  betaNeed: ["Invite code needed", "Cyprus Nights is in a closed beta. Enter your invite code to start checking in."],
+  locOutside: ["You’re outside Cyprus right now", "“Use my location” only works when you’re in Cyprus. From outside Cyprus you can still use the map: drag the blue “You” marker to where you’ll be, and distances, the nearest bars and taxis all work from there."],
+  media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
+  cloud: ["Cloud storage not yet implemented", "Cloud storage system not yet implemented. Photo and video uploads will work once it is."],
+  revEdited: ["Review updated", "Your changes are saved, and the rating has been updated. The review now shows “(edited)”."],
+  reviewed: ["Review added", "Thanks! Your review is saved. It’s at the top of the reviews, and the rating has been updated. You’ve also earned points for your Night Out Passport: 5 for a stay you confirmed by hand, and up to 20 for a long stay the app checked automatically."]
+});
+// ----- map drawing -----
+// Ticketed-event venues (not bars) only appear with their events: never in the bar lists, open-now lights or night plans
+const isBar = k => bars[k] && !bars[k].evOnly;
+const vis = () => s.dist==="All" ? BAR_KEYS : s.dist==="Custom" ? (s.area ? BAR_KEYS.filter(k=>BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area)) : []) : BAR_KEYS.filter(k=>bars[k].dist===s.dist);
+const evCount = k => events.reduce((n,e)=>n+(e.bar===k ? 1 : 0), 0);
+const moreBtn = n => n>s.limit ? `<button data-more>Show more (${n-s.limit} left)</button>` : "";
+// Start drawing a custom area on the map. From a list, come back to that list once the area is drawn.
+function startDraw(fromList){ s.custom = fromList; s.backTab = fromList ? s.tab : null; s.drawing = true; s.lasso = null; s.tab = "map"; s.mapMode = "heat"; s.hmode = "bars"; s.layers.bars = true; s.view = null; render(!fromList); }
+app.addEventListener("click", e=>{ if(e.target.closest("[data-redraw]")) startDraw(true); });
+const distChips = small => `<div class="chips${small ? " mini" : ""}" role="group" aria-label="District">${["All"].concat(DISTS,["Custom"]).map(d=>`<button data-dist="${d}" class="${s.dist===d?"on":""}" aria-pressed="${s.dist===d}">${d==="All"?(small ? "All" : "All districts"):d==="Custom"?(small ? "Draw an area" : "Custom area"):d}</button>`).join("")}</div>`;
+const fitBars = (W,H) => {
+  const ks = vis().filter(k=>BPOS[k]);
+  if(s.dist!=="Paphos" && ks.length>3){
+    const xs = ks.map(k=>wX(BPOS[k][0])).sort((a,b)=>a-b), ys = ks.map(k=>wY(BPOS[k][1])).sort((a,b)=>a-b), q = (a,f)=>a[Math.floor((a.length-1)*f)];
+    const lo = s.dist=="All" ? 0 : .12, hi = 1 - lo; // all districts: fit every bar so no district is cut off
+    const x0 = q(xs,lo)-400, x1 = q(xs,hi)+400, y0 = q(ys,lo)-400, y1 = q(ys,hi)+400;
+    return {cx:(x0+x1)/2, cy:(y0+y1)/2, sc:Math.max(scMin(W)*1.3, Math.min(W/(x1-x0), H/(y1-y0)))};
+  }
+  return fitCore(W,H);
+};
+const fitCore = (W,H) => {
+  // The main Paphos bars (not the bulk-imported listings); before anything loads, centre on Paphos town
+  const pts = BAR_KEYS.filter(k=>bars[k].dist==="Paphos" && !bars[k].seed).map(k=>BPOS[k]), ps = pts.length ? pts : [[32.4297,34.7754]];
+  const xs = ps.map(p=>wX(p[0])), ys = ps.map(p=>wY(p[1])), x0 = Math.min(...xs)-250, x1 = Math.max(...xs)+250, y0 = Math.min(...ys)-250, y1 = Math.max(...ys)+250;
+  return {cx:(x0+x1)/2, cy:(y0+y1)/2, sc:Math.min(W/(x1-x0), H/(y1-y0))};
+};
+const SCMAX = 3;
+const scMin = W => W/2.6e5;
+// The map can't be dragged or zoomed out beyond a box around Cyprus
+const MAPBOX = [wX(32.22), wY(35.72), wX(34.65), wY(34.52)];
+function clampView(v, W, H){
+  const hw = W/2/v.sc, hh = H/2/v.sc, [x0, y0, x1, y1] = MAPBOX;
+  v.cx = x1-x0 <= 2*hw ? (x0+x1)/2 : Math.min(x1-hw, Math.max(x0+hw, v.cx));
+  v.cy = y1-y0 <= 2*hh ? (y0+y1)/2 : Math.min(y1-hh, Math.max(y0+hh, v.cy));
+}
+function drawMap(){
+  const cv = document.getElementById("mapcv"); if(!cv || !s.mv) return;
+  clampView(s.mv, cv._w, cv._h);
+  const ctx = cv.getContext("2d"), dpr = cv._dpr, W = cv._w, H = cv._h, v = s.mv, sc = v.sc, tx = W/2 - v.cx*sc, ty = H/2 - v.cy*sc;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle = MAPD.ocean ? "#12283A" : "#1B1924"; ctx.fillRect(0,0,W,H);
+  const x0 = -tx/sc, x1 = (W-tx)/sc, y0 = -ty/sc, y1 = (H-ty)/sc;
+  ctx.save();
+  ctx.setTransform(dpr*sc,0,0,dpr*sc,dpr*tx,dpr*ty);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  if(MAPD.ocean){ const e = MAPD.ext; ctx.fillStyle = "#1B1924"; ctx.fillRect(e[0],e[1],e[2]-e[0],e[3]-e[1]); ctx.fillStyle = "#12283A"; ctx.fill(MAPD.ocean,"evenodd"); ctx.strokeStyle = "#12283A"; ctx.lineWidth = 1.5/sc; ctx.stroke(MAPD.ocean); }
+  if(MAPD.state==="ready"){
+    ROADORDER.forEach(c=>{
+      const st = ROADSTYLE[c], isl = MAPD.island[c], pap = MAPD.paphos[c];
+      if(sc<st[3]) return;
+      ctx.strokeStyle = st[0]; ctx.lineWidth = Math.max(st[2], st[1]/1.1*sc)/sc;
+      if(pap && sc>=0.01) ctx.stroke(pap);
+      if(isl && (!pap || sc<0.01)) ctx.stroke(isl);
+    });
+    if(sc>=0.15){
+      const bp = new Path2D(), b = MAPD.bbox, st = MAPD.bstart, pts = MAPD.bpts;
+      for(let k=0;k<MAPD.bn;k++){
+        if(b[k*4+2]<x0 || b[k*4]>x1 || b[k*4+3]<y0 || b[k*4+1]>y1) continue;
+        for(let i=st[k];i<st[k+1];i+=2){ if(i===st[k]) bp.moveTo(pts[i],pts[i+1]); else bp.lineTo(pts[i],pts[i+1]); }
+        bp.closePath();
+      }
+      ctx.fillStyle = "#2D2940"; ctx.fill(bp); ctx.strokeStyle = "#433D5C"; ctx.lineWidth = 0.8/sc; ctx.stroke(bp);
+    }
+  }
+  if(s.area && s.dist==="Custom" && !s.drawing){ ctx.beginPath(); s.area.forEach((p,i)=>i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fillStyle = "rgba(242,165,65,.13)"; ctx.fill(); ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2/sc; ctx.setLineDash([8/sc,6/sc]); ctx.stroke(); ctx.setLineDash([]); }
+  if(s.lasso && s.lasso.length>1){ ctx.beginPath(); s.lasso.forEach((p,i)=>i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2.5/sc; ctx.stroke(); }
+  ctx.restore();
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if(sc<0.03){ ctx.font = "500 12px Inter,system-ui,sans-serif"; ctx.fillStyle = "#9A93AE"; PLACES.forEach(p=>{ const X = wX(p[1])*sc+tx, Y = wY(p[2])*sc+ty; if(X>0&&X<W&&Y>0&&Y<H){ ctx.fillText(p[0],X,Y); } }); }
+  else if(sc<0.5){ ctx.font = "italic 500 11px Inter,system-ui,sans-serif"; ctx.fillStyle = "#8A839E"; AREAS.forEach(p=>{ const X = wX(p[1])*sc+tx, Y = wY(p[2])*sc+ty; if(X>0&&X<W&&Y>0&&Y<H) ctx.fillText(p[0],X,Y+26); }); }
+  const heat = s.mapMode==="heat" && !s.pinning, d = idxDate(s.hidx), showBars = s.pinning || s.layers.bars, showTaxis = !s.pinning && s.layers.taxis;
+  const P = k => [wX(BPOS[k][0])*sc+tx, wY(BPOS[k][1])*sc+ty];
+  if(heat && showBars && s.hmode==="shows"){
+    const rg = hRange(), cnt = {}; evIn(rg).forEach(e=>{ cnt[e.bar] = (cnt[e.bar]||0) + 1; });
+    const mx = Math.max(1, ...vis().map(k=>cnt[k]||0)), per = Math.max(1, mx/4);
+    vis().forEach(k=>{ const c = (cnt[k]||0)/per; if(!c) return; const [X,Y] = P(k), r = 26+14*Math.min(c,4), g = ctx.createRadialGradient(X,Y,0,X,Y,r); g.addColorStop(0,"rgba(255,90,54,.95)"); g.addColorStop(.5,"rgba(242,165,65,.45)"); g.addColorStop(1,"rgba(242,165,65,0)"); ctx.globalAlpha = Math.min(1,.45+.2*c); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,r,0,7); ctx.fill(); ctx.globalAlpha = 1; });
+  }
+  ctx.font = "700 12px Inter,system-ui,sans-serif";
+  const lights = (heat && s.hmode==="bars") || !heat, pool = showBars ? (lights ? vis().filter(isBar) : vis()) : [];
+  const order = lights ? pool.map(k=>[k, openState(k,d,s.htime*30)]).sort((x,y)=>({unknown:0,closed:1,open:2}[x[1]]-{unknown:0,closed:1,open:2}[y[1]])).map(x=>x[0])
+    : heat ? pool : pool.slice().sort((x,y)=>(agg(vRev(x)) ? 1 : 0) - (agg(vRev(y)) ? 1 : 0)); // ratings map: unreviewed (green ?) drawn first, so rated pins sit on top
+  order.forEach(k=>{
+    const [X,Y] = P(k); if(X<-40||X>W+40||Y<-40||Y>H+40) return;
+    let label = true; const g = heat ? null : agg(vRev(k));
+    if(lights){
+      const st = openState(k, d, s.htime*30), r = agg(vRev(k)), txt = r ? r.avg.toFixed(1) : "?";
+      if(s.area && !inArea(k)){ ctx.fillStyle = "#4A455C"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X,Y,5,0,7); ctx.fill(); ctx.stroke(); label = sc>=0.4; }
+      else if(st==="open"){ const gl = ctx.createRadialGradient(X,Y,0,X,Y,32); gl.addColorStop(0,"rgba(255,233,168,.95)"); gl.addColorStop(.4,"rgba(255,200,80,.45)"); gl.addColorStop(1,"rgba(255,200,80,0)"); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(X,Y,32,0,7); ctx.fill();
+        ctx.fillStyle = "#FFE39A"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,r ? 13 : 11,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#14121A"; ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillText(txt,X,Y+1); }
+      else if(st==="closed"){ ctx.fillStyle = "#2B2838"; ctx.strokeStyle = "#6D6682"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,r ? 12 : 10,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#A9A2BC"; ctx.font = "700 10px Inter,system-ui,sans-serif"; ctx.fillText(txt,X,Y+1); }
+      else { ctx.globalAlpha = .75; ctx.fillStyle = "#8E5BD6"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,11,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.font = "700 10px Inter,system-ui,sans-serif"; ctx.fillText(txt,X,Y+1); ctx.globalAlpha = 1; }
+      ctx.font = "700 12px Inter,system-ui,sans-serif";
+    } else if(heat){
+      ctx.fillStyle = "#FFF4E0"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,6,0,7); ctx.fill(); ctx.stroke();
+    } else if(s.area && !inArea(k)){
+      ctx.fillStyle = "#4A455C"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X,Y,5,0,7); ctx.fill(); ctx.stroke(); label = sc>=0.4;
+    } else if(g){ // average rating from verified in-app reviews
+      ctx.fillStyle = "#F2A541"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,14,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#14121A"; ctx.font = "700 11px Inter,system-ui,sans-serif"; ctx.fillText(g.avg.toFixed(1),X,Y+1); ctx.font = "700 12px Inter,system-ui,sans-serif";
+    } else { // no verified in-app reviews yet
+      ctx.fillStyle = "#3FBF7F"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,11,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#0B0A10"; ctx.fillText("?",X,Y+1);
+    }
+    if(label && sc>=(g ? 0.1 : 0.4)){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#F4F1EA"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; ctx.font = "700 12px Inter,system-ui,sans-serif"; }
+  });
+  if(showTaxis){ // taxis are squares, so they can't be mistaken for the round bar pins
+    const [td, tt] = taxiWhen(), rr = (X,Y,h) => { ctx.beginPath(); ctx.roundRect(X-h,Y-h,2*h,2*h,4); };
+    tvis().forEach(k=>{
+      const [X,Y] = P(k); if(X<-40||X>W+40||Y<-40||Y>H+40) return;
+      const st = openState(k, td, tt); // taxis glow green when open, so they never look like bars
+      if(st==="open"){ const g = ctx.createRadialGradient(X,Y,0,X,Y,30); g.addColorStop(0,"rgba(170,255,200,.9)"); g.addColorStop(.4,"rgba(60,220,120,.45)"); g.addColorStop(1,"rgba(60,220,120,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,30,0,7); ctx.fill(); }
+      ctx.lineWidth = 2; ctx.strokeStyle = st==="closed" ? "#3E7A5A" : "#0B0A10"; ctx.fillStyle = st==="open" ? "#3DDC84" : st==="closed" ? "#1F3329" : st==="plain" ? "#F4F1EA" : "#8E5BD6";
+      rr(X,Y,10); ctx.fill(); ctx.stroke();
+      ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillStyle = st==="open" || st==="plain" ? "#0B0A10" : st==="closed" ? "#7FBF9C" : "#fff"; ctx.fillText(st==="unknown" ? "?" : st==="plain" && recN(k) ? String(recN(k)) : "T", X, Y+1);
+      if(sc>=0.1){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#BFF5D4"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; }
+    });
+    ctx.font = "700 12px Inter,system-ui,sans-serif";
+  }
+  const U = s.pinning ? [-99,-99] : [wX(s.user.lng)*sc+tx, wY(s.user.lat)*sc+ty];
+  ctx.fillStyle = "rgba(76,154,255,.25)"; ctx.beginPath(); ctx.arc(U[0],U[1],20,0,7); ctx.fill();
+  ctx.fillStyle = "#4C9AFF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(U[0],U[1],9,0,7); ctx.fill(); ctx.stroke();
+  ctx.font = "700 11px Inter,system-ui,sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText("You",U[0],U[1]-20); ctx.fillStyle = "#cfe3ff"; ctx.fillText("You",U[0],U[1]-20);
+  if(s.pinning){ // the pin's point is the exact centre of the map
+    const X = W/2, Y = H/2;
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(X, Y, 7, 3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#F2A541"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X, Y); ctx.bezierCurveTo(X-4, Y-12, X-14, Y-18, X-14, Y-30); ctx.arc(X, Y-30, 14, Math.PI, 0); ctx.bezierCurveTo(X+14, Y-18, X+4, Y-12, X, Y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#0B0A10"; ctx.beginPath(); ctx.arc(X, Y-30, 5, 0, 7); ctx.fill();
+  }
+  if(s.drawing){ ctx.font = "500 13px Inter,system-ui,sans-serif"; ctx.fillStyle = "rgba(11,10,16,.8)"; ctx.fillRect(W/2-120,10,240,28); ctx.fillStyle = "#F2A541"; ctx.fillText("Drag on the map to outline an area",W/2,24); }
+}
+let raf = 0;
+const redraw = () => { if(!raf) raf = requestAnimationFrame(()=>{ raf = 0; drawMap(); }); };
+function initMap(){
+  const cv = document.getElementById("mapcv"); if(!cv) return;
+  const r = cv.getBoundingClientRect(), W = Math.round(r.width), H = Math.max(380, Math.round(window.innerHeight*0.6)), dpr = window.devicePixelRatio || 1;
+  cv.style.height = H + "px"; cv.width = W*dpr; cv.height = H*dpr; cv._w = W; cv._h = H; cv._dpr = dpr;
+  if(!s.mv) s.mv = fitBars(W,H);
+  attachMap(cv);
+  drawMap();
+  loadMap();
+}
+const screenToWorld = (cv,x,y) => { const r = cv.getBoundingClientRect(), v = s.mv; return [v.cx + (x-r.left-cv._w/2)/v.sc, v.cy + (y-r.top-cv._h/2)/v.sc]; };
+const worldToScreen = (cv,X,Y) => { const v = s.mv; return [(X-v.cx)*v.sc + cv._w/2, (Y-v.cy)*v.sc + cv._h/2]; };
+function zoomBy(cv, f, px, py){
+  const v = s.mv, nsc = Math.min(SCMAX, Math.max(scMin(cv._w), v.sc*f)), q = screenToWorld(cv, cv.getBoundingClientRect().left+px, cv.getBoundingClientRect().top+py);
+  v.cx = q[0] - (px-cv._w/2)/nsc; v.cy = q[1] - (py-cv._h/2)/nsc; v.sc = nsc; redraw();
+}
+function openBar(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "bar"; s.id = k; s.ptab = "schedule"; render(false); }
+function attachMap(cv){
+  const ptrs = new Map(); let mode = null, moved = 0, pinch = 0;
+  const dist2 = () => { const a = [...ptrs.values()]; return Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y); };
+  cv.addEventListener("pointerdown", e=>{
+    cv.setPointerCapture(e.pointerId);
+    const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top;
+    ptrs.set(e.pointerId, {x,y,sx:x,sy:y});
+    if(ptrs.size===2){ mode = "pinch"; pinch = dist2(); return; }
+    moved = 0;
+    const u = worldToScreen(cv, wX(s.user.lng), wY(s.user.lat));
+    if(s.drawing){ mode = "lasso"; s.lasso = [screenToWorld(cv,e.clientX,e.clientY)]; }
+    else if(!s.pinning && Math.hypot(x-u[0], y-u[1])<26){ mode = "user"; }
+    else mode = "pan";
+  });
+  cv.addEventListener("pointermove", e=>{
+    const p = ptrs.get(e.pointerId); if(!p) return;
+    const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top, dx = x-p.x, dy = y-p.y;
+    p.x = x; p.y = y; moved += Math.abs(dx)+Math.abs(dy);
+    if(mode==="pinch" && ptrs.size===2){ const d = dist2(), a = [...ptrs.values()]; if(pinch) zoomBy(cv, d/pinch, (a[0].x+a[1].x)/2, (a[0].y+a[1].y)/2); pinch = d; }
+    else if(mode==="pan"){ s.mv.cx -= dx/s.mv.sc; s.mv.cy -= dy/s.mv.sc; redraw(); }
+    else if(mode==="user"){ const w = screenToWorld(cv,e.clientX,e.clientY); s.user = {lng:toLng(w[0]), lat:toLat(w[1])}; redraw(); }
+    else if(mode==="lasso"){ s.lasso.push(screenToWorld(cv,e.clientX,e.clientY)); redraw(); }
+  });
+  const end = e=>{
+    const p = ptrs.get(e.pointerId); if(!p) return;
+    ptrs.delete(e.pointerId);
+    if(mode==="pinch"){ if(ptrs.size<2){ mode = null; pinch = 0; } return; }
+    if(mode==="lasso"){ if(s.lasso && s.lasso.length>=8){ s.area = s.lasso; s.drawing = false; s.dist = "Custom"; s.limit = 40; if(s.custom){ s.custom = false; s.tab = s.backTab || "bars"; window.scrollTo(0,0); } } s.lasso = null; mode = null; render(true); return; }
+    if(mode==="user"){ mode = null; const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); redraw(); return; }
+    if(mode==="pan" && moved<8 && !s.pinning){
+      let best = null, bd = 26;
+      (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]) + (s.mapMode!=="heat" && bars[k] && !agg(vRev(k)) ? 8 : 0); if(d<bd){ bd = d; best = k; } }); // a rated pin drawn on top wins a tap over an unreviewed one under it
+      mode = null; if(best){ if(taxis[best]) openTaxi(best); else openBar(best); return; }
+    }
+    mode = null;
+  };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  cv.addEventListener("wheel", e=>{ e.preventDefault(); const r = cv.getBoundingClientRect(); zoomBy(cv, e.deltaY<0 ? 1.3 : 1/1.3, e.clientX-r.left, e.clientY-r.top); }, {passive:false});
+}
+window.addEventListener("resize", ()=>{ const cv = document.getElementById("mapcv"); if(cv){ initMap(); } });
+const fmtLong = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
+const evOn = (d,k) => events.filter(e=>e.date===d && (!k || e.bar===k));
+// The shows heat map covers a range of days: one day, a week or a month from the chosen date, or the visitor's own dates
+// (for example their holiday). It opens on a month, so the first view shows the most going on.
+const HRANGE = {day:["Day",1], week:["Week",7], month:["Month",30], custom:["Your dates",0]};
+const hRange = () => {
+  const r = s.layers.taxis ? "day" : s.hrange || "month"; // with taxis on, the map is about one night at a set time
+  if(r==="custom"){ const a = s.hfrom || idxDate(s.hidx), b = s.hto || a; return a<=b ? [a,b] : [b,a]; }
+  return [idxDate(s.hidx), idxDate(s.hidx + HRANGE[r][1] - 1)];
+};
+const evIn = ([a,b],k) => events.filter(e=>e.date>=a && e.date<=b && (!k || e.bar===k));
+const fmtShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const rangeTitle = ([a,b]) => a===b ? fmtLong(a) : `${fmtShort(a)}${a.slice(0,4)!==b.slice(0,4) ? " " + a.slice(0,4) : ""} to ${fmtShort(b)} ${b.slice(0,4)}`;
+const rangeWord = ([a,b]) => a===b ? "on this day" : "in these dates";
+function heatSummary(rg){
+  const e = evIn(rg).filter(x=>vis().includes(x.bar)), n = new Set(e.map(x=>x.bar)).size;
+  if(!e.length) return `No events published ${rangeWord(rg)}.`;
+  const byD = {}; evIn(rg).forEach(x=>{ const dd = bars[x.bar] && bars[x.bar].dist; if(dd && (s.dist==="All" || s.dist==="Custom" || dd===s.dist)) byD[dd] = (byD[dd]||0) + 1; });
+  const top = Object.entries(byD).sort((x,y)=>y[1]-x[1]).map(([dd,c])=>`${esc(dd)} ${c}`).join(" · ");
+  return `${e.length} event${e.length===1?"":"s"} at ${n} venue${n===1?"":"s"}. Bigger and brighter means more events.${s.dist==="All" && top ? ` By district: ${top}.` : ""}`;
+}
+function heatList(rg){
+  const many = rg[0]!==rg[1], ks = vis().filter(k=>evIn(rg,k).length).sort((x,y)=>evIn(rg,y).length - evIn(rg,x).length);
+  if(!ks.length) return `<div class="card"><p class="muted">No events published ${rangeWord(rg)}.</p></div>`;
+  return ks.slice(0,s.limit).map(k=>{ const es = evIn(rg,k).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0), shown = es.slice(0,6);
+    return foldCard("hbar:" + k, `${esc(bars[k].name)} <span class="muted" style="font-weight:400">· ${es.length} event${es.length===1?"":"s"}</span>`, ks.length<=3, `<p class="evbar">🍻 Bar: <button class="lnk" data-bar="${k}">${esc(bars[k].name)}</button> <span class="muted">(opens the bar’s page)</span></p>${shown.map(e=>`<p class="${evCls(e).trim()}"${evBg(e)}><b>${many ? fmtShort(e.date)+", " : ""}${e.time}</b> · 🎟 Event: ${showLink(e)}</p>`).join("")}${es.length>shown.length ? `<p class="muted">and ${es.length-shown.length} more on the bar's page.</p>` : ""}<div class="chips"><button data-bar="${k}">Bar profile</button>${[...new Set(es.flatMap(actsOf))].slice(0,4).map(a=>{ const ac = acts.find(x=>x.id===a); return ac ? `<button data-act="${a}">${ac.name}</button>` : ""; }).join("")}</div>`); }).join("") + moreBtn(ks.length);
+}
+function lightsList(d,t){
+  const ord = {open:0, unknown:1, closed:2}, all = vis().filter(isBar).map(k=>[k, openState(k,d,t*30)]).sort((a,b)=>ord[a[1]]-ord[b[1]]), nOpen = all.filter(x=>x[1]==='open').length;
+  return `<p class="muted">${nOpen} open of ${all.length} venues at ${hhmm(t)}. The number in each light is the bar’s rating; ? means no reviews yet.</p>` + all.slice(0,s.limit).map(([k,st])=>{ const r = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px"><span class="lt ${st==="unknown" ? "q" : st}">${r ? r.avg.toFixed(1) : "?"}</span><span><b>${bars[k].name}</b><br><span class="muted">${st==="open" ? "Open at "+hhmm(t) : st==="closed" ? "Closed at "+hhmm(t) : "Opening hours not published"} · ${r ? `rated ${r.avg.toFixed(1)} from ${r.n} review${r.n===1?"":"s"}` : "no reviews yet"}${BPOS[k] ? " · " + kmTxt(k) + " away" : ""}</span></span></button>`; }).join("") + moreBtn(all.length);
+}
+function updateHeat(){
+  const d = idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");
+  const rgOn = s.hmode!=="bars" && s.layers.bars && !s.layers.taxis;
+  if(dl) dl.textContent = rgOn ? rangeTitle(hRange()) : fmtLong(d) + (s.hmode==="bars" || s.layers.taxis ? ", " + hhmm(s.htime) : "");
+  const di = document.getElementById("hd"); if(di && di.value!==d) di.value = d;
+  const tx = document.getElementById("txlist"); if(tx) tx.innerHTML = taxiListHtml();
+  if(sm && s.hmode!=="bars") sm.textContent = heatSummary(hRange());
+  if(l && s.mapMode==="heat") l.innerHTML = s.hmode==="bars" ? lightsList(d,s.htime) : heatList(rgOn ? hRange() : [d,d]);
+  if(tl) tl.textContent = hhmm(s.htime);
+  redraw();
+}
+// A fresh position, never an old saved one. In the Android app this asks the phone's GPS directly
+// (the built-in web viewer can return a location from hours ago); on the website it waits for a new reading.
+// A random code for this install, sent with check-ins so the anti-cheat checks can spot one phone used by several accounts.
+// It says nothing about the person and isn't used for anything else.
+const DEVICE = (()=>{ try{ let d = localStorage.getItem("cn-dev"); if(!d){ d = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem("cn-dev", d); } return d; }catch(err){ return null; } })();
+function getFix(ok, fail){
+  let done = false, best = null, wid = null, nid = null, t1 = null, t2 = null;
+  const BG = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
+  const end = (p, err) => { if(done) return; done = true; clearTimeout(t1); clearTimeout(t2);
+    if(wid!==null) navigator.geolocation.clearWatch(wid);
+    if(nid!==null) BG.removeWatcher({id:nid}).catch(()=>{});
+    p ? ok(p) : fail(err || {code:3}); };
+  const take = p => { if(done) return; if(!best || p.coords.accuracy < best.coords.accuracy) best = p; if(p.coords.accuracy <= 60) end(p); };
+  t1 = setTimeout(()=>{ if(best) end(best); }, 8000);
+  t2 = setTimeout(()=>end(best, {code:3}), 25000);
+  if(BG){
+    BG.addWatcher({requestPermissions:true, stale:false}, (loc, err)=>{
+      if(err) return end(null, {code: err.code==="NOT_AUTHORIZED" ? 1 : 2});
+      take({coords:{latitude:loc.latitude, longitude:loc.longitude, accuracy:loc.accuracy || 999}, mock:loc.simulated===true});
+    }).then(id=>{ nid = id; if(done) BG.removeWatcher({id}).catch(()=>{}); }).catch(()=>end(null, {code:2}));
+    return;
+  }
+  if(!navigator.geolocation) return end(null, {code:2});
+  wid = navigator.geolocation.watchPosition(p=>{ if(Date.now() - p.timestamp > 30000) return; take(p); }, err=>{ if(err.code===1) end(null, err); }, {enableHighAccuracy:true, maximumAge:0, timeout:25000});
+}
+// "Use my location": move the blue marker to the device's position and centre the map on it.
+// The position only moves the marker on this page; it isn't stored or sent anywhere.
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-locate]"); if(!b) return;
+  if(!navigator.geolocation){ s.note = "locMapNone"; render(true); return; }
+  b.disabled = true; b.innerHTML = `<span aria-hidden="true">📍</span> Finding you…`;
+  getFix(p=>{
+    const lat = p.coords.latitude, lng = p.coords.longitude;
+    if(lat<34.4 || lat>35.8 || lng<32.1 || lng>34.7){ s.note = "locOutside"; render(true); return; }
+    s.user = {lat, lng};
+    // Fit the view around you and the three nearest bars on the map
+    const cv = document.getElementById("mapcv"), near = (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).filter(k=>BPOS[k]).sort((x,y)=>kmTo(x)-kmTo(y)).slice(0,3);
+    const xs = [wX(lng)].concat(near.map(k=>wX(BPOS[k][0]))), ys = [wY(lat)].concat(near.map(k=>wY(BPOS[k][1])));
+    const x0 = Math.min(...xs)-300, x1 = Math.max(...xs)+300, y0 = Math.min(...ys)-300, y1 = Math.max(...ys)+300;
+    const W = cv ? cv._w : 360, H = cv ? cv._h : 500;
+    s.mv = {cx:wX(lng), cy:wY(lat), sc:Math.max(scMin(W), Math.min(1, W/2/Math.max(wX(lng)-x0, x1-wX(lng)), H/2/Math.max(wY(lat)-y0, y1-wY(lat))))};
+    render(true);
+  }, err=>{ s.note = err.code===1 ? "locMapDenied" : "locMapFail"; render(true); });
+});
+function mapListHtml(){
+  const rk = ranks();
+  const keys = vis().slice().sort(s.msort==="rank" ? (a,b)=>(rk.pos[a]||99)-(rk.pos[b]||99) || kmTo(a)-kmTo(b) : (a,b)=>kmTo(a)-kmTo(b));
+  return keys.slice(0,s.limit).map(k=>{ const g = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${kmTxt(k)} away · ${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}${s.area && !inArea(k) ? " · outside your area" : ""}</span><br><span class="muted">${nextShow(k)}</span></span></button>`; }).join("") + moreBtn(keys.length);
+}
+// Map buttons sit on the map itself, like most map apps: zoom top right, "where am I" bottom left, framing bottom right
+const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button class="mbtn" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button></div>
+  <div class="mctl bl"><button class="mbtn txt" data-locate><span aria-hidden="true">📍</span> Use my location</button></div>
+  <div class="mctl br"><button class="mbtn" data-zoom="me" aria-label="Centre on you" title="Centre on you"><span aria-hidden="true">◎</span></button><button class="mbtn" data-zoom="cyprus" aria-label="Show all of Cyprus" title="All of Cyprus"><span aria-hidden="true">⤢</span></button></div>`;
+const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>`;
+const TAXI_KEY = when => !when ? `Square markers are taxi firms. Taxis aren’t rated by the public: the number is how many bars recommend the firm, and <b>T</b> means none yet. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Square <b>T</b> markers are taxi firms: bright green when open ${when}, dark when closed. Every taxi here has its own website and phone number. Never drink and drive.`;
+function mapView(){
+  if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>${mapCanvas("Map with a pin in the middle. Move the map to place it.")}<div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
+  const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx), L = s.layers;
+  const seg = ""; // one map: open/closed lights carry each bar's rating (testers, Dec 2026)
+  const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="sr-only">Show:</span><button data-layer="bars" class="${L.bars?"on":""}" aria-pressed="${L.bars}">${L.bars?"✓ ":""}Bars</button><button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}">${L.taxis?"✓ ":""}Taxis</button></div>`;
+  const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}" aria-pressed="${!hb}">Events</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open bars</button></div>` : "";
+  const timed = hb && L.bars || L.taxis, rgOn = L.bars && !hb && !L.taxis, hr = s.hrange || "month", rg = rgOn ? hRange() : [d,d], stepN = rgOn ? (HRANGE[hr][1] || 1) : 1, stepW = stepN===1 ? "day" : stepN===7 ? "week" : "30 days";
+  const rangeSeg = rgOn ? `<div class="seg" role="group" aria-label="How many days to show">${Object.entries(HRANGE).map(([k,[lab]])=>`<button data-hrange="${k}" class="${hr===k?"on":""}" aria-pressed="${hr===k}">${lab}</button>`).join("")}</div>` : "";
+  const datePick = rgOn && hr==="custom"
+    ? `<p class="muted">Pick the dates you’re here, for example your holiday, to see where the most is going on.</p><div class="chips"><label class="muted" for="hf">From</label><input type="date" id="hf" data-hfrom value="${rg[0]}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><label class="muted" for="hto">To</label><input type="date" id="hto" data-hto value="${rg[1]}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"></div>`
+    : `<label class="muted" for="hd">${rgOn && stepN>1 ? "Starting" : "Date"}</label><div class="chips"><button data-hstep="${-stepN}" aria-label="Previous ${stepW}">‹</button><input type="date" id="hd" data-hdate value="${d}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><button data-hstep="${stepN}" aria-label="Next ${stepW}">›</button></div>`;
+  const when = heat ? `<div class="card"><h3 id="hdl">${rgOn ? rangeTitle(rg) : fmtLong(d) + (timed ? ", "+hhmm(s.htime) : "")}</h3>${L.bars && !hb ? `<p class="muted" id="hsum">${heatSummary(rg)}</p>` : ""}
+    ${rangeSeg}${datePick}
+    ${timed ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)">` : ""}<div class="chips"><button data-hnow>Right now</button></div></div>` : "";
+  const area = !L.bars || !hb ? "" : s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : "";
+  const key = [L.bars ? (heat ? (hb ? `Round lights are bars: lit when open, dark when closed. The number inside is the bar’s rating; ? means no reviews yet.` : `Glows show bars with events ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}. Bigger and brighter means more events.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified stays. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
+  const label = "Map of Cyprus" + (L.bars ? " with the bars marked" : "") + (L.taxis ? (L.bars ? " and" : " with") + " taxi firms marked" : "") + ". The same places are listed below.";
+  const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
+  const barList = !L.bars ? "" : hb ? foldCard("openlist", "List of bars, open ones first", false, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${lightsList(d,s.htime)}</div>`) : `<div id="hlist">${heatList(rgOn ? rg : [d,d])}</div>`;
+  const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
+  return head() + seg + `<div class="mapctl">${sub}${layers}</div>` + area + key + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div>` + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
+    + `<p class="muted" id="mapstatus">${mapStatusText()}</p><details class="maphelp"><summary>How to use the map</summary><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Positions are approximate, so don’t use this map for navigation.</p></details><p class="muted mapcredit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) and © Overture Maps Foundation</p>`
+    + taxiList + sorts + barList + (L.bars ? openPlansHtml() + addPromptHtml() : "");
+}
+app.addEventListener("click", e=>{
+  const z = e.target.closest("[data-zoom]"), m = e.target.closest("[data-mmode]"), hm = e.target.closest("[data-hmode]"), st = e.target.closest("[data-hstep]"), ar = e.target.closest("[data-area]"), ms = e.target.closest("[data-msort]"), hn = e.target.closest("[data-hnow]"), cv = document.getElementById("mapcv");
+  if(z && cv){
+    if(z.dataset.zoom==="in") zoomBy(cv,1.6,cv._w/2,cv._h/2);
+    else if(z.dataset.zoom==="out") zoomBy(cv,1/1.6,cv._w/2,cv._h/2);
+    else if(z.dataset.zoom==="me"){ s.mv = {cx:wX(s.user.lng), cy:wY(s.user.lat), sc:Math.max(s.mv.sc, 0.4)}; redraw(); }
+    else { s.mv = {cx:wX(33.35), cy:wY(35.05), sc:scMin(cv._w)*1.3}; redraw(); }
+  } else if(m){ s.mapMode = m.dataset.mmode; s.drawing = false; s.custom = false; render(true); }
+  else if(e.target.closest("[data-layer]")){ const l = e.target.closest("[data-layer]").dataset.layer; s.layers[l] = !s.layers[l]; if(l==="bars" && !s.layers.bars){ s.drawing = false; s.custom = false; } render(true); }
+  else if(hm){ s.hmode = hm.dataset.hmode; render(true); }
+  else if(e.target.closest("[data-hrange]")){ const r = e.target.closest("[data-hrange]").dataset.hrange; if(r==="custom" && (s.hrange||"month")!=="custom"){ const [a,b] = hRange(); s.hfrom = a; s.hto = b; } s.hrange = r; s.limit = 40; render(true); }
+  else if(st){ s.hidx = Math.min(MAXI, Math.max(0, s.hidx + +st.dataset.hstep)); render(true); }
+  else if(hn){ const n = new Date(); s.hidx = Math.min(MAXI, Math.max(0, idxOf(isoOf(n)))); s.htime = n.getHours()*2 + (n.getMinutes()>=30?1:0); render(true); }
+  else if(ar){ const a = ar.dataset.area; if(a==="redraw"){ startDraw(false); return; } if(a==="cancel"){ s.drawing = false; s.custom = false; } else if(a==="clear"){ s.area = null; s.drawing = false; s.custom = false; if(s.dist==="Custom") s.dist = "All"; } render(true); }
+  else if(ms){ s.msort = ms.dataset.msort; render(true); }
+  else if(e.target.closest("[data-dist]")){
+    const nd = e.target.closest("[data-dist]").dataset.dist;
+    if(nd==="Custom"){ s.limit = 40; if(s.area){ s.dist = "Custom"; s.drawing = false; s.custom = false; render(true); } else startDraw(s.tab!=="map" || !!s.view); return; }
+    s.dist = nd; s.limit = 40; s.mv = null; s.drawing = false; s.custom = false; // a drawn area is kept, so "Custom area" brings it back
+    if(s.dist==="Paphos") s.user = {lng:32.4126, lat:34.7570};
+    else if(s.dist!=="All"){ const ks = vis().filter(k=>BPOS[k]).sort((a,b)=>BPOS[a][0]-BPOS[b][0]), c = ks[Math.floor(ks.length/2)]; if(c) s.user = {lng:BPOS[c][0], lat:BPOS[c][1]}; }
+    render(true);
+    if(s.view==="leaders"){ s.lb.data = null; render(true); loadLeaders(); }
+  }
+  else if(e.target.closest("[data-more]")){ s.limit += 40; render(true); }
+});
+app.addEventListener("input", e=>{
+  const t = e.target; if(!t.dataset) return;
+  if("hdate" in t.dataset){ if(!t.value) return; const i = idxOf(t.value); s.hidx = Math.min(MAXI, Math.max(0, i)); render(true); }
+  else if("ht" in t.dataset){ s.htime = +t.value; updateHeat(); }
+  else if("hfrom" in t.dataset || "hto" in t.dataset){ if(!t.value) return; s["hfrom" in t.dataset ? "hfrom" : "hto"] = t.value; s.limit = 40; updateHeat(); const h = document.getElementById("hdl"); if(h) h.textContent = rangeTitle(hRange()); }
+  else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
+});
