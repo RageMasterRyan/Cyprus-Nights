@@ -1771,7 +1771,7 @@ function claimFormHtml(){
   const nm = esc(claimTargetName(c.kind, c.key)), what = c.kind==="act" ? "act" : c.kind==="taxi" ? "taxi firm" : "business";
   const st = (c.kind==="venue" ? s.owner : c.kind==="taxi" ? s.town : s.aown)[c.key], pending = st==="pending";
   const nrev = ownRevCount(c.kind, c.key);
-  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="clf-h"><div class="card"><button class="mx" data-clf="close" aria-label="Close">✕</button>
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="clf-h"><div class="card">
     <h3 id="clf-h">Claim ${nm}</h3>
     <p class="muted">Only the real owner can run this ${what} on Cyprus Nights, so we check it’s you first.</p>
     <h4>1. Have a verification code?</h4>
@@ -1864,7 +1864,7 @@ function vpopHtml(){
   const good = VPOP_GOOD[n.kind], fav = n.venue_id && s.favs.has("venue:" + n.venue_id) || n.act_id && s.favs.has("act:" + n.act_id), reg = n.venue_id && s.myRegs.has(n.venue_id);
   const tag = good && (fav || reg) ? `<p class="muted">${fav ? "💛 One of your favourites" : ""}${fav && reg ? " · " : ""}${reg ? "👑 You’re a Regular here" : ""}</p>` : "";
   const more = s.vnotes.length - 1;
-  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="vpop-h"><div class="card ach-pop${good ? " vpop-good" : ""}"><button class="mx" data-vpop="later" aria-label="Close">✕</button>
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="vpop-h"><div class="card ach-pop${good ? " vpop-good" : ""}">
     <h3 id="vpop-h">${VPOP_ICON[n.kind] || "🔔"} ${n.kind==="admin_message" ? "From the Cyprus Nights team" : good ? "Good news!" : "Notification"}</h3>${tag}
     <p>${esc(n.body)}</p><div class="chips">${vnoteBtns(n)}<button data-vpop="later">Later</button></div>
     ${more > 0 ? `<p class="muted" style="margin-top:10px">You have ${more} more notification${more===1?"":"s"} on the map page.</p>` : ""}</div></div>`;
@@ -2810,7 +2810,12 @@ function adminView(){
     ["People", [["members","Members"], ["beta","Beta invites"], ["owner","Owner codes"], ["message","Send a message"], ["banner","Banner"]]],
     ["Listings", [["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"]]],
     ["Records", [["activity","Activity log"], ["errors","App errors" + cnt(a.errs && a.errs.length)]]]];
-  const tabs = `<nav class="adm-nav" aria-label="Admin sections">${groups.map(([g, list], gi)=>`<div class="adm-grp"><span class="adm-gh" id="adm-g${gi}">${g}</span><div class="seg seg-wrap" role="group" aria-labelledby="adm-g${gi}">${list.map(([k, l])=>`<button data-adm-tab="${k}" class="${a.sub===k ? "on" : ""}" aria-pressed="${a.sub===k}">${l}</button>`).join("")}</div></div>`).join("")}</nav>`;
+  // Tidy menu: only sections that need you right now are shown up top; everything else sits in "All admin tools"
+  const tbtn = ([k, l]) => `<button data-adm-tab="${k}" class="${a.sub===k ? "on" : ""}" aria-pressed="${a.sub===k}">${l}</button>`;
+  const busy = groups[0][1].filter(([k, l])=>k==="overview" || /\(\d+\)$/.test(l) || a.sub===k), waiting = busy.filter(([k, l])=>/\(\d+\)$/.test(l)).length;
+  const allOpen = a.allTools || !busy.some(([k])=>k===a.sub);
+  const tabs = `<nav class="adm-nav" aria-label="Admin sections"><div class="adm-grp"><span class="adm-gh" id="adm-gn">${waiting ? `Needs you (${waiting})` : "Nothing waiting 🎉"}</span><div class="seg seg-wrap" role="group" aria-labelledby="adm-gn">${busy.map(tbtn).join("")}</div></div>
+    <details class="adm-all"${allOpen ? " open" : ""}><summary>☰ All admin tools</summary>${groups.map(([g, list], gi)=>`<div class="adm-grp"><span class="adm-gh" id="adm-g${gi}">${g}</span><div class="seg seg-wrap" role="group" aria-labelledby="adm-g${gi}">${list.map(tbtn).join("")}</div></div>`).join("")}</details></nav>`;
   const msg = a.msg ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${a.msg.text}</p>${a.msg.bar && bars[a.msg.bar] ? `<button data-bar="${a.msg.bar}">Open ${esc(bars[a.msg.bar].name)}</button>` : ""}${a.msg.act && acts.some(x=>x.id===a.msg.act) ? `<button data-act="${a.msg.act}">Open ${acts.find(x=>x.id===a.msg.act).name}</button>` : ""}</div>` : "";
   const ADM_HELP = {errors:"Things that broke on people’s phones or browsers in the last 30 days, grouped by message. No personal details are sent. Clear one once it’s fixed.", owner:"Verify a real owner with a one-time code. Phone the number on the business’s own website or sign, or hand the code over in person, then they type it on their page.", beta:"Invite friends to the closed beta. Each code can be used by as many people as you choose; share it as a link.", overview:"How the app is doing this week, and what’s waiting for you.", pending:"Bars that members suggested. Approve them to put them on the map.",
     claims:"People asking to run a bar, act or taxi profile. Check they’re genuine before approving.", acts:"New act profiles made by members, waiting for a look.",
@@ -2822,6 +2827,7 @@ function adminView(){
     feeds:"Add a bar’s calendar so the weekly check picks up its events.", activity:"Who did what in Admin, newest first."};
   return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
+app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.adm-all")) s.adm.allTools = d.open; }, true);
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
 s.am = {aud:"member", name:"", body:"", busy:false, err:"", ok:"", confirm:false, log:null};
 async function loadMsgLog(){ const {data, error} = await sb.rpc("admin_message_log"); s.am.log = error ? [] : data || []; if(s.tab==="admin") render(true); }

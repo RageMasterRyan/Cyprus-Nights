@@ -403,7 +403,7 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
   });
 
   await check("Admins can message one member, every member or every owner; members see it in notifications", async()=>{
-    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.view = null; s.stack = []; s.tab = "admin"; render(false); });
+    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.view = null; s.stack = []; s.tab = "admin"; s.adm.allTools = true; render(false); });
     await page.waitForTimeout(300); const cover = await page.evaluate(()=>{ const b = document.querySelector("[data-adm-tab=message]"); if(!b) return "no tab"; b.scrollIntoView({block:"center"}); const r = b.getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width/2, r.y + r.height/2); return el && (b.contains(el) ? "ok" : el.outerHTML.slice(0,160)); });
     must(cover==="ok", "the Send a message tab is covered: " + cover);
     await page.click('[data-adm-tab="message"]'); await page.waitForTimeout(400);
@@ -437,8 +437,10 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
   });
 
   await check("Admin tools: grouped menu, activity log, members, merge, listing health, calendar feeds and the banner", async()=>{
-    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.view = null; s.stack = []; s.tab = "admin"; s.adm.sub = "overview"; render(false); });
+    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.view = null; s.stack = []; s.tab = "admin"; s.adm.sub = "overview"; s.adm.allTools = undefined; render(false); });
     await page.waitForTimeout(300);
+    must(await page.evaluate(()=>!document.querySelector("details.adm-all").open), "All admin tools should start folded on the overview");
+    await page.click("details.adm-all summary"); await page.waitForTimeout(200);
     const nav = await text();
     must(/Needs you/i.test(nav) && /People/i.test(nav) && /Listings/i.test(nav) && /Records/i.test(nav) && /Ownership claims/.test(nav) && /Merge duplicates/.test(nav), "the admin menu isn't grouped");
     const calm = () => page.evaluate(()=>{ if(s.pushAsk==="show" || s.fbAsk){ s.pushAsk = "off"; s.fbAsk = false; render(true); } });
