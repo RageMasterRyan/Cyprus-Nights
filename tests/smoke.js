@@ -20,7 +20,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     errors.length = 0;
     page = await H.openPage(browser, url, { welcome: !!fresh.welcome, errors });
   }
-  const { text, openMenu, signIn } = H.helpers(()=>page);
+  const { text, openMenu, signIn, calm } = H.helpers(()=>page);
 
   async function check(name, fn){
     if(ONLY.length && !ONLY.some(w=>name.toLowerCase().includes(w))){ skipped++; return; }
@@ -400,6 +400,12 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Add a short reason/.test(await text()), "adjusting without a reason should ask for one");
     await page.fill("#mem-why", "Duplicate check-in"); await calm(); await page.click('[data-mem-act="adjust"]'); await page.waitForTimeout(500);
     must(/Took off 5 points\. They now have 102 to spend/.test(await text()), "adjusting points didn't confirm");
+    await page.evaluate(()=>{ s.note = null; render(true); });
+    FAKE_RPC.admin_points_reset = { before: -5840, after: 55, purchases: 3, admin_points: 2, items: 3 };
+    await calm(); await page.click('[data-mem-act="ask:ptsreset"]'); await page.waitForTimeout(200);
+    must(/Reset their points\?/.test(await text()) && !!(await page.$('[data-mem-act="ask:fresh"]')), "the points reset confirmation or the fresh start button is missing");
+    await calm(); await page.click('[data-mem-act="ptsreset"]'); await page.waitForTimeout(500);
+    must(/They went from -5,840 to 55 points: 3 purchases refunded, 2 team adjustments removed, 3 shop items taken off/.test(await text()) && SENT.admin_points_reset, "the points reset didn't confirm");
     await page.evaluate(()=>{ s.note = null; render(true); });
     await calm(); await page.click('[data-mem-act="ask:ban"]'); await page.waitForTimeout(200);
     must(/Ban and remove everything\?/.test(await text()) && !!(await page.$("#ban-why")), "the ban confirmation didn't show");
@@ -931,6 +937,22 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Points earned from verified stays/.test(await text()), "the people leaderboard is missing");
     const bom = await page.evaluate(()=>{ s.bom = {month:"2026-12-01", top:[], winners:[{m:"2026-11-01", v:"baracas", n:4, d:"Paphos"}]}; s.bomD = "Paphos"; return bomView(); });
     must(/Last winner in Paphos/.test(bom) && /3 free votes per district/.test(bom), "Bar of the Month isn't per district");
+  });
+
+  await check("Start again from zero: account page asks, waits, then a slide starts the account again", async()=>{
+    FAKE_RPC.my_fresh_start = { visits: 2, reviews: 1, points: 55 };
+    await fresh(); await signIn();
+    await page.evaluate(()=>{ s.view = "acct"; s.stack = []; render(false); });
+    await page.waitForTimeout(1500); await calm(); await page.click('details[data-fold="acct:fresh"] > summary'); await page.waitForTimeout(150);
+    await page.click('[data-fresh="ask"]'); await page.waitForTimeout(150);
+    must(/can’t be undone/.test(await text()) && !!(await page.$("#freshbtn[disabled]")) && !(await page.$("[data-freshslide]")), "it should warn and make you wait before the slide");
+    await page.evaluate(()=>{ s.fresh.t0 = Date.now() - 11000; render(true); });
+    must(!!(await page.$("[data-freshslide]")), "the slide didn't appear after the wait");
+    const nav = page.waitForNavigation({ timeout: 8000 });
+    await page.evaluate(()=>{ const r = document.querySelector("[data-freshslide]"); r.value = 100; r.dispatchEvent(new Event("input", {bubbles:true})); });
+    await page.waitForTimeout(300);
+    must(/Your account is brand new/.test(await text()) && SENT.my_fresh_start !== undefined, "the fresh start didn't run");
+    await nav; await page.waitForFunction(()=>typeof DATA!=="undefined" && DATA==="ready", null, { timeout: 45000 });
   });
 
   await check("Pull down at the top of a page refreshes and comes back to the same page", async()=>{

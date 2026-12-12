@@ -370,6 +370,7 @@ function acctView(){
   ${acctFold("push", pushCard())}
   ${acctFold("fx", fxCard())}
   ${acctFold("links", idsCard())}
+  ${acctFold("fresh", freshCard())}
   ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Management at the top of the page.</p>` : ""}
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }

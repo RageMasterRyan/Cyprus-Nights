@@ -90,6 +90,8 @@ async function openPage(browser, url, { welcome = false, errors = [] } = {}){
 const helpers = page => ({
   text: ()=>page().evaluate(()=>document.body.innerText),
   openMenu: async()=>{ if(!(await page().$("#hmenu-panel"))){ await page().click("[data-hmenu]"); await page().waitForSelector("#hmenu-panel"); } },
+  // close the pop-ups that can appear on their own (turn on notifications, feedback prompt) so clicks land
+  calm: ()=>page().evaluate(()=>{ if(s.pushAsk==="show" || s.fbAsk){ s.pushAsk = "off"; s.fbAsk = false; render(true); } }),
   signIn: ()=>page().evaluate(()=>{ setAcct({ id: "00000000-0000-0000-0000-0000000000aa", name: "Test visitor", owner: {}, aown: {}, town: {} }); render(false); }),
 });
 const must = (ok, msg)=>{ if(!ok) throw new Error(msg); };

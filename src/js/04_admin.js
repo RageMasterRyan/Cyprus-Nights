@@ -593,6 +593,8 @@ function adminActivityHtml(){
 s.mem = {q:"", res:null, busy:false, sel:null, amt:"", why:"", err:"", confirmBan:false};
 // Ban, restore and reset (migration 100): ban moves everything into a locked store; restore puts it back; reset deletes it
 const BAN_TXT = {
+  ptsreset:["Reset their points?", "Every shop item is taken off and refunded, points the team added (adjustments and gifts) are removed, and they keep every point they earned from check-ins, stays, reviews, achievements and missions. Their display name, check-ins and reviews stay. They get a notification.", "Yes, reset their points"],
+  fresh:["Give them a fresh start?", "Their account becomes brand new: check-ins, stays, reviews and photos, points, achievements, votes, follows, friends, plans and shop items are deleted for good, and points bars and acts got because of them are taken back. They stay signed in and keep their display name, settings and any business they run. This can’t be undone.", "Yes, start them from zero"],
   ban:["Ban and remove everything?", "Everything they’ve done disappears from the app straight away and their check-ins are turned off. They get a short notice. You can undo this later.", "Yes, ban them"],
   restore:["Unban and restore everything?", "Their account works again and everything comes back exactly as it was: check-ins, reviews, points, achievements, votes and follows, plus the points bars and acts got from them.", "Yes, unban and restore"],
   reset:["Unban and reset to zero?", "Their account works again, but everything held by the ban is deleted for good: check-ins, reviews, points, achievements, plans and shop items. Their display name and settings stay. This can’t be undone.", "Yes, unban and reset"]};
@@ -625,6 +627,8 @@ function adminMembersHtml(){
       ${m.paused ? `<button data-mem-act="unblock">Turn check-ins back on</button>` : `<button data-mem-act="block">Pause check-ins</button>`}
       ${banned ? "" : !held ? `<button data-mem-act="freeze">Freeze account</button>` : `<button data-mem-act="unfreeze">Unfreeze</button>`}
       ${banned ? `<button data-mem-act="ask:restore">Unban and restore everything…</button><button data-mem-act="ask:reset">Unban and reset to zero…</button>` : `<button data-mem-act="ask:ban">Ban and remove everything…</button>`}
+      <button data-mem-act="ask:ptsreset">Reset their points…</button>
+      ${held ? "" : `<button data-mem-act="ask:fresh">Fresh start (wipe everything, no ban)…</button>`}
     </div>
     ${banned ? banSummaryHtml(m) : ""}
     ${M.confirm ? banConfirmHtml(M.confirm, m) : ""}
@@ -827,6 +831,15 @@ app.addEventListener("click", async e=>{
         toolNote({ban:"Banned", restore:"Unbanned and restored", reset:"Unbanned and reset"}[v],
           v==="ban" ? `Removed from the app: ${d.visits || 0} check-ins, ${d.reviews || 0} reviews and ${(+d.points || 0).toLocaleString("en-GB")} points${d.biz_achievements ? `, and ${d.biz_achievements} bar or act achievements they caused were taken back` : ""}. Check-ins are off and they’ve been told.`
           : v==="restore" ? "Everything they did is back exactly as it was, and they’ve been told." : "Their account works again from zero, and they’ve been told."); }
+      admOpenMember(m.id); return;
+    }
+    if(v==="ptsreset" || v==="fresh"){
+      ma.disabled = true; ma.textContent = "Working…";
+      r = await admCall(v==="fresh" ? "admin_fresh_start" : "admin_points_reset", {p_user:m.id});
+      M.confirm = null;
+      if(!r.error){ const d = r.data || {};
+        if(v==="fresh") toolNote("Fresh start done", `Removed ${d.visits || 0} check-ins, ${d.reviews || 0} reviews and ${(+d.points || 0).toLocaleString("en-GB")} points. They’ve been told.`);
+        else toolNote("Points reset", `They went from ${(+d.before).toLocaleString("en-GB")} to ${(+d.after).toLocaleString("en-GB")} points: ${d.purchases || 0} purchases refunded, ${d.admin_points || 0} team adjustments removed, ${d.items || 0} shop items taken off. They’ve been told.`); }
       admOpenMember(m.id); return;
     }
     if(v==="block" || v==="unblock") r = await admCall("admin_resolve", {p_user:m.id, p_action:v, p_points:null});

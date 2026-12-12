@@ -862,3 +862,40 @@ function decorateModals(){
   });
 }
 new MutationObserver(()=>decorateModals()).observe(document.body, {childList:true, subtree:true});
+
+/* ===== Fresh start: a member wipes their own account back to brand new (124). Asks, waits 10 seconds, then a slide. ===== */
+const FRESH_WAIT = 10;
+function freshCard(){
+  const F = s.fresh || {};
+  const left = F.t0 ? Math.max(0, Math.ceil((FRESH_WAIT*1000 - (Date.now() - F.t0))/1000)) : 0;
+  let body;
+  if(F.done) body = `<p role="status"><b>Done.</b> Your account is brand new. Reloading…</p>`;
+  else if(!F.t0) body = `<button data-fresh="ask">Start again from zero…</button>`;
+  else body = `<div class="cxbox" role="alertdialog" aria-labelledby="fresh-h"><p id="fresh-h"><b>Are you sure? This can’t be undone.</b> Everything goes for good: your check-ins and stays, reviews and photos, points and level, achievements and badges, votes, follows, friends, plans and everything you bought in the shop. You stay signed in and keep your display name, your settings and any business you run.</p>
+    ${F.busy ? `<p role="status">Starting again…</p>` : left > 0 ? `<button class="cxwait" disabled id="freshbtn">Read the warning: you can confirm in ${left}</button>` : `<div class="slidebox"><span>Slide to start again from zero</span><input type="range" class="slide" min="0" max="100" value="0" data-freshslide aria-label="Slide all the way to start again from zero"></div>`}
+    ${F.err ? `<p class="un-bad" role="alert">${esc(F.err)}</p>` : ""}
+    <button data-fresh="no">Keep everything</button></div>`;
+  return `<div class="card"><h3>♻️ Start again from zero</h3><p class="muted">Want a clean slate? This wipes your account back to brand new, as if you’d just joined.</p>${body}</div>`;
+}
+async function freshGo(){
+  const F = s.fresh; if(!F || F.busy || F.done) return;
+  F.busy = true; F.err = ""; render(true);
+  const {error} = await sb.rpc("my_fresh_start");
+  F.busy = false;
+  if(error){ F.err = /on_hold/.test(error.message || "") ? "Your account is on hold, so this can’t be done right now. Please use Report a problem if you need help." : "That didn’t work. Please try again in a moment."; render(true); return; }
+  F.done = true; render(true);
+  setTimeout(()=>location.reload(), 2500);
+}
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-fresh]"); if(!b) return;
+  if(b.dataset.fresh==="ask") s.fresh = {t0: Date.now()};
+  else s.fresh = null;
+  render(true);
+});
+app.addEventListener("input", e=>{ if(e.target.dataset && "freshslide" in e.target.dataset && +e.target.value >= 98) freshGo(); });
+app.addEventListener("change", e=>{ if(e.target.dataset && "freshslide" in e.target.dataset && +e.target.value < 98) e.target.value = 0; });
+setInterval(()=>{
+  const F = s.fresh; if(!F || !F.t0 || F.busy || F.done || s.view!=="acct") return;
+  const left = Math.ceil((FRESH_WAIT*1000 - (Date.now() - F.t0))/1000), b = document.getElementById("freshbtn");
+  if(left > 0){ if(b) b.textContent = "Read the warning: you can confirm in " + left; } else if(b) render(true);
+}, 250);
