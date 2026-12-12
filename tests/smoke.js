@@ -265,6 +265,15 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Weekend streak: 2 weekends/.test(t) && !!(await page.$("[data-ach-badge]")) && /Christmas Crawl/.test(t), "streak, badge choice or seasonal achievements are missing");
     const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", earned:80}; const named = reviewHtml({...r, user:"Sam"}), anon = reviewHtml({...r, user:"A Cyprus Nights member"}); delete REV_BADGE[r.id]; return /Triple Threat · Level 2/.test(named) && !/Triple Threat/.test(anon) ? "ok" : "bad"; });
     must(shown==="ok" || shown==="no reviews", "the review badge didn't show on a named review, or showed on an anonymous one");
+    // stamp book: every check-in, verified ones stamped green, remove explains it only leaves the journey
+    await page.evaluate(()=>{ s.pp.book = [{id:"st1", v:"baracas", t:"2026-12-04T19:30:00Z", ok:true}, {id:"st2", v:"baracas", t:"2026-12-05T20:10:00Z", ok:false}]; s.fold.stamps = true; render(true); });
+    let st = await text();
+    must(/Your stamps/.test(st) && /2 · 1 verified/.test(st) && /✓ VERIFIED/.test(st) && /Verified stay/.test(st) && /Checked in/.test(st) && /21:30/.test(st), "the stamp book didn't show both stamps with time and the verified mark: " + st.slice(st.indexOf("Your stamps"), st.indexOf("Your stamps")+300));
+    await page.click('[data-stp="ask"][data-v="st2"]'); await page.waitForTimeout(100);
+    must(/won’t be seen by anyone you let see your journey/.test(await text()), "removing a stamp didn't explain what it does");
+    await page.click('[data-stp="go"][data-v="st2"]'); await page.waitForTimeout(300);
+    must(JSON.parse(SENT.hide_stamp).p_visit==="st2" && await page.evaluate(()=>s.pp.book.length===1), "the stamp wasn't removed");
+    await page.evaluate(()=>{ s.note = null; });
     await page.evaluate(()=>{ s.acct = null; s.pp = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
