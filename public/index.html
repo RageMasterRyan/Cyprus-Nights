@@ -2703,7 +2703,7 @@ app.addEventListener("click", async e=>{
 function acctView(){
   const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
   const pend = Object.keys(a.owner).filter(k=>a.owner[k]==="pending").length + Object.keys(a.aown).filter(k=>a.aown[k]==="pending").length;
-  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.username || "?",72)}<div><h1 style="font-size:24px">${a.username ? whoNm(a.username, {link:false}) : "Choose a display name"}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p>` : ""}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider || "Google"}</p></div></div>
+  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.username || "?",72)}<div><h1 style="font-size:24px">${a.username ? whoNm(a.username, {link:false}) : "Choose a display name"}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p><p><button data-member="${esc(a.username)}" data-mas="stranger">👁 See how others see me</button></p>` : ""}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider || "Google"}</p></div></div>
   ${ntHtml("acct:"+a.id)}
   ${acctFold("passport", passportCard())}
   ${acctFold("cal", myCalCard(), true)}
@@ -5738,7 +5738,8 @@ function openMember(name){
 // A member's journey: the bars they've checked in at, if they share it with you (117)
 const JVIS = {public:["🌍 Everyone", "anyone can see it"], friends:["🤝 Friends only", "only your friends can see it"], private:["🔒 Just me", "nobody else can see it"]};
 function journeyCard(m, d){
-  const j = m.jr; if(!j || j.missing) return "";
+  let j = m.jr; if(!j || j.missing) return "";
+  if(d.me && m.as && m.as!=="me"){ const see = j.vis==="public" || (j.vis==="friends" && m.as==="friend"); j = see ? {...j, me:false} : {vis:j.vis, hidden:true}; }
   if(j.hidden) return `<div class="card"><h3>🧭 Journey</h3><p class="muted">${esc(d.name)} ${j.vis==="friends" ? "only shares their journey with friends." : "keeps their journey private."}</p></div>`;
   const st = j.stops || [], nights = [...new Set(st.map(x=>x.night))];
   const day = n => new Date(n + "T12:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short", year:"numeric"});
@@ -5756,7 +5757,9 @@ app.addEventListener("click", async e=>{ const b = e.target.closest("[data-jvis]
   s.acct.journeyVis = v; render(true);
   const {error} = await sb.rpc("set_journey_vis", {p_vis:v});
   if(error){ s.acct.journeyVis = old; toolNote("Couldn’t save", "Something went wrong saving that. Please try again."); render(true); } });
-app.addEventListener("click", e=>{ const b = e.target.closest("[data-member]"); if(!b) return; e.preventDefault(); openMember(b.dataset.member); });
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-member]"); if(!b) return; e.preventDefault(); openMember(b.dataset.member); if(b.dataset.mas && s.member) s.member.as = b.dataset.mas; });
+// Your own trophy page can be previewed as a stranger or a friend sees it
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-mas]"); if(!b || b.closest("[data-member]") || !s.member) return; s.member.as = b.dataset.mas; render(true); });
 const FR_ERR = {username_required:"Choose your display name first.", no_such_member:"We couldn’t find that member.", not_yourself:"That’s you!", too_many_requests:"You’ve sent a lot of friend requests today. Try again tomorrow.", no_request:"That request is no longer waiting."};
 async function friendAct(act, name){
   if(!s.acct){ goLogin(); return null; }
@@ -5775,6 +5778,8 @@ app.addEventListener("click", async e=>{
   render(true);
 });
 function friendBtns(m, d){
+  if(d.me && m.as==="friend") return `<p>🤝 <b>You’re friends</b></p>`;
+  if(d.me && m.as==="stranger") return `<button class="cta" disabled>👋 Add friend</button>`;
   if(d.me) return "";
   const f = m.fs || {}, n = esc(d.name);
   if(f.friend) return `<p>🤝 <b>You’re friends</b> <button class="lnk muted" data-mfriend="remove">Remove friend</button></p>`;
@@ -5787,19 +5792,22 @@ function memberView(){
   if(!d) return back + `<p class="muted">Loading ${esc(m ? m.name : "")}’s trophies…</p>`;
   if(d.err || d.missing) return back + `<div class="card"><p>We couldn’t find that member.</p></div>`;
   if(d.hidden) return back + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p class="muted">${esc(d.name)} keeps their trophies private.</p></div>`;
+  const as = d.me ? (m.as || "me") : null;
+  const asBar = d.me ? `<div class="card" role="group" aria-label="See your page as"><p style="margin:0 0 6px"><b>👁 See how others see your page</b></p><div class="seg">${[["me","Me"],["friend","A friend"],["stranger","A stranger"]].map(([k, lbl])=>`<button data-mas="${k}" class="${as===k ? "on" : ""}" aria-pressed="${as===k}">${lbl}</button>`).join("")}</div>${as!=="me" ? `<p class="muted" style="margin:6px 0 0">This is exactly what ${as==="friend" ? "a friend" : "someone who isn’t your friend"} sees. Change who sees your journey, or hide from the leaderboard, on your account page.</p>` : ""}</div>` : "";
+  if(as && as!=="me" && s.acct && s.acct.onLb===false) return back + asBar + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p class="muted">${esc(d.name)} keeps their trophies private.</p></div>`;
   const l = levelOf(d.earned), un = Object.keys(d.unlocked || {}).filter(c=>ACH[c]), a = d.badge && ACH[d.badge];
   const shown = un.slice().sort((x, y)=>(achPts(ACH[y]) - achPts(ACH[x])) || (ACH[x].name < ACH[y].name ? -1 : 1));
   const since = d.since ? new Date(d.since).toLocaleDateString("en-GB", {month:"long", year:"numeric"}) : "";
   const pr = d.pinned, prName = pr ? (pr.kind==="act" ? actNm(pr.target) : (bars[pr.venue || pr.target] ? bars[pr.venue || pr.target].name : "a bar")) : "";
   const pinned = pr ? `<div class="card pinrev"><h3>📌 Pinned review</h3><p><b>${esc(prName)}</b> · <span aria-label="${pr.rating} out of 5 stars">${"★".repeat(pr.rating || 0)}${"☆".repeat(5 - (pr.rating || 0))}</span>${pr.date ? ` <span class="muted">· ${new Date(pr.date + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"})}</span>` : ""}</p>${pr.body ? `<p>“${esc(pr.body)}”</p>` : ""}</div>` : "";
-  return back + `<div class="card${COVERS[d.cover] ? " cov cov-" + d.cover : ""}">${d.banner ? memberBanner(d.banner, d.reps) : ""}<h1 style="font-size:26px">${nameFr(esc(d.name), d.frame, d.style)}${founderTag(d.name)}</h1>${d.tagline ? `<p class="tagln" style="margin-top:-4px">${esc(d.tagline)}</p>` : ""}
+  return back + asBar + `<div class="card${COVERS[d.cover] ? " cov cov-" + d.cover : ""}">${d.banner ? memberBanner(d.banner, d.reps) : ""}<h1 style="font-size:26px">${nameFr(esc(d.name), d.frame, d.style)}${founderTag(d.name)}</h1>${d.tagline ? `<p class="tagln" style="margin-top:-4px">${esc(d.tagline)}</p>` : ""}
     <p><b>Level ${l.level}: ${l.title}</b> · ${(+d.earned || 0).toLocaleString("en-GB")} points earned${since ? ` · member since ${since}` : ""}</p>
     ${a || (d.badges || []).length ? `<p>${a ? `${a.icon} ${a.name}${repTxt(d.badge, d.reps, true)}` : ""}${extraBadges(d.badges, d.reps)}</p>` : ""}
     <p class="muted">${d.bars} bar${d.bars===1?"":"s"} visited${d.regular_at ? ` · a 👑 Regular at ${d.regular_at} bar${d.regular_at===1?"":"s"}` : ""} · ${un.length} achievement${un.length===1?"":"s"}</p>
     ${(d.collectibles || []).length ? `<p>${d.collectibles.map(c=>typeof c==="string" ? collName(c, "all") : collName(c.month, c.scope)).join(" · ")}</p>` : ""}
     ${m.fs ? `<p class="muted">🤝 ${m.fs.friends} friend${m.fs.friends===1?"":"s"}</p>` : ""}
     ${friendBtns(m, d)}
-    <p class="muted" style="margin-top:6px">${d.me ? "This is how others see your page. Your journey only shows to the people you choose on your account page." : "Friends need to accept each other. Friends appear on your Friends leaderboard, can send each other night plans, see plans shared with friends, and hear when the other unlocks an achievement. Members choose whether anyone can see their journey."}</p></div>
+    <p class="muted" style="margin-top:6px">${d.me && as==="me" ? "This is how others see your page. Your journey only shows to the people you choose on your account page." : "Friends need to accept each other. Friends appear on your Friends leaderboard, can send each other night plans, see plans shared with friends, and hear when the other unlocks an achievement. Members choose whether anyone can see their journey."}</p></div>
     ${pinned}${journeyCard(m, d)}${shown.length ? `<div class="card"><h3>Achievements</h3><ul class="ach-grid">${shown.map(c=>{ const x = ACH[c], tt = ACH_TIER[x.tier], rp = d.reps && d.reps[c];
       return `<li class="ach ach-on t-${x.tier}"><span class="ach-ic" aria-hidden="true">${x.icon}</span><span class="ach-tx"><b>${x.name}</b><span class="ach-d">${x.desc}</span><span class="ach-m">${tt.word}${rp ? ` · ${timesTxt(c, rp[0])}` : ""}</span></span></li>`; }).join("")}</ul></div>` : `<div class="card"><p class="muted">No achievements yet.</p></div>`}`;
 }

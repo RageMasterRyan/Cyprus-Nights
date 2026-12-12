@@ -849,6 +849,25 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
     must(!r.reopen && r.still===1, "Later should close it without marking it read, and it shouldn't pop up again: " + JSON.stringify(r));
   });
 
+  await check("See how others see me: your trophy page previewed as a friend and as a stranger", async()=>{
+    await fresh();
+    const r = await page.evaluate(()=>{
+      setAcct({id:"00000000-0000-0000-0000-0000000000ad", name:"Me", owner:{}, aown:{}, town:{}}); s.acct.username = "MeMyself"; s.acct.onLb = true; s.beta = {required:true, ok:true};
+      s.view = "acct"; s.stack = []; render(false); const btn = !!document.querySelector('[data-member="MeMyself"][data-mas]');
+      const k = Object.keys(bars)[0];
+      s.view = "member"; s.member = {name:"MeMyself", data:{name:"MeMyself", me:true, earned:120, bars:1, unlocked:{}, badges:[]}, fs:{friends:2}, jr:{vis:"friends", me:true, stops:[{night:"2026-12-10", venue:k, name:bars[k].name}]}};
+      render(false); const out = {btn};
+      const view = as=>{ document.querySelector(`[data-mas="${as}"]`).click(); return document.body.innerText; };
+      const tf = view("friend"), ts = view("stranger"), tm = view("me");
+      out.friend = tf.includes(bars[k].name) && /You’re friends/.test(tf);
+      out.stranger = !ts.includes("→") && /only shares their journey with friends/.test(ts) && /Add friend/.test(ts);
+      out.me = /You share this with/.test(tm);
+      s.acct.onLb = false; const th = view("stranger"); out.hidden = /keeps their trophies private/.test(th); s.acct.onLb = true;
+      return out; });
+    must(r.btn, "the account page has no “See how others see me” button");
+    must(r.friend && r.stranger && r.me && r.hidden, "the friend/stranger preview didn't match what they'd see: " + JSON.stringify(r));
+  });
+
   await check("Owner verification codes: enter a code on a business page, and Admin → Owner codes", async()=>{
     await fresh();
     const k = await page.evaluate(()=>{ loadClaims = async()=>{}; /* the real one would read this pretend account's claims from the live database */ const k = Object.keys(bars).find(x=>!bars[x].claimedBy); setAcct({id:"00000000-0000-0000-0000-0000000000ab", name:"Tester", owner:{}, aown:{}, town:{}}); s.acct.username = "Tester"; s.beta = {required:true, ok:true}; s.view = "bar"; s.id = k; s.stack = []; render(false); return k; });
