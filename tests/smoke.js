@@ -23,7 +23,7 @@ function serve(){
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
 const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01"; // a night in the current month, so Bar of the Month voting stays open in the test
-const READ_RPC = ["member_looks", "open_plans", "member_journey", "taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
+const READ_RPC = ["member_looks", "open_plans", "my_regular_bars", "member_journey", "taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
 const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false, friends:0}, friend_request: "requested", friend_respond: "friends", friend_remove: "removed", my_friends: {friends:[], incoming:[], sent:[]}, friend_review_ids: [], edit_my_review: null, send_plan_to_friend: "tok", friend_plan_link: null, log_client_error: null, admin_client_errors: [], admin_client_errors_clear: null, use_owner_code: "bad_code", admin_owner_code: "OWNER-K7QPMX", admin_owner_code_cancel: null,
@@ -822,6 +822,24 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
     must(await page.evaluate(()=>!localStorage.getItem("cn-invite")), "the used invite wasn't forgotten");
     const h = await page.evaluate(d=>{ s.adm.beta = d; s.adm.betaErr = false; return adminBetaHtml(); }, FAKE_RPC.admin_beta);
     must(/Invite needed/.test(h) && /NIGHT-AB3CD/.test(h) && /Sam from work/.test(h) && /Used 2 of 5/.test(h) && /SamTheMan/.test(h) && /data-bshare="NIGHT-AB3CD"/.test(h) && /Turned off/.test(h) && !/data-bshare="NIGHT-ZZ9ZZ"/.test(h), "Admin → Beta invites is missing something");
+  });
+
+  await check("New notifications pop up once, with confetti for good news and a favourite/Regular tag", async()=>{
+    await fresh();
+    const r = await page.evaluate(async()=>{
+      loadVNotes = async()=>{}; const k = Object.keys(bars)[0];
+      setAcct({id:"00000000-0000-0000-0000-0000000000ac", name:"Popper", owner:{}, aown:{}, town:{}}); s.acct.username = "Popper"; s.beta = {required:true, ok:true};
+      localStorage.removeItem("cn-vpop-" + s.acct.id); let confetti = 0; const f0 = fx; fx = (kind, o)=>{ if(kind==="achievement") confetti++; };
+      s.favs = new Set(["venue:" + k]); s.myRegs = new Set([k]);
+      s.vnotes = [{id:"n1", kind:"new_deal", body:"Happy hour: 2 for 1 cocktails tonight", venue_id:k, created_at:new Date().toISOString()}];
+      s.view = null; s.tab = "map"; s.note = null; render(false); await new Promise(r=>setTimeout(r, 400));
+      const t1 = document.body.innerText, open1 = !!s.vpop;
+      document.querySelector('[data-vpop="later"]').click(); render(true); const reopen = !!s.vpop;
+      fx = f0; return {open1, good:/Good news!/.test(t1) && /2 for 1 cocktails/.test(t1), tag:/One of your favourites/.test(t1) && /You’re a Regular here/.test(t1), confetti, reopen, still:s.vnotes.length};
+    });
+    must(r.open1 && r.good, "a new deal didn't pop up as good news: " + JSON.stringify(r));
+    must(r.tag && r.confetti===1, "the pop-up didn't show the favourite/Regular tag or celebrate once: " + JSON.stringify(r));
+    must(!r.reopen && r.still===1, "Later should close it without marking it read, and it shouldn't pop up again: " + JSON.stringify(r));
   });
 
   await check("Owner verification codes: enter a code on a business page, and Admin → Owner codes", async()=>{
