@@ -81,7 +81,7 @@ const ACH_GROUPS = [
     ["l_friends25","🦋","Social Butterfly","Have 25 friends.","gold"],
     ["with_friends","🍻","Out with Friends","Check in at the same bar on the same night as a friend.","bronze"],
     ["l_frnights10","🎉","Squad Goals","Go out with friends on 10 nights.","silver"],
-    ["l_frnights50","💞","Inseparable","Go out with friends on 50 nights.","gold"]]],
+    ["l_frnights50","💞","Always In","Go out with friends on 50 nights. Any friends count, a different one each night is fine.","gold"]]],
   ["life","Leaderboard", [
     ["l_lb_m10","📊","Leaderboard Regular","Finish in the top 10 in 6 different months.","gold"],
     ["l_lb_m1","👑","Hall of Legends","Finish top of the leaderboard in 3 different months.","legend"]]],

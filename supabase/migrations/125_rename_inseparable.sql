@@ -1,0 +1,2 @@
+-- 125: the achievement l_frnights50 is now called "Always In" (was Inseparable): any friends count, not the same one each night.
+-- Applied as migration rename_inseparable_always_in by editing _achv_def() in place.
