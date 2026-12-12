@@ -929,13 +929,16 @@ async function openChat(name){
 function chatHtml(){
   const c = s.chat;
   const log = c.loading ? `<p class="muted">Loading…</p>` : c.err ? `<p class="un-bad" role="alert">${c.err}</p>` : !c.msgs.length ? `<p class="muted">No messages yet. Say hello!</p>`
-    : c.msgs.map(m=>`<div class="chat-m${m.me ? " me" : ""}"><span class="sr-only">${m.me ? "You" : esc(c.name)}:</span><span class="chat-b">${esc(m.body)}</span><span class="chat-t">${chatWhen(m.t)}${m.me && m.seen ? " · Seen" : ""}</span></div>`).join("");
+    : c.msgs.map(m=>`<div class="chat-m${m.me ? " me" : ""}"><span class="sr-only">${m.me ? "You" : esc(c.name)}:</span><span class="chat-b">${esc(m.body)}</span><span class="chat-t">${chatWhen(m.t)}${m.me && m.seen ? " · Seen" : ""} · ${c.delAsk===m.id
+      ? `<b>Delete for you?</b> <button class="lnk" data-chatdel="go" data-v="${m.id}">Yes, delete</button> <button class="lnk" data-chatdel="no">Keep</button>`
+      : `<button class="lnk chat-del" data-chatdel="ask" data-v="${m.id}" aria-label="Delete this message from ${m.me ? "you" : esc(c.name)}">Delete</button>`}</span></div>`).join("");
   const box = c.loading || c.err ? "" : c.friend===false ? `<p class="muted">You’re no longer friends, so you can read your old messages but can’t send new ones.</p>`
     : `<form class="chat-f" data-chatform><label for="chat-in" class="sr-only">Message to ${esc(c.name)}</label><textarea id="chat-in" maxlength="500" rows="2" placeholder="Write a message…">${esc(c.draft || "")}</textarea><button class="cta" type="submit"${c.sending ? " disabled" : ""}>Send</button></form>${c.sendErr ? `<p class="un-bad" role="alert">${c.sendErr}</p>` : ""}`;
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="chat-h"><div class="card chat-card">
     <h3 id="chat-h">💬 <button class="lnk" data-member="${esc(c.name)}" data-chatclose>${esc(c.name)}</button></h3>
     <div id="chat-log" class="chat-log" role="log" aria-live="polite">${log}</div>${box}
-    <p class="muted" style="font-size:12px">Only you and ${esc(c.name)} can read these messages. They arrive as a notification.</p>
+    <p class="muted" style="font-size:12px">Only you and ${esc(c.name)} can read these messages. They arrive as a notification. Deleting a message or the chat only removes it for you; ${esc(c.name)} keeps their copy until they delete it too.</p>
+    ${c.msgs && c.msgs.length ? (c.delAll ? `<p role="alert"><b>Delete this whole chat for you?</b></p><div class="chips"><button class="danger" data-chatdel="all">Yes, delete the chat</button><button data-chatdel="no">Keep it</button></div>` : `<button class="lnk muted" data-chatdel="askall">🗑 Delete this chat</button>`) : ""}
     <button data-chatclose style="margin-top:6px">Close</button></div></div>`;
 }
 app.addEventListener("click", e=>{
@@ -957,3 +960,23 @@ app.addEventListener("submit", async e=>{
   const inp = document.getElementById("chat-in"); if(inp) inp.focus();
 });
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.chat){ s.chat = null; s.convos = null; render(true); } });
+
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-chatdel]"); if(!b || !s.chat) return;
+  const c = s.chat, v = b.dataset.chatdel;
+  if(v==="ask"){ c.delAsk = +b.dataset.v; c.delAll = false; render(true); return; }
+  if(v==="askall"){ c.delAll = true; c.delAsk = null; render(true); return; }
+  if(v==="no"){ c.delAsk = null; c.delAll = false; render(true); return; }
+  b.disabled = true;
+  if(v==="go"){
+    const id = +b.dataset.v, {error} = await sb.rpc("delete_friend_message", {p_id:id});
+    c.delAsk = null;
+    if(error) c.sendErr = "That message couldn’t be deleted. Please try again."; else c.msgs = c.msgs.filter(m=>m.id!==id);
+  }
+  if(v==="all"){
+    const {error} = await sb.rpc("delete_friend_chat", {p_name:c.name});
+    c.delAll = false;
+    if(error) c.sendErr = "The chat couldn’t be deleted. Please try again."; else c.msgs = [];
+  }
+  s.convos = null; render(true);
+});

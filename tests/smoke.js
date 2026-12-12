@@ -969,6 +969,13 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Out tonight\?/.test(t) && /Meeting Bar at 9/.test(t) && !!(await page.$("#chat-in")), "the chat didn't open with its history");
     await page.fill("#chat-in", "See you there"); await page.click('[data-chatform] button[type="submit"]'); await page.waitForTimeout(400);
     must(JSON.parse(SENT.send_friend_message).p_body==="See you there" && /See you there/.test(await text()) && await page.evaluate(()=>document.getElementById("chat-in").value===""), "sending a message didn't work");
+    await page.click('[data-chatdel="ask"][data-v="1"]'); await page.waitForTimeout(100);
+    must(/Delete for you\?/.test(await text()), "deleting a message didn't ask first");
+    await page.click('[data-chatdel="go"][data-v="1"]'); await page.waitForTimeout(300);
+    must(JSON.parse(SENT.delete_friend_message).p_id===1 && !/Out tonight\?/.test(await page.evaluate(()=>document.querySelector(".chat-log").innerText)), "a received message couldn't be deleted");
+    await page.click('[data-chatdel="askall"]'); await page.waitForTimeout(100);
+    await page.click('[data-chatdel="all"]'); await page.waitForTimeout(300);
+    must(JSON.parse(SENT.delete_friend_chat).p_name==="Pal" && /No messages yet/.test(await text()), "the whole chat couldn't be deleted");
     await page.click('.chat-card [data-chatclose]:not([data-member])'); await page.waitForTimeout(200);
     must(await page.evaluate(()=>!s.chat), "the chat didn't close");
     await page.evaluate(()=>{ s.vnotes = [{id:"nm1", kind:"friend_message", member:"Pal", body:"💬 Pal: Out tonight?"}]; s.view = null; render(false); });
