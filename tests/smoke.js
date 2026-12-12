@@ -185,6 +185,14 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
     await page.fill("#sr-q", "pub"); await page.waitForTimeout(200);
     must((await page.$$("[data-bar]")).length > 0 && await page.evaluate(()=>!!s.sq && s.sq.complete===false), "search broke, or overwrote the Starter Quest, for a signed-in member");
     await page.evaluate(()=>{ s.sq = null; s.srq = ""; });
+    // Nothing found: a clear way to suggest a missing bar or act
+    await page.fill("#sr-q", "zzqqxx"); await page.waitForTimeout(200);
+    must(/Is it missing from Cyprus Nights\?/.test(await text()), "an empty search didn't offer to suggest a bar or act");
+    await page.click("#sr-res [data-add]"); await page.waitForTimeout(200);
+    must(await page.evaluate(()=>s.view==="add"), "Suggest a bar from search didn't open the add form");
+    await page.evaluate(()=>{ s.view = null; s.stack = []; s.tab = "map"; render(false); });
+    must(await page.$("[data-addact]") && await page.$(".addprompt [data-add]"), "the map page has no Suggest a bar / act card");
+    await page.evaluate(()=>{ s.srq = ""; });
   });
 
   await check("Typing in search survives a background refresh (testers' report: search box lost what you typed)", async()=>{

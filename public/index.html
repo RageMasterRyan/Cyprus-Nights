@@ -1311,7 +1311,7 @@ function mapView(){
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
   return head() + seg + layers + sub + area + key + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div>` + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
     + `<p class="muted" id="mapstatus">${mapStatusText()}</p><details class="maphelp"><summary>How to use the map</summary><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Positions are approximate, so don’t use this map for navigation.</p></details><p class="muted mapcredit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) and © Overture Maps Foundation</p>`
-    + taxiList + sorts + barList + (L.bars ? openPlansHtml() : "");
+    + taxiList + sorts + barList + (L.bars ? openPlansHtml() + addPromptHtml() : "");
 }
 app.addEventListener("click", e=>{
   const z = e.target.closest("[data-zoom]"), m = e.target.closest("[data-mmode]"), hm = e.target.closest("[data-hmode]"), st = e.target.closest("[data-hstep]"), ar = e.target.closest("[data-area]"), ms = e.target.closest("[data-msort]"), hn = e.target.closest("[data-hnow]"), cv = document.getElementById("mapcv");
@@ -6829,8 +6829,10 @@ function searchResults(){
     + sec("Acts", as.length, as.map(a=>row(`data-act="${a.id}"`, a.name, a.act)).join(""))
     + sec("Shows coming up", evs.length, evs.map(e=>row(`data-show="${evKey(e)}"`, e.title, `${fmt(e.date)} · ${e.time} · ${bars[e.bar] ? bars[e.bar].name : ""}`)).join(""))
     + sec("Taxis", ts.length, ts.map(k=>row(`data-taxi="${k}"`, taxis[k].name, taxis[k].area)).join(""));
-  return out || `<p class="muted">Nothing matches “${esc(s.srq.trim())}”. Try fewer letters, or another spelling: many places have Greek and English names.</p>`;
+  return out ? out + addPromptHtml("Not what you were looking for?") : `<p class="muted">Nothing matches “${esc(s.srq.trim())}”. Try fewer letters, or another spelling: many places have Greek and English names.</p>` + addPromptHtml("Is it missing from Cyprus Nights?");
 }
+// One clear way in for anyone whose bar or act isn't listed yet (it goes to Admin → Suggested bars / New acts)
+const addPromptHtml = (lead) => `<div class="card addprompt"><h3>➕ ${lead || "Can’t find a bar or act?"}</h3><p class="muted">Tell us about it, whether it’s your own business or a place you love. We check every suggestion before it appears.</p><div class="chips"><button class="cta" data-add>🍻 Suggest a bar</button><button data-addact>🎤 Suggest an act</button></div></div>`;
 const searchView = () => `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Search</h1>
   <label class="sr-only" for="sr-q">Search bars, acts, shows and taxis</label><input type="search" id="sr-q" data-sq value="${esc(s.srq)}" placeholder="Bar, act, show, town…" autocomplete="off" enterkeyhint="search">
   <div id="sr-res" aria-live="polite">${searchResults()}</div>`;
@@ -7168,7 +7170,7 @@ const updSection = e => `<h3 style="font-size:16px">Post an update</h3>${s.ui.up
 function bizPicker(){
   const list = myBiz();
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Management</h1><p class="muted">Choose which dashboard to open.</p>` +
-    list.map(b=>`<button class="card" data-biz="pick" data-kind="${b.kind}" data-v="${esc(b.id)}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(b.name)}<span><b>${b.name}</b><br><span class="muted">${b.kind==="venue" ? "Bar" : b.kind==="act" ? "Act" : "Taxi"}${bizReqs(b.kind, b.id).length ? " · " + nTxt(bizReqs(b.kind, b.id).length, "request", "requests") + " waiting" : ""}</span></span></button>`).join("");
+    list.map(b=>`<button class="card" data-biz="pick" data-kind="${b.kind}" data-v="${esc(b.id)}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(b.name)}<span><b>${b.name}</b><br><span class="muted">${b.kind==="venue" ? "Bar" : b.kind==="act" ? "Act" : "Taxi"}${bizReqs(b.kind, b.id).length ? " · " + nTxt(bizReqs(b.kind, b.id).length, "request", "requests") + " waiting" : ""}</span></span></button>`).join("") + addPromptHtml("Run another bar or act?");
 }
 function openBiz(kind, id){
   s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = VIEW_OF[kind]; s.id = id; s.manage = s.view + ":" + id;
