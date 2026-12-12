@@ -1,0 +1,6 @@
+-- 120-122 were applied directly as migrations: report_snooze (+fix), favourite_biz_points,
+-- lifetime_achievements_worth_more, past_closing_alerts. See the live database for their exact text:
+--   reports.snooze_until, admin_snooze_report, admin_snoozed_reports, admin_unsnooze_report, _reports_unsnooze (cron reports-unsnooze, every 15 min)
+--   biz_points reason 'favourite' (+2 per person), trigger favourites_biz_points
+--   _achv_points / _biz_achv_pts: lifetime achievements 25/60/125/250, repeatable 10/25/50/100
+--   hours_alerts, _hours_alert (from visit_ping), admin_hours_alerts, admin_resolve_hours_alert

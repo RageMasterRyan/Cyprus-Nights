@@ -1346,7 +1346,7 @@ app.addEventListener("input", e=>{
 });
 /* ===== Venue list, thumbnails, tabs ===== */
 function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${annHtml()}${inviteBannerHtml()}${pushAskHtml()}${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
-  ${searchBtn()}<div class="seg" role="group" aria-label="Main sections"><button data-go="map" class="${s.tab==="map"?"on":""}" aria-pressed="${s.tab==="map"}">Map</button><button data-go="list" class="${LIST_TABS.includes(s.tab)?"on":""}" aria-pressed="${LIST_TABS.includes(s.tab)}">List</button>${s.acct && s.acct.admin ? `<button data-go="admin" class="${s.tab==="admin"?"on":""}" aria-pressed="${s.tab==="admin"}">Admin</button>` : ""}</div>
+  ${searchBtn()}<div class="seg" role="group" aria-label="Main sections"><button data-go="map" class="${s.tab==="map"?"on":""}" aria-pressed="${s.tab==="map"}">Map</button><button data-go="list" class="${LIST_TABS.includes(s.tab)?"on":""}" aria-pressed="${LIST_TABS.includes(s.tab)}">List</button></div>
   ${LIST_TABS.includes(s.tab) ? `<div class="seg seg-sub" role="group" aria-label="List">${[["bars","Bars"],["tonight","Events"],["acts","Acts"]].map(([k,l])=>`<button data-go="${k}" class="${s.tab===k?"on":""}" aria-pressed="${s.tab===k}">${l}</button>`).join("")}</div>` : ""}`; }
 const LIST_TABS = ["bars","tonight","acts"];
 const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${bizListFlair("venue", k)}${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
@@ -2462,7 +2462,7 @@ const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
 function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.beta = null; s.bc = null; s.ids = null; s.idsAsk = null; s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
-const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn${s.acct.username && s.acct.username.length>8 ? " nm-long" : ""}" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm${s.acct.username && s.acct.username.length>12 ? " nm-s" : s.acct.username && s.acct.username.length>8 ? " nm-m" : ""}">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${lbBtn()}${appBtn()}${supBtn()}</div></div>`;
+const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${rpBtn()}${s.acct ? shopBtn() : ""}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn${s.acct.username && s.acct.username.length>8 ? " nm-long" : ""}" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm${s.acct.username && s.acct.username.length>12 ? " nm-s" : s.acct.username && s.acct.username.length>8 ? " nm-m" : ""}">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${admBtn()}${lbBtn()}${appBtn()}${supBtn()}</div></div>`;
 function loginView(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Sign in</h1><p class="muted">Signing in only proves who you are. Whichever you choose shares your name (and email address, if it has one) with us, nothing else. Being a venue owner or a performer is a separate check after you sign in.</p>
   <button class="card" data-acct="google" style="min-height:56px"><b>Continue with Google</b></button>
@@ -2592,7 +2592,7 @@ function acctView(){
   ${acctFold("push", pushCard())}
   ${acctFold("fx", fxCard())}
   ${acctFold("links", idsCard())}
-  ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Business at the top of the page.</p>` : ""}
+  ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Management at the top of the page.</p>` : ""}
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }
 /* ===== Verify a claim instantly through the official Facebook page ===== */
@@ -2639,7 +2639,7 @@ async function fbVerifyFinish(token){
   const {data, error} = await FBV_CALL({kind:p.kind, id:p.id, token});
   if(error || !data){ NOTES.fbvRes = ["That didn’t work", "We couldn’t check your Facebook Pages just now. Please try again."]; s.note = "fbvRes"; render(true); return; }
   if(data.ok){
-    NOTES.fbvRes = ["You’re verified 🎉", `You manage ${esc(data.page || "its Facebook page")}, so you’re now verified for ${esc(nm)}. Your owner tools are unlocked under 💼 Business.`];
+    NOTES.fbvRes = ["You’re verified 🎉", `You manage ${esc(data.page || "its Facebook page")}, so you’re now verified for ${esc(nm)}. Your owner tools are unlocked under 💼 Management.`];
     s.note = "fbvRes"; await loadClaims(); render(true); return;
   }
   const msg = data.error==="no_match"
@@ -4792,6 +4792,9 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.ky){ s.ky = f
 /* ===== Night Out Passport: achievements (rules and progress live in the database, migration 036) ===== */
 // Tier sets the points and the tile's look (also written in words, never colour alone)
 const ACH_TIER = {bronze:{pts:10, word:"Bronze"}, silver:{pts:25, word:"Silver"}, gold:{pts:50, word:"Gold"}, legend:{pts:100, word:"Legendary"}};
+// One-time (lifetime) achievements are worth more than repeatable ones
+const LIFE_PTS = {bronze:25, silver:60, gold:125, legend:250};
+const achPts = a => a && a.per==="life" ? LIFE_PTS[a.tier] : ACH_TIER[a.tier].pts;
 // Monthly ones (per night, month, weekend or year) can be earned again and again; Lifetime ones once (migration 058)
 const ACH_GROUPS = [
   ["month","Big nights", [
@@ -4897,14 +4900,14 @@ function levelCalc(pts, names, base){
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Name colours and frames: from Stone and Driftwood up to the Majestic tier (Celestial, Dragonfire, Chromaflair, Infinity)", "15 to 11,250 points"], ["A tagline under your name", "300 points"], ["Beta Founder, a limited collectible sold only during the beta", "150 points"], ["Extra badge slots (second to fifth)", "60 / 150 / 400 / 900 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "20 points"], ["A plan theme", "25 points"], ["Pin a review to your trophy page", "40 points"], ["A passport cover (Gold is for Level 10 and up)", "100 / 250 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds), after the beta", "2,500 points"], ["Change your display name", "500 points"]];
-const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Become a Regular at a bar (3 nights there in a month)", "+10 each bar, each month"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Achievement", "10 to 100, more for harder ones"]];
+const PT_WAYS = [["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Be a Regular at a bar (3 nights there, each within 30 days of the last)", "+10 each bar, each month you keep it up"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Repeatable achievement (monthly, seasonal, big nights)", "10 to 100, more for harder ones"], ["One-time (lifetime) achievement", "25 to 250, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
   if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
   if(h.r==="starter") return h.f==="starter:all" ? "Starter quest complete" : "Starter quest: " + ((SQ_STEPS.find(x=>"starter:" + x[0]===h.f) || [0, "a first step"])[1]).toLowerCase();
   if(h.r==="grant") return "From Cyprus Nights, to spend: " + ((h.f || "").split(":").slice(2).join(":") || "gift");
   if(h.r==="adjust") return /^admin:/.test(h.f || "") ? "Adjusted by Cyprus Nights: " + (h.f.split(":").slice(2).join(":") || "correction") : "Points removed after a check of unusual check-ins";
-  if(h.r==="regular") return "Regular this month: " + bar(h.f.split(":")[0]);
+  if(h.r==="regular") return "Regular at " + bar(h.f.split(":")[0]);
   if(h.r==="collection"){ const [sc, m] = h.f.includes(":") ? h.f.split(":") : ["all", h.f]; return (sc==="all" ? "Island collection: " : sc + " collection: ") + new Date(m + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"}); }
   if(h.r==="challenge") return "Bar challenge complete";
   if(h.r==="gift"){ const v = (h.f || "").split(":")[1]; return "Thanks from " + bar(v) + " to its Regulars"; }
@@ -4993,7 +4996,7 @@ function achTile(a, big){
   return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}${big ? " big" : ""}">
     <span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>
     <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span>
-    <span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}${ACH_REPEAT.has(a.code) ? " · 🔁 again and again" : ""}</span>${un && s.pp && s.pp.repeats && s.pp.repeats[a.code] ? `<span class="ach-m"><b>${timesTxt(a.code, s.pp.repeats[a.code][0])}</b> · ${repWhen(a.code, s.pp.repeats[a.code][1])}</span>` : ""}
+    <span class="ach-m">${t.word} · ${achPts(a)} points · ${un ? "Unlocked " + when : "Locked"}${ACH_REPEAT.has(a.code) ? " · 🔁 again and again" : ""}</span>${un && s.pp && s.pp.repeats && s.pp.repeats[a.code] ? `<span class="ach-m"><b>${timesTxt(a.code, s.pp.repeats[a.code][0])}</b> · ${repWhen(a.code, s.pp.repeats[a.code][1])}</span>` : ""}
     ${un && !big ? `<button class="lnk ach-sh" data-achshare="${a.code}" aria-label="Share ${a.name}">Share</button>` : ""}${un || big ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${pr[0]}"><span style="width:${pct}%"></span></span><span class="ach-m">${pr[0]} of ${pr[1]}</span>`}</span></li>`;
 }
 // Weekly mission (046_missions.sql): one bar a week, +15 for a verified stay there and +15 for reviewing it.
@@ -5082,7 +5085,7 @@ function nudgeCard(k){
     if(n >= 1){ const c = next(["triple","marathon"]); if(c) lines.push(n + 1 >= pr[c][1] ? `One more bar tonight unlocks <b>${ACH[c].name}</b>!` : `Bar ${n + 1} tonight: counts towards <b>${ACH[c].name}</b> (${n} of ${pr[c][1]} so far).`); }
   }
   const r = s.regs[k];
-  if(r && !r.me && r.my_nights != null && !tonightHere) lines.push(r.my_nights >= 2 ? `One more night here this month makes you a <b>👑 Regular</b> (+10 points).` : `${r.my_nights} of 3 nights here this month to become a <b>👑 Regular</b>.`);
+  if(r && !r.me && r.my_nights != null && !tonightHere) lines.push(r.my_nights >= 2 ? `One more night here within 30 days makes you a <b>👑 Regular</b> (+10 points).` : `${r.my_nights} of 3 nights here to become a <b>👑 Regular</b> (each within 30 days of the last).`);
   const co = s.coll;
   if(co && !co.locked) collSets(co).filter(x=>x.venues.includes(k) && !x.collected && !(x.visited || []).includes(k)).forEach(x=>lines.push(x.scope==="all"
     ? `Featured in this month’s <b>🏝️ island collection</b>: ${x.have} of ${x.needed} districts covered${(x.visited || []).some(v=>bars[v] && bars[v].dist===bars[k].dist) ? " (you already have " + esc(bars[k].dist) + ")" : ""}.`
@@ -5100,10 +5103,11 @@ function challengeCard(k){
 }
 function regularsCard(k){
   const r = s.regs[k]; if(!r) return "";
-  if(!r.count && !r.last_month && !r.me) return "";
-  return `<div class="card"><h3>👑 Regulars this month: ${r.count}</h3>
-    <p class="muted">A Regular has verified stays here on 3 or more different nights this month.${r.last_month ? ` Last month: ${r.last_month}.` : ""}</p>
-    ${r.me ? `<p>You’re a Regular here this month!</p>` : ""}
+  if(!r.count && !r.me) return "";
+  const until = r.my_until ? new Date(r.my_until + "T12:00").toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"}) : "";
+  return `<div class="card"><h3>👑 Regulars: ${r.count}</h3>
+    <p class="muted">A Regular has verified stays here on 3 different nights, each within 30 days of the last, and keeps coming back at least once every 30 days.</p>
+    ${r.me ? `<p>You’re a Regular here!${until ? ` Check in again by <b>${until}</b> to stay one.` : ""}</p>` : ""}
     ${(r.names || []).length ? `<p>${r.names.map(n=>whoNm(n, {nolevel:true})).join(", ")}${r.count > r.names.length ? ` and ${r.count - r.names.length} more` : ""}</p>` : ""}
     ${s.acct ? `<p class="muted">Only Regulars who choose to are listed by name. <button class="lnk" data-showreg="${s.acct.showReg ? "off" : "on"}">${s.acct.showReg ? "Stop listing my name" : "List my name when I’m a Regular"}</button></p>` : ""}</div>`;
 }
@@ -5152,7 +5156,7 @@ app.addEventListener("click", async e=>{
     s.op = {id:null, title:"", details:"", err:"", busy:false}; barExtras(b.dataset.v, true); toolNote("Saved", "Your Regulars can see it now on your page."); render(true);
   }
 });
-const PERK_ERR = {no_perk:"That deal has ended.", not_started:"That deal hasn’t started yet.", not_regular:"This perk is for Regulars only. Verify visits on 3 different nights in a month to become one.", unknown_code:"That code isn’t one of your deal codes. Check it and try again.", perk_ended:"That deal has ended, so the code can’t be used any more.", not_owner:"Only the bar’s owner can check codes."};
+const PERK_ERR = {no_perk:"That deal has ended.", not_started:"That deal hasn’t started yet.", not_regular:"This perk is for Regulars only. Verify stays here on 3 different nights, each within 30 days of the last, to become one.", unknown_code:"That code isn’t one of your deal codes. Check it and try again.", perk_ended:"That deal has ended, so the code can’t be used any more.", not_owner:"Only the bar’s owner can check codes."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-perk]"); if(!b) return;
   if(!s.acct){ goLogin(); return; }
@@ -5407,7 +5411,7 @@ function achHtml(){
   const list = s.achNew.map(c=>ACH[c]).filter(Boolean);
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ach-h"><div class="card ach-pop"><p class="ach-burst" aria-hidden="true">🏆</p><h3 id="ach-h">${list.length===1 ? "Achievement unlocked!" : list.length + " achievements unlocked!"}</h3>
     <ul class="ach-grid one">${list.map(a=>achTile(a, true)).join("")}</ul>
-    <p><b>+${list.reduce((n,a)=>n + ACH_TIER[a.tier].pts, 0)} points</b></p>
+    <p><b>+${list.reduce((n,a)=>n + achPts(a), 0)} points</b></p>
     <p class="muted">You’re level ${achScore().level}: ${achScore().title}.</p>
     <div class="chips"><button class="cta" data-ach="see">See my passport</button><button data-achshare="${list[0].code}">Share it</button><button data-ach="close">Nice!</button></div></div></div>`;
 }
@@ -5642,14 +5646,14 @@ function memberView(){
   if(d.err || d.missing) return back + `<div class="card"><p>We couldn’t find that member.</p></div>`;
   if(d.hidden) return back + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p class="muted">${esc(d.name)} keeps their trophies private.</p></div>`;
   const l = levelOf(d.earned), un = Object.keys(d.unlocked || {}).filter(c=>ACH[c]), a = d.badge && ACH[d.badge];
-  const shown = un.slice().sort((x, y)=>(ACH_TIER[ACH[y].tier].pts - ACH_TIER[ACH[x].tier].pts) || (ACH[x].name < ACH[y].name ? -1 : 1));
+  const shown = un.slice().sort((x, y)=>(achPts(ACH[y]) - achPts(ACH[x])) || (ACH[x].name < ACH[y].name ? -1 : 1));
   const since = d.since ? new Date(d.since).toLocaleDateString("en-GB", {month:"long", year:"numeric"}) : "";
   const pr = d.pinned, prName = pr ? (pr.kind==="act" ? actNm(pr.target) : (bars[pr.venue || pr.target] ? bars[pr.venue || pr.target].name : "a bar")) : "";
   const pinned = pr ? `<div class="card pinrev"><h3>📌 Pinned review</h3><p><b>${esc(prName)}</b> · <span aria-label="${pr.rating} out of 5 stars">${"★".repeat(pr.rating || 0)}${"☆".repeat(5 - (pr.rating || 0))}</span>${pr.date ? ` <span class="muted">· ${new Date(pr.date + "T12:00").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"})}</span>` : ""}</p>${pr.body ? `<p>“${esc(pr.body)}”</p>` : ""}</div>` : "";
   return back + `<div class="card${COVERS[d.cover] ? " cov cov-" + d.cover : ""}">${d.banner ? memberBanner(d.banner, d.reps) : ""}<h1 style="font-size:26px">${nameFr(esc(d.name), d.frame, d.style)}${founderTag(d.name)}</h1>${d.tagline ? `<p class="tagln" style="margin-top:-4px">${esc(d.tagline)}</p>` : ""}
     <p><b>Level ${l.level}: ${l.title}</b> · ${(+d.earned || 0).toLocaleString("en-GB")} points earned${since ? ` · member since ${since}` : ""}</p>
     ${a || (d.badges || []).length ? `<p>${a ? `${a.icon} ${a.name}${repTxt(d.badge, d.reps, true)}` : ""}${extraBadges(d.badges, d.reps)}</p>` : ""}
-    <p class="muted">${d.bars} bar${d.bars===1?"":"s"} visited${d.regular_at ? ` · a 👑 Regular at ${d.regular_at} bar${d.regular_at===1?"":"s"} this month` : ""} · ${un.length} achievement${un.length===1?"":"s"}</p>
+    <p class="muted">${d.bars} bar${d.bars===1?"":"s"} visited${d.regular_at ? ` · a 👑 Regular at ${d.regular_at} bar${d.regular_at===1?"":"s"}` : ""} · ${un.length} achievement${un.length===1?"":"s"}</p>
     ${(d.collectibles || []).length ? `<p>${d.collectibles.map(c=>typeof c==="string" ? collName(c, "all") : collName(c.month, c.scope)).join(" · ")}</p>` : ""}
     ${m.fs ? `<p class="muted">🤝 ${m.fs.friends} friend${m.fs.friends===1?"":"s"}</p>` : ""}
     ${friendBtns(m, d)}
@@ -6613,15 +6617,36 @@ function adminReportsHtml(){
   const a = s.adm;
   if(a.rstate==="loading" || (a.reports==null && a.rstate!=="error")) return `<p class="muted" role="status">Loading…</p>`;
   if(a.rstate==="error") return `<div class="card"><p>Reports couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
-  if(!a.reports.length) return `<div class="card"><p class="muted">No open reports.</p></div>`;
-  return `<p class="muted">Oldest first. “Fixed” means you corrected the problem; “Dismiss” means nothing was wrong or there’s nothing to do. The reporter isn’t notified either way.</p>` + a.reports.map(r=>{ const t = rpTarget(r.kind, r.target_id), busy = a.busy===r.id;
+  const snz = a.snoozed && a.snoozed.length ? foldCard("adm:snoozed", `⏰ Put off for later (${a.snoozed.length})`, false, a.snoozed.map(r=>`<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>${RP_REASONS[r.reason] || esc(r.reason)}</b>${r.details ? ` · ${esc(r.details)}` : ""}<br><span class="muted">Comes back ${new Date(r.until).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></span><button data-rpsnz-back="${r.id}">Bring back now</button></div>`).join("")) : "";
+  const ha = a.hoursAlerts && a.hoursAlerts.length ? `<div class="card" style="border-color:var(--accent)"><h3>🕐 Still there after closing (${a.hoursAlerts.length})</h3><p class="muted">Someone with automatic checking was still at these bars after the closing time we list. The hours may be wrong (or it was a late lock-in). Open the bar to check or edit its hours.</p>${a.hoursAlerts.map(h=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:6px"><span><b>${esc(h.name)}</b> <span class="muted">${esc(h.area || "")}</span><br><span class="muted">Listed closing ${new Date(h.close).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} · seen there after it ${h.times===1 ? "once" : h.times + " times"}, last on ${new Date(h.last).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span></span><div class="chips"><button data-bar="${esc(h.venue)}">Open the bar</button><button class="cta" data-hral="fixed" data-v="${esc(h.venue)}">Hours updated</button><button data-hral="dismissed" data-v="${esc(h.venue)}">Hours are right</button></div></div>`).join("")}</div>` : "";
+  if(!a.reports.length) return ha + `<div class="card"><p class="muted">No open reports.</p></div>` + snz;
+  return ha + snz + `<p class="muted">Oldest first. “Fixed” means you corrected the problem; “Dismiss” means nothing was wrong or there’s nothing to do. The reporter isn’t notified either way.</p>` + a.reports.map(r=>{ const t = rpTarget(r.kind, r.target_id), busy = a.busy===r.id;
     return `<div class="card"><p class="tag">${r.kind==="site" ? "App or page" : RP_WHAT[r.kind] ? RP_WHAT[r.kind][0].toUpperCase() + RP_WHAT[r.kind].slice(1) : esc(r.kind)}</p><h3>${r.kind==="site" ? esc(r.target_id) : t ? t.name : esc(r.target_id) + " (no longer listed)"}</h3>
       <p><b>${RP_REASONS[r.reason] || esc(r.reason)}</b></p>${r.details ? `<p>${esc(r.details).replace(/\n/g,"<br>")}</p>` : ""}
       <p class="muted">From ${esc(r.reporter || "a user")} on ${new Date(r.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}${r.same_target>1 ? ` · ${r.same_target} open reports about this ${r.kind==="site" ? "page" : "listing"}` : ""}${r.device ? `<br>Device: ${esc(r.device)}` : ""}${r.reporter_username ? `<br>Display name: ${esc(r.reporter_username)}` : ""}</p>
       ${r.context ? `<details class="rp-what"><summary>Details sent with the report</summary>${rpCtxHtml(r.context)}</details>` : ""}
-      <div class="chips">${t ? `<button ${t.attr}>Open it</button>` : ""}${r.reporter_id ? `<button data-rp-member="${r.reporter_id}">Look up the member</button>` : ""}<button class="cta" data-rpa="fixed" data-id="${r.id}" ${busy ? "disabled" : ""}>Fixed</button><button data-rpa="dismissed" data-id="${r.id}" ${busy ? "disabled" : ""}>Dismiss</button></div></div>`; }).join("");
+      <div class="chips">${t ? `<button ${t.attr}>Open it</button>` : ""}${r.reporter_id ? `<button data-rp-member="${r.reporter_id}">Look up the member</button>` : ""}<button class="cta" data-rpa="fixed" data-id="${r.id}" ${busy ? "disabled" : ""}>Fixed</button><button data-rpa="dismissed" data-id="${r.id}" ${busy ? "disabled" : ""}>Dismiss</button><button data-rpsnz="${r.id}" aria-expanded="${a.snzOpen===r.id}">⏰ Remind me later</button></div>${a.snzOpen===r.id ? `<div class="chips" role="group" aria-label="Bring this report back in"><span class="muted">Bring it back in:</span>${RP_SNOOZE.map(([h, l])=>`<button data-rpsnz-h="${h}" data-id="${r.id}" ${busy ? "disabled" : ""}>${l}</button>`).join("")}</div>` : ""}</div>`; }).join("");
 }
+const RP_SNOOZE = [[1, "1 hour"], [4, "4 hours"], [24, "Tomorrow"], [72, "3 days"], [168, "A week"], [720, "A month"]];
+app.addEventListener("click", async e=>{
+  const o = e.target.closest("[data-rpsnz]"), h = e.target.closest("[data-rpsnz-h]"), bk = e.target.closest("[data-rpsnz-back]");
+  if(!(o || h || bk) || !isAdm()) return;
+  if(o){ s.adm.snzOpen = s.adm.snzOpen===o.dataset.rpsnz ? null : o.dataset.rpsnz; render(true); return; }
+  if(bk){ bk.disabled = true; const {error} = await sb.rpc("admin_unsnooze_report", {p_id:bk.dataset.rpsnzBack}); s.adm.msg = {text:error ? "That report couldn’t be brought back. Please try again." : "The report is back in the list."}; loadAdminReports(); return; }
+  const id = h.dataset.id, hrs = +h.dataset.rpsnzH; s.adm.busy = id; render(true);
+  const {error} = await sb.rpc("admin_snooze_report", {p_id:id, p_hours:hrs});
+  s.adm.busy = null; s.adm.snzOpen = null;
+  if(error){ s.adm.msg = {text:"That report couldn’t be put off. Please try again."}; render(true); return; }
+  const lbl = (RP_SNOOZE.find(x=>x[0]===hrs) || [0, hrs + " hours"])[1].toLowerCase();
+  s.adm.msg = {text:`Put off for ${lbl==="tomorrow" ? "a day" : lbl}. It comes back in the list then, and you’ll get a notification.`};
+  loadAdminReports();
+});
+app.addEventListener("click", async e=>{ const b = e.target.closest("[data-hral]"); if(!b || !isAdm()) return; b.disabled = true;
+  const {error} = await sb.rpc("admin_resolve_hours_alert", {p_venue:b.dataset.v, p_status:b.dataset.hral});
+  s.adm.msg = {text:error ? "That couldn’t be saved. Please try again." : b.dataset.hral==="fixed" ? "Marked as fixed." : "Noted: the hours are right."}; loadAdminReports(); });
 async function loadAdminReports(){
+  sb.rpc("admin_hours_alerts").then(({data})=>{ s.adm.hoursAlerts = data || []; if(s.tab==="admin" && !s.view) render(true); });
+  sb.rpc("admin_snoozed_reports").then(({data})=>{ s.adm.snoozed = data || []; if(s.tab==="admin" && !s.view) render(true); });
   s.adm.rstate = "loading";
   const {data, error} = await sb.rpc("admin_reports");
   if(error){ s.adm.rstate = "error"; s.adm.reports = null; } else { s.adm.rstate = "ready"; s.adm.reports = (data || []).sort((x,y)=>x.created_at<y.created_at ? -1 : 1); }
@@ -6695,7 +6720,7 @@ function regDealRow(k, d){
   const p = s.perks[k] || {}, locked = !p.regular;
   const base = `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>👑 ${esc(d.title)}</b> <span class="tag">Regulars only</span></span><span class="muted">${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}`;
   const stats = p.owner ? `<span class="muted">As the owner: ${d.claimed} code${d.claimed===1?"":"s"} given out · ${d.redeemed} used</span>` : "";
-  const tail = locked ? `<span class="muted"><span aria-hidden="true">🔒</span> Only ${esc(bars[k].name)}’s Regulars can get a code. Verify stays here on 3 different nights in a month to become one.</span>`
+  const tail = locked ? `<span class="muted"><span aria-hidden="true">🔒</span> Only ${esc(bars[k].name)}’s Regulars can get a code. Verify stays here on 3 different nights, each within 30 days of the last, to become one.</span>`
     : d.code ? `<span class="perk-code" aria-label="Your code is ${d.code.split("").join(" ")}">${d.code}</span><span class="muted">${d.used ? `Used ${new Date(d.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff to get the deal. It works once."}</span>`
     : d.from > TODAY ? `<span class="muted">Starts ${shortDay(d.from)}.</span>` : `<button class="cta" data-perk="${d.id}" data-v="${k}" style="align-self:flex-start">Get my one-time code</button>`;
   return base + tail + stats + `</div>`;
@@ -6874,7 +6899,7 @@ function manageCard(kind, id){
 }
 function regDashCard(id){
   barExtras(id); const r = s.regs[id]; if(!r) return "";
-  return foldCard("dash:regs", `👑 Your Regulars (${r.count} this month)`, false, `<p><b>${r.count}</b> this month · <b>${r.last_month}</b> last month</p><p class="muted">A Regular has verified stays on 3 or more different nights in a month. You only see how many, plus the display names of Regulars who chose to be listed${(r.names || []).length ? `: ${r.names.map(esc).join(", ")}` : ""}. A challenge is a good way to turn visitors into Regulars.</p>`);
+  return foldCard("dash:regs", `👑 Your Regulars (${r.count})`, false, `<p><b>${r.count}</b> Regular${r.count===1?"":"s"} right now</p><p class="muted">A Regular has verified stays here on 3 different nights, each within 30 days of the last. They stop being a Regular if they don’t check in for 30 days. You only see how many, plus the display names of Regulars who chose to be listed${(r.names || []).length ? `: ${r.names.map(esc).join(", ")}` : ""}. A challenge is a good way to turn visitors into Regulars.</p>`);
 }
 s.chf = {nights:3, reward:20, places:20, days:30, busy:false, err:""};
 function chalToolCard(id){
@@ -6929,7 +6954,10 @@ function dashView(kind, id){
 }
 const shopBtn = () => `<button class="hbtn shopbtn" data-shop="open"><span aria-hidden="true">🛍</span> Points shop</button>`;
 const lbBtn = () => `<button class="hbtn lbbtn" data-lb="open"><span aria-hidden="true">🏅</span> Leaderboards</button>`;
-const bizBtn = () => myBiz().length ? `<button class="hbtn" data-biz="go" aria-label="My business: your dashboard"><span aria-hidden="true">💼</span> Business</button>` : "";
+const bizBtn = () => myBiz().length ? `<button class="hbtn" data-biz="go" aria-label="Management: your business dashboard"><span aria-hidden="true">💼</span> Management</button>` : "";
+// Admin is a header button for admins only (it used to be a third tab)
+const admBtn = () => s.acct && s.acct.admin ? `<button class="hbtn${s.tab==="admin" && !s.view ? " on" : ""}" data-admgo aria-label="Admin tools"><span aria-hidden="true">🛠</span> Admin</button>` : "";
+app.addEventListener("click", e=>{ if(!e.target.closest("[data-admgo]") || !isAdm()) return; s.stack = []; s.view = null; s.id = null; s.tab = "admin"; s.adm.msg = null; render(false); loadAdminQueue(); });
 const bizMatch = (kind, id) => kind==="venue" ? e=>e.bar===id : e=>actsOf(e).includes(id);
 const bizWeek = (kind, id) => events.filter(e=>e.date>=TODAY && e.date<=addDays(TODAY, 6) && bizMatch(kind, id)(e)).sort((x,y)=>x.date<y.date ? -1 : x.date>y.date ? 1 : 0);
 const bizReqs = (kind, id) => s.reqs.filter(r=>r.status==="pending" && (kind==="venue" ? r.bar===id && r.from!=="bar" : r.act===id && r.from==="bar"));
@@ -6989,7 +7017,7 @@ const updSection = e => `<h3 style="font-size:16px">Post an update</h3>${s.ui.up
 // The picker for owners of more than one bar or act
 function bizPicker(){
   const list = myBiz();
-  return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">My business</h1><p class="muted">Choose which dashboard to open.</p>` +
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Management</h1><p class="muted">Choose which dashboard to open.</p>` +
     list.map(b=>`<button class="card" data-biz="pick" data-kind="${b.kind}" data-v="${esc(b.id)}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(b.name)}<span><b>${b.name}</b><br><span class="muted">${b.kind==="venue" ? "Bar" : b.kind==="act" ? "Act" : "Taxi"}${bizReqs(b.kind, b.id).length ? " · " + nTxt(bizReqs(b.kind, b.id).length, "request", "requests") + " waiting" : ""}</span></span></button>`).join("");
 }
 function openBiz(kind, id){
@@ -7401,8 +7429,8 @@ const BIZ_ACH = {
 };
 const BIZ_REPEAT = new Set();
 const BIZ_ACH_BY = {}; for(const kind in BIZ_ACH) for(const [per, , list] of BIZ_ACH[kind]) for(const [code, icon, name, desc, tier] of list){ BIZ_ACH_BY[code] = {code, icon, name, desc, tier, per}; if(per==="month") BIZ_REPEAT.add(code); }
-const BIZ_WAYS = {venue:[["Someone checks in","1"],["They confirm they stayed (a verified stay)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]],
-  act:[["Someone says they’re going to your show","1"],["Someone has a verified stay at the bar on your show night","2"],["Someone reviews you","5"],["Someone follows you","1"],["You unlock an achievement","10 to 100"]]};
+const BIZ_WAYS = {venue:[["Someone checks in","1"],["They confirm they stayed (a verified stay)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["Someone follows you","1"],["Someone adds you to their favourites","2"],["You unlock a repeatable achievement","10 to 100"],["You unlock a one-time (lifetime) achievement","25 to 250"]],
+  act:[["Someone says they’re going to your show","1"],["Someone has a verified stay at the bar on your show night","2"],["Someone reviews you","5"],["Someone follows you","1"],["Someone adds you to their favourites","2"],["You unlock a repeatable achievement","10 to 100"],["You unlock a one-time (lifetime) achievement","25 to 250"]]};
 const bizLevelOf = (pts, kind) => levelCalc(pts, BIZ_NAMES, LV_BASE[kind] || LV_BASE.venue);
 s.bizp = {};
 async function loadBizProfile(kind, id){
@@ -7567,9 +7595,9 @@ function thanksCard(k){
   if(!x){ if(sb && !s.thanksLoading[k]){ s.thanksLoading[k] = true; sb.rpc("thanks_info", {p_venue:k}).then(({data})=>{ s.thanks[k] = data || {regulars:0}; s.thanksLoading[k] = false; render(true); }); } return ""; }
   const f = s.thanksForm[k] || (s.thanksForm[k] = {each:10, msg:"", err:"", busy:false}), n = +x.regulars || 0, bp = bizP("venue", k), bal = bp ? +bp.balance || 0 : null;
   const next = x.next && new Date(x.next) > new Date() ? new Date(x.next).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"short"}) : null;
-  const body = !n ? `<p class="muted">You don’t have any Regulars yet. A Regular is someone with verified stays on 3 different nights in a month. Once you have some, you can thank them here with bonus points.</p>`
+  const body = !n ? `<p class="muted">You don’t have any Regulars yet. A Regular is someone with verified stays on 3 different nights, each within 30 days of the last, who keeps coming back at least once every 30 days. Once you have some, you can thank them here with bonus points.</p>`
     : next ? `<p>You thanked your Regulars recently. You can do it again on <b>${next}</b>.</p>`
-    : `<p>Send your <b>${nTxt(n, "Regular", "Regulars")}</b> (this month’s and last month’s) bonus points from your business points, with a short message.</p>
+    : `<p>Send your <b>${nTxt(n, "Regular", "Regulars")}</b> bonus points from your business points, with a short message.</p>
       <div class="chips" role="group" aria-label="Points for each Regular">${[5,10,25].map(v=>`<button data-bx="each" data-v="${v}" class="${f.each===v ? "on" : ""}" aria-pressed="${f.each===v}">+${v} each</button>`).join("")}</div>
       <label class="fl" for="thx-msg">Message (optional)</label><input type="text" id="thx-msg" data-thxmsg maxlength="140" value="${esc(f.msg)}" placeholder="e.g. Thanks for a brilliant December!">
       <p class="muted">Cost: <b>${f.each * n} points</b>${bal != null ? ` · you have ${bal.toLocaleString("en-GB")}` : ""}. Once a week at most. Your own account is never included.</p>
@@ -7712,7 +7740,7 @@ function bizTile(a, d){
   const when = un ? new Date(un).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "";
   const rp = d.repeats && d.repeats[a.code];
   return `<li class="ach ${un ? "ach-on t-" + a.tier : "ach-off"}"><span class="ach-ic" aria-hidden="true">${un ? a.icon : "🔒"}</span>
-    <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span><span class="ach-m">${t.word} · ${t.pts} points · ${un ? "Unlocked " + when : "Locked"}${BIZ_REPEAT.has(a.code) ? " · 🔁 earned again and again" : ""}</span>${rp ? `<span class="ach-m"><b>${timesTxt(a.code, rp[0])}</b> · ${repWhen(a.code, rp[1])}</span>` : ""}
+    <span class="ach-tx"><b>${a.name}</b><span class="ach-d">${a.desc}</span><span class="ach-m">${t.word} · ${achPts(a)} points · ${un ? "Unlocked " + when : "Locked"}${BIZ_REPEAT.has(a.code) ? " · 🔁 earned again and again" : ""}</span>${rp ? `<span class="ach-m"><b>${timesTxt(a.code, rp[0])}</b> · ${repWhen(a.code, rp[1])}</span>` : ""}
     ${un ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${Math.min(pr[0], pr[1])}"><span style="width:${pct}%"></span></span><span class="ach-m">${Math.min(pr[0], pr[1]).toLocaleString("en-GB")} of ${pr[1].toLocaleString("en-GB")}${a.code.startsWith("v_busy") || a.code.startsWith("a_show") || a.code.startsWith("a_week") || a.code.startsWith("a_month") ? " (your best so far)" : BIZ_REPEAT.has(a.code) && !/^(v_busy|a_busy|a_show)/.test(a.code) ? " (your best month so far)" : ""}</span>`}</span></li>`;
 }
 // Owner dashboard: level progress, how points are earned and the achievement grid with progress
@@ -8198,9 +8226,9 @@ const TOUR_KEY = (kind, id) => "cn-tour:" + kind + ":" + id;
 function tourSteps(kind){
   const v = kind==="venue";
   return [
-    ["👋", "Welcome to your dashboard", `This page is only for you (and the Cyprus Nights team). Here’s a one-minute tour of the tools that bring people ${v ? "through your door" : "to your shows"}.`, null],
+    ["👋", "Welcome to your dashboard", `This page is only for you (and the Cyprus Nights team). Here’s a one-minute tour of the tools that bring people ${v ? "through your door" : "to your shows"}.<br><br>If you skip it or want to see it again later, tap <b>🧭 Take the tour</b> at the top of your dashboard.`, null],
     ["🎸", v ? "Add your shows" : "Add your shows and answer bookings", v ? "Add tonight’s band, quiz or DJ under <b>Add a show</b>. Everyone who follows your bar gets a notification, and the show appears on the map and in the Events list." : "Add your gigs under <b>Add a show</b>, and answer bars’ booking requests under <b>Requests</b>. Everyone who follows you gets a notification about each new show.", "add"],
-    ...(v ? [["🎁", "Deals and perks for Regulars", "Post a deal with one-time codes, or a perk for your <b>Regulars</b> (people who come 3 nights in a month). Everyone can see them on your page, which gives people a reason to come back.", "deals"]] : []),
+    ...(v ? [["🎁", "Deals and perks for Regulars", "Post a deal with one-time codes, or a perk for your <b>Regulars</b> (people who keep coming back: 3 nights, each within 30 days of the last). Everyone can see them on your page, which gives people a reason to come back.", "deals"]] : []),
     ["📊", "Your stats", `See how many people view your page, when people check in and stay, which nights work best, and a monthly report card you can share.${v ? " Nobody is ever named." : ""}`, "stats"],
     v ? ["🪧", "Check-in posters", "Print a poster for the door and cards for the tables. Customers scan the QR code and check in, which earns them points and makes them your Regulars.", "poster"]
       : ["📸", "Share your week", "Make a “This week” picture of your upcoming shows for your Instagram story, with a QR code to your page.", "share"],
