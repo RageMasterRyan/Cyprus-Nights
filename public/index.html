@@ -5265,7 +5265,8 @@ const ACH_GROUPS = [
     ["lb_m1","🥇","Number One","Finish a month top of the leaderboard.","legend"]]],
   ["month","Hidden", [
     ["grand_tour","🚗","Grand Tour","Visit bars in all 5 districts in one Friday-to-Sunday weekend.","legend", true],
-    ["many_hats","🎩","Many Hats","Be a Regular at 3 different bars in the same month.","gold", true]]],
+    ["many_hats","🎩","Many Hats","Be a Regular at 3 different bars in the same month.","gold", true],
+    ["groupie","🎸","Groupie","See the same act play at 3 different bars in one month.","gold", true]]],
   ["life","Getting out", [
     ["first_round","🍻","First Round","Verify your first visit to a bar.","bronze"],
     ["l_visits25","🙂","Familiar Face","25 verified stays.","silver"],
@@ -5316,7 +5317,10 @@ const ACH_GROUPS = [
     ["l_lb_m1","👑","Hall of Legends","Finish top of the leaderboard in 3 different months.","legend"]]],
   ["life","Hidden", [
     ["trailblazer","🧭","Trailblazer","Be the very first person to verify a visit at a bar.","silver", true],
-    ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true]]]
+    ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true],
+    ["seven_nights","📅","Seven Nights","Verified stays on every night of the week: Monday to Sunday, in any weeks.","silver", true],
+    ["old_haunt","🕰️","Old Haunt","Go back to a bar a year or more after your first verified stay there.","gold", true],
+    ["first_word","🖋️","First Word","Write the very first review of 3 bars or acts.","silver", true]]]
 ];
 const ACH_REPEAT = new Set();
 const ACH = {}; for(const [per, , list] of ACH_GROUPS) for(const [code, icon, name, desc, tier, hidden] of list){ ACH[code] = {code, icon, name, desc, tier, hidden:!!hidden, per}; if(per==="month") ACH_REPEAT.add(code); }
