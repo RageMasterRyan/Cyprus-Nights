@@ -180,6 +180,11 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
   await check("Search finds bars", async()=>{
     await page.evaluate(()=>openSearch()); await page.fill("#sr-q", "pub"); await page.waitForTimeout(200);
     must((await page.$$("#app [data-bar], [data-bar]")).length > 0, "search for “pub” found no bars");
+    // Signed in with an unfinished Starter Quest (testers' report: search couldn't be typed in and locked the screen)
+    await page.evaluate(()=>{ s.view = null; s.stack = []; s.sq = {complete:false, steps:[]}; render(false); openSearch(); });
+    await page.fill("#sr-q", "pub"); await page.waitForTimeout(200);
+    must((await page.$$("[data-bar]")).length > 0 && await page.evaluate(()=>!!s.sq && s.sq.complete===false), "search broke, or overwrote the Starter Quest, for a signed-in member");
+    await page.evaluate(()=>{ s.sq = null; s.srq = ""; });
   });
 
   await check("Typing in search survives a background refresh (testers' report: search box lost what you typed)", async()=>{

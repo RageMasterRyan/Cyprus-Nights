@@ -6126,10 +6126,10 @@ app.addEventListener("click", async e=>{
 
 /* ===== Search across everything: bars, acts, upcoming shows and taxis ===== */
 const fold = x => plain(String(x || "")).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-s.sq = "";
+s.srq = "";
 function openSearch(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "search"; s.id = null; render(false); const i = document.getElementById("sr-q"); if(i) i.focus(); }
 function searchResults(){
-  const q = fold(s.sq).trim(); if(q.length<2) return `<p class="muted">Type at least 2 letters. You can search by name, town or area, or what’s on, like “karaoke” or “quiz”.</p>`;
+  const q = fold(s.srq).trim(); if(q.length<2) return `<p class="muted">Type at least 2 letters. You can search by name, town or area, or what’s on, like “karaoke” or “quiz”.</p>`;
   const words = q.split(/\s+/), hit = (...xs) => { const h = xs.map(fold).join(" "); return words.every(w=>h.includes(w)); };
   const near = k => BPOS[k] && s.user ? kmTo(k) : 999;
   const bs = BAR_KEYS.filter(k=>hit(bars[k].name, bars[k].area, bars[k].dist, (bars[k].tags || []).map(t=>TAG_V[t]).join(" "))).sort((a,b)=>near(a)-near(b)).slice(0, 12);
@@ -6142,12 +6142,12 @@ function searchResults(){
     + sec("Acts", as.length, as.map(a=>row(`data-act="${a.id}"`, a.name, a.act)).join(""))
     + sec("Shows coming up", evs.length, evs.map(e=>row(`data-show="${evKey(e)}"`, e.title, `${fmt(e.date)} · ${e.time} · ${bars[e.bar] ? bars[e.bar].name : ""}`)).join(""))
     + sec("Taxis", ts.length, ts.map(k=>row(`data-taxi="${k}"`, taxis[k].name, taxis[k].area)).join(""));
-  return out || `<p class="muted">Nothing matches “${esc(s.sq.trim())}”. Try fewer letters, or another spelling: many places have Greek and English names.</p>`;
+  return out || `<p class="muted">Nothing matches “${esc(s.srq.trim())}”. Try fewer letters, or another spelling: many places have Greek and English names.</p>`;
 }
 const searchView = () => `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Search</h1>
-  <label class="sr-only" for="sr-q">Search bars, acts, shows and taxis</label><input type="search" id="sr-q" data-sq value="${esc(s.sq)}" placeholder="Bar, act, show, town…" autocomplete="off" enterkeyhint="search">
+  <label class="sr-only" for="sr-q">Search bars, acts, shows and taxis</label><input type="search" id="sr-q" data-sq value="${esc(s.srq)}" placeholder="Bar, act, show, town…" autocomplete="off" enterkeyhint="search">
   <div id="sr-res" aria-live="polite">${searchResults()}</div>`;
-app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "sq" in t.dataset){ s.sq = t.value; const r = document.getElementById("sr-res"); if(r) r.innerHTML = searchResults(); } });
+app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "sq" in t.dataset){ s.srq = t.value; const r = document.getElementById("sr-res"); if(r) r.innerHTML = searchResults(); } });
 app.addEventListener("click", e=>{ if(e.target.closest("[data-search]")) openSearch(); });
 const searchBtn = () => `<button class="searchbtn" data-search><span aria-hidden="true">🔍</span> Search bars, acts, shows and taxis</button>`;
 
