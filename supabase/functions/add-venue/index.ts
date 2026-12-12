@@ -1,8 +1,8 @@
 // add-venue: a signed-in person adds a public place they picked from OpenStreetMap.
 // We look the place up on OpenStreetMap ourselves, so its name, position and type
-// (bar, restaurant, kiosk...) can't be faked by the browser. Bars, pubs, nightclubs
-// and beer gardens go straight onto the map; everything else waits for review.
-// Places that aren't on OpenStreetMap can be added with a dropped pin; those always wait for review.
+// (bar, restaurant, kiosk...) can't be faked by the browser. Every suggestion waits for an admin
+// review (Admin → Suggested bars), where missing details are filled in before it goes on the map.
+// Places that aren't on OpenStreetMap can be added with a dropped pin.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const CORS = {
@@ -13,7 +13,6 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-const AUTO = new Set(["amenity=bar", "amenity=pub", "amenity=nightclub", "amenity=biergarten"]);
 const DISTRICTS: [RegExp, string][] = [
   [/paphos|pafos|páfos/i, "Paphos"],
   [/limassol|lemesos/i, "Limassol"],
@@ -155,21 +154,17 @@ Deno.serve(async (req) => {
   const site = String(x.website || x["contact:website"] || "");
   const website = /^https?:\/\/\S+$/i.test(site) ? site.slice(0, 300) : null;
   const hours = x.opening_hours ? String(x.opening_hours).slice(0, 120) : null;
+  const phone = String(x.phone || x["contact:phone"] || "").slice(0, 40) || null;
+  const links = ["contact:facebook", "facebook", "contact:instagram", "instagram"].map((k) => String(x[k] || "")).filter((u) => /^https?:\/\/\S+$/i.test(u)).slice(0, 4);
 
   // A venue with the same name within about 60 m is the same place under another listing
   const { data: near } = await nearBox(db.from("venues").select("id,name"), lat, lng);
   const twin = (near ?? []).find((v: any) => sameName(v.name, name));
   if (twin) return json({ status: "exists", venue_id: twin.id, name: twin.name });
 
-  const { data: sub, error } = await db.from("venue_submissions").insert({
-    submitted_by: user.id, osm_ref: ref, name, category, address, district, lat, lng, website, hours_text: hours,
-  }).select("id").single();
+  const { error } = await db.from("venue_submissions").insert({
+    submitted_by: user.id, osm_ref: ref, name, category, address, district, lat, lng, website, hours_text: hours, phone, links,
+  });
   if (error) { console.error("save failed", error.message); return json({ error: "save_failed" }, 500); }
-
-  if (AUTO.has(category)) {
-    const { data: vid, error: e2 } = await db.rpc("approve_venue_submission", { p_id: sub.id });
-    if (e2) { console.error("auto-approve failed", e2.message); return json({ status: "pending", name, category }); }
-    return json({ status: "approved", venue_id: vid, name, category });
-  }
   return json({ status: "pending", name, category });
 });

@@ -596,6 +596,29 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
     await page.click('[data-rp="close"]');
   });
 
+  await check("Suggested bars: Review page marks missing details red or yellow, fills OpenStreetMap hours, and approves only when ready", async()=>{
+    FAKE_RPC.admin_review_save = null; FAKE_RPC.admin_approve_submission = "pin-test1"; FAKE_RPC.admin_review_later = null;
+    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.view = null; s.stack = []; s.tab = "admin"; s.adm.sub = "pending";
+      s.adm.state = "ready"; s.adm.list = [{id:"sub-1", name:"Test Taverna", category:"amenity=restaurant", address:"", district:"Paphos", lat:null, lng:null, website:null, hours_text:"Mo-Fr 10:00-23:00; Sa,Su 12:00-02:00", osm_ref:"N1", created_at:new Date().toISOString(), submitted_by_name:"Tester", phone:null, links:[], tags:[], hours:null, hours_lines:null, bio:null, pic_url:null, later_until:null},
+        {id:"sub-2", name:"Later Bar", category:"pin=bar", district:"Paphos", lat:34.8, lng:32.4, created_at:new Date().toISOString(), submitted_by_name:"Tester", links:[], tags:[], later_until:new Date(Date.now()+86400000*3).toISOString()}]; render(false); });
+    await page.waitForTimeout(200);
+    must(/🔴 2 needed/.test(await text()) && await page.$('[data-rev="open"][data-id="sub-1"]'), "the list card doesn't show what's needed or a Review button");
+    must(await page.$('details[data-fold="adm:later:venue"]'), "left-for-later suggestions aren't kept apart");
+    await page.click('[data-rev="open"][data-id="sub-1"]'); await page.waitForTimeout(200);
+    must(await page.evaluate(()=>s.view==="review"), "Review didn't open the review page");
+    must(await page.evaluate(()=>s.rev.f.hon==="1" && s.rev.f.hrs[1].o===600 && s.rev.f.hrs[1].c===1380 && s.rev.f.hrs[6].c===1560), "OpenStreetMap hours weren't filled in");
+    must((await page.$$(".rv-need")).length===2 && (await page.$$(".rv-help")).length>=3, "red or yellow marks are wrong");
+    must(await page.$('[data-rv="approve"][disabled]'), "Approve should wait until the red fields are filled");
+    await page.fill("#rv-coords", "https://www.google.com/maps/@34.80436,32.40109,17z"); await page.dispatchEvent("#rv-coords", "change");
+    await page.fill("#rv-phone", "+357 26 000000"); await page.dispatchEvent("#rv-phone", "change"); await page.waitForTimeout(150);
+    must(!(await page.$(".rv-need")) && !(await page.$('[data-rv="approve"][disabled]')), "filling location and phone didn't clear the red marks");
+    await page.click('[data-rv="approve"]'); await page.waitForTimeout(400);
+    const saved = JSON.parse(SENT.admin_review_save || "{}");
+    must(saved.p_kind==="venue" && saved.p_data.lat===34.80436 && saved.p_data.hours.length===7 && saved.p_data.phone, "changes weren't saved before approving: " + SENT.admin_review_save);
+    must(await page.evaluate(()=>s.view!=="review" && !s.adm.list.some(x=>x.id==="sub-1")), "approving didn't return to the list");
+    await page.evaluate(()=>{ s.adm.list = []; s.tab = "map"; s.adm.sub = "overview"; setAcct(null); render(false); });
+  });
+
   await check("Report this bar: clear button on the profile, bar reasons, and asks when it happened", async()=>{
     await signIn();
     await page.evaluate(()=>{ s.view = "bar"; s.id = "meeting"; s.stack = []; render(false); });

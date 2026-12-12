@@ -2499,7 +2499,7 @@ function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();
@@ -2580,7 +2580,7 @@ async function abSubmit(){
     : out.status==="exists" ? {text:`${nm} is already on Cyprus Nights.`, bar:out.venue_id}
     : out.status==="already" ? {text:`You’ve already added ${nm}. It’s waiting for review.`}
     : out.status==="rejected" ? {text:`${nm} was reviewed and wasn’t added.`}
-    : {text:`Thanks! ${nm} is listed as a ${esc(kindName((out.category || "").split("=")[1]).toLowerCase())} on OpenStreetMap, so it’s waiting for review. Only bars, pubs and nightclubs go on the map straight away for now.`};
+    : {text:`Thanks! We’ll check ${nm} and fill in anything missing, like its opening hours, before it goes on the map. You’ll get a notification when it’s added.`};
   ab.sel = null; ab.q = ""; ab.res = null; ab.state = "idle";
   await Promise.all([loadMySubs(), loadVNotes()]);
   render(true);
@@ -2804,7 +2804,7 @@ const osmLink = r => r.osm_ref ? `https://www.openstreetmap.org/${({N:"node",W:"
 function adminView(){
   const a = s.adm, n = a.list ? a.list.length : 0, cl = a.claims || [], nv = cl.filter(c=>c.kind==="venue").length, nt = cl.filter(c=>c.kind==="taxi").length, na = cl.length - nv - nt;
   const cnt = x => x ? ` (${x})` : "", sc = a.sched ? a.sched.acts.length + a.sched.gone.length : 0, hd = s.hl.data && !s.hl.data.err ? s.hl.data.reminders_due.length + s.hl.data.sites_down.length : 0;
-  const groups = [["Needs you", [["overview","Overview"], ["pending","Suggested bars" + cnt(n)], ["claims","Ownership claims" + cnt(cl.length)], ["acts","New acts" + cnt(a.nacts && a.nacts.length)],
+  const groups = [["Needs you", [["overview","Overview"], ["pending","Suggested bars" + cnt(n && a.list.filter(r=>!revIsLater(r)).length)], ["claims","Ownership claims" + cnt(cl.length)], ["acts","New acts" + cnt(a.nacts && a.nacts.filter(r=>!revIsLater(r)).length)],
       ["disputes","Disputes" + cnt(a.disputes && a.disputes.length)], ["reports","Problem reports" + cnt(a.reports && a.reports.length)], ["flags","Flagged check-ins" + cnt(a.flags && a.flags.length)],
       ["safety","Safety" + cnt(a.safety && a.safety.flags.length)], ["sched","Schedule check" + cnt(sc)]]],
     ["People", [["members","Members"], ["beta","Beta invites"], ["owner","Owner codes"], ["message","Send a message"], ["banner","Banner"]]],
@@ -3418,17 +3418,7 @@ function adminBizHtml(){
   if(a.state==="loading" || a.list===null && a.state!=="error") return `<p class="muted" role="status">Loading…</p>`;
   if(a.state==="error") return `<div class="card"><p>The review list couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
   if(!n) return `<div class="card"><p class="muted">Nothing is waiting for review.</p></div>`;
-  return a.list.map(r=>{
-    const busy = a.busy===r.id, conf = a.confirm===r.id;
-    return `<div class="card"><h3>${esc(r.name)}</h3>
-      <p class="muted">${esc(catLabel(r.category))}</p>
-      <p>${esc(r.address || "No address")}${r.district ? " · " + esc(r.district) : ""}</p>
-      ${r.website ? `<p><a href="${esc(r.website)}" target="_blank" rel="noopener">${esc(r.website)}</a></p>` : ""}
-      ${r.hours_text ? `<p class="muted">Hours on OpenStreetMap: ${esc(r.hours_text)}</p>` : ""}
-      <p class="muted">Added by ${esc(r.submitted_by_name)} on ${new Date(r.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}. <a href="${osmLink(r)}" target="_blank" rel="noopener">See it on OpenStreetMap</a></p>
-      ${conf ? `<p><b>Decline ${esc(r.name)}?</b> It will be removed from this list and won’t go on the map.</p><div class="chips"><button class="cta" data-adm="decline-yes" data-id="${r.id}" ${busy?"disabled":""}>${busy ? "Declining…" : "Yes, decline"}</button><button data-adm="decline-no">Keep it</button></div>`
-        : `<div class="chips"><button class="cta" data-adm="approve" data-id="${r.id}" ${busy?"disabled":""}>${busy ? "Approving…" : "Approve"}</button><button data-adm="decline" data-id="${r.id}" ${busy?"disabled":""}>Decline</button></div>`}
-    </div>`; }).join("");
+  return `<p class="muted">Every suggested bar waits here, whatever kind of place it is. Open <b>Review</b> to fill in what’s missing and approve it, or <b>Dismiss</b> it.</p>` + revListHtml("venue", a.list);
 }
 function adminClaimsHtml(nv, na, nt){
   const a = s.adm;
@@ -3462,19 +3452,252 @@ function adminActsHtml(){
   if(a.astate==="loading" || a.nacts===null && a.astate!=="error") return `<p class="muted" role="status">Loading…</p>`;
   if(a.astate==="error") return `<div class="card"><p>The list of new acts couldn’t be loaded.</p><button data-adm="reload">Try again</button></div>`;
   if(!list.length) return `<div class="card"><p class="muted">No new acts are waiting.</p></div>`;
-  return `<p class="muted">Approving adds the act to the Acts list. Nobody is verified by this: if the person said it’s their own act, they’re asked to claim it, and the claim then appears under Verifications.</p>` + list.map(r=>{
-    const busy = a.busy===r.id, conf = a.confirm && a.confirm.id===r.id ? a.confirm.what : "", pic = picOk(r.pic_url) ? r.pic_url : "";
-    return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${pic ? `<span class="thumb" style="width:72px;height:72px;background:url(${pic}) center/cover" role="img" aria-label="Picture sent with the application"></span>` : thumbSpan(r.name, 72)}<div><h3>${esc(r.name)}</h3>${r.descr ? `<p>${esc(r.descr)}</p>` : ""}</div></div>
-      ${r.bio ? `<p style="margin-top:8px">${esc(r.bio).replace(/\n/g,"<br>")}</p>` : ""}
-      ${r.slot ? `<p class="muted">Regular slot: ${esc(r.slot)}</p>` : ""}
-      ${r.home_venue_name ? `<p class="muted">Usually plays at ${esc(r.home_venue_name)}</p>` : ""}
-      <p>${r.is_own ? "Says it’s <b>their own act</b>" : "Added by a fan, not the act"} · <b>${esc(r.submitted_by_name)}</b>${r.submitted_by_email ? ` · <a href="mailto:${esc(r.submitted_by_email)}">${esc(r.submitted_by_email)}</a>` : ""}</p>
-      <p class="muted">Sent on ${new Date(r.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}.</p>
-      ${r.similar_act ? `<p class="tag">An act called ${esc(r.similar_act)} is already listed.</p>` : ""}
-      ${conf ? `<p><b>${conf==="approve" ? `Add ${esc(r.name)} to Acts?` : `Decline ${esc(r.name)}?`}</b> ${esc(r.submitted_by_name)} will be told.</p><div class="chips"><button class="cta" data-adm="act-${conf}-yes" data-id="${r.id}" ${busy?"disabled":""}>${busy ? "Saving…" : conf==="approve" ? "Yes, approve" : "Yes, decline"}</button><button data-adm="claim-no">Go back</button></div>`
-        : `<div class="chips"><button class="cta" data-adm="act-approve" data-id="${r.id}" ${busy?"disabled":""}>Approve</button><button data-adm="act-decline" data-id="${r.id}" ${busy?"disabled":""}>Decline</button></div>`}
-    </div>`; }).join("");
+  return `<p class="muted">Approving adds the act to the Acts list. Nobody is verified by this: if the person said it’s their own act, they’re asked to claim it, and the claim then appears under Verifications.</p>` + revListHtml("act", list);
 }
+/* ===== Reviewing suggested bars and acts =====
+   Every suggestion waits here. The admin opens Review, fills in what's missing (red = needed before it can go on
+   the map, yellow = would help), then approves, declines, or leaves it for later. */
+const RVERR = {missing_location:"It needs a place on the map before it can be approved.", missing_hours:"It needs opening hours before it can be approved.",
+  missing_contact:"It needs a website, a social media link or a phone number before it can be approved.", bad_hours:"Some opening hours don’t look right: each closing time must be after the opening time.",
+  outside_cyprus:"That map location isn’t in Cyprus.", not_pending:"That was already dealt with by someone else.", not_admin:"Your account isn’t an admin."};
+const revIsLater = r => !!(r.later_until && new Date(r.later_until) > new Date());
+// Read an OpenStreetMap opening_hours text into the hours editor's shape, for the usual simple forms
+// ("Mo-Fr 10:00-23:00; Sa,Su 12:00-02:00", "24/7", "Mo off"). Anything it can't read is left for the admin.
+function osmHours(txt){
+  if(!txt) return null; txt = String(txt).trim();
+  const D = {Su:0, Mo:1, Tu:2, We:3, Th:4, Fr:5, Sa:6}, hrs = {}, ord = [1,2,3,4,5,6,0];
+  if(/^24\/7$/.test(txt)){ ord.forEach(d=>hrs[d] = {m:"open", o:0, c:1440}); return hrs; }
+  let any = false;
+  for(const rule of txt.split(";").map(x=>x.trim()).filter(Boolean)){
+    const m = /^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?)+)?\s*(.*)$/.exec(rule); if(!m) return null;
+    let days = [];
+    if(m[1]) for(const part of m[1].split(",").filter(Boolean)){ const [a, b] = part.split("-"); if(!(a in D)) return null;
+      if(b){ if(!(b in D)) return null; let i = ord.indexOf(D[a]); const j = ord.indexOf(D[b]); for(let k=0; k<7; k++){ days.push(ord[i]); if(i===j) break; i = (i+1)%7; } } else days.push(D[a]); }
+    else days = ord.slice();
+    const rest = m[2].trim();
+    if(/^(off|closed)$/i.test(rest)){ days.forEach(d=>hrs[d] = {m:"closed", o:1080, c:1500}); any = true; continue; }
+    const ts = [...rest.matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)]; if(!ts.length || rest.replace(/[\d:\s,\-]/g,"")) return null;
+    const o = +ts[0][1]*60 + +ts[0][2], last = ts[ts.length-1]; let c = +last[3]*60 + +last[4]; if(c <= o) c += 1440;
+    const q = v => Math.round(v/15)*15;
+    days.forEach(d=>hrs[d] = {m:"open", o:q(o), c:Math.min(q(c), 1800)}); any = true;
+  }
+  if(!any) return null;
+  ord.forEach(d=>{ if(!hrs[d]) hrs[d] = {m:"closed", o:1080, c:1500}; });
+  return hrs;
+}
+function revForm(kind, r){
+  const links = (Array.isArray(r.links) ? r.links : []).slice();
+  if(kind==="venue"){
+    const hrs = {}, arr = Array.isArray(r.hours) && r.hours.length===7 ? r.hours : null;
+    DORDER.forEach(d=>{ const x = arr ? arr[d] : null; hrs[d] = x ? {m:"open", o:x[0], c:x[1]} : {m: arr ? "closed" : "open", o:1080, c:1500}; });
+    const fromOsm = !arr && osmHours(r.hours_text);
+    return {name:r.name || "", address:r.address || "", district:r.district || "", lat:r.lat, lng:r.lng, coords:r.lat!=null ? `${(+r.lat).toFixed(5)}, ${(+r.lng).toFixed(5)}` : "",
+      website:r.website || "", phone:r.phone || "", links:links.length ? links : [""], tags:(r.tags || []).slice(), bio:r.bio || "", pic:r.pic_url || "",
+      hon: arr || fromOsm ? "1" : "0", hrs: fromOsm || hrs, osm:r.hours_text || "", osmFilled:!!fromOsm};
+  }
+  return {name:r.name || "", descr:r.descr || "", bio:r.bio || "", phone:r.phone || "", links:links.length ? links : [""], tags:(r.tags || []).slice(), pic:r.pic_url || ""};
+}
+function revHoursArr(f){
+  if(f.hon!=="1") return null;
+  const arr = [null,null,null,null,null,null,null]; let open = false;
+  for(const d of DORDER){ const r = f.hrs[d]; if(r.m==="open"){ if(+r.c <= +r.o) return null; arr[d] = [+r.o, +r.c]; open = true; } }
+  return open ? arr : null;
+}
+function revChecks(kind, f){
+  const contact = (f.website || "").trim() || (f.phone || "").trim() || f.links.some(u=>u.trim());
+  const red = [], yel = [];
+  if(kind==="venue"){
+    if(f.lat==null || f.lng==null) red.push(["loc", "Place on the map"]);
+    if(!revHoursArr(f)) red.push(["hours", "Opening hours"]);
+    if(!contact) red.push(["contact", "A website, social media link or phone number"]);
+    if(!f.address.trim()) yel.push(["address", "Address"]);
+    if(!f.district) yel.push(["district", "District"]);
+    if(contact && !((f.phone || "").trim() && f.links.some(u=>u.trim()))) yel.push(["contact", (f.phone || "").trim() ? "Social media links" : "Phone number"]);
+    if(!f.tags.length) yel.push(["tags", "Tags (live music, sports and so on)"]);
+    if(!f.bio.trim()) yel.push(["bio", "Description"]);
+    if(!f.pic) yel.push(["pic", "Picture or logo"]);
+  } else {
+    if(!contact) red.push(["contact", "A website, social media link or phone number"]);
+    if(!f.descr.trim()) yel.push(["descr", "One-line description"]);
+    if(!f.tags.length) yel.push(["tags", "Music styles"]);
+    if(!f.bio.trim()) yel.push(["bio", "Bio"]);
+    if(!f.pic) yel.push(["pic", "Picture"]);
+  }
+  return {red, yel};
+}
+// The short summary on each card in the admin list
+function revSummary(kind, r){
+  const c = revChecks(kind, revForm(kind, r));
+  return `<p class="rv-sum">${c.red.length ? `<span class="rv-pill rv-pill-red">🔴 ${c.red.length} needed</span>` : `<span class="rv-pill rv-pill-ok">✅ Ready to approve</span>`}${c.yel.length ? ` <span class="rv-pill rv-pill-yel">🟡 ${c.yel.length} would help</span>` : ""}</p>`;
+}
+function revListCard(kind, r){
+  const a = s.adm, busy = a.busy===r.id, conf = kind==="venue" ? a.confirm===r.id : a.confirm && a.confirm.id===r.id && a.confirm.what==="decline";
+  const sub = kind==="venue" ? `${esc(catLabel(r.category))}${r.district ? " · " + esc(r.district) : ""}` : (r.descr ? esc(r.descr) : "Act");
+  const when = new Date(r.created_at).toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+  const yes = kind==="venue" ? "decline-yes" : "act-decline-yes", no = kind==="venue" ? "decline-no" : "act-decline-no";
+  return `<div class="card"><h3>${esc(r.name)}</h3><p class="muted">${sub}</p>${revSummary(kind, r)}
+    <p class="muted">Suggested by ${esc(r.submitted_by_name)} on ${when}${revIsLater(r) ? ` · back in the list on ${new Date(r.later_until).toLocaleDateString("en-GB", {day:"numeric", month:"short"})}` : ""}</p>
+    ${conf ? `<p><b>Dismiss ${esc(r.name)}?</b> It won’t be added, and it leaves this list.</p><div class="chips"><button class="cta" data-adm="${yes}" data-id="${r.id}" ${busy ? "disabled" : ""}>${busy ? "Dismissing…" : "Yes, dismiss"}</button><button data-adm="${no}">Keep it</button></div>`
+      : `<div class="chips"><button class="cta" data-rev="open" data-kind="${kind}" data-id="${r.id}">🔎 Review</button><button data-adm="${kind==="venue" ? "decline" : "act-decline"}" data-id="${r.id}">Dismiss</button></div>`}</div>`;
+}
+function revListHtml(kind, list){
+  const now = list.filter(r=>!revIsLater(r)), later = list.filter(revIsLater);
+  return now.map(r=>revListCard(kind, r)).join("") + (now.length ? "" : `<div class="card"><p class="muted">Nothing new is waiting.</p></div>`)
+    + (later.length ? foldCard("adm:later:" + kind, `⏳ Left for later (${later.length})`, false, later.map(r=>revListCard(kind, r)).join("")) : "");
+}
+// One field on the review page, marked red (needed) or yellow (would help) while it's missing
+function revField(key, checks, inner){
+  const red = checks.red.some(x=>x[0]===key), yel = !red && checks.yel.some(x=>x[0]===key);
+  return `<div class="rv-f${red ? " rv-need" : yel ? " rv-help" : ""}">${red ? `<span class="rv-flag">🔴 Needed</span>` : yel ? `<span class="rv-flag">🟡 Would help</span>` : ""}${inner}</div>`;
+}
+const LATER_DAYS = [[1,"Tomorrow"],[3,"In 3 days"],[7,"In a week"],[14,"In 2 weeks"],[30,"In a month"]];
+function reviewView(){
+  const back = `<button class="back" data-back>← Back</button>`, R = s.rev;
+  if(!R) return back + `<div class="card"><p>Nothing to review.</p></div>`;
+  const row = (R.kind==="venue" ? s.adm.list : s.adm.nacts || []).find(x=>x.id===R.id);
+  if(!row) return back + `<div class="card"><p>This suggestion has already been dealt with.</p></div>`;
+  const f = R.f, ck = revChecks(R.kind, f), isV = R.kind==="venue";
+  const inp = (k, label, v, extra) => `<label class="fl" for="rv-${k}">${label}</label><input type="text" id="rv-${k}" data-rvi="${k}" value="${esc(v)}" ${extra || ""}>`;
+  const pic = f.pic ? `<span class="thumb" style="width:72px;height:72px;background:url(${esc(f.pic)}) center/cover" role="img" aria-label="Picture"></span>` : thumbSpan(f.name || "?", 72);
+  let h = back + `<h1 style="font-size:26px">Review: ${esc(f.name)}</h1>
+    <p class="muted">${isV ? `${esc(catLabel(row.category))} · ` : ""}Suggested by <b>${esc(row.submitted_by_name)}</b> on ${new Date(row.created_at).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"})}${!isV && row.is_own ? " · says it’s their own act" : ""}${!isV && row.submitted_by_email ? ` · <a href="mailto:${esc(row.submitted_by_email)}">${esc(row.submitted_by_email)}</a>` : ""}</p>
+    ${isV && row.osm_ref ? `<p><a href="${osmLink(row)}" target="_blank" rel="noopener">See it on OpenStreetMap</a></p>` : ""}
+    ${!isV && row.similar_act ? `<p class="tag">An act called ${esc(row.similar_act)} is already listed.</p>` : ""}
+    <div class="card rv-key"><p style="margin:0"><b>${ck.red.length ? `🔴 Needed before it can go live: ${ck.red.map(x=>x[1].toLowerCase()).join(", ")}.` : "✅ Everything needed is filled in."}</b></p>${ck.yel.length ? `<p class="muted" style="margin:6px 0 0">🟡 Would help: ${ck.yel.map(x=>x[1].toLowerCase()).join(", ")}.</p>` : ""}</div>
+    <div class="card">`;
+  h += `<div class="rv-f"><div style="display:flex;gap:12px;align-items:center">${pic}<div style="flex:1;min-width:0">${inp("name", "Name", f.name, 'maxlength="120"')}</div></div></div>`;
+  h += revField("pic", ck, `<label class="fl" for="rv-pic">${isV ? "Picture or logo" : "Picture"}</label><input type="file" id="rv-pic" accept="image/*" data-rvpic>${f.pic ? `<button data-rv="rmpic" style="margin-top:6px">Remove picture</button>` : ""}`);
+  if(isV){
+    h += revField("loc", ck, `<label class="fl" for="rv-coords">Place on the map</label><p class="muted">Type the position as “latitude, longitude”, or paste a Google Maps link.</p><input type="text" id="rv-coords" data-rvi="coords" value="${esc(f.coords)}" placeholder="34.80436, 32.40109" inputmode="decimal">${R.coordErr ? `<p role="alert" style="color:var(--accent)">${R.coordErr}</p>` : ""}${f.lat!=null ? `<p><a href="https://www.google.com/maps/search/?api=1&query=${f.lat},${f.lng}" target="_blank" rel="noopener">Check this spot on Google Maps</a></p>` : ""}`);
+    h += revField("address", ck, inp("address", "Address", f.address, 'maxlength="160"'));
+    h += revField("district", ck, `<label class="fl" for="rv-district">District</label><select id="rv-district" data-rvi="district"><option value="">Choose…</option>${DISTS.map(d=>`<option ${f.district===d ? "selected" : ""}>${d}</option>`).join("")}</select>`);
+    h += revField("hours", ck, `<label class="fl" for="rv-hon">Opening hours</label>${f.osm ? `<p class="muted">OpenStreetMap says: <b>${esc(f.osm)}</b>${f.osmFilled ? " (filled in below; please check)" : ""}</p>` : ""}
+      <select id="rv-hon" data-rvi="hon"><option value="0" ${f.hon==="0" ? "selected" : ""}>Not filled in yet</option><option value="1" ${f.hon==="1" ? "selected" : ""}>Fill in the hours</option></select>
+      ${f.hon==="1" ? DORDER.map(d=>{ const r = f.hrs[d]; return `<div style="display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:center;margin-top:8px"><b>${DS[d]}</b><select data-rvh="${d}:m" aria-label="${DS[d]} open or closed"><option value="open" ${r.m==="open" ? "selected" : ""}>Open</option><option value="closed" ${r.m==="closed" ? "selected" : ""}>Closed</option></select>${r.m==="open" ? `<span class="muted">From</span><select data-rvh="${d}:o" aria-label="${DS[d]} opens">${gridOpts(0, 1425, String(r.o))}</select><span class="muted">Until</span><select data-rvh="${d}:c" aria-label="${DS[d]} closes">${gridOpts(15, 1800, String(r.c))}</select>` : ""}</div>`; }).join("") + `<div class="chips" style="margin-top:8px"><button data-rv="hrsall">Copy Monday to every day</button></div>` : ""}`);
+  } else {
+    h += revField("descr", ck, inp("descr", "One-line description (shown under the name)", f.descr, 'maxlength="200"'));
+  }
+  h += revField("contact", ck, `${isV ? inp("website", "Website", f.website, 'maxlength="300" inputmode="url" placeholder="https://…"') : ""}`
+    + (isV ? "" : `<p class="muted" style="margin:0">Add at least one way to reach them: a website or social media link below, or a phone number.</p>`)
+    + inp("phone", isV ? "Phone" : "Phone (only admins see this)", f.phone, 'maxlength="40" inputmode="tel"')
+    + `<label class="fl">${isV ? "Social media links" : "Website and social media links"}</label>${f.links.map((u, i)=>`<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="url" data-rvl="${i}" value="${esc(u)}" maxlength="300" placeholder="https://facebook.com/…" aria-label="Link ${i+1}" style="flex:1;min-width:0"><button data-rv="rmlink" data-v="${i}" aria-label="Remove link ${i+1}">Remove</button></div>`).join("")}${f.links.length < 6 ? `<button data-rv="addlink" style="margin-top:6px">Add a link</button>` : ""}`);
+  const vocab = isV ? TAG_V : TAG_A;
+  h += revField("tags", ck, `<p class="fl" id="rv-tags-l">${isV ? "Tags" : "Music styles"}</p><div class="chips" role="group" aria-labelledby="rv-tags-l">${Object.keys(vocab).map(t=>`<button data-rvtag="${t}" aria-pressed="${f.tags.includes(t)}" class="${f.tags.includes(t) ? "on" : ""}">${vocab[t]}</button>`).join("")}</div>`);
+  h += revField("bio", ck, `<label class="fl" for="rv-bio">${isV ? "Description" : "Bio"}</label><textarea id="rv-bio" data-rvi="bio" rows="4" maxlength="1000">${esc(f.bio)}</textarea>`);
+  if(!isV && (row.slot || row.home_venue_name)) h += `<p class="muted">${row.slot ? `Regular slot: ${esc(row.slot)}. ` : ""}${row.home_venue_name ? `Usually plays at ${esc(row.home_venue_name)}.` : ""}</p>`;
+  h += `</div>`;
+  const later = revIsLater(row);
+  h += `<div class="card">${R.err ? `<p role="alert" style="color:var(--accent)">${R.err}</p>` : ""}${R.msg ? `<p role="status">${R.msg}</p>` : ""}
+    ${R.confirm==="decline" ? `<p><b>Decline ${esc(f.name)}?</b> It won’t be added${isV ? " to the map" : ""}, and ${esc(row.submitted_by_name)} ${isV ? "can see it wasn’t added" : "will be told"}.</p><div class="chips"><button class="cta" data-rv="decline-yes" ${R.busy ? "disabled" : ""}>${R.busy ? "Declining…" : "Yes, decline"}</button><button data-rv="decline-no">Keep it</button></div>`
+    : R.confirm==="later" ? `<p id="rv-later-l"><b>Bring it back to the top of the list…</b></p><div class="chips" role="group" aria-labelledby="rv-later-l">${LATER_DAYS.map(([d, l])=>`<button data-rv="later-go" data-v="${d}">${l}</button>`).join("")}<button data-rv="later-no">Cancel</button></div>`
+    : `<div class="chips"><button class="cta" data-rv="approve" ${R.busy || ck.red.length ? "disabled" : ""} aria-describedby="rv-why">${R.busy==="approve" ? "Approving…" : isV ? "✅ Approve and add to the map" : "✅ Approve and add to Acts"}</button>
+      <button data-rv="save" ${R.busy ? "disabled" : ""}>${R.busy==="save" ? "Saving…" : "💾 Save changes"}</button>
+      ${later ? `<button data-rv="later-go" data-v="0">Bring it back now</button>` : `<button data-rv="later">⏳ Leave for later</button>`}
+      <button data-rv="decline">Decline</button></div>
+      <p class="muted" id="rv-why">${ck.red.length ? "Fill in everything marked 🔴 Needed to approve it." : "Approving saves your changes and adds it straight away."}${R.dirty ? " You have unsaved changes." : ""}</p>`}</div>`;
+  return h;
+}
+function revPayload(){
+  const R = s.rev, f = R.f, links = f.links.map(normLink).filter(Boolean);
+  if(R.kind==="venue"){
+    const arr = revHoursArr(f);
+    return {name:f.name.trim(), address:f.address.trim(), district:f.district, lat:f.lat, lng:f.lng, website:f.website.trim() ? normLink(f.website) : "",
+      phone:f.phone.trim(), links, tags:f.tags, hours:arr, hours_lines:arr ? hoursLines(arr) : [], bio:f.bio.trim(), pic_url:f.pic};
+  }
+  return {name:f.name.trim(), descr:f.descr.trim(), bio:f.bio.trim(), phone:f.phone.trim(), links, tags:f.tags, pic_url:f.pic};
+}
+async function revSave(){
+  const R = s.rev; let pic = R.f.pic;
+  if(pic && pic.startsWith("data:")){
+    try{ pic = await uploadPic("suggest/" + R.id, pic); R.f.pic = pic; }
+    catch(err){ console.error("upload failed", err); return "The picture couldn’t be uploaded. Please try again or choose another picture."; }
+  }
+  const bad = R.f.links.concat(R.kind==="venue" ? [R.f.website] : []).map(normLink).find(x=>x && !LINK_RE.test(x));
+  if(bad) return `“${esc(bad)}” doesn’t look like a web address. Links should start with https://`;
+  const {error} = await sb.rpc("admin_review_save", {p_kind:R.kind, p_id:R.id, p_data:revPayload()});
+  if(error) return RVERR[Object.keys(RVERR).find(k=>(error.message || "").includes(k))] || "Your changes couldn’t be saved. Please try again.";
+  const row = (R.kind==="venue" ? s.adm.list : s.adm.nacts || []).find(x=>x.id===R.id), p = revPayload();
+  if(row) Object.assign(row, p, {website:p.website || null, hours:p.hours}); R.dirty = false;
+  return "";
+}
+function revOpen(kind, id){
+  const row = (kind==="venue" ? s.adm.list : s.adm.nacts || []).find(x=>x.id===id); if(!row) return;
+  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "review";
+  s.rev = {kind, id, f:revForm(kind, row), busy:null, err:"", msg:"", confirm:null, dirty:false};
+  render(false); scrollTo(0, 0);
+}
+app.addEventListener("input", e=>{
+  const t = e.target, R = s.rev; if(!R || s.view!=="review" || !t.dataset) return;
+  if("rvi" in t.dataset){ const k = t.dataset.rvi; R.f[k] = t.value; R.dirty = true;
+    if(k==="coords"){ const m = /@?(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(t.value);
+      if(m){ R.f.lat = +m[1]; R.f.lng = +m[2]; R.coordErr = ""; } else if(!t.value.trim()){ R.f.lat = null; R.f.lng = null; } }
+    return; }
+  if("rvl" in t.dataset){ R.f.links[+t.dataset.rvl] = t.value; R.dirty = true; }
+});
+// Re-draw when a field is finished with, so the red and yellow marks follow what's filled in
+app.addEventListener("change", e=>{
+  const t = e.target, R = s.rev; if(!R || s.view!=="review" || !t.dataset) return;
+  if("rvh" in t.dataset){ const [d, k] = t.dataset.rvh.split(":"); R.f.hrs[d][k] = t.value; R.dirty = true; render(true); return; }
+  if("rvpic" in t.dataset && t.files && t.files[0]){
+    const rd = new FileReader();
+    rd.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), n = 256, m = Math.min(im.width, im.height); c.width = c.height = n; c.getContext("2d").drawImage(im, (im.width-m)/2, (im.height-m)/2, m, m, 0, 0, n, n); if(s.rev){ s.rev.f.pic = c.toDataURL("image/jpeg", 0.85); s.rev.dirty = true; render(true); } }; im.src = rd.result; };
+    rd.readAsDataURL(t.files[0]); return; }
+  if("rvi" in t.dataset || "rvl" in t.dataset){
+    if(t.dataset.rvi==="coords" && t.value.trim() && !/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.test(t.value)) R.coordErr = "That doesn’t look like a position. Try something like 34.80436, 32.40109.";
+    render(true);
+  }
+});
+app.addEventListener("click", async e=>{
+  const o = e.target.closest('[data-rev="open"]'); if(o){ revOpen(o.dataset.kind, o.dataset.id); return; }
+  const tg = e.target.closest("[data-rvtag]"); if(tg && s.rev){ const f = s.rev.f, t = tg.dataset.rvtag; f.tags = f.tags.includes(t) ? f.tags.filter(x=>x!==t) : f.tags.concat(t); s.rev.dirty = true; render(true); return; }
+  const b = e.target.closest("[data-rv]"); if(!b || !s.rev || s.view!=="review") return;
+  const R = s.rev, v = b.dataset.rv, f = R.f; R.err = ""; R.msg = "";
+  if(v==="addlink"){ f.links.push(""); render(true); return; }
+  if(v==="rmlink"){ f.links.splice(+b.dataset.v, 1); if(!f.links.length) f.links.push(""); R.dirty = true; render(true); return; }
+  if(v==="rmpic"){ f.pic = ""; R.dirty = true; render(true); return; }
+  if(v==="hrsall"){ const m = f.hrs[1]; DORDER.forEach(d=>f.hrs[d] = {...m}); R.dirty = true; render(true); return; }
+  if(v==="decline" || v==="later"){ R.confirm = v; render(true); return; }
+  if(v==="decline-no" || v==="later-no"){ R.confirm = null; render(true); return; }
+  if(R.busy) return;
+  if(v==="save"){ R.busy = "save"; render(true); R.err = await revSave(); R.busy = null; if(!R.err) R.msg = "Saved."; render(true); return; }
+  if(v==="later-go"){
+    R.busy = "later"; render(true);
+    if(R.dirty){ R.err = await revSave(); if(R.err){ R.busy = null; R.confirm = null; render(true); return; } }
+    const days = +b.dataset.v, {error} = await sb.rpc("admin_review_later", {p_kind:R.kind, p_id:R.id, p_days:days});
+    R.busy = null; R.confirm = null;
+    if(error){ R.err = RVERR[Object.keys(RVERR).find(k=>(error.message || "").includes(k))] || "That didn’t work. Please try again."; render(true); return; }
+    const row = (R.kind==="venue" ? s.adm.list : s.adm.nacts || []).find(x=>x.id===R.id);
+    if(row) row.later_until = days ? new Date(Date.now() + days*86400000).toISOString() : null;
+    s.adm.msg = {text: days ? `${esc(f.name)} is left for later. It’s under “Left for later” until then, with your changes saved.` : `${esc(f.name)} is back in the list.`};
+    s.view = null; const p = s.stack.pop(); if(p){ s.tab = p.tab; s.view = p.view; s.id = p.id; } s.rev = null; render(false); return;
+  }
+  if(v==="decline-yes"){
+    R.busy = "decline"; render(true);
+    const {error} = await sb.rpc(R.kind==="venue" ? "admin_decline_submission" : "admin_decline_act", {p_id:R.id});
+    R.busy = null; R.confirm = null;
+    if(error){ R.err = RVERR[Object.keys(RVERR).find(k=>(error.message || "").includes(k))] || "That didn’t work. Please try again."; render(true); return; }
+    if(R.kind==="venue") s.adm.list = s.adm.list.filter(x=>x.id!==R.id); else s.adm.nacts = s.adm.nacts.filter(x=>x.id!==R.id);
+    s.adm.msg = {text:`${esc(f.name)} was declined.`};
+    const p = s.stack.pop(); s.view = p ? p.view : null; if(p){ s.tab = p.tab; s.id = p.id; } s.rev = null; render(false); return;
+  }
+  if(v==="approve"){
+    if(revChecks(R.kind, f).red.length) return;
+    R.busy = "approve"; render(true);
+    R.err = await revSave(); if(R.err){ R.busy = null; render(true); return; }
+    const res = await sb.rpc(R.kind==="venue" ? "admin_approve_submission" : "admin_approve_act", {p_id:R.id});
+    R.busy = null;
+    if(res.error){ R.err = RVERR[Object.keys(RVERR).find(k=>(res.error.message || "").includes(k))] || "It couldn’t be approved. Please try again."; render(true); return; }
+    if(R.kind==="venue"){
+      const vid = res.data; s.adm.list = s.adm.list.filter(x=>x.id!==R.id);
+      if(vid && !bars[vid]){ const {data:row} = await sb.from("venues").select(VENUE_COLS).eq("id", vid).maybeSingle(); if(row) addVenueRow(row); }
+      s.adm.msg = {text:`${esc(f.name)} is now on the map. Whoever suggested it has been asked if it’s their business.`, bar:vid};
+    } else {
+      s.adm.nacts = s.adm.nacts.filter(x=>x.id!==R.id); await loadActRow(res.data);
+      s.adm.msg = {text:`${esc(f.name)} is now listed under Acts, and whoever suggested it has been told.`, act:res.data};
+    }
+    const p = s.stack.pop(); s.view = p ? p.view : null; if(p){ s.tab = p.tab; s.id = p.id; } s.rev = null; render(false); return;
+  }
+});
 const UPHOLD_WAIT = 10; // seconds before an admin can confirm removing a claim
 function adminDisputesHtml(){
   const a = s.adm, list = a.disputes || [];
@@ -5885,7 +6108,7 @@ function adminOverviewHtml(){
   if(o.err) return `<div class="card"><p>The overview couldn’t be loaded. <button class="lnk" data-adm-tab="overview">Try again</button></p></div>`;
   const w = o.week, cl = a.claims || [], num = n => (+n || 0).toLocaleString("en-GB");
   const tile = (label, pair, help) => `<div class="ov-t"><span class="ov-l">${label}</span><b class="ov-n">${num(pair[0])}</b><span class="ov-c">${ovChange(+pair[0], +pair[1])}</span>${help ? `<span class="ov-c">${help}</span>` : ""}</div>`;
-  const waiting = [["pending","Suggested bars to approve", (a.list || []).length], ["claims","Ownership claims", cl.length], ["acts","New acts", (a.nacts || []).length],
+  const waiting = [["pending","Suggested bars to approve", (a.list || []).filter(r=>!revIsLater(r)).length], ["claims","Ownership claims", cl.length], ["acts","New acts", (a.nacts || []).filter(r=>!revIsLater(r)).length],
                    ["disputes","Disputes", (a.disputes || []).length], ["reports","Problem reports", (a.reports || []).length], ["flags","Flagged check-ins", +o.flags || 0]].filter(x=>x[2] > 0);
   const p = o.points, top = o.top || [];
   return `<div class="card"><h3>Waiting for you</h3>${waiting.length ? `<ul class="ov-wait">${waiting.map(([k, l, n])=>`<li><button data-adm-tab="${k}">${l}: <b>${n}</b></button></li>`).join("")}</ul>` : `<p>Nothing is waiting for you. 🎉</p>`}</div>
