@@ -303,7 +303,7 @@ function adminView(){
       ["disputes","Disputes" + cnt(a.disputes && a.disputes.length)], ["reports","Problem reports" + cnt(a.reports && a.reports.length)], ["flags","Flagged check-ins" + cnt(a.flags && a.flags.length)],
       ["safety","Safety" + cnt(a.safety && a.safety.flags.length)], ["sched","Schedule check" + cnt(sc)]]],
     ["People", [["members","Members"], ["beta","Beta invites"], ["owner","Owner codes"], ["message","Send a message"], ["banner","Banner"]]],
-    ["Listings", [["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"]]],
+    ["Listings", [["bizadm","Bars and acts"], ["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"]]],
     ["Records", [["activity","Activity log"], ["errors","App errors" + cnt(a.errs && a.errs.length)]]]];
   // Tidy menu: only sections that need you right now are shown up top; everything else sits in "All admin tools"
   const tbtn = ([k, l]) => `<button data-adm-tab="${k}" class="${a.sub===k ? "on" : ""}" aria-pressed="${a.sub===k}">${l}</button>`;
@@ -316,11 +316,11 @@ function adminView(){
     claims:"People asking to run a bar, act or taxi profile. Check they’re genuine before approving.", acts:"New act profiles made by members, waiting for a look.",
     disputes:"Someone says a profile was claimed by the wrong person.", reports:"Problems people reported with the “Report a problem” link.",
     flags:"Check-ins that looked impossible (too far, too fast). They counted; decide whether they were genuine.", safety:"Accounts the daily check thinks are gaining points too fast, and everyone frozen or banned.",
-    sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
+    sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
     health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Fold a duplicate bar or act into the one you keep.",
     feeds:"Add a bar’s calendar so the weekly check picks up its events.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.adm-all")) s.adm.allTools = d.open; }, true);
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
@@ -590,6 +590,102 @@ function adminActivityHtml(){
   return `<div class="card"><h3>Activity log</h3><p class="muted">Every change made by an admin, newest first: approvals, freezes, messages, edits to bars, acts and shows, and so on.</p>
     <ul class="alog">${rows}</ul>${L.done ? `<p class="muted">That’s everything.</p>` : `<button data-alog-more${L.busy ? " disabled" : ""}>${L.busy ? "Loading…" : "Show older"}</button>`}</div>`;
 }
+
+
+/* --- Bars and acts (migration 131): the same tools members have, for business profiles --- */
+s.bz = {q:"", sel:null, amt:"", why:"", spend:false, err:"", confirm:null, owner:""};
+const BZ_TXT = {
+  reset:["Reset its points?", "Shop items are taken off and points the team added are removed. It keeps every point it earned from check-ins, stays, reviews, shows and followers, and its achievements are worked out again. The owner is told.", "Yes, reset its points"],
+  fresh:["Start it from zero?", "All its points, achievements, shop items and banners are deleted for good. Its listing, shows, reviews and followers stay. The owner is told. This can’t be undone.", "Yes, start from zero"],
+  rmowner:["Remove the owner?", "They lose access to the dashboard and owner tools. The profile stays, and someone can claim it again. They’re told.", "Yes, remove the owner"]};
+function bzMatches(q){
+  q = fold(q.trim()); if(q.length < 2) return [];
+  const out = Object.entries(bars).filter(([id, b])=>fold(unesc(b.name)).includes(q)).slice(0, 12).map(([id, b])=>({kind:"venue", id, name:unesc(b.name), sub:b.area || "bar"}));
+  return out.concat(acts.filter(a=>fold(unesc(a.name)).includes(q)).slice(0, 12).map(a=>({kind:"act", id:a.id, name:unesc(a.name), sub:"act"})));
+}
+async function bzOpen(kind, id){
+  const Z = s.bz; Z.sel = "loading"; Z.err = ""; Z.confirm = null; render(true);
+  const {data, error} = await sb.rpc("admin_biz", {p_kind:kind, p_target:id});
+  Z.sel = error ? null : Object.assign({kind, id}, data);
+  if(error) toolNote("That didn’t work", "The profile couldn’t be loaded. Please try again.");
+  render(true);
+}
+function adminBizToolsHtml(){
+  const Z = s.bz, m = Z.sel, res = bzMatches(Z.q);
+  const search = `<div class="card"><h3>Find a bar or act</h3><p class="muted">Type at least 2 letters of its name.</p>
+    <label for="bz-q" class="sr-only">Bar or act name</label><input id="bz-q" data-bz-in="q" value="${esc(Z.q)}" placeholder="e.g. Meeting" autocomplete="off" spellcheck="false">
+    ${Z.q.trim().length < 2 ? "" : !res.length ? `<p class="muted" role="status">Nothing with a name like that.</p>` :
+      `<ul class="mem-res" aria-label="Matching bars and acts">${res.map(x=>`<li><button data-bz-open="${x.kind}:${esc(x.id)}">${esc(x.name)}</button> <span class="muted">${x.kind==="venue" ? "🍻 " + esc(x.sub) : "🎤 act"}</span></li>`).join("")}</ul>`}</div>`;
+  if(!m) return search;
+  if(m==="loading") return search + `<p class="muted" role="status">Loading…</p>`;
+  const n = x => (+x || 0).toLocaleString("en-GB"), held = m.hold, banned = held==="banned";
+  const BZR = {adjust:"Adjusted by the team", grant:"Gift from the team (spending only)", achievement:"Achievement", spend:"Shop purchase", checkin:"Check-in", visit:"Verified stay", going:"Someone going", attend:"Show attended", review:"Review", follow:"New follower", favourite:"Added to favourites"};
+  const conf = Z.confirm ? `<div class="card" role="alertdialog" aria-labelledby="bz-h" style="border-color:var(--accent)"><h4 id="bz-h">${BZ_TXT[Z.confirm][0]}</h4><p>${BZ_TXT[Z.confirm][1]}</p>
+    <div class="chips"><button class="cta" data-bz-act="${Z.confirm}">${BZ_TXT[Z.confirm][2]}</button><button data-bz-act="noconfirm">Cancel</button></div></div>` : "";
+  const pts = (m.recent || []).map(h=>`<li>${esc(BZR[h.r] || String(h.r).replace(/_/g, " "))}${/^admin:/.test(h.ref || "") ? " · " + esc(String(h.ref).split(":").slice(2).join(":")) : ""}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${admDay(h.t)}</span></li>`).join("");
+  const log = (m.log || []).map(x=>`<li><span class="muted">${admD(x.t)}</span> ${esc(ACT_VERB[x.a] || String(x.a).replace(/_/g, " "))}${x.l ? " · " + esc(x.l) : ""}</li>`).join("");
+  return search + `<div class="card" aria-live="polite"><h3>${m.kind==="venue" ? "🍻" : "🎤"} ${esc(m.name || m.id)}${m.test ? ` <span class="tag">TEST</span>` : ""}</h3>
+    <p>Level <b>${m.level}</b> · ${n(m.earned)} points earned · <b>${n(m.balance)}</b> to spend</p>
+    <p>${m.followers || 0} followers · ${m.reviews || 0} reviews · ${m.achievements || 0} achievements · ${(m.owned || []).length} shop item${(m.owned || []).length===1 ? "" : "s"} · ${m.shows_30 || 0} shows in the last 30 days${m.district ? " · " + esc(m.district) : ""}</p>
+    <p>👤 Owner: ${m.owner ? `<b>${esc(m.owner)}</b>` : `<span class="muted">nobody yet</span>`}${m.pending_claims ? ` · <span class="tag">${m.pending_claims} claim${m.pending_claims > 1 ? "s" : ""} waiting</span>` : ""}</p>
+    ${held || m.hidden ? `<p>${held ? `<b>${banned ? "⛔ Banned" : "🧊 Frozen"}</b>` : ""}${held && m.hidden ? " · " : ""}${m.hidden ? "<b>🙈 Hidden from everyone but its owner and admins</b>" : ""}</p>` : `<p class="muted">Visible to everyone, no holds.</p>`}
+    <div class="chips" role="group" aria-label="Profile actions">
+      <button ${m.kind==="venue" ? "data-bar" : "data-act"}="${esc(m.id)}">Open its page (edit details there)</button>
+      <button data-bz-act="hide:${m.hidden ? "off" : "on"}">${m.hidden ? "Show it again" : "Hide it"}</button>
+      ${banned ? "" : held ? `<button data-bz-act="unfreeze">Unfreeze</button>` : `<button data-bz-act="freeze">Freeze it</button>`}
+    </div>
+    <p class="muted">Hiding takes it off the map, lists and search for everyone except its owner and admins. Freezing is silent: it carries on as normal, but points and achievements it earns are held until you unfreeze.</p></div>
+  ${conf}
+  <div class="card"><details open><summary><b>Points</b></summary>
+    <p class="muted">Use a minus sign to take points off. The owner gets a notification with your reason.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end"><div><label for="bz-amt"><b>Points</b></label><input id="bz-amt" data-bz-in="amt" inputmode="numeric" value="${esc(Z.amt)}" style="width:110px" placeholder="e.g. 50"></div>
+    <div style="flex:1;min-width:200px"><label for="bz-why"><b>Reason</b> (the owner sees this)</label><input id="bz-why" data-bz-in="why" maxlength="200" value="${esc(Z.why)}" placeholder="e.g. Check-ins that didn’t register on 9 Dec"></div></div>
+    <fieldset class="chips" style="border:0;padding:0;margin:8px 0 0"><legend class="muted" style="padding:0">What are the points for?</legend>
+      <label class="chip"><input type="radio" name="bz-kind" data-bz-kind="earned"${Z.spend ? "" : " checked"}> Earned: they count towards level and leaderboards</label>
+      <label class="chip"><input type="radio" name="bz-kind" data-bz-kind="spend"${Z.spend ? " checked" : ""}> Just for spending in the shop</label></fieldset>
+    ${Z.err ? `<p class="un-bad" role="alert">${esc(Z.err)}</p>` : ""}
+    <div class="chips"><button class="cta" data-bz-act="adjust">Change its points</button><button data-bz-act="recheck">Re-check achievements</button>
+      <button data-bz-act="ask:reset">Reset its points…</button><button data-bz-act="ask:fresh">Start from zero…</button></div></details></div>
+  <div class="card"><details><summary><b>Owner</b></summary>
+    ${m.owner ? `<p>Run by <b>${esc(m.owner)}</b>.</p><button data-bz-act="ask:rmowner">Remove the owner…</button>` : `<p class="muted">Nobody runs it yet.</p>`}
+    <label for="bz-own"><b>${m.owner ? "Hand it to someone else" : "Make someone the owner"}</b> (display name)</label>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><input id="bz-own" data-bz-in="owner" value="${esc(Z.owner)}" placeholder="Display name" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:160px"><button data-bz-act="setowner">Make them the owner</button></div>
+    <p class="muted">They’re verified straight away and get a notification.</p></details></div>
+  <div class="card"><details><summary><b>Recent points</b> (latest 25)</summary>${pts ? `<ul>${pts}</ul>` : `<p class="muted">No points yet.</p>`}</details>
+    <details><summary><b>Admin activity</b></summary>${log ? `<ul class="alog">${log}</ul>` : `<p class="muted">No admin changes yet.</p>`}</details></div>`;
+}
+app.addEventListener("input", e=>{ const i = e.target.closest("[data-bz-in]"); if(!i) return; s.bz[i.dataset.bzIn] = i.value; s.bz.err = ""; if(i.dataset.bzIn==="q"){ render(true); const q = document.getElementById("bz-q"); if(q){ q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } });
+app.addEventListener("change", e=>{ const k = e.target.closest("[data-bz-kind]"); if(k){ s.bz.spend = k.dataset.bzKind==="spend"; } });
+app.addEventListener("click", async e=>{
+  const o = e.target.closest("[data-bz-open]"); if(o){ const [k, ...rest] = o.dataset.bzOpen.split(":"); bzOpen(k, rest.join(":")); return; }
+  const b = e.target.closest("[data-bz-act]"); if(!b) return;
+  const Z = s.bz, m = Z.sel, v = b.dataset.bzAct; if(!m || m==="loading") return;
+  if(v.startsWith("ask:")){ Z.confirm = v.slice(4); render(true); const c = document.getElementById("bz-h"); if(c) c.scrollIntoView({block:"center"}); return; }
+  if(v==="noconfirm"){ Z.confirm = null; render(true); return; }
+  const K = {p_kind:m.kind, p_target:m.id}; let r, note;
+  b.disabled = true;
+  if(v==="adjust"){
+    const n = parseInt(String(Z.amt).replace(/[−–]/g, "-"), 10);
+    if(!n || Math.abs(n) > 100000){ Z.err = "Enter a number of points, like 50 or −50 (up to 100,000)."; b.disabled = false; render(true); return; }
+    if(Z.why.trim().length < 3){ Z.err = "Add a short reason. The owner will see it."; b.disabled = false; render(true); return; }
+    r = await admCall("admin_biz_points", Object.assign({p_amount:n, p_reason:Z.why.trim(), p_spend_only:!!Z.spend && n > 0}, K));
+    if(!r.error){ note = `${n > 0 ? "Added" : "Took off"} ${Math.abs(n)} points${Z.spend && n > 0 ? " (just for spending)" : ""}.`; Z.amt = ""; Z.why = ""; }
+  }
+  else if(v==="recheck"){ r = await admCall("admin_biz_recheck", K); if(!r.error) note = +r.data ? `Found ${r.data} achievement${+r.data > 1 ? "s" : ""} it had earned but not been given.` : "Nothing was missing."; }
+  else if(v==="reset"){ r = await admCall("admin_biz_points_reset", K); if(!r.error) note = "Points reset. It keeps what it earned, and the owner has been told."; }
+  else if(v==="fresh"){ r = await admCall("admin_biz_fresh", K); if(!r.error) note = "It starts again from zero, and the owner has been told."; }
+  else if(v==="rmowner"){ r = await admCall("admin_biz_owner", Object.assign({p_action:"remove", p_name:null}, K)); if(!r.error) note = "The owner was removed and told."; }
+  else if(v==="setowner"){
+    if(Z.owner.trim().length < 2){ Z.err = ""; toolNote("Who should own it?", "Type their display name first."); b.disabled = false; render(true); return; }
+    r = await admCall("admin_biz_owner", Object.assign({p_action:"set", p_name:Z.owner.trim()}, K), "Check the display name is right and try again.");
+    if(!r.error){ note = `${Z.owner.trim()} now runs it and has been told.`; Z.owner = ""; }
+  }
+  else if(v.startsWith("hide:")){ r = await admCall("admin_biz_hide", Object.assign({p_hide:v==="hide:on"}, K)); if(!r.error) note = v==="hide:on" ? "Hidden. Only its owner and admins can see it now." : "It’s visible to everyone again."; }
+  else if(v==="freeze"){ r = await admCall("admin_freeze", K); if(!r.error) note = "Frozen. The owner won’t be told."; }
+  else if(v==="unfreeze"){ r = await admCall("admin_hold", Object.assign({p_action:"unfreeze"}, K)); if(!r.error) note = "Unfrozen: anything held back now counts."; }
+  Z.confirm = null;
+  if(r && !r.error){ toolNote("Done", note || "Done."); bzOpen(m.kind, m.id); } else render(true);
+});
 
 /* --- Members --- */
 s.mem = {q:"", res:null, busy:false, sel:null, amt:"", why:"", err:"", confirmBan:false};

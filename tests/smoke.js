@@ -1005,6 +1005,40 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Level 5/.test(r.level) && /level badge/.test(r.level), "a level badge didn't explain itself: " + r.level);
   });
 
+  await check("Admin: manage a bar or act (points, reset, owner, hide, freeze)", async()=>{
+    FAKE_RPC.admin_biz = { kind:"venue", id:"meeting", name:"The Meeting Bar", district:"Paphos", hidden:false, test:false, owner:"BarBoss", owner_id:"o1", pending_claims:1,
+      balance:340, earned:500, level:4, achievements:6, owned:["fr_gold"], hold:null, followers:12, reviews:5, shows_30:3,
+      recent:[{a:50, r:"adjust", ref:"admin:x:Missed check-ins", t:"2026-12-10T10:00:00Z"}], log:[{t:"2026-12-10T10:00:00Z", l:"The Meeting Bar · +50 points", a:"admin_biz_points"}] };
+    FAKE_RPC.admin_biz_points = 390; FAKE_RPC.admin_biz_recheck = 2; FAKE_RPC.admin_biz_hide = true; FAKE_RPC.admin_biz_owner = "set";
+    await fresh();
+    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.pushAsk = "off"; s.view = null; s.stack = []; s.tab = "admin"; s.adm.sub = "bizadm"; render(false); });
+    await page.waitForTimeout(300); await calm();
+    if(!(await page.$("#bz-q"))) throw new Error("no search box: " + await page.evaluate(()=>{ try { return s.tab + " " + s.adm.sub + " " + adminBizToolsHtml().slice(0, 200); } catch(e){ return "ERR " + e.message; } }) + " / " + (await text()).slice(300, 900));
+    await page.fill("#bz-q", "Meet"); await page.waitForTimeout(200);
+    must(!!(await page.$('[data-bz-open="venue:meeting"]')), "searching for a bar didn't list it");
+    await calm(); await page.click('[data-bz-open="venue:meeting"]'); await page.waitForTimeout(400);
+    let t = await text();
+    must(/Level 4/.test(t) && /340 to spend/.test(t) && /BarBoss/.test(t) && /1 claim waiting/.test(t) && /Adjusted by the team · Missed check-ins/.test(await page.content()) && /Hide it/.test(t) && /Freeze it/.test(t), "the bar's admin card is wrong: " + t.slice(t.indexOf("Find a bar"), t.indexOf("Find a bar") + 900));
+    await page.fill("#bz-amt", "50"); await calm(); await page.click('[data-bz-act="adjust"]'); await page.waitForTimeout(200);
+    must(/Add a short reason/.test(await text()), "adjusting without a reason should ask for one");
+    await page.fill("#bz-why", "Missed check-ins"); await page.check('[data-bz-kind="spend"]'); await calm(); await page.click('[data-bz-act="adjust"]'); await page.waitForTimeout(500);
+    must(SENT.admin_biz_points && JSON.parse(SENT.admin_biz_points).p_amount===50 && JSON.parse(SENT.admin_biz_points).p_spend_only===true && JSON.parse(SENT.admin_biz_points).p_kind==="venue", "the points change wasn't sent right");
+    await page.evaluate(()=>{ s.note = null; render(true); }); await calm();
+    await page.click('[data-bz-act="recheck"]'); await page.waitForTimeout(500);
+    must(/Found 2 achievements/.test(await text()), "re-checking achievements didn't report");
+    await page.evaluate(()=>{ s.note = null; render(true); }); await calm();
+    await page.click('[data-bz-act="ask:fresh"]'); await page.waitForTimeout(200);
+    must(/Start it from zero\?/.test(await text()) && /can’t be undone/.test(await text()), "the start-from-zero warning is missing");
+    await calm(); await page.click('[data-bz-act="noconfirm"]'); await page.waitForTimeout(150);
+    await calm(); await page.click('[data-bz-act="hide:on"]'); await page.waitForTimeout(500);
+    must(SENT.admin_biz_hide && JSON.parse(SENT.admin_biz_hide).p_hide===true, "hiding wasn't sent");
+    await page.evaluate(()=>{ s.note = null; render(true); }); await calm();
+    await page.evaluate(()=>{ document.querySelectorAll("details").forEach(d=>d.open = true); });
+    await page.fill("#bz-own", "EmmaSiobhan"); await calm(); await page.click('[data-bz-act="setowner"]'); await page.waitForTimeout(500);
+    must(SENT.admin_biz_owner && JSON.parse(SENT.admin_biz_owner).p_action==="set" && JSON.parse(SENT.admin_biz_owner).p_name==="EmmaSiobhan", "setting the owner wasn't sent");
+    await page.evaluate(()=>{ s.note = null; render(true); });
+  });
+
   await check("Start again from zero: account page asks, waits, then a slide starts the account again", async()=>{
     FAKE_RPC.my_fresh_start = { visits: 2, reviews: 1, points: 55 };
     await fresh(); await signIn();
