@@ -97,6 +97,7 @@ label.fl{display:block;margin:10px 0 4px;color:var(--muted);font-size:14px}
 .dual input[type=range]::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);cursor:pointer}
 .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
 .hasbg{color:#fff;border-radius:12px;padding:12px!important;margin-top:8px;border-top:0!important}.hasbg .muted,.hasbg .tag{color:#E8E4EC}.hasbg .lnk{color:#fff}
+.rp-prof{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.rp-pbtn{min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 14px;font-weight:600}
 .lnk{background:none;border:0;padding:4px 0;min-height:44px;color:var(--text);font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .banner{width:100%;aspect-ratio:16/9;border-radius:14px;display:flex;align-items:center;justify-content:center;background-size:cover}
 .pbanner{aspect-ratio:12/5;margin-bottom:14px}.pbg{color:#fff}.pbg .muted,.pbg .tag,.pbg p{color:#E8E4EC}
@@ -5807,6 +5808,7 @@ function memberView(){
     ${(d.collectibles || []).length ? `<p>${d.collectibles.map(c=>typeof c==="string" ? collName(c, "all") : collName(c.month, c.scope)).join(" · ")}</p>` : ""}
     ${m.fs ? `<p class="muted">🤝 ${m.fs.friends} friend${m.fs.friends===1?"":"s"}</p>` : ""}
     ${friendBtns(m, d)}
+    ${!d.me && s.acct ? reportHtml("member", d.name, d.name) : ""}
     <p class="muted" style="margin-top:6px">${d.me && as==="me" ? "This is how others see your page. Your journey only shows to the people you choose on your account page." : "Friends need to accept each other. Friends appear on your Friends leaderboard, can send each other night plans, see plans shared with friends, and hear when the other unlocks an achievement. Members choose whether anyone can see their journey."}</p></div>
     ${pinned}${journeyCard(m, d)}${shown.length ? `<div class="card"><h3>Achievements</h3><ul class="ach-grid">${shown.map(c=>{ const x = ACH[c], tt = ACH_TIER[x.tier], rp = d.reps && d.reps[c];
       return `<li class="ach ach-on t-${x.tier}"><span class="ach-ic" aria-hidden="true">${x.icon}</span><span class="ach-tx"><b>${x.name}</b><span class="ach-d">${x.desc}</span><span class="ach-m">${tt.word}${rp ? ` · ${timesTxt(c, rp[0])}` : ""}</span></span></li>`; }).join("")}</ul></div>` : `<div class="card"><p class="muted">No achievements yet.</p></div>`}`;
@@ -6355,10 +6357,16 @@ app.addEventListener("click", async e=>{
 
 /* ===== Report a problem: a discreet link on every listing; admins see reports in Admin ===== */
 const RP_REASONS = {wrong_hours:"The opening hours are wrong", closed:"It has closed down", wrong_info:"The name, phone number or a link is wrong", wrong_location:"It’s in the wrong place on the map",
-  show_cancelled:"This show isn’t happening", offensive:"Something offensive or inappropriate", bug:"Something isn’t working", check_in:"Checking in or confirming a visit isn’t working", account:"Something’s wrong with my account or points", suggestion:"I have a suggestion", other:"Something else"};
-const RP_KINDS = {venue:["wrong_hours","closed","wrong_info","wrong_location","offensive","other"], act:["wrong_info","offensive","other"], taxi:["wrong_hours","closed","wrong_info","wrong_location","other"],
-  show:["show_cancelled","wrong_info","offensive","other"], site:["bug","check_in","account","wrong_info","offensive","suggestion","other"]};
-const RP_WHAT = {venue:"bar", act:"act", taxi:"taxi firm", show:"show", site:"page"};
+  show_cancelled:"This show isn’t happening", offensive:"Something offensive or inappropriate", bug:"Something isn’t working", check_in:"Checking in or confirming a visit isn’t working", account:"Something’s wrong with my account or points", suggestion:"I have a suggestion", other:"Something else",
+  not_open:"It wasn’t open when it said it would be", deal_not_honoured:"They didn’t honour a deal or perk posted here", show_didnt_happen:"A listed show or event didn’t happen",
+  no_show:"They didn’t turn up", profanity:"Swearing or rude words in its name, info or pictures", overcharged:"They charged more than agreed",
+  unsafe:"Unsafe driving or behaviour", fake:"It’s fake, a duplicate, or pretending to be someone else", cheating:"I think they’re cheating (fake check-ins or reviews)"};
+const RP_KINDS = {venue:["not_open","deal_not_honoured","show_didnt_happen","wrong_hours","closed","wrong_info","wrong_location","profanity","offensive","fake","cheating","other"],
+  act:["no_show","wrong_info","profanity","offensive","fake","cheating","other"], taxi:["no_show","overcharged","unsafe","wrong_hours","closed","wrong_info","wrong_location","profanity","other"],
+  show:["show_didnt_happen","show_cancelled","wrong_info","profanity","offensive","other"], member:["profanity","offensive","cheating","fake","other"], site:["bug","check_in","account","wrong_info","offensive","suggestion","other"]};
+const RP_WHAT = {venue:"bar", act:"act", taxi:"taxi firm", show:"show", site:"page", member:"member"};
+// Reasons about something that happened on a given night: ask when
+const RP_WHEN = ["not_open","deal_not_honoured","show_didnt_happen","no_show","overcharged","unsafe"];
 // Which page a footer report was sent from, in words, for the admins
 function pageLabel(){
   const v = s.view, id = s.id;
@@ -6449,14 +6457,14 @@ app.addEventListener("click", e=>{ if(!e.target.closest("[data-home]")) return;
   s.stack = []; s.view = null; s.id = null; s.manage = null; s.pinning = null; s.tab = "map"; render(false); });
 const rpBtn = () => `<button class="hbtn rpbtn" data-rp="site"><span aria-hidden="true">⚑</span> Report a problem</button>`;
 s.rp = null; // {kind, id, name, reason, details, err, busy}
-const reportHtml = (kind, id, name) => `<p class="muted" style="font-size:13px;margin-top:${kind==="show" ? "16px" : "4px"}">Something wrong with this ${RP_WHAT[kind]}? <button class="lnk" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}" style="font-size:13px;min-height:44px">Report a problem</button></p>`;
+const reportHtml = (kind, id, name) => `<div class="rp-prof" style="margin-top:${kind==="show" ? "16px" : "8px"}"><button class="rp-pbtn" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}"><span aria-hidden="true">⚑</span> Report this ${RP_WHAT[kind]}</button><span class="muted" style="font-size:13px">Not open when listed, a deal not honoured, rude words or anything else. Our team checks every report.</span></div>`;
 function rpHtml(){
   const r = s.rp; if(!r) return "";
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rp-h"><div class="card" style="max-height:88vh;overflow:auto;max-width:480px">
     <h2 id="rp-h" tabindex="-1" style="font-size:22px;outline:none">Report a problem</h2><p class="muted">${r.kind==="site" ? "About: " : ""}${esc(r.name)}</p>
     ${r.done ? `<p role="status">${r.kind==="site" ? "Thanks. Your report has been sent to the Cyprus Nights team." : "Thanks. Your report has been sent to the Cyprus Nights team, who will check it and fix the listing if it’s wrong."}</p><button class="cta" data-rp="close" style="width:100%">Close</button>` : `
     <fieldset style="border:0;padding:0;margin:0"><legend class="fl">What’s wrong?</legend>${RP_KINDS[r.kind].map(x=>`<label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="radio" name="rp-reason" data-rpr value="${x}" ${r.reason===x ? "checked" : ""} style="width:22px;height:22px">${RP_REASONS[x]}</label>`).join("")}</fieldset>
-    <label class="fl" for="rp-d">${r.kind==="site" ? "What happened? What did you expect?" : "Tell us more" + (r.reason==="other" ? "" : " (optional)")}</label><textarea id="rp-d" data-rpd rows="${r.kind==="site" ? 7 : 5}" style="min-height:${r.kind==="site" ? 170 : 130}px;resize:vertical" maxlength="${r.kind==="site" ? 1000 : 500}" placeholder="${r.kind==="site" ? "For example: I tapped Going on a show and nothing happened" : r.kind==="show" ? "For example: the bar says it was moved to Friday" : "For example: they now close at 2am on Saturdays"}">${esc(r.details)}</textarea>
+    <label class="fl" for="rp-d">${r.kind==="site" ? "What happened? What did you expect?" : (RP_WHEN.includes(r.reason) ? "When was this, and what happened?" : "Tell us more") + (r.reason==="other" ? "" : " (optional)")}</label><textarea id="rp-d" data-rpd rows="${r.kind==="site" ? 7 : 5}" style="min-height:${r.kind==="site" ? 170 : 130}px;resize:vertical" maxlength="${r.kind==="site" ? 1000 : 500}" placeholder="${r.kind==="site" ? "For example: I tapped Going on a show and nothing happened" : r.kind==="show" ? "For example: the bar says it was moved to Friday" : "For example: they now close at 2am on Saturdays"}">${esc(r.details)}</textarea>
     <p class="muted">${r.kind==="site" ? `Only the Cyprus Nights team sees reports. To help us find the problem, we also send the page you were on, the last few screens you opened, any errors the app hit, and your type of phone and browser, never your location.${s.acct ? " Your display name is included so we can ask you about it." : " You’re not signed in, so we can’t reply to you."}` : `Only the Cyprus Nights team sees reports, with your name so we can ask you about it. The ${RP_WHAT[r.kind]} doesn’t see who reported it.`}</p>
     ${r.kind==="site" && r.ctx ? `<details class="rp-what"><summary>See exactly what we’ll send</summary>${rpCtxHtml(r.ctx)}</details>` : ""}
     ${r.err ? `<p role="alert" style="color:var(--accent)">${r.err}</p>` : ""}<div class="chips"><button class="cta" data-rp="send" ${r.busy ? "disabled" : ""}>${r.busy ? "Sending…" : "Send report"}</button><button data-rp="close">Cancel</button></div>`}</div></div>`;
@@ -6488,6 +6496,7 @@ function rpTarget(kind, id){
   if(kind==="venue") return bars[id] ? {name:bars[id].name, attr:`data-bar="${id}"`} : null;
   if(kind==="act"){ const a = acts.find(x=>x.id===id); return a ? {name:a.name, attr:`data-act="${id}"`} : null; }
   if(kind==="taxi") return taxis[id] ? {name:taxis[id].name, attr:`data-taxi="${id}"`} : null;
+  if(kind==="member") return {name:esc(id), attr:`data-member="${esc(id)}"`};
   const e = events.find(x=>x.id===id); return e ? {name:`${e.title} (${fmt(e.date)}, ${bars[e.bar] ? bars[e.bar].name : ""})`, attr:`data-show="${evKey(e)}"`} : null;
 }
 /* ===== First-time welcome: three short screens, ending at the starter quest ===== */

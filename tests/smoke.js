@@ -596,6 +596,21 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
     await page.click('[data-rp="close"]');
   });
 
+  await check("Report this bar: clear button on the profile, bar reasons, and asks when it happened", async()=>{
+    await signIn();
+    await page.evaluate(()=>{ s.view = "bar"; s.id = "meeting"; s.stack = []; render(false); });
+    must(await page.$('.rp-pbtn[data-kind="venue"]'), "no Report this bar button on the bar page");
+    await page.click('.rp-pbtn[data-kind="venue"]'); await page.waitForSelector("#rp-h");
+    for(const v of ["not_open","deal_not_honoured","show_didnt_happen","profanity"]) must(await page.$(`[data-rpr][value="${v}"]`), "missing reason " + v);
+    await page.check('[data-rpr][value="not_open"]'); await page.waitForTimeout(100);
+    must(/When was this/.test(await page.textContent('label[for="rp-d"]')), "doesn't ask when it happened");
+    await page.fill("#rp-d", "Automatic check, please ignore");
+    await page.click('[data-rp="send"]'); await page.waitForFunction(()=>/Thanks/.test(document.body.innerText));
+    const body = JSON.parse(SENT.submit_report || "{}");
+    must(body.p_kind==="venue" && body.p_target==="meeting" && body.p_reason==="not_open", "the report wasn't sent right: " + SENT.submit_report);
+    await page.click('[data-rp="close"]');
+  });
+
   await check("Check-in card: Are you here?, then Confirm you stayed with a Confirm button", async()=>{
     await signIn();
     const k = await page.evaluate(()=>Object.keys(bars)[0]);
