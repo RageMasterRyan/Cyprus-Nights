@@ -855,6 +855,30 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(!r.reopen && r.still===1, "Later should close it without marking it read, and it shouldn't pop up again: " + JSON.stringify(r));
   });
 
+  await check("A friend request pops up once, without replaying on redraws, and can be accepted from the pop-up", async()=>{
+    FAKE_RPC.friend_respond = "friends";
+    await fresh();
+    const r = await page.evaluate(async()=>{
+      loadVNotes = async()=>{}; const w = ms=>new Promise(r=>setTimeout(r, ms));
+      setAcct({id:"00000000-0000-0000-0000-0000000000ae", name:"Fr", owner:{}, aown:{}, town:{}}); s.acct.username = "FrTest"; s.beta = {required:true, ok:true};
+      localStorage.removeItem("cn-vpop-" + s.acct.id);
+      s.vnotes = [{id:"nf1", kind:"member_follow", member:"Pal", body:"👋 Pal sent you a friend request.", created_at:new Date().toISOString()}];
+      s.view = null; s.tab = "map"; s.note = null; render(false); await w(100);
+      const c1 = document.querySelector(".modal .ach-pop");
+      for(let i = 0; i < 5; i++){ render(true); await w(120); }
+      const c2 = document.querySelector(".modal .ach-pop");
+      return {open:!!c2 && /Pal sent you a friend request/.test(c2.textContent), still:getComputedStyle(c2).animationName==="none" || c2.style.animation==="none",
+        btns:!!document.querySelector('.modal [data-vn="facc"]') && !!document.querySelector('.modal [data-vn="fdec"]'), icon:/🤝/.test(c2.textContent), first:!!c1};
+    });
+    must(r.first && r.open && r.btns && r.icon, "the friend request pop-up is wrong: " + JSON.stringify(r));
+    must(r.still, "the pop-up replayed its opening animation on a redraw");
+    await page.evaluate(()=>{ const f0 = sb.from.bind(sb); sb.from = n=>n==="notifications" ? {update:()=>({eq:async()=>({error:null})})} : f0(n); });
+    await page.click('.modal [data-vn="facc"]'); await page.waitForTimeout(400);
+    const sv = JSON.parse(SENT.friend_respond || "{}");
+    must(sv.p_name==="Pal" && sv.p_accept===true, "Accept wasn't sent: " + SENT.friend_respond);
+    must(/You and Pal are now friends/.test(await text()), "no confirmation after accepting");
+  });
+
   await check("See how others see me: your trophy page previewed as a friend and as a stranger", async()=>{
     await fresh();
     const r = await page.evaluate(()=>{

@@ -1060,3 +1060,23 @@ document.addEventListener("keydown", e=>{
   if(e.key==="Escape" && s.bi){ s.bi = null; render(true); return; }
   const el = e.target.closest && e.target.closest("[data-bi]"); if(el && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); biOpen(el); }
 });
+
+/* ===== Pop-ups bounce in once. A redraw rebuilds the pop-up, which used to replay its opening animation
+   each time (it looked like the pop-up reopening). We remember when each pop-up first appeared and, on a redraw,
+   carry on the animation from where it was, or skip it once it has finished. ===== */
+const popSeenAt = new Map();
+function popOnce(){
+  const now = performance.now(), live = new Set();
+  document.querySelectorAll(".modal .ach-pop").forEach(card=>{
+    const m = card.closest(".modal"), h = card.querySelector("h3");
+    const key = (m.getAttribute("aria-labelledby") || m.getAttribute("aria-label") || "") + "|" + (h ? h.textContent : "");
+    live.add(key);
+    if(!popSeenAt.has(key)){ popSeenAt.set(key, now); return; }
+    const gone = now - popSeenAt.get(key);
+    if(gone >= 450){ card.style.animation = "none"; m.style.animation = "none"; }
+    else { card.style.animationDelay = "-" + Math.round(gone) + "ms"; m.style.animationDelay = "-" + Math.round(gone) + "ms"; }
+  });
+  for(const k of [...popSeenAt.keys()]) if(!live.has(k)) popSeenAt.delete(k);
+}
+const popOnceRender0 = render;
+render = function(keep){ popOnceRender0(keep); try{ popOnce(); }catch(err){} };

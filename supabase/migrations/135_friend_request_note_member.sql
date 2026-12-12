@@ -1,0 +1,4 @@
+-- 135: friend request notifications carry the sender's display name in `member`, so the pop-up can offer
+-- Accept and Decline. Applied by editing friend_request(text) and friend_respond(text, boolean) in place:
+-- their member_follow notification inserts now also set member = me, and the request text is now
+-- '👋 <name> sent you a friend request.'
