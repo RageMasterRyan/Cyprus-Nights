@@ -24,6 +24,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
 
   async function check(name, fn){
     if(ONLY.length && !ONLY.some(w=>name.toLowerCase().includes(w))){ skipped++; return; }
+    if(!page) await fresh(); // in quick mode the first check run may not open the app itself
     const t0 = Date.now();
     try{
       await fn();
@@ -541,7 +542,9 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.fill("#rv-coords", "https://www.google.com/maps/@34.80436,32.40109,17z"); await page.dispatchEvent("#rv-coords", "change");
     await page.fill("#rv-phone", "+357 26 000000"); await page.dispatchEvent("#rv-phone", "change"); await page.waitForTimeout(150);
     must(!(await page.$(".rv-need")) && !(await page.$('[data-rv="approve"][disabled]')), "filling location and phone didn't clear the red marks");
-    await page.click('[data-rv="approve"]'); await page.waitForTimeout(400);
+    await page.click('[data-rv="approve"]');
+    // approving saves, approves and then looks up the new bar, so wait for it to finish (slower on GitHub)
+    await page.waitForFunction(()=>s.view!=="review", null, { timeout: 15000 }).catch(()=>{}); await page.waitForTimeout(200);
     const saved = JSON.parse(SENT.admin_review_save || "{}");
     must(saved.p_kind==="venue" && saved.p_data.lat===34.80436 && saved.p_data.hours.length===7 && saved.p_data.phone, "changes weren't saved before approving: " + SENT.admin_review_save);
     must(await page.evaluate(()=>s.view!=="review" && !s.adm.list.some(x=>x.id==="sub-1")), "approving didn't return to the list");
