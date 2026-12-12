@@ -932,6 +932,17 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(r.bday==="Birthday 2026" && r.anniv==="2 years on Cyprus Nights" && r.one==="1 year on Cyprus Nights" && r.pick, "gift badges are wrong: " + JSON.stringify(r));
   });
 
+  await check("Map: the open bars list shows only open bars, nearest first", async()=>{
+    await fresh();
+    const r = await page.evaluate(()=>{
+      const d = nowIso(), tm = Math.floor(nowMin()/30), html = lightsList(d, tm), box = document.createElement("div"); box.innerHTML = html;
+      const ks = [...box.querySelectorAll("[data-bar]")].map(b=>b.dataset.bar);
+      const allOpen = ks.every(k=>openState(k, d, tm*30)==="open"), dist = ks.filter(k=>BPOS[k]).map(k=>kmTo(k));
+      return {n:ks.length, allOpen, sorted:dist.every((x,i)=>!i || dist[i-1] <= x), closedText:/Closed at|hours not published/.test(box.textContent)};
+    });
+    must(r.allOpen && r.sorted && !r.closedText, "the open bars list is wrong: " + JSON.stringify(r));
+  });
+
   await check("See how others see me: your trophy page previewed as a friend and as a stranger", async()=>{
     await fresh();
     const r = await page.evaluate(()=>{
