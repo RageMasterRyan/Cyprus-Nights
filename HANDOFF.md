@@ -426,3 +426,7 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Check-up 11 Dec: trigger functions no longer executable by anon/authenticated (triggers still fire); FK indexes on bom_votes, bom_winners, challenge_done, perk_codes, visit_flags, client_errors. Speed: background is bg.webp (bg.jpg kept); map draws after ocean+island roads, Paphos roads/buildings (~860 KB gz) load after. 4G test: usable ~1.7 s.
 - Shop rework (112): everyday tier redone so each looks different (Stone speckled, Driftwood grain, Sea glass replaces Terracotta, shiny Bronze, Chalkboard replaces Copper); old Infinity look is now Chromaflair (7,000 / frame 8,750); new Infinity is a black hole (9,000 / frame 11,250, ring uses @property --bh).
 - Tester guide: public/testers.html (getting started, things to try, reporting, cheat-tester brief limited to TEST bars/acts). Linked from the Beta strip and the invite share text.
+
+## Note: adding food (or other industries) later (owner's note, 12 Dec 2026)
+- Food places could join the new map system with their own light colour (bars = their current lights, taxis = green).
+- Adding more industries means bringing back map filter buttons, and each industry needs its own leaderboard and the extras that go with it, plus a discovery round with the research team first.
