@@ -18,18 +18,36 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Uploads that only change pictures or plain-text pages/notes can't break the app, so they skip the checks
+      # and go live in about a minute. Anything else (any code, the app page, workflows, tests) gets the full checks.
+      - name: Decide whether this upload needs the checks
+        id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then echo "full=true" >> "$GITHUB_OUTPUT"; echo "No earlier upload to compare with: running the checks."; exit 0; fi
+          git diff --name-only "$BEFORE" HEAD > changed.txt
+          echo "Changed files:"; cat changed.txt
+          SAFE='^(public/logos/[^/]+\.(webp|png|jpe?g|svg)|public/[^/]+\.(webp|png|jpe?g|svg|ico)|public/(privacy|terms|testers)\.html|[^/]+\.md|docs/.*|archive/.*)$'
+          if [ -s changed.txt ] && ! grep -Evq "$SAFE" changed.txt; then echo "full=false" >> "$GITHUB_OUTPUT"; echo "Only pictures or plain-text pages changed: skipping the checks."; else echo "full=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v4
+        if: steps.scope.outputs.full == 'true'
         with:
           node-version: 22
       - name: The built app matches its source files and has no syntax errors
+        if: steps.scope.outputs.full == 'true'
         run: |
           ./build.sh
           git diff --exit-code public/index.html || (echo "public/index.html is out of date: run ./build.sh and commit it" && exit 1)
       - name: Install the test browser
+        if: steps.scope.outputs.full == 'true'
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Run the automatic checks against the real database (signed out, writes stubbed)
+        if: steps.scope.outputs.full == 'true'
         run: node tests/smoke.js
   deploy:
     needs: test
