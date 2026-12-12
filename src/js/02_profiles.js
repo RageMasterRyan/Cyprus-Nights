@@ -327,7 +327,7 @@ const verifiedBadge = title => `<p class="verified" title="${title}"><span aria-
 // Admins get the owner tools on every profile, marked as admin access (they still aren't the owner for reviews or comments)
 const isAdm = () => !!(s.acct && s.acct.admin);
 const ADMNOTE = `<p class="muted">You’re using these tools as an admin. Shows you post are marked “posted by Cyprus Nights”.</p>`;
-function ownerCard(k){
+function ownerCard(k, asList){
   const adm = isAdm() && s.owner[k]!=="verified", st = adm ? "verified" : s.owner[k];
   const badge = adm && claimedByOther("b",k) ? verifiedBadge("This business is claimed and verified by its owner") : "";
   if(st!=="verified" && claimedByOther("b",k)) return verifiedBadge("This business is claimed and verified by its owner");
@@ -335,26 +335,29 @@ function ownerCard(k){
   const key = "b:"+k, o = otState(key), f = s.of;
   const reqs = s.reqs.filter(r=>r.bar===k && r.from!=="bar" && r.status==="pending"), sent = s.reqs.filter(r=>r.bar===k && r.from==="bar").slice().reverse();
   const tabs = [["req","Requests"+(reqs.length ? " ("+reqs.length+")" : "")],["add","Add a show"],["shows","Shows"],["deals","Deals"],["stats","Your stats"],["tags","Tags"],["taxis","Taxis"],["edit","Edit profile"]];
-  let body = "";
-  if(o.tab==="req") body = `<p class="muted">Only you can see these. A show goes on the public schedule once you confirm it.</p>${reqRows(reqs,"actName",["req"],["req"])}<h3 style="margin-top:16px">Requests you sent to acts</h3><p class="muted">Acts that have claimed their profile must confirm a show before it goes public. Unclaimed acts are added straight away, so they don’t appear here.</p>${sent.length ? sent.map(r=>`<div class="row"><span><b>${esc(r.actName)}</b> · ${whenText(r)} · ${r.time}<br>${r.title}<br><span class="muted">${{pending:"Waiting for the act to confirm", confirmed:"Confirmed, now public", declined:"Declined by the act", cancelled:"Cancelled"}[r.status]}</span></span></div>`).join("") : `<p class="muted">None sent.</p>`}`;
-  else if(o.tab==="add") body = `<p class="muted">${adm ? "" : "Shows you add are marked as posted by the owner. "}A weekly slot replaces automatic listings for that day.</p>${whenFields(f,"own")}${titleField("of-title","of",f.title,"e.g. Quiz night","This becomes the published event title, exactly as you type it. Keep it short and clear.")}
+  const bodyOf = T => { let body = "";
+  if(T==="req") body = `<p class="muted">Only you can see these. A show goes on the public schedule once you confirm it.</p>${reqRows(reqs,"actName",["req"],["req"])}<h3 style="margin-top:16px">Requests you sent to acts</h3><p class="muted">Acts that have claimed their profile must confirm a show before it goes public. Unclaimed acts are added straight away, so they don’t appear here.</p>${sent.length ? sent.map(r=>`<div class="row"><span><b>${esc(r.actName)}</b> · ${whenText(r)} · ${r.time}<br>${r.title}<br><span class="muted">${{pending:"Waiting for the act to confirm", confirmed:"Confirmed, now public", declined:"Declined by the act", cancelled:"Cancelled"}[r.status]}</span></span></div>`).join("") : `<p class="muted">None sent.</p>`}`;
+  else if(T==="add") body = `<p class="muted">${adm ? "" : "Shows you add are marked as posted by the owner. "}A weekly slot replaces automatic listings for that day.</p>${whenFields(f,"own")}${titleField("of-title","of",f.title,"e.g. Quiz night","This becomes the published event title, exactly as you type it. Keep it short and clear.")}
   <label class="fl" for="of-sel">Performer (optional)</label><select id="of-sel" data-of="perfSel">${actOpts(f.perfSel)}</select>
   ${f.perfSel==="__new" ? `<label class="fl" for="of-perf">New act’s name</label><input type="text" id="of-perf" data-of="perf" value="${esc(f.perf)}" placeholder="Name of the act" maxlength="60">` : ""}
   ${addPicHtml("of", f)}
   ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-own="add" style="margin-top:12px" ${s.tbusy ? "disabled" : ""}>${s.tbusy ? "Saving…" : "Publish to the schedule"}</button>`;
-  else if(o.tab==="shows"){ const list = series(e=>e.bar===k); body = `<p class="muted">Every upcoming show at your bar, whatever its source. Cancelling overrides other sources.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}${sr.acts.length ? `<br><span class="muted">With ${esc(actNames(sr.acts))}</span>` : ""}</span>${showTools(sr)}${cxHtml(sr, sr.acts.length ? esc(actNames(sr.acts))+" will be notified." : "")}</div>`).join("") : `<p class="muted">No upcoming shows.</p>`); }
-  else if(o.tab==="deals") body = dealsTab(k);
-  else if(o.tab==="stats") body = insightsHtml("venue", k);
-  else if(o.tab==="tags") body = tagsTab("venue", k);
-  else if(o.tab==="taxis"){
+  else if(T==="shows"){ const list = series(e=>e.bar===k); body = `<p class="muted">Every upcoming show at your bar, whatever its source. Cancelling overrides other sources.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}${sr.acts.length ? `<br><span class="muted">With ${esc(actNames(sr.acts))}</span>` : ""}</span>${showTools(sr)}${cxHtml(sr, sr.acts.length ? esc(actNames(sr.acts))+" will be notified." : "")}</div>`).join("") : `<p class="muted">No upcoming shows.</p>`); }
+  else if(T==="deals") body = dealsTab(k);
+  else if(T==="stats") body = insightsHtml("venue", k);
+  else if(T==="tags") body = tagsTab("venue", k);
+  else if(T==="taxis"){
     const ks = TAXI_KEYS.filter(x=>taxis[x] && BPOS[x]).map(x=>[x, BPOS[k] ? distM(BPOS[k][1],BPOS[k][0],BPOS[x][1],BPOS[x][0]) : 0]).sort((a,b)=>a[1]-b[1]);
     body = `<p class="muted">Recommend taxi firms you trust to get your customers home. Taxis can’t be rated by the public, so each taxi shows how many bars recommend it, and your bar page lists the ones you recommend.</p>${adm ? `<p class="muted">Only the bar’s verified owner can recommend taxis, so these buttons are off for admins.</p>` : ""}`
       + ks.map(([x,m])=>`<div class="row" style="align-items:center;gap:10px"><button class="lnk" data-taxi="${x}" style="flex:1;min-width:0;text-align:left"><b>${taxis[x].name}</b><br><span class="muted" style="font-weight:400">${mTxt(m)} away${recN(x) ? " · " + recTxt(x) : ""}</span></button>${adm ? "" : recBtn(k, x)}</div>`).join("");
   }
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"bar",k); body = editForm(key,"bar"); }
+  return body; };
+  if(asList) return {badge, adm, list:tabs.map(x=>[x[0], x[1], bodyOf(x[0])])};
+  const body = bodyOf(o.tab);
   return badge + toolsShell(key, "ownercard", adm ? "Owner tools (admin)" : "Owner tools", reqs.length || "", tabs, (adm ? ADMNOTE : "") + body, 'data-own="leave"');
 }
-function actOwnerCard(id){
+function actOwnerCard(id, asList){
   const adm = isAdm() && s.aown[id]!=="verified", st = adm ? "verified" : s.aown[id], a = acts.find(x=>x.id===id);
   const badge = adm && claimedByOther("a",id) ? verifiedBadge("This act profile is claimed and verified by the act") : "";
   if(st!=="verified" && claimedByOther("a",id)) return verifiedBadge("This act profile is claimed and verified by the act");
@@ -363,19 +366,22 @@ function actOwnerCard(id){
   const mine = s.reqs.filter(r=>r.act===id && !(r.from==="bar" && r.status==="pending")).slice().reverse(), inc = s.reqs.filter(r=>r.act===id && r.from==="bar" && r.status==="pending");
   const stat = {cancelled:"Cancelled", pending:"Waiting for the bar owner", confirmed:"Confirmed, now public", declined:"Declined by the bar owner", unlisted:"Bar isn’t listed yet, so nobody can confirm it"};
   const tabs = [["req","Requests"+(inc.length ? " ("+inc.length+")" : "")],["add","Add a show"],["shows","Shows"],["stats","Your stats"],["tags","Tags"],["edit","Edit profile"]];
-  let body = "";
-  if(o.tab==="req") body = `<p class="muted">Only you can see these. A show goes on the public schedule once you confirm it.</p>${reqRows(inc,"barName",["areq"],["areq"])}<h3 style="margin-top:16px">Your requests</h3>${mine.length ? mine.map(r=>`<div class="row"><span><b>${whenText(r)}</b> · ${r.time}<br>${r.title}<br><span class="muted">${esc(r.barName)} · ${r.auto ? "Published straight away, the bar hasn’t been claimed" : r.from==="bar" ? ({confirmed:"You confirmed this, now public", declined:"You declined this", cancelled:"Cancelled"}[r.status]) : stat[r.status]}</span></span></div>`).join("") : `<p class="muted">No requests sent yet.</p>`}`;
-  else if(o.tab==="add") body = `<p class="muted">If the bar has an owner, they must confirm first. If nobody has claimed the bar, it goes public straight away.</p>
+  const bodyOf = T => { let body = "";
+  if(T==="req") body = `<p class="muted">Only you can see these. A show goes on the public schedule once you confirm it.</p>${reqRows(inc,"barName",["areq"],["areq"])}<h3 style="margin-top:16px">Your requests</h3>${mine.length ? mine.map(r=>`<div class="row"><span><b>${whenText(r)}</b> · ${r.time}<br>${r.title}<br><span class="muted">${esc(r.barName)} · ${r.auto ? "Published straight away, the bar hasn’t been claimed" : r.from==="bar" ? ({confirmed:"You confirmed this, now public", declined:"You declined this", cancelled:"Cancelled"}[r.status]) : stat[r.status]}</span></span></div>`).join("") : `<p class="muted">No requests sent yet.</p>`}`;
+  else if(T==="add") body = `<p class="muted">If the bar has an owner, they must confirm first. If nobody has claimed the bar, it goes public straight away.</p>
   <label class="fl" for="af-dist">District</label><select id="af-dist" data-af="dist">${DISTS.map(d=>`<option value="${d}" ${f.dist===d?"selected":""}>${d}</option>`).join("")}</select>
   <label class="fl" for="af-bar">Bar in ${f.dist}</label><select id="af-bar" data-af="bar">${barOpts(f.bar, f.dist)}</select>
   ${f.bar==="__new" ? `<label class="fl" for="af-nb">New bar’s name</label><input type="text" id="af-nb" data-af="newbar" value="${esc(f.newbar)}" placeholder="Name of the bar" maxlength="60"><p class="muted">If the bar isn’t listed, the owner can’t confirm yet. We’ll keep your request. You can also add the bar to the map with “Add business”.</p>` : ""}
   ${whenFields(f,"aown")}${titleField("af-title","af",f.title,a.act,"This becomes the published event title. Leave it blank to use your profile line shown here.")}
   ${addPicHtml("af", f)}
   ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-aown="add" style="margin-top:12px" ${s.tbusy ? "disabled" : ""}>${s.tbusy ? "Sending…" : "Send to the bar"}</button>`;
-  else if(o.tab==="shows"){ const list = series(e=>actsOf(e).includes(id)); body = `<p class="muted">Public shows you’re booked on. Cancelling removes it for you and the bar, and tells the bar.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}<br><span class="muted">${bars[sr.bar].name}</span></span>${showTools(sr)}${cxHtml(sr, bars[sr.bar].name+" will be notified.")}</div>`).join("") : `<p class="muted">No public shows yet.</p>`); }
-  else if(o.tab==="stats") body = insightsHtml("act", id);
-  else if(o.tab==="tags") body = tagsTab("act", id);
+  else if(T==="shows"){ const list = series(e=>actsOf(e).includes(id)); body = `<p class="muted">Public shows you’re booked on. Cancelling removes it for you and the bar, and tells the bar.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}<br><span class="muted">${bars[sr.bar].name}</span></span>${showTools(sr)}${cxHtml(sr, bars[sr.bar].name+" will be notified.")}</div>`).join("") : `<p class="muted">No public shows yet.</p>`); }
+  else if(T==="stats") body = insightsHtml("act", id);
+  else if(T==="tags") body = tagsTab("act", id);
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"act",id); body = editForm(key,"act"); }
+  return body; };
+  if(asList) return {badge, adm, list:tabs.map(x=>[x[0], x[1], bodyOf(x[0])])};
+  const body = bodyOf(o.tab);
   return badge + toolsShell(key, "actowner", adm ? "Act tools (admin)" : "Act tools", inc.length || "", tabs, (adm ? ADMNOTE : "") + body, 'data-aown="leave"');
 }
 const validWhen = f => { if(f.start==="") return "Please choose a start time."; if(f.end!=="" && f.end!=="late" && +f.end<=+f.start) return "The end time must be after the start time."; return f.kind==="once" && (!f.date || f.date<TODAY || f.date>idxDate(MAXI)) ? "Please pick a date from today onwards." : ""; };
@@ -831,14 +837,15 @@ function actView(id){
   <div class="seg"><button data-atab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-atab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + foldCard("a:"+a.id+":sched", "Schedule", true, `${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}`)}${reportHtml("act", id, a.name)}${disputeHtml("act", id)}`;
 }
-function taxiOwnerCard(k){
+function taxiOwnerCard(k, asList){
   const adm = isAdm() && s.town[k]!=="verified", st = adm ? "verified" : s.town[k];
   const badge = adm && claimedByOther("t",k) ? verifiedBadge("This taxi profile is claimed and verified by its owner") : "";
   if(st!=="verified" && claimedByOther("t",k)) return verifiedBadge("This taxi profile is claimed and verified by its owner");
   if(st!=="verified") return `<div class="card"><h3>Run this taxi firm?</h3><p class="muted">Verified owners can keep the phone number, opening hours, pictures and links up to date here.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p><button data-town="claim">🔑 I have a verification code</button>` : `<button data-town="claim">${s.acct ? "Claim this taxi profile" : "Sign in to claim this taxi profile"}</button>`}</div>`;
   const key = "t:"+k, o = otState(key); if(o.tab!=="stats") o.tab = "edit";
-  let body;
-  if(o.tab==="stats") body = insightsHtml("taxi", k); else { if(!s.ed || s.ed.key!==key) startEdit(key,"taxi",k); body = editForm(key,"taxi"); }
+  const bodyOf = T => { if(T==="stats") return insightsHtml("taxi", k); if(!s.ed || s.ed.key!==key) startEdit(key,"taxi",k); return editForm(key,"taxi"); };
+  if(asList) return {badge, adm, list:[["edit","Edit profile", bodyOf("edit")], ["stats","Your stats", bodyOf("stats")]]};
+  const body = bodyOf(o.tab);
   return badge + toolsShell(key, "taxiowner", adm ? "Owner tools (admin)" : "Owner tools", "", [["edit","Edit profile"],["stats","Your stats"]], (adm ? `<p class="muted">You’re using these tools as an admin.</p>` : "") + body);
 }
 function taxiRecCard(k){

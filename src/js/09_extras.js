@@ -299,7 +299,7 @@ function bizAchCard(kind, id){
   if(!d) return `<div class="card"><h3>🏅 Level and achievements</h3><p class="muted" role="status">Loading…</p></div>`;
   const pts = +d.points || 0, lv = bizLevelOf(pts, kind), pct = lv.next ? Math.round(100 * (pts - lv.from) / (lv.next[0] - lv.from)) : 100;
   const won = Object.keys(d.unlocked || {}).filter(c=>BIZ_ACH_BY[c]).length, total = Object.keys(BIZ_ACH_BY).filter(c=>c[0]===(kind==="venue" ? "v" : "a")).length;
-  return foldCard("dash:bizach:" + kind, `🏅 Level ${lv.level}: ${lv.title}`, true, `
+  return foldCard("dash:bizach:" + kind, `🏅 Level ${lv.level}: ${lv.title}`, false, `
     <div class="ach-lvl"><span class="ach-lvn" aria-hidden="true">${lv.level}</span><div style="flex:1"><b>${pts.toLocaleString("en-GB")} points</b>${d.week ? ` <span class="muted">(+${d.week} in the last 7 days)</span>` : ""}
       <span class="ach-bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>
       <span class="ach-m">${(lv.next[0] - pts).toLocaleString("en-GB")} more to reach Level ${lv.level + 1}: ${lv.next[1]}</span></div></div>

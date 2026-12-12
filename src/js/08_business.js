@@ -603,15 +603,50 @@ app.addEventListener("click", async e=>{
     barExtras(id, true); render(true);
   }
 });
+// One dashboard: every tool is its own foldable section, grouped and ordered by how often owners use them
+const DASH_ICON = {req:"📥", add:"➕", shows:"🎤", deals:"🏷", stats:"📊", tags:"🔖", taxis:"🚕", edit:"✏️"};
+const DASH_SEC = {req:"Booking requests", add:"Add a show", shows:"All your shows", deals:"Deals and perks", stats:"Your stats", tags:"Tags", taxis:"Recommended taxis", edit:"Edit your profile"};
 function dashView(kind, id){
   const name = kind==="venue" ? bars[id].name : kind==="act" ? acts.find(a=>a.id===id).name : taxis[id].name;
-  const test = kind==="venue" ? bars[id].test : kind==="act" ? acts.find(a=>a.id===id).test : false, own = ownsIt(kind, id);
-  const key = (kind==="venue" ? "b:" : kind==="act" ? "a:" : "t:") + id; otState(key).open = true;
-  const tools = kind==="venue" ? ownerCard(id) : kind==="act" ? actOwnerCard(id) : taxiOwnerCard(id);
-  return `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
-    <div class="chips" style="margin:8px 0 4px"><button class="cta" data-biz="stats">📊 Stats</button><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && kind!=="taxi" ? `<button data-tour="start">🧭 Take the tour</button>` : ""}${own && myBiz().length>1 ? `<button data-biz="switch">Switch business</button>` : ""}</div>
-    ${own ? bizCard(kind, id) : ""}${kind==="venue" ? regDashCard(id) : ""}${kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)}${kind==="venue" && own ? chalToolCard(id) + thanksCard(id) : ""}${kind==="venue" ? posterCard(id) : ""}${kind==="venue" ? (FB_TOOLS ? fbImportCard(id) : "") : ""}${kind==="taxi" || kind==="venue" ? closuresCard(kind, id) : ""}${tools}${own && kind!=="taxi" ? tourHtml(kind, id) : ""}`;
+  const test = kind==="venue" ? bars[id].test : kind==="act" ? acts.find(a=>a.id===id).test : false, own = ownsIt(kind, id), v = kind==="venue";
+  const T = v ? ownerCard(id, true) : kind==="act" ? actOwnerCard(id, true) : taxiOwnerCard(id, true);
+  if(typeof T==="string") return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">${name}</h1>${T}`;
+  const tab = k => T.list.find(x=>x[0]===k);
+  const nReq = bizReqs(kind, id).length;
+  const sec = (k, title, open, body) => body ? `<div id="dsec-${k}" class="dsec">${foldCard("dash:" + kind + ":" + k, title, open, body)}</div>` : "";
+  const tool = (k, open) => { const x = tab(k); return x ? sec(k, `<span aria-hidden="true">${DASH_ICON[k]}</span> ${k==="req" && nReq ? `Booking requests (${nReq} waiting)` : DASH_SEC[k] || x[1]}`, open, x[2]) : ""; };
+  const grp = (title, html) => html.trim() ? `<h2 class="dash-gh">${title}</h2>${html}` : "";
+  const today = own ? bizCard(kind, id) : "";
+  const jump = [["today","📋 Today"], ["shows","🎤 Shows"], v ? ["deals","🏷 Deals"] : null, ["stats","📊 Stats"], kind!=="taxi" ? ["rewards","🏅 Points"] : null, ["profile","✏️ Profile"]].filter(Boolean)
+    .filter(([k])=>k!=="today" || today).filter(([k])=>kind!=="taxi" || k==="stats" || k==="profile");
+  const head = `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
+    ${T.badge || ""}${T.adm ? ADMNOTE : ""}
+    <div class="chips" style="margin:8px 0 4px"><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && kind!=="taxi" ? `<button data-tour="start">🧭 Take the tour</button>` : ""}${own && myBiz().length>1 ? `<button data-biz="switch">🔁 Switch business</button>` : ""}</div>
+    <nav class="dash-jump" aria-label="Jump to a section"><span class="muted">Jump to:</span> ${jump.map(([k, l])=>`<button class="chip" data-dashgo="${k}">${l}</button>`).join("")}</nav>
+    <p class="muted" style="margin:2px 0 0">Tap a heading to open or close a section. <button class="lnk" data-dashfold="open">Open all</button> · <button class="lnk" data-dashfold="close">Close all</button></p>`;
+  return head
+    + grp(`<span id="dgrp-today"></span>Day to day`, (today ? `<div id="dsec-today" class="dsec">${foldCard("dash:" + kind + ":today", "📋 Today and this week", true, today)}</div>` : "") + tool("req", nReq > 0) + tool("add", false) + `<span id="dgrp-shows"></span>` + tool("shows", false) + (v ? `<span id="dgrp-deals"></span>` + tool("deals", false) : ""))
+    + grp(`<span id="dgrp-stats"></span>Your numbers`, tool("stats", false) + (v ? regDashCard(id) : ""))
+    + grp(`<span id="dgrp-rewards"></span>Points and rewards`, (kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)) + (v && own ? chalToolCard(id) + thanksCard(id) : ""))
+    + grp(`<span id="dgrp-profile"></span>Your profile`, tool("edit", false) + (kind==="taxi" || v ? closuresCard(kind, id) : "") + tool("tags", false) + tool("taxis", false) + (v ? posterCard(id) : "") + (v && FB_TOOLS ? fbImportCard(id) : ""))
+    + (own && kind!=="taxi" ? tourHtml(kind, id) : "");
 }
+// Open one dashboard section and scroll to it
+function dashOpen(k){
+  const kind = bizKindHere(); if(!kind) return false;
+  const key = "dash:" + kind + ":" + k; s.fold[key] = true;
+  render(true);
+  const el = document.getElementById("dsec-" + k) || document.getElementById("dgrp-" + k);
+  if(el){ el.scrollIntoView({block:"start"}); const sm = el.querySelector("summary"); if(sm) sm.focus({preventScroll:true}); }
+  return true;
+}
+app.addEventListener("click", e=>{
+  const g = e.target.closest("[data-dashgo]");
+  if(g){ const k = g.dataset.dashgo; if(["today","shows","deals","stats"].includes(k)) dashOpen(k); else { const el = document.getElementById("dgrp-" + k); if(el) el.parentElement.scrollIntoView({block:"start"}); } return; }
+  const f = e.target.closest("[data-dashfold]"); if(!f) return;
+  const op = f.dataset.dashfold==="open";
+  document.querySelectorAll('details[data-fold^="dash:"], details[data-fold^="poster:"]').forEach(d=>{ d.open = op; s.fold[d.dataset.fold] = op; });
+});
 const shopBtn = () => `<button class="hbtn shopbtn" data-shop="open"><span aria-hidden="true">🛍</span> Points shop</button>`;
 const lbBtn = () => `<button class="hbtn lbbtn" data-lb="open"><span aria-hidden="true">🏅</span> Leaderboards</button>`;
 const bizBtn = () => myBiz().length ? `<button class="hbtn" data-biz="go" aria-label="Management: your business dashboard"><span aria-hidden="true">💼</span> Management</button>` : "";
@@ -647,8 +682,8 @@ function bizCard(kind, id){
   const weekHtml = week.length ? week.map(e=>{ const g = goingOf(e), canUpd = e.date<=addDays(TODAY, 1);
     return `<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${e.date===TODAY ? "Tonight" : fmt(e.date)}</b> · ${e.time}<br>${showLink(e)}${kind==="act" ? `<br><span class="muted">${bars[e.bar].name}</span>` : ""}<br><span class="muted">${g==null ? "" : nTxt(g, "person", "people") + " going"}${e.upd ? `${g==null ? "" : " · "}Update posted: “${e.upd}”` : ""}</span></span>
     ${u && u.ev===e.id ? updForm(e) : canUpd ? `<span class="chips"><button data-biz="upd" data-v="${e.id}">📣 Post an update</button></span>` : ""}${hlRow(e)}</div>`; }).join("") : `<p class="muted">Nothing on in the next 7 days.</p>`;
-  const quick = `<div class="chips"><button class="cta" data-biz="add">＋ Add a show</button>${kind==="venue" ? `<button data-biz="deals">Post a deal</button>` : ""}<button data-biz="share">Share this week</button><button data-biz="tools">All tools</button></div>`;
-  return `<div class="card" id="bizdash" style="border:2px solid var(--accent)">${quick}
+  const quick = `<div class="chips"><button class="cta" data-biz="add">＋ Add a show</button>${kind==="venue" ? `<button data-biz="deals">Post a deal</button>` : ""}<button data-biz="share">Share this week</button><button data-biz="tools">All your shows</button></div>`;
+  return `<div id="bizdash">${quick}
     <h3 style="margin-top:6px">Needs your attention</h3>${todoHtml}
     <h3 style="margin-top:6px">This week</h3>${stats}
     <h3 style="margin-top:6px">Coming up in the next 7 days</h3><p class="muted">“Post an update” tells everyone going, or with the show in their calendar, about a change such as a later start. It’s for tonight’s and tomorrow’s shows.</p>${weekHtml}
@@ -687,6 +722,7 @@ function openBiz(kind, id){
 const bizKindHere = () => s.view==="bar" ? "venue" : s.view==="act" ? "act" : s.view==="taxi" ? "taxi" : null;
 function openTool(tab){
   const kind = bizKindHere(); if(!kind) return;
+  if(inDash(s.view, s.id)){ dashOpen(tab); return; }
   const key = (kind==="venue" ? "b:" : kind==="act" ? "a:" : "t:") + s.id; Object.assign(otState(key), {open:true, tab}); if(tab!=="edit") s.ed = null;
   render(true); const el = document.getElementById(kind==="venue" ? "ownercard" : kind==="act" ? "actowner" : "taxiowner"); if(el) el.scrollIntoView({block:"start"});
 }
