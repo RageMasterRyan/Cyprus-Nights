@@ -5735,10 +5735,10 @@ function streakLine(){
 function badgePicker(){
   const un = Object.keys(s.pp.unlocked || {}).filter(c=>ACH[c]); if(!un.length) return "";
   const cur = s.pp.badge && ACH[s.pp.badge] ? s.pp.badge : "";
-  return `<div class="ach-badge"><label for="ach-badge-sel"><b>Badge on your reviews</b></label>
+  return `<div class="ach-badge"><label for="ach-badge-sel"><b>Badge on your profile</b></label>
     <select id="ach-badge-sel" data-ach-badge><option value="">No badge</option>${un.map(c=>`<option value="${c}"${c===cur?" selected":""}>${ACH[c].icon} ${ACH[c].name}${repTxt(c, s.pp.repeats, true)}</option>`).join("")}</select>
     ${extraPickers(un, cur)}
-    <span class="ach-m">Shown with your level next to your name on the leaderboard and on your reviews .</span></div>`;
+    <span class="ach-m">Shown with your level next to your name everywhere it appears: your trophy page, reviews, the leaderboard, plans and more.</span></div>`;
 }
 const ownsItem = it => s.pp && (s.pp.owned || []).includes(it);
 const badgeSlots = () => ["slot:2","slot:3","slot:4","slot:5"].filter(ownsItem).length; // extra slots on top of the first badge
