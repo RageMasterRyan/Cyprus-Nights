@@ -7,7 +7,7 @@ Please read the whole brief first. The format at the end matters, because we'll 
 ## What we're looking for
 
 ### 1. Bars and drinking venues
-Anywhere people go mainly for a drink or a night out, in all six districts: **Paphos, Limassol, Larnaca, Nicosia, Famagusta (Ayia Napa, Protaras, Paralimni) and the Troodos/mountain villages**.
+Anywhere people go mainly for a drink or a night out, in all six districts: **Paphos, Limassol, Larnaca, Nicosia, Ayia Napa (including Protaras and Paralimni) and the Troodos/mountain villages**.
 
 **Include:**
 - bars and pubs, cocktail bars, beach bars, rooftop bars, sports bars and karaoke bars
@@ -41,7 +41,7 @@ Include firms that only work in summer too, with the months.
 For each entry, please find as much of this as you can, from **official sources first**: the business's own website, then its own Facebook/Instagram page, then Google Maps. Please don't guess. If you can't find something, leave it blank. A blank is far more useful to us than a wrong answer.
 
 1. **Name**: exactly as the business writes it.
-2. **District and area**: for example "Paphos" and "Kato Paphos", or "Famagusta" and "Ayia Napa".
+2. **District and area**: for example "Paphos" and "Kato Paphos", or "Ayia Napa" and "Protaras".
 3. **Exact location**: latitude and longitude to 5 decimal places (for example 34.75432, 32.40711), plus a Google Maps link. Please check the pin is on the actual building (or the boat's departure point), not just the street.
 4. **Opening hours, day by day**, in 24-hour time, for example `Mon 18:00-02:00`. Write "Closed" for days it's shut. If it's open past midnight, write the closing time as it is (for example `Fri 20:00-03:00`).
 5. **Season**: "All year", or the months it's open (for example "May to October"), plus any yearly closures you find (for example "closed for August").
@@ -85,7 +85,7 @@ Please send it as **one spreadsheet** (Google Sheets or Excel) with these tabs, 
 - One value per cell. For hours, put one day per column, for example `18:00-02:00` or `Closed`. If a place opens twice in a day, write `12:00-15:00, 19:00-01:00`.
 - Separate several features or music styles with commas.
 - Give full links starting with https://.
-- Use the same spelling for districts every time: Paphos, Limassol, Larnaca, Nicosia, Famagusta, Troodos.
+- Use the same spelling for districts every time: Paphos, Limassol, Larnaca, Nicosia, Ayia Napa, Troodos.
 - Don't worry about duplicates of places we may already have. We already list about 100 bars, 18 acts and 11 taxis, and we'll match them up ourselves. Do still include them, because your up-to-date details help us check our own.
 
 ## Ground rules

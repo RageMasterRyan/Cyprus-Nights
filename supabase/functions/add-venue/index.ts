@@ -19,7 +19,7 @@ const DISTRICTS: [RegExp, string][] = [
   [/limassol|lemesos/i, "Limassol"],
   [/larnaca|larnaka/i, "Larnaca"],
   [/nicosia|lefkosia|lefkoşa/i, "Nicosia"],
-  [/famagusta|ammochostos|gazimağusa/i, "Famagusta"],
+  [/famagusta|ammochostos|gazimağusa|ayia napa|agia napa|protaras|paralimni/i, "Ayia Napa"],
 ];
 const DAILY_LIMIT = 20;
 const norm = (s: string) => s.toLowerCase().replace(/^the\s+/, "").replace(/[^\p{L}\p{N}]+/gu, "");

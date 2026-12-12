@@ -116,9 +116,10 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
     must(n.shows >= 20, `only ${n.shows} shows loaded`); must(n.taxis >= 5, `only ${n.taxis} taxi firms loaded`);
   });
 
-  await check("Map: ratings map, heat map with its date and time controls, and the bars and taxis toggles", async()=>{
+  await check("Map: one map with open lights carrying ratings, date and time controls, events by bar, and the bars and taxis toggles", async()=>{
     must(await page.$("canvas"), "no map canvas");
-    await page.click('[data-mmode="heat"]'); await page.waitForTimeout(200);
+    must(!(await page.$('[data-mmode]')), "the separate Ratings map should be gone");
+    must(await page.$('details[data-fold="openlist"]:not([open])'), "the list of bars under the map should start folded");
     must(await page.$("#hd") && await page.$("#ht"), "heat map date or time control missing");
     await page.click('[data-hstep="1"]'); await page.click("[data-hnow]");
     await page.click('[data-hmode="shows"]'); await page.waitForTimeout(150);
@@ -128,8 +129,10 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
     await page.fill("#hf", await page.$eval("#hf", x=>x.min)); must(/event|No events/.test(await page.textContent("#hsum")), "range summary missing");
     await page.click('[data-hrange="month"]');
     await page.click('[data-layer="taxis"]'); must(!(await page.$("[data-hrange]")), "range buttons should hide with taxis on"); await page.click('[data-layer="taxis"]');
+    await page.click('[data-hrange="month"]'); await page.waitForTimeout(150);
+    const evl = await page.$('#hlist details[data-fold^="hbar:"]');
+    if(evl) must(/🍻 Bar:/.test(await evl.textContent()) && /🎟 Event:/.test(await evl.textContent()), "events list should label the bar link and the event link separately");
     await page.click('[data-hmode="bars"]');
-    await page.click('[data-mmode="pins"]');
   });
 
   await check("Main page has two tabs, Map and List; List holds Bars, Events and Acts in that order; Leaderboards is in the header", async()=>{
