@@ -326,9 +326,18 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       return [/2 h 15 min/.test(S[0]) && /4 of your 10 verified stays/.test(S[0]) && /Show nights/.test(S[0]),
         /Stay checked automatically · Stayed 2 h 15 min, arrived 21:40/.test(ra), /Stay confirmed by hand · Stayed at least 30 minutes, arrived 21:40/.test(rm) && !/45 min/.test(rm), CAN_TRACK===false]; }, FAKE_RPC.stay_stats);
     must(stay[0], "owner stats don't show how long people stay from automatic stays");
+    const bps = await page.evaluate(()=>{ const k = Object.keys(bars).find(x=>!bars[x].test) || Object.keys(bars)[0];
+      const D = {upcoming_plans:2, upcoming_people:5, past_plans:4, past_people:10, turned_up:7, first:2, middle:1, last:1, only:0, moving_on:3, auto_moving_on:4, stayed_longer:2, stayed_longer_mins:45, ended_here:1, next_bars:[{name:"Bar Two", plans:2}], days:30};
+      s.bps["venue:" + k + ":30"] = {state:"ready", at:Date.now(), d:D}; const S = []; planSection("venue", k, 30, (key, title, body, empty)=>S.push([key, body || empty]));
+      s.bps["act:a1:30"] = {state:"ready", at:Date.now(), d:D}; const A = []; planSection("act", "a1", 30, (key, title, body, empty)=>A.push(body || empty));
+      const ways = PT_WAYS.map(x=>x.join(" ")).join(" ");
+      return [S[0][0]==="plan_pos" && /7 · 70%/.test(S[0][1]) && /2 of 4 · 45 min extra/.test(S[0][1]) && /Stayed with you instead of going on/.test(S[0][1]) && /Bar Two/.test(S[0][1]) && /First stop/.test(S[0][1]),
+        /Stayed on after your show/.test(A[0]) && !/First stop/.test(A[0]), /Each stop counts on its own/.test(ways) && /\+1, up to \+8/.test(ways), /each stop counts on its own/.test(planBonusNote())]; });
+    must(bps[0] && bps[1], "owner stats don't show the night plans section (turn-up, stayed longer, plans ended here)");
+    must(bps[2] && bps[3], "the group bonus per stop or stay-time points aren't explained");
     must(stay[1] && stay[2], "reviews don't say whether the stay was checked automatically or by hand");
     must(stay[3], "the website thinks it can track stays automatically");
-    must(/funnel,bookings,shows_effect,flow,loyalty,deal_effect,review_talk,district,plan_pos/.test(plus[0]), "the new owner stats sections are missing (" + plus[0] + ")");
+    must(/funnel,bookings,shows_effect,flow,loyalty,deal_effect,review_talk,district/.test(plus[0]), "the new owner stats sections are missing (" + plus[0] + ")");
     must(plus[1], "the new owner stats don't show their numbers");
     must(plus[2], "the monthly report card doesn't show its numbers or the share button");
     must(rel[0], "owner stats don't show cancellations: who, why, and per act");

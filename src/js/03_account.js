@@ -585,7 +585,7 @@ function rfHtml(){
     const rv = reviewable(f.k);
     body = `<h3>Which visit are you reviewing?</h3><p class="muted">${b.name}. These are your verified stays. Each one can be reviewed for 7 days.</p>${rv.length ? rv.map(x=>`<button class="card" data-rev="visit" data-id="${x.id}" style="text-align:left"><b>${dayTxt(x.start)}, ${hm(x.start)}–${hm(x.conf)}</b><br><span class="muted">Review by ${dayTxt(x.exp)}${x.venueDone ? " · venue already reviewed" : ""}</span></button>`).join("") : `<p>You don’t have a verified stay here left to review.</p>`}<button data-rev="close">Cancel</button>`;
   }
-  else if(f.step==="choose") body = `<h3>What would you like to review?</h3><p class="muted">${b.name} · your visit on ${vTxt}</p>${v && v.venueDone ? (myVenueRev(f.k) ? `<button data-revedit="${esc(myVenueRev(f.k).id)}">✏️ Edit your venue review</button><p class="muted">You’ve reviewed the venue for this visit. You can change it for 7 days after posting.</p>` : `<button disabled>Venue (already reviewed for this visit)</button>`) : `<button class="cta" data-rev="venue">Venue</button>`}<button class="cta" data-rev="ent">Entertainment</button><button data-rev="vback">Back</button>`;
+  else if(f.step==="choose") body = `<h3>What would you like to review?</h3><p class="muted">${b.name} · your visit on ${vTxt}</p>${f.gb ? `<p class="tag" role="status">🤝 This visit was on your plan “${esc(f.gb.plan)}” and ${f.gb.attendees} of you made it here, so your review gets the group bonus: +${f.gb.pct}% points.</p>` : ""}${v && v.venueDone ? (myVenueRev(f.k) ? `<button data-revedit="${esc(myVenueRev(f.k).id)}">✏️ Edit your venue review</button><p class="muted">You’ve reviewed the venue for this visit. You can change it for 7 days after posting.</p>` : `<button disabled>Venue (already reviewed for this visit)</button>`) : `<button class="cta" data-rev="venue">Venue</button>`}<button class="cta" data-rev="ent">Entertainment</button><button data-rev="vback">Back</button>`;
   else if(f.step==="ent"){
     const ta = v ? visitActs(v).filter(a=>!v.actsDone.includes(a)) : [];
     const missed = v ? visitActsOn(v).filter(a=>!visitActs(v).includes(a)) : [];
@@ -594,6 +594,13 @@ function rfHtml(){
     else body = `<h3>Rate the entertainment</h3><p class="muted">Acts on at ${b.name} on the night of your visit</p><div class="chips">${ta.map(a=>`<button data-rev="pickact" data-id="${a}" class="${f.act===a?"on":""}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>${rate("show","Overall rating of the act")}${textBox}${photoBox}${videoBox}${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
   } else body = `<h3>Rate the venue</h3><p class="muted">${b.name}. Rate each part of your visit from 1 to 5.</p>${ASP.map(a=>rate(a[0],a[1])).join("")}${textBox}${photoBox}${videoBox}${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
   return `<div class="modal" id="rfm" role="dialog" aria-modal="true" aria-label="Leave a review"><div class="card" id="rfc" style="max-height:88vh;overflow:auto">${body}</div></div>`;
+}
+// Does a review of this visit get a plan's group bonus? (143)
+async function loadGroupBonus(f){
+  const vis = s.visits.find(x=>x.id===f.vid); if(!vis || !sb || !s.acct) return;
+  const night = new Date(vis.start - 6*3600e3).toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"});
+  const {data, error} = await sb.rpc("my_group_bonus", {p_venue:f.k, p_date:night});
+  if(!error && data && data.pct && s.rf===f && f.vid===vis.id){ f.gb = data; redrawRF(); }
 }
 function redrawRF(){
   const old = document.getElementById("rfm"); if(!old){ render(true); return; }
@@ -673,7 +680,7 @@ app.addEventListener("click", e=>{
   if(v==="open"){ if(!s.acct){ goLogin(); return; } if(ownsBar(s.id)){ s.note = "ownReview"; render(true); return; } if(!s.acct.username){ s.note = "needName"; render(true); return; } s.rf = {k:s.id, step:"visit", vid:null, r:{}, text:"", act:null, as:"name", err:""}; render(true); return; }
   if(!f) return;
   if(v==="close"){ s.rf = null; render(true); }
-  else if(v==="visit"){ f.vid = r.dataset.id; f.step = "choose"; f.r = {}; f.act = null; f.err = ""; redrawRF(); }
+  else if(v==="visit"){ f.vid = r.dataset.id; f.step = "choose"; f.r = {}; f.act = null; f.err = ""; f.gb = null; redrawRF(); loadGroupBonus(f); }
   else if(v==="vback"){ f.step = "visit"; f.err = ""; redrawRF(); }
   else if(v==="venue"){ f.step = "venue"; f.err = ""; redrawRF(); }
   else if(v==="ent"){ f.step = "ent"; f.err = ""; redrawRF(); }

@@ -148,7 +148,7 @@ function insightsHtml(kind, id){
     whenSec("when_stays", "When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", "That’s 30 minutes or more after they checked in.", "No verified stays in this period yet."); }
   if(kind==="act" && d.st_hours) whenSec("when_stays", "When people confirm they stayed at your shows", d.st_weekdays, d.st_hours, "verified stays", "", "No verified stays on your show nights in this period yet.");
   if(kind==="venue" && d.deal_list) sec("deals", "Your deals", d.deal_list.length ? `<p class="muted">Codes given out and used in this period. Each person gets one code per deal, and each code works once.</p>` + d.deal_list.map(x=>`<div class="row"><span>${x.regulars ? "👑 " : "🍹 "}${esc(x.title)}</span><span class="muted" style="flex:none">${x.used} used of ${nTxt(x.given, "code", "codes")}</span></div>`).join("") : "", "No deal codes given out in this period. Post a deal and people can get a one-time code to show your staff.");
-  if(kind!=="taxi"){ S.unshift(["report_card", "📋 Monthly report card", `<div id="rcard">${reportCardHtml(kind, id)}</div>`]); staySection(kind, id, days, sec); plusSections(kind, id, days, sec); }
+  if(kind!=="taxi"){ S.unshift(["report_card", "📋 Monthly report card", `<div id="rcard">${reportCardHtml(kind, id)}</div>`]); staySection(kind, id, days, sec); planSection(kind, id, days, sec); plusSections(kind, id, days, sec); }
   if(kind!=="taxi") sec("cancels", "📅 Cancelled shows", relBody(kind, id), "");
   if(kind!=="taxi") sec("past_shows", "Your recent shows", d.past_shows && d.past_shows.length ? d.past_shows.map(e=>`<div class="row"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted" style="flex:none">${nTxt(e.going, "person", "people")} going</span></div>`).join("") : "", `No shows in the last ${days} days.`);
   if(kind!=="taxi" && snap) sec("next_shows", "Your next shows", snap.shows && snap.shows.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + snap.shows.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : "", "No shows in the next 30 days. Add one and people can mark themselves as going.");
@@ -232,9 +232,6 @@ function plusSections(kind, id, days, sec){
       row(`Verified stays, last ${days} days`, `You: <b>${di.my_stays}</b> · average: ${avgTxt(di.stays_avg)}`) +
       row("Rating, last 12 months", `You: <b>${di.my_rating==null ? "no reviews" : fmtV(di.my_rating)}</b> · average: ${di.rating_avg==null ? "–" : fmtV(di.rating_avg)}`) +
       row(`People going per show, last ${days} days`, `You: <b>${avgTxt(di.my_going)}</b> · average: ${avgTxt(di.going_avg)}`) : "", "Not enough bars in your district to compare yet.");
-    const pl = d.plans || {};
-    sec("plan_pos", "Where you sit in people’s night plans", pl.plans ? `<p>${nTxt(pl.plans, "night plan", "night plans")} made in the last ${days} days include you.</p>` +
-      hbars([{label:"First stop", n:+pl.first}, {label:"In the middle", n:+pl.middle}, {label:"Last stop", n:+pl.last}, {label:"The only stop", n:+pl.only}], "Where you sit in night plans", {keepOrder:true, keepZero:true}) : "", `No night plans made in the last ${days} days include you yet.`);
   } else {
     const p = d.pull || {};
     sec("pull", "How many people you bring in", p.shows ? `<p>At your ${nTxt(p.shows, "show", "shows")} in the last ${days} days, an average of <b>${avgTxt(p.stays)}</b> ${+p.stays===1 ? "person" : "people"} verified a stay and <b>${avgTxt(p.going)}</b> said they were going.</p>` +
@@ -266,6 +263,35 @@ function staySection(kind, id, days, sec){
     (kind==="venue" && (d.show_n || d.plain_n) ? `<h4>Show nights and other nights</h4>` + row(`🎤 Nights with an act (${nTxt(d.show_n, "stay", "stays")})`, d.show_avg!=null ? durTxt(d.show_avg) : "–") + row(`Other nights (${nTxt(d.plain_n, "stay", "stays")})`, d.plain_avg!=null ? durTxt(d.plain_avg) : "–") : "") +
     (kind==="act" && (d.by_bar || []).length ? `<h4>At each bar on your show nights</h4>` + d.by_bar.map(x=>row(`${vName(x.id)} · ${nTxt(x.n, "stay", "stays")}`, durTxt(x.avg))).join("") : "")
     : "", `No automatic stays in the last ${days} days yet. This fills up as people use the Cyprus Nights phone app and let it check their stay automatically.`);
+}
+/* ===== Night plans (143): how often you're in plans, who turns up, who stays longer than planned ===== */
+s.bps = {};
+async function loadBps(kind, id, days){
+  const key = kind + ":" + id + ":" + days; s.bps[key] = {state:"loading"};
+  const {data, error} = await sb.rpc("biz_plan_stats", {p_kind:kind, p_id:id, p_days:days});
+  s.bps[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()};
+  render(true);
+}
+function planSection(kind, id, days, sec){
+  const key = kind + ":" + id + ":" + days, o = s.bps[key], T = "🗓️ Night plans";
+  if(!o || (o.state==="ready" && Date.now() - o.at > 120000)){ if(!o || o.state!=="loading") loadBps(kind, id, days); }
+  if(!o || o.state!=="ready"){ sec("plan_pos", T, o && o.state==="error" ? `<p class="muted">This couldn’t be loaded.</p>` : `<p class="muted" role="status">Loading…</p>`, ""); return; }
+  const d = o.d || {}, row = (l, r) => `<div class="row"><span>${l}</span><span class="muted" style="flex:none;text-align:right">${r}</span></div>`;
+  const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+  const you = kind==="venue" ? "you" : "your shows";
+  const any = +d.upcoming_plans || +d.past_plans;
+  sec("plan_pos", T, any ? `<p class="muted">Night plans people made that include ${you}. People are never named.</p>` +
+    `<h4>Coming up</h4>` + row("Plans", d.upcoming_plans) + row("People on them", d.upcoming_people) +
+    `<h4>Last ${days} days</h4>` + row("Plans", d.past_plans) + row("People on them", d.past_people) +
+    row("Turned up (verified a stay)", `${d.turned_up} · ${pct(+d.turned_up, +d.past_people)}`) +
+    (kind==="venue" ? hbars([{label:"First stop", n:+d.first}, {label:"In the middle", n:+d.middle}, {label:"Last stop", n:+d.last}, {label:"The only stop", n:+d.only}], "Where you sit in night plans", {keepOrder:true, keepZero:true}) : "") +
+    (+d.moving_on ? `<h4>When the plan was to move on afterwards</h4>` +
+      row("Plans where people came and were due to move on", d.moving_on) +
+      row(kind==="venue" ? "Stayed with you instead of going on" : "Stayed on after your show instead of going on", `${d.ended_here} · ${pct(+d.ended_here, +d.moving_on)}`) +
+      row("Stayed longer than planned", +d.auto_moving_on ? `${d.stayed_longer} of ${d.auto_moving_on}${d.stayed_longer_mins!=null ? ` · ${durTxt(+d.stayed_longer_mins)} extra on average` : ""}` : "–") +
+      `<p class="muted">“Stayed longer than planned” only counts people whose stay the phone app checked automatically, and means more than 15 minutes past the time the plan said to go on to the next stop.</p>` +
+      ((d.next_bars || []).length ? `<h4>Where plans go next</h4>` + d.next_bars.map(x=>row(esc(x.name), nTxt(x.plans, "plan", "plans"))).join("") : "") : "")
+    : "", `No night plans in the last ${days} days or coming up include ${you} yet.`);
 }
 /* ===== Monthly report card ===== */
 const monthStart = off => { const d = new Date(TODAY + "T12:00:00"); d.setDate(1); d.setMonth(d.getMonth() + off); return d.toISOString().slice(0, 7) + "-01"; };

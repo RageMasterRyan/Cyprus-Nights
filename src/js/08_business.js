@@ -571,7 +571,7 @@ app.addEventListener("click", async e=>{
   const again = document.querySelector(c.from==="save" ? '[data-plan="save"]' : '[data-spl="join"]'); if(again) again.click();
 });
 // Group bonus: shown on a plan's page
-const planBonusNote = () => `<p class="muted">🤝 <b>Group bonus:</b> if 2 or more of you verify a stay at one of this plan’s stops, everyone who made it gets +50% for each extra person (up to +300%) on the points from their stays and reviews at the plan’s stops that night. It’s added the next morning.</p>`;
+const planBonusNote = () => `<p class="muted">🤝 <b>Group bonus:</b> each stop counts on its own. If 2 or more of you verify a stay at the same stop, everyone who made it there gets +50% for each extra person (up to +300%) on their points at that stop: the check-in, time spent there and reviews. So if 5 of you make the first two stops but only 2 reach the last, the last stop’s bonus is for those 2. It’s added the next morning, and a review you write later, up to 7 days after the night, gets the bonus too.</p>`;
 // From a notification or ?myplan=: your own plan opens in the planner, a plan you joined opens read-only
 function openMyPlan(id){
   const x = s.plans.find(z=>z.id===id);
