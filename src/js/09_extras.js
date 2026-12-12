@@ -241,7 +241,7 @@ function bizShopCard(kind, id){
   const unl = Object.keys(won).filter(c=>BIZ_ACH_BY[c]);
   const chosen = (d.chosen && d.chosen.length ? d.chosen : d.featured || []).filter(c=>won[c] || /^(lvl|bom|boy):/.test(c));
   const extraB = bizBadgeChoices(kind, id, d);
-  const buy = (it, name, price) => bal >= price ? `<button data-bshop="buy" data-v="${it}" data-p="${price}" data-n="${esc(name)}">Buy for ${price} points</button>` : `<button disabled aria-disabled="true">${price} points</button><span class="ach-m">${price - bal} more needed</span>`;
+  const buy = (it, name, price) => (price = bizPriceOv(kind, it, price), bal >= price) ? `<button data-bshop="buy" data-v="${it}" data-p="${price}" data-n="${esc(name)}">Buy for ${price} points</button>` : `<button disabled aria-disabled="true">${price} points</button><span class="ach-m">${price - bal} more needed</span>`;
   const slotRows = BIZ_SLOTS.map(([it, name, price], i)=>`<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎖️</span><span class="shop-tx"><b>${name}</b><span class="ach-m">Shows one more award on your page and in the ${kind==="venue" ? "Bars" : "Acts"} list</span></span><span class="shop-act">${has(it) ? `<span class="tag">✓ Yours</span>` : i && !has(BIZ_SLOTS[i-1][0]) ? `<span class="ach-m">Buy the slot before first</span>` : buy(it, name, price)}</span></li>`).join("");
   const banRows = Object.keys(BIZ_BAN_PRICE[kind]).map(b=>{ const it = "ban:" + b, price = BIZ_BAN_PRICE[kind][b], need = banAch(kind, b), ok = won[need];
     return `<li class="shop-row"><span class="shop-pv">${bizBanner(b, null, true, kind)}</span><span class="shop-tx"><b>${BIZ_BANNERS[b][1]} banner</b><span class="ach-m">${ok ? "You’ve unlocked " + BIZ_ACH_BY[need].name : "Unlock " + BIZ_ACH_BY[need].name + " first (" + (BIZ_ACH_BY[need].desc[0].toLowerCase() + BIZ_ACH_BY[need].desc.slice(1)) + ")"}</span></span><span class="shop-act">${has(it) ? (d.banner===b ? `<span class="tag">✓ Showing</span>` : `<span class="tag">✓ Yours</span>`) : ok ? buy(it, BIZ_BANNERS[b][1] + " banner", price) : `<span class="tag">🔒 ${price} points</span>`}</span></li>`; }).join("");
@@ -304,7 +304,7 @@ function bizAchCard(kind, id){
       <span class="ach-bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>
       <span class="ach-m">${(lv.next[0] - pts).toLocaleString("en-GB")} more to reach Level ${lv.level + 1}: ${lv.next[1]}</span></div></div>
     <p class="muted">Your level and awards show on your public page. They grow from what your customers do, never from your own visits, so they show people this is a place${kind==="act" ? " (and an act)" : ""} worth going to.</p>
-    <details class="ach-st"><summary>How you earn points</summary><ul style="padding-left:18px;margin:8px 0">${BIZ_WAYS[kind].map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">Each person counts once per night for check-ins and once per show for going.</p></details>
+    <details class="ach-st"><summary>How you earn points</summary><ul style="padding-left:18px;margin:8px 0">${waysOv("earn_" + kind, BIZ_WAYS[kind]).map(([w,n])=>`<li>${w}${n ? `: <b>${n}</b>` : ""}</li>`).join("")}</ul><p class="muted">Each person counts once per night for check-ins and once per show for going.</p></details>
     ${foldBox("bach-all-" + kind, true, `<h3 class="ach-sec">🏆 Achievements <span class="muted ach-cnt">${won} of ${total}</span></h3>`, achSections(BIZ_ACH[kind], x=>bizTile(BIZ_ACH_BY[x[0]], d), c=>!!(d.unlocked || {})[c], "bach-" + kind, {month:"Earned again and again: busy nights and single shows every time they happen, monthly awards every month, Bar of the Year every year. The count shows how often.", life:"Earned once, for your all-time totals."}), "ach-top")}`);
 }
 
@@ -939,11 +939,12 @@ function convoHtml(){
   const cv = Array.isArray(s.convos) ? s.convos : [];
   if(!cv.length) return "";
   const unread = cv.reduce((a, c)=>a + (+c.unread || 0), 0);
-  return `<h4>💬 Messages${unread ? ` <span class="tag">${unread} new</span>` : ""}</h4><ul class="fr-convos">${cv.map(c=>`<li><button class="fr-convo${c.unread ? " unread" : ""}" data-chat="${esc(c.name)}"><b>${esc(c.name)}</b>${c.unread ? ` <span class="tag">${c.unread} new</span>` : ""}<span class="muted">${c.me ? "You: " : ""}${esc(String(c.last || "").slice(0, 80))}</span><span class="muted fr-when">${chatWhen(c.t)}</span></button></li>`).join("")}</ul>`;
+  return `<h4 class="fr-msgs-h">💬 Messages${unread ? ` <span class="tag">${unread} new</span>` : ""}</h4><ul class="fr-convos">${cv.map(c=>`<li><button class="fr-convo${c.unread ? " unread" : ""}" data-chat="${esc(c.name)}"><b>${esc(c.name)}</b>${c.unread ? ` <span class="tag">${c.unread} new</span>` : ""}<span class="muted">${c.me ? "You: " : ""}${esc(String(c.last || "").slice(0, 80))}</span><span class="muted fr-when">${chatWhen(c.t)}</span></button></li>`).join("")}</ul>`;
 }
 const chatWhen = t => { const d = new Date(t), today = new Date().toDateString()===d.toDateString();
   return d.toLocaleString("en-GB", today ? {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"} : {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"}); };
 async function openChat(name){
+  if(!featOn("messages")){ toolNote("Messages are switched off", "Messages between friends are paused for now. Please try again later."); render(true); return; }
   if(!s.acct){ toolNote("Sign in first", "Sign in to read and send messages."); render(true); return; }
   s.chat = {name, loading:true, msgs:[], draft:""}; render(true);
   const {data, error} = await sb.rpc("my_chat", {p_name:name});

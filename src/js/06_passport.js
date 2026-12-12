@@ -3,7 +3,18 @@
 const ACH_TIER = {bronze:{pts:10, word:"Bronze"}, silver:{pts:25, word:"Silver"}, gold:{pts:50, word:"Gold"}, legend:{pts:100, word:"Legendary"}};
 // One-time (lifetime) achievements are worth more than repeatable ones
 const LIFE_PTS = {bronze:25, silver:60, gold:125, legend:250};
-const achPts = a => a && a.per==="life" ? LIFE_PTS[a.tier] : ACH_TIER[a.tier].pts;
+// Settings the team can change without an upload (migration 134): feature switches, prices, points and texts
+let SETTINGS = {features:{}, prices:{}, biz_prices:{}, achv_points:{}, texts:{}};
+const featOn = n => !SETTINGS.features || SETTINGS.features[n]!==false;
+const priceOv = (it, p) => SETTINGS.prices && SETTINGS.prices[it]!=null ? +SETTINGS.prices[it] : p;
+const bizPriceOv = (kind, it, p) => SETTINGS.biz_prices && SETTINGS.biz_prices[kind + ":" + it]!=null ? +SETTINGS.biz_prices[kind + ":" + it] : p;
+const waysOv = (key, def) => { const t = SETTINGS.texts && SETTINGS.texts[key]; if(!t || !t.trim()) return def;
+  return t.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{ const i = l.lastIndexOf(":"); return i > 0 ? [esc(l.slice(0, i).trim()), esc(l.slice(i + 1).trim())] : [esc(l), ""]; }); };
+function applySettings(){ const b = document.body; if(!b) return; ["messages","shop","review_photos","leaderboards"].forEach(n=>b.classList.toggle("ft-off-" + n, !featOn(n))); }
+async function loadSettings(){ if(!sb) return; const {data, error} = await sb.rpc("app_settings_public"); if(error || !data) return;
+  SETTINGS = Object.assign({features:{}, prices:{}, biz_prices:{}, achv_points:{}, texts:{}}, data); applySettings(); render(true); }
+setTimeout(loadSettings, 1500);
+const achPts = a => { const o = a && SETTINGS.achv_points && SETTINGS.achv_points[a.code || a.id]; return o!=null ? +o : a && a.per==="life" ? LIFE_PTS[a.tier] : ACH_TIER[a.tier].pts; };
 // Monthly ones (per night, month, weekend or year) can be earned again and again; Lifetime ones once (migration 058)
 const ACH_GROUPS = [
   ["month","Big nights", [
@@ -449,7 +460,7 @@ function passportCard(){
     ${streakLine()}
     ${badgePicker()}
     <div class="chips"><button class="cta" data-shop="open">🛍 Points shop: spend your ${+s.pp.points || 0} points</button></div>
-    <details class="ach-st"><summary>How to earn and use points</summary><ul style="padding-left:18px;margin:8px 0">${PT_WAYS.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p><b>Using points</b></p><ul style="padding-left:18px;margin:8px 0">${PT_USES.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">More ways to use points are coming. Spending points never lowers your level or your leaderboard place.</p></details>
+    <details class="ach-st"><summary>How to earn and use points</summary><ul style="padding-left:18px;margin:8px 0">${waysOv("earn_member", PT_WAYS).map(([w,n])=>`<li>${w}${n ? `: <b>${n}</b>` : ""}</li>`).join("")}</ul><p><b>Using points</b></p><ul style="padding-left:18px;margin:8px 0">${PT_USES.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">More ways to use points are coming. Spending points never lowers your level or your leaderboard place.</p></details>
     ${(s.pp.history || []).length ? `<details class="ach-st"><summary>Points history</summary><ul style="padding-left:18px;margin:8px 0">${s.pp.history.map(h=>`<li>${esc(ptLabel(h))}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${new Date(h.t).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}</span></li>`).join("")}</ul></details>` : ""}
     <p class="muted">${un} of ${total} achievements unlocked · ${hidFound} of ${hidAll.length} hidden ones found · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified stay (check in, then “Confirm”) adds a stamp and earns points, and every review counts too.</p>
     ${foldBox("ach-all", true, `<h3 class="ach-sec">🏆 Achievements <span class="muted ach-cnt">${un} of ${total}</span></h3>`, achSections(ACH_GROUPS, x=>achTile(ACH[x[0]]), c=>!!(s.pp.unlocked || {})[c], "pp", {month:"Earned again and again: some every big night, some every month, some every season or year. The count shows how often.", life:"Earned once, for your all-time totals."}), "ach-top")}
@@ -517,7 +528,7 @@ function shopView(){
   if(!s.acct) return back + `<div class="card"><p>Please sign in to use the points shop.</p></div>`;
   if(!s.pp) return back + `<h1 style="font-size:26px">🛍 Points shop</h1><p class="muted">Loading your points…</p>`;
   const pts = +s.pp.points || 0, me = esc(s.acct.username || "You"), wear = s.pp.frame, fz = +s.pp.freezes || 0;
-  const buyBtn = (it, name, price, extra) => pts >= price ? `<button data-shop="buy" data-v="${it}" data-p="${price}" data-n="${esc(name)}">Buy for ${price} points</button>` : `<button disabled aria-disabled="true">${price} points</button><span class="ach-m">${price - pts} more needed</span>`;
+  const buyBtn = (it, name, price, extra) => (price = priceOv(it, price), pts >= price) ? `<button data-shop="buy" data-v="${it}" data-p="${price}" data-n="${esc(name)}">Buy for ${price} points</button>` : `<button disabled aria-disabled="true">${price} points</button><span class="ach-m">${price - pts} more needed</span>`;
   const frRow = ([it, name, price])=>{ const f = it.slice(6), own = ownsItem(it);
     return `<li class="shop-row"><span class="shop-pv">${nameFr(me, f)}</span><span class="shop-tx"><b>${name}</b>${motionTag(f)}${FRAME_INFO[f] ? `<span class="ach-m">${FRAME_INFO[f]}</span>` : ""}</span><span class="shop-act">${own ? (wear===f ? `<span class="tag">✓ Wearing</span><button data-shop="wear" data-v="">Take off</button>` : `<button data-shop="wear" data-v="${f}">Wear it</button>`) : buyBtn(it, name, price)}</span></li>`; };
   const frAll = SHOP_ITEMS.filter(x=>x[0].startsWith("frame:"));

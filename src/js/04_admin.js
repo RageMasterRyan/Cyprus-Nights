@@ -304,6 +304,7 @@ function adminView(){
       ["safety","Safety" + cnt(a.safety && a.safety.flags.length)], ["sched","Schedule check" + cnt(sc)]]],
     ["People", [["members","Members"], ["beta","Beta invites"], ["owner","Owner codes"], ["message","Send a message"], ["banner","Banner"]]],
     ["Listings", [["bizadm","Bars and acts"], ["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"]]],
+    ["App", [["settings","⚙️ Switches, prices and texts"], ["downloads","⬇️ Downloads"]]],
     ["Records", [["stats","📈 Stats"], ["devnotes","Dev notes"], ["activity","Activity log"], ["errors","App errors" + cnt(a.errs && a.errs.length)]]]];
   // Tidy menu: only sections that need you right now are shown up top; everything else sits in "All admin tools"
   const tbtn = ([k, l]) => `<button data-adm-tab="${k}" class="${a.sub===k ? "on" : ""}" aria-pressed="${a.sub===k}">${l}</button>`;
@@ -316,18 +317,18 @@ function adminView(){
     claims:"People asking to run a bar, act or taxi profile. Check they’re genuine before approving.", acts:"New act profiles made by members, waiting for a look.",
     disputes:"Someone says a profile was claimed by the wrong person.", reports:"Problems people reported with the “Report a problem” link.",
     flags:"Check-ins that looked impossible (too far, too fast). They counted; decide whether they were genuine.", safety:"Accounts the daily check thinks are gaining points too fast, and everyone frozen or banned.",
-    sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", stats:"How Cyprus Nights is doing: members, activity, businesses, points, the busiest bars and hours, growth and app health. Counts only, nobody is named.", devnotes:"Your own to-do list for the app: things to fix, change, add or remove, ideas and questions. Only admins see these. Copy a batch to paste to Claude.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
+    sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", settings:"Change how the app behaves without an upload: switch features off and on, change shop prices and achievement points, and edit the “How to earn points” lists and the tester guide note. Every change is in the activity log and can be undone.", downloads:"Download lists as spreadsheets (CSV files open in Excel, Google Sheets or Numbers).", stats:"How Cyprus Nights is doing: members, activity, businesses, points, the busiest bars and hours, growth and app health. Counts only, nobody is named.", devnotes:"Your own to-do list for the app: things to fix, change, add or remove, ideas and questions. Only admins see these. Copy a batch to paste to Claude.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
     health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Fold a duplicate bar or act into the one you keep.",
     feeds:"Add a bar’s calendar so the weekly check picks up its events.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.adm-all")) s.adm.allTools = d.open; }, true);
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
 s.am = {aud:"member", name:"", body:"", busy:false, err:"", ok:"", confirm:false, log:null};
 async function loadMsgLog(){ const {data, error} = await sb.rpc("admin_message_log"); s.am.log = error ? [] : data || []; if(s.tab==="admin") render(true); }
-const AM_AUD = {member:"One member", all:"Every member", owners:"Every bar, act and taxi owner"};
-const AM_ERR = {no_such_member:"There’s no member with that display name.", bad_message:"The message needs between 3 and 500 characters.", not_admin:"Only admins can send messages."};
+const AM_AUD = {member:"One member", all:"Every member", owners:"Every bar, act and taxi owner", district:"Members in one district", owners_district:"Bar owners in one district"};
+const AM_ERR = {no_such_district:"There are no bars in that district.", no_such_member:"There’s no member with that display name.", bad_message:"The message needs between 3 and 500 characters.", not_admin:"Only admins can send messages."};
 // ---- Beta invite codes ----
 s.beta = null; // {required, ok} for the signed-in account
 const savedInvite = () => { try{ return localStorage.getItem("cn-invite") || ""; }catch(e){ return ""; } };
@@ -516,15 +517,16 @@ app.addEventListener("click", async e=>{ const b = e.target.closest("[data-errcl
 function adminMsgHtml(){
   const m = s.am, many = m.aud!=="member";
   const log = m.log === null ? `<p class="muted" role="status">Loading…</p>` : !m.log.length ? `<p class="muted">Nothing sent yet.</p>` :
-    m.log.map(x=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="muted">${new Date(x.at).toLocaleString("en-GB", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"})} · ${x.audience==="member" ? "To " + esc(x.name || "") : esc(AM_AUD[x.audience] || x.audience)} · ${nTxt(x.n, "person", "people")}${x.by ? " · by " + esc(x.by) : ""}</span><span>${esc(x.body)}</span></div>`).join("");
+    m.log.map(x=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="muted">${new Date(x.at).toLocaleString("en-GB", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"})} · ${x.audience==="member" ? "To " + esc(x.name || "") : esc(AM_AUD[x.audience] || x.audience) + (x.name && /district/.test(x.audience) ? ": " + esc(x.name) : "")} · ${nTxt(x.n, "person", "people")}${x.by ? " · by " + esc(x.by) : ""}</span><span>${esc(x.body)}</span></div>`).join("");
   return `<div class="card"><h3>Send a message</h3>
     <p class="muted">It arrives in the app’s notifications, marked “From the Cyprus Nights team”, and as a phone notification for anyone who allowed them. You can’t take it back once it’s sent.</p>
     <div class="chips" role="group" aria-label="Who gets it">${Object.entries(AM_AUD).map(([k,l])=>`<button data-am-aud="${k}" class="${m.aud===k?"on":""}" aria-pressed="${m.aud===k}">${l}</button>`).join("")}</div>
+    ${m.aud==="district" || m.aud==="owners_district" ? `<label for="am-dist"><b>District</b></label><select id="am-dist" data-am-in="dist">${DISTS.map(d=>`<option value="${d}"${(m.dist || DISTS[0])===d ? " selected" : ""}>${d}</option>`).join("")}</select><p class="muted">${m.aud==="district" ? "Members who checked in there in the last 90 days, or who marked it as a district they like." : "Verified owners of bars in that district."}</p>` : ""}
     ${m.aud==="member" ? `<label for="am-name"><b>Their display name</b></label><input id="am-name" data-am-in="name" value="${esc(m.name)}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20">` : ""}
     <label for="am-body"><b>Message</b></label><textarea id="am-body" data-am-in="body" rows="4" maxlength="500" aria-describedby="am-count">${esc(m.body)}</textarea>
     <p id="am-count" class="muted">${m.body.trim().length} of 500 characters</p>
     ${m.err ? `<p class="un-bad" role="alert">${esc(m.err)}</p>` : ""}${m.ok ? `<p class="un-ok" role="status">${esc(m.ok)}</p>` : ""}
-    ${m.confirm ? `<p><b>Send this to ${m.aud==="all" ? "every member" : "every bar, act and taxi owner"}?</b></p><div class="chips"><button class="cta" data-am="send"${m.busy ? " disabled" : ""}>${m.busy ? "Sending…" : "Yes, send it"}</button><button data-am="cancel">Cancel</button></div>`
+    ${m.confirm ? `<p><b>Send this to ${m.aud==="all" ? "every member" : m.aud==="district" ? "members in " + esc(m.dist || DISTS[0]) : m.aud==="owners_district" ? "bar owners in " + esc(m.dist || DISTS[0]) : "every bar, act and taxi owner"}?</b></p><div class="chips"><button class="cta" data-am="send"${m.busy ? " disabled" : ""}>${m.busy ? "Sending…" : "Yes, send it"}</button><button data-am="cancel">Cancel</button></div>`
       : `<button class="cta" data-am="${many ? "ask" : "send"}"${m.busy ? " disabled" : ""}>${m.busy ? "Sending…" : "Send"}</button>`}
   </div><div class="card"><h3>Recently sent</h3>${log}</div>`;
 }
@@ -538,7 +540,7 @@ app.addEventListener("click", async e=>{
   if(m.aud==="member" && !m.name.trim()){ m.err = "Enter the member’s display name."; render(true); return; }
   if(v==="ask"){ m.confirm = true; m.err = ""; render(true); return; }
   m.busy = true; m.err = ""; render(true);
-  const {data, error} = await sb.rpc("admin_send_message", {p_audience:m.aud, p_username:m.aud==="member" ? m.name.trim() : null, p_body:m.body.trim()});
+  const {data, error} = await sb.rpc("admin_send_message", {p_audience:m.aud, p_username:m.aud==="member" ? m.name.trim() : /district/.test(m.aud) ? (m.dist || DISTS[0]) : null, p_body:m.body.trim()});
   m.busy = false; m.confirm = false;
   if(error){ const k = Object.keys(AM_ERR).find(x=>(error.message || "").includes(x)); m.err = k ? AM_ERR[k] : "The message couldn’t be sent. Please try again."; render(true); return; }
   m.ok = `Sent to ${nTxt(+data || 0, "person", "people")}.`; m.body = ""; m.name = ""; render(true); loadMsgLog();
@@ -561,7 +563,7 @@ const ACT_VERB = {admin_approve_claim:"Approved an ownership claim", admin_decli
   admin_safety_flag:"Answered a safety flag", admin_hold:"Changed a frozen account", resolve_report:"Answered a problem report", admin_act_decide:"Decided a performer name",
   admin_send_message:"Sent a message", admin_resolve:"Acted on a member’s check-ins", admin_run_schedule_check:"Ran the schedule check", admin_adjust_points:"Adjusted points",
   admin_freeze:"Froze an account", admin_merge:"Merged duplicate profiles", admin_reminder:"Changed a reminder", admin_run_site_check:"Checked every bar website",
-  admin_feed_add:"Added a calendar feed", admin_feed:"Changed a calendar feed", admin_announce:"Put up a banner", admin_announce_end:"Took down a banner",
+  admin_feed_add:"Added a calendar feed", admin_set_setting:"Changed a setting", admin_undo:"Undid an action", admin_biz_points:"Changed business points", admin_biz_hide:"Hid or showed a profile", admin_biz_owner:"Changed an owner", admin_biz_points_reset:"Reset business points", admin_biz_fresh:"Started a business from zero", admin_feed:"Changed a calendar feed", admin_announce:"Put up a banner", admin_announce_end:"Took down a banner",
   edit_bar:"Edited a bar", add_bar:"Added a bar", delete_bar:"Deleted a bar", edit_act:"Edited an act", add_act:"Added an act", delete_act:"Deleted an act",
   edit_show:"Edited a show", add_show:"Added a show", delete_show:"Deleted a show", cancel_show:"Cancelled a show"};
 async function loadActivity(fresh){
@@ -585,7 +587,8 @@ function adminActivityHtml(){
     const d = new Date(x.at).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"});
     const h = d!==day ? `</ul><h4 class="alog-day">${d}</h4><ul class="alog">` : ""; day = d;
     const extra = x.args && x.args.changed ? ` (${esc([].concat(x.args.changed).join(", "))})` : "";
-    return h + `<li><span class="muted">${new Date(x.at).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"})}</span> <b>${esc(x.who)}</b>: ${esc(ACT_VERB[x.action] || x.action.replace(/_/g, " "))}${x.label ? ` · ${esc(x.label)}` : ""}${extra}</li>`;
+    const canUndo = UNDOABLE.has(x.action) && !x.undone && Date.now() - new Date(x.at).getTime() < 7 * 864e5;
+    return h + `<li><span class="muted">${new Date(x.at).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"})}</span> <b>${esc(x.who)}</b>: ${esc(ACT_VERB[x.action] || x.action.replace(/_/g, " "))}${x.label ? ` · ${esc(x.label)}` : ""}${extra}${x.undone ? ` <span class="tag">↩ undone</span>` : ""}${canUndo ? ` <button class="lnk" data-undo="${x.id}">Undo</button>` : ""}</li>`;
   }).join("");
   return `<div class="card"><h3>Activity log</h3><p class="muted">Every change made by an admin, newest first: approvals, freezes, messages, edits to bars, acts and shows, and so on.</p>
     <ul class="alog">${rows}</ul>${L.done ? `<p class="muted">That’s everything.</p>` : `<button data-alog-more${L.busy ? " disabled" : ""}>${L.busy ? "Loading…" : "Show older"}</button>`}</div>`;
@@ -616,7 +619,8 @@ function adminBizToolsHtml(){
     <label for="bz-q" class="sr-only">Bar or act name</label><input id="bz-q" data-bz-in="q" value="${esc(Z.q)}" placeholder="e.g. Meeting" autocomplete="off" spellcheck="false">
     ${Z.q.trim().length < 2 ? "" : !res.length ? `<p class="muted" role="status">Nothing with a name like that.</p>` :
       `<ul class="mem-res" aria-label="Matching bars and acts">${res.map(x=>`<li><button data-bz-open="${x.kind}:${esc(x.id)}">${esc(x.name)}</button> <span class="muted">${x.kind==="venue" ? "🍻 " + esc(x.sub) : "🎤 act"}</span></li>`).join("")}</ul>`}</div>`;
-  if(!m) return search;
+  const addNew = `<div class="card"><h3>➕ Add a new bar or act</h3><p class="muted">Use the same form members use. As an admin, approve it straight away under <b>Suggested bars</b> or <b>New acts</b>, then open its dashboard here to add the logo, hours and everything else under <b>Edit your profile</b>.</p><div class="chips"><button data-add>🍻 Add a bar</button><button data-addact>🎤 Add an act</button></div></div>`;
+  if(!m) return search + addNew;
   if(m==="loading") return search + `<p class="muted" role="status">Loading…</p>`;
   const n = x => (+x || 0).toLocaleString("en-GB"), held = m.hold, banned = held==="banned";
   const BZR = {adjust:"Adjusted by the team", grant:"Gift from the team (spending only)", achievement:"Achievement", spend:"Shop purchase", checkin:"Check-in", visit:"Verified stay", going:"Someone going", attend:"Show attended", review:"Review", follow:"New follower", favourite:"Added to favourites"};
@@ -630,7 +634,8 @@ function adminBizToolsHtml(){
     <p>👤 Owner: ${m.owner ? `<b>${esc(m.owner)}</b>` : `<span class="muted">nobody yet</span>`}${m.pending_claims ? ` · <span class="tag">${m.pending_claims} claim${m.pending_claims > 1 ? "s" : ""} waiting</span>` : ""}</p>
     ${held || m.hidden ? `<p>${held ? `<b>${banned ? "⛔ Banned" : "🧊 Frozen"}</b>` : ""}${held && m.hidden ? " · " : ""}${m.hidden ? "<b>🙈 Hidden from everyone but its owner and admins</b>" : ""}</p>` : `<p class="muted">Visible to everyone, no holds.</p>`}
     <div class="chips" role="group" aria-label="Profile actions">
-      <button ${m.kind==="venue" ? "data-bar" : "data-act"}="${esc(m.id)}">Open its page (edit details there)</button>
+      <button ${m.kind==="venue" ? "data-bar" : "data-act"}="${esc(m.id)}">👁 See its public page</button>
+      <button data-biz="open" data-kind="${m.kind}" data-v="${esc(m.id)}">💼 Open its dashboard (as the owner sees it, with every tool)</button>
       <button data-bz-act="hide:${m.hidden ? "off" : "on"}">${m.hidden ? "Show it again" : "Hide it"}</button>
       ${banned ? "" : held ? `<button data-bz-act="unfreeze">Unfreeze</button>` : `<button data-bz-act="freeze">Freeze it</button>`}
     </div>
@@ -812,6 +817,90 @@ function admStatsHtml(){
 }
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-ast]"); if(!b) return; s.ast.days = +b.dataset.ast; loadAdmStats(); });
 
+
+/* --- Undo (migration 134) --- */
+const UNDOABLE = new Set(["admin_adjust_points", "admin_biz_points", "admin_biz_hide", "admin_freeze", "admin_set_setting"]);
+const UNDO_ERR = {already_undone:"That was already undone.", too_old:"Only changes from the last 7 days can be undone.", cant_undo:"That kind of change can’t be undone here.", not_held:"It isn’t frozen any more."};
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-undo]"); if(!b) return;
+  if(b.dataset.sure!=="1"){ b.dataset.sure = "1"; b.textContent = "Sure? Tap again to undo"; return; }
+  b.disabled = true;
+  const {error} = await sb.rpc("admin_undo", {p_id:+b.dataset.undo});
+  if(error){ const k = Object.keys(UNDO_ERR).find(x=>(error.message || "").includes(x)); toolNote("Not undone", k ? UNDO_ERR[k] : "That didn’t work. Please try again."); render(true); return; }
+  toolNote("Undone", "That change has been reversed. If it was about points, the person was told about the correction.");
+  if(s.bz && s.bz.sel && s.bz.sel.id) bzOpen(s.bz.sel.kind, s.bz.sel.id);
+  loadActivity(true); loadSettings();
+});
+/* --- Settings without an upload (migration 134) --- */
+const FEATS = [["messages","💬 Messages between friends","Friends can send each other messages."], ["shop","🛍 Points shop","Members and businesses can buy things with points."],
+  ["review_photos","📷 Review photos","Members who unlocked it can add photos to reviews."], ["leaderboards","🏅 Leaderboards","The Leaderboards button in the menu."]];
+const TEXTS = [["earn_member","How members earn points"], ["earn_venue","How bars earn points"], ["earn_act","How acts earn points"]];
+s.aset = {prices:null, q:"", which:"member", draft:{}, err:"", ach:"", achPts:"", texts:null};
+async function loadAdmSettings(){ const A = s.aset; await loadSettings();
+  if(!A.prices){ const {data} = await sb.rpc("admin_price_list"); A.prices = data || {member:[], business:[]}; }
+  A.texts = A.texts || Object.assign({}, SETTINGS.texts || {});
+  if(s.tab==="admin") render(true); }
+async function admSaveSetting(key, value, note){
+  const r = await admCall("admin_set_setting", {p_key:key, p_value:value});
+  if(!r.error){ SETTINGS[key] = value; applySettings(); toolNote("Saved", note || "The change is live for everyone. You can undo it from the activity log."); render(true); }
+}
+function admSettingsHtml(){
+  const A = s.aset, F = SETTINGS.features || {};
+  const feats = FEATS.map(([k, l, d])=>`<label class="adm-set-row"><input type="checkbox" data-aset-feat="${k}"${F[k]===false ? "" : " checked"}> <span><b>${l}</b><br><span class="muted">${d}</span></span></label>`).join("");
+  const which = A.which, ovKey = which==="member" ? "prices" : "biz_prices", ov = SETTINGS[ovKey] || {}, list = A.prices ? A.prices[which] || [] : null;
+  const q = A.q.trim().toLowerCase(), shown = !list ? [] : list.filter(x=>!q || x.item.toLowerCase().includes(q)).slice(0, 40);
+  const priceRows = !list ? `<p class="muted" role="status">Loading…</p>` : shown.map(x=>{ const cur = ov[x.item]; return `<div class="adm-set-row"><span style="flex:1;min-width:140px"><code>${esc(x.item)}</code> <span class="muted">built-in ${x.price}</span>${cur!=null ? ` <span class="tag">now ${cur}</span>` : ""}</span>
+      <label class="sr-only" for="pr-${esc(x.item)}">New price for ${esc(x.item)}</label><input type="number" min="0" max="1000000" id="pr-${esc(x.item)}" data-aset-price="${esc(x.item)}" value="${A.draft[ovKey + ":" + x.item] ?? (cur ?? "")}" placeholder="${x.price}">
+      ${cur!=null ? `<button class="lnk" data-aset-unprice="${esc(x.item)}">Back to ${x.price}</button>` : ""}</div>`; }).join("") + (list.length > shown.length ? `<p class="muted">Showing ${shown.length} of ${list.length}. Type part of an item name to find others.</p>` : "");
+  const achOv = SETTINGS.achv_points || {}, achList = Object.values(ACH);
+  const achRows = Object.keys(achOv).map(c=>`<li>${ACH[c] ? esc(ACH[c].name) : esc(c)}: <b>${achOv[c]}</b> points <button class="lnk" data-aset-unach="${esc(c)}">Back to normal</button></li>`).join("");
+  return `${foldCard("aset:feat", "🔌 Feature switches", true, `<p class="muted">Turning something off hides it in the app straight away and the database refuses it too. Nothing is deleted: turn it back on and everything is still there.</p>${feats}<button class="cta" data-aset="feats">Save switches</button>`)}
+  ${foldCard("aset:prices", "💰 Shop prices", false, `<div class="seg" role="group" aria-label="Which shop"><button data-aset-which="member" class="${which==="member" ? "on" : ""}" aria-pressed="${which==="member"}">Members’ shop</button><button data-aset-which="business" class="${which==="business" ? "on" : ""}" aria-pressed="${which==="business"}">Business shop</button></div>
+    <p class="muted">Leave a box empty to keep the built-in price. Business items start with <code>venue:</code> or <code>act:</code>. Things already bought aren’t affected.</p>
+    <label for="aset-q" class="sr-only">Find an item</label><input id="aset-q" data-aset-in="q" value="${esc(A.q)}" placeholder="Find an item, e.g. gold, frame, slot, ban" autocomplete="off" spellcheck="false">
+    ${priceRows}<button class="cta" data-aset="prices">Save prices</button>`)}
+  ${foldCard("aset:ach", "🏆 Achievement points", false, `<p class="muted">Points a member gets for unlocking an achievement. Points already given out don’t change.</p>
+    ${achRows ? `<ul>${achRows}</ul>` : `<p class="muted">All achievements use their normal points.</p>`}
+    <div class="adm-set-row"><label class="sr-only" for="aset-ach">Achievement</label><select id="aset-ach" data-aset-in="ach"><option value="">Choose an achievement…</option>${achList.map(a=>`<option value="${a.code}"${A.ach===a.code ? " selected" : ""}>${esc(a.name)} (${achPts(a)} now)</option>`).join("")}</select>
+    <label class="sr-only" for="aset-achp">Points</label><input id="aset-achp" type="number" min="0" max="10000" data-aset-in="achPts" value="${esc(A.achPts)}" placeholder="Points"><button data-aset="ach">Set points</button></div>`)}
+  ${foldCard("aset:texts", "📝 Texts", false, `<p class="muted">Replace the “How to earn points” lists. Put one line per way to earn, with the points after a colon, for example <code>Check in at a bar: 2</code>. Leave a box empty to use the built-in list. The tester note shows at the top of the tester guide page.</p>
+    ${A.texts ? TEXTS.map(([k, l])=>`<label for="tx-${k}"><b>${l}</b></label><textarea id="tx-${k}" rows="5" data-aset-text="${k}" style="width:100%;box-sizing:border-box">${esc(A.texts[k] || "")}</textarea>`).join("")
+      + `<label for="tx-tester_note"><b>Note at the top of the tester guide</b></label><textarea id="tx-tester_note" rows="3" maxlength="600" data-aset-text="tester_note" style="width:100%;box-sizing:border-box">${esc(A.texts.tester_note || "")}</textarea>` : `<p class="muted">Loading…</p>`}
+    <button class="cta" data-aset="texts">Save texts</button>`)}`;
+}
+app.addEventListener("input", e=>{ const t = e.target, A = s.aset;
+  if(t.dataset.asetIn){ A[t.dataset.asetIn] = t.value; if(t.dataset.asetIn==="q"){ render(true); const q = document.getElementById("aset-q"); if(q){ q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } return; }
+  if(t.dataset.asetPrice!=null){ A.draft[(A.which==="member" ? "prices" : "biz_prices") + ":" + t.dataset.asetPrice] = t.value; return; }
+  if(t.dataset.asetText && A.texts){ A.texts[t.dataset.asetText] = t.value; } });
+app.addEventListener("click", e=>{
+  const A = s.aset, w = e.target.closest("[data-aset-which]"); if(w){ A.which = w.dataset.asetWhich; render(true); return; }
+  const up = e.target.closest("[data-aset-unprice]"); if(up){ const k = A.which==="member" ? "prices" : "biz_prices", v = Object.assign({}, SETTINGS[k]); delete v[up.dataset.asetUnprice]; delete A.draft[k + ":" + up.dataset.asetUnprice]; admSaveSetting(k, v); return; }
+  const ua = e.target.closest("[data-aset-unach]"); if(ua){ const v = Object.assign({}, SETTINGS.achv_points); delete v[ua.dataset.asetUnach]; admSaveSetting("achv_points", v); return; }
+  const b = e.target.closest("[data-aset]"); if(!b) return; const v = b.dataset.aset;
+  if(v==="feats"){ const f = {}; document.querySelectorAll("[data-aset-feat]").forEach(c=>{ if(!c.checked) f[c.dataset.asetFeat] = false; }); admSaveSetting("features", f, Object.keys(f).length ? "Switched off: " + Object.keys(f).map(k=>FEATS.find(x=>x[0]===k)[1].replace(/^\S+ /, "")).join(", ") + ". It’s live for everyone now." : "Everything is switched on."); return; }
+  if(v==="prices"){ const k = A.which==="member" ? "prices" : "biz_prices", out = Object.assign({}, SETTINGS[k]);
+    for(const [dk, val] of Object.entries(A.draft)){ if(!dk.startsWith(k + ":")) continue; const it = dk.slice(k.length + 1), n = String(val).trim();
+      if(n==="") delete out[it]; else if(/^\d+$/.test(n) && +n <= 1000000) out[it] = +n; else { toolNote("Check the prices", "Prices must be whole numbers of points."); render(true); return; } }
+    Object.keys(A.draft).filter(x=>x.startsWith(k + ":")).forEach(x=>delete A.draft[x]); admSaveSetting(k, out, "New prices are live in the shop now."); return; }
+  if(v==="ach"){ const n = String(A.achPts).trim(); if(!A.ach || !/^\d+$/.test(n) || +n > 10000){ toolNote("Choose an achievement and points", "Pick an achievement and enter a whole number of points (up to 10,000)."); render(true); return; }
+    admSaveSetting("achv_points", Object.assign({}, SETTINGS.achv_points, {[A.ach]:+n}), "From now on that achievement gives " + n + " points."); A.ach = ""; A.achPts = ""; return; }
+  if(v==="texts"){ const out = {}; Object.entries(A.texts || {}).forEach(([k, x])=>{ if(String(x || "").trim()) out[k] = String(x).trim().slice(0, 2000); }); admSaveSetting("texts", out, "The texts are updated for everyone."); }
+});
+/* --- Downloads (migration 134): lists as CSV files --- */
+const DL_KINDS = [["members","👥 Members","Display name, join date, beta code, points, check-ins, stays, reviews and any hold. No emails or real names."], ["bars","🍻 Bars","Every bar with its district, contact details, owner and counts."], ["acts","🎤 Acts","Every act with its owner, followers, reviews and upcoming shows."], ["reports","⚑ Problem reports","Every report with who sent it and what happened to it."]];
+const csvCell = v => { if(v==null) return ""; const t = typeof v==="object" ? JSON.stringify(v) : String(v); return /[",\n\r]/.test(t) || /^[=+\-@]/.test(t) ? `"${(/^[=+\-@]/.test(t) ? "'" : "") + t.replace(/"/g, '""')}"` : t; };
+function toCsv(rows){ if(!rows.length) return ""; const cols = Object.keys(rows[0]); return [cols.join(",")].concat(rows.map(r=>cols.map(c=>csvCell(r[c])).join(","))).join("\r\n"); }
+function admDownloadsHtml(){ return `<div class="card"><h3>Download a list</h3><p class="muted">Files are made on your phone or computer and saved to its Downloads. Keep them private: they include display names.</p>
+  ${DL_KINDS.map(([k, l, d])=>`<div class="adm-set-row"><button data-dl="${k}">${l}</button><span class="muted" style="flex:1;min-width:180px">${d}</span></div>`).join("")}</div>`; }
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-dl]"); if(!b) return; b.disabled = true; const old = b.textContent; b.textContent = "Preparing…";
+  const r = await admCall("admin_export", {p_what:b.dataset.dl}); b.disabled = false; b.textContent = old; if(r.error) return;
+  const rows = r.data || []; if(!rows.length){ toolNote("Nothing to download", "That list is empty."); render(true); return; }
+  const blob = new Blob(["﻿" + toCsv(rows)], {type:"text/csv;charset=utf-8"}), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `cyprus-nights-${b.dataset.dl}-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  toolNote("Downloaded", `${rows.length} rows saved as a spreadsheet file.`); render(true);
+});
+
 /* --- Members --- */
 s.mem = {q:"", res:null, busy:false, sel:null, amt:"", why:"", err:"", confirmBan:false};
 // Ban, restore and reset (migration 100): ban moves everything into a locked store; restore puts it back; reset deletes it
@@ -842,6 +931,7 @@ function adminMembersHtml(){
   const owns = (m.owns || []).map(o=>`<li><button class="lnk" ${o.kind==="venue" ? `data-bar` : o.kind==="act" ? `data-act` : `data-taxi`}="${esc(o.id)}">${esc(o.name)}</button> <span class="muted">${o.kind==="venue" ? "bar" : o.kind}</span></li>`).join("");
   const held = m.hold, banned = held && held.status==="banned";
   return search + `<div class="card" aria-live="polite"><h3>${esc(m.name || "Member")}</h3>
+    ${m.name ? `<p><button data-member="${esc(m.name)}">👁 See their trophy page as others see it</button></p><p class="muted">For privacy, admins can’t sign in as a member or see their private screens, only what others can see plus the details on this card.</p>` : ""}
     <p>Level <b>${m.level}</b> · ${(+m.earned).toLocaleString("en-GB")} points earned · <b>${(+m.balance).toLocaleString("en-GB")}</b> to spend · joined ${admDay(m.joined)}</p>
     ${held || m.paused ? `<p><b>${memStatus(m)}</b>${held && m.paused ? " · " : ""}${m.paused ? "<b>⏸ Check-ins paused</b>" : ""}</p>` : `<p class="muted">No holds on this account.</p>`}
     ${m.on_board===false ? `<p class="muted">Hidden from the leaderboard.</p>` : ""}
@@ -1532,6 +1622,6 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{
   const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); return; }
-  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="devnotes") loadDevNotes(); if(s.adm.sub==="stats") loadAdmStats(); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
+  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="devnotes") loadDevNotes(); if(s.adm.sub==="stats") loadAdmStats(); if(s.adm.sub==="settings") loadAdmSettings(); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
   const vt = e.target.closest("[data-adm-vtab]"); if(vt){ s.adm.vsub = vt.dataset.admVtab; s.adm.msg = null; s.adm.confirm = null; render(true); }
 });

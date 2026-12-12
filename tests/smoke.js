@@ -1099,6 +1099,50 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(JSON.parse(SENT.admin_stats || "{}").p_days===7, "switching the period didn't reload the stats");
   });
 
+  await check("Admin settings: feature switches, prices, achievement points, texts, downloads, undo and district messages", async()=>{
+    FAKE_RPC.admin_price_list = { member:[{item:"tagline", price:300}, {item:"name:gold", price:150}], business:[{item:"venue:slot:2", price:300}] };
+    FAKE_RPC.admin_set_setting = {};
+    FAKE_RPC.admin_export = [{display_name:"Pal", joined:"2026-12-01", points_earned:55, hold:null}, {display_name:"=cmd", joined:"2026-12-02", points_earned:0, hold:"frozen"}];
+    FAKE_RPC.admin_undo = "admin_set_setting"; FAKE_RPC.admin_send_message = 7;
+    FAKE_RPC.admin_activity = [{id:91, at:new Date().toISOString(), who:"CyprusNights", action:"admin_set_setting", label:"Changed feature switches", args:{p_key:"features"}, undone:null},
+      {id:90, at:new Date().toISOString(), who:"CyprusNights", action:"admin_approve_claim", label:"x", args:{}, undone:null}];
+    await fresh();
+    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.pushAsk = "off"; s.view = null; s.stack = []; s.tab = "admin"; s.adm.sub = "overview"; render(false); });
+    await page.waitForTimeout(300); await calm();
+    await page.evaluate(()=>{ document.querySelector("details.adm-all").open = true; });
+    await page.click('[data-adm-tab="settings"]'); await page.waitForTimeout(600); await calm();
+    await page.uncheck('[data-aset-feat="messages"]'); await page.click('[data-aset="feats"]'); await page.waitForTimeout(400);
+    let sv = JSON.parse(SENT.admin_set_setting || "{}");
+    must(sv.p_key==="features" && sv.p_value.messages===false && !("shop" in sv.p_value), "switching messages off wasn't saved: " + SENT.admin_set_setting);
+    must(await page.evaluate(()=>document.body.classList.contains("ft-off-messages") && !featOn("messages")), "the app didn't hide messages after switching them off");
+    await page.evaluate(()=>{ s.note = null; render(true); document.querySelector('details[data-fold="aset:prices"]').open = true; });
+    await page.fill('[data-aset-price="tagline"]', "450"); await page.click('[data-aset="prices"]'); await page.waitForTimeout(400);
+    sv = JSON.parse(SENT.admin_set_setting || "{}");
+    must(sv.p_key==="prices" && sv.p_value.tagline===450 && await page.evaluate(()=>priceOv("tagline", 300)===450), "the price change wasn't saved or used");
+    await page.evaluate(()=>{ s.note = null; render(true); document.querySelector('details[data-fold="aset:ach"]').open = true; });
+    await page.selectOption("#aset-ach", "triple"); await page.fill("#aset-achp", "40"); await page.click('[data-aset="ach"]'); await page.waitForTimeout(400);
+    must(await page.evaluate(()=>achPts(ACH.triple)===40), "the achievement points override isn't used");
+    await page.evaluate(()=>{ s.note = null; render(true); document.querySelector('details[data-fold="aset:texts"]').open = true; });
+    await page.fill("#tx-earn_member", "Check in at a bar: 3\nWrite a review: 8"); await page.click('[data-aset="texts"]'); await page.waitForTimeout(400);
+    must(await page.evaluate(()=>JSON.stringify(waysOv("earn_member", PT_WAYS))==='[["Check in at a bar","3"],["Write a review","8"]]'), "the earn-points text override isn't used");
+    await page.evaluate(()=>{ s.note = null; s.adm.sub = "downloads"; render(true); window.__dl = null; const o = URL.createObjectURL; URL.createObjectURL = b=>{ b.text().then(x=>window.__dl = x); return o.call(URL, b); }; });
+    await page.click('[data-dl="members"]'); await page.waitForTimeout(600);
+    const csv = await page.evaluate(()=>window.__dl || "");
+    must(/display_name,joined,points_earned,hold/.test(csv) && /Pal,2026-12-01,55,/.test(csv) && /"'=cmd"/.test(csv), "the CSV download is wrong: " + csv);
+    await page.evaluate(()=>{ s.note = null; s.adm.sub = "activity"; render(true); loadActivity(true); }); await page.waitForTimeout(500);
+    must(!!(await page.$('[data-undo="91"]')) && !(await page.$('[data-undo="90"]')), "Undo should show only for changes that can be undone");
+    await page.click('[data-undo="91"]'); await page.waitForTimeout(100); await page.click('[data-undo="91"]'); await page.waitForTimeout(400);
+    must(JSON.parse(SENT.admin_undo || "{}").p_id===91, "undo wasn't sent");
+    await page.evaluate(()=>{ s.note = null; s.adm.sub = "message"; render(true); });
+    await page.click('[data-am-aud="district"]'); await page.waitForTimeout(150);
+    await page.selectOption("#am-dist", "Limassol"); await page.fill("#am-body", "Quiz night tonight across Limassol"); await page.waitForTimeout(100);
+    await page.click('[data-am="ask"]'); await page.waitForTimeout(150);
+    must(/Send this to members in Limassol\?/.test(await text()), "the district message confirmation is wrong");
+    await page.click('[data-am="send"]'); await page.waitForTimeout(400);
+    sv = JSON.parse(SENT.admin_send_message || "{}");
+    must(sv.p_audience==="district" && sv.p_username==="Limassol" && /Sent to 7 people/.test(await text()), "the district message wasn't sent right");
+  });
+
   await check("Start again from zero: account page asks, waits, then a slide starts the account again", async()=>{
     FAKE_RPC.my_fresh_start = { visits: 2, reviews: 1, points: 55 };
     await fresh(); await signIn();

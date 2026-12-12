@@ -732,6 +732,7 @@ app.addEventListener("click", async e=>{
   const v = b.dataset.biz;
   if(v==="go"){ const l = myBiz(); if(l.length===1) openBiz(l[0].kind, l[0].id); else { s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "biz"; render(false); } return; }
   if(v==="pick"){ s.stack.pop(); s.view = null; openBiz(b.dataset.kind, b.dataset.v); return; }
+  if(v==="open"){ openBiz(b.dataset.kind, b.dataset.v); return; }
   if(v==="upd" || v==="updx" || v==="updsend") return bizUpd(b, v);
   if(v==="manage"){ s.manage = VIEW_OF[b.dataset.kind] + ":" + b.dataset.v; render(false); return; }
   if(v==="public"){ s.manage = null; render(false); return; }

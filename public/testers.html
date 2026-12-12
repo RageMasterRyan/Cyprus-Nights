@@ -21,6 +21,7 @@ nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 <nav aria-label="Site"><a href="./">← Back to Cyprus Nights</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of service</a></nav>
 <h1>Tester guide</h1>
 <p class="muted">For people helping test the Cyprus Nights beta. Thank you!</p>
+<p class="box" id="team-note" role="note" hidden></p>
 <p class="box">Cyprus Nights is a beta: things will break, and that's the point. Anything labelled <b>TEST</b> (for example “TEST Old Town Bar (not a real bar)”) is pretend, so feel free to do anything to it.</p>
 
 <h2>Getting started</h2>
@@ -67,4 +68,9 @@ nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 
 <h2>Your data</h2>
 <p>Testers are treated like any other member. See the <a href="privacy.html">privacy policy</a> for what we keep and how to ask for it to be deleted.</p>
+<script>
+// A short note from the team, edited in Admin without an upload (publishable key only)
+fetch("https://wisabofypanacfgxlcmf.supabase.co/rest/v1/rpc/app_settings_public", {method:"POST", headers:{"apikey":"sb_publishable_rnl0rl80fLXWqsY_6PmlfQ_7H6kMAmU", "Content-Type":"application/json"}, body:"{}"})
+  .then(r=>r.ok ? r.json() : null).then(d=>{ const n = d && d.texts && d.texts.tester_note; if(!n) return; const el = document.getElementById("team-note"); el.textContent = "📣 From the team: " + n; el.hidden = false; }).catch(()=>{});
+</script>
 </main></body></html>
