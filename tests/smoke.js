@@ -95,6 +95,7 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
   }
   const text = ()=>page.evaluate(()=>document.body.innerText);
   const must = (ok, msg)=>{ if(!ok) throw new Error(msg); };
+  const openMenu = async()=>{ if(!(await page.$("#hmenu-panel"))){ await page.click("[data-hmenu]"); await page.waitForSelector("#hmenu-panel"); } };
   const signIn = ()=>page.evaluate(()=>{ setAcct({ id: "00000000-0000-0000-0000-0000000000aa", name: "Test visitor", owner: {}, aown: {}, town: {} }); render(false); });
 
   async function check(name, fn){
@@ -143,7 +144,9 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
     await page.click('button[data-go="list"]'); await page.waitForTimeout(200);
     const sub = await page.$$eval('.seg-sub button', b=>b.map(x=>x.textContent));
     must(JSON.stringify(sub)===JSON.stringify(["Bars","Events","Acts"]), "list tabs are " + JSON.stringify(sub));
-    must(await page.$('button[data-lb="open"]'), "no Leaderboards button in the header");
+    must(await page.$("[data-hmenu]") && !(await page.$("#hmenu-panel")), "the header should have a closed Menu button");
+    await openMenu(); must(await page.$('#hmenu-panel button[data-lb="open"]'), "no Leaderboards button in the menu");
+    await page.keyboard.press("Escape"); await page.waitForTimeout(100); must(!(await page.$("#hmenu-panel")), "Escape should close the menu");
     await page.click('button[data-go="acts"]'); await page.click('button[data-go="map"]'); await page.click('button[data-go="list"]'); await page.waitForTimeout(200);
     must(await page.evaluate(()=>s.tab==="acts"), "List didn't reopen the last list tab");
   });
@@ -340,7 +343,7 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
       s.view = "acct"; render(false);
     }, bk);
     must(!/Buy for 25 points/.test(await text()) && !!(await page.$('[data-shop="open"].cta')), "the passport should link to the points shop instead of containing it");
-    must(!!(await page.$('.hdr .shopbtn')), "signed-in members should have a Points shop button in the header");
+    await openMenu(); must(!!(await page.$('#hmenu-panel .shopbtn')), "signed-in members should have a Points shop button in the menu"); await page.keyboard.press("Escape");
     must(/Beta/.test(await page.textContent(".betabar")) && !!(await page.$('.betabar [data-rp="site"][data-reason="suggestion"]')) && /Send feedback/.test(await page.textContent("footer")), "the Beta label or the feedback links are missing");
     await page.click('[data-shop="open"].cta'); await page.waitForTimeout(300);
     must(await page.evaluate(()=>document.querySelectorAll('details[data-fold^="shop:t:"]').length===7 && !document.querySelector('details[data-fold="shop:t:majestic"]').open), "the shop's style tiers aren't separate folded sections");
@@ -584,7 +587,7 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
 
   await check("Report a problem from the header: richer details for the admins, shown to the person first", async()=>{
     await page.evaluate(()=>{ s.view = null; s.tab = "bars"; render(false); });
-    must(await page.$('.rpbtn[data-rp="site"]'), "no Report a problem button in the header");
+    await openMenu(); must(await page.$('.rpbtn[data-rp="site"]'), "no Report a problem button in the menu");
     await page.click('.rpbtn[data-rp="site"]'); await page.waitForSelector(".rp-what");
     must(await page.$('[data-rpr][value="check_in"]') && await page.$('[data-rpr][value="account"]'), "the new reasons are missing");
     await page.click(".rp-what summary"); const t = await text();
@@ -955,7 +958,7 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
     await fresh();
     must(!(await page.$('[data-getapp]')), "Get the app shouldn't show before signing in");
     await page.evaluate(()=>{ s.note = null; setAcct({id:"00000000-0000-0000-0000-0000000000ac", name:"T", owner:{}, aown:{}, town:{}}); s.acct.username = "Tester"; s.acct.needUsername = false; s.beta = {required:true, ok:true}; s.pushAsk = "off"; s.demo = {age_band:"na",gender:"na",lives:"na"}; render(false); });
-    await page.click('[data-getapp]'); await page.waitForTimeout(1200);
+    await openMenu(); await page.click('[data-getapp]'); await page.waitForTimeout(1200);
     const t = await text();
     must(/Get the Cyprus Nights app/.test(t) && /Google Play/.test(t) && /Install anyway/.test(t) && /Uninstall it first, just this once/.test(t) && /test almost everything right here on the website/.test(t), "the install guide is incomplete");
     must(/version 0\.3 beta/.test(t), "the guide should name the latest version from latest.json");
