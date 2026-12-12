@@ -411,6 +411,10 @@ html::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 .dash-jump{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}
 .dash-jump .chip{min-height:40px}
 .dsec{scroll-margin-top:12px}
+.dn-list{list-style:none;padding:0;margin:10px 0 0}
+.dn-row{border-top:1px solid rgba(255,255,255,.12);padding:10px 0}
+.dn-done p{opacity:.7}
+#dn-body,#dn-copy{width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -3585,7 +3589,7 @@ function adminView(){
       ["safety","Safety" + cnt(a.safety && a.safety.flags.length)], ["sched","Schedule check" + cnt(sc)]]],
     ["People", [["members","Members"], ["beta","Beta invites"], ["owner","Owner codes"], ["message","Send a message"], ["banner","Banner"]]],
     ["Listings", [["bizadm","Bars and acts"], ["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"]]],
-    ["Records", [["activity","Activity log"], ["errors","App errors" + cnt(a.errs && a.errs.length)]]]];
+    ["Records", [["devnotes","Dev notes"], ["activity","Activity log"], ["errors","App errors" + cnt(a.errs && a.errs.length)]]]];
   // Tidy menu: only sections that need you right now are shown up top; everything else sits in "All admin tools"
   const tbtn = ([k, l]) => `<button data-adm-tab="${k}" class="${a.sub===k ? "on" : ""}" aria-pressed="${a.sub===k}">${l}</button>`;
   const busy = groups[0][1].filter(([k, l])=>k==="overview" || /\(\d+\)$/.test(l) || a.sub===k), waiting = busy.filter(([k, l])=>/\(\d+\)$/.test(l)).length;
@@ -3597,11 +3601,11 @@ function adminView(){
     claims:"People asking to run a bar, act or taxi profile. Check they’re genuine before approving.", acts:"New act profiles made by members, waiting for a look.",
     disputes:"Someone says a profile was claimed by the wrong person.", reports:"Problems people reported with the “Report a problem” link.",
     flags:"Check-ins that looked impossible (too far, too fast). They counted; decide whether they were genuine.", safety:"Accounts the daily check thinks are gaining points too fast, and everyone frozen or banned.",
-    sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
+    sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", devnotes:"Your own to-do list for the app: things to fix, change, add or remove, ideas and questions. Only admins see these. Copy a batch to paste to Claude.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
     health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Fold a duplicate bar or act into the one you keep.",
     feeds:"Add a bar’s calendar so the weekly check picks up its events.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.adm-all")) s.adm.allTools = d.open; }, true);
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
@@ -3966,6 +3970,89 @@ app.addEventListener("click", async e=>{
   else if(v==="unfreeze"){ r = await admCall("admin_hold", Object.assign({p_action:"unfreeze"}, K)); if(!r.error) note = "Unfrozen: anything held back now counts."; }
   Z.confirm = null;
   if(r && !r.error){ toolNote("Done", note || "Done."); bzOpen(m.kind, m.id); } else render(true);
+});
+
+
+/* --- Development notes (migration 132): the owner's own to-do list, with tags, status and urgency --- */
+const DN_TAGS = [["fix","🐞 Fix"], ["change","🔧 Change"], ["add","➕ Add"], ["remove","➖ Remove"], ["idea","💡 Idea"], ["question","❓ Question"], ["other","📝 Other"]];
+const DN_TAG = Object.fromEntries(DN_TAGS), DN_URG = {3:"🔴 Urgent", 2:"🟠 Soon", 1:"🟢 Some time"}, DN_ST = {todo:"To do", doing:"Doing", done:"Done"};
+s.dn = {list:null, tag:"all", show:"open", form:null, copied:false};
+const dnBlank = () => ({id:null, body:"", tag:"fix", status:"todo", urgency:2, link_kind:"", link_id:"", link_label:"", q:"", err:""});
+async function loadDevNotes(){ const {data, error} = await sb.rpc("admin_dev_notes"); s.dn.list = error ? [] : data || []; if(s.tab==="admin") render(true); }
+const dnShown = () => (s.dn.list || []).filter(n=>(s.dn.tag==="all" || n.tag===s.dn.tag) && (s.dn.show==="all" || (s.dn.show==="open" ? n.status!=="done" : n.status==="done")));
+function dnLinkMatches(f){
+  const q = fold(f.q.trim()); if(q.length < 2 || f.link_kind==="member") return [];
+  return f.link_kind==="act" ? acts.filter(a=>fold(unesc(a.name)).includes(q)).slice(0, 8).map(a=>[a.id, unesc(a.name)])
+    : Object.entries(bars).filter(([id, b])=>fold(unesc(b.name)).includes(q)).slice(0, 8).map(([id, b])=>[id, unesc(b.name)]);
+}
+function dnFormHtml(){
+  const f = s.dn.form; if(!f) return "";
+  const m = dnLinkMatches(f);
+  return `<div class="card" style="border-color:var(--accent)"><h3>${f.id ? "Edit note" : "New note"}</h3>
+    <label for="dn-body"><b>Note</b></label><textarea id="dn-body" data-dn-in="body" rows="4" maxlength="2000" placeholder="What needs doing, and anything that helps, e.g. which page and what you tapped">${esc(f.body)}</textarea>
+    <fieldset class="chips" style="border:0;padding:0;margin:8px 0 0"><legend><b>Tag</b></legend>${DN_TAGS.map(([k, l])=>`<label class="chip"><input type="radio" name="dn-tag" data-dn-set="tag" value="${k}"${f.tag===k ? " checked" : ""}> ${l}</label>`).join("")}</fieldset>
+    <fieldset class="chips" style="border:0;padding:0;margin:8px 0 0"><legend><b>How urgent?</b></legend>${[3,2,1].map(u=>`<label class="chip"><input type="radio" name="dn-urg" data-dn-set="urgency" value="${u}"${+f.urgency===u ? " checked" : ""}> ${DN_URG[u]}</label>`).join("")}</fieldset>
+    <fieldset class="chips" style="border:0;padding:0;margin:8px 0 0"><legend><b>Status</b></legend>${Object.entries(DN_ST).map(([k, l])=>`<label class="chip"><input type="radio" name="dn-st" data-dn-set="status" value="${k}"${f.status===k ? " checked" : ""}> ${l}</label>`).join("")}</fieldset>
+    <label for="dn-lk" style="margin-top:8px;display:block"><b>About</b> (optional)</label>
+    <select id="dn-lk" data-dn-in="link_kind"><option value="">Nothing in particular</option><option value="venue"${f.link_kind==="venue" ? " selected" : ""}>A bar</option><option value="act"${f.link_kind==="act" ? " selected" : ""}>An act</option><option value="member"${f.link_kind==="member" ? " selected" : ""}>A member</option></select>
+    ${!f.link_kind ? "" : f.link_id ? `<p>🔗 <b>${esc(f.link_label || f.link_id)}</b> <button class="lnk" data-dn="unlink">Change</button></p>` :
+      f.link_kind==="member" ? `<label for="dn-q" class="sr-only">Member's display name</label><div class="row" style="gap:8px"><input id="dn-q" data-dn-in="q" value="${esc(f.q)}" placeholder="Their display name" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1"><button data-dn="linkmem">Link</button></div>`
+      : `<label for="dn-q" class="sr-only">Name</label><input id="dn-q" data-dn-in="q" value="${esc(f.q)}" placeholder="Type part of the name" autocomplete="off" spellcheck="false">${m.length ? `<ul class="mem-res">${m.map(([id, n])=>`<li><button data-dn="link" data-id="${esc(id)}" data-n="${esc(n)}">${esc(n)}</button></li>`).join("")}</ul>` : ""}`}
+    ${f.err ? `<p class="un-bad" role="alert">${esc(f.err)}</p>` : ""}
+    <div class="chips" style="margin-top:8px"><button class="cta" data-dn="save">Save note</button><button data-dn="cancel">Cancel</button>${f.id ? `<button data-dn="delask">Delete…</button>` : ""}</div>
+    ${f.delask ? `<p role="alert">Delete this note for good? <button class="cta" data-dn="del">Yes, delete it</button> <button data-dn="nodel">Keep it</button></p>` : ""}</div>`;
+}
+function dnCopyText(){
+  const list = dnShown(); if(!list.length) return "";
+  return "Cyprus Nights development notes (" + list.length + "):\n\n" + list.map((n, i)=>`${i + 1}. [${DN_TAG[n.tag].replace(/^\S+ /, "")}, ${DN_URG[n.urgency].replace(/^\S+ /, "")}, ${DN_ST[n.status]}]${n.link_label ? " About " + ({venue:"bar", act:"act", member:"member"}[n.link_kind] || "") + " “" + n.link_label + "”:" : ""} ${n.body}`).join("\n\n");
+}
+function devNotesHtml(){
+  const D = s.dn; if(D.list===null) return `<p class="muted" role="status">Loading…</p>`;
+  const all = D.list, open = all.filter(n=>n.status!=="done"), list = dnShown();
+  const cnt = k => all.filter(n=>n.status!=="done" && (k==="all" || n.tag===k)).length;
+  const row = n => `<li class="dn-row${n.status==="done" ? " dn-done" : ""}"><div><span class="tag">${DN_TAG[n.tag]}</span> <span class="tag">${DN_URG[n.urgency]}</span> <span class="tag">${DN_ST[n.status]}</span>
+      ${n.link_label ? ` <button class="lnk" ${n.link_kind==="venue" ? `data-bar="${esc(n.link_id)}"` : n.link_kind==="act" ? `data-act="${esc(n.link_id)}"` : `data-dn="openmem" data-n="${esc(n.link_label)}"`}>🔗 ${esc(n.link_label)}</button>` : ""}</div>
+    <p style="white-space:pre-wrap;margin:6px 0">${esc(n.body)}</p>
+    <p class="muted" style="margin:0">${n.by ? esc(n.by) + " · " : ""}${admD(n.at)}${n.upd && n.upd!==n.at ? " · changed " + admD(n.upd) : ""}</p>
+    <div class="chips">${n.status!=="doing" && n.status!=="done" ? `<button data-dn="st" data-id="${n.id}" data-v="doing">Start it</button>` : ""}${n.status!=="done" ? `<button data-dn="st" data-id="${n.id}" data-v="done">✓ Done</button>` : `<button data-dn="st" data-id="${n.id}" data-v="todo">Reopen</button>`}<button data-dn="edit" data-id="${n.id}">Edit</button></div></li>`;
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Dev notes <span class="muted" style="font-weight:400">(${open.length} open)</span></h3>
+      ${D.form ? "" : `<button class="cta" data-dn="new">＋ New note</button>`}</div></div>
+    ${dnFormHtml()}
+    <div class="card"><div class="seg seg-wrap" role="group" aria-label="Filter by tag"><button data-dn="tag" data-v="all" class="${D.tag==="all" ? "on" : ""}" aria-pressed="${D.tag==="all"}">All (${cnt("all")})</button>${DN_TAGS.map(([k, l])=>`<button data-dn="tag" data-v="${k}" class="${D.tag===k ? "on" : ""}" aria-pressed="${D.tag===k}">${l} (${cnt(k)})</button>`).join("")}</div>
+      <div class="seg" role="group" aria-label="Which notes" style="margin-top:6px">${[["open","Open"], ["done","Done"], ["all","Everything"]].map(([k, l])=>`<button data-dn="show" data-v="${k}" class="${D.show===k ? "on" : ""}" aria-pressed="${D.show===k}">${l}</button>`).join("")}</div>
+      ${list.length ? `<div class="chips" style="margin-top:8px"><button data-dn="copy">📋 Copy ${list.length===1 ? "this note" : "these " + list.length + " notes"} for Claude</button>${D.copied ? `<span role="status">Copied! Paste it into your chat with Claude.</span>` : ""}</div>` : ""}
+      ${D.copyFallback ? `<label for="dn-copy" class="muted">Your phone didn’t allow copying, so here’s the text to copy by hand:</label><textarea id="dn-copy" rows="6" readonly>${esc(D.copyFallback)}</textarea>` : ""}
+      ${list.length ? `<ul class="dn-list">${list.map(row).join("")}</ul>` : `<p class="muted">${all.length ? "No notes match." : "No notes yet. Tap “New note” to add the first."}</p>`}</div>`;
+}
+app.addEventListener("input", e=>{ const i = e.target.closest("[data-dn-in]"); if(!i || !s.dn.form) return; const f = s.dn.form, k = i.dataset.dnIn; f[k] = i.value; f.err = "";
+  if(k==="link_kind"){ f.link_id = ""; f.link_label = ""; f.q = ""; render(true); }
+  else if(k==="q" && f.link_kind!=="member"){ render(true); const q = document.getElementById("dn-q"); if(q){ q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } });
+app.addEventListener("change", e=>{ const r = e.target.closest("[data-dn-set]"); if(r && s.dn.form){ s.dn.form[r.dataset.dnSet] = r.dataset.dnSet==="urgency" ? +r.value : r.value; } });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-dn]"); if(!b) return;
+  const D = s.dn, v = b.dataset.dn, f = D.form;
+  if(v==="new"){ D.form = dnBlank(); render(true); const t = document.getElementById("dn-body"); if(t) t.focus(); return; }
+  if(v==="cancel"){ D.form = null; render(true); return; }
+  if(v==="tag" || v==="show"){ D[v] = b.dataset.v; D.copied = false; D.copyFallback = null; render(true); return; }
+  if(v==="edit"){ const n = D.list.find(x=>String(x.id)===b.dataset.id); if(n){ D.form = Object.assign(dnBlank(), n, {link_kind:n.link_kind || "", link_id:n.link_id || "", link_label:n.link_label || ""}); render(true); scrollTo(0, 0); } return; }
+  if(v==="link" && f){ f.link_id = b.dataset.id; f.link_label = b.dataset.n; render(true); return; }
+  if(v==="linkmem" && f){ if(f.q.trim().length < 2) return; f.link_id = f.q.trim(); f.link_label = f.q.trim(); render(true); return; }
+  if(v==="unlink" && f){ f.link_id = ""; f.link_label = ""; render(true); return; }
+  if(v==="delask" && f){ f.delask = true; render(true); return; }
+  if(v==="nodel" && f){ f.delask = false; render(true); return; }
+  if(v==="openmem"){ s.adm.sub = "members"; s.mem.q = b.dataset.n; render(true); const {data} = await sb.rpc("admin_member_search", {p_q:b.dataset.n}); s.mem.res = data || []; const hit = (data || []).find(x=>x.name.toLowerCase()===b.dataset.n.toLowerCase()); if(hit) admOpenMember(hit.id); else render(true); return; }
+  if(v==="copy"){ const txt = dnCopyText(); D.copied = false; D.copyFallback = null;
+    try{ await navigator.clipboard.writeText(txt); D.copied = true; }catch(_){ D.copyFallback = txt; }
+    render(true); return; }
+  if(v==="st"){ b.disabled = true; const r = await admCall("admin_dev_note_status", {p_id:+b.dataset.id, p_status:b.dataset.v}); if(!r.error) loadDevNotes(); return; }
+  if(v==="del" && f){ const r = await admCall("admin_dev_note_delete", {p_id:f.id}); if(!r.error){ D.form = null; toolNote("Deleted", "The note is gone."); loadDevNotes(); } return; }
+  if(v==="save" && f){
+    if(!f.body.trim()){ f.err = "Write the note first."; render(true); return; }
+    b.disabled = true;
+    const r = await admCall("admin_dev_note_save", {p_id:f.id, p_body:f.body.trim(), p_tag:f.tag, p_status:f.status, p_urgency:+f.urgency,
+      p_link_kind:f.link_kind && f.link_id ? f.link_kind : null, p_link_id:f.link_id || null, p_link_label:f.link_label || null});
+    if(!r.error){ D.form = null; loadDevNotes(); }
+  }
 });
 
 /* --- Members --- */
@@ -4688,7 +4775,7 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{
   const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); return; }
-  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
+  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="devnotes") loadDevNotes(); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
   const vt = e.target.closest("[data-adm-vtab]"); if(vt){ s.adm.vsub = vt.dataset.admVtab; s.adm.msg = null; s.adm.confirm = null; render(true); }
 });
 /* ===== Going out: start times, sharing, calendar, going, favourites, Tonight and Get home safe ===== */

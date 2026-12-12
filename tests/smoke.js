@@ -1042,6 +1042,42 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ s.note = null; render(true); });
   });
 
+  await check("Admin dev notes: add, filter by tag, mark done and copy for Claude", async()=>{
+    FAKE_RPC.admin_dev_notes = [
+      { id: 1, body: "Map pins overlap at Kato Paphos", tag: "fix", status: "todo", urgency: 3, link_kind: "venue", link_id: "meeting", link_label: "The Meeting Bar", by: "CyprusNights", at: "2026-12-11T10:00:00Z", upd: "2026-12-11T10:00:00Z" },
+      { id: 2, body: "Badge for 100 reviews", tag: "idea", status: "todo", urgency: 1, by: "CyprusNights", at: "2026-12-10T10:00:00Z", upd: "2026-12-10T10:00:00Z" },
+      { id: 3, body: "Old banner", tag: "remove", status: "done", urgency: 2, by: "CyprusNights", at: "2026-12-01T10:00:00Z", upd: "2026-12-02T10:00:00Z" }];
+    FAKE_RPC.admin_dev_note_save = 4; FAKE_RPC.admin_dev_note_status = true;
+    await fresh();
+    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.pushAsk = "off"; s.view = null; s.stack = []; s.tab = "admin"; s.adm.sub = "overview"; render(false); });
+    await page.waitForTimeout(300); await calm();
+    await page.evaluate(()=>{ document.querySelector("details.adm-all").open = true; });
+    await page.click('[data-adm-tab="devnotes"]'); await page.waitForTimeout(500); await calm();
+    let t = await text();
+    must(/2 open/.test(t) && /Map pins overlap/.test(t) && /Badge for 100 reviews/.test(t) && !/Old banner/.test(t) && /The Meeting Bar/.test(t), "the open notes list is wrong");
+    await page.click('[data-dn="tag"][data-v="idea"]'); await page.waitForTimeout(150);
+    t = await text(); must(/Badge for 100 reviews/.test(t) && !/Map pins overlap/.test(t), "filtering by tag didn't work");
+    await page.click('[data-dn="tag"][data-v="all"]'); await page.click('[data-dn="show"][data-v="done"]'); await page.waitForTimeout(150);
+    must(/Old banner/.test(await text()), "the Done filter didn't show finished notes");
+    await page.click('[data-dn="show"][data-v="open"]'); await page.waitForTimeout(150);
+    await page.click('[data-dn="new"]'); await page.waitForTimeout(150);
+    await page.click('[data-dn="save"]'); await page.waitForTimeout(150);
+    must(/Write the note first/.test(await text()), "saving an empty note should ask for text");
+    await page.fill("#dn-body", "Add an act photo gallery"); await page.check('[data-dn-set="tag"][value="add"]'); await page.check('[data-dn-set="urgency"][value="3"]');
+    await page.selectOption("#dn-lk", "act"); await page.waitForTimeout(150);
+    await page.fill("#dn-q", "a"); await page.waitForTimeout(100); await page.fill("#dn-q", await page.evaluate(()=>unesc(acts[0].name).slice(0, 4))); await page.waitForTimeout(200);
+    await page.click('[data-dn="link"]'); await page.waitForTimeout(150);
+    await page.click('[data-dn="save"]'); await page.waitForTimeout(400);
+    const sv = JSON.parse(SENT.admin_dev_note_save || "{}");
+    must(sv.p_body==="Add an act photo gallery" && sv.p_tag==="add" && sv.p_urgency===3 && sv.p_link_kind==="act" && !!sv.p_link_id, "the new note wasn't saved right: " + SENT.admin_dev_note_save);
+    await page.click('[data-dn="st"][data-id="1"][data-v="done"]'); await page.waitForTimeout(300);
+    must(JSON.parse(SENT.admin_dev_note_status || "{}").p_status==="done", "marking done wasn't sent");
+    await page.evaluate(()=>{ s.dn.copied = false; navigator.clipboard.writeText = async txt=>{ window.__copied = txt; }; });
+    await page.click('[data-dn="copy"]'); await page.waitForTimeout(200);
+    const copied = await page.evaluate(()=>window.__copied || "");
+    must(/development notes \(2\)/.test(copied) && /\[Fix, Urgent, To do\] About bar “The Meeting Bar”: Map pins overlap/.test(copied) && /Copied!/.test(await text()), "Copy for Claude gave the wrong text: " + copied);
+  });
+
   await check("Start again from zero: account page asks, waits, then a slide starts the account again", async()=>{
     FAKE_RPC.my_fresh_start = { visits: 2, reviews: 1, points: 55 };
     await fresh(); await signIn();
