@@ -163,9 +163,9 @@ const REVERR = {show_not_covered:"This stay doesn’t cover the show, so you can
 /* ===== Notifications as pop-ups, with a celebration for good news ===== */
 // Each unread notification pops up once on this phone. Good news gets sound, a buzz and confetti:
 // hearts if it's about a favourite, crowns if you're a Regular there. Achievements already have their own pop-up.
-const VPOP_GOOD = {gift:"big", new_deal:"deal", regular_perk:"deal", regular_thanks:"deal", bar_of_month:"big", biz_achievement:"big", claim_verified:"big", streak:"good", mission:"good", challenge:"good",
+const VPOP_GOOD = {gift:"big", plan_bonus:"big", new_deal:"deal", regular_perk:"deal", regular_thanks:"deal", bar_of_month:"big", biz_achievement:"big", claim_verified:"big", streak:"good", mission:"good", challenge:"good",
   new_follower:"good", member_follow:"good", plan_invite:"good", plan_joined:"good", new_show:"good", show_update:"good", show_reminder:"good", review_reply:"good", report_card:"good", taxi_recommended:"good", weekly_recap:"good", booking_reply:"good", act_added_own:"good"};
-const VPOP_ICON = {gift:"🎁", new_deal:"🎉", regular_perk:"👑", regular_thanks:"👑", bar_of_month:"🏆", biz_achievement:"🏅", claim_verified:"✅", streak:"🔥", streak_frozen:"🧊", mission:"🎯", challenge:"🎯",
+const VPOP_ICON = {gift:"🎁", plan_bonus:"🤝", new_deal:"🎉", regular_perk:"👑", regular_thanks:"👑", bar_of_month:"🏆", biz_achievement:"🏅", claim_verified:"✅", streak:"🔥", streak_frozen:"🧊", mission:"🎯", challenge:"🎯",
   new_follower:"💛", member_follow:"🤝", plan_invite:"🗓", plan_joined:"🗓", plan_updated:"🗓", plan_deleted:"🗓", new_show:"🎶", show_update:"🎶", show_reminder:"⏰", review_reply:"💬", report_card:"📊", taxi_recommended:"🚕",
   admin_message:"📣", going_cancelled:"😕", show_cancelled:"😕", deal_ended:"⌛", venue_closed:"🚪", claim_declined:"🏷", booking_request:"📩", booking_reply:"📩", new_report:"⚑", safety_flag:"🛡"};
 s.vpop = null; s.myRegs = new Set();

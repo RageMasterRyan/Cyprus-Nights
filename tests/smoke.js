@@ -606,6 +606,19 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ setAcct(null); s.view = null; s.tab = "map"; render(false); });
   });
 
+  await check("Plans: one plan a night (pick which to keep) and the group bonus is explained", async()=>{
+    await signIn();
+    const out = await page.evaluate(()=>{
+      s.clash = {from:"join", date:addDays(nightOf(), 2), list:[{id:"pl-x", name:"Saturday crawl", own:false, owner:"Pal"}]};
+      const h = clashHtml(s.clash); s.clash = null;
+      return {clash:/already have a plan that night/.test(h) && /Leave “Saturday crawl” and join this plan/.test(h) && /data-clash="keep"/.test(h),
+        bonus:/Group bonus/.test(whoGoingCard("Me", ["Pal"], true)), ways:PT_WAYS.some(w=>/Group bonus/.test(w[0]))};
+    });
+    must(out.clash, "the clash chooser should offer to leave the other plan or keep it");
+    must(out.bonus && out.ways, "the group bonus should be explained on the plan and in How to earn points");
+    await page.evaluate(()=>{ setAcct(null); s.view = null; s.tab = "map"; render(false); });
+  });
+
   await check("Show nights: checking in by hand before the show warns and offers to wait; during the show it counts", async()=>{
     await signIn();
     const k = await page.evaluate(()=>Object.keys(bars)[0]);

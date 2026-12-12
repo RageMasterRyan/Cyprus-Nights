@@ -1,0 +1,11 @@
+-- 142 (applied as plan_group_bonus_and_clashes):
+--  * One plan per person per night: plan_clash(date, except) lists your own and joined plans that night;
+--    save_plan and join_plan raise 'plan_clash' (an existing membership can still be re-joined). The app asks
+--    which to keep (leave/delete the other one, or keep it).
+--  * Group bonus: points_ledger reason 'plan_bonus' (counts as earned), ref 'plan:<date>' so one per person per night.
+--    _award_plan_bonuses() runs from cron 'plan-group-bonus' at 07:17 UTC for plans whose night has ended
+--    (last 7 nights, night_plans.bonus_done_at null). Attendees = planner + members with a confirmed stay at one
+--    of the plan's stops that night (not on hold). With n >= 2 each attendee gets +_plan_bonus_pct(n)%
+--    (50% per extra person, max 300%) of their points that night from 'visit' at the stops and 'review'/'first_review'
+--    of the stops for that visit date, rounded up. Recorded in plan_bonuses; notification kind 'plan_bonus'.
+--    Plans that had already ended when this shipped were marked done (no back-pay).

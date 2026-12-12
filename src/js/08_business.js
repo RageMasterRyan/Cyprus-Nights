@@ -471,7 +471,7 @@ function sharedPlanView(){
   else act = `<p class="muted">Tap “I’m in” to join. ${esc(d.owner || "The planner")} sees your display name, and you’ll hear if the plan changes.</p><button class="cta" data-spl="join" ${sp.busy ? "disabled" : ""}>${s.acct ? (sp.busy ? "Joining…" : "I’m in") : "Sign in to say I’m in"}</button>`;
   const th = PLAN_THEMES[d.theme] ? d.theme : null;
   return back + `<div class="${th ? "pth pth-" + th : ""}"><p class="tag">${th ? PLAN_THEMES[th][1] + " " : ""}${d.date<night ? "This night has passed" : d.date===night ? "Tonight" : "Night out"}</p><h1 style="font-size:26px">${esc(d.name)}</h1><p class="muted">${fmtLong(d.date)} · planned by ${esc(d.owner || "a Cyprus Nights user")}</p></div>
-    <div class="card">${act}${sp.err ? `<p role="alert" style="color:var(--accent)">${sp.err}</p>` : ""}</div>
+    <div class="card">${act}${sp.err ? `<p role="alert" style="color:var(--accent)">${sp.err}</p>` : ""}${s.clash && s.clash.from==="join" ? clashHtml(s.clash) : ""}</div>
     <h2 style="font-size:20px">The night</h2>${list}
     ${tx ? `<div class="card"><h3>Getting home</h3><p><button class="lnk" data-taxi="${d.taxi}">🚕 ${tx.name}</button></p>${tx.tel ? `<a class="callbtn" href="tel:${tx.tel}" data-tap="call" data-tapfor="taxi:${d.taxi}">Call ${tx.phone}</a>` : ""}<p class="muted">Never drink and drive.</p></div>` : ""}
     ${whoGoingCard(d.owner, d.members || [], d.is_owner)}`;
@@ -484,6 +484,7 @@ app.addEventListener("click", async e=>{
     sp.busy = true; sp.err = ""; render(true);
     const {error} = await sb.rpc("join_plan", {p_id:sp.id, p_token:sp.k || null});
     sp.busy = false;
+    if(error && /plan_clash/.test(error.message || "")){ await openClash("join", sp.d.date, sp.id); return; }
     if(error){ const k = Object.keys(SPERR).find(x=>(error.message || "").includes(x)); sp.err = k ? SPERR[k] : "We couldn’t add you. Please try again."; render(true); return; }
     await loadJoined(); s.sp = null; toolNote("You’re in!", "We’ve told the planner. You’ll get a notification if the plan changes. Tap “Going” on the shows to get a reminder before each one."); render(true); return;
   }
@@ -508,7 +509,7 @@ async function loadPlanShare(p){
 // Who's going on a plan: display names only (usernames), never real names
 function whoGoingCard(owner, members, meOwner){
   const me = s.acct && s.acct.username, rows = [[owner || "A Cyprus Nights member", "planner"]].concat(members.map(n=>[n || "A Cyprus Nights member", ""]));
-  return `<div class="card"><h3>Who’s going (${rows.length})</h3><ul class="whogo">${rows.map(([n, r], i)=>`<li>${thumbSpan(n, 28)}<span><b>${whoNm(n)}</b>${r ? ` <span class="muted">· planner</span>` : ""}${tagLn(n)}${(i===0 ? meOwner : !meOwner && me && n===me) ? ` <span class="muted">· you</span>` : ""}</span></li>`).join("")}</ul><p class="muted">Shown by display name only.</p></div>`;
+  return `<div class="card"><h3>Who’s going (${rows.length})</h3><ul class="whogo">${rows.map(([n, r], i)=>`<li>${thumbSpan(n, 28)}<span><b>${whoNm(n)}</b>${r ? ` <span class="muted">· planner</span>` : ""}${tagLn(n)}${(i===0 ? meOwner : !meOwner && me && n===me) ? ` <span class="muted">· you</span>` : ""}</span></li>`).join("")}</ul><p class="muted">Shown by display name only.</p>${planBonusNote()}</div>`;
 }
 // Who's going on your own plan, kept up to date (re-read at most every 30 seconds while the page is open)
 function planWhoHtml(p){
@@ -542,6 +543,35 @@ function joinedCard(){
   return `<div class="card"><h3>Plans you’ve joined</h3>${up.length ? up.map(x=>`<button class="card" data-spopen="${x.id}"><b>${esc(x.name)}</b><br><span class="muted">${fmtLong(x.plan_date)} · planned by ${esc(x.owner || "a friend")}</span></button>`).join("") : `<p class="muted">None coming up.</p>`}</div>`;
 }
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-spopen]"); if(b) openShared(b.dataset.spopen, ""); });
+/* One plan per night: saving or joining a plan on a night you already have one asks you to pick (migration 142) */
+s.clash = null;
+async function openClash(from, date, except){
+  const {data} = await sb.rpc("plan_clash", {p_date:date, p_except:except || null});
+  s.clash = {from, date, list:data || []}; render(true);
+  const el = document.getElementById("clash"); if(el) el.scrollIntoView({block:"center"});
+}
+function clashHtml(c){
+  const x = c.list[0]; if(!x) return "";
+  const what = c.from==="save" ? "save this plan" : "join this plan";
+  return `<div class="cxbox" id="clash" role="alert"><h3>📅 You already have a plan that night</h3>
+    <p>${x.own ? `Your plan “${esc(x.name)}”` : `“${esc(x.name)}” by ${esc(x.owner || "a friend")}, which you’ve joined,`} is on ${fmtLong(c.date)} too. You can only have one plan a night, so pick one.</p>
+    <button class="cta" data-clash="drop">${x.own ? `Delete “${esc(x.name)}” and ${what}` : `Leave “${esc(x.name)}” and ${what}`}</button>
+    <button data-clash="keep">Keep “${esc(x.name)}”</button>${c.from==="save" ? `<p class="muted">Or pick a different night for this plan.</p>` : ""}</div>`;
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-clash]"); if(!b || !s.clash) return; const c = s.clash, x = c.list[0];
+  if(b.dataset.clash==="keep"){ s.clash = null; render(true); return; }
+  if(x.own && !confirm(`Delete your plan “${x.name}”? Anyone who joined it is told it’s off.`)) return;
+  b.disabled = true;
+  const {error} = await sb.rpc(x.own ? "delete_plan" : "leave_plan", {p_id:x.id});
+  if(error){ b.disabled = false; toolNote("Couldn’t do that", "Please try again."); render(true); return; }
+  await Promise.all([loadPlans(), loadJoined()]);
+  c.list.shift(); if(c.list.length){ render(true); return; }
+  s.clash = null; render(true);
+  const again = document.querySelector(c.from==="save" ? '[data-plan="save"]' : '[data-spl="join"]'); if(again) again.click();
+});
+// Group bonus: shown on a plan's page
+const planBonusNote = () => `<p class="muted">🤝 <b>Group bonus:</b> if 2 or more of you verify a stay at one of this plan’s stops, everyone who made it gets +50% for each extra person (up to +300%) on the points from their stays and reviews at the plan’s stops that night. It’s added the next morning.</p>`;
 // From a notification or ?myplan=: your own plan opens in the planner, a plan you joined opens read-only
 function openMyPlan(id){
   const x = s.plans.find(z=>z.id===id);
