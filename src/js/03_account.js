@@ -158,7 +158,7 @@ async function doClaim(kind, key, purge){
   if(purge){ purgeOwnReviews(kind, key); s.note = "reviewsRemoved"; } else s.note = kind==="venue" ? "claimBar" : kind==="taxi" ? "claimTaxi" : "claimAct";
   render(true);
 }
-const REVERR = {beta_code_required:"Please enter your beta invite code first.", username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified stays can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
+const REVERR = {show_not_covered:"This stay doesn’t cover the show, so you can’t review it. Only an automatic stay that was here while the show was on counts.", beta_code_required:"Please enter your beta invite code first.", username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified stays can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
 
 /* ===== Notifications as pop-ups, with a celebration for good news ===== */
 // Each unread notification pops up once on this phone. Good news gets sound, a buzz and confetti:
@@ -589,7 +589,9 @@ function rfHtml(){
   else if(f.step==="choose") body = `<h3>What would you like to review?</h3><p class="muted">${b.name} · your visit on ${vTxt}</p>${v && v.venueDone ? (myVenueRev(f.k) ? `<button data-revedit="${esc(myVenueRev(f.k).id)}">✏️ Edit your venue review</button><p class="muted">You’ve reviewed the venue for this visit. You can change it for 7 days after posting.</p>` : `<button disabled>Venue (already reviewed for this visit)</button>`) : `<button class="cta" data-rev="venue">Venue</button>`}<button class="cta" data-rev="ent">Entertainment</button><button data-rev="vback">Back</button>`;
   else if(f.step==="ent"){
     const ta = v ? visitActs(v).filter(a=>!v.actsDone.includes(a)) : [];
-    if(!ta.length) body = `<h3>Entertainment</h3><p>${v && visitActs(v).length ? "You’ve already reviewed the entertainment for this visit." : `There was no scheduled entertainment at ${b.name} on the night of your visit, so there’s nothing to review. You can only review shows you were here for.`}</p><button class="cta" data-rev="back">Back</button><button data-rev="close">Close</button>`;
+    const missed = v ? visitActsOn(v).filter(a=>!visitActs(v).includes(a)) : [];
+    if(!ta.length && missed.length) body = `<h3>Entertainment</h3><p>${esc(missed.map(a=>acts.find(x=>x.id===a).name).join(" and "))} ${missed.length > 1 ? "were" : "was"} on at ${b.name} that night, but this stay doesn’t cover the show, so you can’t review it.</p><p class="muted">${v.auto ? "The app didn’t see you at the bar while the show was on." : "This stay was confirmed by hand, which only shows you were here for 30 minutes, not when the show was on."} To review a show, check in with automatic checking in the Android app and stay while it’s on.</p><button class="cta" data-rev="back">Back</button><button data-rev="close">Close</button>`;
+    else if(!ta.length) body = `<h3>Entertainment</h3><p>${v && visitActs(v).length ? "You’ve already reviewed the entertainment for this visit." : `There was no scheduled entertainment at ${b.name} on the night of your visit, so there’s nothing to review. You can only review shows you were here for.`}</p><button class="cta" data-rev="back">Back</button><button data-rev="close">Close</button>`;
     else body = `<h3>Rate the entertainment</h3><p class="muted">Acts on at ${b.name} on the night of your visit</p><div class="chips">${ta.map(a=>`<button data-rev="pickact" data-id="${a}" class="${f.act===a?"on":""}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>${rate("show","Overall rating of the act")}${textBox}${photoBox}${videoBox}${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
   } else body = `<h3>Rate the venue</h3><p class="muted">${b.name}. Rate each part of your visit from 1 to 5.</p>${ASP.map(a=>rate(a[0],a[1])).join("")}${textBox}${photoBox}${videoBox}${f.err ? `<p role="alert" class="tag">${f.err}</p>` : ""}<button class="cta" data-rev="submit">Submit review</button><button data-rev="back">Back</button>`;
   return `<div class="modal" id="rfm" role="dialog" aria-modal="true" aria-label="Leave a review"><div class="card" id="rfc" style="max-height:88vh;overflow:auto">${body}</div></div>`;
@@ -618,6 +620,14 @@ app.addEventListener("click", e=>{
     const k = s.id, act = c.dataset.ci;
     if(!s.acct){ goLogin(); return; }
     if(act==="cancel"){ s.ciChoice = null; render(true); return; }
+    if(act==="cishowwait"){ s.ciShow = null; s.ciChoice = null; render(true); return; }
+    if(act==="toauto"){ const v = openVisit(k); s.ciShow = null; render(true);
+      if(v) trackBegin(v, k).then(ok=>{ if(ok){ NOTES.trackOn = ["Checking automatically", `We’ll confirm your stay at ${bars[k].name} by ourselves and keep checking you’re here during the show.`]; s.note = "trackOn"; } render(true); });
+      return; }
+    // Checking in or confirming by hand on a show night: explain first that it won't cover the show
+    const byHand = (act==="start" && (c.dataset.mode==="manual" || !CAN_TRACK)) || act==="confirm";
+    if(byHand && !c.dataset.sure && showsTonight(k).length){ s.ciShow = {k, act}; s.ciChoice = null; render(true); return; }
+    s.ciShow = null;
     if(act==="manual" || act==="stop"){
       const t = s.track; if(!t){ render(true); return; }
       c.disabled = true;

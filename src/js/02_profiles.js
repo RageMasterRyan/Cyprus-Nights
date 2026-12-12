@@ -498,7 +498,7 @@ const VISIT_WAIT = 30*60000, VISIT_LIMIT = 6*3600000;
 async function loadVisits(){
   if(!sb || !s.acct){ s.visits = []; return; }
   const {data, error} = await sb.rpc("my_visits");
-  if(!error) s.visits = (data || []).map(v=>({id:v.id, bar:v.venue_id, start:Date.parse(v.started_at), conf:v.confirmed_at ? Date.parse(v.confirmed_at) : 0, exp:v.expires_at ? Date.parse(v.expires_at) : 0, venueDone:!!v.venue_reviewed, actsDone:v.acts_reviewed || []}));
+  if(!error) s.visits = (data || []).map(v=>({id:v.id, bar:v.venue_id, start:Date.parse(v.started_at), conf:v.confirmed_at ? Date.parse(v.confirmed_at) : 0, exp:v.expires_at ? Date.parse(v.expires_at) : 0, venueDone:!!v.venue_reviewed, actsDone:v.acts_reviewed || [], auto:!!v.auto, showActs:v.show_acts || null, actsOn:v.acts_on || v.show_acts_on || null}));
   if(!error && IN_APP){
     const tr = await sb.rpc("my_visit_tracking");
     if(!tr.error) for(const x of tr.data || []){ const v = s.visits.find(y=>y.id===x.id); if(v){ v.auto = !!x.auto; v.left = x.left_at ? Date.parse(x.left_at) : 0; v.close = x.close_at ? Date.parse(x.close_at) : 0; } }
@@ -510,7 +510,10 @@ const hm = ms => { const d = new Date(ms); return pad(d.getHours()) + ":" + pad(
 const dayTxt = ms => new Date(ms).toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
 // The visit's night: the date it started, or the day before if it started after midnight but before 6am
 const visitDate = v => { const d = new Date(v.start - (new Date(v.start).getHours() < 6 ? 86400000 : 0)); return isoOf(d); };
-const visitActs = v => [...new Set(events.filter(e=>e.bar===v.bar && (e.date===isoOf(new Date(v.start)) || e.date===visitDate(v))).flatMap(actsOf))].filter(a=>!ownsAct(a) && acts.some(x=>x.id===a));
+// Acts this stay can review: only shows an automatic stay overlapped (the server works it out). Acts that were on that night
+// but not covered are in visitActsOn, so the review screen can explain why.
+const visitActsOn = v => (v.actsOn || [...new Set(events.filter(e=>e.bar===v.bar && (e.date===isoOf(new Date(v.start)) || e.date===visitDate(v))).flatMap(actsOf))]).filter(a=>!ownsAct(a) && acts.some(x=>x.id===a));
+const visitActs = v => (v.showActs || []).filter(a=>!ownsAct(a) && acts.some(x=>x.id===a));
 const visitLeft = v => !v.venueDone || visitActs(v).some(a=>!v.actsDone.includes(a));
 const reviewable = k => s.visits.filter(v=>v.bar===k && v.conf && v.exp > Date.now() && visitLeft(v));
 /* ===== Push notifications: the "Confirm you stayed" reminder ===== */
@@ -666,6 +669,7 @@ function ciCard(k){
   const ov = s.acct && openVisit(k), rv = s.acct ? reviewable(k) : [], tv = s.acct && s.track && s.track.bar===k && s.track.conf ? s.visits.find(v=>v.id===s.track.visit) : null;
   let body;
   if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 30 minutes later. That verifies your visit, so you can review it.</p>`;
+  else if(s.ciShow && s.ciShow.k===k) body = ciShowHtml(k);
   else if(s.ciChoice===k && !ov) body = ciChoiceHtml(k);
   else if(ov && ov.auto && s.track && s.track.visit===ov.id) body = `<button disabled>Checking automatically</button><p class="muted">Checked in at ${hm(ov.start)}. We’ll confirm your stay at about ${hm(ov.start + VISIT_WAIT)} without you needing to tap anything. Keep your phone with you.</p><button data-ci="manual">Confirm by hand instead</button>`;
   else if(tv) body = `<p>✅ Your stay is verified. We’re checking until you leave or the bar closes${tv.close ? ` at ${hm(tv.close)}` : ""}, then we’ll stop by ourselves.</p><button data-ci="stop">Stop checking now</button>`;
@@ -791,6 +795,19 @@ function tlogCard(){
   return `<details class="cxbox" id="tlog"><summary><b>🛠 What the app did</b> <span class="muted">(admin test diary, this phone only)</span></summary>
     ${L.length ? `<ol class="tlog">${L.slice().reverse().map(([at,m])=>`<li><span class="muted">${new Date(at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})} ${hm(at)}</span> ${esc(m)}</li>`).join("")}</ol>` : `<p class="muted">Nothing yet. Check in with “Check automatically” and the steps appear here.</p>`}
     <button data-tlog="refresh">Refresh</button> <button data-tlog="clear">Clear the diary</button></details>`;
+}
+// A show is on here tonight: a stay confirmed by hand only proves 30 minutes, so it can't cover the show
+const showsTonight = k => events.filter(e=>e.bar===k && e.date===nightOf() && !e.cancelled && actsOf(e).length);
+function ciShowHtml(k){
+  const c = s.ciShow, ev = showsTonight(k), names = [...new Set(ev.flatMap(actsOf))].map(a=>(acts.find(x=>x.id===a) || {}).name).filter(Boolean);
+  const start = c.act==="start";
+  return `<div class="cxbox" id="cishow" role="alert"><h3>🎤 There’s a show here tonight</h3>
+  <p>${esc(names.join(" and ") || "An act")} ${names.length > 1 ? "are" : "is"} on at ${esc(plain(bars[k].name))}${ev[0] && ev[0].time ? ` from ${esc(ev[0].time)}` : ""}.</p>
+  <p>A stay you confirm by hand only shows you were here for 30 minutes, not when the show was on. So it <b>won’t unlock a review of the show</b> and <b>won’t count as a stay for the act</b>. Your visit to the bar still counts as normal.</p>
+  ${CAN_TRACK ? `<button class="cta" data-ci="${start ? "start" : "toauto"}" data-mode="auto">📍 Check automatically instead</button><p class="muted">The app keeps checking you’re here, so your stay covers the show.</p>`
+    : `<p class="muted">Automatic checking needs the Cyprus Nights Android app. <button class="lnk" data-getapp>Get the app</button></p>`}
+  <button data-ci="${start ? "start" : "confirm"}" data-mode="manual" data-sure="1">${start ? "✋ Check in by hand anyway" : "✋ Confirm by hand anyway"}</button>
+  <button data-ci="cishowwait">Wait, not now</button></div>`;
 }
 const ciChoiceHtml = k => `<div class="cxbox" id="cichoice"><h3>How should we confirm your stay?</h3>
   <button class="cta" data-ci="start" data-mode="auto">📍 Check automatically</button>
