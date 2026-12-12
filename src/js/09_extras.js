@@ -572,10 +572,11 @@ function friendsCard(){
   const nm = x => `<button class="lnk" data-member="${esc(x.name)}">${nameFr(esc(x.name), x.frame, x.style)}</button>`;
   return `<div class="card"><h3>🤝 Friends${inc.length ? ` (${inc.length} new request${inc.length===1?"":"s"})` : ` (${fr.length})`}</h3>
     ${inc.length ? `<h4>Friend requests</h4>${inc.map(x=>`<div class="row"><span><b>${whoNm(x.name)}</b> wants to be friends</span><span class="chips"><button class="cta" data-frq="accept" data-n="${esc(x.name)}">✓ Accept</button><button data-frq="decline" data-n="${esc(x.name)}">Decline</button></span></div>`).join("")}` : ""}
-    ${fr.length ? `<h4>Your friends</h4><p>${fr.map(nm).join(" · ")}</p>` : `<p class="muted">No friends yet. Open someone’s trophy page (tap their name on the leaderboard or a review) and tap 👋 Add friend. They need to accept.</p>`}
+    ${fr.length ? `<h4>Your friends</h4><ul class="fr-list">${fr.map(x=>`<li>${nm(x)} <button class="fr-msg" data-chat="${esc(x.name)}" aria-label="Message ${esc(x.name)}">💬 Message</button></li>`).join("")}</ul>` : `<p class="muted">No friends yet. Open someone’s trophy page (tap their name on the leaderboard or a review) and tap 👋 Add friend. They need to accept.</p>`}
     ${sent.length ? `<p class="muted">Waiting for: ${sent.map(x=>whoNm(x.name, {nolevel:true})).join(", ")}</p>` : ""}
     <label for="fr-add"><b>Add a friend by display name</b></label><div class="row" style="gap:8px"><input id="fr-add" autocomplete="off" maxlength="30" placeholder="Their display name"><button data-frq="add">Send request</button></div>
-    <p class="muted">Friends see each other on the Friends leaderboard and can send each other night plans. Nobody sees where you go.</p></div>`;
+    ${convoHtml()}
+    <p class="muted">Friends see each other on the Friends leaderboard and can send each other messages and night plans. Nobody sees where you go unless you share your journey.</p></div>`;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-frq]"); if(!b) return;
@@ -844,7 +845,7 @@ app.addEventListener("click", async e=>{
 
 /* ===== Pop-ups: tap outside to close, and a ✕ at the top (testers' reports, Dec 2026) ===== */
 // The pop-up's own close control: Close, Cancel, Not now, Maybe later, Skip… Pop-ups without one (must-answer ones) stay open.
-const SHUT_SEL = '[data-vpop="later"],[data-clf="close"],[data-shut],[data-arclose],[data-reclose],[data-dirno],[data-ach="close"],[data-achsh="close"],[data-gh="close"],[data-ky="close"],[data-rcsh="close"],[data-rp="close"],[data-fb="later"],[data-tour="done"],[data-un="cancel"],[data-cc="cancel"],[data-rev="close"],[data-wel="skip"],[data-wel="done"]';
+const SHUT_SEL = '[data-vpop="later"],[data-chatclose],[data-clf="close"],[data-shut],[data-arclose],[data-reclose],[data-dirno],[data-ach="close"],[data-achsh="close"],[data-gh="close"],[data-ky="close"],[data-rcsh="close"],[data-rp="close"],[data-fb="later"],[data-tour="done"],[data-un="cancel"],[data-cc="cancel"],[data-rev="close"],[data-wel="skip"],[data-wel="done"]';
 function modalShut(m){ const c = m.querySelector(".card") || m; return [...c.querySelectorAll(SHUT_SEL)].filter(b=>!b.classList.contains("mx") && !b.disabled).pop(); }
 document.addEventListener("click", e=>{
   const m = e.target.classList && e.target.classList.contains("modal") ? e.target : null; if(!m) return;
@@ -899,3 +900,60 @@ setInterval(()=>{
   const left = Math.ceil((FRESH_WAIT*1000 - (Date.now() - F.t0))/1000), b = document.getElementById("freshbtn");
   if(left > 0){ if(b) b.textContent = "Read the warning: you can confirm in " + left; } else if(b) render(true);
 }, 250);
+
+/* ===== Messages between friends (129): each one arrives as a notification; both keep the history ===== */
+s.chat = null; s.convos = null;
+async function loadConvos(){ if(!sb || !s.acct){ s.convos = []; return; } const {data, error} = await sb.rpc("my_conversations"); s.convos = error ? [] : (data || []); render(true); }
+function convoHtml(){
+  if(!s.acct) return "";
+  if(!s.convos){ s.convos = "loading"; loadConvos(); }
+  const cv = Array.isArray(s.convos) ? s.convos : [];
+  if(!cv.length) return "";
+  const unread = cv.reduce((a, c)=>a + (+c.unread || 0), 0);
+  return `<h4>💬 Messages${unread ? ` <span class="tag">${unread} new</span>` : ""}</h4><ul class="fr-convos">${cv.map(c=>`<li><button class="fr-convo${c.unread ? " unread" : ""}" data-chat="${esc(c.name)}"><b>${esc(c.name)}</b>${c.unread ? ` <span class="tag">${c.unread} new</span>` : ""}<span class="muted">${c.me ? "You: " : ""}${esc(String(c.last || "").slice(0, 80))}</span><span class="muted fr-when">${chatWhen(c.t)}</span></button></li>`).join("")}</ul>`;
+}
+const chatWhen = t => { const d = new Date(t), today = new Date().toDateString()===d.toDateString();
+  return d.toLocaleString("en-GB", today ? {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"} : {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"}); };
+async function openChat(name){
+  if(!s.acct){ toolNote("Sign in first", "Sign in to read and send messages."); render(true); return; }
+  s.chat = {name, loading:true, msgs:[], draft:""}; render(true);
+  const {data, error} = await sb.rpc("my_chat", {p_name:name});
+  if(!s.chat || s.chat.name!==name) return;
+  if(error){ s.chat = {name, msgs:[], err: /no_such_member/.test(error.message) ? "We couldn’t find that member." : "Messages couldn’t be loaded. Please try again."}; }
+  else s.chat = {name:data.name, friend:data.friend, msgs:data.msgs || [], draft:""};
+  s.vnotes = (s.vnotes || []).filter(n=>!(n.kind==="friend_message" && n.member===s.chat.name));
+  if(Array.isArray(s.convos)) s.convos.forEach(c=>{ if(c.name===s.chat.name) c.unread = 0; });
+  render(true);
+  const box = document.getElementById("chat-log"); if(box) box.scrollTop = box.scrollHeight;
+}
+function chatHtml(){
+  const c = s.chat;
+  const log = c.loading ? `<p class="muted">Loading…</p>` : c.err ? `<p class="un-bad" role="alert">${c.err}</p>` : !c.msgs.length ? `<p class="muted">No messages yet. Say hello!</p>`
+    : c.msgs.map(m=>`<div class="chat-m${m.me ? " me" : ""}"><span class="sr-only">${m.me ? "You" : esc(c.name)}:</span><span class="chat-b">${esc(m.body)}</span><span class="chat-t">${chatWhen(m.t)}${m.me && m.seen ? " · Seen" : ""}</span></div>`).join("");
+  const box = c.loading || c.err ? "" : c.friend===false ? `<p class="muted">You’re no longer friends, so you can read your old messages but can’t send new ones.</p>`
+    : `<form class="chat-f" data-chatform><label for="chat-in" class="sr-only">Message to ${esc(c.name)}</label><textarea id="chat-in" maxlength="500" rows="2" placeholder="Write a message…">${esc(c.draft || "")}</textarea><button class="cta" type="submit"${c.sending ? " disabled" : ""}>Send</button></form>${c.sendErr ? `<p class="un-bad" role="alert">${c.sendErr}</p>` : ""}`;
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="chat-h"><div class="card chat-card">
+    <h3 id="chat-h">💬 <button class="lnk" data-member="${esc(c.name)}" data-chatclose>${esc(c.name)}</button></h3>
+    <div id="chat-log" class="chat-log" role="log" aria-live="polite">${log}</div>${box}
+    <p class="muted" style="font-size:12px">Only you and ${esc(c.name)} can read these messages. They arrive as a notification.</p>
+    <button data-chatclose style="margin-top:6px">Close</button></div></div>`;
+}
+app.addEventListener("click", e=>{
+  const o = e.target.closest("[data-chat]"); if(o){ openChat(o.dataset.chat); return; }
+  if(e.target.closest("[data-chatclose]") && s.chat){ s.chat = null; s.convos = null; render(true); }
+});
+app.addEventListener("input", e=>{ if(e.target.id==="chat-in" && s.chat) s.chat.draft = e.target.value; });
+app.addEventListener("keydown", e=>{ if(e.target.id==="chat-in" && e.key==="Enter" && !e.shiftKey){ e.preventDefault(); const f = e.target.closest("form"); if(f) f.requestSubmit(); } });
+app.addEventListener("submit", async e=>{
+  if(!e.target.matches("[data-chatform]") || !s.chat) return; e.preventDefault();
+  const c = s.chat, txt = (c.draft || "").trim(); if(!txt || c.sending) return;
+  c.sending = true; c.sendErr = ""; render(true);
+  const {data, error} = await sb.rpc("send_friend_message", {p_name:c.name, p_body:txt});
+  c.sending = false;
+  if(error) c.sendErr = /not_friends/.test(error.message) ? "You can only message friends." : /too_many/.test(error.message) ? "You’ve sent a lot of messages in the last hour. Please wait a little." : /username_required/.test(error.message) ? "Pick a display name first." : "Your message didn’t send. Please try again.";
+  else { c.msgs.push(data); c.draft = ""; }
+  render(true);
+  const box = document.getElementById("chat-log"); if(box) box.scrollTop = box.scrollHeight;
+  const inp = document.getElementById("chat-in"); if(inp) inp.focus();
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.chat){ s.chat = null; s.convos = null; render(true); } });

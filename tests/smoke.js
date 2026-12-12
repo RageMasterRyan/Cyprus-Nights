@@ -958,6 +958,29 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Last winner in Paphos/.test(bom) && /3 free votes per district/.test(bom), "Bar of the Month isn't per district");
   });
 
+  await check("Messages between friends: list, history, send and the notification", async()=>{
+    await page.evaluate(()=>{ setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}}); s.acct.username = "SmokeTester";
+      s.friends = {friends:[{name:"Pal"}], incoming:[], sent:[]}; s.convos = null; s.view = "acct"; s.fold["acct:friends"] = true; render(false); });
+    await page.waitForTimeout(400);
+    let t = await text();
+    must(/💬 Message/.test(t) && /Messages/.test(t) && /1 new/.test(t) && /Out tonight\?/.test(t), "the friends card didn't show the message button and conversations");
+    await page.click('.fr-msg[data-chat="Pal"]'); await page.waitForTimeout(400);
+    t = await text();
+    must(/Out tonight\?/.test(t) && /Meeting Bar at 9/.test(t) && !!(await page.$("#chat-in")), "the chat didn't open with its history");
+    await page.fill("#chat-in", "See you there"); await page.click('[data-chatform] button[type="submit"]'); await page.waitForTimeout(400);
+    must(JSON.parse(SENT.send_friend_message).p_body==="See you there" && /See you there/.test(await text()) && await page.evaluate(()=>document.getElementById("chat-in").value===""), "sending a message didn't work");
+    await page.click('.chat-card [data-chatclose]:not([data-member])'); await page.waitForTimeout(200);
+    must(await page.evaluate(()=>!s.chat), "the chat didn't close");
+    await page.evaluate(()=>{ s.vnotes = [{id:"nm1", kind:"friend_message", member:"Pal", body:"💬 Pal: Out tonight?"}]; s.view = null; render(false); });
+    const rb = await page.$('[data-vn="chat"][data-id="nm1"]');
+    must(!!rb, "the message notification has no Read and reply button");
+    await page.evaluate(()=>{ window.__from = sb.from; sb.from = ()=>({update:()=>({eq:async()=>({})})}); });
+    await rb.click(); await page.waitForTimeout(400);
+    await page.evaluate(()=>{ sb.from = window.__from; });
+    must(await page.evaluate(()=>s.chat && s.chat.name==="Pal"), "Read and reply didn't open the chat");
+    await page.evaluate(()=>{ s.chat = null; s.vnotes = []; s.vpop = null; s.friends = null; s.convos = null; s.acct = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
+  });
+
   await check("Start again from zero: account page asks, waits, then a slide starts the account again", async()=>{
     FAKE_RPC.my_fresh_start = { visits: 2, reviews: 1, points: 55 };
     await fresh(); await signIn();

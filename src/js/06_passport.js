@@ -886,7 +886,7 @@ function friendBtns(m, d){
   if(d.me && m.as==="stranger") return `<button class="cta" disabled>👋 Add friend</button>`;
   if(d.me) return "";
   const f = m.fs || {}, n = esc(d.name);
-  if(f.friend) return `<p>🤝 <b>You’re friends</b> <button class="lnk muted" data-mfriend="remove">Remove friend</button></p>`;
+  if(f.friend) return `<p>🤝 <b>You’re friends</b> <button class="lnk muted" data-mfriend="remove">Remove friend</button></p><button class="cta" data-chat="${n}">💬 Message ${n}</button>`;
   if(f.incoming) return `<p><b>${n} sent you a friend request.</b></p><div class="row" style="gap:8px"><button class="cta" data-mfriend="accept">✓ Accept</button><button data-mfriend="decline">Decline</button></div>`;
   if(f.sent) return `<p>⏳ Friend request sent <button class="lnk muted" data-mfriend="cancel">Cancel request</button></p>`;
   return `<button class="cta" data-mfriend="add">👋 Add friend</button>`;

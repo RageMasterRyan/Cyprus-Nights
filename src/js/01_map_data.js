@@ -298,6 +298,7 @@ function openDeepLink(){
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
   if(q.has("leaders")){ s.stack = []; s.tab = "map"; openLeaders(); }
   if(q.get("member")){ s.stack = []; s.tab = "map"; openMember(q.get("member")); }
+  if(q.get("chat")){ openChat(q.get("chat")); }
   if(q.has("passport")){ if(s.acct) openPassport(); else s.wantPassport = true; }
   if(q.get("admin")==="reports"){ if(isAdm()) openAdminReports(); else s.wantReports = true; }
   if(!s.view) s.vsrc = null;

@@ -395,6 +395,17 @@ div[style*="flex:1"]{min-width:0}
 .stp-txt{display:flex;flex-direction:column;gap:2px;font-size:.85rem;align-items:center}
 .stp-kind{font-size:.78rem}.stp-del{font-size:.78rem;min-height:32px}
 .stp-ask{display:flex;flex-direction:column;gap:6px;font-size:.8rem;margin-top:4px}
+.fr-list{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:6px}.fr-list li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fr-msg{min-height:36px;padding:4px 12px;font-size:14px}
+.fr-convos{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:6px}
+.fr-convo{width:100%;text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px}.fr-convo.unread{border-color:var(--accent)}.fr-when{font-size:12px}
+.chat-card{max-height:88vh;display:flex;flex-direction:column}
+.chat-log{flex:1;overflow:auto;min-height:160px;max-height:55vh;display:flex;flex-direction:column;gap:8px;padding:6px 2px;margin-bottom:8px}
+.chat-m{display:flex;flex-direction:column;align-items:flex-start;max-width:85%}.chat-m.me{align-self:flex-end;align-items:flex-end}
+.chat-b{padding:8px 12px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.08);white-space:pre-wrap;word-break:break-word}
+.chat-m.me .chat-b{background:var(--accent);color:#1a1424;border-radius:16px 16px 4px 16px}
+.chat-t{font-size:11px;opacity:.7;margin-top:2px}
+.chat-f{display:flex;gap:8px;align-items:flex-end}.chat-f textarea{flex:1;resize:vertical;min-height:44px}
 </style>
 </head>
 <body>
@@ -1000,6 +1011,7 @@ function openDeepLink(){
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
   if(q.has("leaders")){ s.stack = []; s.tab = "map"; openLeaders(); }
   if(q.get("member")){ s.stack = []; s.tab = "map"; openMember(q.get("member")); }
+  if(q.get("chat")){ openChat(q.get("chat")); }
   if(q.has("passport")){ if(s.acct) openPassport(); else s.wantPassport = true; }
   if(q.get("admin")==="reports"){ if(isAdm()) openAdminReports(); else s.wantReports = true; }
   if(!s.view) s.vsrc = null;
@@ -3249,7 +3261,7 @@ function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();
@@ -3466,7 +3478,7 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,created_at").eq("read", false).in("kind", ["sched_added","sched_removed","schedule_finds","safety_flag","cancel_check","account_notice","admin_message","achievement","streak","streak_frozen","bar_of_month","biz_achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","plan_invite","member_follow","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined","regular_perk","regular_thanks","perk_used","venue_closed","report_card"]).order("created_at", {ascending:false});
+  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,member,created_at").eq("read", false).in("kind", ["sched_added","sched_removed","schedule_finds","safety_flag","cancel_check","account_notice","admin_message","achievement","streak","streak_frozen","bar_of_month","biz_achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","plan_invite","member_follow","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined","regular_perk","regular_thanks","perk_used","venue_closed","report_card","friend_message"]).order("created_at", {ascending:false});
   s.vnotes = data || [];
   for(const n of s.vnotes) if(/^act_added/.test(n.kind) && n.act_id) await loadActRow(n.act_id);
   // A claim removed after a dispute: re-read the profile so it shows as unclaimed
@@ -3474,7 +3486,8 @@ async function loadVNotes(){
   if(s.vnotes.some(n=>(n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update") && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnoteBtns = n => `${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" || n.kind==="regular_perk" || n.kind==="regular_thanks" || n.kind==="perk_used" || n.kind==="venue_closed" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_invite" && n.plan_id ? `<button class="cta" data-vn="fplan" data-id="${n.id}">Open the plan</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_added" ? `${n.event_id && events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See your page</button>` : n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">See your profile</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_removed" && n.event_id ? `<button class="cta" data-sgone="cancel" data-ev="${n.event_id}" data-id="${n.id}">Cancel it in the app</button><button data-sgone="keep" data-ev="${n.event_id}" data-id="${n.id}">Keep it</button>` : n.kind==="schedule_finds" && isAdm() ? `<button class="cta" data-vn="sched" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="report_card" ? `<button class="cta" data-vn="rcard" data-id="${n.id}">Open my report card</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="cancel_check" && isAdm() ? `<button class="cta" data-vn="cchk" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="safety_flag" && isAdm() ? `<button class="cta" data-vn="safety" data-id="${n.id}">Open safety checks</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" || n.kind==="weekly_recap" || n.kind==="challenge" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}`;
+const vnoteBtns = n => n.kind==="friend_message" ? `<button class="cta" data-vn="chat" data-id="${n.id}">💬 Read and reply</button><button data-vn="ok" data-id="${n.id}">Later</button>` : vnoteBtns0(n);
+const vnoteBtns0 = n => `${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" || n.kind==="regular_perk" || n.kind==="regular_thanks" || n.kind==="perk_used" || n.kind==="venue_closed" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_invite" && n.plan_id ? `<button class="cta" data-vn="fplan" data-id="${n.id}">Open the plan</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_added" ? `${n.event_id && events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See your page</button>` : n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">See your profile</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_removed" && n.event_id ? `<button class="cta" data-sgone="cancel" data-ev="${n.event_id}" data-id="${n.id}">Cancel it in the app</button><button data-sgone="keep" data-ev="${n.event_id}" data-id="${n.id}">Keep it</button>` : n.kind==="schedule_finds" && isAdm() ? `<button class="cta" data-vn="sched" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="report_card" ? `<button class="cta" data-vn="rcard" data-id="${n.id}">Open my report card</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="cancel_check" && isAdm() ? `<button class="cta" data-vn="cchk" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="safety_flag" && isAdm() ? `<button class="cta" data-vn="safety" data-id="${n.id}">Open safety checks</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" || n.kind==="weekly_recap" || n.kind==="challenge" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}`;
 const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${n.kind==="admin_message" ? `<b>📣 From the Cyprus Nights team</b><br>` : ""}${esc(n.body)}</span><span class="chips">${vnoteBtns(n)}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
@@ -3488,6 +3501,7 @@ app.addEventListener("click", async e=>{
     return;
   }
   if(b.dataset.vn==="passport"){ openPassport(); return; }
+  if(b.dataset.vn==="chat"){ if(n.member) openChat(n.member); else render(true); return; }
   if(b.dataset.vn==="show"){
     const ev = events.find(x=>x._k===n.event_id);
     if(ev){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = ev._k; s.sd = {as:"", text:"", desc:null, err:""}; render(false); loadComments(ev.id); return; }
@@ -6126,7 +6140,7 @@ function friendBtns(m, d){
   if(d.me && m.as==="stranger") return `<button class="cta" disabled>👋 Add friend</button>`;
   if(d.me) return "";
   const f = m.fs || {}, n = esc(d.name);
-  if(f.friend) return `<p>🤝 <b>You’re friends</b> <button class="lnk muted" data-mfriend="remove">Remove friend</button></p>`;
+  if(f.friend) return `<p>🤝 <b>You’re friends</b> <button class="lnk muted" data-mfriend="remove">Remove friend</button></p><button class="cta" data-chat="${n}">💬 Message ${n}</button>`;
   if(f.incoming) return `<p><b>${n} sent you a friend request.</b></p><div class="row" style="gap:8px"><button class="cta" data-mfriend="accept">✓ Accept</button><button data-mfriend="decline">Decline</button></div>`;
   if(f.sent) return `<p>⏳ Friend request sent <button class="lnk muted" data-mfriend="cancel">Cancel request</button></p>`;
   return `<button class="cta" data-mfriend="add">👋 Add friend</button>`;
@@ -8543,10 +8557,11 @@ function friendsCard(){
   const nm = x => `<button class="lnk" data-member="${esc(x.name)}">${nameFr(esc(x.name), x.frame, x.style)}</button>`;
   return `<div class="card"><h3>🤝 Friends${inc.length ? ` (${inc.length} new request${inc.length===1?"":"s"})` : ` (${fr.length})`}</h3>
     ${inc.length ? `<h4>Friend requests</h4>${inc.map(x=>`<div class="row"><span><b>${whoNm(x.name)}</b> wants to be friends</span><span class="chips"><button class="cta" data-frq="accept" data-n="${esc(x.name)}">✓ Accept</button><button data-frq="decline" data-n="${esc(x.name)}">Decline</button></span></div>`).join("")}` : ""}
-    ${fr.length ? `<h4>Your friends</h4><p>${fr.map(nm).join(" · ")}</p>` : `<p class="muted">No friends yet. Open someone’s trophy page (tap their name on the leaderboard or a review) and tap 👋 Add friend. They need to accept.</p>`}
+    ${fr.length ? `<h4>Your friends</h4><ul class="fr-list">${fr.map(x=>`<li>${nm(x)} <button class="fr-msg" data-chat="${esc(x.name)}" aria-label="Message ${esc(x.name)}">💬 Message</button></li>`).join("")}</ul>` : `<p class="muted">No friends yet. Open someone’s trophy page (tap their name on the leaderboard or a review) and tap 👋 Add friend. They need to accept.</p>`}
     ${sent.length ? `<p class="muted">Waiting for: ${sent.map(x=>whoNm(x.name, {nolevel:true})).join(", ")}</p>` : ""}
     <label for="fr-add"><b>Add a friend by display name</b></label><div class="row" style="gap:8px"><input id="fr-add" autocomplete="off" maxlength="30" placeholder="Their display name"><button data-frq="add">Send request</button></div>
-    <p class="muted">Friends see each other on the Friends leaderboard and can send each other night plans. Nobody sees where you go.</p></div>`;
+    ${convoHtml()}
+    <p class="muted">Friends see each other on the Friends leaderboard and can send each other messages and night plans. Nobody sees where you go unless you share your journey.</p></div>`;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-frq]"); if(!b) return;
@@ -8815,7 +8830,7 @@ app.addEventListener("click", async e=>{
 
 /* ===== Pop-ups: tap outside to close, and a ✕ at the top (testers' reports, Dec 2026) ===== */
 // The pop-up's own close control: Close, Cancel, Not now, Maybe later, Skip… Pop-ups without one (must-answer ones) stay open.
-const SHUT_SEL = '[data-vpop="later"],[data-clf="close"],[data-shut],[data-arclose],[data-reclose],[data-dirno],[data-ach="close"],[data-achsh="close"],[data-gh="close"],[data-ky="close"],[data-rcsh="close"],[data-rp="close"],[data-fb="later"],[data-tour="done"],[data-un="cancel"],[data-cc="cancel"],[data-rev="close"],[data-wel="skip"],[data-wel="done"]';
+const SHUT_SEL = '[data-vpop="later"],[data-chatclose],[data-clf="close"],[data-shut],[data-arclose],[data-reclose],[data-dirno],[data-ach="close"],[data-achsh="close"],[data-gh="close"],[data-ky="close"],[data-rcsh="close"],[data-rp="close"],[data-fb="later"],[data-tour="done"],[data-un="cancel"],[data-cc="cancel"],[data-rev="close"],[data-wel="skip"],[data-wel="done"]';
 function modalShut(m){ const c = m.querySelector(".card") || m; return [...c.querySelectorAll(SHUT_SEL)].filter(b=>!b.classList.contains("mx") && !b.disabled).pop(); }
 document.addEventListener("click", e=>{
   const m = e.target.classList && e.target.classList.contains("modal") ? e.target : null; if(!m) return;
@@ -8870,6 +8885,63 @@ setInterval(()=>{
   const left = Math.ceil((FRESH_WAIT*1000 - (Date.now() - F.t0))/1000), b = document.getElementById("freshbtn");
   if(left > 0){ if(b) b.textContent = "Read the warning: you can confirm in " + left; } else if(b) render(true);
 }, 250);
+
+/* ===== Messages between friends (129): each one arrives as a notification; both keep the history ===== */
+s.chat = null; s.convos = null;
+async function loadConvos(){ if(!sb || !s.acct){ s.convos = []; return; } const {data, error} = await sb.rpc("my_conversations"); s.convos = error ? [] : (data || []); render(true); }
+function convoHtml(){
+  if(!s.acct) return "";
+  if(!s.convos){ s.convos = "loading"; loadConvos(); }
+  const cv = Array.isArray(s.convos) ? s.convos : [];
+  if(!cv.length) return "";
+  const unread = cv.reduce((a, c)=>a + (+c.unread || 0), 0);
+  return `<h4>💬 Messages${unread ? ` <span class="tag">${unread} new</span>` : ""}</h4><ul class="fr-convos">${cv.map(c=>`<li><button class="fr-convo${c.unread ? " unread" : ""}" data-chat="${esc(c.name)}"><b>${esc(c.name)}</b>${c.unread ? ` <span class="tag">${c.unread} new</span>` : ""}<span class="muted">${c.me ? "You: " : ""}${esc(String(c.last || "").slice(0, 80))}</span><span class="muted fr-when">${chatWhen(c.t)}</span></button></li>`).join("")}</ul>`;
+}
+const chatWhen = t => { const d = new Date(t), today = new Date().toDateString()===d.toDateString();
+  return d.toLocaleString("en-GB", today ? {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"} : {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"}); };
+async function openChat(name){
+  if(!s.acct){ toolNote("Sign in first", "Sign in to read and send messages."); render(true); return; }
+  s.chat = {name, loading:true, msgs:[], draft:""}; render(true);
+  const {data, error} = await sb.rpc("my_chat", {p_name:name});
+  if(!s.chat || s.chat.name!==name) return;
+  if(error){ s.chat = {name, msgs:[], err: /no_such_member/.test(error.message) ? "We couldn’t find that member." : "Messages couldn’t be loaded. Please try again."}; }
+  else s.chat = {name:data.name, friend:data.friend, msgs:data.msgs || [], draft:""};
+  s.vnotes = (s.vnotes || []).filter(n=>!(n.kind==="friend_message" && n.member===s.chat.name));
+  if(Array.isArray(s.convos)) s.convos.forEach(c=>{ if(c.name===s.chat.name) c.unread = 0; });
+  render(true);
+  const box = document.getElementById("chat-log"); if(box) box.scrollTop = box.scrollHeight;
+}
+function chatHtml(){
+  const c = s.chat;
+  const log = c.loading ? `<p class="muted">Loading…</p>` : c.err ? `<p class="un-bad" role="alert">${c.err}</p>` : !c.msgs.length ? `<p class="muted">No messages yet. Say hello!</p>`
+    : c.msgs.map(m=>`<div class="chat-m${m.me ? " me" : ""}"><span class="sr-only">${m.me ? "You" : esc(c.name)}:</span><span class="chat-b">${esc(m.body)}</span><span class="chat-t">${chatWhen(m.t)}${m.me && m.seen ? " · Seen" : ""}</span></div>`).join("");
+  const box = c.loading || c.err ? "" : c.friend===false ? `<p class="muted">You’re no longer friends, so you can read your old messages but can’t send new ones.</p>`
+    : `<form class="chat-f" data-chatform><label for="chat-in" class="sr-only">Message to ${esc(c.name)}</label><textarea id="chat-in" maxlength="500" rows="2" placeholder="Write a message…">${esc(c.draft || "")}</textarea><button class="cta" type="submit"${c.sending ? " disabled" : ""}>Send</button></form>${c.sendErr ? `<p class="un-bad" role="alert">${c.sendErr}</p>` : ""}`;
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="chat-h"><div class="card chat-card">
+    <h3 id="chat-h">💬 <button class="lnk" data-member="${esc(c.name)}" data-chatclose>${esc(c.name)}</button></h3>
+    <div id="chat-log" class="chat-log" role="log" aria-live="polite">${log}</div>${box}
+    <p class="muted" style="font-size:12px">Only you and ${esc(c.name)} can read these messages. They arrive as a notification.</p>
+    <button data-chatclose style="margin-top:6px">Close</button></div></div>`;
+}
+app.addEventListener("click", e=>{
+  const o = e.target.closest("[data-chat]"); if(o){ openChat(o.dataset.chat); return; }
+  if(e.target.closest("[data-chatclose]") && s.chat){ s.chat = null; s.convos = null; render(true); }
+});
+app.addEventListener("input", e=>{ if(e.target.id==="chat-in" && s.chat) s.chat.draft = e.target.value; });
+app.addEventListener("keydown", e=>{ if(e.target.id==="chat-in" && e.key==="Enter" && !e.shiftKey){ e.preventDefault(); const f = e.target.closest("form"); if(f) f.requestSubmit(); } });
+app.addEventListener("submit", async e=>{
+  if(!e.target.matches("[data-chatform]") || !s.chat) return; e.preventDefault();
+  const c = s.chat, txt = (c.draft || "").trim(); if(!txt || c.sending) return;
+  c.sending = true; c.sendErr = ""; render(true);
+  const {data, error} = await sb.rpc("send_friend_message", {p_name:c.name, p_body:txt});
+  c.sending = false;
+  if(error) c.sendErr = /not_friends/.test(error.message) ? "You can only message friends." : /too_many/.test(error.message) ? "You’ve sent a lot of messages in the last hour. Please wait a little." : /username_required/.test(error.message) ? "Pick a display name first." : "Your message didn’t send. Please try again.";
+  else { c.msgs.push(data); c.draft = ""; }
+  render(true);
+  const box = document.getElementById("chat-log"); if(box) box.scrollTop = box.scrollHeight;
+  const inp = document.getElementById("chat-in"); if(inp) inp.focus();
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.chat){ s.chat = null; s.convos = null; render(true); } });
 
 </script>
 </body>
