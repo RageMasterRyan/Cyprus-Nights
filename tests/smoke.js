@@ -440,7 +440,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Banner is up/.test(await text()), "the banner didn't confirm");
     const ban = await page.evaluate(()=>{ s.note = null; s.ann = {id:77, body:"Free entry at all bars tonight", link:null}; s.tab = "map"; render(true); return !!document.querySelector("[data-ann-hide]") && /Free entry at all bars tonight/.test(document.body.innerText); });
     must(ban, "the banner doesn't show at the top of the page");
-    await calm(); await page.click("[data-ann-hide]"); await page.waitForTimeout(200);
+    // click straight away: the app re-checks the real banner every so often and could take this test one away first
+    await page.evaluate(()=>{ s.ann = {id:77, body:"Free entry at all bars tonight", link:null}; render(true); document.querySelector("[data-ann-hide]").click(); }); await page.waitForTimeout(200);
     must(!/Free entry at all bars tonight/.test(await text()), "hiding the banner didn't work");
     await page.evaluate(()=>{ s.ann = null; try { localStorage.removeItem("cn-ann-hide"); } catch(e){} setAcct(null); s.tab = "map"; s.adm.sub = "overview"; render(false); });
   });
