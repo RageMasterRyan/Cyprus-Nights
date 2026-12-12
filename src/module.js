@@ -631,7 +631,7 @@ function mapView(){
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
   return head() + seg + layers + sub + area + key + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div>` + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
     + `<p class="muted" id="mapstatus">${mapStatusText()}</p><details class="maphelp"><summary>How to use the map</summary><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Positions are approximate, so don’t use this map for navigation.</p></details><p class="muted mapcredit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) and © Overture Maps Foundation</p>`
-    + taxiList + sorts + barList;
+    + taxiList + sorts + barList + (L.bars ? openPlansHtml() : "");
 }
 app.addEventListener("click", e=>{
   const z = e.target.closest("[data-zoom]"), m = e.target.closest("[data-mmode]"), hm = e.target.closest("[data-hmode]"), st = e.target.closest("[data-hstep]"), ar = e.target.closest("[data-area]"), ms = e.target.closest("[data-msort]"), hn = e.target.closest("[data-hnow]"), cv = document.getElementById("mapcv");
@@ -1839,8 +1839,8 @@ function acctFold(key, html, open){
 s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); s.pf = null; s.tfTouched = false;
 async function loadPrefs(){
   if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); return; }
-  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,like_districts,dislike_districts,username,on_leaderboard,show_regular").eq("id", s.acct.id).maybeSingle();
-  if(data && s.acct){ s.acct.username = data.username || ""; s.acct.onLb = data.on_leaderboard !== false; s.acct.showReg = !!data.show_regular; s.acct.needUsername = !data.username; }
+  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,like_districts,dislike_districts,username,on_leaderboard,show_regular,journey_vis").eq("id", s.acct.id).maybeSingle();
+  if(data && s.acct){ s.acct.username = data.username || ""; s.acct.onLb = data.on_leaderboard !== false; s.acct.showReg = !!data.show_regular; s.acct.journeyVis = data.journey_vis || "friends"; s.acct.needUsername = !data.username; }
   loadDemo();
   s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
   s.dislikes = new Set((data && data.dislikes) || []); s.refuses = new Set((data && data.refuses) || []);
@@ -1900,8 +1900,8 @@ function acctView(){
   const pend = Object.keys(a.owner).filter(k=>a.owner[k]==="pending").length + Object.keys(a.aown).filter(k=>a.aown[k]==="pending").length;
   return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${thumbSpan(a.username || "?",72)}<div><h1 style="font-size:24px">${a.username ? whoNm(a.username, {link:false}) : "Choose a display name"}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p>` : ""}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider || "Google"}</p></div></div>
   ${ntHtml("acct:"+a.id)}
-  ${acctFold("cal", myCalCard(), true)}
   ${acctFold("passport", passportCard())}
+  ${acctFold("cal", myCalCard(), true)}
   ${acctFold("notes", vnotesHtml())}
   ${acctFold("plans", plansCard())}
   ${acctFold("joined", joinedCard())}
@@ -1909,6 +1909,7 @@ function acctView(){
   ${demoCard()}
   ${acctFold("favs", favsCard())}
   ${acctFold("friends", friendsCard())}
+  ${acctFold("journey", journeyPrivacyCard())}
   ${acctFold("following", followingCard())}
   ${acctFold("push", pushCard())}
   ${acctFold("fx", fxCard())}
@@ -3697,7 +3698,7 @@ function tonightView(){
     open = foldCard("tn:open", `Bars open now (${ks.length})`, false, ks.length ? `<p class="muted">Nearest first. Only bars that publish their hours are included.</p>` + ks.slice(0, 30).map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area} · ${kmTxt(k)} away</span></span></button>`).join("") : `<p class="muted">No bars ${where} with published hours are open right now.</p>`);
   }
   const fnote = s.tf.size && unfiltered>list.length ? `<p class="muted">${unfiltered - list.length} more ${unfiltered - list.length===1 ? "show doesn’t" : "shows don’t"} match your filters.</p>` : "";
-  return head() + tnViewSeg() + distChips(true) + seg + favChip + tfHtml("tn") + needNote(needHid, "shows") + shows + fnote + tnDealsHtml(d) + open + GETHOME_CARD();
+  return head() + tnViewSeg() + distChips(true) + seg + favChip + tfHtml("tn") + needNote(needHid, "shows") + shows + fnote + tnDealsHtml(d) + openPlansHtml() + open + GETHOME_CARD();
 }
 app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "tndate" in t.dataset && t.value){ s.tn.date = t.value>nightOf() ? t.value : null; render(true); } });
 app.addEventListener("click", e=>{
@@ -3780,9 +3781,34 @@ const PLAN_MAX = 10, PLAN_DRAFT = "cn-plan-draft";
 s.plans = []; // your saved plans
 async function loadPlans(){
   if(!sb || !s.acct){ s.plans = []; return; }
-  const {data} = await sb.from("night_plans").select("id,name,plan_date,stops,taxi_id,updated_at,theme").order("plan_date", {ascending:false});
-  s.plans = (data || []).map(r=>({id:r.id, name:r.name, date:r.plan_date, stops:(r.stops || []).map(x=>({bar:x.bar, ev:x.ev || null, time:x.time})), taxi:r.taxi_id || null, theme:PLAN_THEMES[r.theme] ? r.theme : null}));
+  const {data} = await sb.from("night_plans").select("id,name,plan_date,stops,taxi_id,updated_at,theme,visibility").order("plan_date", {ascending:false});
+  s.plans = (data || []).map(r=>({id:r.id, name:r.name, date:r.plan_date, stops:(r.stops || []).map(x=>({bar:x.bar, ev:x.ev || null, time:x.time})), taxi:r.taxi_id || null, theme:PLAN_THEMES[r.theme] ? r.theme : null, vis:r.visibility || "invite"}));
 }
+// Who can see a plan without being sent the link (117)
+const PVIS = {invite:["🔗 Invite only", "Only people you send it to can open it."], friends:["🤝 Friends", "Your friends can find it in Open plans and join."], public:["🌍 Everyone", "Anyone can find it in Open plans and join."]};
+function planVisCard(x){
+  const v = x.vis || "invite";
+  return `<div class="card"><h3>👀 Who can see this plan</h3><div class="chips" role="radiogroup" aria-label="Who can see this plan">${Object.entries(PVIS).map(([k, [l]])=>`<button role="radio" aria-checked="${v===k}" class="${v===k ? "on" : ""}" data-pvis="${k}">${v===k ? "✓ " : ""}${l}</button>`).join("")}</div>
+    <p class="muted" style="margin-bottom:0">${PVIS[v][1]} People who join see your display name and the stops.</p></div>`;
+}
+app.addEventListener("click", async e=>{ const b = e.target.closest("[data-pvis]"); if(!b || s.view!=="myplan" || !sb) return;
+  const x = s.plans.find(z=>z.id===s.id); if(!x) return; const old = x.vis, v = b.dataset.pvis; if(v===old) return;
+  x.vis = v; render(true);
+  const {error} = await sb.rpc("set_plan_visibility", {p_id:x.id, p_vis:v});
+  if(error){ x.vis = old; toolNote("Couldn’t save", "Something went wrong saving that. Please try again."); } else OPENP.at = 0;
+  render(true); });
+// Open plans: upcoming plans shared with friends or everyone, listed in What's on
+const OPENP = {at:0, rows:null, busy:false};
+function loadOpenPlans(){
+  if(!sb || OPENP.busy || Date.now() - OPENP.at < 120000) return;
+  OPENP.busy = true; sb.rpc("open_plans").then(({data})=>{ OPENP.busy = false; OPENP.at = Date.now(); OPENP.rows = data || []; render(true); });
+}
+function openPlansHtml(){
+  loadOpenPlans(); const r = (OPENP.rows || []).filter(p=>!p.mine);
+  if(!r.length) return "";
+  return foldCard("openplans", `🗓 Open plans (${r.length})`, false, `<p class="muted">Nights out that members have opened up to ${s.acct ? "their friends or " : ""}everyone. Tap one to see the stops and join.</p>${r.map(p=>`<button class="card" data-openplan="${esc(p.id)}" style="gap:4px"><b>${esc(p.name)}</b><span class="muted">${fmtLong(p.date)} · by ${esc(p.owner || "a member")} · ${p.stops===1 ? "1 stop" : p.stops + " stops"}${p.first ? ", starting at " + esc(p.first) : ""} · ${p.going} going${p.in ? " · ✓ you’re in" : ""}${p.visibility==="friends" ? " · 🤝 friends" : ""}</span></button>`).join("")}`);
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-openplan]"); if(!b) return; openShared(b.dataset.openplan, ""); });
 const minsOf = t => { const [h, m] = t.split(":").map(Number); return (h<6 ? h+24 : h)*60 + m; }; // the night runs past midnight
 const hhmmOf = n => pad(Math.floor(n/60)%24) + ":" + pad(n%60);
 const planDefaultName = d => "Night out, " + fmt(d);
@@ -3816,7 +3842,7 @@ function myPlanView(){
   const themePick = `<div class="card"><h3>🎨 Theme</h3>${ownThemes.length ? `<label for="mp-theme" class="sr-only">Plan theme</label><select id="mp-theme" data-mptheme><option value="">No theme</option>${ownThemes.map(k=>`<option value="${k}"${x.theme===k ? " selected" : ""}>${PLAN_THEMES[k][1]} ${PLAN_THEMES[k][0]}</option>`).join("")}</select><p class="muted">Friends see the theme when they open your invite.</p>` : `<p class="muted">Dress up this plan with a theme, like Beach night or Birthday. Themes are 30 points each in the <button class="lnk" data-shop="open">points shop</button>.</p>`}</div>`;
   return back + `<div class="${x.theme ? "pth pth-" + x.theme : ""}"><p class="tag">${x.theme ? PLAN_THEMES[x.theme][1] + " " : ""}Your plan</p><h1 style="font-size:26px">${esc(x.name)}</h1><p class="muted">${when} · ${stops.length===1 ? "1 stop" : stops.length + " stops"}</p></div>
     <div class="card"><div class="chips"><button class="cta" data-mp="edit">✏️ Edit</button>${stops.length ? `<button data-mp="share">↗ Share</button>` : ""}${notGoing.length ? `<button data-mp="going">＋ Going to ${notGoing.length===1 ? "this show" : `all ${notGoing.length} shows`}</button>` : ""}<button data-mp="del">🗑 Delete</button></div>${past ? `<p class="muted">This night has passed. Tap Edit and pick a new date to reuse the plan.</p>` : ""}</div>
-    <div class="card"><h3>The night</h3>${stopsHtml}</div>${home}${planFriendsHtml(p)}${themePick}`;
+    <div class="card"><h3>The night</h3>${stopsHtml}</div>${home}${past ? "" : planVisCard(x)}${planFriendsHtml(p)}${themePick}`;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-mp]"); if(!b || s.view!=="myplan") return;
@@ -4104,7 +4130,8 @@ const ACH_GROUPS = [
     ["m_shows8","🎸","Music Lover","Catch 8 shows in one month.","silver"],
     ["m_rev3","✍️","Critic of the Month","Write 3 reviews in one month.","bronze"],
     ["m_rev10","📝","Prolific Critic","Write 10 reviews in one month.","silver"],
-    ["m_stay90_3","🌙","Long Nights","Review 3 stays of 90 minutes or more in one month (stays the app checked automatically).","silver"]]],
+    ["m_stay90_3","🌙","Long Nights","Review 3 stays of 90 minutes or more in one month (stays the app checked automatically).","silver"],
+    ["m_frnights4","🥂","Friends Month","Go out with friends on 4 nights in one month.","silver"]]],
   ["month","Seasonal (once a year)", [
     ["xmas","🎄","Christmas Crawl","Visit 3 different bars between 20 and 26 December.","silver"],
     ["countdown","🎆","Countdown","Go out on New Year’s Eve.","gold"],
@@ -4158,6 +4185,13 @@ const ACH_GROUPS = [
     ["l_stay90_10","🕰️","In No Rush","Review 10 stays of 90 minutes or more.","gold"],
     ["settled_in","🏡","Settled In","Review a stay of 3 hours or more (a stay the app checked automatically).","gold"],
     ["l_stay180_10","🔔","Closing Time Crew","Review 10 stays of 3 hours or more.","legend"]]],
+  ["life","Friends", [
+    ["first_friend","🤝","Plus One","Make your first friend on Cyprus Nights.","bronze"],
+    ["l_friends10","👥","The Crew","Have 10 friends.","silver"],
+    ["l_friends25","🦋","Social Butterfly","Have 25 friends.","gold"],
+    ["with_friends","🍻","Out with Friends","Check in at the same bar on the same night as a friend.","bronze"],
+    ["l_frnights10","🎉","Squad Goals","Go out with friends on 10 nights.","silver"],
+    ["l_frnights50","💞","Inseparable","Go out with friends on 50 nights.","gold"]]],
   ["life","Leaderboard", [
     ["l_lb_m10","📊","Leaderboard Regular","Finish in the top 10 in 6 different months.","gold"],
     ["l_lb_m1","👑","Hall of Legends","Finish top of the leaderboard in 3 different months.","legend"]]],
@@ -4875,7 +4909,29 @@ function openMember(name){
   s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name, data:null}; render(false);
   sb.rpc("public_profile", {p_name:name}).then(({data, error})=>{ if(s.member && s.member.name===name){ s.member.data = error ? {err:true} : data; render(true); } });
   sb.rpc("member_follow_state", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.fs = data || null; render(true); } });
+  sb.rpc("member_journey", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.jr = data || null; render(true); } });
 }
+// A member's journey: the bars they've checked in at, if they share it with you (117)
+const JVIS = {public:["🌍 Everyone", "anyone can see it"], friends:["🤝 Friends only", "only your friends can see it"], private:["🔒 Just me", "nobody else can see it"]};
+function journeyCard(m, d){
+  const j = m.jr; if(!j || j.missing) return "";
+  if(j.hidden) return `<div class="card"><h3>🧭 Journey</h3><p class="muted">${esc(d.name)} ${j.vis==="friends" ? "only shares their journey with friends." : "keeps their journey private."}</p></div>`;
+  const st = j.stops || [], nights = [...new Set(st.map(x=>x.night))];
+  const day = n => new Date(n + "T12:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short", year:"numeric"});
+  return foldCard("mjourney", `🧭 Journey <span class="muted">· ${st.length} check-in${st.length===1?"":"s"}</span>`, true,
+    `${j.me ? `<p class="muted">You share this with: <b>${JVIS[j.vis][0]}</b>. Change it on your account page.</p>` : ""}${!st.length ? `<p class="muted">No check-ins yet.</p>` :
+    `<ul class="jr">${nights.slice(0, 40).map(n=>`<li><b>${day(n)}</b>: ${st.filter(x=>x.night===n).map(x=>bars[x.venue] ? `<button class="lnk" data-bar="${esc(x.venue)}">${esc(x.name)}</button>` : esc(x.name)).join(" → ")}</li>`).join("")}</ul>${nights.length > 40 ? `<p class="muted">Showing the latest 40 nights.</p>` : ""}`}`);
+}
+function journeyPrivacyCard(){
+  const v = (s.acct && s.acct.journeyVis) || "friends";
+  return `<div class="card"><h3>🧭 Who sees your journey</h3><p class="muted">Your journey is the list of bars you’ve checked in at, shown on your trophy page. Choose who can see it.</p>
+    <div class="chips" role="radiogroup" aria-label="Who sees your journey">${Object.entries(JVIS).map(([k, [l, why]])=>`<button role="radio" aria-checked="${v===k}" class="${v===k ? "on" : ""}" data-jvis="${k}" title="${why}">${v===k ? "✓ " : ""}${l}</button>`).join("")}</div>
+    <p class="muted" style="margin-bottom:0">Right now ${JVIS[v][1]}.${s.acct && s.acct.username ? ` <button class="lnk" data-member="${esc(s.acct.username)}">See your trophy page</button>` : ""}</p></div>`;
+}
+app.addEventListener("click", async e=>{ const b = e.target.closest("[data-jvis]"); if(!b || !sb || !s.acct) return; const v = b.dataset.jvis, old = s.acct.journeyVis;
+  s.acct.journeyVis = v; render(true);
+  const {error} = await sb.rpc("set_journey_vis", {p_vis:v});
+  if(error){ s.acct.journeyVis = old; toolNote("Couldn’t save", "Something went wrong saving that. Please try again."); render(true); } });
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-member]"); if(!b) return; e.preventDefault(); openMember(b.dataset.member); });
 const FR_ERR = {username_required:"Choose your display name first.", no_such_member:"We couldn’t find that member.", not_yourself:"That’s you!", too_many_requests:"You’ve sent a lot of friend requests today. Try again tomorrow.", no_request:"That request is no longer waiting."};
 async function friendAct(act, name){
@@ -4919,8 +4975,8 @@ function memberView(){
     ${(d.collectibles || []).length ? `<p>${d.collectibles.map(c=>typeof c==="string" ? collName(c, "all") : collName(c.month, c.scope)).join(" · ")}</p>` : ""}
     ${m.fs ? `<p class="muted">🤝 ${m.fs.friends} friend${m.fs.friends===1?"":"s"}</p>` : ""}
     ${friendBtns(m, d)}
-    <p class="muted" style="margin-top:6px">Trophy pages never show which bars anyone went to.${d.me ? " This is how others see your page." : " Friends need to accept each other. Friends appear on your Friends leaderboard, can send each other night plans, and hear when the other unlocks an achievement. It never shows where anyone goes."}</p></div>
-    ${pinned}${shown.length ? `<div class="card"><h3>Achievements</h3><ul class="ach-grid">${shown.map(c=>{ const x = ACH[c], tt = ACH_TIER[x.tier], rp = d.reps && d.reps[c];
+    <p class="muted" style="margin-top:6px">${d.me ? "This is how others see your page. Your journey only shows to the people you choose on your account page." : "Friends need to accept each other. Friends appear on your Friends leaderboard, can send each other night plans, see plans shared with friends, and hear when the other unlocks an achievement. Members choose whether anyone can see their journey."}</p></div>
+    ${pinned}${journeyCard(m, d)}${shown.length ? `<div class="card"><h3>Achievements</h3><ul class="ach-grid">${shown.map(c=>{ const x = ACH[c], tt = ACH_TIER[x.tier], rp = d.reps && d.reps[c];
       return `<li class="ach ach-on t-${x.tier}"><span class="ach-ic" aria-hidden="true">${x.icon}</span><span class="ach-tx"><b>${x.name}</b><span class="ach-d">${x.desc}</span><span class="ach-m">${tt.word}${rp ? ` · ${timesTxt(c, rp[0])}` : ""}</span></span></li>`; }).join("")}</ul></div>` : `<div class="card"><p class="muted">No achievements yet.</p></div>`}`;
 }
 function bizLbRows(){
@@ -6651,7 +6707,7 @@ const BIZ_ACH = {
           ["life","Reviews and fans", [["v_rev10","💬","Talked About","10 reviews","bronze"],["v_rev50","📣","Word of Mouth","50 reviews","silver"],["v_rev250","💖","Much Loved","250 reviews","gold"],["v_fol25","❤️","Fan Club","25 followers","bronze"],["v_fol100","💞","Big Following","100 followers","silver"],["v_fol500","🌍","Island Favourite","500 followers","gold"],["v_fol1000","💫","Island Icon","1,000 followers","legend"]]],
           ["life","Shows hosted", [["vl_host25","🎤","The Stage Is Set","25 shows with an act","bronze"],["vl_host100","🎸","Live Music Venue","100 shows with an act","silver"],["vl_host500","🏟️","Island Stage","500 shows with an act","gold"]]],
           ["life","Leaderboard titles", [["vl_lb3","👑","Reigning Champion","District Champion in 3 different months","gold"],["vl_lb12","🏰","Dynasty","District Champion in 12 different months","legend"]]],
-          ["life","Bar of the Month and Year wins", [["v_bom3","🥈","Repeat Winner","Win Bar of the Month 3 times","silver"],["v_bom10","🌟","Hall of Fame","Win Bar of the Month 10 times","gold"],["v_bom25","👑","Island Royalty","Win Bar of the Month 25 times","legend"],["v_boy3","🏰","Triple Crown","Win Bar of the Year 3 times","legend"]]]],
+          ["life","Bar of the Month and Year wins", [["v_bom3","🌟","Hall of Fame","Win Bar of the Month 3 times","gold"],["v_bom12","📅","A Year of Wins","Win Bar of the Month 12 times (a year’s worth)","gold"],["v_bom30","👑","Island Royalty","Win Bar of the Month 30 times","legend"],["v_boy3","🏰","Triple Crown","Win Bar of the Year 3 times","legend"]]]],
   act: [["month","Busy show nights", [["a_busy10","🔥","Busy Night","10 verified stays at the bar on one of your show nights","bronze"],["a_busy25","🎉","Packed House","25 verified stays on one show night","silver"],["a_busy50","🚀","Rammed","50 verified stays on one show night","gold"]]],
         ["month","Crowds at one show", [["a_show10","🎤","Full Room","10 people going to one show","bronze"],["a_show25","🎸","Packed Out","25 people going to one show","silver"],["a_show50","🌟","Headliner","50 people going to one show","gold"]]],
         ["month","Your month", [["am_going25","📅","Busy Month","25 people going to your shows in one month","bronze"],["a_month100","🗓️","Month of Gigs","100 people going in one month","silver"],["a_month250","🚌","On Tour","250 people going in one month","gold"],["am_att50","👏","Big Month","50 verified stays on your show nights in one month","silver"]]],
@@ -6890,12 +6946,12 @@ function bizLevelCard(kind, id){
 // Achievement banners bought in the business shop
 const BIZ_BANNERS = {
   flames:["🔥","Busy Night","v_busy10"], party:["🎉","Packed House","v_busy25"], rammed:["🚀","Rammed","v_busy50"], hundred:["💯","Hundred Club","v_ci100"], classic:["🏛️","Thousand Nights","v_ci1000"],
-  talked:["💬","Talked About",null], fans:["❤️","Fan Club",null], bom:["🏆","Bar of the Month","v_bom"], hall:["🌟","Hall of Fame","v_bom10"],
+  talked:["💬","Talked About",null], fans:["❤️","Fan Club",null], bom:["🏆","Bar of the Month","v_bom"], hall:["🌟","Hall of Fame","v_bom3"],
   spot:["🎤","Full Room","a_show10"], head:["🌟","Headliner","a_show50"], week:["📅","Busy Month","am_going25"], tour:["🚌","On Tour","a_month250"],
   crowd:["👏","Crowd Pleaser","a_att50"], famous:["👑","Island Famous","a_att500"]
 };
 // How often a repeatable goal was hit and when last (e.g. "365× · last time yesterday"), so one lucky night can't look like every night
-const BAN_ACH = {venue:{flames:"v_busy10", party:"v_busy25", rammed:"v_busy50", hundred:"v_ci100", classic:"v_ci1000", talked:"v_rev10", fans:"v_fol25", bom:"v_bom", hall:"v_bom10"},
+const BAN_ACH = {venue:{flames:"v_busy10", party:"v_busy25", rammed:"v_busy50", hundred:"v_ci100", classic:"v_ci1000", talked:"v_rev10", fans:"v_fol25", bom:"v_bom", hall:"v_bom3"},
   act:{flames:"a_busy10", party:"a_busy25", rammed:"a_busy50", spot:"a_show10", head:"a_show50", week:"am_going25", tour:"a_month250", crowd:"a_att50", famous:"a_att500", talked:"a_rev10", fans:"a_fol25"}};
 const repCode = (b, kind) => (BAN_ACH[kind || "venue"] || {})[b] || BAN_ACH.act[b];
 function repWhen(code, d){
