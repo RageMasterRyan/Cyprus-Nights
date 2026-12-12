@@ -1,0 +1,5 @@
+-- 141 (applied as plan_invites_and_member_plans): who sees a plan.
+--  * plan_invites(plan_id, user_id): send_plan_to_friend records who was invited (backfilled from plan_invite notifications).
+--  * _plan_open_to: public = anyone, friends = the planner's friends, plus anyone invited by name.
+--  * member_plans(p_name): upcoming plans on a member's page, only those the viewer may see (the planner sees all).
+--  * my_joined_plans() also returns visibility; "My plans" lists joined plans marked "Joined".

@@ -591,6 +591,21 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click('[data-rp="close"]');
   });
 
+  await check("Plans: a member's visible plans show on their page, and joined plans sit in My plans marked Joined", async()=>{
+    await signIn();
+    const out = await page.evaluate(()=>{
+      const d = {name:"Pal", earned:10, unlocked:{}, bars:0, badges:[]};
+      s.member = {name:"Pal", data:d, plans:[{id:"pl-1", name:"Friday crawl", date:addDays(nightOf(), 2), visibility:"friends", stops:3, first:"Test bar", going:2, in:false}]};
+      const page = memberView();
+      s.joined = [{id:"pl-2", name:"Pal's night", plan_date:addDays(nightOf(), 1), stops:[], taxi_id:null, owner:"Pal", visibility:"friends"}];
+      const mine = plansCard(); s.member = null; s.joined = [];
+      return {page:/Plans coming up/.test(page) && /Friday crawl/.test(page) && /data-spopen="pl-1"/.test(page), mine:/Pal’s night|Pal's night/.test(mine) && /🤝 Joined/.test(mine) && /planned by Pal/.test(mine)};
+    });
+    must(out.page, "the member's plan should show on their page");
+    must(out.mine, "a joined plan should be in My plans, marked Joined");
+    await page.evaluate(()=>{ setAcct(null); s.view = null; s.tab = "map"; render(false); });
+  });
+
   await check("Show nights: checking in by hand before the show warns and offers to wait; during the show it counts", async()=>{
     await signIn();
     const k = await page.evaluate(()=>Object.keys(bars)[0]);

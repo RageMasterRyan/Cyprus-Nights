@@ -360,7 +360,6 @@ function acctView(){
   ${acctFold("cal", myCalCard(), true)}
   ${acctFold("notes", vnotesHtml())}
   ${acctFold("plans", plansCard())}
-  ${acctFold("joined", joinedCard())}
   ${acctFold("prefs", prefsCard())}
   ${demoCard()}
   ${acctFold("favs", favsCard())}

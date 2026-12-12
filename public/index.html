@@ -2850,7 +2850,6 @@ function acctView(){
   ${acctFold("cal", myCalCard(), true)}
   ${acctFold("notes", vnotesHtml())}
   ${acctFold("plans", plansCard())}
-  ${acctFold("joined", joinedCard())}
   ${acctFold("prefs", prefsCard())}
   ${demoCard()}
   ${acctFold("favs", favsCard())}
@@ -5313,7 +5312,7 @@ async function loadPlans(){
   s.plans = (data || []).map(r=>({id:r.id, name:r.name, date:r.plan_date, stops:(r.stops || []).map(x=>({bar:x.bar, ev:x.ev || null, time:x.time})), taxi:r.taxi_id || null, theme:PLAN_THEMES[r.theme] ? r.theme : null, vis:r.visibility || "invite"}));
 }
 // Who can see a plan without being sent the link (117)
-const PVIS = {invite:["🔗 Invite only", "Only people you send it to can open it."], friends:["🤝 Friends", "Your friends can find it in Open plans and join."], public:["🌍 Everyone", "Anyone can find it in Open plans and join."]};
+const PVIS = {invite:["🔗 Invite only", "Only people you invite can open it. It shows on your profile only to them."], friends:["🤝 Friends", "Your friends see it on your profile and in Open plans, and can join."], public:["🌍 Everyone", "Anyone can see it on your profile and in Open plans, and join."]};
 function planVisCard(x){
   const v = x.vis || "invite";
   return `<div class="card"><h3>👀 Who can see this plan</h3><div class="chips" role="radiogroup" aria-label="Who can see this plan">${Object.entries(PVIS).map(([k, [l]])=>`<button role="radio" aria-checked="${v===k}" class="${v===k ? "on" : ""}" data-pvis="${k}">${v===k ? "✓ " : ""}${l}</button>`).join("")}</div>
@@ -6490,6 +6489,7 @@ function openMember(name){
   sb.rpc("public_profile", {p_name:name}).then(({data, error})=>{ if(s.member && s.member.name===name){ s.member.data = error ? {err:true} : data; render(true); } });
   sb.rpc("member_follow_state", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.fs = data || null; render(true); } });
   sb.rpc("member_journey", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.jr = data || null; render(true); } });
+  sb.rpc("member_plans", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.plans = data || []; render(true); } });
 }
 // A member's journey: the bars they've checked in at, if they share it with you (117)
 const JVIS = {public:["🌍 Everyone", "anyone can see it"], friends:["🤝 Friends only", "only your friends can see it"], private:["🔒 Just me", "nobody else can see it"]};
@@ -6565,7 +6565,7 @@ function memberView(){
     ${friendBtns(m, d)}
     ${!d.me && s.acct ? reportHtml("member", d.name, d.name) : ""}
     <p class="muted" style="margin-top:6px">${d.me && as==="me" ? "This is how others see your page. Your journey only shows to the people you choose on your account page." : "Friends need to accept each other. Friends appear on your Friends leaderboard, can send each other night plans, see plans shared with friends, and hear when the other unlocks an achievement. Members choose whether anyone can see their journey."}</p></div>
-    ${pinned}${journeyCard(m, d)}${shown.length ? `<div class="card"><h3>Achievements</h3><ul class="ach-grid">${shown.map(c=>{ const x = ACH[c], tt = ACH_TIER[x.tier], rp = d.reps && d.reps[c];
+    ${pinned}${memberPlansCard(m, d)}${journeyCard(m, d)}${shown.length ? `<div class="card"><h3>Achievements</h3><ul class="ach-grid">${shown.map(c=>{ const x = ACH[c], tt = ACH_TIER[x.tier], rp = d.reps && d.reps[c];
       return `<li class="ach ach-on t-${x.tier}"><span class="ach-ic" aria-hidden="true">${x.icon}</span><span class="ach-tx"><b>${x.name}</b><span class="ach-d">${x.desc}</span><span class="ach-m">${tt.word}${rp ? ` · ${timesTxt(c, rp[0])}` : ""}</span></span></li>`; }).join("")}</ul></div>` : `<div class="card"><p class="muted">No achievements yet.</p></div>`}`;
 }
 function bizLbRows(){
@@ -6645,12 +6645,26 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-lbk]"); if(!b) return; s.lb.kind = b.dataset.lbk; s.lb.data = null; render(true); loadLeaders(); });
 app.addEventListener("change", e=>{ const t = e.target; if(!t.dataset || !("lbm" in t.dataset)) return; s.lb.metric[s.lb.kind] = t.value; s.lb.data = null; render(true); loadLeaders(); });
-// "My plans" on the account page
+const PLAN_VIS = {public:PVIS.public[0], friends:PVIS.friends[0], invite:PVIS.invite[0]};
+// Upcoming plans on a member's page: the server only returns the ones this viewer may see
+function memberPlansCard(m, d){
+  const ps = m.plans || [];
+  if(!ps.length) return "";
+  const asOther = d.me && m.as && m.as!=="me";
+  const list = asOther ? ps.filter(p=>p.visibility==="public" || (m.as==="friend" && p.visibility==="friends")) : ps;
+  if(!list.length) return "";
+  return `<div class="card"><h3>🌙 Plans coming up</h3>${list.map(p=>`<button class="card" data-spopen="${esc(p.id)}"><b>${esc(p.name)}</b>${p.in ? ` <span class="tag">✓ You’re in</span>` : ""}<br><span class="muted">${fmtLong(p.date)}${p.date===nightOf() ? " (tonight)" : ""}${p.first ? " · starts at " + esc(p.first) : ""}${p.stops > 1 ? ` · ${p.stops} stops` : ""} · ${p.going} going${d.me ? " · " + (PLAN_VIS[p.visibility] || "") : ""}</span></button>`).join("")}
+    ${d.me && !asOther ? `<p class="muted">Public plans show to everyone, friends-only plans to your friends, and invite-only plans only to people you’ve invited.</p>` : ""}</div>`;
+}
+// "My plans" on the account page: your own plans and the ones you've joined
 function plansCard(){
   const night = nightOf(), up = s.plans.filter(x=>x.date>=night).sort((a,b)=>a.date<b.date ? -1 : 1), old = s.plans.filter(x=>x.date<night);
-  const row = x => `<button class="card" data-planopen="${x.id}"><b>${esc(x.name)}</b><br><span class="muted">${fmtLong(x.date)}${x.date===night ? " (tonight)" : ""} · ${x.stops.length ? x.stops.filter(z=>bars[z.bar]).map(z=>bars[z.bar].name).join(" → ") : "no stops yet"}${x.taxi && taxis[x.taxi] ? " → 🚕 " + taxis[x.taxi].name : ""}</span></button>`;
-  return `<div class="card"><h3>My plans</h3>${up.length ? up.map(row).join("") : `<p class="muted">${s.plans.length ? "No plans coming up." : "No plans yet. Plan a night out: pick a date, add shows and bars, and choose a taxi home."}</p>`}
-    <div class="chips"><button class="cta" data-planopen="new">＋ Plan a night</button></div>${old.length ? foldCard("acct:oldplans", `Past plans (${old.length})`, false, old.map(row).join("") + `<p class="muted">Open a past plan and pick a new date to reuse it.</p>`) : ""}<p class="muted">Only you can see your plans.</p></div>`;
+  const row = x => `<button class="card" data-planopen="${x.id}"><b>${esc(x.name)}</b><br><span class="muted">${fmtLong(x.date)}${x.date===night ? " (tonight)" : ""} · ${x.stops.length ? x.stops.filter(z=>bars[z.bar]).map(z=>bars[z.bar].name).join(" → ") : "no stops yet"}${x.taxi && taxis[x.taxi] ? " → 🚕 " + taxis[x.taxi].name : ""} · ${PLAN_VIS[x.vis] || PLAN_VIS.invite}</span></button>`;
+  const jUp = (s.joined || []).filter(x=>x.plan_date>=night);
+  const jRow = x => `<button class="card" data-spopen="${esc(x.id)}"><b>${esc(x.name)}</b> <span class="tag">🤝 Joined</span><br><span class="muted">${fmtLong(x.plan_date)}${x.plan_date===night ? " (tonight)" : ""} · planned by ${esc(x.owner || "a friend")}${x.stops && x.stops.length ? " · " + x.stops.filter(z=>bars[z.bar]).map(z=>bars[z.bar].name).join(" → ") : ""}</span></button>`;
+  const all = [...up.map(x=>({d:x.date, h:row(x)})), ...jUp.map(x=>({d:x.plan_date, h:jRow(x)}))].sort((a,b)=>a.d<b.d ? -1 : a.d>b.d ? 1 : 0);
+  return `<div class="card"><h3>My plans</h3>${all.length ? all.map(x=>x.h).join("") : `<p class="muted">${s.plans.length || (s.joined || []).length ? "No plans coming up." : "No plans yet. Plan a night out: pick a date, add shows and bars, and choose a taxi home."}</p>`}
+    <div class="chips"><button class="cta" data-planopen="new">＋ Plan a night</button></div>${old.length ? foldCard("acct:oldplans", `Past plans (${old.length})`, false, old.map(row).join("") + `<p class="muted">Open a past plan and pick a new date to reuse it.</p>`) : ""}<p class="muted">Plans marked 🤝 Joined are other people’s plans you’re in. You choose who can see each of your own plans on its page.</p></div>`;
 }
 // Opening the planner: from "My plans", from the Events list, or with a show already added
 app.addEventListener("click", e=>{

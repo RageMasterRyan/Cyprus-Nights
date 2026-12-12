@@ -341,7 +341,7 @@ async function loadPlans(){
   s.plans = (data || []).map(r=>({id:r.id, name:r.name, date:r.plan_date, stops:(r.stops || []).map(x=>({bar:x.bar, ev:x.ev || null, time:x.time})), taxi:r.taxi_id || null, theme:PLAN_THEMES[r.theme] ? r.theme : null, vis:r.visibility || "invite"}));
 }
 // Who can see a plan without being sent the link (117)
-const PVIS = {invite:["🔗 Invite only", "Only people you send it to can open it."], friends:["🤝 Friends", "Your friends can find it in Open plans and join."], public:["🌍 Everyone", "Anyone can find it in Open plans and join."]};
+const PVIS = {invite:["🔗 Invite only", "Only people you invite can open it. It shows on your profile only to them."], friends:["🤝 Friends", "Your friends see it on your profile and in Open plans, and can join."], public:["🌍 Everyone", "Anyone can see it on your profile and in Open plans, and join."]};
 function planVisCard(x){
   const v = x.vis || "invite";
   return `<div class="card"><h3>👀 Who can see this plan</h3><div class="chips" role="radiogroup" aria-label="Who can see this plan">${Object.entries(PVIS).map(([k, [l]])=>`<button role="radio" aria-checked="${v===k}" class="${v===k ? "on" : ""}" data-pvis="${k}">${v===k ? "✓ " : ""}${l}</button>`).join("")}</div>
