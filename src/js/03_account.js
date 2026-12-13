@@ -538,7 +538,7 @@ function afterSignIn(){
   if(p.view==="plan"){ s.plan = readDraft() || newPlan(null); s.pq = ""; s.planMsg = null; }
   const ok = !p.view || p.view==="plan" || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="taxi" ? !!taxis[p.id] : p.view==="show" || p.view==="add" || p.view==="addact" || p.view==="splan" || p.view==="search");
   s.view = ok ? p.view : null; s.id = ok ? p.id : null;
-  if(!linkResult(null)){ NOTES.ownerSaved = ["Signed in", s.acct.username ? `You’re signed in as ${esc(s.acct.username)}.` : "You’re signed in."]; s.note = "ownerSaved"; }
+  if(!linkResult(null)){ NOTES.ownerSaved = ["Signed in", s.acct && s.acct.username ? `You’re signed in as ${esc(s.acct.username)}.` : "You’re signed in."]; s.note = "ownerSaved"; }
   return true;
 }
 if(sb) sb.auth.onAuthStateChange((ev, session) => {

@@ -609,10 +609,12 @@ function getFix(ok, fail){
   t1 = setTimeout(()=>{ if(best) end(best); }, 8000);
   t2 = setTimeout(()=>end(best, {code:3}), 25000);
   if(BG){
-    BG.addWatcher({requestPermissions:true, stale:false}, (loc, err)=>{
+    // In the app the native bridge hands back the watcher id straight away (not a promise), so wrap it either way.
+    let w; try { w = BG.addWatcher({requestPermissions:true, stale:false}, (loc, err)=>{
       if(err) return end(null, {code: err.code==="NOT_AUTHORIZED" ? 1 : 2});
       take({coords:{latitude:loc.latitude, longitude:loc.longitude, accuracy:loc.accuracy || 999}, mock:loc.simulated===true});
-    }).then(id=>{ nid = id; if(done) BG.removeWatcher({id}).catch(()=>{}); }).catch(()=>end(null, {code:2}));
+    }); } catch(err){ return end(null, {code:2}); }
+    Promise.resolve(w).then(id=>{ nid = id; if(done) BG.removeWatcher({id}).catch(()=>{}); }).catch(()=>end(null, {code:2}));
     return;
   }
   if(!navigator.geolocation) return end(null, {code:2});
