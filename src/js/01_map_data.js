@@ -86,13 +86,24 @@ const VENUE_COLS = "id,kind,name,area,district,lat,lng,phone,website,bio,tier,so
 // A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
 function venueEntry(v){
   const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc(v.bio || "");
-  return {test:!!v.test_only, evOnly:v.kind==="event_venue", tags:v.tags || [], name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
+  return {test:!!v.test_only, evOnly:v.kind==="event_venue", kind:KINDS[v.kind] ? v.kind : "bar", tags:v.tags || [], name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
     level: (lines.length && /hours not published/i.test(v.level || "")) ? "Opening hours published" : (v.level || (lines.length ? "Opening hours published" : "Opening hours not published")), // older labels said "not published" before hours were found
     source: esc(v.source || "Public listing"),
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
     bio: claimed ? bio : "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website]),
     about: claimed ? "" : bio || (v.seed ? "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet." : "")};
 }
+// Kinds of place on the map. Bars are the core; tavernas, restaurants and cafés can be switched on and off.
+// Each kind has its own light colour and a word in every list, so the colour is never the only clue.
+const KINDS = {bar:{many:"Bars", one:"Bar", fill:"#FFE39A", glow:"255,200,80", ring:"#6D6682"},
+  taverna:{many:"Tavernas", one:"Taverna", fill:"#A9D3FF", glow:"110,175,255", ring:"#4F6E95"},
+  restaurant:{many:"Restaurants", one:"Restaurant", fill:"#FF7F6B", glow:"255,95,75", ring:"#9A4A40"},
+  cafe:{many:"Cafés", one:"Café", fill:"#FFFFFF", glow:"230,230,240", ring:"#8A8698"},
+  event_venue:{many:"Other venues", one:"Venue for shows (theatre, hall or similar)", fill:"#9FE3C8", glow:"110,215,170", ring:"#4E8270"}};
+const kindOf = k => (bars[k] && KINDS[bars[k].kind]) ? bars[k].kind : "bar";
+const kindOn = k => !bars[k] || (s.kinds || {})[kindOf(k)] !== false;
+// "bars" when only bars are shown, otherwise "places"
+const placeWord = (one) => { const on = Object.keys(KINDS).filter(x=>(s.kinds || {})[x] !== false); return on.length===1 ? (one ? KINDS[on[0]].one.toLowerCase() : KINDS[on[0]].many.toLowerCase()) : (one ? "place" : "places"); };
 // Turn a venues row into the app's bar entry (used at start-up and when someone adds a business)
 function addVenueRow(v){
   const k = v.id;
@@ -215,19 +226,28 @@ function setEvents(rows){
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, TODAY);
   MAXI = Math.max(0, idxOf(last));
 }
+// The database hands back at most 1,000 rows per request, so long lists are read in pages
+async function allRows(make){
+  const out = [];
+  for(let i = 0; ; i += 1000){
+    const r = await make().range(i, i + 999);
+    if(r.error) return {data:null, error:r.error};
+    out.push(...r.data); if(r.data.length < 1000) return {data:out, error:null};
+  }
+}
 // Re-reads the public schedule after a change
 async function reloadEvents(){
-  const {data, error} = await sb.from("events").select(EV_COLS).order("event_date");
+  const {data, error} = await allRows(()=>sb.from("events").select(EV_COLS).order("event_date").order("id"));
   if(!error && data) setEvents(data);
 }
 async function loadData(){
   if(!sb){ DATA = "error"; s.note = "venuesErr"; render(true); return; }
   try{
     const [vr, ar, er, tr] = await Promise.all([
-      sb.from("venues").select(VENUE_COLS).order("seed").order("name"),
-      sb.from("acts").select(ACT_COLS).order("name"),
-      sb.from("events").select(EV_COLS).order("event_date"),
-      sb.from("taxis").select(TAXI_COLS).order("name")
+      allRows(()=>sb.from("venues").select(VENUE_COLS).order("seed").order("name").order("id")),
+      allRows(()=>sb.from("acts").select(ACT_COLS).order("name").order("id")),
+      allRows(()=>sb.from("events").select(EV_COLS).order("event_date").order("id")),
+      allRows(()=>sb.from("taxis").select(TAXI_COLS).order("name").order("id"))
     ]);
     for(const r of [vr, ar, er]) if(r.error) throw r.error;
     vr.data.forEach(addVenueRow);
@@ -306,7 +326,7 @@ function openDeepLink(){
 }
 // ----- state -----
 const nowD = new Date();
-Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:false}, hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
+Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:false}, kinds:Object.assign({bar:true, taverna:true, restaurant:false, cafe:false, event_venue:true}, (()=>{ try{ return JSON.parse(localStorage.getItem("cn-kinds")) || {}; }catch(e){ return {}; } })()), hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
 const inArea = k => s.dist!=="Custom" || !s.area || inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
 function kmTo(k){ const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
@@ -363,7 +383,8 @@ Object.assign(NOTES, {
 // ----- map drawing -----
 // Ticketed-event venues (not bars) only appear with their events: never in the bar lists, open-now lights or night plans
 const isBar = k => bars[k] && !bars[k].evOnly;
-const vis = () => s.dist==="All" ? BAR_KEYS : s.dist==="Custom" ? (s.area ? BAR_KEYS.filter(k=>BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area)) : []) : BAR_KEYS.filter(k=>bars[k].dist===s.dist);
+const visAll = () => s.dist==="All" ? BAR_KEYS : s.dist==="Custom" ? (s.area ? BAR_KEYS.filter(k=>BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area)) : []) : BAR_KEYS.filter(k=>bars[k].dist===s.dist);
+const vis = () => { const a = visAll(); return Object.values(s.kinds || {}).every(Boolean) ? a : a.filter(kindOn); };
 const evCount = k => events.reduce((n,e)=>n+(e.bar===k ? 1 : 0), 0);
 const moreBtn = n => n>s.limit ? `<button data-more>Show more (${n-s.limit} left)</button>` : "";
 // Start drawing a custom area on the map. From a list, come back to that list once the area is drawn.
@@ -394,6 +415,13 @@ function clampView(v, W, H){
   const hw = W/2/v.sc, hh = H/2/v.sc, [x0, y0, x1, y1] = MAPBOX;
   v.cx = x1-x0 <= 2*hw ? (x0+x1)/2 : Math.min(x1-hw, Math.max(x0+hw, v.cx));
   v.cy = y1-y0 <= 2*hh ? (y0+y1)/2 : Math.min(y1-hh, Math.max(y0+hh, v.cy));
+}
+// One pre-drawn glow picture per kind of place, reused for every lit pin (drawing thousands of gradients was slow on phones)
+function glowSprite(K){
+  if(K._spr) return K._spr;
+  const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,"rgba(255,255,255,.9)"); g.addColorStop(.4,"rgba(" + K.glow + ",.45)"); g.addColorStop(1,"rgba(" + K.glow + ",0)");
+  x.fillStyle = g; x.beginPath(); x.arc(64,64,64,0,7); x.fill(); return K._spr = c;
 }
 function drawMap(){
   const cv = document.getElementById("mapcv"); if(!cv || !s.mv) return;
@@ -439,18 +467,33 @@ function drawMap(){
     vis().forEach(k=>{ const c = (cnt[k]||0)/per; if(!c) return; const [X,Y] = P(k), r = 26+14*Math.min(c,4), g = ctx.createRadialGradient(X,Y,0,X,Y,r); g.addColorStop(0,"rgba(255,90,54,.95)"); g.addColorStop(.5,"rgba(242,165,65,.45)"); g.addColorStop(1,"rgba(242,165,65,0)"); ctx.globalAlpha = Math.min(1,.45+.2*c); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,r,0,7); ctx.fill(); ctx.globalAlpha = 1; });
   }
   ctx.font = "700 12px Inter,system-ui,sans-serif";
-  const lights = (heat && s.hmode==="bars") || !heat, pool = showBars ? (lights ? vis().filter(isBar) : vis()) : [];
-  const order = lights ? pool.map(k=>[k, openState(k,d,s.htime*30)]).sort((x,y)=>({unknown:0,closed:1,open:2}[x[1]]-{unknown:0,closed:1,open:2}[y[1]])).map(x=>x[0])
+  const showNight = new Set(events.filter(e=>e.date===d).map(e=>e.bar));
+  const lstate = k => bars[k].evOnly ? (showNight.has(k) ? "open" : "closed") : openState(k, d, s.htime*30); // other venues (theatres, halls) light up on nights they have a show
+  const lights = (heat && s.hmode==="bars") || !heat, pool = showBars ? (lights ? vis().filter(k=>isBar(k) || showNight.has(k)) : vis()) : [];
+  const order = lights ? pool.map(k=>[k, lstate(k)]).sort((x,y)=>({unknown:0,closed:1,open:2}[x[1]]-{unknown:0,closed:1,open:2}[y[1]])).map(x=>x[0])
     : heat ? pool : pool.slice().sort((x,y)=>(agg(vRev(x)) ? 1 : 0) - (agg(vRev(y)) ? 1 : 0)); // ratings map: unreviewed (green ?) drawn first, so rated pins sit on top
-  order.forEach(k=>{
-    const [X,Y] = P(k); if(X<-40||X>W+40||Y<-40||Y>H+40) return;
+  const inView = order.filter(k=>{ const [X,Y] = P(k); return !(X<-40||X>W+40||Y<-40||Y>H+40); });
+  const dense = inView.length > 250; // zoomed out over many places: small dots batched by colour, no numbers
+  if(lights && dense){
+    const groups = {}, glows = [], add = (col, X, Y, r) => { (groups[col] = groups[col] || new Path2D()).moveTo(X + r, Y); groups[col].arc(X, Y, r, 0, 7); };
+    inView.forEach(k=>{
+      const [X,Y] = P(k), st = lstate(k), K = KINDS[kindOf(k)];
+      if(s.area && !inArea(k)) add("#4A455C", X, Y, 2.5);
+      else if(st==="open"){ add(K.fill, X, Y, 4.5); glows.push([X, Y, K]); }
+      else add(st==="closed" ? K.ring : "#8E5BD6", X, Y, 3.5);
+    });
+    if(glows.length <= 500) glows.forEach(([X,Y,K])=>ctx.drawImage(glowSprite(K), X-14, Y-14, 28, 28)); // the glow is the slow part, so only when there are few
+    Object.entries(groups).forEach(([col, path])=>{ ctx.fillStyle = col; ctx.fill(path); });
+  }
+  (lights && dense ? [] : inView).forEach(k=>{
+    const [X,Y] = P(k);
     let label = true; const g = heat ? null : agg(vRev(k));
     if(lights){
-      const st = openState(k, d, s.htime*30), r = agg(vRev(k)), txt = r ? r.avg.toFixed(1) : "?";
+      const st = lstate(k), r = agg(vRev(k)), txt = r ? r.avg.toFixed(1) : "?";
       if(s.area && !inArea(k)){ ctx.fillStyle = "#4A455C"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X,Y,5,0,7); ctx.fill(); ctx.stroke(); label = sc>=0.4; }
-      else if(st==="open"){ const gl = ctx.createRadialGradient(X,Y,0,X,Y,32); gl.addColorStop(0,"rgba(255,233,168,.95)"); gl.addColorStop(.4,"rgba(255,200,80,.45)"); gl.addColorStop(1,"rgba(255,200,80,0)"); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(X,Y,32,0,7); ctx.fill();
-        ctx.fillStyle = "#FFE39A"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,r ? 13 : 11,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#14121A"; ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillText(txt,X,Y+1); }
-      else if(st==="closed"){ ctx.fillStyle = "#2B2838"; ctx.strokeStyle = "#6D6682"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,r ? 12 : 10,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#A9A2BC"; ctx.font = "700 10px Inter,system-ui,sans-serif"; ctx.fillText(txt,X,Y+1); }
+      else if(st==="open"){ const K = KINDS[kindOf(k)]; ctx.drawImage(glowSprite(K), X-32, Y-32, 64, 64);
+        ctx.fillStyle = K.fill; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,r ? 13 : 11,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#14121A"; ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillText(txt,X,Y+1); }
+      else if(st==="closed"){ ctx.fillStyle = "#2B2838"; ctx.strokeStyle = KINDS[kindOf(k)].ring; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,r ? 12 : 10,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#A9A2BC"; ctx.font = "700 10px Inter,system-ui,sans-serif"; ctx.fillText(txt,X,Y+1); }
       else { ctx.globalAlpha = .75; ctx.fillStyle = "#8E5BD6"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,11,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.font = "700 10px Inter,system-ui,sans-serif"; ctx.fillText(txt,X,Y+1); ctx.globalAlpha = 1; }
       ctx.font = "700 12px Inter,system-ui,sans-serif";
     } else if(heat){
@@ -577,10 +620,10 @@ function heatList(rg){
 }
 function lightsList(d,t){
   // Only bars open at the chosen time, nearest first (closed ones and ones without hours are left out)
-  const near = k => BPOS[k] ? kmTo(k) : 1e9, total = vis().filter(isBar).length;
+  const near = k => BPOS[k] ? kmTo(k) : 1e9, total = vis().filter(isBar).length, w = placeWord();
   const all = vis().filter(isBar).map(k=>[k, openState(k,d,t*30)]).filter(x=>x[1]==="open").sort((a,b)=>near(a[0])-near(b[0]));
-  if(!all.length) return `<p class="muted">None of the ${total} bars here are open at ${hhmm(t)}. Try another time.</p>`;
-  return `<p class="muted">${all.length} of ${total} bars open at ${hhmm(t)}, nearest first. The number in each light is the bar’s rating; ? means no reviews yet.</p>` + all.slice(0,s.limit).map(([k,st])=>{ const r = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px"><span class="lt ${st==="unknown" ? "q" : st}">${r ? r.avg.toFixed(1) : "?"}</span><span><b>${bars[k].name}</b><br><span class="muted">${st==="open" ? "Open at "+hhmm(t) : st==="closed" ? "Closed at "+hhmm(t) : "Opening hours not published"} · ${r ? `rated ${r.avg.toFixed(1)} from ${r.n} review${r.n===1?"":"s"}` : "no reviews yet"}${BPOS[k] ? " · " + kmTxt(k) + " away" : ""}</span></span></button>`; }).join("") + moreBtn(all.length);
+  if(!all.length) return `<p class="muted">None of the ${total} ${w} here are open at ${hhmm(t)}. Try another time.</p>`;
+  return `<p class="muted">${all.length} of ${total} ${w} open at ${hhmm(t)}, nearest first. The number in each light is the rating; ? means no reviews yet.</p>` + all.slice(0,s.limit).map(([k,st])=>{ const r = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px"><span class="lt ${st==="unknown" ? "q" : st}">${r ? r.avg.toFixed(1) : "?"}</span><span><b>${bars[k].name}</b>${kindOf(k)!=="bar" ? ` <span class="muted">· ${KINDS[kindOf(k)].one}</span>` : ""}<br><span class="muted">${st==="open" ? "Open at "+hhmm(t) : st==="closed" ? "Closed at "+hhmm(t) : "Opening hours not published"} · ${r ? `rated ${r.avg.toFixed(1)} from ${r.n} review${r.n===1?"":"s"}` : "no reviews yet"}${BPOS[k] ? " · " + kmTxt(k) + " away" : ""}</span></span></button>`; }).join("") + moreBtn(all.length);
 }
 function updateHeat(){
   const d = idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");
@@ -654,8 +697,8 @@ function mapView(){
   if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>${mapCanvas("Map with a pin in the middle. Move the map to place it.")}<div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
   const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx), L = s.layers;
   const seg = ""; // one map: open/closed lights carry each bar's rating (testers, Dec 2026)
-  const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="sr-only">Show:</span><button data-layer="bars" class="${L.bars?"on":""}" aria-pressed="${L.bars}">${L.bars?"✓ ":""}Bars</button><button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}">${L.taxis?"✓ ":""}Taxis</button></div>`;
-  const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}" aria-pressed="${!hb}">Events</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open bars</button></div>` : "";
+  const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="sr-only">Show:</span>${Object.entries(KINDS).map(([x, K])=>{ const on = s.kinds[x] !== false; return `<button data-pkind="${x}" class="${on?"on":""}" aria-pressed="${on}">${on?"✓ ":""}<span class="kdot" style="background:${K.fill}" aria-hidden="true"></span>${K.many}</button>`; }).join("")}<button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}">${L.taxis?"✓ ":""}Taxis</button></div>`;
+  const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}" aria-pressed="${!hb}">Events</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open now</button></div>` : "";
   const timed = hb && L.bars || L.taxis, rgOn = L.bars && !hb && !L.taxis, hr = s.hrange || "month", rg = rgOn ? hRange() : [d,d], stepN = rgOn ? (HRANGE[hr][1] || 1) : 1, stepW = stepN===1 ? "day" : stepN===7 ? "week" : "30 days";
   const rangeSeg = rgOn ? `<div class="seg" role="group" aria-label="How many days to show">${Object.entries(HRANGE).map(([k,[lab]])=>`<button data-hrange="${k}" class="${hr===k?"on":""}" aria-pressed="${hr===k}">${lab}</button>`).join("")}</div>` : "";
   const datePick = rgOn && hr==="custom"
@@ -665,10 +708,10 @@ function mapView(){
     ${rangeSeg}${datePick}
     ${timed ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)">` : ""}<div class="chips"><button data-hnow>Right now</button></div></div>` : "";
   const area = !L.bars || !hb ? "" : s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : "";
-  const key = [L.bars ? (heat ? (hb ? `Round lights are bars: lit when open, dark when closed. The number inside is the bar’s rating; ? means no reviews yet.` : `Glows show bars with events ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}. Bigger and brighter means more events.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified stays. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
+  const key = [L.bars ? (heat ? (hb ? `Round lights are places to go: lit when open, dark when closed. The light’s colour shows the kind of place (bar, taverna, restaurant, café or other venue), and the list below says it in words. Other venues, like theatres and halls, light up on nights they have a show. The number inside is the rating; ? means no reviews yet.` : `Glows show bars with events ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}. Bigger and brighter means more events.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified stays. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
   const label = "Map of Cyprus" + (L.bars ? " with the bars marked" : "") + (L.taxis ? (L.bars ? " and" : " with") + " taxi firms marked" : "") + ". The same places are listed below.";
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
-  const barList = !L.bars ? "" : hb ? foldCard("openlist", "Open bars, nearest first", false, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${lightsList(d,s.htime)}</div>`) : `<div id="hlist">${heatList(rgOn ? rg : [d,d])}</div>`;
+  const barList = !L.bars ? "" : hb ? foldCard("openlist", "Open " + placeWord() + ", nearest first", false, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${lightsList(d,s.htime)}</div>`) : `<div id="hlist">${heatList(rgOn ? rg : [d,d])}</div>`;
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
   return head() + seg + `<div class="mapctl">${sub}${layers}</div>` + area + key + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div>` + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
     + `<p class="muted" id="mapstatus">${mapStatusText()}</p><details class="maphelp"><summary>How to use the map</summary><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Positions are approximate, so don’t use this map for navigation.</p></details><p class="muted mapcredit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) and © Overture Maps Foundation</p>`
@@ -682,6 +725,7 @@ app.addEventListener("click", e=>{
     else if(z.dataset.zoom==="me"){ s.mv = {cx:wX(s.user.lng), cy:wY(s.user.lat), sc:Math.max(s.mv.sc, 0.4)}; redraw(); }
     else { s.mv = {cx:wX(33.35), cy:wY(35.05), sc:scMin(cv._w)*1.3}; redraw(); }
   } else if(m){ s.mapMode = m.dataset.mmode; s.drawing = false; s.custom = false; render(true); }
+  else if(e.target.closest("[data-pkind]")){ const x = e.target.closest("[data-pkind]").dataset.pkind; s.kinds[x] = s.kinds[x]===false; try{ localStorage.setItem("cn-kinds", JSON.stringify(s.kinds)); }catch(err){} s.layers.bars = Object.values(s.kinds).some(Boolean); if(!s.layers.bars){ s.drawing = false; s.custom = false; } render(true); }
   else if(e.target.closest("[data-layer]")){ const l = e.target.closest("[data-layer]").dataset.layer; s.layers[l] = !s.layers[l]; if(l==="bars" && !s.layers.bars){ s.drawing = false; s.custom = false; } render(true); }
   else if(hm){ s.hmode = hm.dataset.hmode; render(true); }
   else if(e.target.closest("[data-hrange]")){ const r = e.target.closest("[data-hrange]").dataset.hrange; if(r==="custom" && (s.hrange||"month")!=="custom"){ const [a,b] = hRange(); s.hfrom = a; s.hto = b; } s.hrange = r; s.limit = 40; render(true); }

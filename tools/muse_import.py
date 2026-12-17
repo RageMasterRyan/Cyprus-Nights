@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Turn a Muse discovery workbook (v13 or later) into one JSON file the
+database import function reads (public._muse_upsert).
+
+Usage:
+  python3 tools/muse_import.py MUSE.xlsx [PERPLEXITY.xlsx] > muse.json
+
+Rules (see docs/discovery/source-split.md):
+- A place goes on the map when it has a pin, hours for all 7 days and at
+  least one link, OR when a show in the Events tab is at it.
+- Places the Perplexity check calls permanently/temporarily closed or
+  renamed are left out; places with a "Major" data issue are held for Muse.
+- Muse IDs (CNV-/CNA-/CNE-/taxi name) are kept, so a re-run updates rows
+  instead of adding duplicates.
+- Values the script cannot read are listed in "unreadable", word for word.
+"""
+import sys, json, re, datetime, unicodedata, openpyxl
+
+def sheet(wb, *names):
+    for n in wb.sheetnames:
+        if any(n.lower().startswith(x.lower()) for x in names):
+            ws = wb[n]; rows = list(ws.iter_rows(values_only=True))
+            hdr = [str(h).strip() if h is not None else "" for h in rows[0]]
+            return [dict(zip(hdr, r)) for r in rows[1:] if any(v not in (None, "") for v in r)]
+    return []
+
+def col(r, start):
+    for k in r:
+        if k.startswith(start): return r[k]
+    return None
+
+DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+UNREAD = []
+
+def tm(s):
+    s = s.strip().lower()
+    if s == "late": return 120
+    m = re.match(r"^(\d{1,2})[:.](\d{2})$", s)
+    if not m: raise ValueError(s)
+    return int(m.group(1)) * 60 + int(m.group(2))
+
+def parse(x):
+    """[open, close] in minutes (close may pass midnight), None = closed, 'unk' = not known."""
+    if x is None or str(x).strip() == "": return "unk"
+    x = str(x).strip()
+    if x.lower().startswith("closed"): return None
+    if x.lower() in ("24 hours", "open 24 hours", "00:00-24:00"): return [0, 1440]
+    if "," in x:  # split shifts: the app keeps one range a day, first open to last close
+        ps = [parse(y) for y in x.split(",")]; ps = [q for q in ps if q and q != "unk"]
+        return [ps[0][0], ps[-1][1]] if ps else None
+    m = re.match(r"^(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2}|late)$", x, re.I)
+    if not m: raise ValueError(x)
+    o, c = tm(m.group(1)), tm(m.group(2))
+    if c <= o: c += 1440
+    return [o, c]
+
+def fmt(mn):
+    mn %= 1440
+    if mn == 0: return "midnight"
+    if mn == 720: return "noon"
+    h, m = divmod(mn, 60); ap = "am" if h < 12 else "pm"; h = h % 12 or 12
+    return f"{h}{':%02d' % m if m else ''}{ap}"
+
+def lines(hs):
+    out, i = [], 0
+    while i < 7:
+        j = i
+        while j + 1 < 7 and hs[j + 1] == hs[i]: j += 1
+        lab = "Daily" if (i, j) == (0, 6) else DAYS[i] if i == j else f"{DAYS[i]}–{DAYS[j]}"
+        h = hs[i]; out.append(f"{lab} " + ("closed" if h is None else f"{fmt(h[0])}–{fmt(h[1])}"))
+        i = j + 1
+    return out
+
+KIND = {"taverna": "taverna", "kafeneio": "taverna", "restaurant": "restaurant", "late-night food": "restaurant",
+        "café": "cafe", "cafe": "cafe"}
+TAG = {"food": "food", "cocktails": "cocktails", "sports on tv": "sports", "live music": "live_music",
+       "outdoor seating": "outdoor", "garden": "outdoor", "terrace": "outdoor", "beachfront": "outdoor",
+       "karaoke": "karaoke", "dj": "dj", "sea view": "sea_view", "sunset views": "sea_view", "darts": "pool_darts",
+       "dancing": "dancing", "craft beer": "craft_beer", "quiz nights": "quiz", "tribute acts": "live_music"}
+DIST = {"Paphos": "Paphos", "Limassol": "Limassol", "Larnaca": "Larnaca", "Nicosia": "Nicosia",
+        "Famagusta": "Ayia Napa", "Ayia Napa": "Ayia Napa", "Troodos": "Limassol"}
+BLOCKED_LINKS = {"https://www.motowndru.com"}  # casino spam domain, per Muse's brief
+
+def url(u):
+    u = (str(u) if u else "").strip()
+    return u if re.match(r"^https://\S+\.\S+$", u) and u.rstrip("/") not in BLOCKED_LINKS else None
+
+def nrm(s): return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower())
+
+def main(path, ppath=None):
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    B, A, T, E = sheet(wb, "Bars"), sheet(wb, "Acts"), sheet(wb, "Taxis"), sheet(wb, "Events")
+    pk = {}
+    if ppath:
+        for p in sheet(openpyxl.load_workbook(ppath, read_only=True, data_only=True), "Business status"):
+            if "Bars!" in str(p.get("Found in tabs (tab!row)") or ""):
+                pk.setdefault((nrm(p["Business name"]), p.get("District")), p)
+    used = {e.get("Venue ID") for e in E if e.get("Venue ID")}
+    venues, held = [], []
+    for r in B:
+        mid = r.get("Venue ID")
+        if not mid or not r.get("Latitude") or not r.get("Longitude"): continue
+        p = pk.get((nrm(r["Name"]), r.get("District")))
+        if p and p.get("Operating status") in ("Permanently closed", "Temporarily closed", "Renamed"): continue
+        try: hs = [parse(r.get(d)) for d in DAYS]
+        except ValueError as e:
+            UNREAD.append({"id": mid, "name": r["Name"], "field": "hours", "value": str(e)}); hs = ["unk"] * 7
+        known = all(h != "unk" for h in hs)
+        links = [x for x in (url(r.get("Facebook")), url(r.get("Instagram")), url(r.get("X"))) if x]
+        web = url(r.get("Website"))
+        if not ((known and (links or web)) or mid in used): continue
+        if p and p.get("Data issue severity") == "Major" and mid not in used:
+            held.append({"id": mid, "name": r["Name"], "issue": p.get("Data / identity issues")}); continue
+        dist = DIST.get(r.get("District"))
+        if not dist: continue
+        typ = str(col(r, "Type") or "").strip().lower()
+        feats = [f.strip().lower() for f in str(r.get("Features") or "").split(",")]
+        season = str(r.get("Season") or "")
+        venues.append({
+            "muse_id": mid, "name": str(r["Name"]).strip(), "area": (str(r.get("Area") or "").strip() or None),
+            "district": dist, "lat": float(r["Latitude"]), "lng": float(r["Longitude"]),
+            "phone": str(r["Phone"]).replace(" ", "") if r.get("Phone") else None, "website": web,
+            "bio": r.get("Description") or None, "kind": KIND.get(typ, "bar"),
+            "hours": hs if known else None, "hours_lines": lines(hs) if known else [],
+            "links": links, "tags": sorted({TAG[f] for f in feats if f in TAG}),
+            "checked": str(r.get("Date checked") or "")[:10],
+            "winter": "winter closed" in season.lower() or (p or {}).get("Operating status") == "Seasonal",
+            "feed": url(r.get("Calendar feed"))})
+    vids = {v["muse_id"] for v in venues}
+    acts = [{"muse_id": a["Act ID"], "name": str(a["Name"]).strip(), "descr": a.get("Type") or None,
+             "bio": a.get("Description") or None,
+             "links": [x for x in (url(a.get("Website")), url(a.get("Facebook")), url(a.get("Instagram")), url(a.get("X"))) if x]}
+            for a in A if a.get("Act ID")]
+    aids = {a["muse_id"] for a in acts}
+    taxis = []
+    for t in T:
+        if not (t.get("Latitude") and t.get("Phone")): continue
+        taxis.append({"muse_id": "TX-" + nrm(t["Name"])[:40], "name": str(t["Name"]).strip(), "area": t.get("Area"),
+                      "district": DIST.get(t.get("District"), "Paphos"), "lat": float(t["Latitude"]), "lng": float(t["Longitude"]),
+                      "phone": str(t["Phone"]).replace(" ", ""), "website": url(t.get("Website")), "bio": t.get("Description") or None,
+                      "links": [x for x in (url(t.get("Facebook")), url(t.get("Instagram"))) if x]})
+    # Shows at places that are not in the Bars tab (theatres, resorts, halls): find the
+    # place in the Venues tab by name and add it as a show-only pin (kind event_venue).
+    VS = {}
+    for v in sheet(wb, "Venues"):
+        if v.get("Venue ID") and v.get("Latitude") and v.get("Longitude"):
+            VS.setdefault((nrm(v["Name"]), v.get("District")), v); VS.setdefault((nrm(v["Name"]), None), v)
+    today = datetime.date.today().isoformat(); events = []
+    for e in E:
+        d = str(e.get("Date") or "")[:10]
+        if not e.get("Event ID") or d < today: continue
+        if e.get("Venue ID") not in vids:
+            nm = str(e.get("Venue") or "").strip()
+            v = VS.get((nrm(nm), e.get("District"))) or VS.get((nrm(nm), None)) or VS.get((nrm(nm.split(",")[0]), None))
+            if not v or not DIST.get(v.get("District")):
+                # Not in the Venues tab either: the database tries to match the name to a place already on the map.
+                e["Venue ID"] = None
+            else:
+                e["Venue ID"] = v["Venue ID"]
+        if e["Venue ID"] and e["Venue ID"] not in vids:
+            vids.add(v["Venue ID"])
+            venues.append({"muse_id": v["Venue ID"], "name": str(v["Name"]).strip(), "area": v.get("Town") or v.get("Address"),
+                "district": DIST[v["District"]], "lat": float(v["Latitude"]), "lng": float(v["Longitude"]),
+                "phone": str(v["Phone"]).replace(" ", "") if v.get("Phone") else None, "website": url(v.get("Website")),
+                "bio": None, "kind": "event_venue", "hours": None, "hours_lines": [],
+                "links": [x for x in (url(v.get("Facebook")), url(v.get("Instagram"))) if x], "tags": [],
+                "checked": str(v.get("Last checked") or "")[:10], "winter": False, "feed": None})
+        st, en = (str(e.get("Start time") or "").strip()), (str(e.get("End time") or "").strip())
+        price = str(e.get("Price") or "").strip()
+        bits = [f"Price: {price or 'Free'}"]
+        if url(e.get("Ticket link")): bits.append(f"Tickets: {url(e.get('Ticket link'))}")
+        events.append({"muse_id": e["Event ID"], "venue": e["Venue ID"], "venue_name": str(e.get("Venue") or "")[:120],
+                       "district": DIST.get(e.get("District")), "act": e.get("Act ID") if e.get("Act ID") in aids else None,
+                       "title": (str(e.get("Event") or e.get("Act") or "Live show").strip())[:120], "date": d,
+                       "time": st + ("–" + en if en else "") if st else "Time to be confirmed",
+                       "descr": " · ".join(bits), "source": str(e.get("Source") or "Muse")[:80],
+                       "source_url": url(e.get("Source URL"))})
+    json.dump({"venues": venues, "acts": acts, "taxis": taxis, "events": events, "held": held, "unreadable": UNREAD},
+              sys.stdout, ensure_ascii=False)
+    print(f"venues {len(venues)}, acts {len(acts)}, taxis {len(taxis)}, events {len(events)}, held {len(held)}, unreadable {len(UNREAD)}", file=sys.stderr)
+
+if __name__ == "__main__":
+    main(*sys.argv[1:3])

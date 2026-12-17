@@ -1,0 +1,4552 @@
+{
+"Pavilion Hall, Nicosia": [
+{
+"place_id": 209455377,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 202593314,
+"lat": "35.1280083",
+"lon": "33.3208697",
+"category": "amenity",
+"type": "nightclub",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "amenity",
+"name": "Pavilion Hall",
+"display_name": "Pavilion Hall, 2, Avraam Antoniou, Άγιος Μάμας, Agios Mamas, Lakatameia, Lakatameia Municipality, Nicosia District, Cyprus, 2330, Cyprus",
+"boundingbox": [
+"35.1276980",
+"35.1283183",
+"33.3203606",
+"33.3214389"
+]
+}
+],
+"Willow Kitchen & Bar, Paphos": [],
+"Willow Kitchen & Bar": [],
+"Bozart Creative Space, Larnaca": [],
+"Bozart Creative Space": [],
+"Gazebo, Limassol": [
+{
+"place_id": 209689701,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1078513133,
+"lat": "34.6690803",
+"lon": "33.0362496",
+"category": "amenity",
+"type": "bar",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "Gazebo Place",
+"display_name": "Gazebo Place, Aktaias, Tsiflikoudia, Limassol, Limassol Municipality, Limassol District, Cyprus, 3013, Cyprus",
+"boundingbox": [
+"34.6689400",
+"34.6692248",
+"33.0360700",
+"33.0364899"
+]
+}
+],
+"Gazebo": [
+{
+"place_id": 209986348,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1078513133,
+"lat": "34.6690803",
+"lon": "33.0362496",
+"category": "amenity",
+"type": "bar",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "Gazebo Place",
+"display_name": "Gazebo Place, Aktaias, Tsiflikoudia, Limassol, Limassol Municipality, Limassol District, Cyprus, 3013, Cyprus",
+"boundingbox": [
+"34.6689400",
+"34.6692248",
+"33.0360700",
+"33.0364899"
+]
+}
+],
+"Wine and More Limassol, Limassol": [],
+"Wine and More Limassol": [],
+"Parklane Resort & Spa, Limassol": [],
+"Parklane Resort & Spa": [],
+"Agios Neophytos Church, Nicosia": [],
+"Agios Neophytos Church": [
+{
+"place_id": 210293811,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1017096928,
+"lat": "35.0319271",
+"lon": "33.6470470",
+"category": "amenity",
+"type": "place_of_worship",
+"place_rank": 30,
+"importance": 4.5494010833860036e-05,
+"addresstype": "amenity",
+"name": "Agios Neophytos",
+"display_name": "Agios Neophytos, Road to Troulloi, Troulloi, Δήμος Αραδίππου, Larnaca District, Cyprus, 7040, Cyprus",
+"boundingbox": [
+"35.0319023",
+"35.0319518",
+"33.6470081",
+"33.6470859"
+]
+}
+],
+"St Catherine's Catholic Church Limassol, Limassol": [
+{
+"place_id": 210226680,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 166682943,
+"lat": "34.6794581",
+"lon": "33.0518582",
+"category": "amenity",
+"type": "place_of_worship",
+"place_rank": 30,
+"importance": 0.19938740066310082,
+"addresstype": "amenity",
+"name": "St. Catherine's Catholic Church",
+"display_name": "St. Catherine's Catholic Church, 2, Ιερουσαλήμ, Agia Triada, Limassol, Limassol Municipality, Limassol District, Cyprus, 3315, Cyprus",
+"boundingbox": [
+"34.6793501",
+"34.6795831",
+"33.0517265",
+"33.0519844"
+]
+}
+],
+"60°, Larnaca": [
+{
+"place_id": 210013538,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "relation",
+"osm_id": 533154,
+"lat": "34.9236095",
+"lon": "33.6236184",
+"category": "boundary",
+"type": "administrative",
+"place_rank": 16,
+"importance": 0.6028618365770029,
+"addresstype": "town",
+"name": "Larnaca",
+"display_name": "Larnaca, Δήμος Λάρνακας, Larnaca District, Cyprus",
+"boundingbox": [
+"34.8454354",
+"34.9571395",
+"33.5836106",
+"33.6543360"
+]
+}
+],
+"60°": [
+{
+"place_id": 209522580,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 60167836,
+"lat": "34.9890750",
+"lon": "33.6928179",
+"category": "highway",
+"type": "motorway_junction",
+"place_rank": 30,
+"importance": 4.686579690237304e-05,
+"addresstype": "highway",
+"name": "60",
+"display_name": "60, Larnaca - Agia Napa Motorway, Pyla, Σύμπλεγμα Κοινοτήτων Δεκέλειας, Larnaca District, Cyprus, 7080, Cyprus",
+"boundingbox": [
+"34.9890250",
+"34.9891250",
+"33.6927679",
+"33.6928679"
+]
+},
+{
+"place_id": 209472034,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 60167837,
+"lat": "34.9946830",
+"lon": "33.6982589",
+"category": "highway",
+"type": "motorway_junction",
+"place_rank": 30,
+"importance": 4.686579690237304e-05,
+"addresstype": "highway",
+"name": "60",
+"display_name": "60, Larnaca - Agia Napa Motorway, Pyla, Σύμπλεγμα Κοινοτήτων Δεκέλειας, Larnaca District, Cyprus, 7070, Cyprus",
+"boundingbox": [
+"34.9946330",
+"34.9947330",
+"33.6982089",
+"33.6983089"
+]
+},
+{
+"place_id": 209461985,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10540277639,
+"lat": "35.1723543",
+"lon": "33.3566546",
+"category": "highway",
+"type": "bus_stop",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "highway",
+"name": "Ave. Aigyptou - Omirou Avenue",
+"display_name": "Ave. Aigyptou - Omirou Avenue, Egypt Avenue, Agios Andreas, Agioi Omologites, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1513, Cyprus",
+"boundingbox": [
+"35.1723043",
+"35.1724043",
+"33.3566046",
+"33.3567046"
+]
+}
+],
+"Patio, Nicosia": [
+{
+"place_id": 209876534,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 4344774198,
+"lat": "35.1728933",
+"lon": "33.3611325",
+"category": "amenity",
+"type": "bar",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "amenity",
+"name": "Patio",
+"display_name": "Patio, Megalou Alexandrou, Faneromeni, Nicosia, Faneromeni, Nicosia Muncipality, Nicosia District, Cyprus, 1010, Cyprus",
+"boundingbox": [
+"35.1728433",
+"35.1729433",
+"33.3610825",
+"33.3611825"
+]
+}
+],
+"Kakopetria village, Nicosia": [
+{
+"place_id": 209532439,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 5417334084,
+"lat": "34.9895489",
+"lon": "32.9032403",
+"category": "place",
+"type": "village",
+"place_rank": 19,
+"importance": 0.1467164911879148,
+"addresstype": "village",
+"name": "Kakopetria",
+"display_name": "Kakopetria, Solea, Nicosia District, Cyprus, 2800, Cyprus",
+"boundingbox": [
+"34.9695489",
+"35.0095489",
+"32.8832403",
+"32.9232403"
+]
+}
+],
+"Fikardou village, Nicosia": [],
+"Fikardou village": [],
+"Kyperounta village, Limassol": [
+{
+"place_id": 208635628,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 291151712,
+"lat": "34.9411917",
+"lon": "32.9742528",
+"category": "place",
+"type": "village",
+"place_rank": 19,
+"importance": 0.43450568246293747,
+"addresstype": "village",
+"name": "Kyperounta",
+"display_name": "Kyperounta, Kyperounta Community, Σύμπλεγμα Κοινοτήτων Κάτω Μύλου, Limassol District, Cyprus, 4876, Cyprus",
+"boundingbox": [
+"34.9211917",
+"34.9611917",
+"32.9542528",
+"32.9942528"
+]
+}
+],
+"Agros village, Limassol": [],
+"Agros village": [],
+"Lofou village, Limassol": [
+{
+"place_id": 210358766,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 292220531,
+"lat": "34.8159027",
+"lon": "32.8754162",
+"category": "place",
+"type": "village",
+"place_rank": 19,
+"importance": 0.4271353410957559,
+"addresstype": "village",
+"name": "Lofou",
+"display_name": "Lofou, Σύμπλεγμα Κοινοτήτων Κρασοχωρίων, Limassol District, Cyprus, 4716, Cyprus",
+"boundingbox": [
+"34.7959027",
+"34.8359027",
+"32.8554162",
+"32.8954162"
+]
+}
+],
+"Chalkie's Bar, Paphos": [],
+"Chalkie's Bar": [],
+"Coral Bay strip, Paphos": [],
+"Coral Bay strip": [],
+"Plateia, Paphos": [
+{
+"place_id": 219257315,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1443264798,
+"lat": "34.8463936",
+"lon": "32.5010859",
+"category": "place",
+"type": "square",
+"place_rank": 25,
+"importance": 0.06671457465476463,
+"addresstype": "square",
+"name": "Plateia",
+"display_name": "Plateia, Kallepeia, Σύμπλεγμα Κοινοτήτων Έζουσας, Paphos District, Cyprus",
+"boundingbox": [
+"34.8462469",
+"34.8465127",
+"32.5009146",
+"32.5012263"
+]
+},
+{
+"place_id": 210250065,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 11728086743,
+"lat": "34.7165986",
+"lon": "32.5300381",
+"category": "place",
+"type": "square",
+"place_rank": 25,
+"importance": 0.06671469214923323,
+"addresstype": "square",
+"name": "Plateia Asseias",
+"display_name": "Plateia Asseias, Mandria, Mandria Community, Σύμπλεγμα Κοινοτήτων Αφροδίτη Πάφου, Paphos District, Cyprus, 8504, Cyprus",
+"boundingbox": [
+"34.7165486",
+"34.7166486",
+"32.5299881",
+"32.5300881"
+]
+}
+],
+"after:noon / hybrid / space, Nicosia": [],
+"after:noon / hybrid / space": [],
+"Tipsy o'Turtle, Famagusta": [],
+"Tipsy o'Turtle": [],
+"Paphos Christmas Avenue, Paphos": [],
+"Paphos Christmas Avenue": [],
+"The GrandResort, Limassol": [],
+"The GrandResort": [],
+"Coral Star, Paphos": [
+{
+"place_id": 209868826,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 5130449821,
+"lat": "34.8538272",
+"lon": "32.3780037",
+"category": "shop",
+"type": "supermarket",
+"place_rank": 30,
+"importance": 5.175173571369524e-05,
+"addresstype": "shop",
+"name": "Angela Coral Star",
+"display_name": "Angela Coral Star, Kolpou Korallion, Coral Bay, Peyia, Akamas, Paphos District, Cyprus, 8068, Cyprus",
+"boundingbox": [
+"34.8537772",
+"34.8538772",
+"32.3779537",
+"32.3780537"
+]
+}
+],
+"Wine and More Nicosia, Nicosia": [],
+"Wine and More Nicosia": [],
+"Kyklaminon, Limassol": [
+{
+"place_id": 209887006,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 24065562,
+"lat": "34.7016173",
+"lon": "33.0102343",
+"category": "highway",
+"type": "residential",
+"place_rank": 26,
+"importance": 0.053397719539177504,
+"addresstype": "residential",
+"name": "Kyklaminon",
+"display_name": "Kyklaminon, Agia Fylaxis, Limassol, Limassol Municipality, Limassol District, Cyprus, 3110, Cyprus",
+"boundingbox": [
+"34.7008827",
+"34.7029238",
+"33.0084867",
+"33.0121717"
+]
+},
+{
+"place_id": 209504589,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 32060041,
+"lat": "34.7496256",
+"lon": "33.1628715",
+"category": "highway",
+"type": "residential",
+"place_rank": 26,
+"importance": 0.053397719539177504,
+"addresstype": "residential",
+"name": "Kyklaminon",
+"display_name": "Kyklaminon, Parekklisia, Parekklisia Community, Σύμπλεγμα Κοινοτήτων Ανατολικής Λεμεσού, Limassol District, Cyprus, 4520, Cyprus",
+"boundingbox": [
+"34.7485424",
+"34.7506728",
+"33.1626726",
+"33.1631992"
+]
+}
+],
+"Central Square, Paphos": [],
+"Central Square": [
+{
+"place_id": 209893170,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 5619324560,
+"lat": "35.1707532",
+"lon": "33.3598046",
+"category": "tourism",
+"type": "apartment",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "tourism",
+"name": "Central Square Apartment",
+"display_name": "Central Square Apartment, 5, Rigenis, Λαϊκή Γειτονιά, Trypiotis, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1010, Cyprus",
+"boundingbox": [
+"35.1707032",
+"35.1708032",
+"33.3597546",
+"33.3598546"
+]
+},
+{
+"place_id": 209825636,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 5619324563,
+"lat": "35.1706792",
+"lon": "33.3599556",
+"category": "tourism",
+"type": "apartment",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "tourism",
+"name": "The Central Square Apartment",
+"display_name": "The Central Square Apartment, 5, Rigainis, Agios Vasileios, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 1010, Cyprus",
+"boundingbox": [
+"35.1706292",
+"35.1707292",
+"33.3599056",
+"33.3600056"
+]
+}
+],
+"IV Restaurant & Bar, Paphos": [],
+"IV Restaurant & Bar": [],
+"Latchi Breeze, Paphos": [],
+"Latchi Breeze": [],
+"Ella Music House, Nicosia": [],
+"Ella Music House": [],
+"The Pig & Whistle, Famagusta": [],
+"The Pig & Whistle": [],
+"Antonakis Bar Restaurant, Nicosia": [],
+"Antonakis Bar Restaurant": [],
+"Radisson Blu Hotel, Larnaca": [
+{
+"place_id": 208608682,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 753990285,
+"lat": "34.9314568",
+"lon": "33.6371529",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 6.417563134198547e-05,
+"addresstype": "tourism",
+"name": "Radisson Blu Hotel Larnaca",
+"display_name": "Radisson Blu Hotel Larnaca, Atlantidon, Chrysopolitissa, Larnaca, Δήμος Λάρνακας, Larnaca District, Cyprus, 6058, Cyprus",
+"boundingbox": [
+"34.9312746",
+"34.9319401",
+"33.6364624",
+"33.6375150"
+]
+}
+],
+"Gohan, Nicosia": [],
+"Gohan": [],
+"Bordello Bar, Limassol": [],
+"Bordello Bar": [],
+"Lofou village lanes, Limassol": [],
+"Lofou village lanes": [],
+"Signature Concept Store, Paphos": [],
+"Signature Concept Store": [],
+"INQUIRY FUSE offices, Nicosia": [],
+"INQUIRY FUSE offices": [],
+"Seven Monkeys and Zena Palace, Nicosia": [],
+"Seven Monkeys and Zena Palace": [],
+"Tsada village square, Paphos": [],
+"Tsada village square": [],
+"Agios Georgios Havouzas Church, Limassol": [
+{
+"place_id": 207766467,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 513626124,
+"lat": "34.6944308",
+"lon": "33.0147851",
+"category": "building",
+"type": "yes",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "building",
+"name": "Church hall of Agios georgios havouzas",
+"display_name": "Church hall of Agios georgios havouzas, A1, Agios Georgios, Limassol, Limassol Municipality, Limassol District, Cyprus, 3080, Cyprus",
+"boundingbox": [
+"34.6941893",
+"34.6946723",
+"33.0144914",
+"33.0150789"
+]
+},
+{
+"place_id": 209986742,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10971489665,
+"lat": "34.6943926",
+"lon": "33.0149351",
+"category": "healthcare",
+"type": "blood_donation",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "healthcare",
+"name": "Blood donation station Church hall of Agios georgios havouzas",
+"display_name": "Blood donation station Church hall of Agios georgios havouzas, A1, Agios Georgios, Limassol, Limassol Municipality, Limassol District, Cyprus, 3080, Cyprus",
+"boundingbox": [
+"34.6943426",
+"34.6944426",
+"33.0148851",
+"33.0149851"
+]
+}
+],
+"Agios Georgios Havouzas Church": [
+{
+"place_id": 210431126,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 513626124,
+"lat": "34.6944308",
+"lon": "33.0147851",
+"category": "building",
+"type": "yes",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "building",
+"name": "Church hall of Agios georgios havouzas",
+"display_name": "Church hall of Agios georgios havouzas, A1, Agios Georgios, Limassol, Limassol Municipality, Limassol District, Cyprus, 3080, Cyprus",
+"boundingbox": [
+"34.6941893",
+"34.6946723",
+"33.0144914",
+"33.0150789"
+]
+},
+{
+"place_id": 210327335,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10971489665,
+"lat": "34.6943926",
+"lon": "33.0149351",
+"category": "healthcare",
+"type": "blood_donation",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "healthcare",
+"name": "Blood donation station Church hall of Agios georgios havouzas",
+"display_name": "Blood donation station Church hall of Agios georgios havouzas, A1, Agios Georgios, Limassol, Limassol Municipality, Limassol District, Cyprus, 3080, Cyprus",
+"boundingbox": [
+"34.6943426",
+"34.6944426",
+"33.0148851",
+"33.0149851"
+]
+}
+],
+"Eleftheria Square, Nicosia": [
+{
+"place_id": 210092647,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "relation",
+"osm_id": 18901762,
+"lat": "35.1701722",
+"lon": "33.3599234",
+"category": "place",
+"type": "square",
+"place_rank": 26,
+"importance": 0.053404238193331774,
+"addresstype": "square",
+"name": "Eleftheria Square",
+"display_name": "Eleftheria Square, Λαϊκή Γειτονιά, Trypiotis, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1010, Cyprus",
+"boundingbox": [
+"35.1695302",
+"35.1708528",
+"33.3588114",
+"33.3605815"
+]
+},
+{
+"place_id": 210253866,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10540347944,
+"lat": "35.1685241",
+"lon": "33.3620296",
+"category": "highway",
+"type": "bus_stop",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "highway",
+"name": "Eleftheria Square",
+"display_name": "Eleftheria Square, Λεωφόρος Στασίνου, Λαϊκή Γειτονιά, Trypiotis, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1015, Cyprus",
+"boundingbox": [
+"35.1684741",
+"35.1685741",
+"33.3619796",
+"33.3620796"
+]
+}
+],
+"Steam & Spirits, Famagusta": [],
+"Steam & Spirits": [],
+"NEOS Roof Garden, Paphos": [],
+"NEOS Roof Garden": [],
+"Dionysos Coral Bay, Paphos": [],
+"Dionysos Coral Bay": [],
+"River Park, Limassol": [],
+"River Park": [
+{
+"place_id": 211214676,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 398812363,
+"lat": "34.9902614",
+"lon": "32.9029073",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 4.9824521248142484e-05,
+"addresstype": "amenity",
+"name": "River Park",
+"display_name": "River Park, Arch. Makarios III Avenue, Kakopetria, Solea, Nicosia District, Cyprus, 2800, Cyprus",
+"boundingbox": [
+"34.9901840",
+"34.9903950",
+"32.9028250",
+"32.9030214"
+]
+}
+],
+"Dandelion Library, Larnaca": [],
+"Dandelion Library": [],
+"Nikolas Theologou Park, Nicosia": [],
+"Nikolas Theologou Park": [],
+"Ledra Palace, Nicosia": [
+{
+"place_id": 208541577,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 27194418,
+"lat": "35.1779884",
+"lon": "33.3547741",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 0.19938740066310082,
+"addresstype": "tourism",
+"name": "Ledra Palace",
+"display_name": "Ledra Palace, Markou Drakou Avenue, Arap Ahmet, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1102, Cyprus",
+"boundingbox": [
+"35.1775164",
+"35.1784579",
+"33.3543324",
+"33.3552585"
+]
+}
+],
+"The Healing Space by Katarina, Paphos": [],
+"The Healing Space by Katarina": [],
+"Coral Bay strip, Limassol": [],
+"Groovy Garden Cafe Bar, Paphos": [],
+"Groovy Garden Cafe Bar": [],
+"White Lotus Crystal, Nicosia": [],
+"White Lotus Crystal": [],
+"Kalopanagiotis village, Nicosia": [
+{
+"place_id": 208649499,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 291069143,
+"lat": "34.9920101",
+"lon": "32.8280767",
+"category": "place",
+"type": "village",
+"place_rank": 19,
+"importance": 0.43843044507974105,
+"addresstype": "village",
+"name": "Kalopanagiotis",
+"display_name": "Kalopanagiotis, North Marathasa, Nicosia District, Cyprus, 2862, Cyprus",
+"boundingbox": [
+"34.9720101",
+"35.0120101",
+"32.8080767",
+"32.8480767"
+]
+}
+],
+"25 Timiou Stavrou, Nicosia": [
+{
+"place_id": 209431469,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 24885234,
+"lat": "35.0013511",
+"lon": "33.4603752",
+"category": "highway",
+"type": "residential",
+"place_rank": 26,
+"importance": 0.05338568780041196,
+"addresstype": "residential",
+"name": "Timiou Stavrou",
+"display_name": "Timiou Stavrou, Lympia, South Nicosia - Dali Municipality, Nicosia District, Cyprus, 2566, Cyprus",
+"boundingbox": [
+"35.0002616",
+"35.0023276",
+"33.4597240",
+"33.4610013"
+]
+}
+],
+"Neos, Paphos": [
+{
+"place_id": 210371072,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 4986504321,
+"lat": "34.8648285",
+"lon": "32.3754827",
+"category": "amenity",
+"type": "bar",
+"place_rank": 30,
+"importance": 5.175173571369524e-05,
+"addresstype": "amenity",
+"name": "Neos sports bar",
+"display_name": "Neos sports bar, Κοκκινόκαμπου, Coral Bay, Peyia, Akamas, Paphos District, Cyprus, 8575, Cyprus",
+"boundingbox": [
+"34.8647785",
+"34.8648785",
+"32.3754327",
+"32.3755327"
+]
+}
+],
+"Neos": [
+{
+"place_id": 434223767,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1584410426,
+"lat": "34.7232747",
+"lon": "33.1376642",
+"category": "landuse",
+"type": "residential",
+"place_rank": 24,
+"importance": 0.08006438620584418,
+"addresstype": "residential",
+"name": "Neos Zephyros Village",
+"display_name": "Neos Zephyros Village, Agios Tychonas, Agios Tychona Community, East Limassol Municiplaity, Limassol District, Cyprus",
+"boundingbox": [
+"34.7223249",
+"34.7242162",
+"33.1368847",
+"33.1384622"
+]
+},
+{
+"place_id": 210174902,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 4986504321,
+"lat": "34.8648285",
+"lon": "32.3754827",
+"category": "amenity",
+"type": "bar",
+"place_rank": 30,
+"importance": 5.175173571369524e-05,
+"addresstype": "amenity",
+"name": "Neos sports bar",
+"display_name": "Neos sports bar, Κοκκινόκαμπου, Coral Bay, Peyia, Akamas, Paphos District, Cyprus, 8575, Cyprus",
+"boundingbox": [
+"34.8647785",
+"34.8648785",
+"32.3754327",
+"32.3755327"
+]
+},
+{
+"place_id": 207660941,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1052422134,
+"lat": "35.0508839",
+"lon": "33.8191694",
+"category": "highway",
+"type": "tertiary",
+"place_rank": 26,
+"importance": 0.053380025177386096,
+"addresstype": "tertiary",
+"name": "Polytechneiou New Road",
+"display_name": "Polytechneiou New Road, Οικιστική Περιοχή Φτωχωγειτονιών Αυγόρου, Avgorou, Agia Napa Municipality, Famagusta District, Cyprus, 5510, Cyprus",
+"boundingbox": [
+"35.0485256",
+"35.0537489",
+"33.8151914",
+"33.8232376"
+]
+}
+],
+"Warehouse 49, Paphos": [],
+"Warehouse 49": [],
+"Pattihio Municipal Theatre, Limassol": [
+{
+"place_id": 209501294,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 269171005,
+"lat": "34.6813906",
+"lon": "33.0440049",
+"category": "amenity",
+"type": "theatre",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "Pattihio Municipal Theatre",
+"display_name": "Pattihio Municipal Theatre, 4, Αγίας Ζώνης, Agia Zoni, Limassol, Limassol Municipality, Limassol District, Cyprus, 3027, Cyprus",
+"boundingbox": [
+"34.6810985",
+"34.6814881",
+"33.0435623",
+"33.0442196"
+]
+}
+],
+"Pattihio Theatre, Limassol": [
+{
+"place_id": 210765621,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 269171005,
+"lat": "34.6813906",
+"lon": "33.0440049",
+"category": "amenity",
+"type": "theatre",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "Pattihio Municipal Theatre",
+"display_name": "Pattihio Municipal Theatre, 4, Αγίας Ζώνης, Agia Zoni, Limassol, Limassol Municipality, Limassol District, Cyprus, 3027, Cyprus",
+"boundingbox": [
+"34.6810985",
+"34.6814881",
+"33.0435623",
+"33.0442196"
+]
+}
+],
+"Pallas Theatre, Nicosia": [
+{
+"place_id": 209942870,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 675936623,
+"lat": "35.1731528",
+"lon": "33.3576336",
+"category": "amenity",
+"type": "theatre",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "amenity",
+"name": "Pallas cinema-theatre",
+"display_name": "Pallas cinema-theatre, 24, Rigenis, Agios Andreas, Agioi Omologites, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1513, Cyprus",
+"boundingbox": [
+"35.1730215",
+"35.1733285",
+"33.3573297",
+"33.3578141"
+]
+}
+],
+"Ammos Beach Bar, Larnaca": [
+{
+"place_id": 209926444,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 339838762,
+"lat": "34.8882656",
+"lon": "33.6368344",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 6.417563134198547e-05,
+"addresstype": "amenity",
+"name": "Ammos Beach Bar",
+"display_name": "Ammos Beach Bar, Makenzy, Skala, Larnaca, Δήμος Λάρνακας, Larnaca District, Cyprus, 6027, Cyprus",
+"boundingbox": [
+"34.8882156",
+"34.8883156",
+"33.6367844",
+"33.6368844"
+]
+}
+],
+"The Only Bar, Larnaca": [
+{
+"place_id": 210494578,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 2639442660,
+"lat": "34.9866001",
+"lon": "33.6520651",
+"category": "amenity",
+"type": "cafe",
+"place_rank": 30,
+"importance": 4.661097123669821e-05,
+"addresstype": "amenity",
+"name": "The Only Bar",
+"display_name": "The Only Bar, Georgiou Fotiou, Ορόκλινη, Oroklini, Δήμος Λάρνακας, Larnaca District, Cyprus, 7040, Cyprus",
+"boundingbox": [
+"34.9865501",
+"34.9866501",
+"33.6520151",
+"33.6521151"
+]
+}
+],
+"SLLIP club, Nicosia": [],
+"SLLIP club": [],
+"MyMall and Pizza Hut, Limassol": [],
+"MyMall and Pizza Hut": [],
+"Beauty Secrets, Famagusta": [],
+"Beauty Secrets": [
+{
+"place_id": 207654163,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10658452349,
+"lat": "35.2837023",
+"lon": "33.8920152",
+"category": "shop",
+"type": "beauty",
+"place_rank": 30,
+"importance": 5.000152590214416e-05,
+"addresstype": "shop",
+"name": "Beauty Secrets Saloon",
+"display_name": "Beauty Secrets Saloon, Şht. Mustafa Orhan Cad., Trikomo, İskele Belediyesi, İskele District, Northern Cyprus, 99850, Cyprus",
+"boundingbox": [
+"35.2836523",
+"35.2837523",
+"33.8919652",
+"33.8920652"
+]
+},
+{
+"place_id": 210088473,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 11837371194,
+"lat": "34.8254314",
+"lon": "32.3927573",
+"category": "shop",
+"type": "hairdresser",
+"place_rank": 30,
+"importance": 4.778896772712318e-05,
+"addresstype": "shop",
+"name": "The Secrets of Beauty",
+"display_name": "The Secrets of Beauty, Leoforos Kissonergas, Kissonerga, Kissonerga Community, Akamas, Paphos District, Cyprus, 8574, Cyprus",
+"boundingbox": [
+"34.8253814",
+"34.8254814",
+"32.3927073",
+"32.3928073"
+]
+}
+],
+"Agia Varvara village square, Nicosia": [],
+"Agia Varvara village square": [],
+"Panos Solomonidis Cultural Center, Limassol": [],
+"Panos Solomonidis Cultural Center": [],
+"Arabica Coffee, Nicosia": [
+{
+"place_id": 212346818,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 9396339251,
+"lat": "35.1652691",
+"lon": "33.3188622",
+"category": "amenity",
+"type": "cafe",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "amenity",
+"name": "Arabica Coffee",
+"display_name": "Arabica Coffee, 28th October Avenue, Engomi, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 2370, Cyprus",
+"boundingbox": [
+"35.1652191",
+"35.1653191",
+"33.3188122",
+"33.3189122"
+]
+}
+],
+"Odysos Restaurant, Famagusta": [],
+"Odysos Restaurant": [],
+"Marathounta village, Paphos": [
+{
+"place_id": 210195476,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 39531375,
+"lat": "34.7912106",
+"lon": "32.4870257",
+"category": "place",
+"type": "village",
+"place_rank": 19,
+"importance": 0.43586834351610493,
+"addresstype": "village",
+"name": "Marathounta",
+"display_name": "Marathounta, Σύμπλεγμα Κοινοτήτων Έζουσας, Paphos District, Cyprus, 8524, Cyprus",
+"boundingbox": [
+"34.7712106",
+"34.8112106",
+"32.4670257",
+"32.5070257"
+]
+}
+],
+"Kathikas village, Paphos": [
+{
+"place_id": 209984082,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10537546896,
+"lat": "34.9132666",
+"lon": "32.4261091",
+"category": "highway",
+"type": "bus_stop",
+"place_rank": 30,
+"importance": 4.7708094911070686e-05,
+"addresstype": "highway",
+"name": "Kathikas Village",
+"display_name": "Kathikas Village, Λεωφόρος Κάτω Βρύσης, Kathikas, Akamas, Paphos District, Cyprus, 8573, Cyprus",
+"boundingbox": [
+"34.9132166",
+"34.9133166",
+"32.4260591",
+"32.4261591"
+]
+},
+{
+"place_id": 212992306,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 6414810321,
+"lat": "34.9125119",
+"lon": "32.4253746",
+"category": "highway",
+"type": "bus_stop",
+"place_rank": 30,
+"importance": 4.7708094911070686e-05,
+"addresstype": "highway",
+"name": "Kathikas Village",
+"display_name": "Kathikas Village, Georgiou Kleanthous, Kathikas, Akamas, Paphos District, Cyprus, 8573, Cyprus",
+"boundingbox": [
+"34.9124619",
+"34.9125619",
+"32.4253246",
+"32.4254246"
+]
+}
+],
+"Clubhouse, Paphos": [
+{
+"place_id": 210725020,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1039111042,
+"lat": "34.8242953",
+"lon": "32.4987167",
+"category": "tourism",
+"type": "attraction",
+"place_rank": 30,
+"importance": 4.790798809791741e-05,
+"addresstype": "tourism",
+"name": "Minthis ClubHouse",
+"display_name": "Minthis ClubHouse, Stavros Tis Minthis, Tsada, Σύμπλεγμα Κοινοτήτων Έζουσας, Paphos District, Cyprus, 8062, Cyprus",
+"boundingbox": [
+"34.8240511",
+"34.8246007",
+"32.4985717",
+"32.4988486"
+]
+}
+],
+"Clubhouse": [
+{
+"place_id": 210442400,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1435511565,
+"lat": "34.6445908",
+"lon": "32.9774099",
+"category": "building",
+"type": "yes",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "building",
+"name": "Clubhouse",
+"display_name": "Clubhouse, Yenniseos Sotiros Christou Avenue, Tserkez Tsiflik, Tserkezoi, Limassol Municipality, Limassol District, Cyprus, 4651, Cyprus",
+"boundingbox": [
+"34.6443947",
+"34.6447782",
+"32.9771082",
+"32.9776721"
+]
+}
+],
+"Stavrou Avenue 68, Nicosia": [
+{
+"place_id": 210226028,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 535612163,
+"lat": "35.1351146",
+"lon": "33.3600693",
+"category": "highway",
+"type": "secondary",
+"place_rank": 26,
+"importance": 0.053404238193331774,
+"addresstype": "secondary",
+"name": "Stavrou Avenue",
+"display_name": "Stavrou Avenue, Δασούπολη, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2094, Cyprus",
+"boundingbox": [
+"35.1349902",
+"35.1352157",
+"33.3591098",
+"33.3610312"
+]
+},
+{
+"place_id": 210650438,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 535612164,
+"lat": "35.1352098",
+"lon": "33.3614625",
+"category": "highway",
+"type": "secondary",
+"place_rank": 26,
+"importance": 0.053404238193331774,
+"addresstype": "secondary",
+"name": "Stavrou Avenue",
+"display_name": "Stavrou Avenue, Δασούπολη, Shakolas Emporium Park, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2094, Cyprus",
+"boundingbox": [
+"35.1351766",
+"35.1352169",
+"33.3610312",
+"33.3618927"
+]
+},
+{
+"place_id": 210602842,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 535612162,
+"lat": "35.1348553",
+"lon": "33.3641264",
+"category": "highway",
+"type": "secondary",
+"place_rank": 26,
+"importance": 0.053404238193331774,
+"addresstype": "secondary",
+"name": "Stavrou Avenue",
+"display_name": "Stavrou Avenue, Δασούπολη, Shakolas Emporium Park, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2034, Cyprus",
+"boundingbox": [
+"35.1348498",
+"35.1348866",
+"33.3637200",
+"33.3645340"
+]
+}
+],
+"Spilia restaurant larnaca, Larnaca": [],
+"Spilia restaurant larnaca": [],
+"Posh, Limassol": [
+{
+"place_id": 209504359,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 2744494962,
+"lat": "34.6855301",
+"lon": "33.0374378",
+"category": "shop",
+"type": "clothes",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "shop",
+"name": "Posh",
+"display_name": "Posh, Episkopou Lavrentiou, Katholiki, Limassol, Limassol Municipality, Limassol District, Cyprus, 3021, Cyprus",
+"boundingbox": [
+"34.6854801",
+"34.6855801",
+"33.0373878",
+"33.0374878"
+]
+}
+],
+"Raw Cultural Canteen, Nicosia": [],
+"Raw Cultural Canteen": [],
+"StArt Café, Larnaca": [],
+"StArt Café": [],
+"Madam, Limassol": [],
+"Madam": [
+{
+"place_id": 207566783,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 5229224289,
+"lat": "35.1849005",
+"lon": "33.3570818",
+"category": "shop",
+"type": "clothes",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "shop",
+"name": "Madam",
+"display_name": "Madam, Cengiz Han Sokak, Köşklüçiftlik, Köşklüçiftlik Mahallesi, North Nicosia, Lefkoşa Türk Belediyesi, Lefkoşa District, Northern Cyprus, 99010, Cyprus",
+"boundingbox": [
+"35.1848505",
+"35.1849505",
+"33.3570318",
+"33.3571318"
+]
+}
+],
+"Kyperounta Christmas village, Limassol": [],
+"Kyperounta Christmas village": [],
+"Kolla, Limassol": [
+{
+"place_id": 211309704,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 753355761,
+"lat": "34.6681361",
+"lon": "33.0303673",
+"category": "amenity",
+"type": "events_venue",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "Kolla Culture Factory",
+"display_name": "Kolla Culture Factory, 45, Franklin Roosevelt, Tsiflikoudia, Limassol, Limassol Municipality, Limassol District, Cyprus, 3013, Cyprus",
+"boundingbox": [
+"34.6665173",
+"34.6696238",
+"33.0292317",
+"33.0314870"
+]
+}
+],
+"Kolla": [
+{
+"place_id": 210019495,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 753355761,
+"lat": "34.6681361",
+"lon": "33.0303673",
+"category": "amenity",
+"type": "events_venue",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "Kolla Culture Factory",
+"display_name": "Kolla Culture Factory, 45, Franklin Roosevelt, Agios Ioannis, Limassol, Limassol Municipality, Limassol District, Cyprus, 3013, Cyprus",
+"boundingbox": [
+"34.6665173",
+"34.6696238",
+"33.0292317",
+"33.0314870"
+]
+},
+{
+"place_id": 207744955,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 11774679328,
+"lat": "34.7781063",
+"lon": "32.4195942",
+"category": "amenity",
+"type": "fast_food",
+"place_rank": 30,
+"importance": 6.279468986033443e-05,
+"addresstype": "amenity",
+"name": "Κολλα Πεντε",
+"display_name": "Κολλα Πεντε, Petraki Miltiadou, Ekso Vrisi, Agios Theodoros, Paphos Municipality, Paphos District, Cyprus, 8010, Cyprus",
+"boundingbox": [
+"34.7780563",
+"34.7781563",
+"32.4195442",
+"32.4196442"
+]
+}
+],
+"SeaNatra Lounge Bar, Larnaca": [],
+"SeaNatra Lounge Bar": [],
+"BailenTodos DanzAcademy, Limassol": [],
+"BailenTodos DanzAcademy": [],
+"Old Dog Club, Limassol": [],
+"Old Dog Club": [],
+"Alphamega, Limassol": [
+{
+"place_id": 426137052,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1332907395,
+"lat": "34.6600874",
+"lon": "33.0070945",
+"category": "landuse",
+"type": "construction",
+"place_rank": 24,
+"importance": 0.08006438620584418,
+"addresstype": "construction",
+"name": "AlphaMega",
+"display_name": "AlphaMega, Zakaki, Limassol, Limassol Municipality, Limassol District, Cyprus",
+"boundingbox": [
+"34.6599341",
+"34.6602068",
+"33.0069470",
+"33.0072113"
+]
+},
+{
+"place_id": 207652897,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 15401810,
+"lat": "34.7007471",
+"lon": "33.0294207",
+"category": "shop",
+"type": "supermarket",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "shop",
+"name": "AlphaMega",
+"display_name": "AlphaMega, 119, Agias Filaxeos, Apostolon Petrou kai Pavlou, Kapsalos, Limassol, Limassol Municipality, Limassol District, Cyprus, 3083, Cyprus",
+"boundingbox": [
+"34.7004489",
+"34.7010453",
+"33.0290231",
+"33.0298182"
+]
+},
+{
+"place_id": 210147057,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 207636953,
+"lat": "34.6924128",
+"lon": "33.0672461",
+"category": "shop",
+"type": "supermarket",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "shop",
+"name": "AlphaMega",
+"display_name": "AlphaMega, 118, Griva Digeni, Neapoli, Limassol, Limassol Municipality, Limassol District, Cyprus, 3101, Cyprus",
+"boundingbox": [
+"34.6921212",
+"34.6927114",
+"33.0669393",
+"33.0676276"
+]
+}
+],
+"Limassol Theatre Arts School, Limassol": [],
+"Limassol Theatre Arts School": [],
+"Mall of Cyprus, Nicosia": [
+{
+"place_id": 208547087,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1390681815,
+"lat": "35.1300981",
+"lon": "33.3713608",
+"category": "building",
+"type": "retail",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "building",
+"name": "Mall of Cyprus",
+"display_name": "Mall of Cyprus, Κάμπου, Shakolas Emporium Park, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2030, Cyprus",
+"boundingbox": [
+"35.1293741",
+"35.1309827",
+"33.3701606",
+"33.3725650"
+]
+}
+],
+"Phil's Bar & Grill, Paphos": [
+{
+"place_id": 210624639,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 5133869721,
+"lat": "34.8561269",
+"lon": "32.3784842",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 5.175173571369524e-05,
+"addresstype": "amenity",
+"name": "PHIL'S Bar & Grill",
+"display_name": "PHIL'S Bar & Grill, Agios Georgios Avenue, Coral Bay, Peyia, Akamas, Paphos District, Cyprus, 8068, Cyprus",
+"boundingbox": [
+"34.8560769",
+"34.8561769",
+"32.3784342",
+"32.3785342"
+]
+}
+],
+"Markideio Municipal Theatre, Paphos": [],
+"Markideio Municipal Theatre": [],
+"RBL Larnaca Branch, Larnaca": [],
+"RBL Larnaca Branch": [],
+"Mulberry Tavern, Paphos": [],
+"Mulberry Tavern": [],
+"La Casa Tapas Bar, Paphos": [],
+"La Casa Tapas Bar": [],
+"Latsia Municipal Theatre, Nicosia": [],
+"Latsia Municipal Theatre": [],
+"Closed hall, Famagusta": [],
+"Closed hall": [],
+"Tudor Inn Bar & Restaurant, Larnaca": [],
+"Tudor Inn Bar & Restaurant": [],
+"Stories day&night, Larnaca": [],
+"Minthis Resort, Paphos": [
+{
+"place_id": 210553659,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1280129510,
+"lat": "34.8192255",
+"lon": "32.4982641",
+"category": "leisure",
+"type": "resort",
+"place_rank": 30,
+"importance": 4.790798809791741e-05,
+"addresstype": "leisure",
+"name": "Minthis Resort",
+"display_name": "Minthis Resort, Stavros Tis Minthis, Tsada, Σύμπλεγμα Κοινοτήτων Έζουσας, Paphos District, Cyprus, 8062, Cyprus",
+"boundingbox": [
+"34.8093461",
+"34.8289554",
+"32.4899009",
+"32.5133488"
+]
+},
+{
+"place_id": 210596225,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 4199839390,
+"lat": "34.8268850",
+"lon": "32.4930575",
+"category": "tourism",
+"type": "attraction",
+"place_rank": 30,
+"importance": 4.790798809791741e-05,
+"addresstype": "tourism",
+"name": "Minthis Resort",
+"display_name": "Minthis Resort, Stavros Tis Minthis, Tsada, Σύμπλεγμα Κοινοτήτων Έζουσας, Paphos District, Cyprus, 8062, Cyprus",
+"boundingbox": [
+"34.8268350",
+"34.8269350",
+"32.4930075",
+"32.4931075"
+]
+}
+],
+"Hall of the Holy Church of the Nativity of the Savior, Paphos": [],
+"Hall of the Holy Church of the Nativity of the Savior": [],
+"The Bowling Boutique Bar & Grill": [],
+"San Telmo Bar, Nicosia": [],
+"San Telmo Bar": [],
+"The Sheep Traditional Cafe-Bar, Paphos": [],
+"The Sheep Traditional Cafe-Bar": [],
+"The Swan, Limassol": [],
+"The Swan": [
+{
+"place_id": 210702960,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 9248553220,
+"lat": "34.9785218",
+"lon": "34.0239531",
+"category": "tourism",
+"type": "artwork",
+"place_rank": 30,
+"importance": 4.0000762951049326e-05,
+"addresstype": "tourism",
+"name": "Leda and the Swan",
+"display_name": "Leda and the Swan, Krio Nero Avenue, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9784718",
+"34.9785718",
+"34.0239031",
+"34.0240031"
+]
+}
+],
+"Strovolos Municipal Theatre, Nicosia": [
+{
+"place_id": 210509588,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1095185091,
+"lat": "35.1439653",
+"lon": "33.3432369",
+"category": "amenity",
+"type": "theatre",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "amenity",
+"name": "Strovolos Municipal Theatre",
+"display_name": "Strovolos Municipal Theatre, 100, Strovolou Avenue, Χρυσελεούσα, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2020, Cyprus",
+"boundingbox": [
+"35.1437383",
+"35.1441880",
+"33.3428299",
+"33.3435628"
+]
+}
+],
+"Plato's Bar & Grill, Nicosia": [],
+"Plato's Bar & Grill": [],
+"Monfik Venue, Limassol": [],
+"Monfik Venue": [],
+"Opus Events Venue, Limassol": [],
+"Opus Events Venue": [],
+"The Pig & Whistle / Kapparis, Famagusta": [],
+"The Pig & Whistle / Kapparis": [],
+"The Bay Tree Bar Pissouri, Limassol": [
+{
+"place_id": 211364716,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 908432362,
+"lat": "34.6513539",
+"lon": "32.7243570",
+"category": "amenity",
+"type": "pub",
+"place_rank": 30,
+"importance": 4.894560158689277e-05,
+"addresstype": "amenity",
+"name": "The Bay tree",
+"display_name": "The Bay tree, Ampelonon, Pissouri, Σύμπλεγμα Κοινοτήτων Δυτικής Λεμεσού, Limassol District, Cyprus, 4607, Cyprus",
+"boundingbox": [
+"34.6513039",
+"34.6514039",
+"32.7243070",
+"32.7244070"
+]
+}
+],
+"Stasikratous Street, Nicosia": [],
+"Stasikratous Street": [],
+"360 Nicosia, Nicosia": [
+{
+"place_id": 210324585,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 1893015330,
+"lat": "35.1746503",
+"lon": "33.3638783",
+"category": "place",
+"type": "city",
+"place_rank": 15,
+"importance": 0.6580587439896549,
+"addresstype": "city",
+"name": "Nicosia",
+"display_name": "Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1107, Cyprus",
+"boundingbox": [
+"35.0146503",
+"35.3346503",
+"33.2038783",
+"33.5238783"
+]
+},
+{
+"place_id": 210356581,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "relation",
+"osm_id": 2628521,
+"lat": "35.1769245",
+"lon": "33.3924410",
+"category": "boundary",
+"type": "administrative",
+"place_rank": 16,
+"importance": 0.205345191009919,
+"addresstype": "city",
+"name": "Nicosia",
+"display_name": "Nicosia, Panayia, Nicosia Muncipality, Nicosia District, Cyprus",
+"boundingbox": [
+"35.1521717",
+"35.2017784",
+"33.3358797",
+"33.4182382"
+]
+}
+],
+"360 Nicosia": [
+{
+"place_id": 209876006,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 1893015330,
+"lat": "35.1746503",
+"lon": "33.3638783",
+"category": "place",
+"type": "city",
+"place_rank": 15,
+"importance": 0.6580587439896549,
+"addresstype": "city",
+"name": "Nicosia",
+"display_name": "Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1107, Cyprus",
+"boundingbox": [
+"35.0146503",
+"35.3346503",
+"33.2038783",
+"33.5238783"
+]
+},
+{
+"place_id": 209933468,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "relation",
+"osm_id": 2628521,
+"lat": "35.1769245",
+"lon": "33.3924410",
+"category": "boundary",
+"type": "administrative",
+"place_rank": 16,
+"importance": 0.205345191009919,
+"addresstype": "city",
+"name": "Nicosia",
+"display_name": "Nicosia, Panayia, Nicosia Muncipality, Nicosia District, Cyprus",
+"boundingbox": [
+"35.1521717",
+"35.2017784",
+"33.3358797",
+"33.4182382"
+]
+}
+],
+"Amaracus, Paphos": [],
+"Amaracus": [],
+"ETHERS Rooftop, Limassol": [],
+"ETHERS Rooftop": [],
+"Sarah's Jazz & Blues Club, Nicosia": [],
+"Sarah's Jazz & Blues Club": [],
+"S//IP Slip Nightclub, Nicosia": [],
+"S//IP Slip Nightclub": [],
+"Sacred Garden, Limassol": [],
+"Sacred Garden": [],
+"Maze Venue, Limassol": [],
+"Maze Venue": [],
+"Hilton Nicosia, Nicosia": [
+{
+"place_id": 208534634,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1486358413,
+"lat": "35.1633942",
+"lon": "33.3271155",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "tourism",
+"name": "Hilton Nicosia",
+"display_name": "Hilton Nicosia, 1, Achaion, Engomi, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 2413, Cyprus",
+"boundingbox": [
+"35.1628270",
+"35.1639681",
+"33.3262834",
+"33.3280841"
+]
+}
+],
+"Stephanie Restaurant, Paphos": [
+{
+"place_id": 210407131,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 9740218117,
+"lat": "34.8315769",
+"lon": "32.4284952",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 4.778896772712318e-05,
+"addresstype": "amenity",
+"name": "Stephanie Taverna",
+"display_name": "Stephanie Taverna, 32, Leoforos Miltiadi Stylianou, Tala, Tala Community, Σύμπλεγμα Κοινοτήτων Αγίου Νεοφύτου Πάφου, Paphos District, Cyprus, 8577, Cyprus",
+"boundingbox": [
+"34.8315269",
+"34.8316269",
+"32.4284452",
+"32.4285452"
+]
+}
+],
+"Stephanie Restaurant": [
+{
+"place_id": 208653446,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 9740218117,
+"lat": "34.8315769",
+"lon": "32.4284952",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 4.778896772712318e-05,
+"addresstype": "amenity",
+"name": "Stephanie Taverna",
+"display_name": "Stephanie Taverna, 32, Leoforos Miltiadi Stylianou, Tala, Tala Community, Σύμπλεγμα Κοινοτήτων Αγίου Νεοφύτου Πάφου, Paphos District, Cyprus, 8577, Cyprus",
+"boundingbox": [
+"34.8315269",
+"34.8316269",
+"32.4284452",
+"32.4285452"
+]
+}
+],
+"11 Giannou Kranidioti Street, Nicosia": [],
+"11 Giannou Kranidioti Street": [],
+"Ktima Camelot, Nicosia": [],
+"Ktima Camelot": [],
+"Ktima Camelot - Stone Warehouse, Nicosia": [],
+"Ktima Camelot - Stone Warehouse": [],
+"The One Tower, Limassol": [],
+"The One Tower": [],
+"Bailemos Dance School Nicosia, Nicosia": [],
+"Bailemos Dance School Nicosia": [],
+"Lefkara Historic Center, Limassol": [],
+"Lefkara Historic Center": [],
+"Alati, Paphos": [
+{
+"place_id": 209954933,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1245773565,
+"lat": "34.7280762",
+"lon": "32.5147259",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 4.806363012126371e-05,
+"addresstype": "amenity",
+"name": "Alati",
+"display_name": "Alati, B6, Timi Refugees Estate, Timi, Timi Community, East Paphos Municipality, Paphos District, Cyprus, 8507, Cyprus",
+"boundingbox": [
+"34.7279583",
+"34.7281941",
+"32.5145879",
+"32.5148639"
+]
+}
+],
+"Barking Cats Radio Station, Nicosia": [],
+"Barking Cats Radio Station": [],
+"Makariou Street, Nicosia": [],
+"Makariou Street": [
+{
+"place_id": 210664447,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 6135698725,
+"lat": "34.9875489",
+"lon": "34.0005103",
+"category": "amenity",
+"type": "bar",
+"place_rank": 30,
+"importance": 5.3360036621607044e-05,
+"addresstype": "amenity",
+"name": "Main Street Bar",
+"display_name": "Main Street Bar, Archiepiskopou Makariou III, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9874989",
+"34.9875989",
+"34.0004603",
+"34.0005603"
+]
+},
+{
+"place_id": 210450495,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 7088793644,
+"lat": "34.8129223",
+"lon": "32.4105158",
+"category": "highway",
+"type": "bus_stop",
+"place_rank": 30,
+"importance": 4.778896772712318e-05,
+"addresstype": "highway",
+"name": "Makedonias 1  street Lempa",
+"display_name": "Makedonias 1  street Lempa, Makariou III, Lempa, Lempa Community, West Paphos Community Cluster, Paphos District, Cyprus, 8260, Cyprus",
+"boundingbox": [
+"34.8128723",
+"34.8129723",
+"32.4104658",
+"32.4105658"
+]
+},
+{
+"place_id": 210550310,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 4084655797,
+"lat": "34.9267793",
+"lon": "33.4099025",
+"category": "amenity",
+"type": "cafe",
+"place_rank": 30,
+"importance": 4.639734493014446e-05,
+"addresstype": "amenity",
+"name": "Street Cafe",
+"display_name": "Street Cafe, Archiepiskopou Makariou III, Kornos, Lefkara Municipality, Larnaca District, Cyprus, 7640, Cyprus",
+"boundingbox": [
+"34.9267293",
+"34.9268293",
+"33.4098525",
+"33.4099525"
+]
+}
+],
+"Limassol Diamond Hall, Limassol": [],
+"Limassol Diamond Hall": [],
+"The Hunter Cafe Bar, Paphos": [],
+"The Hunter Cafe Bar": [],
+"Angyras 34 Limassol, Nicosia": [],
+"Angyras 34 Limassol": [],
+"Picnic, Nicosia": [
+{
+"place_id": 431356735,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 725250254,
+"lat": "34.9432857",
+"lon": "32.8876274",
+"category": "highway",
+"type": "path",
+"place_rank": 27,
+"importance": 0.04004982452124818,
+"addresstype": "road",
+"name": "Livadi Picnic Site Nature Trail Route 1",
+"display_name": "Livadi Picnic Site Nature Trail Route 1, Kakopetria, Solea, Nicosia District, Cyprus, 4800, Cyprus",
+"boundingbox": [
+"34.9389838",
+"34.9435212",
+"32.8837810",
+"32.8895007"
+]
+},
+{
+"place_id": 431356734,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 725250253,
+"lat": "34.9371899",
+"lon": "32.8859434",
+"category": "highway",
+"type": "path",
+"place_rank": 27,
+"importance": 0.04004982452124818,
+"addresstype": "road",
+"name": "Livadi Picnic Site Nature Trail Route 1",
+"display_name": "Livadi Picnic Site Nature Trail Route 1, Troodos, Σύμπλεγμα Κοινοτήτων Τροόδους, Limassol District, Cyprus, 4800, Cyprus",
+"boundingbox": [
+"34.9340472",
+"34.9420384",
+"32.8840242",
+"32.8894246"
+]
+},
+{
+"place_id": 209540853,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 3193892667,
+"lat": "34.9468497",
+"lon": "32.9282263",
+"category": "information",
+"type": "board",
+"place_rank": 30,
+"importance": 4.9824521248142484e-05,
+"addresstype": "information",
+"name": "Platania Picnic Area Troodos",
+"display_name": "Platania Picnic Area Troodos, E4, Karvounas, Kakopetria, Solea, Nicosia District, Cyprus, 4876, Cyprus",
+"boundingbox": [
+"34.9467997",
+"34.9468997",
+"32.9281763",
+"32.9282763"
+]
+}
+],
+"Picnic": [
+{
+"place_id": 210089956,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 956400993,
+"lat": "35.0117212",
+"lon": "34.0566087",
+"category": "amenity",
+"type": "fast_food",
+"place_rank": 30,
+"importance": 5.4586861982101435e-05,
+"addresstype": "amenity",
+"name": "Picnic",
+"display_name": "Picnic, Protaras Avenue, Protaras, Paralimni, Paralimni - Deyneia Municipality, Famagusta District, Cyprus, 5297, Cyprus",
+"boundingbox": [
+"35.0116712",
+"35.0117712",
+"34.0565587",
+"34.0566587"
+]
+},
+{
+"place_id": 210443382,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1244965080,
+"lat": "34.9751815",
+"lon": "34.0721254",
+"category": "landuse",
+"type": "recreation_ground",
+"place_rank": 24,
+"importance": 0.08005336003662163,
+"addresstype": "recreation_ground",
+"name": "Agii Anargiri Picnic Site",
+"display_name": "Agii Anargiri Picnic Site, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9748815",
+"34.9755048",
+"34.0714067",
+"34.0727161"
+]
+},
+{
+"place_id": 210278474,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1035806019,
+"lat": "35.0567726",
+"lon": "33.8794555",
+"category": "landuse",
+"type": "recreation_ground",
+"place_rank": 24,
+"importance": 0.08004590753032728,
+"addresstype": "recreation_ground",
+"name": "Panagias Asprovouniotissas Picnic Area",
+"display_name": "Panagias Asprovouniotissas Picnic Area, Frenaros, Paralimni - Deyneia Municipality, Famagusta District, Cyprus",
+"boundingbox": [
+"35.0561996",
+"35.0573666",
+"33.8784628",
+"33.8803069"
+]
+}
+],
+"Warehouse 49, Nicosia": [],
+"Club Teez, Nicosia": [],
+"Club Teez": [],
+"Ayia Napa Marina, Famagusta": [
+{
+"place_id": 210211216,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 806793760,
+"lat": "34.9812863",
+"lon": "33.9454767",
+"category": "landuse",
+"type": "construction",
+"place_rank": 24,
+"importance": 0.08005336003662163,
+"addresstype": "construction",
+"name": "Ayia Napa Marina",
+"display_name": "Ayia Napa Marina, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9805866",
+"34.9818672",
+"33.9438754",
+"33.9472230"
+]
+}
+],
+"St George Park new church, Paphos": [],
+"St George Park new church": [],
+"Makariou Avenue, Nicosia": [
+{
+"place_id": 210032053,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 781857648,
+"lat": "35.1323967",
+"lon": "33.2014141",
+"category": "building",
+"type": "retail",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "building",
+"name": "ARC Nicosia",
+"display_name": "ARC Nicosia, 81, Archbishop Makariou Avenue, Paliometocho, Exapolis Community Cluster, Nicosia District, Cyprus, 2682, Cyprus",
+"boundingbox": [
+"35.1321071",
+"35.1325477",
+"33.2012293",
+"33.2016120"
+]
+},
+{
+"place_id": 209419307,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 187970388,
+"lat": "35.1591462",
+"lon": "33.3721531",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "tourism",
+"name": "The Landmark Nicosia",
+"display_name": "The Landmark Nicosia, 98, Archbishop Makarios III Avenue, Agioi Omologites, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1077, Cyprus",
+"boundingbox": [
+"35.1586184",
+"35.1596893",
+"33.3708525",
+"33.3725346"
+]
+},
+{
+"place_id": 209469672,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 12925998007,
+"lat": "35.1610699",
+"lon": "33.3683929",
+"category": "shop",
+"type": "shoes",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "shop",
+"name": "Dinosavraki Nicosia",
+"display_name": "Dinosavraki Nicosia, Archbishop Makarios III Avenue, Agioi Omologites, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1077, Cyprus",
+"boundingbox": [
+"35.1610199",
+"35.1611199",
+"33.3683429",
+"33.3684429"
+]
+}
+],
+"Makariou Avenue": [
+{
+"place_id": 210230662,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10540339199,
+"lat": "35.1797066",
+"lon": "33.3764006",
+"category": "highway",
+"type": "bus_stop",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "highway",
+"name": "Ave. Archiep. Makariou C - Kyriakou Matsi Avenue",
+"display_name": "Ave. Archiep. Makariou C - Kyriakou Matsi Avenue, Λεωφόρος Αρχιεπισκόπου Μακαρίου Γ', Kalograes, Kaimakli, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1020, Cyprus",
+"boundingbox": [
+"35.1796566",
+"35.1797566",
+"33.3763506",
+"33.3764506"
+]
+},
+{
+"place_id": 210304179,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 268934936,
+"lat": "34.6863005",
+"lon": "33.0570795",
+"category": "building",
+"type": "apartments",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "building",
+"name": "Avenue court",
+"display_name": "Avenue court, 223-223e, Leoforos Archiepiskopou Makariou III, Neapoli, Limassol, Limassol Municipality, Limassol District, Cyprus, 3105, Cyprus",
+"boundingbox": [
+"34.6862340",
+"34.6863670",
+"33.0569620",
+"33.0571970"
+]
+},
+{
+"place_id": 210397565,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10554319645,
+"lat": "34.9904498",
+"lon": "32.9062592",
+"category": "highway",
+"type": "bus_stop",
+"place_rank": 30,
+"importance": 4.9824521248142484e-05,
+"addresstype": "highway",
+"name": "Archiepiskopou Makariou C Avenue 2",
+"display_name": "Archiepiskopou Makariou C Avenue 2, Arch. Makarios III Avenue, Kakopetria, Solea, Nicosia District, Cyprus, 2800, Cyprus",
+"boundingbox": [
+"34.9903998",
+"34.9904998",
+"32.9062092",
+"32.9063092"
+]
+}
+],
+"Lysiotis Hypermarket, Limassol": [],
+"Lysiotis Hypermarket": [],
+"Public Nicosia Mall, Nicosia": [],
+"Public Nicosia Mall": [],
+"Oi Myloi - The Mills, Nicosia": [],
+"Oi Myloi - The Mills": [],
+"Plefsis Hall, Limassol": [],
+"Plefsis Hall": [],
+"Pattichio Municipal Theatre, Limassol": [],
+"Pattichio Municipal Theatre": [],
+"Riza All Day, Larnaca": [],
+"Riza All Day": [],
+"St Michael Hospice Charity Shop, Paphos": [],
+"St Michael Hospice Charity Shop": [],
+"DJ Technology Museum, Nicosia": [],
+"DJ Technology Museum": [],
+"Kerasi Bar, Nicosia": [],
+"Kerasi Bar": [],
+"The Tudor Inn Bar & Restaurant, Larnaca": [],
+"The Tudor Inn Bar & Restaurant": [],
+"Pattichio Theatre, Limassol": [],
+"Pattichio Theatre": [],
+"Mouseio Cafe Bar, Famagusta": [],
+"Mouseio Cafe Bar": [],
+"Taverna Nissi by Nissi Beach / Megaro Xylofagou, Famagusta": [],
+"Taverna Nissi by Nissi Beach / Megaro Xylofagou": [],
+"Megaron, Famagusta": [],
+"Megaron": [
+{
+"place_id": 208471338,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 184009662,
+"lat": "35.1207822",
+"lon": "33.3630928",
+"category": "highway",
+"type": "unclassified",
+"place_rank": 26,
+"importance": 0.053404238193331774,
+"addresstype": "unclassified",
+"name": "Megaron",
+"display_name": "Megaron, Shakolas Emporium Park, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2033, Cyprus",
+"boundingbox": [
+"35.1200608",
+"35.1228938",
+"33.3629781",
+"33.3651060"
+]
+},
+{
+"place_id": 210160710,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 201646375,
+"lat": "35.1215840",
+"lon": "33.3674864",
+"category": "highway",
+"type": "unclassified",
+"place_rank": 26,
+"importance": 0.053404238193331774,
+"addresstype": "unclassified",
+"name": "Megaron",
+"display_name": "Megaron, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2032, Cyprus",
+"boundingbox": [
+"35.1215838",
+"35.1220630",
+"33.3665671",
+"33.3682492"
+]
+},
+{
+"place_id": 210046211,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 32517337,
+"lat": "35.1033243",
+"lon": "33.3124152",
+"category": "highway",
+"type": "residential",
+"place_rank": 26,
+"importance": 0.053404238193331774,
+"addresstype": "residential",
+"name": "Megaron",
+"display_name": "Megaron, Agios Nikolaos, Lakatameia, Lakatameia Municipality, Nicosia District, Cyprus, 2311, Cyprus",
+"boundingbox": [
+"35.1033055",
+"35.1033432",
+"33.3120882",
+"33.3127422"
+]
+}
+],
+"Jubilee Hotel Troodos, Limassol": [
+{
+"place_id": 209964593,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 107181318,
+"lat": "34.9253640",
+"lon": "32.8771820",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 4.5001144426596745e-05,
+"addresstype": "tourism",
+"name": "Jubilee Hotel",
+"display_name": "Jubilee Hotel, Atalante Trail, Troodos, Σύμπλεγμα Κοινοτήτων Τροόδους, Limassol District, Cyprus, 4800, Cyprus",
+"boundingbox": [
+"34.9250832",
+"34.9256312",
+"32.8770338",
+"32.8774149"
+]
+}
+],
+"Liza's Place, Paphos": [],
+"Liza's Place": [],
+"Pendeli Resort, Limassol": [
+{
+"place_id": 212451176,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 13045902291,
+"lat": "34.8883304",
+"lon": "32.8633680",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 4.931181811241348e-05,
+"addresstype": "tourism",
+"name": "Pendeli Resort",
+"display_name": "Pendeli Resort, Makariou III, Pano Platres, Σύμπλεγμα Κοινοτήτων Τροόδους, Limassol District, Cyprus, 4820, Cyprus",
+"boundingbox": [
+"34.8882804",
+"34.8883804",
+"32.8633180",
+"32.8634180"
+]
+}
+],
+"Annabelle Hotel, Paphos": [
+{
+"place_id": 209558801,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1393266181,
+"lat": "34.7552807",
+"lon": "32.4174452",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 6.279468986033443e-05,
+"addresstype": "tourism",
+"name": "Annabelle",
+"display_name": "Annabelle, 10, Λεωφόρος Ποσειδώνος, Kato Paphos, Paphos Municipality, Paphos District, Cyprus, 8041, Cyprus",
+"boundingbox": [
+"34.7545534",
+"34.7560275",
+"32.4164984",
+"32.4184927"
+]
+}
+],
+"Poseidonos avenue 52, Limassol": [],
+"Poseidonos avenue 52": [],
+"Clubhouse / Bar-M, Paphos": [],
+"Clubhouse / Bar-M": [],
+"Film Etc. Creative Space, Nicosia": [],
+"Film Etc. Creative Space": [],
+"Table One, Paphos": [],
+"Table One": [],
+"Radisson Beach Resort, Larnaca": [
+{
+"place_id": 209960054,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 753995233,
+"lat": "34.9687938",
+"lon": "33.6695906",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 2.8699931334355954e-05,
+"addresstype": "tourism",
+"name": "Radisson Larnaca Beach Resort",
+"display_name": "Radisson Larnaca Beach Resort, B3, Oroklini, Δήμος Λάρνακας, Larnaca District, Cyprus, 7041, Cyprus",
+"boundingbox": [
+"34.9679701",
+"34.9697021",
+"33.6686322",
+"33.6704906"
+]
+}
+],
+"Poseidonia Beach Hotel, Limassol": [
+{
+"place_id": 210034292,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 313383999,
+"lat": "34.7053651",
+"lon": "33.1158854",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "tourism",
+"name": "Poseidonia Beach Hotel",
+"display_name": "Poseidonia Beach Hotel, Limassol Coastal Road Cycling lane, Agios Tychonas, Agios Tychona Community, East Limassol Municiplaity, Limassol District, Cyprus, 4061, Cyprus",
+"boundingbox": [
+"34.7053151",
+"34.7054151",
+"33.1158354",
+"33.1159354"
+]
+}
+],
+"Coctel Cocina Esperanza / Hasti Indian Restaurant, Larnaca": [],
+"Coctel Cocina Esperanza / Hasti Indian Restaurant": [],
+"Isaac Tavern, Famagusta": [],
+"Isaac Tavern": [],
+"Crowne Plaza Limassol, Limassol": [
+{
+"place_id": 210488946,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 29216100,
+"lat": "34.6888004",
+"lon": "33.0711369",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "tourism",
+"name": "Crowne Plaza",
+"display_name": "Crowne Plaza, Promachon Eleftherias, Agios Georgios Fragkoudi, Neapoli, Agios Athanasios Municipality, East Limassol Municiplaity, Limassol District, Cyprus, 3107, Cyprus",
+"boundingbox": [
+"34.6885255",
+"34.6890833",
+"33.0706916",
+"33.0716673"
+]
+}
+],
+"GlassHouse, Famagusta": [],
+"GlassHouse": [],
+"Marathasa Wines winery, Nicosia": [],
+"Marathasa Wines winery": [],
+"Prince Luxury Events, Nicosia": [],
+"Prince Luxury Events": [],
+"KAPI, Nicosia": [
+{
+"place_id": 209469039,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 539258461,
+"lat": "35.2226776",
+"lon": "33.2979774",
+"category": "highway",
+"type": "residential",
+"place_rank": 26,
+"importance": 0.053404238193331774,
+"addresstype": "residential",
+"name": "Yeni Kapı Sokak",
+"display_name": "Yeni Kapı Sokak, Gönyeli Mahallesi, North Nicosia, Gönyeli-Alayköy Belediyesi, Lefkoşa District, Northern Cyprus, 99150, Cyprus",
+"boundingbox": [
+"35.2223419",
+"35.2236154",
+"33.2957222",
+"33.3003443"
+]
+}
+],
+"KAPI": [
+{
+"place_id": 210019506,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1349762219,
+"lat": "35.1233115",
+"lon": "33.9469446",
+"category": "historic",
+"type": "city_gate",
+"place_rank": 30,
+"importance": 6.075455863274613e-05,
+"addresstype": "historic",
+"name": "Cambulat Kapi",
+"display_name": "Cambulat Kapi, Canbulat Sokak, Famagusta Within the Walls, Suriçi Mahallesi, Gazimağusa, Gazimağusa Belediyesi, Gazimağusa District, Northern Cyprus, 99450, Cyprus",
+"boundingbox": [
+"35.1232431",
+"35.1233619",
+"33.9468737",
+"33.9470440"
+]
+},
+{
+"place_id": 209926917,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 12326117006,
+"lat": "35.1214595",
+"lon": "33.9395535",
+"category": "historic",
+"type": "city_gate",
+"place_rank": 30,
+"importance": 6.075455863274613e-05,
+"addresstype": "historic",
+"name": "Famagusta Kapi",
+"display_name": "Famagusta Kapi, Hendek Yolu, Famagusta Within the Walls, Suriçi Mahallesi, Gazimağusa, Gazimağusa Belediyesi, Gazimağusa District, Northern Cyprus, 99450, Cyprus",
+"boundingbox": [
+"35.1214095",
+"35.1215095",
+"33.9395035",
+"33.9396035"
+]
+},
+{
+"place_id": 209469039,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 539258461,
+"lat": "35.2226776",
+"lon": "33.2979774",
+"category": "highway",
+"type": "residential",
+"place_rank": 26,
+"importance": 0.053404238193331774,
+"addresstype": "residential",
+"name": "Yeni Kapı Sokak",
+"display_name": "Yeni Kapı Sokak, Gönyeli Mahallesi, North Nicosia, Gönyeli-Alayköy Belediyesi, Lefkoşa District, Northern Cyprus, 99150, Cyprus",
+"boundingbox": [
+"35.2223419",
+"35.2236154",
+"33.2957222",
+"33.3003443"
+]
+}
+],
+"Royal Hills, Paphos": [],
+"Royal Hills": [],
+"Tis Kakomoiras Kreatofageio, Limassol": [],
+"Tis Kakomoiras Kreatofageio": [],
+"Misirlizade Cinema Hall, Nicosia": [],
+"Misirlizade Cinema Hall": [],
+"Sesoula Kalamaki Traditional Souvlaki, Famagusta": [],
+"Sesoula Kalamaki Traditional Souvlaki": [],
+"Club DEEP, Larnaca": [],
+"Club DEEP": [],
+"Finikoudes Promenade, Larnaca": [],
+"Finikoudes Promenade": [],
+"SASH, Limassol": [],
+"SASH": [],
+"Zebra Beer Garden, Limassol": [],
+"Zebra Beer Garden": [],
+"Cavo Zoe Seaside Hotel, Famagusta": [
+{
+"place_id": 207698422,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 958527878,
+"lat": "34.9957807",
+"lon": "34.0657400",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 5.4586861982101435e-05,
+"addresstype": "tourism",
+"name": "Cavo Zoe Seaside Hotel",
+"display_name": "Cavo Zoe Seaside Hotel, E306, Protaras, Paralimni, Paralimni - Deyneia Municipality, Famagusta District, Cyprus, 5297, Cyprus",
+"boundingbox": [
+"34.9957307",
+"34.9958307",
+"34.0656900",
+"34.0657900"
+]
+}
+],
+"Hangar, Limassol": [
+{
+"place_id": 210510408,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1210719878,
+"lat": "34.6612552",
+"lon": "33.0209488",
+"category": "amenity",
+"type": "nightclub",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "Hangar",
+"display_name": "Hangar, Nikou Rousou, Tsiflikoudia, Limassol, Limassol Municipality, Limassol District, Cyprus, 3011, Cyprus",
+"boundingbox": [
+"34.6610951",
+"34.6614151",
+"33.0206880",
+"33.0212095"
+]
+}
+],
+"The One Limassol, Limassol": [],
+"The One Limassol": [],
+"Maestro, Limassol": [],
+"Maestro": [
+{
+"place_id": 209976595,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 12541925971,
+"lat": "35.1624162",
+"lon": "33.3456133",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "amenity",
+"name": "Maestro Place",
+"display_name": "Maestro Place, 5, Alkaiou, Engomi, Nicosia, Strovolos, Nicosia Muncipality, Nicosia District, Cyprus, 1060, Cyprus",
+"boundingbox": [
+"35.1623662",
+"35.1624662",
+"33.3455633",
+"33.3456633"
+]
+}
+],
+"Grand Ballroom, Limassol": [],
+"Grand Ballroom": [],
+"KĀVO, Famagusta": [
+{
+"place_id": 210095081,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 550438269,
+"lat": "34.9815986",
+"lon": "34.0582948",
+"category": "highway",
+"type": "secondary",
+"place_rank": 26,
+"importance": 0.05338792019531544,
+"addresstype": "secondary",
+"name": "Leforos Kavo Gkrekon",
+"display_name": "Leforos Kavo Gkrekon, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9753035",
+"34.9871935",
+"34.0545318",
+"34.0631093"
+]
+},
+{
+"place_id": 210110988,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 150256870,
+"lat": "34.9899551",
+"lon": "34.0656661",
+"category": "highway",
+"type": "secondary",
+"place_rank": 26,
+"importance": 0.05338792019531544,
+"addresstype": "secondary",
+"name": "Leforos Kavo Gkrekon",
+"display_name": "Leforos Kavo Gkrekon, Protaras, Paralimni, Paralimni - Deyneia Municipality, Famagusta District, Cyprus, 5297, Cyprus",
+"boundingbox": [
+"34.9871935",
+"34.9936274",
+"34.0631093",
+"34.0664357"
+]
+}
+],
+"KĀVO": [
+{
+"place_id": 208681115,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 550438269,
+"lat": "34.9815986",
+"lon": "34.0582948",
+"category": "highway",
+"type": "secondary",
+"place_rank": 26,
+"importance": 0.05338792019531544,
+"addresstype": "secondary",
+"name": "Leforos Kavo Gkrekon",
+"display_name": "Leforos Kavo Gkrekon, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9753035",
+"34.9871935",
+"34.0545318",
+"34.0631093"
+]
+},
+{
+"place_id": 208673197,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 150256870,
+"lat": "34.9899551",
+"lon": "34.0656661",
+"category": "highway",
+"type": "secondary",
+"place_rank": 26,
+"importance": 0.05338792019531544,
+"addresstype": "secondary",
+"name": "Leforos Kavo Gkrekon",
+"display_name": "Leforos Kavo Gkrekon, Protaras, Paralimni, Paralimni - Deyneia Municipality, Famagusta District, Cyprus, 5297, Cyprus",
+"boundingbox": [
+"34.9871935",
+"34.9936274",
+"34.0631093",
+"34.0664357"
+]
+}
+],
+"MAZE, Limassol": [],
+"MAZE": [
+{
+"place_id": 210078719,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 2100504935,
+"lat": "34.9895374",
+"lon": "34.0002640",
+"category": "shop",
+"type": "clothes",
+"place_rank": 30,
+"importance": 5.3360036621607044e-05,
+"addresstype": "shop",
+"name": "Maze",
+"display_name": "Maze, Archiepiskopou Makariou III, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9894874",
+"34.9895874",
+"34.0002140",
+"34.0003140"
+]
+},
+{
+"place_id": 209942513,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 6953396935,
+"lat": "35.1713142",
+"lon": "33.3617694",
+"category": "amenity",
+"type": "cafe",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "amenity",
+"name": "Chocolate Maze",
+"display_name": "Chocolate Maze, Aristotelous, Λαϊκή Γειτονιά, Trypiotis, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1011, Cyprus",
+"boundingbox": [
+"35.1712642",
+"35.1713642",
+"33.3617194",
+"33.3618194"
+]
+}
+],
+"TZAR, Limassol": [],
+"TZAR": [],
+"Sentimiento, Limassol": [],
+"Sentimiento": [],
+"OPUS Events Venue, Limassol": [],
+"OPUS Events Venue": [],
+"Tree of Life Centre, Larnaca": [],
+"Tree of Life Centre": [],
+"Lofou Primary School, Limassol": [],
+"Lofou Primary School": [],
+"Lofou old school, Limassol": [],
+"Lofou old school": [],
+"ZAZZA Music Theatre, Limassol": [],
+"ZAZZA Music Theatre": [],
+"Kiklos Music Venue, Limassol": [],
+"Kiklos Music Venue": [],
+"Christmas Strawberry Land, Famagusta": [],
+"Christmas Strawberry Land": [],
+"Filos by Halepi, Limassol": [],
+"Filos by Halepi": [],
+"Georghios Lykourgos Municipal Theatre, Larnaca": [],
+"Georghios Lykourgos Municipal Theatre": [],
+"Medieval bridge, Nicosia": [],
+"Medieval bridge": [
+{
+"place_id": 210400254,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 945700915,
+"lat": "34.9242662",
+"lon": "32.7900643",
+"category": "historic",
+"type": "monument",
+"place_rank": 30,
+"importance": 4.8228427557748036e-05,
+"addresstype": "historic",
+"name": "Medieval Bridge",
+"display_name": "Medieval Bridge, Treis Ellies Natural Trail, Kaminaria, Treis Elies, Σύμπλεγμα Κοινοτήτων Τροόδους, Limassol District, Cyprus, 4846, Cyprus",
+"boundingbox": [
+"34.9242162",
+"34.9243162",
+"32.7900143",
+"32.7901143"
+]
+},
+{
+"place_id": 210321695,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 945700914,
+"lat": "34.9249193",
+"lon": "32.7932527",
+"category": "historic",
+"type": "monument",
+"place_rank": 30,
+"importance": 4.8228427557748036e-05,
+"addresstype": "historic",
+"name": "Medieval Bridge",
+"display_name": "Medieval Bridge, Treis Ellies Natural Trail, Tris Elies, Treis Elies, Σύμπλεγμα Κοινοτήτων Τροόδους, Limassol District, Cyprus, 4846, Cyprus",
+"boundingbox": [
+"34.9248693",
+"34.9249693",
+"32.7932027",
+"32.7933027"
+]
+}
+],
+"Kakopetria, Nicosia": [
+{
+"place_id": 210456929,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "relation",
+"osm_id": 15022767,
+"lat": "34.9689560",
+"lon": "32.8993932",
+"category": "boundary",
+"type": "administrative",
+"place_rank": 16,
+"importance": 0.4434226159554636,
+"addresstype": "city",
+"name": "Kakopetria",
+"display_name": "Kakopetria, Solea, Nicosia District, Cyprus, 2800, Cyprus",
+"boundingbox": [
+"34.9354830",
+"35.0023120",
+"32.8539130",
+"32.9324280"
+]
+},
+{
+"place_id": 210457262,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 5417334084,
+"lat": "34.9895489",
+"lon": "32.9032403",
+"category": "place",
+"type": "village",
+"place_rank": 19,
+"importance": 0.1467164911879148,
+"addresstype": "village",
+"name": "Kakopetria",
+"display_name": "Kakopetria, Solea, Nicosia District, Cyprus, 2800, Cyprus",
+"boundingbox": [
+"34.9695489",
+"35.0095489",
+"32.8832403",
+"32.9232403"
+]
+}
+],
+"Markideio Theatre, Paphos": [
+{
+"place_id": 219266944,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 824979277,
+"lat": "34.7781667",
+"lon": "32.4231959",
+"category": "amenity",
+"type": "theatre",
+"place_rank": 30,
+"importance": 6.279468986033443e-05,
+"addresstype": "amenity",
+"name": "Markideion Theater",
+"display_name": "Markideion Theater, Andrea Geroudi, Ekso Vrisi, Agios Theodoros, Paphos Municipality, Paphos District, Cyprus, 8010, Cyprus",
+"boundingbox": [
+"34.7779250",
+"34.7784413",
+"32.4227896",
+"32.4234869"
+]
+}
+],
+"Georgiou A' Ave 89, Nicosia": [],
+"Georgiou A' Ave 89": [],
+"Larnaca Municipal Theatre, Larnaca": [],
+"Larnaca Municipal Theatre": [
+{
+"place_id": 208609052,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10065471610,
+"lat": "34.9163465",
+"lon": "33.6276201",
+"category": "highway",
+"type": "bus_stop",
+"place_rank": 30,
+"importance": 6.417563134198547e-05,
+"addresstype": "highway",
+"name": "Larnaka Municipal Theatre 2",
+"display_name": "Larnaka Municipal Theatre 2, Louki Petridi, Skala, Larnaca, Δήμος Λάρνακας, Larnaca District, Cyprus, 6010, Cyprus",
+"boundingbox": [
+"34.9162965",
+"34.9163965",
+"33.6275701",
+"33.6276701"
+]
+},
+{
+"place_id": 208600449,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10065471611,
+"lat": "34.9160219",
+"lon": "33.6276067",
+"category": "highway",
+"type": "bus_stop",
+"place_rank": 30,
+"importance": 6.417563134198547e-05,
+"addresstype": "highway",
+"name": "Larnaka Municipal Theatre 1",
+"display_name": "Larnaka Municipal Theatre 1, Louki Petridi, Skala, Larnaca, Δήμος Λάρνακας, Larnaca District, Cyprus, 6010, Cyprus",
+"boundingbox": [
+"34.9159719",
+"34.9160719",
+"33.6275567",
+"33.6276567"
+]
+}
+],
+"Hangar ETKO, Limassol": [],
+"Hangar ETKO": [],
+"Berlin Meet, Paphos": [],
+"Berlin Meet": [],
+"Bailemos Dance School, Nicosia": [],
+"Bailemos Dance School": [],
+"TGI Fridays Limassol Marina, Limassol": [
+{
+"place_id": 210489301,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 4066999392,
+"lat": "34.6686584",
+"lon": "33.0402121",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "TGI Fridays",
+"display_name": "TGI Fridays, Limassol Marina, Agios Antonios, Limassol, Limassol Municipality, Limassol District, Cyprus, 3014, Cyprus",
+"boundingbox": [
+"34.6686084",
+"34.6687084",
+"33.0401621",
+"33.0402621"
+]
+}
+],
+"Grigoris Afxentiou Square, Limassol": [],
+"Grigoris Afxentiou Square": [],
+"The Warehouse, Limassol": [
+{
+"place_id": 208618376,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1365222336,
+"lat": "34.6627152",
+"lon": "33.0252646",
+"category": "amenity",
+"type": "events_venue",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "The Warehouse",
+"display_name": "The Warehouse, Intiras Gkanti, Tsiflikoudia, Limassol, Limassol Municipality, Limassol District, Cyprus, 3010, Cyprus",
+"boundingbox": [
+"34.6616653",
+"34.6638539",
+"33.0236476",
+"33.0264978"
+]
+}
+],
+"Limassol seafront, Limassol": [],
+"Limassol seafront": [
+{
+"place_id": 209519515,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 607049914,
+"lat": "34.6880405",
+"lon": "33.0672200",
+"category": "building",
+"type": "office",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "building",
+"name": "Vashiotis Seafront",
+"display_name": "Vashiotis Seafront, 365, 28 Oktovriou, Neapoli, Limassol, Limassol Municipality, Limassol District, Cyprus, 3107, Cyprus",
+"boundingbox": [
+"34.6878909",
+"34.6882001",
+"33.0669980",
+"33.0674412"
+]
+},
+{
+"place_id": 210233062,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 442547862,
+"lat": "34.6971762",
+"lon": "33.0930573",
+"category": "building",
+"type": "apartments",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "building",
+"name": "Lordos Seafront Court",
+"display_name": "Lordos Seafront Court, 58, Vasileos Georgiou I, Potamos Germasogeias, Germasogeia Municipality, East Limassol Municiplaity, Limassol District, Cyprus, 4048, Cyprus",
+"boundingbox": [
+"34.6969692",
+"34.6973772",
+"33.0928527",
+"33.0931567"
+]
+},
+{
+"place_id": 209696420,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 442548281,
+"lat": "34.6949375",
+"lon": "33.0862647",
+"category": "building",
+"type": "apartments",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "building",
+"name": "Anko Seafront",
+"display_name": "Anko Seafront, 79, Vasileos Georgiou I, Potamos Germasogeias, Germasogeia Municipality, East Limassol Municiplaity, Limassol District, Cyprus, 4047, Cyprus",
+"boundingbox": [
+"34.6948650",
+"34.6950110",
+"33.0861580",
+"33.0863720"
+]
+}
+],
+"Pattihio Theatre area, Limassol": [],
+"Pattihio Theatre area": [],
+"TGI Fridays Diagorou, Nicosia": [
+{
+"place_id": 210316664,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 511807222,
+"lat": "35.1687179",
+"lon": "33.3574074",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "amenity",
+"name": "TGI Fridays",
+"display_name": "TGI Fridays, 12, Diagorou, Λαϊκή Γειτονιά, Trypiotis, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1097, Cyprus",
+"boundingbox": [
+"35.1686044",
+"35.1687953",
+"33.3572699",
+"33.3575583"
+]
+}
+],
+"Savino Live, Larnaca": [],
+"Savino Live": [],
+"Kiklos Music, Limassol": [],
+"Kiklos Music": [],
+"Kaliva / Castle Club / Bar Igloo etc, Famagusta": [],
+"Kaliva / Castle Club / Bar Igloo etc": [],
+"Castle Club Boat Party, Famagusta": [],
+"Castle Club Boat Party": [],
+"Spyros Kyprianou Arena, Limassol": [],
+"Spyros Kyprianou Arena": [],
+"Seafronts island-wide, Larnaca": [],
+"Seafronts island-wide": [],
+"Land of Tomorrow, Larnaca": [
+{
+"place_id": 207621304,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 27768312,
+"lat": "34.9510014",
+"lon": "33.6470404",
+"category": "landuse",
+"type": "brownfield",
+"place_rank": 24,
+"importance": 0.08006417563134201,
+"addresstype": "brownfield",
+"name": "Land of Tomorrow",
+"display_name": "Land of Tomorrow, Livadia, Larnaca, Δήμος Λάρνακας, Larnaca District, Cyprus",
+"boundingbox": [
+"34.9484612",
+"34.9533292",
+"33.6440423",
+"33.6502042"
+]
+}
+],
+"Imperial Crystals, Paphos": [],
+"Imperial Crystals": [],
+"GoEnglish, Larnaca": [],
+"GoEnglish": [],
+"Le Spot & Le Bazaar at BeachRiders, Larnaca": [],
+"Le Spot & Le Bazaar at BeachRiders": [],
+"Presidential Palace, Nicosia": [
+{
+"place_id": 209429609,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 177652300,
+"lat": "35.1555056",
+"lon": "33.3476818",
+"category": "office",
+"type": "government",
+"place_rank": 30,
+"importance": 0.24782860043147328,
+"addresstype": "office",
+"name": "Presidential Palace",
+"display_name": "Presidential Palace, Strovolou Avenue, Agioi Omologites, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1447, Cyprus",
+"boundingbox": [
+"35.1552535",
+"35.1557554",
+"33.3469578",
+"33.3481156"
+]
+},
+{
+"place_id": 209420549,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10540286428,
+"lat": "35.1544422",
+"lon": "33.3487591",
+"category": "highway",
+"type": "bus_stop",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "highway",
+"name": "Presidential Palace",
+"display_name": "Presidential Palace, Strovolou Avenue, Agioi Omologites, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1447, Cyprus",
+"boundingbox": [
+"35.1543922",
+"35.1544922",
+"33.3487091",
+"33.3488091"
+]
+}
+],
+"The Bookish Loft, Paphos": [],
+"The Bookish Loft": [],
+"Pano Arodes village, Paphos": [],
+"Pano Arodes village": [],
+"The Study at The Agora Hotel, Larnaca": [],
+"The Study at The Agora Hotel": [],
+"Community Church Polis, Paphos": [],
+"Community Church Polis": [],
+"Nautical Club Venue, Larnaca": [],
+"Nautical Club Venue": [],
+"Pile Turk Sports Club, Larnaca": [],
+"Pile Turk Sports Club": [],
+"Yoga Kala, Paphos": [],
+"Yoga Kala": [],
+"American Academy Sports Center, Larnaca": [],
+"American Academy Sports Center": [],
+"Larnaca Municipal Theatre – G. Lykourgos, Larnaca": [],
+"Larnaca Municipal Theatre – G. Lykourgos": [],
+"MAS Mikropolis Hypermarket, Nicosia": [],
+"MAS Mikropolis Hypermarket": [],
+"CIRCLE, Limassol": [],
+"CIRCLE": [],
+"Sllip Club, Nicosia": [],
+"Sllip Club": [],
+"Be Lousou, Nicosia": [],
+"Be Lousou": [],
+"Sunmoon Creative Space, Larnaca": [],
+"Sunmoon Creative Space": [],
+"Metro Hypermarket, Nicosia": [],
+"Metro Hypermarket": [],
+"Zonkey, Nicosia": [],
+"Zonkey": [],
+"Yfantoyrgio, Nicosia": [],
+"Yfantoyrgio": [],
+"Sklavenitis Hypermarket Ellados Street; Kings Avenue Mall; Pizza Hut Geroskipou, Paphos": [],
+"Sklavenitis Hypermarket Ellados Street; Kings Avenue Mall; Pizza Hut Geroskipou": [],
+"Rock Star Climbing, Nicosia": [],
+"Rock Star Climbing": [],
+"Lanes, Limassol": [],
+"Lanes": [],
+"Phoenix Club, Paphos": [],
+"Phoenix Club": [],
+"Mojito, Famagusta": [
+{
+"place_id": 210391538,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 4760038146,
+"lat": "35.0273566",
+"lon": "34.0414802",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 4.0000762951049326e-05,
+"addresstype": "amenity",
+"name": "Mojito Bar & Grill",
+"display_name": "Mojito Bar & Grill, 18, Aphrodite, Protaras, Paralimni, Paralimni - Deyneia Municipality, Famagusta District, Cyprus, 5296, Cyprus",
+"boundingbox": [
+"35.0273066",
+"35.0274066",
+"34.0414302",
+"34.0415302"
+]
+},
+{
+"place_id": 210344088,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 6846961885,
+"lat": "35.0286385",
+"lon": "34.0429034",
+"category": "tourism",
+"type": "apartment",
+"place_rank": 30,
+"importance": 4.0000762951049326e-05,
+"addresstype": "tourism",
+"name": "Villa Mojito",
+"display_name": "Villa Mojito, 33, Pernera, Protaras, Paralimni, Paralimni - Deyneia Municipality, Famagusta District, Cyprus, 5296, Cyprus",
+"boundingbox": [
+"35.0285885",
+"35.0286885",
+"34.0428534",
+"34.0429534"
+]
+}
+],
+"Mojito": [
+{
+"place_id": 210354891,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 6846961885,
+"lat": "35.0286385",
+"lon": "34.0429034",
+"category": "tourism",
+"type": "apartment",
+"place_rank": 30,
+"importance": 4.0000762951049326e-05,
+"addresstype": "tourism",
+"name": "Villa Mojito",
+"display_name": "Villa Mojito, 33, Pernera, Protaras, Paralimni, Paralimni - Deyneia Municipality, Famagusta District, Cyprus, 5296, Cyprus",
+"boundingbox": [
+"35.0285885",
+"35.0286885",
+"34.0428534",
+"34.0429534"
+]
+},
+{
+"place_id": 208501139,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 4760038146,
+"lat": "35.0273566",
+"lon": "34.0414802",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 4.0000762951049326e-05,
+"addresstype": "amenity",
+"name": "Mojito Bar & Grill",
+"display_name": "Mojito Bar & Grill, 18, Aphrodite, Protaras, Paralimni, Paralimni - Deyneia Municipality, Famagusta District, Cyprus, 5296, Cyprus",
+"boundingbox": [
+"35.0273066",
+"35.0274066",
+"34.0414302",
+"34.0415302"
+]
+}
+],
+"Novél, Larnaca": [
+{
+"place_id": 208614405,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 537833450,
+"lat": "34.9307597",
+"lon": "33.6269934",
+"category": "building",
+"type": "office",
+"place_rank": 30,
+"importance": 6.417563134198547e-05,
+"addresstype": "building",
+"name": "Novel Tower",
+"display_name": "Novel Tower, 1, Alex. Panagouli Avenue, Sotiros, Larnaca, Δήμος Λάρνακας, Larnaca District, Cyprus, 6057, Cyprus",
+"boundingbox": [
+"34.9306310",
+"34.9308750",
+"33.6267651",
+"33.6272230"
+]
+}
+],
+"Novél": [
+{
+"place_id": 428637509,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 14209161839,
+"lat": "35.1415995",
+"lon": "33.3809992",
+"category": "amenity",
+"type": "research_institute",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "amenity",
+"name": "The Cyprus Institute - Novel Technologies Laboratory (NTL)",
+"display_name": "The Cyprus Institute - Novel Technologies Laboratory (NTL), 20, Κωνσταντίνου Καβάφη, Aglandjia, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 2121, Cyprus",
+"boundingbox": [
+"35.1415495",
+"35.1416495",
+"33.3809492",
+"33.3810492"
+]
+},
+{
+"place_id": 209497146,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 537833450,
+"lat": "34.9307597",
+"lon": "33.6269934",
+"category": "building",
+"type": "office",
+"place_rank": 30,
+"importance": 6.417563134198547e-05,
+"addresstype": "building",
+"name": "Novel Tower",
+"display_name": "Novel Tower, 1, Alex. Panagouli Avenue, Sotiros, Larnaca, Δήμος Λάρνακας, Larnaca District, Cyprus, 6057, Cyprus",
+"boundingbox": [
+"34.9306310",
+"34.9308750",
+"33.6267651",
+"33.6272230"
+]
+},
+{
+"place_id": 209490859,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 839562227,
+"lat": "35.1411896",
+"lon": "33.9145969",
+"category": "building",
+"type": "commercial",
+"place_rank": 30,
+"importance": 6.075455863274613e-05,
+"addresstype": "building",
+"name": "Novel Presidential Building",
+"display_name": "Novel Presidential Building, İsmet İnönü Bulvarı, Salamis, Karakol Mahallesi, Gazimağusa, Gazimağusa Belediyesi, Gazimağusa District, Northern Cyprus, 99450, Cyprus",
+"boundingbox": [
+"35.1408130",
+"35.1415434",
+"33.9143059",
+"33.9148727"
+]
+}
+],
+"Ezousa Pool, Paphos": [],
+"Ezousa Pool": [],
+"Stelios Andreou Hypermarket Livadia; Papa Johns Oroklini; Papa Johns Dali, Larnaca": [],
+"Stelios Andreou Hypermarket Livadia; Papa Johns Oroklini; Papa Johns Dali": [],
+"Treladiko, Nicosia": [],
+"Treladiko": [],
+"Paramythoupoli, Nicosia": [],
+"Paramythoupoli": [],
+"Residence Venue, Nicosia": [],
+"Residence Venue": [],
+"Curry House, Paphos": [
+{
+"place_id": 209948138,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 3294281203,
+"lat": "34.7573793",
+"lon": "32.4220882",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 6.279468986033443e-05,
+"addresstype": "amenity",
+"name": "Curry House",
+"display_name": "Curry House, 22, Iasonos, Kato Paphos, Paphos Municipality, Paphos District, Cyprus, 8042, Cyprus",
+"boundingbox": [
+"34.7573293",
+"34.7574293",
+"32.4220382",
+"32.4221382"
+]
+}
+],
+"Minthis Spa, Paphos": [
+{
+"place_id": 210512895,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1039111036,
+"lat": "34.8239526",
+"lon": "32.4995496",
+"category": "tourism",
+"type": "attraction",
+"place_rank": 30,
+"importance": 4.790798809791741e-05,
+"addresstype": "tourism",
+"name": "Minthis SPA",
+"display_name": "Minthis SPA, Stavros Tis Minthis, Tsada, Σύμπλεγμα Κοινοτήτων Έζουσας, Paphos District, Cyprus, 8062, Cyprus",
+"boundingbox": [
+"34.8236998",
+"34.8243401",
+"32.4992673",
+"32.4999628"
+]
+}
+],
+"Bottles Cava, Paphos": [],
+"Bottles Cava": [],
+"Laniteio Theater, Limassol": [
+{
+"place_id": 210569843,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1032869422,
+"lat": "34.6887114",
+"lon": "33.0408318",
+"category": "amenity",
+"type": "theatre",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "Laniteio Theatre",
+"display_name": "Laniteio Theatre, Αίγλης, Agios Nektarios, Limassol, Limassol Municipality, Limassol District, Cyprus, 3090, Cyprus",
+"boundingbox": [
+"34.6885605",
+"34.6888623",
+"33.0407234",
+"33.0409402"
+]
+}
+],
+"Xenion Amphitheatre, Famagusta": [],
+"Xenion Amphitheatre": [],
+"Satiriko Theatre, Nicosia": [],
+"Satiriko Theatre": [],
+"Ella Jazz Bar, Nicosia": [],
+"Ella Jazz Bar": [],
+"Sofia's Place, Larnaca": [],
+"Sofia's Place": [],
+"Goethe-Institut Cyprus, Nicosia": [
+{
+"place_id": 208531934,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 207051233,
+"lat": "35.1772183",
+"lon": "33.3546657",
+"category": "office",
+"type": "educational_institution",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "office",
+"name": "Goethe-Institut Zypern",
+"display_name": "Goethe-Institut Zypern, Markou Drakou Avenue, Arap Ahmet, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1102, Cyprus",
+"boundingbox": [
+"35.1771327",
+"35.1773039",
+"33.3545907",
+"33.3547407"
+]
+}
+],
+"NeMe, Limassol": [
+{
+"place_id": 208516434,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10302520358,
+"lat": "34.6761035",
+"lon": "33.0416128",
+"category": "amenity",
+"type": "arts_centre",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "NeMe Arts Centre",
+"display_name": "NeMe Arts Centre, Enoseos, Katholiki, Limassol, Limassol Municipality, Limassol District, Cyprus, 3041, Cyprus",
+"boundingbox": [
+"34.6760535",
+"34.6761535",
+"33.0415628",
+"33.0416628"
+]
+}
+],
+"NeMe": [
+{
+"place_id": 208516434,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 10302520358,
+"lat": "34.6761035",
+"lon": "33.0416128",
+"category": "amenity",
+"type": "arts_centre",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "NeMe Arts Centre",
+"display_name": "NeMe Arts Centre, Enoseos, Katholiki, Limassol, Limassol Municipality, Limassol District, Cyprus, 3041, Cyprus",
+"boundingbox": [
+"34.6760535",
+"34.6761535",
+"33.0415628",
+"33.0416628"
+]
+}
+],
+"Joybow Coffee & Play, Limassol": [],
+"Joybow Coffee & Play": [],
+"Secret location, Limassol": [],
+"Secret location": [],
+"CYENS Centre of Excellence, Nicosia": [],
+"CYENS Centre of Excellence": [],
+"Oroklini Municipality, Larnaca": [],
+"Oroklini Municipality": [],
+"Agios Georgios Square, Nicosia": [],
+"Agios Georgios Square": [
+{
+"place_id": 207577796,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 12710020955,
+"lat": "35.1469286",
+"lon": "33.3565792",
+"category": "shop",
+"type": "furniture",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "shop",
+"name": "Design Square",
+"display_name": "Design Square, Γεωργίου Χριστοφόρου, Agios Dimitrios, Acropolis, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2012, Cyprus",
+"boundingbox": [
+"35.1468786",
+"35.1469786",
+"33.3565292",
+"33.3566292"
+]
+}
+],
+"Agios Therapon Cultural Centre, Limassol": [],
+"Agios Therapon Cultural Centre": [],
+"Gallery K, Nicosia": [
+{
+"place_id": 210490365,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 5200271245,
+"lat": "35.1522698",
+"lon": "33.3743581",
+"category": "tourism",
+"type": "gallery",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "tourism",
+"name": "Gallery K",
+"display_name": "Gallery K, Evrou, Agios Dimitrios, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2004, Cyprus",
+"boundingbox": [
+"35.1522198",
+"35.1523198",
+"33.3743081",
+"33.3744081"
+]
+}
+],
+"Synergeio, Limassol": [],
+"Synergeio": [
+{
+"place_id": 210502550,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 976918751,
+"lat": "35.1179814",
+"lon": "33.2880007",
+"category": "shop",
+"type": "car_repair",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "shop",
+"name": "Συνεργείο αυτοκινήτων Μάμας Γκαράζ",
+"display_name": "Συνεργείο αυτοκινήτων Μάμας Γκαράζ, Anthoupoleos Avenue, Anthoupoli, Archaggelos - Anthoupoli, Lakatameia, Lakatameia Municipality, Nicosia District, Cyprus, 2304, Cyprus",
+"boundingbox": [
+"35.1178986",
+"35.1180612",
+"33.2879310",
+"33.2880725"
+]
+},
+{
+"place_id": 210457828,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 6761219486,
+"lat": "35.1011095",
+"lon": "33.3307968",
+"category": "shop",
+"type": "car_repair",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "shop",
+"name": "Z & G Zanti Car Service",
+"display_name": "Z & G Zanti Car Service, 12, Ασφάλειας, Agia Paraskevi, Lakatameia, Lakatameia Municipality, Nicosia District, Cyprus, 2326, Cyprus",
+"boundingbox": [
+"35.1010595",
+"35.1011595",
+"33.3307468",
+"33.3308468"
+]
+}
+],
+"Athinon 72, Limassol": [
+{
+"place_id": 210590510,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 442363907,
+"lat": "34.6760092",
+"lon": "33.0448072",
+"category": "building",
+"type": "university",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "building",
+"name": "CUT Administrative Services",
+"display_name": "CUT Administrative Services, 72, Athinon, Katholiki, Limassol, Limassol Municipality, Limassol District, Cyprus, 3041, Cyprus",
+"boundingbox": [
+"34.6758051",
+"34.6761925",
+"33.0446445",
+"33.0450464"
+]
+},
+{
+"place_id": 210126282,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 9048262717,
+"lat": "34.6761952",
+"lon": "33.0450878",
+"category": "amenity",
+"type": "cafe",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "Chocolate House",
+"display_name": "Chocolate House, 72, Athinon, Katholiki, Limassol, Limassol Municipality, Limassol District, Cyprus, 3036, Cyprus",
+"boundingbox": [
+"34.6761452",
+"34.6762452",
+"33.0450378",
+"33.0451378"
+]
+}
+],
+"Athinon 72": [
+{
+"place_id": 210590510,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 442363907,
+"lat": "34.6760092",
+"lon": "33.0448072",
+"category": "building",
+"type": "university",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "building",
+"name": "CUT Administrative Services",
+"display_name": "CUT Administrative Services, 72, Athinon, Katholiki, Limassol, Limassol Municipality, Limassol District, Cyprus, 3041, Cyprus",
+"boundingbox": [
+"34.6758051",
+"34.6761925",
+"33.0446445",
+"33.0450464"
+]
+},
+{
+"place_id": 210126282,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 9048262717,
+"lat": "34.6761952",
+"lon": "33.0450878",
+"category": "amenity",
+"type": "cafe",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "Chocolate House",
+"display_name": "Chocolate House, 72, Athinon, Katholiki, Limassol, Limassol Municipality, Limassol District, Cyprus, 3036, Cyprus",
+"boundingbox": [
+"34.6761452",
+"34.6762452",
+"33.0450378",
+"33.0451378"
+]
+},
+{
+"place_id": 210396542,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1310918603,
+"lat": "35.1364545",
+"lon": "33.3487512",
+"category": "building",
+"type": "apartments",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "building",
+"name": "",
+"display_name": "72, Αθηνών, Στρόβολος II, Agios Vasileios, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2039, Cyprus",
+"boundingbox": [
+"35.1363558",
+"35.1365532",
+"33.3486308",
+"33.3488715"
+]
+}
+],
+"Pit Stop Pub - Snack Bar, Paphos": [],
+"Pit Stop Pub - Snack Bar": [],
+"Monopati Estate, Nicosia": [],
+"Monopati Estate": [],
+"Biamo Café, Larnaca": [],
+"Biamo Café": [],
+"Hammock Wellness, Limassol": [],
+"Hammock Wellness": [],
+"Bank of Cyprus Cultural Foundation, Nicosia": [
+{
+"place_id": 210386059,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 633695962,
+"lat": "35.1726614",
+"lon": "33.3621551",
+"category": "amenity",
+"type": "community_centre",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "amenity",
+"name": "Bank of Cyprus Cultural Foundation",
+"display_name": "Bank of Cyprus Cultural Foundation, 86-90, Φανερωμένης, Faneromeni, Nicosia, Faneromeni, Nicosia Muncipality, Nicosia District, Cyprus, 1011, Cyprus",
+"boundingbox": [
+"35.1725695",
+"35.1728746",
+"33.3620209",
+"33.3623030"
+]
+}
+],
+"CVAR, Nicosia": [
+{
+"place_id": 209423948,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1091059677,
+"lat": "35.1756795",
+"lon": "33.3685069",
+"category": "tourism",
+"type": "museum",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "tourism",
+"name": "Centre of Visual Arts and Research",
+"display_name": "Centre of Visual Arts and Research, 285, Ερμού, Chrysaliniotissa, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1017, Cyprus",
+"boundingbox": [
+"35.1756125",
+"35.1757298",
+"33.3683606",
+"33.3686536"
+]
+}
+],
+"CVAR": [
+{
+"place_id": 210681145,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1091059677,
+"lat": "35.1756795",
+"lon": "33.3685069",
+"category": "tourism",
+"type": "museum",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "tourism",
+"name": "Centre of Visual Arts and Research",
+"display_name": "Centre of Visual Arts and Research, 285, Ερμού, Chrysaliniotissa, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1017, Cyprus",
+"boundingbox": [
+"35.1756125",
+"35.1757298",
+"33.3683606",
+"33.3686536"
+]
+}
+],
+"Mall of Engomi, Nicosia": [
+{
+"place_id": 209546891,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 10961631,
+"lat": "35.1630964",
+"lon": "33.3170881",
+"category": "shop",
+"type": "mall",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "shop",
+"name": "Mall of Engomi",
+"display_name": "Mall of Engomi, Assomatou, Engomi, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 2414, Cyprus",
+"boundingbox": [
+"35.1624637",
+"35.1638229",
+"33.3164431",
+"33.3176327"
+]
+},
+{
+"place_id": 209411069,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 9222286604,
+"lat": "35.1631212",
+"lon": "33.3176006",
+"category": "highway",
+"type": "bus_stop",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "highway",
+"name": "Mall of Engomi",
+"display_name": "Mall of Engomi, 28th October Avenue, Engomi, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 2414, Cyprus",
+"boundingbox": [
+"35.1630712",
+"35.1631712",
+"33.3175506",
+"33.3176506"
+]
+}
+],
+"Ayia Napa Square, Famagusta": [
+{
+"place_id": 208497332,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1068160351,
+"lat": "34.9793454",
+"lon": "33.9453814",
+"category": "amenity",
+"type": "events_venue",
+"place_rank": 30,
+"importance": 3.750133516437045e-05,
+"addresstype": "amenity",
+"name": "Event Centre of Ayia Napa Marina",
+"display_name": "Event Centre of Ayia Napa Marina, George Papantonis Square, Island Villas, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9792015",
+"34.9794916",
+"33.9452286",
+"33.9455344"
+]
+},
+{
+"place_id": 209956064,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1037157619,
+"lat": "34.9778430",
+"lon": "33.9479803",
+"category": "emergency",
+"type": "landing_site",
+"place_rank": 30,
+"importance": 3.750133516437045e-05,
+"addresstype": "emergency",
+"name": "Ayia Napa Marina Helipad",
+"display_name": "Ayia Napa Marina Helipad, George Papantonis Square, Island Villas, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9777109",
+"34.9779769",
+"33.9478207",
+"33.9481407"
+]
+}
+],
+"Ayia Napa Square": [
+{
+"place_id": 207665199,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1067079873,
+"lat": "34.9799399",
+"lon": "33.9457910",
+"category": "highway",
+"type": "pedestrian",
+"place_rank": 26,
+"importance": 0.053370834668497714,
+"addresstype": "pedestrian",
+"name": "George Papantonis Square",
+"display_name": "George Papantonis Square, Island Villas, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9797472",
+"34.9801563",
+"33.9455790",
+"33.9460285"
+]
+},
+{
+"place_id": 207622937,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 827868113,
+"lat": "34.9894267",
+"lon": "33.9979139",
+"category": "amenity",
+"type": "pub",
+"place_rank": 30,
+"importance": 5.3360036621607044e-05,
+"addresstype": "amenity",
+"name": "Red Square Bar",
+"display_name": "Red Square Bar, Katalymata, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9893767",
+"34.9894767",
+"33.9978639",
+"33.9979639"
+]
+},
+{
+"place_id": 208419285,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 2100504937,
+"lat": "34.9897215",
+"lon": "33.9999283",
+"category": "amenity",
+"type": "pub",
+"place_rank": 30,
+"importance": 5.3360036621607044e-05,
+"addresstype": "amenity",
+"name": "Square Pub",
+"display_name": "Square Pub, Eleftherias, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9896715",
+"34.9897715",
+"33.9998783",
+"33.9999783"
+]
+}
+],
+"Columbia Plaza, Limassol": [
+{
+"place_id": 209906124,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1191731561,
+"lat": "34.6771193",
+"lon": "33.0479537",
+"category": "building",
+"type": "yes",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "building",
+"name": "Columbia Plaza",
+"display_name": "Columbia Plaza, 223, Αγίου Ανδρέου, Agia Triada, Limassol, Limassol Municipality, Limassol District, Cyprus, 3730, Cyprus",
+"boundingbox": [
+"34.6769314",
+"34.6773226",
+"33.0477862",
+"33.0481242"
+]
+},
+{
+"place_id": 209512593,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 11064380707,
+"lat": "34.6772145",
+"lon": "33.0480900",
+"category": "amenity",
+"type": "events_venue",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "Columbia Plaza",
+"display_name": "Columbia Plaza, Αγίου Ανδρέου, Agia Triada, Limassol, Limassol Municipality, Limassol District, Cyprus, 3315, Cyprus",
+"boundingbox": [
+"34.6771645",
+"34.6772645",
+"33.0480400",
+"33.0481400"
+]
+},
+{
+"place_id": 209506088,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 1925249289,
+"lat": "34.6778464",
+"lon": "33.0475975",
+"category": "amenity",
+"type": "parking",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "amenity",
+"name": "Columbia Plaza",
+"display_name": "Columbia Plaza, Αυτοκράτειρας Ειρήνης, Agia Triada, Limassol, Limassol Municipality, Limassol District, Cyprus, 3730, Cyprus",
+"boundingbox": [
+"34.6777964",
+"34.6778964",
+"33.0475475",
+"33.0476475"
+]
+}
+],
+"Phoenix Social Club Pafos, Paphos": [],
+"Phoenix Social Club Pafos": [],
+"GSP Stadium, Nicosia": [
+{
+"place_id": 211383856,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 609838599,
+"lat": "35.1145495",
+"lon": "33.3636882",
+"category": "building",
+"type": "stadium",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "building",
+"name": "GSP Stadium",
+"display_name": "GSP Stadium, Limassol - Nicosia Motorway, Agios Georgios, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2033, Cyprus",
+"boundingbox": [
+"35.1137234",
+"35.1153483",
+"33.3620177",
+"33.3639570"
+]
+}
+],
+"Nissi Beach Resort, Famagusta": [
+{
+"place_id": 209483044,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 220722300,
+"lat": "34.9890838",
+"lon": "33.9725599",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 5.3360036621607044e-05,
+"addresstype": "tourism",
+"name": "Nissi Beach Resort",
+"display_name": "Nissi Beach Resort, Nissi Avenue, Ayia Napa, Agia Napa Municipality, Famagusta District, Cyprus, 5330, Cyprus",
+"boundingbox": [
+"34.9887588",
+"34.9894607",
+"33.9717412",
+"33.9729457"
+]
+}
+],
+"Cyprus International Sailing Club, Limassol": [
+{
+"place_id": 208562141,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 5522924620,
+"lat": "34.6686270",
+"lon": "33.0404240",
+"category": "club",
+"type": "yes",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "club",
+"name": "Cyprus International Sailing Club (CISC)",
+"display_name": "Cyprus International Sailing Club (CISC), Limassol Marina, Agios Antonios, Limassol, Limassol Municipality, Limassol District, Cyprus, 3601, Cyprus",
+"boundingbox": [
+"34.6685770",
+"34.6686770",
+"33.0403740",
+"33.0404740"
+]
+}
+],
+"Karmiotissa primary school, Limassol": [],
+"Karmiotissa primary school": [],
+"Pantheon Theatre, Nicosia": [],
+"Pantheon Theatre": [],
+"Duck Pond Market, Paphos": [
+{
+"place_id": 218036903,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 5140800125,
+"lat": "34.7970022",
+"lon": "32.4033144",
+"category": "shop",
+"type": "supermarket",
+"place_rank": 30,
+"importance": 4.778896772712318e-05,
+"addresstype": "shop",
+"name": "Duck Pond Market",
+"display_name": "Duck Pond Market, Marathonos, Chloraka, Hlorakas Community, West Paphos Community Cluster, Paphos District, Cyprus, 8220, Cyprus",
+"boundingbox": [
+"34.7969522",
+"34.7970522",
+"32.4032644",
+"32.4033644"
+]
+}
+],
+"The Rose Pub Cyprus, Paphos": [
+{
+"place_id": 212466896,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 4344367490,
+"lat": "34.7565625",
+"lon": "32.4149338",
+"category": "amenity",
+"type": "pub",
+"place_rank": 30,
+"importance": 6.279468986033443e-05,
+"addresstype": "amenity",
+"name": "The Rose Pub",
+"display_name": "The Rose Pub, 28, Alkminis, Kato Paphos, Paphos Municipality, Paphos District, Cyprus, 8041, Cyprus",
+"boundingbox": [
+"34.7565125",
+"34.7566125",
+"32.4148838",
+"32.4149838"
+]
+}
+],
+"Frog & Toad, Paphos": [
+{
+"place_id": 209552094,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 6562897885,
+"lat": "34.8581219",
+"lon": "32.3657229",
+"category": "amenity",
+"type": "cafe",
+"place_rank": 30,
+"importance": 5.175173571369524e-05,
+"addresstype": "amenity",
+"name": "frog&toad",
+"display_name": "frog&toad, Laxion, Coral Bay, Peyia, Akamas, Paphos District, Cyprus, 8575, Cyprus",
+"boundingbox": [
+"34.8580719",
+"34.8581719",
+"32.3656729",
+"32.3657729"
+]
+}
+],
+"Platres Cultural Centre, Limassol": [],
+"Platres Cultural Centre": [],
+"PASCAL Private Kindergarten and Primary School Lefkosia, Nicosia": [],
+"PASCAL Private Kindergarten and Primary School Lefkosia": [],
+"PlayLounge, Limassol": [
+{
+"place_id": 210032774,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1060293983,
+"lat": "34.6762908",
+"lon": "33.0433993",
+"category": "leisure",
+"type": "playground",
+"place_rank": 30,
+"importance": 6.438620584415988e-05,
+"addresstype": "leisure",
+"name": "PlayLounge",
+"display_name": "PlayLounge, Chatziloizi Michailidi, Katholiki, Limassol, Limassol Municipality, Limassol District, Cyprus, 3036, Cyprus",
+"boundingbox": [
+"34.6761024",
+"34.6764580",
+"33.0432482",
+"33.0435627"
+]
+}
+],
+"Domes Sergiou Winery, Larnaca": [],
+"Domes Sergiou Winery": [],
+"Common Room, Nicosia": [],
+"Common Room": [],
+"Zouhouri Square, Larnaca": [
+{
+"place_id": 210197345,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 513952776,
+"lat": "34.9119336",
+"lon": "33.6362984",
+"category": "place",
+"type": "square",
+"place_rank": 25,
+"importance": 0.0667308422980087,
+"addresstype": "square",
+"name": "Zouhouri Square",
+"display_name": "Zouhouri Square, Skala, Larnaca, Δήμος Λάρνακας, Larnaca District, Cyprus, 6022, Cyprus",
+"boundingbox": [
+"34.9114585",
+"34.9124742",
+"33.6359097",
+"33.6367727"
+]
+}
+],
+"CHARISMA Wellness Club, Nicosia": [],
+"CHARISMA Wellness Club": [],
+"Moondog's Bar and Grill, Nicosia": [],
+"Moondog's Bar and Grill": [],
+"To Skali, Nicosia": [],
+"To Skali": [],
+"Lidl Food Academy, Nicosia": [
+{
+"place_id": 209571442,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 9455430142,
+"lat": "35.1651132",
+"lon": "33.3626908",
+"category": "amenity",
+"type": "training",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "amenity",
+"name": "Lidl Food Academy",
+"display_name": "Lidl Food Academy, Stasikratous, Λαϊκή Γειτονιά, Trypiotis, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1065, Cyprus",
+"boundingbox": [
+"35.1650632",
+"35.1651632",
+"33.3626408",
+"33.3627408"
+]
+}
+],
+"Aloupas, Nicosia": [],
+"Aloupas": [],
+"The Hickory Restaurant, Paphos": [],
+"The Hickory Restaurant": [],
+"Craft Live Stage, Paphos": [],
+"Craft Live Stage": [],
+"Holy Metropolis of Tamassos and Orinis, Nicosia": [],
+"Holy Metropolis of Tamassos and Orinis": [],
+"Holy Church of Apostle Andrew and All Russian Saints, Nicosia": [],
+"Holy Church of Apostle Andrew and All Russian Saints": [],
+"Central Nicosia, Nicosia": [
+{
+"place_id": 208540660,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 12194355897,
+"lat": "35.1707516",
+"lon": "33.3610501",
+"category": "shop",
+"type": "confectionery",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "shop",
+"name": "Central",
+"display_name": "Central, Ledras, Λαϊκή Γειτονιά, Trypiotis, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1011, Cyprus",
+"boundingbox": [
+"35.1707016",
+"35.1708016",
+"33.3610001",
+"33.3611001"
+]
+}
+],
+"Korfi Community Park, Limassol": [],
+"Korfi Community Park": [],
+"Saffron Pissouri, Limassol": [
+{
+"place_id": 210006614,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 718512060,
+"lat": "34.6512222",
+"lon": "32.7239772",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 4.894560158689277e-05,
+"addresstype": "amenity",
+"name": "Saffron Indian Restaurant",
+"display_name": "Saffron Indian Restaurant, Ampelonon, Pissouri, Σύμπλεγμα Κοινοτήτων Δυτικής Λεμεσού, Limassol District, Cyprus, 4607, Cyprus",
+"boundingbox": [
+"34.6511722",
+"34.6512722",
+"32.7239272",
+"32.7240272"
+]
+}
+],
+"Saffron Pissouri": [
+{
+"place_id": 210006614,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 718512060,
+"lat": "34.6512222",
+"lon": "32.7239772",
+"category": "amenity",
+"type": "restaurant",
+"place_rank": 30,
+"importance": 4.894560158689277e-05,
+"addresstype": "amenity",
+"name": "Saffron Indian Restaurant",
+"display_name": "Saffron Indian Restaurant, Ampelonon, Pissouri, Σύμπλεγμα Κοινοτήτων Δυτικής Λεμεσού, Limassol District, Cyprus, 4607, Cyprus",
+"boundingbox": [
+"34.6511722",
+"34.6512722",
+"32.7239272",
+"32.7240272"
+]
+}
+],
+"McDonald's Meneou, Larnaca": [],
+"McDonald's Meneou": [],
+"Mia Milia Community Council, Nicosia": [],
+"Mia Milia Community Council": [],
+"Municipal Multipurpose Centre, Nicosia": [],
+"Municipal Multipurpose Centre": [],
+"Attikon Cultural Centre, Paphos": [],
+"Attikon Cultural Centre": [],
+"Tree Of Life Centre, Larnaca": [],
+"Tree Of Life Centre": [],
+"Pantheon Cinema, Nicosia": [
+{
+"place_id": 209956074,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "node",
+"osm_id": 219329628,
+"lat": "35.1686865",
+"lon": "33.3578553",
+"category": "amenity",
+"type": "cinema",
+"place_rank": 30,
+"importance": 7.090485999842859e-05,
+"addresstype": "amenity",
+"name": "Pantheon Art Cinema",
+"display_name": "Pantheon Art Cinema, 29, Diagorou, Λαϊκή Γειτονιά, Trypiotis, Nicosia, Nicosia Muncipality, Nicosia District, Cyprus, 1097, Cyprus",
+"boundingbox": [
+"35.1686365",
+"35.1687365",
+"33.3578053",
+"33.3579053"
+]
+}
+],
+"Dionysos, Paphos": [
+{
+"place_id": 210268925,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 631261403,
+"lat": "34.7567838",
+"lon": "32.4168142",
+"category": "tourism",
+"type": "hotel",
+"place_rank": 30,
+"importance": 6.279468986033443e-05,
+"addresstype": "tourism",
+"name": "Dionysos",
+"display_name": "Dionysos, Dionysou, Kato Paphos, Paphos Municipality, Paphos District, Cyprus, 8041, Cyprus",
+"boundingbox": [
+"34.7564544",
+"34.7570780",
+"32.4164875",
+"32.4171393"
+]
+},
+{
+"place_id": 209405321,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 183353167,
+"lat": "35.0399280",
+"lon": "32.4139197",
+"category": "building",
+"type": "house",
+"place_rank": 30,
+"importance": 5.124513618672492e-05,
+"addresstype": "building",
+"name": "Dionysos",
+"display_name": "Dionysos, Evropis, Polis, Polis Chrysochous, Δήμος Πόλις Χρυσοχούς, Paphos District, Cyprus, 8830, Cyprus",
+"boundingbox": [
+"35.0398836",
+"35.0399747",
+"32.4138512",
+"32.4139886"
+]
+},
+{
+"place_id": 417220233,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 27442222,
+"lat": "34.7581969",
+"lon": "32.4060754",
+"category": "tourism",
+"type": "attraction",
+"place_rank": 30,
+"importance": 0.09078915819201436,
+"addresstype": "tourism",
+"name": "The House of Dionysos",
+"display_name": "The House of Dionysos, Lighthouse coastal broadwalk, Kato Paphos, Paphos Municipality, Paphos District, Cyprus, 8040, Cyprus",
+"boundingbox": [
+"34.7580319",
+"34.7583660",
+"32.4058144",
+"32.4063036"
+]
+}
+],
+"Salamiou village square, Paphos": [],
+"Salamiou village square": [],
+"Barleys Bar & Lounge, Limassol": [],
+"Barleys Bar & Lounge": [],
+"Bozart Creative Space, Golgon 10, Larnaca": [],
+"Gazebo, Barleys Bar & Lounge, Rio Bravo Saloon, Aristos & Kiki, The Nags Head and Chesters Bar & Restaurant, Limassol": [],
+"Agios Neophytos Church, Anthoupoli, Nicosia": [],
+"Coral Bay strip, Peyia, Cyprus, Paphos": [],
+"Plateia, Minthis Resort, Paphos": [],
+"after:noon / hybrid / space, Perikleous 1, Nicosia": [],
+"Dandelion Library, Kitiou Avenue 25, 1st floor, Larnaca": [],
+"Coral Bay strip, Peyia, Cyprus, Limassol": [],
+"25 Timiou Stavrou, 7700 Pano Lefkara, Cyprus, Nicosia": [],
+"Agia Varvara village square, community hall and church hall, Nicosia": [],
+"Clubhouse, Minthis Resort, Paphos": [],
+"Stavrou Avenue 68, Nicosia, Nicosia": [
+{
+"place_id": 209441481,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 1383996367,
+"lat": "35.1354338",
+"lon": "33.3542982",
+"category": "highway",
+"type": "secondary",
+"place_rank": 26,
+"importance": 0.053404238193331774,
+"addresstype": "secondary",
+"name": "Stavrou Avenue",
+"display_name": "Stavrou Avenue, Strovolos III, Apostolos Varnavas & Agios Makarios, Strovolos Municipality, Nicosia District, Cyprus, 2035, Cyprus",
+"boundingbox": [
+"35.1348986",
+"35.1359806",
+"33.3529836",
+"33.3556167"
+]
+},
+{
+"place_id": 209421720,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 29018679,
+"lat": "35.1355203",
+"lon": "33.3691998",
+"category": "highway",
+"type": "secondary",
+"place_rank": 26,
+"importance": 0.053404238193331774,
+"addresstype": "secondary",
+"name": "Stavrou Avenue",
+"display_name": "Stavrou Avenue, Δασούπολη, Shakolas Emporium Park, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2029, Cyprus",
+"boundingbox": [
+"35.1352622",
+"35.1358917",
+"33.3685593",
+"33.3697831"
+]
+},
+{
+"place_id": 209567223,
+"licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+"osm_type": "way",
+"osm_id": 535612165,
+"lat": "35.1349280",
+"lon": "33.3586255",
+"category": "highway",
+"type": "secondary",
+"place_rank": 26,
+"importance": 0.053404238193331774,
+"addresstype": "secondary",
+"name": "Stavrou Avenue",
+"display_name": "Stavrou Avenue, Strovolos, Strovolos Municipality, Nicosia District, Cyprus, 2094, Cyprus",
+"boundingbox": [
+"35.1348751",
+"35.1349902",
+"33.3581401",
+"33.3591098"
+]
+}
+],
+"Alphamega and Metro, Limassol": [],
+"Closed hall, Municipal/Elementary School, Famagusta": [],
+"The Bowling Boutique Bar & Grill, Nicosia": [],
+"Plato's Bar & Grill, Platonos 8, Nicosia": [],
+"Amaracus, Minthis Resort, Paphos": [],
+"ETHERS Rooftop, NYX Hotel, Limassol": [],
+"11 Giannou Kranidioti Street, 4534 Limassol, Cyprus, Nicosia": [],
+"Angyras 34 Limassol , Limassol, Nicosia": [],
+"Lysiotis Hypermarket, MAS Karseras and Sklavenitis Germasogeia/Columbia, Limassol": [],
+"Oi Myloi - The Mills, Panagias Skouriotissas 3, Nicosia": [],
+"Plefsis Hall, Old Port, Limassol": [],
+"DJ Technology Museum, old town hall by Eleftheria Square, Nicosia": [],
+"Pendeli Resort, Ilios Restaurant, Limassol": [],
+"Poseidonos avenue 52, Páfos, Cyprus, Limassol": [],
+"Clubhouse / Bar-M, Minthis Resort, Paphos": [],
+"Coctel Cocina Esperanza / Hasti Indian Restaurant, Piale Pasa 28, Larnaca": [],
+"Tree of Life Centre, Markou Drakou 9, Larnaca": [],
+"Medieval bridge, Kalopanagiotis, Nicosia": [],
+"Georgiou A' Ave 89, 4046 Yermasoyia, Cyprus, Nicosia": [],
+"Larnaca Municipal Theatre, Georgios Lykourgou, Larnaca": [],
+"GoEnglish, Pavlou Valdaseridi 24, Keve Court, Larnaca": [],
+"Le Spot & Le Bazaar at BeachRiders, Pervolia seafront, Larnaca": [],
+"MAS Mikropolis Hypermarket, Paliometocho; Alphamega Hypermarket, Engomi, Nicosia": [],
+"Metro Hypermarket, Strovolos; Alphamega Hypermarket, Lakatamia, Nicosia": [],
+"Ezousa Pool, Minthis Resort, Paphos": [],
+"Minthis Spa, Minthis Resort, Paphos": [],
+"Bottles Cava, Minthis Resort, Paphos": [],
+"PlayLounge, Limassol Agora, Limassol": [],
+"Common Room, Prozak, Nicosia": []
+}

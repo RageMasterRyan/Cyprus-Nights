@@ -79,3 +79,22 @@ Everything else waits for a person or Muse to approve.
 - **Cancellations:** each counts as found by our checks. If a bar cancels one, admins are asked whether it was real or our mistake, just like the website check.
 - **858 shows not added:** they're at 406 places that aren't on the map (theatres, concert halls, resorts, squares,
   and bars that scored under 75). See `for-muse-shows-at-places-not-on-map.csv`.
+
+## Re-running the import with a new workbook (v13 and later)
+
+Muse sends an updated workbook most days. To bring it in:
+
+1. `python3 tools/muse_import.py <workbook.xlsx> [<perplexity-check.xlsx>] > muse.json`
+   - A place goes on the map when it has a pin, hours for all 7 days and at least one link, or when a show is at it.
+   - Places the Perplexity check calls closed or renamed are left out. Places with a "Major" data issue are held (see `for-muse-held-data-issues.csv`).
+   - Kinds: Taverna/Kafeneio → taverna, Restaurant/Late-night food → restaurant, Café → café, everything else → bar.
+     Theatres, halls, resorts and similar places with shows → "Other venues" (show-only pins that light up on show nights).
+2. `python3 tools/muse_geocode.py muse.json docs/discovery/geocache.json > muse_geo.json`
+   - Finds pins (OpenStreetMap search, cached in geocache.json) for show places that have no coordinates. Only close name matches within 40 km of the district's main town are used; vague or chain names are skipped.
+3. Load `muse_geo.json` into the database function `public._muse_upsert` (admins can call `admin_muse_import`).
+   - Rows are found by Muse ID (CNV-, CNA-, CNE-, TX-, GEO-), so a re-run updates rather than duplicates.
+   - Listings an owner has claimed, and listings that did not come from Muse, only ever get empty fields filled in.
+   - Shows already in the app at the same place and date with a similar title are linked, not added twice.
+
+After the 17 Dec 2026 run: 2,446 places (bars 750, restaurants 948, cafés 477, tavernas 180, other venues ~90), 861 upcoming shows, 128 acts, 91 taxis.
+`for-muse-shows-at-places-not-on-map.csv` lists the shows still waiting for a place (some of those were already matched by name during the load).

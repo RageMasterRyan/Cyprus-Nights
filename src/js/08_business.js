@@ -342,11 +342,11 @@ function searchResults(){
 // One clear way in for anyone whose bar or act isn't listed yet (it goes to Admin → Suggested bars / New acts)
 const addPromptHtml = (lead) => `<div class="card addprompt"><h3>➕ ${lead || "Can’t find a bar or act?"}</h3><p class="muted">Tell us about it, whether it’s your own business or a place you love. We check every suggestion before it appears.</p><div class="chips"><button class="cta" data-add>🍻 Suggest a bar</button><button data-addact>🎤 Suggest an act</button></div></div>`;
 const searchView = () => `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Search</h1>
-  <label class="sr-only" for="sr-q">Search bars, acts, shows and taxis</label><input type="search" id="sr-q" data-sq value="${esc(s.srq)}" placeholder="Bar, act, show, town…" autocomplete="off" enterkeyhint="search">
+  <label class="sr-only" for="sr-q">Search places, acts, shows and taxis</label><input type="search" id="sr-q" data-sq value="${esc(s.srq)}" placeholder="Bar, act, show, town…" autocomplete="off" enterkeyhint="search">
   <div id="sr-res" aria-live="polite">${searchResults()}</div>`;
 app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "sq" in t.dataset){ s.srq = t.value; const r = document.getElementById("sr-res"); if(r) r.innerHTML = searchResults(); } });
 app.addEventListener("click", e=>{ if(e.target.closest("[data-search]")) openSearch(); });
-const searchBtn = () => `<button class="searchbtn" data-search><span aria-hidden="true">🔍</span> Search bars, acts, shows and taxis</button>`;
+const searchBtn = () => `<button class="searchbtn" data-search><span aria-hidden="true">🔍</span> Search places, acts, shows and taxis</button>`;
 
 /* ===== Deals and happy hours: owners post short offers; followers hear about at most one a day per bar (deals, migration 025) ===== */
 const DEALS = {}; // venue id -> [deal]
