@@ -474,6 +474,18 @@ if(IN_APP && window.Capacitor.Plugins){
   if(P.App) P.App.addListener("appUrlOpen", ({url})=>{
     try{ const u = new URL(url); if(/(^|\.)cyprusnights\.com$/.test(u.hostname) && u.href!==location.href) location.href = u.pathname + u.search + u.hash; }catch(err){}
   });
+  // Android back button: close whatever is open, then go up one level like the app's own Back buttons, and only
+  // leave the app from the map. Without this, Back did nothing on most screens (dev note 26).
+  if(P.App) P.App.addListener("backButton", ()=>{
+    const m = document.querySelector(".modal");
+    if(m){ document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true}));
+      setTimeout(()=>{ const st = document.querySelector(".modal"); if(!st) return; const c = [...st.querySelectorAll("button")].find(x=>/^(ok|close|cancel|not now|skip|later|maybe later|no thanks|done)\b/i.test(x.textContent.trim())); if(c) c.click(); }, 60); return; }
+    if(s.menuOpen){ s.menuOpen = false; render(true); return; }
+    if(typeof dashUp==="function" && dashUp()) return;
+    const back = app.querySelector("[data-back]"); if(s.view && back){ back.click(); return; }
+    if(s.view || s.tab!=="map"){ s.stack = []; s.view = null; s.id = null; s.manage = null; s.dp = ""; s.dst = ""; s.tab = "map"; render(false); return; }
+    try { const r = P.App.minimizeApp(); if(r && r.catch) r.catch(()=>{}); } catch(_){}
+  });
   if(P.StatusBar){ try{ P.StatusBar.setStyle({style:"DARK"}); P.StatusBar.setBackgroundColor({color:"#0B0A10"}); }catch(err){} }
 }
 /* ===== Offline message (website and app) ===== */
@@ -842,12 +854,9 @@ app.addEventListener("click", e=>{
   if(v==="done"){ tourEnd(); render(true); return; }
   if(v==="go"){
     const go = b.dataset.v, id = st.id; tourEnd();
-    if(["add","deals","stats"].includes(go)){ openTool(go); return; }
-    if(go==="share"){ s.ui.shimg = {key:kind + ":" + id, kind, id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); return; }
-    if(go==="poster") s.fold["poster:" + id] = true;
-    render(true);
-    const el = go==="poster" ? document.querySelector(`[data-fold="poster:${CSS.escape(id)}"]`) : (document.querySelector("[data-bshop]") || {closest:()=>null}).closest(".card, details");
-    if(el) el.scrollIntoView({block:"start"});
+    // Each step's "Show me" opens the dashboard page where that tool lives (add, deals, stats, poster, shop)
+    if(go==="share"){ openTool("promote"); s.ui.shimg = {key:kind + ":" + id, kind, id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); return; }
+    openTool(go);
   }
 });
 

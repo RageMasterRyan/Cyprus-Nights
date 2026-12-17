@@ -287,6 +287,8 @@ function ptrRestore(){
   const ok = !p.view || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="taxi" ? !!taxis[p.id] : p.view==="show" ? events.some(e=>e._k===p.id) : !["review","myplan","splan"].includes(p.view));
   if(!ok) return false;
   s.tab = p.tab || "map"; s.view = p.view || null; s.id = p.id || null; s.stack = Array.isArray(p.stack) ? p.stack : [];
+  // Owners stay on the same dashboard page (canManage is checked again when the page is drawn)
+  if(p.manage && p.manage===s.view + ":" + s.id){ s.manage = p.manage; s.dp = p.dp || ""; s.dst = p.dst || ""; if(p.stp) s.stp = p.stp; }
   render(false); return true;
 }
 (function ptrSetup(){
@@ -307,7 +309,7 @@ function ptrRestore(){
     if(y0===null) return; y0 = null;
     if(dy < PTR_GO){ show("", 0); return; }
     show("Refreshing…", PTR_GO);
-    try{ sessionStorage.setItem("cn-ptr", JSON.stringify({tab:s.tab, view:s.view, id:s.id, stack:s.stack})); }catch(e){}
+    try{ sessionStorage.setItem("cn-ptr", JSON.stringify({tab:s.tab, view:s.view, id:s.id, stack:s.stack, manage:s.manage || null, dp:s.dp || "", dst:s.dst || "", stp:s.stp || null})); }catch(e){}
     location.reload();
   });
 })();

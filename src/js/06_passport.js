@@ -627,7 +627,7 @@ app.addEventListener("click", async e=>{
   if(b.dataset.shop==="open"){ if(myBiz().some(x=>x.kind!=="taxi")){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "shoppick"; render(false); } else openShop(); return; }
   if(b.dataset.shop==="mine"){ if(s.view==="shoppick") s.view = s.stack.pop().view; openShop(); return; }
   if(b.dataset.shop==="biz"){ const kind = b.dataset.kind, key = "dash:bizshop:" + kind; if(s.view==="shoppick") s.stack.pop();
-    s.fold[key] = true; openBiz(kind, b.dataset.v);
+    s.fold[key] = true; openBiz(kind, b.dataset.v, "points");
     setTimeout(()=>{ const el = document.querySelector(`[data-fold="${key}"]`); if(el) el.scrollIntoView({block:"start"}); }, 60); return; }
   if(!s.acct || !s.pp) return;
   if(b.dataset.shop==="passport"){ s.view = "acct"; s.fold["acct:passport"] = true; render(false); return; }

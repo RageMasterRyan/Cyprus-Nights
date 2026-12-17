@@ -361,7 +361,7 @@ function ownerCard(k, asList){
   }
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"bar",k); body = editForm(key,"bar"); }
   return body; };
-  if(asList) return {badge, adm, list:tabs.map(x=>[x[0], x[1], bodyOf(x[0])])};
+  if(asList) return {badge, adm, list:tabs.map(x=>[x[0], x[1], ()=>bodyOf(x[0])])}; // bodies are built only when the dashboard shows them
   const body = bodyOf(o.tab);
   return badge + toolsShell(key, "ownercard", adm ? "Owner tools (admin)" : "Owner tools", reqs.length || "", tabs, (adm ? ADMNOTE : "") + body, 'data-own="leave"');
 }
@@ -388,7 +388,7 @@ function actOwnerCard(id, asList){
   else if(T==="tags") body = tagsTab("act", id);
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"act",id); body = editForm(key,"act"); }
   return body; };
-  if(asList) return {badge, adm, list:tabs.map(x=>[x[0], x[1], bodyOf(x[0])])};
+  if(asList) return {badge, adm, list:tabs.map(x=>[x[0], x[1], ()=>bodyOf(x[0])])}; // bodies are built only when the dashboard shows them
   const body = bodyOf(o.tab);
   return badge + toolsShell(key, "actowner", adm ? "Act tools (admin)" : "Act tools", inc.length || "", tabs, (adm ? ADMNOTE : "") + body, 'data-aown="leave"');
 }
@@ -884,7 +884,7 @@ function taxiOwnerCard(k, asList){
   if(st!=="verified") return `<div class="card"><h3>Run this taxi firm?</h3><p class="muted">Verified owners can keep the phone number, opening hours, pictures and links up to date here.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p><button data-town="claim">🔑 I have a verification code</button>` : `<button data-town="claim">${s.acct ? "Claim this taxi profile" : "Sign in to claim this taxi profile"}</button>`}</div>`;
   const key = "t:"+k, o = otState(key); if(o.tab!=="stats") o.tab = "edit";
   const bodyOf = T => { if(T==="stats") return insightsHtml("taxi", k); if(!s.ed || s.ed.key!==key) startEdit(key,"taxi",k); return editForm(key,"taxi"); };
-  if(asList) return {badge, adm, list:[["edit","Edit profile", bodyOf("edit")], ["stats","Your stats", bodyOf("stats")]]};
+  if(asList) return {badge, adm, list:[["edit","Edit profile", ()=>bodyOf("edit")], ["stats","Your stats", ()=>bodyOf("stats")]]};
   const body = bodyOf(o.tab);
   return badge + toolsShell(key, "taxiowner", adm ? "Owner tools (admin)" : "Owner tools", "", [["edit","Edit profile"],["stats","Your stats"]], (adm ? `<p class="muted">You’re using these tools as an admin.</p>` : "") + body);
 }

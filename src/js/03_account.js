@@ -836,7 +836,8 @@ app.addEventListener("click", e=>{
   if(v==="give"){ const r = document.querySelector('.betabar [data-rp="site"]'); if(r) r.click(); }
 });
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><button class="lnk" data-wel="open" style="color:var(--accent-fg);font-weight:400;padding:0">How it works</button><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button><button class="lnk" data-rp="site" data-reason="suggestion" style="color:var(--accent-fg);font-weight:400;padding:0">Send feedback</button></p>${DONATE_URL ? `<p style="margin:10px 0 0">${pintBtn()}</p><p class="muted" style="margin:8px 0 0">Cyprus Nights is free and run by one person. A pint keeps it going; you get nothing in return but our thanks.</p>` : ""}</footer>`;
-const SCROLL_AT = {}; const pageKey = () => [s.tab, s.view || "", s.id || ""].join("|");
+// Each page remembers its scroll position for Back; dashboard pages count as separate pages (dev note 26)
+const SCROLL_AT = {}; const pageKey = () => [s.tab, s.view || "", s.id || "", s.manage && s.manage===s.view + ":" + s.id ? "d/" + (s.dp || "") + "/" + (s.dst || "") : ""].join("|");
 function render(keep){
   if(!keep && pageKey._last) SCROLL_AT[pageKey._last] = scrollY; // remember where you were on the page you’re leaving, for Back
   rpTrail();

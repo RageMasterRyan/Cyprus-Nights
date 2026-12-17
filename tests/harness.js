@@ -21,6 +21,32 @@ function serve(){
 // Every database write the checks could trigger is answered here instead of reaching Supabase
 // Database functions that only read, and may reach the real database
 const THIS_MONTH_DAY = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,8) + "01"; // a night in the current month, so Bar of the Month voting stays open in the test
+// owner_detail (the owner dashboard's stat pages) answers by p_what, so its stand-in is a function of the arguments.
+// Dates are worked out from today in Cyprus so "Tonight" and "Last night" headings appear.
+const cyDay = off => new Date(Date.now() - off * 864e5).toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"});
+const hoursAgo = h => new Date(Date.now() - h * 3600e3).toISOString();
+const perDay = (n, f) => Array.from({length:n}, (_, i)=>({day:cyDay(n - 1 - i), ...f(i)}));
+function ownerDetailFake(a){
+  const n = a.p_days || 7;
+  switch(a.p_what){
+    case "live": return a.p_kind==="taxi" ? {} : {night:cyDay(0.25), here:2, checkins:3, stays:1, going:4}; // a night runs until 6am
+    case "checkins": return {total:3, prev:2, stays:2, stays_prev:1, auto:1, avg_mins:95, first:1, during:1, more:false, daily:perDay(n, i=>({n:i % 3, s:i % 2})),
+      rows:[{n:cyDay(7 / 24), t:hoursAgo(1), st:hoursAgo(0.4), ok:true, auto:true, m:95, here:true, first:true, show:"Quiz night"},
+            {n:cyDay(32 / 24), t:hoursAgo(26), st:null, ok:false, auto:false, m:null, here:false, first:false, show:null},
+            {n:cyDay(56 / 24), t:hoursAgo(50), st:hoursAgo(49.4), ok:true, auto:false, m:null, here:false, first:false, show:null}]}; // n = the night of t (6am rule)
+    case "stays": return {total:2, prev:1, kept:1, daily:perDay(n, i=>({n:i % 2})),
+      shows:[{id:"x1", title:"Acoustic night", date:cyDay(2), time:"9pm", bar:"Test bar", bar_id:"meeting", stays:2, kept:1, going:3, avg_mins:80}]};
+    case "followers": return {total:5, new:2, prev:1, rows:[hoursAgo(5), hoursAgo(30)], daily:perDay(n, i=>({n:i===n - 1 ? 1 : 0})), came:1, going_next:2, fav_total:3, fav_new:1, fav_rows:[hoursAgo(10)]};
+    case "going": return {total:4, prev:2, cal:2, shows:[{id:"x2", title:"Live band", date:cyDay(-2), time:"10pm", bar:null, going:3, new:2, cal:1, came:null},
+      {id:"x3", title:"Quiz night", date:cyDay(3), time:"8pm", bar:null, going:2, new:1, cal:1, came:1}]};
+    case "deals": return {used:3, prev:1, given:4, daily:perDay(n, i=>({n:i % 2})),
+      deals:[{title:"2-for-1 cocktails", from:cyDay(5), to:cyDay(-5), regulars:false, start:"18:00", end:"20:00", given:4, used:3, used_p:3}],
+      rows:[{t:hoursAgo(3), deal:"2-for-1 cocktails"}, {t:hoursAgo(27), deal:"2-for-1 cocktails"}]};
+    case "taps": return {rows:[{day:cyDay(0), a:"directions", n:2}, {day:cyDay(1), a:"call", n:1}]};
+    case "plans": return {rows:[{date:cyDay(-1), time:"21:00", pos:1, of:3, people:4, show:null, bar:null}]};
+  }
+  return null;
+}
 const READ_RPC = ["member_looks", "biz_plan_stats", "my_group_bonus", "open_plans", "my_regular_bars", "member_journey", "taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
@@ -64,7 +90,7 @@ const FAKE_RPC = { member_follow_state: {friend:false, sent:true, incoming:false
   hide_stamp: true,
   admin_residency: { reviews: {}, members: {} },
   my_passport: { unlocked: { first_round: "2026-12-04T20:00:00Z", triple: "2026-12-04T20:00:00Z" }, progress: { first_round: [1, 1], triple: [3, 3], bar_hopper: [3, 5] }, stamps: [{ v: "baracas", n: THIS_MONTH_DAY, h: 21 }], points: 47, earned: 47, history: [], streak: 2, streak_done: false, badge: null, badges: [], frame: null, owned: [], freezes: 0, votes_left: 2, votes_by: { Paphos: 1 }, my_votes: {} },
-  my_fav_stats: [], set_fav_stats: null, owner_stats: { days: 7, ci_hours: { "22": 5, "23": 3 }, ci_weekdays: { "5": 6, "6": 2 }, st_hours: { "23": 6 }, st_weekdays: { "6": 6 }, deal_codes: 4, deal_used: 3, deal_used_prev: 1, deal_list: [{ title: "2-for-1 cocktails", regulars: false, given: 4, used: 3 }], checkins: 8, checkins_prev: 5, stays: 6, stays_prev: 3, views: 3, views_prev: 1, taps: 1, taps_prev: 0, daily: [{ day: "2026-12-09", n: 3 }], sources: { map: 2, search: 1 }, actions: { directions: 1 }, hours: { "21": 3 }, weekdays: { "3": 3 }, since: "2026-12-09", followers: 2, followers_new: 1, followers_prev: 0, favourites: 0, favourites_new: 0, going: 1, going_prev: 0, calendars: 0, past_shows: [] }, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
+  owner_detail: ownerDetailFake, my_fav_stats: [], set_fav_stats: null, owner_stats: { days: 7, ci_hours: { "22": 5, "23": 3 }, ci_weekdays: { "5": 6, "6": 2 }, st_hours: { "23": 6 }, st_weekdays: { "6": 6 }, deal_codes: 4, deal_used: 3, deal_used_prev: 1, deal_list: [{ title: "2-for-1 cocktails", regulars: false, given: 4, used: 3 }], checkins: 8, checkins_prev: 5, stays: 6, stays_prev: 3, views: 3, views_prev: 1, taps: 1, taps_prev: 0, daily: [{ day: "2026-12-09", n: 3 }], sources: { map: 2, search: 1 }, actions: { directions: 1 }, hours: { "21": 3 }, weekdays: { "3": 3 }, since: "2026-12-09", followers: 2, followers_new: 1, followers_prev: 0, favourites: 0, favourites_new: 0, going: 1, going_prev: 0, calendars: 0, past_shows: [] }, set_follow: true, set_going: true, set_favourite: true, set_my_calendar: true, submit_report: "00000000-0000-0000-0000-000000000000", save_plan: "00000000-0000-0000-0000-000000000000",
   my_insights: { views_7: 3, views_prev: 1, views_30: 5, daily: [], followers: 2, followers_7: 1, followers_prev: 0, going_7: 1, going_prev: 0, favourites: 0, plans: 0, shows: [] } };
 
 
@@ -78,7 +104,9 @@ async function openPage(browser, url, { welcome = false, errors = [] } = {}){
     if(url.includes("/rpc/")){
       const fn = url.split("/rpc/")[1].split("?")[0];
       SENT[fn] = r.request().postData();
-      if(fn in FAKE_RPC) return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(FAKE_RPC[fn]) });
+  // A fake can be a function of the arguments sent (owner_detail answers differently for each stats page)
+      if(fn in FAKE_RPC){ const v = FAKE_RPC[fn], body = typeof v==="function" ? v(JSON.parse(r.request().postData() || "{}")) : v;
+        return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }); }
       if(READ_RPC.includes(fn)) return r.continue();
       blocked.push(fn); return r.fulfill({ status: 200, contentType: "application/json", body: "null" });
     }

@@ -71,8 +71,11 @@ const OUT = process.env.OUT || path.join(__dirname, "out");
   await page.evaluate(()=>{ setAcct({ id: "00000000-0000-0000-0000-0000000000aa", name: "Test owner", owner: {meeting:"verified"}, aown: {}, town: {} }); localStorage.setItem("cn-tour-meeting","1"); s.tour=null; render(false); });
   const O = [
    ["owner biz picker", ()=>{ s.view="biz"; render(false); }],
-   ["owner dashboard", ()=>{ s.view="bar"; s.id="meeting"; s.manage="bar:meeting"; render(false); }],
-   ["owner shoppick", ()=>{ s.view="shoppick"; render(false); }],
+   ["owner dashboard", ()=>{ s.view="bar"; s.id="meeting"; s.manage="bar:meeting"; s.dp=""; s.dst=""; render(false); }],
+   // the dashboard's areas, its stats page and a few stat pages (dev note 26: see docs/OWNER_DASHBOARD.md)
+   ...["shows", "req", "deals", "regs", "points", "promote", "profile", "stats"].map(dp=>["owner area " + dp, new Function(`s.view="bar"; s.id="meeting"; s.manage="bar:meeting"; s.dp=${JSON.stringify(dp)}; s.dst=""; render(false);`)]),
+   ...["checkins", "stays", "going", "deal_used", "followers", "reviews", "when_checkins"].map(k=>["owner stat " + k, new Function(`s.view="bar"; s.id="meeting"; s.manage="bar:meeting"; s.dp="stats"; s.dst=${JSON.stringify(k)}; render(false);`)]),
+   ["owner shoppick", ()=>{ s.view="shoppick"; s.manage=null; s.dp=""; s.dst=""; render(false); }],
   ];
   for(const [l,f] of O) await audit(l, f);
   fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 1));

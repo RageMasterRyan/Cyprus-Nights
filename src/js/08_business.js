@@ -401,7 +401,7 @@ function dealsTab(k){
     ${f.timed ? `<div style="display:flex;gap:10px"><div style="flex:1"><label class="fl" for="dl-s">From</label><input type="time" id="dl-s" data-dl="start" value="${f.start}"></div><div style="flex:1"><label class="fl" for="dl-e">Until</label><input type="time" id="dl-e" data-dl="end" value="${f.end}"></div></div>` : ""}
     ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-dla="post" data-v="${k}" style="margin-top:10px" ${f.busy ? "disabled" : ""}>${f.busy ? "Posting…" : "Post deal"}</button>
     <h3 style="margin-top:16px">Your deals</h3>${mine.length || perks.length ? mine.map(d=>{ const o = (((s.perks[k] || {}).open) || []).find(x=>x.id===d.id); return `<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${esc(d.title)}</b><br><span class="muted">${dealWhen(d)}${o && o.claimed != null ? ` · ${o.claimed} code${o.claimed===1?"":"s"} given out, ${o.redeemed} used` : ""}</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`; }).join("")
-      + perks.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>👑 ${esc(d.title)}</b><br><span class="muted">Regulars-only deal · ${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})} · ${d.claimed} code${d.claimed===1?"":"s"} given out, ${d.redeemed} used</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`).join("") : `<p class="muted">No deals running.</p>`}
+      + perks.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>👑 ${esc(d.title)}</b><br><span class="muted">Regulars-only deal · ${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})}${d.claimed != null ? ` · ${d.claimed} code${d.claimed===1?"":"s"} given out, ${d.redeemed} used` : ""}</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`).join("") : `<p class="muted">No deals running.</p>`}
     <h3 style="margin-top:16px">Check a deal code</h3><p class="muted">Every deal works with a one-time code. When someone shows you their code, type it here. Each code works once.</p>
     <div class="row" style="gap:8px;align-items:flex-end"><div style="flex:1"><label class="fl" for="pc-in">Code</label><input type="text" id="pc-in" data-pcin maxlength="10" autocapitalize="characters" autocomplete="off" value="${esc(s.pc.code)}" placeholder="e.g. K7M2QX"></div><button class="cta" data-pccheck="${k}" ${s.pc.busy ? "disabled" : ""}>Check code</button></div>
     ${s.pc.msg ? `<p role="status" style="margin-top:8px">${s.pc.msg}</p>` : ""}
@@ -641,50 +641,6 @@ app.addEventListener("click", async e=>{
     barExtras(id, true); render(true);
   }
 });
-// One dashboard: every tool is its own foldable section, grouped and ordered by how often owners use them
-const DASH_ICON = {req:"📥", add:"➕", shows:"🎤", deals:"🏷", stats:"📊", tags:"🔖", taxis:"🚕", edit:"✏️"};
-const DASH_SEC = {req:"Booking requests", add:"Add a show", shows:"All your shows", deals:"Deals and perks", stats:"Your stats", tags:"Tags", taxis:"Recommended taxis", edit:"Edit your profile"};
-function dashView(kind, id){
-  const name = kind==="venue" ? bars[id].name : kind==="act" ? acts.find(a=>a.id===id).name : taxis[id].name;
-  const test = kind==="venue" ? bars[id].test : kind==="act" ? acts.find(a=>a.id===id).test : false, own = ownsIt(kind, id), v = kind==="venue";
-  const T = v ? ownerCard(id, true) : kind==="act" ? actOwnerCard(id, true) : taxiOwnerCard(id, true);
-  if(typeof T==="string") return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">${name}</h1>${T}`;
-  const tab = k => T.list.find(x=>x[0]===k);
-  const nReq = bizReqs(kind, id).length;
-  const sec = (k, title, open, body) => body ? `<div id="dsec-${k}" class="dsec">${foldCard("dash:" + kind + ":" + k, title, open, body)}</div>` : "";
-  const tool = (k, open) => { const x = tab(k); return x ? sec(k, `<span aria-hidden="true">${DASH_ICON[k]}</span> ${k==="req" && nReq ? `Booking requests (${nReq} waiting)` : DASH_SEC[k] || x[1]}`, open, x[2]) : ""; };
-  const grp = (title, html) => html.trim() ? `<h2 class="dash-gh">${title}</h2>${html}` : "";
-  const today = bizCard(kind, id);
-  const jump = [["today","📋 Today"], ["shows","🎤 Shows"], v ? ["deals","🏷 Deals"] : null, ["stats","📊 Stats"], kind!=="taxi" ? ["rewards","🏅 Points"] : null, ["profile","✏️ Profile"]].filter(Boolean)
-    .filter(([k])=>k!=="today" || today).filter(([k])=>kind!=="taxi" || k==="stats" || k==="profile");
-  const head = `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
-    ${T.badge || ""}${T.adm ? ADMNOTE : ""}
-    <div class="chips" style="margin:8px 0 4px"><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && kind!=="taxi" ? `<button data-tour="start">🧭 Take the tour</button>` : ""}${own && myBiz().length>1 ? `<button data-biz="switch">🔁 Switch business</button>` : ""}</div>
-    <nav class="dash-jump" aria-label="Jump to a section"><span class="muted">Jump to:</span> ${jump.map(([k, l])=>`<button class="chip" data-dashgo="${k}">${l}</button>`).join("")}</nav>
-    <p class="muted" style="margin:2px 0 0">Tap a heading to open or close a section. <button class="lnk" data-dashfold="open">Open all</button> · <button class="lnk" data-dashfold="close">Close all</button></p>`;
-  return head
-    + grp(`<span id="dgrp-today"></span>Day to day`, (today ? `<div id="dsec-today" class="dsec">${foldCard("dash:" + kind + ":today", "📋 Today and this week", true, today)}</div>` : "") + tool("req", nReq > 0) + tool("add", false) + `<span id="dgrp-shows"></span>` + (kind!=="taxi" ? pcalHtml((v ? "b:" : "a:") + id) : "") + tool("shows", false) + (v ? `<span id="dgrp-deals"></span>` + tool("deals", false) : ""))
-    + grp(`<span id="dgrp-stats"></span>Your numbers`, tool("stats", false) + (v ? regDashCard(id) : ""))
-    + grp(`<span id="dgrp-rewards"></span>Points and rewards`, (kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)) + (v && own ? chalToolCard(id) + thanksCard(id) : ""))
-    + grp(`<span id="dgrp-profile"></span>Your profile`, tool("edit", false) + (kind==="taxi" || v ? closuresCard(kind, id) : "") + tool("tags", false) + tool("taxis", false) + (v ? posterCard(id) : "") + (v && FB_TOOLS ? fbImportCard(id) : ""))
-    + (own && kind!=="taxi" ? tourHtml(kind, id) : "");
-}
-// Open one dashboard section and scroll to it
-function dashOpen(k){
-  const kind = bizKindHere(); if(!kind) return false;
-  const key = "dash:" + kind + ":" + k; s.fold[key] = true;
-  render(true);
-  const el = document.getElementById("dsec-" + k) || document.getElementById("dgrp-" + k);
-  if(el){ el.scrollIntoView({block:"start"}); const sm = el.querySelector("summary"); if(sm) sm.focus({preventScroll:true}); }
-  return true;
-}
-app.addEventListener("click", e=>{
-  const g = e.target.closest("[data-dashgo]");
-  if(g){ const k = g.dataset.dashgo; if(["today","shows","deals","stats"].includes(k)) dashOpen(k); else { const el = document.getElementById("dgrp-" + k); if(el) el.parentElement.scrollIntoView({block:"start"}); } return; }
-  const f = e.target.closest("[data-dashfold]"); if(!f) return;
-  const op = f.dataset.dashfold==="open";
-  document.querySelectorAll('details[data-fold^="dash:"], details[data-fold^="poster:"]').forEach(d=>{ d.open = op; s.fold[d.dataset.fold] = op; });
-});
 const shopBtn = () => `<button class="hbtn shopbtn" data-shop="open"><span aria-hidden="true">🛍</span> Points shop</button>`;
 const lbBtn = () => `<button class="hbtn lbbtn" data-lb="open"><span aria-hidden="true">🏅</span> Leaderboards</button>`;
 const bizBtn = () => myBiz().length ? `<button class="hbtn" data-biz="go" aria-label="Management: your business dashboard"><span aria-hidden="true">💼</span> Management</button>` : "";
@@ -696,38 +652,6 @@ const bizWeek = (kind, id) => events.filter(e=>e.date>=TODAY && e.date<=addDays(
 const bizReqs = (kind, id) => s.reqs.filter(r=>r.status==="pending" && (kind==="venue" ? r.bar===id && r.from!=="bar" : r.act===id && r.from==="bar"));
 const REPLIES = {};
 const unreplied = (kind, id) => (kind==="venue" ? vRev(id) : aRev(id)).filter(r=>r.id && !REPLIES[r.id] && r.date>=addDays(TODAY, -30));
-function insReady(kind, id){
-  const x = s.ins[kind + ":" + id];
-  if(!x || (x.state==="ready" && Date.now() - x.at > 120000)){ if(!x || x.state!=="loading") loadInsights(kind, id); return null; }
-  return x.state==="ready" ? x.d : null;
-}
-const trendTxt = (now, prev, unit) => !now && !prev ? "" : now>prev ? `↑ ${now-prev} more than the week before` : now<prev ? `↓ ${prev-now} fewer than the week before` : "same as the week before";
-function bizCard(kind, id){
-  if(kind==="taxi" || !(ownsIt(kind, id) || isAdm())) return ""; // admins see what the owner sees (dev note 21)
-  const mine = ownsIt(kind, id);
-  const week = bizWeek(kind, id), reqs = bizReqs(kind, id), rv = unreplied(kind, id), d = insReady(kind, id);
-  const goingOf = e => { const x = d && (d.shows || []).find(z=>z.id===e.id); return x ? x.going : null; };
-  const todo = [];
-  if(reqs.length) todo.push([`<b>${nTxt(reqs.length, "booking request", "booking requests")}</b> waiting for your answer.`, `<button class="cta" data-biz="req">See ${reqs.length===1 ? "it" : "them"}</button>`]);
-  if(kind==="venue"){
-    const empty = []; for(let i=0;i<7;i++){ const day = addDays(TODAY, i); if(!week.some(e=>e.date===day)) empty.push(day); }
-    if(empty.length) todo.push([`${empty.length===7 ? "No shows in the next 7 nights." : `No show on ${empty.length===1 ? "1 night" : empty.length + " nights"} this week: ${empty.map(x=>fmt(x).split(" ").slice(0,2).join(" ")).join(", ")}.`}`, `<button data-biz="add">Add a show</button>`]);
-  } else if(!week.length) todo.push(["No gigs in the next 7 days.", `<button data-biz="add">Add a show</button>`]);
-  if(rv.length) todo.push([`<b>${nTxt(rv.length, "review", "reviews")}</b> from the last 30 days without a reply.`, `<button data-biz="reviews">Reply</button>`]);
-  const todoHtml = todo.length ? todo.map(t=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1">${t[0]}</span>${t[1]}</div>`).join("") : `<p><span aria-hidden="true">✓</span> Nothing needs ${mine ? "your" : "the owner’s"} attention right now.</p>`;
-  const stats = !d ? `<p class="muted" role="status">Loading your numbers…</p>` : `<p>${nTxt(d.views_7, "profile view", "profile views")} in the last 7 days${d.views_prev || d.views_7 ? ` <span class="muted">(${trendTxt(d.views_7, d.views_prev)})</span>` : ""}<br>
-    ${nTxt(d.followers, "follower", "followers")}${d.followers_7 ? ` <span class="muted">(+${d.followers_7} this week)</span>` : ""} · ${nTxt(d.going_7 || 0, "person", "people")} said they’re going this week</p><button class="lnk" data-biz="stats" style="align-self:flex-start">See all your stats</button>`;
-  const u = s.ui.upd;
-  const weekHtml = week.length ? week.map(e=>{ const g = goingOf(e), canUpd = e.date<=addDays(TODAY, 1);
-    return `<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${e.date===TODAY ? "Tonight" : fmt(e.date)}</b> · ${e.time}<br>${showLink(e)}${kind==="act" ? `<br><span class="muted">${bars[e.bar].name}</span>` : ""}<br><span class="muted">${g==null ? "" : nTxt(g, "person", "people") + " going"}${e.upd ? `${g==null ? "" : " · "}Update posted: “${e.upd}”` : ""}</span></span>
-    ${u && u.ev===e.id ? updForm(e) : canUpd ? `<span class="chips"><button data-biz="upd" data-v="${e.id}">📣 Post an update</button></span>` : ""}${hlRow(e)}</div>`; }).join("") : `<p class="muted">Nothing on in the next 7 days.</p>`;
-  const quick = `<div class="chips"><button class="cta" data-biz="add">＋ Add a show</button>${kind==="venue" ? `<button data-biz="deals">Post a deal</button>` : ""}<button data-biz="share">Share this week</button><button data-biz="tools">All your shows</button></div>`;
-  return `<div id="bizdash">${quick}
-    <h3 style="margin-top:6px">${mine ? "Needs your attention" : "Needs the owner’s attention"}</h3>${todoHtml}
-    <h3 style="margin-top:6px">This week</h3>${stats}
-    <h3 style="margin-top:6px">Coming up in the next 7 days</h3><p class="muted">“Post an update” tells everyone going, or with the show in their calendar, about a change such as a later start. It’s for tonight’s and tomorrow’s shows.</p>${weekHtml}
-    ${s.ui.shimg && s.ui.shimg.key===kind+":"+id ? shimgHtml() : ""}</div>`;
-}
 const updForm = e => `<div class="cxbox"><label class="fl" for="upd-text">Update for “${e.title}”</label><input type="text" id="upd-text" data-updt maxlength="140" value="${esc(s.ui.upd.text)}" placeholder="e.g. Starts at 10pm tonight, free entry till 11">
   <p class="muted">Up to 140 characters. It shows on the show page and is sent as a notification.</p>${s.ui.upd.err ? `<p role="alert" style="color:var(--accent)">${s.ui.upd.err}</p>` : ""}
   <span class="chips"><button class="cta" data-biz="updsend" data-v="${e.id}" ${s.ui.upd.busy ? "disabled" : ""}>${s.ui.upd.busy ? "Sending…" : "Send update"}</button><button data-biz="updx">Cancel</button></span></div>`;
@@ -754,17 +678,7 @@ function bizPicker(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Management</h1><p class="muted">Choose which dashboard to open.</p>` +
     list.map(b=>`<button class="card" data-biz="pick" data-kind="${b.kind}" data-v="${esc(b.id)}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(b.name)}<span><b>${b.name}</b><br><span class="muted">${b.kind==="venue" ? "Bar" : b.kind==="act" ? "Act" : "Taxi"}${bizReqs(b.kind, b.id).length ? " · " + nTxt(bizReqs(b.kind, b.id).length, "request", "requests") + " waiting" : ""}</span></span></button>`).join("") + addPromptHtml("Run another bar or act?");
 }
-function openBiz(kind, id){
-  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = VIEW_OF[kind]; s.id = id; s.manage = s.view + ":" + id;
-  render(false);
-}
 const bizKindHere = () => s.view==="bar" ? "venue" : s.view==="act" ? "act" : s.view==="taxi" ? "taxi" : null;
-function openTool(tab){
-  const kind = bizKindHere(); if(!kind) return;
-  if(inDash(s.view, s.id)){ dashOpen(tab); return; }
-  const key = (kind==="venue" ? "b:" : kind==="act" ? "a:" : "t:") + s.id; Object.assign(otState(key), {open:true, tab}); if(tab!=="edit") s.ed = null;
-  render(true); const el = document.getElementById(kind==="venue" ? "ownercard" : kind==="act" ? "actowner" : "taxiowner"); if(el) el.scrollIntoView({block:"start"});
-}
 app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "updt" in t.dataset && s.ui.upd) s.ui.upd.text = t.value; });
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-biz]"); if(!b) return;
@@ -773,13 +687,13 @@ app.addEventListener("click", async e=>{
   if(v==="pick"){ s.stack.pop(); s.view = null; openBiz(b.dataset.kind, b.dataset.v); return; }
   if(v==="open"){ openBiz(b.dataset.kind, b.dataset.v); return; }
   if(v==="upd" || v==="updx" || v==="updsend") return bizUpd(b, v);
-  if(v==="manage"){ s.manage = VIEW_OF[b.dataset.kind] + ":" + b.dataset.v; render(false); return; }
-  if(v==="public"){ s.manage = null; render(false); return; }
+  // From a public page into its dashboard: Back from the dashboard returns to the public page
+  if(v==="manage"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.manage = VIEW_OF[b.dataset.kind] + ":" + b.dataset.v; s.dp = ""; s.dst = ""; render(false); return; }
+  if(v==="public"){ s.manage = null; s.dp = ""; s.dst = ""; const t = s.stack[s.stack.length - 1]; if(t && t.view===s.view && t.id===s.id) s.stack.pop(); render(false); return; }
   if(v==="switch"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "biz"; render(false); return; }
   const kind = bizKindHere(); if(!kind) return;
-  if(["req","add","stats","deals","tools","shows"].includes(v)){ openTool(v==="tools" ? "shows" : v); return; }
-  if(v==="reviews"){ s.manage = null; if(kind==="venue") s.ptab = "reviews"; else s.atab = "reviews"; render(true); const el = document.querySelector(kind==="venue" ? '[data-ptab="reviews"]' : '[data-atab="reviews"]'); if(el) el.scrollIntoView({block:"start"}); return; }
-  if(v==="share"){ s.ui.shimg = {key:kind + ":" + s.id, kind, id:s.id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); const el = document.getElementById("shimg"); if(el){ el.scrollIntoView({behavior:"smooth", block:"start"}); const h = el.querySelector("h3"); if(h){ h.tabIndex = -1; h.focus({preventScroll:true}); } } return; }
+  if(["req","add","stats","deals","tools","shows","reviews","profile","promote","points"].includes(v)){ openTool(v); return; }
+  if(v==="share"){ if(inDash(s.view, s.id) && s.dp!=="promote") dashTo("promote", ""); s.ui.shimg = {key:kind + ":" + s.id, kind, id:s.id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); const el = document.getElementById("shimg"); if(el){ el.scrollIntoView({behavior:"smooth", block:"start"}); const h = el.querySelector("h3"); if(h){ h.tabIndex = -1; h.focus({preventScroll:true}); } } return; }
 });
 /* ===== "This week at…" pictures for Instagram stories and posts ===== */
 let QR_LOADING = null;

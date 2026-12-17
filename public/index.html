@@ -409,10 +409,44 @@ div[style*="flex:1"]{min-width:0}
 .chat-t{font-size:11px;opacity:.85;margin-top:2px}.chat-t .lnk{font-size:11px;min-height:28px}
 .chat-f{display:flex;gap:8px;align-items:flex-end}.chat-f textarea{flex:1;resize:vertical;min-height:44px}
 html::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:rgba(11,10,16,.94);z-index:9500;pointer-events:none}
-.dash-gh{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin:22px 0 6px}
-.dash-jump{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}
-.dash-jump .chip{min-height:40px}
-.dsec{scroll-margin-top:12px}
+/* Owner dashboard (10_dashboard.js, dev note 26): big tappable tiles and rows, numbers in tabular figures */
+.dh2{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-fg);margin:18px 0 0}
+.dtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.dtiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dtile,.dtool{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;line-height:1.3;color:var(--text);border:1px solid var(--line)}
+.dtile{min-height:88px;padding:10px 12px;border-radius:14px;background:var(--bg);font-size:14px}
+.dtile b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.dtile .muted{font-size:12.5px}
+.dtools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dtool{min-height:100px;padding:12px 14px;border-radius:16px;background:var(--card)}
+.dtool b{font-size:16px}.dtool .muted{font-size:13px}.dtool-i{font-size:24px;line-height:1.1}
+.dtool.alert{border:2px solid var(--accent)}
+.dtile:hover,.dtool:hover,.dtile:focus-visible,.dtool:focus-visible{border-color:var(--accent)}
+.drows{display:flex;flex-direction:column}
+.drow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px;min-height:56px;color:var(--text);line-height:1.35}
+.drow:first-child{border-top:0}.drow>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.drow .muted{font-size:13px;font-weight:400}.drow .chev{font-size:24px;color:var(--muted);flex:none}
+.drow:hover b,.drow:focus-visible b{text-decoration:underline;text-underline-offset:3px}
+.dbig{font-size:44px;font-weight:700;line-height:1.05;margin:0;font-variant-numeric:tabular-nums}
+.dfacts{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.dfacts li{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}
+.dfacts-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.dfact{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;border-radius:12px;padding:8px 12px;background:var(--bg);font-size:13.5px;line-height:1.25;text-align:left;color:var(--text);border:1px solid var(--line)}.dfact b{font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.dgrid-w{overflow-x:auto}
+input[type=file]{min-height:44px;max-width:100%}
+.dgrid{border-collapse:separate;border-spacing:3px;font-size:13px;width:100%;table-layout:fixed}
+.dgrid th{font-weight:600;color:var(--muted);text-align:center;padding:2px 1px;font-size:12px;line-height:1.15;overflow-wrap:anywhere}.dgrid thead th:first-child{width:34px}.dgrid th[scope=row]{text-align:left}
+.dgrid td{text-align:center;padding:8px 2px;border-radius:6px;background:rgba(242,165,65,var(--a,0));font-variant-numeric:tabular-nums}
+.dgrid td:not([style]){background:rgba(255,255,255,.03);color:var(--muted)}
+.drec-h{margin:12px 0 2px;font-size:14px}
+.drec{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.drec li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}.drec li:first-child{border-top:0}
+.drec time{flex:none;min-width:44px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.dtip{display:flex;gap:8px;align-items:flex-start;background:rgba(242,165,65,.08);border:1px solid rgba(242,165,65,.35);border-radius:12px;padding:10px 12px;font-size:14px;margin:0}
+.dtest{border:2px dashed var(--accent);border-radius:10px;padding:6px 10px;font-size:13px;margin:6px 0 0}
+.dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dfav{min-height:44px;font-size:14px}.dfav.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.dcheck{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+h1[tabindex="-1"]:focus{outline:none}
 .dn-list{list-style:none;padding:0;margin:10px 0 0}
 .dn-row{border-top:1px solid rgba(255,255,255,.12);padding:10px 0}
 .dn-done p{opacity:.7}
@@ -517,8 +551,8 @@ function render(keep){
 }
 app.addEventListener("click", e=>{
   const t = e.target.closest("button,a,[data-bar]"); if(!t || t.tagName==="A") return;
-  if(t.dataset.go){ s.tab = t.dataset.go==="list" ? (s.ltab || "bars") : t.dataset.go; s.view=null; s.stack=[]; s.manage=null; }
-  else if("back" in t.dataset){ if(s.manage===s.view+":"+s.id) s.manage=null; const p=s.stack.pop(); s._back=true; if(p){ s.tab=p.tab; s.view=p.view; s.id=p.id; } else { s.view=null; } }
+  if(t.dataset.go){ s.tab = t.dataset.go==="list" ? (s.ltab || "bars") : t.dataset.go; s.view=null; s.stack=[]; s.manage=null; s.dp=""; s.dst=""; }
+  else if("back" in t.dataset){ if(s.manage===s.view+":"+s.id){ s.manage=null; s.dp=""; s.dst=""; } const p=s.stack.pop(); s._back=true; if(p){ s.tab=p.tab; s.view=p.view; s.id=p.id; } else { s.view=null; } }
   else if(t.dataset.bar){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="bar"; s.id=t.dataset.bar; s.checked=false; s.ptab="schedule"; }
   else if(t.dataset.act){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="act"; s.id=t.dataset.act; s.atab="schedule"; }
   else if(t.dataset.taxi){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view="taxi"; s.id=t.dataset.taxi; }
@@ -1019,6 +1053,8 @@ function ptrRestore(){
   const ok = !p.view || (p.view==="bar" ? !!bars[p.id] : p.view==="act" ? acts.some(x=>x.id===p.id) : p.view==="taxi" ? !!taxis[p.id] : p.view==="show" ? events.some(e=>e._k===p.id) : !["review","myplan","splan"].includes(p.view));
   if(!ok) return false;
   s.tab = p.tab || "map"; s.view = p.view || null; s.id = p.id || null; s.stack = Array.isArray(p.stack) ? p.stack : [];
+  // Owners stay on the same dashboard page (canManage is checked again when the page is drawn)
+  if(p.manage && p.manage===s.view + ":" + s.id){ s.manage = p.manage; s.dp = p.dp || ""; s.dst = p.dst || ""; if(p.stp) s.stp = p.stp; }
   render(false); return true;
 }
 (function ptrSetup(){
@@ -1039,7 +1075,7 @@ function ptrRestore(){
     if(y0===null) return; y0 = null;
     if(dy < PTR_GO){ show("", 0); return; }
     show("Refreshing…", PTR_GO);
-    try{ sessionStorage.setItem("cn-ptr", JSON.stringify({tab:s.tab, view:s.view, id:s.id, stack:s.stack})); }catch(e){}
+    try{ sessionStorage.setItem("cn-ptr", JSON.stringify({tab:s.tab, view:s.view, id:s.id, stack:s.stack, manage:s.manage || null, dp:s.dp || "", dst:s.dst || "", stp:s.stp || null})); }catch(e){}
     location.reload();
   });
 })();
@@ -1925,7 +1961,7 @@ function ownerCard(k, asList){
   }
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"bar",k); body = editForm(key,"bar"); }
   return body; };
-  if(asList) return {badge, adm, list:tabs.map(x=>[x[0], x[1], bodyOf(x[0])])};
+  if(asList) return {badge, adm, list:tabs.map(x=>[x[0], x[1], ()=>bodyOf(x[0])])}; // bodies are built only when the dashboard shows them
   const body = bodyOf(o.tab);
   return badge + toolsShell(key, "ownercard", adm ? "Owner tools (admin)" : "Owner tools", reqs.length || "", tabs, (adm ? ADMNOTE : "") + body, 'data-own="leave"');
 }
@@ -1952,7 +1988,7 @@ function actOwnerCard(id, asList){
   else if(T==="tags") body = tagsTab("act", id);
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"act",id); body = editForm(key,"act"); }
   return body; };
-  if(asList) return {badge, adm, list:tabs.map(x=>[x[0], x[1], bodyOf(x[0])])};
+  if(asList) return {badge, adm, list:tabs.map(x=>[x[0], x[1], ()=>bodyOf(x[0])])}; // bodies are built only when the dashboard shows them
   const body = bodyOf(o.tab);
   return badge + toolsShell(key, "actowner", adm ? "Act tools (admin)" : "Act tools", inc.length || "", tabs, (adm ? ADMNOTE : "") + body, 'data-aown="leave"');
 }
@@ -2448,7 +2484,7 @@ function taxiOwnerCard(k, asList){
   if(st!=="verified") return `<div class="card"><h3>Run this taxi firm?</h3><p class="muted">Verified owners can keep the phone number, opening hours, pictures and links up to date here.</p>${st==="pending" ? `<p class="muted">Your claim is saved and waiting for verification.</p><button data-town="claim">🔑 I have a verification code</button>` : `<button data-town="claim">${s.acct ? "Claim this taxi profile" : "Sign in to claim this taxi profile"}</button>`}</div>`;
   const key = "t:"+k, o = otState(key); if(o.tab!=="stats") o.tab = "edit";
   const bodyOf = T => { if(T==="stats") return insightsHtml("taxi", k); if(!s.ed || s.ed.key!==key) startEdit(key,"taxi",k); return editForm(key,"taxi"); };
-  if(asList) return {badge, adm, list:[["edit","Edit profile", bodyOf("edit")], ["stats","Your stats", bodyOf("stats")]]};
+  if(asList) return {badge, adm, list:[["edit","Edit profile", ()=>bodyOf("edit")], ["stats","Your stats", ()=>bodyOf("stats")]]};
   const body = bodyOf(o.tab);
   return badge + toolsShell(key, "taxiowner", adm ? "Owner tools (admin)" : "Owner tools", "", [["edit","Edit profile"],["stats","Your stats"]], (adm ? `<p class="muted">You’re using these tools as an admin.</p>` : "") + body);
 }
@@ -3480,7 +3516,8 @@ app.addEventListener("click", e=>{
   if(v==="give"){ const r = document.querySelector('.betabar [data-rp="site"]'); if(r) r.click(); }
 });
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><button class="lnk" data-wel="open" style="color:var(--accent-fg);font-weight:400;padding:0">How it works</button><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button><button class="lnk" data-rp="site" data-reason="suggestion" style="color:var(--accent-fg);font-weight:400;padding:0">Send feedback</button></p>${DONATE_URL ? `<p style="margin:10px 0 0">${pintBtn()}</p><p class="muted" style="margin:8px 0 0">Cyprus Nights is free and run by one person. A pint keeps it going; you get nothing in return but our thanks.</p>` : ""}</footer>`;
-const SCROLL_AT = {}; const pageKey = () => [s.tab, s.view || "", s.id || ""].join("|");
+// Each page remembers its scroll position for Back; dashboard pages count as separate pages (dev note 26)
+const SCROLL_AT = {}; const pageKey = () => [s.tab, s.view || "", s.id || "", s.manage && s.manage===s.view + ":" + s.id ? "d/" + (s.dp || "") + "/" + (s.dst || "") : ""].join("|");
 function render(keep){
   if(!keep && pageKey._last) SCROLL_AT[pageKey._last] = scrollY; // remember where you were on the page you’re leaving, for Back
   rpTrail();
@@ -3734,7 +3771,7 @@ async function loadVNotes(){
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
 const vnoteBtns = n => n.kind==="member_follow" && n.member && /friend request\.$/.test(n.body) && !/accepted/.test(n.body) ? `<button class="cta" data-vn="facc" data-id="${n.id}">✓ Accept</button><button data-vn="fdec" data-id="${n.id}">Decline</button>` : n.kind==="friend_message" ? `<button class="cta" data-vn="chat" data-id="${n.id}">💬 Read and reply</button><button data-vn="ok" data-id="${n.id}">Later</button>` : vnoteBtns0(n);
-const vnoteBtns0 = n => `${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" || n.kind==="regular_perk" || n.kind==="regular_thanks" || n.kind==="perk_used" || n.kind==="venue_closed" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_invite" && n.plan_id ? `<button class="cta" data-vn="fplan" data-id="${n.id}">Open the plan</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" || n.kind==="plan_bonus" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_added" ? `${n.event_id && events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See your page</button>` : n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">See your profile</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_removed" && n.event_id ? `<button class="cta" data-sgone="cancel" data-ev="${n.event_id}" data-id="${n.id}">Cancel it in the app</button><button data-sgone="keep" data-ev="${n.event_id}" data-id="${n.id}">Keep it</button>` : n.kind==="schedule_finds" && isAdm() ? `<button class="cta" data-vn="sched" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="report_card" ? `<button class="cta" data-vn="rcard" data-id="${n.id}">Open my report card</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="cancel_check" && isAdm() ? `<button class="cta" data-vn="cchk" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="safety_flag" && isAdm() ? `<button class="cta" data-vn="safety" data-id="${n.id}">Open safety checks</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || (n.kind==="gift" && !n.venue_id && !n.act_id) || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" || n.kind==="weekly_recap" || n.kind==="challenge" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}`;
+const vnoteBtns0 = n => `${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="new_follower" ? "See your followers" : "See your awards"}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="new_follower" ? "See your followers" : "See your awards"}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" || n.kind==="regular_perk" || n.kind==="regular_thanks" || n.kind==="perk_used" || n.kind==="venue_closed" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_invite" && n.plan_id ? `<button class="cta" data-vn="fplan" data-id="${n.id}">Open the plan</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" || n.kind==="plan_bonus" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_added" ? `${n.event_id && events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See your page</button>` : n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">See your profile</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_removed" && n.event_id ? `<button class="cta" data-sgone="cancel" data-ev="${n.event_id}" data-id="${n.id}">Cancel it in the app</button><button data-sgone="keep" data-ev="${n.event_id}" data-id="${n.id}">Keep it</button>` : n.kind==="schedule_finds" && isAdm() ? `<button class="cta" data-vn="sched" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="report_card" ? `<button class="cta" data-vn="rcard" data-id="${n.id}">Open my report card</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="cancel_check" && isAdm() ? `<button class="cta" data-vn="cchk" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="safety_flag" && isAdm() ? `<button class="cta" data-vn="safety" data-id="${n.id}">Open safety checks</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || (n.kind==="gift" && !n.venue_id && !n.act_id) || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" || n.kind==="weekly_recap" || n.kind==="challenge" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}`;
 const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${n.kind==="admin_message" ? `<b>📣 From the Cyprus Nights team</b><br>` : ""}${esc(n.body)}</span><span class="chips">${vnoteBtns(n)}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
@@ -3742,6 +3779,12 @@ app.addEventListener("click", async e=>{
   if(s.vpop && s.vpop.id===n.id) s.vpop = null;
   s.vnotes = s.vnotes.filter(x=>x!==n); s.vsrc = "notification";
   if(sb) await sb.from("notifications").update({read:true}).eq("id", n.id);
+  // Business notifications open the right page of the owner's dashboard (dev note 26)
+  const DASH_NOTE = {weekly_summary:["", ""], new_follower:["stats", "followers"], biz_achievement:["points", ""]};
+  if(DASH_NOTE[n.kind] && (b.dataset.vn==="act" || b.dataset.vn==="open")){
+    const kind = n.act_id && acts.some(a=>a.id===n.act_id) ? "act" : n.venue_id && bars[n.venue_id] ? "venue" : null, id = kind==="act" ? n.act_id : n.venue_id;
+    if(kind && canManage(kind, id)){ if(n.kind==="new_follower") s.stp = 7; openBiz(kind, id, DASH_NOTE[n.kind][0], DASH_NOTE[n.kind][1]); return; }
+  }
   if((b.dataset.vn==="act" || b.dataset.vn==="aclaim") && acts.some(a=>a.id===n.act_id)){
     s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "act"; s.id = n.act_id; render(false);
     if(b.dataset.vn==="aclaim"){ const c = document.querySelector('[data-aown="claim"]'); if(c) c.click(); }
@@ -3763,8 +3806,7 @@ app.addEventListener("click", async e=>{
     const toAct = n.act_id && s.aown[n.act_id]==="verified" && !(n.venue_id && s.owner[n.venue_id]==="verified");
     const view = toAct ? "act" : "bar", id = toAct ? n.act_id : n.venue_id;
     if((view==="bar" && bars[id]) || (view==="act" && acts.some(x=>x.id===id))){
-      await loadReqs(); Object.assign(otState((toAct ? "a:" : "b:") + id), {open:true, tab:"req"});
-      s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = view; s.id = id; render(false); return;
+      await loadReqs(); openBiz(toAct ? "act" : "venue", id, "req"); return;
     }
   }
   if(b.dataset.vn==="plan" && n.plan_id){ openMyPlan(n.plan_id); return; }
@@ -3773,7 +3815,7 @@ app.addEventListener("click", async e=>{
   if(b.dataset.vn==="sched" && isAdm()){ s.stack = []; s.view = null; s.id = null; s.tab = "admin"; s.adm.sub = "sched"; s.adm.msg = null; render(false); loadAdminQueue(); loadSched(); return; }
   if(b.dataset.vn==="rcard"){
     const kind = n.act_id && acts.some(a=>a.id===n.act_id) ? "act" : n.venue_id && bars[n.venue_id] ? "venue" : null, id = kind==="act" ? n.act_id : n.venue_id;
-    if(kind){ s.rcSel = s.rcSel || {}; s.rcSel[kind + ":" + id] = monthStart(-1); openBiz(kind, id); openTool("stats"); setTimeout(()=>{ const el = document.getElementById("rcard"); if(el) el.scrollIntoView({block:"start"}); }, 400); return; }
+    if(kind){ s.rcSel = s.rcSel || {}; s.rcSel[kind + ":" + id] = monthStart(-1); openBiz(kind, id, "promote"); setTimeout(()=>{ const el = document.getElementById("rcard"); if(el) el.scrollIntoView({block:"start"}); }, 400); return; }
   }
   if(b.dataset.vn==="cchk" && isAdm()){ s.stack = []; s.view = null; s.id = null; s.tab = "admin"; s.adm.sub = "sched"; s.adm.msg = null; render(false); loadAdminQueue(); loadSched(); return; }
   if(b.dataset.vn==="safety" && isAdm()){ s.stack = []; s.view = null; s.id = null; s.tab = "admin"; s.adm.sub = "safety"; s.adm.msg = null; render(false); loadAdminQueue(); loadSafety(); return; }
@@ -6489,7 +6531,7 @@ app.addEventListener("click", async e=>{
   if(b.dataset.shop==="open"){ if(myBiz().some(x=>x.kind!=="taxi")){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "shoppick"; render(false); } else openShop(); return; }
   if(b.dataset.shop==="mine"){ if(s.view==="shoppick") s.view = s.stack.pop().view; openShop(); return; }
   if(b.dataset.shop==="biz"){ const kind = b.dataset.kind, key = "dash:bizshop:" + kind; if(s.view==="shoppick") s.stack.pop();
-    s.fold[key] = true; openBiz(kind, b.dataset.v);
+    s.fold[key] = true; openBiz(kind, b.dataset.v, "points");
     setTimeout(()=>{ const el = document.querySelector(`[data-fold="${key}"]`); if(el) el.scrollIntoView({block:"start"}); }, 60); return; }
   if(!s.acct || !s.pp) return;
   if(b.dataset.shop==="passport"){ s.view = "acct"; s.fold["acct:passport"] = true; render(false); return; }
@@ -6972,12 +7014,6 @@ app.addEventListener("click", e=>{
   else { kind = {bar:"venue", act:"act", taxi:"taxi"}[s.view]; id = s.id; }
   if(kind) logTap(kind, id, action);
 }, true);
-async function loadInsights(kind, id){
-  const key = kind + ":" + id; s.ins[key] = {state:"loading"};
-  const {data, error} = await sb.rpc("my_insights", {p_kind:kind, p_target:id});
-  s.ins[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()};
-  render(true);
-}
 const nTxt = (n, one, many) => `${n} ${n===1 ? one : many}`;
 function viewsChart(daily, cap){
   if(!daily.length) return "";
@@ -7003,28 +7039,16 @@ function hbars(rows, label, opts){
   const max = Math.max(1, ...rows.map(r=>r.n)), tot = rows.reduce((a,r)=>a+r.n, 0);
   return `<ul class="hbl" aria-label="${label}">${rows.map(r=>`<li><span>${r.label}</span><span class="hbl-t" aria-hidden="true"><span style="width:${r.n ? Math.max(2, Math.round(r.n/max*100)) : 0}%"></span></span><b>${r.n}${tot ? `<span class="muted" style="font-weight:400"> · ${Math.round(r.n/tot*100)}%</span>` : ""}</b></li>`).join("")}</ul>`;
 }
-async function loadOwnerStats(kind, id, days){
-  const key = kind + ":" + id + ":" + days; s.ost[key] = {state:"loading"};
-  const {data, error} = await sb.rpc("owner_stats", {p_kind:kind, p_target:id, p_days:days});
-  s.ost[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()};
-  render(true);
-}
 // Who the audience is: group totals from members' private "About you" answers (migration 066)
 s.aud = {}; s.audW = "visitors";
-async function loadAudience(kind, id, days){
-  const key = kind + ":" + id + ":" + days; s.aud[key] = {state:"loading"};
-  const {data, error} = await sb.rpc("audience_stats", {p_kind:kind, p_target:id, p_days:days});
-  s.aud[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()}; render(true);
-}
 function audienceHtml(kind, id, days){
-  const key = kind + ":" + id + ":" + days, a = s.aud[key];
-  if(!a || (a.state==="ready" && Date.now() - a.at > 120000)){ if(!a || a.state!=="loading") loadAudience(kind, id, days); }
+  const a = cached(s.aud, kind + ":" + id + ":" + days, "audience_stats", {p_kind:kind, p_target:id, p_days:days});
   const groups = kind==="act" ? [["visitors","Verified stays on your show nights"],["going","Going to your shows"],["followers","Followers"]] : [["visitors","People with a verified stay"],["followers","Followers"]];
   const w = groups.some(g=>g[0]===s.audW) ? s.audW : "visitors";
   const chips = `<div class="chips" role="group" aria-label="Which people">${groups.map(([k,l])=>`<button data-audw="${k}" class="${w===k?"on":""}" aria-pressed="${w===k}">${l}</button>`).join("")}</div>`;
   const intro = `<p class="muted">From members’ private “About you” answers. You only ever see totals for groups of at least 5 people who answered, never who anyone is. ${w==="followers" ? "Everyone following you now." : `People from the last ${days} days.`}</p>`;
   let body;
-  if(!a || a.state==="loading") body = `<p class="muted" role="status">Loading…</p>`;
+  if(a.state==="loading") body = `<p class="muted" role="status">Loading…</p>`;
   else if(a.state==="error") body = `<p class="muted">This couldn’t be loaded.</p>`;
   else {
     const g = a.d[w] || {};
@@ -7038,67 +7062,116 @@ function audienceHtml(kind, id, days){
   return `<h3 style="margin-top:16px">Who your audience is</h3>${chips}${intro}${body}`;
 }
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-audw]"); if(b){ s.audW = b.dataset.audw; render(true); } });
-function insightsHtml(kind, id){
-  const days = s.stp || 7, okey = kind + ":" + id + ":" + days, o = s.ost[okey];
-  if(!o || (o.state==="ready" && Date.now() - o.at > 120000)){ if(!o || o.state!=="loading") loadOwnerStats(kind, id, days); }
-  const chips = `<div class="chips" role="group" aria-label="Period">${[7,30,90].map(n=>`<button data-stp="${n}" aria-pressed="${n===days}" class="${n===days ? "on" : ""}">Last ${n} days</button>`).join("")}</div>`;
-  const head = `<p class="muted">Only you can see these numbers. They never say who looked, followed, tapped or is going.</p>${chips}`;
-  if(!o || o.state==="loading") return head + `<p class="muted" role="status">Loading your stats…</p>`;
-  if(o.state==="error") return head + `<p class="muted">Your stats couldn’t be loaded.</p><button data-ins="reload">Try again</button>`;
-  const d = o.d, x = s.ins[kind + ":" + id], snap = x && x.state==="ready" ? x.d : null;
-  if(!x || (x.state==="ready" && Date.now() - x.at > 120000)){ if(!x || x.state!=="loading") loadInsights(kind, id); }
-  const tile = (big, label, sub) => `<div class="itile"><b>${big}</b><span>${label}</span>${sub ? `<span class="muted">${sub}</span>` : ""}</div>`;
-  const what = kind==="venue" ? "bars" : kind==="act" ? "acts" : "taxis";
-  const rank = d.rank && d.views ? `<p class="card" style="flex-direction:row;gap:10px;align-items:center;margin:10px 0"><span aria-hidden="true" style="font-size:24px">🏆</span><span><b>#${d.rank} of ${d.rank_of} ${what}${kind==="venue" ? " in " + esc(d.rank_area) : ""}</b> for profile views in the last ${days} days.${d.rank===1 ? " Nobody had more." : ""}</span></p>` : "";
-  // Every number and chart has a key, so owners can star it and see it under "Your favourite stats" at the top
-  const T = [], S = [];
-  const addT = (key, big, label, sub) => T.push([key, tile(big, label, sub)]);
-  const sec = (key, title, body, empty) => S.push([key, title, body || `<p class="muted">${empty}</p>`]);
-  addT("views", d.views, "profile views", perTrend(d.views, d.views_prev, days));
-  addT("taps", d.taps, d.taps===1 ? "tap on your buttons" : "taps on your buttons", perTrend(d.taps, d.taps_prev, days));
-  if(kind==="venue" && d.checkins!=null){ addT("checkins", d.checkins, d.checkins===1 ? "check-in" : "check-ins", `People who checked in to say they were here. ${perTrend(d.checkins, d.checkins_prev, days)}`);
-    addT("stays", d.stays, d.stays===1 ? "verified stay" : "verified stays", `Checked in, then confirmed they stayed at least 30 minutes.${d.checkins ? ` That’s ${Math.round(100 * Math.min(d.stays, d.checkins) / d.checkins)}% of check-ins.` : ""} ${perTrend(d.stays, d.stays_prev, days)}`); }
-  if(kind==="act" && d.stays!=null) addT("stays", d.stays, d.stays===1 ? "verified stay on your show nights" : "verified stays on your show nights", `People who checked in at the bar and confirmed they stayed. ${perTrend(d.stays, d.stays_prev, days)}`);
-  if(kind==="venue" && d.deal_used!=null) addT("deal_used", d.deal_used, d.deal_used===1 ? "deal redeemed" : "deals redeemed", `One-time codes your staff checked. ${nTxt(d.deal_codes || 0, "code", "codes")} given out in this period. ${perTrend(d.deal_used, d.deal_used_prev, days)}`);
-  if(kind!=="taxi"){ addT("followers", "+" + d.followers_new, d.followers_new===1 ? "new follower" : "new followers", `${nTxt(d.followers, "follower", "followers")} in total. ${perTrend(d.followers_new, d.followers_prev, days)}`);
-    addT("going", d.going, (d.going===1 ? "person" : "people") + " said they’re going to your shows", perTrend(d.going, d.going_prev, days));
-    addT("favourites", "+" + d.favourites_new, "saved you as a favourite", `${d.favourites} in total`);
-    addT("calendars", d.calendars, d.calendars===1 ? "show added to someone’s calendar" : "shows added to people’s calendars", ""); }
-  if(snap && kind==="venue") addT("plans", snap.plans, snap.plans===1 ? "upcoming night plan includes you" : "upcoming night plans include you", "");
-  if(snap && kind==="taxi"){ addT("plans", snap.plans, snap.plans===1 ? "upcoming night plan gets home with you" : "upcoming night plans get home with you", ""); addT("recommended", snap.recommended, snap.recommended===1 ? "bar recommends you" : "bars recommend you", ""); }
-  const src = hbars(Object.entries(d.sources || {}).map(([k,n])=>({label:SRC_LBL[k] || SRC_LBL.other, n})), "Where visitors found you");
-  const taps = hbars(Object.entries(d.actions || {}).map(([k,n])=>({label:TAP_LBL[k] || k, n})), "What visitors tapped");
-  const early = new Date(Date.now() - (days-1)*864e5).toISOString().slice(0,10) < STATS_FROM ? `<p class="muted">Counted from ${fmt(STATS_FROM)}, when these numbers started.</p>` : "";
-  // "When…" sections: day of week and time of day, for views, check-ins and verified stays
-  const whenSec = (key, title, wd, hrs, noun, tip, empty) => {
-    const dayRows = DOW.map((l,i)=>({label:l, n:+((wd || {})[i+1] || 0)}));
-    const hourRows = HOUR_BANDS.map(([l,hs])=>({label:l, n:hs.reduce((a,h)=>a + +((hrs || {})[String(h).padStart(2,"0")] || 0), 0)}));
-    const busyDay = dayRows.reduce((a,b)=>b.n>a.n ? b : a), busyHour = hourRows.reduce((a,b)=>b.n>a.n ? b : a);
-    sec(key, title, busyDay.n ? `<p>Most ${noun} come on <b>${busyDay.label}</b>${busyHour.n ? `, mostly in the <b>${busyHour.label.toLowerCase()}</b>` : ""}.${tip ? " " + tip : ""}</p>` + hbars(dayRows, `${title}: by day of the week`, {keepOrder:true, keepZero:true}) + (busyHour.n ? hbars(hourRows, `${title}: by time of day`, {keepOrder:true, keepZero:true}) : "") : "", empty);
+// One cache for every owner-stats lookup: {state:"loading"|"ready"|"error", d, at}. Numbers already on screen stay
+// there while they refresh quietly in the background (every 2 minutes by default), so pages never flash back to
+// "Loading…" (dev note 26). A lookup that hangs is retried after 30 seconds.
+function cached(store, key, fn, args, maxAge){
+  const o = store[key], now = Date.now();
+  if(o && (o.state==="loading" || o.busy) && now - (o.t0 || now) < 30000) return o;
+  if(o && o.state!=="loading" && !o.busy && now - (o.at || 0) < (maxAge || 120000)) return o;
+  if(!sb) return (store[key] = {state:"error", at:now});
+  const old = o && o.state==="ready" ? o : null, tok = {};
+  store[key] = old ? Object.assign(old, {busy:true, t0:now, tok}) : {state:"loading", at:now, t0:now, tok};
+  const done = (data, error) => {
+    const cur = store[key]; if(!cur || cur.tok!==tok) return; // a newer lookup has started since
+    store[key] = error ? (old ? Object.assign(old, {busy:false, at:Date.now()}) : {state:"error", at:Date.now()}) : {state:"ready", d:data, at:Date.now()};
+    render(true);
   };
-  sec("views_chart", `Profile views, last ${days} days`, d.views ? viewsChart(d.daily || [], `last ${days} days`) : "", "No views yet in this period. Sharing your profile or your QR code is the quickest way to get some.");
-  if(kind!=="taxi") S.push(["audience", null, audienceHtml(kind, id, days)]);
-  sec("sources", "Where visitors found you", src ? src + early : "", "Nothing to show yet.");
-  sec("tapped", "What visitors tapped", taps, kind==="venue" ? "Nobody has tapped Directions, Call, Book or your links yet in this period." : "Nobody has tapped your links or Share yet in this period.");
-  whenSec("when_views", "When people look at you", d.weekdays, d.hours, "views", "Posting a show or a deal just before then gets it seen by the most people.", "Not enough views yet to tell.");
-  if(kind==="venue" && d.ci_hours){ whenSec("when_checkins", "When people check in", d.ci_weekdays, d.ci_hours, "check-ins", "", "No check-ins in this period yet.");
-    whenSec("when_stays", "When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", "That’s 30 minutes or more after they checked in.", "No verified stays in this period yet."); }
-  if(kind==="act" && d.st_hours) whenSec("when_stays", "When people confirm they stayed at your shows", d.st_weekdays, d.st_hours, "verified stays", "", "No verified stays on your show nights in this period yet.");
-  if(kind==="venue" && d.deal_list) sec("deals", "Your deals", d.deal_list.length ? `<p class="muted">Codes given out and used in this period. Each person gets one code per deal, and each code works once.</p>` + d.deal_list.map(x=>`<div class="row"><span>${x.regulars ? "👑 " : "🍹 "}${esc(x.title)}</span><span class="muted" style="flex:none">${x.used} used of ${nTxt(x.given, "code", "codes")}</span></div>`).join("") : "", "No deal codes given out in this period. Post a deal and people can get a one-time code to show your staff.");
-  if(kind!=="taxi"){ S.unshift(["report_card", "📋 Monthly report card", `<div id="rcard">${reportCardHtml(kind, id)}</div>`]); staySection(kind, id, days, sec); planSection(kind, id, days, sec); plusSections(kind, id, days, sec); }
-  if(kind!=="taxi") sec("cancels", "📅 Cancelled shows", relBody(kind, id), "");
-  if(kind!=="taxi") sec("past_shows", "Your recent shows", d.past_shows && d.past_shows.length ? d.past_shows.map(e=>`<div class="row"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted" style="flex:none">${nTxt(e.going, "person", "people")} going</span></div>`).join("") : "", `No shows in the last ${days} days.`);
-  if(kind!=="taxi" && snap) sec("next_shows", "Your next shows", snap.shows && snap.shows.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + snap.shows.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : "", "No shows in the next 30 days. Add one and people can mark themselves as going.");
-  const favs = favStats(), isFav = k => favs.includes(k);
-  const star = (k, what) => `<button class="favstar" data-favstat="${k}" aria-pressed="${isFav(k)}" aria-label="${isFav(k) ? "Remove" : "Add"} ${esc(what)} ${isFav(k) ? "from" : "to"} your favourite stats" title="${isFav(k) ? "Remove from" : "Add to"} favourites"><span aria-hidden="true">${isFav(k) ? "★" : "☆"}</span></button>`;
-  const tileOut = ([k, h]) => `<div class="itile-w">${h}${star(k, h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 60))}</div>`;
-  const secOut = ([k, title, body]) => title ? `<div class="stsec"><h3 style="margin-top:16px;display:flex;align-items:center;gap:6px"><span style="flex:1">${title}</span>${star(k, title)}</h3>${body}</div>` : `<div class="stsec">${body.replace(/<h3 style="margin-top:16px">([^<]*)<\/h3>/, (m, tt)=>`<h3 style="margin-top:16px;display:flex;align-items:center;gap:6px"><span style="flex:1">${tt}</span>${star(k, tt)}</h3>`)}</div>`;
-  const favT = T.filter(x=>isFav(x[0])), favS = S.filter(x=>isFav(x[0]));
-  const favHtml = `<div class="card favstats"><h3>★ Your favourite stats</h3>${favT.length || favS.length ? (favT.length ? `<div class="itiles">${favT.map(tileOut).join("")}</div>` : "") + favS.map(secOut).join("") : `<p class="muted">Tap the ☆ on any number or chart below to keep it here at the top.</p>`}</div>`;
-  return head + favHtml + rank + `<div class="itiles">${T.filter(x=>!isFav(x[0])).map(tileOut).join("")}</div>
-    ${S.filter(x=>!isFav(x[0])).map(secOut).join("")}
-    <p class="muted" style="margin-top:12px">Each visitor counts once per visit to the app, and each button once per visit. Your own visits aren’t counted.</p>`;
+  sb.rpc(fn, args).then(({data, error})=>done(data, error), err=>done(null, err || true));
+  return store[key];
 }
+// The first sentence of a message, for one-line summaries
+const lc1 = t => t ? t[0].toLowerCase() + t.slice(1) : "";
+const firstSentence = t => { t = String(t || "").replace(/<[^>]+>/g, ""); const m = t.match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); };
+const shortTrend = (now, prev) => !now && !prev ? "" : now>prev ? `↑ ${now-prev} on the week before` : now<prev ? `↓ ${prev-now} on the week before` : "Same as the week before";
+// "When…" sections: day of the week and time of day, for views, check-ins and verified stays
+function whenData(wd, hrs){
+  const dayRows = DOW.map((l,i)=>({label:l, n:+((wd || {})[i+1] || 0)}));
+  const hourRows = HOUR_BANDS.map(([l,hs])=>({label:l, n:hs.reduce((a,h)=>a + +((hrs || {})[String(h).padStart(2,"0")] || 0), 0)}));
+  return {dayRows, hourRows, busyDay:dayRows.reduce((a,b)=>b.n>a.n ? b : a), busyHour:hourRows.reduce((a,b)=>b.n>a.n ? b : a)};
+}
+function whenBody(title, wd, hrs, noun, tip){
+  const w = whenData(wd, hrs); if(!w.busyDay.n) return "";
+  return `<p>Most ${noun} come on <b>${w.busyDay.label}</b>${w.busyHour.n ? `, mostly in the <b>${w.busyHour.label.toLowerCase()}</b>` : ""}.${tip ? " " + tip : ""}</p>` + hbars(w.dayRows, `${title}: by day of the week`, {keepOrder:true, keepZero:true}) + (w.busyHour.n ? hbars(w.hourRows, `${title}: by time of day`, {keepOrder:true, keepZero:true}) : "");
+}
+const whenSum = (wd, hrs) => { const w = whenData(wd, hrs); return w.busyDay.n ? `Busiest: ${w.busyDay.label}${w.busyHour.n ? ", " + w.busyHour.label.replace(/ \(.*\)$/, "").toLowerCase() : ""}` : ""; };
+// Which part of the stats page each insight sits in. Keys are also favourite-stat keys saved on accounts: never rename one.
+const STAT_GROUPS = [["cust", "Your customers"], ["shows", "Your shows"], ["deals", "Your deals"], ["found", "How people find you"], ["rep", "Reviews and how you compare"]];
+const SEC_GROUP = {audience:"cust", loyalty:"cust", stay_len:"cust", flow:"cust", when_checkins:"cust", when_stays:"cust", fans:"cust", pull:"cust",
+  shows_effect:"shows", best_bars:"shows", next_shows:"shows", past_shows:"shows", plan_pos:"shows", cancels:"shows", bookings:"shows",
+  deals:"deals", deal_effect:"deals", funnel:"found", sources:"found", tapped:"found", when_views:"found", review_talk:"rep", district:"rep", report_card:"rep"};
+const DST_ALIAS = {views_chart:"views"}; // old favourite keys
+// Everything on the stats pages comes from here. T = the key numbers (tiles), S = the insight sections. Each has a key
+// (its favourite-stat key and the name of its own page) and a one-line summary for the stats page.
+// lite = key numbers only (the dashboard home), so the home page doesn't fetch every insight.
+function statModel(kind, id, days, lite){
+  const o = cached(s.ost, kind + ":" + id + ":" + days, "owner_stats", {p_kind:kind, p_target:id, p_days:days});
+  if(o.state!=="ready") return {state:o.state, days};
+  const d = o.d, x = cached(s.ins, kind + ":" + id, "my_insights", {p_kind:kind, p_target:id}), snap = x.state==="ready" ? x.d : null;
+  const T = [], S = [], v = kind==="venue";
+  const tile = (k, big, label, sub, now, prev) => T.push({k, big, label, sub, short:now==null ? sub : shortTrend(now, prev)});
+  const sec = (k, title, body, empty, sum) => S.push({k, title, body:body || `<p class="muted">${empty}</p>`, sum:body ? (sum || "") : firstSentence(empty), empty:!body});
+  if(v && d.checkins!=null){
+    tile("checkins", d.checkins, d.checkins===1 ? "check-in" : "check-ins", perTrend(d.checkins, d.checkins_prev, days), d.checkins, d.checkins_prev);
+    tile("stays", d.stays, d.stays===1 ? "verified stay" : "verified stays", (d.checkins ? `${Math.round(100 * Math.min(d.stays, d.checkins) / d.checkins)}% of check-ins. ` : "") + perTrend(d.stays, d.stays_prev, days), d.stays, d.stays_prev);
+  }
+  if(kind==="act" && d.stays!=null) tile("stays", d.stays, d.stays===1 ? "verified stay at your shows" : "verified stays at your shows", perTrend(d.stays, d.stays_prev, days), d.stays, d.stays_prev);
+  if(kind==="act") tile("going", d.going, (d.going===1 ? "person" : "people") + " said they’re going", perTrend(d.going, d.going_prev, days), d.going, d.going_prev);
+  tile("views", d.views, d.views===1 ? "profile view" : "profile views", perTrend(d.views, d.views_prev, days), d.views, d.views_prev);
+  if(kind!=="taxi") tile("followers", "+" + d.followers_new, d.followers_new===1 ? "new follower" : "new followers", `${nTxt(d.followers, "follower", "followers")} in total`, d.followers_new, d.followers_prev);
+  if(v) tile("going", d.going, (d.going===1 ? "person" : "people") + " said they’re going", perTrend(d.going, d.going_prev, days), d.going, d.going_prev);
+  tile("taps", d.taps, d.taps===1 ? "tap on your buttons" : "taps on your buttons", perTrend(d.taps, d.taps_prev, days), d.taps, d.taps_prev);
+  if(snap && kind==="taxi") tile("plans", +snap.plans || 0, +snap.plans===1 ? "night plan gets home with you" : "night plans get home with you", "Coming up");
+  if(kind==="taxi"){ const rb = (TREC[id] || []).filter(v=>bars[v]).length;  // the same list the Recommended page shows
+    tile("recommended", rb, rb===1 ? "bar recommends you" : "bars recommend you", "Bars that trust you with their customers"); }
+  if(kind!=="taxi"){
+    const rv = v ? vRev(id) : aRev(id), g = agg(rv), since = addDays(TODAY, 1 - days), nNew = rv.filter(r=>r.date>=since).length;
+    tile("reviews", g ? fmtV(g.avg) + " ★" : "–", g ? `from ${nTxt(g.n, "review", "reviews")}` : "no reviews yet", nNew ? `${nNew} new in the last ${days} days` : `None new in the last ${days} days`);
+    if(v && d.deal_used!=null) tile("deal_used", d.deal_used, d.deal_used===1 ? "deal code used" : "deal codes used", `${nTxt(d.deal_codes || 0, "code", "codes")} given out. ${perTrend(d.deal_used, d.deal_used_prev, days)}`, d.deal_used, d.deal_used_prev);
+    if(snap && v) tile("plans", snap.plans, snap.plans===1 ? "night plan coming up" : "night plans coming up", "Plans people made that include you");
+    tile("favourites", "+" + d.favourites_new, "saved you as a favourite", `${d.favourites} in total`);
+    tile("calendars", d.calendars, d.calendars===1 ? "show added to a calendar" : "shows added to calendars", "");
+  }
+  if(lite) return {state:"ready", d, snap, T, S, days};
+  // Insight sections, in the order they appear in their group
+  if(kind!=="taxi"){
+    sec("audience", "Who your audience is", audienceHtml(kind, id, days).replace(/^<h3[^>]*>[^<]*<\/h3>/, ""), "", audSum(kind, id, days));
+    if(v && d.ci_hours){ sec("when_checkins", "When people check in", whenBody("When people check in", d.ci_weekdays, d.ci_hours, "check-ins", ""), "No check-ins in this period yet.", whenSum(d.ci_weekdays, d.ci_hours));
+      sec("when_stays", "When people confirm they stayed", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", "That’s 30 minutes or more after they checked in."), "No verified stays in this period yet.", whenSum(d.st_weekdays, d.st_hours)); }
+    if(kind==="act" && d.st_hours) sec("when_stays", "When people confirm they stayed at your shows", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", ""), "No verified stays on your show nights in this period yet.", whenSum(d.st_weekdays, d.st_hours));
+    staySection(kind, id, days, sec); planSection(kind, id, days, sec); plusSections(kind, id, days, sec);
+    sec("cancels", "📅 Cancelled shows", relBody(kind, id), "", relSum(kind, id));
+    const ps = d.past_shows || [];
+    sec("past_shows", "Your recent shows", ps.length ? ps.map(e=>`<div class="row"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted" style="flex:none">${nTxt(e.going, "person", "people")} going</span></div>`).join("") : "", `No shows in the last ${days} days.`,
+      `${nTxt(ps.length, "show", "shows")}, ${nTxt(ps.reduce((a,e)=>a + (+e.going || 0), 0), "person", "people")} going in all`);
+    if(snap){ const ns = snap.shows || [];
+      sec("next_shows", "Your next shows", ns.length ? `<p class="muted">The next 30 days. “Going” people get a reminder an hour before.</p>` + ns.map(e=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(e.date)}</b> · ${esc(e.title)}</span><span class="muted">${nTxt(e.going, "person", "people")} going · in ${nTxt(e.calendars, "calendar", "calendars")} · in ${nTxt(e.plans, "plan", "plans")}</span></div>`).join("") : "", "No shows in the next 30 days. Add one and people can mark themselves as going.",
+        `${nTxt(ns.length, "show", "shows")} in the next 30 days, ${nTxt(ns.reduce((a,e)=>a + (+e.going || 0), 0), "person", "people")} going`); }
+    if(v && d.deal_list) sec("deals", "Your deals", d.deal_list.length ? `<p class="muted">Codes given out and used in this period. Each person gets one code per deal, and each code works once.</p>` + d.deal_list.map(z=>`<div class="row"><span>${z.regulars ? "👑 " : "🍹 "}${esc(z.title)}</span><span class="muted" style="flex:none">${z.used} used of ${nTxt(z.given, "code", "codes")}</span></div>`).join("") : "", "No deal codes given out in this period. Post a deal and people can get a one-time code to show your staff.",
+      `${nTxt(d.deal_list.length, "deal", "deals")}: ${d.deal_list.reduce((a,z)=>a + (+z.used || 0), 0)} of ${nTxt(d.deal_list.reduce((a,z)=>a + (+z.given || 0), 0), "code", "codes")} used`);
+    sec("report_card", "📋 Monthly report card", `<div id="rcard">${reportCardHtml(kind, id)}</div>`, "", rcSum(kind, id));
+  }
+  const src = hbars(Object.entries(d.sources || {}).map(([k,n])=>({label:SRC_LBL[k] || SRC_LBL.other, n})), "Where visitors found you");
+  const early = addDays(TODAY, 1 - days) < STATS_FROM ? `<p class="muted">Counted from ${fmt(STATS_FROM)}, when these numbers started.</p>` : "";
+  const topOf = obj => Object.entries(obj || {}).sort((a,b)=>b[1]-a[1])[0];
+  const ts = topOf(d.sources), tt = topOf(d.actions), sTot = Object.values(d.sources || {}).reduce((a,n)=>a + +n, 0);
+  sec("sources", "Where visitors found you", src ? src + early : "", "Nothing to show yet.", ts ? `Most found you through ${lc1(SRC_LBL[ts[0]] || SRC_LBL.other)} (${Math.round(100 * ts[1] / Math.max(1, sTot))}%)` : "");
+  sec("tapped", "What visitors tapped", hbars(Object.entries(d.actions || {}).map(([k,n])=>({label:TAP_LBL[k] || k, n})), "What visitors tapped"), v ? "Nobody has tapped Directions, Call, Book or your links yet in this period." : "Nobody has tapped your links or Share yet in this period.",
+    tt ? `${TAP_LBL[tt[0]] || tt[0]}: ${nTxt(+tt[1], "time", "times")}` : "");
+  sec("when_views", "When people look at you", whenBody("When people look at you", d.weekdays, d.hours, "views", "Posting a show or a deal just before then gets it seen by the most people."), "Not enough views yet to tell.", whenSum(d.weekdays, d.hours));
+  return {state:"ready", d, snap, T, S, days};
+}
+// The old owner-tools card (only reachable by URL now): point to the stats pages
+function insightsHtml(kind, id){ return `<p>Your stats have their own pages now, with every number explained.</p><button class="cta" data-biz="stats">📊 Open your stats</button>`; }
+const audSum = (kind, id, days) => { const a = s.aud[kind + ":" + id + ":" + days]; if(!a || a.state!=="ready") return "Age, gender and where people come from";
+  const g = a.d.visitors || {}; if(g.hidden || !g.answered) return "Shows once at least 5 people have answered";
+  const top = Object.entries(g.age_band || {}).filter(([k])=>k!=="few").sort((x,y)=>y[1]-x[1])[0];
+  return top ? `Most are ${demoLbl("age_band", top[0])} · ${g.answered} answered` : `${g.answered} answered`; };
+const relSum = (kind, id) => { const r = s.rel[kind + ":" + id]; if(!r || r.loading || r.err) return "Which shows were cancelled, when and by whom";
+  const tot = +r.total || 0, late = +r.late || 0;
+  return !tot ? "No shows in the last 12 months yet" : late ? `${nTxt(late, "show", "shows")} of ${tot} cancelled in 12 months` : `All ${tot} went ahead or are still on`; };
+const rcSum = (kind, id) => { const m = ((s.rcSel || {})[kind + ":" + id]) || monthStart(-1), o = s.rc[kind + ":" + id + ":" + m];
+  return o && o.state==="ready" ? `${monthName(m)}: ${nTxt(+o.d.stays || 0, "verified stay", "verified stays")}, ${nTxt(+o.d.followers_new || 0, "new follower", "new followers")}` : "Your month in one picture you can share"; };
 // Favourite stats: kept on the owner's account (084), so they follow them to any phone
 s.favSt = null;
 function favStats(){
@@ -7107,7 +7180,9 @@ function favStats(){
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-favstat]"); if(!b || !s.acct) return;
-  const k = b.dataset.favstat, cur = favStats(), next = cur.includes(k) ? cur.filter(x=>x!==k) : cur.concat(k);
+  // An older saved key (views_chart) means the same page as its new key (views): treat them as one, or the star could never be switched off
+  const k = b.dataset.favstat, cur = favStats(), same = x => (DST_ALIAS[x] || x)===(DST_ALIAS[k] || k);
+  const next = cur.some(same) ? cur.filter(x=>!same(x)) : cur.concat(k);
   s.favSt = next; render(true);
   const {data, error} = await sb.rpc("set_fav_stats", {p_keys:next});
   if(error){ s.favSt = cur; toolNote("Not saved", "Your favourite stats couldn’t be saved. Please try again."); render(true); } else if(Array.isArray(data)){ s.favSt = data; }
@@ -7116,81 +7191,78 @@ app.addEventListener("click", e=>{ const p = e.target.closest("[data-stp]"); if(
 
 /* ===== More owner stats (093): which shows work, customer flow, loyalty, deals, reviews, district, plans; acts: pull, best bars, fans ===== */
 s.oip = {}; s.rc = {};
-async function loadOip(kind, id, days){
-  const key = kind + ":" + id + ":" + days; s.oip[key] = {state:"loading"};
-  const {data, error} = await sb.rpc("owner_insights_plus", {p_kind:kind, p_id:id, p_days:days});
-  s.oip[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()};
-  render(true);
-}
 const vName = id => bars[id] ? esc(plain(bars[id].name)) : "Another bar";
 const avgTxt = v => v==null ? "–" : fmtV(v);
 function plusSections(kind, id, days, sec){
-  const key = kind + ":" + id + ":" + days, o = s.oip[key];
-  if(!o || (o.state==="ready" && Date.now() - o.at > 120000)){ if(!o || o.state!=="loading") loadOip(kind, id, days); }
-  if(!o || o.state!=="ready"){ sec("more_loading", "More stats", o && o.state==="error" ? `<p class="muted">These stats couldn’t be loaded.</p>` : `<p class="muted" role="status">Loading…</p>`, ""); return; }
+  const o = cached(s.oip, kind + ":" + id + ":" + days, "owner_insights_plus", {p_kind:kind, p_id:id, p_days:days});
+  if(o.state!=="ready"){ sec("more_loading", "More stats", o.state==="error" ? `<p class="muted">These stats couldn’t be loaded.</p>` : `<p class="muted" role="status">Loading…</p>`, "", o.state==="error" ? "Couldn’t be loaded" : "Loading…"); return; }
   const d = o.d, row = (l, r) => `<div class="row"><span>${l}</span><span class="muted" style="flex:none;text-align:right">${r}</span></div>`;
   const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
   // Views turning into actions
   const f = d.funnel || {};
   sec("funnel", "From looking to going", f.views ? `<p class="muted">What happened after people looked at your page in the last ${days} days.</p>` +
     hbars([{label:"Looked at your page", n:+f.views}, {label:"Followed you", n:+f.follows}, {label:"Said they’re going to a show", n:+f.going}, {label:kind==="venue" ? "Verified a stay" : "Verified a stay at your shows", n:+f.stays}], "From looking to going", {keepOrder:true, keepZero:true}) +
-    `<p>${pct(f.follows, f.views)} of views led to a follow, and ${pct(f.going, f.views)} to someone saying they’re going.</p>` : "", `No page views in the last ${days} days yet.`);
+    `<p>${pct(f.follows, f.views)} of views led to a follow, and ${pct(f.going, f.views)} to someone saying they’re going.</p>` : "", `No page views in the last ${days} days yet.`,
+    `${nTxt(+f.views || 0, "view", "views")} → ${nTxt(+f.follows || 0, "follow", "follows")} → ${nTxt(+f.stays || 0, "verified stay", "verified stays")}`);
   // Bookings
   const b = d.bookings || {}, bt = (+b.sent || 0) + (+b.received || 0);
   sec("bookings", "Booking requests", bt ? row("Sent by you", b.sent) + row(kind==="venue" ? "Sent to you by acts" : "Sent to you by bars", b.received) + row("Confirmed", b.confirmed) + row("Declined", b.declined) + row("Still waiting", b.pending) + row("Cancelled", b.cancelled) +
     row("How long you take to answer", b.my_hours==null ? "Not enough answers yet" : fmtV(b.my_hours) + " hours on average") + row(kind==="venue" ? "How long acts take to answer you" : "How long bars take to answer you", b.their_hours==null ? "Not enough answers yet" : fmtV(b.their_hours) + " hours on average") +
-    `<p class="muted">Answer times are counted from 11 December 2026, when we started recording them.</p>` : "", `No booking requests in the last ${days} days.`);
+    `<p class="muted">Answer times are counted from 11 December 2026, when we started recording them.</p>` : "", `No booking requests in the last ${days} days.`,
+    `${nTxt(bt, "request", "requests")}: ${b.confirmed} confirmed, ${b.pending} waiting`);
   if(kind==="venue"){
     const se = d.shows_effect || {};
     sec("shows_effect", "Which nights bring people in", (se.act_nights || se.event_nights) ? `<p class="muted">Average verified stays per night in the last ${days} days.</p>` +
       row(`🎤 Nights with an act (${se.act_nights})`, avgTxt(se.act_avg) + " a night") + row(`🎱 Nights with an event but no act (${se.event_nights})`, avgTxt(se.event_avg) + " a night") + row(`Nights with nothing on (${se.plain_nights})`, avgTxt(se.plain_avg) + " a night") +
       ((d.top_acts || []).length ? `<h4>Your acts, last 12 months</h4>` + d.top_acts.map(a=>row(`${esc(a.name)} · ${nTxt(a.shows, "show", "shows")}`, `${avgTxt(a.stays)} stays · ${avgTxt(a.going)} going, on average`)).join("") : "") +
-      ((d.top_kinds || []).length ? `<h4>By kind of act</h4>` + d.top_kinds.map(k=>row(`${esc(TAG_A[k.tag] || k.tag)} · ${nTxt(k.nights, "night", "nights")}`, avgTxt(k.stays) + " stays a night")).join("") : "") : "", `No shows or events in the last ${days} days.`);
+      ((d.top_kinds || []).length ? `<h4>By kind of act</h4>` + d.top_kinds.map(k=>row(`${esc(TAG_A[k.tag] || k.tag)} · ${nTxt(k.nights, "night", "nights")}`, avgTxt(k.stays) + " stays a night")).join("") : "") : "", `No shows or events in the last ${days} days.`,
+      `Act nights: ${avgTxt(se.act_avg)} stays a night · nights with nothing on: ${avgTxt(se.plain_avg)}`);
     const fl = d.flow || {};
     sec("flow", "Where your customers go before and after", fl.people ? `<p class="muted">From verified stays in the last 12 months. A bar only shows when 3 or more of your customers went there the same night, so nobody can be picked out.</p>` +
       `<p>${nTxt(fl.with_other, "person", "people")} of ${fl.people} also verified a stay at another bar the same night.</p>` +
       ((fl.before || []).length ? `<h4>Before coming to you</h4>` + fl.before.map(x=>row(vName(x.id), nTxt(x.n, "person", "people"))).join("") : "") +
       ((fl.after || []).length ? `<h4>After leaving you</h4>` + fl.after.map(x=>row(vName(x.id), nTxt(x.n, "person", "people"))).join("") : "") +
-      (!(fl.before || []).length && !(fl.after || []).length ? `<p class="muted">No other bar has 3 or more of your customers yet.</p>` : "") : "", "No verified stays in the last 12 months yet.");
+      (!(fl.before || []).length && !(fl.after || []).length ? `<p class="muted">No other bar has 3 or more of your customers yet.</p>` : "") : "", "No verified stays in the last 12 months yet.",
+      `${fl.with_other} of ${fl.people} also went to another bar the same night`);
     const ly = d.loyalty || {};
     sec("loyalty", "New and returning customers", ly.people || ly.cohort ? (ly.people ? `<p>In the last ${days} days, <b>${ly.new}</b> ${ly.new===1 ? "was a first visit" : "were first visits"} and <b>${ly.returning}</b> ${ly.returning===1 ? "was someone coming back" : "were people coming back"}.</p>` + hbars([{label:"First time", n:+ly.new}, {label:"Coming back", n:+ly.returning}], "New and returning", {keepOrder:true, keepZero:true}) : "") +
-      (ly.cohort ? `<p>Of the ${nTxt(ly.cohort, "person", "people")} whose first visit was 1–4 months ago, <b>${ly.came_back}</b> (${pct(ly.came_back, ly.cohort)}) came back within 30 days.</p>` : "") : "", `No verified stays in the last ${days} days yet.`);
+      (ly.cohort ? `<p>Of the ${nTxt(ly.cohort, "person", "people")} whose first visit was 1–4 months ago, <b>${ly.came_back}</b> (${pct(ly.came_back, ly.cohort)}) came back within 30 days.</p>` : "") : "", `No verified stays in the last ${days} days yet.`,
+      ly.people ? `${nTxt(+ly.new, "first visit", "first visits")}, ${ly.returning} coming back` : `${pct(ly.came_back, ly.cohort)} of new customers came back`);
     const de = d.deal_effect || [];
     sec("deal_effect", "Did your deals work?", de.length ? `<p class="muted">Verified stays per day during each deal’s hours, against the same days and hours in the 4 weeks before it started. Other things change too, like the weather, so treat it as a guide.</p>` +
       de.map(x=>{ const up = x.before ? Math.round(100 * (x.during - x.before) / x.before) : null;
-        return row(`🍹 ${esc(x.title)} · ${nTxt(x.days, "day", "days")} · ${nTxt(x.used, "code used", "codes used")}`, `${fmtV(x.during)} a day vs ${fmtV(x.before)} before${up==null ? "" : up>0 ? ` · <b>up ${up}%</b>` : up<0 ? ` · down ${-up}%` : " · no change"}`); }).join("") : "", `No deals ran in the last ${days} days.`);
+        return row(`🍹 ${esc(x.title)} · ${nTxt(x.days, "day", "days")} · ${nTxt(x.used, "code used", "codes used")}`, `${fmtV(x.during)} a day vs ${fmtV(x.before)} before${up==null ? "" : up>0 ? ` · <b>up ${up}%</b>` : up<0 ? ` · down ${-up}%` : " · no change"}`); }).join("") : "", `No deals ran in the last ${days} days.`,
+      `${nTxt(de.length, "deal", "deals")} compared with the weeks before`);
     const rt = d.review_talk || {}, asp = Object.entries(rt.aspects || {}), ASP = {atmosphere:"Atmosphere", music:"Music", drinks:"Drinks", service:"Service", price:"Price", clean:"Cleanliness"};
     sec("review_talk", "What your reviews say", rt.count ? `<p class="muted">From ${nTxt(rt.count, "review", "reviews")} in the last 12 months.</p>` +
       (asp.length ? `<h4>Scores out of 5</h4>` + asp.sort((a,b)=>b[1]-a[1]).map(([k,v])=>row(ASP[k] || esc(k), fmtV(v))).join("") : "") +
       (Object.keys(rt.by_day || {}).length ? `<h4>Rating by night of the visit</h4>` + [1,2,3,4,5,6,0].filter(i=>rt.by_day[i]).map(i=>row(DOW[(i+6)%7], `${fmtV(rt.by_day[i].avg)} ★ from ${nTxt(rt.by_day[i].n, "review", "reviews")}`)).join("") : "") +
-      ((rt.words || []).length ? `<h4>Words people use most</h4><p>${rt.words.map(w=>`<span style="display:inline-block;margin:2px;padding:2px 8px;border:1px solid var(--line, #444);border-radius:999px">${esc(w.w)} <span class="muted">×${w.n}</span></span>`).join(" ")}</p>` : "") : "", "No reviews in the last 12 months yet.");
+      ((rt.words || []).length ? `<h4>Words people use most</h4><p>${rt.words.map(w=>`<span style="display:inline-block;margin:2px;padding:2px 8px;border:1px solid var(--line, #444);border-radius:999px">${esc(w.w)} <span class="muted">×${w.n}</span></span>`).join(" ")}</p>` : "") : "", "No reviews in the last 12 months yet.",
+      asp.length ? `Best scored: ${ASP[asp[0][0]] || esc(asp[0][0])} (${fmtV(asp[0][1])} out of 5)` : `From ${nTxt(rt.count, "review", "reviews")}`);
     const di = d.district || {};
     sec("district", `You and other bars in ${esc(di.name || "your district")}`, di.bars ? `<p class="muted">Compared with the average of ${di.bars} bars in ${esc(di.name)}. Other bars are never named.</p>` +
       row(`Verified stays, last ${days} days`, `You: <b>${di.my_stays}</b> · average: ${avgTxt(di.stays_avg)}`) +
       row("Rating, last 12 months", `You: <b>${di.my_rating==null ? "no reviews" : fmtV(di.my_rating)}</b> · average: ${di.rating_avg==null ? "–" : fmtV(di.rating_avg)}`) +
-      row(`People going per show, last ${days} days`, `You: <b>${avgTxt(di.my_going)}</b> · average: ${avgTxt(di.going_avg)}`) : "", "Not enough bars in your district to compare yet.");
+      row(`People going per show, last ${days} days`, `You: <b>${avgTxt(di.my_going)}</b> · average: ${avgTxt(di.going_avg)}`) : "", "Not enough bars in your district to compare yet.",
+      `Your verified stays: ${di.my_stays} · district average: ${avgTxt(di.stays_avg)}`);
   } else {
     const p = d.pull || {};
     sec("pull", "How many people you bring in", p.shows ? `<p>At your ${nTxt(p.shows, "show", "shows")} in the last ${days} days, an average of <b>${avgTxt(p.stays)}</b> ${+p.stays===1 ? "person" : "people"} verified a stay and <b>${avgTxt(p.going)}</b> said they were going.</p>` +
-      `<p>On other nights at the same bars, the average was <b>${avgTxt(p.base)}</b> verified stays.${p.base!=null && p.stays!=null && +p.stays > +p.base ? " That’s the difference you make." : ""}</p>` : "", `No shows in the last ${days} days.`);
-    sec("best_bars", "Your best bars", (d.best_bars || []).length ? `<p class="muted">Last 12 months, averages per show.</p>` + d.best_bars.map(x=>row(`${vName(x.id)} · ${nTxt(x.shows, "show", "shows")}`, `${avgTxt(x.stays)} stays · ${avgTxt(x.going)} going${x.rating!=null ? ` · ${fmtV(x.rating)} ★` : ""}`)).join("") : "", "No shows in the last 12 months yet.");
+      `<p>On other nights at the same bars, the average was <b>${avgTxt(p.base)}</b> verified stays.${p.base!=null && p.stays!=null && +p.stays > +p.base ? " That’s the difference you make." : ""}</p>` : "", `No shows in the last ${days} days.`,
+      `${avgTxt(p.stays)} verified stays a show · ${avgTxt(p.base)} on other nights`);
+    sec("best_bars", "Your best bars", (d.best_bars || []).length ? `<p class="muted">Last 12 months, averages per show.</p>` + d.best_bars.map(x=>row(`${vName(x.id)} · ${nTxt(x.shows, "show", "shows")}`, `${avgTxt(x.stays)} stays · ${avgTxt(x.going)} going${x.rating!=null ? ` · ${fmtV(x.rating)} ★` : ""}`)).join("") : "", "No shows in the last 12 months yet.",
+      (d.best_bars || []).length ? `Best: ${vName(d.best_bars[0].id)}, ${avgTxt(d.best_bars[0].stays)} stays a show` : "");
     const fa = d.fans || {};
     sec("fans", "Fans who follow you around", fa.people ? `<p class="muted">People who verified a stay at your shows in the last 12 months. Never named.</p>` +
-      row("Came to at least one show", fa.people) + row("Came to 2 or more", fa.repeat) + row("Followed you to 2 or more bars", fa.multi_bar) + row("Superfans: 5 or more shows", fa.super) : "", "No verified stays at your shows in the last 12 months yet.");
+      row("Came to at least one show", fa.people) + row("Came to 2 or more", fa.repeat) + row("Followed you to 2 or more bars", fa.multi_bar) + row("Superfans: 5 or more shows", fa.super) : "", "No verified stays at your shows in the last 12 months yet.",
+      `${nTxt(+fa.people, "person", "people")}, ${fa.repeat} came back, ${nTxt(+fa.super, "superfan", "superfans")}`);
   }
 }
 /* ===== How long people stay (094): automatic stays only ===== */
 s.stay = {};
-async function loadStay(kind, id, days){
-  const key = kind + ":" + id + ":" + days; s.stay[key] = {state:"loading"};
-  const {data, error} = await sb.rpc("stay_stats", {p_kind:kind, p_id:id, p_days:days});
-  s.stay[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()};
-  render(true);
-}
 function staySection(kind, id, days, sec){
-  const key = kind + ":" + id + ":" + days, o = s.stay[key];
-  if(!o || (o.state==="ready" && Date.now() - o.at > 120000)){ if(!o || o.state!=="loading") loadStay(kind, id, days); }
-  if(!o || o.state!=="ready"){ sec("stay_len", "⏱ How long people stay", o && o.state==="error" ? `<p class="muted">This couldn’t be loaded.</p>` : `<p class="muted" role="status">Loading…</p>`, ""); return; }
+  const o = cached(s.stay, kind + ":" + id + ":" + days, "stay_stats", {p_kind:kind, p_id:id, p_days:days});
+  if(o.state!=="ready"){ sec("stay_len", "⏱ How long people stay", o.state==="error" ? `<p class="muted">This couldn’t be loaded.</p>` : `<p class="muted" role="status">Loading…</p>`, "", o.state==="error" ? "Couldn’t be loaded" : "Loading…"); return; }
   const d = o.d, row = (l, r) => `<div class="row"><span>${l}</span><span class="muted" style="flex:none;text-align:right">${r}</span></div>`;
   const note = `<p class="muted">From people who let the Cyprus Nights phone app check their stay automatically: ${d.auto} of your ${nTxt(d.stays, "verified stay", "verified stays")} in the last ${days} days${d.stays ? ` (${Math.round(100 * d.auto / d.stays)}%)` : ""}. Stays confirmed by hand only tell us people stayed at least 30 minutes, so they aren’t counted here.</p>`;
   const b = d.bands || {}, DAYS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
@@ -7199,20 +7271,14 @@ function staySection(kind, id, days, sec){
     (Object.keys(d.by_day || {}).length ? `<h4>By night of the week</h4>` + [1,2,3,4,5,6,0].filter(i=>d.by_day[i]).map(i=>row(DAYS[i], `${durTxt(d.by_day[i].avg)} on average · ${nTxt(d.by_day[i].n, "stay", "stays")}`)).join("") : "") +
     (kind==="venue" && (d.show_n || d.plain_n) ? `<h4>Show nights and other nights</h4>` + row(`🎤 Nights with an act (${nTxt(d.show_n, "stay", "stays")})`, d.show_avg!=null ? durTxt(d.show_avg) : "–") + row(`Other nights (${nTxt(d.plain_n, "stay", "stays")})`, d.plain_avg!=null ? durTxt(d.plain_avg) : "–") : "") +
     (kind==="act" && (d.by_bar || []).length ? `<h4>At each bar on your show nights</h4>` + d.by_bar.map(x=>row(`${vName(x.id)} · ${nTxt(x.n, "stay", "stays")}`, durTxt(x.avg))).join("") : "")
-    : "", `No automatic stays in the last ${days} days yet. This fills up as people use the Cyprus Nights phone app and let it check their stay automatically.`);
+    : "", `No automatic stays in the last ${days} days yet. This fills up as people use the Cyprus Nights phone app and let it check their stay automatically.`,
+    d.auto ? `${durTxt(d.avg)} on average, from ${nTxt(+d.auto, "stay", "stays")} checked by the app` : "");
 }
 /* ===== Night plans (143): how often you're in plans, who turns up, who stays longer than planned ===== */
 s.bps = {};
-async function loadBps(kind, id, days){
-  const key = kind + ":" + id + ":" + days; s.bps[key] = {state:"loading"};
-  const {data, error} = await sb.rpc("biz_plan_stats", {p_kind:kind, p_id:id, p_days:days});
-  s.bps[key] = error ? {state:"error"} : {state:"ready", d:data, at:Date.now()};
-  render(true);
-}
 function planSection(kind, id, days, sec){
-  const key = kind + ":" + id + ":" + days, o = s.bps[key], T = "🗓️ Night plans";
-  if(!o || (o.state==="ready" && Date.now() - o.at > 120000)){ if(!o || o.state!=="loading") loadBps(kind, id, days); }
-  if(!o || o.state!=="ready"){ sec("plan_pos", T, o && o.state==="error" ? `<p class="muted">This couldn’t be loaded.</p>` : `<p class="muted" role="status">Loading…</p>`, ""); return; }
+  const o = cached(s.bps, kind + ":" + id + ":" + days, "biz_plan_stats", {p_kind:kind, p_id:id, p_days:days}), T = "🗓️ Night plans";
+  if(o.state!=="ready"){ sec("plan_pos", T, o.state==="error" ? `<p class="muted">This couldn’t be loaded.</p>` : `<p class="muted" role="status">Loading…</p>`, "", o.state==="error" ? "Couldn’t be loaded" : "Loading…"); return; }
   const d = o.d || {}, row = (l, r) => `<div class="row"><span>${l}</span><span class="muted" style="flex:none;text-align:right">${r}</span></div>`;
   const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
   const you = kind==="venue" ? "you" : "your shows";
@@ -7228,7 +7294,8 @@ function planSection(kind, id, days, sec){
       row("Stayed longer than planned", +d.auto_moving_on ? `${d.stayed_longer} of ${d.auto_moving_on}${d.stayed_longer_mins!=null ? ` · ${durTxt(+d.stayed_longer_mins)} extra on average` : ""}` : "–") +
       `<p class="muted">“Stayed longer than planned” only counts people whose stay the phone app checked automatically, and means more than 15 minutes past the time the plan said to go on to the next stop.</p>` +
       ((d.next_bars || []).length ? `<h4>Where plans go next</h4>` + d.next_bars.map(x=>row(esc(x.name), nTxt(x.plans, "plan", "plans"))).join("") : "") : "")
-    : "", `No night plans in the last ${days} days or coming up include ${you} yet.`);
+    : "", `No night plans in the last ${days} days or coming up include ${you} yet.`,
+    `${nTxt(+d.upcoming_plans || 0, "plan", "plans")} coming up · ${d.turned_up} of ${nTxt(+d.past_people || 0, "person", "people")} turned up lately`);
 }
 /* ===== Monthly report card ===== */
 const monthStart = off => { const d = new Date(TODAY + "T12:00:00"); d.setDate(1); d.setMonth(d.getMonth() + off); return d.toISOString().slice(0, 7) + "-01"; };
@@ -7500,7 +7567,7 @@ app.addEventListener("click", e=>{ if(!e.target.closest("[data-getapp]")) return
   s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "getapp"; render(false); scrollTo(0, 0); if(!APP_LATEST) checkAppVersion(); });
 setTimeout(checkAppVersion, 3000);
 app.addEventListener("click", e=>{ if(!e.target.closest("[data-home]")) return;
-  s.stack = []; s.view = null; s.id = null; s.manage = null; s.pinning = null; s.tab = "map"; render(false); });
+  s.stack = []; s.view = null; s.id = null; s.manage = null; s.dp = ""; s.dst = ""; s.pinning = null; s.tab = "map"; render(false); });
 const rpBtn = () => `<button class="hbtn rpbtn" data-rp="site"><span aria-hidden="true">⚑</span> Report a problem</button>`;
 s.rp = null; // {kind, id, name, reason, details, err, busy}
 const reportHtml = (kind, id, name) => `<div class="rp-prof" style="margin-top:${kind==="show" ? "16px" : "8px"}"><button class="rp-pbtn" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}"><span aria-hidden="true">⚑</span> Report this ${RP_WHAT[kind]}</button><span class="muted" style="font-size:13px">Not open when listed, a deal not honoured, rude words or anything else. Our team checks every report.</span></div>`;
@@ -7948,7 +8015,7 @@ function dealsTab(k){
     ${f.timed ? `<div style="display:flex;gap:10px"><div style="flex:1"><label class="fl" for="dl-s">From</label><input type="time" id="dl-s" data-dl="start" value="${f.start}"></div><div style="flex:1"><label class="fl" for="dl-e">Until</label><input type="time" id="dl-e" data-dl="end" value="${f.end}"></div></div>` : ""}
     ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-dla="post" data-v="${k}" style="margin-top:10px" ${f.busy ? "disabled" : ""}>${f.busy ? "Posting…" : "Post deal"}</button>
     <h3 style="margin-top:16px">Your deals</h3>${mine.length || perks.length ? mine.map(d=>{ const o = (((s.perks[k] || {}).open) || []).find(x=>x.id===d.id); return `<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${esc(d.title)}</b><br><span class="muted">${dealWhen(d)}${o && o.claimed != null ? ` · ${o.claimed} code${o.claimed===1?"":"s"} given out, ${o.redeemed} used` : ""}</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`; }).join("")
-      + perks.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>👑 ${esc(d.title)}</b><br><span class="muted">Regulars-only deal · ${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})} · ${d.claimed} code${d.claimed===1?"":"s"} given out, ${d.redeemed} used</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`).join("") : `<p class="muted">No deals running.</p>`}
+      + perks.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>👑 ${esc(d.title)}</b><br><span class="muted">Regulars-only deal · ${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})}${d.claimed != null ? ` · ${d.claimed} code${d.claimed===1?"":"s"} given out, ${d.redeemed} used` : ""}</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`).join("") : `<p class="muted">No deals running.</p>`}
     <h3 style="margin-top:16px">Check a deal code</h3><p class="muted">Every deal works with a one-time code. When someone shows you their code, type it here. Each code works once.</p>
     <div class="row" style="gap:8px;align-items:flex-end"><div style="flex:1"><label class="fl" for="pc-in">Code</label><input type="text" id="pc-in" data-pcin maxlength="10" autocapitalize="characters" autocomplete="off" value="${esc(s.pc.code)}" placeholder="e.g. K7M2QX"></div><button class="cta" data-pccheck="${k}" ${s.pc.busy ? "disabled" : ""}>Check code</button></div>
     ${s.pc.msg ? `<p role="status" style="margin-top:8px">${s.pc.msg}</p>` : ""}
@@ -8188,50 +8255,6 @@ app.addEventListener("click", async e=>{
     barExtras(id, true); render(true);
   }
 });
-// One dashboard: every tool is its own foldable section, grouped and ordered by how often owners use them
-const DASH_ICON = {req:"📥", add:"➕", shows:"🎤", deals:"🏷", stats:"📊", tags:"🔖", taxis:"🚕", edit:"✏️"};
-const DASH_SEC = {req:"Booking requests", add:"Add a show", shows:"All your shows", deals:"Deals and perks", stats:"Your stats", tags:"Tags", taxis:"Recommended taxis", edit:"Edit your profile"};
-function dashView(kind, id){
-  const name = kind==="venue" ? bars[id].name : kind==="act" ? acts.find(a=>a.id===id).name : taxis[id].name;
-  const test = kind==="venue" ? bars[id].test : kind==="act" ? acts.find(a=>a.id===id).test : false, own = ownsIt(kind, id), v = kind==="venue";
-  const T = v ? ownerCard(id, true) : kind==="act" ? actOwnerCard(id, true) : taxiOwnerCard(id, true);
-  if(typeof T==="string") return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">${name}</h1>${T}`;
-  const tab = k => T.list.find(x=>x[0]===k);
-  const nReq = bizReqs(kind, id).length;
-  const sec = (k, title, open, body) => body ? `<div id="dsec-${k}" class="dsec">${foldCard("dash:" + kind + ":" + k, title, open, body)}</div>` : "";
-  const tool = (k, open) => { const x = tab(k); return x ? sec(k, `<span aria-hidden="true">${DASH_ICON[k]}</span> ${k==="req" && nReq ? `Booking requests (${nReq} waiting)` : DASH_SEC[k] || x[1]}`, open, x[2]) : ""; };
-  const grp = (title, html) => html.trim() ? `<h2 class="dash-gh">${title}</h2>${html}` : "";
-  const today = bizCard(kind, id);
-  const jump = [["today","📋 Today"], ["shows","🎤 Shows"], v ? ["deals","🏷 Deals"] : null, ["stats","📊 Stats"], kind!=="taxi" ? ["rewards","🏅 Points"] : null, ["profile","✏️ Profile"]].filter(Boolean)
-    .filter(([k])=>k!=="today" || today).filter(([k])=>kind!=="taxi" || k==="stats" || k==="profile");
-  const head = `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
-    ${T.badge || ""}${T.adm ? ADMNOTE : ""}
-    <div class="chips" style="margin:8px 0 4px"><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && kind!=="taxi" ? `<button data-tour="start">🧭 Take the tour</button>` : ""}${own && myBiz().length>1 ? `<button data-biz="switch">🔁 Switch business</button>` : ""}</div>
-    <nav class="dash-jump" aria-label="Jump to a section"><span class="muted">Jump to:</span> ${jump.map(([k, l])=>`<button class="chip" data-dashgo="${k}">${l}</button>`).join("")}</nav>
-    <p class="muted" style="margin:2px 0 0">Tap a heading to open or close a section. <button class="lnk" data-dashfold="open">Open all</button> · <button class="lnk" data-dashfold="close">Close all</button></p>`;
-  return head
-    + grp(`<span id="dgrp-today"></span>Day to day`, (today ? `<div id="dsec-today" class="dsec">${foldCard("dash:" + kind + ":today", "📋 Today and this week", true, today)}</div>` : "") + tool("req", nReq > 0) + tool("add", false) + `<span id="dgrp-shows"></span>` + (kind!=="taxi" ? pcalHtml((v ? "b:" : "a:") + id) : "") + tool("shows", false) + (v ? `<span id="dgrp-deals"></span>` + tool("deals", false) : ""))
-    + grp(`<span id="dgrp-stats"></span>Your numbers`, tool("stats", false) + (v ? regDashCard(id) : ""))
-    + grp(`<span id="dgrp-rewards"></span>Points and rewards`, (kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)) + (v && own ? chalToolCard(id) + thanksCard(id) : ""))
-    + grp(`<span id="dgrp-profile"></span>Your profile`, tool("edit", false) + (kind==="taxi" || v ? closuresCard(kind, id) : "") + tool("tags", false) + tool("taxis", false) + (v ? posterCard(id) : "") + (v && FB_TOOLS ? fbImportCard(id) : ""))
-    + (own && kind!=="taxi" ? tourHtml(kind, id) : "");
-}
-// Open one dashboard section and scroll to it
-function dashOpen(k){
-  const kind = bizKindHere(); if(!kind) return false;
-  const key = "dash:" + kind + ":" + k; s.fold[key] = true;
-  render(true);
-  const el = document.getElementById("dsec-" + k) || document.getElementById("dgrp-" + k);
-  if(el){ el.scrollIntoView({block:"start"}); const sm = el.querySelector("summary"); if(sm) sm.focus({preventScroll:true}); }
-  return true;
-}
-app.addEventListener("click", e=>{
-  const g = e.target.closest("[data-dashgo]");
-  if(g){ const k = g.dataset.dashgo; if(["today","shows","deals","stats"].includes(k)) dashOpen(k); else { const el = document.getElementById("dgrp-" + k); if(el) el.parentElement.scrollIntoView({block:"start"}); } return; }
-  const f = e.target.closest("[data-dashfold]"); if(!f) return;
-  const op = f.dataset.dashfold==="open";
-  document.querySelectorAll('details[data-fold^="dash:"], details[data-fold^="poster:"]').forEach(d=>{ d.open = op; s.fold[d.dataset.fold] = op; });
-});
 const shopBtn = () => `<button class="hbtn shopbtn" data-shop="open"><span aria-hidden="true">🛍</span> Points shop</button>`;
 const lbBtn = () => `<button class="hbtn lbbtn" data-lb="open"><span aria-hidden="true">🏅</span> Leaderboards</button>`;
 const bizBtn = () => myBiz().length ? `<button class="hbtn" data-biz="go" aria-label="Management: your business dashboard"><span aria-hidden="true">💼</span> Management</button>` : "";
@@ -8243,38 +8266,6 @@ const bizWeek = (kind, id) => events.filter(e=>e.date>=TODAY && e.date<=addDays(
 const bizReqs = (kind, id) => s.reqs.filter(r=>r.status==="pending" && (kind==="venue" ? r.bar===id && r.from!=="bar" : r.act===id && r.from==="bar"));
 const REPLIES = {};
 const unreplied = (kind, id) => (kind==="venue" ? vRev(id) : aRev(id)).filter(r=>r.id && !REPLIES[r.id] && r.date>=addDays(TODAY, -30));
-function insReady(kind, id){
-  const x = s.ins[kind + ":" + id];
-  if(!x || (x.state==="ready" && Date.now() - x.at > 120000)){ if(!x || x.state!=="loading") loadInsights(kind, id); return null; }
-  return x.state==="ready" ? x.d : null;
-}
-const trendTxt = (now, prev, unit) => !now && !prev ? "" : now>prev ? `↑ ${now-prev} more than the week before` : now<prev ? `↓ ${prev-now} fewer than the week before` : "same as the week before";
-function bizCard(kind, id){
-  if(kind==="taxi" || !(ownsIt(kind, id) || isAdm())) return ""; // admins see what the owner sees (dev note 21)
-  const mine = ownsIt(kind, id);
-  const week = bizWeek(kind, id), reqs = bizReqs(kind, id), rv = unreplied(kind, id), d = insReady(kind, id);
-  const goingOf = e => { const x = d && (d.shows || []).find(z=>z.id===e.id); return x ? x.going : null; };
-  const todo = [];
-  if(reqs.length) todo.push([`<b>${nTxt(reqs.length, "booking request", "booking requests")}</b> waiting for your answer.`, `<button class="cta" data-biz="req">See ${reqs.length===1 ? "it" : "them"}</button>`]);
-  if(kind==="venue"){
-    const empty = []; for(let i=0;i<7;i++){ const day = addDays(TODAY, i); if(!week.some(e=>e.date===day)) empty.push(day); }
-    if(empty.length) todo.push([`${empty.length===7 ? "No shows in the next 7 nights." : `No show on ${empty.length===1 ? "1 night" : empty.length + " nights"} this week: ${empty.map(x=>fmt(x).split(" ").slice(0,2).join(" ")).join(", ")}.`}`, `<button data-biz="add">Add a show</button>`]);
-  } else if(!week.length) todo.push(["No gigs in the next 7 days.", `<button data-biz="add">Add a show</button>`]);
-  if(rv.length) todo.push([`<b>${nTxt(rv.length, "review", "reviews")}</b> from the last 30 days without a reply.`, `<button data-biz="reviews">Reply</button>`]);
-  const todoHtml = todo.length ? todo.map(t=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1">${t[0]}</span>${t[1]}</div>`).join("") : `<p><span aria-hidden="true">✓</span> Nothing needs ${mine ? "your" : "the owner’s"} attention right now.</p>`;
-  const stats = !d ? `<p class="muted" role="status">Loading your numbers…</p>` : `<p>${nTxt(d.views_7, "profile view", "profile views")} in the last 7 days${d.views_prev || d.views_7 ? ` <span class="muted">(${trendTxt(d.views_7, d.views_prev)})</span>` : ""}<br>
-    ${nTxt(d.followers, "follower", "followers")}${d.followers_7 ? ` <span class="muted">(+${d.followers_7} this week)</span>` : ""} · ${nTxt(d.going_7 || 0, "person", "people")} said they’re going this week</p><button class="lnk" data-biz="stats" style="align-self:flex-start">See all your stats</button>`;
-  const u = s.ui.upd;
-  const weekHtml = week.length ? week.map(e=>{ const g = goingOf(e), canUpd = e.date<=addDays(TODAY, 1);
-    return `<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${e.date===TODAY ? "Tonight" : fmt(e.date)}</b> · ${e.time}<br>${showLink(e)}${kind==="act" ? `<br><span class="muted">${bars[e.bar].name}</span>` : ""}<br><span class="muted">${g==null ? "" : nTxt(g, "person", "people") + " going"}${e.upd ? `${g==null ? "" : " · "}Update posted: “${e.upd}”` : ""}</span></span>
-    ${u && u.ev===e.id ? updForm(e) : canUpd ? `<span class="chips"><button data-biz="upd" data-v="${e.id}">📣 Post an update</button></span>` : ""}${hlRow(e)}</div>`; }).join("") : `<p class="muted">Nothing on in the next 7 days.</p>`;
-  const quick = `<div class="chips"><button class="cta" data-biz="add">＋ Add a show</button>${kind==="venue" ? `<button data-biz="deals">Post a deal</button>` : ""}<button data-biz="share">Share this week</button><button data-biz="tools">All your shows</button></div>`;
-  return `<div id="bizdash">${quick}
-    <h3 style="margin-top:6px">${mine ? "Needs your attention" : "Needs the owner’s attention"}</h3>${todoHtml}
-    <h3 style="margin-top:6px">This week</h3>${stats}
-    <h3 style="margin-top:6px">Coming up in the next 7 days</h3><p class="muted">“Post an update” tells everyone going, or with the show in their calendar, about a change such as a later start. It’s for tonight’s and tomorrow’s shows.</p>${weekHtml}
-    ${s.ui.shimg && s.ui.shimg.key===kind+":"+id ? shimgHtml() : ""}</div>`;
-}
 const updForm = e => `<div class="cxbox"><label class="fl" for="upd-text">Update for “${e.title}”</label><input type="text" id="upd-text" data-updt maxlength="140" value="${esc(s.ui.upd.text)}" placeholder="e.g. Starts at 10pm tonight, free entry till 11">
   <p class="muted">Up to 140 characters. It shows on the show page and is sent as a notification.</p>${s.ui.upd.err ? `<p role="alert" style="color:var(--accent)">${s.ui.upd.err}</p>` : ""}
   <span class="chips"><button class="cta" data-biz="updsend" data-v="${e.id}" ${s.ui.upd.busy ? "disabled" : ""}>${s.ui.upd.busy ? "Sending…" : "Send update"}</button><button data-biz="updx">Cancel</button></span></div>`;
@@ -8301,17 +8292,7 @@ function bizPicker(){
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Management</h1><p class="muted">Choose which dashboard to open.</p>` +
     list.map(b=>`<button class="card" data-biz="pick" data-kind="${b.kind}" data-v="${esc(b.id)}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(b.name)}<span><b>${b.name}</b><br><span class="muted">${b.kind==="venue" ? "Bar" : b.kind==="act" ? "Act" : "Taxi"}${bizReqs(b.kind, b.id).length ? " · " + nTxt(bizReqs(b.kind, b.id).length, "request", "requests") + " waiting" : ""}</span></span></button>`).join("") + addPromptHtml("Run another bar or act?");
 }
-function openBiz(kind, id){
-  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = VIEW_OF[kind]; s.id = id; s.manage = s.view + ":" + id;
-  render(false);
-}
 const bizKindHere = () => s.view==="bar" ? "venue" : s.view==="act" ? "act" : s.view==="taxi" ? "taxi" : null;
-function openTool(tab){
-  const kind = bizKindHere(); if(!kind) return;
-  if(inDash(s.view, s.id)){ dashOpen(tab); return; }
-  const key = (kind==="venue" ? "b:" : kind==="act" ? "a:" : "t:") + s.id; Object.assign(otState(key), {open:true, tab}); if(tab!=="edit") s.ed = null;
-  render(true); const el = document.getElementById(kind==="venue" ? "ownercard" : kind==="act" ? "actowner" : "taxiowner"); if(el) el.scrollIntoView({block:"start"});
-}
 app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "updt" in t.dataset && s.ui.upd) s.ui.upd.text = t.value; });
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-biz]"); if(!b) return;
@@ -8320,13 +8301,13 @@ app.addEventListener("click", async e=>{
   if(v==="pick"){ s.stack.pop(); s.view = null; openBiz(b.dataset.kind, b.dataset.v); return; }
   if(v==="open"){ openBiz(b.dataset.kind, b.dataset.v); return; }
   if(v==="upd" || v==="updx" || v==="updsend") return bizUpd(b, v);
-  if(v==="manage"){ s.manage = VIEW_OF[b.dataset.kind] + ":" + b.dataset.v; render(false); return; }
-  if(v==="public"){ s.manage = null; render(false); return; }
+  // From a public page into its dashboard: Back from the dashboard returns to the public page
+  if(v==="manage"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.manage = VIEW_OF[b.dataset.kind] + ":" + b.dataset.v; s.dp = ""; s.dst = ""; render(false); return; }
+  if(v==="public"){ s.manage = null; s.dp = ""; s.dst = ""; const t = s.stack[s.stack.length - 1]; if(t && t.view===s.view && t.id===s.id) s.stack.pop(); render(false); return; }
   if(v==="switch"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "biz"; render(false); return; }
   const kind = bizKindHere(); if(!kind) return;
-  if(["req","add","stats","deals","tools","shows"].includes(v)){ openTool(v==="tools" ? "shows" : v); return; }
-  if(v==="reviews"){ s.manage = null; if(kind==="venue") s.ptab = "reviews"; else s.atab = "reviews"; render(true); const el = document.querySelector(kind==="venue" ? '[data-ptab="reviews"]' : '[data-atab="reviews"]'); if(el) el.scrollIntoView({block:"start"}); return; }
-  if(v==="share"){ s.ui.shimg = {key:kind + ":" + s.id, kind, id:s.id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); const el = document.getElementById("shimg"); if(el){ el.scrollIntoView({behavior:"smooth", block:"start"}); const h = el.querySelector("h3"); if(h){ h.tabIndex = -1; h.focus({preventScroll:true}); } } return; }
+  if(["req","add","stats","deals","tools","shows","reviews","profile","promote","points"].includes(v)){ openTool(v); return; }
+  if(v==="share"){ if(inDash(s.view, s.id) && s.dp!=="promote") dashTo("promote", ""); s.ui.shimg = {key:kind + ":" + s.id, kind, id:s.id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); const el = document.getElementById("shimg"); if(el){ el.scrollIntoView({behavior:"smooth", block:"start"}); const h = el.querySelector("h3"); if(h){ h.tabIndex = -1; h.focus({preventScroll:true}); } } return; }
 });
 /* ===== "This week at…" pictures for Instagram stories and posts ===== */
 let QR_LOADING = null;
@@ -9218,6 +9199,18 @@ if(IN_APP && window.Capacitor.Plugins){
   if(P.App) P.App.addListener("appUrlOpen", ({url})=>{
     try{ const u = new URL(url); if(/(^|\.)cyprusnights\.com$/.test(u.hostname) && u.href!==location.href) location.href = u.pathname + u.search + u.hash; }catch(err){}
   });
+  // Android back button: close whatever is open, then go up one level like the app's own Back buttons, and only
+  // leave the app from the map. Without this, Back did nothing on most screens (dev note 26).
+  if(P.App) P.App.addListener("backButton", ()=>{
+    const m = document.querySelector(".modal");
+    if(m){ document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true}));
+      setTimeout(()=>{ const st = document.querySelector(".modal"); if(!st) return; const c = [...st.querySelectorAll("button")].find(x=>/^(ok|close|cancel|not now|skip|later|maybe later|no thanks|done)\b/i.test(x.textContent.trim())); if(c) c.click(); }, 60); return; }
+    if(s.menuOpen){ s.menuOpen = false; render(true); return; }
+    if(typeof dashUp==="function" && dashUp()) return;
+    const back = app.querySelector("[data-back]"); if(s.view && back){ back.click(); return; }
+    if(s.view || s.tab!=="map"){ s.stack = []; s.view = null; s.id = null; s.manage = null; s.dp = ""; s.dst = ""; s.tab = "map"; render(false); return; }
+    try { const r = P.App.minimizeApp(); if(r && r.catch) r.catch(()=>{}); } catch(_){}
+  });
   if(P.StatusBar){ try{ P.StatusBar.setStyle({style:"DARK"}); P.StatusBar.setBackgroundColor({color:"#0B0A10"}); }catch(err){} }
 }
 /* ===== Offline message (website and app) ===== */
@@ -9586,12 +9579,9 @@ app.addEventListener("click", e=>{
   if(v==="done"){ tourEnd(); render(true); return; }
   if(v==="go"){
     const go = b.dataset.v, id = st.id; tourEnd();
-    if(["add","deals","stats"].includes(go)){ openTool(go); return; }
-    if(go==="share"){ s.ui.shimg = {key:kind + ":" + id, kind, id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); return; }
-    if(go==="poster") s.fold["poster:" + id] = true;
-    render(true);
-    const el = go==="poster" ? document.querySelector(`[data-fold="poster:${CSS.escape(id)}"]`) : (document.querySelector("[data-bshop]") || {closest:()=>null}).closest(".card, details");
-    if(el) el.scrollIntoView({block:"start"});
+    // Each step's "Show me" opens the dashboard page where that tool lives (add, deals, stats, poster, shop)
+    if(go==="share"){ openTool("promote"); s.ui.shimg = {key:kind + ":" + id, kind, id, fmt:"story", url:null, busy:true}; render(true); makeShareImg(); return; }
+    openTool(go);
   }
 });
 
@@ -9831,6 +9821,458 @@ function popOnce(){
 }
 const popOnceRender0 = render;
 render = function(keep){ popOnceRender0(keep); try{ popOnce(); }catch(err){} };
+/* ===== Owner dashboard (dev note 26, 17 Dec 2026) =====
+   Read docs/OWNER_DASHBOARD.md before changing anything here: it explains why each part is the way it is, so a later
+   change doesn't undo a decision by accident.
+   The old dashboard put every tool and every number on one long page, which owners found overwhelming. Now it has
+   three levels, each with one job:
+     1. Home: tonight, what needs you, this week's key numbers, and one big button for each area.
+     2. An area (Shows, Requests, Deals, Stats, Regulars, Points, Promote, Profile): one kind of task per page.
+     3. In Stats, every number opens its own page with the detail behind it: when, what, and how it changed.
+        Never who: owners never see who checked in, followed or is going (privacy.html promises this).
+   Where you are: s.manage = "<view>:<id>" (in the dashboard), s.dp = area ("" = home), s.dst = stat page
+   ("" = the stats page itself). Pull-to-refresh keeps them, and the Android back button goes up one level. */
+s.dp = ""; s.dst = ""; s.dlim = {}; s.od = {};
+// owner_detail (migration 156) feeds the stat pages: one lookup per page, cached and refreshed quietly.
+// "live" (tonight on the home page) refreshes every minute, the rest every 2 minutes.
+const od = (kind, id, what, days) => cached(s.od, [kind, id, what, days || 7].join(":"), "owner_detail", {p_kind:kind, p_id:id, p_what:what, p_days:days || 7}, what==="live" ? 60000 : 120000);
+const bizRec = (kind, id) => kind==="venue" ? bars[id] : kind==="act" ? acts.find(a=>a.id===id) : taxis[id];
+const pctOf = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+
+/* ----- Times: always Cyprus time, and a night runs 6am to 6am (1am on Saturday is still Friday night) ----- */
+let CY_FMT = null; try { CY_FMT = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Nicosia", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23"}); } catch(_){}
+function cyParts(iso){
+  const d = new Date(iso);
+  if(!CY_FMT) return {date:isoOf(d), h:d.getHours(), hm:String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0")};
+  const o = {}; CY_FMT.formatToParts(d).forEach(p=>{ o[p.type] = p.value; });
+  const h = (+o.hour) % 24; return {date:`${o.year}-${o.month}-${o.day}`, h, hm:String(h).padStart(2, "0") + ":" + o.minute};
+}
+const dHm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const curNight = () => nowMin() < 360 ? isoPrev(nowIso()) : nowIso();
+const fmtDM = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
+const nightTxt = (d, night) => d===night ? "Tonight" : d===isoPrev(night) ? "Last night" : fmt(d);
+
+/* ----- Small building blocks ----- */
+const dCard = (title, body) => body ? `<div class="card">${title ? `<h3>${title}</h3>` : ""}${body}</div>` : "";
+const dTip = t => `<p class="dtip"><span aria-hidden="true">💡</span> <span>${t}</span></p>`;
+const dMuted = t => `<p class="muted">${t}</p>`;
+const dRow = (x, days) => `<button class="drow" data-dst="${x.k}"${days ? ` data-days="${days}"` : ""}><span><b>${x.title}</b>${x.sum ? `<span class="muted">${x.sum}</span>` : ""}</span><span class="chev" aria-hidden="true">›</span></button>`;
+const dTile = (t, home) => `<button class="dtile" data-dst="${t.k}"${home ? ` data-days="7"` : ""}><b>${t.big}</b><span>${t.label}</span>${(home ? t.short : t.sub) ? `<span class="muted">${home ? t.short : t.sub}</span>` : ""}</button>`;
+// "Last" then three short buttons, so all three fit on one line on a phone
+const dPeriod = days => `<div class="chips" role="group" aria-label="Show the last" style="align-items:center"><span class="muted" aria-hidden="true">Last</span>${[7,30,90].map(n=>`<button data-stp="${n}" aria-pressed="${n===days}" class="${n===days ? "on" : ""}">${n} days</button>`).join("")}</div>`;
+const dLoad = o => o.state==="error" ? `<div class="card"><p class="muted">This couldn’t be loaded.</p><button data-dreload>Try again</button></div>` : `<div class="card"><p class="muted" role="status">Loading the details…</p></div>`;
+const dBig = (n, label, trend, facts) => `<div class="card"><p class="dbig">${n}</p><p style="margin:0">${label}</p>${trend ? `<p class="muted" style="margin:4px 0 0">${trend}</p>` : ""}${(facts || []).filter(Boolean).length ? `<ul class="dfacts">${facts.filter(Boolean).map(f=>`<li>${f}</li>`).join("")}</ul>` : ""}</div>`;
+const secOf = (M, k) => (M.S || []).find(x=>x.k===k);
+const secCard = (M, k) => { const x = secOf(M, k); return x && !x.empty ? dCard(x.title, x.body) : ""; };
+const dRows = html => html ? `<div class="drows">${html}</div>` : "";
+const relRows = (M, keys) => { const L = keys.map(k=>secOf(M, k)).filter(Boolean); return L.length ? dCard("Related", dRows(L.map(x=>dRow(x)).join(""))) : ""; };
+// The header of every page inside the dashboard. Test profiles say so on every page (CLAUDE.md).
+function dTop(kind, id, icon, title, back){
+  const x = bizRec(kind, id) || {};
+  return `${back || `<button class="back" data-dp="">← Dashboard</button>`}${x.test ? `<p class="dtest" role="note"><span aria-hidden="true">🧪</span> Test profile: everything here is test data.</p>` : ""}
+    <h1 style="font-size:24px;margin-bottom:0"><span aria-hidden="true">${icon}</span> ${title}</h1><p class="muted" style="margin-top:2px">${x.name || ""}</p>`;
+}
+
+/* ----- Charts. One series each, numbers always written out, and a table for screen readers (see the dataviz notes) ----- */
+// Bars per day; over 90 days, per week so each bar is still tappable-size
+function dayChart(daily, one, many, key){
+  key = key || "n"; if(!daily || !daily.length) return "";
+  let pts = daily.map(x=>({day:x.day, n:+x[key] || 0}));
+  const weekly = pts.length > 31;
+  if(weekly){ const w = []; for(let i = pts.length; i > 0; i -= 7){ const g = pts.slice(Math.max(0, i - 7), i); w.unshift({day:g[0].day, to:g[g.length - 1].day, n:g.reduce((a,x)=>a + x.n, 0)}); } pts = w; }
+  const max = Math.max(1, ...pts.map(x=>x.n)), H = 72, best = pts.reduce((a,b)=>b.n>a.n ? b : a);
+  const lbl = x => weekly ? `${fmtDM(x.day)}–${fmtDM(x.to)}` : new Date(x.day + "T12:00:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric"});
+  const cols = pts.map(x=>{ const h = x.n ? Math.max(3, Math.round(x.n / max * H)) : 0; return `<span class="ibar" data-tip="${lbl(x)}: ${nTxt(x.n, one, many)}" style="height:${H}px"><span style="height:${h}px"></span></span>`; }).join("");
+  const table = `<table class="itable"><caption class="sr-only">${many[0].toUpperCase() + many.slice(1)} per ${weekly ? "week" : "day"}</caption><thead><tr><th scope="col">${weekly ? "Week" : "Day"}</th><th scope="col">How many</th></tr></thead><tbody>${pts.map(x=>`<tr><td>${lbl(x)}</td><td>${x.n}</td></tr>`).join("")}</tbody></table>`;
+  return `<div class="ichart" aria-hidden="true"><div class="icols"${pts.length > 20 ? ` style="gap:1px"` : ""}>${cols}</div><div class="iaxis"><span>${weekly ? "Week of " + fmtDM(pts[0].day) : lbl(pts[0])}</span><span>${weekly ? "This week" : "Today"}</span></div></div>
+    <p class="iy">${best.n ? `Best ${weekly ? "week" : "day"}: ${lbl(best)}, ${nTxt(best.n, one, many)}.` : `None in this period yet.`}</p>
+    <details class="ifold"><summary>Show as a table</summary>${table}</details>`;
+}
+// Night of the week × time of night, with the count in every square (colour only makes busy squares easier to spot)
+const DBANDS = [["Before 5pm", h=>h >= 6 && h < 17], ["5–8pm", h=>h >= 17 && h < 20], ["8–11pm", h=>h >= 20 && h < 23], ["11pm–2am", h=>h >= 23 || h < 2], ["2–6am", h=>h >= 2 && h < 6]];
+const DNIGHTS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+function busyGrid(times, one, many, cap){
+  if(!times.length) return "";
+  const g = DNIGHTS.map(()=>DBANDS.map(()=>0));
+  times.forEach(t=>{ const p = cyParts(t), n = p.h < 6 ? isoPrev(p.date) : p.date, wd = (new Date(n + "T12:00:00").getDay() + 6) % 7, b = DBANDS.findIndex(x=>x[1](p.h)); if(b >= 0) g[wd][b]++; });
+  const all = [].concat(...g), max = Math.max(1, ...all); let bi = 0, bj = 0;
+  g.forEach((r, i)=>r.forEach((v, j)=>{ if(v > g[bi][bj]) { bi = i; bj = j; } }));
+  const clear = all.filter(v=>v===g[bi][bj]).length===1; // only call a slot "busiest" if it beats every other slot
+  const cell = v => v ? `<td style="--a:${(0.1 + 0.4 * v / max).toFixed(2)}">${v}</td>` : `<td><span aria-hidden="true">·</span><span class="sr-only">0</span></td>`;
+  return `${g[bi][bj] && clear ? `<p>Busiest: <b>${DOW[bi]}, ${DBANDS[bj][0]}</b> (${nTxt(g[bi][bj], one, many)}).</p>` : ""}
+    <div class="dgrid-w"><table class="dgrid"><caption class="sr-only">${cap}</caption><thead><tr><th scope="col"><span class="sr-only">Night</span></th>${DBANDS.map(b=>`<th scope="col">${b[0]}</th>`).join("")}</tr></thead>
+    <tbody>${g.map((r, i)=>`<tr><th scope="row">${DNIGHTS[i]}</th>${r.map(cell).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="muted" style="font-size:13px;margin-top:4px">Each square shows how many. A night runs until 6am, so 1am on a Saturday counts as Friday night.</p>`;
+}
+// Individual records (a check-in, a follow, a code used…), newest first, grouped by night or day, 30 at a time
+function dRecs(key, rows, groupOf, headOf, lineOf){
+  if(!rows.length) return "";
+  const lim = s.dlim[key] || 30, out = []; let cur = null;
+  rows.slice(0, lim).forEach(r=>{ const g = groupOf(r); if(!cur || cur.g!==g){ cur = {g, items:[]}; out.push(cur); } cur.items.push(r); });
+  return out.map(x=>`<h4 class="drec-h">${headOf(x.g, rows.filter(r=>groupOf(r)===x.g))}</h4><ul class="drec">${x.items.map(lineOf).join("")}</ul>`).join("")
+    + (rows.length > lim ? `<button data-dmore="${key}" style="margin-top:8px">Show ${Math.min(30, rows.length - lim)} more</button>` : "");
+}
+const recLi = (time, txt) => `<li>${time ? `<time>${time}</time>` : ""}<span>${txt}</span></li>`;
+
+/* ----- Navigation inside the dashboard ----- */
+function dashTo(dp, dst, up){
+  s.dp = dp || ""; s.dst = dst || ""; if(up) s._back = true;
+  render(false);
+  const h = app.querySelector("h1"); if(h){ h.tabIndex = -1; try { h.focus({preventScroll:true}); } catch(_){} }
+}
+// Up one level (Android back button): a stat page → the stats page → the dashboard home
+function dashUp(){
+  if(!s.manage || !inDash(s.view, s.id)) return false;
+  if(s.dst){ dashTo("stats", "", true); return true; }
+  if(s.dp){ dashTo("", "", true); return true; }
+  return false;
+}
+function openBiz(kind, id, dp, dst){
+  if(inDash(VIEW_OF[kind], id) && s.view===VIEW_OF[kind] && s.id===id){ dashTo(dp, dst); return; }
+  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = VIEW_OF[kind]; s.id = id; s.manage = s.view + ":" + id; s.dp = dp || ""; s.dst = dst || "";
+  render(false);
+}
+// Old tool names (from notifications, the tour and older buttons) → where they live now
+const TOOL_AREA = {req:"req", add:"shows", shows:"shows", tools:"shows", deals:"deals", stats:"stats", reviews:"stats", edit:"profile", tags:"profile", taxis:"profile", profile:"profile", share:"promote", poster:"promote", promote:"promote", shop:"points", points:"points", regs:"regs"};
+function openTool(tab){
+  const kind = bizKindHere(); if(!kind || !canManage(kind, s.id)) return;
+  if(!inDash(s.view, s.id)){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.manage = s.view + ":" + s.id; }
+  if(tab==="add") s.fold["dash:" + kind + ":add"] = true;
+  if(tab==="poster") s.fold["poster:" + s.id] = true;
+  if(tab==="shop") s.fold["dash:bizshop:" + kind] = true;
+  dashTo(TOOL_AREA[tab] || "", tab==="reviews" ? "reviews" : "");
+  if(tab==="add"){ const f = document.getElementById(kind==="venue" ? "of-title" : "af-title"); if(f) f.scrollIntoView({block:"center"}); }
+  if(tab==="poster"){ const p = document.querySelector(`[data-fold="poster:${CSS.escape(s.id)}"]`); if(p) p.scrollIntoView({block:"start"}); }
+  if(tab==="shop"){ const p = document.querySelector(`[data-fold="dash:bizshop:${kind}"]`); if(p) p.scrollIntoView({block:"start"}); }
+}
+app.addEventListener("click", e=>{
+  const m = e.target.closest("[data-dmore]"); if(m){ const k = m.dataset.dmore, step = +(m.dataset.step || 30); s.dlim[k] = (s.dlim[k] || step) + step; render(true); return; }
+  const r = e.target.closest("[data-dreload]");
+  if(r){ const kind = bizKindHere(); if(!kind) return; const pre = kind + ":" + s.id;
+    [s.ost, s.ins, s.od, s.oip, s.stay, s.bps, s.aud].forEach(st=>Object.keys(st).forEach(k=>{ if(k===pre || k.startsWith(pre + ":")) delete st[k]; })); render(true); return; }
+  const a = e.target.closest("[data-dp],[data-dst]"); if(!a) return;
+  const kind = bizKindHere(); if(!kind || !inDash(s.view, s.id)) return;
+  if(a.dataset.days) s.stp = +a.dataset.days;
+  if("addopen" in a.dataset) s.fold["dash:" + kind + ":add"] = true;
+  if("dp" in a.dataset) dashTo(a.dataset.dp, a.dataset.dst || "", a.dataset.dp==="");
+  else dashTo("stats", a.dataset.dst, a.dataset.dst==="");
+  if("addopen" in a.dataset){ const f = document.getElementById(kind==="venue" ? "of-title" : "af-title"); if(f){ f.scrollIntoView({block:"center"}); f.focus({preventScroll:true}); } }
+});
+
+/* ----- The dashboard: home, an area, the stats page or a stat page ----- */
+function dashAreas(kind, id){
+  const v = kind==="venue", A = [];
+  if(kind!=="taxi"){
+    const wk = bizWeek(kind, id).length, rq = bizReqs(kind, id).length;
+    A.push({k:"shows", icon:"🎤", title:"Shows", status:wk ? `${nTxt(wk, "show", "shows")} in the next 7 days` : "Nothing on in the next 7 days", alert:!wk});
+    A.push({k:"req", icon:"📥", title:"Booking requests", status:rq ? `${rq} waiting for your answer` : "None waiting", alert:rq > 0});
+  }
+  if(v){ const n = (DEALS[id] || []).length + (((s.perks[id] || {}).deals) || []).length;
+    A.push({k:"deals", icon:"🏷", title:"Deals", status:n ? `${nTxt(n, "deal", "deals")} running or coming up` : "No deals running"}); }
+  A.push({k:"stats", icon:"📊", title:"Your stats", status:"Every number, with the detail behind it"});
+  if(v){ barExtras(id); const r = s.regs[id]; A.push({k:"regs", icon:"👑", title:"Regulars and rewards", status:r ? `${nTxt(r.count, "Regular", "Regulars")} right now` : "Challenges and thank-yous"}); }
+  if(kind!=="taxi"){ const d = bizP(kind, id), lv = d ? bizLevelOf(+d.points || 0, kind) : null;
+    A.push({k:"points", icon:"🏅", title:"Points and shop", status:lv ? `Level ${lv.level}${d.can_buy ? ` · ${(+d.balance || 0).toLocaleString("en-GB")} to spend` : ""}` : "Your level, awards and shop"});
+    A.push({k:"promote", icon:"📣", title:"Promote", status:v ? "Pictures, posters and your link" : "Pictures and your link"}); }
+  const pc = profCheck(kind, id);
+  A.push({k:"profile", icon:"✏️", title:"Profile", status:pc.done===pc.all ? "Everything filled in" : `${pc.done} of ${pc.all} filled in`, alert:pc.items.some(i=>!i[2] && i[3])});
+  return A;
+}
+// What a complete profile has. The fourth value marks the ones that matter most (they go in "Needs your attention").
+function profCheck(kind, id){
+  const x = bizRec(kind, id) || {}, v = kind==="venue", t = kind==="taxi";
+  const items = [["pic", "A profile picture", !!x.pic, true],
+    v || t ? ["hours", "Opening hours", !!HRS[id], true] : ["desc", "A one-line description", !!(x.act && String(x.act).trim()), false],
+    v || t ? ["phone", "A phone number", !!(x.phone || x.tel), v || t] : null,
+    ["bio", "A bio (the “Bio” box below)", !!(x.bio && String(x.bio).trim()), false],
+    ["links", "A website or social link", !!(x.links && x.links.length), false],
+    t ? null : ["tags", v ? "Tags (live music, sea view…)" : "Music style tags", !!(x.tags && x.tags.length), false],
+    ["banner", "A banner picture", !!x.banner, false]].filter(Boolean);
+  return {items, done:items.filter(i=>i[2]).length, all:items.length};
+}
+function dashView(kind, id){
+  const x = bizRec(kind, id); if(!x) return `<button class="back" data-back>← Back</button><div class="card"><p>This page isn’t available.</p></div>`;
+  const T = kind==="venue" ? ownerCard(id, true) : kind==="act" ? actOwnerCard(id, true) : taxiOwnerCard(id, true);
+  if(typeof T==="string") return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">${x.name}</h1>${T}`;
+  const dp = dashAreas(kind, id).some(a=>a.k===s.dp) ? s.dp : "";
+  if(dp==="stats") return dashStats(kind, id);
+  if(dp) return dashArea(kind, id, dp, T);
+  return dashHome(kind, id, T);
+}
+
+/* ----- 1. Home ----- */
+function dashHome(kind, id, T){
+  const x = bizRec(kind, id), own = ownsIt(kind, id);
+  const head = `<button class="back" data-back>← Back</button>${x.test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px;margin-top:2px">${x.name}</h1>${T.badge || ""}${T.adm ? ADMNOTE : ""}
+    <div class="chips" style="margin:8px 0 4px"><button data-biz="public">👁 See ${own ? "your" : "the"} public page</button>${own && kind!=="taxi" ? `<button data-tour="start">🧭 Take the tour</button>` : ""}${own && myBiz().length > 1 ? `<button data-biz="switch">🔁 Switch business</button>` : ""}</div>`;
+  return head + dCard(kind==="taxi" ? "🌙 Right now" : "🌙 Tonight", dTonight(kind, id))
+    + dCard(own ? "Needs your attention" : "Needs the owner’s attention", dTodo(kind, id, own))
+    + dCard("This week", dWeek(kind, id)) + dFavHome(kind, id)
+    + `<h2 class="dh2">Your tools</h2><nav aria-label="Your tools"><div class="dtools">${dashAreas(kind, id).map(a=>`<button class="dtool${a.alert ? " alert" : ""}" data-dp="${a.k}"><span class="dtool-i" aria-hidden="true">${a.icon}</span><b>${a.title}</b><span class="muted">${a.status}</span></button>`).join("")}</div></nav>`
+    + (own && kind!=="taxi" ? tourHtml(kind, id) : "");
+}
+// Tonight: opening hours, who's in (as numbers), and tonight's shows with the update and highlight buttons
+function dTonight(kind, id){
+  const v = kind==="venue", L = kind==="taxi" ? null : od(kind, id, "live"), live = L && L.state==="ready" ? L.d : null;
+  const night = (live && live.night) || curNight();
+  let out = "";
+  if(v || kind==="taxi"){
+    const st = openState(id, nowIso(), nowMin()), w = HRS[id], h = w && w[new Date(night + "T12:00:00").getDay()];
+    const t = closedOn(id, night) ? `<b>Closed today</b> · you’ve set a closed day` : st==="unknown" ? `Your opening hours aren’t set yet, so people can’t see when you’re open. <button class="lnk" data-dp="profile">Add them ›</button>`
+      : `<b>${st==="open" ? "Open now" : "Closed now"}</b> · ${h ? `tonight ${dHm(h[0])}–${dHm(h[1])}` : "closed tonight (your weekly hours)"}`;
+    out += `<p style="display:flex;gap:8px;align-items:center;margin:0">${ltHtml(st)} <span>${t}</span></p>`;
+  }
+  if(kind==="taxi") return out + `<p class="muted" style="margin:6px 0 0">${(TREC[id] || []).length ? recTxt(id) + ". " : ""}People can call you from your page${(bizRec(kind, id) || {}).phone ? "" : " once you add a phone number"}.</p>`;
+  const fact = (n, one, many, dst) => `<button class="dfact" data-dst="${dst}" data-days="7"><b>${n}</b> ${n===1 ? one : many}</button>`;
+  if(live) out += `<div class="dfacts-b">${v ? fact(+live.here, "person here now", "people here now", "checkins") + fact(+live.checkins, "check-in tonight", "check-ins tonight", "checkins") + fact(+live.stays, "verified stay tonight", "verified stays tonight", "stays")
+      : fact(+live.stays, "verified stay at tonight’s show", "verified stays at tonight’s show", "stays")}${fact(+live.going, "person going tonight", "people going tonight", "going")}</div>${v ? `<p class="muted" style="font-size:13px;margin:4px 0 0">“Here now” means checked in within the last 2 hours and not left yet.</p>` : ""}`;
+  else if(L && L.state==="loading") out += `<p class="muted" role="status">Loading tonight…</p>`;
+  const shows = events.filter(e=>e.date===night && !e.cancelled && bizMatch(kind, id)(e)).sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+  out += shows.length ? `<h4 class="drec-h">${shows.length===1 ? "Tonight’s show" : "Tonight’s shows"}</h4>` + shows.map(e=>dShowRow(kind, id, e, night)).join("")
+    : `<p style="margin:10px 0 4px">${v ? "Nothing on tonight." : "No gig tonight."}</p><button data-dp="shows" data-addopen>＋ Add a show</button>`;
+  return out;
+}
+// One show with its numbers and the tools that matter on the night: post an update, highlight it
+function dShowRow(kind, id, e, night){
+  const xi = cached(s.ins, kind + ":" + id, "my_insights", {p_kind:kind, p_target:id}), z = xi.state==="ready" ? (xi.d.shows || []).find(q=>q.id===e.id) : null;
+  const u = s.ui.upd, canUpd = e.date<=addDays(TODAY, 1);
+  const bits = [z ? nTxt(+z.going, "person", "people") + " going" : "", z && +z.calendars ? `in ${nTxt(+z.calendars, "calendar", "calendars")}` : "", e.upd ? `Update posted: “${e.upd}”` : ""].filter(Boolean).join(" · ");
+  return `<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${e.date===(night || curNight()) ? "Tonight" : fmt(e.date)}</b> · ${e.time}<br>${showLink(e)}${kind==="act" && bars[e.bar] ? `<br><span class="muted">${bars[e.bar].name}</span>` : ""}${bits ? `<br><span class="muted">${bits}</span>` : ""}</span>
+    ${u && u.ev===e.id ? updForm(e) : canUpd ? `<span class="chips"><button data-biz="upd" data-v="${e.id}">📣 Post an update</button></span>` : ""}${hlRow(e)}</div>`;
+}
+// What needs doing, most urgent first. Nights you're closed don't count as empty.
+function dTodo(kind, id, own){
+  const v = kind==="venue", L = [];
+  if(kind!=="taxi"){
+    const rq = bizReqs(kind, id).length; if(rq) L.push([`<b>${nTxt(rq, "booking request", "booking requests")}</b> waiting for your answer`, `data-dp="req"`, "Answer"]);
+    const rv = unreplied(kind, id).length; if(rv) L.push([`<b>${nTxt(rv, "review", "reviews")}</b> from the last 30 days without a reply`, `data-dp="stats" data-dst="reviews"`, "Reply"]);
+    const wk = bizWeek(kind, id);
+    if(v){ const empty = [];
+      for(let i = 0; i < 7; i++){ const day = addDays(TODAY, i), w = HRS[id]; if(wk.some(e=>e.date===day) || closedOn(id, day) || (w && !w[new Date(day + "T12:00:00").getDay()])) continue; empty.push(day); }
+      if(empty.length) L.push([empty.length===7 ? "No shows in the next 7 nights" : `No show on ${empty.length===1 ? "1 open night" : empty.length + " open nights"} this week: ${empty.map(d=>fmt(d).split(" ").slice(0, 2).join(" ")).join(", ")}`, `data-dp="shows" data-addopen`, "Add a show"]);
+    } else if(!wk.length) L.push(["No gigs in the next 7 days", `data-dp="shows" data-addopen`, "Add a show"]);
+  }
+  const miss = profCheck(kind, id).items.filter(i=>!i[2] && i[3]).map(i=>i[1][0].toLowerCase() + i[1].slice(1)); // mid-sentence, so lower case
+  if(miss.length) L.push([`Your profile is missing ${miss.length > 1 ? miss.slice(0, -1).join(", ") + " and " + miss[miss.length - 1] : miss[0]}`, `data-dp="profile"`, "Add it"]);
+  return L.length ? L.map(t=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1">${t[0]}.</span><button ${t[1]}>${t[2]}</button></div>`).join("")
+    : `<p style="margin:0"><span aria-hidden="true">✓</span> All caught up. Nothing needs ${own ? "you" : "the owner"} right now.</p>`;
+}
+// This week's four most useful numbers. Each opens its own page, set to the last 7 days.
+function dWeek(kind, id){
+  const M = statModel(kind, id, 7, true);
+  if(M.state==="loading") return `<p class="muted" role="status">Loading your numbers…</p>`;
+  if(M.state==="error") return `<p class="muted">Your numbers couldn’t be loaded.</p><button data-dreload>Try again</button>`;
+  const keys = kind==="venue" ? ["checkins", "stays", "views", "followers"] : kind==="act" ? ["stays", "going", "views", "followers"] : ["views", "taps", "plans", "recommended"];
+  return `<div class="dtiles">${keys.map(k=>M.T.find(t=>t.k===k)).filter(Boolean).map(t=>dTile(t, true)).join("")}</div><button class="lnk" data-dp="stats" style="margin-top:8px">See all your stats ›</button>`;
+}
+// Favourite stats are pinned to the home page too (same keys as the stats page's stars)
+function dFavHome(kind, id){
+  const favs = favStats().map(k=>DST_ALIAS[k] || k).filter((k, i, a)=>a.indexOf(k)===i); if(!favs.length) return "";
+  const M = statModel(kind, id, 7, !favs.some(k=>!["views","taps","checkins","stays","followers","favourites","going","calendars","deal_used","plans","recommended","reviews"].includes(k)));
+  if(M.state!=="ready") return "";
+  const rows = favs.map(k=>{ const t = M.T.find(z=>z.k===k); if(t) return `<button class="drow" data-dst="${k}" data-days="7"><span><b>${t.big} ${t.label}</b>${t.short ? `<span class="muted">${t.short}</span>` : ""}</span><span class="chev" aria-hidden="true">›</span></button>`;
+    const x = secOf(M, k); return x ? dRow(x, 7) : ""; }).join("");
+  return rows ? dCard("★ Your favourite stats", dRows(rows)) : "";
+}
+
+/* ----- 2. Areas ----- */
+function dashArea(kind, id, dp, T){
+  const v = kind==="venue", own = ownsIt(kind, id), A = dashAreas(kind, id).find(a=>a.k===dp);
+  const tab = k => { const x = T.list.find(z=>z[0]===k); return x ? x[2]() : ""; };
+  const openDef = keys => keys.forEach(k=>{ if(!(k in s.fold)) s.fold[k] = true; });
+  let body = "";
+  if(dp==="shows") body = dMuted(`Add your shows, post updates on the night and keep your calendar right. Everyone who follows you is told about each new show${v ? ", and it goes on the map and the Events list" : ""}.`)
+    + foldCard("dash:" + kind + ":add", "＋ Add a show", false, tab("add"))
+    + dCard("Coming up in the next 7 days", dWeekShows(kind, id))
+    + foldCard("dash:" + kind + ":shows", "✏️ Edit, copy or cancel a show", false, tab("shows"))
+    + pcalHtml((v ? "b:" : "a:") + id);
+  else if(dp==="req") body = `<div class="card">${tab("req")}</div>`;
+  else if(dp==="deals") body = `<div class="card">${tab("deals")}</div>` + dCard("", dRows(`<button class="drow" data-dst="deal_used"><span><b>How your deals are doing</b><span class="muted">Codes given out and used, deal by deal, and when</span></span><span class="chev" aria-hidden="true">›</span></button>`));
+  else if(dp==="regs"){ openDef(["dash:regs", "dash:chal", "dash:thanks:" + id]); barExtras(id);
+    body = dMuted("A Regular has verified stays here on 3 different nights, each within 30 days of the last. Challenges and thank-yous turn visitors into Regulars and keep them coming back.")
+      + (regDashCard(id) || `<div class="card"><p class="muted" role="status">Loading…</p></div>`)
+      + (own ? chalToolCard(id) + thanksCard(id) : dCard("", dMuted("Only the verified owner can start challenges or thank Regulars, because they’re paid for with the business’s points."))); }
+  else if(dp==="points"){ openDef(["dash:bizach:" + kind, "dash:bizshop:" + kind]);
+    body = dMuted(`Every check-in, verified stay, review and follower earns ${v ? "your bar" : "you"} points. Climb the levels, win awards, and spend points in your shop.`) + bizAchCard(kind, id) + bizShopCard(kind, id); }
+  else if(dp==="promote") body = dPromote(kind, id);
+  else if(dp==="profile") body = dProfile(kind, id, tab);
+  return dTop(kind, id, A.icon, A.title) + body;
+}
+function dWeekShows(kind, id){
+  const week = bizWeek(kind, id);
+  return week.length ? dMuted("“Post an update” tells everyone going, or with the show in their calendar, about a change such as a later start. It’s for tonight’s and tomorrow’s shows.") + week.map(e=>dShowRow(kind, id, e)).join("")
+    : `<p style="margin:0 0 8px">Nothing on in the next 7 days.</p><button data-dp="shows" data-addopen>＋ Add a show</button>`;
+}
+function dPromote(kind, id){
+  const v = kind==="venue", sh = s.ui.shimg && s.ui.shimg.key===kind + ":" + id;
+  return dMuted("Ready-made pictures, posters and links that bring people in. Nothing is posted anywhere until you share it yourself.")
+    + `<div class="card"><h3>📸 Share your week</h3>${sh ? shimgHtml() : `<p class="muted">A picture of your next 7 days of shows for your Instagram or Facebook story, with a QR code to your page.</p><button class="cta" data-biz="share">Make the picture</button>`}</div>`
+    + (v ? posterCard(id) : "")
+    + `<div class="card"><h3>📋 Monthly report card</h3><p class="muted">Your month in one picture: verified stays, your best night, biggest show, new followers and your rating.</p><div id="rcard">${reportCardHtml(kind, id)}</div></div>`
+    + `<div class="card"><h3>🔗 Your page’s link</h3><p class="muted">Put it in your Instagram bio, on your website and in messages. It opens your page on Cyprus Nights.</p><div class="chips">${shareBtn(kind, id, "Share your page")}</div></div>`;
+}
+function dProfile(kind, id, tab){
+  const pc = profCheck(kind, id), v = kind==="venue";
+  const list = `<ul class="dcheck">${pc.items.map(i=>`<li><span aria-hidden="true">${i[2] ? "✅" : "⬜"}</span> ${i[1]}<span class="sr-only">${i[2] ? ": done" : ": not done yet"}</span></li>`).join("")}</ul>`;
+  return `<div class="card"><h3>${pc.done===pc.all ? "✓ Your profile is complete" : `Your profile: ${pc.done} of ${pc.all} done`}</h3>${pc.done===pc.all ? "" : `<p class="muted">Complete profiles get more views and more check-ins. You can add everything below.</p>`}${list}</div>`
+    + foldCard("dash:" + kind + ":edit", "✏️ Edit your profile", pc.done < pc.all, tab("edit"))
+    + (v || kind==="taxi" ? closuresCard(kind, id) : "")
+    + (kind!=="taxi" ? foldCard("dash:" + kind + ":tags", "🔖 Tags", false, tab("tags")) : "")
+    + (v ? foldCard("dash:" + kind + ":taxis", "🚕 Recommended taxis", false, tab("taxis")) : "")
+    + (v && FB_TOOLS ? fbImportCard(id) : "");
+}
+
+/* ----- 3. Stats: the stats page, then a page for every number and insight ----- */
+const grpTitle = (g, kind) => (kind==="act" && {cust:"Your audience", rep:"Reputation"}[g]) || (STAT_GROUPS.find(x=>x[0]===g) || [0, ""])[1];
+function dashStats(kind, id){
+  const days = s.stp || 7, M = statModel(kind, id, days);
+  if(s.dst) return dashDetail(kind, id, DST_ALIAS[s.dst] || s.dst, M);
+  const top = dTop(kind, id, "📊", "Your stats") + dMuted("Only you can see these. They show when and what, never who.") + dPeriod(days);
+  if(M.state==="loading") return top + `<p class="muted" role="status">Loading your stats…</p>`;
+  if(M.state==="error") return top + `<p class="muted">Your stats couldn’t be loaded.</p><button data-dreload>Try again</button>`;
+  const d = M.d, what = kind==="venue" ? "bars" : kind==="act" ? "acts" : "taxis";
+  const rank = d.rank && d.views ? `<p class="card" style="flex-direction:row;gap:10px;align-items:center;margin:10px 0"><span aria-hidden="true" style="font-size:24px">🏆</span><span><b>#${d.rank} of ${d.rank_of} ${what}${kind==="venue" ? " in " + esc(d.rank_area) : ""}</b> for profile views in the last ${days} days.${d.rank===1 ? " Nobody had more." : ""}</span></p>` : "";
+  const favs = favStats().map(k=>DST_ALIAS[k] || k).filter((k, i, a)=>a.indexOf(k)===i);
+  const favRows = favs.map(k=>{ const t = M.T.find(z=>z.k===k); return t ? dRow({k, title:`${t.big} ${t.label}`, sum:t.sub}) : secOf(M, k) ? dRow(secOf(M, k)) : ""; }).join("");
+  const loadingMore = M.S.some(x=>x.k==="more_loading") ? `<p class="muted" role="status">${secOf(M, "more_loading").sum==="Loading…" ? "Loading more stats…" : "Some stats couldn’t be loaded. <button class='lnk' data-dreload>Try again</button>"}</p>` : "";
+  const groups = STAT_GROUPS.map(([g])=>{ const L = M.S.filter(x=>x.k!=="more_loading" && (SEC_GROUP[x.k] || "found")===g); return L.length ? dCard(grpTitle(g, kind), dRows(L.map(x=>dRow(x)).join(""))) : ""; }).join("");
+  return top + rank + (favRows ? dCard("★ Your favourite stats", dRows(favRows)) : "")
+    + `<h2 class="dh2">Key numbers</h2><p class="muted" style="margin-top:0">Tap any number to see the detail behind it.</p><div class="dtiles">${M.T.map(t=>dTile(t)).join("")}</div>`
+    + `<h2 class="dh2">Insights</h2>` + loadingMore + groups
+    + dMuted("Each visitor counts once per visit to the app, and each button once per visit. Your own visits aren’t counted. Tap ☆ on any stat’s page to pin it to the top here and on your dashboard.");
+}
+function dashDetail(kind, id, k, M){
+  const days = s.stp || 7, fav = favStats().some(x=>(DST_ALIAS[x] || x)===k);
+  const head = (title, inner) => `<button class="back" data-dst="">← Your stats</button>${(bizRec(kind, id) || {}).test ? `<p class="dtest" role="note"><span aria-hidden="true">🧪</span> Test profile: everything here is test data.</p>` : ""}
+    <div class="dhead"><div><h1 style="font-size:24px;margin-bottom:0">${title}</h1><p class="muted" style="margin-top:2px">${(bizRec(kind, id) || {}).name || ""}</p></div>
+    <button class="dfav${fav ? " on" : ""}" data-favstat="${k}">${fav ? "★ In your favourites" : "☆ Add to favourites"}</button></div>${dPeriod(days)}${inner}`;
+  if(M.state==="loading") return head("Your stats", `<p class="muted" role="status">Loading…</p>`);
+  if(M.state==="error") return head("Your stats", `<p class="muted">This couldn’t be loaded.</p><button data-dreload>Try again</button>`);
+  const f = DETAIL[k], D = f ? f(kind, id, M, days) : null, x = secOf(M, k);
+  if(D) return head(D.title, D.body);
+  if(x) return head(x.title, `<div class="card">${x.body}</div>`);
+  return head("This stat", `<div class="card"><p class="muted">This stat isn’t available here. It may only be for ${kind==="venue" ? "acts" : "bars"}.</p></div>`);
+}
+const TIPS = {
+  views:"Sharing your page or your check-in poster’s QR code is the quickest way to get more views. <button class='lnk' data-dp='promote'>Promote your page ›</button>",
+  checkins:"Put a check-in poster by your door and table cards on the tables: scanning the QR code opens your page ready to check in. <button class='lnk' data-dp='promote'>Get a poster ›</button>",
+  stays:"A verified stay is someone who checked in and stayed at least 30 minutes. It’s what counts for your points, the leaderboards and Bar of the Month.",
+  stays_act:"Only stays that overlap your show time count for you, so the bar’s earlier customers aren’t counted as yours.",
+  followers:"Followers get a notification for every new show you add, so a full calendar keeps them coming back.",
+  going:"Everyone going gets a reminder an hour before. If anything changes on the night, post an update from the Shows page and they’re all told.",
+  deals:"Deals with a clear time window (like 6–8pm) give people a reason to come at a quiet time.",
+  plans:"Night plans are routes people plan for a night out, often with friends. Shows and deals on a night make you more likely to be in them.",
+  reviews:"Replying to reviews shows people you care. Your reply appears under the review on your public page, and the reviewer is told.",
+  taps:"Directions and Call are people on their way or about to book. Keep your hours and phone number right under Profile."
+};
+// One builder per key number. Each returns {title, body}. They only ever show when and what, never who.
+const DETAIL = {
+  views(kind, id, M, days){ const d = M.d;
+    return {title:"👁 Profile views", body:dBig(d.views, d.views===1 ? "profile view" : "profile views", perTrend(d.views, d.views_prev, days), [d.rank && d.views ? `#${d.rank} of ${d.rank_of} for views` : ""])
+      + dCard("Day by day", d.views ? dayChart(d.daily || [], "view", "views") : dMuted("No views yet in this period."))
+      + secCard(M, "sources") + secCard(M, "when_views") + relRows(M, ["funnel", "tapped"]) + dTip(TIPS.views)}; },
+  taps(kind, id, M, days){ const d = M.d, o = od(kind, id, "taps", days);
+    let body = dBig(d.taps, d.taps===1 ? "tap on your buttons" : "taps on your buttons", perTrend(d.taps, d.taps_prev, days)) + secCard(M, "tapped");
+    if(o.state!=="ready") body += dLoad(o);
+    else { const rows = o.d.rows || [], per = {}; rows.forEach(r=>{ per[r.day] = (per[r.day] || 0) + +r.n; });
+      const daily = []; for(let i = days - 1; i >= 0; i--){ const day = addDays(TODAY, -i); daily.push({day, n:per[day] || 0}); }
+      body += rows.length ? dCard("Day by day", dayChart(daily, "tap", "taps")) + dCard("Every day, button by button", dRecs("taps", rows, r=>r.day, (g, L)=>`${fmt(g)} · ${nTxt(L.reduce((a,r)=>a + +r.n, 0), "tap", "taps")}`, r=>recLi("", `${TAP_LBL[r.a] || esc(r.a)}: <b>${r.n}</b>`))) : ""; }
+    return {title:"👆 Taps on your buttons", body:body + dTip(kind==="act" ? "Taps on your links and Share show people wanting more of you. Keep your links up to date under Profile." : TIPS.taps)}; },
+  checkins(kind, id, M, days){ if(kind!=="venue") return null;
+    const o = od(kind, id, "checkins", days), d = M.d;
+    if(o.state!=="ready") return {title:"📍 Check-ins", body:dBig(d.checkins, d.checkins===1 ? "check-in" : "check-ins", perTrend(d.checkins, d.checkins_prev, days)) + dLoad(o)};
+    const c = o.d, rows = c.rows || [], night = curNight();
+    const line = r => recLi(cyParts(r.t).hm, `${r.ok ? `✅ Stayed${r.st ? ` <span class="muted">(confirmed ${cyParts(r.st).hm})</span>` : ""}` : r.n===night ? "Checked in, stay not confirmed yet" : "Checked in, no stay confirmed"}${r.m!=null ? ` · ⏱ ${durTxt(r.m)}` : ""}${r.first ? " · ⭐ First visit" : ""}${r.show ? ` · 🎤 ${esc(r.show)}` : ""}${r.here ? " · 📍 Here now" : ""}`);
+    return {title:"📍 Check-ins", body:dBig(c.total, c.total===1 ? "check-in" : "check-ins", perTrend(+c.total, +c.prev, days),
+        [`${c.stays} confirmed a stay (${pctOf(Math.min(+c.stays, +c.total), +c.total)})`, `${nTxt(+c.first, "first visit", "first visits")}`, +c.during ? `${c.during} during a show` : "", c.avg_mins!=null ? `${durTxt(c.avg_mins)} average stay (checked by the app)` : ""])
+      + dCard("Night by night", dayChart(c.daily || [], "check-in", "check-ins"))
+      + dCard("When people check in", busyGrid(rows.map(r=>r.t), "check-in", "check-ins", "Check-ins by night of the week and time of night"))
+      + dCard("Every check-in", rows.length ? dMuted("Newest first. You see when, never who.") + dRecs("checkins", rows, r=>r.n, (g, L)=>`${nightTxt(g, night)} · ${nTxt(L.length, "check-in", "check-ins")}, ${L.filter(r=>r.ok).length} stayed`, line) + (c.more ? dMuted("Showing the latest 400.") : "") : dMuted("No check-ins in this period yet."))
+      + relRows(M, ["loyalty", "flow", "when_checkins"]) + dTip(TIPS.checkins)}; },
+  stays(kind, id, M, days){
+    if(kind==="act"){ const o = od(kind, id, "stays", days), d = M.d;
+      if(o.state!=="ready") return {title:"✅ Verified stays at your shows", body:dBig(d.stays, d.stays===1 ? "verified stay" : "verified stays", perTrend(d.stays, d.stays_prev, days)) + dLoad(o)};
+      const a = o.d, sh = a.shows || [];
+      return {title:"✅ Verified stays at your shows", body:dBig(a.total, +a.total===1 ? "verified stay at your shows" : "verified stays at your shows", perTrend(+a.total, +a.prev, days), [+a.kept ? `${a.kept} kept their word: said they were going, then came and stayed` : ""])
+        + dCard("Night by night", dayChart(a.daily || [], "verified stay", "verified stays"))
+        + dCard("Show by show", sh.length ? sh.map(x=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(x.date)}</b>${x.time ? " · " + esc(x.time) : ""} · ${esc(x.title)}</span><span class="muted">${esc(x.bar)} · ${nTxt(+x.stays, "verified stay", "verified stays")} · ${x.going} going${+x.kept ? ` · ${x.kept} kept their word` : ""}${x.avg_mins!=null ? ` · ${durTxt(x.avg_mins)} average stay` : ""}</span></div>`).join("") : dMuted(`No shows in the last ${days} days.`))
+        + secCard(M, "when_stays") + relRows(M, ["pull", "fans", "best_bars", "stay_len"]) + dTip(TIPS.stays_act)}; }
+    if(kind!=="venue") return null;
+    const o = od(kind, id, "checkins", days), d = M.d;
+    if(o.state!=="ready") return {title:"✅ Verified stays", body:dBig(d.stays, d.stays===1 ? "verified stay" : "verified stays", perTrend(d.stays, d.stays_prev, days)) + dLoad(o)};
+    const c = o.d, rows = (c.rows || []).filter(r=>r.ok), night = curNight();
+    return {title:"✅ Verified stays", body:dBig(c.stays, +c.stays===1 ? "verified stay" : "verified stays", perTrend(+c.stays, +c.stays_prev, days),
+        [`${pctOf(Math.min(+c.stays, +c.total), +c.total)} of check-ins`, +c.auto ? `${c.auto} checked by the phone app` : "", c.avg_mins!=null ? `${durTxt(c.avg_mins)} average stay` : ""])
+      + dCard("Night by night", dayChart(c.daily || [], "verified stay", "verified stays", "s"))
+      + dCard("When people confirm they stayed", busyGrid(rows.filter(r=>r.st).map(r=>r.st), "verified stay", "verified stays", "Verified stays by night of the week and time of night"))
+      + secCard(M, "stay_len")
+      + dCard("Every verified stay", rows.length ? dMuted("Newest first. You see when, never who.") + dRecs("stays", rows, r=>r.n, (g, L)=>`${nightTxt(g, night)} · ${nTxt(L.length, "verified stay", "verified stays")}`, r=>recLi(cyParts(r.t).hm, `Checked in${r.st ? `, confirmed ${cyParts(r.st).hm}` : ""}${r.m!=null ? ` · ⏱ stayed ${durTxt(r.m)}` : ""}${r.first ? " · ⭐ First visit" : ""}${r.show ? ` · 🎤 ${esc(r.show)}` : ""}`)) : dMuted("No verified stays in this period yet."))
+      + relRows(M, ["loyalty", "shows_effect", "district"]) + dTip(TIPS.stays)}; },
+  followers(kind, id, M, days){ if(kind==="taxi") return null;
+    const o = od(kind, id, "followers", days), d = M.d;
+    if(o.state!=="ready") return {title:"➕ Followers", body:dBig("+" + d.followers_new, d.followers_new===1 ? "new follower" : "new followers", "") + dLoad(o)};
+    const f = o.d;
+    return {title:"➕ Followers", body:dBig("+" + f.new, +f.new===1 ? "new follower" : "new followers", perTrend(+f.new, +f.prev, days),
+        [`${nTxt(+f.total, "follower", "followers")} in total`, `${f.came} of them ${kind==="venue" ? "had a verified stay here" : "came to a show"} in this period`, `${f.going_next} ${+f.going_next===1 ? "is" : "are"} going to your next shows`])
+      + dCard("Day by day", dayChart(f.daily || [], "new follower", "new followers"))
+      + dCard("When people followed you", (f.rows || []).length ? dRecs("followers", f.rows, t=>cyParts(t).date, (g, L)=>`${fmt(g)} · ${nTxt(L.length, "new follower", "new followers")}`, t=>recLi(cyParts(t).hm, "Followed you")) : dMuted("No new followers in this period yet."))
+      + relRows(M, ["funnel", "audience"]) + dTip(TIPS.followers)}; },
+  favourites(kind, id, M, days){ if(kind==="taxi") return null;
+    const o = od(kind, id, "followers", days), d = M.d;
+    if(o.state!=="ready") return {title:"⭐ Favourites", body:dBig("+" + d.favourites_new, "saved you as a favourite", "") + dLoad(o)};
+    const f = o.d;
+    return {title:"⭐ Favourites", body:dBig("+" + f.fav_new, "saved you as a favourite", "", [`${f.fav_total} in total`])
+      + dCard("When people saved you", (f.fav_rows || []).length ? dRecs("favs", f.fav_rows, t=>cyParts(t).date, (g, L)=>`${fmt(g)} · ${nTxt(L.length, "person", "people")}`, t=>recLi(cyParts(t).hm, "Saved you as a favourite")) : dMuted("Nobody new saved you as a favourite in this period."))
+      + dTip("People save their favourite places so they can find them again quickly.")}; },
+  going(kind, id, M, days){ if(kind==="taxi") return null;
+    const o = od(kind, id, "going", days), d = M.d;
+    if(o.state!=="ready") return {title:"🙋 Going to your shows", body:dBig(d.going, (d.going===1 ? "person" : "people") + " said they’re going", perTrend(d.going, d.going_prev, days)) + dLoad(o)};
+    const g = o.d, sh = g.shows || [], up = sh.filter(x=>x.date>=TODAY).reverse(), past = sh.filter(x=>x.date<TODAY), pg = past.reduce((a,x)=>a + (+x.going || 0), 0), pc = past.reduce((a,x)=>a + (+x.came || 0), 0);
+    const row = (x, isPast) => `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(x.date)}</b>${x.time ? " · " + esc(x.time) : ""} · ${esc(x.title)}${x.bar ? ` <span class="muted">at ${esc(x.bar)}</span>` : ""}</span><span class="muted">${nTxt(+x.going, "person", "people")} going${+x.new && !isPast ? ` (${x.new} in this period)` : ""} · in ${nTxt(+x.cal, "calendar", "calendars")}${isPast && +x.going ? ` · ${x.came} came and stayed` : ""}</span></div>`;
+    return {title:"🙋 Going to your shows", body:dBig(g.total, (+g.total===1 ? "time someone" : "times people") + " said they’re going", perTrend(+g.total, +g.prev, days), [`${nTxt(+g.cal, "show", "shows")} added to calendars`, pg ? `${pctOf(pc, pg)} of people going to past shows came and stayed` : ""])
+      + dCard("Coming up", up.length ? up.map(x=>row(x, false)).join("") : dMuted("No shows in the next 30 days."))
+      + dCard("Past shows", past.length ? past.map(x=>row(x, true)).join("") : dMuted(`No shows in the last ${days} days.`))
+      + relRows(M, ["next_shows", "plan_pos", "cancels"]) + dTip(TIPS.going)}; },
+  calendars(kind, id, M, days){ if(kind==="taxi") return null;
+    const o = od(kind, id, "going", days), d = M.d;
+    if(o.state!=="ready") return {title:"📅 Added to calendars", body:dBig(d.calendars, d.calendars===1 ? "show added to a calendar" : "shows added to calendars", "") + dLoad(o)};
+    const L = (o.d.shows || []).filter(x=>+x.cal);
+    return {title:"📅 Added to calendars", body:dBig(d.calendars, d.calendars===1 ? "show added to a calendar" : "shows added to calendars", "")
+      + dCard("Show by show", L.length ? L.map(x=>`<div class="row"><span><b>${fmt(x.date)}</b> · ${esc(x.title)}</span><span class="muted" style="flex:none">${nTxt(+x.cal, "calendar", "calendars")}</span></div>`).join("") : dMuted("None of your shows are in anyone’s calendar yet."))
+      + dTip("People with a show in their calendar get your updates too, just like people going.")}; },
+  deal_used(kind, id, M, days){ if(kind!=="venue") return null;
+    const o = od(kind, id, "deals", days), d = M.d;
+    if(o.state!=="ready") return {title:"🏷 Deal codes used", body:dBig(d.deal_used, d.deal_used===1 ? "deal code used" : "deal codes used", perTrend(d.deal_used, d.deal_used_prev, days)) + dLoad(o)};
+    const x = o.d, rows = x.rows || [];
+    return {title:"🏷 Deal codes used", body:dBig(x.used, +x.used===1 ? "deal code used" : "deal codes used", perTrend(+x.used, +x.prev, days), [`${nTxt(+x.given, "code", "codes")} given out in this period`])
+      + dCard("Deal by deal", (x.deals || []).length ? x.deals.map(z=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${z.regulars ? "👑 " : "🍹 "}${esc(z.title)}</b></span><span class="muted">${fmt(z.from)}${z.to!==z.from ? " to " + fmt(z.to) : ""}${z.start ? `, ${esc(z.start)}–${esc(z.end || "")}` : ""} · ${z.used} of ${nTxt(+z.given, "code", "codes")} used${+z.used_p ? ` (${z.used_p} in this period)` : ""}</span></div>`).join("") : dMuted(`No deals in the last ${days} days.`) + `<button data-dp="deals">Post a deal</button>`)
+      + dCard("Day by day", rows.length ? dayChart(x.daily || [], "code used", "codes used") : "")
+      + dCard("When codes were used", rows.length ? busyGrid(rows.map(r=>r.t), "code used", "codes used", "Deal codes used by night of the week and time of night") + dRecs("deals", rows, r=>cyParts(r.t).date, (g, L)=>`${fmt(g)} · ${nTxt(L.length, "code", "codes")}`, r=>recLi(cyParts(r.t).hm, esc(r.deal))) : "")
+      + secCard(M, "deal_effect") + dTip(TIPS.deals)}; },
+  plans(kind, id, M, days){
+    const o = od(kind, id, "plans", days), n = M.snap ? +M.snap.plans : null, title = "🗓️ Night plans";
+    if(o.state!=="ready") return {title, body:(n!=null ? dBig(n, kind==="taxi" ? "night plans coming up get home with you" : "night plans coming up include you", "") : "") + dLoad(o)};
+    const rows = o.d.rows || [], ppl = rows.reduce((a,r)=>a + (+r.people || 0), 0);
+    return {title, body:dBig(rows.length, (rows.length===1 ? "night plan" : "night plans") + (kind==="taxi" ? " coming up get home with you" : " coming up include you"), "", [rows.length ? `${nTxt(ppl, "person", "people")} on them` : ""])
+      + dCard("Coming up", rows.length ? dRecs("plans", rows, r=>r.date, (g, L)=>`${fmt(g)} · ${nTxt(L.length, "plan", "plans")}, ${nTxt(L.reduce((a,r)=>a + (+r.people || 0), 0), "person", "people")}`,
+          r=>recLi(r.time ? esc(r.time) : "", `${kind==="taxi" ? "Getting home with you" : `Stop ${r.pos} of ${r.of}`}${r.show ? ` · 🎤 ${esc(r.show)}` : ""}${r.bar ? ` at ${esc(r.bar)}` : ""} · ${nTxt(+r.people, "person", "people")}`)) : dMuted("No night plans coming up include you yet."))
+      + secCard(M, "plan_pos") + dTip(TIPS.plans)}; },
+  recommended(kind, id){ if(kind!=="taxi") return null;
+    const by = (TREC[id] || []).filter(v=>bars[v]);
+    return {title:"👍 Recommended by bars", body:dBig(by.length, by.length===1 ? "bar recommends you" : "bars recommend you", "")
+      + dCard("Bars that recommend you", by.length ? by.map(v=>`<div class="row"><span>${esc(bars[v].name)}</span><span class="muted" style="flex:none">${esc(bars[v].area || "")}</span></div>`).join("") : dMuted("No bars recommend you yet."))
+      + dTip("Bar owners recommend the taxi firms they trust to get their customers home. Ask the bars you work with to add you: it’s under Profile → Recommended taxis in their dashboard.")}; },
+  reviews(kind, id, M, days){ if(kind==="taxi") return null;
+    const rv = (kind==="venue" ? vRev(id) : aRev(id)).slice().sort(newest), g = agg(rv), since = addDays(TODAY, 1 - days), un = unreplied(kind, id).length;
+    const dist = [5,4,3,2,1].map(n=>({label:`${n} star${n===1 ? "" : "s"}`, n:rv.filter(r=>Math.round(r.rating)===n).length}));
+    const months = []; for(let i = 0; i < 6; i++){ const m = monthStart(-i).slice(0, 7), L = rv.filter(r=>r.date.slice(0, 7)===m); if(L.length) months.push([m, L]); }
+    const lim = s.dlim.reviews || 10;
+    return {title:"⭐ Reviews", body:dBig(g ? fmtV(g.avg) + " ★" : "–", g ? `average from ${nTxt(g.n, "review", "reviews")}` : "No reviews yet", "", [`${rv.filter(r=>r.date>=since).length} new in the last ${days} days`, un ? `<b>${un} from the last 30 days without a reply</b>` : g ? "Every recent review has a reply" : ""])
+      + (g ? dCard("Stars", hbars(dist, "Reviews by stars", {keepOrder:true, keepZero:true})) : "")
+      + (months.length ? dCard("Month by month", months.map(([m, L])=>`<div class="row"><span>${monthName(m + "-01")}</span><span class="muted" style="flex:none">${fmtV(agg(L).avg)} ★ from ${nTxt(L.length, "review", "reviews")}</span></div>`).join("")) : "")
+      + dCard("Latest reviews", rv.length ? dMuted("Reviews are public, and only come from verified stays. Reply under any of them.") + rv.slice(0, lim).map(reviewHtml).join("") + (rv.length > lim ? `<button data-dmore="reviews" data-step="10" style="margin-top:8px">Show ${Math.min(10, rv.length - lim)} more</button>` : "") : dMuted("No reviews yet. People can review you after a verified stay."))
+      + secCard(M, "review_talk") + relRows(M, ["district"]) + dTip(TIPS.reviews)}; }
+};
 
 </script>
 </body>

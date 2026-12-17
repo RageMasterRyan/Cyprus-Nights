@@ -717,12 +717,12 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       FB_TOOLS = true; // hidden for now, but still built and tested
       const k = BAR_KEYS.find(x=>fbPageOf("venue", x) && !bars[x].test);
       setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername=false; s.demo={age_band:"na",gender:"na",lives:"na"}; s.pushAsk="off"; s.note=null; s.un=null; s.achNew=null; s.fbi = {};
-      s.view="bar"; s.id=k; s.manage = "bar:" + k; render(false); await wait(400);
+      s.view="bar"; s.id=k; s.manage = "bar:" + k; s.dp = "profile"; s.dst = ""; render(false); await wait(400); // the card lives in the dashboard's Profile area
       const h = [...document.querySelectorAll('summary,h3')].find(x=>/Facebook events/.test(x.textContent)); const d = h && h.closest('details'); if(d) d.open = true;
       const out = {card: d ? d.textContent : (h ? h.closest('.card').textContent : "")};
       s.fbi[k] = {connected:false}; render(true); await wait(50);
       out.off = (document.querySelector('[data-fbi="connect"]') || {}).textContent || (/Facebook sign-in isn’t switched on/.test(document.body.textContent) ? "OFFNOTE" : "");
-      s.manage = null; s.view = null; s.tab = "admin"; render(false); await wait(200);
+      s.manage = null; s.dp = ""; s.view = null; s.tab = "admin"; render(false); await wait(200);
       const tb = document.querySelector('[data-adm-tab="sched"]'); if(tb) tb.click(); await wait(800);
       out.admin = document.body.textContent;
       FB_TOOLS = false; out.adminHidden = !/Facebook posts that may be shows/.test(adminSchedHtml()); out.adminShown = (FB_TOOLS = true, /Facebook posts that may be shows/.test(adminSchedHtml())); FB_TOOLS = false;
@@ -797,37 +797,61 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const id = await page.evaluate(()=>BAR_KEYS.find(k=>!bars[k].test));
     await page.evaluate(id=>{ setAcct({ id: "00000000-0000-0000-0000-0000000000aa", name: "Test owner", owner: {[id]: "verified"}, aown: {}, town: {} }); s.view = null; render(false); }, id);
     await page.click('[data-biz="go"]'); await page.waitForTimeout(300);
-    must(await page.evaluate(id=>s.view==="bar" && s.id===id && !!document.getElementById("bizdash"), id), "My business didn't open the owner's dashboard");
+    must(await page.evaluate(id=>s.view==="bar" && s.id===id && s.manage==="bar:" + id && !s.dp && !!document.querySelector('nav[aria-label="Your tools"] .dtool'), id), "My business didn't open the owner's dashboard home");
     // First visit: the welcome tour opens, steps forward and back, "Show me" opens the right tool, and it doesn't come back once done
     must(/Step 1 of 7/.test(await text()) && /Welcome to your dashboard/.test(await text()), "the owner welcome tour didn't open on the first visit");
     await page.click('[data-tour="next"]'); await page.waitForTimeout(150);
     must(/Step 2 of 7/.test(await text()) && /Add your shows/.test(await text()), "the tour's Next button didn't move on");
     await page.click('[data-tour="go"]'); await page.waitForTimeout(300);
-    must(await page.evaluate(()=>!s.tour && !!document.querySelector('details[data-fold="dash:venue:add"][open]') && !!document.getElementById("of-title") && localStorage.getItem("cn-tour:venue:" + s.id)==="1"), "the tour's Show me didn't open Add a show and finish the tour");
+    must(await page.evaluate(()=>!s.tour && s.dp==="shows" && !!document.querySelector('details[data-fold="dash:venue:add"][open]') && !!document.getElementById("of-title") && localStorage.getItem("cn-tour:venue:" + s.id)==="1"), "the tour's Show me didn't open Add a show and finish the tour");
+    await page.click('button.back[data-dp=""]'); await page.waitForTimeout(200);
+    must(await page.evaluate(()=>!s.dp && !!document.querySelector(".dtools")), "← Dashboard didn't go back to the dashboard home");
     await page.click('[data-tour="start"]'); await page.waitForTimeout(150);
     must(/Step 1 of 7/.test(await text()), "Take the tour didn't start it again");
     await page.click('[data-tour="done"]'); await page.waitForTimeout(150);
     must(await page.evaluate(()=>!document.getElementById("tour-h")), "Skip the tour didn't close it");
-    must(/Needs your attention/.test(await text()) && /See all your stats/.test(await text()), "the dashboard is missing its sections");
+    // Home: tonight, what needs doing, this week's numbers, and one button per area (not one long page of every tool)
     const dt = await text();
-    must(/Day to day/i.test(dt) && /Your numbers/i.test(dt) && /Points and rewards/i.test(dt) && /Your profile/i.test(dt) && !!(await page.$('[data-dashgo="stats"]')) && !(await page.$("#ownercard")), "the dashboard isn't one set of grouped, foldable sections");
-    await page.click('#bizdash [data-biz="tools"]'); await page.waitForTimeout(250);
-    must(await page.evaluate(()=>!!document.querySelector('details[data-fold="dash:venue:shows"][open]')), "All your shows didn't open the shows section");
-    await page.click('[data-dashfold="close"]'); await page.waitForTimeout(150);
-    must(await page.evaluate(()=>!document.querySelector('details[data-fold^="dash:"][open]')), "Close all didn't fold every section");
-    await page.click('[data-dashgo="stats"]'); await page.waitForTimeout(400);
-    must(/Where visitors found you/.test(await text()) && /What visitors tapped/.test(await text()), "the Stats tab is missing its sections");
-    must(/8\s*check-ins/.test(await text()) && /6\s*verified stays/.test(await text()) && /75% of check-ins/.test(await text()), "the Stats tab doesn't show check-ins and verified stays separately");
-    must(/When people check in/.test(await text()) && /Most check-ins come on Fridays/.test(await text()) && /When people confirm they stayed/.test(await text()), "the Stats tab doesn't show when check-ins and stays happen");
-    must(/3\s*deals redeemed/.test(await text()) && /3 used of 4 codes/.test(await text()), "the Stats tab doesn't show deals redeemed");
-    must(/Your favourite stats/.test(await text()), "no favourite stats section at the top");
-    await page.click('[data-favstat="deal_used"]'); await page.waitForTimeout(200);
-    await page.click('[data-favstat="when_checkins"]'); await page.waitForTimeout(300);
-    must(await page.evaluate(()=>{ const f = document.querySelector(".favstats"); return !!f && /deals redeemed/.test(f.textContent) && /When people check in/.test(f.textContent); }) && JSON.parse(SENT.set_fav_stats || "{}").p_keys.length===2, "starring stats didn't move them into the favourites at the top");
+    must(/Tonight/.test(dt) && /Needs your attention/.test(dt) && /This week/.test(dt) && /See all your stats/.test(dt), "the dashboard home is missing Tonight, Needs your attention or This week");
+    const areas = await page.evaluate(()=>[...document.querySelectorAll(".dtool[data-dp]")].map(b=>b.dataset.dp).join(","));
+    must(areas==="shows,req,deals,stats,regs,points,promote,profile" && !(await page.$("#ownercard")) && !(await page.$('details[data-fold="dash:venue:shows"]')), "the dashboard home isn't a short page of area buttons: " + areas);
+    must(await page.evaluate(()=>{ const b = document.querySelectorAll(".dfacts-b .dfact"); return b.length===4 && /people here now/.test(b[0].textContent); }), "Tonight doesn't show people here, check-ins, stays and going");
+    // An area: one kind of task per page, with a way back
+    await page.click('.dtool[data-dp="shows"]'); await page.waitForTimeout(250);
+    must(await page.evaluate(()=>s.dp==="shows" && /Shows/.test(document.querySelector("h1").textContent) && !!document.querySelector('details[data-fold="dash:venue:shows"]') && document.activeElement===document.getElementById("app").querySelector("h1")), "the Shows area didn't open on its own page with the heading focused");
+    await page.click('button.back[data-dp=""]'); await page.waitForTimeout(200);
+    // Stats: key numbers you can tap, insights in groups
+    await page.click('.dtool[data-dp="stats"]'); await page.waitForTimeout(500);
+    const st = await text();
+    must(/Where visitors found you/.test(st) && /What visitors tapped/.test(st) && /Your customers/.test(st) && /How people find you/.test(st), "the stats page is missing its groups");
+    must(/8\s*check-ins/.test(st) && /6\s*verified stays/.test(st) && /75% of check-ins/.test(st), "the stats page doesn't show check-ins and verified stays separately");
+    must(/When people check in/.test(st) && /Busiest: Fridays/.test(st) && /When people confirm they stayed/.test(st), "the stats page doesn't show when check-ins and stays happen");
+    must(/3\s*deal codes used/.test(st) && /3 of 4 codes used/.test(st), "the stats page doesn't show deal codes used");
+    must(await page.evaluate(()=>document.querySelectorAll(".dtiles .dtile[data-dst]").length >= 8), "the key numbers aren't buttons");
+    // Every number opens its own page: when and what, never who
+    await page.click('.dtile[data-dst="checkins"]'); await page.waitForTimeout(500);
+    const ci = await text();
+    must(/Every check-in/.test(ci) && /never who/.test(ci) && /First visit/.test(ci) && /Quiz night/.test(ci) && /Night by night/.test(ci) && !!(await page.$("table.dgrid")) && /"p_what":"checkins"/.test(SENT.owner_detail || ""), "the Check-ins page doesn't list each check-in with its night, time and show");
+    must(await page.evaluate(()=>{ const h = [...document.querySelectorAll("h4.drec-h")].map(x=>x.textContent); return h.length===3 && /· 1 check-in, 1 stayed$/.test(h[0]) && /· 1 check-in, 0 stayed$/.test(h[1]); }), "check-ins aren't grouped by night with how many stayed");
+    await page.click('.dfav[data-favstat="checkins"]'); await page.waitForTimeout(250);
+    must(JSON.parse(SENT.set_fav_stats || "{}").p_keys.join()==="checkins" && /In your favourites/.test(await text()), "the ☆ on a stat's page didn't save it as a favourite");
+    await page.click('button.back[data-dst=""]'); await page.waitForTimeout(300);
+    must(await page.evaluate(()=>s.dp==="stats" && !s.dst), "← Your stats didn't go back to the stats page");
+    await page.click('.drow[data-dst="when_checkins"]'); await page.waitForTimeout(300);
+    must(/Most check-ins come on/.test(await text()) && /Fridays/.test(await text()), "an insight row didn't open its own page");
+    await page.click('.dfav[data-favstat="when_checkins"]'); await page.waitForTimeout(250);
+    await page.click('button.back[data-dst=""]'); await page.waitForTimeout(300);
+    must(await page.evaluate(()=>{ const c = [...document.querySelectorAll(".card")].find(c=>/Your favourite stats/.test((c.querySelector("h3") || {}).textContent || "")); return !!c && /check-ins/.test(c.textContent) && /When people check in/.test(c.textContent); }) && JSON.parse(SENT.set_fav_stats || "{}").p_keys.length===2, "starring stats didn't pin them at the top of the stats page");
     await page.click('[data-stp="30"]'); await page.waitForTimeout(400);
-    must(/Profile views, last 30 days/.test(await text()), "the 30-day period didn't switch");
+    must(await page.evaluate(()=>s.stp===30 && !!document.querySelector('[data-stp="30"][aria-pressed="true"]')) && /"p_days":30/.test(SENT.owner_stats || ""), "the 30-day period didn't switch");
+    // The Android back button goes up one level at a time: a stat's page → stats → home
+    await page.evaluate(()=>{ s.dst = "views"; render(false); dashUp(); });
+    must(await page.evaluate(()=>s.dp==="stats" && !s.dst), "back from a stat's page didn't go to the stats page");
+    await page.evaluate(()=>dashUp());
+    must(await page.evaluate(()=>!s.dp && /Your favourite stats/.test(document.getElementById("app").innerText)), "back from the stats page didn't go home, or home doesn't show favourite stats");
+    await page.evaluate(()=>{ s.stp = 7; s.favSt = []; });
     await signIn(); await page.evaluate(id=>openBar(id), id);
-    must(await page.evaluate(()=>!document.getElementById("bizdash") && !document.querySelector('[data-biz="go"]')), "a visitor can see the dashboard");
+    must(await page.evaluate(()=>!document.querySelector(".dtools") && !document.querySelector('[data-biz="go"]') && !document.querySelector("[data-dst]")), "a visitor can see the dashboard");
   });
 
   await check("Starter quest, show achievements, sharing, Regulars perks, friends and suspicious check-ins", async()=>{
