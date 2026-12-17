@@ -830,11 +830,18 @@ const LB_METRICS = {
   venue:[["points","Points this month","Points earned"],["checkins","Check-ins",""],["visits","Verified stays",""],["followers","New followers","Followers"],["regulars","Regulars",""],["reviews","Reviews",""],["rating","Rating","Rating"],["going","People going to shows",""],["shows","Shows hosted (with an act)",""],["events","Events hosted (any kind)",""],["views","Profile views",""],["favourites","Favourites",""],["bom","Bar of the Month votes","Bar of the Month wins"]],
   act:[["points","Points this month","Points earned"],["going","People going to shows",""],["visits","Verified stays on show nights",""],["followers","New followers","Followers"],["fans","Repeat crowd",""],["reviews","Reviews",""],["rating","Rating",""],["shows","Shows played",""],["views","Profile views",""],["favourites","Favourites",""]]};
 const lbMetricName = (kind, m, period) => { const x = LB_METRICS[kind].find(y=>y[0]===m) || LB_METRICS[kind][0]; return period==="all" && x[2] ? x[2] : x[1]; };
-const lbArea = () => s.dist==="All" || !s.dist ? null : vis().filter(k=>bars[k] && !bars[k].test);
-const lbAreaName = () => s.dist==="Custom" ? `your drawn area (${(lbArea() || []).length} bars)` : s.dist && s.dist!=="All" ? s.dist : "all of Cyprus";
+// Venues are ranked on two boards (dev note 16): bars (with tavernas) and restaurants with cafés
+const lbB = () => s.lb.vb === "food" ? "food" : "bar";
+const lbArea = () => {
+  const all = s.dist==="All" || !s.dist;
+  if(s.lb.kind!=="venue") return all ? null : vis().filter(k=>bars[k] && !bars[k].test);
+  const base = all ? Object.keys(bars) : DISTS.includes(s.dist) ? Object.keys(bars).filter(k=>bars[k].dist===s.dist) : vis();
+  return base.filter(k=>bars[k] && !bars[k].test && bomBoardOf(k)===lbB());
+};
+const lbAreaName = () => s.dist==="Custom" ? `your drawn area (${(lbArea() || []).length} places)` : s.dist && s.dist!=="All" ? s.dist : "all of Cyprus";
 async function loadLeaders(){
   if(!sb) return;
-  const lb = s.lb, key = JSON.stringify([lb.kind, lb.period, lb.who, lb.kind==="member" ? "" : lb.metric[lb.kind], lb.kind==="member" ? "" : lbArea()]); lb.key = key; lb.loading = true;
+  const lb = s.lb, key = JSON.stringify([lb.kind, lb.vb, lb.period, lb.who, lb.kind==="member" ? "" : lb.metric[lb.kind], lb.kind==="member" ? "" : lbArea()]); lb.key = key; lb.loading = true;
   const done = (data) => { if(s.lb.key !== key) return; lb.loading = false; lb.data = data; render(true); };
   if(lb.kind==="member" && lb.who==="friends"){
     if(!s.acct){ done({rows:[], friends:true}); return; }
@@ -983,7 +990,7 @@ function leadersView(){
   } else {
     const m = lb.metric[kind];
     body = `${per}<label class="fl" for="lb-metric">Ranked by</label><select id="lb-metric" data-lbm>${LB_METRICS[kind].map(x=>`<option value="${x[0]}" ${x[0]===m?"selected":""}>${lbMetricName(kind, x[0], lb.period)}</option>`).join("")}</select>
-    <div class="card lb-area"><p>📍 Showing ${kind==="venue" ? "bars" : "acts that played at bars"} in <b>${esc(lbAreaName())}</b>${lb.period==="month" ? " this month" : ""}.</p>${distChips(true)}<p class="muted">The same area as the map. Pick a district, or tap Custom to draw an area.</p></div>
+    ${kind==="venue" ? `<div class="chips mini" role="group" aria-label="Which places"><button data-lbvb="bar" class="${lbB()==="bar"?"on":""}" aria-pressed="${lbB()==="bar"}">🍻 Bars and tavernas</button><button data-lbvb="food" class="${lbB()==="food"?"on":""}" aria-pressed="${lbB()==="food"}">🍽️ Restaurants and cafés</button></div>` : ""}<div class="card lb-area"><p>📍 Showing ${kind==="venue" ? (lbB()==="food" ? "restaurants and cafés" : "bars and tavernas") : "acts that played at bars"} in <b>${esc(lbAreaName())}</b>${lb.period==="month" ? " this month" : ""}.</p>${distChips(true)}<p class="muted">The same area as the map. Pick a district, or tap Custom to draw an area.</p></div>
     <div class="card">${bizLbRows()}</div>
     <p class="muted">${kind==="venue" ? "Test profiles aren’t ranked. At the end of each month, the top bars in each district earn leaderboard achievements: District Champion and District Podium for points, plus the busiest and most followed bar in each district." : "Test profiles aren’t ranked. At the end of each month the top acts on the island earn leaderboard achievements: Act of the Month, Podium Act and Top Ten Act for points, plus Biggest Crowds for people going."}</p>`;
   }
@@ -1007,6 +1014,7 @@ app.addEventListener("click", async e=>{
     s.acct.onLb = on; s.lb.data = null; render(true); loadLeaders();
   }
 });
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-lbvb]"); if(!b) return; s.lb.vb = b.dataset.lbvb; s.lb.data = null; render(true); loadLeaders(); });
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-lbk]"); if(!b) return; s.lb.kind = b.dataset.lbk; s.lb.data = null; render(true); loadLeaders(); });
 app.addEventListener("change", e=>{ const t = e.target; if(!t.dataset || !("lbm" in t.dataset)) return; s.lb.metric[s.lb.kind] = t.value; s.lb.data = null; render(true); loadLeaders(); });
 const PLAN_VIS = {public:PVIS.public[0], friends:PVIS.friends[0], invite:PVIS.invite[0]};

@@ -42,8 +42,34 @@ async function overLimit(db: any, uid: string) {
 const sameName = (a: string, b: string) => { const p = norm(a), n = norm(b); return p === n || (p.length > 3 && n.length > 3 && (p.includes(n) || n.includes(p))); };
 const nearBox = (q: any, lat: number, lng: number) => q.gte("lat", lat - 0.0006).lte("lat", lat + 0.0006).gte("lng", lng - 0.0007).lte("lng", lng + 0.0007);
 
+// Details the person typed in themselves (dev note 4). Only used where OpenStreetMap has nothing,
+// and listed in user_filled so the admin knows to double-check them.
+const URL_RE = /^https?:\/\/\S+\.\S+$/i;
+function cleanExtra(x: any) {
+  x = x && typeof x === "object" ? x : {};
+  const t = (v: any, n: number) => String(v ?? "").trim().replace(/\s+/g, " ").slice(0, n);
+  const website = t(x.website, 300), phone = t(x.phone, 40), hours = t(x.hours, 200), bio = String(x.bio ?? "").trim().slice(0, 1000);
+  const links = (Array.isArray(x.links) ? x.links : []).map((u: any) => t(u, 300)).filter((u: string) => URL_RE.test(u)).slice(0, 4);
+  return {
+    website: URL_RE.test(website) ? website : "", phone: /^[+\d][\d\s()-]{5,}$/.test(phone) ? phone : "",
+    hours, bio, links,
+  };
+}
+function mergeExtra(row: any, extra: any) {
+  const filled: string[] = [];
+  if (!row.website && extra.website) { row.website = extra.website; filled.push("website"); }
+  if (!row.phone && extra.phone) { row.phone = extra.phone; filled.push("phone"); }
+  if (!row.hours_text && extra.hours) { row.hours_text = extra.hours; filled.push("hours"); }
+  if (!row.bio && extra.bio) { row.bio = extra.bio; filled.push("bio"); }
+  const have = new Set((row.links ?? []).map((u: string) => u.toLowerCase()));
+  const add = extra.links.filter((u: string) => !have.has(u.toLowerCase()));
+  if (add.length) { row.links = [...(row.links ?? []), ...add].slice(0, 6); filled.push("links"); }
+  row.user_filled = filled;
+  return row;
+}
+
 // A place that isn't on OpenStreetMap, placed by dropping a pin. These always wait for review.
-async function addPin(db: any, uid: string, pin: any) {
+async function addPin(db: any, uid: string, pin: any, extra: any) {
   const name = String(pin.name ?? "").trim().replace(/\s+/g, " ").slice(0, 120);
   const kind = String(pin.kind ?? "");
   const lat = Number(pin.lat), lng = Number(pin.lng);
@@ -73,9 +99,9 @@ async function addPin(db: any, uid: string, pin: any) {
     }
   } catch (_e) { /* the pin is still saved; the address can be filled in at review */ }
 
-  const { error } = await db.from("venue_submissions").insert({
-    submitted_by: uid, osm_ref: null, name, category: "pin=" + kind, address, district, lat, lng, website: site || null,
-  });
+  const row = mergeExtra({ submitted_by: uid, osm_ref: null, name, category: "pin=" + kind, address, district, lat, lng, website: null, links: [] }, extra);
+  if (site) { row.website = site; row.user_filled = [...new Set([...row.user_filled, "website"])]; }
+  const { error } = await db.from("venue_submissions").insert(row);
   if (error) { console.error("pin save failed", error.message); return json({ error: "save_failed" }, 500); }
   return json({ status: "pending", name, category: "pin=" + kind, pinned: true });
 }
@@ -123,9 +149,10 @@ Deno.serve(async (req) => {
   if (!user) return json({ error: "sign_in_required" }, 401);
   const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-  let body: { osm_ref?: string; pin?: any } = {};
+  let body: { osm_ref?: string; pin?: any; extra?: any } = {};
   try { body = await req.json(); } catch { /* handled below */ }
-  if (body.pin) return addPin(db, user.id, body.pin);
+  const extra = cleanExtra(body.extra);
+  if (body.pin) return addPin(db, user.id, body.pin, extra);
   const ref = String(body.osm_ref ?? "").toUpperCase();
   if (!/^[NWR]\d{1,15}$/.test(ref)) return json({ error: "bad_place" }, 400);
 
@@ -162,9 +189,9 @@ Deno.serve(async (req) => {
   const twin = (near ?? []).find((v: any) => sameName(v.name, name));
   if (twin) return json({ status: "exists", venue_id: twin.id, name: twin.name });
 
-  const { error } = await db.from("venue_submissions").insert({
+  const { error } = await db.from("venue_submissions").insert(mergeExtra({
     submitted_by: user.id, osm_ref: ref, name, category, address, district, lat, lng, website, hours_text: hours, phone, links,
-  });
+  }, extra));
   if (error) { console.error("save failed", error.message); return json({ error: "save_failed" }, 500); }
   return json({ status: "pending", name, category });
 });

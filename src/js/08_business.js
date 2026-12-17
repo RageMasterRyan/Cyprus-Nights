@@ -1065,55 +1065,64 @@ async function loadBom(){ if(!sb) return; const {data, error} = await sb.rpc("bo
 const monthName = m => new Date(m + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
 const bomWins = k => ((s.bom && s.bom.winners) || []).filter(w=>w.v===k);
 const boyWins = k => ((s.bom && s.bom.year_winners) || []).filter(w=>w.v===k);
-// Bar of the Month is per district (063): each district has its own winner, and everyone has 3 votes per district
-const bomLatest = d => { const w = ((s.bom && s.bom.winners) || []).filter(x=>!d || (x.d || (bars[x.v] && bars[x.v].dist))===d); if(!w.length) return []; const m = w.map(x=>x.m).sort().pop(); return w.filter(x=>x.m===m && bars[x.v]); };
-const bomLeft = d => s.pp ? Math.max(0, 3 - (+((s.pp.votes_by || {})[d]) || 0)) : 0;
+// Two boards (dev note 16): restaurants and cafés have their own Restaurant of the Month, separate from bars (and tavernas)
+const bomBoardOf = k => ["restaurant","cafe"].includes(kindOf(k)) ? "food" : "bar";
+const bomB = () => s.bomB === "food" ? "food" : "bar";
+const BOMT = {bar:{m:"Bar of the Month", y:"Bar of the Year", one:"bar", many:"bars"}, food:{m:"Restaurant of the Month", y:"Restaurant of the Year", one:"restaurant or café", many:"restaurants and cafés"}};
+const xB = x => x.b || (bars[x.v] ? bomBoardOf(x.v) : "bar");
+// Each board is per district (063): each district has its own winner, and everyone has 3 votes per district on each board
+const bomLatest = (d, b) => { const w = ((s.bom && s.bom.winners) || []).filter(x=>bars[x.v] && (!b || xB(x)===b) && (!d || (x.d || bars[x.v].dist)===d)); if(!w.length) return []; const m = w.map(x=>x.m).sort().pop(); return w.filter(x=>x.m===m); };
+const bomLeft = (d, b) => s.pp ? Math.max(0, 3 - (+((s.pp.votes_by || {})[(b==="food" ? "food:" : "") + d]) || 0)) : 0;
 const bomW = () => s.pp ? (+s.pp.vote_weight || 1) : 1;
 const fmtV = n => { n = +n || 0; return (Math.round(n * 10) / 10).toString(); };
 const vWord = n => (+n === 1 ? "vote" : "votes");
-// You can only vote for a bar where you've had a verified stay this month (Cyprus time)
+// You can only vote for a place where you've had a verified stay this month (Cyprus time)
 const bomMonth = () => (s.bom && s.bom.month) || new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,7) + "-01";
 const bomVoteable = () => { if(!s.pp) return []; const mo = bomMonth().slice(0,7); return [...new Set((s.pp.stamps || []).filter(x=>String(x.n || "").slice(0,7)===mo).map(x=>x.v))].filter(k=>bars[k] && !bars[k].test && s.owner[k]!=="verified"); };
 const bomDist = () => { const v = bomVoteable()[0]; return s.bomD || [...(s.ldist || [])][0] || (s.dist && DISTS.includes(s.dist) ? s.dist : v ? bars[v].dist : DISTS[0]); };
 function bomStrip(){
-  const lw = bomLatest();
-  return `<div class="card bom-strip"><span aria-hidden="true" style="font-size:24px">🏆</span><div style="flex:1"><b>Bar of the Month</b><br><span class="muted">${lw.length ? `${monthName(lw[0].m)}: ${lw.map(x=>`${esc(bars[x.v].name)} (${esc(x.d || bars[x.v].dist || "")})`).join(", ")}` : "One winner for each district, crowned on the 1st of the month."}</span></div><button data-bom="open">Vote</button></div>`;
+  const lw = bomLatest(null, "bar"), lf = bomLatest(null, "food");
+  const line = (w, t) => w.length ? `${t} ${monthName(w[0].m)}: ${w.map(x=>`${esc(bars[x.v].name)} (${esc(x.d || bars[x.v].dist || "")})`).join(", ")}` : "";
+  const txt = [line(lw, "Bars,"), line(lf, "Restaurants,")].filter(Boolean).join(" · ");
+  return `<div class="card bom-strip"><span aria-hidden="true" style="font-size:24px">🏆</span><div style="flex:1"><b>Bar and Restaurant of the Month</b><br><span class="muted">${txt || "One bar and one restaurant for each district, crowned on the 1st of the month."}</span></div><button data-bom="open">Vote</button></div>`;
 }
 function bomBarCard(k){
-  const wins = bomWins(k), ywins = boyWins(k), canVote = s.pp && bomVoteable().includes(k), mine = s.pp && s.pp.my_votes && s.pp.my_votes[k], d = bars[k].dist, left = bomLeft(d);
+  const b = bomBoardOf(k), T = BOMT[b], wins = bomWins(k), ywins = boyWins(k), canVote = s.pp && bomVoteable().includes(k), mine = s.pp && s.pp.my_votes && s.pp.my_votes[k], d = bars[k].dist, left = bomLeft(d, b);
   if(!wins.length && !ywins.length && !canVote) return "";
-  return `<div class="card">${ywins.length ? `<p class="bom-win">👑 <b>Bar of the Year in ${esc(d || "its district")}</b> · ${ywins.map(w=>w.y).join(", ")}</p>` : ""}${wins.length ? `<p class="bom-win">🏆 <b>Bar of the Month in ${esc(d || "its district")}</b> · ${wins.map(w=>monthName(w.m)).join(", ")}</p><p class="muted">Voted for by people who went there.</p>` : ""}
-    ${canVote ? `<p>${mine ? `Your votes for ${esc(bars[k].name)} this month count as ${fmtV(mine)}.` : `You’ve been here this month, so you can vote for ${esc(bars[k].name)} as ${esc(d)}’s Bar of the Month.`}</p>${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote (free)</button> <span class="ach-m">${left} of 3 ${esc(d)} votes left this month · each counts ×${fmtV(bomW())}</span>` : `<p class="muted">You’ve used your 3 ${esc(d)} votes this month. You get 3 new ones on the 1st.</p>`}` : ""}</div>`;
+  return `<div class="card">${ywins.length ? `<p class="bom-win">👑 <b>${T.y} in ${esc(d || "its district")}</b> · ${ywins.map(w=>w.y).join(", ")}</p>` : ""}${wins.length ? `<p class="bom-win">🏆 <b>${T.m} in ${esc(d || "its district")}</b> · ${wins.map(w=>monthName(w.m)).join(", ")}</p><p class="muted">Voted for by people who went there.</p>` : ""}
+    ${canVote ? `<p>${mine ? `Your votes for ${esc(bars[k].name)} this month count as ${fmtV(mine)}.` : `You’ve been here this month, so you can vote for ${esc(bars[k].name)} as ${esc(d)}’s ${T.m}.`}</p>${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote (free)</button> <span class="ach-m">${left} of 3 ${esc(d)} ${b==="food" ? "restaurant " : ""}votes left this month · each counts ×${fmtV(bomW())}</span>` : `<p class="muted">You’ve used your 3 ${esc(d)} ${b==="food" ? "restaurant " : ""}votes this month. You get 3 new ones on the 1st.</p>`}` : ""}</div>`;
 }
-// Bar of the Year (072): every Bar of the Month vote also counts towards the year, per district; crowned on 1 January
-function boyCard(dist){
+// Bar of the Year (072): every monthly vote also counts towards the year, per district and board; crowned on 1 January
+function boyCard(dist, b){
   const d = s.bom; if(!d) return "";
-  const yr = d.year || new Date().getFullYear(), top = (d.year_top || []).filter(x=>bars[x.v] && x.d===dist);
-  const last = (d.year_winners || []).filter(x=>x.d===dist && bars[x.v]), ly = last.length ? Math.max(...last.map(x=>x.y)) : null;
-  return `<div class="card"><h3>👑 Bar of the Year ${yr} in ${esc(dist)}</h3><p class="muted">Every Bar of the Month vote counts towards Bar of the Year too. The bar with the most votes over the whole year wins its district, crowned on 1 January.</p>
+  const T = BOMT[b], yr = d.year || new Date().getFullYear(), top = (d.year_top || []).filter(x=>bars[x.v] && x.d===dist && xB(x)===b);
+  const last = (d.year_winners || []).filter(x=>x.d===dist && bars[x.v] && xB(x)===b), ly = last.length ? Math.max(...last.map(x=>x.y)) : null;
+  return `<div class="card"><h3>👑 ${T.y} ${yr} in ${esc(dist)}</h3><p class="muted">Every ${T.m} vote counts towards ${T.y} too. The ${T.one} with the most votes over the whole year wins its district, crowned on 1 January.</p>
     ${ly ? `<p><b>${ly} winner:</b> ${last.filter(x=>x.y===ly).map(x=>`<button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>`).join(" and ")}</p>` : ""}
     ${top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${fmtV(x.n)}</b> ${vWord(x.n)}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this year.</p>`}</div>`;
 }
 function openBom(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bom"; render(false); loadBom(); if(s.acct) loadPassport(false).then(()=>render(true)); }
 function bomView(){
-  const d = s.bom, month = d && d.month ? monthName(d.month) : "this month", dist = bomDist();
-  const top = ((d && d.top) || []).filter(x=>bars[x.v] && (x.d || bars[x.v].dist)===dist);
-  const lw = bomLatest(dist), mine = (s.pp && s.pp.my_votes) || {}, left = bomLeft(dist);
-  const can = bomVoteable().filter(k=>bars[k].dist===dist).sort((a,b)=>bars[a].name.localeCompare(bars[b].name));
-  const voteRows = !s.acct ? `<p class="muted">Sign in, then check in at bars you go to. You can vote for any bar where you’ve had a verified stay this month.</p><button data-acct="open">Sign in</button>`
+  const d = s.bom, month = d && d.month ? monthName(d.month) : "this month", dist = bomDist(), b = bomB(), T = BOMT[b];
+  const top = ((d && d.top) || []).filter(x=>bars[x.v] && (x.d || bars[x.v].dist)===dist && xB(x)===b);
+  const lw = bomLatest(dist, b), mine = (s.pp && s.pp.my_votes) || {}, left = bomLeft(dist, b);
+  const can = bomVoteable().filter(k=>bars[k].dist===dist && bomBoardOf(k)===b).sort((a,c)=>bars[a].name.localeCompare(bars[c].name));
+  const voteRows = !s.acct ? `<p class="muted">Sign in, then check in at places you go to. You can vote for any ${T.one} where you’ve had a verified stay this month.</p><button data-acct="open">Sign in</button>`
     : !s.pp ? `<p class="muted">Loading…</p>`
-    : !can.length ? `<p class="muted">You can vote for ${esc(dist)} bars where you’ve had a verified stay (check in, then “Confirm”) this month. You haven’t had one in ${esc(dist)} yet this month.</p>`
-    : `<p>You have <b>${left} of 3</b> free ${esc(dist)} votes left this month. You’re level ${levelOf(+s.pp.earned || 0).level}, so each of your votes counts <b>×${fmtV(bomW())}</b>.</p>
+    : !can.length ? `<p class="muted">You can vote for ${esc(dist)} ${T.many} where you’ve had a verified stay (check in, then “Confirm”) this month. You haven’t had one in ${esc(dist)} yet this month.</p>`
+    : `<p>You have <b>${left} of 3</b> free ${esc(dist)} ${b==="food" ? "restaurant " : ""}votes left this month. You’re level ${levelOf(+s.pp.earned || 0).level}, so each of your votes counts <b>×${fmtV(bomW())}</b>.</p>
        <ul class="shop">${can.map(k=>`<li class="shop-row"><span class="shop-tx"><b>${esc(bars[k].name)}</b><span class="ach-m">${esc(bars[k].area || "")}${mine[k] ? ` · your votes count as ${fmtV(mine[k])}` : ""}</span></span><span class="shop-act">${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote</button>` : ""}</span></li>`).join("")}</ul>
-       ${left > 0 ? "" : `<p class="muted">You’ve used your 3 ${esc(dist)} votes this month. You get 3 new ones on the 1st.</p>`}`;
-  return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏆 Bar of the Month</h1>
-    <p class="muted">Every month each district crowns its own Bar of the Month, voted for by people who actually went. You get 3 free votes per district each month, and they count for more as your level goes up (×1 at first, ×2 from level 10, ×3 from level 20). The bar with the most votes wins. You can only vote for bars where you’ve had a verified stay this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
+       ${left > 0 ? "" : `<p class="muted">You’ve used your 3 ${esc(dist)} ${b==="food" ? "restaurant " : ""}votes this month. You get 3 new ones on the 1st.</p>`}`;
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏆 ${T.m}</h1>
+    <div class="chips" role="group" aria-label="Which award"><button data-bomb="bar" class="${b==="bar"?"on":""}" aria-pressed="${b==="bar"}">🍻 Bars</button><button data-bomb="food" class="${b==="food"?"on":""}" aria-pressed="${b==="food"}">🍽️ Restaurants and cafés</button></div>
+    <p class="muted">Every month each district crowns its own Bar of the Month and its own Restaurant of the Month, voted for by people who actually went. Tavernas count as bars here. You get 3 free votes per district for each award every month, and they count for more as your level goes up (×1 at first, ×2 from level 10, ×3 from level 20). The place with the most votes wins. You can only vote for places where you’ve had a verified stay this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
     <div class="chips mini" role="group" aria-label="District">${DISTS.map(x=>`<button data-bomd="${x}" class="${x===dist?"on":""}" aria-pressed="${x===dist}">${x}${s.ldist && s.ldist.has(x) ? " ♥" : ""}</button>`).join("")}</div>
     ${lw.length ? `<div class="card"><h3>Last winner in ${esc(dist)}</h3>${lw.map(x=>`<button class="card" data-bar="${esc(x.v)}"><b>${esc(bars[x.v].name)}</b><br><span class="muted">${monthName(x.m)} · ${fmtV(x.n)} ${vWord(x.n)}</span></button>`).join("")}</div>` : ""}
     <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${fmtV(x.n)}</b> ${vWord(x.n)}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
     <div class="card"><h3>Your ${esc(dist)} votes</h3>${voteRows}</div>
-    ${boyCard(dist)}`;
+    ${boyCard(dist, b)}`;
 }
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-bomb]"); if(!b) return; s.bomB = b.dataset.bomb; render(true); });
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-bomd]"); if(!b) return; s.bomD = b.dataset.bomd; render(true); });
 const BOMERR = {not_visited:"You can only vote for bars where you’ve had a verified stay this month.", own_bar:"You can’t vote for a bar you run.", no_votes_left:"You’ve used your 3 free votes for that district this month. You get 3 new ones on the 1st."};
 app.addEventListener("click", async e=>{
@@ -1143,6 +1152,7 @@ const BIZ_ACH = {
           ["month","What’s on this month", [["vm_host8","🗓️","Busy Month","8 events of any kind in one month (quiz, pool, shows…)","bronze"],["vm_fullcal","📆","Full Calendar","Something on every single night of a month","gold"],["vm_show8","🎸","Live Every Weekend","8 shows with an act in one month","silver"],["vm_other8","🎱","Always Something On","8 events without an act in one month (quiz, pool, karaoke, parties…)","silver"],["vm_host20","🎭","A Show Every Night","20 shows with an act in one month","gold"]]],
           ["month","Bar of the Month and Year", [["v_bom","🏆","Bar of the Month","Win Bar of the Month in your district","gold"],["v_boy","👑","Bar of the Year","Win Bar of the Year in your district: the most Bar of the Month votes over the whole year","legend"]]],
           ["month","Leaderboards", [["vlb_d3","🥉","District Podium","Finish a month in the top 3 for points in your district","silver"],["vlb_d1","🥇","District Champion","Finish a month top for points in your district","gold"],["vlb_i1","🏝️","Island Champion","Finish a month top for points on the whole island","legend"],["vlb_ci1","🚪","Busiest in the District","Most check-ins in your district in a month","silver"],["vlb_fol1","📈","Most Followed This Month","Most new followers in your district in a month","silver"]]],
+          ["life","Getting started", [["v_verified","✅","Verified","The owner was verified. A one-off boost to get you going","bronze"]]],
           ["life","Check-ins", [["v_ci100","💯","Hundred Club","100 check-ins","bronze"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins","silver"],["v_ci5000","🗿","Island Landmark","5,000 check-ins","gold"],["v_ci10000","👑","Cyprus Classic","10,000 check-ins","legend"]]],
           ["life","Verified stays", [["vs_100","🛎️","Worth Staying For","100 verified stays","bronze"],["vs_1000","🏨","A Place to Stay","1,000 verified stays","silver"],["vs_5000","🌴","Island Hangout","5,000 verified stays","gold"]]],
           ["life","Regulars", [["vl_reg100","🤝","Loyal Following","100 different people have been Regulars","silver"],["vl_reg500","🏘️","Community Hub","500 different people have been Regulars","gold"],["vl_reg1000","🏝️","Island Home","1,000 different people have been Regulars","legend"]]],
@@ -1157,6 +1167,7 @@ const BIZ_ACH = {
         ["month","Fans this month", [["am_fans5","🔁","Repeat Crowd","5 people came to 2 or more of your shows in one month","bronze"],["am_fans20","🫶","Loyal Crowd","20 people came to 2 or more of your shows in one month","silver"]]],
         ["month","Leaderboards", [["alb_i10","🔟","Top Ten Act","Finish a month in the island’s top 10 acts for points","bronze"],["alb_i3","🥉","Podium Act","Finish a month in the top 3 acts","silver"],["alb_i1","🥇","Act of the Month","Finish a month as the top act on the island","gold"],["alb_go1","👥","Biggest Crowds","Most people going to your shows in a month","silver"]]],
         ["month","Gigs this month", [["am_gig4","🎶","Weekly Slot","4 shows in one month","bronze"],["am_gig12","🥁","Gigging Machine","12 shows in one month","silver"]]],
+        ["life","Getting started", [["a_verified","✅","Verified","The act was verified. A one-off boost to get you going","bronze"]]],
         ["life","Live crowds", [["a_att50","👏","Crowd Pleaser","100 verified stays on your show nights","bronze"],["a_att500","👑","Island Famous","500 verified stays on your show nights","gold"],["a_att2000","🌋","Living Legend","2,000 verified stays on your show nights","legend"]]],
         ["life","Reviews and fans", [["a_rev10","💬","Talked About","10 reviews","bronze"],["a_rev50","📣","Word of Mouth","50 reviews","silver"],["a_rev250","💖","Much Loved","250 reviews","gold"],["a_fol25","❤️","Fan Club","25 followers","bronze"],["a_fol100","💞","Big Following","100 followers","silver"],["a_fol500","🌍","Island Favourite","500 followers","gold"],["a_fol1000","💫","Island Icon","1,000 followers","legend"]]],
         ["life","Superfans", [["al_super10","💜","Fan Base","10 people have seen you on 5 or more nights","silver"],["al_super50","🔥","Cult Following","50 superfans","gold"],["al_super250","🌋","Island Phenomenon","250 superfans","legend"]]],
@@ -1165,8 +1176,8 @@ const BIZ_ACH = {
 };
 const BIZ_REPEAT = new Set();
 const BIZ_ACH_BY = {}; for(const kind in BIZ_ACH) for(const [per, , list] of BIZ_ACH[kind]) for(const [code, icon, name, desc, tier] of list){ BIZ_ACH_BY[code] = {code, icon, name, desc, tier, per}; if(per==="month") BIZ_REPEAT.add(code); }
-const BIZ_WAYS = {venue:[["Every year on the day you were verified: an anniversary gift to spend (not counted towards your level or leaderboards)","100"],["Someone checks in","1"],["They confirm they stayed (a verified stay)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["…and they come, checked automatically during the show","+3"],["Someone follows you","1"],["Someone adds you to their favourites","2"],["You unlock a repeatable achievement","10 to 100"],["You unlock a one-time (lifetime) achievement","25 to 250"]],
-  act:[["Every year on the day you were verified: an anniversary gift to spend (not counted towards your level or leaderboards)","100"],["Someone says they’re going to your show","1"],["Someone checks in by hand while your show is on, or the app checks them automatically while it’s on (and their stay is verified)","2"],["…and they’d said they were going (kept their word)","+3"],["Someone reviews you","5"],["Someone follows you","1"],["Someone adds you to their favourites","2"],["You unlock a repeatable achievement","10 to 100"],["You unlock a one-time (lifetime) achievement","25 to 250"]]};
+const BIZ_WAYS = {venue:[["Get verified as the owner (once)","25"],["Every year on the day you were verified: an anniversary gift to spend (not counted towards your level or leaderboards)","100"],["Someone checks in","1"],["They confirm they stayed (a verified stay)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["…and they come, checked automatically during the show","+3"],["Someone follows you","1"],["Someone adds you to their favourites","2"],["You unlock a repeatable achievement","10 to 100"],["You unlock a one-time (lifetime) achievement","25 to 250"]],
+  act:[["Get verified as the owner (once)","25"],["Every year on the day you were verified: an anniversary gift to spend (not counted towards your level or leaderboards)","100"],["Someone says they’re going to your show","1"],["Someone checks in by hand while your show is on, or the app checks them automatically while it’s on (and their stay is verified)","2"],["…and they’d said they were going (kept their word)","+3"],["Someone reviews you","5"],["Someone follows you","1"],["Someone adds you to their favourites","2"],["You unlock a repeatable achievement","10 to 100"],["You unlock a one-time (lifetime) achievement","25 to 250"]]};
 const bizLevelOf = (pts, kind) => levelCalc(pts, BIZ_NAMES, LV_BASE[kind] || LV_BASE.venue);
 s.bizp = {};
 async function loadBizProfile(kind, id){

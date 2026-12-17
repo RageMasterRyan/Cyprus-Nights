@@ -36,17 +36,33 @@ async function loadMySubs(){
   const {data} = await sb.from("venue_submissions").select("name,category,status,venue_id,created_at").order("created_at", {ascending:false}).limit(20);
   s.ab.subs = data || [];
 }
+// Dev note 4: the person suggesting can fill in what they know. Where OpenStreetMap already has a detail, that one is kept.
+// What they type is marked in Admin as entered by them, so it gets double-checked.
+const exBlank = () => ({website:"", phone:"", hours:"", facebook:"", instagram:"", bio:""});
+const exFields = (pin) => { const x = s.ab.ex || (s.ab.ex = exBlank()), f = (k, label, type, ph, extra) => `<label class="fl" for="abx-${k}">${label}</label><input id="abx-${k}" type="${type}" data-abx="${k}" value="${esc(x[k])}" placeholder="${ph}" autocomplete="off" ${extra || ""}>`;
+  return `<details class="abx"${Object.values(x).some(Boolean) ? " open" : ""}><summary><b>Fill in what you know (optional)</b></summary>
+    <p class="muted">${pin ? "" : "We fill in what we can from OpenStreetMap, but it’s often missing opening hours or contact details. "}Anything you add here helps it get approved sooner: a suggestion with missing details is less likely to be approved. We check everything before it goes live.</p>
+    ${pin ? "" : f("website", "Website", "url", "https://", 'inputmode="url" maxlength="300"')}
+    ${f("phone", "Phone", "tel", "+357 …", 'inputmode="tel" maxlength="40"')}
+    ${f("hours", "Opening hours", "text", "For example: every day 18:00 to 02:00, closed Mondays", 'maxlength="200"')}
+    ${f("facebook", "Facebook page", "url", "https://facebook.com/…", 'inputmode="url" maxlength="300"')}
+    ${f("instagram", "Instagram", "url", "https://instagram.com/…", 'inputmode="url" maxlength="300"')}
+    <label class="fl" for="abx-bio">A few words about it</label><textarea id="abx-bio" data-abx="bio" rows="3" maxlength="1000" placeholder="What’s it like? Live music, sports, cocktails…">${esc(x.bio)}</textarea></details>`; };
+const exBody = () => { const x = s.ab.ex || exBlank(), u = v => v.trim() && !/^https?:\/\//i.test(v.trim()) ? "https://" + v.trim() : v.trim();
+  return {website:u(x.website), phone:x.phone.trim(), hours:x.hours.trim(), bio:x.bio.trim(), links:[u(x.facebook), u(x.instagram)].filter(Boolean)}; };
+app.addEventListener("input", e=>{ const k = e.target.dataset && e.target.dataset.abx; if(k){ (s.ab.ex || (s.ab.ex = exBlank()))[k] = e.target.value; } });
 const SUBSTATE = {pending:"Waiting for review", approved:"On the map", rejected:"Not added"};
 function addView(){
   const back = `<button class="back" data-back>← Back</button>`, intro = `<div><h1>Add business</h1><p class="muted">Add a bar you like, or your own. Find it by name and pick it from the list of public places on OpenStreetMap.</p></div>`;
   if(!s.acct) return back + intro + `<div class="card"><p>Please sign in to add a business.</p><button class="cta" data-acct="open">Sign in</button></div>`;
   const ab = s.ab, x = ab.sel;
   const msg = ab.msg && !ab.msg.err ? `<div class="card" role="status" style="border-color:var(--accent)"><p>${ab.msg.text}</p>${ab.msg.bar && bars[ab.msg.bar] ? `<button data-bar="${ab.msg.bar}">Open ${esc(bars[ab.msg.bar].name)}</button>` : ""}</div>` : "";
-  const pick = x ? `<div class="card"><h3>${esc(x.name)}</h3><p class="muted">${esc(kindName(x.kind))}${x.where ? " · " + esc(x.where) : ""}</p><p class="muted">${AUTO_KINDS.includes(x.kind) && x.key==="amenity" ? "Bars, pubs and nightclubs go on the map straight away." : "Only bars, pubs and nightclubs go on the map straight away for now, so this will wait for review."}</p>${ab.msg && ab.msg.err ? `<p role="alert" class="tag">${ab.msg.text}</p>` : ""}<div class="chips"><button class="cta" data-abadd ${ab.busy?"disabled":""}>${ab.busy ? "Adding…" : "Add to Cyprus Nights"}</button><button data-abcancel>Choose another</button></div></div>` : "";
+  const pick = x ? `<div class="card"><h3>${esc(x.name)}</h3><p class="muted">${esc(kindName(x.kind))}${x.where ? " · " + esc(x.where) : ""}</p><p class="muted">We check every suggestion before it goes on the map.</p>${exFields(false)}${ab.msg && ab.msg.err ? `<p role="alert" class="tag">${ab.msg.text}</p>` : ""}<div class="chips"><button class="cta" data-abadd ${ab.busy?"disabled":""}>${ab.busy ? "Adding…" : "Add to Cyprus Nights"}</button><button data-abcancel>Choose another</button></div></div>` : "";
   const pf = ab.pf, pinForm = `<div class="card"><h3>Drop a pin</h3><p class="muted">For places that aren’t on OpenStreetMap. Places added with a pin are always checked before they go on the map.</p>
     <label for="pfname">Name of the place</label><input id="pfname" data-pf="name" autocomplete="off" value="${esc(pf.name)}">
     <label for="pfkind">What kind of place is it?</label><select id="pfkind" data-pf="kind"><option value="">Choose…</option>${PIN_KINDS.map(k=>`<option value="${k[0]}" ${pf.kind===k[0]?"selected":""}>${k[1]}</option>`).join("")}</select>
     <label for="pfweb">Website (optional)</label><input id="pfweb" type="url" data-pf="website" placeholder="https://" autocomplete="off" value="${esc(pf.website)}">
+    ${exFields(true)}
     <p style="margin-top:12px">${ab.pin ? `<b>Pin placed.</b> <span class="muted">${ab.pin.lat.toFixed(5)}, ${ab.pin.lng.toFixed(5)}</span>` : `<span class="muted">No pin placed yet.</span>`}</p>
     <div class="chips"><button data-abpin="place">${ab.pin ? "Move the pin" : "Place the pin on the map"}</button></div>
     ${ab.err ? `<p role="alert" class="tag">${ab.err}</p>` : ""}
@@ -62,7 +78,7 @@ async function abSubmit(){
   ab.busy = true; render(true);
   let out = null, code = "";
   try{
-    const {data, error} = await sb.functions.invoke("add-venue", {body:{osm_ref:x.ref}});
+    const {data, error} = await sb.functions.invoke("add-venue", {body:{osm_ref:x.ref, extra:exBody()}});
     if(error){ try{ code = ((await error.context.json()) || {}).error || ""; }catch(e2){} } else out = data;
   }catch(err){}
   ab.busy = false;
@@ -74,7 +90,7 @@ async function abSubmit(){
     : out.status==="already" ? {text:`You’ve already added ${nm}. It’s waiting for review.`}
     : out.status==="rejected" ? {text:`${nm} was reviewed and wasn’t added.`}
     : {text:`Thanks! We’ll check ${nm} and fill in anything missing, like its opening hours, before it goes on the map. You’ll get a notification when it’s added.`};
-  ab.sel = null; ab.q = ""; ab.res = null; ab.state = "idle";
+  ab.sel = null; ab.q = ""; ab.res = null; ab.state = "idle"; ab.ex = exBlank();
   await Promise.all([loadMySubs(), loadVNotes()]);
   render(true);
 }
@@ -87,7 +103,7 @@ async function abSendPin(){
   ab.busy = true; render(true);
   let out = null, code = "";
   try{
-    const {data, error} = await sb.functions.invoke("add-venue", {body:{pin:{name:pf.name.trim(), kind:pf.kind, website:pf.website.trim(), lat:ab.pin.lat, lng:ab.pin.lng}}});
+    const {data, error} = await sb.functions.invoke("add-venue", {body:{pin:{name:pf.name.trim(), kind:pf.kind, website:pf.website.trim(), lat:ab.pin.lat, lng:ab.pin.lng}, extra:exBody()}});
     if(error){ try{ code = ((await error.context.json()) || {}).error || ""; }catch(e2){} } else out = data;
   }catch(err){}
   ab.busy = false;
@@ -97,7 +113,7 @@ async function abSendPin(){
   ab.msg = out.status==="exists" ? {text:`${nm} is already on Cyprus Nights.`, bar:out.venue_id}
     : out.status==="already" ? {text:`You’ve already sent ${nm}. It’s waiting for review.`}
     : {text:`Thanks! ${nm} is waiting for review. Places added with a pin are always checked before they go on the map.`};
-  ab.mode = "search"; ab.pf = {name:"", kind:"", website:""}; ab.pin = null; ab.err = ""; ab.q = ""; ab.res = null; ab.state = "idle";
+  ab.mode = "search"; ab.pf = {name:"", kind:"", website:""}; ab.ex = exBlank(); ab.pin = null; ab.err = ""; ab.q = ""; ab.res = null; ab.state = "idle";
   await loadMySubs(); render(true);
 }
 app.addEventListener("input", e=>{ const f = e.target.dataset && e.target.dataset.pf; if(f){ s.ab.pf[f] = e.target.value; } });
@@ -1319,7 +1335,7 @@ function revForm(kind, r){
     const fromOsm = !arr && osmHours(r.hours_text);
     return {name:r.name || "", address:r.address || "", district:r.district || "", lat:r.lat, lng:r.lng, coords:r.lat!=null ? `${(+r.lat).toFixed(5)}, ${(+r.lng).toFixed(5)}` : "",
       website:r.website || "", phone:r.phone || "", links:links.length ? links : [""], tags:(r.tags || []).slice(), bio:r.bio || "", pic:r.pic_url || "",
-      hon: arr || fromOsm ? "1" : "0", hrs: fromOsm || hrs, osm:r.hours_text || "", osmFilled:!!fromOsm};
+      hon: arr || fromOsm ? "1" : "0", hrs: fromOsm || hrs, osm:r.hours_text || "", osmFilled:!!fromOsm, uf:(r.user_filled || []).slice()};
   }
   return {name:r.name || "", descr:r.descr || "", bio:r.bio || "", phone:r.phone || "", links:links.length ? links : [""], tags:(r.tags || []).slice(), pic:r.pic_url || ""};
 }
@@ -1372,7 +1388,12 @@ function revListHtml(kind, list){
     + (later.length ? foldCard("adm:later:" + kind, `⏳ Left for later (${later.length})`, false, later.map(r=>revListCard(kind, r)).join("")) : "");
 }
 // One field on the review page, marked red (needed) or yellow (would help) while it's missing
+// What the suggester typed in themselves (dev note 4), shown so the admin double-checks it
+const UF_OF = {contact:["website","phone","links"], hours:["hours"], bio:["bio"]};
+const UF_WORD = {website:"website", phone:"phone number", links:"social media links", hours:"opening hours", bio:"description"};
+const ufNote = (key, uf) => { const k = (UF_OF[key] || []).filter(x=>(uf || []).includes(x)); return k.length ? `<p class="rv-uf">✍️ The ${k.map(x=>UF_WORD[x]).join(", ")} ${k.length===1 ? "was" : "were"} typed in by the person who suggested it, so ${k.length===1 ? "it" : "they"} could be wrong. Please check.</p>` : ""; };
 function revField(key, checks, inner){
+  const uf = s.rev && s.rev.f && s.rev.f.uf; inner = ufNote(key, uf) + inner;
   const red = checks.red.some(x=>x[0]===key), yel = !red && checks.yel.some(x=>x[0]===key);
   return `<div class="rv-f${red ? " rv-need" : yel ? " rv-help" : ""}">${red ? `<span class="rv-flag">🔴 Needed</span>` : yel ? `<span class="rv-flag">🟡 Would help</span>` : ""}${inner}</div>`;
 }
@@ -1397,7 +1418,7 @@ function reviewView(){
     h += revField("loc", ck, `<label class="fl" for="rv-coords">Place on the map</label><p class="muted">Type the position as “latitude, longitude”, or paste a Google Maps link.</p><input type="text" id="rv-coords" data-rvi="coords" value="${esc(f.coords)}" placeholder="34.80436, 32.40109" inputmode="decimal">${R.coordErr ? `<p role="alert" style="color:var(--accent)">${R.coordErr}</p>` : ""}${f.lat!=null ? `<p><a href="https://www.google.com/maps/search/?api=1&query=${f.lat},${f.lng}" target="_blank" rel="noopener">Check this spot on Google Maps</a></p>` : ""}`);
     h += revField("address", ck, inp("address", "Address", f.address, 'maxlength="160"'));
     h += revField("district", ck, `<label class="fl" for="rv-district">District</label><select id="rv-district" data-rvi="district"><option value="">Choose…</option>${DISTS.map(d=>`<option ${f.district===d ? "selected" : ""}>${d}</option>`).join("")}</select>`);
-    h += revField("hours", ck, `<label class="fl" for="rv-hon">Opening hours</label>${f.osm ? `<p class="muted">OpenStreetMap says: <b>${esc(f.osm)}</b>${f.osmFilled ? " (filled in below; please check)" : ""}</p>` : ""}
+    h += revField("hours", ck, `<label class="fl" for="rv-hon">Opening hours</label>${f.osm ? `<p class="muted">${(f.uf || []).includes("hours") ? "The person who suggested it says" : "OpenStreetMap says"}: <b>${esc(f.osm)}</b>${f.osmFilled ? " (filled in below; please check)" : ""}</p>` : ""}
       <select id="rv-hon" data-rvi="hon"><option value="0" ${f.hon==="0" ? "selected" : ""}>Not filled in yet</option><option value="1" ${f.hon==="1" ? "selected" : ""}>Fill in the hours</option></select>
       ${f.hon==="1" ? DORDER.map(d=>{ const r = f.hrs[d]; return `<div style="display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:center;margin-top:8px"><b>${DS[d]}</b><select data-rvh="${d}:m" aria-label="${DS[d]} open or closed"><option value="open" ${r.m==="open" ? "selected" : ""}>Open</option><option value="closed" ${r.m==="closed" ? "selected" : ""}>Closed</option></select>${r.m==="open" ? `<span class="muted">From</span><select data-rvh="${d}:o" aria-label="${DS[d]} opens">${gridOpts(0, 1425, String(r.o))}</select><span class="muted">Until</span><select data-rvh="${d}:c" aria-label="${DS[d]} closes">${gridOpts(15, 1800, String(r.c))}</select>` : ""}</div>`; }).join("") + `<div class="chips" style="margin-top:8px"><button data-rv="hrsall">Copy Monday to every day</button></div>` : ""}`);
   } else {

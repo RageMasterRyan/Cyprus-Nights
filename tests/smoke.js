@@ -359,7 +359,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", extra:["first_round"], frame:"neon", earned:80, reps:{triple:[40, "2026-12-05"], first_round:[120, "2026-12-05"]}}; const h = reviewHtml({...r, user:"Sam"}), a = reviewHtml({...r, user:"A Cyprus Nights member"}); delete REV_BADGE[r.id]; return /fr-neon/.test(h) && /First Round/.test(h) && /Triple Threat ×40/.test(h) && /×120/.test(h) && !/fr-neon/.test(a) ? "ok" : "bad"; });
     must(shown==="ok" || shown==="no reviews", "frames and extra badges didn't show on a named review, or showed on an anonymous one");
     await page.evaluate(()=>{ s.view = null; s.stack = []; s.tab = "bars"; render(false); });
-    must(/Bar of the Month/.test(await text()), "the Bars tab has no Bar of the Month card");
+    must(/Bar and Restaurant of the Month/.test(await text()), "the Bars tab has no Bar of the Month card");
     await page.click('[data-bom="open"]'); await page.waitForTimeout(800);
     const b = await text();
     must(/votes so far/i.test(b) && /2 of 3/.test(b) && !!(await page.$('[data-bom="vote"]')), "the Bar of the Month page didn't show votes and a vote button");
@@ -1084,7 +1084,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ s.dist = "Paphos"; s.view = null; s.tab = "map"; render(false); });
     await page.click('[data-lb="area"]'); await page.waitForTimeout(1500);
     let t = await text();
-    must(/Leaderboards/.test(t) && /Ranked by/.test(t) && /Showing bars in Paphos/.test(t), "the bars leaderboard didn't open for the map's district");
+    must(/Leaderboards/.test(t) && /Ranked by/.test(t) && /Showing bars and tavernas in Paphos/.test(t), "the bars leaderboard didn't open for the map's district");
     must(!/couldn’t be loaded/.test(t), "the bars leaderboard failed to load");
     await page.selectOption('[data-lbm]', 'followers'); await page.waitForTimeout(1200);
     must(await page.evaluate(()=>s.lb.metric.venue==="followers" && !!s.lb.data && !s.lb.data.err), "changing the stat didn't reload the leaderboard");

@@ -494,6 +494,10 @@ function drawMap(){
   const P = k => [wX(BPOS[k][0])*sc+tx, wY(BPOS[k][1])*sc+ty];
   LBL = []; MK = [];
   const evCnt = {}; // events view: how many shows each place has in the chosen dates (dev note 24)
+  const busy = heat && showBars && s.hmode==="busy";
+  if(busy){
+    vis().filter(k=>BPOS[k] && BUSY[k]).forEach(k=>{ evCnt[k] = BUSY[k]; const [X,Y] = P(k), r = 22+12*BUSY[k], g = ctx.createRadialGradient(X,Y,0,X,Y,r); g.addColorStop(0,"rgba(255,80,160,.9)"); g.addColorStop(.5,"rgba(255,80,160,.35)"); g.addColorStop(1,"rgba(255,80,160,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,r,0,7); ctx.fill(); });
+  }
   if(heat && showBars && s.hmode==="shows"){
     const rg = hRange(), cnt = evCnt; evIn(rg).forEach(e=>{ cnt[e.bar] = (cnt[e.bar]||0) + 1; });
     const mx = Math.max(1, ...vis().map(k=>cnt[k]||0)), per = Math.max(1, mx/4);
@@ -513,14 +517,14 @@ function drawMap(){
     const cl = [];
     inView.filter(k=>evCnt[k]).sort((x,y)=>evCnt[y] - evCnt[x]).forEach(k=>{
       const [X,Y] = P(k), c = cl.find(q=>Math.hypot(q.X - X, q.Y - Y) < 24);
-      if(c){ c.n += evCnt[k]; c.ks.push(k); } else cl.push({X, Y, n:evCnt[k], ks:[k]});
+      if(c){ c.n = busy ? Math.max(c.n, evCnt[k]) : c.n + evCnt[k]; c.ks.push(k); } else cl.push({X, Y, n:evCnt[k], ks:[k]});
     });
     cl.sort((a,b)=>a.n - b.n).forEach(c=>{
-      const txt = c.n > 99 ? "99+" : String(c.n), rr = c.ks.length > 1 ? (c.n > 9 ? 15 : 13) : (c.n > 9 ? 13 : 11);
-      ctx.fillStyle = "#FFF4E0"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.X,c.Y,rr,0,7); ctx.fill(); ctx.stroke();
+      const txt = busy ? "▲".repeat(c.n) : c.n > 99 ? "99+" : String(c.n), rr = busy ? 9 + 3*c.n : c.ks.length > 1 ? (c.n > 9 ? 15 : 13) : (c.n > 9 ? 13 : 11);
+      ctx.fillStyle = busy ? "#FFD1E8" : "#FFF4E0"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.X,c.Y,rr,0,7); ctx.fill(); ctx.stroke();
       if(c.ks.length > 1){ ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.X,c.Y,rr+3,0,7); ctx.stroke(); } // a ring means several places
-      ctx.fillStyle = "#14121A"; ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillText(txt, c.X, c.Y+1);
-      MK.push([c.X, c.Y]); if(sc>=0.1) LBL.push([c.X + (c.ks.length > 1 ? 4 : 0), c.Y, c.ks.length > 1 ? c.ks.length + " places" : SHORT[c.ks[0]], "#F4F1EA", c.n]);
+      ctx.fillStyle = "#14121A"; ctx.font = busy ? "800 8px Inter,system-ui,sans-serif" : "800 11px Inter,system-ui,sans-serif"; ctx.fillText(txt, c.X, c.Y+1);
+      MK.push([c.X, c.Y]); if(sc>=0.1) LBL.push([c.X + (c.ks.length > 1 ? 4 : 0), c.Y, c.ks.length > 1 ? c.ks.length + " places" : busy ? SHORT[c.ks[0]] + " · " + BUSYW[c.n] : SHORT[c.ks[0]], "#F4F1EA", c.n]);
     });
     ctx.font = "700 12px Inter,system-ui,sans-serif";
     inView = [];
@@ -668,6 +672,21 @@ function heatSummary(rg){
   const top = Object.entries(byD).sort((x,y)=>y[1]-x[1]).map(([dd,c])=>`${esc(dd)} ${c}`).join(" · ");
   return `${e.length} event${e.length===1?"":"s"} at ${n} venue${n===1?"":"s"}. Bigger and brighter means more events.${s.dist==="All" && top ? ` By district: ${top}.` : ""}`;
 }
+// Busy now (dev note 3): a rough level for each place from check-ins in the last 2 hours. Never who, never an exact count.
+let BUSY = {}, busyAt = 0;
+const BUSYW = ["", "A few people in", "Busy", "Packed"];
+async function loadBusy(force){
+  if(!sb || (!force && Date.now() - busyAt < 55000)) return;
+  busyAt = Date.now(); const {data, error} = await sb.rpc("busy_now");
+  if(!error && data){ BUSY = data; if(s.tab==="map" && s.hmode==="busy") updateHeat(); }
+}
+setInterval(()=>{ if(s.tab==="map" && s.mapMode==="heat" && s.hmode==="busy" && !document.hidden) loadBusy(); }, 60000);
+function busyList(){
+  const near = k => BPOS[k] ? kmTo(k) : 1e9, all = vis().filter(k=>BUSY[k]).sort((a,b)=>(BUSY[b] - BUSY[a]) || (near(a) - near(b)));
+  if(!busyAt) return `<p class="muted">Loading…</p>`;
+  if(!all.length) return `<p class="muted">No one has checked in here in the last 2 hours. Check back later, or switch to Open now.</p>`;
+  return `<p class="muted">${all.length} ${all.length===1 ? "place has" : "places have"} had check-ins in the last 2 hours, busiest first.</p>` + all.slice(0,s.limit).map(k=>`<button class="card" data-bar="${k}"><b>${esc(bars[k].name)}</b><span class="muted">${"▲".repeat(BUSY[k])} ${BUSYW[BUSY[k]]} · ${esc(bars[k].area || bars[k].dist || "")}${BPOS[k] && s.me ? ` · ${kmTo(k).toFixed(1)} km` : ""}</span></button>`).join("");
+}
 function heatList(rg){
   const many = rg[0]!==rg[1], ks = vis().filter(k=>evIn(rg,k).length).sort((x,y)=>(!!bars[x].noPin - !!bars[y].noPin) || evIn(rg,y).length - evIn(rg,x).length); // places not on the map yet go last
   if(!ks.length) return `<div class="card"><p class="muted">No events published ${rangeWord(rg)}.</p></div>`;
@@ -683,12 +702,13 @@ function lightsList(d,t){
 }
 function updateHeat(){
   const d = idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");
-  const rgOn = s.hmode!=="bars" && s.layers.bars && !s.layers.taxis;
-  if(dl) dl.textContent = rgOn ? rangeTitle(hRange()) : fmtLong(d) + (s.hmode==="bars" || s.layers.taxis ? ", " + hhmm(s.htime) : "");
+  const rgOn = s.hmode==="shows" && s.layers.bars && !s.layers.taxis;
+  if(dl && s.hmode==="busy"){ dl.textContent = "Busy now: the last 2 hours"; }
+  else if(dl) dl.textContent = rgOn ? rangeTitle(hRange()) : fmtLong(d) + (s.hmode==="bars" || s.layers.taxis ? ", " + hhmm(s.htime) : "");
   const di = document.getElementById("hd"); if(di && di.value!==d) di.value = d;
   const tx = document.getElementById("txlist"); if(tx) tx.innerHTML = taxiListHtml();
-  if(sm && s.hmode!=="bars") sm.textContent = heatSummary(hRange());
-  if(l && s.mapMode==="heat") l.innerHTML = s.hmode==="bars" ? lightsList(d,s.htime) : heatList(rgOn ? hRange() : [d,d]);
+  if(sm && s.hmode==="shows") sm.textContent = heatSummary(hRange());
+  if(l && s.mapMode==="heat") l.innerHTML = s.hmode==="busy" ? busyList() : s.hmode==="bars" ? lightsList(d,s.htime) : heatList(rgOn ? hRange() : [d,d]);
   if(tl) tl.textContent = hhmm(s.htime);
   redraw();
 }
@@ -751,23 +771,25 @@ const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" 
 const TAXI_KEY = when => !when ? `Green markers are taxi firms. Taxis aren’t rated by the public: the number is how many bars recommend the firm, and <b>T</b> means none yet. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Green markers are taxi firms: lit up when open ${when}, dark when closed, and a softer green with ? when we don’t know their hours. The number is how many bars recommend the firm, and <b>T</b> means none yet. Every taxi here has its own website and phone number. Never drink and drive.`;
 function mapView(){
   if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>${mapCanvas("Map with a pin in the middle. Move the map to place it.")}<div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
-  const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx), L = s.layers;
+  const heat = s.mapMode==="heat", hb = s.hmode==="bars", hbz = s.hmode==="busy", d = idxDate(s.hidx), L = s.layers;
+  if(heat && hbz && L.bars) loadBusy();
   const seg = ""; // one map: open/closed lights carry each bar's rating (testers, Dec 2026)
   const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="sr-only">Show:</span>${Object.entries(KINDS).map(([x, K])=>{ const on = s.kinds[x] !== false; return `<button data-pkind="${x}" class="${on?"on":""}" aria-pressed="${on}" style="${kindBtnCss(K.fill, on)}">${on?"✓ ":`<span class="kdot" style="background:${K.fill}" aria-hidden="true"></span>`}${K.many}</button>`; }).join("")}<button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}" style="${kindBtnCss(TAXI_FILL, L.taxis)}">${L.taxis?"✓ ":`<span class="kdot" style="background:${TAXI_FILL}" aria-hidden="true"></span>`}Taxis</button></div>`;
-  const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}" aria-pressed="${!hb}">Events</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open now</button></div>` : "";
-  const timed = hb && L.bars || L.taxis, rgOn = L.bars && !hb && !L.taxis, hr = s.hrange || "month", rg = rgOn ? hRange() : [d,d], stepN = rgOn ? (HRANGE[hr][1] || 1) : 1, stepW = stepN===1 ? "day" : stepN===7 ? "week" : "30 days";
+  const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb||hbz?"":"on"}" aria-pressed="${!hb&&!hbz}">Events</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open now</button><button data-hmode="busy" class="${hbz?"on":""}" aria-pressed="${hbz}">Busy now</button></div>` : "";
+  const timed = hb && L.bars || L.taxis, rgOn = L.bars && !hb && !hbz && !L.taxis, hr = s.hrange || "month", rg = rgOn ? hRange() : [d,d], stepN = rgOn ? (HRANGE[hr][1] || 1) : 1, stepW = stepN===1 ? "day" : stepN===7 ? "week" : "30 days";
   const rangeSeg = rgOn ? `<div class="seg" role="group" aria-label="How many days to show">${Object.entries(HRANGE).map(([k,[lab]])=>`<button data-hrange="${k}" class="${hr===k?"on":""}" aria-pressed="${hr===k}">${lab}</button>`).join("")}</div>` : "";
   const datePick = rgOn && hr==="custom"
     ? `<p class="muted">Pick the dates you’re here, for example your holiday, to see where the most is going on.</p><div class="chips"><label class="muted" for="hf">From</label><input type="date" id="hf" data-hfrom value="${rg[0]}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><label class="muted" for="hto">To</label><input type="date" id="hto" data-hto value="${rg[1]}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"></div>`
     : `<label class="muted" for="hd">${rgOn && stepN>1 ? "Starting" : "Date"}</label><div class="chips"><button data-hstep="${-stepN}" aria-label="Previous ${stepW}">‹</button><input type="date" id="hd" data-hdate value="${d}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><button data-hstep="${stepN}" aria-label="Next ${stepW}">›</button></div>`;
-  const when = heat ? `<div class="card"><h3 id="hdl">${rgOn ? rangeTitle(rg) : fmtLong(d) + (timed ? ", "+hhmm(s.htime) : "")}</h3>${L.bars && !hb ? `<p class="muted" id="hsum">${heatSummary(rg)}</p>` : ""}
+  const when = heat && hbz && L.bars && !L.taxis ? `<div class="card"><h3 id="hdl">Busy now: the last 2 hours</h3><p class="muted">Pink glows show where people have checked in during the last 2 hours and haven’t left yet. ▲ means a few people, ▲▲ busy and ▲▲▲ packed. It only ever shows how busy a place is, never who is there. It updates every minute.</p><div class="chips"><button data-busyre>Refresh</button></div></div>`
+    : heat ? `<div class="card"><h3 id="hdl">${rgOn ? rangeTitle(rg) : fmtLong(d) + (timed ? ", "+hhmm(s.htime) : "")}</h3>${L.bars && !hb && !hbz ? `<p class="muted" id="hsum">${heatSummary(rg)}</p>` : ""}
     ${rangeSeg}${datePick}
     ${timed ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)">` : ""}<div class="chips"><button data-hnow>Right now</button></div></div>` : "";
   const area = !L.bars || !hb ? "" : s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : "";
-  const key = [L.bars ? (heat ? (hb ? `Round lights are places to go: lit when open, dark when closed. The light’s colour shows the kind of place (bar, taverna, restaurant, café or other venue), and the list below says it in words. Other venues, like theatres and halls, light up on nights they have a show. The number inside is the rating; ? means no reviews yet.` : `Glows show places with events, and the number on each marker is how many events it has ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}: bigger and brighter means more. A ring round a marker means several places close together, added up. Faint dots are places with nothing on.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified stays. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
+  const key = [L.bars ? (heat ? (hbz ? `Pink glows show where people have checked in during the last 2 hours: ▲ a few people, ▲▲ busy, ▲▲▲ packed, and the name says it in words. Faint dots are places with no check-ins right now.` : hb ? `Round lights are places to go: lit when open, dark when closed. The light’s colour shows the kind of place (bar, taverna, restaurant, café or other venue), and the list below says it in words. Other venues, like theatres and halls, light up on nights they have a show. The number inside is the rating; ? means no reviews yet.` : `Glows show places with events, and the number on each marker is how many events it has ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}: bigger and brighter means more. A ring round a marker means several places close together, added up. Faint dots are places with nothing on.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified stays. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
   const label = "Map of Cyprus" + (L.bars ? " with the bars marked" : "") + (L.taxis ? (L.bars ? " and" : " with") + " taxi firms marked" : "") + ". The same places are listed below.";
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
-  const barList = !L.bars ? "" : hb ? foldCard("openlist", "Open " + placeWord() + ", nearest first", false, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${lightsList(d,s.htime)}</div>`) : `<div id="hlist">${heatList(rgOn ? rg : [d,d])}</div>`;
+  const barList = !L.bars ? "" : hbz ? foldCard("busylist", "Busy places, busiest first", true, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${busyList()}</div>`) : hb ? foldCard("openlist", "Open " + placeWord() + ", nearest first", false, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${lightsList(d,s.htime)}</div>`) : `<div id="hlist">${heatList(rgOn ? rg : [d,d])}</div>`;
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
   return head() + seg + `<div class="mapctl">${sub}${layers}</div>` + area + key + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div>` + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
     + `<p class="muted" id="mapstatus">${mapStatusText()}</p><details class="maphelp"><summary>How to use the map</summary><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Positions are approximate, so don’t use this map for navigation.</p></details><p class="muted mapcredit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) and © Overture Maps Foundation</p>`
@@ -783,7 +805,8 @@ app.addEventListener("click", e=>{
   } else if(m){ s.mapMode = m.dataset.mmode; s.drawing = false; s.custom = false; render(true); }
   else if(e.target.closest("[data-pkind]")){ const x = e.target.closest("[data-pkind]").dataset.pkind; s.kinds[x] = s.kinds[x]===false; try{ localStorage.setItem("cn-kinds", JSON.stringify(s.kinds)); }catch(err){} s.layers.bars = Object.values(s.kinds).some(Boolean); if(!s.layers.bars){ s.drawing = false; s.custom = false; } render(true); }
   else if(e.target.closest("[data-layer]")){ const l = e.target.closest("[data-layer]").dataset.layer; s.layers[l] = !s.layers[l]; if(l==="bars" && !s.layers.bars){ s.drawing = false; s.custom = false; } render(true); }
-  else if(hm){ s.hmode = hm.dataset.hmode; render(true); }
+  else if(e.target.closest("[data-busyre]")){ loadBusy(true); }
+  else if(hm){ s.hmode = hm.dataset.hmode; render(true); if(s.hmode==="busy") loadBusy(true); }
   else if(e.target.closest("[data-hrange]")){ const r = e.target.closest("[data-hrange]").dataset.hrange; if(r==="custom" && (s.hrange||"month")!=="custom"){ const [a,b] = hRange(); s.hfrom = a; s.hto = b; } s.hrange = r; s.limit = 40; render(true); }
   else if(st){ s.hidx = Math.min(MAXI, Math.max(0, s.hidx + +st.dataset.hstep)); render(true); }
   else if(hn){ const n = new Date(); s.hidx = Math.min(MAXI, Math.max(0, idxOf(isoOf(n)))); s.htime = n.getHours()*2 + (n.getMinutes()>=30?1:0); render(true); }
