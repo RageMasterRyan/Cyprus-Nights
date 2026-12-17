@@ -9,7 +9,10 @@ const wX = lng => (lng-32)*1e5*COSP, wY = lat => -(lat-34)*1e5;
 const toLng = X => 32 + X/COSP/1e5, toLat = Y => 34 - Y/1e5;
 const PLACES = [["Nicosia",33.3823,35.1856],["Limassol",33.0226,34.6823],["Larnaca",33.6232,34.9229],["Paphos",32.4297,34.7754],["Polis",32.4259,35.0366],["Kyrenia",33.3190,35.3364],["Famagusta",33.9500,35.1250],["Ayia Napa",34.0120,34.9880]];
 const AREAS = [["Kato Paphos",32.4090,34.7560],["Old Town",32.4205,34.7790],["Tombs of the Kings",32.4110,34.7700],["Chlorakas",32.3990,34.8020]];
-const MAPD = {state:"idle", ocean:null, island:{}, paphos:{}, bpts:null, bstart:null, bbox:null, bn:0};
+const MAPD = {state:"idle", ocean:null, island:{}, reg:{}};
+// Close-up streets and buildings, one file pair per town area, fetched only when you zoom in there
+const REGIONS = {paphos:[32.31,34.70,32.53,34.91], limassol:[32.97,34.635,33.14,34.735], larnaca:[33.575,34.875,33.665,34.965], nicosia:[33.30,35.115,33.42,35.20], ayianapa:[33.92,34.965,34.09,35.06]};
+const regBox = r => { const [w,s,e,n] = REGIONS[r]; return [wX(w), wY(n), wX(e), wY(s)]; }; // world x0,y0,x1,y1
 const ROADSTYLE = {f:["#38334C",1.5,.6,.5], v:["#3A364E",4,.8,.25], U:["#48435F",7,1,.1], R:["#4B4666",7,1,.08], p:["#4B4666",5,1,.2], "3":["#5E5880",9,1.2,.03], S:["#756F9B",11,1.3,.004], P:["#A28D6A",14,1.5,0], T:["#B8975A",16,1.7,0], M:["#D1A24C",18,2,0]};
 const ROADORDER = ["f","v","U","R","p","3","S","P","T","M"];
 function pathOf(lines){ const p = new Path2D(); for(const a of lines){ let x=0, y=0; for(let i=0;i<a.length;i+=2){ x += a[i]; y += a[i+1]; if(i) p.lineTo(x*COSP,-y); else p.moveTo(x*COSP,-y); } } return p; }
@@ -18,20 +21,25 @@ async function loadMap(){
   MAPD.state = "loading";
   try{
     const get = async n => { const r = await fetch("data/"+n); if(!r.ok) throw new Error(n); return r.json(); };
-    // The coastline and main roads come first so the map shows quickly on slow phones; Paphos streets and buildings follow.
-    const later = Promise.all(["roads_paphos.json","bld_paphos.json"].map(get));
-    later.catch(()=>{});
     const [oc, ri] = await Promise.all(["ocean.json","roads_island.json"].map(get));
     const op = new Path2D(); let ex0=1e9, ey0=1e9, ex1=-1e9, ey1=-1e9;
     for(const r of oc){ let x=0, y=0; for(let i=0;i<r.length;i+=2){ x += r[i]; y += r[i+1]; if(i) op.lineTo(x*COSP,-y); else op.moveTo(x*COSP,-y); ex0 = Math.min(ex0,x*COSP); ex1 = Math.max(ex1,x*COSP); ey0 = Math.min(ey0,-y); ey1 = Math.max(ey1,-y); } op.closePath(); }
     MAPD.ocean = op; MAPD.ext = [ex0,ey0,ex1,ey1];
-    const ig = {}, pg = {}, im = {m:"M", T:"T", p:"P", s:"S"};
+    const ig = {}, im = {m:"M", T:"T", p:"P", s:"S"};
     ri.forEach(([c,a])=>{ (ig[im[c]] = ig[im[c]] || []).push(a); });
     for(const c in ig) MAPD.island[c] = pathOf(ig[c]);
-    MAPD.state = "ready"; drawMap();
-    const [rp, bp] = await later;
-    rp.forEach(([c,a])=>{ (pg[c] = pg[c] || []).push(a); });
-    for(const c in pg) MAPD.paphos[c] = pathOf(pg[c]);
+    MAPD.state = "ready";
+  }catch(err){ if(MAPD.state!=="ready") MAPD.state = "error"; }
+  drawMap();
+  const m = document.getElementById("mapstatus"); if(m) m.textContent = mapStatusText();
+}
+async function loadRegion(name){
+  const R = MAPD.reg[name] = {state:"loading", roads:{}};
+  try{
+    const get = async n => { const r = await fetch("data/"+n); if(!r.ok) throw new Error(n); return r.json(); };
+    const [rp, bp] = await Promise.all(["roads_"+name+".json", "bld_"+name+".json"].map(get));
+    const pg = {}; rp.forEach(([c,a])=>{ (pg[c] = pg[c] || []).push(a); });
+    for(const c in pg) R.roads[c] = pathOf(pg[c]);
     let total = 0; bp.forEach(b=>{ total += b.length; });
     const pts = new Float32Array(total), st = new Uint32Array(bp.length+1), bb = new Float32Array(bp.length*4);
     let o = 0;
@@ -40,11 +48,9 @@ async function loadMap(){
       for(let i=0;i<b.length;i+=2){ x += b[i]; y += b[i+1]; const X = x*COSP, Y = -y; pts[o++] = X; pts[o++] = Y; if(X<x0) x0=X; if(X>x1) x1=X; if(Y<y0) y0=Y; if(Y>y1) y1=Y; }
       bb[k*4] = x0; bb[k*4+1] = y0; bb[k*4+2] = x1; bb[k*4+3] = y1;
     });
-    st[bp.length] = o; MAPD.bpts = pts; MAPD.bstart = st; MAPD.bbox = bb; MAPD.bn = bp.length;
-    MAPD.state = "ready";
-  }catch(err){ if(MAPD.state!=="ready") MAPD.state = "error"; }
+    st[bp.length] = o; Object.assign(R, {bpts:pts, bstart:st, bbox:bb, bn:bp.length, state:"ready"});
+  }catch(err){ R.state = "error"; }
   drawMap();
-  const m = document.getElementById("mapstatus"); if(m) m.textContent = mapStatusText();
 }
 const mapStatusText = () => MAPD.state==="ready" ? "Real streets and buildings are loaded. Zoom in to see them." : MAPD.state==="error" ? "The map files couldn’t be loaded, so only the pins are shown." : "Loading streets and buildings…";
 // ----- hours -----
@@ -437,20 +443,27 @@ function drawMap(){
   ctx.lineJoin = "round"; ctx.lineCap = "round";
   if(MAPD.ocean){ const e = MAPD.ext; ctx.fillStyle = "#1B1924"; ctx.fillRect(e[0],e[1],e[2]-e[0],e[3]-e[1]); ctx.fillStyle = "#12283A"; ctx.fill(MAPD.ocean,"evenodd"); ctx.strokeStyle = "#12283A"; ctx.lineWidth = 1.5/sc; ctx.stroke(MAPD.ocean); }
   if(MAPD.state==="ready"){
+    // Town areas in view: fetch their close-up streets once zoomed in, and draw the ones that have arrived
+    const near = sc>=0.01 ? Object.keys(REGIONS).filter(r=>{ const b = regBox(r); return !(b[2]<x0 || b[0]>x1 || b[3]<y0 || b[1]>y1); }) : [];
+    near.forEach(r=>{ if(!MAPD.reg[r]) loadRegion(r); });
+    const here = near.filter(r=>MAPD.reg[r].state==="ready").map(r=>MAPD.reg[r]);
+    const covered = near.some(r=>{ const b = regBox(r); return MAPD.reg[r].state==="ready" && b[0]<=x0 && b[2]>=x1 && b[1]<=y0 && b[3]>=y1; });
     ROADORDER.forEach(c=>{
-      const st = ROADSTYLE[c], isl = MAPD.island[c], pap = MAPD.paphos[c];
+      const st = ROADSTYLE[c], isl = MAPD.island[c];
       if(sc<st[3]) return;
       ctx.strokeStyle = st[0]; ctx.lineWidth = Math.max(st[2], st[1]/1.1*sc)/sc;
-      if(pap && sc>=0.01) ctx.stroke(pap);
-      if(isl && (!pap || sc<0.01)) ctx.stroke(isl);
+      here.forEach(R=>{ if(R.roads[c]) ctx.stroke(R.roads[c]); });
+      if(isl && !covered) ctx.stroke(isl);
     });
-    if(sc>=0.15){
-      const bp = new Path2D(), b = MAPD.bbox, st = MAPD.bstart, pts = MAPD.bpts;
-      for(let k=0;k<MAPD.bn;k++){
-        if(b[k*4+2]<x0 || b[k*4]>x1 || b[k*4+3]<y0 || b[k*4+1]>y1) continue;
-        for(let i=st[k];i<st[k+1];i+=2){ if(i===st[k]) bp.moveTo(pts[i],pts[i+1]); else bp.lineTo(pts[i],pts[i+1]); }
-        bp.closePath();
-      }
+    if(sc>=0.15 && here.length){
+      const bp = new Path2D();
+      here.forEach(R=>{ const b = R.bbox, st = R.bstart, pts = R.bpts;
+        for(let k=0;k<R.bn;k++){
+          if(b[k*4+2]<x0 || b[k*4]>x1 || b[k*4+3]<y0 || b[k*4+1]>y1) continue;
+          for(let i=st[k];i<st[k+1];i+=2){ if(i===st[k]) bp.moveTo(pts[i],pts[i+1]); else bp.lineTo(pts[i],pts[i+1]); }
+          bp.closePath();
+        }
+      });
       ctx.fillStyle = "#2D2940"; ctx.fill(bp); ctx.strokeStyle = "#433D5C"; ctx.lineWidth = 0.8/sc; ctx.stroke(bp);
     }
   }
