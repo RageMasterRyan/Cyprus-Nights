@@ -58,3 +58,15 @@ These were tested and have no feed. They block robots, or they need a person or 
 - **New events:** use the Events tab format already in the file, with the Venue ID and Act ID columns.
 - **A bar that starts publishing a calendar:** send the link. An admin pastes it into Admin → Calendar feeds,
   and from then on the free button reads it.
+
+## Shows from Muse's Events tab (17 Dec 2026)
+
+- 1,127 upcoming shows in the tab.
+- **223 added** at 55 bars on the map.
+- 46 skipped because we already had them (same bar, same day, similar title, same act or same time).
+- Acts were linked where their name matched an act profile (100 shows).
+- **Labelling:** each show says "These details come from a public listing (…source…)", so it is clear it was not posted by the bar.
+- **No follower notifications:** imported shows don't send them, so nobody gets a flood of messages.
+- **Cancellations:** each counts as found by our checks. If a bar cancels one, admins are asked whether it was real or our mistake, just like the website check.
+- **858 shows not added:** they're at 406 places that aren't on the map (theatres, concert halls, resorts, squares,
+  and bars that scored under 75). See `for-muse-shows-at-places-not-on-map.csv`.
