@@ -397,7 +397,7 @@ const evCount = k => events.reduce((n,e)=>n+(e.bar===k ? 1 : 0), 0);
 const moreBtn = n => n>s.limit ? `<button data-more>Show more (${n-s.limit} left)</button>` : "";
 // Start drawing a custom area on the map. From a list, come back to that list once the area is drawn.
 // Map filter buttons wear their light's colour: filled when on, outlined when off (the ✓ says it in words too)
-const TAXI_FILL = "#3DDC84";
+const TAXI_FILL = "#3DDC84", TAXI_K = {fill:TAXI_FILL, glow:"60,220,120", ring:"#3E7A5A"};
 const kindBtnCss = (c, on) => on ? `background:${c}!important;border-color:${c};color:#0B0A10!important` : `border-color:${c}`;
 function startDraw(fromList){ s.custom = fromList; s.backTab = fromList ? s.tab : null; s.drawing = true; s.lasso = null; s.tab = "map"; s.mapMode = "heat"; s.hmode = "bars"; s.layers.bars = true; s.view = null; render(!fromList); }
 app.addEventListener("click", e=>{ if(e.target.closest("[data-redraw]")) startDraw(true); });
@@ -428,6 +428,19 @@ function clampView(v, W, H){
   v.cy = y1-y0 <= 2*hh ? (y0+y1)/2 : Math.min(y1-hh, Math.max(y0+hh, v.cy));
 }
 // One pre-drawn glow picture per kind of place, reused for every lit pin (drawing thousands of gradients was slow on phones)
+// Names on the map are drawn last, most important first, and a name that would sit on another name or on a marker is left out
+let LBL = [], MK = [];
+function drawLabels(ctx, W, H){
+  ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10";
+  const placed = [], hit = (a, b) => a[0] < b[0]+b[2] && b[0] < a[0]+a[2] && a[1] < b[1]+b[3] && b[1] < a[1]+a[3];
+  LBL.sort((a, b)=>b[4] - a[4]).forEach(([X, Y, t, col])=>{
+    if(X < -20 || X > W || Y < -10 || Y > H + 10) return;
+    const r = [X + 14, Y - 8, ctx.measureText(t).width + 4, 16];
+    if(placed.some(p=>hit(p, r)) || MK.some(([mx, my])=>(mx!==X || my!==Y) && hit([mx-12, my-12, 24, 24], r))) return;
+    placed.push(r); ctx.strokeText(t, X + 15, Y); ctx.fillStyle = col; ctx.fillText(t, X + 15, Y);
+  });
+  ctx.textAlign = "center"; ctx.font = "700 12px Inter,system-ui,sans-serif";
+}
 function glowSprite(K){
   if(K._spr) return K._spr;
   const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64,64,0,64,64,64);
@@ -479,8 +492,10 @@ function drawMap(){
   else if(sc<0.5){ ctx.font = "italic 500 11px Inter,system-ui,sans-serif"; ctx.fillStyle = "#8A839E"; AREAS.forEach(p=>{ const X = wX(p[1])*sc+tx, Y = wY(p[2])*sc+ty; if(X>0&&X<W&&Y>0&&Y<H) ctx.fillText(p[0],X,Y+26); }); }
   const heat = s.mapMode==="heat" && !s.pinning, d = idxDate(s.hidx), showBars = s.pinning || s.layers.bars, showTaxis = !s.pinning && s.layers.taxis;
   const P = k => [wX(BPOS[k][0])*sc+tx, wY(BPOS[k][1])*sc+ty];
+  LBL = []; MK = [];
+  const evCnt = {}; // events view: how many shows each place has in the chosen dates (dev note 24)
   if(heat && showBars && s.hmode==="shows"){
-    const rg = hRange(), cnt = {}; evIn(rg).forEach(e=>{ cnt[e.bar] = (cnt[e.bar]||0) + 1; });
+    const rg = hRange(), cnt = evCnt; evIn(rg).forEach(e=>{ cnt[e.bar] = (cnt[e.bar]||0) + 1; });
     const mx = Math.max(1, ...vis().map(k=>cnt[k]||0)), per = Math.max(1, mx/4);
     vis().filter(k=>BPOS[k]).forEach(k=>{ const c = (cnt[k]||0)/per; if(!c) return; const [X,Y] = P(k), r = 26+14*Math.min(c,4), g = ctx.createRadialGradient(X,Y,0,X,Y,r); g.addColorStop(0,"rgba(255,90,54,.95)"); g.addColorStop(.5,"rgba(242,165,65,.45)"); g.addColorStop(1,"rgba(242,165,65,0)"); ctx.globalAlpha = Math.min(1,.45+.2*c); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,r,0,7); ctx.fill(); ctx.globalAlpha = 1; });
   }
@@ -490,7 +505,26 @@ function drawMap(){
   const lights = (heat && s.hmode==="bars") || !heat, pool = showBars ? (lights ? vis().filter(k=>isBar(k) || showNight.has(k)) : vis()).filter(k=>BPOS[k]) : [];
   const order = lights ? pool.map(k=>[k, lstate(k)]).sort((x,y)=>({unknown:0,closed:1,open:2}[x[1]]-{unknown:0,closed:1,open:2}[y[1]])).map(x=>x[0])
     : heat ? pool : pool.slice().sort((x,y)=>(agg(vRev(x)) ? 1 : 0) - (agg(vRev(y)) ? 1 : 0)); // ratings map: unreviewed (green ?) drawn first, so rated pins sit on top
-  const inView = order.filter(k=>{ const [X,Y] = P(k); return !(X<-40||X>W+40||Y<-40||Y>H+40); });
+  let inView = order.filter(k=>{ const [X,Y] = P(k); return !(X<-40||X>W+40||Y<-40||Y>H+40); });
+  if(heat && !lights){
+    const none = new Path2D(); inView.filter(k=>!evCnt[k]).forEach(k=>{ const [X,Y] = P(k); none.moveTo(X + 2.5, Y); none.arc(X, Y, 2.5, 0, 7); });
+    ctx.fillStyle = "rgba(200,190,220,.35)"; ctx.fill(none);
+    // markers that would overlap merge into one showing their combined number of events, so no number hides under another
+    const cl = [];
+    inView.filter(k=>evCnt[k]).sort((x,y)=>evCnt[y] - evCnt[x]).forEach(k=>{
+      const [X,Y] = P(k), c = cl.find(q=>Math.hypot(q.X - X, q.Y - Y) < 24);
+      if(c){ c.n += evCnt[k]; c.ks.push(k); } else cl.push({X, Y, n:evCnt[k], ks:[k]});
+    });
+    cl.sort((a,b)=>a.n - b.n).forEach(c=>{
+      const txt = c.n > 99 ? "99+" : String(c.n), rr = c.ks.length > 1 ? (c.n > 9 ? 15 : 13) : (c.n > 9 ? 13 : 11);
+      ctx.fillStyle = "#FFF4E0"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.X,c.Y,rr,0,7); ctx.fill(); ctx.stroke();
+      if(c.ks.length > 1){ ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.X,c.Y,rr+3,0,7); ctx.stroke(); } // a ring means several places
+      ctx.fillStyle = "#14121A"; ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillText(txt, c.X, c.Y+1);
+      MK.push([c.X, c.Y]); if(sc>=0.1) LBL.push([c.X + (c.ks.length > 1 ? 4 : 0), c.Y, c.ks.length > 1 ? c.ks.length + " places" : SHORT[c.ks[0]], "#F4F1EA", c.n]);
+    });
+    ctx.font = "700 12px Inter,system-ui,sans-serif";
+    inView = [];
+  }
   const dense = inView.length > 250; // zoomed out over many places: small dots batched by colour, no numbers
   if(lights && dense){
     const groups = {}, glows = [], add = (col, X, Y, r) => { (groups[col] = groups[col] || new Path2D()).moveTo(X + r, Y); groups[col].arc(X, Y, r, 0, 7); };
@@ -515,7 +549,9 @@ function drawMap(){
       else { ctx.globalAlpha = .75; ctx.fillStyle = "#8E5BD6"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,11,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.font = "700 10px Inter,system-ui,sans-serif"; ctx.fillText(txt,X,Y+1); ctx.globalAlpha = 1; }
       ctx.font = "700 12px Inter,system-ui,sans-serif";
     } else if(heat){
-      ctx.fillStyle = "#FFF4E0"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,6,0,7); ctx.fill(); ctx.stroke();
+      const n = evCnt[k], txt = n > 99 ? "99+" : String(n), rr = n > 9 ? 13 : 11;
+      ctx.fillStyle = "#FFF4E0"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,rr,0,7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#14121A"; ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillText(txt, X, Y+1); ctx.font = "700 12px Inter,system-ui,sans-serif";
     } else if(s.area && !inArea(k)){
       ctx.fillStyle = "#4A455C"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X,Y,5,0,7); ctx.fill(); ctx.stroke(); label = sc>=0.4;
     } else if(g){ // average rating from verified in-app reviews
@@ -523,21 +559,23 @@ function drawMap(){
     } else { // no verified in-app reviews yet
       ctx.fillStyle = "#3FBF7F"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,11,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#0B0A10"; ctx.fillText("?",X,Y+1);
     }
-    if(label && sc>=(g ? 0.1 : 0.4)){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#F4F1EA"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; ctx.font = "700 12px Inter,system-ui,sans-serif"; }
+    MK.push([X, Y]); if(label && sc>=(g ? 0.1 : 0.4)) LBL.push([X, Y, SHORT[k], "#F4F1EA", heat && !lights ? evCnt[k] || 0 : lights && lstate(k)==="open" ? 2 : 1]);
   });
-  if(showTaxis){ // taxis are squares, so they can't be mistaken for the round bar pins
+  if(showTaxis){ // taxis are green round lights like the places; the list and key say “taxi” in words
     const [td, tt] = taxiWhen(), rr = (X,Y,h) => { ctx.beginPath(); ctx.roundRect(X-h,Y-h,2*h,2*h,4); };
     tvis().forEach(k=>{
       const [X,Y] = P(k); if(X<-40||X>W+40||Y<-40||Y>H+40) return;
-      const st = openState(k, td, tt); // taxis glow green when open, so they never look like bars
-      if(st==="open"){ const g = ctx.createRadialGradient(X,Y,0,X,Y,30); g.addColorStop(0,"rgba(170,255,200,.9)"); g.addColorStop(.4,"rgba(60,220,120,.45)"); g.addColorStop(1,"rgba(60,220,120,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,30,0,7); ctx.fill(); }
-      ctx.lineWidth = 2; ctx.strokeStyle = st==="closed" ? "#3E7A5A" : "#0B0A10"; ctx.fillStyle = st==="open" ? "#3DDC84" : st==="closed" ? "#1F3329" : st==="plain" ? "#F4F1EA" : "#8E5BD6";
-      rr(X,Y,10); ctx.fill(); ctx.stroke();
-      ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillStyle = st==="open" || st==="plain" ? "#0B0A10" : st==="closed" ? "#7FBF9C" : "#fff"; ctx.fillText(st==="unknown" ? "?" : st==="plain" && recN(k) ? String(recN(k)) : "T", X, Y+1);
-      if(sc>=0.1){ ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(SHORT[k],X+15,Y); ctx.fillStyle = "#BFF5D4"; ctx.fillText(SHORT[k],X+15,Y); ctx.textAlign = "center"; }
+      const st = openState(k, td, tt), n = recN(k), txt = n ? String(n) : "T"; // round lights like the places, in taxi green; T or the number of recommendations
+      if(st==="open"){ ctx.drawImage(glowSprite(TAXI_K), X-32, Y-32, 64, 64); ctx.fillStyle = TAXI_FILL; ctx.strokeStyle = "#0B0A10"; }
+      else if(st==="closed"){ ctx.fillStyle = "#1F3329"; ctx.strokeStyle = TAXI_K.ring; }
+      else { ctx.fillStyle = st==="plain" ? TAXI_FILL : "#2E8F5C"; ctx.strokeStyle = "#0B0A10"; } // hours unknown: a softer green
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,11,0,7); ctx.fill(); ctx.stroke();
+      ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillStyle = st==="closed" ? "#7FBF9C" : st==="unknown" ? "#fff" : "#0B0A10"; ctx.fillText(st==="unknown" && !n ? "?" : txt, X, Y+1);
+      MK.push([X, Y]); if(sc>=0.1) LBL.push([X, Y, SHORT[k], "#BFF5D4", st==="open" ? 2 : 1]);
     });
     ctx.font = "700 12px Inter,system-ui,sans-serif";
   }
+  drawLabels(ctx, W, H);
   const U = s.pinning ? [-99,-99] : [wX(s.user.lng)*sc+tx, wY(s.user.lat)*sc+ty];
   ctx.fillStyle = "rgba(76,154,255,.25)"; ctx.beginPath(); ctx.arc(U[0],U[1],20,0,7); ctx.fill();
   ctx.fillStyle = "#4C9AFF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(U[0],U[1],9,0,7); ctx.fill(); ctx.stroke();
@@ -710,7 +748,7 @@ const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" a
   <div class="mctl bl"><button class="mbtn txt" data-locate><span aria-hidden="true">📍</span> Use my location</button></div>
   <div class="mctl br"><button class="mbtn" data-zoom="me" aria-label="Centre on you" title="Centre on you"><span aria-hidden="true">◎</span></button><button class="mbtn" data-zoom="cyprus" aria-label="Show all of Cyprus" title="All of Cyprus"><span aria-hidden="true">⤢</span></button></div>`;
 const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>`;
-const TAXI_KEY = when => !when ? `Square markers are taxi firms. Taxis aren’t rated by the public: the number is how many bars recommend the firm, and <b>T</b> means none yet. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Square <b>T</b> markers are taxi firms: bright green when open ${when}, dark when closed. Every taxi here has its own website and phone number. Never drink and drive.`;
+const TAXI_KEY = when => !when ? `Green markers are taxi firms. Taxis aren’t rated by the public: the number is how many bars recommend the firm, and <b>T</b> means none yet. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Green markers are taxi firms: lit up when open ${when}, dark when closed, and a softer green with ? when we don’t know their hours. The number is how many bars recommend the firm, and <b>T</b> means none yet. Every taxi here has its own website and phone number. Never drink and drive.`;
 function mapView(){
   if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>${mapCanvas("Map with a pin in the middle. Move the map to place it.")}<div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
   const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx), L = s.layers;
@@ -726,7 +764,7 @@ function mapView(){
     ${rangeSeg}${datePick}
     ${timed ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)">` : ""}<div class="chips"><button data-hnow>Right now</button></div></div>` : "";
   const area = !L.bars || !hb ? "" : s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : "";
-  const key = [L.bars ? (heat ? (hb ? `Round lights are places to go: lit when open, dark when closed. The light’s colour shows the kind of place (bar, taverna, restaurant, café or other venue), and the list below says it in words. Other venues, like theatres and halls, light up on nights they have a show. The number inside is the rating; ? means no reviews yet.` : `Glows show bars with events ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}. Bigger and brighter means more events.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified stays. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
+  const key = [L.bars ? (heat ? (hb ? `Round lights are places to go: lit when open, dark when closed. The light’s colour shows the kind of place (bar, taverna, restaurant, café or other venue), and the list below says it in words. Other venues, like theatres and halls, light up on nights they have a show. The number inside is the rating; ? means no reviews yet.` : `Glows show places with events, and the number on each marker is how many events it has ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}: bigger and brighter means more. A ring round a marker means several places close together, added up. Faint dots are places with nothing on.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified stays. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
   const label = "Map of Cyprus" + (L.bars ? " with the bars marked" : "") + (L.taxis ? (L.bars ? " and" : " with") + " taxi firms marked" : "") + ". The same places are listed below.";
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
   const barList = !L.bars ? "" : hb ? foldCard("openlist", "Open " + placeWord() + ", nearest first", false, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${lightsList(d,s.htime)}</div>`) : `<div id="hlist">${heatList(rgOn ? rg : [d,d])}</div>`;
