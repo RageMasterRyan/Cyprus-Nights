@@ -654,7 +654,7 @@ function dashView(kind, id){
   const sec = (k, title, open, body) => body ? `<div id="dsec-${k}" class="dsec">${foldCard("dash:" + kind + ":" + k, title, open, body)}</div>` : "";
   const tool = (k, open) => { const x = tab(k); return x ? sec(k, `<span aria-hidden="true">${DASH_ICON[k]}</span> ${k==="req" && nReq ? `Booking requests (${nReq} waiting)` : DASH_SEC[k] || x[1]}`, open, x[2]) : ""; };
   const grp = (title, html) => html.trim() ? `<h2 class="dash-gh">${title}</h2>${html}` : "";
-  const today = own ? bizCard(kind, id) : "";
+  const today = bizCard(kind, id);
   const jump = [["today","📋 Today"], ["shows","🎤 Shows"], v ? ["deals","🏷 Deals"] : null, ["stats","📊 Stats"], kind!=="taxi" ? ["rewards","🏅 Points"] : null, ["profile","✏️ Profile"]].filter(Boolean)
     .filter(([k])=>k!=="today" || today).filter(([k])=>kind!=="taxi" || k==="stats" || k==="profile");
   const head = `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
@@ -703,7 +703,8 @@ function insReady(kind, id){
 }
 const trendTxt = (now, prev, unit) => !now && !prev ? "" : now>prev ? `↑ ${now-prev} more than the week before` : now<prev ? `↓ ${prev-now} fewer than the week before` : "same as the week before";
 function bizCard(kind, id){
-  if(kind==="taxi" || !ownsIt(kind, id)) return "";
+  if(kind==="taxi" || !(ownsIt(kind, id) || isAdm())) return ""; // admins see what the owner sees (dev note 21)
+  const mine = ownsIt(kind, id);
   const week = bizWeek(kind, id), reqs = bizReqs(kind, id), rv = unreplied(kind, id), d = insReady(kind, id);
   const goingOf = e => { const x = d && (d.shows || []).find(z=>z.id===e.id); return x ? x.going : null; };
   const todo = [];
@@ -713,7 +714,7 @@ function bizCard(kind, id){
     if(empty.length) todo.push([`${empty.length===7 ? "No shows in the next 7 nights." : `No show on ${empty.length===1 ? "1 night" : empty.length + " nights"} this week: ${empty.map(x=>fmt(x).split(" ").slice(0,2).join(" ")).join(", ")}.`}`, `<button data-biz="add">Add a show</button>`]);
   } else if(!week.length) todo.push(["No gigs in the next 7 days.", `<button data-biz="add">Add a show</button>`]);
   if(rv.length) todo.push([`<b>${nTxt(rv.length, "review", "reviews")}</b> from the last 30 days without a reply.`, `<button data-biz="reviews">Reply</button>`]);
-  const todoHtml = todo.length ? todo.map(t=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1">${t[0]}</span>${t[1]}</div>`).join("") : `<p><span aria-hidden="true">✓</span> Nothing needs your attention right now.</p>`;
+  const todoHtml = todo.length ? todo.map(t=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1">${t[0]}</span>${t[1]}</div>`).join("") : `<p><span aria-hidden="true">✓</span> Nothing needs ${mine ? "your" : "the owner’s"} attention right now.</p>`;
   const stats = !d ? `<p class="muted" role="status">Loading your numbers…</p>` : `<p>${nTxt(d.views_7, "profile view", "profile views")} in the last 7 days${d.views_prev || d.views_7 ? ` <span class="muted">(${trendTxt(d.views_7, d.views_prev)})</span>` : ""}<br>
     ${nTxt(d.followers, "follower", "followers")}${d.followers_7 ? ` <span class="muted">(+${d.followers_7} this week)</span>` : ""} · ${nTxt(d.going_7 || 0, "person", "people")} said they’re going this week</p><button class="lnk" data-biz="stats" style="align-self:flex-start">See all your stats</button>`;
   const u = s.ui.upd;
@@ -722,7 +723,7 @@ function bizCard(kind, id){
     ${u && u.ev===e.id ? updForm(e) : canUpd ? `<span class="chips"><button data-biz="upd" data-v="${e.id}">📣 Post an update</button></span>` : ""}${hlRow(e)}</div>`; }).join("") : `<p class="muted">Nothing on in the next 7 days.</p>`;
   const quick = `<div class="chips"><button class="cta" data-biz="add">＋ Add a show</button>${kind==="venue" ? `<button data-biz="deals">Post a deal</button>` : ""}<button data-biz="share">Share this week</button><button data-biz="tools">All your shows</button></div>`;
   return `<div id="bizdash">${quick}
-    <h3 style="margin-top:6px">Needs your attention</h3>${todoHtml}
+    <h3 style="margin-top:6px">${mine ? "Needs your attention" : "Needs the owner’s attention"}</h3>${todoHtml}
     <h3 style="margin-top:6px">This week</h3>${stats}
     <h3 style="margin-top:6px">Coming up in the next 7 days</h3><p class="muted">“Post an update” tells everyone going, or with the show in their calendar, about a change such as a later start. It’s for tonight’s and tomorrow’s shows.</p>${weekHtml}
     ${s.ui.shimg && s.ui.shimg.key===kind+":"+id ? shimgHtml() : ""}</div>`;
@@ -1139,7 +1140,7 @@ const BIZ_ACH = {
           ["month","Check-ins in a month", [["vm_ci100","📈","Good Month","100 check-ins in one month","bronze"],["vm_ci300","⭐","Great Month","300 check-ins in one month","silver"],["vm_ci1000","💥","Massive Month","1,000 check-ins in one month","gold"],["vm_ci1500","👑","Month of Legends","1,500 check-ins in one month (rammed every night)","legend"]]],
           ["month","Regulars in a month", [["v_reg10","🙋","Local Crowd","10 Regulars in one month","bronze"],["v_reg25","🍻","Familiar Faces","25 Regulars in one month","silver"],["v_reg50","🏡","Home From Home","50 Regulars in one month","gold"],["v_reg100","🏰","Local Institution","100 Regulars in one month","legend"]]],
           ["month","Buzz this month", [["vm_rev5","🗨️","Buzzing","5 reviews in one month","bronze"],["vm_rev20","📣","Talk of the Town","20 reviews in one month","silver"],["vm_fol10","✨","Rising Star","10 new followers in one month","bronze"],["vm_fol50","📈","Trending","50 new followers in one month","silver"]]],
-          ["month","What’s on this month", [["vm_host8","🗓️","Full Calendar","8 events of any kind in one month (quiz, pool, shows…)","bronze"],["vm_show8","🎸","Live Every Weekend","8 shows with an act in one month","silver"],["vm_other8","🎱","Always Something On","8 events without an act in one month (quiz, pool, karaoke, parties…)","silver"],["vm_host20","🎭","A Show Every Night","20 shows with an act in one month","gold"]]],
+          ["month","What’s on this month", [["vm_host8","🗓️","Busy Month","8 events of any kind in one month (quiz, pool, shows…)","bronze"],["vm_fullcal","📆","Full Calendar","Something on every single night of a month","gold"],["vm_show8","🎸","Live Every Weekend","8 shows with an act in one month","silver"],["vm_other8","🎱","Always Something On","8 events without an act in one month (quiz, pool, karaoke, parties…)","silver"],["vm_host20","🎭","A Show Every Night","20 shows with an act in one month","gold"]]],
           ["month","Bar of the Month and Year", [["v_bom","🏆","Bar of the Month","Win Bar of the Month in your district","gold"],["v_boy","👑","Bar of the Year","Win Bar of the Year in your district: the most Bar of the Month votes over the whole year","legend"]]],
           ["month","Leaderboards", [["vlb_d3","🥉","District Podium","Finish a month in the top 3 for points in your district","silver"],["vlb_d1","🥇","District Champion","Finish a month top for points in your district","gold"],["vlb_i1","🏝️","Island Champion","Finish a month top for points on the whole island","legend"],["vlb_ci1","🚪","Busiest in the District","Most check-ins in your district in a month","silver"],["vlb_fol1","📈","Most Followed This Month","Most new followers in your district in a month","silver"]]],
           ["life","Check-ins", [["v_ci100","💯","Hundred Club","100 check-ins","bronze"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins","silver"],["v_ci5000","🗿","Island Landmark","5,000 check-ins","gold"],["v_ci10000","👑","Cyprus Classic","10,000 check-ins","legend"]]],

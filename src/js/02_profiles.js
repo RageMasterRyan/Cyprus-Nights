@@ -46,7 +46,15 @@ function refreshWin(){
 }
 const fmtR = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
 const ASP = [["atmosphere","Atmosphere"],["service","Service"],["drinks","Drinks selection"],["price","Price and value"],["clean","Cleanliness"],["music","Music and sound"]];
-const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${r.mine ? ` <span class="tag">just added</span>` : ""}${r.edited ? ` <span class="muted">(edited)</span>` : ""}${revEditable(r) ? ` <button class="lnk" data-revedit="${esc(r.id)}">✏️ Edit</button>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)} · ${r.auto ? `Stay checked automatically · Stayed ${durTxt(r.dur)}, arrived ${pad(r.h)}:${pad(r.m)}` : `Stay confirmed by hand · Stayed at least 30 minutes, arrived ${pad(r.h)}:${pad(r.m)}`}</span>${replyHtml(r)}</span></div>`;
+// Admins only: is the reviewer a local or a tourist? From "Where do you live?" (dev note 15)
+let RESID = null;
+function residTag(kind, id){
+  if(!isAdm() || !sb) return "";
+  if(!RESID){ RESID = {reviews:{}, members:{}, loading:true}; sb.rpc("admin_residency").then(({data})=>{ if(data){ RESID = data; render(true); } }); return ""; }
+  const v = (RESID[kind] || {})[id];
+  return v ? ` <span class="tag" title="Only admins see this. From where they said they live.">${v==="local" ? "🏠 Local" : "✈️ Tourist"}</span>` : "";
+}
+const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${residTag("reviews", r.id)}${r.mine ? ` <span class="tag">just added</span>` : ""}${r.edited ? ` <span class="muted">(edited)</span>` : ""}${revEditable(r) ? ` <button class="lnk" data-revedit="${esc(r.id)}">✏️ Edit</button>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)} · ${r.auto ? `Stay checked automatically · Stayed ${durTxt(r.dur)}, arrived ${pad(r.h)}:${pad(r.m)}` : `Stay confirmed by hand · Stayed at least 30 minutes, arrived ${pad(r.h)}:${pad(r.m)}`}</span>${replyHtml(r)}</span></div>`;
 const newest = (x,y) => x.date<y.date ? 1 : x.date>y.date ? -1 : (y.ts||0)-(x.ts||0);
 function profileRevs(k){
   const all = vRev(k).slice().sort(newest), shown = all.filter(inWin);

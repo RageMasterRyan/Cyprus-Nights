@@ -468,7 +468,7 @@ function calView(inner, gridOnly){
   const y = Math.floor(s.mi/12), m = s.mi%12, first = new Date(y,m,1);
   const lead = (first.getDay()+6)%7, n = new Date(y,m+1,0).getDate();
   // Only shows at bars in the district or custom area chosen (shared with the map and bars list)
-  const here = new Set(vis()), evs0 = events.filter(e=>here.has(e.bar));
+  const here = new Set(vis()), evs0 = events.filter(e=>here.has(e.bar) && (typeof etypeOk!=="function" || etypeOk(e)));
   let cells = "";
   for(let i=0;i<lead;i++) cells += "<span></span>";
   for(let d=1; d<=n; d++){
@@ -1065,7 +1065,7 @@ function openDeepLink(){
 }
 // ----- state -----
 const nowD = new Date();
-Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:false}, kinds:Object.assign({bar:true, taverna:true, restaurant:false, cafe:false, event_venue:true}, (()=>{ try{ return JSON.parse(localStorage.getItem("cn-kinds")) || {}; }catch(e){ return {}; } })()), hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
+Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", err:""}, af:{dist:"Paphos", bar:"", newbar:"", kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:false}, kinds:Object.assign({bar:true, taverna:true, restaurant:false, cafe:false, event_venue:true}, (()=>{ try{ return JSON.parse(localStorage.getItem("cn-kinds")) || {}; }catch(e){ return {}; } })()), hmode:"shows", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
 const inArea = k => s.dist!=="Custom" || !s.area || !!BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
 function kmTo(k){ if(!BPOS[k]) return 9999; const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
@@ -1127,6 +1127,9 @@ const vis = () => { const a = visAll(); return Object.values(s.kinds || {}).ever
 const evCount = k => events.reduce((n,e)=>n+(e.bar===k ? 1 : 0), 0);
 const moreBtn = n => n>s.limit ? `<button data-more>Show more (${n-s.limit} left)</button>` : "";
 // Start drawing a custom area on the map. From a list, come back to that list once the area is drawn.
+// Map filter buttons wear their light's colour: filled when on, outlined when off (the ✓ says it in words too)
+const TAXI_FILL = "#3DDC84";
+const kindBtnCss = (c, on) => on ? `background:${c}!important;border-color:${c};color:#0B0A10!important` : `border-color:${c}`;
 function startDraw(fromList){ s.custom = fromList; s.backTab = fromList ? s.tab : null; s.drawing = true; s.lasso = null; s.tab = "map"; s.mapMode = "heat"; s.hmode = "bars"; s.layers.bars = true; s.view = null; render(!fromList); }
 app.addEventListener("click", e=>{ if(e.target.closest("[data-redraw]")) startDraw(true); });
 const distChips = small => `<div class="chips${small ? " mini" : ""}" role="group" aria-label="District">${["All"].concat(DISTS,["Custom"]).map(d=>`<button data-dist="${d}" class="${s.dist===d?"on":""}" aria-pressed="${s.dist===d}">${d==="All"?(small ? "All" : "All districts"):d==="Custom"?(small ? "Draw an area" : "Custom area"):d}</button>`).join("")}</div>`;
@@ -1443,7 +1446,7 @@ function mapView(){
   if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>${mapCanvas("Map with a pin in the middle. Move the map to place it.")}<div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
   const heat = s.mapMode==="heat", hb = s.hmode==="bars", d = idxDate(s.hidx), L = s.layers;
   const seg = ""; // one map: open/closed lights carry each bar's rating (testers, Dec 2026)
-  const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="sr-only">Show:</span>${Object.entries(KINDS).map(([x, K])=>{ const on = s.kinds[x] !== false; return `<button data-pkind="${x}" class="${on?"on":""}" aria-pressed="${on}">${on?"✓ ":""}<span class="kdot" style="background:${K.fill}" aria-hidden="true"></span>${K.many}</button>`; }).join("")}<button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}">${L.taxis?"✓ ":""}Taxis</button></div>`;
+  const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="sr-only">Show:</span>${Object.entries(KINDS).map(([x, K])=>{ const on = s.kinds[x] !== false; return `<button data-pkind="${x}" class="${on?"on":""}" aria-pressed="${on}" style="${kindBtnCss(K.fill, on)}">${on?"✓ ":`<span class="kdot" style="background:${K.fill}" aria-hidden="true"></span>`}${K.many}</button>`; }).join("")}<button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}" style="${kindBtnCss(TAXI_FILL, L.taxis)}">${L.taxis?"✓ ":`<span class="kdot" style="background:${TAXI_FILL}" aria-hidden="true"></span>`}Taxis</button></div>`;
   const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb?"":"on"}" aria-pressed="${!hb}">Events</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open now</button></div>` : "";
   const timed = hb && L.bars || L.taxis, rgOn = L.bars && !hb && !L.taxis, hr = s.hrange || "month", rg = rgOn ? hRange() : [d,d], stepN = rgOn ? (HRANGE[hr][1] || 1) : 1, stepW = stepN===1 ? "day" : stepN===7 ? "week" : "30 days";
   const rangeSeg = rgOn ? `<div class="seg" role="group" aria-label="How many days to show">${Object.entries(HRANGE).map(([k,[lab]])=>`<button data-hrange="${k}" class="${hr===k?"on":""}" aria-pressed="${hr===k}">${lab}</button>`).join("")}</div>` : "";
@@ -1545,7 +1548,15 @@ function refreshWin(){
 }
 const fmtR = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
 const ASP = [["atmosphere","Atmosphere"],["service","Service"],["drinks","Drinks selection"],["price","Price and value"],["clean","Cleanliness"],["music","Music and sound"]];
-const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${r.mine ? ` <span class="tag">just added</span>` : ""}${r.edited ? ` <span class="muted">(edited)</span>` : ""}${revEditable(r) ? ` <button class="lnk" data-revedit="${esc(r.id)}">✏️ Edit</button>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)} · ${r.auto ? `Stay checked automatically · Stayed ${durTxt(r.dur)}, arrived ${pad(r.h)}:${pad(r.m)}` : `Stay confirmed by hand · Stayed at least 30 minutes, arrived ${pad(r.h)}:${pad(r.m)}`}</span>${replyHtml(r)}</span></div>`;
+// Admins only: is the reviewer a local or a tourist? From "Where do you live?" (dev note 15)
+let RESID = null;
+function residTag(kind, id){
+  if(!isAdm() || !sb) return "";
+  if(!RESID){ RESID = {reviews:{}, members:{}, loading:true}; sb.rpc("admin_residency").then(({data})=>{ if(data){ RESID = data; render(true); } }); return ""; }
+  const v = (RESID[kind] || {})[id];
+  return v ? ` <span class="tag" title="Only admins see this. From where they said they live.">${v==="local" ? "🏠 Local" : "✈️ Tourist"}</span>` : "";
+}
+const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${residTag("reviews", r.id)}${r.mine ? ` <span class="tag">just added</span>` : ""}${r.edited ? ` <span class="muted">(edited)</span>` : ""}${revEditable(r) ? ` <button class="lnk" data-revedit="${esc(r.id)}">✏️ Edit</button>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)} · ${r.auto ? `Stay checked automatically · Stayed ${durTxt(r.dur)}, arrived ${pad(r.h)}:${pad(r.m)}` : `Stay confirmed by hand · Stayed at least 30 minutes, arrived ${pad(r.h)}:${pad(r.m)}`}</span>${replyHtml(r)}</span></div>`;
 const newest = (x,y) => x.date<y.date ? 1 : x.date>y.date ? -1 : (y.ts||0)-(x.ts||0);
 function profileRevs(k){
   const all = vRev(k).slice().sort(newest), shown = all.filter(inWin);
@@ -4362,7 +4373,7 @@ function adminMembersHtml(){
   const revs = (m.reviews || []).map(r=>`<li>${esc(r.name)} <span class="muted">${r.rating ? (+r.rating).toFixed(1) + "★ · " : ""}${admDay(r.at)}</span></li>`).join("");
   const owns = (m.owns || []).map(o=>`<li><button class="lnk" ${o.kind==="venue" ? `data-bar` : o.kind==="act" ? `data-act` : `data-taxi`}="${esc(o.id)}">${esc(o.name)}</button> <span class="muted">${o.kind==="venue" ? "bar" : o.kind}</span></li>`).join("");
   const held = m.hold, banned = held && held.status==="banned";
-  return search + `<div class="card" aria-live="polite"><h3>${esc(m.name || "Member")}</h3>
+  return search + `<div class="card" aria-live="polite"><h3>${esc(m.name || "Member")}${residTag("members", m._uid)}</h3>
     ${m.name ? `<p><button data-member="${esc(m.name)}">👁 See their trophy page as others see it</button></p><p class="muted">For privacy, admins can’t sign in as a member or see their private screens, only what others can see plus the details on this card.</p>` : ""}
     <p>Level <b>${m.level}</b> · ${(+m.earned).toLocaleString("en-GB")} points earned · <b>${(+m.balance).toLocaleString("en-GB")}</b> to spend · joined ${admDay(m.joined)}</p>
     ${held || m.paused ? `<p><b>${memStatus(m)}</b>${held && m.paused ? " · " : ""}${m.paused ? "<b>⏸ Check-ins paused</b>" : ""}</p>` : `<p class="muted">No holds on this account.</p>`}
@@ -4397,7 +4408,7 @@ function adminMembersHtml(){
 async function admOpenMember(id){
   const M = s.mem; M.sel = "loading"; M.err = ""; M.confirm = null; M.banWhy = ""; render(true);
   const {data, error} = await sb.rpc("admin_member", {p_user:id});
-  M.sel = error ? null : data; M.vault = null; if(error) toolNote("That didn’t work", "The member couldn’t be loaded. Please try again.");
+  M.sel = error ? null : data; if(M.sel) M.sel._uid = id; M.vault = null; if(error) toolNote("That didn’t work", "The member couldn’t be loaded. Please try again.");
   render(true);
   if(data && data.hold && data.hold.status==="banned"){ const b = await sb.rpc("admin_ban_summary", {p_user:id}); M.vault = b.error ? {visits:"?", reviews:"?", points:0, votes:"?", follows:"?"} : b.data; render(true); }
 }
@@ -5288,35 +5299,73 @@ function tonightCard(e){
   return `<div class="card${evCls(e)}"${evBg(e)}><p>${badge}${HL.has(e.id) ? `<span class="tag">✨ Highlighted</span> ` : ""}<b>${e.time}</b></p><h3>${showLink(e)}</h3><p><button class="lnk" data-bar="${e.bar}">${b.name}</button> <span class="muted">· ${b.area}${BPOS[e.bar] && s.user ? " · " + kmTxt(e.bar) + " away" : ""}${b.noPin ? " · 📍 not on the map yet" : ""}</span></p>${actsOf(e).length ? `<div class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}<div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`;
 }
 const GETHOME_CARD = () => `<div class="card"><h3>Getting home</h3><p class="muted">Plan your way home before you go out. Never drink and drive.</p><button class="ghbtn" data-gh="open" style="align-self:flex-start">${GH_ICON}<span>Get home safe</span></button></div>`;
+// Event type chips and sorting for the Events list (dev notes 9 and 18). One type at a time, so "just football" is one tap.
+const ETYPES = [["live_music","🎵","Live music"],["dj","🎧","DJ"],["quiz","❓","Quiz"],["football","⚽","Football"],["sport","🏆","Other sport"],
+  ["karaoke","🎤","Karaoke"],["comedy","😂","Comedy"],["dancing","💃","Dancing"],["theatre","🎭","Theatre & shows"],["games","🎱","Pool, bingo & games"],["market","🎄","Markets & festive"]];
+const ET_RX = {
+  football:/football|soccer|premier league|champions league|conference league|europa league|uefa|la liga|serie a|bundesliga|\bfc\b|\bepl\b|world cup|fa cup/i,
+  sport:/rugby|six nations|\bf1\b|formula 1|grand prix|\bufc\b|\bmma\b|boxing|cricket|tennis|wimbledon|\bnfl\b|super bowl|snooker|golf|nba\b|darts championship|world darts/i,
+  theatre:/theatre|theater|musical|ballet|opera|cinema|film|circus|magic show|drag|cabaret|candlelight|pantomime|panto\b|stand[- ]?up|concert hall|orchestra/i,
+  games:/\bpool\b|darts|bingo|poker|card game|game night|board game|bowling/i,
+  market:/market|bazaar|christmas village|craft|pop-up shop|fair\b|santa|festive/i };
+const SCREENING_RX = /^showing:|screening|on the big screen|live on (the )?screens?|\blive sport/i;
+const etTitle = (e, t) => {
+  const x = e.title || "";
+  if(t==="football") return ET_RX.football.test(x) || (SCREENING_RX.test(x) && /\bvs?\.?\b/i.test(x) && !ET_RX.sport.test(x));
+  if(t==="sport") return ET_RX.sport.test(x.replace(/boxing day/ig, ""));
+  if(ET_RX[t]) return ET_RX[t].test(x);
+  if(t==="live_music" && (etTitle(e, "football") || etTitle(e, "sport"))) return false; // "live screening" isn't live music
+  return TAG_RX[t] ? TAG_RX[t].test(x) : false;
+};
+function evType(e, t){
+  if(etTitle(e, t)) return true;
+  if(["football","sport","theatre","games","market"].includes(t)) return false;
+  const at = actTags(e);
+  if((ACT_HAS[t] || []).some(x=>at.includes(x))) return true;
+  // nothing in the title or the act says what it is: fall back to what the bar says it hosts
+  return !at.length && !ETYPES.some(([k])=>etTitle(e, k)) && ((bars[e.bar] || {}).tags || []).includes(t);
+}
+s.etype = null; s.tnSort = "soon";
+const etypeOk = e => !s.etype || evType(e, s.etype);
+const etypeHtml = () => `<div class="card"><h3 id="et-l" style="margin:0">What kind of event?</h3><div class="chips" role="group" aria-labelledby="et-l"><button data-etype="" class="${s.etype ? "" : "on"}" aria-pressed="${!s.etype}">All events</button>${ETYPES.map(([k, i, l])=>`<button data-etype="${k}" class="${s.etype===k ? "on" : ""}" aria-pressed="${s.etype===k}"><span aria-hidden="true">${i}</span> ${l}</button>`).join("")}</div><p class="muted" style="margin:4px 0 0">Picks one kind. We read the show title and the act, so a few may be missed or misfiled.</p></div>`;
+const tnSortHtml = () => `<div class="chips" role="group" aria-label="Sort the shows"><span class="muted">Sort:</span>${[["soon","Soonest"],["act","Best-rated act"],["venue","Best-rated venue"]].map(([k, l])=>`<button data-tnsort="${k}" class="${s.tnSort===k ? "on" : ""}" aria-pressed="${s.tnSort===k}">${l}</button>`).join("")}</div>`;
+const evActRating = e => { const r = actsOf(e).map(a=>agg(aRev(a))).filter(Boolean).map(g=>g.avg); return r.length ? Math.max(...r) : -1; };
+const evVenueRating = e => { const g = agg(vRev(e.bar)); return g ? g.avg : -1; };
+app.addEventListener("click", e=>{
+  const t = e.target.closest("[data-etype]"); if(t){ s.etype = t.dataset.etype || null; render(true); return; }
+  const o = e.target.closest("[data-tnsort]"); if(o){ s.tnSort = o.dataset.tnsort; render(true); }
+});
 // The Shows tab is one month calendar; the chosen day's shows (with filters) sit underneath it.
 // s.day (the calendar's selected day) is the single source of truth for the date.
 function tonightView(){
   const T = s.tn, night = nightOf();
   if(!s.day) s.day = night;
-  if(s.day<night) return head() + distChips(true) + calView(true) + GETHOME_CARD(); // past days: what happened
+  if(s.day<night) return head() + distChips(true) + etypeHtml() + calView(true) + GETHOME_CARD(); // past days: what happened
   const d = s.day, isTonight = d===night, here = new Set(vis());
   const dayWord = isTonight ? "tonight" : d===addDays(night, 1) ? "tomorrow" : "on " + fmtLong(d);
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, night);
-  let list = events.filter(e=>e.date===d && here.has(e.bar));
+  let list = events.filter(e=>e.date===d && here.has(e.bar) && etypeOk(e));
   if(T.fav) list = list.filter(isFavShow);
   const needHid = needsOn() ? list.filter(e=>!showHasNeeds(e)).length : 0;
   if(needsOn()) list = list.filter(showHasNeeds);
   const unfiltered = list.length; list = list.filter(tfShowOk);
   const key = e => startOf(e) || Infinity, km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 999;
   const np = e => bars[e.bar].noPin ? 1 : 0; // shows at places not on the map yet go to the bottom
-  list.sort((x,y)=>(np(x) - np(y)) || (key(x) - key(y)) || (km(x) - km(y)));
+  const rate = s.tnSort==="act" ? evActRating : s.tnSort==="venue" ? evVenueRating : null;
+  list.sort((x,y)=>(np(x) - np(y)) || (rate ? rate(y) - rate(x) : 0) || (key(x) - key(y)) || (km(x) - km(y)));
   const seg = `<div class="card"><h3>${isTonight ? "Tonight, " : d===addDays(night, 1) ? "Tomorrow, " : ""}${fmtLong(d)}</h3><div class="chips"><button data-tnstep="-1" aria-label="Previous day" ${isTonight ? "disabled" : ""}>‹ Day before</button><button data-tnstep="1" aria-label="Next day" ${d>=last ? "disabled" : ""}>Day after ›</button></div><div class="chips">${isTonight ? "" : `<button data-tnstep="0">Back to tonight</button>`}<button class="cta" data-plannight="${d}">🗓 Plan this night</button></div></div>`;
   const favChip = `<div class="chips"><button data-tnfav class="${T.fav ? "on" : ""}" aria-pressed="${T.fav}">${T.fav ? "♥ Favourites only" : "♡ Favourites only"}</button></div>`;
   const where = s.dist==="All" ? "across Cyprus" : s.dist==="Custom" ? "in your drawn area" : "in " + s.dist;
-  const empty = T.fav && !s.favs.size ? `You haven’t saved any favourites yet. Tap “♡ Favourite” on a bar or act to see their shows here.` : `No shows published ${where}${T.fav ? " at your favourites" : ""} ${dayWord} yet. Bars that publish ahead show up here.`;
-  const shows = list.length ? `<p class="muted">${list.length} ${list.length===1 ? "show" : "shows"} ${where}, ${fmtLong(d)}. Soonest first, then nearest to the blue “You” marker on the map.${list.some(np) ? " Shows at places we haven’t pinned on the map yet are at the bottom." : ""}</p>` + list.map(tonightCard).join("") : `<div class="card"><p class="muted">${empty}</p></div>`;
+  const etName = s.etype ? ETYPES.find(x=>x[0]===s.etype)[2].toLowerCase() : "";
+  const empty = s.etype && !T.fav ? `No ${etName} events ${where} ${dayWord} yet. Try another day (the calendar numbers show days with ${etName}), or tap “All events”.` : T.fav && !s.favs.size ? `You haven’t saved any favourites yet. Tap “♡ Favourite” on a bar or act to see their shows here.` : `No shows published ${where}${T.fav ? " at your favourites" : ""} ${dayWord} yet. Bars that publish ahead show up here.`;
+  const shows = list.length ? `<p class="muted">${list.length} ${list.length===1 ? "show" : "shows"} ${where}, ${fmtLong(d)}. ${s.tnSort==="act" ? "Best-rated act first (shows whose acts have no reviews yet come after)" : s.tnSort==="venue" ? "Best-rated venue first (places with no reviews yet come after)" : "Soonest first, then nearest to the blue “You” marker on the map"}.${list.some(np) ? " Shows at places we haven’t pinned on the map yet are at the bottom." : ""}</p>` + list.map(tonightCard).join("") : `<div class="card"><p class="muted">${empty}</p></div>`;
   let open = "";
   if(isTonight && !T.fav){
     const ks = vis().filter(k=>BPOS[k] && openState(k, nowIso(), nowMin())==="open" && barOk(k)).sort((a,b)=>kmTo(a)-kmTo(b));
     open = foldCard("tn:open", `Bars open now (${ks.length})`, false, ks.length ? `<p class="muted">Nearest first. Only bars that publish their hours are included.</p>` + ks.slice(0, 30).map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area} · ${kmTxt(k)} away</span></span></button>`).join("") : `<p class="muted">No bars ${where} with published hours are open right now.</p>`);
   }
   const fnote = s.tf.size && unfiltered>list.length ? `<p class="muted">${unfiltered - list.length} more ${unfiltered - list.length===1 ? "show doesn’t" : "shows don’t"} match your filters.</p>` : "";
-  return head() + distChips(true) + calView(true, true) + seg + favChip + tfHtml("tn") + needNote(needHid, "shows") + shows + fnote + tnDealsHtml(d) + openPlansHtml() + open + GETHOME_CARD();
+  return head() + distChips(true) + etypeHtml() + calView(true, true) + seg + favChip + tnSortHtml() + tfHtml("tn") + needNote(needHid, "shows") + shows + fnote + tnDealsHtml(d) + openPlansHtml() + open + GETHOME_CARD();
 }
 app.addEventListener("click", e=>{
   const t = e.target.closest("[data-tnstep]"); if(t){ const n = +t.dataset.tnstep, night = nightOf(), cur = s.day && s.day>night ? s.day : night; s.day = n ? addDays(cur, n) : night; if(s.day<night) s.day = night; const y = +s.day.slice(0,4), m = +s.day.slice(5,7)-1; s.mi = Math.min(MAX, Math.max(MIN, y*12+m)); render(true); return; }
@@ -6671,7 +6720,7 @@ function bizLbRows(){
   // Points: all time shows points earned, this month points gained; the level always sits next to the name
   const val = r => m==="rating" ? `★ ${(+r.n).toFixed(1)}` : m==="points" ? lbPts(lb.period, +r.n, bizLevelOf(+r.n, kind)) : `<b>${(+r.n).toLocaleString("en-GB")}</b>`;
   return `<ol class="lb">${rows.map(r=>{ const a = kind==="act" && acts.find(x=>x.id===r.id), mine = canManage(kind, r.id);
-    return `<li class="${mine ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" ${kind==="venue" ? `data-bar="${esc(r.id)}">${bizNm("venue", r.id, esc(bars[r.id].name))}` : `data-act="${esc(r.id)}">${bizNm("act", r.id, esc(a.name))}`}</button></b>${bizTag(kind, r.id, true)}${mine ? ` <span class="tag">yours</span>` : ""}<span class="ach-m">${[kind==="venue" ? esc(bars[r.id].dist || "") : "", (lv=>`Level ${lv.level}: ${lv.title}`)(bizLevelOf(m==="points" && lb.period==="all" ? +r.n : +((s.bflair || {})[kind + ":" + r.id] || {}).p || 0, kind))].filter(Boolean).join(" · ")}</span></span><span class="lb-pt">${val(r)}</span></li>`; }).join("")}</ol>
+    return `<li class="${mine ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" ${kind==="venue" ? `data-bar="${esc(r.id)}">${bizNm("venue", r.id, esc(bars[r.id].name))}` : `data-act="${esc(r.id)}">${bizNm("act", r.id, esc(a.name))}`}</button></b>${bizTag(kind, r.id, true)}${mine ? ` <span class="tag">yours</span>` : ""}${(kind==="venue" ? bars[r.id].test : a && a.test) ? ` <span class="tag" title="Only admins see test profiles here">🧪 Test, admins only</span>` : ""}<span class="ach-m">${[kind==="venue" ? esc(bars[r.id].dist || "") : "", (lv=>`Level ${lv.level}: ${lv.title}`)(bizLevelOf(m==="points" && lb.period==="all" ? +r.n : +((s.bflair || {})[kind + ":" + r.id] || {}).p || 0, kind))].filter(Boolean).join(" · ")}</span></span><span class="lb-pt">${val(r)}</span></li>`; }).join("")}</ol>
     ${d.total > rows.length ? `<p class="muted">Showing the top ${rows.length} of ${d.total}.</p>` : ""}`;
 }
 const lbPts = (period, n, lv) => period==="all"
@@ -8061,7 +8110,7 @@ function dashView(kind, id){
   const sec = (k, title, open, body) => body ? `<div id="dsec-${k}" class="dsec">${foldCard("dash:" + kind + ":" + k, title, open, body)}</div>` : "";
   const tool = (k, open) => { const x = tab(k); return x ? sec(k, `<span aria-hidden="true">${DASH_ICON[k]}</span> ${k==="req" && nReq ? `Booking requests (${nReq} waiting)` : DASH_SEC[k] || x[1]}`, open, x[2]) : ""; };
   const grp = (title, html) => html.trim() ? `<h2 class="dash-gh">${title}</h2>${html}` : "";
-  const today = own ? bizCard(kind, id) : "";
+  const today = bizCard(kind, id);
   const jump = [["today","📋 Today"], ["shows","🎤 Shows"], v ? ["deals","🏷 Deals"] : null, ["stats","📊 Stats"], kind!=="taxi" ? ["rewards","🏅 Points"] : null, ["profile","✏️ Profile"]].filter(Boolean)
     .filter(([k])=>k!=="today" || today).filter(([k])=>kind!=="taxi" || k==="stats" || k==="profile");
   const head = `<button class="back" data-back>← Back</button>${test ? TESTNOTE : ""}<p class="muted" style="margin:4px 0 0">${own ? "💼 Your dashboard" : "🛠 Admin tools"} · only you can see this page</p><h1 style="font-size:26px">${name}</h1>
@@ -8110,7 +8159,8 @@ function insReady(kind, id){
 }
 const trendTxt = (now, prev, unit) => !now && !prev ? "" : now>prev ? `↑ ${now-prev} more than the week before` : now<prev ? `↓ ${prev-now} fewer than the week before` : "same as the week before";
 function bizCard(kind, id){
-  if(kind==="taxi" || !ownsIt(kind, id)) return "";
+  if(kind==="taxi" || !(ownsIt(kind, id) || isAdm())) return ""; // admins see what the owner sees (dev note 21)
+  const mine = ownsIt(kind, id);
   const week = bizWeek(kind, id), reqs = bizReqs(kind, id), rv = unreplied(kind, id), d = insReady(kind, id);
   const goingOf = e => { const x = d && (d.shows || []).find(z=>z.id===e.id); return x ? x.going : null; };
   const todo = [];
@@ -8120,7 +8170,7 @@ function bizCard(kind, id){
     if(empty.length) todo.push([`${empty.length===7 ? "No shows in the next 7 nights." : `No show on ${empty.length===1 ? "1 night" : empty.length + " nights"} this week: ${empty.map(x=>fmt(x).split(" ").slice(0,2).join(" ")).join(", ")}.`}`, `<button data-biz="add">Add a show</button>`]);
   } else if(!week.length) todo.push(["No gigs in the next 7 days.", `<button data-biz="add">Add a show</button>`]);
   if(rv.length) todo.push([`<b>${nTxt(rv.length, "review", "reviews")}</b> from the last 30 days without a reply.`, `<button data-biz="reviews">Reply</button>`]);
-  const todoHtml = todo.length ? todo.map(t=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1">${t[0]}</span>${t[1]}</div>`).join("") : `<p><span aria-hidden="true">✓</span> Nothing needs your attention right now.</p>`;
+  const todoHtml = todo.length ? todo.map(t=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1">${t[0]}</span>${t[1]}</div>`).join("") : `<p><span aria-hidden="true">✓</span> Nothing needs ${mine ? "your" : "the owner’s"} attention right now.</p>`;
   const stats = !d ? `<p class="muted" role="status">Loading your numbers…</p>` : `<p>${nTxt(d.views_7, "profile view", "profile views")} in the last 7 days${d.views_prev || d.views_7 ? ` <span class="muted">(${trendTxt(d.views_7, d.views_prev)})</span>` : ""}<br>
     ${nTxt(d.followers, "follower", "followers")}${d.followers_7 ? ` <span class="muted">(+${d.followers_7} this week)</span>` : ""} · ${nTxt(d.going_7 || 0, "person", "people")} said they’re going this week</p><button class="lnk" data-biz="stats" style="align-self:flex-start">See all your stats</button>`;
   const u = s.ui.upd;
@@ -8129,7 +8179,7 @@ function bizCard(kind, id){
     ${u && u.ev===e.id ? updForm(e) : canUpd ? `<span class="chips"><button data-biz="upd" data-v="${e.id}">📣 Post an update</button></span>` : ""}${hlRow(e)}</div>`; }).join("") : `<p class="muted">Nothing on in the next 7 days.</p>`;
   const quick = `<div class="chips"><button class="cta" data-biz="add">＋ Add a show</button>${kind==="venue" ? `<button data-biz="deals">Post a deal</button>` : ""}<button data-biz="share">Share this week</button><button data-biz="tools">All your shows</button></div>`;
   return `<div id="bizdash">${quick}
-    <h3 style="margin-top:6px">Needs your attention</h3>${todoHtml}
+    <h3 style="margin-top:6px">${mine ? "Needs your attention" : "Needs the owner’s attention"}</h3>${todoHtml}
     <h3 style="margin-top:6px">This week</h3>${stats}
     <h3 style="margin-top:6px">Coming up in the next 7 days</h3><p class="muted">“Post an update” tells everyone going, or with the show in their calendar, about a change such as a later start. It’s for tonight’s and tomorrow’s shows.</p>${weekHtml}
     ${s.ui.shimg && s.ui.shimg.key===kind+":"+id ? shimgHtml() : ""}</div>`;
@@ -8546,7 +8596,7 @@ const BIZ_ACH = {
           ["month","Check-ins in a month", [["vm_ci100","📈","Good Month","100 check-ins in one month","bronze"],["vm_ci300","⭐","Great Month","300 check-ins in one month","silver"],["vm_ci1000","💥","Massive Month","1,000 check-ins in one month","gold"],["vm_ci1500","👑","Month of Legends","1,500 check-ins in one month (rammed every night)","legend"]]],
           ["month","Regulars in a month", [["v_reg10","🙋","Local Crowd","10 Regulars in one month","bronze"],["v_reg25","🍻","Familiar Faces","25 Regulars in one month","silver"],["v_reg50","🏡","Home From Home","50 Regulars in one month","gold"],["v_reg100","🏰","Local Institution","100 Regulars in one month","legend"]]],
           ["month","Buzz this month", [["vm_rev5","🗨️","Buzzing","5 reviews in one month","bronze"],["vm_rev20","📣","Talk of the Town","20 reviews in one month","silver"],["vm_fol10","✨","Rising Star","10 new followers in one month","bronze"],["vm_fol50","📈","Trending","50 new followers in one month","silver"]]],
-          ["month","What’s on this month", [["vm_host8","🗓️","Full Calendar","8 events of any kind in one month (quiz, pool, shows…)","bronze"],["vm_show8","🎸","Live Every Weekend","8 shows with an act in one month","silver"],["vm_other8","🎱","Always Something On","8 events without an act in one month (quiz, pool, karaoke, parties…)","silver"],["vm_host20","🎭","A Show Every Night","20 shows with an act in one month","gold"]]],
+          ["month","What’s on this month", [["vm_host8","🗓️","Busy Month","8 events of any kind in one month (quiz, pool, shows…)","bronze"],["vm_fullcal","📆","Full Calendar","Something on every single night of a month","gold"],["vm_show8","🎸","Live Every Weekend","8 shows with an act in one month","silver"],["vm_other8","🎱","Always Something On","8 events without an act in one month (quiz, pool, karaoke, parties…)","silver"],["vm_host20","🎭","A Show Every Night","20 shows with an act in one month","gold"]]],
           ["month","Bar of the Month and Year", [["v_bom","🏆","Bar of the Month","Win Bar of the Month in your district","gold"],["v_boy","👑","Bar of the Year","Win Bar of the Year in your district: the most Bar of the Month votes over the whole year","legend"]]],
           ["month","Leaderboards", [["vlb_d3","🥉","District Podium","Finish a month in the top 3 for points in your district","silver"],["vlb_d1","🥇","District Champion","Finish a month top for points in your district","gold"],["vlb_i1","🏝️","Island Champion","Finish a month top for points on the whole island","legend"],["vlb_ci1","🚪","Busiest in the District","Most check-ins in your district in a month","silver"],["vlb_fol1","📈","Most Followed This Month","Most new followers in your district in a month","silver"]]],
           ["life","Check-ins", [["v_ci100","💯","Hundred Club","100 check-ins","bronze"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins","silver"],["v_ci5000","🗿","Island Landmark","5,000 check-ins","gold"],["v_ci10000","👑","Cyprus Classic","10,000 check-ins","legend"]]],

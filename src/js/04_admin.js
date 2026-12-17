@@ -937,7 +937,7 @@ function adminMembersHtml(){
   const revs = (m.reviews || []).map(r=>`<li>${esc(r.name)} <span class="muted">${r.rating ? (+r.rating).toFixed(1) + "★ · " : ""}${admDay(r.at)}</span></li>`).join("");
   const owns = (m.owns || []).map(o=>`<li><button class="lnk" ${o.kind==="venue" ? `data-bar` : o.kind==="act" ? `data-act` : `data-taxi`}="${esc(o.id)}">${esc(o.name)}</button> <span class="muted">${o.kind==="venue" ? "bar" : o.kind}</span></li>`).join("");
   const held = m.hold, banned = held && held.status==="banned";
-  return search + `<div class="card" aria-live="polite"><h3>${esc(m.name || "Member")}</h3>
+  return search + `<div class="card" aria-live="polite"><h3>${esc(m.name || "Member")}${residTag("members", m._uid)}</h3>
     ${m.name ? `<p><button data-member="${esc(m.name)}">👁 See their trophy page as others see it</button></p><p class="muted">For privacy, admins can’t sign in as a member or see their private screens, only what others can see plus the details on this card.</p>` : ""}
     <p>Level <b>${m.level}</b> · ${(+m.earned).toLocaleString("en-GB")} points earned · <b>${(+m.balance).toLocaleString("en-GB")}</b> to spend · joined ${admDay(m.joined)}</p>
     ${held || m.paused ? `<p><b>${memStatus(m)}</b>${held && m.paused ? " · " : ""}${m.paused ? "<b>⏸ Check-ins paused</b>" : ""}</p>` : `<p class="muted">No holds on this account.</p>`}
@@ -972,7 +972,7 @@ function adminMembersHtml(){
 async function admOpenMember(id){
   const M = s.mem; M.sel = "loading"; M.err = ""; M.confirm = null; M.banWhy = ""; render(true);
   const {data, error} = await sb.rpc("admin_member", {p_user:id});
-  M.sel = error ? null : data; M.vault = null; if(error) toolNote("That didn’t work", "The member couldn’t be loaded. Please try again.");
+  M.sel = error ? null : data; if(M.sel) M.sel._uid = id; M.vault = null; if(error) toolNote("That didn’t work", "The member couldn’t be loaded. Please try again.");
   render(true);
   if(data && data.hold && data.hold.status==="banned"){ const b = await sb.rpc("admin_ban_summary", {p_user:id}); M.vault = b.error ? {visits:"?", reviews:"?", points:0, votes:"?", follows:"?"} : b.data; render(true); }
 }

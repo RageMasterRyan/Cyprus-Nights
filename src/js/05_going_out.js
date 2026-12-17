@@ -229,35 +229,73 @@ function tonightCard(e){
   return `<div class="card${evCls(e)}"${evBg(e)}><p>${badge}${HL.has(e.id) ? `<span class="tag">✨ Highlighted</span> ` : ""}<b>${e.time}</b></p><h3>${showLink(e)}</h3><p><button class="lnk" data-bar="${e.bar}">${b.name}</button> <span class="muted">· ${b.area}${BPOS[e.bar] && s.user ? " · " + kmTxt(e.bar) + " away" : ""}${b.noPin ? " · 📍 not on the map yet" : ""}</span></p>${actsOf(e).length ? `<div class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}<div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`;
 }
 const GETHOME_CARD = () => `<div class="card"><h3>Getting home</h3><p class="muted">Plan your way home before you go out. Never drink and drive.</p><button class="ghbtn" data-gh="open" style="align-self:flex-start">${GH_ICON}<span>Get home safe</span></button></div>`;
+// Event type chips and sorting for the Events list (dev notes 9 and 18). One type at a time, so "just football" is one tap.
+const ETYPES = [["live_music","🎵","Live music"],["dj","🎧","DJ"],["quiz","❓","Quiz"],["football","⚽","Football"],["sport","🏆","Other sport"],
+  ["karaoke","🎤","Karaoke"],["comedy","😂","Comedy"],["dancing","💃","Dancing"],["theatre","🎭","Theatre & shows"],["games","🎱","Pool, bingo & games"],["market","🎄","Markets & festive"]];
+const ET_RX = {
+  football:/football|soccer|premier league|champions league|conference league|europa league|uefa|la liga|serie a|bundesliga|\bfc\b|\bepl\b|world cup|fa cup/i,
+  sport:/rugby|six nations|\bf1\b|formula 1|grand prix|\bufc\b|\bmma\b|boxing|cricket|tennis|wimbledon|\bnfl\b|super bowl|snooker|golf|nba\b|darts championship|world darts/i,
+  theatre:/theatre|theater|musical|ballet|opera|cinema|film|circus|magic show|drag|cabaret|candlelight|pantomime|panto\b|stand[- ]?up|concert hall|orchestra/i,
+  games:/\bpool\b|darts|bingo|poker|card game|game night|board game|bowling/i,
+  market:/market|bazaar|christmas village|craft|pop-up shop|fair\b|santa|festive/i };
+const SCREENING_RX = /^showing:|screening|on the big screen|live on (the )?screens?|\blive sport/i;
+const etTitle = (e, t) => {
+  const x = e.title || "";
+  if(t==="football") return ET_RX.football.test(x) || (SCREENING_RX.test(x) && /\bvs?\.?\b/i.test(x) && !ET_RX.sport.test(x));
+  if(t==="sport") return ET_RX.sport.test(x.replace(/boxing day/ig, ""));
+  if(ET_RX[t]) return ET_RX[t].test(x);
+  if(t==="live_music" && (etTitle(e, "football") || etTitle(e, "sport"))) return false; // "live screening" isn't live music
+  return TAG_RX[t] ? TAG_RX[t].test(x) : false;
+};
+function evType(e, t){
+  if(etTitle(e, t)) return true;
+  if(["football","sport","theatre","games","market"].includes(t)) return false;
+  const at = actTags(e);
+  if((ACT_HAS[t] || []).some(x=>at.includes(x))) return true;
+  // nothing in the title or the act says what it is: fall back to what the bar says it hosts
+  return !at.length && !ETYPES.some(([k])=>etTitle(e, k)) && ((bars[e.bar] || {}).tags || []).includes(t);
+}
+s.etype = null; s.tnSort = "soon";
+const etypeOk = e => !s.etype || evType(e, s.etype);
+const etypeHtml = () => `<div class="card"><h3 id="et-l" style="margin:0">What kind of event?</h3><div class="chips" role="group" aria-labelledby="et-l"><button data-etype="" class="${s.etype ? "" : "on"}" aria-pressed="${!s.etype}">All events</button>${ETYPES.map(([k, i, l])=>`<button data-etype="${k}" class="${s.etype===k ? "on" : ""}" aria-pressed="${s.etype===k}"><span aria-hidden="true">${i}</span> ${l}</button>`).join("")}</div><p class="muted" style="margin:4px 0 0">Picks one kind. We read the show title and the act, so a few may be missed or misfiled.</p></div>`;
+const tnSortHtml = () => `<div class="chips" role="group" aria-label="Sort the shows"><span class="muted">Sort:</span>${[["soon","Soonest"],["act","Best-rated act"],["venue","Best-rated venue"]].map(([k, l])=>`<button data-tnsort="${k}" class="${s.tnSort===k ? "on" : ""}" aria-pressed="${s.tnSort===k}">${l}</button>`).join("")}</div>`;
+const evActRating = e => { const r = actsOf(e).map(a=>agg(aRev(a))).filter(Boolean).map(g=>g.avg); return r.length ? Math.max(...r) : -1; };
+const evVenueRating = e => { const g = agg(vRev(e.bar)); return g ? g.avg : -1; };
+app.addEventListener("click", e=>{
+  const t = e.target.closest("[data-etype]"); if(t){ s.etype = t.dataset.etype || null; render(true); return; }
+  const o = e.target.closest("[data-tnsort]"); if(o){ s.tnSort = o.dataset.tnsort; render(true); }
+});
 // The Shows tab is one month calendar; the chosen day's shows (with filters) sit underneath it.
 // s.day (the calendar's selected day) is the single source of truth for the date.
 function tonightView(){
   const T = s.tn, night = nightOf();
   if(!s.day) s.day = night;
-  if(s.day<night) return head() + distChips(true) + calView(true) + GETHOME_CARD(); // past days: what happened
+  if(s.day<night) return head() + distChips(true) + etypeHtml() + calView(true) + GETHOME_CARD(); // past days: what happened
   const d = s.day, isTonight = d===night, here = new Set(vis());
   const dayWord = isTonight ? "tonight" : d===addDays(night, 1) ? "tomorrow" : "on " + fmtLong(d);
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, night);
-  let list = events.filter(e=>e.date===d && here.has(e.bar));
+  let list = events.filter(e=>e.date===d && here.has(e.bar) && etypeOk(e));
   if(T.fav) list = list.filter(isFavShow);
   const needHid = needsOn() ? list.filter(e=>!showHasNeeds(e)).length : 0;
   if(needsOn()) list = list.filter(showHasNeeds);
   const unfiltered = list.length; list = list.filter(tfShowOk);
   const key = e => startOf(e) || Infinity, km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 999;
   const np = e => bars[e.bar].noPin ? 1 : 0; // shows at places not on the map yet go to the bottom
-  list.sort((x,y)=>(np(x) - np(y)) || (key(x) - key(y)) || (km(x) - km(y)));
+  const rate = s.tnSort==="act" ? evActRating : s.tnSort==="venue" ? evVenueRating : null;
+  list.sort((x,y)=>(np(x) - np(y)) || (rate ? rate(y) - rate(x) : 0) || (key(x) - key(y)) || (km(x) - km(y)));
   const seg = `<div class="card"><h3>${isTonight ? "Tonight, " : d===addDays(night, 1) ? "Tomorrow, " : ""}${fmtLong(d)}</h3><div class="chips"><button data-tnstep="-1" aria-label="Previous day" ${isTonight ? "disabled" : ""}>‹ Day before</button><button data-tnstep="1" aria-label="Next day" ${d>=last ? "disabled" : ""}>Day after ›</button></div><div class="chips">${isTonight ? "" : `<button data-tnstep="0">Back to tonight</button>`}<button class="cta" data-plannight="${d}">🗓 Plan this night</button></div></div>`;
   const favChip = `<div class="chips"><button data-tnfav class="${T.fav ? "on" : ""}" aria-pressed="${T.fav}">${T.fav ? "♥ Favourites only" : "♡ Favourites only"}</button></div>`;
   const where = s.dist==="All" ? "across Cyprus" : s.dist==="Custom" ? "in your drawn area" : "in " + s.dist;
-  const empty = T.fav && !s.favs.size ? `You haven’t saved any favourites yet. Tap “♡ Favourite” on a bar or act to see their shows here.` : `No shows published ${where}${T.fav ? " at your favourites" : ""} ${dayWord} yet. Bars that publish ahead show up here.`;
-  const shows = list.length ? `<p class="muted">${list.length} ${list.length===1 ? "show" : "shows"} ${where}, ${fmtLong(d)}. Soonest first, then nearest to the blue “You” marker on the map.${list.some(np) ? " Shows at places we haven’t pinned on the map yet are at the bottom." : ""}</p>` + list.map(tonightCard).join("") : `<div class="card"><p class="muted">${empty}</p></div>`;
+  const etName = s.etype ? ETYPES.find(x=>x[0]===s.etype)[2].toLowerCase() : "";
+  const empty = s.etype && !T.fav ? `No ${etName} events ${where} ${dayWord} yet. Try another day (the calendar numbers show days with ${etName}), or tap “All events”.` : T.fav && !s.favs.size ? `You haven’t saved any favourites yet. Tap “♡ Favourite” on a bar or act to see their shows here.` : `No shows published ${where}${T.fav ? " at your favourites" : ""} ${dayWord} yet. Bars that publish ahead show up here.`;
+  const shows = list.length ? `<p class="muted">${list.length} ${list.length===1 ? "show" : "shows"} ${where}, ${fmtLong(d)}. ${s.tnSort==="act" ? "Best-rated act first (shows whose acts have no reviews yet come after)" : s.tnSort==="venue" ? "Best-rated venue first (places with no reviews yet come after)" : "Soonest first, then nearest to the blue “You” marker on the map"}.${list.some(np) ? " Shows at places we haven’t pinned on the map yet are at the bottom." : ""}</p>` + list.map(tonightCard).join("") : `<div class="card"><p class="muted">${empty}</p></div>`;
   let open = "";
   if(isTonight && !T.fav){
     const ks = vis().filter(k=>BPOS[k] && openState(k, nowIso(), nowMin())==="open" && barOk(k)).sort((a,b)=>kmTo(a)-kmTo(b));
     open = foldCard("tn:open", `Bars open now (${ks.length})`, false, ks.length ? `<p class="muted">Nearest first. Only bars that publish their hours are included.</p>` + ks.slice(0, 30).map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area} · ${kmTxt(k)} away</span></span></button>`).join("") : `<p class="muted">No bars ${where} with published hours are open right now.</p>`);
   }
   const fnote = s.tf.size && unfiltered>list.length ? `<p class="muted">${unfiltered - list.length} more ${unfiltered - list.length===1 ? "show doesn’t" : "shows don’t"} match your filters.</p>` : "";
-  return head() + distChips(true) + calView(true, true) + seg + favChip + tfHtml("tn") + needNote(needHid, "shows") + shows + fnote + tnDealsHtml(d) + openPlansHtml() + open + GETHOME_CARD();
+  return head() + distChips(true) + etypeHtml() + calView(true, true) + seg + favChip + tnSortHtml() + tfHtml("tn") + needNote(needHid, "shows") + shows + fnote + tnDealsHtml(d) + openPlansHtml() + open + GETHOME_CARD();
 }
 app.addEventListener("click", e=>{
   const t = e.target.closest("[data-tnstep]"); if(t){ const n = +t.dataset.tnstep, night = nightOf(), cur = s.day && s.day>night ? s.day : night; s.day = n ? addDays(cur, n) : night; if(s.day<night) s.day = night; const y = +s.day.slice(0,4), m = +s.day.slice(5,7)-1; s.mi = Math.min(MAX, Math.max(MIN, y*12+m)); render(true); return; }
