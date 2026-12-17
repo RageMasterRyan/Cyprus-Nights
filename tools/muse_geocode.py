@@ -57,6 +57,18 @@ for e in m["events"]:
             if twin: places[key] = twin
             else: m["venues"].append(places[key]); added += 1
     if places[key]: e["venue"] = places[key]["muse_id"]
+# Shows whose place still has no pin keep a pin-less place (kind event_venue, no coordinates), so they can be
+# listed under "Shows at places not on the map yet" (bottom of the lists). When Muse adds a pin, a re-run moves them.
+nopin = {}
+for e in m["events"]:
+    if e["venue"] or not e.get("venue_name") or not e.get("district"): continue
+    mid = "NOPIN-" + nrm(e["venue_name"])[:40] + "-" + nrm(e["district"])[:3]
+    if mid not in nopin:
+        nopin[mid] = {"muse_id": mid, "name": re.sub(r"\s+", " ", e["venue_name"]).strip()[:120], "area": e["venue_name"][:120],
+            "district": e["district"], "lat": None, "lng": None, "phone": None, "website": None, "bio": None, "kind": "event_venue",
+            "hours": None, "hours_lines": [], "links": [], "tags": [], "checked": "", "winter": False, "feed": None}
+        m["venues"].append(nopin[mid])
+    e["venue"] = mid
 json.dump(cache, open(cpath, "w"), ensure_ascii=False, indent=0)
 json.dump(m, sys.stdout, ensure_ascii=False)
-print(f"pins found for {added} of {len(places)} places; {sum(1 for e in m['events'] if not e['venue'])} shows still without a place", file=sys.stderr)
+print(f"pins found for {added} of {len(places)} places; {len(nopin)} places without a pin yet; {sum(1 for e in m['events'] if not e['venue'])} shows with no place at all", file=sys.stderr)

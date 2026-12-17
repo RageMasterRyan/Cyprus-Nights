@@ -226,7 +226,7 @@ s.tn = {date:null, fav:false}; // date null means tonight
 function tonightCard(e){
   const b = bars[e.bar], st = startOf(e), ago = st ? Date.now() - st : -1;
   const badge = ago>=0 && ago<3*3600000 ? `<span class="tag">On now</span> ` : "";
-  return `<div class="card${evCls(e)}"${evBg(e)}><p>${badge}${HL.has(e.id) ? `<span class="tag">✨ Highlighted</span> ` : ""}<b>${e.time}</b></p><h3>${showLink(e)}</h3><p><button class="lnk" data-bar="${e.bar}">${b.name}</button> <span class="muted">· ${b.area}${BPOS[e.bar] && s.user ? " · " + kmTxt(e.bar) + " away" : ""}</span></p>${actsOf(e).length ? `<div class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}<div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`;
+  return `<div class="card${evCls(e)}"${evBg(e)}><p>${badge}${HL.has(e.id) ? `<span class="tag">✨ Highlighted</span> ` : ""}<b>${e.time}</b></p><h3>${showLink(e)}</h3><p><button class="lnk" data-bar="${e.bar}">${b.name}</button> <span class="muted">· ${b.area}${BPOS[e.bar] && s.user ? " · " + kmTxt(e.bar) + " away" : ""}${b.noPin ? " · 📍 not on the map yet" : ""}</span></p>${actsOf(e).length ? `<div class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}<div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`;
 }
 const GETHOME_CARD = () => `<div class="card"><h3>Getting home</h3><p class="muted">Plan your way home before you go out. Never drink and drive.</p><button class="ghbtn" data-gh="open" style="align-self:flex-start">${GH_ICON}<span>Get home safe</span></button></div>`;
 // The Shows tab has two views: one day (with filters) or a month calendar
@@ -242,12 +242,13 @@ function tonightView(){
   if(needsOn()) list = list.filter(showHasNeeds);
   const unfiltered = list.length; list = list.filter(tfShowOk);
   const key = e => startOf(e) || Infinity, km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 999;
-  list.sort((x,y)=>(key(x) - key(y)) || (km(x) - km(y)));
+  const np = e => bars[e.bar].noPin ? 1 : 0; // shows at places not on the map yet go to the bottom
+  list.sort((x,y)=>(np(x) - np(y)) || (key(x) - key(y)) || (km(x) - km(y)));
   const seg = `<div class="card"><h3>${isTonight ? "Tonight, " : d===addDays(night, 1) ? "Tomorrow, " : ""}${fmtLong(d)}</h3><label class="muted" for="tn-date">Choose a date</label><div class="chips"><button data-tnstep="-1" aria-label="Previous day" ${isTonight ? "disabled" : ""}>‹</button><input type="date" id="tn-date" data-tndate value="${d}" min="${night}" max="${last}" style="flex:1;min-width:0"><button data-tnstep="1" aria-label="Next day" ${d>=last ? "disabled" : ""}>›</button></div><div class="chips">${isTonight ? "" : `<button data-tnstep="0">Back to tonight</button>`}<button class="cta" data-plannight="${d}">🗓 Plan this night</button></div></div>`;
   const favChip = `<div class="chips"><button data-tnfav class="${T.fav ? "on" : ""}" aria-pressed="${T.fav}">${T.fav ? "♥ Favourites only" : "♡ Favourites only"}</button></div>`;
   const where = s.dist==="All" ? "across Cyprus" : s.dist==="Custom" ? "in your drawn area" : "in " + s.dist;
   const empty = T.fav && !s.favs.size ? `You haven’t saved any favourites yet. Tap “♡ Favourite” on a bar or act to see their shows here.` : `No shows published ${where}${T.fav ? " at your favourites" : ""} ${dayWord} yet. Bars that publish ahead show up here.`;
-  const shows = list.length ? `<p class="muted">${list.length} ${list.length===1 ? "show" : "shows"} ${where}, ${fmtLong(d)}. Soonest first, then nearest to the blue “You” marker on the map.</p>` + list.map(tonightCard).join("") : `<div class="card"><p class="muted">${empty}</p></div>`;
+  const shows = list.length ? `<p class="muted">${list.length} ${list.length===1 ? "show" : "shows"} ${where}, ${fmtLong(d)}. Soonest first, then nearest to the blue “You” marker on the map.${list.some(np) ? " Shows at places we haven’t pinned on the map yet are at the bottom." : ""}</p>` + list.map(tonightCard).join("") : `<div class="card"><p class="muted">${empty}</p></div>`;
   let open = "";
   if(isTonight && !T.fav){
     const ks = vis().filter(k=>BPOS[k] && openState(k, nowIso(), nowMin())==="open" && barOk(k)).sort((a,b)=>kmTo(a)-kmTo(b));

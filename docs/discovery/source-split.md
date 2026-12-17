@@ -96,5 +96,6 @@ Muse sends an updated workbook most days. To bring it in:
    - Listings an owner has claimed, and listings that did not come from Muse, only ever get empty fields filled in.
    - Shows already in the app at the same place and date with a similar title are linked, not added twice.
 
-After the 17 Dec 2026 run: 2,446 places (bars 750, restaurants 948, cafés 477, tavernas 180, other venues ~90), 861 upcoming shows, 128 acts, 91 taxis.
+After the 17 Dec 2026 run: about 2,690 places (bars 750, restaurants 948, cafés 477, tavernas 180, other venues ~90 on the map plus ~240 show places with no pin yet), 1,229 upcoming shows, 128 acts, 91 taxis.
+Show places with no pin (Muse ID NOPIN-…) are listed in What’s on but never drawn on the map; their shows sort to the bottom and say “not on the map yet”. When Muse adds a pin for one, a re-run moves its shows to the pinned place.
 `for-muse-shows-at-places-not-on-map.csv` lists the shows still waiting for a place (some of those were already matched by name during the load).
