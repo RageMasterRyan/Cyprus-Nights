@@ -15,7 +15,7 @@ const ownOrAdmin = (kind, id) => isAdm() || (kind==="venue" && s.owner[id]==="ve
 function visitSource(){
   const p = s.stack[s.stack.length - 1]; if(!p) return "other";
   if(p.view) return ({search:"search", show:"show", plan:"plan", splan:"plan", acct:"account", bar:"profile", act:"profile", taxi:"profile"})[p.view] || "other";
-  return ({map:"map", bars:"bars", tonight:s.tn && s.tn.cal ? "calendar" : "shows", acts:"acts", cal:"calendar"})[p.tab] || "other";
+  return ({map:"map", bars:"bars", tonight:"shows", acts:"acts", cal:"calendar"})[p.tab] || "other";
 }
 // Taps on a profile's own buttons (call, directions, website, booking, social, share). Once per visit each, owners and admins not counted.
 function logTap(kind, id, action){

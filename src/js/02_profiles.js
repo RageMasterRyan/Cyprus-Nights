@@ -860,7 +860,7 @@ function actView(id){
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
   return `<button class="back" data-back>← Back</button>${manageCard("act", id)}${a.test ? TESTNOTE : ""}${bannerTop(a.banner, a.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${bizNm("act", id, a.name)}</h1>${bizTag("act", id)}<p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> ${g ? `<button class="lnk muted" data-allrev="act|${esc(id)}">from ${g.n}${g.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
-  ${profileActions("act", id, a.name)}${tagsRow("act", id)}
+  ${profileActions("act", id, a.name)}${ownsAct(id) ? "" : `<div class="chips">${revShowBtn([id], "Review a show you saw")}</div>`}${tagsRow("act", id)}
   ${bizLevelCard("act", id)}
   ${canManage("act", id) ? "" : actOwnerCard(id)}
   ${actBio(a)}
@@ -983,6 +983,25 @@ function mayPost(e){
   return out;
 }
 const cmWhen = t => new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+// "Review this show" on show and act pages: open the review form at the bar, on the stay that covered the show (dev note 8)
+const revShowBtn = (ids, label) => ids.length ? `<button data-revshow="${ids.join(",")}">⭐ ${label}</button>` : "";
+function revShowOpen(ids){
+  if(!s.acct){ goLogin(); return; }
+  if(!s.acct.username){ s.note = "needName"; render(true); return; }
+  const now = Date.now(), fit = v => v.conf && ids.some(a=>visitActs(v).includes(a) && !v.actsDone.includes(a));
+  const v = s.visits.find(x=>fit(x) && x.exp > now);
+  if(v){
+    const a = ids.find(a=>visitActs(v).includes(a) && !v.actsDone.includes(a));
+    s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = v.bar; s.ptab = "schedule";
+    s.rf = {k:v.bar, step:"ent", vid:v.id, r:{}, text:"", act:a, as:"name", err:""}; render(false); return;
+  }
+  const old = s.visits.some(fit), done = s.visits.some(x=>x.conf && ids.some(a=>x.actsDone.includes(a)));
+  toolNote("Review this show", done && !old ? "You’ve already reviewed this act for the stays you had during their shows. Thank you!"
+    : old ? "Your stay during this show was more than 7 days ago, so it can’t be reviewed any more. Reviews open for 7 days after a stay."
+    : "To review a show, check in at the bar while the show is on and let the app confirm you stayed (automatic tracking in the app). A stay that doesn’t overlap the show’s time can’t review the act, so reviews always come from people who actually saw it.");
+  render(true);
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-revshow]"); if(b) revShowOpen(b.dataset.revshow.split(",")); });
 function showView(key){
   const e = events.find(x=>x._k===key), back = `<button class="back" data-back>← Back</button>`;
   if(!e) return back + `<div class="card"><h2>This show is no longer scheduled</h2><p class="muted">It may have been cancelled by the venue or the performer.</p></div>`;
@@ -998,7 +1017,7 @@ function showView(key){
     ${can.length ? `<label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
     <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Post comment</button>` : sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}</div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
   return `${back}${banner}<p class="tag" style="margin-top:12px">${st}</p><h1 style="font-size:26px">${e.title}</h1>
-  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : `<p class="muted" style="margin-top:10px">${showSource(e, b)}</p>`}${e.upd ? `<p role="note" style="margin-top:10px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px"><span aria-hidden="true">📣</span> <b>Update:</b> ${e.upd}${e.updAt ? ` <span class="muted">(${cmWhen(e.updAt)})</span>` : ""}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${planShowBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
+  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : `<p class="muted" style="margin-top:10px">${showSource(e, b)}</p>`}${e.upd ? `<p role="note" style="margin-top:10px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px"><span aria-hidden="true">📣</span> <b>Update:</b> ${e.upd}${e.updAt ? ` <span class="muted">(${cmWhen(e.updAt)})</span>` : ""}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${planShowBtn(e)}${e.date<=TODAY ? revShowBtn(who.filter(a=>!ownsAct(a)), "Review this show") : ""}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
   <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}${e.id ? reportHtml("show", e.id, e.title) : ""}`;
 }
 // Shows with no description say where their details came from instead

@@ -842,7 +842,7 @@ function render(keep){
   rpTrail();
   if(s.tab==="list") s.tab = s.ltab || "bars";
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
-  if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
+  if(s.tab==="cal"){ s.tab = "tonight"; } // the calendar now lives in the Events list
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;

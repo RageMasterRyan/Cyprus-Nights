@@ -464,7 +464,7 @@ const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())
 const TODAY = isoOf(new Date());
 const MIN = +LAUNCH.slice(0,4)*12 + (+LAUNCH.slice(5,7)-1), MAX = MIN + 13;
 let s = {tab:"map", view:null, id:null, checked:false, stack:[], day:TODAY, mi:Math.min(MAX, Math.max(MIN, +TODAY.slice(0,4)*12 + (+TODAY.slice(5,7)-1)))};
-function calView(inner){
+function calView(inner, gridOnly){
   const y = Math.floor(s.mi/12), m = s.mi%12, first = new Date(y,m,1);
   const lead = (first.getDay()+6)%7, n = new Date(y,m+1,0).getDate();
   // Only shows at bars in the district or custom area chosen (shared with the map and bars list)
@@ -477,7 +477,7 @@ function calView(inner){
   }
   const evs = evs0.filter(e=>e.date===s.day);
   const status = s.day<TODAY ? "Past show" : s.day===TODAY ? "Today" : "Upcoming";
-  const list = evs.length ? evs.map(e=>`<div class="card${evCls(e)}"${evBg(e)}><p class="tag">${status}</p><h3>${showLink(e)}</h3><p class="muted">${bars[e.bar].name} · ${e.time}</p>${s.day<TODAY?`<p class="muted">How it went: ${howItWent(e)}</p>`:""}<div class="chips"><button data-bar="${e.bar}">Bar profile</button>${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div><div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`).join("") : `<div class="card"><p class="muted">Nothing published for this day ${s.dist==="All" ? "yet" : s.dist==="Custom" ? "in your drawn area yet" : "in " + s.dist + " yet"}. Bars that publish ahead show up here.</p></div>`;
+  const list = gridOnly ? "" : evs.length ? evs.map(e=>`<div class="card${evCls(e)}"${evBg(e)}><p class="tag">${status}</p><h3>${showLink(e)}</h3><p class="muted">${bars[e.bar].name} · ${e.time}</p>${s.day<TODAY?`<p class="muted">How it went: ${howItWent(e)}</p>`:""}<div class="chips"><button data-bar="${e.bar}">Bar profile</button>${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div><div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`).join("") : `<div class="card"><p class="muted">Nothing published for this day ${s.dist==="All" ? "yet" : s.dist==="Custom" ? "in your drawn area yet" : "in " + s.dist + " yet"}. Bars that publish ahead show up here.</p></div>`;
   const where = s.dist==="All" ? "all districts" : s.dist==="Custom" ? "your drawn area" : s.dist;
   return (inner ? "" : head()+distChips(true))+`<p class="muted">Showing shows at bars in ${where}.${s.dist==="Custom" ? ` <button class="lnk" data-redraw>Redraw area</button>` : ""}</p><div class="nav"><button data-month="-1" aria-label="Previous month" ${s.mi<=MIN?"disabled":""}>‹</button><h2>${first.toLocaleString("en-GB",{month:"long",year:"numeric"})}</h2><button data-month="1" aria-label="Next month" ${s.mi>=MAX?"disabled":""}>›</button></div><div class="grid"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>${cells}</div><p class="muted">The number on a day is how many shows are published. History starts at launch.</p>${list}`;
 }
@@ -2359,7 +2359,7 @@ function actView(id){
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
   return `<button class="back" data-back>← Back</button>${manageCard("act", id)}${a.test ? TESTNOTE : ""}${bannerTop(a.banner, a.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${bizNm("act", id, a.name)}</h1>${bizTag("act", id)}<p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> ${g ? `<button class="lnk muted" data-allrev="act|${esc(id)}">from ${g.n}${g.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
-  ${profileActions("act", id, a.name)}${tagsRow("act", id)}
+  ${profileActions("act", id, a.name)}${ownsAct(id) ? "" : `<div class="chips">${revShowBtn([id], "Review a show you saw")}</div>`}${tagsRow("act", id)}
   ${bizLevelCard("act", id)}
   ${canManage("act", id) ? "" : actOwnerCard(id)}
   ${actBio(a)}
@@ -2482,6 +2482,25 @@ function mayPost(e){
   return out;
 }
 const cmWhen = t => new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+// "Review this show" on show and act pages: open the review form at the bar, on the stay that covered the show (dev note 8)
+const revShowBtn = (ids, label) => ids.length ? `<button data-revshow="${ids.join(",")}">⭐ ${label}</button>` : "";
+function revShowOpen(ids){
+  if(!s.acct){ goLogin(); return; }
+  if(!s.acct.username){ s.note = "needName"; render(true); return; }
+  const now = Date.now(), fit = v => v.conf && ids.some(a=>visitActs(v).includes(a) && !v.actsDone.includes(a));
+  const v = s.visits.find(x=>fit(x) && x.exp > now);
+  if(v){
+    const a = ids.find(a=>visitActs(v).includes(a) && !v.actsDone.includes(a));
+    s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = v.bar; s.ptab = "schedule";
+    s.rf = {k:v.bar, step:"ent", vid:v.id, r:{}, text:"", act:a, as:"name", err:""}; render(false); return;
+  }
+  const old = s.visits.some(fit), done = s.visits.some(x=>x.conf && ids.some(a=>x.actsDone.includes(a)));
+  toolNote("Review this show", done && !old ? "You’ve already reviewed this act for the stays you had during their shows. Thank you!"
+    : old ? "Your stay during this show was more than 7 days ago, so it can’t be reviewed any more. Reviews open for 7 days after a stay."
+    : "To review a show, check in at the bar while the show is on and let the app confirm you stayed (automatic tracking in the app). A stay that doesn’t overlap the show’s time can’t review the act, so reviews always come from people who actually saw it.");
+  render(true);
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-revshow]"); if(b) revShowOpen(b.dataset.revshow.split(",")); });
 function showView(key){
   const e = events.find(x=>x._k===key), back = `<button class="back" data-back>← Back</button>`;
   if(!e) return back + `<div class="card"><h2>This show is no longer scheduled</h2><p class="muted">It may have been cancelled by the venue or the performer.</p></div>`;
@@ -2497,7 +2516,7 @@ function showView(key){
     ${can.length ? `<label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
     <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Post comment</button>` : sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}</div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
   return `${back}${banner}<p class="tag" style="margin-top:12px">${st}</p><h1 style="font-size:26px">${e.title}</h1>
-  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : `<p class="muted" style="margin-top:10px">${showSource(e, b)}</p>`}${e.upd ? `<p role="note" style="margin-top:10px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px"><span aria-hidden="true">📣</span> <b>Update:</b> ${e.upd}${e.updAt ? ` <span class="muted">(${cmWhen(e.updAt)})</span>` : ""}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${planShowBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
+  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${e.desc.replace(/\n/g,"<br>")}</p>` : `<p class="muted" style="margin-top:10px">${showSource(e, b)}</p>`}${e.upd ? `<p role="note" style="margin-top:10px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px"><span aria-hidden="true">📣</span> <b>Update:</b> ${e.upd}${e.updAt ? ` <span class="muted">(${cmWhen(e.updAt)})</span>` : ""}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${planShowBtn(e)}${e.date<=TODAY ? revShowBtn(who.filter(a=>!ownsAct(a)), "Review this show") : ""}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
   <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}${e.id ? reportHtml("show", e.id, e.title) : ""}`;
 }
 // Shows with no description say where their details came from instead
@@ -3394,7 +3413,7 @@ function render(keep){
   rpTrail();
   if(s.tab==="list") s.tab = s.ltab || "bars";
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
-  if(s.tab==="cal"){ s.tab = "tonight"; s.tn.cal = true; } // the calendar now lives in the Events list
+  if(s.tab==="cal"){ s.tab = "tonight"; } // the calendar now lives in the Events list
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
@@ -5262,18 +5281,20 @@ function favsCard(){
 }
 
 // ----- Tonight: what's on, soonest first, and which bars are open now -----
-s.tn = {date:null, fav:false}; // date null means tonight
+s.tn = {fav:false}; s.day = nightOf(); // the calendar opens on tonight (after midnight that is still last night)
 function tonightCard(e){
   const b = bars[e.bar], st = startOf(e), ago = st ? Date.now() - st : -1;
   const badge = ago>=0 && ago<3*3600000 ? `<span class="tag">On now</span> ` : "";
   return `<div class="card${evCls(e)}"${evBg(e)}><p>${badge}${HL.has(e.id) ? `<span class="tag">✨ Highlighted</span> ` : ""}<b>${e.time}</b></p><h3>${showLink(e)}</h3><p><button class="lnk" data-bar="${e.bar}">${b.name}</button> <span class="muted">· ${b.area}${BPOS[e.bar] && s.user ? " · " + kmTxt(e.bar) + " away" : ""}${b.noPin ? " · 📍 not on the map yet" : ""}</span></p>${actsOf(e).length ? `<div class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}<div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`;
 }
 const GETHOME_CARD = () => `<div class="card"><h3>Getting home</h3><p class="muted">Plan your way home before you go out. Never drink and drive.</p><button class="ghbtn" data-gh="open" style="align-self:flex-start">${GH_ICON}<span>Get home safe</span></button></div>`;
-// The Shows tab has two views: one day (with filters) or a month calendar
-const tnViewSeg = () => `<div class="seg" role="group" aria-label="How to show the shows"><button data-tnview="day" class="${s.tn.cal ? "" : "on"}" aria-pressed="${!s.tn.cal}">One day</button><button data-tnview="month" class="${s.tn.cal ? "on" : ""}" aria-pressed="${!!s.tn.cal}">Month calendar</button></div>`;
+// The Shows tab is one month calendar; the chosen day's shows (with filters) sit underneath it.
+// s.day (the calendar's selected day) is the single source of truth for the date.
 function tonightView(){
-  if(s.tn.cal) return head() + tnViewSeg() + distChips(true) + calView(true) + GETHOME_CARD();
-  const T = s.tn, night = nightOf(), d = T.date && T.date>night ? T.date : night, isTonight = d===night, here = new Set(vis());
+  const T = s.tn, night = nightOf();
+  if(!s.day) s.day = night;
+  if(s.day<night) return head() + distChips(true) + calView(true) + GETHOME_CARD(); // past days: what happened
+  const d = s.day, isTonight = d===night, here = new Set(vis());
   const dayWord = isTonight ? "tonight" : d===addDays(night, 1) ? "tomorrow" : "on " + fmtLong(d);
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, night);
   let list = events.filter(e=>e.date===d && here.has(e.bar));
@@ -5284,7 +5305,7 @@ function tonightView(){
   const key = e => startOf(e) || Infinity, km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 999;
   const np = e => bars[e.bar].noPin ? 1 : 0; // shows at places not on the map yet go to the bottom
   list.sort((x,y)=>(np(x) - np(y)) || (key(x) - key(y)) || (km(x) - km(y)));
-  const seg = `<div class="card"><h3>${isTonight ? "Tonight, " : d===addDays(night, 1) ? "Tomorrow, " : ""}${fmtLong(d)}</h3><label class="muted" for="tn-date">Choose a date</label><div class="chips"><button data-tnstep="-1" aria-label="Previous day" ${isTonight ? "disabled" : ""}>‹</button><input type="date" id="tn-date" data-tndate value="${d}" min="${night}" max="${last}" style="flex:1;min-width:0"><button data-tnstep="1" aria-label="Next day" ${d>=last ? "disabled" : ""}>›</button></div><div class="chips">${isTonight ? "" : `<button data-tnstep="0">Back to tonight</button>`}<button class="cta" data-plannight="${d}">🗓 Plan this night</button></div></div>`;
+  const seg = `<div class="card"><h3>${isTonight ? "Tonight, " : d===addDays(night, 1) ? "Tomorrow, " : ""}${fmtLong(d)}</h3><div class="chips"><button data-tnstep="-1" aria-label="Previous day" ${isTonight ? "disabled" : ""}>‹ Day before</button><button data-tnstep="1" aria-label="Next day" ${d>=last ? "disabled" : ""}>Day after ›</button></div><div class="chips">${isTonight ? "" : `<button data-tnstep="0">Back to tonight</button>`}<button class="cta" data-plannight="${d}">🗓 Plan this night</button></div></div>`;
   const favChip = `<div class="chips"><button data-tnfav class="${T.fav ? "on" : ""}" aria-pressed="${T.fav}">${T.fav ? "♥ Favourites only" : "♡ Favourites only"}</button></div>`;
   const where = s.dist==="All" ? "across Cyprus" : s.dist==="Custom" ? "in your drawn area" : "in " + s.dist;
   const empty = T.fav && !s.favs.size ? `You haven’t saved any favourites yet. Tap “♡ Favourite” on a bar or act to see their shows here.` : `No shows published ${where}${T.fav ? " at your favourites" : ""} ${dayWord} yet. Bars that publish ahead show up here.`;
@@ -5295,12 +5316,10 @@ function tonightView(){
     open = foldCard("tn:open", `Bars open now (${ks.length})`, false, ks.length ? `<p class="muted">Nearest first. Only bars that publish their hours are included.</p>` + ks.slice(0, 30).map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area} · ${kmTxt(k)} away</span></span></button>`).join("") : `<p class="muted">No bars ${where} with published hours are open right now.</p>`);
   }
   const fnote = s.tf.size && unfiltered>list.length ? `<p class="muted">${unfiltered - list.length} more ${unfiltered - list.length===1 ? "show doesn’t" : "shows don’t"} match your filters.</p>` : "";
-  return head() + tnViewSeg() + distChips(true) + seg + favChip + tfHtml("tn") + needNote(needHid, "shows") + shows + fnote + tnDealsHtml(d) + openPlansHtml() + open + GETHOME_CARD();
+  return head() + distChips(true) + calView(true, true) + seg + favChip + tfHtml("tn") + needNote(needHid, "shows") + shows + fnote + tnDealsHtml(d) + openPlansHtml() + open + GETHOME_CARD();
 }
-app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "tndate" in t.dataset && t.value){ s.tn.date = t.value>nightOf() ? t.value : null; render(true); } });
 app.addEventListener("click", e=>{
-  const t = e.target.closest("[data-tnstep]"); if(t){ const n = +t.dataset.tnstep, cur = s.tn.date && s.tn.date>nightOf() ? s.tn.date : nightOf(); s.tn.date = n ? addDays(cur, n) : null; if(s.tn.date && s.tn.date<=nightOf()) s.tn.date = null; render(true); return; }
-  const tv = e.target.closest("[data-tnview]"); if(tv){ s.tn.cal = tv.dataset.tnview==="month"; render(true); return; }
+  const t = e.target.closest("[data-tnstep]"); if(t){ const n = +t.dataset.tnstep, night = nightOf(), cur = s.day && s.day>night ? s.day : night; s.day = n ? addDays(cur, n) : night; if(s.day<night) s.day = night; const y = +s.day.slice(0,4), m = +s.day.slice(5,7)-1; s.mi = Math.min(MAX, Math.max(MIN, y*12+m)); render(true); return; }
   if(e.target.closest("[data-tnfav]")){ if(!s.acct && !s.tn.fav){ goLogin(); return; } s.tn.fav = !s.tn.fav; render(true); }
 });
 
@@ -5738,7 +5757,7 @@ const ACH_GROUPS = [
     ["m_new3","🧭","Explorer","Try 3 bars you’ve never been to in one month.","bronze"],
     ["m_new8","🗺️","Trailfinder","Try 8 new bars in one month.","silver"],
     ["m_weekends","📅","Every Weekend","Go out on 4 different weekends (Friday to Sunday) in one month.","silver"],
-    ["m_shows3","🎤","Gig-goer","Catch 3 shows in one month (a verified stay at the bar on a night an act plays).","bronze"],
+    ["m_shows3","🎤","Gig-goer","Catch 3 shows in one month (a verified stay at the bar while an act is playing).","bronze"],
     ["m_shows8","🎸","Music Lover","Catch 8 shows in one month.","silver"],
     ["m_rev3","✍️","Critic of the Month","Write 3 reviews in one month.","bronze"],
     ["m_rev10","📝","Prolific Critic","Write 10 reviews in one month.","silver"],
@@ -5781,7 +5800,7 @@ const ACH_GROUPS = [
     ["weekend_12","🎟️","Season Ticket","Keep it going for 12 weekends in a row.","gold"],
     ["weekend_26","🔥","Half a Year of Weekends","Keep it going for 26 weekends in a row.","legend"]]],
   ["life","Shows", [
-    ["l_shows10","🎶","Live Music Fan","Catch 10 shows (a verified stay at the bar on a night an act plays).","bronze"],
+    ["l_shows10","🎶","Live Music Fan","Catch 10 shows (a verified stay at the bar while an act is playing).","bronze"],
     ["l_shows50","🎤","Front Row","Catch 50 shows.","silver"],
     ["l_shows200","🏟️","Gig Legend","Catch 200 shows.","gold"],
     ["superfan","🎸","Superfan","See the same act play on 5 different nights.","gold"],
@@ -6793,7 +6812,7 @@ const ownOrAdmin = (kind, id) => isAdm() || (kind==="venue" && s.owner[id]==="ve
 function visitSource(){
   const p = s.stack[s.stack.length - 1]; if(!p) return "other";
   if(p.view) return ({search:"search", show:"show", plan:"plan", splan:"plan", acct:"account", bar:"profile", act:"profile", taxi:"profile"})[p.view] || "other";
-  return ({map:"map", bars:"bars", tonight:s.tn && s.tn.cal ? "calendar" : "shows", acts:"acts", cal:"calendar"})[p.tab] || "other";
+  return ({map:"map", bars:"bars", tonight:"shows", acts:"acts", cal:"calendar"})[p.tab] || "other";
 }
 // Taps on a profile's own buttons (call, directions, website, booking, social, share). Once per visit each, owners and admins not counted.
 function logTap(kind, id, action){
@@ -8051,7 +8070,7 @@ function dashView(kind, id){
     <nav class="dash-jump" aria-label="Jump to a section"><span class="muted">Jump to:</span> ${jump.map(([k, l])=>`<button class="chip" data-dashgo="${k}">${l}</button>`).join("")}</nav>
     <p class="muted" style="margin:2px 0 0">Tap a heading to open or close a section. <button class="lnk" data-dashfold="open">Open all</button> · <button class="lnk" data-dashfold="close">Close all</button></p>`;
   return head
-    + grp(`<span id="dgrp-today"></span>Day to day`, (today ? `<div id="dsec-today" class="dsec">${foldCard("dash:" + kind + ":today", "📋 Today and this week", true, today)}</div>` : "") + tool("req", nReq > 0) + tool("add", false) + `<span id="dgrp-shows"></span>` + tool("shows", false) + (v ? `<span id="dgrp-deals"></span>` + tool("deals", false) : ""))
+    + grp(`<span id="dgrp-today"></span>Day to day`, (today ? `<div id="dsec-today" class="dsec">${foldCard("dash:" + kind + ":today", "📋 Today and this week", true, today)}</div>` : "") + tool("req", nReq > 0) + tool("add", false) + `<span id="dgrp-shows"></span>` + (kind!=="taxi" ? pcalHtml((v ? "b:" : "a:") + id) : "") + tool("shows", false) + (v ? `<span id="dgrp-deals"></span>` + tool("deals", false) : ""))
     + grp(`<span id="dgrp-stats"></span>Your numbers`, tool("stats", false) + (v ? regDashCard(id) : ""))
     + grp(`<span id="dgrp-rewards"></span>Points and rewards`, (kind==="taxi" ? "" : bizAchCard(kind, id) + bizShopCard(kind, id)) + (v && own ? chalToolCard(id) + thanksCard(id) : ""))
     + grp(`<span id="dgrp-profile"></span>Your profile`, tool("edit", false) + (kind==="taxi" || v ? closuresCard(kind, id) : "") + tool("tags", false) + tool("taxis", false) + (v ? posterCard(id) : "") + (v && FB_TOOLS ? fbImportCard(id) : ""))

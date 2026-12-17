@@ -85,10 +85,13 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     });
   }
 
-  await check("The Events list's month calendar marks days with shows", async()=>{
-    await page.click('button[data-go="list"]'); await page.click('button[data-go="tonight"]'); await page.click('[data-tnview="month"]'); await page.waitForTimeout(250);
+  await check("The Events list is one calendar: days with shows are marked and the chosen day's shows are listed under it", async()=>{
+    await page.click('button[data-go="list"]'); await page.click('button[data-go="tonight"]'); await page.waitForTimeout(250);
+    must(!(await page.$('[data-tnview]')), "the old One day / Month calendar switch is still there");
     must((await page.$$(".day i")).length > 0, "no days with shows marked on the month calendar");
-    await page.click('[data-tnview="day"]');
+    const d = await page.evaluate(()=>{ const e = events.find(x=>x.date>nightOf()); return e && e.date; });
+    if(d){ await page.click(`.day[data-day="${d}"]`); await page.waitForTimeout(250);
+      must(/Plan this night/.test(await text()), "picking a day doesn't show that day's list with Plan this night"); }
   });
 
   await check("A bar page opens with its name, Follow button, nearest taxi and the footer report link", async()=>{

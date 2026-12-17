@@ -27,7 +27,7 @@ const ACH_GROUPS = [
     ["m_new3","🧭","Explorer","Try 3 bars you’ve never been to in one month.","bronze"],
     ["m_new8","🗺️","Trailfinder","Try 8 new bars in one month.","silver"],
     ["m_weekends","📅","Every Weekend","Go out on 4 different weekends (Friday to Sunday) in one month.","silver"],
-    ["m_shows3","🎤","Gig-goer","Catch 3 shows in one month (a verified stay at the bar on a night an act plays).","bronze"],
+    ["m_shows3","🎤","Gig-goer","Catch 3 shows in one month (a verified stay at the bar while an act is playing).","bronze"],
     ["m_shows8","🎸","Music Lover","Catch 8 shows in one month.","silver"],
     ["m_rev3","✍️","Critic of the Month","Write 3 reviews in one month.","bronze"],
     ["m_rev10","📝","Prolific Critic","Write 10 reviews in one month.","silver"],
@@ -70,7 +70,7 @@ const ACH_GROUPS = [
     ["weekend_12","🎟️","Season Ticket","Keep it going for 12 weekends in a row.","gold"],
     ["weekend_26","🔥","Half a Year of Weekends","Keep it going for 26 weekends in a row.","legend"]]],
   ["life","Shows", [
-    ["l_shows10","🎶","Live Music Fan","Catch 10 shows (a verified stay at the bar on a night an act plays).","bronze"],
+    ["l_shows10","🎶","Live Music Fan","Catch 10 shows (a verified stay at the bar while an act is playing).","bronze"],
     ["l_shows50","🎤","Front Row","Catch 50 shows.","silver"],
     ["l_shows200","🏟️","Gig Legend","Catch 200 shows.","gold"],
     ["superfan","🎸","Superfan","See the same act play on 5 different nights.","gold"],
