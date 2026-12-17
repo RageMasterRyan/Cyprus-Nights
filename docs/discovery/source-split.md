@@ -40,18 +40,27 @@ It reads only things a computer can read reliably every week, at no cost:
 - Only the three above have one. They're empty right now and will pick up events as soon as the bars post some.
 - 105 of the 190 sites answered normally. The rest block robots or are down, and the weekly website check will flag those.
 
-## Left to Muse (needs reading like a person)
+## What a script could read next (corrected after Muse's reply)
 
-These were tested and have no feed. They block robots, or they need a person or AI to read the page:
+My first test only looked at each site's home page for a ready-made calendar file. That was too narrow.
+Muse is right that many sources are structured pages a script can read. The real limits are these:
 
-- **Facebook pages:** about 270 of the sources. Instagram: about 70. The 55 Facebook groups on the "Group sources" tab.
-- **Event listing sites:** cypruseventsmap.com, whatsoncy.com, kind.events, eventshub.cy, onradar.events,
-  cyprusalive.com, paphoslife.com, guidetopaphos.com, community.loveakamas.com, colosseumbestevents.com.
-  None publish a calendar file. kind.events and eventshub.cy refuse robots outright.
-- **Review and listing sites** (Tripadvisor, Restaurant Guru, Wanderlog, bars10, evendo).
-  These go stale after a bar closes or is sold. Use them only as a hint, never as proof.
-- **Bar websites without a feed:** the Wix/Squarespace sites and "what's on" pages that are pictures or plain text.
-- **Posters:** reading event posters (OCR) and checking acts.
+| Source | Script-readable? | Notes |
+|---|---|---|
+| Cyprus Events Map, Cyprus.BZ, info.cy, Cyproplan, LetsGo | Very likely | Not yet tested page by page. Each needs its own small reader. |
+| EventsHub, Kind Events, SoldOut | Unclear | They answered our test with "403 forbidden" to a plainly named robot. We should not disguise the robot to get round that. Ask them or use their public feed/API if they have one. |
+| Bar websites with an events page | Yes, one reader per site | Kalua, Love Boat and Vrisi are on now. The 5 built-in readers are already working. |
+| Football fixtures | Yes | A league's own feed can be read directly. |
+| Tidying (dedupe, past events, IDs, districts) | Yes | This is already done on import here: duplicates skipped, places matched by pin and name. |
+| Change detection (hash a page, flag changes) | Yes | Cheap, and good for pages with no structure. |
+| Facebook groups, posters, comments, judging identity | No | These stay with Muse. |
+
+**The catch is publishing.** About 3 in 4 aggregator shows are at places that aren't on the map
+(858 of the 1,127 in Muse's tab). A reader can find them, but someone still has to decide which bar they belong to.
+
+**Agreed design:** readers put what they find into the existing "Schedule check" waiting list in Admin.
+Shows at a bar we can match with certainty go straight on, as the website check already does.
+Everything else waits for a person or Muse to approve.
 
 ## How Muse can hand things over
 
