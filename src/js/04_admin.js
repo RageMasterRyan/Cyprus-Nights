@@ -1672,17 +1672,20 @@ function loadDups(){
     if(s.tab==="admin" && s.adm.sub==="merge") render(true);
   });
 }
-const DUP_KIND = {show:"Show", venue:"Bar", act:"Act"};
+const DUP_KIND = {show:"Show", venue:"Bar", act:"Act", overlap:"Two shows at once", act_clash:"Act in two places"};
+const DUP_SHOWISH = k => k==="show" || k==="overlap" || k==="act_clash";
 function dupSideHtml(c, x, label){
   if(!x) return `<div class="dup-side"><p class="muted">${label}: no longer listed.</p></div>`;
   const conf = s.dup.confirm, sure = conf && conf.id===c.id && conf.keep===String(x.id);
-  const facts = c.kind==="show"
+  const facts = DUP_SHOWISH(c.kind)
     ? [admDay(x.date) + (x.time ? " · " + x.time : ""), x.where, (x.acts || []).length ? "With " + x.acts.join(", ") : "", "From " + (x.source || "unknown"), x.going ? nTxt(+x.going, "person going", "people going") : ""]
     : c.kind==="venue"
     ? [x.where, x.kind ? "Listed as " + String(x.kind).replace("_", " ") : "", "From " + x.source, x.owner ? "Has an owner" : "", nTxt(+x.shows, "show", "shows"), x.test ? "Test listing" : ""]
     : ["From " + x.source, x.owner ? "Has an owner" : "", nTxt(+x.shows, "show", "shows"), x.test ? "Test listing" : ""];
+  const ev = DUP_SHOWISH(c.kind) ? events.find(e=>e.id===x.id) : null;
   return `<div class="dup-side"><p><span class="muted">${label}</span><br><b>${esc(x.name)}</b></p><ul class="dup-facts">${facts.filter(Boolean).map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
-    ${sure ? `<p><b>Keep this one and fold the other into it?</b></p><div class="chips"><button class="cta" data-dupd="merge" data-id="${c.id}" data-keep="${esc(String(x.id))}"${s.dup.busy ? " disabled" : ""}>${s.dup.busy ? "Merging…" : "Yes, merge"}</button><button data-dupd="cancel">Cancel</button></div>`
+    ${ev ? `<button data-show="${evKey(ev)}">Open this show</button>` : ""}
+    ${c.kind==="act_clash" ? "" : sure ? `<p><b>Keep this one and fold the other into it?</b></p><div class="chips"><button class="cta" data-dupd="merge" data-id="${c.id}" data-keep="${esc(String(x.id))}"${s.dup.busy ? " disabled" : ""}>${s.dup.busy ? "Merging…" : "Yes, merge"}</button><button data-dupd="cancel">Cancel</button></div>`
       : `<button data-dupd="pick" data-id="${c.id}" data-keep="${esc(String(x.id))}">Keep this one</button>`}</div>`;
 }
 function adminDupHtml(){
@@ -1690,7 +1693,7 @@ function adminDupHtml(){
   const isShows = d.what==="shows";
   const weightTxt = n => n===1 ? "Matched more readily" : n===-1 ? "Needs a closer match" : "Still learning";
   return `<div class="card"><h3>Find duplicates</h3>
-    <p class="muted">Clear copies are merged straight away and listed under “Merged lately”. Anything the app isn’t sure about waits below for you. The show check also runs by itself every morning after the schedule check.</p>
+    <p class="muted">Clear copies are merged straight away and listed under “Merged lately”. For shows, the bar’s own copy (from its owner, act or website) always wins; between public listings, the listing that has given us the most shows wins. Only copies that both come from sources Muse checks by hand wait for you, along with two different shows at one place at the same time, and an act listed at two places at once. The show check also runs by itself every morning after the schedule check.</p>
     <div class="chips"><button class="cta" data-dups="shows"${d.busy ? " disabled" : ""}>Check for duplicate shows</button><button class="cta" data-dups="places"${d.busy ? " disabled" : ""}>Check for duplicate bars and acts</button></div>
     <div class="chips" role="group" aria-label="Which list to show"><button data-dupw="shows" class="${isShows ? "on" : ""}" aria-pressed="${isShows}">Shows</button><button data-dupw="places" class="${!isShows ? "on" : ""}" aria-pressed="${!isShows}">Bars and acts</button></div>
     ${d.err ? `<p class="un-bad" role="alert">${esc(d.err)}</p>` : ""}
@@ -1699,9 +1702,10 @@ function adminDupHtml(){
     ${!w.length ? `<p class="muted">Nothing waiting. Press a button above to check again.</p>` : w.map(c=>`<div class="card dup-card">
       <p><b>${DUP_KIND[c.kind]}</b> · ${esc(c.reason || "")} <span class="muted">· ${esc(c.pair || "")}</span></p>
       <div class="dup-pair">${dupSideHtml(c, c.a, "First")}${dupSideHtml(c, c.b, "Second")}</div>
-      <div class="chips"><button data-dupd="not_dup" data-id="${c.id}"${d.busy ? " disabled" : ""}>Not a duplicate</button></div></div>`).join("")}
+      <div class="chips"><button data-dupd="not_dup" data-id="${c.id}"${d.busy ? " disabled" : ""}>${c.kind==="show" ? "Not a duplicate" : c.kind==="overlap" ? "Both shows are on" : "Looks fine"}</button></div>
+      ${c.kind==="act_clash" ? `<p class="muted">Open each show to fix or cancel the wrong one. Press “Looks fine” if the act really does both (for example a short set at each).</p>` : c.kind==="overlap" ? `<p class="muted">If these are the same show listed twice, keep one and the other is folded into it.</p>` : ""}</div>`).join("")}
     <details><summary>Merged lately and marked “not a duplicate” (${rec.length})</summary>
-      ${!rec.length ? `<p class="muted">Nothing yet.</p>` : `<ul>${rec.map(r=>`<li>${r.status==="not_dup" ? "Not a duplicate" : r.status==="auto_merged" ? "Merged automatically" : "Merged by an admin"}: ${r.status==="not_dup" ? esc(r.reason || "") : `<b>${esc(r.dropped || "?")}</b> into <b>${esc((r.kept || {}).name || "?")}</b>`} <span class="muted">· ${esc(r.pair || "")} · ${admDay(String(r.at).slice(0, 10))}</span></li>`).join("")}</ul>`}</details>
+      ${!rec.length ? `<p class="muted">Nothing yet.</p>` : `<ul>${rec.map(r=>`<li>${r.status==="not_dup" ? (r.kind==="show" || r.kind==="venue" || r.kind==="act" ? "Not a duplicate" : "Marked fine") : r.status==="auto_merged" ? "Merged automatically" : "Merged by an admin"}: ${r.status==="not_dup" ? esc(r.reason || "") : `<b>${esc(r.dropped || "?")}</b> into <b>${esc((r.kept || {}).name || "?")}</b>`} <span class="muted">· ${esc(r.pair || "")} · ${admDay(String(r.at).slice(0, 10))}</span></li>`).join("")}</ul>`}</details>
     <details><summary>Where duplicates come from (${st.length})</summary>
       <p class="muted">Each row is a pair of sources two copies came from. After five decisions on a pair, the checker adjusts: pairs that are nearly always real copies are merged more readily; pairs that are nearly always different need a closer match before they are shown to you.</p>
       ${!st.length ? `<p class="muted">Nothing yet.</p>` : `<div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Sources</th><th scope="col">Merged by you</th><th scope="col">Merged automatically</th><th scope="col">Not duplicates</th><th scope="col">Waiting</th><th scope="col">Checker</th></tr></thead>
@@ -1716,7 +1720,7 @@ async function dupRefresh(places){
   }
   await reloadEvents();
 }
-const DUP_ERR = Object.assign({already_decided:"Someone already decided this one.", no_such_show:"One of the shows no longer exists."}, MG_ERR);
+const DUP_ERR = Object.assign({cannot_merge:"Shows at two different places can’t be merged. Open the wrong one to fix it.", already_decided:"Someone already decided this one.", no_such_show:"One of the shows no longer exists."}, MG_ERR);
 app.addEventListener("click", async e=>{
   if(!isAdm()) return;
   const d = s.dup;
@@ -1727,7 +1731,7 @@ app.addEventListener("click", async e=>{
     const {data, error} = await sb.rpc("admin_dup_scan", {p_what:d.what});
     d.busy = false;
     if(error){ toolNote("The check didn’t finish", "Please try again in a moment."); render(true); return; }
-    toolNote("Check finished", `${nTxt(+data.merged, "clear copy was", "clear copies were")} merged. ${nTxt(+data.flagged, "possible copy", "possible copies")} found this time; ${+data.waiting} waiting for you in total.`);
+    toolNote("Check finished", `${nTxt(+data.merged, "copy was", "copies were")} merged. Found this time: ${nTxt(+data.flagged, "possible copy", "possible copies")}${data.overlaps!=null ? `, ${nTxt(+data.overlaps, "pair of shows at once", "pairs of shows at once")}, ${nTxt(+data.clashes, "act in two places", "acts in two places")}` : ""}. ${+data.waiting} waiting for you in total.`);
     if(+data.merged) await dupRefresh(d.what==="places");
     loadDups(); render(true); return;
   }

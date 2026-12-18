@@ -424,7 +424,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     let t = await tab("activity");
     must(/Merged duplicate profiles · ZZ Drop merged into ZZ Keep/.test(t) && /Edited a bar · The Meeting Bar \(hours\)/.test(t), "the activity log is wrong");
     t = await tab("merge"); await page.waitForTimeout(300); t = await text();
-    must(/Waiting for you \(1\)/.test(t) && /Pub quiz night/.test(t) && /Check for duplicate shows/.test(t), "the duplicate checker list is missing");
+    must(/Waiting for you \(2\)/.test(t) && /Pub quiz night/.test(t) && /Check for duplicate shows/.test(t), "the duplicate checker list is missing");
+    must(/Act in two places/.test(t) && /Looks fine/.test(t) && !(await page.$('[data-dupd="pick"][data-keep="e3"]')), "an act in two places should offer “Looks fine” and no merge");
     await page.click('[data-dupd="pick"][data-keep="e1"]'); await calm();
     must(/Keep this one and fold the other into it\?/.test(await text()), "picking which duplicate to keep doesn't ask to confirm");
     await page.click('[data-dupd="merge"]'); await page.waitForTimeout(400);

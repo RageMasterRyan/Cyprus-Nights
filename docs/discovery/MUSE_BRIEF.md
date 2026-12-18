@@ -165,6 +165,12 @@ Matching these rules in your own lists saves everyone time.
 - **Start times more than 45 minutes apart.** A matinee and an evening performance are two shows.
 - **Different titles at the same time.** "Candlelight: Queen" and "Candlelight: ABBA" are different.
 
+**What happens to copies:**
+- **The venue's own copy always wins** (its owner, act, or its own website or calendar). Other copies are merged into it automatically.
+- **Between two public listings** (or one public listing and one of your Muse-only sources), they're merged automatically, and the listing that has given us the most shows wins.
+- **When both copies come from sources only you check** (Facebook/Instagram, Cyprus Events Map, EventsHub, posters), the owner decides. So please be extra careful not to send the same show twice from two of those sources.
+- **Also flagged for the owner:** two different shows at one place at the same time, and one act listed at two places at the same time. Double-check those before sending.
+
 **What you can do:**
 - If you list a show the script already found, that's fine; it is linked rather than added twice.
 - Don't send two rows for one show under different Event IDs.

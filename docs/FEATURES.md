@@ -469,3 +469,10 @@ The owner asked for sport to be its own category, separate from Events, with own
 - **Awards:** District Top Ten, Island Top Ten (monthly), Podium Regular and Always in the Mix (bars), Podium Regular and Always on the Bill (acts).
 - **Speed:** `vis()` and the events-per-range lists are cached (cleared after each render tick, so treat their results as read-only). Events view render went from about 310 ms to about 25 ms.
 - **District default:** if the visitor picked liked districts and hasn't touched the district filter, the map opens on their first one.
+
+## Show conflict rules (migration 169, owner's rules, 18 Dec 2026)
+- Likely copies of one show (same bar, same night, similar title or same act, starts within 45 minutes) are merged by `_dup_scan_shows` unless both copies come from sources only Muse checks (Facebook/Instagram, Cyprus Events Map, EventsHub, posters, Muse's other listings) or both were posted by owners/acts; those wait for the admin.
+- Which copy wins (`_show_src_rank`): owner/act-posted (0) > the venue's own website or calendar, including Minthis Resort's own page (1) > public listings the script reads: onradar, info.cy, Cyprus.bz (2), the listing with the most shows in the app first > Muse-only sources (3). Then most people going, then oldest.
+- "Candlelight: Queen" vs "Candlelight: ABBA" (shared heading, different endings, no shared act) are never treated as copies.
+- New admin flags (never changed automatically): `overlap` = two different shows at one place whose times overlap (sports showings left out; not flagged when both come from the venue itself); `act_clash` = one act at two places at overlapping times. A show with no end time counts as 2 hours (`_show_end` reads "16:00–19:00", "8-11pm"). Admin can merge an overlap pair (if it's really one show), or mark it fine; act clashes can only be opened and fixed, or marked fine.
+- `_dup_scan_shows(true)` is a dry run that changes nothing (useful from SQL to preview).
