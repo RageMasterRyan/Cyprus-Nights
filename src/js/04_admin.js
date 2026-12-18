@@ -661,11 +661,11 @@ function adminBizToolsHtml(){
     <p>Level <b>${m.level}</b> · ${n(m.earned)} points earned · <b>${n(m.balance)}</b> to spend</p>
     <p>${m.followers || 0} followers · ${m.reviews || 0} reviews · ${m.achievements || 0} achievements · ${(m.owned || []).length} shop item${(m.owned || []).length===1 ? "" : "s"} · ${m.shows_30 || 0} shows in the last 30 days${m.district ? " · " + esc(m.district) : ""}</p>
     <p>👤 Owner: ${m.owner ? `<b>${esc(m.owner)}</b>` : `<span class="muted">nobody yet</span>`}${m.pending_claims ? ` · <span class="tag">${m.pending_claims} claim${m.pending_claims > 1 ? "s" : ""} waiting</span>` : ""}</p>
-    ${held || m.hidden ? `<p>${held ? `<b>${banned ? "⛔ Banned" : "🧊 Frozen"}</b>` : ""}${held && m.hidden ? " · " : ""}${m.hidden ? "<b>🙈 Hidden from everyone but its owner and admins</b>" : ""}</p>` : `<p class="muted">Visible to everyone, no holds.</p>`}
+    ${held || m.hidden ? `<p>${held ? `<b>${banned ? "⛔ Banned" : "🧊 Frozen"}</b>` : ""}${held && m.hidden ? " · " : ""}${m.hidden ? "<b>🗑 Removed from the map</b> (kept in Admin → Removed; only its owner and admins can see it)" : ""}</p>` : `<p class="muted">Visible to everyone, no holds.</p>`}
     <div class="chips" role="group" aria-label="Profile actions">
       <button ${m.kind==="venue" ? "data-bar" : "data-act"}="${esc(m.id)}">👁 See its public page</button>
       <button data-biz="open" data-kind="${m.kind}" data-v="${esc(m.id)}">💼 Open its dashboard (as the owner sees it, with every tool)</button>
-      <button data-bz-act="hide:${m.hidden ? "off" : "on"}">${m.hidden ? "Show it again" : "Hide it"}</button>
+      <button data-rmv="${m.hidden ? "restore" : "remove"}" data-kind="${m.kind}" data-id="${esc(m.id)}"${s.rmv.busy ? " disabled" : ""}>${m.hidden ? "↩ Put it back on the map" : "🗑 Remove from the map"}</button>
       ${banned ? "" : held ? `<button data-bz-act="unfreeze">Unfreeze</button>` : `<button data-bz-act="freeze">Freeze it</button>`}
     </div>
     <p class="muted">Hiding takes it off the map, lists and search for everyone except its owner and admins. Freezing is silent: it carries on as normal, but points and achievements it earns are held until you unfreeze.</p></div>
@@ -714,7 +714,6 @@ app.addEventListener("click", async e=>{
     r = await admCall("admin_biz_owner", Object.assign({p_action:"set", p_name:Z.owner.trim()}, K), "Check the display name is right and try again.");
     if(!r.error){ note = `${Z.owner.trim()} now runs it and has been told.`; Z.owner = ""; }
   }
-  else if(v.startsWith("hide:")){ r = await admCall("admin_biz_hide", Object.assign({p_hide:v==="hide:on"}, K)); if(!r.error) note = v==="hide:on" ? "Hidden. Only its owner and admins can see it now." : "It’s visible to everyone again."; }
   else if(v==="freeze"){ r = await admCall("admin_freeze", K); if(!r.error) note = "Frozen. The owner won’t be told."; }
   else if(v==="unfreeze"){ r = await admCall("admin_hold", Object.assign({p_action:"unfreeze"}, K)); if(!r.error) note = "Unfrozen: anything held back now counts."; }
   Z.confirm = null;
@@ -1811,6 +1810,7 @@ app.addEventListener("click", async e=>{
   s.rmv.busy = false;
   if(error){ toolNote("That didn’t work", "Please try again in a moment."); render(true); return; }
   rmvLocal(kind, id, removing); s.rmv.note = ""; s.rml.data = null;
+  if(s.bz.sel && s.bz.sel.id===id && s.bz.sel.kind===kind) bzOpen(kind, id);
   toolNote(removing ? "Removed from the map" : "Put back", removing ? "It’s kept in Admin → Removed. Nothing was deleted." : "It’s on the map, lists and search again.");
   render(true);
 });

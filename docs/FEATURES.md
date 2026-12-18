@@ -492,3 +492,8 @@ The owner asked for sport to be its own category, separate from Events, with own
 - **Open now:** places with no published opening hours are left out of the "Open now" map view and its list (`hasHours`). They stay on the normal map, in lists and in events.
 - **Remove (admins):** every bar, place and act page has a folded "🛡 Admin: remove … from the map" box with an optional reason. Nothing is deleted: `admin_remove_profile` sets `hidden` and adds a row to `removed_profiles`. Admin → Listings → 🗑 Removed lists them (plus ones that were put back) with "Put it back" (`admin_restore_profile`). The `auto_no_hours` reason is reserved for automatic removals; none happen yet, by the owner's choice.
 - In the app, a hidden venue still loads for admins and its owner (so its page opens) but is left out of `BAR_KEYS`, so it's off the map, lists and search. Hidden acts are left out of the Acts list and search.
+
+### Remove is the only way to hide (migration 175)
+- The old "Hide it" button in Admin → Bars and acts is gone. It's replaced by "🗑 Remove from the map" / "↩ Put it back on the map", which use the same remove and restore as the button on the page.
+- Removing or restoring now tells the owner, just as the old Hide did.
+- `admin_biz_hide` stays only so older "Undo" entries in the activity log still work. It now goes through remove and restore, so every hide is recorded in Admin → Removed.
