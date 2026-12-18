@@ -518,6 +518,28 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(!/Free entry at all bars tonight/.test(await text()), "hiding the banner didn't work");
     await page.evaluate(()=>{ s.ann = null; try { localStorage.removeItem("cn-ann-hide"); } catch(e){} setAcct(null); s.tab = "map"; s.adm.sub = "overview"; render(false); });
   });
+  await check("Admin show tools: merge or remove a show from its page, and Shows in the merge tool", async()=>{
+    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.note = null; s.pushAsk = "off"; s.fbAsk = false;
+      const ev = events.find(x=>x.id && x.date >= TODAY); s.tab = "tonight"; s.view = "show"; s.id = ev._k; s.sd = {as:"", text:"", desc:null, err:""}; render(false); });
+    await page.waitForTimeout(300);
+    let t = await text();
+    must(/Admin: merge or remove this show/.test(t) && /Merge with another show/.test(t) && /Remove this show/.test(t), "the admin box is missing on the show page");
+    await page.click('[data-shm-sum="mopen"]'); await page.waitForTimeout(150);
+    await page.fill("#shm-drop", "quiz"); await page.waitForTimeout(700);
+    await page.click('[data-shm-pick="drop"]'); await page.waitForTimeout(200);
+    page.once("dialog", d=>d.accept()); await page.click('[data-shm="merge"]'); await page.waitForTimeout(400);
+    must(/"p_drop":"e-spare"/.test(SENT.admin_show_merge || ""), "merging two shows isn't sent: " + SENT.admin_show_merge);
+    await page.evaluate(()=>{ s.note = null; render(true); });
+    if(!(await page.evaluate(()=>document.querySelector('[data-shm-sum="ropen"]').parentElement.open))) await page.click('[data-shm-sum="ropen"]');
+    await page.waitForTimeout(150); await page.click('[data-shm-why="other"]'); await page.waitForTimeout(150);
+    must(/won’t count|Deleted and not counted/.test(await text()), "the remove reasons are missing");
+    page.once("dialog", d=>d.accept()); await page.click('[data-shm="remove"]'); await page.waitForTimeout(400);
+    must(/"p_why":"other"/.test(SENT.admin_show_remove || ""), "removing a show isn't sent: " + SENT.admin_show_remove);
+    await page.evaluate(()=>{ s.view = null; s.tab = "admin"; s.adm.sub = "merge"; s.note = null; render(false); });
+    await page.waitForTimeout(400); await page.evaluate(()=>{ s.note = null; render(true); });
+    await page.click('[data-mg-kind="show"]'); await page.waitForTimeout(300);
+    must(/Keep this show/.test(await text()) && !!(await page.$("#shm-keep")), "the merge tool has no Shows search");
+  });
 
   await check("About you: a private form everyone answers once, and owners see only group totals", async()=>{
     await page.evaluate(()=>{ setAcct({id:"u-demo", name:"Demo Person", username:"DemoPerson", owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = null; s.demoF = null; s.view = null; s.tab = "map"; render(false); });

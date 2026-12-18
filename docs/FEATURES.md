@@ -512,3 +512,10 @@ The owner asked for sport to be its own category, separate from Events, with own
 ### Waiting numbers on Admin tabs (migration 180)
 - `admin_waiting_counts()` returns how much waits in each Admin tab (suggested bars, claims, new acts, disputes, reports, flagged check-ins, safety, schedule check incl. one per listing place and cancelled-show checks, merges, listing health, app errors), each by the same rule as its list. Loaded when an admin signs in, when Admin opens or a tab is switched, after the merge list loads, and every 3 minutes.
 - Each tab shows its number as a badge (`admWaiting(k)`: the loaded list's length when it is loaded, so it drops as soon as you act, else the quick count). Any tab with a number also appears in the "Needs you" row, wherever it normally lives. The 🛠 Admin button shows the total (`admWaitTotal()`).
+
+## Merge or remove one show by hand (migration 181, 18 Dec 2026)
+- **Admin → Merge duplicates → Shows:** search both shows by name or place (`admin_show_search`, upcoming and the last 14 days), pick which to keep, then `admin_show_merge` folds the spare into it through `_merge_events` (going, calendars, comments, highlights, points move over). It is recorded in `dup_checks` as a hand merge.
+- **Every show page (admins only):** "🛠 Admin: merge or remove this show". Merge searches for the other show and keeps this one.
+- **Remove asks why** (`admin_show_remove`):
+  - *The bar cancelled it* / *The act cancelled it*: the show is marked cancelled with `cancel_check = 'real'`, so it counts toward that side's cancellations, and people going are told by the existing trigger. Act is only offered when the show has an act (the first act is blamed).
+  - *Other*: the show is deleted and counts against nobody. It is remembered in `removed_shows`, and the `events_skip_removed` trigger stops imports (anything with no `posted_by`: websites, listings, Muse) from adding the same show again (same Muse ID, or same place + date + title). Shows posted by an owner or act still go in.

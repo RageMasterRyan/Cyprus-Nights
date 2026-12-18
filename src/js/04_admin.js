@@ -1036,11 +1036,14 @@ function mgPick(kind, typed){
   return id && (kind==="venue" ? bars[id] : acts.some(a=>a.id===id)) ? id : "";
 }
 function adminMergeHtml(){
+  if(s.mg.kind==="show") return `<div class="card"><h3>Merge duplicates</h3>
+    <div class="chips" role="group" aria-label="What to merge"><button data-mg-kind="venue" aria-pressed="false">Bars</button><button data-mg-kind="act" aria-pressed="false">Acts</button><button data-mg-kind="show" class="on" aria-pressed="true">Shows</button></div>
+    ${shmMergeHtml(false)}</div>`;
   const g = s.mg, p = g.prev, what = g.kind==="venue" ? "bar" : "act";
   const name = id => g.kind==="venue" ? (bars[id] || {}).name : (acts.find(a=>a.id===id) || {}).name;
   return `<div class="card"><h3>Merge duplicates</h3>
     <p class="muted">When the same ${what} is listed twice, keep one and fold the other into it. Its shows, followers, reviews, check-ins, points and achievements move to the one you keep, any missing details (picture, website, phone, tags, hours) are copied across, and the spare is removed.${g.kind==="act" ? " The spare name is remembered, so the schedule check links it to the kept act in future." : ""} This can’t be undone.</p>
-    <div class="chips" role="group" aria-label="What to merge"><button data-mg-kind="venue" class="${g.kind==="venue" ? "on" : ""}" aria-pressed="${g.kind==="venue"}">Bars</button><button data-mg-kind="act" class="${g.kind==="act" ? "on" : ""}" aria-pressed="${g.kind==="act"}">Acts</button></div>
+    <div class="chips" role="group" aria-label="What to merge"><button data-mg-kind="venue" class="${g.kind==="venue" ? "on" : ""}" aria-pressed="${g.kind==="venue"}">Bars</button><button data-mg-kind="act" class="${g.kind==="act" ? "on" : ""}" aria-pressed="${g.kind==="act"}">Acts</button><button data-mg-kind="show" class="${g.kind==="show" ? "on" : ""}" aria-pressed="${g.kind==="show"}">Shows</button></div>
     <label for="mg-keep"><b>Keep this ${what}</b></label><input id="mg-keep" data-mg-sel="keep" list="mg-list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(g.kind, g.keep))}">
     <label for="mg-drop"><b>Fold this spare ${what} into it</b></label><input id="mg-drop" data-mg-sel="drop" list="mg-list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(g.kind, g.drop))}"><datalist id="mg-list">${mgOptions(g.kind)}</datalist>
     ${(g.keepTyped && !g.keep) || (g.dropTyped && !g.drop) ? `<p class="un-bad" role="alert">Pick a name from the suggestions as you type, so we know exactly which ${what} you mean.</p>` : ""}
@@ -1051,6 +1054,83 @@ function adminMergeHtml(){
        <div class="chips"><button class="cta" data-mg="go"${g.busy ? " disabled" : ""}>${g.busy ? "Merging…" : "Yes, merge them"}</button><button data-mg="cancel">Cancel</button></div></div>`}
   </div>`;
 }
+/* --- Shows: find, merge and remove one by hand (merge tool "Shows" and the admin box on every show page) --- */
+s.shm = {keep:null, drop:null, res:{keep:[], drop:[]}, busy:false, why:"", note:""};
+const shmLbl = x => x ? `${esc(x.title)} · ${admDay(x.date)}${x.venue ? " · " + esc(x.venue) : ""}${x.cancelled ? " (cancelled)" : ""}` : "";
+function shmSlotHtml(slot, label){
+  const H = s.shm, x = H[slot];
+  if(x) return `<p><b>${label}</b><br>${shmLbl(x)} <button class="lnk" data-shm-clear="${slot}">Change</button></p>`;
+  return `<label for="shm-${slot}"><b>${label}</b></label><input id="shm-${slot}" data-shm-q="${slot}" autocomplete="off" placeholder="Type part of the show name or the place" value="${esc((H.q || {})[slot] || "")}">
+    <div id="shm-res-${slot}" aria-live="polite">${shmResHtml(slot)}</div>`;
+}
+function shmResHtml(slot){
+  const r = s.shm.res[slot] || [];
+  return r.length ? `<ul class="hl-list">${r.map(x=>`<li><button class="lnk" data-shm-pick="${slot}" data-id="${esc(x.id)}">${shmLbl(x)}</button></li>`).join("")}</ul>` : "";
+}
+function shmMergeHtml(onShow){
+  const H = s.shm, ok = H.keep && H.drop && H.keep.id!==H.drop.id;
+  return `${onShow ? "" : `<p class="muted">When the same show is listed twice, keep one and fold the other into it. People going, calendars, comments, highlights and points move to the one you keep, any missing details (acts, description, picture, time) are copied across, and the spare is deleted. It’s noted in the duplicate history.</p>`}
+    ${onShow ? `<p><b>Keep this show</b><br>${shmLbl(H.keep)}</p>` : shmSlotHtml("keep", "Keep this show")}
+    ${shmSlotHtml("drop", onShow ? "Fold this other show into it" : "Fold this spare show into it")}
+    ${H.keep && H.drop && H.keep.id===H.drop.id ? `<p class="un-bad" role="alert">Choose two different shows.</p>` : ""}
+    <p><button class="cta" data-shm="merge"${!ok || H.busy ? " disabled" : ""}>${H.busy ? "Merging…" : "Merge them"}</button></p>`;
+}
+function adminShowBoxHtml(e){
+  if(!isAdm() || !e.id) return "";
+  if(!s.shm.keep || s.shm.keep.id!==e.id){ s.shm = {keep:{id:e.id, title:unesc(e.title), date:e.date, venue:(bars[e.bar] || {}).name}, drop:null, res:{keep:[], drop:[]}, busy:false, why:"", note:""}; }
+  const H = s.shm, W = H.why, hasAct = actsOf(e).length > 0;
+  const opt = (v, t, d) => `<label class="row" style="gap:8px;align-items:flex-start"><input type="radio" name="shm-why" data-shm-why="${v}"${W===v ? " checked" : ""}><span><b>${t}</b><br><span class="muted">${d}</span></span></label>`;
+  return `<div class="card"><h3>🛠 Admin: merge or remove this show</h3>${ADMNOTE}
+    <details${H.mopen || s.shm.drop ? " open" : ""}><summary data-shm-sum="mopen"><b>Merge with another show</b></summary>${shmMergeHtml(true)}</details>
+    <details${W || H.ropen ? " open" : ""}><summary data-shm-sum="ropen"><b>Remove this show</b></summary><p class="muted">Why is it going?</p>
+      <fieldset style="border:0;padding:0;margin:0"><legend class="sr-only">Why is this show being removed?</legend>
+      ${opt("venue", "The bar cancelled it", "Shown as cancelled. People going are told, and it counts as a cancellation by the bar.")}
+      ${hasAct ? opt("act", "The act cancelled it", "Shown as cancelled. People going are told, and it counts as a cancellation by " + esc((acts.find(a=>a.id===actsOf(e)[0]) || {}).name || "the act") + ".") : ""}
+      ${opt("other", "Other (wrong or not a real show)", "Deleted and not counted as a cancellation for anyone. Imports won’t add it again.")}</fieldset>
+      ${W==="venue" || W==="act" ? `<label for="shm-note"><b>Reason to show people</b> (optional)</label><input id="shm-note" data-shm-note maxlength="300" value="${esc(H.note)}" placeholder="e.g. The singer is unwell">` : W==="other" ? `<label for="shm-note"><b>Note for the admin log</b> (optional)</label><input id="shm-note" data-shm-note maxlength="300" value="${esc(H.note)}" placeholder="e.g. Listing had the wrong date">` : ""}
+      <p><button class="cta" data-shm="remove"${!W || H.busy || (W!=="other" && e.cancelled) ? " disabled" : ""}>Remove this show</button></p>
+      ${W && W!=="other" && e.cancelled ? `<p class="muted">This show is already cancelled.</p>` : ""}</details></div>`;
+}
+let shmT = null;
+app.addEventListener("input", e=>{
+  const q = e.target.closest("[data-shm-q]");
+  if(q){ const slot = q.dataset.shmQ, v = q.value.trim(); s.shm.q = s.shm.q || {}; s.shm.q[slot] = q.value; clearTimeout(shmT);
+    shmT = setTimeout(async ()=>{ const {data} = v.length < 2 ? {data:[]} : await sb.rpc("admin_show_search", {q:v}); s.shm.res[slot] = data || [];
+      const box = document.getElementById("shm-res-" + slot); if(box) box.innerHTML = shmResHtml(slot) || (v.length >= 2 ? `<p class="muted">No shows found.</p>` : ""); }, 300); return; }
+  const n = e.target.closest("[data-shm-note]"); if(n){ s.shm.note = n.value; return; }
+});
+app.addEventListener("click", async e=>{
+  const pk = e.target.closest("[data-shm-pick]");
+  if(pk){ const slot = pk.dataset.shmPick; s.shm[slot] = (s.shm.res[slot] || []).find(x=>x.id===pk.dataset.id) || null; s.shm.res[slot] = []; render(true); return; }
+  const sm = e.target.closest("[data-shm-sum]"); if(sm){ s.shm[sm.dataset.shmSum] = !sm.parentElement.open; return; }
+  const cl = e.target.closest("[data-shm-clear]"); if(cl){ s.shm[cl.dataset.shmClear] = null; render(true); return; }
+  const wy = e.target.closest("[data-shm-why]"); if(wy){ s.shm.why = wy.dataset.shmWhy; render(true); return; }
+  const b = e.target.closest("[data-shm]"); if(!b) return;
+  const H = s.shm; if(H.busy) return;
+  if(b.dataset.shm==="merge"){
+    if(!H.keep || !H.drop || H.keep.id===H.drop.id) return;
+    if(!confirm(`Fold “${H.drop.title}” into “${H.keep.title}”? The spare show is deleted.`)) return;
+    H.busy = true; render(true);
+    const {data, error} = await sb.rpc("admin_show_merge", {p_keep:H.keep.id, p_drop:H.drop.id});
+    H.busy = false;
+    if(error){ toolNote("They weren’t merged", /same_show/.test(error.message || "") ? "Choose two different shows." : /not_found/.test(error.message || "") ? "One of the shows no longer exists." : "Please try again in a moment."); render(true); return; }
+    const onShow = s.view==="show"; s.shm = {keep:onShow ? H.keep : null, drop:null, res:{keep:[], drop:[]}, busy:false, why:"", note:""};
+    toolNote("Merged", `Everything now sits under ${data.kept}.`);
+    await reloadEvents(); loadWaitCounts && loadWaitCounts(); render(true); return;
+  }
+  if(b.dataset.shm==="remove"){
+    const ev = events.find(x=>x._k===s.id); if(!ev || !H.why) return;
+    const msg = H.why==="other" ? "Delete this show? It won’t count as a cancellation for anyone." : `Mark this show as cancelled by the ${H.why==="act" ? "act" : "bar"}? People going will be told.`;
+    if(!confirm(msg)) return;
+    H.busy = true; render(true);
+    const {error} = await sb.rpc("admin_show_remove", {p_event:ev.id, p_why:H.why, p_note:H.note.trim() || null});
+    H.busy = false;
+    if(error){ toolNote("It wasn’t removed", /already_cancelled/.test(error.message || "") ? "This show is already cancelled." : "Please try again in a moment."); render(true); return; }
+    const why = H.why; s.shm = {keep:null, drop:null, res:{keep:[], drop:[]}, busy:false, why:"", note:""};
+    toolNote(why==="other" ? "Show removed" : "Show cancelled", why==="other" ? "It’s gone and won’t be imported again." : "It now shows as cancelled and people going have been told.");
+    await reloadEvents(); render(true);
+  }
+});
 const MG_ERR = {both_claimed:"Both profiles are run by different people, so they can’t be merged.", test_mismatch:"One is a test profile and the other isn’t.", same_profile:"Choose two different profiles.", no_such_profile:"One of them no longer exists."};
 
 /* --- Listing health --- */
@@ -1227,7 +1307,7 @@ app.addEventListener("click", async e=>{
     if(r && !r.error){ if(v!=="adjust") toolNote("Done", {block:"Check-ins are paused and they’ve been told.", unblock:"Check-ins are back on and they’ve been told.", freeze:"The account is frozen. They won’t be told.", unfreeze:"Unfrozen: anything held back now counts."}[v]); admOpenMember(m.id); }
     return;
   }
-  const mk = e.target.closest("[data-mg-kind]"); if(mk){ s.mg = {kind:mk.dataset.mgKind, keep:"", drop:"", prev:null, busy:false}; render(true); return; }
+  const mk = e.target.closest("[data-mg-kind]"); if(mk){ s.mg = {kind:mk.dataset.mgKind, keep:"", drop:"", prev:null, busy:false}; if(mk.dataset.mgKind==="show") s.shm = {keep:null, drop:null, res:{keep:[], drop:[]}, busy:false, why:"", note:""}; render(true); return; }
   const mb = e.target.closest("[data-mg]");
   if(mb){
     const g = s.mg, v = mb.dataset.mg;
