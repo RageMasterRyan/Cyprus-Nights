@@ -485,3 +485,4 @@ The owner asked for sport to be its own category, separate from Events, with own
 - "Busy now" on the map is switched off (`BUSY_ON` in `01_map_data.js`): no button, no fetching. `busy_now()` still exists in the database.
 - Migration 171: internal helpers that the public didn't need (`_achv_points`, `_member_style`, trigger functions and similar) can no longer be called directly; `_review_visible` stays callable because review policies use it. `_muse_slug` has a fixed search path.
 - Migration 172: every foreign key in `public` has a covering index (30 were missing).
+- Migration 173: an "Act in two places" item can be settled with "Same place: keep <venue>" (`admin_dup_decide(id, 'merge_venues', <show id to keep>)`). It merges the other show's venue into the kept one with `admin_merge` (shows, reviews, follows and the rest move), then re-runs `_dup_scan_shows` so the now-identical shows are merged or listed as usual.

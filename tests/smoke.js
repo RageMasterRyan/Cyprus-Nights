@@ -425,7 +425,10 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Merged duplicate profiles · ZZ Drop merged into ZZ Keep/.test(t) && /Edited a bar · The Meeting Bar \(hours\)/.test(t), "the activity log is wrong");
     t = await tab("merge"); await page.waitForTimeout(300); t = await text();
     must(/Waiting for you \(2\)/.test(t) && /Pub quiz night/.test(t) && /Check for duplicate shows/.test(t), "the duplicate checker list is missing");
-    must(/Act in two places/.test(t) && /Looks fine/.test(t) && !(await page.$('[data-dupd="pick"][data-keep="e3"]')), "an act in two places should offer “Looks fine” and no merge");
+    must(/Act in two places/.test(t) && /Looks fine/.test(t) && /Same place: keep The Meeting Bar/.test(t) && !(await page.$('[data-dupd="merge"][data-keep="e3"]')), "an act in two places should offer “Looks fine” and “Same place” (merge the venues), never a show merge");
+    await page.click('[data-dupd="pick"][data-keep="e3"]'); await page.waitForTimeout(150);
+    must(!!(await page.$('[data-dupd="merge_venues"][data-keep="e3"]')) && /Yes, merge the venues/.test(await text()), "“Same place” should ask to confirm merging the venues");
+    await page.click('[data-dupd="cancel"]'); await page.waitForTimeout(100);
     await page.click('[data-dupd="pick"][data-keep="e1"]'); await calm();
     must(/Keep this one and fold the other into it\?/.test(await text()), "picking which duplicate to keep doesn't ask to confirm");
     await page.click('[data-dupd="merge"]'); await page.waitForTimeout(400);
@@ -782,7 +785,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>openBar(BAR_KEYS.find(k=>!bars[k].test)));
     await page.click("[data-follow]"); await page.waitForTimeout(250);
     must(/Following|Unfollow/.test(await text()), "Follow didn't change to Following");
-    await page.evaluate(()=>{ const e = events.find(x=>!evPast(x)); s.view = "show"; s.id = e._k; s.sd = { as: "", text: "", desc: null, err: "" }; render(false); });
+    await page.evaluate(()=>{ const e = (events.find(x=>!evPast(x) && x.date > TODAY) || events.find(x=>!evPast(x))); s.view = "show"; s.id = e._k; s.sd = { as: "", text: "", desc: null, err: "" }; render(false); });
     await page.click("[data-going]"); await page.waitForTimeout(250);
     must(/✓ Going/.test(await text()), "Going didn't change to ✓ Going");
   });

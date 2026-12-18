@@ -1685,7 +1685,8 @@ function dupSideHtml(c, x, label){
   const ev = DUP_SHOWISH(c.kind) ? events.find(e=>e.id===x.id) : null;
   return `<div class="dup-side"><p><span class="muted">${label}</span><br><b>${esc(x.name)}</b></p><ul class="dup-facts">${facts.filter(Boolean).map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
     ${ev ? `<button data-show="${evKey(ev)}">Open this show</button>` : ""}
-    ${c.kind==="act_clash" ? "" : sure ? `<p><b>Keep this one and fold the other into it?</b></p><div class="chips"><button class="cta" data-dupd="merge" data-id="${c.id}" data-keep="${esc(String(x.id))}"${s.dup.busy ? " disabled" : ""}>${s.dup.busy ? "Merging…" : "Yes, merge"}</button><button data-dupd="cancel">Cancel</button></div>`
+    ${c.kind==="act_clash" ? (x.venue ? (sure ? `<p><b>Are both places really ${esc(x.where || "this venue")}? The other venue and all its shows, reviews and followers move here.</b></p><div class="chips"><button class="cta" data-dupd="merge_venues" data-id="${c.id}" data-keep="${esc(String(x.id))}"${s.dup.busy ? " disabled" : ""}>${s.dup.busy ? "Merging…" : "Yes, merge the venues"}</button><button data-dupd="cancel">Cancel</button></div>`
+      : `<button data-dupd="pick" data-id="${c.id}" data-keep="${esc(String(x.id))}">Same place: keep ${esc(x.where || "this venue")}</button>`) : "") : sure ? `<p><b>Keep this one and fold the other into it?</b></p><div class="chips"><button class="cta" data-dupd="merge" data-id="${c.id}" data-keep="${esc(String(x.id))}"${s.dup.busy ? " disabled" : ""}>${s.dup.busy ? "Merging…" : "Yes, merge"}</button><button data-dupd="cancel">Cancel</button></div>`
       : `<button data-dupd="pick" data-id="${c.id}" data-keep="${esc(String(x.id))}">Keep this one</button>`}</div>`;
 }
 function adminDupHtml(){
@@ -1703,7 +1704,7 @@ function adminDupHtml(){
       <p><b>${DUP_KIND[c.kind]}</b> · ${esc(c.reason || "")} <span class="muted">· ${esc(c.pair || "")}</span></p>
       <div class="dup-pair">${dupSideHtml(c, c.a, "First")}${dupSideHtml(c, c.b, "Second")}</div>
       <div class="chips"><button data-dupd="not_dup" data-id="${c.id}"${d.busy ? " disabled" : ""}>${c.kind==="show" ? "Not a duplicate" : c.kind==="overlap" ? "Both shows are on" : "Looks fine"}</button></div>
-      ${c.kind==="act_clash" ? `<p class="muted">Open each show to fix or cancel the wrong one. Press “Looks fine” if the act really does both (for example a short set at each).</p>` : c.kind==="overlap" ? `<p class="muted">If these are the same show listed twice, keep one and the other is folded into it.</p>` : ""}</div>`).join("")}
+      ${c.kind==="act_clash" ? `<p class="muted">Open each show to fix or cancel the wrong one. Press “Looks fine” if the act really does both (for example a short set at each). If both places are really one venue listed twice, press “Same place” on the one to keep: the venues are merged, their shows move together and copies are merged.</p>` : c.kind==="overlap" ? `<p class="muted">If these are the same show listed twice, keep one and the other is folded into it.</p>` : ""}</div>`).join("")}
     <details><summary>Merged lately and marked “not a duplicate” (${rec.length})</summary>
       ${!rec.length ? `<p class="muted">Nothing yet.</p>` : `<ul>${rec.map(r=>`<li>${r.status==="not_dup" ? (r.kind==="show" || r.kind==="venue" || r.kind==="act" ? "Not a duplicate" : "Marked fine") : r.status==="auto_merged" ? "Merged automatically" : "Merged by an admin"}: ${r.status==="not_dup" ? esc(r.reason || "") : `<b>${esc(r.dropped || "?")}</b> into <b>${esc((r.kept || {}).name || "?")}</b>`} <span class="muted">· ${esc(r.pair || "")} · ${admDay(String(r.at).slice(0, 10))}</span></li>`).join("")}</ul>`}</details>
     <details><summary>Where duplicates come from (${st.length})</summary>
@@ -1741,10 +1742,11 @@ app.addEventListener("click", async e=>{
   if(act==="pick"){ d.confirm = {id:+b.dataset.id, keep:b.dataset.keep}; render(true); return; }
   if(d.busy) return;
   d.busy = true; render(true);
-  const {error} = await sb.rpc("admin_dup_decide", {p_id:+b.dataset.id, p_action:act==="merge" ? "merge" : "not_dup", p_keep:act==="merge" ? b.dataset.keep : null});
+  const {data, error} = await sb.rpc("admin_dup_decide", {p_id:+b.dataset.id, p_action:act==="merge" || act==="merge_venues" ? act : "not_dup", p_keep:act==="merge" || act==="merge_venues" ? b.dataset.keep : null});
   d.busy = false; d.confirm = null;
   if(error){ const k = Object.keys(DUP_ERR).find(x=>(error.message || "").includes(x)); toolNote("That didn’t work", k ? DUP_ERR[k] : "Please try again in a moment."); loadDups(); render(true); return; }
   if(d.data) d.data.waiting = (d.data.waiting || []).filter(x=>x.id!==+b.dataset.id);
   if(act==="merge") await dupRefresh(d.what==="places");
+  if(act==="merge_venues"){ await dupRefresh(true); const sc = (data && data.scan) || {}; toolNote("Venues merged", `${data && data.dropped ? esc(data.dropped) + " is now part of " + esc(data.venue || "the other venue") + "." : "The two venues are now one."} Its shows moved with it, and the show check ran again: ${nTxt(+sc.merged || 0, "copy", "copies")} merged.`); }
   loadDups(); render(true);
 });
