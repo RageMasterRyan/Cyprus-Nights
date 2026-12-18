@@ -240,16 +240,16 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
 
   await check("Bar owners can set up a challenge from their dashboard", async()=>{
     const ok = await page.evaluate(()=>{
-      setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{baracas:"verified"}, aown:{}, town:{}});
-      bars.baracas.claimedBy = s.acct.id;
-      s.regs.baracas = {count:3, last_month:1, names:[], me:false, my_nights:0};
-      s.chals.baracas = {running:[], past:[], reserved:0, available:600};
-      return typeof chalToolCard==="function" ? chalToolCard("baracas") : "";
+      setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{[TBAR]:"verified"}, aown:{}, town:{}});
+      bars[TBAR].claimedBy = s.acct.id;
+      s.regs[TBAR] = {count:3, last_month:1, names:[], me:false, my_nights:0};
+      s.chals[TBAR] = {running:[], past:[], reserved:0, available:600};
+      return typeof chalToolCard==="function" ? chalToolCard(TBAR) : "";
     });
     must(/Start a challenge/.test(ok) && /Cost: up to <b>400<\/b>/.test(ok) && /600/.test(ok), "the challenge tool didn't show the form, cost and available points");
-    const low = await page.evaluate(()=>{ s.chals.baracas.available = 100; return chalToolCard("baracas"); });
+    const low = await page.evaluate(()=>{ s.chals[TBAR].available = 100; return chalToolCard(TBAR); });
     must(/disabled/.test(low) && /You need 300 more business points/.test(low), "the challenge tool didn't stop a challenge the bar can't afford");
-    const reg = await page.evaluate(()=>regDashCard("baracas"));
+    const reg = await page.evaluate(()=>regDashCard(TBAR));
     must(/Your Regulars/.test(reg) && /<b>3<\/b> Regulars right now/.test(reg), "the owner's Regulars count is missing");
     await page.evaluate(()=>{ setAcct(null); s.regs = {}; s.chals = {}; s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
@@ -272,7 +272,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", earned:80}; const named = reviewHtml({...r, user:"Sam"}), anon = reviewHtml({...r, user:"A Cyprus Nights member"}); delete REV_BADGE[r.id]; return /Triple Threat · Level 2/.test(named) && !/Triple Threat/.test(anon) ? "ok" : "bad"; });
     must(shown==="ok" || shown==="no reviews", "the review badge didn't show on a named review, or showed on an anonymous one");
     // stamp book: every check-in, verified ones stamped green, remove explains it only leaves the journey
-    await page.evaluate(()=>{ s.pp.book = [{id:"st1", v:"baracas", t:"2026-12-04T19:30:00Z", ok:true}, {id:"st2", v:"baracas", t:"2026-12-05T20:10:00Z", ok:false}]; s.fold.stamps = true; render(true); });
+    await page.evaluate(()=>{ s.pp.book = [{id:"st1", v:TBAR, t:"2026-12-04T19:30:00Z", ok:true}, {id:"st2", v:TBAR, t:"2026-12-05T20:10:00Z", ok:false}]; s.fold.stamps = true; render(true); });
     let st = await text();
     must(/Your stamps/.test(st) && /2 · 1 verified/.test(st) && /✓ VERIFIED/.test(st) && /Verified stay/.test(st) && /Checked in/.test(st) && /21:30/.test(st), "the stamp book didn't show both stamps with time and the verified mark: " + st.slice(st.indexOf("Your stamps"), st.indexOf("Your stamps")+300));
     await page.click('[data-stp="ask"][data-v="st2"]'); await page.waitForTimeout(100);
@@ -284,7 +284,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   });
 
   await check("Points shop, frames, extra badges and Bar of the Month", async()=>{
-    const bk = "baracas";
+    const bk = await page.evaluate(()=>TBAR);
     await page.evaluate(bk=>{
       localStorage.setItem("cn-lvl-00000000-0000-0000-0000-0000000000aa", "999"); // no "Level up!" message in this check
       setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}}); s.acct.username = "SmokeTester";
@@ -462,9 +462,9 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await calm(); await page.click('[data-mem-act="noconfirm"]');
     await page.evaluate(()=>{ s.note = null; render(true); });
     t = await tab("merge");
-    await page.selectOption("#mg-keep", "meeting"); await page.waitForTimeout(150);
+    await page.fill("#mg-keep", await page.evaluate(()=>mgLabel("venue","meeting"))); await page.dispatchEvent("#mg-keep", "change"); await page.waitForTimeout(150);
     const other = await page.evaluate(()=>Object.keys(bars).find(k=>k!=="meeting"));
-    await page.selectOption("#mg-drop", other); await page.waitForTimeout(150);
+    await page.fill("#mg-drop", await page.evaluate(o=>mgLabel("venue",o), other)); await page.dispatchEvent("#mg-drop", "change"); await page.waitForTimeout(150);
     await calm(); await page.click('[data-mg="check"]'); await page.waitForTimeout(400);
     t = await text();
     must(/3 shows/.test(t) && /2 followers/.test(t) && /4 check-ins/.test(t) && !!(await page.$('[data-mg="go"]')), "the merge preview is wrong");
@@ -1295,7 +1295,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/acts that played at bars in/.test(t) && !/couldn’t be loaded/.test(t), "the acts leaderboard didn't load");
     await page.click('[data-lbk="member"]'); await page.waitForTimeout(800);
     must(/Points earned from verified stays/.test(await text()), "the people leaderboard is missing");
-    const bom = await page.evaluate(()=>{ s.bom = {month:"2026-12-01", top:[], winners:[{m:"2026-11-01", v:"baracas", n:4, d:"Paphos"}]}; s.bomD = "Paphos"; return bomView(); });
+    const bom = await page.evaluate(()=>{ s.bom = {month:"2026-12-01", top:[], winners:[{m:"2026-11-01", v:TBAR, n:4, d:"Paphos"}]}; s.bomD = "Paphos"; return bomView(); });
     must(/Last winner in Paphos/.test(bom) && /3 free votes per district/.test(bom), "Bar of the Month isn't per district");
   });
 

@@ -112,6 +112,7 @@ const FAKE_RPC = { admin_dup_list: {waiting:[{id:7, kind:"show", score:0.7, reas
   my_insights: { views_7: 3, views_prev: 1, views_30: 5, daily: [], followers: 2, followers_7: 1, followers_prev: 0, going_7: 1, going_prev: 0, favourites: 0, plans: 0, shows: [] } };
 
 
+const TBAR = { key: "baracas" };
 // Opens the app in a fresh phone-sized browser tab. Read-only lookups reach the real database; known writes get a
 // fake answer from FAKE_RPC; anything else is blocked (and listed in `blocked`), so a new write can never reach real data.
 async function openPage(browser, url, { welcome = false, errors = [] } = {}){
@@ -124,7 +125,7 @@ async function openPage(browser, url, { welcome = false, errors = [] } = {}){
       SENT[fn] = r.request().postData();
   // A fake can be a function of the arguments sent (owner_detail answers differently for each stats page)
       if(fn in FAKE_RPC){ const v = FAKE_RPC[fn], body = typeof v==="function" ? v(JSON.parse(r.request().postData() || "{}")) : v;
-        return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }); }
+        return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body).split('"baracas"').join(JSON.stringify(TBAR.key)) }); }
       if(READ_RPC.includes(fn)) return r.continue();
       blocked.push(fn); return r.fulfill({ status: 200, contentType: "application/json", body: "null" });
     }
@@ -136,6 +137,9 @@ async function openPage(browser, url, { welcome = false, errors = [] } = {}){
   page.on("console", m=>{ if(m.type()==="error" && !/Failed to load resource|favicon/.test(m.text())) errors.push("Console error: " + m.text()); });
   await page.goto(url);
   await page.waitForFunction(()=>typeof DATA!=="undefined" && DATA==="ready", null, { timeout: 45000 });
+  // A real Paphos bar for checks that need one (any real bar can be merged or renamed, so it's chosen each run).
+  // Fake answers that mention "baracas" are rewritten to this bar; checks use TBAR in the page.
+  TBAR.key = await page.evaluate(()=>{ window.TBAR = BAR_KEYS.filter(k=>bars[k] && !bars[k].test && !bars[k].evOnly && bars[k].kind==="bar" && bars[k].dist==="Paphos").sort()[0]; return window.TBAR; });
   await page.waitForTimeout(600);
   return page;
 }
@@ -150,4 +154,4 @@ const helpers = page => ({
 });
 const must = (ok, msg)=>{ if(!ok) throw new Error(msg); };
 
-module.exports = { serve, chromium, devices, READ_RPC, FAKE_RPC, SENT, blocked, THIS_MONTH_DAY, openPage, helpers, must, ROOT };
+module.exports = { TBAR, serve, chromium, devices, READ_RPC, FAKE_RPC, SENT, blocked, THIS_MONTH_DAY, openPage, helpers, must, ROOT };

@@ -4663,7 +4663,17 @@ s.mg = {kind:"venue", keep:"", drop:"", prev:null, busy:false};
 function mgOptions(kind, sel){
   const list = kind==="venue" ? Object.entries(bars).map(([id, b])=>[id, b.name + (b.district ? " · " + b.district : "") + (b.test ? " (test)" : "")])
     : acts.map(a=>[a.id, a.name + (a.test ? " (test)" : "")]);
-  return `<option value="">Choose…</option>` + list.sort((a, b)=>a[1].localeCompare(b[1])).map(([id, l])=>`<option value="${esc(id)}"${id===sel ? " selected" : ""}>${esc(l)} [${esc(id)}]</option>`).join("");
+  return list.sort((a, b)=>a[1].localeCompare(b[1])).map(([id, l])=>`<option value="${esc(l)} [${esc(id)}]"></option>`).join("");
+}
+// Type to search (owner, 19 Dec 2026): a long drop-down took ages to scroll. Each suggestion ends with "[id]".
+function mgLabel(kind, id){
+  if(!id) return "";
+  const x = kind==="venue" ? bars[id] : acts.find(a=>a.id===id);
+  return x ? (kind==="venue" ? x.name + (x.district ? " · " + x.district : "") : x.name) + (x.test ? " (test)" : "") + " [" + id + "]" : "";
+}
+function mgPick(kind, typed){
+  const m = /\[([^\]]+)\]\s*$/.exec(typed || ""), id = m && m[1];
+  return id && (kind==="venue" ? bars[id] : acts.some(a=>a.id===id)) ? id : "";
 }
 function adminMergeHtml(){
   const g = s.mg, p = g.prev, what = g.kind==="venue" ? "bar" : "act";
@@ -4671,8 +4681,9 @@ function adminMergeHtml(){
   return `<div class="card"><h3>Merge duplicates</h3>
     <p class="muted">When the same ${what} is listed twice, keep one and fold the other into it. Its shows, followers, reviews, check-ins, points and achievements move to the one you keep, any missing details (picture, website, phone, tags, hours) are copied across, and the spare is removed.${g.kind==="act" ? " The spare name is remembered, so the schedule check links it to the kept act in future." : ""} This can’t be undone.</p>
     <div class="chips" role="group" aria-label="What to merge"><button data-mg-kind="venue" class="${g.kind==="venue" ? "on" : ""}" aria-pressed="${g.kind==="venue"}">Bars</button><button data-mg-kind="act" class="${g.kind==="act" ? "on" : ""}" aria-pressed="${g.kind==="act"}">Acts</button></div>
-    <label for="mg-keep"><b>Keep this ${what}</b></label><select id="mg-keep" data-mg-sel="keep">${mgOptions(g.kind, g.keep)}</select>
-    <label for="mg-drop"><b>Fold this spare ${what} into it</b></label><select id="mg-drop" data-mg-sel="drop">${mgOptions(g.kind, g.drop)}</select>
+    <label for="mg-keep"><b>Keep this ${what}</b></label><input id="mg-keep" data-mg-sel="keep" list="mg-list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(g.kind, g.keep))}">
+    <label for="mg-drop"><b>Fold this spare ${what} into it</b></label><input id="mg-drop" data-mg-sel="drop" list="mg-list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(g.kind, g.drop))}"><datalist id="mg-list">${mgOptions(g.kind)}</datalist>
+    ${(g.keepTyped && !g.keep) || (g.dropTyped && !g.drop) ? `<p class="un-bad" role="alert">Pick a name from the suggestions as you type, so we know exactly which ${what} you mean.</p>` : ""}
     ${!p ? `<p><button class="cta" data-mg="check"${!g.keep || !g.drop || g.keep===g.drop || g.busy ? " disabled" : ""}>Check what would move</button></p>` :
       `<div class="card" style="margin-top:10px" role="status"><p><b>${esc(name(g.drop) || g.drop)}</b> will be folded into <b>${esc(name(g.keep) || g.keep)}</b>. Moving across:</p>
        <ul><li>${nTxt(+p.events, "show", "shows")}</li><li>${nTxt(+p.followers, "follower", "followers")}</li><li>${nTxt(+p.reviews, "review", "reviews")}</li>${g.kind==="venue" ? `<li>${nTxt(+p.visits, "check-in", "check-ins")}</li>` : ""}<li>${(+p.points).toLocaleString("en-GB")} business points</li></ul>
@@ -4801,7 +4812,7 @@ app.addEventListener("input", e=>{
   const bi = e.target.closest("[data-ban-in]"); if(bi){ s.ban[bi.dataset.banIn] = bi.value; s.ban.err = ""; s.ban.confirm = false; const c = document.getElementById("ban-count"); if(c) c.textContent = s.ban.body.trim().length + " of 200 characters"; return; }
 });
 app.addEventListener("change", e=>{
-  const g = e.target.closest("[data-mg-sel]"); if(g){ s.mg[g.dataset.mgSel] = g.value; s.mg.prev = null; render(true); return; }
+  const g = e.target.closest("[data-mg-sel]"); if(g){ const k = g.dataset.mgSel; s.mg[k] = mgPick(s.mg.kind, g.value); s.mg[k + "Typed"] = !!g.value.trim(); s.mg.prev = null; render(true); return; }
   const ri = e.target.closest("[data-rem-in]"); if(ri){ s.hl.rem[ri.dataset.remIn] = ri.value; return; }
   const fi = e.target.closest("[data-fd-in]"); if(fi){ s.fd[fi.dataset.fdIn] = fi.value; return; }
   const bi = e.target.closest("[data-ban-in]"); if(bi){ s.ban[bi.dataset.banIn] = bi.value; return; }
