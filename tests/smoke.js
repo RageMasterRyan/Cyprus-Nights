@@ -423,6 +423,12 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const tab = async k => { await calm(); await page.click(`[data-adm-tab="${k}"]`); await page.waitForTimeout(450); await page.evaluate(()=>{ s.note = null; render(true); }); await calm(); return text(); };
     let t = await tab("activity");
     must(/Merged duplicate profiles · ZZ Drop merged into ZZ Keep/.test(t) && /Edited a bar · The Meeting Bar \(hours\)/.test(t), "the activity log is wrong");
+    t = await tab("merge"); await page.waitForTimeout(300); t = await text();
+    must(/Waiting for you \(1\)/.test(t) && /Pub quiz night/.test(t) && /Check for duplicate shows/.test(t), "the duplicate checker list is missing");
+    await page.click('[data-dupd="pick"][data-keep="e1"]'); await calm();
+    must(/Keep this one and fold the other into it\?/.test(await text()), "picking which duplicate to keep doesn't ask to confirm");
+    await page.click('[data-dupd="merge"]'); await page.waitForTimeout(400);
+    must(/"p_keep":"e1"/.test(SENT.admin_dup_decide || "") && /"p_action":"merge"/.test(SENT.admin_dup_decide || ""), "merging a duplicate isn't sent");
     t = await tab("members");
     await page.fill("#mem-q", "Night"); await calm(); await page.click('[data-mem-form] button[type=submit]'); await page.waitForTimeout(400);
     must(/NightOwl2/.test(await text()) && /frozen/.test(await text()), "member search results are missing");

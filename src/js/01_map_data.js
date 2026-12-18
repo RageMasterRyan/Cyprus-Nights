@@ -400,8 +400,31 @@ Object.assign(NOTES, {
 // Ticketed-event venues (not bars) only appear with their events: never in the bar lists, open-now lights or night plans
 const isBar = k => bars[k] && !bars[k].evOnly;
 const visAll = () => s.dist==="All" ? BAR_KEYS : s.dist==="Custom" ? (s.area ? BAR_KEYS.filter(k=>BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area)) : []) : BAR_KEYS.filter(k=>bars[k].dist===s.dist);
-const vis = () => { const a = visAll(); return Object.values(s.kinds || {}).every(Boolean) ? a : a.filter(kindOn); };
-const evCount = k => events.reduce((n,e)=>n+(e.bar===k ? 1 : 0), 0);
+// vis() is called many times in one redraw (once per show in places), and each call used to filter all ~2,700
+// places again. The answer is kept until the current piece of work ends (queueMicrotask) and only reused while
+// the district, drawn area, place types and number of places are unchanged, so it can never go stale.
+// Treat the returned array as read-only (it may be BAR_KEYS itself). visSet() is the same list for quick lookups.
+let _visC = null;
+const visKey = () => s.dist + "|" + (s.area ? s.area.length + ":" + s.area[0] : "") + "|" + JSON.stringify(s.kinds || {}) + "|" + BAR_KEYS.length;
+const visCached = () => {
+  const key = visKey();
+  if(_visC && _visC.key===key) return _visC;
+  const a = visAll(), list = Object.values(s.kinds || {}).every(Boolean) ? a : a.filter(kindOn);
+  if(!_visC) queueMicrotask(()=>{ _visC = null; });
+  return _visC = {key, list, set:null};
+};
+const vis = () => visCached().list;
+const visSet = () => { const c = visCached(); return c.set || (c.set = new Set(c.list)); };
+// How many shows a place has. Used inside sorts of every place, so the counts are worked out once per piece of work.
+let _ecC = null;
+const evCount = k => {
+  if(!_ecC || _ecC.ev!==events || _ecC.n!==events.length){
+    if(!_ecC) queueMicrotask(()=>{ _ecC = null; });
+    const m = new Map(); for(const e of events) m.set(e.bar, (m.get(e.bar) || 0) + 1);
+    _ecC = {ev:events, n:events.length, m};
+  }
+  return _ecC.m.get(k) || 0;
+};
 const moreBtn = n => n>s.limit ? `<button data-more>Show more (${n-s.limit} left)</button>` : "";
 // Start drawing a custom area on the map. From a list, come back to that list once the area is drawn.
 // Map filter buttons wear their light's colour: filled when on, outlined when off (the ✓ says it in words too)
@@ -669,12 +692,26 @@ const hRange = () => {
   if(r==="custom"){ const a = s.hfrom || idxDate(s.hidx), b = s.hto || a; return a<=b ? [a,b] : [b,a]; }
   return [idxDate(s.hidx), idxDate(s.hidx + HRANGE[r][1] - 1)];
 };
-const evIn = ([a,b],k) => events.filter(e=>e.date>=a && e.date<=b && !e.fx && (!k || e.bar===k)); // match showings live in the Sports tab
+// Shows between two dates, optionally at one place. Match showings live in the Sports tab, so they're left out.
+// The events list was walked once per place (2,700 places x 1,300 shows on every redraw of the events map),
+// so shows in a date range are grouped by place once and kept until the current piece of work ends.
+// Copies are returned, so a caller that sorts its list can't disturb the kept one.
+let _evC = null;
+const evGroup = (a, b) => {
+  const key = a + "|" + b + "|" + events.length;
+  if(_evC && _evC.ev===events && _evC.key===key) return _evC;
+  const all = [], by = new Map();
+  for(const e of events) if(e.date>=a && e.date<=b && !e.fx){ all.push(e); const l = by.get(e.bar); if(l) l.push(e); else by.set(e.bar, [e]); }
+  if(!_evC) queueMicrotask(()=>{ _evC = null; });
+  return _evC = {ev:events, key, all, by};
+};
+const evIn = ([a,b],k) => { const g = evGroup(a, b); return k ? (g.by.get(k) || []).slice() : g.all.slice(); };
+const evInCount = ([a,b],k) => (evGroup(a, b).by.get(k) || []).length;
 const fmtShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
 const rangeTitle = ([a,b]) => a===b ? fmtLong(a) : `${fmtShort(a)}${a.slice(0,4)!==b.slice(0,4) ? " " + a.slice(0,4) : ""} to ${fmtShort(b)} ${b.slice(0,4)}`;
 const rangeWord = ([a,b]) => a===b ? "on this day" : "in these dates";
 function heatSummary(rg){
-  const e = evIn(rg).filter(x=>vis().includes(x.bar)), n = new Set(e.map(x=>x.bar)).size;
+  const vs = visSet(), e = evIn(rg).filter(x=>vs.has(x.bar)), n = new Set(e.map(x=>x.bar)).size;
   if(!e.length) return `No events published ${rangeWord(rg)}.`;
   const byD = {}; evIn(rg).forEach(x=>{ const dd = bars[x.bar] && bars[x.bar].dist; if(dd && (s.dist==="All" || s.dist==="Custom" || dd===s.dist)) byD[dd] = (byD[dd]||0) + 1; });
   const top = Object.entries(byD).sort((x,y)=>y[1]-x[1]).map(([dd,c])=>`${esc(dd)} ${c}`).join(" · ");
@@ -696,7 +733,7 @@ function busyList(){
   return `<p class="muted">${all.length} ${all.length===1 ? "place has" : "places have"} had check-ins in the last 2 hours, busiest first.</p>` + all.slice(0,s.limit).map(k=>`<button class="card" data-bar="${k}"><b>${esc(bars[k].name)}</b><span class="muted">${"▲".repeat(BUSY[k])} ${BUSYW[BUSY[k]]} · ${esc(bars[k].area || bars[k].dist || "")}${BPOS[k] && s.me ? ` · ${kmTo(k).toFixed(1)} km` : ""}</span></button>`).join("");
 }
 function heatList(rg){
-  const many = rg[0]!==rg[1], ks = vis().filter(k=>evIn(rg,k).length).sort((x,y)=>(!!bars[x].noPin - !!bars[y].noPin) || evIn(rg,y).length - evIn(rg,x).length); // places not on the map yet go last
+  const many = rg[0]!==rg[1], ks = vis().filter(k=>evInCount(rg,k)).sort((x,y)=>(!!bars[x].noPin - !!bars[y].noPin) || evInCount(rg,y) - evInCount(rg,x)); // places not on the map yet go last
   if(!ks.length) return `<div class="card"><p class="muted">No events published ${rangeWord(rg)}.</p></div>`;
   return ks.slice(0,s.limit).map(k=>{ const es = evIn(rg,k).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0), shown = es.slice(0,6);
     return foldCard("hbar:" + k, `${esc(bars[k].name)} <span class="muted" style="font-weight:400">· ${es.length} event${es.length===1?"":"s"}${bars[k].noPin ? " · not on the map yet" : ""}</span>`, ks.length<=3, `<p class="evbar">🍻 Bar: <button class="lnk" data-bar="${k}">${esc(bars[k].name)}</button> <span class="muted">(opens the bar’s page)</span></p>${shown.map(e=>`<p class="${evCls(e).trim()}"${evBg(e)}><b>${many ? fmtShort(e.date)+", " : ""}${e.time}</b> · 🎟 Event: ${showLink(e)}</p>`).join("")}${es.length>shown.length ? `<p class="muted">and ${es.length-shown.length} more on the bar's page.</p>` : ""}<div class="chips"><button data-bar="${k}">Bar profile</button>${[...new Set(es.flatMap(actsOf))].slice(0,4).map(a=>{ const ac = acts.find(x=>x.id===a); return ac ? `<button data-act="${a}">${ac.name}</button>` : ""; }).join("")}</div>`); }).join("") + moreBtn(ks.length);
@@ -821,7 +858,7 @@ app.addEventListener("click", e=>{
   else if(ar){ const a = ar.dataset.area; if(a==="redraw"){ startDraw(false); return; } if(a==="cancel"){ s.drawing = false; s.custom = false; } else if(a==="clear"){ s.area = null; s.drawing = false; s.custom = false; if(s.dist==="Custom") s.dist = "All"; } render(true); }
   else if(ms){ s.msort = ms.dataset.msort; render(true); }
   else if(e.target.closest("[data-dist]")){
-    const nd = e.target.closest("[data-dist]").dataset.dist;
+    const nd = e.target.closest("[data-dist]").dataset.dist; s.distTouched = true;
     if(nd==="Custom"){ s.limit = 40; if(s.area){ s.dist = "Custom"; s.drawing = false; s.custom = false; render(true); } else startDraw(s.tab!=="map" || !!s.view); return; }
     s.dist = nd; s.limit = 40; s.mv = null; s.drawing = false; s.custom = false; // a drawn area is kept, so "Custom area" brings it back
     if(s.dist==="Paphos") s.user = {lng:32.4126, lat:34.7570};

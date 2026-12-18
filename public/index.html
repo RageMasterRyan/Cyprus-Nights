@@ -461,6 +461,11 @@ h1[tabindex="-1"]:focus{outline:none}
 .adm-set-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}.adm-set-row input[type=number]{width:100px}
 .fn-step legend{float:left;width:100%;margin:0 0 8px;padding:0}.fn-step legend+*{clear:both}.fn-bar{position:sticky;top:0;z-index:5;background:rgba(20,16,34,.95);border:1px solid #6D6682;border-radius:12px;padding:10px 14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pts-by,.pts-rec{list-style:none;padding:0;margin:6px 0}.pts-by li{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}.pts-by li span:first-child{flex:1}.pts-rec li{padding:4px 0;font-size:14px}
+.dup-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.dup-pair{grid-template-columns:1fr}}
+.dup-side{border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 10px}
+.dup-facts{margin:4px 0 8px;padding-left:18px;font-size:.92em}
+.tbl-wrap{overflow-x:auto}.tbl{border-collapse:collapse;width:100%;font-size:.9em}.tbl th,.tbl td{border-bottom:1px solid rgba(255,255,255,.12);padding:5px 6px;text-align:left;vertical-align:top}
 </style>
 </head>
 <body>
@@ -1168,8 +1173,31 @@ Object.assign(NOTES, {
 // Ticketed-event venues (not bars) only appear with their events: never in the bar lists, open-now lights or night plans
 const isBar = k => bars[k] && !bars[k].evOnly;
 const visAll = () => s.dist==="All" ? BAR_KEYS : s.dist==="Custom" ? (s.area ? BAR_KEYS.filter(k=>BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area)) : []) : BAR_KEYS.filter(k=>bars[k].dist===s.dist);
-const vis = () => { const a = visAll(); return Object.values(s.kinds || {}).every(Boolean) ? a : a.filter(kindOn); };
-const evCount = k => events.reduce((n,e)=>n+(e.bar===k ? 1 : 0), 0);
+// vis() is called many times in one redraw (once per show in places), and each call used to filter all ~2,700
+// places again. The answer is kept until the current piece of work ends (queueMicrotask) and only reused while
+// the district, drawn area, place types and number of places are unchanged, so it can never go stale.
+// Treat the returned array as read-only (it may be BAR_KEYS itself). visSet() is the same list for quick lookups.
+let _visC = null;
+const visKey = () => s.dist + "|" + (s.area ? s.area.length + ":" + s.area[0] : "") + "|" + JSON.stringify(s.kinds || {}) + "|" + BAR_KEYS.length;
+const visCached = () => {
+  const key = visKey();
+  if(_visC && _visC.key===key) return _visC;
+  const a = visAll(), list = Object.values(s.kinds || {}).every(Boolean) ? a : a.filter(kindOn);
+  if(!_visC) queueMicrotask(()=>{ _visC = null; });
+  return _visC = {key, list, set:null};
+};
+const vis = () => visCached().list;
+const visSet = () => { const c = visCached(); return c.set || (c.set = new Set(c.list)); };
+// How many shows a place has. Used inside sorts of every place, so the counts are worked out once per piece of work.
+let _ecC = null;
+const evCount = k => {
+  if(!_ecC || _ecC.ev!==events || _ecC.n!==events.length){
+    if(!_ecC) queueMicrotask(()=>{ _ecC = null; });
+    const m = new Map(); for(const e of events) m.set(e.bar, (m.get(e.bar) || 0) + 1);
+    _ecC = {ev:events, n:events.length, m};
+  }
+  return _ecC.m.get(k) || 0;
+};
 const moreBtn = n => n>s.limit ? `<button data-more>Show more (${n-s.limit} left)</button>` : "";
 // Start drawing a custom area on the map. From a list, come back to that list once the area is drawn.
 // Map filter buttons wear their light's colour: filled when on, outlined when off (the ✓ says it in words too)
@@ -1437,12 +1465,26 @@ const hRange = () => {
   if(r==="custom"){ const a = s.hfrom || idxDate(s.hidx), b = s.hto || a; return a<=b ? [a,b] : [b,a]; }
   return [idxDate(s.hidx), idxDate(s.hidx + HRANGE[r][1] - 1)];
 };
-const evIn = ([a,b],k) => events.filter(e=>e.date>=a && e.date<=b && !e.fx && (!k || e.bar===k)); // match showings live in the Sports tab
+// Shows between two dates, optionally at one place. Match showings live in the Sports tab, so they're left out.
+// The events list was walked once per place (2,700 places x 1,300 shows on every redraw of the events map),
+// so shows in a date range are grouped by place once and kept until the current piece of work ends.
+// Copies are returned, so a caller that sorts its list can't disturb the kept one.
+let _evC = null;
+const evGroup = (a, b) => {
+  const key = a + "|" + b + "|" + events.length;
+  if(_evC && _evC.ev===events && _evC.key===key) return _evC;
+  const all = [], by = new Map();
+  for(const e of events) if(e.date>=a && e.date<=b && !e.fx){ all.push(e); const l = by.get(e.bar); if(l) l.push(e); else by.set(e.bar, [e]); }
+  if(!_evC) queueMicrotask(()=>{ _evC = null; });
+  return _evC = {ev:events, key, all, by};
+};
+const evIn = ([a,b],k) => { const g = evGroup(a, b); return k ? (g.by.get(k) || []).slice() : g.all.slice(); };
+const evInCount = ([a,b],k) => (evGroup(a, b).by.get(k) || []).length;
 const fmtShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
 const rangeTitle = ([a,b]) => a===b ? fmtLong(a) : `${fmtShort(a)}${a.slice(0,4)!==b.slice(0,4) ? " " + a.slice(0,4) : ""} to ${fmtShort(b)} ${b.slice(0,4)}`;
 const rangeWord = ([a,b]) => a===b ? "on this day" : "in these dates";
 function heatSummary(rg){
-  const e = evIn(rg).filter(x=>vis().includes(x.bar)), n = new Set(e.map(x=>x.bar)).size;
+  const vs = visSet(), e = evIn(rg).filter(x=>vs.has(x.bar)), n = new Set(e.map(x=>x.bar)).size;
   if(!e.length) return `No events published ${rangeWord(rg)}.`;
   const byD = {}; evIn(rg).forEach(x=>{ const dd = bars[x.bar] && bars[x.bar].dist; if(dd && (s.dist==="All" || s.dist==="Custom" || dd===s.dist)) byD[dd] = (byD[dd]||0) + 1; });
   const top = Object.entries(byD).sort((x,y)=>y[1]-x[1]).map(([dd,c])=>`${esc(dd)} ${c}`).join(" · ");
@@ -1464,7 +1506,7 @@ function busyList(){
   return `<p class="muted">${all.length} ${all.length===1 ? "place has" : "places have"} had check-ins in the last 2 hours, busiest first.</p>` + all.slice(0,s.limit).map(k=>`<button class="card" data-bar="${k}"><b>${esc(bars[k].name)}</b><span class="muted">${"▲".repeat(BUSY[k])} ${BUSYW[BUSY[k]]} · ${esc(bars[k].area || bars[k].dist || "")}${BPOS[k] && s.me ? ` · ${kmTo(k).toFixed(1)} km` : ""}</span></button>`).join("");
 }
 function heatList(rg){
-  const many = rg[0]!==rg[1], ks = vis().filter(k=>evIn(rg,k).length).sort((x,y)=>(!!bars[x].noPin - !!bars[y].noPin) || evIn(rg,y).length - evIn(rg,x).length); // places not on the map yet go last
+  const many = rg[0]!==rg[1], ks = vis().filter(k=>evInCount(rg,k)).sort((x,y)=>(!!bars[x].noPin - !!bars[y].noPin) || evInCount(rg,y) - evInCount(rg,x)); // places not on the map yet go last
   if(!ks.length) return `<div class="card"><p class="muted">No events published ${rangeWord(rg)}.</p></div>`;
   return ks.slice(0,s.limit).map(k=>{ const es = evIn(rg,k).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0), shown = es.slice(0,6);
     return foldCard("hbar:" + k, `${esc(bars[k].name)} <span class="muted" style="font-weight:400">· ${es.length} event${es.length===1?"":"s"}${bars[k].noPin ? " · not on the map yet" : ""}</span>`, ks.length<=3, `<p class="evbar">🍻 Bar: <button class="lnk" data-bar="${k}">${esc(bars[k].name)}</button> <span class="muted">(opens the bar’s page)</span></p>${shown.map(e=>`<p class="${evCls(e).trim()}"${evBg(e)}><b>${many ? fmtShort(e.date)+", " : ""}${e.time}</b> · 🎟 Event: ${showLink(e)}</p>`).join("")}${es.length>shown.length ? `<p class="muted">and ${es.length-shown.length} more on the bar's page.</p>` : ""}<div class="chips"><button data-bar="${k}">Bar profile</button>${[...new Set(es.flatMap(actsOf))].slice(0,4).map(a=>{ const ac = acts.find(x=>x.id===a); return ac ? `<button data-act="${a}">${ac.name}</button>` : ""; }).join("")}</div>`); }).join("") + moreBtn(ks.length);
@@ -1589,7 +1631,7 @@ app.addEventListener("click", e=>{
   else if(ar){ const a = ar.dataset.area; if(a==="redraw"){ startDraw(false); return; } if(a==="cancel"){ s.drawing = false; s.custom = false; } else if(a==="clear"){ s.area = null; s.drawing = false; s.custom = false; if(s.dist==="Custom") s.dist = "All"; } render(true); }
   else if(ms){ s.msort = ms.dataset.msort; render(true); }
   else if(e.target.closest("[data-dist]")){
-    const nd = e.target.closest("[data-dist]").dataset.dist;
+    const nd = e.target.closest("[data-dist]").dataset.dist; s.distTouched = true;
     if(nd==="Custom"){ s.limit = 40; if(s.area){ s.dist = "Custom"; s.drawing = false; s.custom = false; render(true); } else startDraw(s.tab!=="map" || !!s.view); return; }
     s.dist = nd; s.limit = 40; s.mv = null; s.drawing = false; s.custom = false; // a drawn area is kept, so "Custom area" brings it back
     if(s.dist==="Paphos") s.user = {lng:32.4126, lat:34.7570};
@@ -3049,6 +3091,10 @@ async function loadPrefs(){
   s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
   s.dislikes = new Set((data && data.dislikes) || []); s.refuses = new Set((data && data.refuses) || []);
   s.ldist = new Set((data && data.like_districts) || []); s.ddist = new Set((data && data.dislike_districts) || []);
+  // Start on the member's own district (the first one they marked "like") instead of all of Cyprus, once per visit,
+  // unless they have already picked a district themselves. Less to draw, and it's the area they care about.
+  if(!s.distAuto && !s.distTouched && s.dist==="All"){ const d = DISTS.find(x=>s.ldist.has(x)); if(d){ s.dist = d; s.mv = null; s.limit = 40; } }
+  s.distAuto = true;
 }
 // Each tag is one of: p = prefer, n = need, d = dislike, r = refuse, or off. Tapping goes round in that order.
 const pfSaved = t => s.needs.has(t) ? "n" : s.prefs.has(t) ? "p" : s.dislikes.has(t) ? "d" : s.refuses.has(t) ? "r" : "";
@@ -3951,9 +3997,9 @@ function adminView(){
     flags:"Check-ins that looked impossible (too far, too fast). They counted; decide whether they were genuine.", safety:"Accounts the daily check thinks are gaining points too fast, and everyone frozen or banned.",
     sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", settings:"Change how the app behaves without an upload: switch features off and on, change shop prices and achievement points, and edit the “How to earn points” lists and the tester guide note. Every change is in the activity log and can be undone.", downloads:"Download lists as spreadsheets (CSV files open in Excel, Google Sheets or Numbers).", stats:"How Cyprus Nights is doing: members, activity, businesses, points, the busiest bars and hours, growth and app health. Counts only, nobody is named.", devnotes:"Your own to-do list for the app: things to fix, change, add or remove, ideas and questions. Only admins see these. Copy a batch to paste to Claude.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
-    health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Fold a duplicate bar or act into the one you keep.",
+    health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Find shows, bars and acts listed twice, and fold a copy into the one you keep.",
     feeds:"Add a bar’s calendar so the weekly check picks up its events.", fixtures:"Matches in the Sports tab. Changing a time moves every bar’s showing with it. “Cancelled” takes the match out of the Sports tab; bars’ showings stay until they remove them.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="everyone" ? everyoneHtml() : a.sub==="fixtures" ? adminFixturesCard() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="everyone" ? everyoneHtml() : a.sub==="fixtures" ? adminFixturesCard() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminDupHtml() + adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.adm-all")) s.adm.allTools = d.open; }, true);
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
@@ -4194,7 +4240,7 @@ const ACT_VERB = {admin_approve_claim:"Approved an ownership claim", admin_decli
   admin_uphold_dispute:"Upheld an ownership dispute", admin_decline_dispute:"Turned down an ownership dispute", admin_review_flag:"Reviewed a flagged check-in",
   admin_safety_flag:"Answered a safety flag", admin_hold:"Changed a frozen account", resolve_report:"Answered a problem report", admin_act_decide:"Decided a performer name",
   admin_send_message:"Sent a message", admin_resolve:"Acted on a member’s check-ins", admin_run_schedule_check:"Ran the schedule check", admin_adjust_points:"Adjusted points",
-  admin_freeze:"Froze an account", admin_merge:"Merged duplicate profiles", admin_reminder:"Changed a reminder", admin_run_site_check:"Checked every bar website",
+  admin_freeze:"Froze an account", admin_merge:"Merged duplicate profiles", admin_dup_scan:"Checked for duplicates", admin_dup_decide:"Decided on a possible duplicate", admin_reminder:"Changed a reminder", admin_run_site_check:"Checked every bar website",
   admin_feed_add:"Added a calendar feed", admin_set_setting:"Changed a setting", admin_undo:"Undid an action", admin_biz_points:"Changed business points", admin_biz_hide:"Hid or showed a profile", admin_biz_owner:"Changed an owner", admin_biz_points_reset:"Reset business points", admin_biz_fresh:"Started a business from zero", admin_feed:"Changed a calendar feed", admin_announce:"Put up a banner", admin_announce_end:"Took down a banner",
   edit_bar:"Edited a bar", add_bar:"Added a bar", delete_bar:"Deleted a bar", edit_act:"Edited an act", add_act:"Added an act", delete_act:"Deleted an act",
   edit_show:"Edited a show", add_show:"Added a show", delete_show:"Deleted a show", cancel_show:"Cancelled a show"};
@@ -5257,8 +5303,95 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{
   const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); return; }
-  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="everyone") loadEvery(true); if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="devnotes") loadDevNotes(); if(s.adm.sub==="stats") loadAdmStats(); if(s.adm.sub==="settings") loadAdmSettings(); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
+  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="everyone") loadEvery(true); if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="devnotes") loadDevNotes(); if(s.adm.sub==="stats") loadAdmStats(); if(s.adm.sub==="settings") loadAdmSettings(); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); if(s.adm.sub==="merge") loadDups(); render(true); return; }
   const vt = e.target.closest("[data-adm-vtab]"); if(vt){ s.adm.vsub = vt.dataset.admVtab; s.adm.msg = null; s.adm.confirm = null; render(true); }
+});
+
+// ---- Duplicate checker (Admin → Merge duplicates) ----
+// Two buttons look for the same show listed twice at a bar on one night, or the same bar/act listed twice.
+// Clear copies are merged by the database straight away; anything less certain waits here for a decision.
+// Every decision is stored with the two sources the copies came from, so the "Where duplicates come from"
+// table shows which sources produce copies, and the checker learns: sources that are nearly always real
+// copies get merged more readily, sources that are nearly always different need a closer match.
+s.dup = {what:"shows", data:null, loading:false, busy:false, confirm:null, err:null};
+function loadDups(){
+  const d = s.dup; d.loading = true;
+  sb.rpc("admin_dup_list", {p_what:d.what}).then(r=>{
+    d.loading = false; d.err = r.error ? "The list couldn’t be loaded. Please try again." : null; if(!r.error) d.data = r.data;
+    if(s.tab==="admin" && s.adm.sub==="merge") render(true);
+  });
+}
+const DUP_KIND = {show:"Show", venue:"Bar", act:"Act"};
+function dupSideHtml(c, x, label){
+  if(!x) return `<div class="dup-side"><p class="muted">${label}: no longer listed.</p></div>`;
+  const conf = s.dup.confirm, sure = conf && conf.id===c.id && conf.keep===String(x.id);
+  const facts = c.kind==="show"
+    ? [admDay(x.date) + (x.time ? " · " + x.time : ""), x.where, (x.acts || []).length ? "With " + x.acts.join(", ") : "", "From " + (x.source || "unknown"), x.going ? nTxt(+x.going, "person going", "people going") : ""]
+    : c.kind==="venue"
+    ? [x.where, x.kind ? "Listed as " + String(x.kind).replace("_", " ") : "", "From " + x.source, x.owner ? "Has an owner" : "", nTxt(+x.shows, "show", "shows"), x.test ? "Test listing" : ""]
+    : ["From " + x.source, x.owner ? "Has an owner" : "", nTxt(+x.shows, "show", "shows"), x.test ? "Test listing" : ""];
+  return `<div class="dup-side"><p><span class="muted">${label}</span><br><b>${esc(x.name)}</b></p><ul class="dup-facts">${facts.filter(Boolean).map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+    ${sure ? `<p><b>Keep this one and fold the other into it?</b></p><div class="chips"><button class="cta" data-dupd="merge" data-id="${c.id}" data-keep="${esc(String(x.id))}"${s.dup.busy ? " disabled" : ""}>${s.dup.busy ? "Merging…" : "Yes, merge"}</button><button data-dupd="cancel">Cancel</button></div>`
+      : `<button data-dupd="pick" data-id="${c.id}" data-keep="${esc(String(x.id))}">Keep this one</button>`}</div>`;
+}
+function adminDupHtml(){
+  const d = s.dup, data = d.data || {}, w = data.waiting || [], rec = data.recent || [], st = data.stats || [];
+  const isShows = d.what==="shows";
+  const weightTxt = n => n===1 ? "Matched more readily" : n===-1 ? "Needs a closer match" : "Still learning";
+  return `<div class="card"><h3>Find duplicates</h3>
+    <p class="muted">Clear copies are merged straight away and listed under “Merged lately”. Anything the app isn’t sure about waits below for you. The show check also runs by itself every morning after the schedule check.</p>
+    <div class="chips"><button class="cta" data-dups="shows"${d.busy ? " disabled" : ""}>Check for duplicate shows</button><button class="cta" data-dups="places"${d.busy ? " disabled" : ""}>Check for duplicate bars and acts</button></div>
+    <div class="chips" role="group" aria-label="Which list to show"><button data-dupw="shows" class="${isShows ? "on" : ""}" aria-pressed="${isShows}">Shows</button><button data-dupw="places" class="${!isShows ? "on" : ""}" aria-pressed="${!isShows}">Bars and acts</button></div>
+    ${d.err ? `<p class="un-bad" role="alert">${esc(d.err)}</p>` : ""}
+    ${d.loading && !d.data ? `<p class="muted">Loading…</p>` : ""}
+    <h4>Waiting for you (${w.length}${w.length===80 ? "+" : ""})</h4>
+    ${!w.length ? `<p class="muted">Nothing waiting. Press a button above to check again.</p>` : w.map(c=>`<div class="card dup-card">
+      <p><b>${DUP_KIND[c.kind]}</b> · ${esc(c.reason || "")} <span class="muted">· ${esc(c.pair || "")}</span></p>
+      <div class="dup-pair">${dupSideHtml(c, c.a, "First")}${dupSideHtml(c, c.b, "Second")}</div>
+      <div class="chips"><button data-dupd="not_dup" data-id="${c.id}"${d.busy ? " disabled" : ""}>Not a duplicate</button></div></div>`).join("")}
+    <details><summary>Merged lately and marked “not a duplicate” (${rec.length})</summary>
+      ${!rec.length ? `<p class="muted">Nothing yet.</p>` : `<ul>${rec.map(r=>`<li>${r.status==="not_dup" ? "Not a duplicate" : r.status==="auto_merged" ? "Merged automatically" : "Merged by an admin"}: ${r.status==="not_dup" ? esc(r.reason || "") : `<b>${esc(r.dropped || "?")}</b> into <b>${esc((r.kept || {}).name || "?")}</b>`} <span class="muted">· ${esc(r.pair || "")} · ${admDay(String(r.at).slice(0, 10))}</span></li>`).join("")}</ul>`}</details>
+    <details><summary>Where duplicates come from (${st.length})</summary>
+      <p class="muted">Each row is a pair of sources two copies came from. After five decisions on a pair, the checker adjusts: pairs that are nearly always real copies are merged more readily; pairs that are nearly always different need a closer match before they are shown to you.</p>
+      ${!st.length ? `<p class="muted">Nothing yet.</p>` : `<div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Sources</th><th scope="col">Merged by you</th><th scope="col">Merged automatically</th><th scope="col">Not duplicates</th><th scope="col">Waiting</th><th scope="col">Checker</th></tr></thead>
+        <tbody>${st.map(x=>`<tr><th scope="row">${DUP_KIND[x.kind]}: ${esc(x.pair || "")}</th><td>${x.merged}</td><td>${x.auto}</td><td>${x.not_dup}</td><td>${x.waiting}</td><td>${weightTxt(x.weight)}</td></tr>`).join("")}</tbody></table></div>`}</details>
+  </div>`;
+}
+async function dupRefresh(places){
+  if(places){
+    const {data:ids} = await allRows(()=>sb.from("venues").select("id").order("id"));
+    if(ids){ const keep = new Set(ids.map(x=>x.id)); for(const k of Object.keys(bars)) if(!keep.has(k)){ delete bars[k]; const bi = BAR_KEYS.indexOf(k); if(bi >= 0) BAR_KEYS.splice(bi, 1); } }
+    const {data:ar} = await sb.from("acts").select(ACT_COLS).order("name"); if(ar){ acts.length = 0; ar.forEach(x=>acts.push(actEntry(x))); }
+  }
+  await reloadEvents();
+}
+const DUP_ERR = Object.assign({already_decided:"Someone already decided this one.", no_such_show:"One of the shows no longer exists."}, MG_ERR);
+app.addEventListener("click", async e=>{
+  if(!isAdm()) return;
+  const d = s.dup;
+  const tw = e.target.closest("[data-dupw]"); if(tw){ d.what = tw.dataset.dupw; d.data = null; d.confirm = null; render(true); loadDups(); return; }
+  const sc = e.target.closest("[data-dups]");
+  if(sc && !d.busy){
+    d.busy = true; d.what = sc.dataset.dups; render(true);
+    const {data, error} = await sb.rpc("admin_dup_scan", {p_what:d.what});
+    d.busy = false;
+    if(error){ toolNote("The check didn’t finish", "Please try again in a moment."); render(true); return; }
+    toolNote("Check finished", `${nTxt(+data.merged, "clear copy was", "clear copies were")} merged. ${nTxt(+data.flagged, "possible copy", "possible copies")} found this time; ${+data.waiting} waiting for you in total.`);
+    if(+data.merged) await dupRefresh(d.what==="places");
+    loadDups(); render(true); return;
+  }
+  const b = e.target.closest("[data-dupd]"); if(!b) return;
+  const act = b.dataset.dupd;
+  if(act==="cancel"){ d.confirm = null; render(true); return; }
+  if(act==="pick"){ d.confirm = {id:+b.dataset.id, keep:b.dataset.keep}; render(true); return; }
+  if(d.busy) return;
+  d.busy = true; render(true);
+  const {error} = await sb.rpc("admin_dup_decide", {p_id:+b.dataset.id, p_action:act==="merge" ? "merge" : "not_dup", p_keep:act==="merge" ? b.dataset.keep : null});
+  d.busy = false; d.confirm = null;
+  if(error){ const k = Object.keys(DUP_ERR).find(x=>(error.message || "").includes(x)); toolNote("That didn’t work", k ? DUP_ERR[k] : "Please try again in a moment."); loadDups(); render(true); return; }
+  if(d.data) d.data.waiting = (d.data.waiting || []).filter(x=>x.id!==+b.dataset.id);
+  if(act==="merge") await dupRefresh(d.what==="places");
+  loadDups(); render(true);
 });
 /* ===== Going out: start times, sharing, calendar, going, favourites, Tonight and Get home safe ===== */
 // A show's start, read from its time text the same way the database does for reminders (see 022_going_favourites.sql).
@@ -7830,6 +7963,9 @@ async function loadSched(){
   s.adm.sched = error ? null : data; s.adm.schedErr = !!error; if(s.tab==="admin") render(true);
 }
 const schedDay = x => new Date(x + "T12:00:00").toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short"});
+// Bars an admin can add a listed show to. One shared suggestion list (a datalist) serves every item, instead of
+// a 2,700-option dropdown per item. Names in bars{} are already HTML-escaped, so labels are compared escaped.
+const lfBars = () => BAR_KEYS.filter(k=>bars[k] && !bars[k].test).map(k=>({id:k, label:bars[k].name + (bars[k].area ? " (" + bars[k].area + ")" : "")})).sort((x,y)=>x.label.localeCompare(y.label));
 function adminSchedHtml(){
   const a = s.adm, d = a.sched;
   const intro = `<p class="muted">Every morning (or when you tap Run the check now) the app reads:</p><ul class="muted">
@@ -7876,13 +8012,13 @@ function adminSchedHtml(){
       <button data-fbp="added" data-v="${esc(x.id)}">✓ I’ve added it</button><button data-fbp="dismissed" data-v="${esc(x.id)}">Not a show</button></div></div>`).join("")
       : `<p class="muted">Nothing waiting.</p>`);
   const lf = a.lfinds || [];
-  const realBars = bars.filter(x=>!x.test).slice().sort((x,y)=>x.name.localeCompare(y.name));
-  const lfHtml = `<h3 style="margin-top:16px">Shows from public listings to confirm</h3><p class="muted">The listing names a place near one of our bars, but the app isn’t sure it’s the same place. Add it to the right bar, or dismiss it.</p>`
+  const realBars = lfBars();
+  const lfHtml = (lf.length ? `<datalist id="lf-bars">${realBars.map(b=>`<option value="${b.label}"></option>`).join("")}</datalist>` : "") + `<h3 style="margin-top:16px">Shows from public listings to confirm</h3><p class="muted">The listing names a place near one of our bars, but the app isn’t sure it’s the same place. Add it to the right bar, or dismiss it.</p>`
     + (lf.length ? lf.slice(0, 60).map(x=>`<div class="card"><h3>${esc(x.title)}</h3><p>${schedDay(x.date)}${x.time ? ` · ${esc(x.time)}` : ""}</p>
       <p class="muted">Listed at “${esc(x.place || "no place given")}” on ${esc(x.source.replace(/^the /,""))}${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">see the listing</a>` : ""}</p>
       ${x.venue ? `<p>Is this <b>${esc(x.venue_name)}</b>${x.area ? ` <span class="muted">(${esc(x.area)})</span>` : ""}?</p><div class="chips"><button class="cta" data-lfd="add" data-v="${x.id}">Yes, add it to ${esc(x.venue_name)}</button></div>` : ""}
       <label class="muted" for="lf-${x.id}">Or add it to another bar</label>
-      <div class="chips"><select id="lf-${x.id}" data-lfsel="${x.id}"><option value="">Choose a bar…</option>${realBars.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}${b.area ? ` (${esc(b.area)})` : ""}</option>`).join("")}</select><button data-lfd="pick" data-v="${x.id}">Add</button></div>
+      <div class="chips"><input id="lf-${x.id}" data-lfsel="${x.id}" list="lf-bars" placeholder="Type the bar’s name…" autocomplete="off"><button data-lfd="pick" data-v="${x.id}">Add</button></div>
       <div class="chips"><button data-lfd="dismiss" data-v="${x.id}">Not one of our bars</button></div></div>`).join("") + (lf.length > 60 ? `<p class="muted">${lf.length - 60} more after these.</p>` : "")
       : `<p class="muted">Nothing waiting.</p>`);
   return intro + last + lfHtml + (FB_TOOLS ? fbHtml : "") + `<h3>Cancelled shows to check</h3><p class="muted">If our check added a show that was never real, mark it as our mistake and the cancellation won’t count towards anyone’s schedule reliability.</p>` + cchk + `<h3 style="margin-top:16px">Performer names to confirm</h3>` + actCards + `<h3 style="margin-top:16px">Gone from a website</h3>` + gone + `<h3 style="margin-top:16px">Added in the last two weeks</h3>` + added;
@@ -7908,7 +8044,7 @@ app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-lfd]"); if(!b || !isAdm()) return;
   e.stopPropagation();
   const id = b.dataset.v, act = b.dataset.lfd; let venue = null;
-  if(act==="pick"){ const sel = app.querySelector(`[data-lfsel="${id}"]`); venue = sel && sel.value; if(!venue){ toolNote("Choose a bar first", "Pick the bar from the list, then tap Add."); return; } }
+  if(act==="pick"){ const sel = app.querySelector(`[data-lfsel="${id}"]`), typed = sel ? esc(sel.value.trim()) : "", hit = lfBars().find(b=>b.label===typed); venue = hit && hit.id; if(!venue){ toolNote("Choose a bar first", "Start typing the bar’s name, pick it from the suggestions, then tap Add."); return; } }
   b.disabled = true;
   const {data, error} = await sb.rpc("admin_listing_decide", {p_id:id, p_action: act==="dismiss" ? "dismiss" : "add", p_venue: venue});
   if(error){ toolNote("That didn’t work", toolErr(error)); b.disabled = false; return; }
@@ -8796,7 +8932,7 @@ const BIZ_ACH = {
           ["month","Buzz this month", [["vm_rev5","🗨️","Buzzing","5 reviews in one month","bronze"],["vm_rev20","📣","Talk of the Town","20 reviews in one month","silver"],["vm_fol10","✨","Rising Star","10 new followers in one month","bronze"],["vm_fol50","📈","Trending","50 new followers in one month","silver"]]],
           ["month","What’s on this month", [["vm_host8","🗓️","Busy Month","8 events of any kind in one month (quiz, pool, shows…)","bronze"],["vm_fullcal","📆","Full Calendar","Something on every single night of a month","gold"],["vm_show8","🎸","Live Every Weekend","8 shows with an act in one month","silver"],["vm_other8","🎱","Always Something On","8 events without an act in one month (quiz, pool, karaoke, parties…)","silver"],["vm_host20","🎭","A Show Every Night","20 shows with an act in one month","gold"]]],
           ["month","Bar of the Month and Year", [["v_bom","🏆","Bar of the Month","Win Bar of the Month in your district","gold"],["v_boy","👑","Bar of the Year","Win Bar of the Year in your district: the most Bar of the Month votes over the whole year","legend"]]],
-          ["month","Leaderboards", [["vlb_d3","🥉","District Podium","Finish a month in the top 3 for points in your district","silver"],["vlb_d1","🥇","District Champion","Finish a month top for points in your district","gold"],["vlb_i1","🏝️","Island Champion","Finish a month top for points on the whole island","legend"],["vlb_ci1","🚪","Busiest in the District","Most check-ins in your district in a month","silver"],["vlb_fol1","📈","Most Followed This Month","Most new followers in your district in a month","silver"]]],
+          ["month","Leaderboards", [["vlb_d10","🔟","District Top Ten","Finish a month in the top 10 for points in your district","bronze"],["vlb_i10","🗺️","Island Top Ten","Finish a month in the top 10 for points on the whole island","silver"],["vlb_d3","🥉","District Podium","Finish a month in the top 3 for points in your district","silver"],["vlb_d1","🥇","District Champion","Finish a month top for points in your district","gold"],["vlb_i1","🏝️","Island Champion","Finish a month top for points on the whole island","legend"],["vlb_ci1","🚪","Busiest in the District","Most check-ins in your district in a month","silver"],["vlb_fol1","📈","Most Followed This Month","Most new followers in your district in a month","silver"]]],
           ["month","Sports nights", [["sp_crowd10","📺","Big Screen Crowd","10 fans watched one match here","silver"],["sp_crowd30","🏟️","Stadium Atmosphere","30 fans watched one match here","gold"],["spm_show8","📅","Fixture-Packed Month","Show 8 matches in one month","bronze"],["spm_fans50","⚽","Matchday Month","50 fans watched matches here in one month","silver"]]],
           ["life","Sports bar", [["sp_show1","📺","Game On","Show your first match","bronze"],["sp_show25","🍺","Sports Bar","Show 25 matches","silver"],["sp_show100","🏟️","Home of Sport","Show 100 matches","gold"],["sp_fans25","🙌","Fans Welcome","25 fans watched matches here","bronze"],["sp_fans100","🧲","Matchday Magnet","100 fans watched matches here","silver"],["sp_fans500","🏰","Fortress","500 fans watched matches here","gold"],["sp_loyal5","🧣","Supporters Club","5 fans have watched 3 or more matches here","silver"],["sp_loyal20","🔟","Twelfth Man","20 fans have watched 3 or more matches here","gold"]]],
           ["life","Getting started", [["v_verified","✅","Verified","The owner was verified. A one-off boost to get you going","bronze"]]],
@@ -8806,7 +8942,7 @@ const BIZ_ACH = {
           ["life","Regulars", [["vl_reg100","🤝","Loyal Following","100 different people have been Regulars","silver"],["vl_reg500","🏘️","Community Hub","500 different people have been Regulars","gold"],["vl_reg1000","🏝️","Island Home","1,000 different people have been Regulars","legend"]]],
           ["life","Reviews and fans", [["v_rev10","💬","Talked About","10 reviews","bronze"],["v_rev50","📣","Word of Mouth","50 reviews","silver"],["v_rev250","💖","Much Loved","250 reviews","gold"],["v_fol25","❤️","Fan Club","25 followers","bronze"],["v_fol100","💞","Big Following","100 followers","silver"],["v_fol500","🌍","Island Favourite","500 followers","gold"],["v_fol1000","💫","Island Icon","1,000 followers","legend"]]],
           ["life","Shows hosted", [["vl_host25","🎤","The Stage Is Set","25 shows with an act","bronze"],["vl_host100","🎸","Live Music Venue","100 shows with an act","silver"],["vl_host500","🏟️","Island Stage","500 shows with an act","gold"]]],
-          ["life","Leaderboard titles", [["vl_lb3","👑","Reigning Champion","District Champion in 3 different months","gold"],["vl_lb12","🏰","Dynasty","District Champion in 12 different months","legend"]]],
+          ["life","Leaderboard titles", [["vl_lb3","👑","Reigning Champion","District Champion in 3 different months","gold"],["vl_lb12","🏰","Dynasty","District Champion in 12 different months","legend"],["vl_pod6","🏅","Podium Regular","Finish in your district’s top 3 in six different months","gold"],["vl_d10x6","📊","Always in the Mix","Finish in your district’s top 10 in six different months","gold"]]],
           ["life","Bar of the Month and Year wins", [["v_bom3","🌟","Hall of Fame","Win Bar of the Month 3 times","gold"],["v_bom12","📅","A Year of Wins","Win Bar of the Month 12 times (a year’s worth)","gold"],["v_bom30","👑","Island Royalty","Win Bar of the Month 30 times","legend"],["v_boy3","🏰","Triple Crown","Win Bar of the Year 3 times","legend"]]]],
   act: [["month","Busy show nights", [["a_busy10","🔥","Busy Night","10 verified stays at the bar on one of your show nights","bronze"],["a_busy25","🎉","Packed House","25 verified stays on one show night","silver"],["a_busy50","🚀","Rammed","50 verified stays on one show night","gold"]]],
         ["month","Crowds at one show", [["a_show10","🎤","Full Room","10 people going to one show","bronze"],["a_show25","🎸","Packed Out","25 people going to one show","silver"],["a_show50","🌟","Headliner","50 people going to one show","gold"]]],
@@ -8820,7 +8956,7 @@ const BIZ_ACH = {
         ["life","Live crowds", [["a_att50","👏","Crowd Pleaser","100 verified stays on your show nights","bronze"],["a_att500","👑","Island Famous","500 verified stays on your show nights","gold"],["a_att2000","🌋","Living Legend","2,000 verified stays on your show nights","legend"]]],
         ["life","Reviews and fans", [["a_rev10","💬","Talked About","10 reviews","bronze"],["a_rev50","📣","Word of Mouth","50 reviews","silver"],["a_rev250","💖","Much Loved","250 reviews","gold"],["a_fol25","❤️","Fan Club","25 followers","bronze"],["a_fol100","💞","Big Following","100 followers","silver"],["a_fol500","🌍","Island Favourite","500 followers","gold"],["a_fol1000","💫","Island Icon","1,000 followers","legend"]]],
         ["life","Superfans", [["al_super10","💜","Fan Base","10 people have seen you on 5 or more nights","silver"],["al_super50","🔥","Cult Following","50 superfans","gold"],["al_super250","🌋","Island Phenomenon","250 superfans","legend"]]],
-        ["life","Leaderboard titles", [["al_lb3","📀","Chart Topper","Act of the Month 3 times","gold"],["al_lb12","🎖️","Island Headliner","Act of the Month 12 times","legend"]]],
+        ["life","Leaderboard titles", [["al_lb3","📀","Chart Topper","Act of the Month 3 times","gold"],["al_lb12","🎖️","Island Headliner","Act of the Month 12 times","legend"],["al_i3x3","🏅","Podium Regular","Finish in the island’s top 3 acts in three different months","silver"],["al_i10x6","📊","Always on the Bill","Finish in the island’s top 10 acts in six different months","gold"]]],
         ["life","Shows played", [["al_gig10","🚐","On the Circuit","10 shows","bronze"],["al_gig50","🎙️","Seasoned Pro","50 shows","silver"],["al_gig200","🏝️","Island Veteran","200 shows","gold"]]]]
 };
 const BIZ_REPEAT = new Set();

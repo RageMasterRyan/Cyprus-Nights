@@ -348,9 +348,9 @@ function adminView(){
     flags:"Check-ins that looked impossible (too far, too fast). They counted; decide whether they were genuine.", safety:"Accounts the daily check thinks are gaining points too fast, and everyone frozen or banned.",
     sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", settings:"Change how the app behaves without an upload: switch features off and on, change shop prices and achievement points, and edit the “How to earn points” lists and the tester guide note. Every change is in the activity log and can be undone.", downloads:"Download lists as spreadsheets (CSV files open in Excel, Google Sheets or Numbers).", stats:"How Cyprus Nights is doing: members, activity, businesses, points, the busiest bars and hours, growth and app health. Counts only, nobody is named.", devnotes:"Your own to-do list for the app: things to fix, change, add or remove, ideas and questions. Only admins see these. Copy a batch to paste to Claude.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
-    health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Fold a duplicate bar or act into the one you keep.",
+    health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Find shows, bars and acts listed twice, and fold a copy into the one you keep.",
     feeds:"Add a bar’s calendar so the weekly check picks up its events.", fixtures:"Matches in the Sports tab. Changing a time moves every bar’s showing with it. “Cancelled” takes the match out of the Sports tab; bars’ showings stay until they remove them.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="everyone" ? everyoneHtml() : a.sub==="fixtures" ? adminFixturesCard() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="everyone" ? everyoneHtml() : a.sub==="fixtures" ? adminFixturesCard() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminDupHtml() + adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.adm-all")) s.adm.allTools = d.open; }, true);
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
@@ -591,7 +591,7 @@ const ACT_VERB = {admin_approve_claim:"Approved an ownership claim", admin_decli
   admin_uphold_dispute:"Upheld an ownership dispute", admin_decline_dispute:"Turned down an ownership dispute", admin_review_flag:"Reviewed a flagged check-in",
   admin_safety_flag:"Answered a safety flag", admin_hold:"Changed a frozen account", resolve_report:"Answered a problem report", admin_act_decide:"Decided a performer name",
   admin_send_message:"Sent a message", admin_resolve:"Acted on a member’s check-ins", admin_run_schedule_check:"Ran the schedule check", admin_adjust_points:"Adjusted points",
-  admin_freeze:"Froze an account", admin_merge:"Merged duplicate profiles", admin_reminder:"Changed a reminder", admin_run_site_check:"Checked every bar website",
+  admin_freeze:"Froze an account", admin_merge:"Merged duplicate profiles", admin_dup_scan:"Checked for duplicates", admin_dup_decide:"Decided on a possible duplicate", admin_reminder:"Changed a reminder", admin_run_site_check:"Checked every bar website",
   admin_feed_add:"Added a calendar feed", admin_set_setting:"Changed a setting", admin_undo:"Undid an action", admin_biz_points:"Changed business points", admin_biz_hide:"Hid or showed a profile", admin_biz_owner:"Changed an owner", admin_biz_points_reset:"Reset business points", admin_biz_fresh:"Started a business from zero", admin_feed:"Changed a calendar feed", admin_announce:"Put up a banner", admin_announce_end:"Took down a banner",
   edit_bar:"Edited a bar", add_bar:"Added a bar", delete_bar:"Deleted a bar", edit_act:"Edited an act", add_act:"Added an act", delete_act:"Deleted an act",
   edit_show:"Edited a show", add_show:"Added a show", delete_show:"Deleted a show", cancel_show:"Cancelled a show"};
@@ -1654,6 +1654,93 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{
   const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); return; }
-  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="everyone") loadEvery(true); if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="devnotes") loadDevNotes(); if(s.adm.sub==="stats") loadAdmStats(); if(s.adm.sub==="settings") loadAdmSettings(); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); render(true); return; }
+  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="everyone") loadEvery(true); if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="devnotes") loadDevNotes(); if(s.adm.sub==="stats") loadAdmStats(); if(s.adm.sub==="settings") loadAdmSettings(); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); if(s.adm.sub==="merge") loadDups(); render(true); return; }
   const vt = e.target.closest("[data-adm-vtab]"); if(vt){ s.adm.vsub = vt.dataset.admVtab; s.adm.msg = null; s.adm.confirm = null; render(true); }
+});
+
+// ---- Duplicate checker (Admin → Merge duplicates) ----
+// Two buttons look for the same show listed twice at a bar on one night, or the same bar/act listed twice.
+// Clear copies are merged by the database straight away; anything less certain waits here for a decision.
+// Every decision is stored with the two sources the copies came from, so the "Where duplicates come from"
+// table shows which sources produce copies, and the checker learns: sources that are nearly always real
+// copies get merged more readily, sources that are nearly always different need a closer match.
+s.dup = {what:"shows", data:null, loading:false, busy:false, confirm:null, err:null};
+function loadDups(){
+  const d = s.dup; d.loading = true;
+  sb.rpc("admin_dup_list", {p_what:d.what}).then(r=>{
+    d.loading = false; d.err = r.error ? "The list couldn’t be loaded. Please try again." : null; if(!r.error) d.data = r.data;
+    if(s.tab==="admin" && s.adm.sub==="merge") render(true);
+  });
+}
+const DUP_KIND = {show:"Show", venue:"Bar", act:"Act"};
+function dupSideHtml(c, x, label){
+  if(!x) return `<div class="dup-side"><p class="muted">${label}: no longer listed.</p></div>`;
+  const conf = s.dup.confirm, sure = conf && conf.id===c.id && conf.keep===String(x.id);
+  const facts = c.kind==="show"
+    ? [admDay(x.date) + (x.time ? " · " + x.time : ""), x.where, (x.acts || []).length ? "With " + x.acts.join(", ") : "", "From " + (x.source || "unknown"), x.going ? nTxt(+x.going, "person going", "people going") : ""]
+    : c.kind==="venue"
+    ? [x.where, x.kind ? "Listed as " + String(x.kind).replace("_", " ") : "", "From " + x.source, x.owner ? "Has an owner" : "", nTxt(+x.shows, "show", "shows"), x.test ? "Test listing" : ""]
+    : ["From " + x.source, x.owner ? "Has an owner" : "", nTxt(+x.shows, "show", "shows"), x.test ? "Test listing" : ""];
+  return `<div class="dup-side"><p><span class="muted">${label}</span><br><b>${esc(x.name)}</b></p><ul class="dup-facts">${facts.filter(Boolean).map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+    ${sure ? `<p><b>Keep this one and fold the other into it?</b></p><div class="chips"><button class="cta" data-dupd="merge" data-id="${c.id}" data-keep="${esc(String(x.id))}"${s.dup.busy ? " disabled" : ""}>${s.dup.busy ? "Merging…" : "Yes, merge"}</button><button data-dupd="cancel">Cancel</button></div>`
+      : `<button data-dupd="pick" data-id="${c.id}" data-keep="${esc(String(x.id))}">Keep this one</button>`}</div>`;
+}
+function adminDupHtml(){
+  const d = s.dup, data = d.data || {}, w = data.waiting || [], rec = data.recent || [], st = data.stats || [];
+  const isShows = d.what==="shows";
+  const weightTxt = n => n===1 ? "Matched more readily" : n===-1 ? "Needs a closer match" : "Still learning";
+  return `<div class="card"><h3>Find duplicates</h3>
+    <p class="muted">Clear copies are merged straight away and listed under “Merged lately”. Anything the app isn’t sure about waits below for you. The show check also runs by itself every morning after the schedule check.</p>
+    <div class="chips"><button class="cta" data-dups="shows"${d.busy ? " disabled" : ""}>Check for duplicate shows</button><button class="cta" data-dups="places"${d.busy ? " disabled" : ""}>Check for duplicate bars and acts</button></div>
+    <div class="chips" role="group" aria-label="Which list to show"><button data-dupw="shows" class="${isShows ? "on" : ""}" aria-pressed="${isShows}">Shows</button><button data-dupw="places" class="${!isShows ? "on" : ""}" aria-pressed="${!isShows}">Bars and acts</button></div>
+    ${d.err ? `<p class="un-bad" role="alert">${esc(d.err)}</p>` : ""}
+    ${d.loading && !d.data ? `<p class="muted">Loading…</p>` : ""}
+    <h4>Waiting for you (${w.length}${w.length===80 ? "+" : ""})</h4>
+    ${!w.length ? `<p class="muted">Nothing waiting. Press a button above to check again.</p>` : w.map(c=>`<div class="card dup-card">
+      <p><b>${DUP_KIND[c.kind]}</b> · ${esc(c.reason || "")} <span class="muted">· ${esc(c.pair || "")}</span></p>
+      <div class="dup-pair">${dupSideHtml(c, c.a, "First")}${dupSideHtml(c, c.b, "Second")}</div>
+      <div class="chips"><button data-dupd="not_dup" data-id="${c.id}"${d.busy ? " disabled" : ""}>Not a duplicate</button></div></div>`).join("")}
+    <details><summary>Merged lately and marked “not a duplicate” (${rec.length})</summary>
+      ${!rec.length ? `<p class="muted">Nothing yet.</p>` : `<ul>${rec.map(r=>`<li>${r.status==="not_dup" ? "Not a duplicate" : r.status==="auto_merged" ? "Merged automatically" : "Merged by an admin"}: ${r.status==="not_dup" ? esc(r.reason || "") : `<b>${esc(r.dropped || "?")}</b> into <b>${esc((r.kept || {}).name || "?")}</b>`} <span class="muted">· ${esc(r.pair || "")} · ${admDay(String(r.at).slice(0, 10))}</span></li>`).join("")}</ul>`}</details>
+    <details><summary>Where duplicates come from (${st.length})</summary>
+      <p class="muted">Each row is a pair of sources two copies came from. After five decisions on a pair, the checker adjusts: pairs that are nearly always real copies are merged more readily; pairs that are nearly always different need a closer match before they are shown to you.</p>
+      ${!st.length ? `<p class="muted">Nothing yet.</p>` : `<div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Sources</th><th scope="col">Merged by you</th><th scope="col">Merged automatically</th><th scope="col">Not duplicates</th><th scope="col">Waiting</th><th scope="col">Checker</th></tr></thead>
+        <tbody>${st.map(x=>`<tr><th scope="row">${DUP_KIND[x.kind]}: ${esc(x.pair || "")}</th><td>${x.merged}</td><td>${x.auto}</td><td>${x.not_dup}</td><td>${x.waiting}</td><td>${weightTxt(x.weight)}</td></tr>`).join("")}</tbody></table></div>`}</details>
+  </div>`;
+}
+async function dupRefresh(places){
+  if(places){
+    const {data:ids} = await allRows(()=>sb.from("venues").select("id").order("id"));
+    if(ids){ const keep = new Set(ids.map(x=>x.id)); for(const k of Object.keys(bars)) if(!keep.has(k)){ delete bars[k]; const bi = BAR_KEYS.indexOf(k); if(bi >= 0) BAR_KEYS.splice(bi, 1); } }
+    const {data:ar} = await sb.from("acts").select(ACT_COLS).order("name"); if(ar){ acts.length = 0; ar.forEach(x=>acts.push(actEntry(x))); }
+  }
+  await reloadEvents();
+}
+const DUP_ERR = Object.assign({already_decided:"Someone already decided this one.", no_such_show:"One of the shows no longer exists."}, MG_ERR);
+app.addEventListener("click", async e=>{
+  if(!isAdm()) return;
+  const d = s.dup;
+  const tw = e.target.closest("[data-dupw]"); if(tw){ d.what = tw.dataset.dupw; d.data = null; d.confirm = null; render(true); loadDups(); return; }
+  const sc = e.target.closest("[data-dups]");
+  if(sc && !d.busy){
+    d.busy = true; d.what = sc.dataset.dups; render(true);
+    const {data, error} = await sb.rpc("admin_dup_scan", {p_what:d.what});
+    d.busy = false;
+    if(error){ toolNote("The check didn’t finish", "Please try again in a moment."); render(true); return; }
+    toolNote("Check finished", `${nTxt(+data.merged, "clear copy was", "clear copies were")} merged. ${nTxt(+data.flagged, "possible copy", "possible copies")} found this time; ${+data.waiting} waiting for you in total.`);
+    if(+data.merged) await dupRefresh(d.what==="places");
+    loadDups(); render(true); return;
+  }
+  const b = e.target.closest("[data-dupd]"); if(!b) return;
+  const act = b.dataset.dupd;
+  if(act==="cancel"){ d.confirm = null; render(true); return; }
+  if(act==="pick"){ d.confirm = {id:+b.dataset.id, keep:b.dataset.keep}; render(true); return; }
+  if(d.busy) return;
+  d.busy = true; render(true);
+  const {error} = await sb.rpc("admin_dup_decide", {p_id:+b.dataset.id, p_action:act==="merge" ? "merge" : "not_dup", p_keep:act==="merge" ? b.dataset.keep : null});
+  d.busy = false; d.confirm = null;
+  if(error){ const k = Object.keys(DUP_ERR).find(x=>(error.message || "").includes(x)); toolNote("That didn’t work", k ? DUP_ERR[k] : "Please try again in a moment."); loadDups(); render(true); return; }
+  if(d.data) d.data.waiting = (d.data.waiting || []).filter(x=>x.id!==+b.dataset.id);
+  if(act==="merge") await dupRefresh(d.what==="places");
+  loadDups(); render(true);
 });

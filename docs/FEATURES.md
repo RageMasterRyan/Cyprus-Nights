@@ -460,3 +460,12 @@ The owner asked for sport to be its own category, separate from Events, with own
 - Owner and act add-show forms have a performer picker (up to 6). The first act the owner picks is the headline act.
 - `owner_post_show` / `act_post_show` take `p_more` (the other acts). Unclaimed acts (or acts run by the poster) go straight on. A claimed act gets a "join this show" request (`booking_requests.join_series` = the show's series id); confirming it adds the act to that show's upcoming dates in `respond_booking`.
 - If the show itself waits for a confirmation, the other acts sit in `booking_requests.extra_acts` and are added (or asked) once it's confirmed.
+
+## Duplicate checker, points once per night, top-ten awards (migration 168, 18 Dec 2026)
+- **Points once per night:** a bar or act gets "going", "attended" and "stayed" points once per person per night (ref `user:date`), so two copies of the same show can't pay twice.
+- **Duplicate shows:** `_dup_scan_shows()` looks at upcoming shows at the same bar on the same night. Certain copies (same title after tidying, or a shared act and start times within 15 minutes) are merged automatically: going lists, calendars, comments and points move to the copy that is kept (owner/act-posted first, then most going, then oldest). Possible copies wait in Admin → Merge duplicates. It runs at the end of every daily schedule check and from the admin button.
+- **Duplicate bars and acts:** `_dup_scan_places()` (admin button only). Bars must be within about 150 m to be compared; an exact same name within 60 m (same kind, or one is an event venue) is merged automatically, everything else waits for the admin.
+- **Learning:** every admin decision is kept in `dup_checks` with which sources the two copies came from. After 5 decisions for a pair of sources, a pair that is nearly always a real duplicate is matched more readily, and one that is usually "not a duplicate" needs a closer match. Admin shows this table under "Where duplicates come from".
+- **Awards:** District Top Ten, Island Top Ten (monthly), Podium Regular and Always in the Mix (bars), Podium Regular and Always on the Bill (acts).
+- **Speed:** `vis()` and the events-per-range lists are cached (cleared after each render tick, so treat their results as read-only). Events view render went from about 310 ms to about 25 ms.
+- **District default:** if the visitor picked liked districts and hasn't touched the district filter, the map opens on their first one.

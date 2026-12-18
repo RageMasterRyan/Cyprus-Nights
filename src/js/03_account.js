@@ -301,6 +301,10 @@ async function loadPrefs(){
   s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
   s.dislikes = new Set((data && data.dislikes) || []); s.refuses = new Set((data && data.refuses) || []);
   s.ldist = new Set((data && data.like_districts) || []); s.ddist = new Set((data && data.dislike_districts) || []);
+  // Start on the member's own district (the first one they marked "like") instead of all of Cyprus, once per visit,
+  // unless they have already picked a district themselves. Less to draw, and it's the area they care about.
+  if(!s.distAuto && !s.distTouched && s.dist==="All"){ const d = DISTS.find(x=>s.ldist.has(x)); if(d){ s.dist = d; s.mv = null; s.limit = 40; } }
+  s.distAuto = true;
 }
 // Each tag is one of: p = prefer, n = need, d = dislike, r = refuse, or off. Tapping goes round in that order.
 const pfSaved = t => s.needs.has(t) ? "n" : s.prefs.has(t) ? "p" : s.dislikes.has(t) ? "d" : s.refuses.has(t) ? "r" : "";

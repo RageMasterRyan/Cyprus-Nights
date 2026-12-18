@@ -50,7 +50,15 @@ function ownerDetailFake(a){
 const READ_RPC = ["sports_meta", "member_showcase", "biz_points_history", "member_looks", "biz_plan_stats", "my_group_bonus", "open_plans", "my_regular_bars", "member_journey", "taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
-const FAKE_RPC = { my_sports: {teams:["Liverpool"], watched:[{f:"x", title:"Arsenal vs Chelsea", sport:"football", comp:"Premier League", at:"2026-12-13T19:30:00Z", venue:"v221", auto:true}]},
+const FAKE_RPC = { admin_dup_list: {waiting:[{id:7, kind:"show", score:0.7, reason:"similar title, same start time", pair:"bar websites + onradar",
+    a:{id:"e1", name:"Quiz night", date:"2027-01-08", time:"9pm", where:"The Meeting Bar", acts:[], source:"venue website", going:2},
+    b:{id:"e2", name:"Pub quiz night", date:"2027-01-08", time:"21:00", where:"The Meeting Bar", acts:[], source:"the onradar.events listing", going:0}}],
+    recent:[{id:6, kind:"show", status:"auto_merged", reason:"same title", pair:"Muse (other listings) + bar websites", dropped:"Karaoke · 9 Jan · 9pm", kept:{name:"Karaoke"}, at:"2026-12-18T05:40:00Z"}],
+    stats:[{kind:"show", pair:"bar websites + onradar", merged:1, auto:0, not_dup:0, waiting:1, weight:0}]},
+  admin_listing_finds: [{id:"lf1", title:"Jazz evening", event_date:"2027-01-10", time_text:"20:00", place:"Somewhere Hall, Paphos", source:"the onradar.events listing", url:null, venue:null, venue_name:null, area:null}],
+  admin_listing_decide: {ok:true},
+  admin_dup_decide: {ok:true}, admin_dup_scan: {merged:1, flagged:2, waiting:3, checked:40},
+  my_sports: {teams:["Liverpool"], watched:[{f:"x", title:"Arsenal vs Chelsea", sport:"football", comp:"Premier League", at:"2026-12-13T19:30:00Z", venue:"v221", auto:true}]},
   owner_sports: {showings:3, watchers:14, auto:9, loyal:2, match_avg:11.5, other_avg:6.2, by_comp:[{c:"Premier League", n:12}, {c:"PDC World Darts Championship", n:2}],
     past:[{id:"e1", fid:"f1", title:"Arsenal vs Chelsea", competition:"Premier League", sport:"football", kickoff:"2026-12-13T19:30:00Z", going:5, auto_n:6, hand_n:2}],
     upcoming:[{id:"11111111-1111-4111-8111-111111111111", title:"Test United vs Sample City", competition:"Premier League", sport:"football", kickoff:new Date(Date.now()+2*86400e3).toISOString(), time_tbc:false, fans:7, places:4, places_here:2, mine:null},

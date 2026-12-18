@@ -179,6 +179,13 @@ Deno.serve(async (req) => {
     }
   }
   await sb.rpc("_sched_notify", { p_new: total });
-  await sb.rpc("_sched_finish", { p_report: { new: total, bars: report } });
+  // Last step: look for the same show listed twice at a bar on the same night. Clear copies are merged
+  // (their "going" lists and points move to the copy that is kept); possible copies wait in Admin.
+  let dups: unknown = null;
+  try {
+    const { data, error } = await sb.rpc("_dup_scan_shows");
+    dups = error ? { error: error.message } : data;
+  } catch (e) { dups = { error: String((e as Error).message || e).slice(0, 300) }; }
+  await sb.rpc("_sched_finish", { p_report: { new: total, bars: report, duplicates: dups } });
   return json({ new: total, report });
 });
