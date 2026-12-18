@@ -476,3 +476,6 @@ The owner asked for sport to be its own category, separate from Events, with own
 - "Candlelight: Queen" vs "Candlelight: ABBA" (shared heading, different endings, no shared act) are never treated as copies.
 - New admin flags (never changed automatically): `overlap` = two different shows at one place whose times overlap (sports showings left out; not flagged when both come from the venue itself); `act_clash` = one act at two places at overlapping times. A show with no end time counts as 2 hours (`_show_end` reads "16:00–19:00", "8-11pm"). Admin can merge an overlap pair (if it's really one show), or mark it fine; act clashes can only be opened and fixed, or marked fine.
 - `_dup_scan_shows(true)` is a dry run that changes nothing (useful from SQL to preview).
+
+## Show source links (migration 170)
+- `events.source_url` holds the page a show's details came from (copied from `schedule_finds`, and kept filled by the `schedule_finds_link_show` trigger, including after merges). The show page never prints a web address: it says where the details came from and adds a short "source" link (`showSource`, `srcLink`). Web addresses inside descriptions become "Tickets" or "link" (`linkUrls`). Admin-only diagnostic screens (sites down, calendar feeds) still show addresses.
