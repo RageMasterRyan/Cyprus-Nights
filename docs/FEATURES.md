@@ -537,3 +537,6 @@ The owner asked for sport to be its own category, separate from Events, with own
 ## Map names and suggestion lists (18 Dec 2026)
 - **Map names are never dropped.** `drawLabels` tries spots around each pin (beside, above, below), then rings further out with a thin line back to the pin, then the nearest free space on screen. Covering another name costs 100, covering a marker costs 1, so names never sit on names. The map's own buttons count as names, so nothing hides under them.
 - **Type-ahead lists are drawn by the app** (`data-ta="venue" | "act" | "lf"`, `taShow`). The phone's own suggestion box (datalist) showed see-through on Android, so it is no longer used.
+
+### Old place rejections handed to the auto rules (18 Dec 2026)
+The 19 places rejected with the old "Not a place we list" button (no reason given) were cleared, and their 30 shows went back to "rejected". They now follow the normal rules: they count toward the 20-rejection review, and they get re-matched if a matching place is added later. Rejections made with a typed reason are not touched.
