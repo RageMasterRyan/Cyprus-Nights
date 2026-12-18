@@ -64,6 +64,7 @@ const FAKE_RPC = {
     stats:[{kind:"show", pair:"bar websites + onradar", merged:1, auto:0, not_dup:0, waiting:1, weight:0}]},
   admin_listing_finds: [{id:"lf1", title:"Jazz evening", event_date:"2027-01-10", time_text:"20:00", place:"Somewhere Hall, Paphos", source:"the onradar.events listing", url:null, venue:null, venue_name:null, area:null}],
   admin_listing_decide: {ok:true},
+  admin_waiting_counts: {pending:0, claims:0, acts:0, disputes:0, reports:0, flags:0, safety:0, sched:0, merge:3, health:0, errors:0},
   admin_dup_decide: {ok:true}, admin_dup_scan: {merged:1, flagged:2, waiting:3, checked:40},
   my_sports: {teams:["Liverpool"], watched:[{f:"x", title:"Arsenal vs Chelsea", sport:"football", comp:"Premier League", at:"2026-12-13T19:30:00Z", venue:"v221", auto:true}]},
   owner_sports: {showings:3, watchers:14, auto:9, loyal:2, match_avg:11.5, other_avg:6.2, by_comp:[{c:"Premier League", n:12}, {c:"PDC World Darts Championship", n:2}],

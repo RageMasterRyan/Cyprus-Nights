@@ -445,6 +445,10 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click("details.adm-all summary"); await page.waitForTimeout(200);
     const nav = await text();
     must(/Needs you/i.test(nav) && /People/i.test(nav) && /Listings/i.test(nav) && /Records/i.test(nav) && /Ownership claims/.test(nav) && /Merge duplicates/.test(nav), "the admin menu isn't grouped");
+    const badge = await page.evaluate(()=>{ s.adm.wc = {merge:3}; s.dup = s.dup || {}; render(true);
+      const top = document.querySelector(".adm-grp .seg"), m = top && top.querySelector('[data-adm-tab="merge"] .adm-n'), ab = document.querySelector("[data-admgo] .adm-n");
+      return {m: m && m.textContent, ab: ab && ab.textContent}; });
+    must(badge.m === "3" && badge.ab && +badge.ab >= 3, "merges waiting should show a number on the Merge tab under Needs you and on the Admin button: " + JSON.stringify(badge));
     const calm = () => page.evaluate(()=>{ if(s.pushAsk==="show" || s.fbAsk){ s.pushAsk = "off"; s.fbAsk = false; render(true); } });
     const tab = async k => { await calm(); await page.click(`[data-adm-tab="${k}"]`); await page.waitForTimeout(450); await page.evaluate(()=>{ s.note = null; render(true); }); await calm(); return text(); };
     let t = await tab("activity");

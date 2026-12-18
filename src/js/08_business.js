@@ -687,7 +687,7 @@ const shopBtn = () => `<button class="hbtn shopbtn" data-shop="open"><span aria-
 const lbBtn = () => `<button class="hbtn lbbtn" data-lb="open"><span aria-hidden="true">🏅</span> Leaderboards</button>`;
 const bizBtn = () => myBiz().length ? `<button class="hbtn" data-biz="go" aria-label="Management: your business dashboard"><span aria-hidden="true">💼</span> Management</button>` : "";
 // Admin is a header button for admins only (it used to be a third tab)
-const admBtn = () => s.acct && s.acct.admin ? `<button class="hbtn${s.tab==="admin" && !s.view ? " on" : ""}" data-admgo aria-label="Admin tools"><span aria-hidden="true">🛠</span> Admin</button>` : "";
+const admBtn = () => s.acct && s.acct.admin ? `<button class="hbtn${s.tab==="admin" && !s.view ? " on" : ""}" data-admgo aria-label="Admin tools"><span aria-hidden="true">🛠</span> Admin${admWaitTotal() ? ` <span class="adm-n">${admWaitTotal()}</span><span class="sr-only"> things waiting</span>` : ""}</button>` : "";
 app.addEventListener("click", e=>{ if(!e.target.closest("[data-admgo]") || !isAdm()) return; s.stack = []; s.view = null; s.id = null; s.tab = "admin"; s.adm.msg = null; render(false); loadAdminQueue(); });
 const bizMatch = (kind, id) => kind==="venue" ? e=>e.bar===id : e=>actsOf(e).includes(id);
 const bizWeek = (kind, id) => events.filter(e=>e.date>=TODAY && e.date<=addDays(TODAY, 6) && bizMatch(kind, id)(e)).sort((x,y)=>x.date<y.date ? -1 : x.date>y.date ? 1 : 0);
