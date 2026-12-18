@@ -58,6 +58,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Stamp the version, so open copies of the app can tell a newer one is live
+        run: echo "${{ github.sha }}" > public/version.txt
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public

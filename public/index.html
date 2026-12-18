@@ -11088,6 +11088,24 @@ app.addEventListener("submit", async e=>{
   A.open = null; await Promise.all([loadFixtures(), reloadEvents()]); toolNote("Saved", "The fixture is updated."); render(true);
 });
 
+// Stay up to date (19 Dec 2026): phones can keep the app open in the background for days and keep running old code.
+// Each publish writes version.txt (see .github/workflows/pages.yml). When the app comes back after 20+ minutes away
+// and a newer version is live, it reloads quietly, unless something has been typed into a box (so no work is lost).
+let verNow = null, hiddenAt = 0;
+async function liveVersion(){
+  try { const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"}); return r.ok ? (await r.text()).trim() : null; } catch(err) { return null; }
+}
+liveVersion().then(v => { verNow = v; });
+function typingSomething(){
+  return [...document.querySelectorAll("textarea, input[type=text], input:not([type])")].some(el => el.value && el.value.trim() && el.defaultValue !== el.value);
+}
+document.addEventListener("visibilitychange", async ()=>{
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  if(!hiddenAt || Date.now() - hiddenAt < 20*60000 || !verNow) return;
+  const v = await liveVersion();
+  if(v && v !== verNow && !typingSomething()) location.reload();
+});
+
 </script>
 </body>
 </html>

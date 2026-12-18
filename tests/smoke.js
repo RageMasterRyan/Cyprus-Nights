@@ -296,7 +296,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(!/Buy for 25 points/.test(await text()) && !!(await page.$('[data-shop="open"].cta')), "the passport should link to the points shop instead of containing it");
     await openMenu(); must(!!(await page.$('#hmenu-panel .shopbtn')), "signed-in members should have a Points shop button in the menu"); await page.keyboard.press("Escape");
     must(/Beta/.test(await page.textContent(".betabar")) && !!(await page.$('.betabar [data-rp="site"][data-reason="suggestion"]')) && /Send feedback/.test(await page.textContent("footer")), "the Beta label or the feedback links are missing");
-    await page.click('[data-shop="open"].cta'); await page.waitForTimeout(300);
+    await page.evaluate(()=>{ const d = document.querySelector('[data-fold="acct:passport"]'); if(d) d.open = true; }); await page.click('[data-shop="open"].cta'); await page.waitForTimeout(300);
     must(await page.evaluate(()=>document.querySelectorAll('details[data-fold^="shop:t:"]').length===7 && !document.querySelector('details[data-fold="shop:t:majestic"]').open), "the shop's style tiers aren't separate folded sections");
     await page.evaluate(()=>{ ["tagline","limited","show","covers","nights","media"].concat(STYLE_TIERS.map(x=>"t:" + x[0])).forEach(k=>s.fold["shop:" + k] = true); render(true); });
     const t = await text();

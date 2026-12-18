@@ -479,3 +479,9 @@ The owner asked for sport to be its own category, separate from Events, with own
 
 ## Show source links (migration 170)
 - `events.source_url` holds the page a show's details came from (copied from `schedule_finds`, and kept filled by the `schedule_finds_link_show` trigger, including after merges). The show page never prints a web address: it says where the details came from and adds a short "source" link (`showSource`, `srcLink`). Web addresses inside descriptions become "Tickets" or "link" (`linkUrls`). Admin-only diagnostic screens (sites down, calendar feeds) still show addresses.
+
+## Stay up to date, safety and speed check-up (19 Dec 2026)
+- Each publish writes `version.txt`. When the app comes back to the front after 20+ minutes away and a newer version is live, it reloads quietly, unless something has been typed into a box. Code: end of `src/js/12_sports.js`; stamp step in `.github/workflows/pages.yml`.
+- "Busy now" on the map is switched off (`BUSY_ON` in `01_map_data.js`): no button, no fetching. `busy_now()` still exists in the database.
+- Migration 171: internal helpers that the public didn't need (`_achv_points`, `_member_style`, trigger functions and similar) can no longer be called directly; `_review_visible` stays callable because review policies use it. `_muse_slug` has a fixed search path.
+- Migration 172: every foreign key in `public` has a covering index (30 were missing).
