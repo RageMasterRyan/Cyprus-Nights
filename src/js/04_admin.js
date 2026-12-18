@@ -301,7 +301,14 @@ async function loadWaitCounts(){
   if(!sb || !s.acct || !s.acct.admin) return;
   const {data, error} = await sb.rpc("admin_waiting_counts"); if(error || !data) return;
   const before = JSON.stringify(s.adm.wc); s.adm.wc = data;
-  if(before !== JSON.stringify(data)) render(true);
+  if(before !== JSON.stringify(data)) waitBadges();
+}
+// Update the little numbers in place: a full redraw would close any section the admin has open.
+function waitBadges(){
+  const put = (btn, n) => { if(!btn) return; btn.querySelectorAll(".adm-n, .adm-n + .sr-only").forEach(x=>x.remove());
+    if(n) btn.insertAdjacentHTML("beforeend", ` <span class="adm-n">${n}</span><span class="sr-only">${btn.matches("[data-admgo]") ? " things waiting" : " waiting"}</span>`); };
+  document.querySelectorAll("button[data-adm-tab]").forEach(b=>put(b, admWaiting(b.dataset.admTab)));
+  document.querySelectorAll("button[data-admgo]").forEach(b=>put(b, admWaitTotal()));
 }
 setInterval(()=>{ if(!document.hidden) loadWaitCounts(); }, 180000);
 // The count for one tab: the list itself once it's loaded (so it drops the moment you deal with something), else the quick count.
