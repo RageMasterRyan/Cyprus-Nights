@@ -3,7 +3,7 @@
 database import function reads (public._muse_upsert).
 
 Usage:
-  python3 tools/muse_import.py MUSE.xlsx [PERPLEXITY.xlsx] > muse.json
+  python3 tools/muse_import.py MUSE.xlsx [PERPLEXITY.xlsx|""] [KNOWN_IDS.txt] > muse.json
 
 Rules (see docs/discovery/source-split.md):
 - A place goes on the map when it has a pin, hours for all 7 days and at
@@ -128,8 +128,12 @@ def fixtures_from(wb):
                         "note": note[:300] or None, "source": "Muse fixtures list"})
     return out
 
-def main(path, ppath=None):
+def main(path, ppath=None, known_path=None):
+    """known_path (optional): a text file of Muse IDs already in the database, one per line. Used for
+    delta packs (v14 and later): a place already on the map is updated even if this pack doesn't
+    repeat its hours or links. Its hours are kept when the pack's are unknown."""
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    KNOWN = set(open(known_path).read().split()) if known_path else set()
     B, A, T, E = sheet(wb, "Bars"), sheet(wb, "Acts"), sheet(wb, "Taxis"), sheet(wb, "Events")
     pk = {}
     if ppath:
@@ -149,7 +153,7 @@ def main(path, ppath=None):
         known = all(h != "unk" for h in hs)
         links = [x for x in (url(r.get("Facebook")), url(r.get("Instagram")), url(r.get("X"))) if x]
         web = url(r.get("Website"))
-        if not ((known and (links or web)) or mid in used): continue
+        if not ((known and (links or web)) or mid in used or mid in KNOWN): continue
         if p and p.get("Data issue severity") == "Major" and mid not in used:
             held.append({"id": mid, "name": r["Name"], "issue": p.get("Data / identity issues")}); continue
         dist = DIST.get(r.get("District"))
@@ -182,23 +186,25 @@ def main(path, ppath=None):
                       "links": [x for x in (url(t.get("Facebook")), url(t.get("Instagram"))) if x]})
     # Shows at places that are not in the Bars tab (theatres, resorts, halls): find the
     # place in the Venues tab by name and add it as a show-only pin (kind event_venue).
-    VS = {}
+    VS, VID = {}, {}
     for v in sheet(wb, "Venues"):
         if v.get("Venue ID") and v.get("Latitude") and v.get("Longitude"):
+            VID[v["Venue ID"]] = v
             VS.setdefault((nrm(v["Name"]), v.get("District")), v); VS.setdefault((nrm(v["Name"]), None), v)
     today = datetime.date.today().isoformat(); events = []
     for e in E:
         d = str(e.get("Date") or "")[:10]
         if not e.get("Event ID") or d < today: continue
+        v = None
         if e.get("Venue ID") not in vids:
             nm = str(e.get("Venue") or "").strip()
-            v = VS.get((nrm(nm), e.get("District"))) or VS.get((nrm(nm), None)) or VS.get((nrm(nm.split(",")[0]), None))
-            if not v or not DIST.get(v.get("District")):
-                # Not in the Venues tab either: the database tries to match the name to a place already on the map.
+            v = VID.get(e.get("Venue ID")) or VS.get((nrm(nm), e.get("District"))) or VS.get((nrm(nm), None)) or VS.get((nrm(nm.split(",")[0]), None))
+            if v and not DIST.get(v.get("District")): v = None
+            if v: e["Venue ID"] = v["Venue ID"]
+            elif e.get("Venue ID") not in KNOWN:
+                # Not in this pack or the database: the database tries to match the name to a place already on the map.
                 e["Venue ID"] = None
-            else:
-                e["Venue ID"] = v["Venue ID"]
-        if e["Venue ID"] and e["Venue ID"] not in vids:
+        if v and e["Venue ID"] not in vids:
             vids.add(v["Venue ID"])
             venues.append({"muse_id": v["Venue ID"], "name": str(v["Name"]).strip(), "area": v.get("Town") or v.get("Address"),
                 "district": DIST[v["District"]], "lat": float(v["Latitude"]), "lng": float(v["Longitude"]),
@@ -222,4 +228,4 @@ def main(path, ppath=None):
     print(f"venues {len(venues)}, acts {len(acts)}, taxis {len(taxis)}, events {len(events)}, fixtures {len(fixtures)}, held {len(held)}, unreadable {len(UNREAD)}", file=sys.stderr)
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

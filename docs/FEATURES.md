@@ -497,3 +497,9 @@ The owner asked for sport to be its own category, separate from Events, with own
 - The old "Hide it" button in Admin → Bars and acts is gone. It's replaced by "🗑 Remove from the map" / "↩ Put it back on the map", which use the same remove and restore as the button on the page.
 - Removing or restoring now tells the owner, just as the old Hide did.
 - `admin_biz_hide` stays only so older "Undo" entries in the activity log still work. It now goes through remove and restore, so every hide is recorded in Admin → Removed.
+
+### Muse update packs (delta files, v14 on)
+- Muse now sends only what changed (new, changed and deleted rows) instead of the whole handbook. Run `python3 tools/muse_import.py <pack.xlsx> <out.json> <known_ids.txt>`; the third file lists Muse IDs already in the database (`select muse_id from venues where muse_id is not null` plus `venue_aliases`), so shows that point at a place not in the pack still find it.
+- Before loading, link any new Muse ID that is really a place we already have (same name nearby, or a "NOPIN" placeholder): give the kept place the new ID and keep the old one in `venue_aliases`. Then send the JSON to `public._muse_upsert`. Shows already in the database only get their place corrected (only listing-sourced, not cancelled ones); a show Muse lists as deleted because it was cancelled is marked cancelled, not removed.
+- Migration 176 stops an import from turning a hotel back into "Other venues" or dropping its `hotel_bar` tag.
+- v14 (18 Dec 2026): 105 places added, 29 linked to existing ones (5 duplicate placeholders folded in), 6 new shows, 83 shows moved to their right place, 1 cancelled. Places Muse deleted were not on our map.
