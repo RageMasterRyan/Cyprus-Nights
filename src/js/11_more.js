@@ -91,3 +91,71 @@ function followersListCard(kind, id){
 app.addEventListener("click", e=>{ const a = e.target.closest("[data-oflall]"), r = e.target.closest("[data-oflre]");
   if(a){ s.fold["ofl:" + a.dataset.oflall] = true; render(true); }
   if(r){ delete s.ofl[r.dataset.oflre]; render(true); } });
+
+/* ===== Admin → Records → Everyone’s activity (dev note 14, migration 160) =====
+   Everything members and businesses do, newest first, from activity_log (filled by database triggers).
+   Tabs pick a kind of activity; the search box narrows to a member's display name or a bar's or act's name. */
+s.ev = {tab:"all", who:"", rows:null, counts:{}, done:false, busy:false, err:false};
+const EV_TABS = [["all","Everything"], ["checkins","Check-ins"], ["stays","Verified stays"], ["follows","Follows and favourites"], ["friends","Friends and messages"],
+  ["reviews","Reviews"], ["going","Going and plans"], ["shop","Shop and votes"], ["taps","Button taps"], ["reports","Reports and claims"]];
+const EV_TAB_KINDS = {checkins:["checkin"], stays:["verified","left"], follows:["follow","unfollow","favourite","unfavourite"], friends:["friend_request","friend_added","friend_removed","message"],
+  reviews:["review"], going:["going","not_going","calendar_add","plan_created","plan_joined"], shop:["bought","vote"], taps:["tap"], reports:["report","claim"]};
+const TAP_WORD = {call:"Call", directions:"Directions", website:"Website", book:"Book", social:"social media", share:"Share"};
+function evLine(r){
+  const d = r.detail || {}, p = `<b>${esc(r.place || (r.tk==="plan" ? "a night plan" : "something that’s gone"))}</b>`, mins = d.minutes!=null ? ` · ${d.minutes} min` : "", how = d.auto ? "checked by the app" : "by hand";
+  switch(r.kind){
+    case "checkin": return `checked in at ${p}${d.auto ? " (app tracking on)" : ""}`;
+    case "verified": return `verified a stay at ${p}${mins} · ${how}`;
+    case "left": return `left ${p}${mins}${d.reason ? ` · ${esc(String(d.reason).replace(/_/g, " "))}` : ""}`;
+    case "follow": return `followed ${p}`;
+    case "unfollow": return `unfollowed ${p}${d.since ? ` (had followed since ${ptsDay(d.since)})` : ""}`;
+    case "favourite": return `saved ${p} as a favourite`;
+    case "unfavourite": return `removed ${p} from favourites`;
+    case "going": return `said they’re going to ${p}`;
+    case "not_going": return `is no longer going to ${p}`;
+    case "calendar_add": return `added ${p} to their calendar`;
+    case "plan_created": return `made a night plan${d.date ? ` for ${ptsDay(d.date)}` : ""}${d.visibility ? ` (${esc(d.visibility)})` : ""}`;
+    case "plan_joined": return `joined a night plan`;
+    case "friend_request": return `sent a friend request to ${p}`;
+    case "friend_added": return `became friends with ${p}`;
+    case "friend_removed": return `removed ${p} as a friend`;
+    case "message": return `sent a message to ${p}`;
+    case "review": return `reviewed ${p}${d.rating ? ` · ${"★".repeat(d.rating)}` : ""}${d.minutes ? ` · stayed ${d.minutes} min (${d.auto ? "app" : "by hand"})` : ""}`;
+    case "bought": return `bought ${esc(String(d.item || "something"))} in the shop`;
+    case "vote": return `voted for ${p} for Bar of the Month`;
+    case "tap": return `tapped ${TAP_WORD[d.action] || esc(String(d.action || "a button"))} on ${p}`;
+    case "report": return `reported a problem with ${p}${d.reason ? ` (${esc(String(d.reason).replace(/_/g, " "))})` : ""}`;
+    case "claim": return `asked to run ${p}`;
+    default: return esc(r.kind) + " " + p;
+  }
+}
+async function loadEvery(fresh){
+  const E = s.ev; if(E.busy || !sb) return;
+  if(fresh){ E.rows = null; E.done = false; E.err = false; }
+  E.busy = true;
+  const before = !fresh && E.rows && E.rows.length ? E.rows[E.rows.length - 1].id : null;
+  const {data, error} = await sb.rpc("admin_activity_log", {p_tab:E.tab, p_who:E.who || null, p_before:before});
+  E.busy = false;
+  if(error){ E.err = true; if(!E.rows) E.rows = []; }
+  else { E.counts = data.counts || {}; E.rows = (fresh || !E.rows ? [] : E.rows).concat(data.rows || []); E.done = (data.rows || []).length < 100; }
+  if(s.tab==="admin") render(true);
+}
+function everyoneHtml(){
+  const E = s.ev, n24 = k => (EV_TAB_KINDS[k] || Object.keys(E.counts)).reduce((t, x)=>t + (+E.counts[x] || 0), 0);
+  const tabs = `<div class="seg seg-wrap" role="group" aria-label="Kind of activity">${EV_TABS.map(([k, l])=>`<button data-evtab="${k}" class="${E.tab===k ? "on" : ""}" aria-pressed="${E.tab===k}">${l}${n24(k) ? ` <span class="muted">${n24(k)}</span>` : ""}</button>`).join("")}</div>`;
+  const search = `<form class="row" data-evform style="border:0;padding:0;margin:8px 0;align-items:center"><label for="ev-who" class="sr-only">Member or place</label><input id="ev-who" placeholder="Member or bar/act name" value="${esc(E.who)}" style="flex:1"><button type="submit">Search</button>${E.who ? `<button type="button" data-evclear>Clear</button>` : ""}</form>`;
+  let body;
+  if(E.rows===null) body = `<p class="muted" role="status">Loading…</p>`;
+  else if(E.err && !E.rows.length) body = `<p>This couldn’t be loaded. <button class="lnk" data-evtab="${E.tab}">Try again</button></p>`;
+  else if(!E.rows.length) body = `<p class="muted">Nothing here${E.who ? ` for “${esc(E.who)}”` : ""} yet.</p>`;
+  else { let day = "";
+    body = `<ul class="pts-rec">${E.rows.map(r=>{ const dd = new Date(r.at).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long", timeZone:"Asia/Nicosia"}), hd = dd!==day ? `</ul><h4 class="ach-g">${dd}</h4><ul class="pts-rec">` : ""; day = dd;
+      return `${hd}<li><span class="muted">${new Date(r.at).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"})}</span> <b>${esc(r.who)}</b> ${evLine(r)}</li>`; }).join("")}</ul>
+      ${E.done ? "" : `<button data-evmore${E.busy ? " disabled" : ""}>Show older</button>`}`; }
+  return `<div class="card"><h3>👣 Everyone’s activity</h3><p class="muted">Everything members and businesses do, newest first, in Cyprus time. Numbers on the tabs are the last 24 hours. Message text is never recorded, only who messaged whom. Kept for a year.</p>${tabs}${search}${body}</div>`;
+}
+app.addEventListener("click", e=>{
+  const t = e.target.closest("[data-evtab]"); if(t){ s.ev.tab = t.dataset.evtab; loadEvery(true); render(true); return; }
+  if(e.target.closest("[data-evmore]")){ loadEvery(false); render(true); return; }
+  if(e.target.closest("[data-evclear]")){ s.ev.who = ""; loadEvery(true); render(true); } });
+app.addEventListener("submit", e=>{ const f = e.target.closest("[data-evform]"); if(!f) return; e.preventDefault(); s.ev.who = (f.querySelector("#ev-who").value || "").trim(); loadEvery(true); render(true); });
