@@ -50,7 +50,11 @@ function ownerDetailFake(a){
 const READ_RPC = ["sports_meta", "member_showcase", "biz_points_history", "member_looks", "biz_plan_stats", "my_group_bonus", "open_plans", "my_regular_bars", "member_journey", "taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
-const FAKE_RPC = { admin_dup_list: {waiting:[{id:7, kind:"show", score:0.7, reason:"similar title, same start time", pair:"bar websites + onradar",
+const FAKE_RPC = {
+  admin_remove_profile: {ok:true, name:"Test"}, admin_restore_profile: {ok:true, name:"Test"},
+  admin_removed_list: [{id:1, kind:"venue", target:"gone-bar", name:"Old Closed Bar", district:"Paphos", reason:"manual", note:"Closed for good", by:"AdminP", at:"2026-12-19T10:00:00Z", restored_at:null, gone:false},
+    {id:2, kind:"venue", target:"auto-bar", name:"Quiet Bar", district:"Limassol", reason:"auto_no_hours", note:null, by:null, at:"2026-12-18T10:00:00Z", restored_at:"2026-12-19T09:00:00Z", gone:false}],
+  admin_dup_list: {waiting:[{id:7, kind:"show", score:0.7, reason:"similar title, same start time", pair:"bar websites + onradar",
     a:{id:"e1", name:"Quiz night", date:"2027-01-08", time:"9pm", where:"The Meeting Bar", acts:[], source:"venue website", going:2},
     b:{id:"e2", name:"Pub quiz night", date:"2027-01-08", time:"21:00", where:"The Meeting Bar", acts:[], source:"the onradar.events listing", going:0}},
     {id:8, kind:"act_clash", score:0, reason:"DJ Wolf is listed at two places at the same time", pair:"bar websites + Facebook / Instagram",

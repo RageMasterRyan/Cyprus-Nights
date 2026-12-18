@@ -76,11 +76,11 @@ def lines(hs):
     return out
 
 KIND = {"taverna": "taverna", "kafeneio": "taverna", "restaurant": "restaurant", "late-night food": "restaurant",
-        "café": "cafe", "cafe": "cafe"}
+        "café": "cafe", "cafe": "cafe", "hotel": "hotel", "resort": "hotel", "hotel with bar": "hotel"}
 TAG = {"food": "food", "cocktails": "cocktails", "sports on tv": "sports", "live music": "live_music",
        "outdoor seating": "outdoor", "garden": "outdoor", "terrace": "outdoor", "beachfront": "outdoor",
        "karaoke": "karaoke", "dj": "dj", "sea view": "sea_view", "sunset views": "sea_view", "darts": "pool_darts",
-       "dancing": "dancing", "craft beer": "craft_beer", "quiz nights": "quiz", "tribute acts": "live_music"}
+       "dancing": "dancing", "craft beer": "craft_beer", "quiz nights": "quiz", "tribute acts": "live_music", "hotel bar": "hotel_bar"}
 DIST = {"Paphos": "Paphos", "Limassol": "Limassol", "Larnaca": "Larnaca", "Nicosia": "Nicosia",
         "Famagusta": "Ayia Napa", "Ayia Napa": "Ayia Napa", "Troodos": "Limassol"}
 BLOCKED_LINKS = {"https://www.motowndru.com"}  # casino spam domain, per Muse's brief

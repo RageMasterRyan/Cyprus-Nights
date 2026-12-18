@@ -362,7 +362,7 @@ function searchResults(){
   const words = q.split(/\s+/), hit = (...xs) => { const h = xs.map(fold).join(" "); return words.every(w=>h.includes(w)); };
   const near = k => BPOS[k] && s.user ? kmTo(k) : 999;
   const bs = BAR_KEYS.filter(k=>hit(bars[k].name, bars[k].area, bars[k].dist, (bars[k].tags || []).map(t=>TAG_V[t]).join(" "))).sort((a,b)=>near(a)-near(b)).slice(0, 12);
-  const as = acts.filter(a=>hit(a.name, a.act, (a.tags || []).map(t=>TAG_A[t]).join(" "))).slice(0, 10);
+  const as = acts.filter(a=>!a.removed && hit(a.name, a.act, (a.tags || []).map(t=>TAG_A[t]).join(" "))).slice(0, 10);
   const evs = events.filter(e=>!evPast(e) && hit(e.title, bars[e.bar] ? bars[e.bar].name : "", bars[e.bar] ? bars[e.bar].area : "", actsOf(e).map(id=>(acts.find(a=>a.id===id) || {}).name).join(" "))).sort(evOrder).slice(0, 15);
   const ts = TAXI_KEYS.filter(k=>taxis[k] && hit(taxis[k].name, taxis[k].area, taxis[k].dist, "taxi")).slice(0, 8);
   const sec = (title, n, rows) => n ? `<h2 style="font-size:18px;margin-top:12px">${title} (${n})</h2>` + rows : "";

@@ -332,7 +332,7 @@ function adminView(){
       ["disputes","Disputes" + cnt(a.disputes && a.disputes.length)], ["reports","Problem reports" + cnt(a.reports && a.reports.length)], ["flags","Flagged check-ins" + cnt(a.flags && a.flags.length)],
       ["safety","Safety" + cnt(a.safety && a.safety.flags.length)], ["sched","Schedule check" + cnt(sc)]]],
     ["People", [["members","Members"], ["beta","Beta invites"], ["owner","Owner codes"], ["message","Send a message"], ["banner","Banner"]]],
-    ["Listings", [["bizadm","Bars and acts"], ["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"], ["fixtures","⚽ Fixtures"]]],
+    ["Listings", [["bizadm","Bars and acts"], ["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["removed","🗑 Removed"], ["feeds","Calendar feeds"], ["fixtures","⚽ Fixtures"]]],
     ["App", [["settings","⚙️ Switches, prices and texts"], ["downloads","⬇️ Downloads"]]],
     ["Records", [["stats","📈 Stats"], ["devnotes","Dev notes"], ["everyone","👣 Everyone’s activity"], ["activity","Admin actions log"], ["errors","App errors" + cnt(a.errs && a.errs.length)]]]];
   // Tidy menu: only sections that need you right now are shown up top; everything else sits in "All admin tools"
@@ -350,7 +350,7 @@ function adminView(){
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
     health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Find shows, bars and acts listed twice, and fold a copy into the one you keep.",
     feeds:"Add a bar’s calendar so the weekly check picks up its events.", fixtures:"Matches in the Sports tab. Changing a time moves every bar’s showing with it. “Cancelled” takes the match out of the Sports tab; bars’ showings stay until they remove them.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="everyone" ? everyoneHtml() : a.sub==="fixtures" ? adminFixturesCard() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminDupHtml() + adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="everyone" ? everyoneHtml() : a.sub==="removed" ? adminRemovedHtml() : a.sub==="fixtures" ? adminFixturesCard() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminDupHtml() + adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.adm-all")) s.adm.allTools = d.open; }, true);
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
@@ -1760,4 +1760,57 @@ app.addEventListener("click", async e=>{
   if(act==="merge") await dupRefresh(d.what==="places");
   if(act==="merge_venues"){ await dupRefresh(true); const sc = (data && data.scan) || {}; toolNote("Venues merged", `${data && data.dropped ? esc(data.dropped) + " is now part of " + esc(data.venue || "the other venue") + "." : "The two venues are now one."} Its shows moved with it, and the show check ran again: ${nTxt(+sc.merged || 0, "copy", "copies")} merged.`); }
   loadDups(); render(true);
+});
+
+// ---- Remove from the map (owner, 19 Dec 2026) ----
+// Never deletes: the profile is hidden (venues.hidden / acts.hidden) and listed in Admin → Removed, where it can be put back.
+s.rmv = {note:"", busy:false};
+s.rml = {data:null, loading:false, show:"open"};
+const rmvIsRemoved = (kind, id) => kind==="venue" ? !!(bars[id] && bars[id].removed) : !!(acts.find(a=>a.id===id) || {}).removed;
+function rmvLocal(kind, id, removed){
+  if(kind==="venue"){ if(!bars[id]) return; bars[id].removed = removed; const i = BAR_KEYS.indexOf(id); if(removed && i >= 0) BAR_KEYS.splice(i, 1); if(!removed && i < 0) BAR_KEYS.push(id); }
+  else { const a = acts.find(x=>x.id===id); if(a) a.removed = removed; }
+}
+function admRemoveCard(kind, id){
+  if(!isAdm()) return "";
+  const what = kind==="venue" ? "place" : "act", R = s.rmv;
+  if(rmvIsRemoved(kind, id)) return `<div class="card" role="status" style="border-color:var(--accent)"><p><b>🗑 Removed from the map.</b> Only admins and its owner can see this page. It’s kept in Admin → Removed.</p>
+    <div class="chips"><button class="cta" data-rmv="restore" data-kind="${kind}" data-id="${esc(id)}"${R.busy ? " disabled" : ""}>Put it back</button></div></div>`;
+  return `<details class="card"><summary>🛡 Admin: remove this ${what} from the map</summary>
+    <p class="muted">Nothing is deleted. It comes off the map, lists and search for everyone except its owner and admins, and is kept in Admin → Removed so you can check it or put it back later.${kind==="venue" ? " Its shows stay listed." : ""}</p>
+    <label for="rmv-note"><b>Why?</b> (optional, only admins see this)</label><input id="rmv-note" data-rmv-note maxlength="300" value="${esc(R.note)}" placeholder="e.g. Closed for good, or not a real bar">
+    <div class="chips" style="margin-top:8px"><button class="cta" data-rmv="remove" data-kind="${kind}" data-id="${esc(id)}"${R.busy ? " disabled" : ""}>${R.busy ? "Removing…" : "Remove it from the map"}</button></div></details>`;
+}
+async function loadRemoved(){
+  const L = s.rml; if(L.loading || !sb) return; L.loading = true;
+  const {data, error} = await sb.rpc("admin_removed_list"); L.loading = false;
+  L.data = error ? {err:true} : (data || []); if(s.adm && s.adm.sub==="removed") render(true);
+}
+function adminRemovedHtml(){
+  const L = s.rml; if(!L.data){ loadRemoved(); return `<p class="muted" role="status">Loading…</p>`; }
+  if(L.data.err) return `<div class="card"><p class="un-bad" role="alert">The list couldn’t be loaded.</p><button data-rml="reload">Try again</button></div>`;
+  const open = L.data.filter(r=>!r.restored_at), back = L.data.filter(r=>r.restored_at), list = L.show==="back" ? back : open;
+  const why = r => r.reason==="auto_no_hours" ? "Removed automatically: no opening hours" : "Removed by " + (r.by ? esc(r.by) : "an admin");
+  const page = r => r.kind==="venue" ? (bars[r.target] ? `<button data-bar="${esc(r.target)}">Open its page</button>` : "") : (acts.some(a=>a.id===r.target) ? `<button data-act="${esc(r.target)}">Open its page</button>` : "");
+  return `<div class="card"><h3>🗑 Removed bars, places and acts</h3>
+    <p class="muted">Nothing here is deleted. These are off the map, lists and search, kept so you can check them against new finds later or put them back.</p>
+    <div class="chips" role="group" aria-label="Which list"><button data-rml="open" class="${L.show!=="back" ? "on" : ""}" aria-pressed="${L.show!=="back"}">Removed (${open.length})</button><button data-rml="back" class="${L.show==="back" ? "on" : ""}" aria-pressed="${L.show==="back"}">Put back (${back.length})</button></div>
+    ${!list.length ? `<p class="muted">Nothing here.</p>` : `<ul class="mem-res">${list.map(r=>`<li><b>${esc(r.name || r.target)}</b> <span class="muted">${r.kind==="venue" ? "🍻 place" : "🎤 act"}${r.district ? " · " + esc(r.district) : ""}</span><br>
+      <span class="muted">${why(r)} · ${admDay(String(r.at).slice(0, 10))}${r.restored_at ? " · put back " + admDay(String(r.restored_at).slice(0, 10)) : ""}${r.gone ? " · merged or no longer in the database" : ""}</span>
+      ${r.note ? `<br>“${esc(r.note)}”` : ""}
+      <div class="chips">${page(r)}${!r.restored_at && !r.gone ? `<button data-rmv="restore" data-kind="${r.kind}" data-id="${esc(r.target)}">Put it back</button>` : ""}</div></li>`).join("")}</ul>`}</div>`;
+}
+app.addEventListener("input", e=>{ if(e.target.closest("[data-rmv-note]")) s.rmv.note = e.target.value; });
+app.addEventListener("click", async e=>{
+  const l = e.target.closest("[data-rml]"); if(l && isAdm()){ const v = l.dataset.rml; if(v==="reload"){ s.rml.data = null; } else s.rml.show = v; render(true); return; }
+  const b = e.target.closest("[data-rmv]"); if(!b || !isAdm() || s.rmv.busy) return;
+  const kind = b.dataset.kind, id = b.dataset.id, removing = b.dataset.rmv==="remove";
+  s.rmv.busy = true; render(true);
+  const {error} = removing ? await sb.rpc("admin_remove_profile", {p_kind:kind, p_target:id, p_note:s.rmv.note.trim() || null})
+    : await sb.rpc("admin_restore_profile", {p_kind:kind, p_target:id});
+  s.rmv.busy = false;
+  if(error){ toolNote("That didn’t work", "Please try again in a moment."); render(true); return; }
+  rmvLocal(kind, id, removing); s.rmv.note = ""; s.rml.data = null;
+  toolNote(removing ? "Removed from the map" : "Put back", removing ? "It’s kept in Admin → Removed. Nothing was deleted." : "It’s on the map, lists and search again.");
+  render(true);
 });

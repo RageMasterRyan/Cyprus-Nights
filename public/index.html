@@ -864,7 +864,7 @@ const LINK_SITES = [[/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "Facebook"], [/(^|
 // A link's label: the site's name for well-known sites, otherwise just the main address (e.g. themeetingbar.com)
 const linkLabel = u => { let h = ""; try{ h = new URL(u).hostname.toLowerCase(); }catch(err){ return "Website"; } const m = LINK_SITES.find(x=>x[0].test(h)); return m ? m[1] : h.replace(/^www\./, ""); };
 const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3><div class="chips links">${list.map(u=>`<a href="${esc(u)}" data-tap="link" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(u))}<span class="sr-only"> (opens in a new tab)</span></a>`).join("")}</div></div>` : "";
-const VENUE_COLS = "id,kind,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
+const VENUE_COLS = "hidden,id,kind,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
 // Text from the database is escaped once here, so the screens can show it as it is.
 // A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
 function venueEntry(v){
@@ -882,9 +882,14 @@ const KINDS = {bar:{many:"Bars", one:"Bar", fill:"#FFE39A", glow:"255,200,80", r
   taverna:{many:"Tavernas", one:"Taverna", fill:"#A9D3FF", glow:"110,175,255", ring:"#4F6E95"},
   restaurant:{many:"Restaurants", one:"Restaurant", fill:"#FF7F6B", glow:"255,95,75", ring:"#9A4A40"},
   cafe:{many:"Cafés", one:"Café", fill:"#FFFFFF", glow:"230,230,240", ring:"#8A8698"},
-  event_venue:{many:"Other venues", one:"Venue for shows (theatre, hall or similar)", fill:"#9FE3C8", glow:"110,215,170", ring:"#4E8270"}};
+  event_venue:{many:"Other venues", one:"Venue for shows (theatre, hall or similar)", fill:"#9FE3C8", glow:"110,215,170", ring:"#4E8270"},
+  hotel:{many:"Hotels", one:"Hotel", fill:"#C9A6FF", glow:"170,120,255", ring:"#6A4F95"}};
 const kindOf = k => (bars[k] && KINDS[bars[k].kind]) ? bars[k].kind : "bar";
-const kindOn = k => !bars[k] || (s.kinds || {})[kindOf(k)] !== false;
+// A hotel with a bar (tag "hotel_bar") is listed under Bars too, and a hotel bar under Hotels (owner, 19 Dec 2026).
+const isHotelBar = k => !!(bars[k] && (bars[k].tags || []).includes("hotel_bar"));
+const kindOn = k => { if(!bars[k]) return true; const K = s.kinds || {}; return K[kindOf(k)] !== false || (isHotelBar(k) && (K.bar !== false || K.hotel !== false)); };
+// "Open now" leaves out places that haven't published any opening hours (owner, 19 Dec 2026); they stay everywhere else.
+const hasHours = k => !!(HRS[k] && HRS[k].some(d=>dayRanges(d).length));
 // "bars" when only bars are shown, otherwise "places"
 const placeWord = (one) => { const on = Object.keys(KINDS).filter(x=>(s.kinds || {})[x] !== false); return on.length===1 ? (one ? KINDS[on[0]].one.toLowerCase() : KINDS[on[0]].many.toLowerCase()) : (one ? "place" : "places"); };
 // Turn a venues row into the app's bar entry (used at start-up and when someone adds a business)
@@ -892,9 +897,10 @@ function addVenueRow(v){
   const k = v.id;
   if(bars[k]) return false;
   const noPin = v.lat==null || v.lng==null;
-  if(noPin && v.kind!=="event_venue") return false; // only show places may wait for a pin; they are listed, never drawn
-  bars[k] = Object.assign(venueEntry(v), {week:[], upcoming:[], noPin});
-  BAR_KEYS.push(k); if(!noPin) BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
+  if(noPin && v.kind!=="event_venue" && v.kind!=="hotel") return false; // only show places and hotels may wait for a pin; they are listed, never drawn
+  bars[k] = Object.assign(venueEntry(v), {week:[], upcoming:[], noPin, removed:!!v.hidden});
+  // Removed by an admin: kept so its page still opens for admins (and its owner), but off the map, lists and search
+  if(!v.hidden) BAR_KEYS.push(k); if(!noPin) BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
   if(v.hours) HRS[k] = v.hours;
   if(bars[k].pic) PICS[bars[k].name] = bars[k].pic;
   return true;
@@ -910,10 +916,10 @@ let DATA = "loading"; // loading, ready or error
 const ACT_CLAIMED = {};
 // Map labels: drop trailing descriptions such as "Live Music & Sports Bar" so pins stay readable
 const shortName = n => { const m = n.match(/^(.{3,}?)\s+(Live Music|Sports Bar|Irish Bar|Bar &|Bar and|Lounge)(?=\s|$)/), x = m ? m[1] : n; return x.length>22 ? x.slice(0,21)+"…" : x; }; // drawn on the map canvas, so not escaped
-const ACT_COLS = "id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by,tags,test_only";
+const ACT_COLS = "hidden,id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by,tags,test_only";
 function actEntry(a){
   if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by; else delete ACT_CLAIMED[a.id];
-  const x = {id:a.id, test:!!a.test_only, tags:a.tags || [], name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : "", links:cleanLinks(a.links)};
+  const x = {id:a.id, test:!!a.test_only, tags:a.tags || [], name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, removed:!!a.hidden, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : "", links:cleanLinks(a.links)};
   if(x.pic) PICS[x.name] = x.pic;
   return x;
 }
@@ -1311,7 +1317,7 @@ function drawMap(){
   ctx.font = "700 12px Inter,system-ui,sans-serif";
   const showNight = new Set(events.filter(e=>e.date===d).map(e=>e.bar));
   const lstate = k => bars[k].evOnly ? (showNight.has(k) ? "open" : "closed") : openState(k, d, s.htime*30); // other venues (theatres, halls) light up on nights they have a show
-  const lights = (heat && s.hmode==="bars") || !heat, pool = showBars ? (lights ? vis().filter(k=>isBar(k) || showNight.has(k)) : vis()).filter(k=>BPOS[k]) : [];
+  const lights = (heat && s.hmode==="bars") || !heat, pool = showBars ? (lights ? vis().filter(k=>(isBar(k) && (!heat || hasHours(k))) || showNight.has(k)) : vis()).filter(k=>BPOS[k]) : [];
   const order = lights ? pool.map(k=>[k, lstate(k)]).sort((x,y)=>({unknown:0,closed:1,open:2}[x[1]]-{unknown:0,closed:1,open:2}[y[1]])).map(x=>x[0])
     : heat ? pool : pool.slice().sort((x,y)=>(agg(vRev(x)) ? 1 : 0) - (agg(vRev(y)) ? 1 : 0)); // ratings map: unreviewed (green ?) drawn first, so rated pins sit on top
   let inView = order.filter(k=>{ const [X,Y] = P(k); return !(X<-40||X>W+40||Y<-40||Y>H+40); });
@@ -1516,7 +1522,7 @@ function heatList(rg){
 }
 function lightsList(d,t){
   // Only bars open at the chosen time, nearest first (closed ones and ones without hours are left out)
-  const near = k => BPOS[k] ? kmTo(k) : 1e9, total = vis().filter(isBar).length, w = placeWord();
+  const near = k => BPOS[k] ? kmTo(k) : 1e9, total = vis().filter(k=>isBar(k) && hasHours(k)).length, w = placeWord();
   const all = vis().filter(isBar).map(k=>[k, openState(k,d,t*30)]).filter(x=>x[1]==="open").sort((a,b)=>near(a[0])-near(b[0]));
   if(!all.length) return `<p class="muted">None of the ${total} ${w} here are open at ${hhmm(t)}. Try another time.</p>`;
   return `<p class="muted">${all.length} of ${total} ${w} open at ${hhmm(t)}, nearest first. The number in each light is the rating; ? means no reviews yet.</p>` + all.slice(0,s.limit).map(([k,st])=>{ const r = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px"><span class="lt ${st==="unknown" ? "q" : st}">${r ? r.avg.toFixed(1) : "?"}</span><span><b>${bars[k].name}</b>${kindOf(k)!=="bar" ? ` <span class="muted">· ${KINDS[kindOf(k)].one}</span>` : ""}<br><span class="muted">${st==="open" ? "Open at "+hhmm(t) : st==="closed" ? "Closed at "+hhmm(t) : "Opening hours not published"} · ${r ? `rated ${r.avg.toFixed(1)} from ${r.n} review${r.n===1?"":"s"}` : "no reviews yet"}${BPOS[k] ? " · " + kmTxt(k) + " away" : ""}</span></span></button>`; }).join("") + moreBtn(all.length);
@@ -1679,7 +1685,7 @@ function actsList(){
   const key = e => e.date + " " + String(startMin(e.time)).padStart(4,"0");
   const cmp = (x,y) => x<y ? -1 : x>y ? 1 : 0;
   const nextEv = a => events.filter(e=>actsOf(e).includes(a.id) && e.date>=TODAY).sort((x,y)=>cmp(key(x),key(y)))[0];
-  const rows = acts.map(a=>({a, g:agg(aRev(a.id)), n:nextEv(a)}));
+  const rows = acts.filter(a=>!a.removed).map(a=>({a, g:agg(aRev(a.id)), n:nextEv(a)}));
   // Default order: verified acts first; within each group, rated acts by rating (more reviews first on a tie), then the rest A to Z
   const byName = (x,y) => plain(x.a.name).localeCompare(plain(y.a.name), "en", {sensitivity:"base"});
   const byRating = (x,y) => (x.g ? 0 : 1) - (y.g ? 0 : 1) || (x.g && y.g ? (y.g.avg - x.g.avg) || (y.g.n - x.g.n) : 0) || byName(x,y);
@@ -2558,8 +2564,8 @@ function barView(k){
   if(inDash("bar", k)) return dashView("venue", k);
   barExtras(k);
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
-  return `<button class="back" data-back>← Back</button>${manageCard("venue", k)}${missionBanner(k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}${closureNotice(k)}
-  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${bizNm("venue", k, b.name)}</h1>${bizTag("venue", k)}${kindOf(k)!=="bar" ? `<p class="muted" style="margin:2px 0">${KINDS[kindOf(k)].one}</p>` : ""}${b.noPin ? `<p class="muted" style="margin:2px 0">📍 Not on the map yet. We know shows happen here but haven’t pinned the exact spot.</p>` : ""}<p>${BPOS[k] ? `<button class="lnk muted" data-dirask="${esc(k)}" aria-label="${esc(b.area)}: get directions"><span aria-hidden="true">📍</span> ${b.area}</button>` : `<span class="muted">${b.area}</span>`}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> ${all ? `<button class="lnk muted" data-allrev="venue|${esc(k)}">from ${all.n}${all.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
+  return `<button class="back" data-back>← Back</button>${admRemoveCard("venue", k)}${manageCard("venue", k)}${missionBanner(k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}${closureNotice(k)}
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${bizNm("venue", k, b.name)}</h1>${bizTag("venue", k)}${kindOf(k)!=="bar" || isHotelBar(k) ? `<p class="muted" style="margin:2px 0">${kindOf(k)==="hotel" ? (isHotelBar(k) ? "🏨 Hotel with a bar" : "🏨 Hotel") : kindOf(k)==="bar" ? "🏨 Hotel bar" : KINDS[kindOf(k)].one}</p>` : ""}${b.noPin ? `<p class="muted" style="margin:2px 0">📍 Not on the map yet. We know shows happen here but haven’t pinned the exact spot.</p>` : ""}<p>${BPOS[k] ? `<button class="lnk muted" data-dirask="${esc(k)}" aria-label="${esc(b.area)}: get directions"><span aria-hidden="true">📍</span> ${b.area}</button>` : `<span class="muted">${b.area}</span>`}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> ${all ? `<button class="lnk muted" data-allrev="venue|${esc(k)}">from ${all.n}${all.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${bizLevelCard("venue", k)}
   ${dealsCard(k)}${perksCard(k)}
@@ -2579,7 +2585,7 @@ function barView(k){
 function actView(id){
   if(inDash("act", id)) return dashView("act", id);
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
-  return `<button class="back" data-back>← Back</button>${manageCard("act", id)}${a.test ? TESTNOTE : ""}${bannerTop(a.banner, a.name)}
+  return `<button class="back" data-back>← Back</button>${admRemoveCard("act", id)}${manageCard("act", id)}${a.test ? TESTNOTE : ""}${bannerTop(a.banner, a.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${bizNm("act", id, a.name)}</h1>${bizTag("act", id)}<p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> ${g ? `<button class="lnk muted" data-allrev="act|${esc(id)}">from ${g.n}${g.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
   ${profileActions("act", id, a.name)}${ownsAct(id) ? "" : `<div class="chips">${revShowBtn([id], "Review a show you saw")}</div>`}${tagsRow("act", id)}
   ${bizLevelCard("act", id)}
@@ -3991,7 +3997,7 @@ function adminView(){
       ["disputes","Disputes" + cnt(a.disputes && a.disputes.length)], ["reports","Problem reports" + cnt(a.reports && a.reports.length)], ["flags","Flagged check-ins" + cnt(a.flags && a.flags.length)],
       ["safety","Safety" + cnt(a.safety && a.safety.flags.length)], ["sched","Schedule check" + cnt(sc)]]],
     ["People", [["members","Members"], ["beta","Beta invites"], ["owner","Owner codes"], ["message","Send a message"], ["banner","Banner"]]],
-    ["Listings", [["bizadm","Bars and acts"], ["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"], ["fixtures","⚽ Fixtures"]]],
+    ["Listings", [["bizadm","Bars and acts"], ["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["removed","🗑 Removed"], ["feeds","Calendar feeds"], ["fixtures","⚽ Fixtures"]]],
     ["App", [["settings","⚙️ Switches, prices and texts"], ["downloads","⬇️ Downloads"]]],
     ["Records", [["stats","📈 Stats"], ["devnotes","Dev notes"], ["everyone","👣 Everyone’s activity"], ["activity","Admin actions log"], ["errors","App errors" + cnt(a.errs && a.errs.length)]]]];
   // Tidy menu: only sections that need you right now are shown up top; everything else sits in "All admin tools"
@@ -4009,7 +4015,7 @@ function adminView(){
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
     health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Find shows, bars and acts listed twice, and fold a copy into the one you keep.",
     feeds:"Add a bar’s calendar so the weekly check picks up its events.", fixtures:"Matches in the Sports tab. Changing a time moves every bar’s showing with it. “Cancelled” takes the match out of the Sports tab; bars’ showings stay until they remove them.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="everyone" ? everyoneHtml() : a.sub==="fixtures" ? adminFixturesCard() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminDupHtml() + adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="everyone" ? everyoneHtml() : a.sub==="removed" ? adminRemovedHtml() : a.sub==="fixtures" ? adminFixturesCard() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminDupHtml() + adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.adm-all")) s.adm.allTools = d.open; }, true);
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
@@ -5419,6 +5425,59 @@ app.addEventListener("click", async e=>{
   if(act==="merge") await dupRefresh(d.what==="places");
   if(act==="merge_venues"){ await dupRefresh(true); const sc = (data && data.scan) || {}; toolNote("Venues merged", `${data && data.dropped ? esc(data.dropped) + " is now part of " + esc(data.venue || "the other venue") + "." : "The two venues are now one."} Its shows moved with it, and the show check ran again: ${nTxt(+sc.merged || 0, "copy", "copies")} merged.`); }
   loadDups(); render(true);
+});
+
+// ---- Remove from the map (owner, 19 Dec 2026) ----
+// Never deletes: the profile is hidden (venues.hidden / acts.hidden) and listed in Admin → Removed, where it can be put back.
+s.rmv = {note:"", busy:false};
+s.rml = {data:null, loading:false, show:"open"};
+const rmvIsRemoved = (kind, id) => kind==="venue" ? !!(bars[id] && bars[id].removed) : !!(acts.find(a=>a.id===id) || {}).removed;
+function rmvLocal(kind, id, removed){
+  if(kind==="venue"){ if(!bars[id]) return; bars[id].removed = removed; const i = BAR_KEYS.indexOf(id); if(removed && i >= 0) BAR_KEYS.splice(i, 1); if(!removed && i < 0) BAR_KEYS.push(id); }
+  else { const a = acts.find(x=>x.id===id); if(a) a.removed = removed; }
+}
+function admRemoveCard(kind, id){
+  if(!isAdm()) return "";
+  const what = kind==="venue" ? "place" : "act", R = s.rmv;
+  if(rmvIsRemoved(kind, id)) return `<div class="card" role="status" style="border-color:var(--accent)"><p><b>🗑 Removed from the map.</b> Only admins and its owner can see this page. It’s kept in Admin → Removed.</p>
+    <div class="chips"><button class="cta" data-rmv="restore" data-kind="${kind}" data-id="${esc(id)}"${R.busy ? " disabled" : ""}>Put it back</button></div></div>`;
+  return `<details class="card"><summary>🛡 Admin: remove this ${what} from the map</summary>
+    <p class="muted">Nothing is deleted. It comes off the map, lists and search for everyone except its owner and admins, and is kept in Admin → Removed so you can check it or put it back later.${kind==="venue" ? " Its shows stay listed." : ""}</p>
+    <label for="rmv-note"><b>Why?</b> (optional, only admins see this)</label><input id="rmv-note" data-rmv-note maxlength="300" value="${esc(R.note)}" placeholder="e.g. Closed for good, or not a real bar">
+    <div class="chips" style="margin-top:8px"><button class="cta" data-rmv="remove" data-kind="${kind}" data-id="${esc(id)}"${R.busy ? " disabled" : ""}>${R.busy ? "Removing…" : "Remove it from the map"}</button></div></details>`;
+}
+async function loadRemoved(){
+  const L = s.rml; if(L.loading || !sb) return; L.loading = true;
+  const {data, error} = await sb.rpc("admin_removed_list"); L.loading = false;
+  L.data = error ? {err:true} : (data || []); if(s.adm && s.adm.sub==="removed") render(true);
+}
+function adminRemovedHtml(){
+  const L = s.rml; if(!L.data){ loadRemoved(); return `<p class="muted" role="status">Loading…</p>`; }
+  if(L.data.err) return `<div class="card"><p class="un-bad" role="alert">The list couldn’t be loaded.</p><button data-rml="reload">Try again</button></div>`;
+  const open = L.data.filter(r=>!r.restored_at), back = L.data.filter(r=>r.restored_at), list = L.show==="back" ? back : open;
+  const why = r => r.reason==="auto_no_hours" ? "Removed automatically: no opening hours" : "Removed by " + (r.by ? esc(r.by) : "an admin");
+  const page = r => r.kind==="venue" ? (bars[r.target] ? `<button data-bar="${esc(r.target)}">Open its page</button>` : "") : (acts.some(a=>a.id===r.target) ? `<button data-act="${esc(r.target)}">Open its page</button>` : "");
+  return `<div class="card"><h3>🗑 Removed bars, places and acts</h3>
+    <p class="muted">Nothing here is deleted. These are off the map, lists and search, kept so you can check them against new finds later or put them back.</p>
+    <div class="chips" role="group" aria-label="Which list"><button data-rml="open" class="${L.show!=="back" ? "on" : ""}" aria-pressed="${L.show!=="back"}">Removed (${open.length})</button><button data-rml="back" class="${L.show==="back" ? "on" : ""}" aria-pressed="${L.show==="back"}">Put back (${back.length})</button></div>
+    ${!list.length ? `<p class="muted">Nothing here.</p>` : `<ul class="mem-res">${list.map(r=>`<li><b>${esc(r.name || r.target)}</b> <span class="muted">${r.kind==="venue" ? "🍻 place" : "🎤 act"}${r.district ? " · " + esc(r.district) : ""}</span><br>
+      <span class="muted">${why(r)} · ${admDay(String(r.at).slice(0, 10))}${r.restored_at ? " · put back " + admDay(String(r.restored_at).slice(0, 10)) : ""}${r.gone ? " · merged or no longer in the database" : ""}</span>
+      ${r.note ? `<br>“${esc(r.note)}”` : ""}
+      <div class="chips">${page(r)}${!r.restored_at && !r.gone ? `<button data-rmv="restore" data-kind="${r.kind}" data-id="${esc(r.target)}">Put it back</button>` : ""}</div></li>`).join("")}</ul>`}</div>`;
+}
+app.addEventListener("input", e=>{ if(e.target.closest("[data-rmv-note]")) s.rmv.note = e.target.value; });
+app.addEventListener("click", async e=>{
+  const l = e.target.closest("[data-rml]"); if(l && isAdm()){ const v = l.dataset.rml; if(v==="reload"){ s.rml.data = null; } else s.rml.show = v; render(true); return; }
+  const b = e.target.closest("[data-rmv]"); if(!b || !isAdm() || s.rmv.busy) return;
+  const kind = b.dataset.kind, id = b.dataset.id, removing = b.dataset.rmv==="remove";
+  s.rmv.busy = true; render(true);
+  const {error} = removing ? await sb.rpc("admin_remove_profile", {p_kind:kind, p_target:id, p_note:s.rmv.note.trim() || null})
+    : await sb.rpc("admin_restore_profile", {p_kind:kind, p_target:id});
+  s.rmv.busy = false;
+  if(error){ toolNote("That didn’t work", "Please try again in a moment."); render(true); return; }
+  rmvLocal(kind, id, removing); s.rmv.note = ""; s.rml.data = null;
+  toolNote(removing ? "Removed from the map" : "Put back", removing ? "It’s kept in Admin → Removed. Nothing was deleted." : "It’s on the map, lists and search again.");
+  render(true);
 });
 /* ===== Going out: start times, sharing, calendar, going, favourites, Tonight and Get home safe ===== */
 // A show's start, read from its time text the same way the database does for reminders (see 022_going_favourites.sql).
@@ -7635,7 +7694,7 @@ app.addEventListener("click", async e=>{
 });
 /* ===== Tags: what a bar offers and what an act plays. Owners tick them; everyone can filter by them ===== */
 const TAG_V = {live_music:"🎸 Live music", dj:"🎧 DJ", karaoke:"🎤 Karaoke", quiz:"❓ Quiz night", sports:"⚽ Sports on TV", comedy:"😂 Comedy", dancing:"💃 Dancing",
-  sea_view:"🌊 Sea view", outdoor:"🌿 Outdoor seating", happy_hour:"🍹 Happy hour", cocktails:"🍸 Cocktails", craft_beer:"🍺 Craft beer", food:"🍽 Serves food", pool_darts:"🎱 Pool or darts", lgbtq:"🏳️‍🌈 LGBTQ+ friendly", wheelchair:"♿ Wheelchair access"};
+  sea_view:"🌊 Sea view", outdoor:"🌿 Outdoor seating", happy_hour:"🍹 Happy hour", cocktails:"🍸 Cocktails", craft_beer:"🍺 Craft beer", food:"🍽 Serves food", pool_darts:"🎱 Pool or darts", lgbtq:"🏳️‍🌈 LGBTQ+ friendly", wheelchair:"♿ Wheelchair access", hotel_bar:"🏨 Hotel bar"};
 const TAG_A = {rock:"Rock", pop:"Pop", party_covers:"Party covers", acoustic:"Acoustic", jazz_blues:"Jazz and blues", soul_funk:"Soul and funk", country:"Country", greek:"Greek music", latin:"Latin", electronic:"Electronic", tribute:"Tribute act", dj:"DJ", karaoke_host:"Karaoke host", quiz_host:"Quiz host", comedy:"Comedy"};
 // Filter groups: within a group any ticked tag matches; across groups all must match
 const TF_WHAT = ["live_music","dj","karaoke","quiz","sports","comedy","dancing"], TF_PLACE = ["sea_view","outdoor","happy_hour","cocktails","craft_beer","food","pool_darts","lgbtq","wheelchair"];
@@ -8222,7 +8281,7 @@ function searchResults(){
   const words = q.split(/\s+/), hit = (...xs) => { const h = xs.map(fold).join(" "); return words.every(w=>h.includes(w)); };
   const near = k => BPOS[k] && s.user ? kmTo(k) : 999;
   const bs = BAR_KEYS.filter(k=>hit(bars[k].name, bars[k].area, bars[k].dist, (bars[k].tags || []).map(t=>TAG_V[t]).join(" "))).sort((a,b)=>near(a)-near(b)).slice(0, 12);
-  const as = acts.filter(a=>hit(a.name, a.act, (a.tags || []).map(t=>TAG_A[t]).join(" "))).slice(0, 10);
+  const as = acts.filter(a=>!a.removed && hit(a.name, a.act, (a.tags || []).map(t=>TAG_A[t]).join(" "))).slice(0, 10);
   const evs = events.filter(e=>!evPast(e) && hit(e.title, bars[e.bar] ? bars[e.bar].name : "", bars[e.bar] ? bars[e.bar].area : "", actsOf(e).map(id=>(acts.find(a=>a.id===id) || {}).name).join(" "))).sort(evOrder).slice(0, 15);
   const ts = TAXI_KEYS.filter(k=>taxis[k] && hit(taxis[k].name, taxis[k].area, taxis[k].dist, "taxi")).slice(0, 8);
   const sec = (title, n, rows) => n ? `<h2 style="font-size:18px;margin-top:12px">${title} (${n})</h2>` + rows : "";

@@ -412,6 +412,32 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ s.vnotes = []; setAcct(null); s.tab = "map"; render(false); });
   });
 
+  await check("Admin can remove a bar from the map (kept in Removed, can be put back); hotels; Open now skips places without hours", async()=>{
+    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.stack = []; });
+    const k = await page.evaluate(()=>TBAR);
+    await page.evaluate(k=>{ openBar(k); }, k); await page.waitForTimeout(200);
+    must(/Admin: remove this place from the map/.test(await text()), "admins should see “remove from the map” on a bar page");
+    await page.click("details.card summary:has-text('Admin: remove')"); await page.fill("#rmv-note", "Closed for good"); await page.click('[data-rmv="remove"]'); await page.waitForTimeout(300);
+    must(SENT.admin_remove_profile && /Closed for good/.test(SENT.admin_remove_profile), "the reason should be sent with the removal");
+    must(await page.evaluate(k=>!BAR_KEYS.includes(k) && !!bars[k] && bars[k].removed, k), "a removed bar should leave the map and lists but its page should still open for admins");
+    must(/Removed from the map/.test(await page.evaluate(()=>{ s.note = null; render(true); return document.body.innerText; })) && !!(await page.$('[data-rmv="restore"]')), "a removed bar's page should say so and offer “Put it back”");
+    must(/Removed from the map/.test(await page.evaluate(()=>NOTES.ownerSaved.join(" "))), "removing should confirm with a note");
+    await page.evaluate(()=>{ s.note = null; render(true); });
+    await page.click('[data-rmv="restore"]'); await page.waitForTimeout(300); await page.evaluate(()=>{ s.note = null; render(true); });
+    must(await page.evaluate(k=>BAR_KEYS.includes(k) && !bars[k].removed, k), "“Put it back” should return the bar to the map");
+    await page.evaluate(()=>{ s.view = null; s.stack = []; s.tab = "admin"; s.adm.sub = "removed"; render(false); }); await page.waitForTimeout(600);
+    let t = await text();
+    must(/Old Closed Bar/.test(t) && /Closed for good/.test(t) && /Removed \(1\)/.test(t) && /Put back \(1\)/.test(t), "Admin → Removed should list removed places with the reason");
+    await page.click('[data-rml="back"]'); await page.waitForTimeout(150); t = await text();
+    must(/Quiet Bar/.test(t) && /Removed automatically: no opening hours/.test(t), "automatic removals should be marked as such");
+    const h = await page.evaluate(()=>{ const out = {}; out.chip = !!document.querySelector || true; s.tab = "map"; s.view = null; render(false);
+      out.hotelChip = /Hotels/.test(document.body.innerText) || !!document.querySelector('[data-pkind="hotel"]');
+      const k = BAR_KEYS.find(x=>isBar(x)); const keep = [HRS[k], bars[k].tags]; delete HRS[k]; out.noHours = !hasHours(k);
+      s.kinds = {bar:false, taverna:true, restaurant:true, cafe:true, event_venue:true, hotel:true}; bars[k].tags = ["hotel_bar"]; out.hotelBarShown = kindOn(k); bars[k].tags = []; out.plainHidden = !kindOn(k);
+      HRS[k] = keep[0]; bars[k].tags = keep[1]; s.kinds = {}; return out; });
+    must(h.hotelChip && h.noHours && h.hotelBarShown && h.plainHidden, "hotels need their own map filter, hotel bars show under Hotels, and places without hours count as having none: " + JSON.stringify(h));
+    await page.evaluate(()=>{ s.tab = "admin"; s.adm.sub = "overview"; render(false); });
+  });
   await check("Admin tools: grouped menu, activity log, members, merge, listing health, calendar feeds and the banner", async()=>{
     await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.view = null; s.stack = []; s.tab = "admin"; s.adm.sub = "overview"; s.adm.allTools = undefined; render(false); });
     await page.waitForTimeout(300);

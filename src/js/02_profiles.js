@@ -26,7 +26,7 @@ function actsList(){
   const key = e => e.date + " " + String(startMin(e.time)).padStart(4,"0");
   const cmp = (x,y) => x<y ? -1 : x>y ? 1 : 0;
   const nextEv = a => events.filter(e=>actsOf(e).includes(a.id) && e.date>=TODAY).sort((x,y)=>cmp(key(x),key(y)))[0];
-  const rows = acts.map(a=>({a, g:agg(aRev(a.id)), n:nextEv(a)}));
+  const rows = acts.filter(a=>!a.removed).map(a=>({a, g:agg(aRev(a.id)), n:nextEv(a)}));
   // Default order: verified acts first; within each group, rated acts by rating (more reviews first on a tie), then the rest A to Z
   const byName = (x,y) => plain(x.a.name).localeCompare(plain(y.a.name), "en", {sensitivity:"base"});
   const byRating = (x,y) => (x.g ? 0 : 1) - (y.g ? 0 : 1) || (x.g && y.g ? (y.g.avg - x.g.avg) || (y.g.n - x.g.n) : 0) || byName(x,y);
@@ -905,8 +905,8 @@ function barView(k){
   if(inDash("bar", k)) return dashView("venue", k);
   barExtras(k);
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
-  return `<button class="back" data-back>← Back</button>${manageCard("venue", k)}${missionBanner(k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}${closureNotice(k)}
-  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${bizNm("venue", k, b.name)}</h1>${bizTag("venue", k)}${kindOf(k)!=="bar" ? `<p class="muted" style="margin:2px 0">${KINDS[kindOf(k)].one}</p>` : ""}${b.noPin ? `<p class="muted" style="margin:2px 0">📍 Not on the map yet. We know shows happen here but haven’t pinned the exact spot.</p>` : ""}<p>${BPOS[k] ? `<button class="lnk muted" data-dirask="${esc(k)}" aria-label="${esc(b.area)}: get directions"><span aria-hidden="true">📍</span> ${b.area}</button>` : `<span class="muted">${b.area}</span>`}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> ${all ? `<button class="lnk muted" data-allrev="venue|${esc(k)}">from ${all.n}${all.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
+  return `<button class="back" data-back>← Back</button>${admRemoveCard("venue", k)}${manageCard("venue", k)}${missionBanner(k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}${closureNotice(k)}
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${bizNm("venue", k, b.name)}</h1>${bizTag("venue", k)}${kindOf(k)!=="bar" || isHotelBar(k) ? `<p class="muted" style="margin:2px 0">${kindOf(k)==="hotel" ? (isHotelBar(k) ? "🏨 Hotel with a bar" : "🏨 Hotel") : kindOf(k)==="bar" ? "🏨 Hotel bar" : KINDS[kindOf(k)].one}</p>` : ""}${b.noPin ? `<p class="muted" style="margin:2px 0">📍 Not on the map yet. We know shows happen here but haven’t pinned the exact spot.</p>` : ""}<p>${BPOS[k] ? `<button class="lnk muted" data-dirask="${esc(k)}" aria-label="${esc(b.area)}: get directions"><span aria-hidden="true">📍</span> ${b.area}</button>` : `<span class="muted">${b.area}</span>`}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> ${all ? `<button class="lnk muted" data-allrev="venue|${esc(k)}">from ${all.n}${all.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${bizLevelCard("venue", k)}
   ${dealsCard(k)}${perksCard(k)}
@@ -926,7 +926,7 @@ function barView(k){
 function actView(id){
   if(inDash("act", id)) return dashView("act", id);
   const a = acts.find(x=>x.id===id), b = bars[a.bar], tab = s.atab==="reviews" ? "reviews" : "schedule", g = agg(aRev(id));
-  return `<button class="back" data-back>← Back</button>${manageCard("act", id)}${a.test ? TESTNOTE : ""}${bannerTop(a.banner, a.name)}
+  return `<button class="back" data-back>← Back</button>${admRemoveCard("act", id)}${manageCard("act", id)}${a.test ? TESTNOTE : ""}${bannerTop(a.banner, a.name)}
   <div style="display:flex;gap:14px;align-items:center">${thumbBtn(a.name,88)}<div><h1 style="font-size:26px">${bizNm("act", id, a.name)}</h1>${bizTag("act", id)}<p>${a.act}</p><p><span class="tag" style="font-size:20px">${g ? g.avg.toFixed(1) : "–"}</span> ${g ? `<button class="lnk muted" data-allrev="act|${esc(id)}">from ${g.n}${g.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
   ${profileActions("act", id, a.name)}${ownsAct(id) ? "" : `<div class="chips">${revShowBtn([id], "Review a show you saw")}</div>`}${tagsRow("act", id)}
   ${bizLevelCard("act", id)}

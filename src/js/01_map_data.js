@@ -91,7 +91,7 @@ const LINK_SITES = [[/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "Facebook"], [/(^|
 // A link's label: the site's name for well-known sites, otherwise just the main address (e.g. themeetingbar.com)
 const linkLabel = u => { let h = ""; try{ h = new URL(u).hostname.toLowerCase(); }catch(err){ return "Website"; } const m = LINK_SITES.find(x=>x[0].test(h)); return m ? m[1] : h.replace(/^www\./, ""); };
 const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3><div class="chips links">${list.map(u=>`<a href="${esc(u)}" data-tap="link" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(u))}<span class="sr-only"> (opens in a new tab)</span></a>`).join("")}</div></div>` : "";
-const VENUE_COLS = "id,kind,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
+const VENUE_COLS = "hidden,id,kind,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
 // Text from the database is escaped once here, so the screens can show it as it is.
 // A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
 function venueEntry(v){
@@ -109,9 +109,14 @@ const KINDS = {bar:{many:"Bars", one:"Bar", fill:"#FFE39A", glow:"255,200,80", r
   taverna:{many:"Tavernas", one:"Taverna", fill:"#A9D3FF", glow:"110,175,255", ring:"#4F6E95"},
   restaurant:{many:"Restaurants", one:"Restaurant", fill:"#FF7F6B", glow:"255,95,75", ring:"#9A4A40"},
   cafe:{many:"Cafés", one:"Café", fill:"#FFFFFF", glow:"230,230,240", ring:"#8A8698"},
-  event_venue:{many:"Other venues", one:"Venue for shows (theatre, hall or similar)", fill:"#9FE3C8", glow:"110,215,170", ring:"#4E8270"}};
+  event_venue:{many:"Other venues", one:"Venue for shows (theatre, hall or similar)", fill:"#9FE3C8", glow:"110,215,170", ring:"#4E8270"},
+  hotel:{many:"Hotels", one:"Hotel", fill:"#C9A6FF", glow:"170,120,255", ring:"#6A4F95"}};
 const kindOf = k => (bars[k] && KINDS[bars[k].kind]) ? bars[k].kind : "bar";
-const kindOn = k => !bars[k] || (s.kinds || {})[kindOf(k)] !== false;
+// A hotel with a bar (tag "hotel_bar") is listed under Bars too, and a hotel bar under Hotels (owner, 19 Dec 2026).
+const isHotelBar = k => !!(bars[k] && (bars[k].tags || []).includes("hotel_bar"));
+const kindOn = k => { if(!bars[k]) return true; const K = s.kinds || {}; return K[kindOf(k)] !== false || (isHotelBar(k) && (K.bar !== false || K.hotel !== false)); };
+// "Open now" leaves out places that haven't published any opening hours (owner, 19 Dec 2026); they stay everywhere else.
+const hasHours = k => !!(HRS[k] && HRS[k].some(d=>dayRanges(d).length));
 // "bars" when only bars are shown, otherwise "places"
 const placeWord = (one) => { const on = Object.keys(KINDS).filter(x=>(s.kinds || {})[x] !== false); return on.length===1 ? (one ? KINDS[on[0]].one.toLowerCase() : KINDS[on[0]].many.toLowerCase()) : (one ? "place" : "places"); };
 // Turn a venues row into the app's bar entry (used at start-up and when someone adds a business)
@@ -119,9 +124,10 @@ function addVenueRow(v){
   const k = v.id;
   if(bars[k]) return false;
   const noPin = v.lat==null || v.lng==null;
-  if(noPin && v.kind!=="event_venue") return false; // only show places may wait for a pin; they are listed, never drawn
-  bars[k] = Object.assign(venueEntry(v), {week:[], upcoming:[], noPin});
-  BAR_KEYS.push(k); if(!noPin) BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
+  if(noPin && v.kind!=="event_venue" && v.kind!=="hotel") return false; // only show places and hotels may wait for a pin; they are listed, never drawn
+  bars[k] = Object.assign(venueEntry(v), {week:[], upcoming:[], noPin, removed:!!v.hidden});
+  // Removed by an admin: kept so its page still opens for admins (and its owner), but off the map, lists and search
+  if(!v.hidden) BAR_KEYS.push(k); if(!noPin) BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
   if(v.hours) HRS[k] = v.hours;
   if(bars[k].pic) PICS[bars[k].name] = bars[k].pic;
   return true;
@@ -137,10 +143,10 @@ let DATA = "loading"; // loading, ready or error
 const ACT_CLAIMED = {};
 // Map labels: drop trailing descriptions such as "Live Music & Sports Bar" so pins stay readable
 const shortName = n => { const m = n.match(/^(.{3,}?)\s+(Live Music|Sports Bar|Irish Bar|Bar &|Bar and|Lounge)(?=\s|$)/), x = m ? m[1] : n; return x.length>22 ? x.slice(0,21)+"…" : x; }; // drawn on the map canvas, so not escaped
-const ACT_COLS = "id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by,tags,test_only";
+const ACT_COLS = "hidden,id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by,tags,test_only";
 function actEntry(a){
   if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by; else delete ACT_CLAIMED[a.id];
-  const x = {id:a.id, test:!!a.test_only, tags:a.tags || [], name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : "", links:cleanLinks(a.links)};
+  const x = {id:a.id, test:!!a.test_only, tags:a.tags || [], name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, removed:!!a.hidden, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : "", links:cleanLinks(a.links)};
   if(x.pic) PICS[x.name] = x.pic;
   return x;
 }
@@ -538,7 +544,7 @@ function drawMap(){
   ctx.font = "700 12px Inter,system-ui,sans-serif";
   const showNight = new Set(events.filter(e=>e.date===d).map(e=>e.bar));
   const lstate = k => bars[k].evOnly ? (showNight.has(k) ? "open" : "closed") : openState(k, d, s.htime*30); // other venues (theatres, halls) light up on nights they have a show
-  const lights = (heat && s.hmode==="bars") || !heat, pool = showBars ? (lights ? vis().filter(k=>isBar(k) || showNight.has(k)) : vis()).filter(k=>BPOS[k]) : [];
+  const lights = (heat && s.hmode==="bars") || !heat, pool = showBars ? (lights ? vis().filter(k=>(isBar(k) && (!heat || hasHours(k))) || showNight.has(k)) : vis()).filter(k=>BPOS[k]) : [];
   const order = lights ? pool.map(k=>[k, lstate(k)]).sort((x,y)=>({unknown:0,closed:1,open:2}[x[1]]-{unknown:0,closed:1,open:2}[y[1]])).map(x=>x[0])
     : heat ? pool : pool.slice().sort((x,y)=>(agg(vRev(x)) ? 1 : 0) - (agg(vRev(y)) ? 1 : 0)); // ratings map: unreviewed (green ?) drawn first, so rated pins sit on top
   let inView = order.filter(k=>{ const [X,Y] = P(k); return !(X<-40||X>W+40||Y<-40||Y>H+40); });
@@ -743,7 +749,7 @@ function heatList(rg){
 }
 function lightsList(d,t){
   // Only bars open at the chosen time, nearest first (closed ones and ones without hours are left out)
-  const near = k => BPOS[k] ? kmTo(k) : 1e9, total = vis().filter(isBar).length, w = placeWord();
+  const near = k => BPOS[k] ? kmTo(k) : 1e9, total = vis().filter(k=>isBar(k) && hasHours(k)).length, w = placeWord();
   const all = vis().filter(isBar).map(k=>[k, openState(k,d,t*30)]).filter(x=>x[1]==="open").sort((a,b)=>near(a[0])-near(b[0]));
   if(!all.length) return `<p class="muted">None of the ${total} ${w} here are open at ${hhmm(t)}. Try another time.</p>`;
   return `<p class="muted">${all.length} of ${total} ${w} open at ${hhmm(t)}, nearest first. The number in each light is the rating; ? means no reviews yet.</p>` + all.slice(0,s.limit).map(([k,st])=>{ const r = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px"><span class="lt ${st==="unknown" ? "q" : st}">${r ? r.avg.toFixed(1) : "?"}</span><span><b>${bars[k].name}</b>${kindOf(k)!=="bar" ? ` <span class="muted">· ${KINDS[kindOf(k)].one}</span>` : ""}<br><span class="muted">${st==="open" ? "Open at "+hhmm(t) : st==="closed" ? "Closed at "+hhmm(t) : "Opening hours not published"} · ${r ? `rated ${r.avg.toFixed(1)} from ${r.n} review${r.n===1?"":"s"}` : "no reviews yet"}${BPOS[k] ? " · " + kmTxt(k) + " away" : ""}</span></span></button>`; }).join("") + moreBtn(all.length);

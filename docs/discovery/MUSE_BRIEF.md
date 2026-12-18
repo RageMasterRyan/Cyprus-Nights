@@ -116,8 +116,11 @@ Keep using the same workbook layout as v13. The importer reads these tabs by nam
   - Taverna or Kafeneio → taverna
   - Restaurant or Late-night food → restaurant
   - Café → café
+  - Hotel or Resort → hotel (purple on the map). If the hotel has a bar the public can walk into, add the feature `hotel bar`: it is then listed under Bars too, marked "Hotel bar". Opening hours, if given, should be the bar's.
+  - A bar that sits inside a hotel but has its own name (say "Captain's Bar, St Raphael Resort") → bar, with the feature `hotel bar`.
   - Anything else (Bar, Pub, Club, Beach bar, Boat…) → bar
-- **Features** (comma-separated), from these exact words: food, cocktails, sports on tv, live music, outdoor seating, garden, terrace, beachfront, karaoke, dj, sea view, sunset views, darts, dancing, craft beer, quiz nights, tribute acts.
+- **Features** (comma-separated), from these exact words: food, cocktails, sports on tv, live music, outdoor seating, garden, terrace, beachfront, karaoke, dj, sea view, sunset views, darts, dancing, craft beer, quiz nights, tribute acts, hotel bar.
+- **No opening hours?** Still send the place. It stays on the map and in the events list; it just isn't shown under "Open now" until it has hours.
 - **Season:** write `Winter closed` for seasonal places, plus the reopening date in Notes if it has been announced.
 
 ### Venues tab (theatres, concert halls, resorts, squares: places with shows that aren't bars)
