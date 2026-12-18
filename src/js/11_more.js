@@ -71,3 +71,23 @@ app.addEventListener("click", async e=>{ const b = e.target.closest("[data-bph]"
   s.bph[key] = "loading"; render(true);
   const {data, error} = await sb.rpc("biz_points_history", {p_kind:key.slice(0, i), p_id:key.slice(i + 1)});
   s.bph[key] = error ? {err:true} : data; render(true); });
+
+/* ===== Every follower, with when they followed (dev note 10, migration 159) =====
+   Names only for members whose trophy page is public; everyone else is "A member". Loyalty counts match the
+   Loyal Ten / Old Friends achievements (people still following after 1 and 3 years). */
+s.ofl = {};
+function followersListCard(kind, id){
+  const key = kind + ":" + id, f = s.ofl[key];
+  if(!f){ s.ofl[key] = "loading"; sb && sb.rpc("owner_followers", {p_kind:kind, p_id:id}).then(({data, error})=>{ s.ofl[key] = error ? {err:true} : data; render(true); }); }
+  if(!f || f==="loading") return dCard("💛 All your followers", `<p class="muted" role="status">Loading…</p>`);
+  if(f.err) return dCard("💛 All your followers", `<p class="muted">This couldn’t be loaded.</p><button data-oflre="${esc(key)}">Try again</button>`);
+  const rows = (f.rows || []).slice().reverse(), all = s.fold["ofl:" + key];
+  const long = t => { const d = Math.floor((Date.now() - new Date(t)) / 86400000); return d >= 365 ? `${Math.floor(d / 365)} year${d >= 730 ? "s" : ""}` : d >= 30 ? `${Math.floor(d / 30)} month${d >= 60 ? "s" : ""}` : d >= 1 ? `${d} day${d===1 ? "" : "s"}` : "today"; };
+  return dCard("💛 All your followers", `<p>${nTxt(+f.total, "person follows", "people follow")} you. <b>${f.y1}</b> for a year or more${+f.y3 ? `, <b>${f.y3}</b> for 3 years or more` : ""}.</p>
+    <p class="muted">Keep 10, 50 and 100 followers for a year (and for 3 years) to unlock the Loyal followers achievements. Names only show for members who keep their trophy page public.</p>
+    ${rows.length ? `<ul class="pts-by">${rows.slice(0, all ? 1000 : 30).map(r=>`<li><span>${r.name ? `<button class="lnk" data-member="${esc(r.name)}">${esc(r.name)}</button>` : "A member"}</span><span class="muted">since ${ptsDay(r.at)} · ${long(r.at)}</span></li>`).join("")}</ul>
+    ${rows.length > 30 && !all ? `<button class="lnk" data-oflall="${esc(key)}">Show all ${rows.length}</button>` : ""}` : `<p class="muted">Nobody follows you yet.</p>`}`);
+}
+app.addEventListener("click", e=>{ const a = e.target.closest("[data-oflall]"), r = e.target.closest("[data-oflre]");
+  if(a){ s.fold["ofl:" + a.dataset.oflall] = true; render(true); }
+  if(r){ delete s.ofl[r.dataset.oflre]; render(true); } });

@@ -6002,6 +6002,9 @@ const ACH_GROUPS = [
   ["life","Leaderboard", [
     ["l_lb_m10","📊","Leaderboard Regular","Finish in the top 10 in 6 different months.","gold"],
     ["l_lb_m1","👑","Hall of Legends","Finish top of the leaderboard in 3 different months.","legend"]]],
+  ["life","Loyalty", [
+    ["loyal_fan","💛","Loyal Fan","Follow the same bar or act for a whole year.","silver"],
+    ["ride_or_die","🛡️","Ride or Die","Follow the same bar or act for 3 years.","gold"]]],
   ["life","Hidden", [
     ["trailblazer","🧭","Trailblazer","Be the very first person to verify a visit at a bar.","silver", true],
     ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true],
@@ -8682,6 +8685,7 @@ const BIZ_ACH = {
           ["month","Bar of the Month and Year", [["v_bom","🏆","Bar of the Month","Win Bar of the Month in your district","gold"],["v_boy","👑","Bar of the Year","Win Bar of the Year in your district: the most Bar of the Month votes over the whole year","legend"]]],
           ["month","Leaderboards", [["vlb_d3","🥉","District Podium","Finish a month in the top 3 for points in your district","silver"],["vlb_d1","🥇","District Champion","Finish a month top for points in your district","gold"],["vlb_i1","🏝️","Island Champion","Finish a month top for points on the whole island","legend"],["vlb_ci1","🚪","Busiest in the District","Most check-ins in your district in a month","silver"],["vlb_fol1","📈","Most Followed This Month","Most new followers in your district in a month","silver"]]],
           ["life","Getting started", [["v_verified","✅","Verified","The owner was verified. A one-off boost to get you going","bronze"]]],
+          ["life","Loyal followers", [["vl_keep10","💛","Loyal Ten","10 people have followed you for a year or more","bronze"],["vl_keep50","🧡","Loyal Fifty","50 people have followed you for a year or more","silver"],["vl_keep100","❤️","Loyal Hundred","100 people have followed you for a year or more","gold"],["vl_keep3_10","🤞","Old Friends","10 people have followed you for 3 years or more","silver"],["vl_keep3_50","⚓","Through Thick and Thin","50 people have followed you for 3 years or more","gold"],["vl_keep3_100","♾️","Lifers","100 people have followed you for 3 years or more","legend"]]],
           ["life","Check-ins", [["v_ci100","💯","Hundred Club","100 check-ins","bronze"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins","silver"],["v_ci5000","🗿","Island Landmark","5,000 check-ins","gold"],["v_ci10000","👑","Cyprus Classic","10,000 check-ins","legend"]]],
           ["life","Verified stays", [["vs_100","🛎️","Worth Staying For","100 verified stays","bronze"],["vs_1000","🏨","A Place to Stay","1,000 verified stays","silver"],["vs_5000","🌴","Island Hangout","5,000 verified stays","gold"]]],
           ["life","Regulars", [["vl_reg100","🤝","Loyal Following","100 different people have been Regulars","silver"],["vl_reg500","🏘️","Community Hub","500 different people have been Regulars","gold"],["vl_reg1000","🏝️","Island Home","1,000 different people have been Regulars","legend"]]],
@@ -8697,6 +8701,7 @@ const BIZ_ACH = {
         ["month","Leaderboards", [["alb_i10","🔟","Top Ten Act","Finish a month in the island’s top 10 acts for points","bronze"],["alb_i3","🥉","Podium Act","Finish a month in the top 3 acts","silver"],["alb_i1","🥇","Act of the Month","Finish a month as the top act on the island","gold"],["alb_go1","👥","Biggest Crowds","Most people going to your shows in a month","silver"]]],
         ["month","Gigs this month", [["am_gig4","🎶","Weekly Slot","4 shows in one month","bronze"],["am_gig12","🥁","Gigging Machine","12 shows in one month","silver"]]],
         ["life","Getting started", [["a_verified","✅","Verified","The act was verified. A one-off boost to get you going","bronze"]]],
+        ["life","Loyal followers", [["al_keep10","💛","Loyal Ten","10 people have followed you for a year or more","bronze"],["al_keep50","🧡","Loyal Fifty","50 people have followed you for a year or more","silver"],["al_keep100","❤️","Loyal Hundred","100 people have followed you for a year or more","gold"],["al_keep3_10","🤞","Old Friends","10 people have followed you for 3 years or more","silver"],["al_keep3_50","⚓","Through Thick and Thin","50 people have followed you for 3 years or more","gold"],["al_keep3_100","♾️","Lifers","100 people have followed you for 3 years or more","legend"]]],
         ["life","Live crowds", [["a_att50","👏","Crowd Pleaser","100 verified stays on your show nights","bronze"],["a_att500","👑","Island Famous","500 verified stays on your show nights","gold"],["a_att2000","🌋","Living Legend","2,000 verified stays on your show nights","legend"]]],
         ["life","Reviews and fans", [["a_rev10","💬","Talked About","10 reviews","bronze"],["a_rev50","📣","Word of Mouth","50 reviews","silver"],["a_rev250","💖","Much Loved","250 reviews","gold"],["a_fol25","❤️","Fan Club","25 followers","bronze"],["a_fol100","💞","Big Following","100 followers","silver"],["a_fol500","🌍","Island Favourite","500 followers","gold"],["a_fol1000","💫","Island Icon","1,000 followers","legend"]]],
         ["life","Superfans", [["al_super10","💜","Fan Base","10 people have seen you on 5 or more nights","silver"],["al_super50","🔥","Cult Following","50 superfans","gold"],["al_super250","🌋","Island Phenomenon","250 superfans","legend"]]],
@@ -10217,7 +10222,7 @@ const DETAIL = {
         [`${nTxt(+f.total, "follower", "followers")} in total`, `${f.came} of them ${kind==="venue" ? "had a verified stay here" : "came to a show"} in this period`, `${f.going_next} ${+f.going_next===1 ? "is" : "are"} going to your next shows`])
       + dCard("Day by day", dayChart(f.daily || [], "new follower", "new followers"))
       + dCard("When people followed you", (f.rows || []).length ? dRecs("followers", f.rows, t=>cyParts(t).date, (g, L)=>`${fmt(g)} · ${nTxt(L.length, "new follower", "new followers")}`, t=>recLi(cyParts(t).hm, "Followed you")) : dMuted("No new followers in this period yet."))
-      + relRows(M, ["funnel", "audience"]) + dTip(TIPS.followers)}; },
+      + followersListCard(kind, id) + relRows(M, ["funnel", "audience"]) + dTip(TIPS.followers)}; },
   favourites(kind, id, M, days){ if(kind==="taxi") return null;
     const o = od(kind, id, "followers", days), d = M.d;
     if(o.state!=="ready") return {title:"⭐ Favourites", body:dBig("+" + d.favourites_new, "saved you as a favourite", "") + dLoad(o)};
@@ -10349,6 +10354,26 @@ app.addEventListener("click", async e=>{ const b = e.target.closest("[data-bph]"
   s.bph[key] = "loading"; render(true);
   const {data, error} = await sb.rpc("biz_points_history", {p_kind:key.slice(0, i), p_id:key.slice(i + 1)});
   s.bph[key] = error ? {err:true} : data; render(true); });
+
+/* ===== Every follower, with when they followed (dev note 10, migration 159) =====
+   Names only for members whose trophy page is public; everyone else is "A member". Loyalty counts match the
+   Loyal Ten / Old Friends achievements (people still following after 1 and 3 years). */
+s.ofl = {};
+function followersListCard(kind, id){
+  const key = kind + ":" + id, f = s.ofl[key];
+  if(!f){ s.ofl[key] = "loading"; sb && sb.rpc("owner_followers", {p_kind:kind, p_id:id}).then(({data, error})=>{ s.ofl[key] = error ? {err:true} : data; render(true); }); }
+  if(!f || f==="loading") return dCard("💛 All your followers", `<p class="muted" role="status">Loading…</p>`);
+  if(f.err) return dCard("💛 All your followers", `<p class="muted">This couldn’t be loaded.</p><button data-oflre="${esc(key)}">Try again</button>`);
+  const rows = (f.rows || []).slice().reverse(), all = s.fold["ofl:" + key];
+  const long = t => { const d = Math.floor((Date.now() - new Date(t)) / 86400000); return d >= 365 ? `${Math.floor(d / 365)} year${d >= 730 ? "s" : ""}` : d >= 30 ? `${Math.floor(d / 30)} month${d >= 60 ? "s" : ""}` : d >= 1 ? `${d} day${d===1 ? "" : "s"}` : "today"; };
+  return dCard("💛 All your followers", `<p>${nTxt(+f.total, "person follows", "people follow")} you. <b>${f.y1}</b> for a year or more${+f.y3 ? `, <b>${f.y3}</b> for 3 years or more` : ""}.</p>
+    <p class="muted">Keep 10, 50 and 100 followers for a year (and for 3 years) to unlock the Loyal followers achievements. Names only show for members who keep their trophy page public.</p>
+    ${rows.length ? `<ul class="pts-by">${rows.slice(0, all ? 1000 : 30).map(r=>`<li><span>${r.name ? `<button class="lnk" data-member="${esc(r.name)}">${esc(r.name)}</button>` : "A member"}</span><span class="muted">since ${ptsDay(r.at)} · ${long(r.at)}</span></li>`).join("")}</ul>
+    ${rows.length > 30 && !all ? `<button class="lnk" data-oflall="${esc(key)}">Show all ${rows.length}</button>` : ""}` : `<p class="muted">Nobody follows you yet.</p>`}`);
+}
+app.addEventListener("click", e=>{ const a = e.target.closest("[data-oflall]"), r = e.target.closest("[data-oflre]");
+  if(a){ s.fold["ofl:" + a.dataset.oflall] = true; render(true); }
+  if(r){ delete s.ofl[r.dataset.oflre]; render(true); } });
 
 </script>
 </body>

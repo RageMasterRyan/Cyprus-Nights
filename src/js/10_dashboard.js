@@ -393,7 +393,7 @@ const DETAIL = {
         [`${nTxt(+f.total, "follower", "followers")} in total`, `${f.came} of them ${kind==="venue" ? "had a verified stay here" : "came to a show"} in this period`, `${f.going_next} ${+f.going_next===1 ? "is" : "are"} going to your next shows`])
       + dCard("Day by day", dayChart(f.daily || [], "new follower", "new followers"))
       + dCard("When people followed you", (f.rows || []).length ? dRecs("followers", f.rows, t=>cyParts(t).date, (g, L)=>`${fmt(g)} · ${nTxt(L.length, "new follower", "new followers")}`, t=>recLi(cyParts(t).hm, "Followed you")) : dMuted("No new followers in this period yet."))
-      + relRows(M, ["funnel", "audience"]) + dTip(TIPS.followers)}; },
+      + followersListCard(kind, id) + relRows(M, ["funnel", "audience"]) + dTip(TIPS.followers)}; },
   favourites(kind, id, M, days){ if(kind==="taxi") return null;
     const o = od(kind, id, "followers", days), d = M.d;
     if(o.state!=="ready") return {title:"⭐ Favourites", body:dBig("+" + d.favourites_new, "saved you as a favourite", "") + dLoad(o)};

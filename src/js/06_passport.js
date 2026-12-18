@@ -97,6 +97,9 @@ const ACH_GROUPS = [
   ["life","Leaderboard", [
     ["l_lb_m10","📊","Leaderboard Regular","Finish in the top 10 in 6 different months.","gold"],
     ["l_lb_m1","👑","Hall of Legends","Finish top of the leaderboard in 3 different months.","legend"]]],
+  ["life","Loyalty", [
+    ["loyal_fan","💛","Loyal Fan","Follow the same bar or act for a whole year.","silver"],
+    ["ride_or_die","🛡️","Ride or Die","Follow the same bar or act for 3 years.","gold"]]],
   ["life","Hidden", [
     ["trailblazer","🧭","Trailblazer","Be the very first person to verify a visit at a bar.","silver", true],
     ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true],

@@ -1058,6 +1058,10 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const k = await page.evaluate(()=>{ const k = Object.keys(bars)[0]; s.bph["venue:" + k] = {by:[{reason:"checkin", pts:12, n:12}, {reason:"follow", pts:3, n:3}], recent:[{reason:"follow", pts:1, at:"2026-12-11T19:00:00Z"}]};
       return document.body.innerText.length >= 0 && bizPtsHtml("venue", k); });
     must(/How these points were earned/.test(k) && /Check-ins/.test(k) && /New followers/.test(k), "a bar's points history didn't show");
+    const fl = await page.evaluate(()=>{ const k = Object.keys(bars)[0]; s.ofl["venue:" + k] = {total:2, y1:1, y3:0, rows:[{at:"2025-06-01T19:00:00Z", name:"NightHawk"}, {at:"2026-12-10T19:00:00Z", name:null}]}; return followersListCard("venue", k); });
+    must(/2 people follow you/.test(fl) && /<b>1<\/b> for a year or more/.test(fl) && /data-member="NightHawk"/.test(fl) && /A member/.test(fl) && /since 1 Jun 2025/.test(fl), "the owner's list of followers is missing or wrong");
+    const ach = await page.evaluate(()=>!!ACH.loyal_fan && !!ACH.ride_or_die && !!BIZ_ACH_BY.vl_keep10 && !!BIZ_ACH_BY.al_keep3_100);
+    must(ach, "the loyalty achievements are missing from the app");
     await page.evaluate(()=>{ setAcct(null); s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
