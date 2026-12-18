@@ -45,9 +45,12 @@ def parse(x):
     x = str(x).strip()
     if x.lower().startswith("closed"): return None
     if x.lower() in ("24 hours", "open 24 hours", "00:00-24:00"): return [0, 1440]
-    if "," in x:  # split shifts: the app keeps one range a day, first open to last close
+    if "," in x:  # split shifts (lunch and evening): up to 3 openings a day, in order (migration 165)
         ps = [parse(y) for y in x.split(",")]; ps = [q for q in ps if q and q != "unk"]
-        return [ps[0][0], ps[-1][1]] if ps else None
+        if not ps: return None
+        if len(ps) == 1: return ps[0]
+        if len(ps) > 3 or any(ps[i][0] < ps[i - 1][1] for i in range(1, len(ps))): raise ValueError(x)
+        return ps
     m = re.match(r"^(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2}|late)$", x, re.I)
     if not m: raise ValueError(x)
     o, c = tm(m.group(1)), tm(m.group(2))
@@ -67,7 +70,8 @@ def lines(hs):
         j = i
         while j + 1 < 7 and hs[j + 1] == hs[i]: j += 1
         lab = "Daily" if (i, j) == (0, 6) else DAYS[i] if i == j else f"{DAYS[i]}–{DAYS[j]}"
-        h = hs[i]; out.append(f"{lab} " + ("closed" if h is None else f"{fmt(h[0])}–{fmt(h[1])}"))
+        h = hs[i]; rs = [h] if h is None or not isinstance(h[0], list) else h
+        out.append(f"{lab} " + ("closed" if h is None else ", ".join(f"{fmt(r[0])}–{fmt(r[1])}" for r in rs)))
         i = j + 1
     return out
 
