@@ -111,6 +111,15 @@ const DAYS = [["1","Monday"],["2","Tuesday"],["3","Wednesday"],["4","Thursday"],
 const REPL = /regular weekly slot|every |Mon, Wed and Fri/;
 const dayName = v => DAYS.find(d=>d[0]===v)[1];
 const actOpts = sel => `<option value="">No performer</option>` + acts.slice().sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}" ${sel===x.id?"selected":""}>${esc(x.name)}</option>`).join("") + `<option value="__new" ${sel==="__new"?"selected":""}>New act…</option>`;
+// Several acts on one show. `chosen` is a list of act ids; `attr` is "of" (owner form) or "af" (act form).
+// The first act listed is the headline act. Acts that manage their own profile are asked to join and appear once they accept.
+const MAX_ACTS = 6;
+function actPicker(chosen, attr, label, withNew, newSel){
+  const left = MAX_ACTS - chosen.length - (newSel ? 1 : 0);
+  const rows = chosen.map((id, i)=>{ const a = acts.find(x=>x.id===id); return `<div class="row" style="gap:8px;align-items:center"><span style="flex:1">${i===0 && attr==="of" ? "🎤 " : "➕ "}<b>${a ? a.name : "An act"}</b>${a && claimedByOther("a", id) ? `<br><span class="muted">Manages their own profile, so they’ll be asked to confirm</span>` : ""}</span><button data-actrm="${attr}:${id}" aria-label="Remove ${a ? a.name : "this act"}">Remove</button></div>`; }).join("");
+  const opts = `<option value="">${chosen.length ? "Add another performer…" : "Add a performer…"}</option>` + acts.filter(x=>!chosen.includes(x.id) && !(attr==="af" && x.id===s.id)).sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}">${x.name}</option>`).join("") + (withNew && !newSel ? `<option value="__new">New act (not listed yet)</option>` : "");
+  return `<label class="fl" for="${attr}-addact">${label}</label>${rows}${left > 0 ? `<select id="${attr}-addact" data-actadd="${attr}">${opts}</select>` : `<p class="muted">That’s the most performers one show can have (${MAX_ACTS}).</p>`}`;
+}
 const barOpts = (sel, dist) => `<option value="">Choose a bar…</option>` + BAR_KEYS.filter(k=>bars[k].dist===dist).sort((x,y)=>bars[x].name.localeCompare(bars[y].name)).map(k=>`<option value="${k}" ${sel===k?"selected":""}>${esc(bars[k].name)}</option>`).join("") + `<option value="__new" ${sel==="__new"?"selected":""}>New bar…</option>`;
 const pad2 = v => String(v).padStart(2,"0");
 const tshort = v => pad2(Math.floor(v/60)%24) + ":" + pad2(v%60);
@@ -130,7 +139,7 @@ function whenFields(f, p){
 const titleField = (id, at, val, ph, hint) => `<label class="fl" for="${id}">Event title <span class="tag">shown to the public</span></label><input type="text" id="${id}" data-${at}="title" value="${esc(val)}" placeholder="${esc(ph)}" maxlength="80"><p class="muted">${hint}</p><p class="muted" id="ev-prev" aria-live="polite"></p>`;
 
 // Every tool below saves through a database function that checks who you are and applies the rules.
-const TOOLERR = {reason_required:"Please say why the show is cancelled (10 to 300 characters).", sign_in_required:"Please sign in again.", not_owner:"Only the verified owner can do this.", not_allowed:"You can’t change this show.", bad_title:"Please enter the event title.", bad_time:"Please choose a start time.", bad_day:"Please choose a day.", bad_date:"Please pick a date from today onwards.", bad_name:"Please enter a name.", too_long:"Some of the text is too long.", bad_link:"The booking link must start with https://", bad_picture:"That picture couldn’t be saved.", bad_hours:"Please check the opening hours.", already_answered:"This request has already been answered.", too_late:"This date has already passed.", unknown_act:"That act isn’t in our database.", unknown_venue:"That bar isn’t in our database.", bad_venue:"Please enter the bar’s name.", bad_body:"Please write a comment first.", bad_kind:"Please choose every week or one date.", too_soon:"You sent an update a few minutes ago. Please wait 10 minutes before sending another.", bad_message:"Please write an update of 3 to 140 characters.", show_over:"This show has already happened.", unknown_show:"This show is no longer scheduled.", unknown_review:"This review has been removed.", bad_request:"Please check the dates and try again."};
+const TOOLERR = {too_many_acts:"A show can have up to 6 performers.", unknown_act:"One of those acts isn’t listed any more. Please remove it and try again.", reason_required:"Please say why the show is cancelled (10 to 300 characters).", sign_in_required:"Please sign in again.", not_owner:"Only the verified owner can do this.", not_allowed:"You can’t change this show.", bad_title:"Please enter the event title.", bad_time:"Please choose a start time.", bad_day:"Please choose a day.", bad_date:"Please pick a date from today onwards.", bad_name:"Please enter a name.", too_long:"Some of the text is too long.", bad_link:"The booking link must start with https://", bad_picture:"That picture couldn’t be saved.", bad_hours:"Please check the opening hours.", already_answered:"This request has already been answered.", too_late:"This date has already passed.", unknown_act:"That act isn’t in our database.", unknown_venue:"That bar isn’t in our database.", bad_venue:"Please enter the bar’s name.", bad_body:"Please write a comment first.", bad_kind:"Please choose every week or one date.", too_soon:"You sent an update a few minutes ago. Please wait 10 minutes before sending another.", bad_message:"Please write an update of 3 to 140 characters.", show_over:"This show has already happened.", unknown_show:"This show is no longer scheduled.", unknown_review:"This review has been removed.", bad_request:"Please check the dates and try again."};
 const toolErr = err => TOOLERR[((err && err.message) || "").trim()] || "Something went wrong and nothing was saved. Please check your connection and try again.";
 const rpc = (name, args) => sb ? sb.rpc(name, args) : Promise.resolve({error:{message:"offline"}});
 const whenArgs = f => ({p_recurrence:f.kind, p_weekday:f.kind==="weekly" ? +f.day : null, p_date:f.kind==="once" ? f.date : null});
@@ -146,11 +155,11 @@ async function uploadPic(folder, dataUrl){
 // Booking requests you sent or received (the database only shows you your own)
 async function loadReqs(){
   if(!sb || !s.acct){ s.reqs = []; return; }
-  const {data, error} = await sb.from("booking_requests").select("id,from_side,act_id,venue_id,venue_name_text,recurrence,weekday,event_date,time_text,title,status,auto,created_at").order("created_at");
+  const {data, error} = await sb.from("booking_requests").select("id,from_side,act_id,venue_id,venue_name_text,recurrence,weekday,event_date,time_text,title,status,auto,created_at,join_series,extra_acts").order("created_at");
   if(error){ console.error("requests failed", error); return; }
   s.reqs = (data || []).map(r=>{ const a = acts.find(x=>x.id===r.act_id);
     return {id:r.id, from:r.from_side, act:r.act_id, actName:a ? a.name : "An act", bar:r.venue_id || "", barName:r.venue_id && bars[r.venue_id] ? bars[r.venue_id].name : esc(r.venue_name_text || "A bar"),
-      kind:r.recurrence, day:String(r.weekday==null ? "" : r.weekday), date:r.event_date || "", time:esc(r.time_text), title:esc(r.title), status:r.status, auto:r.auto}; });
+      kind:r.recurrence, day:String(r.weekday==null ? "" : r.weekday), date:r.event_date || "", time:esc(r.time_text), title:esc(r.title), status:r.status, auto:r.auto, join:!!r.join_series, more:(r.extra_acts || []).length}; });
 }
 const toolNote = (t, x) => { NOTES.ownerSaved = [t, x]; s.note = "ownerSaved"; };
 
@@ -248,12 +257,18 @@ function hrsFromArr(arr, defO, defC){
   return hrs;
 }
 function hrsRows(hrs, attr, allBtn){
+  const sel = 'style="width:auto;flex:1 1 0;min-width:0;padding-left:10px;padding-right:24px"';
   return DORDER.map(d=>{ const r = hrs[d], x = r.x || [], n = DS[d];
-    const pick = (f, i, from, to, v, lab) => `<select data-${attr}="${d}:${f}${i!=null ? ":"+i : ""}" aria-label="${lab}">${gridOpts(from, to, String(v))}</select>`;
-    const extra = r.m!=="open" ? "" : x.map((p,i)=>`<span></span><span style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="muted">Then from</span>${pick("xo", i, 0, 1425, p[0], `${n} opening ${i+2} starts`)}<span class="muted">until</span>${pick("xc", i, 15, 1800, p[1], `${n} opening ${i+2} ends`)}<button data-hx="${attr}:${d}:rm:${i}" aria-label="Remove ${n} opening ${i+2}">Remove</button></span>`).join("")
-      + (x.length<2 && Math.max(r.c, ...x.map(p=>p[1])) < 1410 ? `<span></span><span><button class="lnk" data-hx="${attr}:${d}:add">＋ Add another opening time on ${n}</button></span>` : "");
-    return `<div style="display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:center;margin-top:8px"><b>${n}</b><span style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select data-${attr}="${d}:m" aria-label="${n} open or closed"><option value="open" ${r.m==="open"?"selected":""}>Open</option><option value="closed" ${r.m==="closed"?"selected":""}>Closed</option></select>${r.m==="open" ? `<span class="muted">From</span>${pick("o", null, 0, 1425, r.o, `${n} opens`)}<span class="muted">Until</span>${pick("c", null, 15, 1800, r.c, `${n} closes`)}` : ""}</span>${extra}</div>`; }).join("")
-    + `<p class="muted" style="margin:6px 0 0">Closed in the afternoon? Use “Add another opening time” for split hours, like lunch and evening.</p><div class="chips" style="margin-top:8px"><button ${allBtn}>Copy Monday to every day</button></div>`;
+    const pick = (f, i, from, to, v, lab) => `<select ${/o$/.test(f) ? 'style="width:auto;flex:0 0 104px;min-width:0"' : sel} data-${attr}="${d}:${f}${i!=null ? ":"+i : ""}" aria-label="${lab}">${gridOpts(from, to, String(v))}</select>`;
+    const line = (inner, btn) => `<div style="display:flex;gap:6px;align-items:center;margin-top:6px">${inner}${btn || ""}</div>`;
+    let body = "";
+    if(r.m==="open"){
+      body += line(pick("o", null, 0, 1425, r.o, `${n} opens`) + `<span class="muted">to</span>` + pick("c", null, 15, 1800, r.c, `${n} closes`));
+      x.forEach((p,i)=>{ body += line(pick("xo", i, 0, 1425, p[0], `${n} opening ${i+2} starts`) + `<span class="muted">to</span>` + pick("xc", i, 15, 1800, p[1], `${n} opening ${i+2} ends`), `<button data-hx="${attr}:${d}:rm:${i}" aria-label="Remove ${n} opening ${i+2}" style="padding:0 12px">✕</button>`); });
+      if(x.length<2 && Math.max(r.c, ...x.map(p=>p[1])) < 1410) body += `<button class="lnk" data-hx="${attr}:${d}:add" style="margin-top:4px">＋ Add another opening time on ${n}</button>`;
+    }
+    return `<div style="margin-top:12px"><div style="display:flex;gap:10px;align-items:center"><b style="width:44px">${n}</b><select ${sel} data-${attr}="${d}:m" aria-label="${n} open or closed"><option value="open" ${r.m==="open"?"selected":""}>Open</option><option value="closed" ${r.m==="closed"?"selected":""}>Closed</option></select></div>${body}</div>`; }).join("")
+    + `<p class="muted" style="margin:8px 0 0">Closed in the afternoon? Use “Add another opening time” for split hours, like lunch and evening.</p><div class="chips" style="margin-top:8px"><button ${allBtn}>Copy Monday to every day</button></div>`;
 }
 const hrsCopy = r => ({...r, x:(r.x || []).map(p=>p.slice())});
 function hrsSet(hrs, spec, v){ const [d, f, i] = spec.split(":"), r = hrs[d]; if(!r) return; r.x = r.x || [];
@@ -274,7 +289,7 @@ function hrsToArr(hrs){
 }
 const otState = key => s.ot[key] || (s.ot[key] = {open:false, tab:"req"});
 const prevHtml = () => {
-  if(s.view==="bar"){ const f = s.of, t = timeText(f), perf = f.perfSel==="__new" ? f.perf.trim() : ""; const title = f.title.trim(); return title ? `Will be published as: <b>${esc(perf ? title+" with "+perf : title)}</b>${t ? " · "+t : ""}` : "Enter the title above. This is the headline people will see."; }
+  if(s.view==="bar"){ const f = s.of, t = timeText(f), perf = f.perfSel==="__new" ? f.perf.trim() : ""; const title = f.title.trim(), names = f.acts.map(id=>(acts.find(x=>x.id===id) || {}).name).filter(Boolean); return title ? `Will be published as: <b>${esc(perf ? title+" with "+perf : title)}</b>${t ? " · "+t : ""}${names.length ? `<br>Performers: ${names.join(", ")}` : ""}` : "Enter the title above. This is the headline people will see."; }
   if(s.view==="act"){ const f = s.af, t = timeText(f), a = acts.find(x=>x.id===s.id), title = f.title.trim() || a.act; return `Will be published as: <b>${esc(title)}</b>${t ? " · "+t : ""}`; }
   return "";
 };
@@ -284,7 +299,7 @@ function toolsShell(key, id, label, count, tabs, body, leaveAttr){
   return `<div class="card" id="${id}"><button class="otb" data-ot="toggle" aria-expanded="${o.open}" style="display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px"><b>${label}</b><span>${count ? `<span class="tag">${count}</span> ` : ""}${o.open ? "▴" : "▾"}</span></button>
   ${o.open ? `<div class="seg" role="tablist" style="flex-wrap:wrap">${tabs.map(t=>`<button role="tab" data-otab="${t[0]}" class="${o.tab===t[0]?"on":""}">${t[1]}</button>`).join("")}</div>${body}` : ""}</div>`;
 }
-function reqRows(list, nameKey, ok, no){ return list.length ? list.map(r=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><span><b>${esc(r[nameKey])}</b> · ${whenText(r)} · ${r.time}<br>${r.title}</span><div class="chips"><button class="cta" data-${ok[0]}="ok" data-v="${r.id}">Confirm</button><button data-${no[0]}="no" data-v="${r.id}">Decline</button></div></div>`).join("") : `<p class="muted">No requests waiting.</p>`; }
+function reqRows(list, nameKey, ok, no){ return list.length ? list.map(r=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><span><b>${esc(r[nameKey])}</b> · ${whenText(r)} · ${r.time}<br>${r.title}${r.join ? `<br><span class="muted">This show is already public. Confirm to be listed on it alongside the other acts.</span>` : r.more ? `<br><span class="muted">With ${plural(r.more, "other act")} on the bill.</span>` : ""}</span><div class="chips"><button class="cta" data-${ok[0]}="ok" data-v="${r.id}">Confirm</button><button data-${no[0]}="no" data-v="${r.id}">Decline</button></div></div>`).join("") : `<p class="muted">No requests waiting.</p>`; }
 function editForm(key, kind){
   const e = s.ed; if(!e || e.key!==key) return "";
   const pic = e.pic ? `<span class="thumb" style="width:88px;height:88px;background:url(${e.pic}) center/cover"></span>` : thumbSpan(e.name||"?",88);
@@ -378,8 +393,8 @@ function ownerCard(k, asList){
   const bodyOf = T => { let body = "";
   if(T==="req") body = `<p class="muted">Only you can see these. A show goes on the public schedule once you confirm it.</p>${reqRows(reqs,"actName",["req"],["req"])}<h3 style="margin-top:16px">Requests you sent to acts</h3><p class="muted">Acts that have claimed their profile must confirm a show before it goes public. Unclaimed acts are added straight away, so they don’t appear here.</p>${sent.length ? sent.map(r=>`<div class="row"><span><b>${esc(r.actName)}</b> · ${whenText(r)} · ${r.time}<br>${r.title}<br><span class="muted">${{pending:"Waiting for the act to confirm", confirmed:"Confirmed, now public", declined:"Declined by the act", cancelled:"Cancelled"}[r.status]}</span></span></div>`).join("") : `<p class="muted">None sent.</p>`}`;
   else if(T==="add") body = `<p class="muted">${adm ? "" : "Shows you add are marked as posted by the owner. "}A weekly slot replaces automatic listings for that day.</p>${whenFields(f,"own")}${titleField("of-title","of",f.title,"e.g. Quiz night","This becomes the published event title, exactly as you type it. Keep it short and clear.")}
-  <label class="fl" for="of-sel">Performer (optional)</label><select id="of-sel" data-of="perfSel">${actOpts(f.perfSel)}</select>
-  ${f.perfSel==="__new" ? `<label class="fl" for="of-perf">New act’s name</label><input type="text" id="of-perf" data-of="perf" value="${esc(f.perf)}" placeholder="Name of the act" maxlength="60">` : ""}
+  ${actPicker(f.acts, "of", "Performers (optional, up to 6)", true, f.perfSel==="__new")}
+  ${f.perfSel==="__new" ? `<div class="row" style="gap:8px;align-items:end"><span style="flex:1"><label class="fl" for="of-perf">New act’s name</label><input type="text" id="of-perf" data-of="perf" value="${esc(f.perf)}" placeholder="Name of the act" maxlength="60"></span><button data-actrm="of:__new" aria-label="Remove the new act">Remove</button></div>` : ""}
   ${addPicHtml("of", f)}
   ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-own="add" style="margin-top:12px" ${s.tbusy ? "disabled" : ""}>${s.tbusy ? "Saving…" : "Publish to the schedule"}</button>`;
   else if(T==="shows"){ const list = series(e=>e.bar===k); body = `<p class="muted">Every upcoming show at your bar, whatever its source. Cancelling overrides other sources.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}${sr.acts.length ? `<br><span class="muted">With ${esc(actNames(sr.acts))}</span>` : ""}</span>${showTools(sr)}${cxHtml(sr, sr.acts.length ? esc(actNames(sr.acts))+" will be notified." : "")}</div>`).join("") : `<p class="muted">No upcoming shows.</p>`); }
@@ -413,6 +428,7 @@ function actOwnerCard(id, asList){
   <label class="fl" for="af-bar">Bar in ${f.dist}</label><select id="af-bar" data-af="bar">${barOpts(f.bar, f.dist)}</select>
   ${f.bar==="__new" ? `<label class="fl" for="af-nb">New bar’s name</label><input type="text" id="af-nb" data-af="newbar" value="${esc(f.newbar)}" placeholder="Name of the bar" maxlength="60"><p class="muted">If the bar isn’t listed, the owner can’t confirm yet. We’ll keep your request. You can also add the bar to the map with “Add business”.</p>` : ""}
   ${whenFields(f,"aown")}${titleField("af-title","af",f.title,a.act,"This becomes the published event title. Leave it blank to use your profile line shown here.")}
+  ${actPicker(f.more, "af", "Other acts on the bill (optional)", false, false)}
   ${addPicHtml("af", f)}
   ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-aown="add" style="margin-top:12px" ${s.tbusy ? "disabled" : ""}>${s.tbusy ? "Sending…" : "Send to the bar"}</button>`;
   else if(T==="shows"){ const list = series(e=>actsOf(e).includes(id)); body = `<p class="muted">Public shows you’re booked on. Cancelling removes it for you and the bar, and tells the bar.</p>` + (list.length ? list.map(sr=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span><b>${sr.when}</b> · ${sr.time}<br>${sr.title}<br><span class="muted">${bars[sr.bar].name}</span></span>${showTools(sr)}${cxHtml(sr, bars[sr.bar].name+" will be notified.")}</div>`).join("") : `<p class="muted">No public shows yet.</p>`); }
@@ -425,6 +441,14 @@ function actOwnerCard(id, asList){
   return badge + toolsShell(key, "actowner", adm ? "Act tools (admin)" : "Act tools", inc.length || "", tabs, (adm ? ADMNOTE : "") + body, 'data-aown="leave"');
 }
 const validWhen = f => { if(f.start==="") return "Please choose a start time."; if(f.end!=="" && f.end!=="late" && +f.end<=+f.start) return "The end time must be after the start time."; return f.kind==="once" && (!f.date || f.date<TODAY || f.date>idxDate(MAXI)) ? "Please pick a date from today onwards." : ""; };
+app.addEventListener("change", e=>{ const t = e.target; if(!t.dataset || !("actadd" in t.dataset) || !t.value) return;
+  const f = t.dataset.actadd==="of" ? s.of : s.af, list = t.dataset.actadd==="of" ? f.acts : f.more;
+  if(t.value==="__new") f.perfSel = "__new"; else if(!list.includes(t.value) && list.length < MAX_ACTS) list.push(t.value);
+  f.err = ""; render(true); const sel = document.getElementById(t.dataset.actadd + "-addact"); if(sel) sel.focus(); });
+app.addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("[data-actrm]"); if(!b) return;
+  const [attr, id] = b.dataset.actrm.split(":"), f = attr==="of" ? s.of : s.af;
+  if(id==="__new"){ f.perfSel = ""; f.perf = ""; } else { const list = attr==="of" ? f.acts : f.more, i = list.indexOf(id); if(i>=0) list.splice(i, 1); }
+  render(true); });
 app.addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("[data-hx]"); if(!b) return;
   const [attr, d, op, i] = b.dataset.hx.split(":"), hrs = attr==="edh" ? s.ed && s.ed.hrs : s.rev && s.rev.f && s.rev.f.hrs; if(!hrs || !hrs[d]) return;
   if(op==="add") hrsAdd(hrs[d]); else if(op==="rm") hrs[d].x.splice(+i, 1);
@@ -467,25 +491,25 @@ app.addEventListener("click", async e=>{
     if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("b",k)) s.note = "claimedOther"; else if(ownRevCount("venue",k)){ s.cc = {kind:"venue", key:k}; render(true); return; } else { doClaim("venue", k); return; } }
     else if(v==="kind"){ f.kind = o.dataset.v; f.err = ""; }
     else if(v==="add"){
-      const time = timeText(f), title = f.title.trim(), perf = f.perf.trim(), sel = f.perfSel;
+      const time = timeText(f), title = f.title.trim(), perf = f.perf.trim(), sel = f.perfSel, chosen = f.acts.slice();
       if(!title){ f.err = "Please enter the event title. It is published exactly as written."; render(true); return; }
       if(sel==="__new" && !perf){ f.err = "Please enter the new act’s name."; render(true); return; }
       const bad = validWhen(f); if(bad){ f.err = bad; render(true); return; }
       if(s.tbusy) return;
-      const actId = sel && sel!=="__new" ? sel : "";
+      const actId = chosen[0] || "";
       s.tbusy = true; f.err = ""; render(true);
-      const {data, error} = await rpc("owner_post_show", Object.assign({p_venue:k, p_act:actId || null, p_title:sel==="__new" ? title+" with "+perf : title, p_time:time}, whenArgs(f)));
+      const {data, error} = await rpc("owner_post_show", Object.assign({p_venue:k, p_act:actId || null, p_title:sel==="__new" ? title+" with "+perf : title, p_time:time, p_more:chosen.slice(1)}, whenArgs(f)));
       s.tbusy = false;
       if(error){ f.err = toolErr(error); render(true); return; }
       const xd = (f.descr || "").trim(), xp = f.pic || "";
-      Object.assign(f, {start:"", end:"", title:"", perf:"", perfSel:"", err:"", descr:"", pic:""});
+      Object.assign(f, {start:"", end:"", title:"", perf:"", perfSel:"", acts:[], err:"", descr:"", pic:""});
       const extra = data.status==="sent" ? (xd || xp ? " You can add the picture and description on the show page once it’s confirmed." : "") : await attachDetails(data.ids, xd, xp);
       if(data.status==="sent"){
         await loadReqs();
-        toolNote("Sent to the act", `${acts.find(x=>x.id===actId).name} has claimed their profile, so they need to confirm this show. It stays private until they do. We’ve sent them a notification.${extra}`);
+        toolNote("Sent to the act", `${acts.find(x=>x.id===actId).name} has claimed their profile, so they need to confirm this show. It stays private until they do. We’ve sent them a notification.${chosen.length>1 ? " The other performers are added (or asked) once they confirm." : ""}${extra}`);
       } else {
         await reloadEvents();
-        toolNote("Schedule updated", `Added ${plural(data.added, "show")} to ${bars[k].name}.${actId ? " This act hasn’t claimed their profile, so no confirmation was needed." : ""}${data.removed ? " Replaced "+plural(data.removed, "automatic listing")+" for that day." : ""}${extra} Check the calendar and the heat map.`);
+        toolNote("Schedule updated", `Added ${plural(data.added, "show")} to ${bars[k].name}.${data.asked ? ` ${plural(data.asked, "act")} who manage${data.asked===1 ? "s" : ""} their own profile ${data.asked===1 ? "was" : "were"} asked to join and will appear once they accept.` : actId ? " Acts that haven’t claimed their profile are added straight away." : ""}${data.removed ? " Replaced "+plural(data.removed, "automatic listing")+" for that day." : ""}${extra} Check the calendar and the heat map.`);
       }
     }
     render(true); return;
@@ -504,15 +528,15 @@ app.addEventListener("click", async e=>{
       if(s.tbusy) return;
       const listed = f.bar!=="__new", bar = f.bar;
       s.tbusy = true; f.err = ""; render(true);
-      const {data, error} = await rpc("act_post_show", Object.assign({p_act:id, p_venue:listed ? bar : null, p_venue_name:listed ? null : nb + " (" + f.dist + ")", p_title:f.title.trim() || unesc(a.act) || unesc(a.name), p_time:time}, whenArgs(f)));
+      const {data, error} = await rpc("act_post_show", Object.assign({p_act:id, p_venue:listed ? bar : null, p_venue_name:listed ? null : nb + " (" + f.dist + ")", p_title:f.title.trim() || unesc(a.act) || unesc(a.name), p_time:time, p_more:f.more.slice()}, whenArgs(f)));
       s.tbusy = false;
       if(error){ f.err = toolErr(error); render(true); return; }
       const xd = (f.descr || "").trim(), xp = f.pic || "";
-      Object.assign(f, {start:"", end:"", title:"", newbar:"", err:"", descr:"", pic:""});
+      const hadMore = f.more.length; Object.assign(f, {start:"", end:"", title:"", newbar:"", more:[], err:"", descr:"", pic:""});
       const extra = data.status==="published" ? await attachDetails(data.ids, xd, xp) : xd || xp ? " You can add the picture and description on the show page once it’s confirmed." : "";
       await Promise.all([loadReqs(), data.status==="published" ? reloadEvents() : null]);
-      if(data.status==="published") toolNote("Show added", `${bars[bar].name} hasn’t been claimed by an owner, so no confirmation was needed. ${plural(data.added, "show")} ${data.added===1 ? "is" : "are"} now on the public schedule.${extra}`);
-      else if(data.status==="sent") toolNote("Sent", `Your show was sent to the owner of ${bars[bar].name}. It stays private until they confirm it. We’ve sent them a notification.${extra}`);
+      if(data.status==="published") toolNote("Show added", `${bars[bar].name} hasn’t been claimed by an owner, so no confirmation was needed. ${plural(data.added, "show")} ${data.added===1 ? "is" : "are"} now on the public schedule.${data.asked ? ` ${plural(data.asked, "other act")} ${data.asked===1 ? "was" : "were"} asked to join and will appear once they accept.` : ""}${extra}`);
+      else if(data.status==="sent") toolNote("Sent", `Your show was sent to the owner of ${bars[bar].name}. It stays private until they confirm it. We’ve sent them a notification.${hadMore ? " The other acts are added once it’s confirmed." : ""}${extra}`);
       else toolNote("Saved", "That bar isn’t listed yet, so no owner can confirm it. We’ve kept your request.");
     }
     render(true);

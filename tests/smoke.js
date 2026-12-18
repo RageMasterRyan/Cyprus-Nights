@@ -1172,6 +1172,32 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(r.osm, "OpenStreetMap split hours weren't read: " + JSON.stringify(r));
   });
 
+  await check("Shows with several acts: owner and act forms add and remove performers and send them all", async()=>{
+    await fresh();
+    const r = await page.evaluate(async()=>{
+      const out = {}, k = Object.keys(bars).find(x=>!bars[x].test), [a1, a2, a3] = acts.filter(a=>!a.test).slice(0, 3).map(a=>a.id);
+      setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{[k]:"verified"}, aown:{[a1]:"verified"}, town:{}});
+      s.view = "bar"; s.id = k; s.stack = [{tab:"map", view:null, id:null}]; render(false); openTool("add");
+      const pick = (attr, v) => { const sel = document.getElementById(attr + "-addact"); sel.value = v; sel.dispatchEvent(new Event("change", {bubbles:true})); };
+      out.picker = !!document.getElementById("of-addact"); if(!out.picker){ const m = document.body.innerText.slice(0, 300); return Object.assign(out, {m}); }
+      pick("of", a1); pick("of", a2); pick("of", a3); out.three = s.of.acts.join()===[a1, a2, a3].join() && document.querySelectorAll('[data-actrm^="of:"]').length===3;
+      document.querySelector(`[data-actrm="of:${a2}"]`).click(); out.removed = s.of.acts.join()===[a1, a3].join();
+      Object.assign(s.of, {kind:"once", date:addDays(TODAY, 2), start:"1200", end:"", title:"Smoke double bill"}); render(true);
+      document.querySelector('[data-own="add"]').click(); for(let i = 0; i < 30 && s.note!=="ownerSaved"; i++) await new Promise(r=>setTimeout(r, 200));
+      out.cleared = s.of.acts.length===0; out.note = (NOTES.ownerSaved || [])[1] || "";
+      s.view = "act"; s.id = a1; s.note = null; s.manage = null; s.stack = [{tab:"map", view:null, id:null}]; render(false); openTool("add");
+      out.actPicker = !!document.getElementById("af-addact") && !document.querySelector(`#af-addact option[value="${a1}"]`);
+      if(out.actPicker){ pick("af", a2); Object.assign(s.af, {dist:bars[k].dist, bar:k, kind:"once", date:addDays(TODAY, 2), start:"1200"}); render(true);
+        document.querySelector('[data-aown="add"]').click(); await new Promise(r=>setTimeout(r, 600)); out.afCleared = s.af.more.length===0; }
+      out.a = [a1, a2, a3]; return out; });
+    must(r.picker && r.three && r.removed, "the owner's performer picker didn't add or remove acts: " + JSON.stringify(r));
+    const sent = JSON.parse(SENT.owner_post_show || "{}");
+    must(sent.p_act===r.a[0] && JSON.stringify(sent.p_more)===JSON.stringify([r.a[2]]) && r.cleared && /asked to join/.test(r.note), "the owner's show wasn't sent with all its acts: " + SENT.owner_post_show + " " + JSON.stringify(r));
+    const sa = JSON.parse(SENT.act_post_show || "{}");
+    must(r.actPicker && r.afCleared && JSON.stringify(sa.p_more)===JSON.stringify([r.a[1]]), "the act's form didn't send the other act: " + SENT.act_post_show + " " + JSON.stringify(r));
+    await page.evaluate(()=>{ setAcct(null); s.owner = {}; s.aown = {}; s.note = null; s.manage = null; s.dp = ""; s.view = null; s.stack = []; s.tab = "map"; render(false); });
+  });
+
   await check("Owner verification codes: enter a code on a business page, and Admin → Owner codes", async()=>{
     await fresh();
     const k = await page.evaluate(()=>{ loadClaims = async()=>{}; /* the real one would read this pretend account's claims from the live database */ const k = Object.keys(bars).find(x=>!bars[x].claimedBy); setAcct({id:"00000000-0000-0000-0000-0000000000ab", name:"Tester", owner:{}, aown:{}, town:{}}); s.acct.username = "Tester"; s.beta = {required:true, ok:true}; s.view = "bar"; s.id = k; s.stack = []; render(false); return k; });

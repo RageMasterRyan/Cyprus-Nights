@@ -449,3 +449,14 @@ The owner asked for sport to be its own category, separate from Events, with own
 - **Merging places** keeps the dropped listing's Muse ID as an alias (`venue_aliases`, migration 162), so a later Muse import doesn't bring the duplicate back (used for the three Neos listings → "Neos sports bar").
 - Still to come: automatic fixture feeds (Muse hasn't given feed URLs yet); Jake Paul vs Doumbe was left out until its date is confirmed.
 
+
+## Split opening hours (migration 165)
+- A day in `venues.hours` / `taxis.hours` is `null` (closed), `[open, close]` (one opening, the old format) or `[[o,c],[o2,c2],…]` (up to 3 openings, e.g. lunch and evening). Minutes from that day's midnight; a close can pass 1440 (after midnight).
+- Client: always read a day through `dayRanges()` and store through `dayStore()` (01_map_data.js). `openState`, `hoursLines`, the dashboard "tonight" line and the OpenStreetMap import (`osmHours`) all handle split days.
+- One editor for owners and admins: `hrsRows / hrsSet / hrsAdd / hrsToArr` in 02_profiles.js. Editor state per day is `{m, o, c, x:[[o,c],…]}`; `x` holds the extra openings. Overlapping openings are refused with a message naming the day.
+- Server: `_day_ranges`, `_day_ok` (ordered, non-overlapping, 1–3 ranges), used by `_hours_ok`, `save_venue_profile`, `save_taxi_profile`; `_visit_close_at` checks every range.
+
+## Shows with several acts (migration 166)
+- Owner and act add-show forms have a performer picker (up to 6). The first act the owner picks is the headline act.
+- `owner_post_show` / `act_post_show` take `p_more` (the other acts). Unclaimed acts (or acts run by the poster) go straight on. A claimed act gets a "join this show" request (`booking_requests.join_series` = the show's series id); confirming it adds the act to that show's upcoming dates in `respond_booking`.
+- If the show itself waits for a confirmation, the other acts sit in `booking_requests.extra_acts` and are added (or asked) once it's confirmed.
