@@ -8052,6 +8052,7 @@ const schedDay = x => new Date(x + "T12:00:00").toLocaleDateString("en-GB",{week
 // Bars an admin can add a listed show to. One shared suggestion list (a datalist) serves every item, instead of
 // a 2,700-option dropdown per item. Names in bars{} are already HTML-escaped, so labels are compared escaped.
 const lfBars = () => BAR_KEYS.filter(k=>bars[k] && !bars[k].test).map(k=>({id:k, label:bars[k].name + (bars[k].area ? " (" + bars[k].area + ")" : "")})).sort((x,y)=>x.label.localeCompare(y.label));
+const lfKey = p => String(p || "").trim().toLowerCase().replace(/\s+/g, " ");
 function adminSchedHtml(){
   const a = s.adm, d = a.sched;
   const intro = `<p class="muted">Every morning (or when you tap Run the check now) the app reads:</p><ul class="muted">
@@ -8099,13 +8100,17 @@ function adminSchedHtml(){
       : `<p class="muted">Nothing waiting.</p>`);
   const lf = a.lfinds || [];
   const realBars = lfBars();
-  const lfHtml = (lf.length ? `<datalist id="lf-bars">${realBars.map(b=>`<option value="${b.label}"></option>`).join("")}</datalist>` : "") + `<h3 style="margin-top:16px">Shows from public listings to confirm</h3><p class="muted">The listing names a place near one of our bars, but the app isn’t sure it’s the same place. Add it to the right bar, or dismiss it.</p>`
-    + (lf.length ? lf.slice(0, 60).map(x=>`<div class="card"><h3>${esc(x.title)}</h3><p>${schedDay(x.date)}${x.time ? ` · ${esc(x.time)}` : ""}</p>
-      <p class="muted">Listed at “${esc(x.place || "no place given")}” on ${esc(x.source.replace(/^the /,""))}${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">see the listing</a>` : ""}</p>
-      ${x.venue ? `<p>Is this <b>${esc(x.venue_name)}</b>${x.area ? ` <span class="muted">(${esc(x.area)})</span>` : ""}?</p><div class="chips"><button class="cta" data-lfd="add" data-v="${x.id}">Yes, add it to ${esc(x.venue_name)}</button></div>` : ""}
-      <label class="muted" for="lf-${x.id}">Or add it to another bar</label>
-      <div class="chips"><input id="lf-${x.id}" data-lfsel="${x.id}" list="lf-bars" placeholder="Type the bar’s name…" autocomplete="off"><button data-lfd="pick" data-v="${x.id}">Add</button></div>
-      <div class="chips"><button data-lfd="dismiss" data-v="${x.id}">Not one of our bars</button></div></div>`).join("") + (lf.length > 60 ? `<p class="muted">${lf.length - 60} more after these.</p>` : "")
+  // One card per place: a decision covers every waiting show from that place, and the database remembers it.
+  const lfGroups = [];
+  lf.forEach(x=>{ const k = lfKey(x.place); let g = lfGroups.find(g=>g.k===k); if(!g){ g = {k, items:[]}; lfGroups.push(g); } g.items.push(x); });
+  const lfHtml = (lf.length ? `<datalist id="lf-bars">${realBars.map(b=>`<option value="${b.label}"></option>`).join("")}</datalist>` : "") + `<h3 style="margin-top:16px">Shows from public listings to confirm</h3><p class="muted">The app couldn’t be sure which of our places these listings mean. Your answer covers every show from that place, now and in future checks.</p>`
+    + (lfGroups.length ? lfGroups.slice(0, 40).map(g=>{ const x = g.items[0], n = g.items.length;
+      return `<div class="card"><h3>“${esc(x.place || "No place given")}”</h3><p class="muted">${n === 1 ? "1 show" : n + " shows"} on ${esc(x.source.replace(/^the /,""))}${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">see the listing</a>` : ""}</p>
+      <ul>${g.items.slice(0, 5).map(y=>`<li>${esc(y.title)} · ${schedDay(y.date)}${y.time ? ` · ${esc(y.time)}` : ""}</li>`).join("")}${n > 5 ? `<li class="muted">and ${n - 5} more</li>` : ""}</ul>
+      ${x.venue ? `<p>Is this <b>${esc(x.venue_name)}</b>${x.area ? ` <span class="muted">(${esc(x.area)})</span>` : ""}?</p><div class="chips"><button class="cta" data-lfd="add" data-v="${x.id}">Yes, add ${n === 1 ? "it" : "all " + n} to ${esc(x.venue_name)}</button></div>` : ""}
+      <label class="muted" for="lf-${x.id}">Or add ${n === 1 ? "it" : "them"} to another place</label>
+      <div class="chips"><input id="lf-${x.id}" data-lfsel="${x.id}" list="lf-bars" placeholder="Type the place’s name…" autocomplete="off"><button data-lfd="pick" data-v="${x.id}">Add</button></div>
+      <div class="chips"><button data-lfd="noplace" data-v="${x.id}">Not a place we list</button>${n === 1 ? `<button data-lfd="dismiss" data-v="${x.id}">Skip this show</button>` : ""}</div></div>`; }).join("") + (lfGroups.length > 40 ? `<p class="muted">${lfGroups.length - 40} more places after these.</p>` : "")
       : `<p class="muted">Nothing waiting.</p>`);
   return intro + last + lfHtml + (FB_TOOLS ? fbHtml : "") + `<h3>Cancelled shows to check</h3><p class="muted">If our check added a show that was never real, mark it as our mistake and the cancellation won’t count towards anyone’s schedule reliability.</p>` + cchk + `<h3 style="margin-top:16px">Performer names to confirm</h3>` + actCards + `<h3 style="margin-top:16px">Gone from a website</h3>` + gone + `<h3 style="margin-top:16px">Added in the last two weeks</h3>` + added;
 }
@@ -8132,11 +8137,14 @@ app.addEventListener("click", async e=>{
   const id = b.dataset.v, act = b.dataset.lfd; let venue = null;
   if(act==="pick"){ const sel = app.querySelector(`[data-lfsel="${id}"]`), typed = sel ? esc(sel.value.trim()) : "", hit = lfBars().find(b=>b.label===typed); venue = hit && hit.id; if(!venue){ toolNote("Choose a bar first", "Start typing the bar’s name, pick it from the suggestions, then tap Add."); return; } }
   b.disabled = true;
-  const {data, error} = await sb.rpc("admin_listing_decide", {p_id:id, p_action: act==="dismiss" ? "dismiss" : "add", p_venue: venue});
+  const {data, error} = await sb.rpc("admin_listing_decide", {p_id:id, p_action: act==="pick" ? "add" : act, p_venue: venue});
   if(error){ toolNote("That didn’t work", toolErr(error)); b.disabled = false; return; }
-  s.adm.lfinds = (s.adm.lfinds || []).filter(x=>x.id!==id);
-  toolNote(act==="dismiss" ? "Dismissed" : data ? "Added" : "Already listed", act==="dismiss" ? "It won’t be asked about again." : data ? "The show is in the app now. The page says where the details came from." : "That bar already has this show on that day, so nothing new was added.");
-  if(act!=="dismiss" && data) await reloadEvents();
+  const me = (s.adm.lfinds || []).find(x=>x.id===id), k = me ? lfKey(me.place) : null;
+  s.adm.lfinds = (s.adm.lfinds || []).filter(x=> act==="dismiss" ? x.id!==id : x.id!==id && lfKey(x.place)!==k);
+  if(act==="dismiss") toolNote("Skipped", "It won’t be asked about again.");
+  else if(act==="noplace") toolNote("Got it", "Shows listed at that place won’t be asked about again.");
+  else toolNote(data ? "Added" : "Already listed", data ? (data === 1 ? "The show is in the app now." : data + " shows are in the app now.") + " Future shows listed at that place go straight in." : "Those shows were already listed there, so nothing new was added. Future shows listed at that place go straight in.");
+  if(act!=="dismiss" && act!=="noplace" && data) await reloadEvents();
   render(true);
 });
 app.addEventListener("click", async e=>{
