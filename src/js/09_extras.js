@@ -197,7 +197,7 @@ function bizLevelCard(kind, id){
   const chip = c => { if(!BIZ_ACH_BY[c]){ const b = badgeInfo(c); return b ? `<li class="tag t-gold" title="${b.desc}"${biA("m", c)}><span aria-hidden="true">${b.icon}</span> ${b.name}</li>` : ""; } const a = BIZ_ACH_BY[c], r = (d.repeats || {})[c]; return `<li class="tag t-${a.tier}" title="${a.desc}${r ? ` (${r[0]} times, ${repWhen(c, r[1])})` : ""}"${biA("b", c, r)}><span aria-hidden="true">${a.icon}</span> ${a.name}${repTxt(c, d.repeats, true)}</li>`; };
   return `${bizBanner(d.banner, d.repeats || {}, false, kind)}<div class="card biz-lv"><p style="margin:0"><span class="ach-lvn" aria-hidden="true">${lv.level}</span> <b>Level ${lv.level}: ${lv.title}</b> <span class="muted">· ${d.points} points from people who go here</span></p>
     ${feat.length ? `<ul class="biz-won biz-feat">${feat.map(chip).join("")}</ul>` : ""}
-    ${rest.length ? `<details class="ach-st"><summary>All awards (${won.length})</summary><ul class="biz-won">${rest.map(chip).join("")}</ul></details>` : ""}${won.length || feat.length ? `<p class="muted" style="font-size:12px;margin:6px 0 0">Tap an award to see what it’s for.</p>` : ""}</div>`;
+    ${rest.length ? `<details class="ach-st"><summary>All awards (${won.length})</summary><ul class="biz-won">${rest.map(chip).join("")}</ul></details>` : ""}${won.length || feat.length ? `<p class="muted" style="font-size:12px;margin:6px 0 0">Tap an award to see what it’s for.</p>` : ""}${bizPtsHtml(kind, id)}</div>`;
 }
 // Achievement banners bought in the business shop
 const BIZ_BANNERS = {

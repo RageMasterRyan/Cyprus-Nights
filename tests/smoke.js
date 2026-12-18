@@ -1032,6 +1032,35 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(r.friend && r.stranger && r.me && r.hidden, "the friend/stranger preview didn't match what they'd see: " + JSON.stringify(r));
   });
 
+  await check("Collectibles and points history on profiles, who sees them, and a bar's points history", async()=>{
+    await fresh();
+    const r = await page.evaluate(async()=>{
+      setAcct({id:"00000000-0000-0000-0000-0000000000ad", name:"Me", owner:{}, aown:{}, town:{}}); s.acct.username = "MeMyself"; s.acct.onLb = true; s.beta = {required:true, ok:true};
+      const sc = {me:true, collect_vis:"public", points_vis:"friends", collect:{monthly:[{month:"2026-11-01", scope:"Paphos", at:"2026-11-20T20:00:00Z"}], limited:[{item:"founder", at:"2026-12-01T10:00:00Z"}], gifts:[{occasion:"birthday", year:2026, at:"2026-12-12T22:00:00Z"}]},
+        points:{earned:120, by:[{reason:"visit", pts:80, n:40}, {reason:"review", pts:40, n:8}], recent:[{reason:"visit", pts:2, at:"2026-12-10T21:00:00Z"}]}};
+      s.view = "member"; s.member = {name:"MeMyself", data:{name:"MeMyself", me:true, earned:120, bars:1, unlocked:{}, badges:[]}, fs:{friends:2}, jr:{vis:"friends", me:true, stops:[]}, sc};
+      s.fold.mpoints = true; render(false);
+      const out = {}, t = document.body.innerText;
+      out.cards = /Collectibles · 3/.test(t) && /Beta Founder/.test(t) && /Birthday 2026/.test(t) && /Paphos · November 2026/.test(t) && /Points history · 120 earned/.test(t) && /Verified stays/.test(t) && /40 times/.test(t);
+      document.querySelector('[data-mas="stranger"]').click(); const ts = document.body.innerText;
+      out.stranger = /Beta Founder/.test(ts) && /only shares their points history with friends/.test(ts);
+      document.querySelector('[data-mas="me"]').click();
+      s.member.sc = {...sc, me:false, collect:null, collect_vis:"private"}; render(false);
+      out.hidden = /keeps their collectibles private/.test(document.body.innerText);
+      s.member = null; s.view = "acct"; s.stack = []; s.fold["acct:vis-points"] = true; render(false);
+      out.setting = /Who sees your points history/.test(document.body.innerText);
+      document.querySelector('[data-pvis="points:public"]').click(); await new Promise(r=>setTimeout(r, 300));
+      out.saved = s.acct.pointsVis==="public";
+      return out; });
+    must(r.cards, "the collectibles or points history card is missing or wrong: " + JSON.stringify(r));
+    must(r.stranger && r.hidden, "collectibles or points history didn't follow the privacy setting: " + JSON.stringify(r));
+    must(r.setting && r.saved && JSON.parse(SENT.set_profile_vis).p_what==="points", "the account page setting for points history didn't save");
+    const k = await page.evaluate(()=>{ const k = Object.keys(bars)[0]; s.bph["venue:" + k] = {by:[{reason:"checkin", pts:12, n:12}, {reason:"follow", pts:3, n:3}], recent:[{reason:"follow", pts:1, at:"2026-12-11T19:00:00Z"}]};
+      return document.body.innerText.length >= 0 && bizPtsHtml("venue", k); });
+    must(/How these points were earned/.test(k) && /Check-ins/.test(k) && /New followers/.test(k), "a bar's points history didn't show");
+    await page.evaluate(()=>{ setAcct(null); s.view = null; s.stack = []; s.tab = "map"; render(false); });
+  });
+
   await check("Owner verification codes: enter a code on a business page, and Admin → Owner codes", async()=>{
     await fresh();
     const k = await page.evaluate(()=>{ loadClaims = async()=>{}; /* the real one would read this pretend account's claims from the live database */ const k = Object.keys(bars).find(x=>!bars[x].claimedBy); setAcct({id:"00000000-0000-0000-0000-0000000000ab", name:"Tester", owner:{}, aown:{}, town:{}}); s.acct.username = "Tester"; s.beta = {required:true, ok:true}; s.view = "bar"; s.id = k; s.stack = []; render(false); return k; });

@@ -860,6 +860,7 @@ function openMember(name){
   sb.rpc("public_profile", {p_name:name}).then(({data, error})=>{ if(s.member && s.member.name===name){ s.member.data = error ? {err:true} : data; render(true); } });
   sb.rpc("member_follow_state", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.fs = data || null; render(true); } });
   sb.rpc("member_journey", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.jr = data || null; render(true); } });
+  loadShowcase(name);
   sb.rpc("member_plans", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.plans = data || []; render(true); } });
 }
 // A member's journey: the bars they've checked in at, if they share it with you (117)
@@ -931,12 +932,11 @@ function memberView(){
     <p><b>Level ${l.level}: ${l.title}</b> · ${(+d.earned || 0).toLocaleString("en-GB")} points earned${since ? ` · member since ${since}` : ""}</p>
     ${a || (d.badges || []).length ? `<p>${a ? `<span class="tag rbadge"${biA("m", d.badge, d.reps && d.reps[d.badge])}>${a.icon} ${a.name}${repTxt(d.badge, d.reps, true)}</span>` : ""}${extraBadges(d.badges, d.reps)}</p><p class="muted" style="font-size:12px;margin-top:-4px">Tap a badge to see what it’s for.</p>` : ""}
     <p class="muted">${d.bars} bar${d.bars===1?"":"s"} visited${d.regular_at ? ` · a 👑 Regular at ${d.regular_at} bar${d.regular_at===1?"":"s"}` : ""} · ${un.length} achievement${un.length===1?"":"s"}</p>
-    ${(d.collectibles || []).length ? `<p>${d.collectibles.map(c=>typeof c==="string" ? collName(c, "all") : collName(c.month, c.scope)).join(" · ")}</p>` : ""}
     ${m.fs ? `<p class="muted">🤝 ${m.fs.friends} friend${m.fs.friends===1?"":"s"}</p>` : ""}
     ${friendBtns(m, d)}
     ${!d.me && s.acct ? reportHtml("member", d.name, d.name) : ""}
     <p class="muted" style="margin-top:6px">${d.me && as==="me" ? "This is how others see your page. Your journey only shows to the people you choose on your account page." : "Friends need to accept each other. Friends appear on your Friends leaderboard, can send each other night plans, see plans shared with friends, and hear when the other unlocks an achievement. Members choose whether anyone can see their journey."}</p></div>
-    ${pinned}${memberPlansCard(m, d)}${journeyCard(m, d)}${shown.length ? `<div class="card"><h3>Achievements</h3><ul class="ach-grid">${shown.map(c=>{ const x = ACH[c], tt = ACH_TIER[x.tier], rp = d.reps && d.reps[c];
+    ${pinned}${memberPlansCard(m, d)}${journeyCard(m, d)}${showcaseCards(m, d)}${shown.length ? `<div class="card"><h3>Achievements</h3><ul class="ach-grid">${shown.map(c=>{ const x = ACH[c], tt = ACH_TIER[x.tier], rp = d.reps && d.reps[c];
       return `<li class="ach ach-on t-${x.tier}"><span class="ach-ic" aria-hidden="true">${x.icon}</span><span class="ach-tx"><b>${x.name}</b><span class="ach-d">${x.desc}</span><span class="ach-m">${tt.word}${rp ? ` · ${timesTxt(c, rp[0])}` : ""}</span></span></li>`; }).join("")}</ul></div>` : `<div class="card"><p class="muted">No achievements yet.</p></div>`}`;
 }
 function bizLbRows(){

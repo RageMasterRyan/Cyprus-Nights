@@ -295,8 +295,8 @@ function acctFold(key, html, open){
 s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); s.pf = null; s.tfTouched = false;
 async function loadPrefs(){
   if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); return; }
-  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,like_districts,dislike_districts,username,on_leaderboard,show_regular,journey_vis").eq("id", s.acct.id).maybeSingle();
-  if(data && s.acct){ s.acct.username = data.username || ""; s.acct.onLb = data.on_leaderboard !== false; s.acct.showReg = !!data.show_regular; s.acct.journeyVis = data.journey_vis || "friends"; s.acct.needUsername = !data.username; }
+  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,like_districts,dislike_districts,username,on_leaderboard,show_regular,journey_vis,collect_vis,points_vis").eq("id", s.acct.id).maybeSingle();
+  if(data && s.acct){ s.acct.username = data.username || ""; s.acct.onLb = data.on_leaderboard !== false; s.acct.showReg = !!data.show_regular; s.acct.journeyVis = data.journey_vis || "friends"; s.acct.collectVis = data.collect_vis || "public"; s.acct.pointsVis = data.points_vis || "friends"; s.acct.needUsername = !data.username; }
   loadDemo();
   s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
   s.dislikes = new Set((data && data.dislikes) || []); s.refuses = new Set((data && data.refuses) || []);
@@ -364,7 +364,7 @@ function acctView(){
   ${demoCard()}
   ${acctFold("favs", favsCard())}
   ${acctFold("friends", friendsCard())}
-  ${acctFold("journey", journeyPrivacyCard())}
+  ${acctFold("journey", journeyPrivacyCard())}${acctFold("vis-collect", visCard("collect"))}${acctFold("vis-points", visCard("points"))}
   ${acctFold("following", followingCard())}
   ${acctFold("push", pushCard())}
   ${acctFold("fx", fxCard())}
