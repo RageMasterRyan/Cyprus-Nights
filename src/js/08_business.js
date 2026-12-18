@@ -124,7 +124,7 @@ app.addEventListener("click", async e=>{
 /* ===== Safety: daily check for points gained too fast, freeze / unfreeze / ban (migration 069) ===== */
 async function loadSched(){
   sb.rpc("admin_fb_posts").then(fp=>{ s.adm.fbp = fp && !fp.error ? fp.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); });
-  sb.rpc("admin_listing_finds").then(lf=>{ s.adm.lfinds = lf && !lf.error ? lf.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); });
+  sb.rpc("admin_listing_places").then(lp=>{ s.adm.lp = lp && !lp.error ? lp.data || null : null; if(s.tab==="admin" && s.adm.sched) render(true); });
   sb.rpc("admin_cancel_checks").then(cc=>{ s.adm.cchk = cc && !cc.error ? cc.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); }); // separate, so the rest never waits for it
   const {data, error} = await sb.rpc("admin_schedule_review");
   s.adm.sched = error ? null : data; s.adm.schedErr = !!error; if(s.tab==="admin") render(true);
@@ -139,7 +139,7 @@ function adminSchedHtml(){
   const intro = `<p class="muted">Every morning (or when you tap Run the check now) the app reads:</p><ul class="muted">
     <li><b>Bar websites</b>: The Meeting Bar, Du Soleil, Bor Dello, Moondog’s, Aura and any calendar feeds you’ve added. New shows go into the app straight away, and their pages say where the details came from. Owners and linked acts are told what was added. If a show it added disappears from the website, the bar’s owner is asked whether to cancel it (or you are, while the bar is unclaimed).</li>
     <li><b>Official fixture lists</b>: Premier League, Scottish Premiership, Cyprus First Division and Cup, Champions, Europa and Conference League. They are matched to Muse’s fixtures so nothing is listed twice, and kick-off times are kept up to date when they move for TV.</li>
-    <li><b>Public event listings</b>: onradar.events, info.cy, Cyprus.bz and Minthis Resort. A show at a bar the app is sure about goes straight on. A likely match waits below for you to confirm the bar. Events at places that aren’t in the app are skipped.</li></ul>
+    <li><b>Public event listings</b>: onradar.events, info.cy, Cyprus.bz and Minthis Resort. A show at a bar the app is sure about goes straight on. Anything else is rejected and kept on record. When one place has been rejected 20 times it’s shown below for you to decide.</li></ul>
     <p class="muted">Darts and boxing dates, Cyprus Events Map, EventsHub, SoldOut, Kind Events and Facebook stay with Muse: those sites can’t be read by a script, or ask not to be.</p>`;
   if(a.schedErr) return intro + `<p class="muted">This couldn’t be loaded. Please try again.</p>`;
   if(!d) return intro + `<p class="muted" role="status">Loading…</p>`;
@@ -179,20 +179,7 @@ function adminSchedHtml(){
       <div class="chips">${x.url ? `<a class="callbtn" href="${esc(x.url)}" target="_blank" rel="noopener">Open the post</a>` : ""}<button data-bar="${esc(x.venue)}">Open the bar</button>
       <button data-fbp="added" data-v="${esc(x.id)}">✓ I’ve added it</button><button data-fbp="dismissed" data-v="${esc(x.id)}">Not a show</button></div></div>`).join("")
       : `<p class="muted">Nothing waiting.</p>`);
-  const lf = a.lfinds || [];
-  const realBars = lfBars();
-  // One card per place: a decision covers every waiting show from that place, and the database remembers it.
-  const lfGroups = [];
-  lf.forEach(x=>{ const k = lfKey(x.place); let g = lfGroups.find(g=>g.k===k); if(!g){ g = {k, items:[]}; lfGroups.push(g); } g.items.push(x); });
-  const lfHtml = (lf.length ? `<datalist id="lf-bars">${realBars.map(b=>`<option value="${b.label}"></option>`).join("")}</datalist>` : "") + `<h3 style="margin-top:16px">Shows from public listings to confirm</h3><p class="muted">The app couldn’t be sure which of our places these listings mean. Your answer covers every show from that place, now and in future checks.</p>`
-    + (lfGroups.length ? lfGroups.slice(0, 40).map(g=>{ const x = g.items[0], n = g.items.length;
-      return `<div class="card"><h3>“${esc(x.place || "No place given")}”</h3><p class="muted">${n === 1 ? "1 show" : n + " shows"} on ${esc(x.source.replace(/^the /,""))}${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">see the listing</a>` : ""}</p>
-      <ul>${g.items.slice(0, 5).map(y=>`<li>${esc(y.title)} · ${schedDay(y.date)}${y.time ? ` · ${esc(y.time)}` : ""}</li>`).join("")}${n > 5 ? `<li class="muted">and ${n - 5} more</li>` : ""}</ul>
-      ${x.venue ? `<p>Is this <b>${esc(x.venue_name)}</b>${x.area ? ` <span class="muted">(${esc(x.area)})</span>` : ""}?</p><div class="chips"><button class="cta" data-lfd="add" data-v="${x.id}">Yes, add ${n === 1 ? "it" : "all " + n} to ${esc(x.venue_name)}</button></div>` : ""}
-      <label class="muted" for="lf-${x.id}">Or add ${n === 1 ? "it" : "them"} to another place</label>
-      <div class="chips"><input id="lf-${x.id}" data-lfsel="${x.id}" list="lf-bars" placeholder="Type the place’s name…" autocomplete="off"><button data-lfd="pick" data-v="${x.id}">Add</button></div>
-      <div class="chips"><button data-lfd="noplace" data-v="${x.id}">Not a place we list</button>${n === 1 ? `<button data-lfd="dismiss" data-v="${x.id}">Skip this show</button>` : ""}</div></div>`; }).join("") + (lfGroups.length > 40 ? `<p class="muted">${lfGroups.length - 40} more places after these.</p>` : "")
-      : `<p class="muted">Nothing waiting.</p>`);
+  const lfHtml = lpHtml();
   return intro + last + lfHtml + (FB_TOOLS ? fbHtml : "") + `<h3>Cancelled shows to check</h3><p class="muted">If our check added a show that was never real, mark it as our mistake and the cancellation won’t count towards anyone’s schedule reliability.</p>` + cchk + `<h3 style="margin-top:16px">Performer names to confirm</h3>` + actCards + `<h3 style="margin-top:16px">Gone from a website</h3>` + gone + `<h3 style="margin-top:16px">Added in the last two weeks</h3>` + added;
 }
 app.addEventListener("click", async e=>{
@@ -212,21 +199,69 @@ app.addEventListener("click", async e=>{
   }
   s.adm.schedRun = false; loadSched();
 });
+/* Listing places (migration 182): unsure listings are rejected and kept. A place rejected 20+ times
+   waits here: link it to a place we have, add it as a new place (coordinates pasted from Google Maps),
+   or reject it with a private reason. Every answer is remembered for future checks. */
+const LP_KINDS = [["bar","Bar"],["event_venue","Venue for shows (theatre, hall, square…)"],["restaurant","Restaurant"],["taverna","Taverna"],["cafe","Café"],["hotel","Hotel"]];
+// "34.7768, 32.4245" or a Google Maps link with @34.77,32.42 or ?q=34.77,32.42
+const lpCoords = t => { const m = /(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(String(t || "")); return m ? [+m[1], +m[2]] : null; };
+function lpCardHtml(x){
+  const k = esc(x.key), id = String(x.key).replace(/[^a-z0-9]+/gi, "-").slice(0, 60), nm = String(x.place || "").split(",")[0].trim();
+  const ll = x.lat && x.lng ? `${(+x.lat).toFixed(5)}, ${(+x.lng).toFixed(5)}` : "";
+  return `<div class="card lp-card" data-k="${k}"><h4 style="margin:0">“${esc(x.place)}”</h4>
+    <p class="muted">${nTxt(+x.n, "show", "shows")} rejected${+x.upcoming ? ` (${x.upcoming} still to come)` : ""} · ${esc((x.sources || []).map(y=>String(y).replace(/^the /, "")).join(", "))}${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">see a listing</a>` : ""}</p>
+    ${(x.titles || []).length ? `<ul>${x.titles.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    <details><summary><b>It’s a place we have</b></summary>
+      ${x.hint && bars[x.hint] ? `<p>Closest match: <b>${bars[x.hint].name}</b> <span class="muted">(${bars[x.hint].area})</span></p><div class="chips"><button class="cta" data-lp="hint" data-v="${esc(x.hint)}">Yes, it’s ${bars[x.hint].name}</button></div>` : ""}
+      <label for="lp-v-${id}">Type the place’s name and pick it from the list</label>
+      <div class="chips"><input id="lp-v-${id}" data-lp-in="v" data-ta="lf" role="combobox" aria-autocomplete="list" autocomplete="off" placeholder="Type the place’s name…"><button data-lp="merge">Link to this place</button></div></details>
+    <details><summary><b>Add it as a new place</b></summary>
+      <label for="lp-n-${id}">Name</label><input id="lp-n-${id}" data-lp-in="n" maxlength="120" value="${esc(nm)}">
+      <label for="lp-t-${id}">Type of place</label><select id="lp-t-${id}" data-lp-in="t">${LP_KINDS.map(([v, l])=>`<option value="${v}"${v===(/theatre|hall|square|plateia|garden|park|church|stadium|arena|amphitheatre|market/i.test(x.place) ? "event_venue" : "bar") ? " selected" : ""}>${l}</option>`).join("")}</select>
+      <label for="lp-c-${id}">Map position (latitude, longitude)</label><input id="lp-c-${id}" data-lp-in="c" inputmode="decimal" placeholder="e.g. 34.77681, 32.42451" value="${ll}">
+      <p class="muted">In Google Maps, press and hold (or right-click) on the entrance and tap the numbers at the top to copy them, then paste them here. A Google Maps link works too.${ll ? " The numbers filled in came from the listing: check them first." : ""}</p>
+      <p><button class="cta" data-lp="new">Add this place</button></p></details>
+    <details><summary><b>Reject it</b></summary>
+      <label for="lp-r-${id}">Why? (only admins see this)</label><input id="lp-r-${id}" data-lp-in="r" maxlength="300" placeholder="e.g. Town square, not a venue">
+      <p class="muted">Its shows are skipped now and in every future check.</p><p><button data-lp="reject">Reject this place</button></p></details></div>`;
+}
+function lpHtml(){
+  const L = s.adm.lp, op = s.adm.lpOpen || {};
+  const head = `<h3 style="margin-top:16px">Places from public listings</h3>
+    <p class="muted">Shows the app isn’t sure about are rejected automatically and kept on record. A place only comes here once it has been rejected 20 times. Your answer is remembered, so future shows there go straight in, or are skipped.</p>`;
+  if(!L) return head + `<p class="muted" role="status">Loading…</p>`;
+  const rev = L.review || [], auto = L.auto || [], rej = L.rejected || [];
+  return head + (rev.length ? rev.map(lpCardHtml).join("") : `<p class="muted">No places to review. 👍</p>`)
+    + `<details class="card" data-lp-sec="auto"${op.auto ? " open" : ""}><summary><b>Rejected automatically</b> <span class="hl-n">${auto.length}</span></summary>
+       <p class="muted">Places with fewer than 20 rejected shows. Open one to decide early.</p>
+       ${auto.length ? `<ul class="hl-list">${auto.map(x=>`<li>${esc(x.place)} <span class="muted">· ${nTxt(+x.n, "show", "shows")}</span> <button class="lnk" data-lp-open="${esc(x.key)}" aria-expanded="${!!op[x.key]}">${op[x.key] ? "Close" : "Decide"}</button>${op[x.key] ? lpCardHtml(x) : ""}</li>`).join("")}</ul>` : `<p class="muted">None.</p>`}</details>
+    <details class="card" data-lp-sec="rej"${op.rej ? " open" : ""}><summary><b>Places you rejected</b> <span class="hl-n">${rej.length}</span></summary>
+       ${rej.length ? `<ul class="hl-list">${rej.map(x=>`<li><b>${esc(x.place)}</b> <span class="muted">· ${x.at ? admDay(String(x.at).slice(0, 10)) : ""} · ${nTxt(+x.n, "show", "shows")} skipped</span>${x.reason ? `<br><span class="muted">Reason: ${esc(x.reason)}</span>` : ""} <button class="lnk" data-lp="undo" data-k="${esc(x.key)}">Take back</button></li>`).join("")}</ul>` : `<p class="muted">None yet.</p>`}</details>`;
+}
+const LP_ERR = {need_reason:"Please type a short reason first.", need_name:"Please give the place a name.", bad_location:"Those numbers aren’t a spot in Cyprus. Paste the latitude and longitude from Google Maps, like 34.77681, 32.42451.", not_found:"That place couldn’t be found. Pick it from the suggestions as you type."};
 app.addEventListener("click", async e=>{
-  const b = e.target.closest("[data-lfd]"); if(!b || !isAdm()) return;
-  e.stopPropagation();
-  const id = b.dataset.v, act = b.dataset.lfd; let venue = null;
-  if(act==="pick"){ const sel = app.querySelector(`[data-lfsel="${id}"]`), typed = sel ? esc(sel.value.trim()) : "", hit = lfBars().find(b=>b.label===typed); venue = hit && hit.id; if(!venue){ toolNote("Choose a bar first", "Start typing the bar’s name, pick it from the suggestions, then tap Add."); return; } }
+  const sec = e.target.closest("[data-lp-sec] > summary"); if(sec){ const d = sec.parentElement; s.adm.lpOpen = s.adm.lpOpen || {}; s.adm.lpOpen[d.dataset.lpSec] = !d.open; return; }
+  const op = e.target.closest("[data-lp-open]"); if(op){ s.adm.lpOpen = s.adm.lpOpen || {}; const k = op.dataset.lpOpen; s.adm.lpOpen[k] = !s.adm.lpOpen[k]; s.adm.lpOpen.auto = true; render(true); return; }
+  const b = e.target.closest("[data-lp]"); if(!b || !isAdm()) return;
+  const card = b.closest(".lp-card"), act = b.dataset.lp, key = card ? card.dataset.k : b.dataset.k;
+  const val = n => { const el = card && card.querySelector(`[data-lp-in="${n}"]`); return el ? el.value.trim() : ""; };
+  const args = {p_key: unesc(key), p_action: act==="hint" ? "merge" : act};
+  if(act==="hint") args.p_venue = b.dataset.v;
+  if(act==="merge"){ const hit = lfBars().find(x=>x.label===esc(val("v"))); if(!hit){ toolNote("Choose a place first", "Start typing the place’s name and pick it from the suggestions."); return; } args.p_venue = hit.id; }
+  if(act==="new"){ const c = lpCoords(val("c")); if(!c){ toolNote("Map position needed", LP_ERR.bad_location); return; } Object.assign(args, {p_name: val("n"), p_kind: val("t") || "bar", p_lat: c[0], p_lng: c[1]}); }
+  if(act==="reject"){ args.p_reason = val("r"); if(args.p_reason.length < 3){ toolNote("Reason needed", LP_ERR.need_reason); return; } }
+  if(act==="undo" && !confirm("Take back this answer? Its shows will be rejected automatically again until you decide.")) return;
   b.disabled = true;
-  const {data, error} = await sb.rpc("admin_listing_decide", {p_id:id, p_action: act==="pick" ? "add" : act, p_venue: venue});
-  if(error){ toolNote("That didn’t work", toolErr(error)); b.disabled = false; return; }
-  const me = (s.adm.lfinds || []).find(x=>x.id===id), k = me ? lfKey(me.place) : null;
-  s.adm.lfinds = (s.adm.lfinds || []).filter(x=> act==="dismiss" ? x.id!==id : x.id!==id && lfKey(x.place)!==k);
-  if(act==="dismiss") toolNote("Skipped", "It won’t be asked about again.");
-  else if(act==="noplace") toolNote("Got it", "Shows listed at that place won’t be asked about again.");
-  else toolNote(data ? "Added" : "Already listed", data ? (data === 1 ? "The show is in the app now." : data + " shows are in the app now.") + " Future shows listed at that place go straight in." : "Those shows were already listed there, so nothing new was added. Future shows listed at that place go straight in.");
-  if(act!=="dismiss" && act!=="noplace" && data) await reloadEvents();
-  render(true);
+  const {data, error} = await sb.rpc("admin_listing_place_decide", args);
+  if(error){ const k = Object.keys(LP_ERR).find(x=>(error.message || "").includes(x)); toolNote("That didn’t work", k ? LP_ERR[k] : toolErr(error)); b.disabled = false; return; }
+  if(act==="reject") toolNote("Rejected", "Shows listed there will be skipped from now on.");
+  else if(act==="undo") toolNote("Taken back", "Its shows will be rejected automatically again until you decide.");
+  else {
+    toolNote(act==="new" ? "Place added" : "Linked", `${+data.added ? nTxt(+data.added, "show was", "shows were") + " added." : "No upcoming shows to add."} Future shows listed there go straight in.`);
+    if(act==="new"){ const {data:vr} = await sb.from("venues").select(VENUE_COLS).eq("id", data.venue).maybeSingle(); if(vr) addVenueRow(vr); }
+    if(+data.added) await reloadEvents();
+  }
+  const {data:lp} = await sb.rpc("admin_listing_places"); if(lp) s.adm.lp = lp; loadWaitCounts(); render(true);
 });
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-actq]"); if(!b || !isAdm()) return;

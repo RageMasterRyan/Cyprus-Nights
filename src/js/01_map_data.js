@@ -465,19 +465,52 @@ function clampView(v, W, H){
   v.cy = y1-y0 <= 2*hh ? (y0+y1)/2 : Math.min(y1-hh, Math.max(y0+hh, v.cy));
 }
 // One pre-drawn glow picture per kind of place, reused for every lit pin (drawing thousands of gradients was slow on phones)
-// Names on the map are drawn last, most important first, and a name that would sit on another name or on a marker is left out
+// Names on the map are drawn last, most important first. Each name tries spots around its pin (right, left, above,
+// below, then further out with a thin line back to the pin) and takes the first one that covers no other name or
+// marker, so every name is shown. Only if no spot is free does it take the one that overlaps least.
+// A coarse grid of the boxes already placed keeps this quick with hundreds of names.
 let LBL = [], MK = [];
+const LBL_FAR = [36, 56, 80, 110, 145, 185].flatMap((R, ri)=>[...Array(12).keys()].map(i=>[R, (i + (ri % 2) / 2) * Math.PI / 6, ri]));
 function drawLabels(ctx, W, H){
   ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10";
-  const placed = [], hit = (a, b) => a[0] < b[0]+b[2] && b[0] < a[0]+a[2] && a[1] < b[1]+b[3] && b[1] < a[1]+a[3];
+  const G = 64, grid = new Map(), key = (gx, gy) => gx * 4096 + gy;
+  const cells = (r, f) => { for(let gx = Math.floor(r[0] / G); gx <= Math.floor((r[0] + r[2]) / G); gx++) for(let gy = Math.floor(r[1] / G); gy <= Math.floor((r[1] + r[3]) / G); gy++) f(key(gx, gy)); };
+  const add = r => cells(r, k=>{ let c = grid.get(k); if(!c) grid.set(k, c = []); c.push(r); });
+  const hit = (a, b) => a[0] < b[0]+b[2] && b[0] < a[0]+a[2] && a[1] < b[1]+b[3] && b[1] < a[1]+a[3];
+  const cost = (r, X, Y) => { if(r[0] < 0 || r[1] < 0 || r[0] + r[2] > W || r[1] + r[3] > H) return 1e6; let n = 0; const seen = new Set();
+    cells(r, k=>{ const c = grid.get(k); if(c) for(const b of c) if(!seen.has(b) && hit(b, r)){ seen.add(b); n += b[4] ? 100 : 1; } }); return n; }; // covering a name is far worse than covering a marker
+  MK.forEach(([mx, my])=>add([mx - 12, my - 12, 24, 24]));
+  // the map's own buttons (zoom, location, full screen) sit over the canvas: keep names out from under them
+  const cv = document.getElementById("mapcv"), cr = cv && cv.getBoundingClientRect();
+  if(cr && cv.parentElement) cv.parentElement.querySelectorAll("button").forEach(b=>{ const r = b.getBoundingClientRect();
+    if(r.width && r.right > cr.left && r.left < cr.right && r.bottom > cr.top && r.top < cr.bottom) add([r.left - cr.left - 4, r.top - cr.top - 4, r.width + 8, r.height + 8, 1]); });
   LBL.sort((a, b)=>b[4] - a[4]).forEach(([X, Y, t, col])=>{
-    if(X < -20 || X > W || Y < -10 || Y > H + 10) return;
-    const r = [X + 14, Y - 8, ctx.measureText(t).width + 4, 16];
-    if(placed.some(p=>hit(p, r)) || MK.some(([mx, my])=>(mx!==X || my!==Y) && hit([mx-12, my-12, 24, 24], r))) return;
-    placed.push(r); ctx.strokeText(t, X + 15, Y); ctx.fillStyle = col; ctx.fillText(t, X + 15, Y);
+    if(X < -20 || X > W + 20 || Y < -10 || Y > H + 10) return;
+    const w = ctx.measureText(t).width + 4, h = 16;
+    const near = [[X + 14, Y - 8], [X - 14 - w, Y - 8], [X - w/2, Y - 30], [X - w/2, Y + 14], [X + 10, Y - 26], [X - 10 - w, Y - 26], [X + 10, Y + 10], [X - 10 - w, Y + 10]];
+    const far = LBL_FAR.map(([R, a, ri])=>{ const cx = X + Math.cos(a) * R, cy = Y + Math.sin(a) * R, c = Math.cos(a); return [c > 0.3 ? cx : c < -0.3 ? cx - w : cx - w/2, cy - h/2, true, ri]; });
+    let best = null, bc = Infinity;
+    for(const p of near.concat(far)){
+      const r = [p[0], p[1], w, h];
+      let c = cost(r, X, Y); if(hit([X - 12, Y - 12, 24, 24], r)) c -= 1; // its own marker doesn't count
+      if(p[2]) c += 0.3 + p[3] * 0.3; // prefer spots close to the pin: a free spot further out beats covering a marker nearby only after a few rings
+      if(c < bc){ bc = c; best = p; if(c <= 0) break; }
+    }
+    if(bc >= 50){ // every spot near the pin covers another name: take the nearest free space anywhere on screen
+      let bd = Infinity;
+      for(let y = 4; y + h < H; y += 18) for(let x = 4; x + w < W; x += 24){ const d = (x + w/2 - X) ** 2 + (y + h/2 - Y) ** 2;
+        if(d < bd && cost([x, y, w, h], X, Y) < 50){ bd = d; best = [x, y, true, 9]; } }
+      if(bd < Infinity) bc = 0;
+    }
+    if(!best || bc >= 1e6) return;
+    const r = [best[0], best[1], w, h, 1]; add(r);
+    if(best[2]){ const ex = Math.max(r[0], Math.min(X, r[0] + w)), ey = Math.max(r[1], Math.min(Y, r[1] + h)), a = Math.atan2(ey - Y, ex - X);
+      ctx.save(); ctx.strokeStyle = "rgba(220,215,235,.55)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * 12, Y + Math.sin(a) * 12); ctx.lineTo(ex, ey); ctx.stroke(); ctx.restore(); }
+    ctx.strokeText(t, r[0] + 1, r[1] + 8); ctx.fillStyle = col; ctx.fillText(t, r[0] + 1, r[1] + 8);
   });
   ctx.textAlign = "center"; ctx.font = "700 12px Inter,system-ui,sans-serif";
 }
+// One pre-drawn glow picture per kind of place, reused for every lit pin (drawing thousands of gradients was slow on phones)
 function glowSprite(K){
   if(K._spr) return K._spr;
   const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64,64,0,64,64,64);

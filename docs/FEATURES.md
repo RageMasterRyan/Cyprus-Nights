@@ -519,3 +519,21 @@ The owner asked for sport to be its own category, separate from Events, with own
 - **Remove asks why** (`admin_show_remove`):
   - *The bar cancelled it* / *The act cancelled it*: the show is marked cancelled with `cancel_check = 'real'`, so it counts toward that side's cancellations, and people going are told by the existing trigger. Act is only offered when the show has an act (the first act is blamed).
   - *Other*: the show is deleted and counts against nobody. It is remembered in `removed_shows`, and the `events_skip_removed` trigger stops imports (anything with no `posted_by`: websites, listings, Muse) from adding the same show again (same Muse ID, or same place + date + title). Shows posted by an owner or act still go in.
+
+## Listing places instead of confirming shows (migrations 182–183, 18 Dec 2026)
+- A listing show the matcher isn't sure about is no longer queued for the admin. It is **rejected** and kept in `listing_finds` (status `rejected`, with the closest guess in `venue_id`). Shows at places the admin rejected get status `dismissed`.
+- When one place (`_place_norm`) has **20+ rejected shows** and no answer yet, it appears in Admin → Schedule check → "Places from public listings" (counted in the tab's number). Options, all through `admin_listing_place_decide`:
+  - **It's a place we have:** link it (closest match button, or type-in). Upcoming rejected shows there are added.
+  - **Add it as a new place:** name, type, and the latitude/longitude pasted from Google Maps (a Maps link works too; must be inside Cyprus). Creates a venue `lst-…`, then adds its upcoming shows.
+  - **Reject it:** private reason (admins only). Future listings there are skipped.
+- Every answer is stored in `listing_place_answers` (`venue_id`, or null + `reason`), so future checks follow it. "Rejected automatically" (under 20) can be decided early; "Places you rejected" lists the reasons with **Take back**.
+
+## Merge from a bar or act page (18 Dec 2026)
+- At the bottom of every bar and act page admins get "🛠 Admin: merge with another place/act": type the other one, choose which stays, check what moves, then merge (same `admin_merge_preview` / `admin_merge` as Admin → Merge duplicates).
+
+## Acts with no shows removed (migration 184)
+- 58 unclaimed acts that never had a show were removed (hidden, in Admin → Removed with reason "never had a show", can be put back). Acts are created by the show checks or approved suggestions when needed.
+
+## Map names and suggestion lists (18 Dec 2026)
+- **Map names are never dropped.** `drawLabels` tries spots around each pin (beside, above, below), then rings further out with a thin line back to the pin, then the nearest free space on screen. Covering another name costs 100, covering a marker costs 1, so names never sit on names. The map's own buttons count as names, so nothing hides under them.
+- **Type-ahead lists are drawn by the app** (`data-ta="venue" | "act" | "lf"`, `taShow`). The phone's own suggestion box (datalist) showed see-through on Android, so it is no longer used.

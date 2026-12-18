@@ -61,6 +61,9 @@ button.refuse{background:#2A0E12;border:2px dashed #E5484D;color:#fff;font-weigh
 details.fold>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer;border-radius:8px}details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}details.fold .chev{display:inline-block;transition:transform .15s;font-size:18px}details.fold:not([open]) .chev{transform:rotate(-90deg)}
 .links a{display:inline-flex;align-items:center;min-height:44px;border-radius:22px;border:1px solid var(--line);padding:0 16px;color:var(--text);text-decoration:none}.links a:hover{border-color:var(--accent)}
+.ta-list{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin-top:4px;max-height:300px;overflow:auto}
+.ta-list button{background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);text-align:left;padding:12px 14px;font:inherit;min-height:44px;cursor:pointer;border-radius:0}
+.ta-list button:last-child{border-bottom:0}.ta-list button:hover,.ta-list button:focus-visible{background:var(--card)}
 .card{background:var(--card);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%;border:0;color:var(--text);font:inherit;border-radius:16px;cursor:pointer}
 div.card{cursor:default}
 .tag{color:var(--accent-fg);font-weight:500;font-size:14px}
@@ -1238,19 +1241,52 @@ function clampView(v, W, H){
   v.cy = y1-y0 <= 2*hh ? (y0+y1)/2 : Math.min(y1-hh, Math.max(y0+hh, v.cy));
 }
 // One pre-drawn glow picture per kind of place, reused for every lit pin (drawing thousands of gradients was slow on phones)
-// Names on the map are drawn last, most important first, and a name that would sit on another name or on a marker is left out
+// Names on the map are drawn last, most important first. Each name tries spots around its pin (right, left, above,
+// below, then further out with a thin line back to the pin) and takes the first one that covers no other name or
+// marker, so every name is shown. Only if no spot is free does it take the one that overlaps least.
+// A coarse grid of the boxes already placed keeps this quick with hundreds of names.
 let LBL = [], MK = [];
+const LBL_FAR = [36, 56, 80, 110, 145, 185].flatMap((R, ri)=>[...Array(12).keys()].map(i=>[R, (i + (ri % 2) / 2) * Math.PI / 6, ri]));
 function drawLabels(ctx, W, H){
   ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10";
-  const placed = [], hit = (a, b) => a[0] < b[0]+b[2] && b[0] < a[0]+a[2] && a[1] < b[1]+b[3] && b[1] < a[1]+a[3];
+  const G = 64, grid = new Map(), key = (gx, gy) => gx * 4096 + gy;
+  const cells = (r, f) => { for(let gx = Math.floor(r[0] / G); gx <= Math.floor((r[0] + r[2]) / G); gx++) for(let gy = Math.floor(r[1] / G); gy <= Math.floor((r[1] + r[3]) / G); gy++) f(key(gx, gy)); };
+  const add = r => cells(r, k=>{ let c = grid.get(k); if(!c) grid.set(k, c = []); c.push(r); });
+  const hit = (a, b) => a[0] < b[0]+b[2] && b[0] < a[0]+a[2] && a[1] < b[1]+b[3] && b[1] < a[1]+a[3];
+  const cost = (r, X, Y) => { if(r[0] < 0 || r[1] < 0 || r[0] + r[2] > W || r[1] + r[3] > H) return 1e6; let n = 0; const seen = new Set();
+    cells(r, k=>{ const c = grid.get(k); if(c) for(const b of c) if(!seen.has(b) && hit(b, r)){ seen.add(b); n += b[4] ? 100 : 1; } }); return n; }; // covering a name is far worse than covering a marker
+  MK.forEach(([mx, my])=>add([mx - 12, my - 12, 24, 24]));
+  // the map's own buttons (zoom, location, full screen) sit over the canvas: keep names out from under them
+  const cv = document.getElementById("mapcv"), cr = cv && cv.getBoundingClientRect();
+  if(cr && cv.parentElement) cv.parentElement.querySelectorAll("button").forEach(b=>{ const r = b.getBoundingClientRect();
+    if(r.width && r.right > cr.left && r.left < cr.right && r.bottom > cr.top && r.top < cr.bottom) add([r.left - cr.left - 4, r.top - cr.top - 4, r.width + 8, r.height + 8, 1]); });
   LBL.sort((a, b)=>b[4] - a[4]).forEach(([X, Y, t, col])=>{
-    if(X < -20 || X > W || Y < -10 || Y > H + 10) return;
-    const r = [X + 14, Y - 8, ctx.measureText(t).width + 4, 16];
-    if(placed.some(p=>hit(p, r)) || MK.some(([mx, my])=>(mx!==X || my!==Y) && hit([mx-12, my-12, 24, 24], r))) return;
-    placed.push(r); ctx.strokeText(t, X + 15, Y); ctx.fillStyle = col; ctx.fillText(t, X + 15, Y);
+    if(X < -20 || X > W + 20 || Y < -10 || Y > H + 10) return;
+    const w = ctx.measureText(t).width + 4, h = 16;
+    const near = [[X + 14, Y - 8], [X - 14 - w, Y - 8], [X - w/2, Y - 30], [X - w/2, Y + 14], [X + 10, Y - 26], [X - 10 - w, Y - 26], [X + 10, Y + 10], [X - 10 - w, Y + 10]];
+    const far = LBL_FAR.map(([R, a, ri])=>{ const cx = X + Math.cos(a) * R, cy = Y + Math.sin(a) * R, c = Math.cos(a); return [c > 0.3 ? cx : c < -0.3 ? cx - w : cx - w/2, cy - h/2, true, ri]; });
+    let best = null, bc = Infinity;
+    for(const p of near.concat(far)){
+      const r = [p[0], p[1], w, h];
+      let c = cost(r, X, Y); if(hit([X - 12, Y - 12, 24, 24], r)) c -= 1; // its own marker doesn't count
+      if(p[2]) c += 0.3 + p[3] * 0.3; // prefer spots close to the pin: a free spot further out beats covering a marker nearby only after a few rings
+      if(c < bc){ bc = c; best = p; if(c <= 0) break; }
+    }
+    if(bc >= 50){ // every spot near the pin covers another name: take the nearest free space anywhere on screen
+      let bd = Infinity;
+      for(let y = 4; y + h < H; y += 18) for(let x = 4; x + w < W; x += 24){ const d = (x + w/2 - X) ** 2 + (y + h/2 - Y) ** 2;
+        if(d < bd && cost([x, y, w, h], X, Y) < 50){ bd = d; best = [x, y, true, 9]; } }
+      if(bd < Infinity) bc = 0;
+    }
+    if(!best || bc >= 1e6) return;
+    const r = [best[0], best[1], w, h, 1]; add(r);
+    if(best[2]){ const ex = Math.max(r[0], Math.min(X, r[0] + w)), ey = Math.max(r[1], Math.min(Y, r[1] + h)), a = Math.atan2(ey - Y, ex - X);
+      ctx.save(); ctx.strokeStyle = "rgba(220,215,235,.55)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * 12, Y + Math.sin(a) * 12); ctx.lineTo(ex, ey); ctx.stroke(); ctx.restore(); }
+    ctx.strokeText(t, r[0] + 1, r[1] + 8); ctx.fillStyle = col; ctx.fillText(t, r[0] + 1, r[1] + 8);
   });
   ctx.textAlign = "center"; ctx.font = "700 12px Inter,system-ui,sans-serif";
 }
+// One pre-drawn glow picture per kind of place, reused for every lit pin (drawing thousands of gradients was slow on phones)
 function glowSprite(K){
   if(K._spr) return K._spr;
   const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64,64,0,64,64,64);
@@ -2580,7 +2616,7 @@ function barView(k){
   ${nearTaxiCard(k)}
   <div class="seg"><button data-ptab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-ptab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) : profileRatings(k)}
-  <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>${reportHtml("venue", k, b.name)}${disputeHtml("venue", k)}`;
+  <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>${reportHtml("venue", k, b.name)}${disputeHtml("venue", k)}${admMergeCard("venue", k)}`;
 }
 function actView(id){
   if(inDash("act", id)) return dashView("act", id);
@@ -2594,7 +2630,7 @@ function actView(id){
   ${linksCard(a.links)}
   ${b ? `<div class="card"><h3>Plays at</h3><button class="card${bgCls(b.banner)}" data-bar="${a.bar}" style="${bgCss(b.banner).slice(1)}"><h3>${b.name}</h3><p class="muted">${whenOf(a)}</p></button></div>` : ""}
   <div class="seg"><button data-atab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-atab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
-  ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + foldCard("a:"+a.id+":sched", "Schedule", true, `${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}`)}${reportHtml("act", id, a.name)}${disputeHtml("act", id)}`;
+  ${tab==="reviews" ? actRatingsCard(a.id) : pcalHtml("a:"+a.id) + foldCard("a:"+a.id+":sched", "Schedule", true, `${a.slot?`<p class="muted">Regular slot: ${a.slot}</p>`:""}${showsHtml(a.id)}`)}${reportHtml("act", id, a.name)}${disputeHtml("act", id)}${admMergeCard("act", id)}`;
 }
 function taxiOwnerCard(k, asList){
   const adm = isAdm() && s.town[k]!=="verified", st = adm ? "verified" : s.town[k];
@@ -3981,7 +4017,7 @@ function admWaiting(k){
   const a = s.adm, wc = a.wc || {}, len = x => x ? x.length : null;
   const live = {pending: a.list && a.list.filter(r=>!revIsLater(r)).length, claims: len(a.claims), acts: a.nacts && a.nacts.filter(r=>!revIsLater(r)).length,
     disputes: len(a.disputes), reports: len(a.reports), flags: len(a.flags), safety: a.safety ? a.safety.flags.length : null,
-    sched: a.sched ? a.sched.acts.length + a.sched.gone.length + (a.lfinds ? new Set(a.lfinds.map(x=>lfKey(x.place))).size : 0) + (a.cchk ? a.cchk.length : 0) : null,
+    sched: a.sched ? a.sched.acts.length + a.sched.gone.length + (a.lp ? (a.lp.review || []).length : 0) + (a.cchk ? a.cchk.length : 0) : null,
     health: s.hl.data && !s.hl.data.err ? s.hl.data.reminders_due.length + s.hl.data.sites_down.length : null,
     errors: len(a.errs), merge: a.dupWaiting != null ? a.dupWaiting : null}[k];
   return live != null ? live : (+wc[k] || 0);
@@ -4692,6 +4728,31 @@ async function admOpenMember(id){
 
 /* --- Merge duplicates --- */
 s.mg = {kind:"venue", keep:"", drop:"", prev:null, busy:false};
+/* Type-ahead suggestions drawn by the app (the phone's own suggestion box showed see-through on Android).
+   An input with data-ta="venue" or "act" gets "Name · District [id]" values (read by mgPick); data-ta="lf" gets
+   "Name (area)" values (read by the listing-place picker). Picking one fills the input and fires "change". */
+function taItems(kind){
+  if(kind==="act") return acts.filter(a=>!a.removed).map(a=>unesc(a.name) + (a.test ? " (test)" : "") + " [" + a.id + "]");
+  if(kind==="lf") return lfBars().map(b=>unesc(b.label));
+  return Object.entries(bars).map(([id, b])=>unesc(b.name) + (b.district ? " · " + b.district : "") + (b.test ? " (test)" : "") + " [" + id + "]");
+}
+let taSeq = 0;
+function taShow(inp){
+  const q = inp.value.trim().toLowerCase(); let box = inp.nextElementSibling && inp.nextElementSibling.classList.contains("ta-list") ? inp.nextElementSibling : null;
+  if(q.length < 2){ if(box) box.remove(); inp.setAttribute("aria-expanded", "false"); return; }
+  const all = taItems(inp.dataset.ta), hits = all.filter(x=>x.toLowerCase().includes(q)).sort((a, b)=>(b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q)) || a.localeCompare(b)).slice(0, 8);
+  if(!box){ box = document.createElement("div"); box.className = "ta-list"; box.setAttribute("role", "listbox"); box.id = "ta-" + (++taSeq); inp.after(box); inp.setAttribute("aria-controls", box.id); }
+  box.innerHTML = hits.length ? hits.map(x=>`<button type="button" role="option" data-ta-pick="${esc(x)}">${esc(x.replace(/ \[[^\]]+\]$/, ""))}</button>`).join("") : `<p class="muted" style="margin:6px 10px">No matches.</p>`;
+  inp.setAttribute("aria-expanded", "true");
+}
+app.addEventListener("input", e=>{ const t = e.target.closest("[data-ta]"); if(t) taShow(t); });
+app.addEventListener("mousedown", e=>{ if(e.target.closest("[data-ta-pick]")) e.preventDefault(); }); // keep the typing box focused
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-ta-pick]"); if(!b) return;
+  const box = b.closest(".ta-list"), inp = box && box.previousElementSibling; if(!inp) return;
+  inp.value = b.dataset.taPick; box.remove(); inp.setAttribute("aria-expanded", "false");
+  inp.dispatchEvent(new Event("change", {bubbles:true}));
+});
 function mgOptions(kind, sel){
   const list = kind==="venue" ? Object.entries(bars).map(([id, b])=>[id, b.name + (b.district ? " · " + b.district : "") + (b.test ? " (test)" : "")])
     : acts.map(a=>[a.id, a.name + (a.test ? " (test)" : "")]);
@@ -4716,8 +4777,8 @@ function adminMergeHtml(){
   return `<div class="card"><h3>Merge duplicates</h3>
     <p class="muted">When the same ${what} is listed twice, keep one and fold the other into it. Its shows, followers, reviews, check-ins, points and achievements move to the one you keep, any missing details (picture, website, phone, tags, hours) are copied across, and the spare is removed.${g.kind==="act" ? " The spare name is remembered, so the schedule check links it to the kept act in future." : ""} This can’t be undone.</p>
     <div class="chips" role="group" aria-label="What to merge"><button data-mg-kind="venue" class="${g.kind==="venue" ? "on" : ""}" aria-pressed="${g.kind==="venue"}">Bars</button><button data-mg-kind="act" class="${g.kind==="act" ? "on" : ""}" aria-pressed="${g.kind==="act"}">Acts</button><button data-mg-kind="show" class="${g.kind==="show" ? "on" : ""}" aria-pressed="${g.kind==="show"}">Shows</button></div>
-    <label for="mg-keep"><b>Keep this ${what}</b></label><input id="mg-keep" data-mg-sel="keep" list="mg-list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(g.kind, g.keep))}">
-    <label for="mg-drop"><b>Fold this spare ${what} into it</b></label><input id="mg-drop" data-mg-sel="drop" list="mg-list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(g.kind, g.drop))}"><datalist id="mg-list">${mgOptions(g.kind)}</datalist>
+    <label for="mg-keep"><b>Keep this ${what}</b></label><input id="mg-keep" data-mg-sel="keep" data-ta="${g.kind}" role="combobox" aria-autocomplete="list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(g.kind, g.keep))}">
+    <label for="mg-drop"><b>Fold this spare ${what} into it</b></label><input id="mg-drop" data-mg-sel="drop" data-ta="${g.kind}" role="combobox" aria-autocomplete="list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(g.kind, g.drop))}">
     ${(g.keepTyped && !g.keep) || (g.dropTyped && !g.drop) ? `<p class="un-bad" role="alert">Pick a name from the suggestions as you type, so we know exactly which ${what} you mean.</p>` : ""}
     ${!p ? `<p><button class="cta" data-mg="check"${!g.keep || !g.drop || g.keep===g.drop || g.busy ? " disabled" : ""}>Check what would move</button></p>` :
       `<div class="card" style="margin-top:10px" role="status"><p><b>${esc(name(g.drop) || g.drop)}</b> will be folded into <b>${esc(name(g.keep) || g.keep)}</b>. Moving across:</p>
@@ -4924,6 +4985,8 @@ app.addEventListener("input", e=>{
   const bi = e.target.closest("[data-ban-in]"); if(bi){ s.ban[bi.dataset.banIn] = bi.value; s.ban.err = ""; s.ban.confirm = false; const c = document.getElementById("ban-count"); if(c) c.textContent = s.ban.body.trim().length + " of 200 characters"; return; }
 });
 app.addEventListener("change", e=>{
+  const po = e.target.closest("[data-pgm-other]");
+  if(po){ const id = po.dataset.pgmOther, kind = po.dataset.kind, g = s.mg, kt = !(g.kind===kind && g.page===id) || g.keepThis!==false; pgmSet(kind, id, mgPick(kind, po.value), kt, !!po.value.trim()); render(true); return; }
   const g = e.target.closest("[data-mg-sel]"); if(g){ const k = g.dataset.mgSel; s.mg[k] = mgPick(s.mg.kind, g.value); s.mg[k + "Typed"] = !!g.value.trim(); s.mg.prev = null; render(true); return; }
   const ri = e.target.closest("[data-rem-in]"); if(ri){ s.hl.rem[ri.dataset.remIn] = ri.value; return; }
   const fi = e.target.closest("[data-fd-in]"); if(fi){ s.fd[fi.dataset.fdIn] = fi.value; return; }
@@ -4979,6 +5042,8 @@ app.addEventListener("click", async e=>{
     if(r && !r.error){ if(v!=="adjust") toolNote("Done", {block:"Check-ins are paused and they’ve been told.", unblock:"Check-ins are back on and they’ve been told.", freeze:"The account is frozen. They won’t be told.", unfreeze:"Unfrozen: anything held back now counts."}[v]); admOpenMember(m.id); }
     return;
   }
+  const pk = e.target.closest("[data-pgm-keep]");
+  if(pk){ const id = pk.dataset.id, kind = pk.dataset.kind, g = s.mg, mine = g.kind===kind && g.page===id; pgmSet(kind, id, mine ? g.other || "" : "", pk.dataset.pgmKeep==="this", mine && g.otherTyped); render(true); return; }
   const mk = e.target.closest("[data-mg-kind]"); if(mk){ s.mg = {kind:mk.dataset.mgKind, keep:"", drop:"", prev:null, busy:false}; if(mk.dataset.mgKind==="show") s.shm = {keep:null, drop:null, res:{keep:[], drop:[]}, busy:false, why:"", note:""}; render(true); return; }
   const mb = e.target.closest("[data-mg]");
   if(mb){
@@ -4994,6 +5059,7 @@ app.addEventListener("click", async e=>{
       toolNote("Merged", `Everything now sits under ${data.name}.`);
       if(kind==="venue"){ delete bars[drop]; const bi = BAR_KEYS.indexOf(drop); if(bi >= 0) BAR_KEYS.splice(bi, 1); const {data:vr} = await sb.from("venues").select(VENUE_COLS).eq("id", kept).maybeSingle(); if(vr && bars[kept]) Object.assign(bars[kept], venueEntry(vr)); }
       else { const {data:ar} = await sb.from("acts").select(ACT_COLS).order("name"); if(ar){ acts.length = 0; ar.forEach(x=>acts.push(actEntry(x))); } }
+      if(kind==="act" && s.id===drop && acts.some(x=>x.id===kept)) s.id = kept;
       await reloadEvents(); render(true);
       if(kind==="venue" && bars[kept]) openBar(kept);
     }
@@ -5543,6 +5609,27 @@ function rmvLocal(kind, id, removed){
   if(kind==="venue"){ if(!bars[id]) return; bars[id].removed = removed; const i = BAR_KEYS.indexOf(id); if(removed && i >= 0) BAR_KEYS.splice(i, 1); if(!removed && i < 0) BAR_KEYS.push(id); }
   else { const a = acts.find(x=>x.id===id); if(a) a.removed = removed; }
 }
+function pgmSet(kind, page, other, keepThis, typed){
+  s.mg = {kind, page, other, keepThis, otherTyped:typed, keep: keepThis ? page : other, drop: keepThis ? other : page, prev:null, busy:false};
+}
+// Bottom of every bar and act page (admins only): merge it with a duplicate, using the same checks as Admin → Merge duplicates.
+function admMergeCard(kind, id){
+  if(!isAdm() || rmvIsRemoved(kind, id)) return "";
+  const g = s.mg, mine = g.kind===kind && g.page===id, what = kind==="venue" ? "place" : "act";
+  const other = mine ? g.other || "" : "", keepThis = !mine || g.keepThis!==false;
+  const name = x => kind==="venue" ? (bars[x] || {}).name : (acts.find(a=>a.id===x) || {}).name, p = mine && g.prev;
+  return `<details class="card"${mine && (other || g.otherTyped) ? " open" : ""}><summary data-pgm-sum>🛠 Admin: merge with another ${what}</summary>
+    <p class="muted">If this ${what} is listed twice, merge the two. Shows, followers, reviews, check-ins, points and achievements move to the one you keep, missing details are copied across, and the spare is removed.</p>
+    <label for="pgm-other"><b>The other ${what}</b></label><input id="pgm-other" data-pgm-other="${esc(id)}" data-kind="${kind}" data-ta="${kind}" role="combobox" aria-autocomplete="list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(kind, other))}">
+    ${mine && g.otherTyped && !other ? `<p class="un-bad" role="alert">Pick a name from the suggestions as you type, so we know exactly which ${what} you mean.</p>` : ""}
+    <fieldset style="border:0;padding:0;margin:8px 0"><legend><b>Which one stays?</b></legend>
+      <label class="row" style="gap:8px"><input type="radio" name="pgm-keep" data-pgm-keep="this" data-id="${esc(id)}" data-kind="${kind}"${keepThis ? " checked" : ""}> This one (${name(id) || id})</label>
+      <label class="row" style="gap:8px"><input type="radio" name="pgm-keep" data-pgm-keep="other" data-id="${esc(id)}" data-kind="${kind}"${!keepThis ? " checked" : ""}> The other one</label></fieldset>
+    ${!p ? `<p><button class="cta" data-mg="check"${!other || g.busy ? " disabled" : ""}>Check what would move</button></p>` :
+      `<div role="status"><p><b>${name(g.drop) || g.drop}</b> will be folded into <b>${name(g.keep) || g.keep}</b>: ${nTxt(+p.events, "show", "shows")}, ${nTxt(+p.followers, "follower", "followers")}, ${nTxt(+p.reviews, "review", "reviews")}${kind==="venue" ? ", " + nTxt(+p.visits, "check-in", "check-ins") : ""} and ${(+p.points).toLocaleString("en-GB")} business points move across.</p>
+       ${p.keep_claimed && p.drop_claimed ? `<p class="un-bad">Both are claimed. They can only be merged if the same person runs both.</p>` : ""}
+       <div class="chips"><button class="cta" data-mg="go"${g.busy ? " disabled" : ""}>${g.busy ? "Merging…" : "Yes, merge them"}</button><button data-mg="cancel">Cancel</button></div></div>`}</details>`;
+}
 function admRemoveCard(kind, id){
   if(!isAdm()) return "";
   const what = kind==="venue" ? "place" : "act", R = s.rmv;
@@ -5562,7 +5649,7 @@ function adminRemovedHtml(){
   const L = s.rml; if(!L.data){ loadRemoved(); return `<p class="muted" role="status">Loading…</p>`; }
   if(L.data.err) return `<div class="card"><p class="un-bad" role="alert">The list couldn’t be loaded.</p><button data-rml="reload">Try again</button></div>`;
   const open = L.data.filter(r=>!r.restored_at), back = L.data.filter(r=>r.restored_at), list = L.show==="back" ? back : open;
-  const why = r => r.reason==="auto_no_hours" ? "Removed automatically: no opening hours" : "Removed by " + (r.by ? esc(r.by) : "an admin");
+  const why = r => r.reason==="auto_no_hours" ? "Removed automatically: no opening hours" : r.reason==="auto_no_shows" ? "Removed automatically: never had a show" : "Removed by " + (r.by ? esc(r.by) : "an admin");
   const page = r => r.kind==="venue" ? (bars[r.target] ? `<button data-bar="${esc(r.target)}">Open its page</button>` : "") : (acts.some(a=>a.id===r.target) ? `<button data-act="${esc(r.target)}">Open its page</button>` : "");
   return `<div class="card"><h3>🗑 Removed bars, places and acts</h3>
     <p class="muted">Nothing here is deleted. These are off the map, lists and search, kept so you can check them against new finds later or put them back.</p>
@@ -8151,7 +8238,7 @@ app.addEventListener("click", async e=>{
 /* ===== Safety: daily check for points gained too fast, freeze / unfreeze / ban (migration 069) ===== */
 async function loadSched(){
   sb.rpc("admin_fb_posts").then(fp=>{ s.adm.fbp = fp && !fp.error ? fp.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); });
-  sb.rpc("admin_listing_finds").then(lf=>{ s.adm.lfinds = lf && !lf.error ? lf.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); });
+  sb.rpc("admin_listing_places").then(lp=>{ s.adm.lp = lp && !lp.error ? lp.data || null : null; if(s.tab==="admin" && s.adm.sched) render(true); });
   sb.rpc("admin_cancel_checks").then(cc=>{ s.adm.cchk = cc && !cc.error ? cc.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); }); // separate, so the rest never waits for it
   const {data, error} = await sb.rpc("admin_schedule_review");
   s.adm.sched = error ? null : data; s.adm.schedErr = !!error; if(s.tab==="admin") render(true);
@@ -8166,7 +8253,7 @@ function adminSchedHtml(){
   const intro = `<p class="muted">Every morning (or when you tap Run the check now) the app reads:</p><ul class="muted">
     <li><b>Bar websites</b>: The Meeting Bar, Du Soleil, Bor Dello, Moondog’s, Aura and any calendar feeds you’ve added. New shows go into the app straight away, and their pages say where the details came from. Owners and linked acts are told what was added. If a show it added disappears from the website, the bar’s owner is asked whether to cancel it (or you are, while the bar is unclaimed).</li>
     <li><b>Official fixture lists</b>: Premier League, Scottish Premiership, Cyprus First Division and Cup, Champions, Europa and Conference League. They are matched to Muse’s fixtures so nothing is listed twice, and kick-off times are kept up to date when they move for TV.</li>
-    <li><b>Public event listings</b>: onradar.events, info.cy, Cyprus.bz and Minthis Resort. A show at a bar the app is sure about goes straight on. A likely match waits below for you to confirm the bar. Events at places that aren’t in the app are skipped.</li></ul>
+    <li><b>Public event listings</b>: onradar.events, info.cy, Cyprus.bz and Minthis Resort. A show at a bar the app is sure about goes straight on. Anything else is rejected and kept on record. When one place has been rejected 20 times it’s shown below for you to decide.</li></ul>
     <p class="muted">Darts and boxing dates, Cyprus Events Map, EventsHub, SoldOut, Kind Events and Facebook stay with Muse: those sites can’t be read by a script, or ask not to be.</p>`;
   if(a.schedErr) return intro + `<p class="muted">This couldn’t be loaded. Please try again.</p>`;
   if(!d) return intro + `<p class="muted" role="status">Loading…</p>`;
@@ -8206,20 +8293,7 @@ function adminSchedHtml(){
       <div class="chips">${x.url ? `<a class="callbtn" href="${esc(x.url)}" target="_blank" rel="noopener">Open the post</a>` : ""}<button data-bar="${esc(x.venue)}">Open the bar</button>
       <button data-fbp="added" data-v="${esc(x.id)}">✓ I’ve added it</button><button data-fbp="dismissed" data-v="${esc(x.id)}">Not a show</button></div></div>`).join("")
       : `<p class="muted">Nothing waiting.</p>`);
-  const lf = a.lfinds || [];
-  const realBars = lfBars();
-  // One card per place: a decision covers every waiting show from that place, and the database remembers it.
-  const lfGroups = [];
-  lf.forEach(x=>{ const k = lfKey(x.place); let g = lfGroups.find(g=>g.k===k); if(!g){ g = {k, items:[]}; lfGroups.push(g); } g.items.push(x); });
-  const lfHtml = (lf.length ? `<datalist id="lf-bars">${realBars.map(b=>`<option value="${b.label}"></option>`).join("")}</datalist>` : "") + `<h3 style="margin-top:16px">Shows from public listings to confirm</h3><p class="muted">The app couldn’t be sure which of our places these listings mean. Your answer covers every show from that place, now and in future checks.</p>`
-    + (lfGroups.length ? lfGroups.slice(0, 40).map(g=>{ const x = g.items[0], n = g.items.length;
-      return `<div class="card"><h3>“${esc(x.place || "No place given")}”</h3><p class="muted">${n === 1 ? "1 show" : n + " shows"} on ${esc(x.source.replace(/^the /,""))}${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">see the listing</a>` : ""}</p>
-      <ul>${g.items.slice(0, 5).map(y=>`<li>${esc(y.title)} · ${schedDay(y.date)}${y.time ? ` · ${esc(y.time)}` : ""}</li>`).join("")}${n > 5 ? `<li class="muted">and ${n - 5} more</li>` : ""}</ul>
-      ${x.venue ? `<p>Is this <b>${esc(x.venue_name)}</b>${x.area ? ` <span class="muted">(${esc(x.area)})</span>` : ""}?</p><div class="chips"><button class="cta" data-lfd="add" data-v="${x.id}">Yes, add ${n === 1 ? "it" : "all " + n} to ${esc(x.venue_name)}</button></div>` : ""}
-      <label class="muted" for="lf-${x.id}">Or add ${n === 1 ? "it" : "them"} to another place</label>
-      <div class="chips"><input id="lf-${x.id}" data-lfsel="${x.id}" list="lf-bars" placeholder="Type the place’s name…" autocomplete="off"><button data-lfd="pick" data-v="${x.id}">Add</button></div>
-      <div class="chips"><button data-lfd="noplace" data-v="${x.id}">Not a place we list</button>${n === 1 ? `<button data-lfd="dismiss" data-v="${x.id}">Skip this show</button>` : ""}</div></div>`; }).join("") + (lfGroups.length > 40 ? `<p class="muted">${lfGroups.length - 40} more places after these.</p>` : "")
-      : `<p class="muted">Nothing waiting.</p>`);
+  const lfHtml = lpHtml();
   return intro + last + lfHtml + (FB_TOOLS ? fbHtml : "") + `<h3>Cancelled shows to check</h3><p class="muted">If our check added a show that was never real, mark it as our mistake and the cancellation won’t count towards anyone’s schedule reliability.</p>` + cchk + `<h3 style="margin-top:16px">Performer names to confirm</h3>` + actCards + `<h3 style="margin-top:16px">Gone from a website</h3>` + gone + `<h3 style="margin-top:16px">Added in the last two weeks</h3>` + added;
 }
 app.addEventListener("click", async e=>{
@@ -8239,21 +8313,69 @@ app.addEventListener("click", async e=>{
   }
   s.adm.schedRun = false; loadSched();
 });
+/* Listing places (migration 182): unsure listings are rejected and kept. A place rejected 20+ times
+   waits here: link it to a place we have, add it as a new place (coordinates pasted from Google Maps),
+   or reject it with a private reason. Every answer is remembered for future checks. */
+const LP_KINDS = [["bar","Bar"],["event_venue","Venue for shows (theatre, hall, square…)"],["restaurant","Restaurant"],["taverna","Taverna"],["cafe","Café"],["hotel","Hotel"]];
+// "34.7768, 32.4245" or a Google Maps link with @34.77,32.42 or ?q=34.77,32.42
+const lpCoords = t => { const m = /(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(String(t || "")); return m ? [+m[1], +m[2]] : null; };
+function lpCardHtml(x){
+  const k = esc(x.key), id = String(x.key).replace(/[^a-z0-9]+/gi, "-").slice(0, 60), nm = String(x.place || "").split(",")[0].trim();
+  const ll = x.lat && x.lng ? `${(+x.lat).toFixed(5)}, ${(+x.lng).toFixed(5)}` : "";
+  return `<div class="card lp-card" data-k="${k}"><h4 style="margin:0">“${esc(x.place)}”</h4>
+    <p class="muted">${nTxt(+x.n, "show", "shows")} rejected${+x.upcoming ? ` (${x.upcoming} still to come)` : ""} · ${esc((x.sources || []).map(y=>String(y).replace(/^the /, "")).join(", "))}${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">see a listing</a>` : ""}</p>
+    ${(x.titles || []).length ? `<ul>${x.titles.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    <details><summary><b>It’s a place we have</b></summary>
+      ${x.hint && bars[x.hint] ? `<p>Closest match: <b>${bars[x.hint].name}</b> <span class="muted">(${bars[x.hint].area})</span></p><div class="chips"><button class="cta" data-lp="hint" data-v="${esc(x.hint)}">Yes, it’s ${bars[x.hint].name}</button></div>` : ""}
+      <label for="lp-v-${id}">Type the place’s name and pick it from the list</label>
+      <div class="chips"><input id="lp-v-${id}" data-lp-in="v" data-ta="lf" role="combobox" aria-autocomplete="list" autocomplete="off" placeholder="Type the place’s name…"><button data-lp="merge">Link to this place</button></div></details>
+    <details><summary><b>Add it as a new place</b></summary>
+      <label for="lp-n-${id}">Name</label><input id="lp-n-${id}" data-lp-in="n" maxlength="120" value="${esc(nm)}">
+      <label for="lp-t-${id}">Type of place</label><select id="lp-t-${id}" data-lp-in="t">${LP_KINDS.map(([v, l])=>`<option value="${v}"${v===(/theatre|hall|square|plateia|garden|park|church|stadium|arena|amphitheatre|market/i.test(x.place) ? "event_venue" : "bar") ? " selected" : ""}>${l}</option>`).join("")}</select>
+      <label for="lp-c-${id}">Map position (latitude, longitude)</label><input id="lp-c-${id}" data-lp-in="c" inputmode="decimal" placeholder="e.g. 34.77681, 32.42451" value="${ll}">
+      <p class="muted">In Google Maps, press and hold (or right-click) on the entrance and tap the numbers at the top to copy them, then paste them here. A Google Maps link works too.${ll ? " The numbers filled in came from the listing: check them first." : ""}</p>
+      <p><button class="cta" data-lp="new">Add this place</button></p></details>
+    <details><summary><b>Reject it</b></summary>
+      <label for="lp-r-${id}">Why? (only admins see this)</label><input id="lp-r-${id}" data-lp-in="r" maxlength="300" placeholder="e.g. Town square, not a venue">
+      <p class="muted">Its shows are skipped now and in every future check.</p><p><button data-lp="reject">Reject this place</button></p></details></div>`;
+}
+function lpHtml(){
+  const L = s.adm.lp, op = s.adm.lpOpen || {};
+  const head = `<h3 style="margin-top:16px">Places from public listings</h3>
+    <p class="muted">Shows the app isn’t sure about are rejected automatically and kept on record. A place only comes here once it has been rejected 20 times. Your answer is remembered, so future shows there go straight in, or are skipped.</p>`;
+  if(!L) return head + `<p class="muted" role="status">Loading…</p>`;
+  const rev = L.review || [], auto = L.auto || [], rej = L.rejected || [];
+  return head + (rev.length ? rev.map(lpCardHtml).join("") : `<p class="muted">No places to review. 👍</p>`)
+    + `<details class="card" data-lp-sec="auto"${op.auto ? " open" : ""}><summary><b>Rejected automatically</b> <span class="hl-n">${auto.length}</span></summary>
+       <p class="muted">Places with fewer than 20 rejected shows. Open one to decide early.</p>
+       ${auto.length ? `<ul class="hl-list">${auto.map(x=>`<li>${esc(x.place)} <span class="muted">· ${nTxt(+x.n, "show", "shows")}</span> <button class="lnk" data-lp-open="${esc(x.key)}" aria-expanded="${!!op[x.key]}">${op[x.key] ? "Close" : "Decide"}</button>${op[x.key] ? lpCardHtml(x) : ""}</li>`).join("")}</ul>` : `<p class="muted">None.</p>`}</details>
+    <details class="card" data-lp-sec="rej"${op.rej ? " open" : ""}><summary><b>Places you rejected</b> <span class="hl-n">${rej.length}</span></summary>
+       ${rej.length ? `<ul class="hl-list">${rej.map(x=>`<li><b>${esc(x.place)}</b> <span class="muted">· ${x.at ? admDay(String(x.at).slice(0, 10)) : ""} · ${nTxt(+x.n, "show", "shows")} skipped</span>${x.reason ? `<br><span class="muted">Reason: ${esc(x.reason)}</span>` : ""} <button class="lnk" data-lp="undo" data-k="${esc(x.key)}">Take back</button></li>`).join("")}</ul>` : `<p class="muted">None yet.</p>`}</details>`;
+}
+const LP_ERR = {need_reason:"Please type a short reason first.", need_name:"Please give the place a name.", bad_location:"Those numbers aren’t a spot in Cyprus. Paste the latitude and longitude from Google Maps, like 34.77681, 32.42451.", not_found:"That place couldn’t be found. Pick it from the suggestions as you type."};
 app.addEventListener("click", async e=>{
-  const b = e.target.closest("[data-lfd]"); if(!b || !isAdm()) return;
-  e.stopPropagation();
-  const id = b.dataset.v, act = b.dataset.lfd; let venue = null;
-  if(act==="pick"){ const sel = app.querySelector(`[data-lfsel="${id}"]`), typed = sel ? esc(sel.value.trim()) : "", hit = lfBars().find(b=>b.label===typed); venue = hit && hit.id; if(!venue){ toolNote("Choose a bar first", "Start typing the bar’s name, pick it from the suggestions, then tap Add."); return; } }
+  const sec = e.target.closest("[data-lp-sec] > summary"); if(sec){ const d = sec.parentElement; s.adm.lpOpen = s.adm.lpOpen || {}; s.adm.lpOpen[d.dataset.lpSec] = !d.open; return; }
+  const op = e.target.closest("[data-lp-open]"); if(op){ s.adm.lpOpen = s.adm.lpOpen || {}; const k = op.dataset.lpOpen; s.adm.lpOpen[k] = !s.adm.lpOpen[k]; s.adm.lpOpen.auto = true; render(true); return; }
+  const b = e.target.closest("[data-lp]"); if(!b || !isAdm()) return;
+  const card = b.closest(".lp-card"), act = b.dataset.lp, key = card ? card.dataset.k : b.dataset.k;
+  const val = n => { const el = card && card.querySelector(`[data-lp-in="${n}"]`); return el ? el.value.trim() : ""; };
+  const args = {p_key: unesc(key), p_action: act==="hint" ? "merge" : act};
+  if(act==="hint") args.p_venue = b.dataset.v;
+  if(act==="merge"){ const hit = lfBars().find(x=>x.label===esc(val("v"))); if(!hit){ toolNote("Choose a place first", "Start typing the place’s name and pick it from the suggestions."); return; } args.p_venue = hit.id; }
+  if(act==="new"){ const c = lpCoords(val("c")); if(!c){ toolNote("Map position needed", LP_ERR.bad_location); return; } Object.assign(args, {p_name: val("n"), p_kind: val("t") || "bar", p_lat: c[0], p_lng: c[1]}); }
+  if(act==="reject"){ args.p_reason = val("r"); if(args.p_reason.length < 3){ toolNote("Reason needed", LP_ERR.need_reason); return; } }
+  if(act==="undo" && !confirm("Take back this answer? Its shows will be rejected automatically again until you decide.")) return;
   b.disabled = true;
-  const {data, error} = await sb.rpc("admin_listing_decide", {p_id:id, p_action: act==="pick" ? "add" : act, p_venue: venue});
-  if(error){ toolNote("That didn’t work", toolErr(error)); b.disabled = false; return; }
-  const me = (s.adm.lfinds || []).find(x=>x.id===id), k = me ? lfKey(me.place) : null;
-  s.adm.lfinds = (s.adm.lfinds || []).filter(x=> act==="dismiss" ? x.id!==id : x.id!==id && lfKey(x.place)!==k);
-  if(act==="dismiss") toolNote("Skipped", "It won’t be asked about again.");
-  else if(act==="noplace") toolNote("Got it", "Shows listed at that place won’t be asked about again.");
-  else toolNote(data ? "Added" : "Already listed", data ? (data === 1 ? "The show is in the app now." : data + " shows are in the app now.") + " Future shows listed at that place go straight in." : "Those shows were already listed there, so nothing new was added. Future shows listed at that place go straight in.");
-  if(act!=="dismiss" && act!=="noplace" && data) await reloadEvents();
-  render(true);
+  const {data, error} = await sb.rpc("admin_listing_place_decide", args);
+  if(error){ const k = Object.keys(LP_ERR).find(x=>(error.message || "").includes(x)); toolNote("That didn’t work", k ? LP_ERR[k] : toolErr(error)); b.disabled = false; return; }
+  if(act==="reject") toolNote("Rejected", "Shows listed there will be skipped from now on.");
+  else if(act==="undo") toolNote("Taken back", "Its shows will be rejected automatically again until you decide.");
+  else {
+    toolNote(act==="new" ? "Place added" : "Linked", `${+data.added ? nTxt(+data.added, "show was", "shows were") + " added." : "No upcoming shows to add."} Future shows listed there go straight in.`);
+    if(act==="new"){ const {data:vr} = await sb.from("venues").select(VENUE_COLS).eq("id", data.venue).maybeSingle(); if(vr) addVenueRow(vr); }
+    if(+data.added) await reloadEvents();
+  }
+  const {data:lp} = await sb.rpc("admin_listing_places"); if(lp) s.adm.lp = lp; loadWaitCounts(); render(true);
 });
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-actq]"); if(!b || !isAdm()) return;

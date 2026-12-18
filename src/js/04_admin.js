@@ -316,7 +316,7 @@ function admWaiting(k){
   const a = s.adm, wc = a.wc || {}, len = x => x ? x.length : null;
   const live = {pending: a.list && a.list.filter(r=>!revIsLater(r)).length, claims: len(a.claims), acts: a.nacts && a.nacts.filter(r=>!revIsLater(r)).length,
     disputes: len(a.disputes), reports: len(a.reports), flags: len(a.flags), safety: a.safety ? a.safety.flags.length : null,
-    sched: a.sched ? a.sched.acts.length + a.sched.gone.length + (a.lfinds ? new Set(a.lfinds.map(x=>lfKey(x.place))).size : 0) + (a.cchk ? a.cchk.length : 0) : null,
+    sched: a.sched ? a.sched.acts.length + a.sched.gone.length + (a.lp ? (a.lp.review || []).length : 0) + (a.cchk ? a.cchk.length : 0) : null,
     health: s.hl.data && !s.hl.data.err ? s.hl.data.reminders_due.length + s.hl.data.sites_down.length : null,
     errors: len(a.errs), merge: a.dupWaiting != null ? a.dupWaiting : null}[k];
   return live != null ? live : (+wc[k] || 0);
@@ -1027,6 +1027,31 @@ async function admOpenMember(id){
 
 /* --- Merge duplicates --- */
 s.mg = {kind:"venue", keep:"", drop:"", prev:null, busy:false};
+/* Type-ahead suggestions drawn by the app (the phone's own suggestion box showed see-through on Android).
+   An input with data-ta="venue" or "act" gets "Name · District [id]" values (read by mgPick); data-ta="lf" gets
+   "Name (area)" values (read by the listing-place picker). Picking one fills the input and fires "change". */
+function taItems(kind){
+  if(kind==="act") return acts.filter(a=>!a.removed).map(a=>unesc(a.name) + (a.test ? " (test)" : "") + " [" + a.id + "]");
+  if(kind==="lf") return lfBars().map(b=>unesc(b.label));
+  return Object.entries(bars).map(([id, b])=>unesc(b.name) + (b.district ? " · " + b.district : "") + (b.test ? " (test)" : "") + " [" + id + "]");
+}
+let taSeq = 0;
+function taShow(inp){
+  const q = inp.value.trim().toLowerCase(); let box = inp.nextElementSibling && inp.nextElementSibling.classList.contains("ta-list") ? inp.nextElementSibling : null;
+  if(q.length < 2){ if(box) box.remove(); inp.setAttribute("aria-expanded", "false"); return; }
+  const all = taItems(inp.dataset.ta), hits = all.filter(x=>x.toLowerCase().includes(q)).sort((a, b)=>(b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q)) || a.localeCompare(b)).slice(0, 8);
+  if(!box){ box = document.createElement("div"); box.className = "ta-list"; box.setAttribute("role", "listbox"); box.id = "ta-" + (++taSeq); inp.after(box); inp.setAttribute("aria-controls", box.id); }
+  box.innerHTML = hits.length ? hits.map(x=>`<button type="button" role="option" data-ta-pick="${esc(x)}">${esc(x.replace(/ \[[^\]]+\]$/, ""))}</button>`).join("") : `<p class="muted" style="margin:6px 10px">No matches.</p>`;
+  inp.setAttribute("aria-expanded", "true");
+}
+app.addEventListener("input", e=>{ const t = e.target.closest("[data-ta]"); if(t) taShow(t); });
+app.addEventListener("mousedown", e=>{ if(e.target.closest("[data-ta-pick]")) e.preventDefault(); }); // keep the typing box focused
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-ta-pick]"); if(!b) return;
+  const box = b.closest(".ta-list"), inp = box && box.previousElementSibling; if(!inp) return;
+  inp.value = b.dataset.taPick; box.remove(); inp.setAttribute("aria-expanded", "false");
+  inp.dispatchEvent(new Event("change", {bubbles:true}));
+});
 function mgOptions(kind, sel){
   const list = kind==="venue" ? Object.entries(bars).map(([id, b])=>[id, b.name + (b.district ? " · " + b.district : "") + (b.test ? " (test)" : "")])
     : acts.map(a=>[a.id, a.name + (a.test ? " (test)" : "")]);
@@ -1051,8 +1076,8 @@ function adminMergeHtml(){
   return `<div class="card"><h3>Merge duplicates</h3>
     <p class="muted">When the same ${what} is listed twice, keep one and fold the other into it. Its shows, followers, reviews, check-ins, points and achievements move to the one you keep, any missing details (picture, website, phone, tags, hours) are copied across, and the spare is removed.${g.kind==="act" ? " The spare name is remembered, so the schedule check links it to the kept act in future." : ""} This can’t be undone.</p>
     <div class="chips" role="group" aria-label="What to merge"><button data-mg-kind="venue" class="${g.kind==="venue" ? "on" : ""}" aria-pressed="${g.kind==="venue"}">Bars</button><button data-mg-kind="act" class="${g.kind==="act" ? "on" : ""}" aria-pressed="${g.kind==="act"}">Acts</button><button data-mg-kind="show" class="${g.kind==="show" ? "on" : ""}" aria-pressed="${g.kind==="show"}">Shows</button></div>
-    <label for="mg-keep"><b>Keep this ${what}</b></label><input id="mg-keep" data-mg-sel="keep" list="mg-list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(g.kind, g.keep))}">
-    <label for="mg-drop"><b>Fold this spare ${what} into it</b></label><input id="mg-drop" data-mg-sel="drop" list="mg-list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(g.kind, g.drop))}"><datalist id="mg-list">${mgOptions(g.kind)}</datalist>
+    <label for="mg-keep"><b>Keep this ${what}</b></label><input id="mg-keep" data-mg-sel="keep" data-ta="${g.kind}" role="combobox" aria-autocomplete="list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(g.kind, g.keep))}">
+    <label for="mg-drop"><b>Fold this spare ${what} into it</b></label><input id="mg-drop" data-mg-sel="drop" data-ta="${g.kind}" role="combobox" aria-autocomplete="list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(g.kind, g.drop))}">
     ${(g.keepTyped && !g.keep) || (g.dropTyped && !g.drop) ? `<p class="un-bad" role="alert">Pick a name from the suggestions as you type, so we know exactly which ${what} you mean.</p>` : ""}
     ${!p ? `<p><button class="cta" data-mg="check"${!g.keep || !g.drop || g.keep===g.drop || g.busy ? " disabled" : ""}>Check what would move</button></p>` :
       `<div class="card" style="margin-top:10px" role="status"><p><b>${esc(name(g.drop) || g.drop)}</b> will be folded into <b>${esc(name(g.keep) || g.keep)}</b>. Moving across:</p>
@@ -1259,6 +1284,8 @@ app.addEventListener("input", e=>{
   const bi = e.target.closest("[data-ban-in]"); if(bi){ s.ban[bi.dataset.banIn] = bi.value; s.ban.err = ""; s.ban.confirm = false; const c = document.getElementById("ban-count"); if(c) c.textContent = s.ban.body.trim().length + " of 200 characters"; return; }
 });
 app.addEventListener("change", e=>{
+  const po = e.target.closest("[data-pgm-other]");
+  if(po){ const id = po.dataset.pgmOther, kind = po.dataset.kind, g = s.mg, kt = !(g.kind===kind && g.page===id) || g.keepThis!==false; pgmSet(kind, id, mgPick(kind, po.value), kt, !!po.value.trim()); render(true); return; }
   const g = e.target.closest("[data-mg-sel]"); if(g){ const k = g.dataset.mgSel; s.mg[k] = mgPick(s.mg.kind, g.value); s.mg[k + "Typed"] = !!g.value.trim(); s.mg.prev = null; render(true); return; }
   const ri = e.target.closest("[data-rem-in]"); if(ri){ s.hl.rem[ri.dataset.remIn] = ri.value; return; }
   const fi = e.target.closest("[data-fd-in]"); if(fi){ s.fd[fi.dataset.fdIn] = fi.value; return; }
@@ -1314,6 +1341,8 @@ app.addEventListener("click", async e=>{
     if(r && !r.error){ if(v!=="adjust") toolNote("Done", {block:"Check-ins are paused and they’ve been told.", unblock:"Check-ins are back on and they’ve been told.", freeze:"The account is frozen. They won’t be told.", unfreeze:"Unfrozen: anything held back now counts."}[v]); admOpenMember(m.id); }
     return;
   }
+  const pk = e.target.closest("[data-pgm-keep]");
+  if(pk){ const id = pk.dataset.id, kind = pk.dataset.kind, g = s.mg, mine = g.kind===kind && g.page===id; pgmSet(kind, id, mine ? g.other || "" : "", pk.dataset.pgmKeep==="this", mine && g.otherTyped); render(true); return; }
   const mk = e.target.closest("[data-mg-kind]"); if(mk){ s.mg = {kind:mk.dataset.mgKind, keep:"", drop:"", prev:null, busy:false}; if(mk.dataset.mgKind==="show") s.shm = {keep:null, drop:null, res:{keep:[], drop:[]}, busy:false, why:"", note:""}; render(true); return; }
   const mb = e.target.closest("[data-mg]");
   if(mb){
@@ -1329,6 +1358,7 @@ app.addEventListener("click", async e=>{
       toolNote("Merged", `Everything now sits under ${data.name}.`);
       if(kind==="venue"){ delete bars[drop]; const bi = BAR_KEYS.indexOf(drop); if(bi >= 0) BAR_KEYS.splice(bi, 1); const {data:vr} = await sb.from("venues").select(VENUE_COLS).eq("id", kept).maybeSingle(); if(vr && bars[kept]) Object.assign(bars[kept], venueEntry(vr)); }
       else { const {data:ar} = await sb.from("acts").select(ACT_COLS).order("name"); if(ar){ acts.length = 0; ar.forEach(x=>acts.push(actEntry(x))); } }
+      if(kind==="act" && s.id===drop && acts.some(x=>x.id===kept)) s.id = kept;
       await reloadEvents(); render(true);
       if(kind==="venue" && bars[kept]) openBar(kept);
     }
@@ -1878,6 +1908,27 @@ function rmvLocal(kind, id, removed){
   if(kind==="venue"){ if(!bars[id]) return; bars[id].removed = removed; const i = BAR_KEYS.indexOf(id); if(removed && i >= 0) BAR_KEYS.splice(i, 1); if(!removed && i < 0) BAR_KEYS.push(id); }
   else { const a = acts.find(x=>x.id===id); if(a) a.removed = removed; }
 }
+function pgmSet(kind, page, other, keepThis, typed){
+  s.mg = {kind, page, other, keepThis, otherTyped:typed, keep: keepThis ? page : other, drop: keepThis ? other : page, prev:null, busy:false};
+}
+// Bottom of every bar and act page (admins only): merge it with a duplicate, using the same checks as Admin → Merge duplicates.
+function admMergeCard(kind, id){
+  if(!isAdm() || rmvIsRemoved(kind, id)) return "";
+  const g = s.mg, mine = g.kind===kind && g.page===id, what = kind==="venue" ? "place" : "act";
+  const other = mine ? g.other || "" : "", keepThis = !mine || g.keepThis!==false;
+  const name = x => kind==="venue" ? (bars[x] || {}).name : (acts.find(a=>a.id===x) || {}).name, p = mine && g.prev;
+  return `<details class="card"${mine && (other || g.otherTyped) ? " open" : ""}><summary data-pgm-sum>🛠 Admin: merge with another ${what}</summary>
+    <p class="muted">If this ${what} is listed twice, merge the two. Shows, followers, reviews, check-ins, points and achievements move to the one you keep, missing details are copied across, and the spare is removed.</p>
+    <label for="pgm-other"><b>The other ${what}</b></label><input id="pgm-other" data-pgm-other="${esc(id)}" data-kind="${kind}" data-ta="${kind}" role="combobox" aria-autocomplete="list" autocomplete="off" placeholder="Start typing a name" value="${esc(mgLabel(kind, other))}">
+    ${mine && g.otherTyped && !other ? `<p class="un-bad" role="alert">Pick a name from the suggestions as you type, so we know exactly which ${what} you mean.</p>` : ""}
+    <fieldset style="border:0;padding:0;margin:8px 0"><legend><b>Which one stays?</b></legend>
+      <label class="row" style="gap:8px"><input type="radio" name="pgm-keep" data-pgm-keep="this" data-id="${esc(id)}" data-kind="${kind}"${keepThis ? " checked" : ""}> This one (${name(id) || id})</label>
+      <label class="row" style="gap:8px"><input type="radio" name="pgm-keep" data-pgm-keep="other" data-id="${esc(id)}" data-kind="${kind}"${!keepThis ? " checked" : ""}> The other one</label></fieldset>
+    ${!p ? `<p><button class="cta" data-mg="check"${!other || g.busy ? " disabled" : ""}>Check what would move</button></p>` :
+      `<div role="status"><p><b>${name(g.drop) || g.drop}</b> will be folded into <b>${name(g.keep) || g.keep}</b>: ${nTxt(+p.events, "show", "shows")}, ${nTxt(+p.followers, "follower", "followers")}, ${nTxt(+p.reviews, "review", "reviews")}${kind==="venue" ? ", " + nTxt(+p.visits, "check-in", "check-ins") : ""} and ${(+p.points).toLocaleString("en-GB")} business points move across.</p>
+       ${p.keep_claimed && p.drop_claimed ? `<p class="un-bad">Both are claimed. They can only be merged if the same person runs both.</p>` : ""}
+       <div class="chips"><button class="cta" data-mg="go"${g.busy ? " disabled" : ""}>${g.busy ? "Merging…" : "Yes, merge them"}</button><button data-mg="cancel">Cancel</button></div></div>`}</details>`;
+}
 function admRemoveCard(kind, id){
   if(!isAdm()) return "";
   const what = kind==="venue" ? "place" : "act", R = s.rmv;
@@ -1897,7 +1948,7 @@ function adminRemovedHtml(){
   const L = s.rml; if(!L.data){ loadRemoved(); return `<p class="muted" role="status">Loading…</p>`; }
   if(L.data.err) return `<div class="card"><p class="un-bad" role="alert">The list couldn’t be loaded.</p><button data-rml="reload">Try again</button></div>`;
   const open = L.data.filter(r=>!r.restored_at), back = L.data.filter(r=>r.restored_at), list = L.show==="back" ? back : open;
-  const why = r => r.reason==="auto_no_hours" ? "Removed automatically: no opening hours" : "Removed by " + (r.by ? esc(r.by) : "an admin");
+  const why = r => r.reason==="auto_no_hours" ? "Removed automatically: no opening hours" : r.reason==="auto_no_shows" ? "Removed automatically: never had a show" : "Removed by " + (r.by ? esc(r.by) : "an admin");
   const page = r => r.kind==="venue" ? (bars[r.target] ? `<button data-bar="${esc(r.target)}">Open its page</button>` : "") : (acts.some(a=>a.id===r.target) ? `<button data-act="${esc(r.target)}">Open its page</button>` : "");
   return `<div class="card"><h3>🗑 Removed bars, places and acts</h3>
     <p class="muted">Nothing here is deleted. These are off the map, lists and search, kept so you can check them against new finds later or put them back.</p>

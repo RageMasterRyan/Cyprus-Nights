@@ -518,6 +518,21 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(!/Free entry at all bars tonight/.test(await text()), "hiding the banner didn't work");
     await page.evaluate(()=>{ s.ann = null; try { localStorage.removeItem("cn-ann-hide"); } catch(e){} setAcct(null); s.tab = "map"; s.adm.sub = "overview"; render(false); });
   });
+  await check("Listing places: unsure shows are rejected; a place rejected 20 times can be linked, added with map numbers or rejected with a reason", async()=>{
+    await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.note = null; s.pushAsk = "off"; s.fbAsk = false; s.view = null; s.tab = "admin"; render(false); });
+    await page.waitForTimeout(300); await page.evaluate(()=>{ s.note = null; render(true); });
+    await page.evaluate(()=>{ s.adm.sub = "sched"; loadSched(); }); await page.waitForTimeout(700); await page.evaluate(()=>{ s.note = null; render(true); });
+    let t = await text();
+    must(/Places from public listings/.test(t) && /The Sunken Garden, Nicosia/.test(t) && /22 shows rejected/.test(t), "the place to review is missing: " + t.slice(0, 400));
+    must(/Rejected automatically/.test(t) && /Places you rejected/.test(t), "the rejected lists are missing");
+    await page.evaluate(()=>document.querySelectorAll(".lp-card details").forEach(d=>d.open = true));
+    await page.fill('.lp-card [data-lp-in="r"]', "Public garden, not a venue"); await page.click('.lp-card [data-lp="reject"]'); await page.waitForTimeout(400);
+    must(/"p_action":"reject"/.test(SENT.admin_listing_place_decide || "") && /Public garden/.test(SENT.admin_listing_place_decide || ""), "rejecting a place isn't sent");
+    await page.evaluate(()=>{ s.note = null; render(true); document.querySelectorAll(".lp-card details").forEach(d=>d.open = true); });
+    await page.fill('.lp-card [data-lp-in="c"]', "https://www.google.com/maps/@35.17123,33.36456,17z"); await page.click('.lp-card [data-lp="new"]'); await page.waitForTimeout(400);
+    must(/"p_action":"new"/.test(SENT.admin_listing_place_decide || "") && /"p_lat":35.17123/.test(SENT.admin_listing_place_decide || "") && /"p_lng":33.36456/.test(SENT.admin_listing_place_decide || ""), "adding a place doesn't send the pasted map numbers: " + SENT.admin_listing_place_decide);
+    await page.evaluate(()=>{ s.note = null; s.view = null; s.tab = "map"; setAcct(null); render(false); });
+  });
   await check("Admin show tools: merge or remove a show from its page, and Shows in the merge tool", async()=>{
     await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.note = null; s.pushAsk = "off"; s.fbAsk = false;
       const ev = events.find(x=>x.id && x.date >= TODAY); s.tab = "tonight"; s.view = "show"; s.id = ev._k; s.sd = {as:"", text:"", desc:null, err:""}; render(false); });
@@ -539,6 +554,14 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.waitForTimeout(400); await page.evaluate(()=>{ s.note = null; render(true); });
     await page.click('[data-mg-kind="show"]'); await page.waitForTimeout(300);
     must(/Keep this show/.test(await text()) && !!(await page.$("#shm-keep")), "the merge tool has no Shows search");
+    const two = await page.evaluate(()=>{ const ks = BAR_KEYS.filter(k=>bars[k] && !bars[k].test).slice(0, 2); s.note = null; s.tab = "map"; openBar(ks[0]); return ks; });
+    await page.waitForTimeout(300);
+    must(/Admin: merge with another place/.test(await text()), "bar pages need the admin merge box at the bottom");
+    await page.click("[data-pgm-sum]"); await page.waitForTimeout(100);
+    await page.evaluate(k=>{ const el = document.getElementById("pgm-other"); el.value = mgLabel("venue", k); el.dispatchEvent(new Event("change", {bubbles:true})); }, two[1]);
+    await page.waitForTimeout(200); await page.click('[data-mg="check"]'); await page.waitForTimeout(400);
+    must(new RegExp('"p_keep":"' + two[0] + '"').test(SENT.admin_merge_preview || "") && new RegExp('"p_drop":"' + two[1] + '"').test(SENT.admin_merge_preview || ""), "the bar page merge should keep this bar: " + SENT.admin_merge_preview);
+    must(/Yes, merge them/.test(await text()), "the merge preview isn't shown on the bar page");
   });
 
   await check("About you: a private form everyone answers once, and owners see only group totals", async()=>{
