@@ -815,7 +815,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Tonight/.test(dt) && /Needs your attention/.test(dt) && /This week/.test(dt) && /See all your stats/.test(dt), "the dashboard home is missing Tonight, Needs your attention or This week");
     const areas = await page.evaluate(()=>[...document.querySelectorAll(".dtool[data-dp]")].map(b=>b.dataset.dp).join(","));
     must(areas==="shows,req,deals,stats,regs,points,promote,profile" && !(await page.$("#ownercard")) && !(await page.$('details[data-fold="dash:venue:shows"]')), "the dashboard home isn't a short page of area buttons: " + areas);
-    must(await page.evaluate(()=>{ const b = document.querySelectorAll(".dfacts-b .dfact"); return b.length===4 && /people here now/.test(b[0].textContent); }), "Tonight doesn't show people here, check-ins, stays and going");
+    must(await page.evaluate(()=>{ const b = document.querySelectorAll(".dfacts-b .dfact"); return b.length===4 && /\b1 person here now/.test(b[0].textContent); }), "Tonight doesn't show people here, check-ins, stays and going");
     // An area: one kind of task per page, with a way back
     await page.click('.dtool[data-dp="shows"]'); await page.waitForTimeout(250);
     must(await page.evaluate(()=>s.dp==="shows" && /Shows/.test(document.querySelector("h1").textContent) && !!document.querySelector('details[data-fold="dash:venue:shows"]') && document.activeElement===document.getElementById("app").querySelector("h1")), "the Shows area didn't open on its own page with the heading focused");

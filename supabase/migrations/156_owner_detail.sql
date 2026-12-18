@@ -1,6 +1,13 @@
 -- 156: Owner dashboard drill-downs (dev note 26, 17 Dec 2026).
--- Applied as migrations 'owner_detail' and then 'owner_detail_v2' (v2: plans list has no 60-day limit and keeps
--- taxi plans with no stops, so it always matches the Night plans tile). This file is the v2 text.
+-- Applied as migrations 'owner_detail', 'owner_detail_v2' and 'owner_detail_v3', then patched by 157 (v4).
+-- This file is the current text (v4): copy it, not an older version, when you change the function.
+--   v2: the plans list has no 60-day limit and keeps taxi plans with no stops, so it always matches the Night plans tile.
+--   v3: "here now" is one rule in both places it appears (the Tonight number and the tag on each check-in): tonight's
+--       counted check-ins whose visit hasn't ended and either started in the last 2 hours or is still being seen by the
+--       phone app (last 45 minutes). Before, the number used visits and the tag used app tracking only, so an owner could
+--       see "2 people here now" and then no "Here now" tags in the list. plans also returns 'total' (the list stops at 300).
+--   v4 (157_stats_periods_cyprus_midnight.sql): periods start at midnight Cyprus time for follows, favourites, going and
+--       calendar adds too (x.created_at >= (v_s0::timestamp at time zone 'Asia/Nicosia')), in owner_stats as well.
 -- One function feeds every "tap a number to see more" page in the owner dashboard.
 -- Rules (see docs/OWNER_DASHBOARD.md):
 --   * Only the verified owner or an admin (can_manage_*). Anyone else gets 'not_owner'.
@@ -27,9 +34,12 @@ begin
   if p_what = 'live' then
     if p_kind = 'venue' then
       return jsonb_build_object('night', v_night,
-        'here', (select count(distinct v.user_id) from public.visits v join public.venues ve on ve.id = v.venue_id
-                 where v.venue_id = p_id and v.started_at > now() - interval '2 hours' and v.left_at is null
-                   and (ve.claimed_by is distinct from v.user_id or ve.test_only)),
+        -- here now: built on tonight's counted check-ins (so the owner's own visits and held accounts are left out, as in
+        -- every other number) and the same rule as the "Here now" tag in the check-ins list below
+        'here', (select count(*) from public.biz_points b where b.kind = 'venue' and b.target = p_id and b.reason = 'checkin' and b.night = v_night
+                   and exists (select 1 from public.visits v where v.venue_id = p_id and v.user_id::text = split_part(b.ref, ':', 1)
+                                 and v.left_at is null and (v.started_at > now() - interval '2 hours'
+                                                            or (v.auto and v.last_seen_at > now() - interval '45 minutes')))),
         'checkins', (select count(*) from public.biz_points b where b.kind = 'venue' and b.target = p_id and b.reason = 'checkin' and b.night = v_night),
         'stays', (select count(*) from public.biz_points b where b.kind = 'venue' and b.target = p_id and b.reason = 'visit' and b.night = v_night),
         'going', (select count(*) from public.going g join public.events e on e.id = g.event_id
@@ -66,7 +76,10 @@ begin
       select c.night, c.at_, s.at_ st_at, (s.u is not null) stayed, coalesce(vi.auto, false) auto,
         case when vi.auto and vi.confirmed_at is not null and coalesce(vi.left_at, vi.last_seen_at) is not null
              then round(extract(epoch from (coalesce(vi.left_at, vi.last_seen_at) - vi.started_at)) / 60)::int end mins,
-        coalesce(vi.auto and vi.left_at is null and vi.last_seen_at > now() - interval '45 minutes', false) here_now,
+        -- same rule as 'here' in live above (only tonight's check-ins can be here now)
+        (c.night = v_night and exists (select 1 from public.visits v2 where v2.venue_id = p_id and v2.user_id::text = c.u
+           and v2.left_at is null and (v2.started_at > now() - interval '2 hours'
+                                       or (v2.auto and v2.last_seen_at > now() - interval '45 minutes')))) here_now,
         (f.n1 = c.night) first_visit,
         (select e.title from public.events e
           where e.venue_id = p_id and e.event_date = c.night and e.cancelled_at is null
@@ -134,10 +147,10 @@ begin
     if p_kind not in ('venue', 'act') then raise exception 'bad_request'; end if;
     select jsonb_build_object(
       'total', (select count(*) from public.follows f where f.kind = p_kind and f.target_id = p_id),
-      'new', (select count(*) from public.follows f where f.kind = p_kind and f.target_id = p_id and f.created_at >= v_s0),
-      'prev', (select count(*) from public.follows f where f.kind = p_kind and f.target_id = p_id and f.created_at >= v_p0 and f.created_at < v_s0),
+      'new', (select count(*) from public.follows f where f.kind = p_kind and f.target_id = p_id and f.created_at >= (v_s0::timestamp at time zone 'Asia/Nicosia')),
+      'prev', (select count(*) from public.follows f where f.kind = p_kind and f.target_id = p_id and f.created_at >= (v_p0::timestamp at time zone 'Asia/Nicosia') and f.created_at < (v_s0::timestamp at time zone 'Asia/Nicosia')),
       'rows', (select coalesce(jsonb_agg(q.created_at order by q.created_at desc), '[]'::jsonb)
-               from (select f.created_at from public.follows f where f.kind = p_kind and f.target_id = p_id and f.created_at >= v_s0
+               from (select f.created_at from public.follows f where f.kind = p_kind and f.target_id = p_id and f.created_at >= (v_s0::timestamp at time zone 'Asia/Nicosia')
                      order by f.created_at desc limit 400) q),
       'daily', (select coalesce(jsonb_agg(jsonb_build_object('day', g::date,
                    'n', (select count(*) from public.follows f where f.kind = p_kind and f.target_id = p_id
@@ -151,9 +164,9 @@ begin
                      where e.event_date >= v_today and e.cancelled_at is null
                        and (case when p_kind = 'venue' then e.venue_id = p_id else p_id = any(e.act_ids) end)),
       'fav_total', (select count(*) from public.favourites f where f.kind = p_kind and f.target_id = p_id),
-      'fav_new', (select count(*) from public.favourites f where f.kind = p_kind and f.target_id = p_id and f.created_at >= v_s0),
+      'fav_new', (select count(*) from public.favourites f where f.kind = p_kind and f.target_id = p_id and f.created_at >= (v_s0::timestamp at time zone 'Asia/Nicosia')),
       'fav_rows', (select coalesce(jsonb_agg(q.created_at order by q.created_at desc), '[]'::jsonb)
-                   from (select f.created_at from public.favourites f where f.kind = p_kind and f.target_id = p_id and f.created_at >= v_s0
+                   from (select f.created_at from public.favourites f where f.kind = p_kind and f.target_id = p_id and f.created_at >= (v_s0::timestamp at time zone 'Asia/Nicosia')
                          order by f.created_at desc limit 400) q)) into res;
     return res;
   end if;
@@ -165,7 +178,7 @@ begin
       select e.id, e.title, e.event_date, e.time_text, e.venue_id from public.events e
       where e.cancelled_at is null and e.event_date >= v_s0 and e.event_date <= v_today + 30
         and (case when p_kind = 'venue' then e.venue_id = p_id else p_id = any(e.act_ids) end)),
-    gs as (select g.event_id, count(*) n, count(*) filter (where g.created_at >= v_s0) n_new
+    gs as (select g.event_id, count(*) n, count(*) filter (where g.created_at >= (v_s0::timestamp at time zone 'Asia/Nicosia')) n_new
            from public.going g join sh on sh.id = g.event_id group by 1),
     cs as (select c.event_id, count(*) n from public.my_calendar c join sh on sh.id = c.event_id group by 1),
     tu as (
@@ -175,11 +188,11 @@ begin
           and b.ref = case when p_kind = 'venue' then g.user_id::text || ':' || sh.event_date::text else g.user_id::text || ':' || sh.id::text end)
       group by 1)
     select jsonb_build_object(
-      'total', (select count(*) from public.going g join public.events e on e.id = g.event_id where g.created_at >= v_s0
+      'total', (select count(*) from public.going g join public.events e on e.id = g.event_id where g.created_at >= (v_s0::timestamp at time zone 'Asia/Nicosia')
                   and (case when p_kind = 'venue' then e.venue_id = p_id else p_id = any(e.act_ids) end)),
-      'prev', (select count(*) from public.going g join public.events e on e.id = g.event_id where g.created_at >= v_p0 and g.created_at < v_s0
+      'prev', (select count(*) from public.going g join public.events e on e.id = g.event_id where g.created_at >= (v_p0::timestamp at time zone 'Asia/Nicosia') and g.created_at < (v_s0::timestamp at time zone 'Asia/Nicosia')
                   and (case when p_kind = 'venue' then e.venue_id = p_id else p_id = any(e.act_ids) end)),
-      'cal', (select count(*) from public.my_calendar c join public.events e on e.id = c.event_id where c.created_at >= v_s0
+      'cal', (select count(*) from public.my_calendar c join public.events e on e.id = c.event_id where c.created_at >= (v_s0::timestamp at time zone 'Asia/Nicosia')
                   and (case when p_kind = 'venue' then e.venue_id = p_id else p_id = any(e.act_ids) end)),
       'shows', (select coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'title', q.title, 'date', q.event_date, 'time', q.time_text,
                    'bar', case when p_kind = 'act' then (select ve.name from public.venues ve where ve.id = q.venue_id) end,
@@ -207,7 +220,7 @@ begin
                    'used', (select count(*) from pc where pc.deal_id = d.id and pc.redeemed_at is not null),
                    'used_p', (select count(*) from pc where pc.deal_id = d.id and (pc.redeemed_at at time zone 'Asia/Nicosia')::date >= v_s0))
                  order by d.to_date desc, d.title), '[]'::jsonb)
-                from public.deals d where d.venue_id = p_id and (d.to_date >= v_s0 or exists (select 1 from pc where pc.deal_id = d.id and pc.created_at >= v_s0))),
+                from public.deals d where d.venue_id = p_id and (d.to_date >= v_s0 or exists (select 1 from pc where pc.deal_id = d.id and pc.created_at >= (v_s0::timestamp at time zone 'Asia/Nicosia')))),
       'daily', (select coalesce(jsonb_agg(jsonb_build_object('day', g::date,
                    'n', (select count(*) from pc where (pc.redeemed_at at time zone 'Asia/Nicosia')::date = g::date)) order by g), '[]'::jsonb)
                 from generate_series(v_s0, v_today, interval '1 day') g),
@@ -238,7 +251,7 @@ begin
          or (p_kind = 'act' and exists (select 1 from public.events e where e.id::text = st.ev and p_id = any(e.act_ids)))
          or (p_kind = 'taxi' and st.taxi_id = p_id)
       order by st.id, st.ord)
-    select jsonb_build_object('rows', (select coalesce(jsonb_agg(jsonb_build_object('date', h.plan_date,
+    select jsonb_build_object('total', (select count(*) from here), 'rows', (select coalesce(jsonb_agg(jsonb_build_object('date', h.plan_date,
           'time', case when p_kind = 'taxi' then null else h.t end, 'pos', h.ord, 'of', h.nstops,
           'people', 1 + (select count(*) from public.plan_members m where m.plan_id = h.id),
           'show', case when p_kind = 'act' then (select e.title from public.events e where e.id::text = h.ev) end,

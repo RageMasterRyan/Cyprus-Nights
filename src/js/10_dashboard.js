@@ -202,7 +202,7 @@ function dTonight(kind, id){
   if(kind==="taxi") return out + `<p class="muted" style="margin:6px 0 0">${(TREC[id] || []).length ? recTxt(id) + ". " : ""}People can call you from your page${(bizRec(kind, id) || {}).phone ? "" : " once you add a phone number"}.</p>`;
   const fact = (n, one, many, dst) => `<button class="dfact" data-dst="${dst}" data-days="7"><b>${n}</b> ${n===1 ? one : many}</button>`;
   if(live) out += `<div class="dfacts-b">${v ? fact(+live.here, "person here now", "people here now", "checkins") + fact(+live.checkins, "check-in tonight", "check-ins tonight", "checkins") + fact(+live.stays, "verified stay tonight", "verified stays tonight", "stays")
-      : fact(+live.stays, "verified stay at tonight’s show", "verified stays at tonight’s show", "stays")}${fact(+live.going, "person going tonight", "people going tonight", "going")}</div>${v ? `<p class="muted" style="font-size:13px;margin:4px 0 0">“Here now” means checked in within the last 2 hours and not left yet.</p>` : ""}`;
+      : fact(+live.stays, "verified stay at tonight’s show", "verified stays at tonight’s show", "stays")}${fact(+live.going, "person going tonight", "people going tonight", "going")}</div>${v ? `<p class="muted" style="font-size:13px;margin:4px 0 0">“Here now” counts people who checked in during the last 2 hours, or who the phone app shows are still here, unless they’ve left.</p>` : ""}`;
   else if(L && L.state==="loading") out += `<p class="muted" role="status">Loading tonight…</p>`;
   const shows = events.filter(e=>e.date===night && !e.cancelled && bizMatch(kind, id)(e)).sort((a,b)=>String(a.time).localeCompare(String(b.time)));
   out += shows.length ? `<h4 class="drec-h">${shows.length===1 ? "Tonight’s show" : "Tonight’s shows"}</h4>` + shows.map(e=>dShowRow(kind, id, e, night)).join("")
@@ -427,12 +427,14 @@ const DETAIL = {
       + dCard("When codes were used", rows.length ? busyGrid(rows.map(r=>r.t), "code used", "codes used", "Deal codes used by night of the week and time of night") + dRecs("deals", rows, r=>cyParts(r.t).date, (g, L)=>`${fmt(g)} · ${nTxt(L.length, "code", "codes")}`, r=>recLi(cyParts(r.t).hm, esc(r.deal))) : "")
       + secCard(M, "deal_effect") + dTip(TIPS.deals)}; },
   plans(kind, id, M, days){
-    const o = od(kind, id, "plans", days), n = M.snap ? +M.snap.plans : null, title = "🗓️ Night plans";
+    // n: the Night plans tile's own number (my_insights), shown while the list loads. Acts have no such tile.
+    const o = od(kind, id, "plans", days), n = M.snap && M.snap.plans!=null ? +M.snap.plans : null, title = "🗓️ Night plans";
     if(o.state!=="ready") return {title, body:(n!=null ? dBig(n, kind==="taxi" ? "night plans coming up get home with you" : "night plans coming up include you", "") : "") + dLoad(o)};
-    const rows = o.d.rows || [], ppl = rows.reduce((a,r)=>a + (+r.people || 0), 0);
-    return {title, body:dBig(rows.length, (rows.length===1 ? "night plan" : "night plans") + (kind==="taxi" ? " coming up get home with you" : " coming up include you"), "", [rows.length ? `${nTxt(ppl, "person", "people")} on them` : ""])
+    // total = every plan (the same count as the tile); the list itself stops at 300
+    const rows = o.d.rows || [], tot = o.d.total!=null ? +o.d.total : rows.length, cut = tot > rows.length, ppl = rows.reduce((a,r)=>a + (+r.people || 0), 0);
+    return {title, body:dBig(tot, (tot===1 ? "night plan" : "night plans") + (kind==="taxi" ? " coming up get home with you" : " coming up include you"), "", [rows.length ? `${nTxt(ppl, "person", "people")} on ${cut ? `the first ${rows.length}` : "them"}` : ""])
       + dCard("Coming up", rows.length ? dRecs("plans", rows, r=>r.date, (g, L)=>`${fmt(g)} · ${nTxt(L.length, "plan", "plans")}, ${nTxt(L.reduce((a,r)=>a + (+r.people || 0), 0), "person", "people")}`,
-          r=>recLi(r.time ? esc(r.time) : "", `${kind==="taxi" ? "Getting home with you" : `Stop ${r.pos} of ${r.of}`}${r.show ? ` · 🎤 ${esc(r.show)}` : ""}${r.bar ? ` at ${esc(r.bar)}` : ""} · ${nTxt(+r.people, "person", "people")}`)) : dMuted("No night plans coming up include you yet."))
+          r=>recLi(r.time ? esc(r.time) : "", `${kind==="taxi" ? "Getting home with you" : `Stop ${r.pos} of ${r.of}`}${r.show ? ` · 🎤 ${esc(r.show)}` : ""}${r.bar ? ` at ${esc(r.bar)}` : ""} · ${nTxt(+r.people, "person", "people")}`)) + (cut ? dMuted(`Showing the first ${rows.length}.`) : "") : dMuted("No night plans coming up include you yet."))
       + secCard(M, "plan_pos") + dTip(TIPS.plans)}; },
   recommended(kind, id){ if(kind!=="taxi") return null;
     const by = (TREC[id] || []).filter(v=>bars[v]);

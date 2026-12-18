@@ -25,7 +25,9 @@ const OUT = process.env.OUT || path.join(__dirname, "out");
       const W = document.documentElement.clientWidth, out = [];
       const wide = document.documentElement.scrollWidth > W + 1;
       const over = [...document.querySelectorAll("body *")].filter(e=>{ const b = e.getBoundingClientRect(); return b.width && b.right > W + 2 && getComputedStyle(e).position!=="fixed" && !e.closest(".hscroll,.chips,.seg,canvas,.ach-grid,[style*='overflow']"); }).slice(0,4).map(e=>e.tagName.toLowerCase() + "." + [...e.classList].join(".") + " «" + (e.innerText||"").slice(0,30).replace(/\s+/g," ") + "»");
-      const small = [...document.querySelectorAll("button,a[href],input,select,summary")].filter(e=>{ const b = e.getBoundingClientRect(); return b.width && b.height && b.height < 32 && e.offsetParent && getComputedStyle(e).visibility!=="hidden"; }).slice(0,6).map(e=>(e.innerText||e.getAttribute("aria-label")||e.tagName).trim().slice(0,25) + ` (${Math.round(e.getBoundingClientRect().height)}px)`);
+      // A tick box or radio inside a <label> is tapped through the whole label, so the label's size is what counts.
+      const tgt = e => (e.matches("input[type=checkbox],input[type=radio]") && e.closest("label")) || e;
+      const small = [...document.querySelectorAll("button,a[href],input,select,summary")].filter(e=>{ const b = tgt(e).getBoundingClientRect(); return b.width && b.height && b.height < 32 && e.offsetParent && getComputedStyle(e).visibility!=="hidden"; }).slice(0,6).map(e=>(e.innerText||e.getAttribute("aria-label")||e.tagName).trim().slice(0,25) + ` (${Math.round(tgt(e).getBoundingClientRect().height)}px)`);
       const unnamed = [...document.querySelectorAll("button")].filter(e=>e.checkVisibility() && !(e.textContent||"").trim() && !e.getAttribute("aria-label") && !e.getAttribute("title")).length;
       const imgs = [...document.querySelectorAll("img")].filter(i=>!i.hasAttribute("alt")).length;
       const ids = {}; document.querySelectorAll("[id]").forEach(e=>ids[e.id]=(ids[e.id]||0)+1); const dup = Object.keys(ids).filter(k=>ids[k]>1);

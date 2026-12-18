@@ -29,7 +29,7 @@ const perDay = (n, f) => Array.from({length:n}, (_, i)=>({day:cyDay(n - 1 - i), 
 function ownerDetailFake(a){
   const n = a.p_days || 7;
   switch(a.p_what){
-    case "live": return a.p_kind==="taxi" ? {} : {night:cyDay(0.25), here:2, checkins:3, stays:1, going:4}; // a night runs until 6am
+    case "live": return a.p_kind==="taxi" ? {} : {night:cyDay(0.25), here:1, checkins:3, stays:1, going:4}; // a night runs until 6am. here = the rows tagged here:true below
     case "checkins": return {total:3, prev:2, stays:2, stays_prev:1, auto:1, avg_mins:95, first:1, during:1, more:false, daily:perDay(n, i=>({n:i % 3, s:i % 2})),
       rows:[{n:cyDay(7 / 24), t:hoursAgo(1), st:hoursAgo(0.4), ok:true, auto:true, m:95, here:true, first:true, show:"Quiz night"},
             {n:cyDay(32 / 24), t:hoursAgo(26), st:null, ok:false, auto:false, m:null, here:false, first:false, show:null},
@@ -43,7 +43,7 @@ function ownerDetailFake(a){
       deals:[{title:"2-for-1 cocktails", from:cyDay(5), to:cyDay(-5), regulars:false, start:"18:00", end:"20:00", given:4, used:3, used_p:3}],
       rows:[{t:hoursAgo(3), deal:"2-for-1 cocktails"}, {t:hoursAgo(27), deal:"2-for-1 cocktails"}]};
     case "taps": return {rows:[{day:cyDay(0), a:"directions", n:2}, {day:cyDay(1), a:"call", n:1}]};
-    case "plans": return {rows:[{date:cyDay(-1), time:"21:00", pos:1, of:3, people:4, show:null, bar:null}]};
+    case "plans": return {total:1, rows:[{date:cyDay(-1), time:"21:00", pos:1, of:3, people:4, show:null, bar:null}]};
   }
   return null;
 }
