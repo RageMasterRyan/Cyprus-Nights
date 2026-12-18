@@ -505,7 +505,7 @@ function calView(inner, gridOnly){
   const y = Math.floor(s.mi/12), m = s.mi%12, first = new Date(y,m,1);
   const lead = (first.getDay()+6)%7, n = new Date(y,m+1,0).getDate();
   // Only shows at bars in the district or custom area chosen (shared with the map and bars list)
-  const here = new Set(vis()), evs0 = events.filter(e=>here.has(e.bar) && (typeof etypeOk!=="function" || etypeOk(e)));
+  const here = new Set(vis()), evs0 = events.filter(e=>here.has(e.bar) && !e.fx && (typeof etypeOk!=="function" || etypeOk(e)));
   let cells = "";
   for(let i=0;i<lead;i++) cells += "<span></span>";
   for(let d=1; d<=n; d++){

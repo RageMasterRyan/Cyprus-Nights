@@ -17,6 +17,7 @@ A nightlife app for Cyprus: bars, acts (performers), shows and events, taxis, a 
 - Cancellation figures are owner-only. Paid Bar of the Month boosts are gone for good: 3 level-weighted votes per district per month.
 - The Hall of Fame is earned, never bought.
 - Test profiles (TEST bars and acts) stay labelled as tests and never count in public awards.
+- Sport is its own category: match showings live in the Sports tab (sorted by how many places show them), never in the Events list or calendar. See "Sports on TV" in docs/FEATURES.md.
 
 ## How to work on it
 - **Source:** `src/app_head.html` (head, CSS, start of the script) + `src/js/NN_*.js` (all app code, one script split by theme and joined in number order; banner comments mark sections; search with `grep -n ... src/js/*`). `./build.sh` joins them into `public/index.html` (never edit that by hand) and must print `SYNTAX OK`.

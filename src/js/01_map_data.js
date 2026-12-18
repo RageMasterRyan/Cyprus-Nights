@@ -222,14 +222,14 @@ const nearTaxiCard = k => { const n = nearTaxi(k); if(!n) return ""; return `<di
 function openTaxi(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "taxi"; s.id = k; render(false); }
 // Who posted a show, shown after its time
 const SRC_LABEL = {admin:"posted by Cyprus Nights", owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
-const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,series_id,descr,pic_url,update_msg,update_at";
+const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,series_id,descr,pic_url,update_msg,update_at,fixture_id";
 function setEvents(rows){
   events.length = 0;
   rows.forEach(e=>{
     if(!bars[e.venue_id]) return;
     const ids = (e.act_ids || []).filter(id=>acts.some(a=>a.id===id)), lab = SRC_LABEL[e.source];
     events.push({id:e.id, _k:e.id, oid:e.series_id || undefined, date:e.event_date, bar:e.venue_id, act: ids.length>1 ? ids : ids[0], title:esc(e.title), traw:e.time_text || "",
-      time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, src:e.source || "", desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : "", upd:esc(e.update_msg || ""), updAt:e.update_at || ""});
+      time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, src:e.source || "", desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : "", upd:esc(e.update_msg || ""), updAt:e.update_at || "", fx:e.fixture_id || null});
   });
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, TODAY);
   MAXI = Math.max(0, idxOf(last));
@@ -270,7 +270,7 @@ async function loadData(){
     loadBizFlair();
     loadHighlights();
     loadClosures();
-    loadFounders(); loadAppFlags();
+    loadFounders(); loadAppFlags(); loadFixtures();
     DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
     s.mv = null; // frame the map again now the bars are known (all districts by default)
   }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
@@ -328,6 +328,7 @@ function openDeepLink(){
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
   if(q.has("leaders")){ s.stack = []; s.tab = "map"; openLeaders(); }
   if(q.has("find")){ s.stack = []; s.tab = "tonight"; openFind(); }
+  if(q.has("sports")){ s.stack = []; s.view = null; s.tab = "sports"; s.ltab = "sports"; if(q.get("sports")) openFixture(q.get("sports")); else render(false); }
   if(q.get("member")){ s.stack = []; s.tab = "map"; openMember(q.get("member")); }
   if(q.get("chat")){ openChat(q.get("chat")); }
   if(q.has("passport")){ if(s.acct) openPassport(); else s.wantPassport = true; }
@@ -664,7 +665,7 @@ const hRange = () => {
   if(r==="custom"){ const a = s.hfrom || idxDate(s.hidx), b = s.hto || a; return a<=b ? [a,b] : [b,a]; }
   return [idxDate(s.hidx), idxDate(s.hidx + HRANGE[r][1] - 1)];
 };
-const evIn = ([a,b],k) => events.filter(e=>e.date>=a && e.date<=b && (!k || e.bar===k));
+const evIn = ([a,b],k) => events.filter(e=>e.date>=a && e.date<=b && !e.fx && (!k || e.bar===k)); // match showings live in the Sports tab
 const fmtShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
 const rangeTitle = ([a,b]) => a===b ? fmtLong(a) : `${fmtShort(a)}${a.slice(0,4)!==b.slice(0,4) ? " " + a.slice(0,4) : ""} to ${fmtShort(b)} ${b.slice(0,4)}`;
 const rangeWord = ([a,b]) => a===b ? "on this day" : "in these dates";

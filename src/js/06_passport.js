@@ -100,6 +100,21 @@ const ACH_GROUPS = [
   ["life","Loyalty", [
     ["loyal_fan","💛","Loyal Fan","Follow the same bar or act for a whole year.","silver"],
     ["ride_or_die","🛡️","Ride or Die","Follow the same bar or act for 3 years.","gold"]]],
+  ["month","Matchday", [
+    ["m_match4","📺","Match Month","Watch 4 matches at a bar in one month.","bronze"],
+    ["m_match10","🏟️","Can’t Miss a Game","Watch 10 matches at a bar in one month.","silver"],
+    ["hat_trick","⚽","Hat-Trick","Watch 3 matches at a bar in one night.","gold"],
+    ["boxing_day","🎄","Boxing Day Football","Watch a football match at a bar on Boxing Day (26 December).","silver"]]],
+  ["life","Sports fan", [
+    ["kick_off","📺","Kick-Off","Watch your first match at a bar (check in at a bar showing it while it’s on).","bronze"],
+    ["l_match10","🧣","Matchday Regular","Watch 10 matches at a bar.","silver"],
+    ["l_match50","🏟️","Terrace Legend","Watch 50 matches at a bar.","gold"],
+    ["l_match150","🏆","Ultra","Watch 150 matches at a bar.","legend"],
+    ["all_rounder","🎽","All-Rounder","Watch 3 different sports at a bar (football, darts, boxing…).","silver"],
+    ["true_colours","❤️","True Colours","Watch the same team play 10 times at a bar.","gold"],
+    ["away_days","🚌","Away Days","Watch matches at 5 different bars.","silver"],
+    ["fight_night","🥊","Fight Night","Watch a boxing or MMA fight at a bar.","bronze"],
+    ["oche","🎯","On the Oche","Watch 3 darts sessions at a bar.","silver"]]],
   ["life","Hidden", [
     ["trailblazer","🧭","Trailblazer","Be the very first person to verify a visit at a bar.","silver", true],
     ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true],

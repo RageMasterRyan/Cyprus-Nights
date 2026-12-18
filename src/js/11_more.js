@@ -3,10 +3,10 @@
    The database never sends where points came from (no bar names, no other members), only the kind, the amount and when. */
 const PTS_KIND = {visit:"Verified stays", new_bar:"New places visited", review:"Reviews", report:"Problem reports that got fixed", achievement:"Achievements",
   mission:"Weekly missions", first_review:"First reviews", regular:"Being a Regular", collection:"Monthly collections", challenge:"Bar challenges",
-  adjust:"Adjusted by the Cyprus Nights team", starter:"Starter quest", gift:"Gifts", grant:"Gifts (for spending only)", plan_bonus:"Group bonuses on night plans", stay:"Staying a while"};
+  adjust:"Adjusted by the Cyprus Nights team", starter:"Starter quest", gift:"Gifts", grant:"Gifts (for spending only)", plan_bonus:"Group bonuses on night plans", stay:"Staying a while", match:"Watching matches at a bar"};
 const BIZ_PTS_KIND = {checkin:"Check-ins", visit:"Verified stays", review:"Reviews", going:"People going to a show", attend:"People at a show",
   kept:"People who said they’d come and came", follow:"New followers", favourite:"Added to favourites", achievement:"Achievements",
-  adjust:"Adjusted by the Cyprus Nights team", grant:"Gifts (for spending only)", gift:"Anniversary gifts"};
+  adjust:"Adjusted by the Cyprus Nights team", grant:"Gifts (for spending only)", gift:"Anniversary gifts", match_fan:"Fans who watched a match here"};
 const ptsDay = t => new Date(t).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"});
 const visBlurb = (vis, name, what) => vis==="friends" ? `${name} only shares their ${what} with friends.` : `${name} keeps their ${what} private.`;
 // Seeing your own page "as a friend" or "as a stranger" hides what they wouldn't see
@@ -97,9 +97,9 @@ app.addEventListener("click", e=>{ const a = e.target.closest("[data-oflall]"), 
    Tabs pick a kind of activity; the search box narrows to a member's display name or a bar's or act's name. */
 s.ev = {tab:"all", who:"", rows:null, counts:{}, done:false, busy:false, err:false};
 const EV_TABS = [["all","Everything"], ["checkins","Check-ins"], ["stays","Verified stays"], ["follows","Follows and favourites"], ["friends","Friends and messages"],
-  ["reviews","Reviews"], ["going","Going and plans"], ["shop","Shop and votes"], ["taps","Button taps"], ["reports","Reports and claims"]];
+  ["reviews","Reviews"], ["going","Going and plans"], ["shop","Shop and votes"], ["taps","Button taps"], ["reports","Reports and claims"], ["sports","Sports"]];
 const EV_TAB_KINDS = {checkins:["checkin"], stays:["verified","left"], follows:["follow","unfollow","favourite","unfavourite"], friends:["friend_request","friend_added","friend_removed","message"],
-  reviews:["review"], going:["going","not_going","calendar_add","plan_created","plan_joined"], shop:["bought","vote"], taps:["tap"], reports:["report","claim"]};
+  reviews:["review"], going:["going","not_going","calendar_add","plan_created","plan_joined"], shop:["bought","vote"], taps:["tap"], reports:["report","claim"], sports:["watched","fan_team"]};
 const TAP_WORD = {call:"Call", directions:"Directions", website:"Website", book:"Book", social:"social media", share:"Share"};
 function evLine(r){
   const d = r.detail || {}, p = `<b>${esc(r.place || (r.tk==="plan" ? "a night plan" : "something that’s gone"))}</b>`, mins = d.minutes!=null ? ` · ${d.minutes} min` : "", how = d.auto ? "checked by the app" : "by hand";
@@ -126,6 +126,8 @@ function evLine(r){
     case "tap": return `tapped ${TAP_WORD[d.action] || esc(String(d.action || "a button"))} on ${p}`;
     case "report": return `reported a problem with ${p}${d.reason ? ` (${esc(String(d.reason).replace(/_/g, " "))})` : ""}`;
     case "claim": return `asked to run ${p}`;
+    case "watched": return `watched ${esc(String(d.title || "a match"))} at ${p} · ${d.auto ? "checked by the app" : "checked in by hand"}`;
+    case "fan_team": return `started following ${p}`;
     default: return esc(r.kind) + " " + p;
   }
 }
@@ -170,6 +172,14 @@ const FN_TIMES = [["early","Early evening (7pm)",19*60],["late","Later on (10pm)
 s.fn = s.fn || {a:{}};
 function fnDate(a){ const n = nightOf(); return a.when==="tomorrow" ? addDays(n, 1) : a.when==="day2" ? addDays(n, 2) : n; }
 // Places that still fit the answers given so far (any step left blank doesn't filter)
+// Sports on TV picked: "Which match?" lists that night's matches that a bar (in the chosen district) is showing, most places first
+function fnMatchStep(){
+  const a = s.fn.a, d = fnDate(a), n = {};
+  events.forEach(e=>{ if(e.fx && e.date===d && bars[e.bar] && (!a.dist || bars[e.bar].dist===a.dist)) n[e.fx] = (n[e.fx] || 0) + 1; });
+  const opts = FIX.filter(f=>n[f.id]).sort((x, y)=>n[y.id] - n[x.id] || new Date(x.kickoff) - new Date(y.kickoff)).slice(0, 12)
+    .map(f=>[f.id, `${SPORT_ICON[f.sport] || "🏆"} ${f.title} · ${f.time_tbc ? "time TBC" : cyTime(f.kickoff)} (${n[f.id]})`]);
+  return opts.length ? [["match", "Which match?", opts]] : [];
+}
 function fnMatches(a){
   const d = fnDate(a), tm = (FN_TIMES.find(x=>x[0]===a.time) || [])[2];
   const showOn = new Set(events.filter(e=>e.date===d).map(e=>e.bar));
@@ -183,6 +193,7 @@ function fnMatches(a){
     if(a.what && !hasTag(k, a.what, d)) return false;
     if((a.extras || []).some(t=>!hasTag(k, t, d))) return false;
     if(a.kind && kindOf(k)!==a.kind) return false;
+    if(a.match && !events.some(e=>e.bar===k && e.fx===a.match)) return false;
     return true;
   });
 }
@@ -212,6 +223,7 @@ const FN_STEPS = () => [
   ["time", "What time?", FN_TIMES.map(x=>[x[0], x[1]])],
   ["food", "Want food?", [["yes","Yes, food too"],["no","Just drinks"]]],
   ["what", "Anything on?", TF_WHAT.map(t=>[t, TAG_V[t]])],
+  ...(s.fn.a.what==="sports" ? fnMatchStep() : []),
   ["extras", "Nice to have (pick any)", TF_PLACE.filter(t=>t!=="food").map(t=>[t, TAG_V[t]])],
   ["kind", "Kind of place?", Object.keys(KINDS).filter(k=>k!=="event_venue").map(k=>[k, KINDS[k].one])]];
 function findView(){
@@ -247,8 +259,9 @@ app.addEventListener("click", async e=>{
   if(t.dataset.fn){ const i = t.dataset.fn.indexOf(":"), k = t.dataset.fn.slice(0, i), v = t.dataset.fn.slice(i+1);
     if(k==="extras"){ const x = new Set(a.extras || []); x.has(v) ? x.delete(v) : x.add(v); a.extras = [...x]; if(!a.extras.length) delete a.extras; }
     else if(a[k]===v) delete a[k]; else a[k] = v;
+    if(a.match && (a.what!=="sports" || !fnMatchStep().some(st=>st[2].some(o=>o[0]===a.match)))) delete a.match; // a match from another night or district
     s.fn.lim = 15; render(true); return; }
-  if(t.dataset.fnclear){ delete a[t.dataset.fnclear]; render(true); return; }
+  if(t.dataset.fnclear){ delete a[t.dataset.fnclear]; if(t.dataset.fnclear==="what") delete a.match; render(true); return; }
   if(t.hasAttribute("data-fnreset")){ s.fn = {a:{}}; render(true); return; }
   if(t.hasAttribute("data-fnmore")){ s.fn.lim = (s.fn.lim || 15) + 15; render(true); return; }
   if(t.hasAttribute("data-fnusual")){ s.fn = {a:fnUsual(), usual:true}; render(true); return; }

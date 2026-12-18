@@ -66,14 +66,14 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click('[data-hmode="bars"]');
   });
 
-  await check("Main page has two tabs, Map and List; List holds Bars, Events and Acts in that order; Leaderboards is in the header", async()=>{
+  await check("Main page has two tabs, Map and List; List holds Bars, Events, Sports and Acts in that order; Leaderboards is in the header", async()=>{
     await page.click('button[data-go="map"]'); await page.waitForTimeout(200);
     const main = await page.$$eval('.seg:not(.seg-sub) button[data-go]', b=>b.map(x=>x.textContent));
     must(JSON.stringify(main)===JSON.stringify(["Map","List"]), "main tabs are " + JSON.stringify(main));
     must(!(await page.$('.seg-sub')), "the list's tabs show on the map");
     await page.click('button[data-go="list"]'); await page.waitForTimeout(200);
     const sub = await page.$$eval('.seg-sub button', b=>b.map(x=>x.textContent));
-    must(JSON.stringify(sub)===JSON.stringify(["Bars","Events","Acts"]), "list tabs are " + JSON.stringify(sub));
+    must(JSON.stringify(sub)===JSON.stringify(["Bars","Events","Sports","Acts"]), "list tabs are " + JSON.stringify(sub));
     must(await page.$("[data-hmenu]") && !(await page.$("#hmenu-panel")), "the header should have a closed Menu button");
     await openMenu(); must(await page.$('#hmenu-panel button[data-lb="open"]'), "no Leaderboards button in the menu");
     await page.keyboard.press("Escape"); await page.waitForTimeout(100); must(!(await page.$("#hmenu-panel")), "Escape should close the menu");
@@ -814,7 +814,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const dt = await text();
     must(/Tonight/.test(dt) && /Needs your attention/.test(dt) && /This week/.test(dt) && /See all your stats/.test(dt), "the dashboard home is missing Tonight, Needs your attention or This week");
     const areas = await page.evaluate(()=>[...document.querySelectorAll(".dtool[data-dp]")].map(b=>b.dataset.dp).join(","));
-    must(areas==="shows,req,deals,stats,regs,points,promote,profile" && !(await page.$("#ownercard")) && !(await page.$('details[data-fold="dash:venue:shows"]')), "the dashboard home isn't a short page of area buttons: " + areas);
+    must(areas==="shows,req,deals,sports,stats,regs,points,promote,profile" && !(await page.$("#ownercard")) && !(await page.$('details[data-fold="dash:venue:shows"]')), "the dashboard home isn't a short page of area buttons: " + areas);
     must(await page.evaluate(()=>{ const b = document.querySelectorAll(".dfacts-b .dfact"); return b.length===4 && /\b1 person here now/.test(b[0].textContent); }), "Tonight doesn't show people here, check-ins, stays and going");
     // An area: one kind of task per page, with a way back
     await page.click('.dtool[data-dp="shows"]'); await page.waitForTimeout(250);
@@ -1094,6 +1094,57 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(r.guestTip && r.usualBtn && r.usual, "the one-tap 'Find a night for you' didn't use the member's usual answers: " + JSON.stringify(r));
     must(r.pickable && r.opened && JSON.parse(SENT.record_find).p_pick, "picking a place didn't open it or wasn't remembered: " + JSON.stringify(r));
     await page.evaluate(()=>{ setAcct(null); s.view = null; s.stack = []; s.tab = "map"; render(false); });
+  });
+
+  await check("Sports: own tab sorted by places showing, match page, follow a team, owner picks matches, Find my night match step", async()=>{
+    await fresh();
+    const r = await page.evaluate(async()=>{
+      const out = {}; for(let i = 0; i < 40 && !FIX.length; i++) await new Promise(r=>setTimeout(r, 250));
+      out.fix = FIX.length; out.showings = events.filter(e=>e.fx).length;
+      s.dist = "All"; s.tab = "sports"; s.view = null; s.spt.when = "all"; s.spt.sport = ""; render(false);
+      const txt = document.body.innerText; out.tab = /Sports on TV/.test(txt) && !!document.querySelector('[data-go="sports"].on');
+      // leagues and the matches in them: most places showing first
+      const here = new Set(vis()), n = id => events.filter(e=>e.fx===id && here.has(e.bar)).length;
+      const groups = [...document.querySelectorAll("[data-fold^='sp:']")].filter(x=>x.dataset.fold!=="sp:season");
+      out.leagues = groups.length;
+      const tot = groups.map(g=>{ const body = g.closest(".card") || g.parentElement; return [...body.querySelectorAll("[data-fixture]")].map(b=>n(b.dataset.fixture)); });
+      out.inOrder = tot.every(xs=>xs.every((v, i)=>i===0 || xs[i-1] >= v));
+      // the Events list leaves match showings out
+      const sh = events.find(e=>e.fx && e.date>=nightOf());
+      if(sh){ s.tab = "tonight"; s.day = sh.date; render(false); out.notInEvents = !document.querySelector(`#app [data-show="${evKey(sh)}"]`); }
+      // a match page
+      if(sh){ s.tab = "sports"; render(false); openFixture(sh.fx); const t2 = document.body.innerText;
+        out.match = [/Where it’s showing/i.test(t2), !!document.querySelector(`[data-going="${sh.id}"]`), !!document.querySelector(`[data-planshow="${sh.id}"]`), /Points for watching/.test(t2)].join();
+        setAcct({id:"00000000-0000-0000-0000-0000000000ad", name:"Me", owner:{}, aown:{}, town:{}}); s.spt.season = null; await loadMySports(true); render(true);
+        const f = FIX.find(x=>x.id===sh.fx), team = [f.home, f.away, f.competition].find(t=>t && t!=="Liverpool"), b = document.querySelector(`[data-spfollow="${CSS.escape(team)}"]`);
+        out.followBtn = !!b; if(b){ b.click(); await new Promise(r=>setTimeout(r, 400)); out.followed = s.spt.teams.has(team) && !!document.querySelector(`[data-spfollow="${CSS.escape(team)}"][aria-pressed="true"]`); }
+        s.view = null; s.stack = []; s.tab = "sports"; render(false); out.season = /Your season/.test(document.body.innerText);
+        // Find my night: Sports on TV → Which match? → only bars showing it
+        const d = sh.date, when = d===nightOf() ? "tonight" : d===addDays(nightOf(), 1) ? "tomorrow" : d===addDays(nightOf(), 2) ? "day2" : null;
+        if(when){ openFind(); s.fn.a = {when, what:"sports"}; render(true); const opt = document.querySelector(`[data-fn="match:${sh.fx}"]`); out.fnStep = !!opt;
+          if(opt){ opt.click(); out.fnNarrow = fnMatches(s.fn.a).length > 0 && fnMatches(s.fn.a).every(k=>events.some(e=>e.bar===k && e.fx===sh.fx)); } }
+        else out.fnStep = out.fnNarrow = "skipped";
+      }
+      // the owner's Sports area
+      const k = sh ? sh.bar : Object.keys(bars)[0]; s.owner = {[k]:"verified"}; s.view = "bar"; s.id = k; s.manage = "bar:" + k; s.dp = "sports"; s.stack = [{tab:"map", view:null, id:null}]; render(false);
+      await new Promise(r=>setTimeout(r, 500)); render(true);
+      const t3 = document.body.innerText; out.dash = /Pick the matches you’re showing/.test(t3) && /On match nights you average/.test(t3) && /Add a match we haven’t listed/.test(t3);
+      const box = document.querySelector('[data-sppick="11111111-1111-4111-8111-111111111111"]'); out.tick = !!box;
+      if(box){ box.click(); await new Promise(r=>setTimeout(r, 100)); document.querySelector("[data-spsave]").click(); await new Promise(r=>setTimeout(r, 500)); }
+      out.remove = !!document.querySelector('[data-sprm="33333333-3333-4333-8333-333333333333"]');
+      out.ach = !!ACH.kick_off && !!ACH.hat_trick && !!BIZ_ACH_BY.sp_show1 && !!BIZ_ACH_BY.sp_crowd30 && !!PTS_KIND.match && !!BIZ_PTS_KIND.match_fan;
+      s.acct.admin = true; s.tab = "admin"; s.view = null; s.adm.sub = "fixtures"; render(false); out.admin = !!document.querySelector('[data-afx="new"]') && document.querySelectorAll('[data-afx="edit"]').length > 0;
+      return out; });
+    must(r.fix > 0 && r.showings > 0, "no fixtures or showings were loaded: " + JSON.stringify(r));
+    must(r.tab && r.leagues > 0 && r.inOrder, "the Sports tab is missing or not sorted by places showing: " + JSON.stringify(r));
+    must(r.notInEvents, "a match showing appeared in the Events list: " + JSON.stringify(r));
+    must(r.match==="true,true,true,true" && r.followBtn && r.followed && r.season, "the match page, following a team or Your season didn't work: " + JSON.stringify(r));
+    must(r.fnStep && r.fnNarrow, "Find my night's 'Which match?' step didn't narrow to bars showing it: " + JSON.stringify(r));
+    must(r.dash && r.tick && r.remove && JSON.parse(SENT.owner_add_showings || "{}").p_fixtures[0]==="11111111-1111-4111-8111-111111111111", "the owner's Sports area didn't save the ticked match: " + JSON.stringify(r) + " " + SENT.owner_add_showings);
+    must(r.ach && r.admin, "sports achievements, points labels or Admin → Fixtures are missing: " + JSON.stringify(r));
+    must(blocked.some(b=>/fan_teams/.test(b)), "following a team didn't try to save it");
+    for(let i = blocked.length - 1; i >= 0; i--) if(/fan_teams/.test(blocked[i])) blocked.splice(i, 1); // the expected save, stopped by the harness
+    await page.evaluate(()=>{ setAcct(null); s.owner = {}; s.manage = null; s.dp = ""; s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
   await check("Owner verification codes: enter a code on a business page, and Admin → Owner codes", async()=>{

@@ -505,7 +505,7 @@ function calView(inner, gridOnly){
   const y = Math.floor(s.mi/12), m = s.mi%12, first = new Date(y,m,1);
   const lead = (first.getDay()+6)%7, n = new Date(y,m+1,0).getDate();
   // Only shows at bars in the district or custom area chosen (shared with the map and bars list)
-  const here = new Set(vis()), evs0 = events.filter(e=>here.has(e.bar) && (typeof etypeOk!=="function" || etypeOk(e)));
+  const here = new Set(vis()), evs0 = events.filter(e=>here.has(e.bar) && !e.fx && (typeof etypeOk!=="function" || etypeOk(e)));
   let cells = "";
   for(let i=0;i<lead;i++) cells += "<span></span>";
   for(let d=1; d<=n; d++){
@@ -990,14 +990,14 @@ const nearTaxiCard = k => { const n = nearTaxi(k); if(!n) return ""; return `<di
 function openTaxi(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "taxi"; s.id = k; render(false); }
 // Who posted a show, shown after its time
 const SRC_LABEL = {admin:"posted by Cyprus Nights", owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
-const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,series_id,descr,pic_url,update_msg,update_at";
+const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,series_id,descr,pic_url,update_msg,update_at,fixture_id";
 function setEvents(rows){
   events.length = 0;
   rows.forEach(e=>{
     if(!bars[e.venue_id]) return;
     const ids = (e.act_ids || []).filter(id=>acts.some(a=>a.id===id)), lab = SRC_LABEL[e.source];
     events.push({id:e.id, _k:e.id, oid:e.series_id || undefined, date:e.event_date, bar:e.venue_id, act: ids.length>1 ? ids : ids[0], title:esc(e.title), traw:e.time_text || "",
-      time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, src:e.source || "", desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : "", upd:esc(e.update_msg || ""), updAt:e.update_at || ""});
+      time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, src:e.source || "", desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : "", upd:esc(e.update_msg || ""), updAt:e.update_at || "", fx:e.fixture_id || null});
   });
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, TODAY);
   MAXI = Math.max(0, idxOf(last));
@@ -1038,7 +1038,7 @@ async function loadData(){
     loadBizFlair();
     loadHighlights();
     loadClosures();
-    loadFounders(); loadAppFlags();
+    loadFounders(); loadAppFlags(); loadFixtures();
     DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
     s.mv = null; // frame the map again now the bars are known (all districts by default)
   }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
@@ -1096,6 +1096,7 @@ function openDeepLink(){
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
   if(q.has("leaders")){ s.stack = []; s.tab = "map"; openLeaders(); }
   if(q.has("find")){ s.stack = []; s.tab = "tonight"; openFind(); }
+  if(q.has("sports")){ s.stack = []; s.view = null; s.tab = "sports"; s.ltab = "sports"; if(q.get("sports")) openFixture(q.get("sports")); else render(false); }
   if(q.get("member")){ s.stack = []; s.tab = "map"; openMember(q.get("member")); }
   if(q.get("chat")){ openChat(q.get("chat")); }
   if(q.has("passport")){ if(s.acct) openPassport(); else s.wantPassport = true; }
@@ -1432,7 +1433,7 @@ const hRange = () => {
   if(r==="custom"){ const a = s.hfrom || idxDate(s.hidx), b = s.hto || a; return a<=b ? [a,b] : [b,a]; }
   return [idxDate(s.hidx), idxDate(s.hidx + HRANGE[r][1] - 1)];
 };
-const evIn = ([a,b],k) => events.filter(e=>e.date>=a && e.date<=b && (!k || e.bar===k));
+const evIn = ([a,b],k) => events.filter(e=>e.date>=a && e.date<=b && !e.fx && (!k || e.bar===k)); // match showings live in the Sports tab
 const fmtShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
 const rangeTitle = ([a,b]) => a===b ? fmtLong(a) : `${fmtShort(a)}${a.slice(0,4)!==b.slice(0,4) ? " " + a.slice(0,4) : ""} to ${fmtShort(b)} ${b.slice(0,4)}`;
 const rangeWord = ([a,b]) => a===b ? "on this day" : "in these dates";
@@ -1604,8 +1605,8 @@ app.addEventListener("input", e=>{
 /* ===== Venue list, thumbnails, tabs ===== */
 function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${annHtml()}${inviteBannerHtml()}${pushAskHtml()}${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
   ${searchBtn()}<div class="seg" role="group" aria-label="Main sections"><button data-go="map" class="${s.tab==="map"?"on":""}" aria-pressed="${s.tab==="map"}">Map</button><button data-go="list" class="${LIST_TABS.includes(s.tab)?"on":""}" aria-pressed="${LIST_TABS.includes(s.tab)}">List</button></div>
-  ${LIST_TABS.includes(s.tab) ? `<div class="seg seg-sub" role="group" aria-label="List">${[["bars","Bars"],["tonight","Events"],["acts","Acts"]].map(([k,l])=>`<button data-go="${k}" class="${s.tab===k?"on":""}" aria-pressed="${s.tab===k}">${l}</button>`).join("")}</div>` : ""}`; }
-const LIST_TABS = ["bars","tonight","acts"];
+  ${LIST_TABS.includes(s.tab) ? `<div class="seg seg-sub" role="group" aria-label="List">${[["bars","Bars"],["tonight","Events"],["sports","Sports"],["acts","Acts"]].map(([k,l])=>`<button data-go="${k}" class="${s.tab===k?"on":""}" aria-pressed="${s.tab===k}">${l}</button>`).join("")}</div>` : ""}`; }
+const LIST_TABS = ["bars","tonight","sports","acts"];
 const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${bizListFlair("venue", k)}${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
   let keys = vis().filter(k=>isBar(k) && barOk(k));
@@ -2456,6 +2457,7 @@ function barView(k){
   ${dealsCard(k)}${perksCard(k)}
   ${bomBarCard(k)}
   ${ciCard(k)}${tlogCard()}${nudgeCard(k)}${challengeCard(k)}${regularsCard(k)}
+  ${barSportsCard(k)}
   ${canManage("venue", k) ? "" : ownerCard(k)}
   ${getThereCard(k)}
   ${bioCard(b)}
@@ -3530,7 +3532,7 @@ function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();
@@ -3773,7 +3775,7 @@ async function loadVNotes(){
   if(s.vnotes.some(n=>(n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update") && n.event_id && !events.some(e=>e._k===n.event_id))) await reloadEvents();
   for(const n of s.vnotes) if(n.venue_id && !bars[n.venue_id]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", n.venue_id).maybeSingle(); if(v) addVenueRow(v); }
 }
-const vnoteBtns = n => n.kind==="member_follow" && n.member && /friend request\.$/.test(n.body) && !/accepted/.test(n.body) ? `<button class="cta" data-vn="facc" data-id="${n.id}">✓ Accept</button><button data-vn="fdec" data-id="${n.id}">Decline</button>` : n.kind==="friend_message" ? `<button class="cta" data-vn="chat" data-id="${n.id}">💬 Read and reply</button><button data-vn="ok" data-id="${n.id}">Later</button>` : vnoteBtns0(n);
+const vnoteBtns = n => n.kind==="member_follow" && n.member && /friend request\.$/.test(n.body) && !/accepted/.test(n.body) ? `<button class="cta" data-vn="facc" data-id="${n.id}">✓ Accept</button><button data-vn="fdec" data-id="${n.id}">Decline</button>` : n.kind==="friend_message" ? `<button class="cta" data-vn="chat" data-id="${n.id}">💬 Read and reply</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="sport" ? `<button class="cta" data-vn="sports" data-id="${n.id}">📺 See where it’s on</button><button data-vn="ok" data-id="${n.id}">OK</button>` : vnoteBtns0(n);
 const vnoteBtns0 = n => `${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="new_follower" ? "See your followers" : "See your awards"}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="new_follower" ? "See your followers" : "See your awards"}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" || n.kind==="regular_perk" || n.kind==="regular_thanks" || n.kind==="perk_used" || n.kind==="venue_closed" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_invite" && n.plan_id ? `<button class="cta" data-vn="fplan" data-id="${n.id}">Open the plan</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" || n.kind==="plan_bonus" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_added" ? `${n.event_id && events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See your page</button>` : n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">See your profile</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_removed" && n.event_id ? `<button class="cta" data-sgone="cancel" data-ev="${n.event_id}" data-id="${n.id}">Cancel it in the app</button><button data-sgone="keep" data-ev="${n.event_id}" data-id="${n.id}">Keep it</button>` : n.kind==="schedule_finds" && isAdm() ? `<button class="cta" data-vn="sched" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="report_card" ? `<button class="cta" data-vn="rcard" data-id="${n.id}">Open my report card</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="cancel_check" && isAdm() ? `<button class="cta" data-vn="cchk" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="safety_flag" && isAdm() ? `<button class="cta" data-vn="safety" data-id="${n.id}">Open safety checks</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || (n.kind==="gift" && !n.venue_id && !n.act_id) || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" || n.kind==="weekly_recap" || n.kind==="challenge" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}`;
 const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${n.kind==="admin_message" ? `<b>📣 From the Cyprus Nights team</b><br>` : ""}${esc(n.body)}</span><span class="chips">${vnoteBtns(n)}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
@@ -3794,6 +3796,7 @@ app.addEventListener("click", async e=>{
     return;
   }
   if(b.dataset.vn==="passport"){ openPassport(); return; }
+  if(b.dataset.vn==="sports"){ s.stack = []; s.view = null; s.tab = "sports"; s.ltab = "sports"; s.spt.when = "today"; s.spt.mine = !!s.acct; render(false); return; }
   if(b.dataset.vn==="chat"){ if(n.member) openChat(n.member); else render(true); return; }
   if(b.dataset.vn==="facc" || b.dataset.vn==="fdec"){
     const acc = b.dataset.vn==="facc", r = n.member ? await friendAct(acc ? "accept" : "decline", n.member) : null;
@@ -3869,7 +3872,7 @@ function adminView(){
       ["disputes","Disputes" + cnt(a.disputes && a.disputes.length)], ["reports","Problem reports" + cnt(a.reports && a.reports.length)], ["flags","Flagged check-ins" + cnt(a.flags && a.flags.length)],
       ["safety","Safety" + cnt(a.safety && a.safety.flags.length)], ["sched","Schedule check" + cnt(sc)]]],
     ["People", [["members","Members"], ["beta","Beta invites"], ["owner","Owner codes"], ["message","Send a message"], ["banner","Banner"]]],
-    ["Listings", [["bizadm","Bars and acts"], ["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"]]],
+    ["Listings", [["bizadm","Bars and acts"], ["health","Listing health" + cnt(hd)], ["merge","Merge duplicates"], ["feeds","Calendar feeds"], ["fixtures","⚽ Fixtures"]]],
     ["App", [["settings","⚙️ Switches, prices and texts"], ["downloads","⬇️ Downloads"]]],
     ["Records", [["stats","📈 Stats"], ["devnotes","Dev notes"], ["everyone","👣 Everyone’s activity"], ["activity","Admin actions log"], ["errors","App errors" + cnt(a.errs && a.errs.length)]]]];
   // Tidy menu: only sections that need you right now are shown up top; everything else sits in "All admin tools"
@@ -3886,8 +3889,8 @@ function adminView(){
     sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", settings:"Change how the app behaves without an upload: switch features off and on, change shop prices and achievement points, and edit the “How to earn points” lists and the tester guide note. Every change is in the activity log and can be undone.", downloads:"Download lists as spreadsheets (CSV files open in Excel, Google Sheets or Numbers).", stats:"How Cyprus Nights is doing: members, activity, businesses, points, the busiest bars and hours, growth and app health. Counts only, nobody is named.", devnotes:"Your own to-do list for the app: things to fix, change, add or remove, ideas and questions. Only admins see these. Copy a batch to paste to Claude.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
     health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Fold a duplicate bar or act into the one you keep.",
-    feeds:"Add a bar’s calendar so the weekly check picks up its events.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="everyone" ? everyoneHtml() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+    feeds:"Add a bar’s calendar so the weekly check picks up its events.", fixtures:"Matches in the Sports tab. Changing a time moves every bar’s showing with it. “Cancelled” takes the match out of the Sports tab; bars’ showings stay until they remove them.", activity:"Who did what in Admin, newest first."};
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="everyone" ? everyoneHtml() : a.sub==="fixtures" ? adminFixturesCard() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.adm-all")) s.adm.allTools = d.open; }, true);
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
@@ -5455,7 +5458,7 @@ function evType(e, t){
 }
 s.etype = null; s.tnSort = "soon";
 const etypeOk = e => !s.etype || evType(e, s.etype);
-const etypeHtml = () => `<div class="card"><h3 id="et-l" style="margin:0">What kind of event?</h3><div class="chips" role="group" aria-labelledby="et-l"><button data-etype="" class="${s.etype ? "" : "on"}" aria-pressed="${!s.etype}">All events</button>${ETYPES.map(([k, i, l])=>`<button data-etype="${k}" class="${s.etype===k ? "on" : ""}" aria-pressed="${s.etype===k}"><span aria-hidden="true">${i}</span> ${l}</button>`).join("")}</div><p class="muted" style="margin:4px 0 0">Picks one kind. We read the show title and the act, so a few may be missed or misfiled.</p></div>`;
+const etypeHtml = () => `<div class="card"><h3 id="et-l" style="margin:0">What kind of event?</h3><div class="chips" role="group" aria-labelledby="et-l"><button data-etype="" class="${s.etype ? "" : "on"}" aria-pressed="${!s.etype}">All events</button>${ETYPES.map(([k, i, l])=>`<button data-etype="${k}" class="${s.etype===k ? "on" : ""}" aria-pressed="${s.etype===k}"><span aria-hidden="true">${i}</span> ${l}</button>`).join("")}</div><p class="muted" style="margin:4px 0 0">Picks one kind. We read the show title and the act, so a few may be missed or misfiled.</p>${s.etype==="football" || s.etype==="sport" ? `<p style="margin:6px 0 0">📺 Matches on TV have their own list, by league. <button class="lnk" data-go="sports">Open Sports ›</button></p>` : ""}</div>`;
 const tnSortHtml = () => `<div class="chips" role="group" aria-label="Sort the shows"><span class="muted">Sort:</span>${[["soon","Soonest"],["act","Best-rated act"],["venue","Best-rated venue"]].map(([k, l])=>`<button data-tnsort="${k}" class="${s.tnSort===k ? "on" : ""}" aria-pressed="${s.tnSort===k}">${l}</button>`).join("")}</div>`;
 const evActRating = e => { const r = actsOf(e).map(a=>agg(aRev(a))).filter(Boolean).map(g=>g.avg); return r.length ? Math.max(...r) : -1; };
 const evVenueRating = e => { const g = agg(vRev(e.bar)); return g ? g.avg : -1; };
@@ -5472,7 +5475,7 @@ function tonightView(){
   const d = s.day, isTonight = d===night, here = new Set(vis());
   const dayWord = isTonight ? "tonight" : d===addDays(night, 1) ? "tomorrow" : "on " + fmtLong(d);
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, night);
-  let list = events.filter(e=>e.date===d && here.has(e.bar) && etypeOk(e));
+  let list = events.filter(e=>e.date===d && here.has(e.bar) && !e.fx && etypeOk(e)); // match showings are in the Sports tab
   if(T.fav) list = list.filter(isFavShow);
   const needHid = needsOn() ? list.filter(e=>!showHasNeeds(e)).length : 0;
   if(needsOn()) list = list.filter(showHasNeeds);
@@ -5815,6 +5818,7 @@ function hasTag(k, t, date){
   if(TF_PLACE.includes(t)) return tags.includes(t);
   if(!TF_STYLE.includes(t) && tags.includes(t)) return true;
   const end = addDays(TODAY, 30);
+  if(t==="sports" && events.some(e=>e.bar===k && e.fx && (date ? e.date===date : e.date>=TODAY && e.date<=end))) return true; // a match it's showing
   return events.some(e=>e.bar===k && (date ? e.date===date : e.date>=TODAY && e.date<=end) && showMatches(e, t));
 }
 function fitOf(k, date){
@@ -6007,6 +6011,21 @@ const ACH_GROUPS = [
   ["life","Loyalty", [
     ["loyal_fan","💛","Loyal Fan","Follow the same bar or act for a whole year.","silver"],
     ["ride_or_die","🛡️","Ride or Die","Follow the same bar or act for 3 years.","gold"]]],
+  ["month","Matchday", [
+    ["m_match4","📺","Match Month","Watch 4 matches at a bar in one month.","bronze"],
+    ["m_match10","🏟️","Can’t Miss a Game","Watch 10 matches at a bar in one month.","silver"],
+    ["hat_trick","⚽","Hat-Trick","Watch 3 matches at a bar in one night.","gold"],
+    ["boxing_day","🎄","Boxing Day Football","Watch a football match at a bar on Boxing Day (26 December).","silver"]]],
+  ["life","Sports fan", [
+    ["kick_off","📺","Kick-Off","Watch your first match at a bar (check in at a bar showing it while it’s on).","bronze"],
+    ["l_match10","🧣","Matchday Regular","Watch 10 matches at a bar.","silver"],
+    ["l_match50","🏟️","Terrace Legend","Watch 50 matches at a bar.","gold"],
+    ["l_match150","🏆","Ultra","Watch 150 matches at a bar.","legend"],
+    ["all_rounder","🎽","All-Rounder","Watch 3 different sports at a bar (football, darts, boxing…).","silver"],
+    ["true_colours","❤️","True Colours","Watch the same team play 10 times at a bar.","gold"],
+    ["away_days","🚌","Away Days","Watch matches at 5 different bars.","silver"],
+    ["fight_night","🥊","Fight Night","Watch a boxing or MMA fight at a bar.","bronze"],
+    ["oche","🎯","On the Oche","Watch 3 darts sessions at a bar.","silver"]]],
   ["life","Hidden", [
     ["trailblazer","🧭","Trailblazer","Be the very first person to verify a visit at a bar.","silver", true],
     ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true],
@@ -8686,6 +8705,8 @@ const BIZ_ACH = {
           ["month","What’s on this month", [["vm_host8","🗓️","Busy Month","8 events of any kind in one month (quiz, pool, shows…)","bronze"],["vm_fullcal","📆","Full Calendar","Something on every single night of a month","gold"],["vm_show8","🎸","Live Every Weekend","8 shows with an act in one month","silver"],["vm_other8","🎱","Always Something On","8 events without an act in one month (quiz, pool, karaoke, parties…)","silver"],["vm_host20","🎭","A Show Every Night","20 shows with an act in one month","gold"]]],
           ["month","Bar of the Month and Year", [["v_bom","🏆","Bar of the Month","Win Bar of the Month in your district","gold"],["v_boy","👑","Bar of the Year","Win Bar of the Year in your district: the most Bar of the Month votes over the whole year","legend"]]],
           ["month","Leaderboards", [["vlb_d3","🥉","District Podium","Finish a month in the top 3 for points in your district","silver"],["vlb_d1","🥇","District Champion","Finish a month top for points in your district","gold"],["vlb_i1","🏝️","Island Champion","Finish a month top for points on the whole island","legend"],["vlb_ci1","🚪","Busiest in the District","Most check-ins in your district in a month","silver"],["vlb_fol1","📈","Most Followed This Month","Most new followers in your district in a month","silver"]]],
+          ["month","Sports nights", [["sp_crowd10","📺","Big Screen Crowd","10 fans watched one match here","silver"],["sp_crowd30","🏟️","Stadium Atmosphere","30 fans watched one match here","gold"],["spm_show8","📅","Fixture-Packed Month","Show 8 matches in one month","bronze"],["spm_fans50","⚽","Matchday Month","50 fans watched matches here in one month","silver"]]],
+          ["life","Sports bar", [["sp_show1","📺","Game On","Show your first match","bronze"],["sp_show25","🍺","Sports Bar","Show 25 matches","silver"],["sp_show100","🏟️","Home of Sport","Show 100 matches","gold"],["sp_fans25","🙌","Fans Welcome","25 fans watched matches here","bronze"],["sp_fans100","🧲","Matchday Magnet","100 fans watched matches here","silver"],["sp_fans500","🏰","Fortress","500 fans watched matches here","gold"],["sp_loyal5","🧣","Supporters Club","5 fans have watched 3 or more matches here","silver"],["sp_loyal20","🔟","Twelfth Man","20 fans have watched 3 or more matches here","gold"]]],
           ["life","Getting started", [["v_verified","✅","Verified","The owner was verified. A one-off boost to get you going","bronze"]]],
           ["life","Loyal followers", [["vl_keep10","💛","Loyal Ten","10 people have followed you for a year or more","bronze"],["vl_keep50","🧡","Loyal Fifty","50 people have followed you for a year or more","silver"],["vl_keep100","❤️","Loyal Hundred","100 people have followed you for a year or more","gold"],["vl_keep3_10","🤞","Old Friends","10 people have followed you for 3 years or more","silver"],["vl_keep3_50","⚓","Through Thick and Thin","50 people have followed you for 3 years or more","gold"],["vl_keep3_100","♾️","Lifers","100 people have followed you for 3 years or more","legend"]]],
           ["life","Check-ins", [["v_ci100","💯","Hundred Club","100 check-ins","bronze"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins","silver"],["v_ci5000","🗿","Island Landmark","5,000 check-ins","gold"],["v_ci10000","👑","Cyprus Classic","10,000 check-ins","legend"]]],
@@ -9976,7 +9997,9 @@ function dashAreas(kind, id){
     A.push({k:"req", icon:"📥", title:"Booking requests", status:rq ? `${rq} waiting for your answer` : "None waiting", alert:rq > 0});
   }
   if(v){ const n = (DEALS[id] || []).length + (((s.perks[id] || {}).deals) || []).length;
-    A.push({k:"deals", icon:"🏷", title:"Deals", status:n ? `${nTxt(n, "deal", "deals")} running or coming up` : "No deals running"}); }
+    A.push({k:"deals", icon:"🏷", title:"Deals", status:n ? `${nTxt(n, "deal", "deals")} running or coming up` : "No deals running"});
+    const sp = events.filter(e=>e.bar===id && e.fx && e.date>=TODAY && e.date<=addDays(TODAY, 6)).length;
+    A.push({k:"sports", icon:"📺", title:"Sports on TV", status:sp ? `${nTxt(sp, "match", "matches")} in the next 7 days` : "Pick the matches you’re showing"}); }
   A.push({k:"stats", icon:"📊", title:"Your stats", status:"Every number, with the detail behind it"});
   if(v){ barExtras(id); const r = s.regs[id]; A.push({k:"regs", icon:"👑", title:"Regulars and rewards", status:r ? `${nTxt(r.count, "Regular", "Regulars")} right now` : "Challenges and thank-yous"}); }
   if(kind!=="taxi"){ const d = bizP(kind, id), lv = d ? bizLevelOf(+d.points || 0, kind) : null;
@@ -10103,6 +10126,7 @@ function dashArea(kind, id, dp, T){
   else if(dp==="points"){ openDef(["dash:bizach:" + kind, "dash:bizshop:" + kind]);
     body = dMuted(`Every check-in, verified stay, review and follower earns ${v ? "your bar" : "you"} points. Climb the levels, win awards, and spend points in your shop.`) + bizAchCard(kind, id) + bizShopCard(kind, id); }
   else if(dp==="promote") body = dPromote(kind, id);
+  else if(dp==="sports") body = sportsDash(id);
   else if(dp==="profile") body = dProfile(kind, id, tab);
   return dTop(kind, id, A.icon, A.title) + body;
 }
@@ -10288,10 +10312,10 @@ const DETAIL = {
    The database never sends where points came from (no bar names, no other members), only the kind, the amount and when. */
 const PTS_KIND = {visit:"Verified stays", new_bar:"New places visited", review:"Reviews", report:"Problem reports that got fixed", achievement:"Achievements",
   mission:"Weekly missions", first_review:"First reviews", regular:"Being a Regular", collection:"Monthly collections", challenge:"Bar challenges",
-  adjust:"Adjusted by the Cyprus Nights team", starter:"Starter quest", gift:"Gifts", grant:"Gifts (for spending only)", plan_bonus:"Group bonuses on night plans", stay:"Staying a while"};
+  adjust:"Adjusted by the Cyprus Nights team", starter:"Starter quest", gift:"Gifts", grant:"Gifts (for spending only)", plan_bonus:"Group bonuses on night plans", stay:"Staying a while", match:"Watching matches at a bar"};
 const BIZ_PTS_KIND = {checkin:"Check-ins", visit:"Verified stays", review:"Reviews", going:"People going to a show", attend:"People at a show",
   kept:"People who said they’d come and came", follow:"New followers", favourite:"Added to favourites", achievement:"Achievements",
-  adjust:"Adjusted by the Cyprus Nights team", grant:"Gifts (for spending only)", gift:"Anniversary gifts"};
+  adjust:"Adjusted by the Cyprus Nights team", grant:"Gifts (for spending only)", gift:"Anniversary gifts", match_fan:"Fans who watched a match here"};
 const ptsDay = t => new Date(t).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"});
 const visBlurb = (vis, name, what) => vis==="friends" ? `${name} only shares their ${what} with friends.` : `${name} keeps their ${what} private.`;
 // Seeing your own page "as a friend" or "as a stranger" hides what they wouldn't see
@@ -10382,9 +10406,9 @@ app.addEventListener("click", e=>{ const a = e.target.closest("[data-oflall]"), 
    Tabs pick a kind of activity; the search box narrows to a member's display name or a bar's or act's name. */
 s.ev = {tab:"all", who:"", rows:null, counts:{}, done:false, busy:false, err:false};
 const EV_TABS = [["all","Everything"], ["checkins","Check-ins"], ["stays","Verified stays"], ["follows","Follows and favourites"], ["friends","Friends and messages"],
-  ["reviews","Reviews"], ["going","Going and plans"], ["shop","Shop and votes"], ["taps","Button taps"], ["reports","Reports and claims"]];
+  ["reviews","Reviews"], ["going","Going and plans"], ["shop","Shop and votes"], ["taps","Button taps"], ["reports","Reports and claims"], ["sports","Sports"]];
 const EV_TAB_KINDS = {checkins:["checkin"], stays:["verified","left"], follows:["follow","unfollow","favourite","unfavourite"], friends:["friend_request","friend_added","friend_removed","message"],
-  reviews:["review"], going:["going","not_going","calendar_add","plan_created","plan_joined"], shop:["bought","vote"], taps:["tap"], reports:["report","claim"]};
+  reviews:["review"], going:["going","not_going","calendar_add","plan_created","plan_joined"], shop:["bought","vote"], taps:["tap"], reports:["report","claim"], sports:["watched","fan_team"]};
 const TAP_WORD = {call:"Call", directions:"Directions", website:"Website", book:"Book", social:"social media", share:"Share"};
 function evLine(r){
   const d = r.detail || {}, p = `<b>${esc(r.place || (r.tk==="plan" ? "a night plan" : "something that’s gone"))}</b>`, mins = d.minutes!=null ? ` · ${d.minutes} min` : "", how = d.auto ? "checked by the app" : "by hand";
@@ -10411,6 +10435,8 @@ function evLine(r){
     case "tap": return `tapped ${TAP_WORD[d.action] || esc(String(d.action || "a button"))} on ${p}`;
     case "report": return `reported a problem with ${p}${d.reason ? ` (${esc(String(d.reason).replace(/_/g, " "))})` : ""}`;
     case "claim": return `asked to run ${p}`;
+    case "watched": return `watched ${esc(String(d.title || "a match"))} at ${p} · ${d.auto ? "checked by the app" : "checked in by hand"}`;
+    case "fan_team": return `started following ${p}`;
     default: return esc(r.kind) + " " + p;
   }
 }
@@ -10455,6 +10481,14 @@ const FN_TIMES = [["early","Early evening (7pm)",19*60],["late","Later on (10pm)
 s.fn = s.fn || {a:{}};
 function fnDate(a){ const n = nightOf(); return a.when==="tomorrow" ? addDays(n, 1) : a.when==="day2" ? addDays(n, 2) : n; }
 // Places that still fit the answers given so far (any step left blank doesn't filter)
+// Sports on TV picked: "Which match?" lists that night's matches that a bar (in the chosen district) is showing, most places first
+function fnMatchStep(){
+  const a = s.fn.a, d = fnDate(a), n = {};
+  events.forEach(e=>{ if(e.fx && e.date===d && bars[e.bar] && (!a.dist || bars[e.bar].dist===a.dist)) n[e.fx] = (n[e.fx] || 0) + 1; });
+  const opts = FIX.filter(f=>n[f.id]).sort((x, y)=>n[y.id] - n[x.id] || new Date(x.kickoff) - new Date(y.kickoff)).slice(0, 12)
+    .map(f=>[f.id, `${SPORT_ICON[f.sport] || "🏆"} ${f.title} · ${f.time_tbc ? "time TBC" : cyTime(f.kickoff)} (${n[f.id]})`]);
+  return opts.length ? [["match", "Which match?", opts]] : [];
+}
 function fnMatches(a){
   const d = fnDate(a), tm = (FN_TIMES.find(x=>x[0]===a.time) || [])[2];
   const showOn = new Set(events.filter(e=>e.date===d).map(e=>e.bar));
@@ -10468,6 +10502,7 @@ function fnMatches(a){
     if(a.what && !hasTag(k, a.what, d)) return false;
     if((a.extras || []).some(t=>!hasTag(k, t, d))) return false;
     if(a.kind && kindOf(k)!==a.kind) return false;
+    if(a.match && !events.some(e=>e.bar===k && e.fx===a.match)) return false;
     return true;
   });
 }
@@ -10497,6 +10532,7 @@ const FN_STEPS = () => [
   ["time", "What time?", FN_TIMES.map(x=>[x[0], x[1]])],
   ["food", "Want food?", [["yes","Yes, food too"],["no","Just drinks"]]],
   ["what", "Anything on?", TF_WHAT.map(t=>[t, TAG_V[t]])],
+  ...(s.fn.a.what==="sports" ? fnMatchStep() : []),
   ["extras", "Nice to have (pick any)", TF_PLACE.filter(t=>t!=="food").map(t=>[t, TAG_V[t]])],
   ["kind", "Kind of place?", Object.keys(KINDS).filter(k=>k!=="event_venue").map(k=>[k, KINDS[k].one])]];
 function findView(){
@@ -10532,14 +10568,282 @@ app.addEventListener("click", async e=>{
   if(t.dataset.fn){ const i = t.dataset.fn.indexOf(":"), k = t.dataset.fn.slice(0, i), v = t.dataset.fn.slice(i+1);
     if(k==="extras"){ const x = new Set(a.extras || []); x.has(v) ? x.delete(v) : x.add(v); a.extras = [...x]; if(!a.extras.length) delete a.extras; }
     else if(a[k]===v) delete a[k]; else a[k] = v;
+    if(a.match && (a.what!=="sports" || !fnMatchStep().some(st=>st[2].some(o=>o[0]===a.match)))) delete a.match; // a match from another night or district
     s.fn.lim = 15; render(true); return; }
-  if(t.dataset.fnclear){ delete a[t.dataset.fnclear]; render(true); return; }
+  if(t.dataset.fnclear){ delete a[t.dataset.fnclear]; if(t.dataset.fnclear==="what") delete a.match; render(true); return; }
   if(t.hasAttribute("data-fnreset")){ s.fn = {a:{}}; render(true); return; }
   if(t.hasAttribute("data-fnmore")){ s.fn.lim = (s.fn.lim || 15) + 15; render(true); return; }
   if(t.hasAttribute("data-fnusual")){ s.fn = {a:fnUsual(), usual:true}; render(true); return; }
   if(t.dataset.fnpick){ const k = t.dataset.fnpick;
     if(sb && s.acct){ sb.rpc("record_find", {p_answers:a, p_pick:k}).then(({data})=>{ if(data && s.acct) s.acct.findHist = data; }); }
     openBar(k); }
+});
+/* ===== Sports on TV (migrations 163-164, 18 Dec 2026) =====
+   A fixture is one match or session (public.fixtures). A "showing" is an ordinary event at a bar with fixture_id set,
+   so Going, Add to a plan, reminders and the show page all work for it with no extra code.
+   Showings are kept OUT of the Events list, the calendar and the map's show counts: sport lives in its own Sports tab
+   (the owner asked for that). Bar pages still list them, in their own "Sports on TV here" card.
+   The Sports tab groups fixtures by league. Leagues and matches are sorted by how many places are showing them (most
+   first), then by kick-off: a match on at 6 bars comes above one on at 4 (the owner's rule).
+   Points for watching (8 for an automatic stay, 4 for a check-in by hand) are given by the database every 15 minutes
+   after a match ends (_sport_tick). The app only explains them. */
+let FIX = [], FIXMETA = {};
+s.spt = {sport:"", when:"week", mine:false, teams:null, season:null};
+s.osp = {}; s.ofx = {}; // owner sports (cached), the owner's ticked matches
+const SPORT_ICON = {football:"⚽", darts:"🎯", boxing:"🥊", mma:"🥊", rugby:"🏉", motorsport:"🏎️", basketball:"🏀", tennis:"🎾", golf:"⛳", cricket:"🏏", snooker:"🎱", other:"🏆"};
+const SPORT_NAME = {football:"Football", darts:"Darts", boxing:"Boxing", mma:"MMA", rugby:"Rugby", motorsport:"Motorsport", basketball:"Basketball", tennis:"Tennis", golf:"Golf", cricket:"Cricket", snooker:"Snooker", other:"Other"};
+const FIX_COLS = "id,sport,competition,home,away,title,kickoff,duration_min,time_tbc,status,note";
+// Times are always shown in Cyprus time, whatever the phone's own time zone is
+const cyTime = iso => new Date(iso).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"});
+const cyDay = iso => new Date(iso).toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short", timeZone:"Asia/Nicosia"});
+// The "night" a match belongs to, as for every other event: before 6am counts as the night before
+const fxNight = f => new Date(new Date(f.kickoff).getTime() - 6*3600e3).toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"});
+const fxWhen = f => `${cyDay(f.kickoff)} · ${f.time_tbc ? "time to be confirmed" : cyTime(f.kickoff)}`;
+const fxEnd = f => new Date(f.kickoff).getTime() + (f.duration_min || 120) * 60000;
+const fxLive = f => Date.now() >= new Date(f.kickoff).getTime() && Date.now() < fxEnd(f);
+const fxShows = fid => events.filter(e=>e.fx===fid && bars[e.bar]);
+const fxTeams = f => [f.home, f.away].filter(Boolean);
+const myTeam = f => !!(s.spt.teams && (fxTeams(f).some(t=>s.spt.teams.has(t)) || s.spt.teams.has(f.competition)));
+
+async function loadFixtures(){
+  if(!sb) return;
+  const from = new Date(Date.now() - 36*3600e3).toISOString(), to = new Date(Date.now() + 40*86400e3).toISOString();
+  const {data, error} = await sb.from("fixtures").select(FIX_COLS).gte("kickoff", from).lte("kickoff", to).order("kickoff").limit(1000);
+  if(error){ console.error("fixtures failed", error); return; }
+  FIX = data;
+  loadFixMeta();
+  if(s.tab==="sports" || s.view==="fixture") render(true);
+}
+async function loadFixMeta(){
+  const ids = FIX.filter(f=>fxEnd(f) > Date.now() - 86400e3).map(f=>f.id).slice(0, 300);
+  if(!ids.length) return;
+  const {data} = await sb.rpc("sports_meta", {p_ids:ids});
+  if(data){ FIXMETA = data; if(s.tab==="sports" || s.view==="fixture") render(true); }
+}
+async function loadMySports(force){
+  if(!sb || !s.acct){ s.spt.teams = new Set(); s.spt.season = null; return; }
+  if(s.spt.season && !force) return;
+  s.spt.season = s.spt.season || {loading:true};
+  const {data} = await sb.rpc("my_sports");
+  s.spt.teams = new Set((data && data.teams) || []); s.spt.season = data || {teams:[], watched:[]};
+  if(s.tab==="sports" || s.view==="fixture") render(true);
+}
+async function followTeam(team, on){
+  if(!s.acct){ goLogin(); return; }
+  if(!s.spt.teams) s.spt.teams = new Set();
+  const r = on ? await sb.from("fan_teams").insert({user_id:s.acct.id, team}) : await sb.from("fan_teams").delete().eq("team", team);
+  if(r.error && !/duplicate/i.test(r.error.message)){ toolNote("Couldn’t save that", "Please try again in a moment."); render(true); return; }
+  if(on) s.spt.teams.add(team); else s.spt.teams.delete(team);
+  if(s.spt.season && s.spt.season.teams) s.spt.season.teams = [...s.spt.teams];
+  toolNote(on ? "Following " + team : "Stopped following " + team, on ? "On days they play we’ll send you one message saying where it’s on (only when a place is showing it)." : "You won’t get match-day messages for them any more.");
+  loadFixMeta(); render(true);
+}
+
+/* ----- The Sports tab ----- */
+function sportsView(){
+  const P = s.spt, here = new Set(vis()), night = nightOf();
+  if(s.acct && !P.season) loadMySports();
+  const places = f => fxShows(f.id).filter(e=>here.has(e.bar)).length;
+  let list = FIX.filter(f=>f.status!=="cancelled" && fxEnd(f) > Date.now());
+  const cnt = {}; list.forEach(f=>{ cnt[f.sport] = (cnt[f.sport] || 0) + 1; });
+  const sports = Object.keys(cnt).sort((a, b)=>cnt[b] - cnt[a]); // the sport with the most matches first
+  if(P.sport) list = list.filter(f=>f.sport===P.sport);
+  if(P.when==="today") list = list.filter(f=>fxNight(f)===night);
+  else if(P.when==="tomorrow") list = list.filter(f=>fxNight(f)===addDays(night, 1));
+  else if(P.when==="week") list = list.filter(f=>fxNight(f)<=addDays(night, 6));
+  if(P.mine) list = list.filter(myTeam);
+  const comps = {};
+  list.forEach(f=>{ (comps[f.competition] = comps[f.competition] || []).push({f, n:places(f)}); });
+  const groups = Object.entries(comps).map(([c, xs])=>{
+    xs.sort((a, b)=>(b.n - a.n) || (new Date(a.f.kickoff) - new Date(b.f.kickoff)));
+    return {c, xs, n:xs.reduce((t, x)=>t + x.n, 0), first:Math.min(...xs.map(x=>new Date(x.f.kickoff).getTime()))};
+  }).sort((a, b)=>(b.n - a.n) || (a.first - b.first));
+  const chip = (attr, v, on, label) => `<button ${attr}="${v}" class="${on ? "on" : ""}" aria-pressed="${on}">${label}</button>`;
+  const filters = `<div class="card"><h3 id="sp-s" style="margin:0">Which sport?</h3><div class="chips" role="group" aria-labelledby="sp-s">${chip("data-spsport", "", !P.sport, "All sports")}${sports.map(k=>chip("data-spsport", k, P.sport===k, `${SPORT_ICON[k] || "🏆"} ${SPORT_NAME[k] || k}`)).join("")}</div>
+    <h3 id="sp-w" style="margin:8px 0 0">When?</h3><div class="chips" role="group" aria-labelledby="sp-w">${[["today","Today"],["tomorrow","Tomorrow"],["week","Next 7 days"],["all","Everything listed"]].map(([k, l])=>chip("data-spwhen", k, P.when===k, l)).join("")}</div>
+    <div class="chips">${chip("data-spmine", "1", P.mine, P.mine ? "★ My teams only" : "☆ My teams only")}</div></div>`;
+  const where = s.dist==="All" ? "across Cyprus" : s.dist==="Custom" ? "in your drawn area" : "in " + s.dist;
+  const empty = P.mine && !(P.teams && P.teams.size) ? `You’re not following any teams yet. Open a match and tap “☆ Follow” next to a team or league.`
+    : `No ${P.sport ? (SPORT_NAME[P.sport] || "").toLowerCase() + " " : ""}matches listed for ${P.when==="today" ? "today" : P.when==="tomorrow" ? "tomorrow" : P.when==="week" ? "the next 7 days" : "the coming weeks"} yet. Try “Everything listed”.`;
+  const body = groups.length ? `<p class="muted">${list.length} ${list.length===1 ? "match" : "matches"}. Leagues and matches showing at the most places ${where} come first. Times are Cyprus time.</p>`
+    + groups.map((g, i)=>foldCard("sp:" + g.c, `${SPORT_ICON[g.xs[0].f.sport] || "🏆"} ${esc(g.c)} <span class="muted">· ${nTxt(g.xs.length, "match", "matches")}${g.n ? ` · ${nTxt(g.n, "showing", "showings")}` : ""}</span>`, i < 3, g.xs.slice(0, s.dlim["spl:" + g.c] || 8).map(fxRow).join("") + (g.xs.length > (s.dlim["spl:" + g.c] || 8) ? `<button data-dmore="spl:${esc(g.c)}" data-step="20">Show ${g.xs.length - (s.dlim["spl:" + g.c] || 8)} more</button>` : ""))).join("")
+    : `<div class="card"><p>${empty}</p></div>`;
+  return head() + `<div class="card"><h2 style="font-size:20px;margin:0">📺 Sports on TV</h2><p class="muted" style="margin:6px 0 0">Find where the match is on. Tap a match to see every place showing it, say you’re going, or add it to a night plan. Watching earns points and sports achievements.</p></div>`
+    + seasonCard() + distChips(true) + filters + body;
+}
+function fxRow({f, n}){
+  const m = FIXMETA[f.id] || {}, bits = [n ? `📺 Showing at ${nTxt(n, "place", "places")}` : "Not listed at any bar yet", m.going ? `${m.going} going` : "", m.fans ? `${nTxt(+m.fans, "fan", "fans")} following` : ""].filter(Boolean);
+  return `<button class="card fx-row" data-fixture="${f.id}" style="flex-direction:row;align-items:center;gap:12px${n ? "" : ";opacity:.8"}"><span style="flex:1;min-width:0;text-align:left"><b>${myTeam(f) ? `<span aria-label="One of your teams">★</span> ` : ""}${esc(f.title)}</b>${fxLive(f) ? ` <span class="tag">Live now</span>` : ""}${f.status==="postponed" ? ` <span class="tag">Postponed</span>` : ""}<br><span class="muted">${fxWhen(f)}</span><br><span class="muted">${bits.join(" · ")}</span></span><span class="chev" aria-hidden="true">›</span></button>`;
+}
+function seasonCard(){
+  if(!s.acct) return `<div class="card"><p style="margin:0"><button class="lnk" data-acct="open">Sign in</button> to follow your teams, get a message when they play and collect sports achievements.</p></div>`;
+  const S = s.spt.season; if(!S || S.loading) return "";
+  const w = S.watched || [], teams = S.teams || [];
+  const last = w.slice(0, 3).map(x=>`<li>${SPORT_ICON[x.sport] || "🏆"} ${esc(x.title)} <span class="muted">· ${cyDay(x.at)}${bars[x.venue] ? " at " + bars[x.venue].name : ""}${x.auto ? " · checked by the app" : ""}</span></li>`).join("");
+  return foldCard("sp:season", `🏟 Your season <span class="muted">· ${nTxt(w.length, "match", "matches")} watched</span>`, false,
+    `${teams.length ? `<p style="margin:0 0 6px">Following: ${teams.map(t=>`<span class="tag">★ ${esc(t)}</span>`).join(" ")}</p>` : `<p class="muted">Follow a team or league from any match page and we’ll tell you on the day where it’s on.</p>`}
+    ${last ? `<ul style="margin:0;padding-left:18px">${last}</ul>` : `<p class="muted">No matches watched yet. Check in at a bar while a match it’s showing is on.</p>`}
+    <p class="muted">Each match you watch at a bar earns 8 points when the app checks your stay (20 minutes or more during the match), or 4 for a check-in by hand during the match. <button class="lnk" data-spach>See your sports achievements ›</button></p>`);
+}
+
+/* ----- A match page ----- */
+function fixtureView(id){
+  const f = FIX.find(x=>x.id===id), back = `<button class="back" data-back>← Back</button>`;
+  if(!f) return back + `<div class="card"><h2>This match isn’t listed any more</h2><p class="muted">It may have finished or been taken off.</p></div>`;
+  if(s.acct && !s.spt.season) loadMySports();
+  const m = FIXMETA[f.id] || {}, here = new Set(vis()), past = fxEnd(f) < Date.now();
+  const km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 9999;
+  const sh = fxShows(f.id).sort((a, b)=>(!!bars[a.bar].noPin - !!bars[b.bar].noPin) || (here.has(b.bar) - here.has(a.bar)) || (km(a) - km(b)) || bars[a.bar].name.localeCompare(bars[b.bar].name));
+  const fol = t => { const on = !!(s.spt.teams && s.spt.teams.has(t)); return `<button data-spfollow="${esc(t)}" data-on="${on ? 1 : 0}" class="${on ? "on" : ""}" aria-pressed="${on}">${on ? "★ Following" : "☆ Follow"} ${esc(t)}</button>`; };
+  const row = e => { const b = bars[e.bar], st = BPOS[e.bar] ? openState(e.bar, nowIso(), nowMin()) : "unknown";
+    return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${ltHtml(st)}<span style="flex:1;min-width:0"><button class="lnk" data-bar="${e.bar}"><b>${b.name}</b></button><br><span class="muted">${b.area}${BPOS[e.bar] && s.user ? " · " + kmTxt(e.bar) + " away" : ""}${b.noPin ? " · not on the map yet" : ""}</span>${e.desc ? `<br><span>${e.desc}</span>` : ""}</span></div>
+      <div class="chips" style="margin-top:8px">${goingBtn(e)}${planShowBtn(e)}<button data-show="${evKey(e)}">Details</button></div></div>`; };
+  const nearby = !sh.length && !past ? vis().filter(k=>(bars[k].tags || []).includes("sports") && isBar(k)).sort((a, b)=>kmTo(a) - kmTo(b)).slice(0, 6) : [];
+  const mine = myBiz().filter(x=>x.kind==="venue" && !sh.some(e=>e.bar===x.id));
+  const stats = [m.fans ? nTxt(+m.fans, "fan following", "fans following") : "", m.going ? `${m.going} going` : "", +m.watched ? `${m.watched} watched at a bar` : ""].filter(Boolean);
+  return `${back}<p class="tag" style="margin-top:12px">${SPORT_ICON[f.sport] || "🏆"} ${esc(f.competition)}</p><h1 style="font-size:26px">${esc(f.title)}</h1>
+  <div class="card"><p style="margin:0"><b>${fxWhen(f)}</b> <span class="muted">(Cyprus time)</span>${fxLive(f) ? ` <span class="tag">Live now</span>` : past ? ` <span class="tag">Finished</span>` : ""}</p>
+    ${f.status==="postponed" ? `<p role="status"><b>Postponed.</b> We’ll update the date when it’s known.</p>` : ""}${f.time_tbc ? `<p class="muted">The start time isn’t confirmed yet. Check with the bar on the day.</p>` : ""}${f.note ? `<p class="muted">${esc(f.note)}</p>` : ""}
+    ${stats.length ? `<p class="muted" style="margin:6px 0 0">${stats.join(" · ")}</p>` : ""}
+    <div class="chips" style="margin-top:8px">${[...fxTeams(f), f.competition].map(fol).join("")}</div></div>
+  <h2 class="dh2">${past ? "Where it was shown" : "Where it’s showing"} <span class="muted">(${sh.length})</span></h2>
+  ${sh.length ? `<p class="muted">${s.user ? "Nearest to the blue “You” marker first." : "Set your location on the map to see the nearest first."}</p>` + sh.map(row).join("")
+    : `<div class="card"><p style="margin:0">No bar has listed this match yet.${nearby.length ? " These sports bars near you often show the big games, so it’s worth a call:" : ""}</p>${nearby.map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0;text-align:left"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${s.user ? " · " + kmTxt(k) + " away" : ""}</span></span></button>`).join("")}</div>`}
+  ${mine.length && !past ? `<div class="card"><h3>Showing it at your bar?</h3><p class="muted">Add it and everyone looking for this match will see you.</p><div class="chips">${mine.map(x=>`<button class="cta" data-spaddmine="${esc(x.id)}">＋ Add to ${x.name}</button>`).join("")}</div></div>` : ""}
+  <div class="card"><h3>Points for watching</h3><p class="muted" style="margin:0">Check in at a bar showing it while the match is on. If the app checks your stay (20 minutes or more during the match) you get 8 points, or 4 for a check-in by hand during the match. Matches count towards Kick-Off, Hat-Trick, True Colours and the other sports achievements.</p></div>`;
+}
+function openFixture(id){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "fixture"; s.id = id; render(false); }
+
+/* ----- On a bar's page ----- */
+function barSportsCard(k){
+  const up = events.filter(e=>e.bar===k && e.fx && e.date>=nightOf()).sort((a, b)=>a.date<b.date ? -1 : a.date>b.date ? 1 : String(a.traw).localeCompare(String(b.traw)));
+  if(!up.length) return "";
+  const f = e => FIX.find(x=>x.id===e.fx);
+  return foldCard("bsp:" + k, `📺 Sports on TV here <span class="muted">· ${up.length}</span>`, true, up.slice(0, s.dlim["bsp:" + k] || 6).map(e=>{ const x = f(e);
+    return `<div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><span>${x ? SPORT_ICON[x.sport] || "🏆" : "📺"} ${x ? `<button class="lnk" data-fixture="${x.id}">${esc(x.title)}</button>` : e.title}<br><span class="muted">${x ? fxWhen(x) + " · " + esc(x.competition) : fmt(e.date) + " · " + e.time}</span></span><span class="chips">${goingBtn(e)}${planShowBtn(e)}</span></div>`; }).join("")
+    + (up.length > (s.dlim["bsp:" + k] || 6) ? `<button data-dmore="bsp:${esc(k)}" data-step="10">Show more</button>` : ""));
+}
+
+/* ----- The owner's dashboard: Sports area (bars only) ----- */
+const osp = id => cached(s.osp, id, "owner_sports", {p_venue:id}, 60000);
+function sportsDash(id){
+  const O = osp(id);
+  if(O.state==="loading") return `<div class="card"><p class="muted" role="status">Loading…</p></div>`;
+  if(O.state==="error" || !O.d) return `<div class="card"><p>This couldn’t be loaded. <button class="lnk" data-dreload>Try again</button></p></div>`;
+  const d = O.d, pick = s.ofx[id] || (s.ofx[id] = new Set());
+  const tiles = [[d.showings, "matches shown (last 4 months)"], [d.watchers, "watched here"], [d.auto, "of those checked by the app"], [d.loyal, "fans who came to 3 or more"]];
+  const avg = d.match_avg!=null && d.other_avg!=null ? `<p style="margin:8px 0 0">On match nights you average <b>${d.match_avg}</b> verified stays, against <b>${d.other_avg}</b> on other nights.</p>` : "";
+  const byDay = {}; (d.upcoming || []).forEach(u=>{ const k = fxNight(u); (byDay[k] = byDay[k] || []).push(u); });
+  const upRow = u => { const on = pick.has(u.id), dist = u.places_here ? `${u.places_here} in your district` : "none in your district yet";
+    return u.mine ? `<div class="row"><span>✅ <b>${esc(u.title)}</b><br><span class="muted">${esc(u.competition)} · ${u.time_tbc ? "time to be confirmed" : cyTime(u.kickoff)} · you’re showing it${u.fans ? ` · ${u.fans} fans following` : ""}</span></span><button data-sprm="${u.mine}">Remove</button></div>`
+      : `<label class="row" style="cursor:pointer"><input type="checkbox" data-sppick="${u.id}" ${on ? "checked" : ""} style="width:22px;height:22px;flex:none"><span style="flex:1"><b>${SPORT_ICON[u.sport] || "🏆"} ${esc(u.title)}</b><br><span class="muted">${esc(u.competition)} · ${u.time_tbc ? "time to be confirmed" : cyTime(u.kickoff)} · ${u.fans ? `${u.fans} fans following · ` : ""}${dist}</span></span></label>`; };
+  const days = Object.keys(byDay).sort();
+  const pickCard = `<div class="card"><h3>📅 Pick the matches you’re showing</h3><p class="muted">Tick them and save. They go on your page, in the Sports tab and on each match’s page, and fans of those teams are told on the day. The next 3 weeks are listed.</p>
+    ${days.length ? days.map(k=>foldCard("osp:" + id + ":" + k, `${fmt(k)} <span class="muted">· ${byDay[k].length}</span>`, k<=addDays(nightOf(), 2), byDay[k].map(upRow).join(""))).join("") : `<p class="muted">No fixtures are listed for the next 3 weeks yet. Add one below.</p>`}
+    <div style="margin-top:10px"><button class="cta" data-spsave="${esc(id)}" ${pick.size && !s.ui.spbusy ? "" : "disabled"}>${s.ui.spbusy ? "Saving…" : pick.size ? `Show ${nTxt(pick.size, "match", "matches")}` : "Tick matches to show them"}</button></div></div>`;
+  const F = s.ui.spf || (s.ui.spf = {sport:"football", comp:"", home:"", away:"", title:"", date:addDays(nightOf(), 1), time:"20:00"});
+  const addCard = foldCard("osp:add:" + id, "＋ Add a match we haven’t listed", false, `<p class="muted">Something you’re showing isn’t in the list? Add it here and it’s listed at your bar straight away.</p>
+    <label class="fl" for="spf-sport">Sport</label><select id="spf-sport" data-spf="sport">${Object.keys(SPORT_NAME).map(k=>`<option value="${k}" ${F.sport===k ? "selected" : ""}>${SPORT_NAME[k]}</option>`).join("")}</select>
+    <label class="fl" for="spf-comp">League or competition</label><input id="spf-comp" data-spf="comp" maxlength="80" placeholder="e.g. Premier League" value="${esc(F.comp)}">
+    <label class="fl" for="spf-home">Home team or first fighter</label><input id="spf-home" data-spf="home" maxlength="60" value="${esc(F.home)}">
+    <label class="fl" for="spf-away">Away team or second fighter</label><input id="spf-away" data-spf="away" maxlength="60" value="${esc(F.away)}">
+    <label class="fl" for="spf-title">Or a name instead (for darts, golf, a Grand Prix…)</label><input id="spf-title" data-spf="title" maxlength="100" placeholder="e.g. World Darts Championship evening session" value="${esc(F.title)}">
+    <div style="display:flex;gap:8px"><span style="flex:1"><label class="fl" for="spf-date">Date</label><input id="spf-date" type="date" data-spf="date" value="${F.date}"></span><span style="flex:1"><label class="fl" for="spf-time">Start (Cyprus time)</label><input id="spf-time" type="time" data-spf="time" value="${F.time}"></span></div>
+    ${F.err ? `<p role="alert" style="color:var(--accent)">${F.err}</p>` : ""}<button class="cta" data-spadd="${esc(id)}" style="margin-top:8px" ${F.busy ? "disabled" : ""}>${F.busy ? "Adding…" : "Add and show it"}</button>`);
+  const past = (d.past || []).slice(0, s.dlim["osp:past:" + id] || 10);
+  const pastCard = d.past && d.past.length ? foldCard("osp:past:" + id, "How your past matches went", false, `<p class="muted">Numbers only: we never show who.</p>` + past.map(p=>`<div class="row"><span><b>${esc(p.title)}</b><br><span class="muted">${cyDay(p.kickoff)} · ${esc(p.competition)}</span></span><span class="muted" style="text-align:right">${p.going} said going<br>${+p.auto_n + +p.hand_n} watched (${p.auto_n} by the app)</span></div>`).join("")
+    + (d.past.length > past.length ? `<button data-dmore="osp:past:${esc(id)}" data-step="20">Show more</button>` : "")) : "";
+  const comps = (d.by_comp || []).length ? dCard("What your fans watch here", `<ul style="margin:0;padding-left:18px">${d.by_comp.map(x=>`<li>${esc(x.c)} <span class="muted">· ${nTxt(x.n, "fan visit", "fan visits")}</span></li>`).join("")}</ul>`) : "";
+  return dMuted("Show the matches you’re putting on and fans find you in the Sports tab. Every fan who watches a match here earns your bar 2 points, and there are sports awards for your bar too: Game On, Sports Bar, Matchday Magnet, Fortress and more.")
+    + `<div class="card"><div class="dtiles">${tiles.map(([n, l])=>`<div class="dtile"><b>${n || 0}</b><span class="muted">${l}</span></div>`).join("")}</div>${avg}</div>`
+    + pickCard + addCard + pastCard + comps;
+}
+
+/* ----- Admin: fixtures ----- */
+s.afx = {open:null, busy:false, err:""};
+function adminFixturesCard(){
+  const A = s.afx, up = FIX.filter(f=>fxEnd(f) > Date.now()).slice(0, A.lim || 25);
+  const row = f => A.open===f.id ? fxEditForm(f) : `<div class="row"><span><b>${SPORT_ICON[f.sport] || "🏆"} ${esc(f.title)}</b>${f.status!=="scheduled" ? ` <span class="tag">${f.status}</span>` : ""}<br><span class="muted">${esc(f.competition)} · ${fxWhen(f)} · ${nTxt(fxShows(f.id).length, "place", "places")}</span></span><button data-afx="edit" data-id="${f.id}">Edit</button></div>`;
+  return `<div class="card"><button data-afx="new">＋ Add a fixture</button>${A.open==="new" ? fxEditForm(null) : ""}${up.map(row).join("")}${FIX.filter(f=>fxEnd(f) > Date.now()).length > up.length ? `<button data-afx="more">Show more</button>` : ""}</div>`;
+}
+function fxEditForm(f){
+  const A = s.afx, v = f || {sport:"football", competition:"", home:"", away:"", title:"", kickoff:new Date(Date.now() + 86400e3).toISOString(), status:"scheduled", time_tbc:false, note:""};
+  const d = new Date(v.kickoff).toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}), t = cyTime(v.kickoff);
+  return `<form class="card" data-afxform="${f ? f.id : ""}" style="gap:4px"><label class="fl" for="afx-sport">Sport</label><select id="afx-sport" name="sport">${Object.keys(SPORT_NAME).map(k=>`<option value="${k}" ${v.sport===k ? "selected" : ""}>${SPORT_NAME[k]}</option>`).join("")}</select>
+    <label class="fl" for="afx-comp">Competition</label><input id="afx-comp" name="competition" required value="${esc(v.competition)}">
+    <label class="fl" for="afx-home">Home</label><input id="afx-home" name="home" value="${esc(v.home || "")}"><label class="fl" for="afx-away">Away</label><input id="afx-away" name="away" value="${esc(v.away || "")}">
+    <label class="fl" for="afx-title">Title</label><input id="afx-title" name="title" placeholder="Blank = Home vs Away" value="${esc(v.title)}">
+    <div style="display:flex;gap:8px"><span style="flex:1"><label class="fl" for="afx-date">Date</label><input id="afx-date" type="date" name="date" value="${d}"></span><span style="flex:1"><label class="fl" for="afx-time">Start (Cyprus)</label><input id="afx-time" type="time" name="time" value="${t}"></span></div>
+    <label><input type="checkbox" name="tbc" ${v.time_tbc ? "checked" : ""}> Start time not confirmed</label>
+    <label class="fl" for="afx-status">Status</label><select id="afx-status" name="status">${["scheduled","postponed","cancelled"].map(k=>`<option ${v.status===k ? "selected" : ""}>${k}</option>`).join("")}</select>
+    <label class="fl" for="afx-note">Note</label><input id="afx-note" name="note" maxlength="200" value="${esc(v.note || "")}">
+    ${A.err ? `<p role="alert" style="color:var(--accent)">${A.err}</p>` : ""}<div class="chips"><button class="cta" type="submit" ${A.busy ? "disabled" : ""}>${A.busy ? "Saving…" : "Save"}</button><button type="button" data-afx="close">Close</button></div></form>`;
+}
+// A Cyprus date and time typed in a form, as a real moment (Cyprus is UTC+2 in winter, +3 in summer)
+function cyIso(date, time){
+  const guess = new Date(`${date}T${time || "20:00"}:00Z`);
+  const off = (new Date(guess.toLocaleString("en-US", {timeZone:"Asia/Nicosia"})) - new Date(guess.toLocaleString("en-US", {timeZone:"UTC"}))) / 60000;
+  return new Date(guess.getTime() - off * 60000).toISOString();
+}
+
+/* ----- Clicks and typing ----- */
+app.addEventListener("click", async e=>{
+  const fx = e.target.closest("[data-fixture]"); if(fx){ openFixture(fx.dataset.fixture); return; }
+  if(e.target.closest("[data-spach]")){ openPassport(); return; }
+  const t = e.target.closest("[data-spsport],[data-spwhen],[data-spmine]");
+  if(t){ const P = s.spt;
+    if("spsport" in t.dataset) P.sport = t.dataset.spsport;
+    else if("spwhen" in t.dataset) P.when = t.dataset.spwhen;
+    else { if(!s.acct){ goLogin(); return; } P.mine = !P.mine; }
+    render(true); return; }
+  const fo = e.target.closest("[data-spfollow]"); if(fo){ followTeam(fo.dataset.spfollow, fo.dataset.on!=="1"); return; }
+  const am = e.target.closest("[data-spaddmine]"); if(am && s.view==="fixture"){
+    const {error} = await sb.rpc("owner_add_showings", {p_venue:am.dataset.spaddmine, p_fixtures:[s.id]});
+    if(error){ toolNote("Couldn’t add it", "Please try again in a moment."); render(true); return; }
+    delete s.osp[am.dataset.spaddmine]; await reloadEvents(); loadFixMeta(); toolNote("Added", `It’s listed at ${bars[am.dataset.spaddmine].name} now.`); render(true); return; }
+  const pk = e.target.closest("[data-sppick]"); if(pk){ const id = s.id, set = s.ofx[id] || (s.ofx[id] = new Set()); if(pk.checked) set.add(pk.dataset.sppick); else set.delete(pk.dataset.sppick); render(true); return; }
+  const sv = e.target.closest("[data-spsave]"); if(sv){ const id = sv.dataset.spsave, set = s.ofx[id]; if(!set || !set.size || s.ui.spbusy) return;
+    s.ui.spbusy = true; render(true);
+    const {data, error} = await sb.rpc("owner_add_showings", {p_venue:id, p_fixtures:[...set]});
+    s.ui.spbusy = false;
+    if(error) toolNote("Couldn’t save that", "Please try again in a moment.");
+    else { set.clear(); delete s.osp[id]; await reloadEvents(); loadFixMeta(); toolNote("Saved", `${nTxt(data || 0, "match is", "matches are")} listed at your bar now.`); }
+    render(true); return; }
+  const rm = e.target.closest("[data-sprm]"); if(rm){ const id = s.id;
+    if(!confirm("Stop showing this match? Anyone who said they’re going will be told.")) return;
+    const {data, error} = await sb.rpc("owner_remove_showing", {p_event:rm.dataset.sprm});
+    if(error) toolNote("Couldn’t remove it", "Please try again in a moment.");
+    else { delete s.osp[id]; await reloadEvents(); toolNote("Removed", data==="cancelled" ? "People who said they’re going have been told." : "It’s off your page."); }
+    render(true); return; }
+  const ad = e.target.closest("[data-spadd]"); if(ad){ const id = ad.dataset.spadd, F = s.ui.spf; if(F.busy) return;
+    F.err = "";
+    if(!F.comp.trim()) F.err = "Add the league or competition.";
+    else if(!F.title.trim() && !(F.home.trim() && F.away.trim())) F.err = "Add both teams, or a name for the event.";
+    else if(!F.date) F.err = "Add the date.";
+    if(F.err){ render(true); return; }
+    F.busy = true; render(true);
+    const {error} = await sb.rpc("owner_add_fixture", {p_venue:id, p_sport:F.sport, p_competition:F.comp.trim(), p_home:F.home.trim(), p_away:F.away.trim(), p_title:F.title.trim(), p_kickoff:cyIso(F.date, F.time)});
+    F.busy = false;
+    if(error){ F.err = /bad_time/.test(error.message) ? "The date must be from today up to 4 months ahead." : /too_many/.test(error.message) ? "You’ve added a lot of matches today. Please try again tomorrow." : "That couldn’t be added. Please try again."; render(true); return; }
+    s.ui.spf = null; delete s.osp[id]; await Promise.all([reloadEvents(), loadFixtures()]); toolNote("Added", "The match is listed at your bar now."); render(true); return; }
+  const a = e.target.closest("[data-afx]"); if(a){ const A = s.afx, v = a.dataset.afx; A.err = "";
+    if(v==="edit") A.open = a.dataset.id; else if(v==="new") A.open = "new"; else if(v==="close") A.open = null; else if(v==="more") A.lim = (A.lim || 25) + 50;
+    render(true); return; }
+});
+app.addEventListener("input", e=>{ const f = e.target.closest("[data-spf]"); if(f && s.ui.spf) s.ui.spf[f.dataset.spf] = f.value; });
+app.addEventListener("change", e=>{ const f = e.target.closest("[data-spf]"); if(f && s.ui.spf) s.ui.spf[f.dataset.spf] = f.value; });
+app.addEventListener("submit", async e=>{
+  const f = e.target.closest("[data-afxform]"); if(!f) return; e.preventDefault();
+  const A = s.afx; if(A.busy) return;
+  const g = n => (f.elements[n].value || "").trim(), id = f.dataset.afxform;
+  const p = {sport:g("sport"), competition:g("competition"), home:g("home"), away:g("away"), title:g("title") || [g("home"), g("away")].filter(Boolean).join(" vs "), kickoff:cyIso(g("date"), g("time")), tbc:f.elements.tbc.checked, status:g("status"), note:g("note")};
+  if(id) p.id = id;
+  if(!p.competition || !p.title){ A.err = "Add the competition and the teams or a title."; render(true); return; }
+  A.busy = true; render(true);
+  const {error} = await sb.rpc("admin_fixture_save", {p});
+  A.busy = false;
+  if(error){ A.err = "That couldn’t be saved: " + error.message; render(true); return; }
+  A.open = null; await Promise.all([loadFixtures(), reloadEvents()]); toolNote("Saved", "The fixture is updated."); render(true);
 });
 
 </script>

@@ -257,7 +257,7 @@ function evType(e, t){
 }
 s.etype = null; s.tnSort = "soon";
 const etypeOk = e => !s.etype || evType(e, s.etype);
-const etypeHtml = () => `<div class="card"><h3 id="et-l" style="margin:0">What kind of event?</h3><div class="chips" role="group" aria-labelledby="et-l"><button data-etype="" class="${s.etype ? "" : "on"}" aria-pressed="${!s.etype}">All events</button>${ETYPES.map(([k, i, l])=>`<button data-etype="${k}" class="${s.etype===k ? "on" : ""}" aria-pressed="${s.etype===k}"><span aria-hidden="true">${i}</span> ${l}</button>`).join("")}</div><p class="muted" style="margin:4px 0 0">Picks one kind. We read the show title and the act, so a few may be missed or misfiled.</p></div>`;
+const etypeHtml = () => `<div class="card"><h3 id="et-l" style="margin:0">What kind of event?</h3><div class="chips" role="group" aria-labelledby="et-l"><button data-etype="" class="${s.etype ? "" : "on"}" aria-pressed="${!s.etype}">All events</button>${ETYPES.map(([k, i, l])=>`<button data-etype="${k}" class="${s.etype===k ? "on" : ""}" aria-pressed="${s.etype===k}"><span aria-hidden="true">${i}</span> ${l}</button>`).join("")}</div><p class="muted" style="margin:4px 0 0">Picks one kind. We read the show title and the act, so a few may be missed or misfiled.</p>${s.etype==="football" || s.etype==="sport" ? `<p style="margin:6px 0 0">📺 Matches on TV have their own list, by league. <button class="lnk" data-go="sports">Open Sports ›</button></p>` : ""}</div>`;
 const tnSortHtml = () => `<div class="chips" role="group" aria-label="Sort the shows"><span class="muted">Sort:</span>${[["soon","Soonest"],["act","Best-rated act"],["venue","Best-rated venue"]].map(([k, l])=>`<button data-tnsort="${k}" class="${s.tnSort===k ? "on" : ""}" aria-pressed="${s.tnSort===k}">${l}</button>`).join("")}</div>`;
 const evActRating = e => { const r = actsOf(e).map(a=>agg(aRev(a))).filter(Boolean).map(g=>g.avg); return r.length ? Math.max(...r) : -1; };
 const evVenueRating = e => { const g = agg(vRev(e.bar)); return g ? g.avg : -1; };
@@ -274,7 +274,7 @@ function tonightView(){
   const d = s.day, isTonight = d===night, here = new Set(vis());
   const dayWord = isTonight ? "tonight" : d===addDays(night, 1) ? "tomorrow" : "on " + fmtLong(d);
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, night);
-  let list = events.filter(e=>e.date===d && here.has(e.bar) && etypeOk(e));
+  let list = events.filter(e=>e.date===d && here.has(e.bar) && !e.fx && etypeOk(e)); // match showings are in the Sports tab
   if(T.fav) list = list.filter(isFavShow);
   const needHid = needsOn() ? list.filter(e=>!showHasNeeds(e)).length : 0;
   if(needsOn()) list = list.filter(showHasNeeds);
@@ -617,6 +617,7 @@ function hasTag(k, t, date){
   if(TF_PLACE.includes(t)) return tags.includes(t);
   if(!TF_STYLE.includes(t) && tags.includes(t)) return true;
   const end = addDays(TODAY, 30);
+  if(t==="sports" && events.some(e=>e.bar===k && e.fx && (date ? e.date===date : e.date>=TODAY && e.date<=end))) return true; // a match it's showing
   return events.some(e=>e.bar===k && (date ? e.date===date : e.date>=TODAY && e.date<=end) && showMatches(e, t));
 }
 function fitOf(k, date){

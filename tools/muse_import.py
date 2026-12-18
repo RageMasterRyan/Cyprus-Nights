@@ -87,6 +87,43 @@ def url(u):
 
 def nrm(s): return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower())
 
+
+# ----- Sports fixtures ("Key fixtures" tab, migration 163) -----
+SPORT_BY = [(r"darts|pdc", "darts"), (r"boxing", "boxing"), (r"ufc|mma", "mma"), (r"rugby", "rugby"), (r"formula|f1|grand prix|motogp", "motorsport"),
+            (r"tennis|atp|wta", "tennis"), (r"golf|pga", "golf"), (r"cricket", "cricket"), (r"snooker", "snooker"), (r"basket|euroleague|nba", "basketball"),
+            (r"league|division|cup|premiership|uefa|liga|serie|bundesliga|football|fa |efl", "football")]
+DUR = {"football": 120, "darts": 240, "boxing": 300, "mma": 300, "motorsport": 150, "rugby": 120, "basketball": 150, "tennis": 180, "golf": 300, "cricket": 420, "snooker": 240}
+def cy_iso(d, hh, mm):
+    import zoneinfo
+    t = datetime.datetime(d.year, d.month, d.day, hh, mm, tzinfo=zoneinfo.ZoneInfo("Asia/Nicosia"))
+    return t.isoformat()
+def fixtures_from(wb):
+    out = []
+    for r in sheet(wb, "Key fixtures"):
+        comp = str(r.get("Competition") or "").strip(); name = str(r.get("Fixture") or "").strip(); note = str(r.get("Notes") or "").strip()
+        tx = str(col(r, "Start time") or "").strip(); d = r.get("Date")
+        if isinstance(d, str): d = datetime.date.fromisoformat(d[:10])
+        if isinstance(d, datetime.datetime): d = d.date()
+        if not d or not name or comp.lower() == "other" or tx in ("", "-"): continue
+        if re.search(r"verify", note, re.I) and "TBC" in tx: UNREAD.append(f"Fixture left out until its date is confirmed: {name} ({d})"); continue
+        sport = next((sp for rx, sp in SPORT_BY if re.search(rx, comp, re.I)), "other")
+        times = re.findall(r"(\d{1,2})[:.](\d{2})", tx); tbc = not times
+        if tbc:  # "TBC evening" / "TBC overnight Cyprus time"
+            times = [("4", "00")] if re.search(r"overnight|early hours", tx + " " + note, re.I) else [("21", "00")]
+        labels = ["afternoon session", "evening session"] if len(times) == 2 else [None]
+        for i, (hh, mm) in enumerate(times):
+            day = d + datetime.timedelta(days=1) if int(hh) < 6 and tbc else d
+            m = re.match(r"(.+?)\s+vs?\.?\s+(.+?)(\s*\(.*)?$", name)
+            home, away = (m.group(1).strip(), m.group(2).strip()) if m and sport != "darts" else (None, None)
+            short = re.fullmatch(r"\s*\(([A-Z][A-Za-z.' -]{1,20})\)\s*", (m.group(3) or "")) if m else None
+            if short and away and not re.search(r"title|belt", short.group(1), re.I): away = short.group(1)  # "Heart of Midlothian (Hearts)" -> Hearts
+            title = name
+            if sport == "darts" and labels[i]: title = comp + " – " + labels[i]
+            out.append({"ref": "KF-" + nrm(str(d) + title)[:70], "sport": sport, "competition": comp[:80], "home": home, "away": away,
+                        "title": title[:110], "kickoff": cy_iso(day, int(hh), int(mm)), "duration": DUR.get(sport, 150), "tbc": tbc,
+                        "note": note[:300] or None, "source": "Muse fixtures list"})
+    return out
+
 def main(path, ppath=None):
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     B, A, T, E = sheet(wb, "Bars"), sheet(wb, "Acts"), sheet(wb, "Taxis"), sheet(wb, "Events")
@@ -175,9 +212,10 @@ def main(path, ppath=None):
                        "time": st + ("–" + en if en else "") if st else "Time to be confirmed",
                        "descr": " · ".join(bits), "source": str(e.get("Source") or "Muse")[:80],
                        "source_url": url(e.get("Source URL"))})
-    json.dump({"venues": venues, "acts": acts, "taxis": taxis, "events": events, "held": held, "unreadable": UNREAD},
+    fixtures = fixtures_from(wb)
+    json.dump({"venues": venues, "acts": acts, "taxis": taxis, "events": events, "fixtures": fixtures, "held": held, "unreadable": UNREAD},
               sys.stdout, ensure_ascii=False)
-    print(f"venues {len(venues)}, acts {len(acts)}, taxis {len(taxis)}, events {len(events)}, held {len(held)}, unreadable {len(UNREAD)}", file=sys.stderr)
+    print(f"venues {len(venues)}, acts {len(acts)}, taxis {len(taxis)}, events {len(events)}, fixtures {len(fixtures)}, held {len(held)}, unreadable {len(UNREAD)}", file=sys.stderr)
 
 if __name__ == "__main__":
     main(*sys.argv[1:3])

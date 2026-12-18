@@ -145,7 +145,9 @@ function dashAreas(kind, id){
     A.push({k:"req", icon:"📥", title:"Booking requests", status:rq ? `${rq} waiting for your answer` : "None waiting", alert:rq > 0});
   }
   if(v){ const n = (DEALS[id] || []).length + (((s.perks[id] || {}).deals) || []).length;
-    A.push({k:"deals", icon:"🏷", title:"Deals", status:n ? `${nTxt(n, "deal", "deals")} running or coming up` : "No deals running"}); }
+    A.push({k:"deals", icon:"🏷", title:"Deals", status:n ? `${nTxt(n, "deal", "deals")} running or coming up` : "No deals running"});
+    const sp = events.filter(e=>e.bar===id && e.fx && e.date>=TODAY && e.date<=addDays(TODAY, 6)).length;
+    A.push({k:"sports", icon:"📺", title:"Sports on TV", status:sp ? `${nTxt(sp, "match", "matches")} in the next 7 days` : "Pick the matches you’re showing"}); }
   A.push({k:"stats", icon:"📊", title:"Your stats", status:"Every number, with the detail behind it"});
   if(v){ barExtras(id); const r = s.regs[id]; A.push({k:"regs", icon:"👑", title:"Regulars and rewards", status:r ? `${nTxt(r.count, "Regular", "Regulars")} right now` : "Challenges and thank-yous"}); }
   if(kind!=="taxi"){ const d = bizP(kind, id), lv = d ? bizLevelOf(+d.points || 0, kind) : null;
@@ -272,6 +274,7 @@ function dashArea(kind, id, dp, T){
   else if(dp==="points"){ openDef(["dash:bizach:" + kind, "dash:bizshop:" + kind]);
     body = dMuted(`Every check-in, verified stay, review and follower earns ${v ? "your bar" : "you"} points. Climb the levels, win awards, and spend points in your shop.`) + bizAchCard(kind, id) + bizShopCard(kind, id); }
   else if(dp==="promote") body = dPromote(kind, id);
+  else if(dp==="sports") body = sportsDash(id);
   else if(dp==="profile") body = dProfile(kind, id, tab);
   return dTop(kind, id, A.icon, A.title) + body;
 }
