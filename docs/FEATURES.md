@@ -540,3 +540,12 @@ The owner asked for sport to be its own category, separate from Events, with own
 
 ### Old place rejections handed to the auto rules (18 Dec 2026)
 The 19 places rejected with the old "Not a place we list" button (no reason given) were cleared, and their 30 shows went back to "rejected". They now follow the normal rules: they count toward the 20-rejection review, and they get re-matched if a matching place is added later. Rejections made with a typed reason are not touched.
+
+### Achievements by kind of place (18 Dec 2026, migrations 186-187)
+- A "bar" means kind `bar` or a hotel tagged `hotel_bar` (SQL helper `_is_bar(kind, tags)`; app helpers `kindOf`/`isHotelBar`).
+- Bar-only: everything whose name or text says bar (different bars, bars in a night, bars in a district, Island Hopper, The Regular, Many Hats, Grand Tour, Christmas Crawl, Summer Season, Explorer/Trailfinder new bars). Weekly missions and monthly collections also pick bars only.
+- Any kind of place: verified stays, weekends and streaks, holidays and birthday, friends nights, First Round, Old Haunt, Trailblazer, shows.
+- New ladders: Tavernas (Meze Night 1, Taverna Trail 10, Meze Master 25, Village Table 50), Restaurants (Foodie 5, Taste Explorer 15, Gourmet 40, Island Palate 100), Cafés (Coffee Run 3, Café Hopper 10, Frappé Fanatic 25, Bean Counter 60), Theatres and other venues (Opening Night 1, Culture Vulture 5, Stage Door 15), Resort Life (3 hotels), Mix It Up (4 kinds). Repeatable: Dinner and Drinks (restaurant or taverna then a bar the same night), Eating Out and Coffee Month (4 a month).
+- Points follow the tier as before. A place's page shows progress towards its own kind's ladder ("New taverna for you…"), and the bars-in-a-night hint shows on bars only.
+- The Monday recap now says "places", not "bars".
+- Left as decided earlier: Bar of the Month counts tavernas as bars; restaurants and cafés have Restaurant of the Month.

@@ -205,8 +205,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   await check("Progress nudges, Regulars, bar challenges, collections, hidden achievements and trophy pages", async()=>{
     const k = await page.evaluate(()=>{
       setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}}); s.acct.username = "SmokeTester";
-      const k = Object.keys(bars).find(x=>!bars[x].test);
-      s.pp = {unlocked:{trailblazer:new Date().toISOString()}, progress:{bar_hopper:[3,5], triple:[1,3]}, stamps:[{v:"__other", n:nightOf(), h:21}], points:5, earned:5, history:[{a:10, r:"regular", f:k+":2026-12-01", t:new Date().toISOString()}]};
+      const bk = Object.keys(bars).filter(x=>!bars[x].test && bars[x].kind==="bar"), k = bk[0], k2 = bk[1]; // bar achievements count bars only (migration 186)
+      s.pp = {unlocked:{trailblazer:new Date().toISOString()}, progress:{bar_hopper:[3,5], triple:[1,3]}, stamps:[{v:k2, n:nightOf(), h:21}], points:5, earned:5, history:[{a:10, r:"regular", f:k+":2026-12-01", t:new Date().toISOString()}]};
       const d = bars[k].dist || "Paphos";
       s.coll = {month:"2026-12-01", ends:"2026-12-31", locked:false, sets:[{scope:"all", venues:[k], needed:5, reward:50, have:0, visited:[], collected:false}, {scope:d, venues:[k], needed:3, reward:15, have:1, visited:[], collected:false}], mine_all:[{month:"2026-11-01", scope:"all"}, {month:"2026-11-01", scope:"Limassol"}]};
       s.regs[k] = {count:4, last_month:2, names:["NightHawk"], me:false, my_nights:2};
@@ -215,6 +215,10 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     });
     let t = await text();
     must(/counts towards/.test(t) && /\+3 bonus points/.test(t) && /Bar Hopper/.test(t) && /Bar 2 tonight: counts towards/.test(t) && /One more night here within 30 days makes you a/.test(t) && /collection/.test(t), "the bar page didn't show progress nudges");
+    const tav = await page.evaluate(()=>{ const t = Object.keys(bars).find(x=>!bars[x].test && bars[x].kind==="taverna"); if(!t) return "none";
+      s.pp.progress = Object.assign({}, s.pp.progress, {tav1:[0,1]}); s.view = null; s.stack = []; openBar(t); return document.body.innerText; });
+    must(tav==="none" || (/New taverna for you/.test(tav) && /Meze Night/.test(tav) && !/Bar Hopper/.test(tav)), "a taverna page counted towards bar achievements");
+    await page.evaluate(()=>{ s.view = null; s.stack = []; openBar(Object.keys(bars).filter(x=>!bars[x].test && bars[x].kind==="bar")[0]); });
     must(/Visit on 3 different nights/.test(t) && /\+20 points/.test(t) && /38 of 50 places left/.test(t) && /You: 1 of 3 nights/.test(t), "the bar challenge card is missing or wrong");
     must(/Regulars: 4/.test(t) && /NightHawk/.test(t) && /each within 30 days/.test(t), "the Regulars card is missing or wrong");
     await page.evaluate(()=>{ s.view = "acct"; s.fold["acct:passport"] = true; render(false); document.querySelectorAll("details.foldbox").forEach(d=>s.fold[d.dataset.fold] = true); render(true); });

@@ -19,7 +19,8 @@ const achPts = a => { const o = a && SETTINGS.achv_points && SETTINGS.achv_point
 const ACH_GROUPS = [
   ["month","Big nights", [
     ["triple","🎯","Triple Threat","Visit 3 bars in one night.","silver"],
-    ["marathon","🏃","Marathon Night","Visit 5 bars in one night.","gold"]]],
+    ["marathon","🏃","Marathon Night","Visit 5 bars in one night.","gold"],
+    ["dinner_drinks","🍽️","Dinner and Drinks","Eat at a restaurant or taverna, then go on to a bar, on the same night.","bronze"]]],
   ["month","Your month", [
     ["m_visits4","🍻","Out and About","4 verified stays in one month.","bronze"],
     ["m_visits12","🎉","Big Month","12 verified stays in one month.","silver"],
@@ -32,7 +33,9 @@ const ACH_GROUPS = [
     ["m_rev3","✍️","Critic of the Month","Write 3 reviews in one month.","bronze"],
     ["m_rev10","📝","Prolific Critic","Write 10 reviews in one month.","silver"],
     ["m_stay90_3","🌙","Long Nights","Review 3 stays of 90 minutes or more in one month (stays the app checked automatically).","silver"],
-    ["m_frnights4","🥂","Friends Month","Go out with friends on 4 nights in one month.","silver"]]],
+    ["m_frnights4","🥂","Friends Month","Go out with friends on 4 nights in one month.","silver"],
+    ["m_eat4","🍲","Eating Out","4 verified stays at restaurants or tavernas in one month.","bronze"],
+    ["m_cafe4","☕","Coffee Month","4 verified stays at cafés in one month.","bronze"]]],
   ["month","Seasonal (once a year)", [
     ["xmas","🎄","Christmas Crawl","Visit 3 different bars between 20 and 26 December.","silver"],
     ["countdown","🎆","Countdown","Go out on New Year’s Eve.","gold"],
@@ -50,15 +53,37 @@ const ACH_GROUPS = [
     ["many_hats","🎩","Many Hats","Be a Regular at 3 different bars in the same month.","gold", true],
     ["groupie","🎸","Groupie","See the same act play at 3 different bars in one month.","gold", true]]],
   ["life","Getting out", [
-    ["first_round","🍻","First Round","Verify your first visit to a bar.","bronze"],
+    ["first_round","🍻","First Round","Verify your first visit anywhere (a bar, taverna, restaurant, café or other venue).","bronze"],
     ["l_visits25","🙂","Familiar Face","25 verified stays.","silver"],
     ["l_visits100","🌃","Night Life","100 verified stays.","gold"],
     ["l_visits500","🌟","Living the Dream","500 verified stays.","legend"]]],
   ["life","Different bars", [
-    ["bar_hopper","🗺️","Bar Hopper","Visit 10 different bars.","bronze"],
+    ["bar_hopper","🗺️","Bar Hopper","Visit 10 different bars (hotel bars count; tavernas, restaurants and cafés have their own achievements).","bronze"],
     ["connoisseur","🥃","Connoisseur","Visit 25 different bars.","silver"],
     ["legend","👑","Legend of the Night","Visit 50 different bars.","gold"],
     ["l_bars100","🌍","Been Everywhere","Visit 100 different bars.","legend"]]],
+  ["life","Tavernas", [
+    ["tav1","🫒","Meze Night","Verify your first visit to a taverna.","bronze"],
+    ["tav10","🏺","Taverna Trail","Visit 10 different tavernas.","silver"],
+    ["tav25","🥙","Meze Master","Visit 25 different tavernas.","gold"],
+    ["tav50","🏡","Village Table","Visit 50 different tavernas.","legend"]]],
+  ["life","Restaurants", [
+    ["rest5","🍝","Foodie","Visit 5 different restaurants.","bronze"],
+    ["rest15","🍣","Taste Explorer","Visit 15 different restaurants.","silver"],
+    ["rest40","👨‍🍳","Gourmet","Visit 40 different restaurants.","gold"],
+    ["rest100","🌟","Island Palate","Visit 100 different restaurants.","legend"]]],
+  ["life","Cafés", [
+    ["cafe3","☕","Coffee Run","Visit 3 different cafés.","bronze"],
+    ["cafe10","🥐","Café Hopper","Visit 10 different cafés.","silver"],
+    ["cafe25","🧋","Frappé Fanatic","Visit 25 different cafés.","gold"],
+    ["cafe60","🫘","Bean Counter","Visit 60 different cafés.","legend"]]],
+  ["life","Theatres and other venues", [
+    ["stage1","🎭","Opening Night","Verify your first visit to a theatre, hall or other venue for shows.","bronze"],
+    ["stage5","🎟️","Culture Vulture","Visit 5 different venues for shows.","silver"],
+    ["stage15","🚪","Stage Door","Visit 15 different venues for shows.","gold"]]],
+  ["life","Mix it up", [
+    ["hotel3","🏨","Resort Life","Visit 3 different hotels.","bronze"],
+    ["mix_it_up","🎨","Mix It Up","Visit 4 different kinds of place: bars, tavernas, restaurants, cafés, show venues or hotels.","silver"]]],
   ["life","Explorer", [
     ["local","🏠","Local Hero","Visit 10 different bars in one district.","silver"],
     ["l_local25","🏰","District Royalty","Visit 25 different bars in one district.","gold"],
@@ -91,7 +116,7 @@ const ACH_GROUPS = [
     ["first_friend","🤝","Plus One","Make your first friend on Cyprus Nights.","bronze"],
     ["l_friends10","👥","The Crew","Have 10 friends.","silver"],
     ["l_friends25","🦋","Social Butterfly","Have 25 friends.","gold"],
-    ["with_friends","🍻","Out with Friends","Check in at the same bar on the same night as a friend.","bronze"],
+    ["with_friends","🍻","Out with Friends","Check in at the same place on the same night as a friend.","bronze"],
     ["l_frnights10","🎉","Squad Goals","Go out with friends on 10 nights.","silver"],
     ["l_frnights50","💞","Always In","Go out with friends on 50 nights. Any friends count, a different one each night is fine.","gold"]]],
   ["life","Leaderboard", [
@@ -116,10 +141,10 @@ const ACH_GROUPS = [
     ["fight_night","🥊","Fight Night","Watch a boxing or MMA fight at a bar.","bronze"],
     ["oche","🎯","On the Oche","Watch 3 darts sessions at a bar.","silver"]]],
   ["life","Hidden", [
-    ["trailblazer","🧭","Trailblazer","Be the very first person to verify a visit at a bar.","silver", true],
+    ["trailblazer","🧭","Trailblazer","Be the very first person to verify a visit at a place.","silver", true],
     ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true],
     ["seven_nights","📅","Seven Nights","Verified stays on every night of the week: Monday to Sunday, in any weeks.","silver", true],
-    ["old_haunt","🕰️","Old Haunt","Go back to a bar a year or more after your first verified stay there.","gold", true],
+    ["old_haunt","🕰️","Old Haunt","Go back to a place a year or more after your first verified stay there.","gold", true],
     ["first_word","🖋️","First Word","Write the very first review of 3 bars or acts.","silver", true]]]
 ];
 const ACH_REPEAT = new Set();
@@ -323,17 +348,26 @@ function barExtras(k, force){
 }
 const shortDay = d => new Date(d).toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
 // "This visit counts towards…": progress shown where it matters, on the bar's own page
+// Which "different places" ladder a place counts towards (migration 186: bar achievements count bars only)
+const KIND_LADDER = {bar:{word:"bar", many:"bars", codes:["bar_hopper","connoisseur","legend","l_bars100"]},
+  taverna:{word:"taverna", many:"tavernas", codes:["tav1","tav10","tav25","tav50"]},
+  restaurant:{word:"restaurant", many:"restaurants", codes:["rest5","rest15","rest40","rest100"]},
+  cafe:{word:"café", many:"cafés", codes:["cafe3","cafe10","cafe25","cafe60"]},
+  event_venue:{word:"venue", many:"venues for shows", codes:["stage1","stage5","stage15"]},
+  hotel:{word:"hotel", many:"hotels", codes:["hotel3"]}};
 function nudgeCard(k){
   if(!s.acct || !s.pp) return "";
   const st = s.pp.stamps || [], pr = s.pp.progress || {}, un = s.pp.unlocked || {}, lines = [];
   const visited = st.some(x=>x.v===k), tonight = nightOf(), tonightHere = st.some(x=>x.v===k && x.n===tonight);
   const next = codes => codes.find(c=>!un[c] && pr[c]);
   if(!visited){
-    lines.push(`New bar for you: <b>+3 bonus points</b> on your first verified stay.`);
-    const c = next(["bar_hopper","connoisseur","legend"]); if(c) lines.push(`Counts towards <b>${ACH[c].name}</b>: ${pr[c][0]} of ${pr[c][1]} bars so far.`);
+    const kd = isHotelBar(k) ? "bar" : kindOf(k), L = KIND_LADDER[kd];
+    lines.push(`New ${L.word} for you: <b>+3 bonus points</b> on your first verified stay.`);
+    const c = next(L.codes); if(c) lines.push(`Counts towards <b>${ACH[c].name}</b>: ${pr[c][0]} of ${pr[c][1]} ${L.many} so far.`);
+    if(isHotelBar(k)){ const h = next(KIND_LADDER.hotel.codes); if(h) lines.push(`Counts towards <b>${ACH[h].name}</b>: ${pr[h][0]} of ${pr[h][1]} hotels so far.`); }
   }
-  if(!tonightHere){
-    const n = new Set(st.filter(x=>x.n===tonight).map(x=>x.v)).size;
+  if(!tonightHere && (kindOf(k)==="bar" || isHotelBar(k))){ // bars-in-a-night achievements count bars only
+    const n = new Set(st.filter(x=>x.n===tonight && bars[x.v] && (kindOf(x.v)==="bar" || isHotelBar(x.v))).map(x=>x.v)).size;
     if(n >= 1){ const c = next(["triple","marathon"]); if(c) lines.push(n + 1 >= pr[c][1] ? `One more bar tonight unlocks <b>${ACH[c].name}</b>!` : `Bar ${n + 1} tonight: counts towards <b>${ACH[c].name}</b> (${n} of ${pr[c][1]} so far).`); }
   }
   const r = s.regs[k];
@@ -895,7 +929,7 @@ function journeyCard(m, d){
 }
 function journeyPrivacyCard(){
   const v = (s.acct && s.acct.journeyVis) || "friends";
-  return `<div class="card"><h3>🧭 Who sees your journey</h3><p class="muted">Your journey is the list of bars you’ve checked in at, shown on your trophy page. Choose who can see it.</p>
+  return `<div class="card"><h3>🧭 Who sees your journey</h3><p class="muted">Your journey is the list of places you’ve checked in at, shown on your trophy page. Choose who can see it.</p>
     <div class="chips" role="radiogroup" aria-label="Who sees your journey">${Object.entries(JVIS).map(([k, [l, why]])=>`<button role="radio" aria-checked="${v===k}" class="${v===k ? "on" : ""}" data-jvis="${k}" title="${why}">${v===k ? "✓ " : ""}${l}</button>`).join("")}</div>
     <p class="muted" style="margin-bottom:0">Right now ${JVIS[v][1]}.${s.acct && s.acct.username ? ` <button class="lnk" data-member="${esc(s.acct.username)}">See your trophy page</button>` : ""}</p></div>`;
 }
