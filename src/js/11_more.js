@@ -159,3 +159,100 @@ app.addEventListener("click", e=>{
   if(e.target.closest("[data-evmore]")){ loadEvery(false); render(true); return; }
   if(e.target.closest("[data-evclear]")){ s.ev.who = ""; loadEvery(true); render(true); } });
 app.addEventListener("submit", e=>{ const f = e.target.closest("[data-evform]"); if(!f) return; e.preventDefault(); s.ev.who = (f.querySelector("#ev-who").value || "").trim(); loadEvery(true); render(true); });
+
+/* ===== Find my night (dev note 23) =====
+   A step-by-step picker. Every answer narrows the list live, so people can stop at any step and pick.
+   Signed-in members: picking a result calls record_find (migration 161), which counts their answers
+   and picks in profiles.find_hist. After 3+ uses, "✨ Find a night for you" fills in their usual
+   answers and lifts places like the ones they picked before (shared tags). */
+const FN_FOOD = new Set(["restaurant","taverna","cafe"]);
+const FN_TIMES = [["early","Early evening (7pm)",19*60],["late","Later on (10pm)",22*60],["midnight","After midnight",24*60]];
+s.fn = s.fn || {a:{}};
+function fnDate(a){ const n = nightOf(); return a.when==="tomorrow" ? addDays(n, 1) : a.when==="day2" ? addDays(n, 2) : n; }
+// Places that still fit the answers given so far (any step left blank doesn't filter)
+function fnMatches(a){
+  const d = fnDate(a), tm = (FN_TIMES.find(x=>x[0]===a.time) || [])[2];
+  const showOn = new Set(events.filter(e=>e.date===d).map(e=>e.bar));
+  return BAR_KEYS.filter(k=>{
+    const b = bars[k]; if(!b) return false;
+    if(b.evOnly && !showOn.has(k)) return false; // show-only venues count only on show nights
+    if(a.dist && b.dist!==a.dist) return false;
+    if(tm!=null){ const st = tm>=1440 ? openState(k, addDays(d, 1), tm-1440) : openState(k, d, tm); if(st==="closed") return false; }
+    else if(closedOn(k, d)) return false;
+    if(a.food==="yes" && !FN_FOOD.has(kindOf(k)) && !(b.tags || []).includes("food")) return false;
+    if(a.what && !hasTag(k, a.what, d)) return false;
+    if((a.extras || []).some(t=>!hasTag(k, t, d))) return false;
+    if(a.kind && kindOf(k)!==a.kind) return false;
+    return true;
+  });
+}
+// How much a place looks like the ones this member picked before
+function fnLike(k){
+  const p = ((s.acct || {}).findHist || {}).picks || {}; let sc = 0;
+  const mine = new Set(bars[k].tags || []);
+  for(const [id, n] of Object.entries(p)){ if(!bars[id]) continue; if(id===k){ sc += n; continue; }
+    const t = bars[id].tags || []; if(!t.length || !mine.size) continue;
+    const same = t.filter(x=>mine.has(x)).length; sc += n * same / new Set([...t, ...mine]).size; }
+  return sc;
+}
+// The member's most common answer for each step, used by "Find a night for you"
+function fnUsual(){
+  const h = (s.acct || {}).findHist || {}, uses = h.uses || 0, a = {};
+  for(const [step, vals] of Object.entries(h.ans || {})){
+    const top = Object.entries(vals).sort((x,y)=>y[1]-x[1]);
+    if(step==="extras"){ const ex = top.filter(([,n])=>n >= uses/2).map(([v])=>v).filter(v=>TF_PLACE.includes(v)).slice(0,2); if(ex.length) a.extras = ex; continue; }
+    if(top.length && top[0][1] >= uses/2) a[step] = top[0][0];
+  }
+  if(a.dist && !DISTS.includes(a.dist)) delete a.dist;
+  return a;
+}
+const FN_STEPS = () => [
+  ["dist", "Where?", DISTS.map(d=>[d, d])],
+  ["when", "When?", [["tonight","Tonight"],["tomorrow","Tomorrow"],["day2", fmtLong(addDays(nightOf(), 2)).split(" ").slice(0,3).join(" ")]]],
+  ["time", "What time?", FN_TIMES.map(x=>[x[0], x[1]])],
+  ["food", "Want food?", [["yes","Yes, food too"],["no","Just drinks"]]],
+  ["what", "Anything on?", TF_WHAT.map(t=>[t, TAG_V[t]])],
+  ["extras", "Nice to have (pick any)", TF_PLACE.filter(t=>t!=="food").map(t=>[t, TAG_V[t]])],
+  ["kind", "Kind of place?", Object.keys(KINDS).filter(k=>k!=="event_venue").map(k=>[k, KINDS[k].one])]];
+function findView(){
+  const a = s.fn.a, list = fnMatches(a), h = (s.acct || {}).findHist || {};
+  const steps = FN_STEPS().map(([key, q, opts])=>{
+    const multi = key==="extras", cur = a[key];
+    const on = v => multi ? (cur || []).includes(v) : cur===v;
+    return `<fieldset class="card fn-step"><legend><b>${q}</b>${cur && (!multi || cur.length) ? ` <button class="lnk" data-fnclear="${key}">Any</button>` : ` <span class="muted">· any</span>`}</legend>
+      <div class="chips">${opts.map(([v, l])=>`<button data-fn="${key}:${esc(v)}" class="${on(v) ? "on" : ""}" aria-pressed="${on(v)}">${on(v) ? "✓ " : ""}${esc(l)}</button>`).join("")}</div></fieldset>`;
+  }).join("");
+  const rate = k => { const r = agg(vRev(k)); return r ? r.avg : 0; };
+  const score = k => rate(k) + fnLike(k) * 0.6 + (a.food==="no" && kindOf(k)==="bar" ? 0.3 : 0);
+  const sorted = list.slice().sort((x,y)=>score(y) - score(x) || bars[x].name.localeCompare(bars[y].name));
+  const lim = s.fn.lim || 15, d = fnDate(a);
+  const rows = sorted.slice(0, lim).map(k=>{ const r = agg(vRev(k)), sh = events.filter(e=>e.bar===k && e.date===d);
+    return `<button class="card" data-fnpick="${esc(k)}" style="flex-direction:row;align-items:center;gap:12px"><span class="lt q">${r ? r.avg.toFixed(1) : "?"}</span><span><b>${esc(bars[k].name)}</b> <span class="muted">· ${esc(KINDS[kindOf(k)].one)} · ${esc(bars[k].dist || "")}</span><br><span class="muted">${r ? `Rated ${r.avg.toFixed(1)} from ${nTxt(r.n, "review", "reviews")}` : "No reviews yet"}${sh.length ? ` · 🎵 ${esc(sh[0].title || "Show on")}${sh.length>1 ? ` +${sh.length-1}` : ""}` : ""}${fnLike(k) > 0.3 ? " · ✨ like places you’ve picked" : ""}</span></span></button>`; }).join("");
+  const usual = s.acct && (h.uses || 0) >= 3 && Object.keys(fnUsual()).length
+    ? `<p><button data-fnusual class="primary">✨ Find a night for you</button> <span class="muted">Uses your usual answers. You can change any of them.</span></p>` : "";
+  const tip = !s.acct ? `<p class="muted">Sign in and the app will learn what you like, so next time one tap finds your night.</p>` : (h.uses || 0) < 3 ? `<p class="muted">Pick a place a few times and you’ll get a one-tap “Find a night for you” button that remembers what you like.</p>` : "";
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🧭 Find my night</h1>
+    <p class="muted">Answer as many questions as you like. The list below updates as you go, so stop whenever something looks good.</p>${usual}${tip}
+    ${Object.keys(a).length ? `<p><button data-fnreset>Start again</button></p>` : ""}
+    <div class="fn-bar" role="status"><b>${nTxt(list.length, "place fits", "places fit")}</b> <a href="#fn-res" class="lnk">See them ↓</a></div>
+    ${steps}
+    <h2 id="fn-res" style="font-size:20px">${list.length ? `${nTxt(list.length, "place fits", "places fit")} ${a.when==="tomorrow" ? "tomorrow" : a.when==="day2" ? "on " + fmtLong(d) : "tonight"}` : "Nothing fits all of that"}</h2>
+    ${list.length ? rows + (list.length > lim ? `<p><button data-fnmore>Show more (${list.length - lim} left)</button></p>` : "") : `<p class="muted">Try tapping “Any” on one of the questions above.</p>`}`;
+}
+function openFind(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "find"; s.fn = {a:{}}; render(false); }
+app.addEventListener("click", async e=>{
+  const t = e.target.closest("[data-findnight],[data-fn],[data-fnclear],[data-fnreset],[data-fnmore],[data-fnusual],[data-fnpick]"); if(!t) return;
+  if(t.hasAttribute("data-findnight")){ openFind(); return; }
+  const a = s.fn.a;
+  if(t.dataset.fn){ const i = t.dataset.fn.indexOf(":"), k = t.dataset.fn.slice(0, i), v = t.dataset.fn.slice(i+1);
+    if(k==="extras"){ const x = new Set(a.extras || []); x.has(v) ? x.delete(v) : x.add(v); a.extras = [...x]; if(!a.extras.length) delete a.extras; }
+    else if(a[k]===v) delete a[k]; else a[k] = v;
+    s.fn.lim = 15; render(true); return; }
+  if(t.dataset.fnclear){ delete a[t.dataset.fnclear]; render(true); return; }
+  if(t.hasAttribute("data-fnreset")){ s.fn = {a:{}}; render(true); return; }
+  if(t.hasAttribute("data-fnmore")){ s.fn.lim = (s.fn.lim || 15) + 15; render(true); return; }
+  if(t.hasAttribute("data-fnusual")){ s.fn = {a:fnUsual(), usual:true}; render(true); return; }
+  if(t.dataset.fnpick){ const k = t.dataset.fnpick;
+    if(sb && s.acct){ sb.rpc("record_find", {p_answers:a, p_pick:k}).then(({data})=>{ if(data && s.acct) s.acct.findHist = data; }); }
+    openBar(k); }
+});

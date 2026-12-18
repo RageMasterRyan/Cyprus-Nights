@@ -327,6 +327,7 @@ function openDeepLink(){
   else if(tx && taxis[tx]){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
   if(q.has("leaders")){ s.stack = []; s.tab = "map"; openLeaders(); }
+  if(q.has("find")){ s.stack = []; s.tab = "tonight"; openFind(); }
   if(q.get("member")){ s.stack = []; s.tab = "map"; openMember(q.get("member")); }
   if(q.get("chat")){ openChat(q.get("chat")); }
   if(q.has("passport")){ if(s.acct) openPassport(); else s.wantPassport = true; }

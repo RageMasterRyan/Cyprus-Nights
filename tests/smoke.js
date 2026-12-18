@@ -266,7 +266,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(await page.evaluate(()=>s.view==="acct" && !s.achNew), "See my passport didn't open the account page");
     await page.evaluate(()=>{ document.querySelectorAll("details.foldbox").forEach(d=>s.fold[d.dataset.fold] = true); render(true); });
     const t = await text();
-    must(/Night Out Passport/.test(t) && /2 of 63 achievements/.test(t) && /47/.test(t) && /Level 1: Newcomer/.test(t), "the passport didn't show achievements, points and level");
+    must(/Night Out Passport/.test(t) && /2 of \d+ achievements/.test(t) && /47/.test(t) && /Level 1: Newcomer/.test(t), "the passport didn't show achievements, points and level");
     must(await page.evaluate(()=>document.querySelectorAll(".ach.ach-on").length===2), "unlocked tiles aren't marked");
     must(/Weekend streak: 2 weekends/.test(t) && !!(await page.$("[data-ach-badge]")) && /Christmas Crawl/.test(t), "streak, badge choice or seasonal achievements are missing");
     const shown = await page.evaluate(()=>{ const r = reviews[0]; if(!r) return "no reviews"; REV_BADGE[r.id] = {code:"triple", earned:80}; const named = reviewHtml({...r, user:"Sam"}), anon = reviewHtml({...r, user:"A Cyprus Nights member"}); delete REV_BADGE[r.id]; return /Triple Threat · Level 2/.test(named) && !/Triple Threat/.test(anon) ? "ok" : "bad"; });
@@ -1064,6 +1064,35 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(ach, "the loyalty achievements are missing from the app");
     const ev = await page.evaluate(async()=>{ s.tab = "admin"; await loadEvery(true); return everyoneHtml(); });
     must(/Everyone’s activity/.test(ev) && /NightHawk<\/b> verified a stay at <b>Test Bar<\/b> · 95 min · checked by the app/.test(ev) && /unfollowed <b>Test Act<\/b> \(had followed since 2 Jan 2026\)/.test(ev) && /Check-ins <span class="muted">2<\/span>/.test(ev), "the admin's everyone's activity log is missing or wrong");
+    await page.evaluate(()=>{ setAcct(null); s.view = null; s.stack = []; s.tab = "map"; render(false); });
+  });
+
+  await check("Find my night: each answer narrows the list, picks are remembered, one-tap after a few uses", async()=>{
+    await fresh();
+    const r = await page.evaluate(async()=>{
+      const out = {}; s.tab = "tonight"; s.view = null; render(false);
+      out.entry = !!document.querySelector("[data-findnight]");
+      document.querySelector("[data-findnight]").click();
+      const n = () => fnMatches(s.fn.a).length, all = n();
+      out.page = /Find my night/.test(document.body.innerText) && /Want food\?/.test(document.body.innerText) && /place(s)? fit/.test(document.body.innerText);
+      const d = Object.keys(bars).map(k=>bars[k].dist).find(Boolean);
+      document.querySelector(`[data-fn="dist:${d}"]`).click(); const afterDist = n();
+      out.narrow = afterDist <= all && fnMatches(s.fn.a).every(k=>bars[k].dist===d);
+      document.querySelector('[data-fn="food:yes"]').click();
+      out.food = fnMatches(s.fn.a).every(k=>["restaurant","taverna","cafe"].includes(kindOf(k)) || (bars[k].tags || []).includes("food")) && n() <= afterDist;
+      document.querySelector('[data-fnclear="food"]').click(); out.any = n()===afterDist;
+      out.guestTip = /Sign in and the app will learn/.test(document.body.innerText);
+      setAcct({id:"00000000-0000-0000-0000-0000000000ad", name:"Me", owner:{}, aown:{}, town:{}}); s.acct.findHist = {uses:4, ans:{dist:{[d]:3}, food:{yes:4}, extras:{outdoor:1}}, picks:{}};
+      render(true); out.usualBtn = !!document.querySelector("[data-fnusual]");
+      document.querySelector("[data-fnusual]").click(); out.usual = s.fn.a.dist===d && s.fn.a.food==="yes" && !s.fn.a.extras;
+      document.querySelector('[data-fn="food:yes"]').click();
+      const pick = document.querySelector("[data-fnpick]"); out.pickable = !!pick;
+      if(pick){ const k = pick.dataset.fnpick; pick.click(); await new Promise(r=>setTimeout(r, 300)); out.opened = s.view==="bar" && s.id===k; }
+      return out; });
+    must(r.entry && r.page, "the Find my night button or page is missing: " + JSON.stringify(r));
+    must(r.narrow && r.food && r.any, "answers didn't narrow (or 'Any' didn't widen) the list: " + JSON.stringify(r));
+    must(r.guestTip && r.usualBtn && r.usual, "the one-tap 'Find a night for you' didn't use the member's usual answers: " + JSON.stringify(r));
+    must(r.pickable && r.opened && JSON.parse(SENT.record_find).p_pick, "picking a place didn't open it or wasn't remembered: " + JSON.stringify(r));
     await page.evaluate(()=>{ setAcct(null); s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 

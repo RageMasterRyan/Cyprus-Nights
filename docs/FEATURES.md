@@ -414,3 +414,31 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - The plans page number is `total` from owner_detail; the list itself stops at 300 rows and says so when cut.
 - 157 (18 Dec 2026): "last 7/30/90 days" now start at Cyprus midnight for every number. Follows, favourites, going and calendar adds used UTC midnight before, so they could differ by a few hours from check-ins. Patched in place in owner_stats and owner_detail; the file is safe to run again.
 - 145 to 155 were applied earlier without files; they are now saved from the database's migration history, word for word.
+
+## Profiles show collectibles and points history (dev notes 2 and 11, migration 158)
+- `profiles.collect_vis` (default public) and `points_vis` (default friends): public, friends or private. Set with `set_profile_vis(what, vis)`; the account page has one card each.
+- `member_showcase(name)` returns collectibles and points history, each null when the viewer may not see it. Points history never returns refs.
+- Businesses: `biz_points_history(kind, id)` is public ("See how these points were earned" on the level card).
+
+## Followers list and loyalty achievements (dev note 10, migration 159)
+- `owner_followers(kind, id)`: owner/admin only. Names show only when the member's trophy page is public (`on_leaderboard`), else "A member". Shown on the dashboard followers page.
+- Members: Loyal fan (follow a place 1 year), Ride or die (3 years). Bars/acts: keep 10/50/100 followers for 1 and 3 years. Checked daily by `_follow_anniversaries()` (cron 03:17 UTC).
+
+## Everyone's activity log (dev note 14, migration 160)
+- `activity_log` table, no policies (admin reads through `admin_activity_log(tab, who, before)` only). Filled by the `act_log` trigger on 15 tables plus signed-in taps from `log_tap`. Message text is never stored.
+- Admin → Records → Everyone's activity: tabs (all, check-ins, stays, follows, friends, reviews, going, shop, taps, reports), 24-hour counts, search by member. Rows older than 365 days are deleted nightly (cron `activity-log-trim`).
+- To log a new kind: attach `_act_trg` to the table (or call `_act(...)`), then add the kind to `EV_TAB_KINDS` and `evLine` in 11_more.js.
+
+## Find my night (dev note 23, migration 161)
+- Page `s.view==="find"` (`findView` in 11_more.js), button at the top of What's on, deep link `?find`.
+- Steps: where, when, time, food, anything on, nice-to-haves, kind of place. Each answer filters `fnMatches()` live; "Any" clears a step. Food = restaurant/taverna/café kinds or the food tag. Show-only venues appear only on nights they have a show.
+- Picking a result (signed in) calls `record_find(answers, pick)`, which counts answers and picks in `profiles.find_hist`. After 3+ uses the "✨ Find a night for you" button fills each step with the member's usual answer (chosen at least half the time) and `fnLike()` lifts places sharing tags with past picks. Start fresh clears `find_hist`.
+
+## Sports fixtures: groundwork only (dev note 22)
+Fixtures are not in the app yet, so nothing is built. Plan for when they arrive:
+1. Table `fixtures(id, sport, competition, home, away, kickoff timestamptz, source, source_id)` filled by the schedule checker (league feeds are script-checkable; see the Muse notes). Bars say which fixtures they show via `venue_fixtures(venue_id, fixture_id)` (owner tool, or "Sports on TV" + auto-match by competition).
+2. Attendance = a verified stay at that bar overlapping kickoff to kickoff + 2 hours (same rule as show stays: only automatic stays count for timed achievements; manual ones count as "was there").
+3. Member achievements: first match watched, 10/50 matches, "followed one team all season" (same team 10 times), "every sport" (3+ sports). Bar achievements: 10/50/100 match-night verified visitors, busiest match of the month in the district.
+4. Owner stats: match nights vs ordinary nights (visitors, stay length), using the existing dashboard stat pages.
+5. Add an `activity_log` kind `match` via `_act_trg` on the attendance table, and a "Sports" tab in Everyone's activity.
+6. Find my night: "Sports on TV" can then match the actual fixture of the night.
