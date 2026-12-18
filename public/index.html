@@ -1298,7 +1298,8 @@ function drawMap(){
   const P = k => [wX(BPOS[k][0])*sc+tx, wY(BPOS[k][1])*sc+ty];
   LBL = []; MK = [];
   const evCnt = {}; // events view: how many shows each place has in the chosen dates (dev note 24)
-  const busy = heat && showBars && s.hmode==="busy";
+  if(!BUSY_ON && s.hmode==="busy") s.hmode = "shows";
+  const busy = BUSY_ON && heat && showBars && s.hmode==="busy";
   if(busy){
     vis().filter(k=>BPOS[k] && BUSY[k]).forEach(k=>{ evCnt[k] = BUSY[k]; const [X,Y] = P(k), r = 22+12*BUSY[k], g = ctx.createRadialGradient(X,Y,0,X,Y,r); g.addColorStop(0,"rgba(255,80,160,.9)"); g.addColorStop(.5,"rgba(255,80,160,.35)"); g.addColorStop(1,"rgba(255,80,160,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,r,0,7); ctx.fill(); });
   }
@@ -1491,14 +1492,16 @@ function heatSummary(rg){
   return `${e.length} event${e.length===1?"":"s"} at ${n} venue${n===1?"":"s"}. Bigger and brighter means more events.${s.dist==="All" && top ? ` By district: ${top}.` : ""}`;
 }
 // Busy now (dev note 3): a rough level for each place from check-ins in the last 2 hours. Never who, never an exact count.
+// Switched off for now (owner, 18 Dec 2026): the button is hidden and nothing is fetched. Set to true to bring it back.
+const BUSY_ON = false;
 let BUSY = {}, busyAt = 0;
 const BUSYW = ["", "A few people in", "Busy", "Packed"];
 async function loadBusy(force){
-  if(!sb || (!force && Date.now() - busyAt < 55000)) return;
+  if(!BUSY_ON || !sb || (!force && Date.now() - busyAt < 55000)) return;
   busyAt = Date.now(); const {data, error} = await sb.rpc("busy_now");
   if(!error && data){ BUSY = data; if(s.tab==="map" && s.hmode==="busy") updateHeat(); }
 }
-setInterval(()=>{ if(s.tab==="map" && s.mapMode==="heat" && s.hmode==="busy" && !document.hidden) loadBusy(); }, 60000);
+if(BUSY_ON) setInterval(()=>{ if(s.tab==="map" && s.mapMode==="heat" && s.hmode==="busy" && !document.hidden) loadBusy(); }, 60000);
 function busyList(){
   const near = k => BPOS[k] ? kmTo(k) : 1e9, all = vis().filter(k=>BUSY[k]).sort((a,b)=>(BUSY[b] - BUSY[a]) || (near(a) - near(b)));
   if(!busyAt) return `<p class="muted">Loading…</p>`;
@@ -1589,11 +1592,11 @@ const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" 
 const TAXI_KEY = when => !when ? `Green markers are taxi firms. Taxis aren’t rated by the public: the number is how many bars recommend the firm, and <b>T</b> means none yet. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Green markers are taxi firms: lit up when open ${when}, dark when closed, and a softer green with ? when we don’t know their hours. The number is how many bars recommend the firm, and <b>T</b> means none yet. Every taxi here has its own website and phone number. Never drink and drive.`;
 function mapView(){
   if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>${mapCanvas("Map with a pin in the middle. Move the map to place it.")}<div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
-  const heat = s.mapMode==="heat", hb = s.hmode==="bars", hbz = s.hmode==="busy", d = idxDate(s.hidx), L = s.layers;
+  const heat = s.mapMode==="heat", hb = s.hmode==="bars", hbz = BUSY_ON && s.hmode==="busy", d = idxDate(s.hidx), L = s.layers;
   if(heat && hbz && L.bars) loadBusy();
   const seg = ""; // one map: open/closed lights carry each bar's rating (testers, Dec 2026)
   const layers = `<div class="chips" role="group" aria-label="What to show on the map"><span class="sr-only">Show:</span>${Object.entries(KINDS).map(([x, K])=>{ const on = s.kinds[x] !== false; return `<button data-pkind="${x}" class="${on?"on":""}" aria-pressed="${on}" style="${kindBtnCss(K.fill, on)}">${on?"✓ ":`<span class="kdot" style="background:${K.fill}" aria-hidden="true"></span>`}${K.many}</button>`; }).join("")}<button data-layer="taxis" class="${L.taxis?"on":""}" aria-pressed="${L.taxis}" style="${kindBtnCss(TAXI_FILL, L.taxis)}">${L.taxis?"✓ ":`<span class="kdot" style="background:${TAXI_FILL}" aria-hidden="true"></span>`}Taxis</button></div>`;
-  const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb||hbz?"":"on"}" aria-pressed="${!hb&&!hbz}">Events</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open now</button><button data-hmode="busy" class="${hbz?"on":""}" aria-pressed="${hbz}">Busy now</button></div>` : "";
+  const sub = heat && L.bars ? `<div class="seg"><button data-hmode="shows" class="${hb||hbz?"":"on"}" aria-pressed="${!hb&&!hbz}">Events</button><button data-hmode="bars" class="${hb?"on":""}" aria-pressed="${hb}">Open now</button>${BUSY_ON ? `<button data-hmode="busy" class="${hbz?"on":""}" aria-pressed="${hbz}">Busy now</button>` : ""}</div>` : "";
   const timed = hb && L.bars || L.taxis, rgOn = L.bars && !hb && !hbz && !L.taxis, hr = s.hrange || "month", rg = rgOn ? hRange() : [d,d], stepN = rgOn ? (HRANGE[hr][1] || 1) : 1, stepW = stepN===1 ? "day" : stepN===7 ? "week" : "30 days";
   const rangeSeg = rgOn ? `<div class="seg" role="group" aria-label="How many days to show">${Object.entries(HRANGE).map(([k,[lab]])=>`<button data-hrange="${k}" class="${hr===k?"on":""}" aria-pressed="${hr===k}">${lab}</button>`).join("")}</div>` : "";
   const datePick = rgOn && hr==="custom"
