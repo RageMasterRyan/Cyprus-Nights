@@ -7824,6 +7824,7 @@ app.addEventListener("click", async e=>{
 /* ===== Safety: daily check for points gained too fast, freeze / unfreeze / ban (migration 069) ===== */
 async function loadSched(){
   sb.rpc("admin_fb_posts").then(fp=>{ s.adm.fbp = fp && !fp.error ? fp.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); });
+  sb.rpc("admin_listing_finds").then(lf=>{ s.adm.lfinds = lf && !lf.error ? lf.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); });
   sb.rpc("admin_cancel_checks").then(cc=>{ s.adm.cchk = cc && !cc.error ? cc.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); }); // separate, so the rest never waits for it
   const {data, error} = await sb.rpc("admin_schedule_review");
   s.adm.sched = error ? null : data; s.adm.schedErr = !!error; if(s.tab==="admin") render(true);
@@ -7831,15 +7832,22 @@ async function loadSched(){
 const schedDay = x => new Date(x + "T12:00:00").toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short"});
 function adminSchedHtml(){
   const a = s.adm, d = a.sched;
-  const intro = `<p class="muted">Every Monday morning (or when you tap Run the check now) the app reads the published schedules of five bars (The Meeting Bar, Du Soleil, Bor Dello, Moondog’s and Aura). New events go into the app straight away, and their pages say the details came from the bar’s own website. The bar’s owner and any linked act’s owner are told what was added. Performer names it recognises are linked to their act profiles. Names it isn’t sure about wait here for you. If a show it added disappears from the website, the bar’s owner is asked whether to cancel it, or you are, while the bar is unclaimed.</p>`;
+  const intro = `<p class="muted">Every morning (or when you tap Run the check now) the app reads:</p><ul class="muted">
+    <li><b>Bar websites</b>: The Meeting Bar, Du Soleil, Bor Dello, Moondog’s, Aura and any calendar feeds you’ve added. New shows go into the app straight away, and their pages say where the details came from. Owners and linked acts are told what was added. If a show it added disappears from the website, the bar’s owner is asked whether to cancel it (or you are, while the bar is unclaimed).</li>
+    <li><b>Official fixture lists</b>: Premier League, Scottish Premiership, Cyprus First Division and Cup, Champions, Europa and Conference League. They are matched to Muse’s fixtures so nothing is listed twice, and kick-off times are kept up to date when they move for TV.</li>
+    <li><b>Public event listings</b>: onradar.events, info.cy, Cyprus.bz and Minthis Resort. A show at a bar the app is sure about goes straight on. A likely match waits below for you to confirm the bar. Events at places that aren’t in the app are skipped.</li></ul>
+    <p class="muted">Darts and boxing dates, Cyprus Events Map, EventsHub, SoldOut, Kind Events and Facebook stay with Muse: those sites can’t be read by a script, or ask not to be.</p>`;
   if(a.schedErr) return intro + `<p class="muted">This couldn’t be loaded. Please try again.</p>`;
   if(!d) return intro + `<p class="muted" role="status">Loading…</p>`;
   const L = d.last, R = L && L.report && L.report.bars;
   const when = x => new Date(x).toLocaleString("en-GB",{weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
   const running = a.schedRun || (L && !L.finished && Date.now() - new Date(L.started) < 180000);
   const last = `<div class="card"><h3>Last check</h3>${!L ? `<p class="muted">The check hasn’t run yet.</p>` : running ? `<p role="status">Checking the websites now. This takes about a minute…</p>`
-      : `<p>${when(L.finished || L.started)}${L.manual ? " (run by an admin)" : " (weekly)"}: ${L.report ? `${L.report.new} new event${L.report.new===1?"":"s"} added.` : "it didn’t report back."}</p>`
-        + (R ? `<ul>${Object.entries(R).map(([k,v])=>`<li>${esc(k)}: ${v.error ? `<b>couldn’t be read</b> (${esc(v.error)})` : `${v.read} listed, ${v.new} new`}</li>`).join("")}</ul>` : "")}
+      : `<p>${when(L.finished || L.started)}${L.manual ? " (run by an admin)" : " (daily)"}: ${L.report ? `${L.report.new} new event${L.report.new===1?"":"s"} added.` : "it didn’t report back."}</p>`
+        + (R ? `<ul>${Object.entries(R).map(([k,v])=>`<li>${esc(k)}: ${v.error ? `<b>couldn’t be read</b> (${esc(v.error)})`
+            : v.fixtures ? `${v.read} upcoming, ${v.new} new${v.moved ? `, ${v.moved} kick-off time${v.moved===1?"":"s"} updated` : ""}`
+            : v.listing ? `${v.read} listed, ${v.new} added${v.waiting ? `, ${v.waiting} waiting for you` : ""}`
+            : `${v.read} listed, ${v.new} new`}</li>`).join("")}</ul>` : "")}
     <div class="chips"><button class="cta" data-schedrun="1" ${running ? "disabled" : ""}>${running ? "Checking…" : "Run the check now"}</button></div></div>`;
   const realActs = acts.filter(x=>!x.test).slice().sort((x,y)=>x.name.localeCompare(y.name));
   const actCards = d.acts.length ? d.acts.map(q=>`<div class="card"><h3>${esc(q.name)}</h3>
@@ -7867,7 +7875,17 @@ function adminSchedHtml(){
       <div class="chips">${x.url ? `<a class="callbtn" href="${esc(x.url)}" target="_blank" rel="noopener">Open the post</a>` : ""}<button data-bar="${esc(x.venue)}">Open the bar</button>
       <button data-fbp="added" data-v="${esc(x.id)}">✓ I’ve added it</button><button data-fbp="dismissed" data-v="${esc(x.id)}">Not a show</button></div></div>`).join("")
       : `<p class="muted">Nothing waiting.</p>`);
-  return intro + last + (FB_TOOLS ? fbHtml : "") + `<h3>Cancelled shows to check</h3><p class="muted">If our check added a show that was never real, mark it as our mistake and the cancellation won’t count towards anyone’s schedule reliability.</p>` + cchk + `<h3 style="margin-top:16px">Performer names to confirm</h3>` + actCards + `<h3 style="margin-top:16px">Gone from a website</h3>` + gone + `<h3 style="margin-top:16px">Added in the last two weeks</h3>` + added;
+  const lf = a.lfinds || [];
+  const realBars = bars.filter(x=>!x.test).slice().sort((x,y)=>x.name.localeCompare(y.name));
+  const lfHtml = `<h3 style="margin-top:16px">Shows from public listings to confirm</h3><p class="muted">The listing names a place near one of our bars, but the app isn’t sure it’s the same place. Add it to the right bar, or dismiss it.</p>`
+    + (lf.length ? lf.slice(0, 60).map(x=>`<div class="card"><h3>${esc(x.title)}</h3><p>${schedDay(x.date)}${x.time ? ` · ${esc(x.time)}` : ""}</p>
+      <p class="muted">Listed at “${esc(x.place || "no place given")}” on ${esc(x.source.replace(/^the /,""))}${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">see the listing</a>` : ""}</p>
+      ${x.venue ? `<p>Is this <b>${esc(x.venue_name)}</b>${x.area ? ` <span class="muted">(${esc(x.area)})</span>` : ""}?</p><div class="chips"><button class="cta" data-lfd="add" data-v="${x.id}">Yes, add it to ${esc(x.venue_name)}</button></div>` : ""}
+      <label class="muted" for="lf-${x.id}">Or add it to another bar</label>
+      <div class="chips"><select id="lf-${x.id}" data-lfsel="${x.id}"><option value="">Choose a bar…</option>${realBars.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}${b.area ? ` (${esc(b.area)})` : ""}</option>`).join("")}</select><button data-lfd="pick" data-v="${x.id}">Add</button></div>
+      <div class="chips"><button data-lfd="dismiss" data-v="${x.id}">Not one of our bars</button></div></div>`).join("") + (lf.length > 60 ? `<p class="muted">${lf.length - 60} more after these.</p>` : "")
+      : `<p class="muted">Nothing waiting.</p>`);
+  return intro + last + lfHtml + (FB_TOOLS ? fbHtml : "") + `<h3>Cancelled shows to check</h3><p class="muted">If our check added a show that was never real, mark it as our mistake and the cancellation won’t count towards anyone’s schedule reliability.</p>` + cchk + `<h3 style="margin-top:16px">Performer names to confirm</h3>` + actCards + `<h3 style="margin-top:16px">Gone from a website</h3>` + gone + `<h3 style="margin-top:16px">Added in the last two weeks</h3>` + added;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-schedrun]"); if(!b || !isAdm()) return;
@@ -7885,6 +7903,19 @@ app.addEventListener("click", async e=>{
     if(L && L.finished){ s.adm.schedRun = false; await reloadEvents(); if(s.tab==="admin") render(true); return; }
   }
   s.adm.schedRun = false; loadSched();
+});
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-lfd]"); if(!b || !isAdm()) return;
+  e.stopPropagation();
+  const id = b.dataset.v, act = b.dataset.lfd; let venue = null;
+  if(act==="pick"){ const sel = app.querySelector(`[data-lfsel="${id}"]`); venue = sel && sel.value; if(!venue){ toolNote("Choose a bar first", "Pick the bar from the list, then tap Add."); return; } }
+  b.disabled = true;
+  const {data, error} = await sb.rpc("admin_listing_decide", {p_id:id, p_action: act==="dismiss" ? "dismiss" : "add", p_venue: venue});
+  if(error){ toolNote("That didn’t work", toolErr(error)); b.disabled = false; return; }
+  s.adm.lfinds = (s.adm.lfinds || []).filter(x=>x.id!==id);
+  toolNote(act==="dismiss" ? "Dismissed" : data ? "Added" : "Already listed", act==="dismiss" ? "It won’t be asked about again." : data ? "The show is in the app now. The page says where the details came from." : "That bar already has this show on that day, so nothing new was added.");
+  if(act!=="dismiss" && data) await reloadEvents();
+  render(true);
 });
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-actq]"); if(!b || !isAdm()) return;

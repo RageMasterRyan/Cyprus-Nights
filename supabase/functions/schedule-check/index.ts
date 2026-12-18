@@ -1,4 +1,5 @@
-// schedule-check: once a week (database timer, Monday morning) reads the published schedules of five bars
+// schedule-check: every morning (database timer) reads the published schedules of five bars, official league fixture lists
+// (sources.js) and public event listings
 // and adds new events straight away (the show page says the details came from the bar's website). Performer names
 // are linked to act profiles, or sent to Admin -> Schedule check when unclear; shows that vanish from a website are flagged.
 // Admins can also add calendar feeds (.ics or WordPress events) for other bars: {mode:"test"} reads one feed and shows a preview,
@@ -6,6 +7,7 @@
 // Only the database can start it (the Monday timer, or an admin's Run the check now): it must send the shared secret from the database vault.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { meetingAssetUrl, parseMeeting, parseTribe, parseWix, parseAura, parseIcs } from "./parsers.js";
+import { parsePL, parseUefa, parseSpfl, spflClubs, parseCfa, cfaFixturesLink, parseOnradar, ldEvents, infoCyLinks } from "./sources.js";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -35,6 +37,54 @@ const SOURCES: { venue: string; name: string; read: () => Promise<any[]> }[] = [
       const u = "https://aura-hookah.com/events/";
       return parseAura(await get(u), u);
     } },
+];
+
+// Official fixture lists. Each returns fixtures; the database matches them to Muse's rows so nothing is listed twice.
+const today = () => new Date().toISOString().slice(0, 10);
+const inDays = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const pool = async <T,>(items: T[], n: number, fn: (x: T) => Promise<void>) => {
+  const q = [...items]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift() as T); }));
+};
+const FIXTURES: { name: string; source: string; read: () => Promise<any[]> }[] = [
+  { name: "Premier League", source: "the Premier League’s official fixture list", read: async () => {
+      const r = await fetch("https://footballapi.pulselive.com/football/fixtures?comps=1&page=0&pageSize=80&sort=asc&statuses=U,L&altIds=true",
+        { headers: { ...UA, Origin: "https://www.premierleague.com" }, signal: AbortSignal.timeout(20000) });
+      if (!r.ok) throw new Error(`premierleague answered ${r.status}`);
+      return parsePL(await r.json());
+    } },
+  { name: "Scottish Premiership", source: "the SPFL’s official fixture list", read: async () => {
+      const clubs = spflClubs(await get("https://spfl.co.uk/league/premiership/table").catch(() => ""));
+      const out: any[] = [];
+      await pool(clubs, 3, async (c) => { try { out.push(...parseSpfl(await get(`https://spfl.co.uk/clubs/${c}/fixtures`))); } catch { /* one club page failing is fine */ } });
+      const seen = new Set(); return out.filter(x => !seen.has(x.ref) && seen.add(x.ref));
+    } },
+  { name: "Cyprus First Division", source: "the Cyprus FA’s official fixture list", read: async () =>
+      // The fixtures page for the current season is linked from the competition page (the number changes each season).
+      parseCfa(await get(`https://www.cfa.com.cy/Gr/fixtures/${cfaFixturesLink(await get("https://www.cfa.com.cy/Gr/competitions/68124755")) || "68153713"}`), "Cyprus First Division") },
+  { name: "Cyprus Cup", source: "the Cyprus FA’s official fixture list", read: async () =>
+      parseCfa(await get(`https://www.cfa.com.cy/Gr/fixtures/${cfaFixturesLink(await get("https://www.cfa.com.cy/Gr/competitions/68536042")) || "68536100"}`), "Cyprus Cup") },
+  ...[[1, "Champions League"], [14, "Europa League"], [2019, "Conference League"]].map(([id, nm]) => ({
+    name: `UEFA ${nm}`, source: "UEFA’s official fixture list", read: async () => {
+      const season = new Date().getUTCMonth() >= 6 ? new Date().getUTCFullYear() + 1 : new Date().getUTCFullYear();
+      return parseUefa(JSON.parse(await get(`https://match.uefa.com/v5/matches?competitionId=${id}&seasonYear=${season}&limit=50&offset=0&order=ASC&fromDate=${today()}&toDate=${inDays(120)}`)));
+    } })),
+];
+
+// Public event listings. Shows at a bar the app is sure about go straight on; likely matches wait in Admin.
+// Left out on purpose: cypruseventsmap.com (its robots.txt turns away all automated readers), eventshub.cy,
+// soldoutticketbox.com and kind.events (they refuse automated visits). Muse keeps covering those.
+const LISTINGS: { name: string; source: string; read: () => Promise<any[]> }[] = [
+  { name: "onradar.events", source: "the onradar.events listing", read: async () =>
+      parseOnradar(JSON.parse(await get(`https://onradar.events/api/events?from=${today()}&to=${inDays(45)}`))) },
+  { name: "info.cy", source: "the info.cy events listing", read: async () => {
+      const links = infoCyLinks(await get("https://info.cy/events")).slice(0, 80), out: any[] = [];
+      await pool(links, 4, async (u) => { try { out.push(...ldEvents(await get(u), u)); } catch { /* skip a page that fails */ } });
+      return out;
+    } },
+  { name: "Cyprus.bz", source: "the Cyprus.bz events listing", read: async () => ldEvents(await get("https://www.cyprus.bz/"), "https://www.cyprus.bz/") },
+  { name: "Minthis Resort", source: "Minthis Resort’s events page", read: async () =>
+      ldEvents(await get("https://www.minthisresort.com/events-agenda/"), "https://www.minthisresort.com/events-agenda/")
+        .map(e => ({ ...e, place: e.place && /minthis/i.test(e.place) ? e.place : `Minthis Resort${e.place ? ", " + e.place : ""}` })) },
 ];
 
 const readFeed = async (f: { url: string; kind: string }) =>
@@ -90,6 +140,27 @@ Deno.serve(async (req) => {
       report[s.name] = { read: items.length, new: data || 0 };
     } catch (e) {
       report[s.name] = { error: String((e as Error).message || e) };
+    }
+  }
+  for (const f of FIXTURES) {
+    try {
+      const items = await f.read();
+      const { data, error } = await sb.rpc("_fixtures_feed", { p_source: f.source, p: items });
+      if (error) throw new Error(error.message);
+      report[f.name + " (fixtures)"] = { read: items.length, new: (data && data.new) || 0, moved: (data && data.moved) || 0, fixtures: true };
+    } catch (e) {
+      report[f.name + " (fixtures)"] = { error: String((e as Error).message || e).slice(0, 300), fixtures: true };
+    }
+  }
+  for (const l of LISTINGS) {
+    try {
+      const items = await l.read();
+      const { data, error } = await sb.rpc("_listing_save", { p_source: l.source, p_items: items });
+      if (error) throw new Error(error.message);
+      total += (data && data.new) || 0;
+      report[l.name + " (listing)"] = { read: items.length, new: (data && data.new) || 0, waiting: (data && data.waiting) || 0, listing: true };
+    } catch (e) {
+      report[l.name + " (listing)"] = { error: String((e as Error).message || e).slice(0, 300), listing: true };
     }
   }
   const { data: feeds } = await sb.rpc("_feed_list");

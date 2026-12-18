@@ -1,0 +1,154 @@
+// Readers for official fixture lists and public event listings (no AI: each reads a page or data feed the site publishes).
+// Fixtures: {ref, sport, competition, home, away, title, kickoff (ISO, UTC), tbc, duration}
+// Listing events: {ref, title, date, time, place, district, lat, lng, url, cats}
+// Every function here takes text that was already downloaded, so they can be tested without the network.
+
+const strip = (s) => String(s ?? "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"')
+  .replace(/&nbsp;/g, " ").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/\s+/g, " ").trim();
+
+// Wall-clock time in a time zone -> UTC ISO string (handles summer time).
+export function zonedIso(date, time, tz) {
+  const [y, m, d] = date.split("-").map(Number), [hh, mm] = (time || "12:00").split(":").map(Number);
+  const guess = Date.UTC(y, m - 1, d, hh, mm);
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+    .formatToParts(new Date(guess)).map(x => [x.type, x.value]));
+  const shown = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+  return new Date(guess - (shown - guess)).toISOString();
+}
+const cyDate = (iso) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Nicosia" }).format(new Date(iso));
+const cyTime = (iso) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Nicosia", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+const fx = (o) => ({ sport: "football", duration: 120, tbc: false, ...o, title: `${o.home} vs ${o.away}` });
+
+/* ---------- Premier League: the league's own fixtures feed (footballapi.pulselive.com, used by premierleague.com) ---------- */
+export function parsePL(json) {
+  return (json.content || []).filter(m => m.kickoff && m.kickoff.millis && m.teams && m.teams.length === 2).map(m => fx({
+    ref: `pl:${m.id}`, competition: "Premier League",
+    home: m.teams[0].team.name, away: m.teams[1].team.name,
+    kickoff: new Date(m.kickoff.millis).toISOString(),
+    tbc: m.kickoff.completeness !== undefined && m.kickoff.completeness < 3,
+  }));
+}
+
+/* ---------- UEFA club competitions: match.uefa.com (used by uefa.com) ---------- */
+export function parseUefa(list) {
+  return (Array.isArray(list) ? list : []).filter(m => m.kickOffTime && m.kickOffTime.dateTime && m.homeTeam && m.awayTeam && m.status !== "FINISHED")
+    .map(m => fx({
+      ref: `uefa:${m.id}`, competition: (m.competition && m.competition.metaData && m.competition.metaData.name) || "UEFA",
+      home: m.homeTeam.internationalName, away: m.awayTeam.internationalName,
+      kickoff: new Date(m.kickOffTime.dateTime).toISOString(),
+    }));
+}
+
+/* ---------- Scottish Premiership: spfl.co.uk club fixture pages (times are UK time) ---------- */
+const SPFL_COMP = (t) => /premiership/i.test(t) ? "Scottish Premiership" : /scottish cup/i.test(t) ? "Scottish Cup" : /league cup|premier sports cup/i.test(t) ? "Scottish League Cup" : null;
+const MONTHS_EN = { january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12 };
+const SPFL_KNOWN = ["aberdeen", "celtic", "dundee", "dundee-united", "falkirk", "heart-of-midlothian", "hibernian", "kilmarnock", "livingston", "motherwell", "rangers", "st-mirren"];
+export function spflClubs(html) {
+  return [...new Set([...SPFL_KNOWN, ...[...String(html).matchAll(/\/clubs\/([a-z0-9-]+)\/(?:fixtures|results|overview|squad)/g)].map(m => m[1])])];
+}
+export function parseSpfl(html) {
+  const out = [];
+  for (const g of String(html).split('<div class="fixtures-list__group"').slice(1)) {
+    const id = (g.match(/^\s*data-fixture="([^"]+)"/) || [])[1];
+    if (!id || !/data-state="PreMatch"/.test(g.slice(0, 120))) continue;
+    const comp = SPFL_COMP(strip((g.match(/__title">([\s\S]*?)<\/p>/) || [])[1]));
+    const day = strip((g.match(/__day">([\s\S]*?)<\/p>/) || [])[1]).match(/(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)\s+(\d{4})/);
+    const time = strip((g.match(/<dt>([\s\S]*?)<\/dt>/) || [])[1]).match(/^(\d{1,2}):(\d\d)$/);
+    const teams = [...(g.match(/<dd>([\s\S]*?)<\/dd>/) || ["", ""])[1].matchAll(/<a[^>]*>([\s\S]*?)<\/a>/g)].map(m => strip(m[1]));
+    if (!comp || !day || teams.length < 2 || !MONTHS_EN[day[2].toLowerCase()]) continue;
+    const date = `${day[3]}-${String(MONTHS_EN[day[2].toLowerCase()]).padStart(2, "0")}-${day[1].padStart(2, "0")}`;
+    out.push(fx({ ref: `spfl:${id}`, competition: comp, home: teams[0], away: teams[1],
+      kickoff: zonedIso(date, time ? `${time[1].padStart(2, "0")}:${time[2]}` : "15:00", "Europe/London"), tbc: !time,
+      note: /svg--tv-/.test(g) ? "Televised in the UK" : null }));
+  }
+  return out;
+}
+
+/* ---------- Cyprus FA (cfa.com.cy): First Division and Cup fixture pages, in Greek, times are Cyprus time ---------- */
+const GR_MONTHS = { "Ιανουαρίου": 1, "Φεβρουαρίου": 2, "Μαρτίου": 3, "Απριλίου": 4, "Μαΐου": 5, "Μαίου": 5, "Ιουνίου": 6, "Ιουλίου": 7, "Αυγούστου": 8, "Σεπτεμβρίου": 9, "Οκτωβρίου": 10, "Νοεμβρίου": 11, "Δεκεμβρίου": 12 };
+// The English names the app already uses for these clubs, so matches line up with existing listings.
+const CY_TEAMS = {
+  "KRASAVA Ε.Ν.Y.": "Krasava ENY", "ΑΕΚ ΛΑΡΝΑΚΑΣ": "AEK Larnaca", "ΑΕΛ ΛΕΜΕΣΟΥ": "AEL Limassol", "ΑΛΣ ΟΜΟΝΟΙΑ 29 Μ": "Omonia 29M",
+  "ΑΝΟΡΘΩΣΗ ΑΜΜΟΧΩΣΤΟΥ": "Anorthosis", "ΑΠΟΕΛ ΛΕΥΚΩΣΙΑΣ": "APOEL Nicosia", "ΑΠΟΛΛΩΝΑΣ ΛΕΜΕΣΟΥ": "Apollon Limassol", "ΑΡΗΣ ΛΕΜΕΣΟΥ": "Aris Limassol",
+  "ΚΑΡΜΙΩΤΙΣΣΑ ΠΟΛΕΜΙΔΙΩΝ": "Karmiotissa", "ΝΕΑ ΣΑΛΑΜΙΝΑ ΑΜΜΟΧΩΣΤΟΥ": "Nea Salamis", "ΟΛΥΜΠΙΑΚΟΣ ΛΕΥΚΩΣΙΑΣ": "Olympiakos Nicosia",
+  "ΟΜΟΝΟΙΑ ΑΡΑΔΙΠΠΟΥ": "Omonia Aradippou", "ΟΜΟΝΟΙΑ ΛΕΥΚΩΣΙΑΣ": "Omonia Nicosia", "ΠΑΦΟΣ F.C.": "Pafos FC", "ΕΘΝΙΚΟΣ ΑΧΝΑΣ": "Ethnikos Achna",
+  "ΔΟΞΑ ΚΑΤΩΚΟΠΙΑΣ": "Doxa Katokopias", "ΔΙΓΕΝΗΣ ΑΚΡΙΤΑΣ ΜΟΡΦΟΥ": "Digenis Morphou", "ΕΝΠ": "ENP", "ΕΝΩΣΗ ΝΕΩΝ ΠΑΡΑΛΙΜΝΙΟΥ": "ENP",
+  "ΑΣΙΛ ΛΥΣΗΣ": "ASIL Lysi", "ΜΕΑΠ ΝΗΣΟΥ": "MEAP Nisou", "ΧΑΛΚΑΝΟΡΑΣ ΙΔΑΛΙΟΥ": "Chalkanoras Idaliou", "ΑΠΕΑ ΑΚΡΩΤΗΡΙΟΥ": "APEA Akrotiri",
+  "ΟΘΟΙ ΑΛΛΗΛΟΒΟΗΘΕΙΑ ΚΑΘΗΚΑΣ": "Othellos Athienou", "ΟΘΕΛΛΟΣ ΑΘΗΕΝΟΥ": "Othellos Athienou", "ΕΡΜΗΣ ΑΡΑΔΙΠΠΟΥ": "Ermis Aradippou",
+};
+const GR_LAT = { Α: "A", Β: "V", Γ: "G", Δ: "D", Ε: "E", Ζ: "Z", Η: "I", Θ: "Th", Ι: "I", Κ: "K", Λ: "L", Μ: "M", Ν: "N", Ξ: "X", Ο: "O", Π: "P", Ρ: "R", Σ: "S", Τ: "T", Υ: "Y", Φ: "F", Χ: "Ch", Ψ: "Ps", Ω: "O", Ά: "A", Έ: "E", Ή: "I", Ί: "I", Ό: "O", Ύ: "Y", Ώ: "O" };
+export const cyTeam = (g) => CY_TEAMS[g] || g.split(" ").map(w => [...w].map(c => GR_LAT[c.toUpperCase()] ?? c).join("")).map(w => w.charAt(0) + w.slice(1).toLowerCase()).join(" ");
+export const cfaFixturesLink = (html) => (String(html).match(/\/(?:Gr|En)\/fixtures\/(\d+)/) || [])[1] || null;
+export function parseCfa(html, competition, now = new Date()) {
+  const t = strip(String(html).replace(/<(script|style)[\s\S]*?<\/\1>/gi, "").replace(/<[^>]+>/g, "|")).split(/\s*\|\s*/).filter(x => x && x !== "-->" && x !== ">");
+  const out = [], today = cyDate(now.toISOString());
+  let date = null;
+  for (let i = 0; i < t.length; i++) {
+    const dm = t[i].match(/^(\d{1,2})-([^\s\d-]+)-(\d{4})$/);
+    if (dm && GR_MONTHS[dm[2]]) { date = `${dm[3]}-${String(GR_MONTHS[dm[2]]).padStart(2, "0")}-${dm[1].padStart(2, "0")}`; continue; }
+    // A fixture row: HOME | time or TBD | AWAY | stadium
+    if (!date || i + 2 >= t.length) continue;
+    const mid = t[i + 1];
+    if (!/^(\d{1,2}:\d\d|TBD)$/.test(mid)) continue;
+    const home = t[i], away = t[i + 2];
+    if (!/[Α-ΩA-Z]{2}/.test(home) || !/[Α-ΩA-Z]{2}/.test(away) || date < today) continue;
+    const tbc = mid === "TBD";
+    out.push(fx({ ref: `cfa:${date}:${cyTeam(home)}:${cyTeam(away)}`.toLowerCase().replace(/\s+/g, "-"), competition,
+      home: cyTeam(home), away: cyTeam(away), kickoff: zonedIso(date, tbc ? "19:00" : mid.padStart(5, "0"), "Asia/Nicosia"), tbc }));
+    i += 2;
+  }
+  const seen = new Set(); // the page lists each round twice (two layouts)
+  return out.filter(x => !seen.has(x.ref) && seen.add(x.ref));
+}
+
+/* ---------- Event listings ---------- */
+const NIGHT_CATS = new Set(["music", "night", "stage", "fest", "social", "sport"]);
+// onradar.events publishes its listings at /api/events (allowed in its robots.txt).
+export function parseOnradar(json) {
+  const e = json && json.events, f = e && e.fields;
+  if (!f || !Array.isArray(e.rows)) return [];
+  const ix = Object.fromEntries(f.map((k, i) => [k, i])), out = [];
+  for (const r of e.rows) {
+    const cats = r[ix.categories] || [];
+    if (r[ix.kids] || !cats.some(c => NIGHT_CATS.has(c)) || cats.includes("market")) continue;
+    for (const o of r[ix.occurrences] || []) {
+      out.push({ ref: `onradar:${r[ix.id]}:${o[0]}`, title: r[ix.title], date: o[0], time: o[1] || "", place: r[ix.venue] || "",
+        district: r[ix.district] || "", lat: r[ix.lat], lng: r[ix.lng], url: `https://onradar.events/en/event/${r[ix.id]}`, cats });
+    }
+  }
+  return out;
+}
+// schema.org Event data that many sites put in their pages (cyprus.bz, info.cy, Minthis and many bar websites).
+export function ldEvents(html, pageUrl) {
+  const out = [];
+  const walk = (x) => {
+    if (!x || typeof x !== "object") return;
+    if (Array.isArray(x)) return x.forEach(walk);
+    const ty = [].concat(x["@type"] || []);
+    if (ty.some(t => /Event$/.test(t)) && x.name && x.startDate) {
+      const loc = [].concat(x.location || [])[0] || {}, addr = loc.address || {}, geo = loc.geo || {};
+      const sd = String(x.startDate), date = sd.slice(0, 10), tm = (sd.match(/T(\d\d:\d\d)/) || [])[1] || "";
+      if (/^\d{4}-\d\d-\d\d$/.test(date) && !/Cancelled|Postponed/i.test(String(x.eventStatus || ""))) {
+        // Multi-day runs (endDate) are listed once on their first upcoming day; weekly series are left for a person.
+        out.push({ ref: `${(x.url || pageUrl || "").replace(/[?#].*$/, "")}#${date}`, title: strip(x.name), date, time: tm,
+          place: strip([loc.name, typeof addr === "string" ? addr : [addr.streetAddress, addr.addressLocality].filter(Boolean).join(", ")].filter(Boolean).join(", ")),
+          district: typeof addr === "object" ? strip(addr.addressRegion || addr.addressLocality || "") : "",
+          lat: geo.latitude != null ? +geo.latitude : null, lng: geo.longitude != null ? +geo.longitude : null,
+          url: x.url || pageUrl || "", end: x.endDate ? String(x.endDate).slice(0, 10) : null,
+          acts: [].concat(x.performer || []).map(p => strip(typeof p === "string" ? p : p.name)).filter(Boolean) });
+      }
+    }
+    Object.values(x).forEach(v => { if (v && typeof v === "object") walk(v); });
+  };
+  for (const m of String(html).matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { walk(JSON.parse(m[1].trim())); } catch { /* a broken block on the page: skip it */ }
+  }
+  const seen = new Set();
+  return out.filter(e => !seen.has(e.ref) && seen.add(e.ref));
+}
+// info.cy lists its events on /events; each event page carries the Event data.
+export function infoCyLinks(html) {
+  const cats = new Set(["comedy", "parties", "concerts", "theatre", "kids", "festivals", "exhibitions", "sport", "markets", "food", "free", "this-weekend", "today", "tomorrow"]);
+  return [...new Set([...String(html).matchAll(/href="(?:https:\/\/info\.cy)?\/events\/([a-z0-9-]+)"/g)].map(m => m[1]))]
+    .filter(s => !cats.has(s) && /-\d{4}$/.test(s)).map(s => `https://info.cy/events/${s}`);
+}
