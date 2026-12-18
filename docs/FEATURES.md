@@ -549,3 +549,9 @@ The 19 places rejected with the old "Not a place we list" button (no reason give
 - Points follow the tier as before. A place's page shows progress towards its own kind's ladder ("New taverna for you…"), and the bars-in-a-night hint shows on bars only.
 - The Monday recap now says "places", not "bars".
 - Left as decided earlier: Bar of the Month counts tavernas as bars; restaurants and cafés have Restaurant of the Month.
+
+### Hotels merged into Bars (18 Dec 2026, migration 188)
+- The Hotels map tab is gone. Every hotel is now a bar tagged `hotel_bar`; its page says "🏨 Hotel bar" and it shows with the bar lights and under the Bars filter.
+- A database trigger (`_hotel_is_bar`) turns any new or changed venue with kind `hotel` into a bar with that tag, so the Muse import and Admin → "add a new place" (choice "Hotel bar") keep working. The Muse import no longer changes a hotel bar into another kind.
+- Resort Life now means 3 different hotel bars. Hotel bars count towards all bar achievements.
+- Also fixed: the admin "remove this place" box stays open while you type (it used to fold shut when the page refreshed in the background).

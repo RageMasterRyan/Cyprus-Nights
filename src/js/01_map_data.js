@@ -96,7 +96,7 @@ const VENUE_COLS = "hidden,id,kind,name,area,district,lat,lng,phone,website,bio,
 // A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
 function venueEntry(v){
   const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc(v.bio || "");
-  return {test:!!v.test_only, evOnly:v.kind==="event_venue", kind:KINDS[v.kind] ? v.kind : "bar", tags:v.tags || [], name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
+  return {test:!!v.test_only, evOnly:v.kind==="event_venue", kind:KINDS[v.kind] ? v.kind : "bar", tags:v.kind==="hotel" && !(v.tags || []).includes("hotel_bar") ? (v.tags || []).concat("hotel_bar") : (v.tags || []), name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
     level: (lines.length && /hours not published/i.test(v.level || "")) ? "Opening hours published" : (v.level || (lines.length ? "Opening hours published" : "Opening hours not published")), // older labels said "not published" before hours were found
     source: esc(v.source || "Public listing"),
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
@@ -109,12 +109,13 @@ const KINDS = {bar:{many:"Bars", one:"Bar", fill:"#FFE39A", glow:"255,200,80", r
   taverna:{many:"Tavernas", one:"Taverna", fill:"#A9D3FF", glow:"110,175,255", ring:"#4F6E95"},
   restaurant:{many:"Restaurants", one:"Restaurant", fill:"#FF7F6B", glow:"255,95,75", ring:"#9A4A40"},
   cafe:{many:"Cafés", one:"Café", fill:"#FFFFFF", glow:"230,230,240", ring:"#8A8698"},
-  event_venue:{many:"Other venues", one:"Venue for shows (theatre, hall or similar)", fill:"#9FE3C8", glow:"110,215,170", ring:"#4E8270"},
-  hotel:{many:"Hotels", one:"Hotel", fill:"#C9A6FF", glow:"170,120,255", ring:"#6A4F95"}};
+  event_venue:{many:"Other venues", one:"Venue for shows (theatre, hall or similar)", fill:"#9FE3C8", glow:"110,215,170", ring:"#4E8270"}};
+// No Hotels tab (owner, 18 Dec 2026: too few markers, and they were all hotels with bars). Hotels are bars tagged
+// "hotel_bar" (migration 188 converts them in the database, and venueEntry below does the same for any old row).
 const kindOf = k => (bars[k] && KINDS[bars[k].kind]) ? bars[k].kind : "bar";
-// A hotel with a bar (tag "hotel_bar") is listed under Bars too, and a hotel bar under Hotels (owner, 19 Dec 2026).
+// A hotel bar is a bar tagged "hotel_bar"; its page says "🏨 Hotel bar".
 const isHotelBar = k => !!(bars[k] && (bars[k].tags || []).includes("hotel_bar"));
-const kindOn = k => { if(!bars[k]) return true; const K = s.kinds || {}; return K[kindOf(k)] !== false || (isHotelBar(k) && (K.bar !== false || K.hotel !== false)); };
+const kindOn = k => { if(!bars[k]) return true; return (s.kinds || {})[kindOf(k)] !== false; };
 // "Open now" leaves out places that haven't published any opening hours (owner, 19 Dec 2026); they stay everywhere else.
 const hasHours = k => !!(HRS[k] && HRS[k].some(d=>dayRanges(d).length));
 // "bars" when only bars are shown, otherwise "places"
@@ -124,7 +125,7 @@ function addVenueRow(v){
   const k = v.id;
   if(bars[k]) return false;
   const noPin = v.lat==null || v.lng==null;
-  if(noPin && v.kind!=="event_venue" && v.kind!=="hotel") return false; // only show places and hotels may wait for a pin; they are listed, never drawn
+  if(noPin && v.kind!=="event_venue" && v.kind!=="hotel" && !(v.tags || []).includes("hotel_bar")) return false; // only show places and hotel bars may wait for a pin; they are listed, never drawn
   bars[k] = Object.assign(venueEntry(v), {week:[], upcoming:[], noPin, removed:!!v.hidden});
   // Removed by an admin: kept so its page still opens for admins (and its owner), but off the map, lists and search
   if(!v.hidden) BAR_KEYS.push(k); if(!noPin) BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);

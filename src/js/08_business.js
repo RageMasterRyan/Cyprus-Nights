@@ -202,7 +202,7 @@ app.addEventListener("click", async e=>{
 /* Listing places (migration 182): unsure listings are rejected and kept. A place rejected 20+ times
    waits here: link it to a place we have, add it as a new place (coordinates pasted from Google Maps),
    or reject it with a private reason. Every answer is remembered for future checks. */
-const LP_KINDS = [["bar","Bar"],["event_venue","Venue for shows (theatre, hall, square…)"],["restaurant","Restaurant"],["taverna","Taverna"],["cafe","Café"],["hotel","Hotel"]];
+const LP_KINDS = [["bar","Bar"],["event_venue","Venue for shows (theatre, hall, square…)"],["restaurant","Restaurant"],["taverna","Taverna"],["cafe","Café"],["hotel","Hotel bar"]];
 // "34.7768, 32.4245" or a Google Maps link with @34.77,32.42 or ?q=34.77,32.42
 const lpCoords = t => { const m = /(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(String(t || "")); return m ? [+m[1], +m[2]] : null; };
 function lpCardHtml(x){

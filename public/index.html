@@ -872,7 +872,7 @@ const VENUE_COLS = "hidden,id,kind,name,area,district,lat,lng,phone,website,bio,
 // A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
 function venueEntry(v){
   const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc(v.bio || "");
-  return {test:!!v.test_only, evOnly:v.kind==="event_venue", kind:KINDS[v.kind] ? v.kind : "bar", tags:v.tags || [], name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
+  return {test:!!v.test_only, evOnly:v.kind==="event_venue", kind:KINDS[v.kind] ? v.kind : "bar", tags:v.kind==="hotel" && !(v.tags || []).includes("hotel_bar") ? (v.tags || []).concat("hotel_bar") : (v.tags || []), name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
     level: (lines.length && /hours not published/i.test(v.level || "")) ? "Opening hours published" : (v.level || (lines.length ? "Opening hours published" : "Opening hours not published")), // older labels said "not published" before hours were found
     source: esc(v.source || "Public listing"),
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
@@ -885,12 +885,13 @@ const KINDS = {bar:{many:"Bars", one:"Bar", fill:"#FFE39A", glow:"255,200,80", r
   taverna:{many:"Tavernas", one:"Taverna", fill:"#A9D3FF", glow:"110,175,255", ring:"#4F6E95"},
   restaurant:{many:"Restaurants", one:"Restaurant", fill:"#FF7F6B", glow:"255,95,75", ring:"#9A4A40"},
   cafe:{many:"Cafés", one:"Café", fill:"#FFFFFF", glow:"230,230,240", ring:"#8A8698"},
-  event_venue:{many:"Other venues", one:"Venue for shows (theatre, hall or similar)", fill:"#9FE3C8", glow:"110,215,170", ring:"#4E8270"},
-  hotel:{many:"Hotels", one:"Hotel", fill:"#C9A6FF", glow:"170,120,255", ring:"#6A4F95"}};
+  event_venue:{many:"Other venues", one:"Venue for shows (theatre, hall or similar)", fill:"#9FE3C8", glow:"110,215,170", ring:"#4E8270"}};
+// No Hotels tab (owner, 18 Dec 2026: too few markers, and they were all hotels with bars). Hotels are bars tagged
+// "hotel_bar" (migration 188 converts them in the database, and venueEntry below does the same for any old row).
 const kindOf = k => (bars[k] && KINDS[bars[k].kind]) ? bars[k].kind : "bar";
-// A hotel with a bar (tag "hotel_bar") is listed under Bars too, and a hotel bar under Hotels (owner, 19 Dec 2026).
+// A hotel bar is a bar tagged "hotel_bar"; its page says "🏨 Hotel bar".
 const isHotelBar = k => !!(bars[k] && (bars[k].tags || []).includes("hotel_bar"));
-const kindOn = k => { if(!bars[k]) return true; const K = s.kinds || {}; return K[kindOf(k)] !== false || (isHotelBar(k) && (K.bar !== false || K.hotel !== false)); };
+const kindOn = k => { if(!bars[k]) return true; return (s.kinds || {})[kindOf(k)] !== false; };
 // "Open now" leaves out places that haven't published any opening hours (owner, 19 Dec 2026); they stay everywhere else.
 const hasHours = k => !!(HRS[k] && HRS[k].some(d=>dayRanges(d).length));
 // "bars" when only bars are shown, otherwise "places"
@@ -900,7 +901,7 @@ function addVenueRow(v){
   const k = v.id;
   if(bars[k]) return false;
   const noPin = v.lat==null || v.lng==null;
-  if(noPin && v.kind!=="event_venue" && v.kind!=="hotel") return false; // only show places and hotels may wait for a pin; they are listed, never drawn
+  if(noPin && v.kind!=="event_venue" && v.kind!=="hotel" && !(v.tags || []).includes("hotel_bar")) return false; // only show places and hotel bars may wait for a pin; they are listed, never drawn
   bars[k] = Object.assign(venueEntry(v), {week:[], upcoming:[], noPin, removed:!!v.hidden});
   // Removed by an admin: kept so its page still opens for admins (and its owner), but off the map, lists and search
   if(!v.hidden) BAR_KEYS.push(k); if(!noPin) BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
@@ -2601,7 +2602,7 @@ function barView(k){
   barExtras(k);
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   return `<button class="back" data-back>← Back</button>${admRemoveCard("venue", k)}${manageCard("venue", k)}${missionBanner(k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}${closureNotice(k)}
-  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${bizNm("venue", k, b.name)}</h1>${bizTag("venue", k)}${kindOf(k)!=="bar" || isHotelBar(k) ? `<p class="muted" style="margin:2px 0">${kindOf(k)==="hotel" ? (isHotelBar(k) ? "🏨 Hotel with a bar" : "🏨 Hotel") : kindOf(k)==="bar" ? "🏨 Hotel bar" : KINDS[kindOf(k)].one}</p>` : ""}${b.noPin ? `<p class="muted" style="margin:2px 0">📍 Not on the map yet. We know shows happen here but haven’t pinned the exact spot.</p>` : ""}<p>${BPOS[k] ? `<button class="lnk muted" data-dirask="${esc(k)}" aria-label="${esc(b.area)}: get directions"><span aria-hidden="true">📍</span> ${b.area}</button>` : `<span class="muted">${b.area}</span>`}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> ${all ? `<button class="lnk muted" data-allrev="venue|${esc(k)}">from ${all.n}${all.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${bizNm("venue", k, b.name)}</h1>${bizTag("venue", k)}${kindOf(k)!=="bar" || isHotelBar(k) ? `<p class="muted" style="margin:2px 0">${isHotelBar(k) ? "🏨 Hotel bar" : KINDS[kindOf(k)].one}</p>` : ""}${b.noPin ? `<p class="muted" style="margin:2px 0">📍 Not on the map yet. We know shows happen here but haven’t pinned the exact spot.</p>` : ""}<p>${BPOS[k] ? `<button class="lnk muted" data-dirask="${esc(k)}" aria-label="${esc(b.area)}: get directions"><span aria-hidden="true">📍</span> ${b.area}</button>` : `<span class="muted">${b.area}</span>`}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> ${all ? `<button class="lnk muted" data-allrev="venue|${esc(k)}">from ${all.n}${all.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${bizLevelCard("venue", k)}
   ${dealsCard(k)}${perksCard(k)}
@@ -5635,7 +5636,8 @@ function admRemoveCard(kind, id){
   const what = kind==="venue" ? "place" : "act", R = s.rmv;
   if(rmvIsRemoved(kind, id)) return `<div class="card" role="status" style="border-color:var(--accent)"><p><b>🗑 Removed from the map.</b> Only admins and its owner can see this page. It’s kept in Admin → Removed.</p>
     <div class="chips"><button class="cta" data-rmv="restore" data-kind="${kind}" data-id="${esc(id)}"${R.busy ? " disabled" : ""}>Put it back</button></div></div>`;
-  return `<details class="card"><summary>🛡 Admin: remove this ${what} from the map</summary>
+  // open state kept in s.rmv.open, so a background redraw doesn't fold it shut while you're typing
+  return `<details class="card"${R.open===kind + ":" + id ? " open" : ""} data-rmv-box="${kind}:${esc(id)}"><summary>🛡 Admin: remove this ${what} from the map</summary>
     <p class="muted">Nothing is deleted. It comes off the map, lists and search for everyone except its owner and admins, and is kept in Admin → Removed so you can check it or put it back later.${kind==="venue" ? " Its shows stay listed." : ""}</p>
     <label for="rmv-note"><b>Why?</b> (optional, only admins see this)</label><input id="rmv-note" data-rmv-note maxlength="300" value="${esc(R.note)}" placeholder="e.g. Closed for good, or not a real bar">
     <div class="chips" style="margin-top:8px"><button class="cta" data-rmv="remove" data-kind="${kind}" data-id="${esc(id)}"${R.busy ? " disabled" : ""}>${R.busy ? "Removing…" : "Remove it from the map"}</button></div></details>`;
@@ -5660,6 +5662,7 @@ function adminRemovedHtml(){
       <div class="chips">${page(r)}${!r.restored_at && !r.gone ? `<button data-rmv="restore" data-kind="${r.kind}" data-id="${esc(r.target)}">Put it back</button>` : ""}</div></li>`).join("")}</ul>`}</div>`;
 }
 app.addEventListener("input", e=>{ if(e.target.closest("[data-rmv-note]")) s.rmv.note = e.target.value; });
+app.addEventListener("toggle", e=>{ const d = e.target; if(d.matches && d.matches("[data-rmv-box]")) s.rmv.open = d.open ? unesc(d.dataset.rmvBox) : null; }, true);
 app.addEventListener("click", async e=>{
   const l = e.target.closest("[data-rml]"); if(l && isAdm()){ const v = l.dataset.rml; if(v==="reload"){ s.rml.data = null; } else s.rml.show = v; render(true); return; }
   const b = e.target.closest("[data-rmv]"); if(!b || !isAdm() || s.rmv.busy) return;
@@ -6468,8 +6471,8 @@ const ACH_GROUPS = [
     ["stage5","🎟️","Culture Vulture","Visit 5 different venues for shows.","silver"],
     ["stage15","🚪","Stage Door","Visit 15 different venues for shows.","gold"]]],
   ["life","Mix it up", [
-    ["hotel3","🏨","Resort Life","Visit 3 different hotels.","bronze"],
-    ["mix_it_up","🎨","Mix It Up","Visit 4 different kinds of place: bars, tavernas, restaurants, cafés, show venues or hotels.","silver"]]],
+    ["hotel3","🏨","Resort Life","Visit 3 different hotel bars.","bronze"],
+    ["mix_it_up","🎨","Mix It Up","Visit 4 different kinds of place: bars, tavernas, restaurants, cafés or venues for shows.","silver"]]],
   ["life","Explorer", [
     ["local","🏠","Local Hero","Visit 10 different bars in one district.","silver"],
     ["l_local25","🏰","District Royalty","Visit 25 different bars in one district.","gold"],
@@ -6740,7 +6743,7 @@ const KIND_LADDER = {bar:{word:"bar", many:"bars", codes:["bar_hopper","connoiss
   restaurant:{word:"restaurant", many:"restaurants", codes:["rest5","rest15","rest40","rest100"]},
   cafe:{word:"café", many:"cafés", codes:["cafe3","cafe10","cafe25","cafe60"]},
   event_venue:{word:"venue", many:"venues for shows", codes:["stage1","stage5","stage15"]},
-  hotel:{word:"hotel", many:"hotels", codes:["hotel3"]}};
+  hotel:{word:"hotel bar", many:"hotel bars", codes:["hotel3"]}};
 function nudgeCard(k){
   if(!s.acct || !s.pp) return "";
   const st = s.pp.stamps || [], pr = s.pp.progress || {}, un = s.pp.unlocked || {}, lines = [];
@@ -6750,7 +6753,7 @@ function nudgeCard(k){
     const kd = isHotelBar(k) ? "bar" : kindOf(k), L = KIND_LADDER[kd];
     lines.push(`New ${L.word} for you: <b>+3 bonus points</b> on your first verified stay.`);
     const c = next(L.codes); if(c) lines.push(`Counts towards <b>${ACH[c].name}</b>: ${pr[c][0]} of ${pr[c][1]} ${L.many} so far.`);
-    if(isHotelBar(k)){ const h = next(KIND_LADDER.hotel.codes); if(h) lines.push(`Counts towards <b>${ACH[h].name}</b>: ${pr[h][0]} of ${pr[h][1]} hotels so far.`); }
+    if(isHotelBar(k)){ const h = next(KIND_LADDER.hotel.codes); if(h) lines.push(`Counts towards <b>${ACH[h].name}</b>: ${pr[h][0]} of ${pr[h][1]} hotel bars so far.`); }
   }
   if(!tonightHere && (kindOf(k)==="bar" || isHotelBar(k))){ // bars-in-a-night achievements count bars only
     const n = new Set(st.filter(x=>x.n===tonight && bars[x.v] && (kindOf(x.v)==="bar" || isHotelBar(x.v))).map(x=>x.v)).size;
@@ -7315,7 +7318,7 @@ function journeyCard(m, d){
 }
 function journeyPrivacyCard(){
   const v = (s.acct && s.acct.journeyVis) || "friends";
-  return `<div class="card"><h3>🧭 Who sees your journey</h3><p class="muted">Your journey is the list of bars you’ve checked in at, shown on your trophy page. Choose who can see it.</p>
+  return `<div class="card"><h3>🧭 Who sees your journey</h3><p class="muted">Your journey is the list of places you’ve checked in at, shown on your trophy page. Choose who can see it.</p>
     <div class="chips" role="radiogroup" aria-label="Who sees your journey">${Object.entries(JVIS).map(([k, [l, why]])=>`<button role="radio" aria-checked="${v===k}" class="${v===k ? "on" : ""}" data-jvis="${k}" title="${why}">${v===k ? "✓ " : ""}${l}</button>`).join("")}</div>
     <p class="muted" style="margin-bottom:0">Right now ${JVIS[v][1]}.${s.acct && s.acct.username ? ` <button class="lnk" data-member="${esc(s.acct.username)}">See your trophy page</button>` : ""}</p></div>`;
 }
@@ -8350,7 +8353,7 @@ app.addEventListener("click", async e=>{
 /* Listing places (migration 182): unsure listings are rejected and kept. A place rejected 20+ times
    waits here: link it to a place we have, add it as a new place (coordinates pasted from Google Maps),
    or reject it with a private reason. Every answer is remembered for future checks. */
-const LP_KINDS = [["bar","Bar"],["event_venue","Venue for shows (theatre, hall, square…)"],["restaurant","Restaurant"],["taverna","Taverna"],["cafe","Café"],["hotel","Hotel"]];
+const LP_KINDS = [["bar","Bar"],["event_venue","Venue for shows (theatre, hall, square…)"],["restaurant","Restaurant"],["taverna","Taverna"],["cafe","Café"],["hotel","Hotel bar"]];
 // "34.7768, 32.4245" or a Google Maps link with @34.77,32.42 or ?q=34.77,32.42
 const lpCoords = t => { const m = /(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(String(t || "")); return m ? [+m[1], +m[2]] : null; };
 function lpCardHtml(x){

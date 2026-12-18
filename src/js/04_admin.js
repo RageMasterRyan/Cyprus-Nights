@@ -1934,7 +1934,8 @@ function admRemoveCard(kind, id){
   const what = kind==="venue" ? "place" : "act", R = s.rmv;
   if(rmvIsRemoved(kind, id)) return `<div class="card" role="status" style="border-color:var(--accent)"><p><b>🗑 Removed from the map.</b> Only admins and its owner can see this page. It’s kept in Admin → Removed.</p>
     <div class="chips"><button class="cta" data-rmv="restore" data-kind="${kind}" data-id="${esc(id)}"${R.busy ? " disabled" : ""}>Put it back</button></div></div>`;
-  return `<details class="card"><summary>🛡 Admin: remove this ${what} from the map</summary>
+  // open state kept in s.rmv.open, so a background redraw doesn't fold it shut while you're typing
+  return `<details class="card"${R.open===kind + ":" + id ? " open" : ""} data-rmv-box="${kind}:${esc(id)}"><summary>🛡 Admin: remove this ${what} from the map</summary>
     <p class="muted">Nothing is deleted. It comes off the map, lists and search for everyone except its owner and admins, and is kept in Admin → Removed so you can check it or put it back later.${kind==="venue" ? " Its shows stay listed." : ""}</p>
     <label for="rmv-note"><b>Why?</b> (optional, only admins see this)</label><input id="rmv-note" data-rmv-note maxlength="300" value="${esc(R.note)}" placeholder="e.g. Closed for good, or not a real bar">
     <div class="chips" style="margin-top:8px"><button class="cta" data-rmv="remove" data-kind="${kind}" data-id="${esc(id)}"${R.busy ? " disabled" : ""}>${R.busy ? "Removing…" : "Remove it from the map"}</button></div></details>`;
@@ -1959,6 +1960,7 @@ function adminRemovedHtml(){
       <div class="chips">${page(r)}${!r.restored_at && !r.gone ? `<button data-rmv="restore" data-kind="${r.kind}" data-id="${esc(r.target)}">Put it back</button>` : ""}</div></li>`).join("")}</ul>`}</div>`;
 }
 app.addEventListener("input", e=>{ if(e.target.closest("[data-rmv-note]")) s.rmv.note = e.target.value; });
+app.addEventListener("toggle", e=>{ const d = e.target; if(d.matches && d.matches("[data-rmv-box]")) s.rmv.open = d.open ? unesc(d.dataset.rmvBox) : null; }, true);
 app.addEventListener("click", async e=>{
   const l = e.target.closest("[data-rml]"); if(l && isAdm()){ const v = l.dataset.rml; if(v==="reload"){ s.rml.data = null; } else s.rml.show = v; render(true); return; }
   const b = e.target.closest("[data-rmv]"); if(!b || !isAdm() || s.rmv.busy) return;

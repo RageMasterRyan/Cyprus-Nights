@@ -82,8 +82,8 @@ const ACH_GROUPS = [
     ["stage5","🎟️","Culture Vulture","Visit 5 different venues for shows.","silver"],
     ["stage15","🚪","Stage Door","Visit 15 different venues for shows.","gold"]]],
   ["life","Mix it up", [
-    ["hotel3","🏨","Resort Life","Visit 3 different hotels.","bronze"],
-    ["mix_it_up","🎨","Mix It Up","Visit 4 different kinds of place: bars, tavernas, restaurants, cafés, show venues or hotels.","silver"]]],
+    ["hotel3","🏨","Resort Life","Visit 3 different hotel bars.","bronze"],
+    ["mix_it_up","🎨","Mix It Up","Visit 4 different kinds of place: bars, tavernas, restaurants, cafés or venues for shows.","silver"]]],
   ["life","Explorer", [
     ["local","🏠","Local Hero","Visit 10 different bars in one district.","silver"],
     ["l_local25","🏰","District Royalty","Visit 25 different bars in one district.","gold"],
@@ -354,7 +354,7 @@ const KIND_LADDER = {bar:{word:"bar", many:"bars", codes:["bar_hopper","connoiss
   restaurant:{word:"restaurant", many:"restaurants", codes:["rest5","rest15","rest40","rest100"]},
   cafe:{word:"café", many:"cafés", codes:["cafe3","cafe10","cafe25","cafe60"]},
   event_venue:{word:"venue", many:"venues for shows", codes:["stage1","stage5","stage15"]},
-  hotel:{word:"hotel", many:"hotels", codes:["hotel3"]}};
+  hotel:{word:"hotel bar", many:"hotel bars", codes:["hotel3"]}};
 function nudgeCard(k){
   if(!s.acct || !s.pp) return "";
   const st = s.pp.stamps || [], pr = s.pp.progress || {}, un = s.pp.unlocked || {}, lines = [];
@@ -364,7 +364,7 @@ function nudgeCard(k){
     const kd = isHotelBar(k) ? "bar" : kindOf(k), L = KIND_LADDER[kd];
     lines.push(`New ${L.word} for you: <b>+3 bonus points</b> on your first verified stay.`);
     const c = next(L.codes); if(c) lines.push(`Counts towards <b>${ACH[c].name}</b>: ${pr[c][0]} of ${pr[c][1]} ${L.many} so far.`);
-    if(isHotelBar(k)){ const h = next(KIND_LADDER.hotel.codes); if(h) lines.push(`Counts towards <b>${ACH[h].name}</b>: ${pr[h][0]} of ${pr[h][1]} hotels so far.`); }
+    if(isHotelBar(k)){ const h = next(KIND_LADDER.hotel.codes); if(h) lines.push(`Counts towards <b>${ACH[h].name}</b>: ${pr[h][0]} of ${pr[h][1]} hotel bars so far.`); }
   }
   if(!tonightHere && (kindOf(k)==="bar" || isHotelBar(k))){ // bars-in-a-night achievements count bars only
     const n = new Set(st.filter(x=>x.n===tonight && bars[x.v] && (kindOf(x.v)==="bar" || isHotelBar(x.v))).map(x=>x.v)).size;

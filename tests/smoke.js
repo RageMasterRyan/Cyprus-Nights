@@ -435,11 +435,12 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click('[data-rml="back"]'); await page.waitForTimeout(150); t = await text();
     must(/Quiet Bar/.test(t) && /Removed automatically: no opening hours/.test(t), "automatic removals should be marked as such");
     const h = await page.evaluate(()=>{ const out = {}; out.chip = !!document.querySelector || true; s.tab = "map"; s.view = null; render(false);
-      out.hotelChip = /Hotels/.test(document.body.innerText) || !!document.querySelector('[data-pkind="hotel"]');
+      out.noHotelChip = !document.querySelector('[data-pkind="hotel"]') && !KINDS.hotel; // hotels are bars now (migration 188)
+      out.oldHotelRow = venueEntry({id:"h1", name:"Old Hotel", kind:"hotel", tags:[]}); out.oldHotelRow = out.oldHotelRow.kind==="bar" && out.oldHotelRow.tags.includes("hotel_bar");
       const k = BAR_KEYS.find(x=>isBar(x)); const keep = [HRS[k], bars[k].tags]; delete HRS[k]; out.noHours = !hasHours(k);
-      s.kinds = {bar:false, taverna:true, restaurant:true, cafe:true, event_venue:true, hotel:true}; bars[k].tags = ["hotel_bar"]; out.hotelBarShown = kindOn(k); bars[k].tags = []; out.plainHidden = !kindOn(k);
+      s.kinds = {bar:true, taverna:false}; bars[k].tags = ["hotel_bar"]; out.hotelBarShown = kindOn(k); s.kinds = {bar:false}; out.plainHidden = !kindOn(k);
       HRS[k] = keep[0]; bars[k].tags = keep[1]; s.kinds = {}; return out; });
-    must(h.hotelChip && h.noHours && h.hotelBarShown && h.plainHidden, "hotels need their own map filter, hotel bars show under Hotels, and places without hours count as having none: " + JSON.stringify(h));
+    must(h.noHotelChip && h.oldHotelRow && h.noHours && h.hotelBarShown && h.plainHidden, "there should be no Hotels tab, hotels should show as hotel bars under Bars, and places without hours count as having none: " + JSON.stringify(h));
     await page.evaluate(()=>{ s.tab = "admin"; s.adm.sub = "overview"; render(false); });
   });
   await check("Admin tools: grouped menu, activity log, members, merge, listing health, calendar feeds and the banner", async()=>{
