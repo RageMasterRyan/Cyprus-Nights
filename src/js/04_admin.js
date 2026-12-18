@@ -1314,7 +1314,7 @@ const revIsLater = r => !!(r.later_until && new Date(r.later_until) > new Date()
 function osmHours(txt){
   if(!txt) return null; txt = String(txt).trim();
   const D = {Su:0, Mo:1, Tu:2, We:3, Th:4, Fr:5, Sa:6}, hrs = {}, ord = [1,2,3,4,5,6,0];
-  if(/^24\/7$/.test(txt)){ ord.forEach(d=>hrs[d] = {m:"open", o:0, c:1440}); return hrs; }
+  if(/^24\/7$/.test(txt)){ ord.forEach(d=>hrs[d] = {m:"open", o:0, c:1440, x:[]}); return hrs; }
   let any = false;
   for(const rule of txt.split(";").map(x=>x.trim()).filter(Boolean)){
     const m = /^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?)+)?\s*(.*)$/.exec(rule); if(!m) return null;
@@ -1323,21 +1323,21 @@ function osmHours(txt){
       if(b){ if(!(b in D)) return null; let i = ord.indexOf(D[a]); const j = ord.indexOf(D[b]); for(let k=0; k<7; k++){ days.push(ord[i]); if(i===j) break; i = (i+1)%7; } } else days.push(D[a]); }
     else days = ord.slice();
     const rest = m[2].trim();
-    if(/^(off|closed)$/i.test(rest)){ days.forEach(d=>hrs[d] = {m:"closed", o:1080, c:1500}); any = true; continue; }
+    if(/^(off|closed)$/i.test(rest)){ days.forEach(d=>hrs[d] = {m:"closed", o:1080, c:1500, x:[]}); any = true; continue; }
     const ts = [...rest.matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)]; if(!ts.length || rest.replace(/[\d:\s,\-]/g,"")) return null;
-    const o = +ts[0][1]*60 + +ts[0][2], last = ts[ts.length-1]; let c = +last[3]*60 + +last[4]; if(c <= o) c += 1440;
-    const q = v => Math.round(v/15)*15;
-    days.forEach(d=>hrs[d] = {m:"open", o:q(o), c:Math.min(q(c), 1800)}); any = true;
+    const q = v => Math.round(v/15)*15, rs = [];
+    for(const m2 of ts.slice(0, 3)){ const o = q(+m2[1]*60 + +m2[2]); let c = q(+m2[3]*60 + +m2[4]); if(c <= o) c += 1440; rs.push([o, Math.min(c, 1800)]); }
+    const okR = rs.every((r,i)=>r[1]>r[0] && (!i || r[0]>=rs[i-1][1])) ? rs : [[rs[0][0], rs[rs.length-1][1] > rs[0][0] ? rs[rs.length-1][1] : rs[0][1]]];
+    days.forEach(d=>hrs[d] = {m:"open", o:okR[0][0], c:okR[0][1], x:okR.slice(1).map(r=>r.slice())}); any = true;
   }
   if(!any) return null;
-  ord.forEach(d=>{ if(!hrs[d]) hrs[d] = {m:"closed", o:1080, c:1500}; });
+  ord.forEach(d=>{ if(!hrs[d]) hrs[d] = {m:"closed", o:1080, c:1500, x:[]}; });
   return hrs;
 }
 function revForm(kind, r){
   const links = (Array.isArray(r.links) ? r.links : []).slice();
   if(kind==="venue"){
-    const hrs = {}, arr = Array.isArray(r.hours) && r.hours.length===7 ? r.hours : null;
-    DORDER.forEach(d=>{ const x = arr ? arr[d] : null; hrs[d] = x ? {m:"open", o:x[0], c:x[1]} : {m: arr ? "closed" : "open", o:1080, c:1500}; });
+    const arr = Array.isArray(r.hours) && r.hours.length===7 ? r.hours : null, hrs = hrsFromArr(arr, 1080, 1500);
     const fromOsm = !arr && osmHours(r.hours_text);
     return {name:r.name || "", address:r.address || "", district:r.district || "", lat:r.lat, lng:r.lng, coords:r.lat!=null ? `${(+r.lat).toFixed(5)}, ${(+r.lng).toFixed(5)}` : "",
       website:r.website || "", phone:r.phone || "", links:links.length ? links : [""], tags:(r.tags || []).slice(), bio:r.bio || "", pic:r.pic_url || "",
@@ -1347,9 +1347,7 @@ function revForm(kind, r){
 }
 function revHoursArr(f){
   if(f.hon!=="1") return null;
-  const arr = [null,null,null,null,null,null,null]; let open = false;
-  for(const d of DORDER){ const r = f.hrs[d]; if(r.m==="open"){ if(+r.c <= +r.o) return null; arr[d] = [+r.o, +r.c]; open = true; } }
-  return open ? arr : null;
+  const hv = hrsToArr(f.hrs); return hv.err ? null : hv.arr;
 }
 function revChecks(kind, f){
   const contact = (f.website || "").trim() || (f.phone || "").trim() || f.links.some(u=>u.trim());
@@ -1426,7 +1424,7 @@ function reviewView(){
     h += revField("district", ck, `<label class="fl" for="rv-district">District</label><select id="rv-district" data-rvi="district"><option value="">Choose…</option>${DISTS.map(d=>`<option ${f.district===d ? "selected" : ""}>${d}</option>`).join("")}</select>`);
     h += revField("hours", ck, `<label class="fl" for="rv-hon">Opening hours</label>${f.osm ? `<p class="muted">${(f.uf || []).includes("hours") ? "The person who suggested it says" : "OpenStreetMap says"}: <b>${esc(f.osm)}</b>${f.osmFilled ? " (filled in below; please check)" : ""}</p>` : ""}
       <select id="rv-hon" data-rvi="hon"><option value="0" ${f.hon==="0" ? "selected" : ""}>Not filled in yet</option><option value="1" ${f.hon==="1" ? "selected" : ""}>Fill in the hours</option></select>
-      ${f.hon==="1" ? DORDER.map(d=>{ const r = f.hrs[d]; return `<div style="display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:center;margin-top:8px"><b>${DS[d]}</b><select data-rvh="${d}:m" aria-label="${DS[d]} open or closed"><option value="open" ${r.m==="open" ? "selected" : ""}>Open</option><option value="closed" ${r.m==="closed" ? "selected" : ""}>Closed</option></select>${r.m==="open" ? `<span class="muted">From</span><select data-rvh="${d}:o" aria-label="${DS[d]} opens">${gridOpts(0, 1425, String(r.o))}</select><span class="muted">Until</span><select data-rvh="${d}:c" aria-label="${DS[d]} closes">${gridOpts(15, 1800, String(r.c))}</select>` : ""}</div>`; }).join("") + `<div class="chips" style="margin-top:8px"><button data-rv="hrsall">Copy Monday to every day</button></div>` : ""}`);
+      ${f.hon==="1" ? hrsRows(f.hrs, "rvh", `data-rv="hrsall"`) : ""}`);
   } else {
     h += revField("descr", ck, inp("descr", "One-line description (shown under the name)", f.descr, 'maxlength="200"'));
   }
@@ -1490,7 +1488,7 @@ app.addEventListener("input", e=>{
 // Re-draw when a field is finished with, so the red and yellow marks follow what's filled in
 app.addEventListener("change", e=>{
   const t = e.target, R = s.rev; if(!R || s.view!=="review" || !t.dataset) return;
-  if("rvh" in t.dataset){ const [d, k] = t.dataset.rvh.split(":"); R.f.hrs[d][k] = t.value; R.dirty = true; render(true); return; }
+  if("rvh" in t.dataset){ hrsSet(R.f.hrs, t.dataset.rvh, t.value); R.dirty = true; render(true); return; }
   if("rvpic" in t.dataset && t.files && t.files[0]){
     const rd = new FileReader();
     rd.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), n = 256, m = Math.min(im.width, im.height); c.width = c.height = n; c.getContext("2d").drawImage(im, (im.width-m)/2, (im.height-m)/2, m, m, 0, 0, n, n); if(s.rev){ s.rev.f.pic = c.toDataURL("image/jpeg", 0.85); s.rev.dirty = true; render(true); } }; im.src = rd.result; };
@@ -1508,7 +1506,7 @@ app.addEventListener("click", async e=>{
   if(v==="addlink"){ f.links.push(""); render(true); return; }
   if(v==="rmlink"){ f.links.splice(+b.dataset.v, 1); if(!f.links.length) f.links.push(""); R.dirty = true; render(true); return; }
   if(v==="rmpic"){ f.pic = ""; R.dirty = true; render(true); return; }
-  if(v==="hrsall"){ const m = f.hrs[1]; DORDER.forEach(d=>f.hrs[d] = {...m}); R.dirty = true; render(true); return; }
+  if(v==="hrsall"){ const m = f.hrs[1]; DORDER.forEach(d=>f.hrs[d] = hrsCopy(m)); R.dirty = true; render(true); return; }
   if(v==="decline" || v==="later"){ R.confirm = v; render(true); return; }
   if(v==="decline-no" || v==="later-no"){ R.confirm = null; render(true); return; }
   if(R.busy) return;

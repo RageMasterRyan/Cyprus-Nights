@@ -55,15 +55,19 @@ async function loadRegion(name){
 const mapStatusText = () => MAPD.state==="ready" ? "Real streets and buildings are loaded. Zoom in to see them." : MAPD.state==="error" ? "The map files couldn’t be loaded, so only the pins are shown." : "Loading streets and buildings…";
 // ----- hours -----
 const HM = (o,c) => [o*60, c*60];
-const HRS = {}; // opening hours per weekday (index 0 is Sunday), from the database
+const HRS = {}; // opening hours per weekday (index 0 is Sunday)
+// A day is null (closed), [open, close] (one opening) or [[o,c],[o2,c2],…] (split day, e.g. lunch and evening).
+// Minutes from that day's midnight; close may pass 1440. Always read days through dayRanges().
+const dayRanges = x => !Array.isArray(x) || !x.length ? [] : Array.isArray(x[0]) ? x.filter(r=>Array.isArray(r) && r.length===2) : x.length===2 ? [x] : [];
+const dayStore = rs => !rs.length ? null : rs.length===1 ? [rs[0][0], rs[0][1]] : rs.map(r=>[r[0], r[1]]); // HRS: from the database
 const CLOSED = {}; // closed periods per bar or taxi firm (088), loaded from the database
 const isoPrev = iso => { const d = new Date(iso+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()-1); return d.toISOString().slice(0,10); };
 const closedOn = (k, iso) => (CLOSED[k] || []).some(c=>iso>=c.from && iso<=c.to);
 function openState(k, iso, min){
   const w = HRS[k]; if(!w) return closedOn(k, iso) ? "closed" : "unknown";
-  const d = new Date(iso+"T12:00:00").getDay(), a = w[d], p = w[(d+6)%7];
-  if(a && min>=a[0] && min<a[1] && !closedOn(k, iso)) return "open";
-  if(p && p[1]>1440 && min+1440<p[1] && !closedOn(k, isoPrev(iso))) return "open";
+  const d = new Date(iso+"T12:00:00").getDay();
+  if(!closedOn(k, iso) && dayRanges(w[d]).some(a=>min>=a[0] && min<a[1])) return "open";
+  if(!closedOn(k, isoPrev(iso)) && dayRanges(w[(d+6)%7]).some(p=>p[1]>1440 && min+1440<p[1])) return "open";
   return "closed";
 }
 const STATE_TXT = {open:"Open", closed:"Closed", unknown:"Opening hours not published"};

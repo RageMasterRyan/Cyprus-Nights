@@ -198,7 +198,7 @@ function dTonight(kind, id){
   if(v || kind==="taxi"){
     const st = openState(id, nowIso(), nowMin()), w = HRS[id], h = w && w[new Date(night + "T12:00:00").getDay()];
     const t = closedOn(id, night) ? `<b>Closed today</b> · you’ve set a closed day` : st==="unknown" ? `Your opening hours aren’t set yet, so people can’t see when you’re open. <button class="lnk" data-dp="profile">Add them ›</button>`
-      : `<b>${st==="open" ? "Open now" : "Closed now"}</b> · ${h ? `tonight ${dHm(h[0])}–${dHm(h[1])}` : "closed tonight (your weekly hours)"}`;
+      : `<b>${st==="open" ? "Open now" : "Closed now"}</b> · ${dayRanges(h).length ? `tonight ${dayRanges(h).map(r=>dHm(r[0])+"–"+dHm(r[1])).join(", ")}` : "closed tonight (your weekly hours)"}`;
     out += `<p style="display:flex;gap:8px;align-items:center;margin:0">${ltHtml(st)} <span>${t}</span></p>`;
   }
   if(kind==="taxi") return out + `<p class="muted" style="margin:6px 0 0">${(TREC[id] || []).length ? recTxt(id) + ". " : ""}People can call you from your page${(bizRec(kind, id) || {}).phone ? "" : " once you add a phone number"}.</p>`;

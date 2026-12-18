@@ -823,15 +823,19 @@ async function loadRegion(name){
 const mapStatusText = () => MAPD.state==="ready" ? "Real streets and buildings are loaded. Zoom in to see them." : MAPD.state==="error" ? "The map files couldn’t be loaded, so only the pins are shown." : "Loading streets and buildings…";
 // ----- hours -----
 const HM = (o,c) => [o*60, c*60];
-const HRS = {}; // opening hours per weekday (index 0 is Sunday), from the database
+const HRS = {}; // opening hours per weekday (index 0 is Sunday)
+// A day is null (closed), [open, close] (one opening) or [[o,c],[o2,c2],…] (split day, e.g. lunch and evening).
+// Minutes from that day's midnight; close may pass 1440. Always read days through dayRanges().
+const dayRanges = x => !Array.isArray(x) || !x.length ? [] : Array.isArray(x[0]) ? x.filter(r=>Array.isArray(r) && r.length===2) : x.length===2 ? [x] : [];
+const dayStore = rs => !rs.length ? null : rs.length===1 ? [rs[0][0], rs[0][1]] : rs.map(r=>[r[0], r[1]]); // HRS: from the database
 const CLOSED = {}; // closed periods per bar or taxi firm (088), loaded from the database
 const isoPrev = iso => { const d = new Date(iso+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()-1); return d.toISOString().slice(0,10); };
 const closedOn = (k, iso) => (CLOSED[k] || []).some(c=>iso>=c.from && iso<=c.to);
 function openState(k, iso, min){
   const w = HRS[k]; if(!w) return closedOn(k, iso) ? "closed" : "unknown";
-  const d = new Date(iso+"T12:00:00").getDay(), a = w[d], p = w[(d+6)%7];
-  if(a && min>=a[0] && min<a[1] && !closedOn(k, iso)) return "open";
-  if(p && p[1]>1440 && min+1440<p[1] && !closedOn(k, isoPrev(iso))) return "open";
+  const d = new Date(iso+"T12:00:00").getDay();
+  if(!closedOn(k, iso) && dayRanges(w[d]).some(a=>min>=a[0] && min<a[1])) return "open";
+  if(!closedOn(k, isoPrev(iso)) && dayRanges(w[(d+6)%7]).some(p=>p[1]>1440 && min+1440<p[1])) return "open";
   return "closed";
 }
 const STATE_TXT = {open:"Open", closed:"Closed", unknown:"Opening hours not published"};
@@ -1838,9 +1842,43 @@ function hoursLines(arr){
     const di = DORDER[i], v = JSON.stringify(arr[di]); let j = i;
     while(j+1<7 && JSON.stringify(arr[DORDER[j+1]])===v) j++;
     const lab = i===j ? DS[di] : DS[di]+"–"+DS[DORDER[j]], x = arr[di];
-    out.push(lab + " " + (x ? tshort(x[0])+"–"+tshort(x[1]) : "closed")); i = j+1;
+    const rs = dayRanges(x);
+    out.push(lab + " " + (rs.length ? rs.map(r=>tshort(r[0])+"–"+tshort(r[1])).join(", ") : "closed")); i = j+1;
   }
   return out;
+}
+// Shared opening-hours editor (owner profile editor uses attr "edh", admin review uses "rvh").
+// Each day is {m:"open"|"closed", o, c, x:[[o,c],…]}: o/c is the first opening, x holds up to 2 more (split days).
+function hrsFromArr(arr, defO, defC){
+  const hrs = {};
+  DORDER.forEach(d=>{ const rs = arr ? dayRanges(arr[d]) : [];
+    hrs[d] = rs.length ? {m:"open", o:rs[0][0], c:rs[0][1], x:rs.slice(1).map(r=>[r[0], r[1]])} : {m: arr ? "closed" : "open", o:defO, c:defC, x:[]}; });
+  return hrs;
+}
+function hrsRows(hrs, attr, allBtn){
+  return DORDER.map(d=>{ const r = hrs[d], x = r.x || [], n = DS[d];
+    const pick = (f, i, from, to, v, lab) => `<select data-${attr}="${d}:${f}${i!=null ? ":"+i : ""}" aria-label="${lab}">${gridOpts(from, to, String(v))}</select>`;
+    const extra = r.m!=="open" ? "" : x.map((p,i)=>`<span></span><span style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="muted">Then from</span>${pick("xo", i, 0, 1425, p[0], `${n} opening ${i+2} starts`)}<span class="muted">until</span>${pick("xc", i, 15, 1800, p[1], `${n} opening ${i+2} ends`)}<button data-hx="${attr}:${d}:rm:${i}" aria-label="Remove ${n} opening ${i+2}">Remove</button></span>`).join("")
+      + (x.length<2 && Math.max(r.c, ...x.map(p=>p[1])) < 1410 ? `<span></span><span><button class="lnk" data-hx="${attr}:${d}:add">＋ Add another opening time on ${n}</button></span>` : "");
+    return `<div style="display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:center;margin-top:8px"><b>${n}</b><span style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><select data-${attr}="${d}:m" aria-label="${n} open or closed"><option value="open" ${r.m==="open"?"selected":""}>Open</option><option value="closed" ${r.m==="closed"?"selected":""}>Closed</option></select>${r.m==="open" ? `<span class="muted">From</span>${pick("o", null, 0, 1425, r.o, `${n} opens`)}<span class="muted">Until</span>${pick("c", null, 15, 1800, r.c, `${n} closes`)}` : ""}</span>${extra}</div>`; }).join("")
+    + `<p class="muted" style="margin:6px 0 0">Closed in the afternoon? Use “Add another opening time” for split hours, like lunch and evening.</p><div class="chips" style="margin-top:8px"><button ${allBtn}>Copy Monday to every day</button></div>`;
+}
+const hrsCopy = r => ({...r, x:(r.x || []).map(p=>p.slice())});
+function hrsSet(hrs, spec, v){ const [d, f, i] = spec.split(":"), r = hrs[d]; if(!r) return; r.x = r.x || [];
+  if(f==="m") r.m = v; else if(f==="o" || f==="c") r[f] = +v; else if((f==="xo" || f==="xc") && r.x[+i]) r.x[+i][f==="xo" ? 0 : 1] = +v; }
+function hrsAdd(r){ r.x = r.x || []; const last = Math.max(r.c, ...r.x.map(p=>p[1])); if(r.x.length>=2 || last>=1410) return;
+  const o = Math.min(1425, Math.ceil((last+60)/15)*15); r.x.push([o, Math.min(1800, o+240)]); }
+// Returns {arr} (7 days, or null when nothing is open) or {err} with a plain message naming the day.
+function hrsToArr(hrs){
+  const arr = [null,null,null,null,null,null,null]; let open = false;
+  for(const d of DORDER){ const r = hrs[d]; if(r.m!=="open") continue;
+    const rs = [[+r.o, +r.c], ...(r.x || []).map(p=>[+p[0], +p[1]])];
+    for(let i=0; i<rs.length; i++){
+      if(rs[i][1] <= rs[i][0]) return {err: DS[d] + (i ? `: opening ${i+1} must end after it starts.` : ": closing time must be after opening time.")};
+      if(i && rs[i][0] < rs[i-1][1]) return {err: DS[d] + `: opening ${i+1} must start after opening ${i} ends.`};
+    }
+    arr[d] = dayStore(rs); open = true; }
+  return {arr: open ? arr : null};
 }
 const otState = key => s.ot[key] || (s.ot[key] = {open:false, tab:"req"});
 const prevHtml = () => {
@@ -1868,7 +1906,7 @@ function editForm(key, kind){
   h += `<label class="fl" for="ed-bio">Bio</label><textarea id="ed-bio" data-ed="bio" rows="5" maxlength="500" placeholder="Tell people about ${kind==="bar" ? "your bar" : kind==="taxi" ? "your taxi firm" : "your act"}">${esc(e.bio)}</textarea>`;
   if(kind==="bar" || kind==="taxi"){
     h += `<label class="fl" for="ed-hon">Opening hours</label><select id="ed-hon" data-ed="hon"><option value="0" ${e.hon==="0"?"selected":""}>Don’t publish opening hours</option><option value="1" ${e.hon==="1"?"selected":""}>Publish opening hours</option></select>`;
-    if(e.hon==="1") h += DORDER.map(d=>{ const r = e.hrs[d]; return `<div style="display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:center;margin-top:8px"><b>${DS[d]}</b><select data-edh="${d}:m" aria-label="${DS[d]} open or closed"><option value="open" ${r.m==="open"?"selected":""}>Open</option><option value="closed" ${r.m==="closed"?"selected":""}>Closed</option></select>${r.m==="open" ? `<span class="muted">From</span><select data-edh="${d}:o" aria-label="${DS[d]} opens">${gridOpts(0,1425,String(r.o))}</select><span class="muted">Until</span><select data-edh="${d}:c" aria-label="${DS[d]} closes">${gridOpts(15,1800,String(r.c))}</select>` : ""}</div>`; }).join("") + `<div class="chips" style="margin-top:8px"><button data-ed="hrsall">Copy Monday to every day</button></div>`;
+    if(e.hon==="1") h += hrsRows(e.hrs, "edh", `data-ed="hrsall"`);
   }
   h += `<label class="fl" id="ed-links-lab">Links to your website and social media</label><p class="muted">Paste the address of each page, for example your Facebook or Instagram page. People see the site’s name, like “Facebook”, not the full address.</p>
   ${e.links.map((u,i)=>`<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="url" data-edl="${i}" value="${esc(u)}" maxlength="300" placeholder="https://facebook.com/…" aria-label="Link ${i+1}" style="flex:1;min-width:0"><button data-ed="rmlink" data-v="${i}" aria-label="Remove link ${i+1}">Remove</button></div><p class="muted" id="edl-lab-${i}" aria-live="polite">${u.trim() ? "Shown as: " + esc(linkLabel(normLink(u))) : ""}</p>`).join("")}
@@ -1878,14 +1916,12 @@ function editForm(key, kind){
 }
 function startEdit(key, kind, id){
   if(kind==="taxi"){
-    const b = taxis[id], arr = HRS[id], hrs = {};
-    DORDER.forEach(d=>{ const x = arr ? arr[d] : null; hrs[d] = x ? {m:"open", o:x[0], c:x[1]} : {m: arr ? "closed" : "open", o:0, c:1440}; });
+    const b = taxis[id], arr = HRS[id], hrs = hrsFromArr(arr, 0, 1440);
     s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), book:"", hon:arr ? "1" : "0", hrs, pic:b.pic||"", banner:b.banner||"", links:b.links.length ? b.links.slice() : [""], err:""};
     return;
   }
   if(kind==="bar"){
-    const b = bars[id], arr = HRS[id], hrs = {};
-    DORDER.forEach(d=>{ const x = arr ? arr[d] : null; hrs[d] = x ? {m:"open", o:x[0], c:x[1]} : {m: arr ? "closed" : "open", o:1080, c:1500}; });
+    const b = bars[id], arr = HRS[id], hrs = hrsFromArr(arr, 1080, 1500);
     s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), book:unesc(b.book||""), hon:arr ? "1" : "0", hrs, pic:b.pic||"", banner:b.banner||"", links:b.links.length ? b.links.slice() : [""], err:""};
   } else {
     const a = acts.find(x=>x.id===id);
@@ -1896,7 +1932,7 @@ async function saveEdit(){
   const e = s.ed; if(!e || e.busy) return; const name = e.name.trim(), id = e.key.slice(2);
   if(!name){ e.err = "Please enter a name."; render(true); return; }
   let arr = null;
-  if((e.kind==="bar" || e.kind==="taxi") && e.hon==="1"){ arr = [null,null,null,null,null,null,null]; for(const d of DORDER){ const r = e.hrs[d]; if(r.m==="open"){ if(+r.c<=+r.o){ e.err = DS[d]+": closing time must be after opening time."; render(true); return; } arr[d] = [+r.o, +r.c]; } } }
+  if((e.kind==="bar" || e.kind==="taxi") && e.hon==="1"){ const hv = hrsToArr(e.hrs); if(hv.err){ e.err = hv.err; render(true); return; } arr = hv.arr || [null,null,null,null,null,null,null]; }
   if(e.kind==="bar" && e.book.trim() && !/^https:\/\//.test(e.book.trim())){ e.err = TOOLERR.bad_link; render(true); return; }
   const links = e.links.map(normLink).filter(Boolean), badLink = e.links.find(u=>{ const x = normLink(u); return x && (!LINK_RE.test(x) || x.length>300); });
   if(badLink){ e.err = `“${esc(badLink.trim())}” doesn’t look like a web address. Please check it, or remove it.`; render(true); return; }
@@ -1997,14 +2033,17 @@ function actOwnerCard(id, asList){
   return badge + toolsShell(key, "actowner", adm ? "Act tools (admin)" : "Act tools", inc.length || "", tabs, (adm ? ADMNOTE : "") + body, 'data-aown="leave"');
 }
 const validWhen = f => { if(f.start==="") return "Please choose a start time."; if(f.end!=="" && f.end!=="late" && +f.end<=+f.start) return "The end time must be after the start time."; return f.kind==="once" && (!f.date || f.date<TODAY || f.date>idxDate(MAXI)) ? "Please pick a date from today onwards." : ""; };
-const setHrs = (d, fld, v) => { const r = s.ed.hrs[d]; r[fld] = fld==="m" ? v : +v; };
+app.addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("[data-hx]"); if(!b) return;
+  const [attr, d, op, i] = b.dataset.hx.split(":"), hrs = attr==="edh" ? s.ed && s.ed.hrs : s.rev && s.rev.f && s.rev.f.hrs; if(!hrs || !hrs[d]) return;
+  if(op==="add") hrsAdd(hrs[d]); else if(op==="rm") hrs[d].x.splice(+i, 1);
+  if(attr==="rvh") s.rev.dirty = true; render(true); });
 app.addEventListener("input", e=>{
   const t = e.target; if(!t.dataset) return;
   if("of" in t.dataset){ s.of[t.dataset.of] = t.value; if(t.dataset.of==="perfSel") render(true); else updPrev(); }
   else if("af" in t.dataset){ s.af[t.dataset.af] = t.value; if(t.dataset.af==="dist"){ s.af.bar = ""; s.af.err = ""; } if(t.dataset.af==="bar" || t.dataset.af==="dist") render(true); else updPrev(); }
   else if("ed" in t.dataset && s.ed && t.tagName!=="BUTTON"){ s.ed[t.dataset.ed] = t.value; if(t.dataset.ed==="hon") render(true); }
   else if("edl" in t.dataset && s.ed){ const i = +t.dataset.edl; s.ed.links[i] = t.value; const l = document.getElementById("edl-lab-"+i); if(l) l.textContent = t.value.trim() ? "Shown as: " + linkLabel(normLink(t.value)) : ""; }
-  else if("edh" in t.dataset && s.ed){ const [d,f] = t.dataset.edh.split(":"); setHrs(d,f,t.value); if(f==="m") render(true); }
+  else if("edh" in t.dataset && s.ed){ hrsSet(s.ed.hrs, t.dataset.edh, t.value); if(t.dataset.edh.endsWith(":m")) render(true); }
 });
 app.addEventListener("change", e=>{
   const t = e.target;
@@ -2099,7 +2138,7 @@ app.addEventListener("click", e=>{
   if(v==="save"){ saveEdit(); return; } else if(v==="discard") s.ed = null; else if(v==="rmpic" && s.ed) s.ed.pic = ""; else if(v==="rmbanner" && s.ed) s.ed.banner = "";
   else if(v==="addlink" && s.ed && s.ed.links.length<10){ s.ed.links.push(""); render(true); const ins = document.querySelectorAll("[data-edl]"); if(ins.length) ins[ins.length-1].focus(); return; }
   else if(v==="rmlink" && s.ed){ s.ed.links.splice(+ed.dataset.v, 1); if(!s.ed.links.length) s.ed.links.push(""); }
-  else if(v==="hrsall" && s.ed){ const m = s.ed.hrs[1]; DORDER.forEach(d=>{ s.ed.hrs[d] = Object.assign({}, m); }); }
+  else if(v==="hrsall" && s.ed){ const m = s.ed.hrs[1]; DORDER.forEach(d=>{ s.ed.hrs[d] = hrsCopy(m); }); }
   render(true);
 });
 (function(){ let last = ""; new MutationObserver(()=>{ const el = document.getElementById("ev-prev"); if(!el) { last = ""; return; } const h = prevHtml(); if(el.dataset.p!==h){ el.dataset.p = h; el.innerHTML = h; } }).observe(app, {childList:true, subtree:true}); })();
@@ -4854,7 +4893,7 @@ const revIsLater = r => !!(r.later_until && new Date(r.later_until) > new Date()
 function osmHours(txt){
   if(!txt) return null; txt = String(txt).trim();
   const D = {Su:0, Mo:1, Tu:2, We:3, Th:4, Fr:5, Sa:6}, hrs = {}, ord = [1,2,3,4,5,6,0];
-  if(/^24\/7$/.test(txt)){ ord.forEach(d=>hrs[d] = {m:"open", o:0, c:1440}); return hrs; }
+  if(/^24\/7$/.test(txt)){ ord.forEach(d=>hrs[d] = {m:"open", o:0, c:1440, x:[]}); return hrs; }
   let any = false;
   for(const rule of txt.split(";").map(x=>x.trim()).filter(Boolean)){
     const m = /^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?)+)?\s*(.*)$/.exec(rule); if(!m) return null;
@@ -4863,21 +4902,21 @@ function osmHours(txt){
       if(b){ if(!(b in D)) return null; let i = ord.indexOf(D[a]); const j = ord.indexOf(D[b]); for(let k=0; k<7; k++){ days.push(ord[i]); if(i===j) break; i = (i+1)%7; } } else days.push(D[a]); }
     else days = ord.slice();
     const rest = m[2].trim();
-    if(/^(off|closed)$/i.test(rest)){ days.forEach(d=>hrs[d] = {m:"closed", o:1080, c:1500}); any = true; continue; }
+    if(/^(off|closed)$/i.test(rest)){ days.forEach(d=>hrs[d] = {m:"closed", o:1080, c:1500, x:[]}); any = true; continue; }
     const ts = [...rest.matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)]; if(!ts.length || rest.replace(/[\d:\s,\-]/g,"")) return null;
-    const o = +ts[0][1]*60 + +ts[0][2], last = ts[ts.length-1]; let c = +last[3]*60 + +last[4]; if(c <= o) c += 1440;
-    const q = v => Math.round(v/15)*15;
-    days.forEach(d=>hrs[d] = {m:"open", o:q(o), c:Math.min(q(c), 1800)}); any = true;
+    const q = v => Math.round(v/15)*15, rs = [];
+    for(const m2 of ts.slice(0, 3)){ const o = q(+m2[1]*60 + +m2[2]); let c = q(+m2[3]*60 + +m2[4]); if(c <= o) c += 1440; rs.push([o, Math.min(c, 1800)]); }
+    const okR = rs.every((r,i)=>r[1]>r[0] && (!i || r[0]>=rs[i-1][1])) ? rs : [[rs[0][0], rs[rs.length-1][1] > rs[0][0] ? rs[rs.length-1][1] : rs[0][1]]];
+    days.forEach(d=>hrs[d] = {m:"open", o:okR[0][0], c:okR[0][1], x:okR.slice(1).map(r=>r.slice())}); any = true;
   }
   if(!any) return null;
-  ord.forEach(d=>{ if(!hrs[d]) hrs[d] = {m:"closed", o:1080, c:1500}; });
+  ord.forEach(d=>{ if(!hrs[d]) hrs[d] = {m:"closed", o:1080, c:1500, x:[]}; });
   return hrs;
 }
 function revForm(kind, r){
   const links = (Array.isArray(r.links) ? r.links : []).slice();
   if(kind==="venue"){
-    const hrs = {}, arr = Array.isArray(r.hours) && r.hours.length===7 ? r.hours : null;
-    DORDER.forEach(d=>{ const x = arr ? arr[d] : null; hrs[d] = x ? {m:"open", o:x[0], c:x[1]} : {m: arr ? "closed" : "open", o:1080, c:1500}; });
+    const arr = Array.isArray(r.hours) && r.hours.length===7 ? r.hours : null, hrs = hrsFromArr(arr, 1080, 1500);
     const fromOsm = !arr && osmHours(r.hours_text);
     return {name:r.name || "", address:r.address || "", district:r.district || "", lat:r.lat, lng:r.lng, coords:r.lat!=null ? `${(+r.lat).toFixed(5)}, ${(+r.lng).toFixed(5)}` : "",
       website:r.website || "", phone:r.phone || "", links:links.length ? links : [""], tags:(r.tags || []).slice(), bio:r.bio || "", pic:r.pic_url || "",
@@ -4887,9 +4926,7 @@ function revForm(kind, r){
 }
 function revHoursArr(f){
   if(f.hon!=="1") return null;
-  const arr = [null,null,null,null,null,null,null]; let open = false;
-  for(const d of DORDER){ const r = f.hrs[d]; if(r.m==="open"){ if(+r.c <= +r.o) return null; arr[d] = [+r.o, +r.c]; open = true; } }
-  return open ? arr : null;
+  const hv = hrsToArr(f.hrs); return hv.err ? null : hv.arr;
 }
 function revChecks(kind, f){
   const contact = (f.website || "").trim() || (f.phone || "").trim() || f.links.some(u=>u.trim());
@@ -4966,7 +5003,7 @@ function reviewView(){
     h += revField("district", ck, `<label class="fl" for="rv-district">District</label><select id="rv-district" data-rvi="district"><option value="">Choose…</option>${DISTS.map(d=>`<option ${f.district===d ? "selected" : ""}>${d}</option>`).join("")}</select>`);
     h += revField("hours", ck, `<label class="fl" for="rv-hon">Opening hours</label>${f.osm ? `<p class="muted">${(f.uf || []).includes("hours") ? "The person who suggested it says" : "OpenStreetMap says"}: <b>${esc(f.osm)}</b>${f.osmFilled ? " (filled in below; please check)" : ""}</p>` : ""}
       <select id="rv-hon" data-rvi="hon"><option value="0" ${f.hon==="0" ? "selected" : ""}>Not filled in yet</option><option value="1" ${f.hon==="1" ? "selected" : ""}>Fill in the hours</option></select>
-      ${f.hon==="1" ? DORDER.map(d=>{ const r = f.hrs[d]; return `<div style="display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:center;margin-top:8px"><b>${DS[d]}</b><select data-rvh="${d}:m" aria-label="${DS[d]} open or closed"><option value="open" ${r.m==="open" ? "selected" : ""}>Open</option><option value="closed" ${r.m==="closed" ? "selected" : ""}>Closed</option></select>${r.m==="open" ? `<span class="muted">From</span><select data-rvh="${d}:o" aria-label="${DS[d]} opens">${gridOpts(0, 1425, String(r.o))}</select><span class="muted">Until</span><select data-rvh="${d}:c" aria-label="${DS[d]} closes">${gridOpts(15, 1800, String(r.c))}</select>` : ""}</div>`; }).join("") + `<div class="chips" style="margin-top:8px"><button data-rv="hrsall">Copy Monday to every day</button></div>` : ""}`);
+      ${f.hon==="1" ? hrsRows(f.hrs, "rvh", `data-rv="hrsall"`) : ""}`);
   } else {
     h += revField("descr", ck, inp("descr", "One-line description (shown under the name)", f.descr, 'maxlength="200"'));
   }
@@ -5030,7 +5067,7 @@ app.addEventListener("input", e=>{
 // Re-draw when a field is finished with, so the red and yellow marks follow what's filled in
 app.addEventListener("change", e=>{
   const t = e.target, R = s.rev; if(!R || s.view!=="review" || !t.dataset) return;
-  if("rvh" in t.dataset){ const [d, k] = t.dataset.rvh.split(":"); R.f.hrs[d][k] = t.value; R.dirty = true; render(true); return; }
+  if("rvh" in t.dataset){ hrsSet(R.f.hrs, t.dataset.rvh, t.value); R.dirty = true; render(true); return; }
   if("rvpic" in t.dataset && t.files && t.files[0]){
     const rd = new FileReader();
     rd.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"), n = 256, m = Math.min(im.width, im.height); c.width = c.height = n; c.getContext("2d").drawImage(im, (im.width-m)/2, (im.height-m)/2, m, m, 0, 0, n, n); if(s.rev){ s.rev.f.pic = c.toDataURL("image/jpeg", 0.85); s.rev.dirty = true; render(true); } }; im.src = rd.result; };
@@ -5048,7 +5085,7 @@ app.addEventListener("click", async e=>{
   if(v==="addlink"){ f.links.push(""); render(true); return; }
   if(v==="rmlink"){ f.links.splice(+b.dataset.v, 1); if(!f.links.length) f.links.push(""); R.dirty = true; render(true); return; }
   if(v==="rmpic"){ f.pic = ""; R.dirty = true; render(true); return; }
-  if(v==="hrsall"){ const m = f.hrs[1]; DORDER.forEach(d=>f.hrs[d] = {...m}); R.dirty = true; render(true); return; }
+  if(v==="hrsall"){ const m = f.hrs[1]; DORDER.forEach(d=>f.hrs[d] = hrsCopy(m)); R.dirty = true; render(true); return; }
   if(v==="decline" || v==="later"){ R.confirm = v; render(true); return; }
   if(v==="decline-no" || v==="later-no"){ R.confirm = null; render(true); return; }
   if(R.busy) return;
@@ -10050,7 +10087,7 @@ function dTonight(kind, id){
   if(v || kind==="taxi"){
     const st = openState(id, nowIso(), nowMin()), w = HRS[id], h = w && w[new Date(night + "T12:00:00").getDay()];
     const t = closedOn(id, night) ? `<b>Closed today</b> · you’ve set a closed day` : st==="unknown" ? `Your opening hours aren’t set yet, so people can’t see when you’re open. <button class="lnk" data-dp="profile">Add them ›</button>`
-      : `<b>${st==="open" ? "Open now" : "Closed now"}</b> · ${h ? `tonight ${dHm(h[0])}–${dHm(h[1])}` : "closed tonight (your weekly hours)"}`;
+      : `<b>${st==="open" ? "Open now" : "Closed now"}</b> · ${dayRanges(h).length ? `tonight ${dayRanges(h).map(r=>dHm(r[0])+"–"+dHm(r[1])).join(", ")}` : "closed tonight (your weekly hours)"}`;
     out += `<p style="display:flex;gap:8px;align-items:center;margin:0">${ltHtml(st)} <span>${t}</span></p>`;
   }
   if(kind==="taxi") return out + `<p class="muted" style="margin:6px 0 0">${(TREC[id] || []).length ? recTxt(id) + ". " : ""}People can call you from your page${(bizRec(kind, id) || {}).phone ? "" : " once you add a phone number"}.</p>`;

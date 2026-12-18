@@ -1147,6 +1147,31 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ setAcct(null); s.owner = {}; s.manage = null; s.dp = ""; s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
+  await check("Split opening hours: a day can have up to 3 openings; open/closed, hours text, editor and OpenStreetMap all follow", async()=>{
+    await fresh();
+    const r = await page.evaluate(()=>{
+      const out = {}, k = Object.keys(bars)[0], keep = HRS[k];
+      HRS[k] = [null, [[720, 900], [1080, 1560]], null, null, null, null, null]; // Monday 12:00-15:00 and 18:00-02:00
+      const mon = "2026-12-14", tue = "2026-12-15";
+      out.open = [openState(k, mon, 780), openState(k, mon, 1000), openState(k, mon, 1200), openState(k, tue, 60), openState(k, tue, 150)].join();
+      out.lines = hoursLines(HRS[k]).find(l=>/^Mon/.test(l));
+      startEdit("b:" + k, "bar", k); const h = s.ed.hrs;
+      out.loaded = h[1].o===720 && h[1].c===900 && h[1].x.length===1 && h[1].x[0][1]===1560;
+      const div = document.createElement("div"); div.innerHTML = hrsRows(h, "edh", 'data-ed="hrsall"'); app.appendChild(div);
+      out.closedNoAdd = !div.querySelector('[data-hx="edh:2:add"]'); h[2] = {m:"open", o:600, c:840, x:[]}; div.innerHTML = hrsRows(h, "edh", ""); out.addBtn = !!div.querySelector('[data-hx="edh:2:add"]'); div.querySelector('[data-hx="edh:2:add"]').click();
+      out.added = h[2].x.length===1 && h[2].x[0][0] >= 900;
+      out.saved = JSON.stringify(hrsToArr(h).arr[1]) + "|" + JSON.stringify(hrsToArr(h).arr[0]);
+      h[1].x[0][0] = 850; out.err = hrsToArr(h).err || "";
+      const o = osmHours("Mo-Fr 12:00-15:00,18:00-23:00; Sa 18:00-02:00"); out.osm = o && o[1].x.length===1 && o[1].x[0][0]===1080 && o[6].x.length===0 && o[6].c===1560;
+      HRS[k] = keep; s.ed = null; div.remove(); return out; });
+    must(r.open==="open,closed,open,open,closed", "split days don't open and close at the right times: " + r.open);
+    must(r.lines==="Mon 12:00–15:00, 18:00–02:00" || /Mon 12.*15.*, 18.*02/.test(r.lines || ""), "the hours text doesn't list both openings: " + r.lines);
+    must(r.loaded && r.closedNoAdd && r.addBtn && r.added, "the hours editor doesn't load or add a second opening: " + JSON.stringify(r));
+    must(r.saved==="[[720,900],[1080,1560]]|null", "split hours don't save in the right shape: " + r.saved);
+    must(/Mon: opening 2 must start after opening 1 ends/.test(r.err), "overlapping openings weren't stopped: " + r.err);
+    must(r.osm, "OpenStreetMap split hours weren't read: " + JSON.stringify(r));
+  });
+
   await check("Owner verification codes: enter a code on a business page, and Admin → Owner codes", async()=>{
     await fresh();
     const k = await page.evaluate(()=>{ loadClaims = async()=>{}; /* the real one would read this pretend account's claims from the live database */ const k = Object.keys(bars).find(x=>!bars[x].claimedBy); setAcct({id:"00000000-0000-0000-0000-0000000000ab", name:"Tester", owner:{}, aown:{}, town:{}}); s.acct.username = "Tester"; s.beta = {required:true, ok:true}; s.view = "bar"; s.id = k; s.stack = []; render(false); return k; });
