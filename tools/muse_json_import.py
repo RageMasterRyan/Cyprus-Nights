@@ -85,12 +85,15 @@ def main(path, result_path):
     fixtures = []  # Muse fixtures (competitions the league readers don't cover)
     for r in ok("fixtures"):
         skipped.append(f"fixtures {r['id']}: not imported automatically yet")
-    for sec in ("showings", "showing_rules"):
-        for r in ok(sec):
-            skipped.append(f"{sec} {r.get('id') or r.get('venue_id')}: not imported automatically yet")
+    for r in ok("showings"):
+        skipped.append(f"showings {r.get('id')}: not imported automatically yet")
+    rmap = res.get("resolved", {})
+    rules = [{"venue_id": rmap.get(r["venue_id"], r["venue_id"]), "competition": r["competition"],
+              "source_url": r["source_url"], "checked": r.get("checked"),
+              **({"active": False} if r.get("active") is False else {})} for r in ok("showing_rules")]
 
-    json.dump({"venues": venues, "acts": acts, "taxis": [], "events": events, "fixtures": fixtures, "deals": deals}, sys.stdout, ensure_ascii=False)
-    print(f"venues {len(venues)}, acts {len(acts)}, events {len(events)}, deals {len(deals)}, left for later {len(skipped)}", file=sys.stderr)
+    json.dump({"venues": venues, "acts": acts, "taxis": [], "events": events, "fixtures": fixtures, "deals": deals, "showing_rules": rules}, sys.stdout, ensure_ascii=False)
+    print(f"venues {len(venues)}, acts {len(acts)}, events {len(events)}, deals {len(deals)}, showing rules {len(rules)}, left for later {len(skipped)}", file=sys.stderr)
     for s in skipped: print("LATER", s, file=sys.stderr)
 
 

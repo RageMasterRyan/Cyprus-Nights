@@ -1232,6 +1232,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       const box = document.querySelector('[data-sppick="11111111-1111-4111-8111-111111111111"]'); out.tick = !!box;
       if(box){ box.click(); await new Promise(r=>setTimeout(r, 100)); document.querySelector("[data-spsave]").click(); await new Promise(r=>setTimeout(r, 500)); }
       out.remove = !!document.querySelector('[data-sprm="33333333-3333-4333-8333-333333333333"]');
+      out.rules = /Matches you always show/.test(document.body.innerText) && /All live sport we list/.test(document.body.innerText) && !!document.querySelector('[data-srule="Premier League"]:checked');
+      const dr = document.querySelector('[data-srule="PDC World Darts Championship"]'); if(dr){ dr.click(); await new Promise(r=>setTimeout(r, 500)); out.ruleClicked = true; }
       out.ach = !!ACH.kick_off && !!ACH.hat_trick && !!BIZ_ACH_BY.sp_show1 && !!BIZ_ACH_BY.sp_crowd30 && !!PTS_KIND.match && !!BIZ_PTS_KIND.match_fan;
       s.acct.admin = true; s.tab = "admin"; s.view = null; s.adm.sub = "fixtures"; render(false); out.admin = !!document.querySelector('[data-afx="new"]') && document.querySelectorAll('[data-afx="edit"]').length > 0;
       return out; });
@@ -1241,6 +1243,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(r.match==="true,true,true,true" && r.followBtn && r.followed && r.season, "the match page, following a team or Your season didn't work: " + JSON.stringify(r));
     must(r.fnStep && r.fnNarrow, "Find my night's 'Which match?' step didn't narrow to bars showing it: " + JSON.stringify(r));
     must(r.dash && r.tick && r.remove && JSON.parse(SENT.owner_add_showings || "{}").p_fixtures[0]==="11111111-1111-4111-8111-111111111111", "the owner's Sports area didn't save the ticked match: " + JSON.stringify(r) + " " + SENT.owner_add_showings);
+    must(r.rules && r.ruleClicked && /PDC/.test(SENT.owner_set_showing_rule || ""), "the owner's 'Matches you always show' card didn't show or save: " + JSON.stringify(r));
     must(r.ach && r.admin, "sports achievements, points labels or Admin → Fixtures are missing: " + JSON.stringify(r));
     must(blocked.some(b=>/fan_teams/.test(b)), "following a team didn't try to save it");
     for(let i = blocked.length - 1; i >= 0; i--) if(/fan_teams/.test(blocked[i])) blocked.splice(i, 1); // the expected save, stopped by the harness

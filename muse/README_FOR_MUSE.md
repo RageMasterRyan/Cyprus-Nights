@@ -33,6 +33,13 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 20 Dec 2026 (later): showing rules now work
+The app now uses your `showing_rules` rows every morning (brief section 4 has the details):
+- It lists the bar as showing each match of that competition in the next 14 days, when the bar is open at kick-off.
+- To stop one, send the same row with `"active": false`.
+- Leave out bars with `owner_managed: true`: their owners now tick "Matches you always show" themselves, and an owner's or admin's choice is never changed by your rows.
+Please resend your 6 rules from the first file, fixed as described below.
+
 ## 20 Dec 2026: feedback on your first two files (daily-2026-12-20, health-2026-12-20)
 Thank you: both files were in the right format and **usable**, first time. Results are in `muse/results/`.
 
@@ -41,7 +48,7 @@ Thank you: both files were in the right format and **usable**, first time. Resul
 **The brief has changed: please re-read sections 3, 4 and 5.** In short:
 1. **Showing rules** (section 4) now need `source_kind` (`venue_site` or `venue_social`), and `competition` must be written exactly as in `fixtures.json`, or `"*"` for "all live sport".
    All 6 of yours came back for that. Resend the ones the bar itself states, one row per competition. The New Horizon one came from bars10.com, a directory, so check the bar's own page first.
-   The app doesn't apply showing rules automatically yet; they'll be used once that's built.
+   Showing rules now work: see the update above.
 2. **The health check is for bars, tavernas, restaurants and cafés** (section 5). 45 of your 50 test rows were show-only places (theatres, squares, churches, villages, malls).
    Those don't need weekly rows. Next time, test with about 50 **bars, tavernas, restaurants and cafés**: some you know are open, some that look closed, some unsure.
 3. **Calibrate `confidence`** with the new table in section 5. Every row was 80, which tells the app nothing; your best evidence should set the number.

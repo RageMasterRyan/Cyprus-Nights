@@ -147,6 +147,11 @@ A `cancel` row needs only `action`, `app_event_id`, `source_url` and `checked`. 
 - `competition` must be written **exactly** as in `fixtures.json` (e.g. `Premier League`, `Cyprus First Division`), one row per competition.
   Use `"*"` only when the bar says it shows every live sport.
 - `source_kind` must be `venue_site` or `venue_social`: only the bar itself can promise what it always shows. A directory or review site isn't enough.
+- What the app does with a rule: every morning it lists the bar as showing each match of that competition in the next 14 days, but only when the bar is open at kick-off (or the time isn't known yet), isn't on a closure, and hasn't already got that match.
+  If the bar or an admin takes one match off, it stays off.
+- **To stop a rule** (the bar says it no longer shows that league), send the same row with `"active": false`. The app takes back the matches it added; people who said they're going see them as cancelled.
+- **The bar's own choice wins.** Bars whose owner manages them in the app (`owner_managed: true` in `venues.json`) choose for themselves: leave them out, the check rejects those rows.
+  If an owner or admin has already switched a rule on or off, your row for it is left alone (counted as `rules_owner_decided` in your results).
 
 ### `fixtures`: only competitions not in section 2
 `id` (new `CNF-`), `sport` (`football`, `darts`, `boxing`, `mma`, `rugby`, `motorsport`, `basketball`, `tennis`, `golf`, `cricket`, `snooker`, `other`),

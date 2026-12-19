@@ -324,6 +324,10 @@ def check_daily(f, app):
         need(sec, i, rid, r, "source_url", is_url, "the bar's own page or post saying so")
         need(sec, i, rid, r, "source_kind", lambda x: x in ("venue_site", "venue_social"), "venue_site or venue_social: only the bar itself can say what it always shows")
         need(sec, i, rid, r, "checked", is_date, "YYYY-MM-DD")
+        if "active" in r and r["active"] is not False:
+            row_err(sec, i, rid, "active: leave it out, or false to stop a rule the bar no longer follows")
+        if ok and V.get(r["venue_id"], {}).get("owner_managed"):
+            row_err(sec, i, rid, "this bar's owner manages it in the app, so they choose what they always show. Leave it out")
 
     # Deals
     deals = f.get("deals", []); check_ids("deals", deals, "deal")

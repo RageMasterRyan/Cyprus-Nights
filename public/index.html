@@ -11303,7 +11303,7 @@ app.addEventListener("click", async e=>{
    after a match ends (_sport_tick). The app only explains them. */
 let FIX = [], FIXMETA = {};
 s.spt = {sport:"", when:"week", mine:false, teams:null, season:null};
-s.osp = {}; s.ofx = {}; // owner sports (cached), the owner's ticked matches
+s.osp = {}; s.ofx = {}; s.osr = {}; // owner sports (cached), the owner's ticked matches, standing rules (cached)
 const SPORT_ICON = {football:"⚽", darts:"🎯", boxing:"🥊", mma:"🥊", rugby:"🏉", motorsport:"🏎️", basketball:"🏀", tennis:"🎾", golf:"⛳", cricket:"🏏", snooker:"🎱", other:"🏆"};
 const SPORT_NAME = {football:"Football", darts:"Darts", boxing:"Boxing", mma:"MMA", rugby:"Rugby", motorsport:"Motorsport", basketball:"Basketball", tennis:"Tennis", golf:"Golf", cricket:"Cricket", snooker:"Snooker", other:"Other"};
 const FIX_COLS = "id,sport,competition,home,away,title,kickoff,duration_min,time_tbc,status,note";
@@ -11440,6 +11440,25 @@ function barSportsCard(k){
 
 /* ----- The owner's dashboard: Sports area (bars only) ----- */
 const osp = id => cached(s.osp, id, "owner_sports", {p_venue:id}, 60000);
+const osr = id => cached(s.osr, id, "owner_showing_rules", {p_venue:id}, 60000);
+// "Matches you always show": one switch per competition (database: showing_rules, migration 197).
+// A rule lists every match of that competition for the next 2 weeks, on nights the bar is open at kick-off.
+function rulesCard(id){
+  const R = osr(id);
+  if(R.state==="loading") return `<div class="card"><p class="muted" role="status">Loading…</p></div>`;
+  if(R.state==="error" || !R.d) return "";
+  const on = {}; (R.d.rules || []).forEach(r=>{ on[r.competition] = r; });
+  const comps = [{competition:"*", sport:"other", n:null}].concat((R.d.competitions || []).filter(c=>c.competition!=="*"));
+  const fromUs = Object.values(on).some(r=>r.source==="muse" && r.active);
+  const row = c => { const r = on[c.competition], isOn = !!(r && r.active), busy = s.ui.srbusy===c.competition;
+    const lab = c.competition==="*" ? "All live sport we list" : esc(c.competition);
+    const sub = c.competition==="*" ? "Every match and event in the Sports tab" : `${SPORT_ICON[c.sport] || "🏆"} ${nTxt(c.n, "match", "matches")} in the next 6 weeks`;
+    return `<label class="row" style="cursor:pointer"><input type="checkbox" data-srule="${esc(c.competition)}" data-vid="${esc(id)}" ${isOn ? "checked" : ""} ${busy ? "disabled" : ""} style="width:22px;height:22px;flex:none"><span style="flex:1"><b>${lab}</b><br><span class="muted">${sub}${r && r.active && r.source==="muse" ? " · added by Cyprus Nights from your published pages" : ""}</span></span>${busy ? `<span class="muted" role="status">Saving…</span>` : ""}</label>`; };
+  return foldCard("osr:" + id, `🔁 Matches you always show <span class="muted">· ${Object.values(on).filter(r=>r.active).length} on</span>`, Object.values(on).some(r=>r.active),
+    `<p class="muted">Show a whole league without ticking each match. Every match is listed at your bar 2 weeks ahead, on nights you’re open at kick-off. Remove any single match and it stays off. Switching a league off takes its future matches off your page; anyone who said they’re going is told.</p>`
+    + (fromUs ? `<p class="muted">Some are switched on because your website or social pages say you show them. Switch off anything that’s wrong.</p>` : "")
+    + comps.map(row).join(""));
+}
 function sportsDash(id){
   const O = osp(id);
   if(O.state==="loading") return `<div class="card"><p class="muted" role="status">Loading…</p></div>`;
@@ -11470,7 +11489,7 @@ function sportsDash(id){
   const comps = (d.by_comp || []).length ? dCard("What your fans watch here", `<ul style="margin:0;padding-left:18px">${d.by_comp.map(x=>`<li>${esc(x.c)} <span class="muted">· ${nTxt(x.n, "fan visit", "fan visits")}</span></li>`).join("")}</ul>`) : "";
   return dMuted("Show the matches you’re putting on and fans find you in the Sports tab. Every fan who watches a match here earns your bar 2 points, and there are sports awards for your bar too: Game On, Sports Bar, Matchday Magnet, Fortress and more.")
     + `<div class="card"><div class="dtiles">${tiles.map(([n, l])=>`<div class="dtile"><b>${n || 0}</b><span class="muted">${l}</span></div>`).join("")}</div>${avg}</div>`
-    + pickCard + addCard + pastCard + comps;
+    + rulesCard(id) + pickCard + addCard + pastCard + comps;
 }
 
 /* ----- Admin: fixtures ----- */
@@ -11515,6 +11534,16 @@ app.addEventListener("click", async e=>{
     const {error} = await sb.rpc("owner_add_showings", {p_venue:am.dataset.spaddmine, p_fixtures:[s.id]});
     if(error){ toolNote("Couldn’t add it", "Please try again in a moment."); render(true); return; }
     delete s.osp[am.dataset.spaddmine]; await reloadEvents(); loadFixMeta(); toolNote("Added", `It’s listed at ${bars[am.dataset.spaddmine].name} now.`); render(true); return; }
+  const sr = e.target.closest("[data-srule]"); if(sr){ const id = sr.dataset.vid, comp = sr.dataset.srule, want = sr.checked;
+    const name = comp==="*" ? "all live sport" : comp;
+    if(!want && !confirm(`Stop always showing ${name}? Its future matches come off your page, and anyone who said they’re going is told.`)){ sr.checked = true; return; }
+    s.ui.srbusy = comp; render(true);
+    const {data, error} = await sb.rpc("owner_set_showing_rule", {p_venue:id, p_competition:comp, p_on:want});
+    s.ui.srbusy = null; delete s.osr[id]; delete s.osp[id];
+    if(error) toolNote("Couldn’t save that", "Please try again in a moment.");
+    else { await reloadEvents(); loadFixMeta(); const n = (data && data.changed) || 0;
+      toolNote("Saved", want ? `${nTxt(n, "match is", "matches are")} listed at your bar now. New ones are added each morning.` : `${nTxt(n, "match", "matches")} taken off your page.`); }
+    render(true); return; }
   const pk = e.target.closest("[data-sppick]"); if(pk){ const id = s.id, set = s.ofx[id] || (s.ofx[id] = new Set()); if(pk.checked) set.add(pk.dataset.sppick); else set.delete(pk.dataset.sppick); render(true); return; }
   const sv = e.target.closest("[data-spsave]"); if(sv){ const id = sv.dataset.spsave, set = s.ofx[id]; if(!set || !set.size || s.ui.spbusy) return;
     s.ui.spbusy = true; render(true);
