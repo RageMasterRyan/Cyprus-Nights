@@ -528,7 +528,7 @@ function stampTile(x, own){
   const ask = own && s.stpAsk===x.id;
   return `<li class="stp${x.ok ? " stp-ok" : ""}"><div class="stp-face">${logo}${x.ok ? `<span class="stp-ver" aria-hidden="true">✓ VERIFIED</span>` : ""}</div>
     <div class="stp-txt">${b ? `<button class="lnk" data-ach-bar="${esc(x.v)}">${esc(nm)}</button>` : esc(nm)}<span class="muted">${stampWhen(x.t)}</span><span class="stp-kind">${x.ok ? "✅ Verified stay" + (x.auto ? " (checked by the app)" : "") : "📍 Checked in"}</span>
-    ${!own ? "" : ask ? `<span class="stp-ask" role="group" aria-label="Remove this stamp?"><span>Remove this stamp from your journey? It won’t be seen by anyone you let see your journey. Your points and achievements stay.</span><span class="chips"><button class="danger" data-stp="go" data-v="${esc(x.id)}">Yes, remove it</button><button data-stp="no">Keep it</button></span></span>` : `<button class="lnk stp-del" data-stp="ask" data-v="${esc(x.id)}" aria-label="Remove the stamp for ${esc(nm)}, ${stampWhen(x.t)}">Remove stamp</button>`}</div></li>`;
+    ${!own ? "" : ask ? `<span class="stp-ask" role="group" aria-label="Remove this stamp?"><span>Remove this stamp from your journey? It won’t be seen by anyone you let see your journey. Your points and achievements stay.</span><span class="chips"><button class="danger" data-stamp="go" data-v="${esc(x.id)}">Yes, remove it</button><button data-stamp="no">Keep it</button></span></span>` : `<button class="lnk stp-del" data-stamp="ask" data-v="${esc(x.id)}" aria-label="Remove the stamp for ${esc(nm)}, ${stampWhen(x.t)}">Remove stamp</button>`}</div></li>`;
 }
 function stampBook(){
   const bk = s.pp.book;
@@ -539,8 +539,8 @@ function stampBook(){
       : `<p class="muted">No stamps yet. Check in at a bar to get your first one, then tap “Confirm” 15 minutes later to make it a verified stay.</p>`, "stp-top");
 }
 app.addEventListener("click", async e=>{
-  const b = e.target.closest("[data-stp]"); if(!b || !s.pp) return;
-  const v = b.dataset.stp;
+  const b = e.target.closest("[data-stamp]"); if(!b || !s.pp) return; // data-stp is the owner dashboard's period buttons
+  const v = b.dataset.stamp;
   if(v==="ask"){ s.stpAsk = b.dataset.v; render(true); return; }
   if(v==="no"){ s.stpAsk = null; render(true); return; }
   if(v==="go" && sb){

@@ -53,7 +53,8 @@ function visCard(w){
       `<button role="radio" aria-checked="${v===k}" class="${v===k ? "on" : ""}" data-pvis="${w}:${k}">${v===k ? "✓ " : ""}${l}</button>`).join("")}</div><p class="muted" style="margin-bottom:0">Right now ${JVIS[v][1]}.</p></div>`;
 }
 app.addEventListener("click", async e=>{ const b = e.target.closest("[data-pvis]"); if(!b || !sb || !s.acct) return;
-  const [w, v] = b.dataset.pvis.split(":"), f = VIS_WHAT[w][2], old = s.acct[f];
+  const [w, v] = b.dataset.pvis.split(":"); if(!VIS_WHAT[w]) return; // the plan page uses data-pvis too
+  const f = VIS_WHAT[w][2], old = s.acct[f];
   s.acct[f] = v; render(true);
   const {error} = await sb.rpc("set_profile_vis", {p_what:w, p_vis:v});
   if(error){ s.acct[f] = old; toolNote("Couldn’t save", "Something went wrong saving that. Please try again."); render(true); } });

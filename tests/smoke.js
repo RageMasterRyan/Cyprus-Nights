@@ -66,14 +66,14 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click('[data-hmode="bars"]');
   });
 
-  await check("Main page has two tabs, Map and List; List holds Bars, Events, Sports and Acts in that order; Leaderboards is in the header", async()=>{
+  await check("Main page has two tabs, Map and List; List holds Bars, Events, Deals, Sports and Acts in that order; Leaderboards is in the header", async()=>{
     await page.click('button[data-go="map"]'); await page.waitForTimeout(200);
     const main = await page.$$eval('.seg:not(.seg-sub) button[data-go]', b=>b.map(x=>x.textContent));
     must(JSON.stringify(main)===JSON.stringify(["Map","List"]), "main tabs are " + JSON.stringify(main));
     must(!(await page.$('.seg-sub')), "the list's tabs show on the map");
     await page.click('button[data-go="list"]'); await page.waitForTimeout(200);
     const sub = await page.$$eval('.seg-sub button', b=>b.map(x=>x.textContent));
-    must(JSON.stringify(sub)===JSON.stringify(["Bars","Events","Sports","Acts"]), "list tabs are " + JSON.stringify(sub));
+    must(JSON.stringify(sub)===JSON.stringify(["Bars","Events","Deals","Sports","Acts"]), "list tabs are " + JSON.stringify(sub));
     must(await page.$("[data-hmenu]") && !(await page.$("#hmenu-panel")), "the header should have a closed Menu button");
     await openMenu(); must(await page.$('#hmenu-panel button[data-lb="open"]'), "no Leaderboards button in the menu");
     await page.keyboard.press("Escape"); await page.waitForTimeout(100); must(!(await page.$("#hmenu-panel")), "Escape should close the menu");
@@ -279,9 +279,9 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ s.pp.book = [{id:"st1", v:TBAR, t:"2026-12-04T19:30:00Z", ok:true}, {id:"st2", v:TBAR, t:"2026-12-05T20:10:00Z", ok:false}]; s.fold.stamps = true; render(true); });
     let st = await text();
     must(/Your stamps/.test(st) && /2 · 1 verified/.test(st) && /✓ VERIFIED/.test(st) && /Verified stay/.test(st) && /Checked in/.test(st) && /21:30/.test(st), "the stamp book didn't show both stamps with time and the verified mark: " + st.slice(st.indexOf("Your stamps"), st.indexOf("Your stamps")+300));
-    await page.click('[data-stp="ask"][data-v="st2"]'); await page.waitForTimeout(100);
+    await page.click('[data-stamp="ask"][data-v="st2"]'); await page.waitForTimeout(100);
     must(/won’t be seen by anyone you let see your journey/.test(await text()), "removing a stamp didn't explain what it does");
-    await page.click('[data-stp="go"][data-v="st2"]'); await page.waitForTimeout(300);
+    await page.click('[data-stamp="go"][data-v="st2"]'); await page.waitForTimeout(300);
     must(JSON.parse(SENT.hide_stamp).p_visit==="st2" && await page.evaluate(()=>s.pp.book.length===1), "the stamp wasn't removed");
     await page.evaluate(()=>{ s.note = null; });
     await page.evaluate(()=>{ s.acct = null; s.pp = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
@@ -1549,7 +1549,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.fill("#tx-earn_member", "Check in at a bar: 3\nWrite a review: 8"); await page.click('[data-aset="texts"]'); await page.waitForTimeout(400);
     must(await page.evaluate(()=>JSON.stringify(waysOv("earn_member", PT_WAYS))==='[["Check in at a bar","3"],["Write a review","8"]]'), "the earn-points text override isn't used");
     await page.evaluate(()=>{ s.note = null; s.adm.sub = "downloads"; render(true); window.__dl = null; const o = URL.createObjectURL; URL.createObjectURL = b=>{ b.text().then(x=>window.__dl = x); return o.call(URL, b); }; });
-    await page.click('[data-dl="members"]'); await page.waitForTimeout(600);
+    await page.click('[data-export="members"]'); await page.waitForTimeout(600);
     const csv = await page.evaluate(()=>window.__dl || "");
     must(/display_name,joined,points_earned,hold/.test(csv) && /Pal,2026-12-01,55,/.test(csv) && /"'=cmd"/.test(csv), "the CSV download is wrong: " + csv);
     await page.evaluate(()=>{ s.note = null; s.adm.sub = "activity"; render(true); loadActivity(true); }); await page.waitForTimeout(500);
@@ -1596,6 +1596,41 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     });
     if(r[0]!==0) throw new Error("standing 90 m from the bar counted as having left");
     if(!r[1]) throw new Error("1 km away didn't count as having left");
+  });
+  await check("Deals: weekly repeats, the Deals list, deals from a published page, and the deal form doesn't set off Admin downloads", async()=>{
+    await fresh();
+    const k = await page.evaluate(()=>BAR_KEYS.find(x=>BPOS[x] && vis().includes(x)));
+    const r = await page.evaluate(k=>{
+      const dow = dowOf(TODAY), other = (dow + 3) % 7;
+      DEALS[k] = [
+        {id:"w1", venue_id:k, title:"Happy hour", details:"", from_date:TODAY, to_date:addDays(TODAY, 365), start_time:"13:00", end_time:"17:00", weekdays:[dow], source:"owner"},
+        {id:"w2", venue_id:k, title:"Quiz drinks", details:"", from_date:TODAY, to_date:addDays(TODAY, 365), start_time:null, end_time:null, weekdays:[other], source:"owner"},
+        {id:"l1", venue_id:k, title:"Ladies night", details:"", from_date:TODAY, to_date:addDays(TODAY, 90), start_time:"21:00", end_time:"23:00", weekdays:[dow], source:"listing", source_url:"https://example.com/offers", source_label:"the bar’s website"}];
+      s.tab = "deals"; s.view = null; render(false);
+      const list = document.getElementById("app").innerText, card = dealsCard(k);
+      s.dlw = "week"; render(true); const week = document.getElementById("app").innerText;
+      return {on:dealOn(DEALS[k][0], TODAY), off:dealOn(DEALS[k][1], TODAY), when:dealWhen(DEALS[k][0]), list, week, card};
+    }, k);
+    must(r.on && !r.off, "a weekly deal isn't on only its own days");
+    must(/^Every \w+, 13:00–17:00$/.test(r.when), "a weekly deal doesn't read like 'Every Thursday, 13:00–17:00': " + r.when);
+    must(/Happy hour/.test(r.list) && /Ladies night/.test(r.list) && !/Quiz drinks/.test(r.list) && /From a published page/.test(r.list), "the Deals list for today is wrong");
+    must(/Quiz drinks/.test(r.week), "Next 7 days doesn't include a deal later in the week");
+    must(/href="https:\/\/example.com\/offers"/.test(r.card) && />Source</.test(r.card) && /check with them/.test(r.card) && !/data-perk="l1"/.test(r.card), "a deal from a published page should link its source and have no code button");
+    must(/On again/.test(r.card) || /data-perk="w2"/.test(r.card) === false, "a weekly deal that isn't on today offers a code");
+    // the owner's form: weekly, Thursday, and no Admin download set off by its fields
+    await page.evaluate(k=>{ s.tab = "map"; s.view = null; s.dl = {title:"Happy hour", details:"", from:TODAY, to:"", timed:true, start:"13:00", end:"17:00", err:"", busy:false, weekly:false, days:[]};
+      app.innerHTML = `<div id="dltest">${dealsTab(k)}</div>`; }, k);
+    delete SENT.admin_export; delete SENT.post_deal;
+    await page.click('[data-dl="weekly"]'); await page.waitForTimeout(100);
+    must(!SENT.admin_export, "ticking a box on the deal form set off an Admin download");
+    await page.evaluate(k=>{ app.innerHTML = `<div>${dealsTab(k)}</div>`; }, k);
+    must(await page.$('button[data-dlday="4"]'), "the weekly repeat has no day buttons");
+    await page.click('button[data-dlday="4"]'); await page.waitForTimeout(100);
+    await page.evaluate(k=>{ app.innerHTML = `<div>${dealsTab(k)}</div>`; }, k);
+    await page.click('[data-dla="post"]'); await page.waitForTimeout(400);
+    const sent = JSON.parse(SENT.post_deal || "{}");
+    must(JSON.stringify(sent.p_weekdays)==="[4]" && sent.p_start==="13:00" && sent.p_end==="17:00" && sent.p_to > sent.p_from, "posting a Thursday happy hour didn't send the day and times: " + SENT.post_deal);
+    await page.evaluate(k=>{ delete DEALS[k]; s.tab = "map"; s.note = ""; render(false); }, k);
   });
   await check("The blue You marker stays where it was left, after a reload and a district change", async()=>{
     await fresh();

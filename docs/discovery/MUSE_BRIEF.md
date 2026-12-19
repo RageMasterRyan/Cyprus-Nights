@@ -144,6 +144,22 @@ Keep using the same workbook layout as v13. The importer reads these tabs by nam
   - The app links it to the fixture by itself, and a bar can only show a match once.
   - Use the same team names as the league does. Common short forms are fine ("Hearts", "Pafos").
 
+### Deals tab (happy hours and regular offers) — added 19 Dec 2026
+Only add a deal when the **bar itself** publishes it (its website, Facebook, Instagram or a menu photo it posted) and you can give the link. No link, no deal. Reviews, blogs and "someone said" don't count.
+
+| Column | What to put |
+|---|---|
+| Bar ID | The app's ID, or the exact bar name + district if you don't have it |
+| Deal | Short title, 3–80 characters, e.g. "Happy hour" or "2-for-1 cocktails" |
+| Details | Optional, up to 300 characters, e.g. "House spirits and draught beer" |
+| Days | The days it runs, e.g. "Thu" or "Mon–Fri". Blank = every day |
+| From / Until time | 24-hour times, e.g. 13:00 and 17:00. Blank = all day |
+| Source link | The page where the bar published it (required) |
+| Source name | How to describe it, e.g. "the bar's Facebook page" |
+| Checked on | The date you saw it |
+
+How it's used: the deal shows on the bar's page and in the app's Deals list, labelled "From a published page" with a Source link, for 90 days after each check (re-confirm it on your next pass to keep it). It never gets a one-time code and nobody is notified about it. **A deal the bar posts itself always comes first**, and if the owner or an admin removes one of these, it won't be added back from the same link.
+
 ### Key fixtures tab (only competitions NOT in section 2)
 - **Columns:** Competition, Fixture, Date, Start time, Notes.
 - **Fixture:** `Home vs Away`. For darts sessions and the like, just the event name.

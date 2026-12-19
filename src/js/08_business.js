@@ -429,33 +429,45 @@ const searchBtn = () => `<button class="searchbtn" data-search><span aria-hidden
 const DEALS = {}; // venue id -> [deal]
 async function loadDeals(){
   if(!sb) return;
-  const {data, error} = await sb.from("deals").select("id,venue_id,title,details,from_date,to_date,start_time,end_time").gte("to_date", TODAY).order("from_date");
+  const {data, error} = await sb.from("deals").select("id,venue_id,title,details,from_date,to_date,start_time,end_time,weekdays,source,source_url,source_label").gte("to_date", TODAY).order("from_date");
   if(error) return;
   for(const k in DEALS) delete DEALS[k];
   (data || []).forEach(d=>{ (DEALS[d.venue_id] = DEALS[d.venue_id] || []).push(d); });
+  for(const k in DEALS) DEALS[k].sort((a,b)=>(a.source==='listing') - (b.source==='listing')); // the bar's own deals always come first
   render(true);
 }
-const dealOn = (d, day) => d.from_date<=day && d.to_date>=day;
+/* Weekly deals (migration 191): weekdays 0 = Sunday ... 6 = Saturday, like getDay(); null = every day.
+   source "listing" = added from a published page (Muse), with source_url; those have no codes and never notify anyone. */
+const DDOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], DOW_LONG = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const dowOf = day => new Date(day + "T12:00:00").getDay();
+const dealOn = (d, day) => d.from_date<=day && d.to_date>=day && (!d.weekdays || d.weekdays.includes(dowOf(day)));
+const daysTxt = w => { const o = w.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)); return o.length===1 ? DOW_LONG[o[0]] : o.map(x=>DDOW[x]).join(", "); };
+const dealNext = d => { for(let i=0;i<8;i++){ const x = addDays(TODAY, i); if(dealOn(d, x)) return x; } return null; };
+const isListing = d => d.source==="listing";
 const dealsOn = (k, day) => (DEALS[k] || []).filter(d=>dealOn(d, day));
 function dealWhen(d){
   const t = d.start_time ? `${d.start_time}–${d.end_time}` : "all day";
+  if(d.weekdays && d.weekdays.length) return `Every ${daysTxt(d.weekdays)}, ${t}${d.from_date>TODAY ? `, from ${fmt(d.from_date)}` : ""}${isListing(d) || d.to_date > addDays(TODAY, 120) ? "" : `, until ${fmt(d.to_date)}`}`;
   if(d.from_date===d.to_date) return `${d.from_date===TODAY ? "Today" : fmt(d.from_date)}, ${t}`;
   return `${d.from_date<=TODAY ? "Every day until" : fmt(d.from_date) + " to"} ${fmt(d.to_date)}, ${t}`;
 }
 const dealRow = d => `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>🍹 ${esc(d.title)}</b></span><span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</div>`;
 function dealCode(k, d){
+  if(isListing(d)) return `<span class="muted">Found on ${d.source_label ? esc(d.source_label) : "a published page"}${d.source_url ? ` · <a href="${esc(d.source_url)}" target="_blank" rel="noopener">Source</a>` : ""}. Not posted by the bar, so check with them before you go.</span>`;
   const o = (((s.perks[k] || {}).open) || []).find(x=>x.id===d.id) || {};
   const stats = o.claimed != null ? `<span class="muted">As the owner: ${o.claimed} code${o.claimed===1?"":"s"} given out · ${o.redeemed} used</span>` : "";
   return dealCodeMine(k, d, o) + stats;
 }
 function dealCodeMine(k, d, o){
+  if(o.code && o.used && d.weekdays && isoOf(new Date(o.used)) < TODAY && dealOn(d, TODAY)) o = {}; // a weekly deal: a fresh code each time it's on
   if(o.code) return `<span class="perk-code" aria-label="Your code is ${o.code.split("").join(" ")}">${o.code}</span><span class="muted">${o.used ? `Used ${new Date(o.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff to get the deal. It works once."}</span>`;
   if(d.from_date > TODAY) return `<span class="muted">Starts ${shortDay(d.from_date)}. Come back then for your one-time code.</span>`;
+  if(!dealOn(d, TODAY)){ const n = dealNext(d); return `<span class="muted">${n ? `On again ${n===addDays(TODAY, 1) ? "tomorrow" : DOW_LONG[dowOf(n)]}. Come back then for your one-time code.` : "Not on today."}</span>`; }
   return `<button class="cta" data-perk="${d.id}" data-v="${k}" style="align-self:flex-start">${s.acct ? "Get my one-time code" : "Sign in to get your one-time code"}</button>`;
 }
 function regDealRow(k, d){
   const p = s.perks[k] || {}, locked = !p.regular;
-  const base = `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>👑 ${esc(d.title)}</b> <span class="tag">Regulars only</span></span><span class="muted">${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}`;
+  const base = `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>👑 ${esc(d.title)}</b> <span class="tag">Regulars only</span></span><span class="muted">${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end, weekdays:d.weekdays})}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}`;
   const stats = p.owner ? `<span class="muted">As the owner: ${d.claimed} code${d.claimed===1?"":"s"} given out · ${d.redeemed} used</span>` : "";
   const tail = locked ? `<span class="muted"><span aria-hidden="true">🔒</span> Only ${esc(bars[k].name)}’s Regulars can get a code. Verify stays here on 3 different nights, each within 30 days of the last, to become one.</span>`
     : d.code ? `<span class="perk-code" aria-label="Your code is ${d.code.split("").join(" ")}">${d.code}</span><span class="muted">${d.used ? `Used ${new Date(d.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff to get the deal. It works once."}</span>`
@@ -463,22 +475,25 @@ function regDealRow(k, d){
   return base + tail + stats + `</div>`;
 }
 const dealsCard = k => { barExtras(k); const pub = DEALS[k] || [], regs = ((s.perks[k] || {}).deals) || []; if(!pub.length && !regs.length) return "";
-  return `<div class="card"><h3>Deals</h3>${pub.map(d=>dealRow(d).replace(/<\/div>$/, dealCode(k, d) + "</div>")).join("")}${regs.map(d=>regDealRow(k, d)).join("")}<p class="muted">Each deal works once per person, with a one-time code: get yours here and show it to the staff. Posted by the bar, so check with them if you’re not sure.</p></div>`; };
-s.dl = {title:"", details:"", from:"", to:"", timed:false, start:"18:00", end:"20:00", err:"", busy:false};
-const DLERR = {bad_title:"Please give the deal a short title (3 to 80 characters).", bad_dates:"Please pick dates from today, no longer than 30 days, starting within the next 60 days.", bad_times:"Please give a start and end time that are different.", too_many:"You’ve used all your deal slots. End a deal first, or buy another slot in the Business shop on your dashboard."};
+  return `<div class="card"><h3>Deals</h3>${pub.map(d=>dealRow(d).replace(/<\/div>$/, dealCode(k, d) + "</div>")).join("")}${regs.map(d=>regDealRow(k, d)).join("")}${pub.some(d=>!isListing(d)) ? `<p class="muted">Deals from the bar work once per person, with a one-time code (weekly deals: once each time they’re on). Get yours here and show it to the staff.</p>` : ""}</div>`; };
+s.dl = {title:"", details:"", from:"", to:"", timed:false, start:"18:00", end:"20:00", err:"", busy:false, weekly:false, days:[]};
+const DLERR = {bad_title:"Please give the deal a short title (3 to 80 characters).", bad_dates:"Please pick dates from today, starting within the next 60 days: up to 30 days for a one-off deal, or up to a year for a weekly one.", no_days:"Please pick at least one day of the week that falls between those dates.", bad_times:"Please give a start and end time that are different.", too_many:"You’ve used all your deal slots. End a deal first, or buy another slot in the Business shop on your dashboard."};
 function dealsTab(k){
-  const f = s.dl; if(!f.from) f.from = TODAY; if(!f.to || f.to<f.from) f.to = f.from;
+  const f = s.dl; if(!f.from) f.from = TODAY; if(!f.to || f.to<f.from) f.to = f.weekly ? addDays(f.from, 365) : f.from;
+  if(!f.weekly && f.to > addDays(f.from, 30)) f.to = f.from;
   const mine = DEALS[k] || []; barExtras(k); const perks = ((s.perks[k] || {}).deals || []);
-  return `<p class="muted">Post a short offer, like “2-for-1 cocktails 6–8pm”. It shows on your page and in the Events list. Each person gets a one-time code to show your staff, so every deal is used once per person. People who follow you get a notification, at most once a day.</p>
+  return `<p class="muted">Post a short offer, like “2-for-1 cocktails 6–8pm”, or a weekly one like a happy hour every Thursday. It shows on your page, in the Deals list and in the Events list. Each person gets a one-time code to show your staff, so every deal is used once per person. People who follow you get a notification, at most once a day.</p>
     <label class="fl" for="dl-t">Deal</label><input type="text" id="dl-t" data-dl="title" maxlength="80" value="${esc(f.title)}" placeholder="e.g. 2-for-1 cocktails">
     <label class="fl" for="dl-d">Details (optional)</label><textarea id="dl-d" data-dl="details" rows="2" maxlength="300" placeholder="e.g. House cocktails only, at the bar">${esc(f.details)}</textarea>
-    <div style="display:flex;gap:10px"><div style="flex:1"><label class="fl" for="dl-f">From</label><input type="date" id="dl-f" data-dl="from" value="${f.from}" min="${TODAY}" max="${addDays(TODAY, 60)}"></div><div style="flex:1"><label class="fl" for="dl-u">Until</label><input type="date" id="dl-u" data-dl="to" value="${f.to}" min="${f.from}" max="${addDays(f.from, 30)}"></div></div>
+    <div style="display:flex;gap:10px"><div style="flex:1"><label class="fl" for="dl-f">From</label><input type="date" id="dl-f" data-dl="from" value="${f.from}" min="${TODAY}" max="${addDays(TODAY, 60)}"></div><div style="flex:1"><label class="fl" for="dl-u">Until</label><input type="date" id="dl-u" data-dl="to" value="${f.to}" min="${f.from}" max="${addDays(f.from, f.weekly ? 366 : 30)}"></div></div>
+    <label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-dl="weekly" ${f.weekly ? "checked" : ""} style="width:22px;height:22px">Repeat every week on certain days (like a happy hour)</label>
+    ${f.weekly ? `<div class="chips" role="group" aria-label="Days of the week">${[1,2,3,4,5,6,0].map(x=>`<button type="button" data-dlday="${x}" aria-pressed="${f.days.includes(x)}" class="${f.days.includes(x) ? "on" : ""}">${f.days.includes(x) ? "✓ " : ""}${DDOW[x]}</button>`).join("")}</div><p class="muted" style="margin-top:4px">It runs every ${f.days.length ? daysTxt(f.days) : "week on the days you pick"} until the “Until” date (up to a year), or until you end it.</p>` : ""}
     <label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-dl="timed" ${f.timed ? "checked" : ""} style="width:22px;height:22px">Only at certain times each day</label>
     <label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="checkbox" data-dl="regs" ${f.regs ? "checked" : ""} style="width:22px;height:22px">👑 Only for my Regulars (each Regular gets a one-time code)</label>
     ${f.timed ? `<div style="display:flex;gap:10px"><div style="flex:1"><label class="fl" for="dl-s">From</label><input type="time" id="dl-s" data-dl="start" value="${f.start}"></div><div style="flex:1"><label class="fl" for="dl-e">Until</label><input type="time" id="dl-e" data-dl="end" value="${f.end}"></div></div>` : ""}
     ${f.err ? `<p role="alert" style="color:var(--accent)">${f.err}</p>` : ""}<button class="cta" data-dla="post" data-v="${k}" style="margin-top:10px" ${f.busy ? "disabled" : ""}>${f.busy ? "Posting…" : "Post deal"}</button>
-    <h3 style="margin-top:16px">Your deals</h3>${mine.length || perks.length ? mine.map(d=>{ const o = (((s.perks[k] || {}).open) || []).find(x=>x.id===d.id); return `<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${esc(d.title)}</b><br><span class="muted">${dealWhen(d)}${o && o.claimed != null ? ` · ${o.claimed} code${o.claimed===1?"":"s"} given out, ${o.redeemed} used` : ""}</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`; }).join("")
-      + perks.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>👑 ${esc(d.title)}</b><br><span class="muted">Regulars-only deal · ${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end})}${d.claimed != null ? ` · ${d.claimed} code${d.claimed===1?"":"s"} given out, ${d.redeemed} used` : ""}</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`).join("") : `<p class="muted">No deals running.</p>`}
+    <h3 style="margin-top:16px">Your deals</h3>${mine.length || perks.length ? mine.map(d=>{ const o = (((s.perks[k] || {}).open) || []).find(x=>x.id===d.id); return `<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${esc(d.title)}</b><br><span class="muted">${dealWhen(d)}${isListing(d) ? ` · added by Cyprus Nights from ${d.source_url ? `<a href="${esc(d.source_url)}" target="_blank" rel="noopener">${d.source_label ? esc(d.source_label) : "a published page"}</a>` : "a published page"}. Remove it if it’s wrong or no longer on; we won’t add it back` : ""}${o && o.claimed != null ? ` · ${o.claimed} code${o.claimed===1?"":"s"} given out, ${o.redeemed} used` : ""}</span></span><button data-dla="end" data-v="${d.id}" ${isListing(d) ? `data-listing="1"` : ""}>${isListing(d) ? "Remove" : "End it now"}</button></div>`; }).join("")
+      + perks.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>👑 ${esc(d.title)}</b><br><span class="muted">Regulars-only deal · ${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end, weekdays:d.weekdays})}${d.claimed != null ? ` · ${d.claimed} code${d.claimed===1?"":"s"} given out, ${d.redeemed} used` : ""}</span></span><button data-dla="end" data-v="${d.id}">End it now</button></div>`).join("") : `<p class="muted">No deals running.</p>`}
     <h3 style="margin-top:16px">Check a deal code</h3><p class="muted">Every deal works with a one-time code. When someone shows you their code, type it here. Each code works once.</p>
     <div class="row" style="gap:8px;align-items:flex-end"><div style="flex:1"><label class="fl" for="pc-in">Code</label><input type="text" id="pc-in" data-pcin maxlength="10" autocapitalize="characters" autocomplete="off" value="${esc(s.pc.code)}" placeholder="e.g. K7M2QX"></div><button class="cta" data-pccheck="${k}" ${s.pc.busy ? "disabled" : ""}>Check code</button></div>
     ${s.pc.msg ? `<p role="status" style="margin-top:8px">${s.pc.msg}</p>` : ""}
@@ -497,20 +512,23 @@ app.addEventListener("click", async e=>{
   else s.pc.msg = `✗ This code was already used on ${new Date(data.used).toLocaleString("en-GB",{day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"})} (${esc(data.title)}, ${esc(data.name)}).`;
   render(true);
 });
-app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "dl" in t.dataset){ const f = s.dl, n = t.dataset.dl; f[n] = n==="timed" || n==="regs" ? t.checked : t.value; f.err = ""; if(n==="timed" || n==="from") render(true); } });
+app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "dl" in t.dataset){ const f = s.dl, n = t.dataset.dl; f[n] = n==="timed" || n==="regs" || n==="weekly" ? t.checked : t.value; f.err = ""; if(n==="weekly") f.to = f.weekly ? addDays(f.from || TODAY, 365) : f.from; if(n==="timed" || n==="from" || n==="weekly") render(true); } });
+app.addEventListener("click", e=>{ const b = e.target.closest("button[data-dlday]"); if(!b) return; const x = +b.dataset.dlday, f = s.dl;
+  f.days = f.days.includes(x) ? f.days.filter(y=>y!==x) : f.days.concat(x); f.err = ""; render(true); });
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-dla]"); if(!b) return; const f = s.dl;
-  if(b.dataset.dla==="end"){ if(!confirm("End this deal now? It disappears from your page, and your followers are told it’s no longer on.")) return; b.disabled = true; const {error} = await sb.rpc("end_deal", {p_id:b.dataset.v}); if(error){ toolNote("Couldn’t end the deal", toolErr(error)); render(true); return; } await loadDeals(); toolNote("Deal ended", "It’s no longer on your page. If it was running or still to come, your followers have been told it isn’t on any more."); render(true); return; }
+  if(b.dataset.dla==="end"){ if(!confirm(b.dataset.listing ? "Remove this deal? We found it on a published page; it disappears from your page and we won’t add it back." : "End this deal now? It disappears from your page, and your followers are told it’s no longer on.")) return; b.disabled = true; const {error} = await sb.rpc("end_deal", {p_id:b.dataset.v}); if(error){ toolNote("Couldn’t end the deal", toolErr(error)); render(true); return; } await loadDeals(); toolNote("Deal ended", "It’s no longer on your page. If it was running or still to come, your followers have been told it isn’t on any more."); render(true); return; }
   if(f.busy) return; const k = b.dataset.v;
   if(f.title.trim().length<3){ f.err = DLERR.bad_title; render(true); return; }
+  if(f.weekly && !f.days.length){ f.err = "Please pick at least one day of the week."; render(true); return; }
   f.busy = true; render(true);
   const regs = !!f.regs;
-  const {error} = await sb.rpc("post_deal", {p_venue:k, p_title:f.title.trim(), p_details:f.details.trim(), p_from:f.from, p_to:f.to, p_start:f.timed ? f.start : null, p_end:f.timed ? f.end : null, p_regulars:regs});
+  const {error} = await sb.rpc("post_deal", {p_venue:k, p_title:f.title.trim(), p_details:f.details.trim(), p_from:f.from, p_to:f.to, p_start:f.timed ? f.start : null, p_end:f.timed ? f.end : null, p_regulars:regs, p_weekdays:f.weekly ? f.days : null});
   f.busy = false;
   if(error){ const x = Object.keys(DLERR).find(z=>(error.message || "").includes(z)); f.err = x ? DLERR[x] : toolErr(error); render(true); return; }
-  s.dl = {title:"", details:"", from:"", to:"", timed:false, start:"18:00", end:"20:00", err:"", busy:false};
+  s.dl = {title:"", details:"", from:"", to:"", timed:false, start:"18:00", end:"20:00", err:"", busy:false, weekly:false, days:[]};
   if(regs){ toolNote("Perk posted", "Your Regulars can now see it on your page and get a one-time code each. Your current Regulars have been told."); barExtras(k, true); render(true); return; }
-  toolNote("Deal posted", "Your deal is live on your page and in the Events list. Your followers have been told, unless you posted another deal in the last 24 hours."); await loadDeals(); render(true);
+  toolNote("Deal posted", "Your deal is live on your page, in the Deals list and in the Events list. Your followers have been told, unless you posted another deal in the last 24 hours."); await loadDeals(); render(true);
 });
 // "Deals" on the Events list, for the chosen night
 function tnDealsHtml(d){
@@ -519,6 +537,26 @@ function tnDealsHtml(d){
   list.sort((a,b)=>(BPOS[a[0]] && s.user ? kmTo(a[0]) : 999) - (BPOS[b[0]] && s.user ? kmTo(b[0]) : 999));
   return foldCard("tn:deals", `Deals (${list.length})`, true, list.map(([k,x])=>`<button class="card" data-bar="${k}" style="gap:4px"><b>🍹 ${esc(x.title)}</b><span class="muted">${bars[k].name} · ${x.start_time ? x.start_time + "–" + x.end_time : "all day"}</span>${x.details ? `<span>${esc(x.details)}</span>` : ""}</button>`).join(""));
 }
+
+/* ===== Deals list (List → Deals): every deal near you, nearest first, for today, tomorrow or the next 7 days.
+   Uses the map's district or drawn area, like the other lists. A bar's own deals and deals found on published pages both show;
+   the second kind is labelled with its source. ===== */
+s.dlw = "today";
+const hmMin = t => { const [h, m] = String(t).split(":").map(Number); return h*60 + m; };
+const dealNow = d => dealOn(d, TODAY) && (!d.start_time || (()=>{ const n = new Date(), m = n.getHours()*60 + n.getMinutes(), a = hmMin(d.start_time), b = hmMin(d.end_time); return b > a ? m>=a && m<b : m>=a || m<b; })());
+function dealsListView(){
+  const here = new Set(vis()), when = s.dlw, days = when==="today" ? [TODAY] : when==="tomorrow" ? [addDays(TODAY, 1)] : [0,1,2,3,4,5,6].map(i=>addDays(TODAY, i));
+  const list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>DEALS[k].filter(d=>days.some(x=>dealOn(d, x))).map(d=>[k, d]));
+  list.sort((a,b)=>(dealNow(b[1]) - dealNow(a[1])) || ((BPOS[a[0]] && s.user ? kmTo(a[0]) : 999) - (BPOS[b[0]] && s.user ? kmTo(b[0]) : 999)) || (isListing(a[1]) - isListing(b[1])));
+  const chip = (k, l) => `<button data-dlw="${k}" aria-pressed="${when===k}" class="${when===k ? "on" : ""}">${l}</button>`;
+  const row = ([k, d]) => `<button class="card" data-bar="${k}" style="gap:4px;text-align:left"><span><b>🍹 ${esc(d.title)}</b>${dealNow(d) ? ` <span class="tag">On now</span>` : ""}${isListing(d) ? ` <span class="tag">From a published page</span>` : ""}</span>
+    <span>${esc(bars[k].name)} <span class="muted">· ${esc(bars[k].area || "")}${BPOS[k] && s.user ? " · " + kmTxt(k) + " away" : ""}</span></span>
+    <span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</button>`;
+  return head() + distChips(true) + `<div class="chips" role="group" aria-label="When">${chip("today","Today")}${chip("tomorrow","Tomorrow")}${chip("week","Next 7 days")}</div>`
+    + `<p class="muted">${list.length ? `${nTxt(list.length, "deal", "deals")}, nearest to the blue “You” marker first.` : "No deals listed here for then yet."} Deals posted by the bar come with a one-time code on the bar’s page. Deals marked “From a published page” were found by Cyprus Nights on the bar’s own website or social pages: check with the bar before you go.</p>`
+    + list.map(row).join("");
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("button[data-dlw]"); if(!b) return; s.dlw = b.dataset.dlw; render(true); });
 
 /* ===== Plans with friends: the owner shares a link; friends open it, tap "I'm in", and hear about changes ===== */
 s.sp = null; // the shared plan being looked at: {id, k, state, d, busy, err}

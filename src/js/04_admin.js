@@ -946,13 +946,13 @@ const DL_KINDS = [["members","👥 Members","Display name, join date, beta code,
 const csvCell = v => { if(v==null) return ""; const t = typeof v==="object" ? JSON.stringify(v) : String(v); return /[",\n\r]/.test(t) || /^[=+\-@]/.test(t) ? `"${(/^[=+\-@]/.test(t) ? "'" : "") + t.replace(/"/g, '""')}"` : t; };
 function toCsv(rows){ if(!rows.length) return ""; const cols = Object.keys(rows[0]); return [cols.join(",")].concat(rows.map(r=>cols.map(c=>csvCell(r[c])).join(","))).join("\r\n"); }
 function admDownloadsHtml(){ return `<div class="card"><h3>Download a list</h3><p class="muted">Files are made on your phone or computer and saved to its Downloads. Keep them private: they include display names.</p>
-  ${DL_KINDS.map(([k, l, d])=>`<div class="adm-set-row"><button data-dl="${k}">${l}</button><span class="muted" style="flex:1;min-width:180px">${d}</span></div>`).join("")}</div>`; }
+  ${DL_KINDS.map(([k, l, d])=>`<div class="adm-set-row"><button data-export="${k}">${l}</button><span class="muted" style="flex:1;min-width:180px">${d}</span></div>`).join("")}</div>`; }
 app.addEventListener("click", async e=>{
-  const b = e.target.closest("[data-dl]"); if(!b) return; b.disabled = true; const old = b.textContent; b.textContent = "Preparing…";
-  const r = await admCall("admin_export", {p_what:b.dataset.dl}); b.disabled = false; b.textContent = old; if(r.error) return;
+  const b = e.target.closest("button[data-export]"); if(!b) return; b.disabled = true; const old = b.textContent; b.textContent = "Preparing…"; // was data-dl, which clashed with the Deals form
+  const r = await admCall("admin_export", {p_what:b.dataset.export}); b.disabled = false; b.textContent = old; if(r.error) return;
   const rows = r.data || []; if(!rows.length){ toolNote("Nothing to download", "That list is empty."); render(true); return; }
   const blob = new Blob(["﻿" + toCsv(rows)], {type:"text/csv;charset=utf-8"}), a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = `cyprus-nights-${b.dataset.dl}-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  a.href = URL.createObjectURL(blob); a.download = `cyprus-nights-${b.dataset.export}-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   toolNote("Downloaded", `${rows.length} rows saved as a spreadsheet file.`); render(true);
 });
 
