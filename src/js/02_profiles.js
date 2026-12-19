@@ -749,10 +749,10 @@ function ciCard(k){
   return `<div class="card${s.ciHi===k ? " ci-hi" : ""}" id="cicard"><h3>${tv ? "Checking your stay" : ov ? "Confirm you stayed" : "Are you here?"}</h3>${body}${rev}</div>`;
 }
 /* ===== Automatic stay tracking (phone app only, migration 094). After a Check in, the app confirms the stay at 15 minutes,
-   then checks every 30 minutes, and whenever the phone moves away, until the person leaves or the bar closes. ===== */
+   then checks every 5 minutes, and whenever the phone moves away, until the person leaves or the bar closes. ===== */
 const BGL = IN_APP && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
 const CAN_TRACK = !!BGL;
-const TRACK_EVERY = 25*60000;  // a "still here" check at least this often (the server ends a visit after 50 minutes without one)
+const TRACK_EVERY = 5*60000;  // a "still here" check every 5 minutes, so stays are recorded to the nearest 5 minutes (owner, 19 Dec 2026). The server still ends a visit after 50 minutes without one, in case Android holds the app back.
 let trackWatch = null, trackTimer = null, trackLoc = null, trackBusy = false, trackFarSince = 0;
 const saveTrack = () => { try{ if(s.track) localStorage.setItem("cn-track", JSON.stringify(s.track)); else localStorage.removeItem("cn-track"); }catch(err){} };
 // Calls the database through the phone's own connection, which keeps working when the app is in the background
@@ -813,7 +813,7 @@ async function trackTick(){
       }
       return;
     }
-    // After the stay is confirmed: a check every 25 minutes, when the phone has been away for 2 minutes, or at closing time
+    // After the stay is confirmed: a check every 5 minutes, when the phone has been away for 2 minutes, or at closing time
     if(now - t.ping >= TRACK_EVERY || (trackFarSince && now - trackFarSince >= 120000) || (t.close && now >= t.close)){
       const r = await nativeRpc("visit_ping", args);
       t.ping = now; saveTrack(); tlog("Check: " + ((r && r.status) || "?") + (r && r.minutes ? ` (${durTxt(r.minutes)} so far)` : ""));
@@ -895,7 +895,7 @@ function ciShowHtml(k){
 }
 const ciChoiceHtml = k => `<div class="cxbox" id="cichoice"><h3>How should we confirm your stay?</h3>
   <button class="cta" data-ci="start" data-mode="auto">📍 Check automatically</button>
-  <p class="muted">The app checks you’re still here, so you don’t need to come back and tap. It confirms your stay after 15 minutes, then checks every 30 minutes until you leave or ${esc(plain(bars[k].name))} closes, and then stops by itself. Your review will show how long you stayed. While it’s checking, your phone shows a notification. Your phone will ask to let Cyprus Nights use your location and show notifications.</p>
+  <p class="muted">The app checks you’re still here, so you don’t need to come back and tap. It confirms your stay after 15 minutes, then checks every 5 minutes until you leave or ${esc(plain(bars[k].name))} closes, and then stops by itself. Your review will show how long you stayed. While it’s checking, your phone shows a notification. Your phone will ask to let Cyprus Nights use your location and show notifications.</p>
   <button data-ci="start" data-mode="manual">✋ I’ll confirm by hand</button>
   <p class="muted">Tap Confirm 15 minutes after checking in. Your review will say you stayed at least 15 minutes.</p>
   <button data-ci="cancel">Not now</button></div>`;
