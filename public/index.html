@@ -1152,12 +1152,12 @@ Object.assign(NOTES, {
   checkin: ["You’re checked in", "We’ve confirmed you’re here. In 30 minutes, come back to this page and tap “Confirm”, or tap “Remind me” to get a notification when it’s time. If you’re still there, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
   visitLeft: ["You don’t seem to be here any more", "Your device says you’re not at this venue right now, so we can’t verify your visit. If you’re still inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
   visitMany: ["Too many check-ins", "You’ve checked in a lot today. Please try again tomorrow."],
-  locPoor: ["Location not precise enough", "Your phone’s location is too rough to check you in (more than 250 metres out). Try stepping outside, or turn on precise location for this site, then try again."],
+  locPoor: ["Location not precise enough", "Your phone’s location is too rough to check you in (more than 100 metres out). Try stepping outside, or turn on precise location for this site, then try again."],
   visitBlocked: ["Check-ins are paused", "Check-ins are paused on your account after a check of some unusual check-ins. If you think that’s a mistake, please use Report a problem at the bottom of the page."],
   visitSoon: ["Not yet", "“Confirm” opens 30 minutes after you check in."],
   visitErr: ["Something went wrong", "We couldn’t save that. Please check your connection and try again."],
   visitLate: ["This check-in has run out", "“Confirm” has to be tapped within 6 hours of checking in. Check in again next time you’re here."],
-  locFar: ["You don’t seem to be here", "Your device says you’re not at this venue right now, so you can’t check in. If you’re inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
+  locFar: ["You don’t seem to be here", "Your device says you’re not at this venue right now, so you can’t check in. You need to be at the place itself (within about 40 to 80 metres of its pin, depending on how precise your phone is). If you’re inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
   fbvErr: ["That didn’t work", "We couldn’t open Facebook just now. Please try again."],
   linkOff: ["Connecting accounts isn’t switched on yet", "This needs one more setup step on our side. Please try again later."],
   linkErr: ["That didn’t work", "We couldn’t connect or remove that account just now. Please try again."],
@@ -2431,13 +2431,15 @@ const countdown = v => { const r = Math.max(0, Math.ceil((VISIT_WAIT - (Date.now
 function ciCard(k){
   const ov = s.acct && openVisit(k), rv = s.acct ? reviewable(k) : [], tv = s.acct && s.track && s.track.bar===k && s.track.conf ? s.visits.find(v=>v.id===s.track.visit) : null;
   let body;
+  // Leaving before the stay is confirmed: checking out ends the check-in (no verified stay, no points) (migration 189)
+  const coBtn = `<p class="muted" style="margin-top:10px">Leaving before then? Check out so it doesn’t count.</p><button data-ci="checkout">🚪 Check out</button>`;
   if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 30 minutes later. That verifies your visit, so you can review it.</p>`;
   else if(s.ciShow && s.ciShow.k===k) body = ciShowHtml(k);
   else if(s.ciChoice===k && !ov) body = ciChoiceHtml(k);
-  else if(ov && ov.auto && s.track && s.track.visit===ov.id) body = `<button disabled>Checking automatically</button><p class="muted">Checked in at ${hm(ov.start)}. We’ll confirm your stay at about ${hm(ov.start + VISIT_WAIT)} without you needing to tap anything. Keep your phone with you.</p><button data-ci="manual">Confirm by hand instead</button>`;
-  else if(tv) body = `<p>✅ Your stay is verified. We’re checking until you leave or the bar closes${tv.close ? ` at ${hm(tv.close)}` : ""}, then we’ll stop by ourselves.</p><button data-ci="stop">Stop checking now</button>`;
-  else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Confirm in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 30 minutes, tap “Confirm” and we’ll check your location again to confirm you stayed. That verifies your visit.</p>${remindHtml(ov)}`;
-  else if(ov) body = `<button class="cta" data-ci="confirm">Confirm</button><p class="muted">Checked in at ${hm(ov.start)}. Tap “Confirm” and we’ll check your location again to confirm you stayed, which verifies your visit. You can confirm until ${hm(ov.start + VISIT_LIMIT)}.</p>`;
+  else if(ov && ov.auto && s.track && s.track.visit===ov.id) body = `<button disabled>Checking automatically</button><p class="muted">Checked in at ${hm(ov.start)}. We’ll confirm your stay at about ${hm(ov.start + VISIT_WAIT)} without you needing to tap anything. Keep your phone with you.</p><button data-ci="manual">Confirm by hand instead</button>${coBtn}`;
+  else if(tv) body = `<p>✅ Your stay is verified. We’re checking until you leave or the bar closes${tv.close ? ` at ${hm(tv.close)}` : ""}, then we’ll stop by ourselves. Leaving early? Check out and your stay ends now.</p><button data-ci="checkout">🚪 Check out</button>`;
+  else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Confirm in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 30 minutes, tap “Confirm” and we’ll check your location again to confirm you stayed. That verifies your visit.</p>${remindHtml(ov)}${coBtn}`;
+  else if(ov) body = `<button class="cta" data-ci="confirm">Confirm</button><p class="muted">Checked in at ${hm(ov.start)}. Tap “Confirm” and we’ll check your location again to confirm you stayed, which verifies your visit. You can confirm until ${hm(ov.start + VISIT_LIMIT)}.</p>${coBtn}`;
   else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Tap “Check in” to verify you’re here. Your location is only used for this check, and isn’t stored.</p>`;
   const rev = rv.length ? `<button data-rev="open" style="margin-top:8px">Write a review</button><p class="muted">You have ${rv.length===1 ? "a verified stay" : rv.length + " verified stays"} here you can review. ${rv.length===1 ? `You can review it until ${dayTxt(rv[0].exp)}.` : "Each can be reviewed for 7 days."}</p>` : "";
   return `<div class="card${s.ciHi===k ? " ci-hi" : ""}" id="cicard"><h3>${tv ? "Checking your stay" : ov ? "Confirm you stayed" : "Are you here?"}</h3>${body}${rev}</div>`;
@@ -3481,6 +3483,18 @@ app.addEventListener("click", e=>{
     const byHand = act==="start" && (c.dataset.mode==="manual" || !CAN_TRACK);
     if(byHand && !c.dataset.sure && showsNotStarted(k).length){ s.ciShow = {k, act}; s.ciChoice = null; render(true); return; }
     s.ciShow = null;
+    if(act==="checkout"){
+      const v = s.visits.find(x=>x.bar===k && !x.left && (x.id===(s.track && s.track.visit) || !x.conf)); if(!v){ render(true); return; }
+      if(!confirm(v.conf ? "Check out now? Your stay stays verified and ends now." : "Check out now? This check-in won’t count as a verified stay.")) return;
+      c.disabled = true;
+      sb.rpc("check_out", {p_visit:v.id}).then(({data, error})=>{
+        if(error){ c.disabled = false; s.note = "visitErr"; render(true); return; }
+        if(v.conf){ v.left = Date.now(); NOTES.checkedOut = ["Checked out", `Your stay at ${bars[k].name} is verified and ended at ${hm(Date.now())}${data && data.minutes ? `, after ${data.minutes} minutes` : ""}. You can still review it for 7 days.`]; }
+        else { s.visits = s.visits.filter(x=>x!==v); NOTES.checkedOut = ["Checked out", `You’ve checked out of ${bars[k].name}. This check-in won’t count as a verified stay.`]; }
+        if(s.track && s.track.visit===v.id) trackStop("user", "checkedOut"); else { s.note = "checkedOut"; render(true); }
+      });
+      return;
+    }
     if(act==="manual" || act==="stop"){
       const t = s.track; if(!t){ render(true); return; }
       c.disabled = true;

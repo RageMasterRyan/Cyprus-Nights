@@ -756,6 +756,12 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     t = await card(); must(/Confirm you stayed/i.test(t) && /Confirm in \d\d:\d\d/i.test(t) && !/Still here/i.test(t), "waiting state should say Confirm in mm:ss");
     await page.evaluate(k=>{ s.visits = [{id:"v1", bar:k, start:Date.now()-40*60000, conf:0}]; render(true); }, k);
     must(await page.$('[data-ci="confirm"]') && (await page.textContent('[data-ci="confirm"]')).trim()==="Confirm", "the confirm button should say Confirm");
+    // Check out before confirming: asks, calls check_out, and the card goes back to "Are you here?" (migration 189)
+    must(await page.$('[data-ci="checkout"]'), "an open check-in should have a Check out button");
+    page.once("dialog", d=>d.accept()); await page.click('[data-ci="checkout"]'); await page.waitForTimeout(300);
+    must(SENT.check_out && /v1/.test(SENT.check_out) && await page.evaluate(()=>!s.visits.length && /Checked out/.test(NOTES.checkedOut[0])), "Check out should end the check-in");
+    await page.evaluate(()=>{ s.note = null; render(true); });
+    t = await card(); must(/Are you here\?/i.test(t), "after checking out the card should offer Check in again");
     await page.evaluate(()=>{ s.visits = []; setAcct(null); s.view = null; s.tab = "map"; render(false); });
   });
 

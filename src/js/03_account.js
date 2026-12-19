@@ -638,6 +638,18 @@ app.addEventListener("click", e=>{
     const byHand = act==="start" && (c.dataset.mode==="manual" || !CAN_TRACK);
     if(byHand && !c.dataset.sure && showsNotStarted(k).length){ s.ciShow = {k, act}; s.ciChoice = null; render(true); return; }
     s.ciShow = null;
+    if(act==="checkout"){
+      const v = s.visits.find(x=>x.bar===k && !x.left && (x.id===(s.track && s.track.visit) || !x.conf)); if(!v){ render(true); return; }
+      if(!confirm(v.conf ? "Check out now? Your stay stays verified and ends now." : "Check out now? This check-in won’t count as a verified stay.")) return;
+      c.disabled = true;
+      sb.rpc("check_out", {p_visit:v.id}).then(({data, error})=>{
+        if(error){ c.disabled = false; s.note = "visitErr"; render(true); return; }
+        if(v.conf){ v.left = Date.now(); NOTES.checkedOut = ["Checked out", `Your stay at ${bars[k].name} is verified and ended at ${hm(Date.now())}${data && data.minutes ? `, after ${data.minutes} minutes` : ""}. You can still review it for 7 days.`]; }
+        else { s.visits = s.visits.filter(x=>x!==v); NOTES.checkedOut = ["Checked out", `You’ve checked out of ${bars[k].name}. This check-in won’t count as a verified stay.`]; }
+        if(s.track && s.track.visit===v.id) trackStop("user", "checkedOut"); else { s.note = "checkedOut"; render(true); }
+      });
+      return;
+    }
     if(act==="manual" || act==="stop"){
       const t = s.track; if(!t){ render(true); return; }
       c.disabled = true;

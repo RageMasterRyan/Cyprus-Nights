@@ -555,3 +555,9 @@ The 19 places rejected with the old "Not a place we list" button (no reason give
 - A database trigger (`_hotel_is_bar`) turns any new or changed venue with kind `hotel` into a bar with that tag, so the Muse import and Admin → "add a new place" (choice "Hotel bar") keep working. The Muse import no longer changes a hotel bar into another kind.
 - Resort Life now means 3 different hotel bars. Hotel bars count towards all bar achievements.
 - Also fixed: the admin "remove this place" box stays open while you type (it used to fold shut when the page refreshed in the background).
+
+### Tighter check-in range and a Check out button (19 Dec 2026, migration 189)
+- Checking in now needs you at the place itself: within 40 m of its pin, plus up to 40 m for phone GPS error (80 m at most). Readings less precise than 100 m are refused. (`_near_venue_m(..., 40, 40)` in `start_visit`.)
+- The "are you still here?" check stays loose (200 m plus up to 150 m), because people step outside or the GPS drifts during a stay. (`_near_venue` = `_near_venue_m(..., 200, 150)`, used by `confirm_visit` and `visit_ping`.)
+- New 🚪 Check out button on the check-in card. Before the stay is verified it cancels the check-in (nothing counts). After it is verified it ends the stay now, so the minutes stop there. Database function `check_out(p_visit)`.
+- Data fixes the same day: a wrong Méli & co. check-in removed (never verified, no points lost); Tea for Two's three Paphos cafés each listed separately (Tombs of the Kings, Paphos Harbour, Poseidonos 56; their website says these are all their branches); Pingouino moved to the Kato Paphos area.
