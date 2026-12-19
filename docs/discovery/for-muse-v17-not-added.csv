@@ -1,0 +1,15 @@
+Tab,ID,Date,Title,Place,District,Why it was not added
+Event,CNE-A638AA08,2026-12-20,"Aglantzia Christmas Edition (live music, market, DJ, Santa) free entry","Skali, Aglantzia",Nicosia,"Place not on the map: add it to the Venues tab with a Venue ID and pin, or leave it out if it is not a nightlife event"
+Event,CNE-DA49317B,2026-12-20,"Christmas Village (also 21-24, 26-27 Dec, 2-3 Jan etc; 10 EUR child/5 EUR adult)",Wonderland City,Nicosia,"Place not on the map: add it to the Venues tab with a Venue ID and pin, or leave it out if it is not a nightlife event"
+Event,CNE-72F890BF,2026-12-20,Frutella Christmas at the Market,Chlorakas Square,Paphos,"Place not on the map: add it to the Venues tab with a Venue ID and pin, or leave it out if it is not a nightlife event"
+Event,CNE-30EE9E7A,2026-12-20,"Pernera Christmas Fayre (30+ stalls, Santa, live entertainment)","Opposite Golden Coast Hotel, Pernera",Ayia Napa,"Place not on the map: add it to the Venues tab with a Venue ID and pin, or leave it out if it is not a nightlife event"
+Event,CNE-9C04CE2C,2026-12-20,"curio x Andreas Skoufaris Christmas socks workshop (ages 3+, 55-75 EUR family)",Studio 88,Nicosia,"Place not on the map: add it to the Venues tab with a Venue ID and pin, or leave it out if it is not a nightlife event"
+Event,CNE-C253E0B6,2026-12-21,"Christmas Quiz, 2.50pp to cash prizes","Amphelli Restaurant, Pissouri",Limassol,"Place not on the map: add it to the Venues tab with a Venue ID and pin, or leave it out if it is not a nightlife event"
+Event,CNE-5477F293,2026-12-26,"Street Cocktail Party, retro music","Makarios Ave (across from Vicko), Nicosia",Nicosia,"Place not on the map: add it to the Venues tab with a Venue ID and pin, or leave it out if it is not a nightlife event"
+Event,CNE-84920B95,2027-01-08,Live Music with Billy J,"Mimosante Restaurant Bar, Lapta",,Outside the districts the app covers (North Cyprus)
+Event,CNE-4C479573,2026-12-20,LYRA Christmas Concert at Limassol Old Port,Limassol Old Port / Marina Old Port,Limassol,"Place not on the map: add it to the Venues tab with a Venue ID and pin, or leave it out if it is not a nightlife event"
+Event,CNE-29746237,2026-12-20,Sunday Latin Dance Night - Cozy & Classy,"Locale Sports Bar, Long Beach, Iskele",,Outside the districts the app covers (North Cyprus)
+Event,CNE-91467D3D,2026-12-20,Christmas Sundays with Santa Claus at the Cyprus Planetarium,"Cyprus Planetarium, Episkopio",Nicosia,"Place not on the map: add it to the Venues tab with a Venue ID and pin, or leave it out if it is not a nightlife event"
+Event,CNE-CEBF521D,2026-12-23,GLYN's Fun Quiz for Local Charities,Rowena's Sports Bar & Karaoke,,"No district given, and the place is not on the map: add the District and a Venue ID with a pin"
+Deal,CN-72D22C15,,Happy hour,TAPS (Limassol),Limassol,"Bar not on the map: this ID is not in the app. Add TAPS to the Bars tab with a CNV- ID, pin and hours, then resend the deal"
+Deal,CN-72D22C15,,Ladies Night cocktails,TAPS (Limassol),Limassol,"Bar not on the map: this ID is not in the app. Add TAPS to the Bars tab with a CNV- ID, pin and hours, then resend the deal"

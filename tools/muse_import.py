@@ -128,7 +128,7 @@ def fixtures_from(wb):
                         "note": note[:300] or None, "source": "Muse fixtures list"})
     return out
 
-DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]  # 0 = Sunday, like the app
+DOW = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]  # deal days: 0 = Sunday, like the app (DAYS above is the hours columns)
 def days_of(t):
     """'Mon-Fri', 'Thu, Sat', 'Every day', 'Weekends' -> [1,2,3,4,5] etc. Empty list = every day. None = unreadable."""
     t = str(t or "").strip().lower().replace("–", "-").replace("—", "-")
@@ -140,12 +140,12 @@ def days_of(t):
         m = re.findall(r"(sun|mon|tue|wed|thu|fri|sat)", part)
         if not m: return None
         if "-" in part and len(m) == 2:
-            a, b = DAYS.index(m[0]), DAYS.index(m[1]); i = a
+            a, b = DOW.index(m[0]), DOW.index(m[1]); i = a
             while True:
                 out.append(i)
                 if i == b: break
                 i = (i + 1) % 7
-        else: out += [DAYS.index(x) for x in m]
+        else: out += [DOW.index(x) for x in m]
     return sorted(set(out))
 
 def hhmm(x):
@@ -261,7 +261,7 @@ def main(path, ppath=None, known_path=None):
                 "checked": str(v.get("Last checked") or "")[:10], "winter": False, "feed": None})
         st, en = (str(e.get("Start time") or "").strip()), (str(e.get("End time") or "").strip())
         price = str(e.get("Price") or "").strip()
-        bits = [f"Price: {price or 'Free'}"]
+        bits = [f"Price: {price}"] if price else []  # blank means not known, not free
         if url(e.get("Ticket link")): bits.append(f"Tickets: {url(e.get('Ticket link'))}")
         events.append({"muse_id": e["Event ID"], "venue": e["Venue ID"], "venue_name": str(e.get("Venue") or "")[:120],
                        "district": DIST.get(e.get("District")), "act": e.get("Act ID") if e.get("Act ID") in aids else None,

@@ -102,6 +102,7 @@ Keep using the same workbook layout as v13. The importer reads these tabs by nam
 - **Dates:** `YYYY-MM-DD`.
 - **Times:** 24-hour `HH:MM`, always **Cyprus time**. For a match abroad, convert the kick-off.
 - **Links:** full `https://…` addresses only. Anything else is ignored.
+- **Price:** leave it blank when the source doesn't say. Write "Free" only when the source says the event is free. A blank price is shown as nothing, not as "Free".
 - **District:** Paphos, Limassol, Larnaca, Nicosia, Famagusta or Ayia Napa.
   - Famagusta is shown as Ayia Napa. Troodos is shown as Limassol.
 - **Source and Source URL on every row:** the page where you saw it. The app shows "these details come from …" on shows.
