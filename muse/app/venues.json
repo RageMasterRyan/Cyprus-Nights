@@ -1,6 +1,6 @@
 {
-"made": "2026-12-19T21:39:27Z",
-"count": 2752,
+"made": "2026-12-19T21:50:55Z",
+"count": 2760,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -11622,6 +11622,22 @@
 "owner_managed": false
 },
 {
+"venue_id": "chlorakas-square",
+"muse_id": "CNV-EF73D313",
+"name": "Chlorakas Square",
+"kind": "event_venue",
+"district": "Paphos",
+"area": "Chlorakas",
+"lat": 34.799444,
+"lng": 32.408889,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [],
+"owner_managed": false
+},
+{
 "venue_id": "choices-family-restaurant",
 "muse_id": "CNV-4FCC9141",
 "name": "Choices Family Restaurant",
@@ -16153,6 +16169,22 @@
 "tags": [
 "food"
 ],
+"owner_managed": false
+},
+{
+"venue_id": "cyprus-planetarium",
+"muse_id": "CNV-199F683B",
+"name": "Cyprus Planetarium",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Episkopio",
+"lat": 35.043481,
+"lng": 33.236712,
+"hours": null,
+"phone": null,
+"website": "https://thecyprusplanetarium.com/contact",
+"links": [],
+"tags": [],
 "owner_managed": false
 },
 {
@@ -34157,6 +34189,24 @@
 "phone": null,
 "website": null,
 "links": [],
+"tags": [],
+"owner_managed": false
+},
+{
+"venue_id": "limassol-old-port",
+"muse_id": "CNV-797E5409",
+"name": "Limassol Old Port",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Old Town",
+"lat": 34.66974,
+"lng": 33.04306,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [
+"https://www.facebook.com/oldportlimassol/"
+],
 "tags": [],
 "owner_managed": false
 },
@@ -52173,6 +52223,25 @@
 "owner_managed": false
 },
 {
+"venue_id": "rowena-s-sports-bar-karaoke",
+"muse_id": "CNV-B62E195C",
+"name": "Rowena's Sports Bar & Karaoke",
+"kind": "bar",
+"district": "Larnaca",
+"area": "Mazotos",
+"lat": 34.803651,
+"lng": 33.488165,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"karaoke",
+"sports"
+],
+"owner_managed": false
+},
+{
 "venue_id": "royal-hills",
 "muse_id": "NOPIN-royalhills-pap",
 "name": "Royal Hills",
@@ -55512,6 +55581,22 @@
 "owner_managed": false
 },
 {
+"venue_id": "skali-aglantzia",
+"muse_id": "CNV-554553C3",
+"name": "Skali Aglantzia",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Aglantzia",
+"lat": 35.15196,
+"lng": 33.39773,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [],
+"owner_managed": false
+},
+{
 "venue_id": "sklavenitis-hypermarket-ellados-street-k",
 "muse_id": "NOPIN-sklavenitishypermarketelladosstreetkings-pap",
 "name": "Sklavenitis Hypermarket Ellados Street; Kings Avenue Mall; Pizza Hut Geroskipou",
@@ -58688,6 +58773,22 @@
 "owner_managed": false
 },
 {
+"venue_id": "studio-88",
+"muse_id": "CNV-D3C9C9A6",
+"name": "Studio 88",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Ayioi Omoloyites",
+"lat": 35.159226,
+"lng": 33.354013,
+"hours": null,
+"phone": null,
+"website": "https://www.thestudiocy.com/",
+"links": [],
+"tags": [],
+"owner_managed": false
+},
+{
 "venue_id": "sugar-peyia",
 "muse_id": "CNV-308401FC",
 "name": "Sugar Café & Lounge Bar",
@@ -59733,6 +59834,34 @@
 "craft_beer",
 "dancing",
 "outdoor"
+],
+"owner_managed": false
+},
+{
+"venue_id": "taps",
+"muse_id": "CNV-63A7C724",
+"name": "TAPS",
+"kind": "bar",
+"district": "Limassol",
+"area": "Agios Tychonas",
+"lat": 34.7066504,
+"lng": 33.1185873,
+"hours": {
+"mon": "11:00-02:00",
+"tue": "11:00-02:00",
+"wed": "11:00-02:00",
+"thu": "11:00-02:00",
+"fri": "11:00-02:00",
+"sat": "11:00-02:00",
+"sun": "11:00-02:00"
+},
+"phone": null,
+"website": "https://www.tapsbarlimassol.com/",
+"links": [],
+"tags": [
+"cocktails",
+"karaoke",
+"sports"
 ],
 "owner_managed": false
 },
@@ -72852,6 +72981,22 @@
 "tags": [
 "food"
 ],
+"owner_managed": false
+},
+{
+"venue_id": "wonderland-city",
+"muse_id": "CNV-DAE690E3",
+"name": "Wonderland City",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Nisou Industrial Area",
+"lat": 35.03991,
+"lng": 33.384358,
+"hours": null,
+"phone": null,
+"website": "https://wonderlandcity.com.cy/",
+"links": [],
+"tags": [],
 "owner_managed": false
 },
 {

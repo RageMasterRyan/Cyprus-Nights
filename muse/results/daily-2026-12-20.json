@@ -1,0 +1,79 @@
+{
+ "run_id": "daily-2026-12-20",
+ "usable": true,
+ "file": [],
+ "rows": [
+  {
+   "section": "showing_rules",
+   "row": 0,
+   "id": "CNV-BBA67FE4",
+   "why": "competition: exactly a competition name from fixtures.json (e.g. Premier League), or \"*\" for every match the app lists"
+  },
+  {
+   "section": "showing_rules",
+   "row": 0,
+   "id": "CNV-BBA67FE4",
+   "why": "source_kind: venue_site or venue_social: only the bar itself can say what it always shows"
+  },
+  {
+   "section": "showing_rules",
+   "row": 1,
+   "id": "CNV-F0DD1FF6",
+   "why": "source_kind: venue_site or venue_social: only the bar itself can say what it always shows"
+  },
+  {
+   "section": "showing_rules",
+   "row": 2,
+   "id": "CNV-20689A14",
+   "why": "source_kind: venue_site or venue_social: only the bar itself can say what it always shows"
+  },
+  {
+   "section": "showing_rules",
+   "row": 3,
+   "id": "CNV-A34B2777",
+   "why": "source_kind: venue_site or venue_social: only the bar itself can say what it always shows"
+  },
+  {
+   "section": "showing_rules",
+   "row": 4,
+   "id": "CNV-850AA4A4",
+   "why": "source_kind: venue_site or venue_social: only the bar itself can say what it always shows"
+  },
+  {
+   "section": "showing_rules",
+   "row": 5,
+   "id": "CNV-EA5B1EEA",
+   "why": "source_kind: venue_site or venue_social: only the bar itself can say what it always shows"
+  }
+ ],
+ "notes": [
+  {
+   "section": "new_places",
+   "row": 5,
+   "id": "CNV-6E81421F",
+   "note": "already on the map as 'Ampeli Restaurant' (ampeli-restaurant), 0 m away: not added again, and rows using CNV-6E81421F go to ampeli-restaurant. Use that venue_id next time"
+  }
+ ],
+ "counts": {
+  "new_places": 9,
+  "new_acts": 0,
+  "fixtures": 0,
+  "events": 8,
+  "showings": 0,
+  "showing_rules": 6,
+  "deals": 2
+ },
+ "resolved": {
+  "CNV-6E81421F": "ampeli-restaurant"
+ },
+ "imported": {
+  "when": "2026-12-19T22:10Z",
+  "places_added": 8,
+  "shows_added": 8,
+  "deals_added": 2,
+  "not_imported_yet": [
+   "showing_rules: recorded, but the app doesn't apply them automatically yet (see the README)"
+  ],
+  "resolved": "CNV-6E81421F is Ampeli Restaurant, already on the map as ampeli-restaurant. Its Christmas Quiz went in there."
+ }
+}

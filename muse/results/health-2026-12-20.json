@@ -1,0 +1,207 @@
+{
+ "run_id": "health-2026-12-20",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "venues",
+   "row": 0,
+   "id": "pattihio-municipal-theatre",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 2,
+   "id": "agios-georgios-havouzas-church",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 3,
+   "id": "markideio-theatre",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 4,
+   "id": "kolla",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 5,
+   "id": "tsiakkas-winery",
+   "note": "evidence https://cypruseventsmap.com/guides/limassol-nightlife/ looks like a general guide or blog. It doesn't show the place is open now; use the place's own page or a dated post"
+  },
+  {
+   "section": "venues",
+   "row": 6,
+   "id": "eleftheria-square",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 9,
+   "id": "platres-cultural-centre",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 10,
+   "id": "central-square",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 11,
+   "id": "v329",
+   "note": "evidence https://cypruseventsmap.com/guides/limassol-nightlife/ looks like a general guide or blog. It doesn't show the place is open now; use the place's own page or a dated post"
+  },
+  {
+   "section": "venues",
+   "row": 12,
+   "id": "lidl-food-academy",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 14,
+   "id": "odysos-restaurant",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 16,
+   "id": "to-skali",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 18,
+   "id": "korfi-community-park",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 19,
+   "id": "central-nicosia",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 21,
+   "id": "after-noon-hybrid-space-perikleous-1",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 22,
+   "id": "mall-of-engomi",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 23,
+   "id": "holy-church-of-apostle-andrew-and-all-ru",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 24,
+   "id": "mall-of-cyprus",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 25,
+   "id": "savino-live",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 26,
+   "id": "fikardou-village",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 26,
+   "id": "fikardou-village",
+   "note": "evidence https://expatifyguide.com/living/culture/ultimate-christmas-markets-in-cyprus-a-festive-guide-for-expats/ looks like a general guide or blog. It doesn't show the place is open now; use the place's own page or a dated post"
+  },
+  {
+   "section": "venues",
+   "row": 27,
+   "id": "bailentodos-danzacademy",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 29,
+   "id": "kyklos-mousiki",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 30,
+   "id": "gsp-stadium",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 34,
+   "id": "pano-arodes-village",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 36,
+   "id": "raw-cultural-canteen",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 36,
+   "id": "raw-cultural-canteen",
+   "note": "evidence https://cypruseventsmap.com/guides/live-music-nicosia/ looks like a general guide or blog. It doesn't show the place is open now; use the place's own page or a dated post"
+  },
+  {
+   "section": "venues",
+   "row": 39,
+   "id": "kyperounta-village",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 41,
+   "id": "stavrou-avenue-68",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 42,
+   "id": "m-cn-da81357a",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 44,
+   "id": "posh",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  }
+ ],
+ "counts": {
+  "venues": 50,
+  "with_changes": 0,
+  "by_status": {
+   "open": 45,
+   "cannot_verify": 5
+  }
+ },
+ "resolved": {},
+ "imported": {
+  "when": "2026-12-19T22:10Z",
+  "note": "Nothing to change: no closures or changes were sent. 45 marked open, 5 cannot_verify recorded for the admin."
+ }
+}

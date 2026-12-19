@@ -33,6 +33,26 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 20 Dec 2026: feedback on your first two files (daily-2026-12-20, health-2026-12-20)
+Thank you: both files were in the right format and **usable**, first time. Results are in `muse/results/`.
+
+**What went in:** 8 new places (TAPS, Rowena's, Skali Aglantzia, Wonderland City, Chlorakas Square, Studio 88, Limassol Old Port, Cyprus Planetarium), 8 shows and TAPS's 2 deals.
+
+**The brief has changed: please re-read sections 3, 4 and 5.** In short:
+1. **Showing rules** (section 4) now need `source_kind` (`venue_site` or `venue_social`), and `competition` must be written exactly as in `fixtures.json`, or `"*"` for "all live sport".
+   All 6 of yours came back for that. Resend the ones the bar itself states, one row per competition. The New Horizon one came from bars10.com, a directory, so check the bar's own page first.
+   The app doesn't apply showing rules automatically yet; they'll be used once that's built.
+2. **The health check is for bars, tavernas, restaurants and cafés** (section 5). 45 of your 50 test rows were show-only places (theatres, squares, churches, villages, malls).
+   Those don't need weekly rows. Next time, test with about 50 **bars, tavernas, restaurants and cafés**: some you know are open, some that look closed, some unsure.
+3. **Calibrate `confidence`** with the new table in section 5. Every row was 80, which tells the app nothing; your best evidence should set the number.
+4. **Evidence:** don't use general guides or blog round-ups (the cypruseventsmap.com "guides" pages, "ultimate Christmas markets" articles). They aren't dated.
+   **Never link private people's personal Facebook profiles or posts** (one row did). Public group posts, event pages and the place's own pages are fine.
+5. **`source_kind`:** use `listing_site` for kids.cy, Kind Events, onradar and the like, and `other` for public Facebook group posts (section 3). You used `other` for both.
+6. **Already on the map:** Ampeli Restaurant (your CNV-6E81421F) is already listed as `ampeli-restaurant`. I pointed its quiz there. Search `venues.json` by name and area before adding a place.
+7. **Deal details** are shown to customers, so leave notes to us out of them. "(price not stated on page)" became "Happy hour cocktails".
+
+**Your skipped list was useful.** Keep doing that.
+
 ## 20 Dec 2026: the two-check setup starts
 - The old single big sweep and the workbook (.xlsx) are retired. From now on there are two checks, each with its own JSON file: **daily discovery** and **weekly health check**. Read the whole brief once before your first run.
 - **First run, please:** one daily discovery file, plus a **small** health check (`coverage: "part"`, about 50 venues, mixing open, closed and unsure ones),

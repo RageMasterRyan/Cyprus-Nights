@@ -4,51 +4,194 @@
   "run_id": "daily-2026-12-20",
   "run_date": "2026-12-20",
   "app_files_made": "2026-12-19T20:50:53Z",
-  "window": {"from": "2026-12-20", "to": "2027-02-17"},
+  "window": {
+    "from": "2026-12-20",
+    "to": "2027-02-17"
+  },
   "summary": "3 new shows, 1 change, 1 cancellation, 1 new place, 2 showings, 1 deal.",
   "new_places": [
-    {"id": "CNV-1A2B3C4D", "name": "Harbour Lights Bar", "kind": "bar", "district": "Paphos", "area": "Kato Paphos harbour",
-     "lat": 34.7531, "lng": 32.4071,
-     "hours": {"mon": "18:00-02:00", "tue": "18:00-02:00", "wed": "18:00-02:00", "thu": "18:00-02:00", "fri": "18:00-03:00", "sat": "18:00-03:00", "sun": "Closed"},
-     "phone": "+357 26 000000", "links": {"facebook": "https://www.facebook.com/example-harbour-lights"},
-     "tags": ["live_music", "cocktails"], "description": "Small harbour-front bar with live music at weekends.",
-     "confidence": 85, "sources": ["https://www.facebook.com/example-harbour-lights"], "checked": "2026-12-20"}
+    {
+      "id": "CNV-1A2B3C4D",
+      "name": "Harbour Lights Bar",
+      "kind": "bar",
+      "district": "Paphos",
+      "area": "Kato Paphos harbour",
+      "lat": 34.7531,
+      "lng": 32.4071,
+      "hours": {
+        "mon": "18:00-02:00",
+        "tue": "18:00-02:00",
+        "wed": "18:00-02:00",
+        "thu": "18:00-02:00",
+        "fri": "18:00-03:00",
+        "sat": "18:00-03:00",
+        "sun": "Closed"
+      },
+      "phone": "+357 26 000000",
+      "links": {
+        "facebook": "https://www.facebook.com/example-harbour-lights"
+      },
+      "tags": [
+        "live_music",
+        "cocktails"
+      ],
+      "description": "Small harbour-front bar with live music at weekends.",
+      "confidence": 85,
+      "sources": [
+        "https://www.facebook.com/example-harbour-lights"
+      ],
+      "checked": "2026-12-20"
+    }
   ],
   "new_acts": [
-    {"id": "CNA-5E6F7A8B", "name": "The Example Duo", "type": "Acoustic duo", "links": {"facebook": "https://www.facebook.com/example-duo"},
-     "sources": ["https://www.facebook.com/example-duo"]}
+    {
+      "id": "CNA-5E6F7A8B",
+      "name": "The Example Duo",
+      "type": "Acoustic duo",
+      "links": {
+        "facebook": "https://www.facebook.com/example-duo"
+      },
+      "sources": [
+        "https://www.facebook.com/example-duo"
+      ]
+    }
   ],
   "events": [
-    {"id": "CNE-0A1B2C3D", "action": "add", "venue_id": "CNV-1A2B3C4D", "date": "2026-12-27", "start": "21:00", "end": "23:30",
-     "title": "The Example Duo live", "type": "live_music", "act_ids": ["CNA-5E6F7A8B"], "price": "Free", "ticket_url": null,
-     "source_url": "https://www.facebook.com/example-harbour-lights/posts/1", "source_kind": "venue_social", "source_name": "the bar's Facebook page", "checked": "2026-12-20"},
-    {"id": "CNE-0A1B2C3E", "action": "add", "venue_id": "meeting", "date": "2026-12-31", "start": "20:00", "end": null,
-     "title": "New Year's Eve party with Aimee J", "type": "live_music", "act_ids": ["act-aimee-j"], "price": "€15", "ticket_url": null,
-     "source_url": "https://www.facebook.com/TheMeetingBarPaphos/posts/2", "source_kind": "venue_social", "source_name": "the bar's Facebook page", "checked": "2026-12-20"},
-    {"id": "CNE-60D88DFD", "action": "change", "app_event_id": "93a9eae2-0dd8-412a-a7b0-5827bd3f71b7", "venue_id": "meeting", "date": "2026-12-20", "start": "21:00", "end": null,
-     "title": "Chris Andre", "type": "live_music", "act_ids": ["act-adjk"], "price": null, "ticket_url": null,
-     "source_url": "https://themeetingbar.com/", "source_kind": "venue_site", "checked": "2026-12-20"},
-    {"action": "cancel", "app_event_id": "ce0f683b-e628-4b54-883a-570069d6a13b", "source_url": "https://www.facebook.com/TheMeetingBarPaphos/posts/3", "checked": "2026-12-20"}
+    {
+      "id": "CNE-0A1B2C3D",
+      "action": "add",
+      "venue_id": "CNV-1A2B3C4D",
+      "date": "2026-12-27",
+      "start": "21:00",
+      "end": "23:30",
+      "title": "The Example Duo live",
+      "type": "live_music",
+      "act_ids": [
+        "CNA-5E6F7A8B"
+      ],
+      "price": "Free",
+      "ticket_url": null,
+      "source_url": "https://www.facebook.com/example-harbour-lights/posts/1",
+      "source_kind": "venue_social",
+      "source_name": "the bar's Facebook page",
+      "checked": "2026-12-20"
+    },
+    {
+      "id": "CNE-0A1B2C3E",
+      "action": "add",
+      "venue_id": "meeting",
+      "date": "2026-12-31",
+      "start": "20:00",
+      "end": null,
+      "title": "New Year's Eve party with Aimee J",
+      "type": "live_music",
+      "act_ids": [
+        "act-aimee-j"
+      ],
+      "price": "€15",
+      "ticket_url": null,
+      "source_url": "https://www.facebook.com/TheMeetingBarPaphos/posts/2",
+      "source_kind": "venue_social",
+      "source_name": "the bar's Facebook page",
+      "checked": "2026-12-20"
+    },
+    {
+      "id": "CNE-60D88DFD",
+      "action": "change",
+      "app_event_id": "93a9eae2-0dd8-412a-a7b0-5827bd3f71b7",
+      "venue_id": "meeting",
+      "date": "2026-12-20",
+      "start": "21:00",
+      "end": null,
+      "title": "Chris Andre",
+      "type": "live_music",
+      "act_ids": [
+        "act-adjk"
+      ],
+      "price": null,
+      "ticket_url": null,
+      "source_url": "https://themeetingbar.com/",
+      "source_kind": "venue_site",
+      "checked": "2026-12-20"
+    },
+    {
+      "action": "cancel",
+      "app_event_id": "ce0f683b-e628-4b54-883a-570069d6a13b",
+      "source_url": "https://www.facebook.com/TheMeetingBarPaphos/posts/3",
+      "checked": "2026-12-20"
+    }
   ],
   "fixtures": [
-    {"id": "CNF-9C8B7A6D", "sport": "rugby", "competition": "Six Nations", "home": "England", "away": "Wales", "title": null,
-     "date": "2027-02-06", "start": "16:40", "status": "scheduled", "source_url": "https://www.sixnationsrugby.com/en/m6n/fixtures", "checked": "2026-12-20"}
+    {
+      "id": "CNF-9C8B7A6D",
+      "sport": "rugby",
+      "competition": "Six Nations",
+      "home": "England",
+      "away": "Wales",
+      "title": null,
+      "date": "2027-02-06",
+      "start": "16:40",
+      "status": "scheduled",
+      "source_url": "https://www.sixnationsrugby.com/en/m6n/fixtures",
+      "checked": "2026-12-20"
+    }
   ],
   "showings": [
-    {"id": "CNE-1F2E3D4C", "action": "add", "venue_id": "meeting", "fixture_id": "af981389-8565-4d8e-8ee1-46720ff9dfc8",
-     "source_url": "https://www.facebook.com/TheMeetingBarPaphos/posts/4", "source_kind": "venue_social", "checked": "2026-12-20"},
-    {"id": "CNE-1F2E3D4D", "action": "add", "venue_id": "meeting", "fixture_id": "CNF-9C8B7A6D",
-     "source_url": "https://www.facebook.com/TheMeetingBarPaphos/posts/5", "source_kind": "venue_social", "checked": "2026-12-20"}
+    {
+      "id": "CNE-1F2E3D4C",
+      "action": "add",
+      "venue_id": "meeting",
+      "fixture_id": "af981389-8565-4d8e-8ee1-46720ff9dfc8",
+      "source_url": "https://www.facebook.com/TheMeetingBarPaphos/posts/4",
+      "source_kind": "venue_social",
+      "checked": "2026-12-20"
+    },
+    {
+      "id": "CNE-1F2E3D4D",
+      "action": "add",
+      "venue_id": "meeting",
+      "fixture_id": "CNF-9C8B7A6D",
+      "source_url": "https://www.facebook.com/TheMeetingBarPaphos/posts/5",
+      "source_kind": "venue_social",
+      "checked": "2026-12-20"
+    }
   ],
   "showing_rules": [
-    {"venue_id": "meeting", "competition": "Premier League", "source_url": "https://themeetingbar.com/sports", "checked": "2026-12-20"}
+    {
+      "venue_id": "meeting",
+      "competition": "Premier League",
+      "source_url": "https://themeetingbar.com/sports",
+      "checked": "2026-12-20",
+      "source_kind": "venue_site"
+    }
   ],
   "deals": [
-    {"id": "CND-7B6A5C4D", "action": "add", "venue_id": "meeting", "title": "Happy hour", "details": "Draught beer and house spirits",
-     "days": ["mon", "tue", "wed", "thu", "fri"], "from": "17:00", "until": "19:00",
-     "source_url": "https://themeetingbar.com/offers", "source_kind": "venue_site", "source_name": "the bar's website", "checked": "2026-12-20"}
+    {
+      "id": "CND-7B6A5C4D",
+      "action": "add",
+      "venue_id": "meeting",
+      "title": "Happy hour",
+      "details": "Draught beer and house spirits",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "from": "17:00",
+      "until": "19:00",
+      "source_url": "https://themeetingbar.com/offers",
+      "source_kind": "venue_site",
+      "source_name": "the bar's website",
+      "checked": "2026-12-20"
+    }
   ],
   "skipped": [
-    {"what": "Christmas market at Kato Paphos square, 2026-12-23", "why": "no map pin I could confirm", "source_url": "https://example.com/market"}
+    {
+      "what": "Christmas market at Kato Paphos square, 2026-12-23",
+      "why": "no map pin I could confirm",
+      "source_url": "https://example.com/market"
+    }
   ]
 }

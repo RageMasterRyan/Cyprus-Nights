@@ -38,7 +38,7 @@ COVERED = {"premier league", "scottish premiership", "scottish cup", "scottish l
 NEW_ID = {"place": r"^CNV-[0-9A-F]{8}$", "act": r"^CNA-[0-9A-F]{8}$", "event": r"^CNE-[0-9A-F]{8}$",
           "deal": r"^CND-[0-9A-F]{8}$", "fixture": r"^CNF-[0-9A-F]{8}$"}
 
-out = {"file": [], "rows": [], "notes": [], "counts": {}}
+out = {"file": [], "rows": [], "notes": [], "counts": {}, "resolved": {}}
 
 
 def file_err(msg): out["file"].append(msg)
@@ -172,7 +172,13 @@ def check_daily(f, app):
                 if v.get("lat") is None: continue
                 d = km(r["lat"], r["lng"], v["lat"], v["lng"]) * 1000
                 if d <= 150 and (core(v["name"]) == core(r["name"]) or (d <= 60 and norm(v["name"])[:6] == norm(r["name"])[:6])):
-                    row_err(sec, i, rid, f"already on the map: '{v['name']}' ({v['venue_id']}), {int(d)} m away. Use that venue_id"); ok = False; break
+                    if d <= 60 and core(v["name"]) == core(r["name"]):
+                        # Certain: same name, same spot. Rows that point at this new place go to the existing one.
+                        out["resolved"][rid] = v["venue_id"]
+                        note(sec, i, rid, f"already on the map as '{v['name']}' ({v['venue_id']}), {int(d)} m away: not added again, and rows using {rid} go to {v['venue_id']}. Use that venue_id next time")
+                    else:
+                        row_err(sec, i, rid, f"already on the map: '{v['name']}' ({v['venue_id']}), {int(d)} m away. Use that venue_id")
+                    ok = False; break
         if ok:
             for j, o in list(newV.items()):
                 if km(r["lat"], r["lng"], o["lat"], o["lng"]) * 1000 <= 150 and core(o["name"]) == core(r["name"]):
@@ -220,7 +226,7 @@ def check_daily(f, app):
         if ok: newF[rid] = key
 
     def venue_ok(sec, i, rid, vid):
-        if vid in V or vid in newV: return True
+        if vid in V or vid in newV or vid in out["resolved"]: return True
         row_err(sec, i, rid, f"venue_id '{vid}' isn't on the map or in new_places. Add the place to new_places first, or leave the row out")
         return False
 
@@ -312,8 +318,12 @@ def check_daily(f, app):
     for i, r in enumerate(rules):
         rid = r.get("venue_id"); sec = "showing_rules"
         ok = need(sec, i, rid, r, "venue_id", lambda x: isinstance(x, str), "required") and venue_ok(sec, i, rid, r["venue_id"])
-        need(sec, i, rid, r, "competition", lambda x: isinstance(x, str) and len(x) > 2, "the competition they always show, e.g. Premier League")
-        need(sec, i, rid, r, "source_url", is_url, "where the bar says so")
+        comps = {x["competition"] for x in app["fixtures"]} | {x.get("competition") for x in fixtures}
+        need(sec, i, rid, r, "competition", lambda x: x in comps or x == "*",
+             "exactly a competition name from fixtures.json (e.g. Premier League), or \"*\" for every match the app lists")
+        need(sec, i, rid, r, "source_url", is_url, "the bar's own page or post saying so")
+        need(sec, i, rid, r, "source_kind", lambda x: x in ("venue_site", "venue_social"), "venue_site or venue_social: only the bar itself can say what it always shows")
+        need(sec, i, rid, r, "checked", is_date, "YYYY-MM-DD")
 
     # Deals
     deals = f.get("deals", []); check_ids("deals", deals, "deal")
@@ -362,7 +372,8 @@ def check_health(f, app):
             file_err(f"venues: {vid} is in the file twice (rows {seen[vid]} and {i}). One row per venue.")
         seen[vid] = i
     if f.get("coverage") == "full":
-        missing = [v for v in V if v not in seen]
+        # Show-only places (theatres, squares, villages) don't need a weekly check, so "full" means every other place.
+        missing = [k for k, v in V.items() if k not in seen and v.get("kind") != "event_venue"]
         if missing:
             file_err(f"coverage is 'full' but {len(missing)} venues from venues.json are missing (e.g. {', '.join(missing[:5])}). Send every venue, or say coverage: part")
     for i, r in enumerate(rows):
@@ -408,6 +419,11 @@ def check_health(f, app):
             elif k in ("add_tags", "remove_tags") and not (isinstance(val, list) and set(val) <= TAGS): row_err(sec, i, vid, f"changes.{k}: only these words: {sorted(TAGS)}")
             elif k not in ("name", "kind", "hours", "location", "phone", "website", "calendar_feed", "add_links", "remove_links", "add_tags", "remove_tags"):
                 row_err(sec, i, vid, f"changes.{k}: not a field the app knows")
+        if v.get("kind") == "event_venue" and st == "open" and not ch:
+            note(sec, i, vid, "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés")
+        for u in ev:
+            if re.search(r"/guides?/|/blog/|/best-|top-\d+|ultimate-", u):
+                note(sec, i, vid, f"evidence {u} looks like a general guide or blog. It doesn't show the place is open now; use the place's own page or a dated post")
         if st == "open" and r["confidence"] < 50:
             note(sec, i, vid, "open with low confidence: this goes to the admin to look at")
     by = {}

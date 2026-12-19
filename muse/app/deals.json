@@ -1,18 +1,7 @@
 {
-"made": "2026-12-19T21:39:27Z",
-"count": 7,
+"made": "2026-12-19T21:50:55Z",
+"count": 9,
 "deals": [
-{
-"app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
-"venue_id": "barleys-bar-and-lounge",
-"title": "Happy hour",
-"days": "daily",
-"from": "17:30",
-"until": "19:30",
-"runs_until": "2027-03-19",
-"posted_by": "listing",
-"source_url": "https://barleys-bar.com/"
-},
 {
 "app_deal_id": "82083846-8d0c-448d-a1a7-63f5eca751ac",
 "venue_id": "barleys-bar-and-lounge",
@@ -22,6 +11,17 @@
 ],
 "from": null,
 "until": null,
+"runs_until": "2027-03-19",
+"posted_by": "listing",
+"source_url": "https://barleys-bar.com/"
+},
+{
+"app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
+"venue_id": "barleys-bar-and-lounge",
+"title": "Happy hour",
+"days": "daily",
+"from": "17:30",
+"until": "19:30",
 "runs_until": "2027-03-19",
 "posted_by": "listing",
 "source_url": "https://barleys-bar.com/"
@@ -53,6 +53,30 @@
 "runs_until": "2027-03-19",
 "posted_by": "listing",
 "source_url": "https://facebook.com/groups/312706018901697/permalink/3500994633406137/"
+},
+{
+"app_deal_id": "0c652580-639b-47a6-bc50-584f3fa6fdd1",
+"venue_id": "taps",
+"title": "Ladies Night cocktails",
+"days": [
+"thu"
+],
+"from": null,
+"until": null,
+"runs_until": "2027-03-19",
+"posted_by": "listing",
+"source_url": "https://www.tapsbarlimassol.com/about/"
+},
+{
+"app_deal_id": "6c7fafcb-fa79-4a9b-83ad-8b08ea8c2fb9",
+"venue_id": "taps",
+"title": "Happy hour",
+"days": "daily",
+"from": "21:30",
+"until": "22:30",
+"runs_until": "2027-03-19",
+"posted_by": "listing",
+"source_url": "https://www.tapsbarlimassol.com/about/"
 },
 {
 "app_deal_id": "32190fed-b76f-40e9-b4b0-e1fafaffca98",

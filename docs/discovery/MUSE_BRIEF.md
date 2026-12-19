@@ -69,6 +69,8 @@ Do send a correction if you see one is wrong, for example a cancelled show that 
 - **Every row has a source link and a `checked` date.** For shows and showings, say what kind of source it is in `source_kind`:
   `venue_site`, `venue_social`, `venue_feed`, `act_site`, `act_social`, `listing_site`, `ticket_site`, `poster`, `league_site`, `other`.
   This matters: when two copies of a show disagree, the venue's own copy always wins.
+  Use `listing_site` for event listing sites (onradar, kids.cy, Kind Events and the like), `ticket_site` for ticket sellers,
+  and `other` for posts by members of the public, such as Facebook group posts.
 - **Public sources only.** No private individuals' details (a business phone or email is fine). Don't suggest ways round sites that turn robots away.
 - **Owner-managed places** (`owner_managed: true` in `venues.json`): the owner keeps these up to date. Report their status in the health check, but don't send changes or deals for them. They'd only go to the owner as suggestions.
 
@@ -141,7 +143,10 @@ A `cancel` row needs only `action`, `app_event_id`, `source_url` and `checked`. 
 | `source_url`, `source_kind`, `checked` | The bar's post or page saying it's showing the match |
 
 **Bars that show everything:** if a bar says it shows every match of a competition ("all Premier League games live"), send one `showing_rules` row
-`{"venue_id", "competition", "source_url", "checked"}` instead of a row per match. Send it again in later runs only if it changes.
+`{"venue_id", "competition", "source_url", "source_kind", "checked"}` instead of a row per match. Send it again in later runs only if it changes.
+- `competition` must be written **exactly** as in `fixtures.json` (e.g. `Premier League`, `Cyprus First Division`), one row per competition.
+  Use `"*"` only when the bar says it shows every live sport.
+- `source_kind` must be `venue_site` or `venue_social`: only the bar itself can promise what it always shows. A directory or review site isn't enough.
 
 ### `fixtures`: only competitions not in section 2
 `id` (new `CNF-`), `sport` (`football`, `darts`, `boxing`, `mma`, `rugby`, `motorsport`, `basketball`, `tennis`, `golf`, `cricket`, `snooker`, `other`),
@@ -176,6 +181,9 @@ One row per offer. Only regular or running offers; one-night events are shows. A
 **Goal:** every place in `venues.json` is checked once a week, so the map stays right.
 **One row per venue.** For most venues, nothing has changed, and the row is just the status and a link.
 
+**Which places:** bars, tavernas, restaurants and cafés. **Show-only places** (`kind: event_venue`: theatres, squares, churches, villages, malls)
+don't need a weekly row: send one only if something about them changed or they seem to have closed. `coverage: "full"` means every venue except those.
+
 **Doing it cheaply:**
 - **Start with the cheapest signal that settles it:** the place's own site or a recent post (last 60 days) settles "open"; a closure notice or a map listing marked "permanently closed" settles "closed".
 - **Only look deeper** (hours, tags, pin) when that first look shows something changed, or the venue has no hours yet.
@@ -209,6 +217,19 @@ One row per offer. Only regular or running offers; one-night events are shows. A
 | `reopens` | For seasonal or temporary closures, if announced |
 | `duplicate_of` | For `duplicate`: the `venue_id` of the listing it repeats |
 | `changes` | Only fields you checked that are **different** from `venues.json`. Each is `{"value": …, "source_url": "…"}` |
+
+**Setting `confidence`** (how sure you are the status is right). Pick by your best piece of evidence, don't give everything the same score:
+| Evidence | `open` confidence |
+|---|---|
+| The place's own post, site update or listed event, dated in the last 30 days | 90–100 |
+| The place's own page, active in the last 90 days; or a ticket or listing site showing a dated event there in the next 60 days | 80–89 |
+| A dated post by someone else (a customer, a Facebook group) from the last 60 days | 70–79 |
+| Only older posts, or reviews | 50–69 |
+| Nothing recent at all | send `cannot_verify` |
+
+**What counts as evidence:** the place's own website or social pages, ticket and listing sites, news, and dated posts in public groups.
+**Not evidence:** general guides and blog round-ups ("best bars in Limassol"), which aren't dated and are often out of date, and
+**posts on private people's personal profiles**. Don't link those: they carry personal details, even when they mention the place.
 
 **What can go in `changes`:** `name` (renamed, same place), `kind`, `hours` (all 7 days), `location` (`{"lat", "lng"}`: only if it's 30 m or more from the app's pin),
 `phone` (or `null` to remove), `website` (or `null`), `calendar_feed`, `add_links`, `remove_links`, `add_tags`, `remove_tags`.
