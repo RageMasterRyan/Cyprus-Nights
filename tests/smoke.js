@@ -1650,7 +1650,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   });
   await check("Venue owners can move their map pin, with a warning that it's where people check in", async()=>{
     await fresh();
-    const k = await page.evaluate(()=>{ const k = BAR_KEYS.find(x=>BPOS[x] && !bars[x].test); startEdit(k, "bar", k); s.view = "bar"; s.id = k; app.innerHTML = `<div>${editForm(k, "bar")}</div>`; return k; });
+    const k = await page.evaluate(()=>{ const k = BAR_KEYS.find(x=>BPOS[x] && !bars[x].test); startEdit("b:"+k, "bar", k); s.view = "bar"; s.id = k; app.innerHTML = `<div>${editForm("b:"+k, "bar")}</div>`; return k; /* "b:"+id is the key the real owner page uses */ });
     must(/where people check in/.test(await text()), "the profile editor doesn't warn that the pin is where people check in");
     delete SENT.set_venue_location;
     await page.evaluate(()=>document.querySelector("[data-vloc]").click()); await page.waitForTimeout(300);
