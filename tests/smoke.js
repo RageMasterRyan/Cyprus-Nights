@@ -48,7 +48,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(await page.$("canvas"), "no map canvas");
     must(!(await page.$('[data-mmode]')), "the separate Ratings map should be gone");
     must(await page.evaluate(()=>s.hmode==="bars"), "the map should open on the Open now view");
-    must(await page.$eval('[data-pkind="bar"]', b=>/rgb\(255, 227, 154\)/.test(getComputedStyle(b).backgroundColor)), "the Bars button should wear the bar light's colour");
+    must(await page.waitForFunction(()=>{ const b = document.querySelector('[data-pkind="bar"]'); return b && /rgb\(255, 227, 154\)/.test(getComputedStyle(b).backgroundColor); }, null, {timeout:5000}).then(()=>true, ()=>false), "the Bars button should wear the bar light's colour");
     await page.click('[data-hmode="bars"]'); await page.waitForTimeout(200);
     must(await page.$('details[data-fold="openlist"]:not([open])'), "the list of bars under the map should start folded");
     must(await page.$("#hd") && await page.$("#ht"), "heat map date or time control missing");
