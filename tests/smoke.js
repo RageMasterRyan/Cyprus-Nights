@@ -1606,6 +1606,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const k = await page.evaluate(()=>BAR_KEYS.find(x=>BPOS[x] && vis().includes(x)));
     const r = await page.evaluate(k=>{
       const dow = dowOf(TODAY), other = (dow + 3) % 7;
+      for(const x of Object.keys(DEALS)) delete DEALS[x];   // the real database now has deals too; count only these test ones
       DEALS[k] = [
         {id:"w1", venue_id:k, title:"Happy hour", details:"", from_date:TODAY, to_date:addDays(TODAY, 365), start_time:"13:00", end_time:"17:00", weekdays:[dow], source:"owner"},
         {id:"w2", venue_id:k, title:"Quiz drinks", details:"", from_date:TODAY, to_date:addDays(TODAY, 365), start_time:null, end_time:null, weekdays:[other], source:"owner"},
