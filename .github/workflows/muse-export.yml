@@ -1,0 +1,29 @@
+# Every morning, writes what the app already has (venues, shows, deals, fixtures, acts) to muse/app/,
+# so Muse can check against it before sending anything. Reads only public data with the app's public key: no secrets.
+# Commits made here don't start the site deploy (GitHub never starts workflows from this token's pushes).
+name: Muse app files
+on:
+  schedule:
+    - cron: "41 1 * * *"   # about 3:41am Cyprus time (winter)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: muse-export
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export the app files
+        run: python3 -I tools/muse_export.py muse/app
+      - name: Save them if anything changed
+        run: |
+          git config user.name "cyprus-nights-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add muse/app
+          if git diff --cached --quiet; then echo "No changes today."; exit 0; fi
+          git commit -m "Muse app files for $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 10; done; exit 1

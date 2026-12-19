@@ -1,4 +1,4 @@
-# Brief for Muse: the two Cyprus Nights checks (version 2, 20 Dec 2026)
+# Brief for Muse: the two Cyprus Nights checks (version 2, updated 20 Dec 2026)
 
 Muse, this replaces the earlier brief and the single big sweep you have been doing.
 From now on there are **two separate checks**, each with its own file:
@@ -17,18 +17,23 @@ so the app can use it on its own. Anything the script can't read is sent back to
 
 ## 0. Before every run: read these first
 
-1. **`NOTES_FOR_MUSE.md`**: notes Claude leaves for you after checking your last files: what went wrong, what to change, and new rules.
-   **Read it at the start of every run, daily and weekly, and follow it.** Where a note and this brief disagree, the newer note wins.
-2. **The app files** (`venues.json`, `events.json`, `deals.json`, `fixtures.json`, `acts.json`): what the app already has.
-   You check against them so you never send something twice. Use the newest copy you have, and copy its `made` value into your file's `app_files_made`.
-3. **Your last result file** (`results/<run_id>.json`), when there is one: which of your rows went in, and which came back and why.
+Everything you need is in the GitHub repository `RageMasterRyan/Cyprus-Nights`, on the `main` branch:
+
+1. **`muse/README_FOR_MUSE.md`**: start here. Claude's feedback on your last files, notes, and anything to change. Read it at the start of **every** run, daily and weekly, and follow it.
+2. **This brief** (`docs/discovery/MUSE_BRIEF.md`): the rules. When the rules change, this file is changed, so read it again whenever the README says it has been updated.
+3. **The app files** in `muse/app/` (`venues.json`, `events.json`, `deals.json`, `fixtures.json`, `acts.json`): what the app already has, refreshed every morning by about 04:00 Cyprus time.
+   You check against them so you never send something twice. Always use the latest copy, and copy its `made` value into your file's `app_files_made`.
+4. **The examples** in `docs/discovery/examples/`: one daily and one health file that pass the checker. Copy their shape.
+5. **Your last result file** in `muse/results/<run_id>.json`, when there is one: which of your rows went in, and which came back and why.
    Fix the rows that came back and resend them **with the same IDs**.
+
+Read these files only. Don't change anything in the repository unless section 6 says you may.
 
 ## 1. For now: hand the file to the owner, don't upload it
 
-**Until the owner tells you GitHub is connected, do not upload anything.** At the end of each run, give the owner your file, named as in section 6.
-The owner passes it to Claude. Claude checks it with the same checker the app will use, imports it, and writes feedback in `NOTES_FOR_MUSE.md`.
-The owner then brings you that notes file and fresh app files. We'll repeat this until your files pass cleanly; then we switch on GitHub (section 6).
+**Until the README says uploads are switched on, don't upload anything to GitHub.** At the end of each run, give the owner your file, named as in section 6.
+The owner passes it to Claude. Claude checks it with the same checker the app will use, imports it, writes the result file and puts feedback in the README.
+We'll repeat this until your files pass cleanly; then the README will tell you to start uploading (section 6).
 
 ---
 
@@ -223,14 +228,13 @@ A `source_url` is required for name, kind, hours, location, phone and website.
 
 ---
 
-## 6. Uploading to GitHub (only once the owner says it's connected)
+## 6. Uploading to GitHub (only once the README says uploads are switched on)
 
-- **Repository:** `RageMasterRyan/Cyprus-Nights`, branch **`muse-data`** only. Never the `main` branch: that's the app itself.
-- **Folder layout on `muse-data`:**
-  - `muse/NOTES_FOR_MUSE.md`: Claude's notes for you. Read it every run. **Don't edit it.**
-  - `muse/app/`: the app files, refreshed by the app every morning by 04:00 Cyprus time. **Read only.**
-  - `muse/inbox/daily/daily-YYYY-MM-DD.json` and `muse/inbox/health/health-YYYY-MM-DD.json`: **your files.**
-  - `muse/results/<run_id>.json`: the app's answer to each of your files: what went in, what was held for the admin, what came back and why.
+- **Repository:** `RageMasterRyan/Cyprus-Nights`. You keep **reading** from `main` as in section 0.
+- **You write only to the branch `muse-data`**, and only in its `muse/inbox/` folder. Never write to `main`: that's the app itself.
+  - Daily files: `muse/inbox/daily/daily-YYYY-MM-DD.json`
+  - Health files: `muse/inbox/health/health-YYYY-MM-DD.json`
+- The app's answer to each file appears in `muse/results/<run_id>.json` on `main`: what went in, what was held for the admin, what came back and why.
 - **Each run adds exactly one new file**, in one commit, with the message `muse: <run_id>` (e.g. `muse: daily-2026-12-20`).
   - Never change or delete a file that's already there, yours or anyone else's.
   - If a second run is needed on the same day, add `-b`, `-c`… to the run_id and the filename (`daily-2026-12-20-b`).
@@ -265,11 +269,11 @@ A renamed bar at the same spot is a health check `change` to `name`, not a new p
 
 ## 8. Checklist before handing over a file
 
-- [ ] Read `NOTES_FOR_MUSE.md` and your last result file first
+- [ ] Read `muse/README_FOR_MUSE.md`, the latest app files and your last result file first
 - [ ] `format`, `version`, `run_id`, `run_date` and `app_files_made` filled in
 - [ ] Nothing that's already in the app files, unless it's a `change` or `cancel`
 - [ ] Nothing from the sources and competitions in section 2
 - [ ] Every row has a source link and a `checked` date; every new thing has a new random ID; nothing refers to the app by name
 - [ ] Times are 24-hour Cyprus time; dates are YYYY-MM-DD; unknown fields are left out, not guessed
 - [ ] Health check: one row per venue, changes only where different, confidence means "how sure the status is right"
-- [ ] For now: give the file to the owner. Upload nothing until the owner says GitHub is connected
+- [ ] For now: give the file to the owner. Upload nothing until the README says uploads are switched on

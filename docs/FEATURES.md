@@ -618,7 +618,9 @@ The 19 places rejected with the old "Not a place we list" button (no reason give
 
 ## Muse handoff v2: daily discovery + weekly health check (20 Dec 2026)
 - Brief: `docs/discovery/MUSE_BRIEF.md` (version 2). Muse sends two JSON files instead of one workbook: `daily-YYYY-MM-DD.json` (shows, showings, fixtures, deals and the places/acts they need) and `health-YYYY-MM-DD.json` (one row per venue: status, confidence, evidence, changes).
-- `tools/muse_export.py [folder]` writes the app files Muse checks against (venues, events, deals, fixtures, acts) using the public key. Default folder `muse/app/` (git-ignored for now).
+- `tools/muse_export.py [folder]` writes the app files Muse checks against (venues, events, deals, fixtures, acts) using the public key. Default folder `muse/app/`.
 - `tools/muse_check.py <file> [app_folder] [--out result.json]` checks a Muse file: FILE errors reject the whole file, ROW errors drop one row with a reason, NOTEs are advice. Keep it in step with the brief. Examples that pass: `docs/discovery/examples/`.
-- `muse/NOTES_FOR_MUSE.md`: Claude's feedback for Muse, newest first. Muse reads it at the start of every run. Update it after checking each file.
+- `muse/README_FOR_MUSE.md`: Muse's starting point and Claude's feedback, newest first. Muse reads it at the start of every run. Rule changes go in the brief itself; the README only gets feedback and notes (and says when the brief changed).
+- `muse/app/` is committed and refreshed daily by `.github/workflows/muse-export.yml` (public data, public key, no secrets). Its commits don't trigger the Pages deploy, because commits made by the workflow's own token never start other workflows.
+- Results of checking each Muse file: `muse/results/<run_id>.json` (from `muse_check.py --out`).
 - Not built yet (do when the owner connects GitHub): the importer for the new JSON files, the `muse-data` branch, a GitHub Action that runs the export daily and the check + import on each upload, writing `muse/results/<run_id>.json`. The health-row actions in brief section 5 are the contract that importer must follow.

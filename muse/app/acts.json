@@ -1,0 +1,542 @@
+{
+"made": "2026-12-19T21:17:06Z",
+"count": 72,
+"acts": [
+{
+"act_id": "act-adjk",
+"muse_id": "CNA-FFA0D61C",
+"name": "ADJK",
+"links": [
+"https://www.instagram.com/realadjk/"
+]
+},
+{
+"act_id": "act-aimee-j",
+"muse_id": "CNA-E0C4AAC5",
+"name": "Aimee J",
+"links": [
+"https://www.facebook.com/profile.php?id=100063606038988"
+]
+},
+{
+"act_id": "act-andrez-p",
+"muse_id": "CNA-29161416",
+"name": "Andrez P",
+"links": []
+},
+{
+"act_id": "act-andy-quiz-host",
+"muse_id": "CNA-0A9857E5",
+"name": "Andy (quiz host)",
+"links": []
+},
+{
+"act_id": "act-anna-quiz-host-the-local-pub",
+"muse_id": "CNA-ECB5B897",
+"name": "Anna (quiz host, The Local Pub)",
+"links": []
+},
+{
+"act_id": "act-berlin-beats-djs",
+"muse_id": "CNA-C3FF1BDF",
+"name": "Berlin Beats DJs",
+"links": []
+},
+{
+"act_id": "act-billy-ray-cyprus-dave-roberts",
+"muse_id": "CNA-20F09993",
+"name": "Billy Ray Cyprus (Dave Roberts)",
+"links": []
+},
+{
+"act_id": "act-brown-sugar-band",
+"muse_id": "CNA-57C10C9F",
+"name": "Brown Sugar Band",
+"links": []
+},
+{
+"act_id": "act-cute-but-loud",
+"muse_id": "CNA-CC00CC72",
+"name": "Cute But Loud",
+"links": [
+"https://www.instagram.com/p/Dg4zSlGtNkI/"
+]
+},
+{
+"act_id": "act-cyprus-symphony-orchestra",
+"muse_id": "CNA-97E06D42",
+"name": "Cyprus Symphony Orchestra",
+"links": [
+"https://www.cyso.org.cy/",
+"https://www.facebook.com/cyprussymphony",
+"https://www.instagram.com/cyprussymphony/"
+]
+},
+{
+"act_id": "act-cyprus-theatre-organisation-thoc",
+"muse_id": null,
+"name": "Cyprus Theatre Organisation (THOC)",
+"links": []
+},
+{
+"act_id": "act-danny-dubz",
+"muse_id": "CNA-90E03748",
+"name": "Danny Dubz",
+"links": [
+"https://dannydubbz.com/"
+]
+},
+{
+"act_id": "act-davey-woodford",
+"muse_id": "CNA-52272C55",
+"name": "Davey Woodford",
+"links": [
+"https://www.facebook.com/davey.woodford",
+"https://www.instagram.com/woodforddavey/"
+]
+},
+{
+"act_id": "act-dj-a-chris",
+"muse_id": "CNA-140B6F46",
+"name": "DJ A. Chris",
+"links": []
+},
+{
+"act_id": "act-dj-chris-kotsimpos",
+"muse_id": null,
+"name": "Dj Chris Kotsimpos",
+"links": []
+},
+{
+"act_id": "act-dj-claudio",
+"muse_id": "CNA-764E7C04",
+"name": "DJ Claudio",
+"links": []
+},
+{
+"act_id": "act-dj-isa-la-belle",
+"muse_id": "CNA-1F91ABC1",
+"name": "DJ Isa La Belle",
+"links": []
+},
+{
+"act_id": "act-dj-jason-collins",
+"muse_id": "CNA-7D990E00",
+"name": "DJ Jason Collins",
+"links": [
+"https://djjasoncollins.com/weddings/"
+]
+},
+{
+"act_id": "act-dj-marios-vouniotis",
+"muse_id": "CNA-8C164D56",
+"name": "DJ Marios Vouniotis",
+"links": [
+"https://www.instagram.com/marios.vouniotis/"
+]
+},
+{
+"act_id": "act-dj-panicm",
+"muse_id": "CNA-2C08BE1D",
+"name": "DJ Panicm",
+"links": []
+},
+{
+"act_id": "act-dj-paris-skordakis",
+"muse_id": null,
+"name": "DJ Paris Skordakis",
+"links": []
+},
+{
+"act_id": "act-dj-raffi-g",
+"muse_id": "CNA-E4173018",
+"name": "DJ Raffi G",
+"links": [
+"https://www.facebook.com/Raffy.Gh",
+"https://www.instagram.com/raffig.music/"
+]
+},
+{
+"act_id": "act-dj-saro",
+"muse_id": "CNA-DDC886B2",
+"name": "DJ Saro",
+"links": []
+},
+{
+"act_id": "act-dj-tom-owen",
+"muse_id": "CNA-4FB2366F",
+"name": "DJ Tom Owen",
+"links": [
+"https://djtomowen.com/",
+"https://www.facebook.com/tom.owen.526438",
+"https://www.instagram.com/dj_tomowen/"
+]
+},
+{
+"act_id": "act-dj-vasilis-koutonias",
+"muse_id": null,
+"name": "DJ Vasilis Koutonias",
+"links": []
+},
+{
+"act_id": "act-dru-chapman-motown-dru-and-soul-convicti",
+"muse_id": "CNA-638F335B",
+"name": "Dru Chapman (Motown Dru) and Soul Convictions",
+"links": [
+"https://www.facebook.com/dru.chapman.7",
+"https://www.instagram.com/motowndru/"
+]
+},
+{
+"act_id": "act-dylan-moran",
+"muse_id": null,
+"name": "Dylan Moran",
+"links": []
+},
+{
+"act_id": "act-erin-leigh",
+"muse_id": "CNA-714B3E72",
+"name": "Erin Leigh",
+"links": [
+"https://www.facebook.com/profile.php?id=61575565961713"
+]
+},
+{
+"act_id": "act-evros-antoniou",
+"muse_id": "CNA-D25C3FA6",
+"name": "Evros Antoniou",
+"links": [
+"https://www.facebook.com/evros.antoniou.39"
+]
+},
+{
+"act_id": "act-gennady-khazanov",
+"muse_id": null,
+"name": "Gennady Khazanov",
+"links": []
+},
+{
+"act_id": "act-jim-outram-jim-the-music-man",
+"muse_id": "CNA-5F93DDDC",
+"name": "Jim Outram (Jim the Music Man)",
+"links": [
+"https://www.themusicman.org.uk/faq",
+"https://www.facebook.com/TheMusicManCyprus",
+"https://www.instagram.com/musicmankaraokecyprus/"
+]
+},
+{
+"act_id": "act-loukas-yorkas",
+"muse_id": "CNA-24B15A98",
+"name": "Loukas Yorkas",
+"links": [
+"https://www.facebook.com/loukasyorkas/posts/pfbid0YhTFJgA8GkxeRdjZmYUSn7hKHoR2YNTf5KMBroCE3KruVD9DBagj1Pe3wwyDWqqQl",
+"https://www.instagram.com/loukasyorkas/"
+]
+},
+{
+"act_id": "act-lps",
+"muse_id": "CNA-35439D3E",
+"name": "LPS",
+"links": []
+},
+{
+"act_id": "act-marang",
+"muse_id": "CNA-578275C9",
+"name": "MARANG",
+"links": [
+"https://linktr.ee/MarangOfficial",
+"https://www.instagram.com/therealmarang/"
+]
+},
+{
+"act_id": "act-marios-toumbas-trio",
+"muse_id": "CNA-3286B4D6",
+"name": "Marios Toumbas Trio",
+"links": []
+},
+{
+"act_id": "act-mattia-saviolo",
+"muse_id": "CNA-9DA89157",
+"name": "Mattia Saviolo",
+"links": [
+"https://www.facebook.com/officialmattiasaviolo",
+"https://www.instagram.com/mattia_saviolo/"
+]
+},
+{
+"act_id": "act-mid-life-crisis",
+"muse_id": "CNA-130D7836",
+"name": "Mid-Life Crisis",
+"links": [
+"https://mlccyprus.com/gallery/?page_number_3=4&page_number_1=2&page_number_0=2",
+"https://www.facebook.com/mlccyprus"
+]
+},
+{
+"act_id": "act-monsieur-doumani",
+"muse_id": "CNA-BEF588FE",
+"name": "Monsieur Doumani",
+"links": [
+"https://www.monsieurdoumani.com/tour",
+"https://www.facebook.com/monsieurdoumani",
+"https://www.instagram.com/monsieur.doumani/"
+]
+},
+{
+"act_id": "act-nikos-papagiannopoulos-and-maria-christo",
+"muse_id": "CNA-4721B126",
+"name": "Nikos Papagiannopoulos and Maria Christodoulou",
+"links": []
+},
+{
+"act_id": "act-no-rules",
+"muse_id": "CNA-A867DD71",
+"name": "No Rules",
+"links": [
+"https://www.norulescy.com",
+"https://www.instagram.com/norulescy/"
+]
+},
+{
+"act_id": "act-old-play",
+"muse_id": "CNA-E9960C79",
+"name": "Old Play",
+"links": [
+"https://www.facebook.com/profile.php?id=100078056370324"
+]
+},
+{
+"act_id": "act-phoenix-rising",
+"muse_id": "CNA-747EB2B5",
+"name": "Phoenix Rising",
+"links": [
+"https://www.facebook.com/profile.php?id=61567455371800"
+]
+},
+{
+"act_id": "act-prospectus",
+"muse_id": "CNA-F0D4A6F9",
+"name": "Prospectus",
+"links": [
+"https://www.facebook.com/prospectus.band",
+"https://www.instagram.com/prospectuscy/"
+]
+},
+{
+"act_id": "act-sam-robinson",
+"muse_id": "CNA-41D578ED",
+"name": "Sam Robinson",
+"links": []
+},
+{
+"act_id": "act-stavros-konstantinou",
+"muse_id": "CNA-59D2FCCB",
+"name": "Stavros Konstantinou",
+"links": [
+"https://www.facebook.com/stavroskonstantinouofficial/posts/pfbid0ZF1P71mBTbVSrdRZX1p5A3jLD9AuU5LS5ATb2eJcvxrvAkqRAEYhpDuf1dgoFnRCl",
+"https://www.instagram.com/stavroskonstantinouofficial/"
+]
+},
+{
+"act_id": "act-steve-welsh",
+"muse_id": "CNA-F8E502D9",
+"name": "Steve Welsh",
+"links": [
+"https://stevewelsh.wixsite.com"
+]
+},
+{
+"act_id": "act-sticky-fingers",
+"muse_id": "CNA-4EA456E4",
+"name": "Sticky Fingers",
+"links": [
+"https://www.facebook.com/profile.php?id=61586436255613",
+"https://www.instagram.com/stickyfingerscyprus/"
+]
+},
+{
+"act_id": "act-teodoro-decastillo",
+"muse_id": "CNA-E6E18205",
+"name": "Teodoro DeCastillo",
+"links": [
+"https://www.instagram.com/decastillo_music/"
+]
+},
+{
+"act_id": "act-the-rat-pack",
+"muse_id": "CNA-C4C138D5",
+"name": "The Rat Pack",
+"links": [
+"https://www.morrellievents.com/RATPACK_CORAL.html"
+]
+},
+{
+"act_id": "act-time-ride-band",
+"muse_id": "CNA-9AE64BBF",
+"name": "Time Ride Band",
+"links": [
+"https://www.instagram.com/timerideband/"
+]
+},
+{
+"act_id": "act-toutes-enei-andrea-mavrou-anna-chrysanth",
+"muse_id": "CNA-F6A53BEF",
+"name": "Toutes Enei (Andrea Mavrou, Anna Chrysanthou & Noaina)",
+"links": []
+},
+{
+"act_id": "act-una-pettiford",
+"muse_id": "CNA-019A6E0B",
+"name": "Una Pettiford",
+"links": [
+"https://www.facebook.com/unacpettiford",
+"https://www.instagram.com/unapettiford"
+]
+},
+{
+"act_id": "act-whitemouse-duo",
+"muse_id": "CNA-0FA512FF",
+"name": "Whitemouse Duo",
+"links": []
+},
+{
+"act_id": "act-zivanished",
+"muse_id": "CNA-3BF0FF61",
+"name": "Zivanished",
+"links": [
+"https://zivanished.bandcamp.com/",
+"https://www.facebook.com/zivanished",
+"https://www.instagram.com/zivanished/"
+]
+},
+{
+"act_id": "adler",
+"muse_id": "CNA-429697E0",
+"name": "Emma Adler",
+"links": []
+},
+{
+"act_id": "andi",
+"muse_id": "CNA-D3637E57",
+"name": "Andi Hobbs",
+"links": [
+"https://www.facebook.com/profile.php?id=100049203026601"
+]
+},
+{
+"act_id": "ben",
+"muse_id": "CNA-39DBC435",
+"name": "Ben Mills",
+"links": []
+},
+{
+"act_id": "cherry",
+"muse_id": "CNA-4F7E3AC3",
+"name": "Cherry Red 54",
+"links": []
+},
+{
+"act_id": "chris",
+"muse_id": "CNA-5F95E303",
+"name": "Chris Andre",
+"links": []
+},
+{
+"act_id": "cowboy",
+"muse_id": "CNA-EE5D1EC9",
+"name": "The Crazy Cowboy",
+"links": []
+},
+{
+"act_id": "danny",
+"muse_id": null,
+"name": "DJ Danny Dubbz",
+"links": [
+"https://dannydubbz.com/"
+]
+},
+{
+"act_id": "freddy",
+"muse_id": "CNA-B4F7AC01",
+"name": "Freddy Morecurry",
+"links": [
+"https://freddiemorecurry.com/",
+"https://www.facebook.com/profile.php?id=102106901623421"
+]
+},
+{
+"act_id": "hugh",
+"muse_id": "CNA-A85378DE",
+"name": "Hugh Ryan",
+"links": []
+},
+{
+"act_id": "king",
+"muse_id": "CNA-3CF07C6E",
+"name": "Chris King as Elvis",
+"links": [
+"https://www.facebook.com/ChrisKingasElvis",
+"https://www.instagram.com/chriskingaselvis/"
+]
+},
+{
+"act_id": "monk",
+"muse_id": null,
+"name": "The Monk",
+"links": []
+},
+{
+"act_id": "ms",
+"muse_id": "CNA-BD4B3267",
+"name": "Ms Debonairs",
+"links": []
+},
+{
+"act_id": "sean",
+"muse_id": "CNA-8B48744E",
+"name": "Sean Daniels",
+"links": [
+"https://www.facebook.com/profile.php?id=100092648831384"
+]
+},
+{
+"act_id": "sean-lynch",
+"muse_id": "CNA-0D2C9F78",
+"name": "Sean Lynch",
+"links": [
+"https://seanlynchcy.com",
+"https://www.facebook.com/seanlynchcy",
+"https://www.instagram.com/seanlynchcy",
+"https://www.tiktok.com/@seanlynchcy",
+"https://www.youtube.com/seanlynchcy",
+"https://open.spotify.com/artist/6y7JKK5PezQIFo3P5Fwki8",
+"https://x.com/seanlynchcy"
+]
+},
+{
+"act_id": "siobhan",
+"muse_id": null,
+"name": "Emma Siobhan",
+"links": []
+},
+{
+"act_id": "teddy",
+"muse_id": null,
+"name": "Teddy Swims & Rag & Bone Man Tribute",
+"links": []
+},
+{
+"act_id": "tony",
+"muse_id": "CNA-BDD52E21",
+"name": "Tony H",
+"links": []
+},
+{
+"act_id": "wolf",
+"muse_id": "CNA-81CE4E8E",
+"name": "DJ Wolf",
+"links": []
+}
+]
+}
