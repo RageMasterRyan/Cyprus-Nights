@@ -1,0 +1,357 @@
+{
+ "made": "2026-12-20",
+ "what": "Places the app lists as show-only (event_venue) whose names say they are a bar, pub, taverna, restaurant, café or club. In a health check, send each with a kind change and its hours, or status duplicate with duplicate_of if it is the same place as another venue in venues.json, or leave it if it really is only a show venue (e.g. a boat party, a tour, a whole resort).",
+ "count": 50,
+ "venues": [
+  {
+   "venue_id": "antonakis-bar-restaurant",
+   "name": "Antonakis Bar Restaurant",
+   "district": "Nicosia",
+   "area": "Antonakis Bar Restaurant",
+   "has_pin": false
+  },
+  {
+   "venue_id": "barleys-bar-lounge",
+   "name": "Barleys Bar & Lounge",
+   "district": "Limassol",
+   "area": "Barleys Bar & Lounge",
+   "has_pin": false
+  },
+  {
+   "venue_id": "biamo-caf",
+   "name": "Biamo Café",
+   "district": "Larnaca",
+   "area": "Biamo Café",
+   "has_pin": false
+  },
+  {
+   "venue_id": "bordello-bar",
+   "name": "Bordello Bar",
+   "district": "Limassol",
+   "area": "Bordello Bar",
+   "has_pin": false
+  },
+  {
+   "venue_id": "castle-club-boat-party",
+   "name": "Castle Club Boat Party",
+   "district": "Ayia Napa",
+   "area": "Castle Club Boat Party",
+   "has_pin": false
+  },
+  {
+   "venue_id": "chalkie-s-bar",
+   "name": "Chalkie's Bar",
+   "district": "Paphos",
+   "area": "Chalkie's Bar",
+   "has_pin": false
+  },
+  {
+   "venue_id": "charisma-wellness-club",
+   "name": "CHARISMA Wellness Club",
+   "district": "Nicosia",
+   "area": "CHARISMA Wellness Club",
+   "has_pin": false
+  },
+  {
+   "venue_id": "club-deep",
+   "name": "Club DEEP",
+   "district": "Larnaca",
+   "area": "Club DEEP",
+   "has_pin": false
+  },
+  {
+   "venue_id": "club-teez",
+   "name": "Club Teez",
+   "district": "Nicosia",
+   "area": "Club Teez",
+   "has_pin": false
+  },
+  {
+   "venue_id": "clubhouse-bar-m-minthis-resort",
+   "name": "Clubhouse / Bar-M, Minthis Resort",
+   "district": "Paphos",
+   "area": "Clubhouse / Bar-M, Minthis Resort",
+   "has_pin": false
+  },
+  {
+   "venue_id": "coctel-cocina-esperanza-hasti-indian-res",
+   "name": "Coctel Cocina Esperanza / Hasti Indian Restaurant, Piale Pasa 28",
+   "district": "Larnaca",
+   "area": "Coctel Cocina Esperanza / Hasti Indian Restaurant, Piale Pasa 28",
+   "has_pin": false
+  },
+  {
+   "venue_id": "corner-cafe-bar",
+   "name": "Corner Cafe Bar",
+   "district": "Larnaca",
+   "area": "Pyla",
+   "has_pin": true
+  },
+  {
+   "venue_id": "ella-jazz-bar",
+   "name": "Ella Jazz Bar",
+   "district": "Nicosia",
+   "area": "Ella Jazz Bar",
+   "has_pin": false
+  },
+  {
+   "venue_id": "fusion4-lounge-bar",
+   "name": "Fusion4 Lounge&Bar",
+   "district": "Paphos",
+   "area": "Neapolis",
+   "has_pin": true
+  },
+  {
+   "venue_id": "gazebo-barleys-bar-lounge-rio-bravo-salo",
+   "name": "Gazebo, Barleys Bar & Lounge, Rio Bravo Saloon, Aristos & Kiki, The Nags Head and Chesters Bar & Restaurant (tour stops)",
+   "district": "Limassol",
+   "area": "Gazebo, Barleys Bar & Lounge, Rio Bravo Saloon, Aristos & Kiki, The Nags Head and Chesters Bar & Restaurant (tour stops)",
+   "has_pin": false
+  },
+  {
+   "venue_id": "groovy-garden-cafe-bar",
+   "name": "Groovy Garden Cafe Bar",
+   "district": "Paphos",
+   "area": "Groovy Garden Cafe Bar",
+   "has_pin": false
+  },
+  {
+   "venue_id": "iv-restaurant-bar",
+   "name": "IV Restaurant & Bar",
+   "district": "Paphos",
+   "area": "IV Restaurant & Bar",
+   "has_pin": false
+  },
+  {
+   "venue_id": "jk-one-resto-bar",
+   "name": "JK One Resto Bar",
+   "district": "Nicosia",
+   "area": "Agioi Omologites",
+   "has_pin": true
+  },
+  {
+   "venue_id": "kaliva-castle-club-bar-igloo-etc",
+   "name": "Kaliva / Castle Club / Bar Igloo etc",
+   "district": "Ayia Napa",
+   "area": "Kaliva / Castle Club / Bar Igloo etc",
+   "has_pin": false
+  },
+  {
+   "venue_id": "kerasi-bar",
+   "name": "Kerasi Bar",
+   "district": "Nicosia",
+   "area": "Kerasi Bar",
+   "has_pin": false
+  },
+  {
+   "venue_id": "la-casa-tapas-bar",
+   "name": "La Casa Tapas Bar",
+   "district": "Paphos",
+   "area": "La Casa Tapas Bar",
+   "has_pin": false
+  },
+  {
+   "venue_id": "moondog-s-bar-and-grill",
+   "name": "Moondog's Bar and Grill",
+   "district": "Nicosia",
+   "area": "Moondog's Bar and Grill",
+   "has_pin": false
+  },
+  {
+   "venue_id": "mouseio-cafe-bar",
+   "name": "Mouseio Cafe Bar",
+   "district": "Ayia Napa",
+   "area": "Mouseio Cafe Bar",
+   "has_pin": false
+  },
+  {
+   "venue_id": "mulberry-tavern",
+   "name": "Mulberry Tavern",
+   "district": "Paphos",
+   "area": "Mulberry Tavern",
+   "has_pin": false
+  },
+  {
+   "venue_id": "nautical-club-venue",
+   "name": "Nautical Club Venue",
+   "district": "Larnaca",
+   "area": "Nautical Club Venue",
+   "has_pin": false
+  },
+  {
+   "venue_id": "odysos-restaurant",
+   "name": "Odysos Restaurant",
+   "district": "Ayia Napa",
+   "area": "Odysos Restaurant",
+   "has_pin": false
+  },
+  {
+   "venue_id": "old-dog-club",
+   "name": "Old Dog Club",
+   "district": "Limassol",
+   "area": "Old Dog Club",
+   "has_pin": false
+  },
+  {
+   "venue_id": "phil-s-bar-grill",
+   "name": "Phil's Bar & Grill",
+   "district": "Paphos",
+   "area": "Paphos",
+   "has_pin": true
+  },
+  {
+   "venue_id": "phoenix-club",
+   "name": "Phoenix Club",
+   "district": "Paphos",
+   "area": "Phoenix Club",
+   "has_pin": false
+  },
+  {
+   "venue_id": "phoenix-social-club-pafos",
+   "name": "Phoenix Social Club Pafos",
+   "district": "Paphos",
+   "area": "Phoenix Social Club Pafos",
+   "has_pin": false
+  },
+  {
+   "venue_id": "pile-turk-sports-club",
+   "name": "Pile Turk Sports Club",
+   "district": "Larnaca",
+   "area": "Pile Turk Sports Club",
+   "has_pin": false
+  },
+  {
+   "venue_id": "pit-stop-pub-snack-bar",
+   "name": "Pit Stop Pub - Snack Bar",
+   "district": "Paphos",
+   "area": "Pit Stop Pub - Snack Bar",
+   "has_pin": false
+  },
+  {
+   "venue_id": "plato-s-bar-grill-platonos-8",
+   "name": "Plato's Bar & Grill, Platonos 8",
+   "district": "Nicosia",
+   "area": "Plato's Bar & Grill, Platonos 8",
+   "has_pin": false
+  },
+  {
+   "venue_id": "san-telmo-bar",
+   "name": "San Telmo Bar",
+   "district": "Nicosia",
+   "area": "San Telmo Bar",
+   "has_pin": false
+  },
+  {
+   "venue_id": "sarah-s-jazz-blues-club",
+   "name": "Sarah's Jazz & Blues Club",
+   "district": "Nicosia",
+   "area": "Sarah's Jazz & Blues Club",
+   "has_pin": false
+  },
+  {
+   "venue_id": "sarah-s-jazz-club",
+   "name": "Sarah's Jazz Club",
+   "district": "Nicosia",
+   "area": "Agios Savvas",
+   "has_pin": true
+  },
+  {
+   "venue_id": "seanatra-lounge-bar",
+   "name": "SeaNatra Lounge Bar",
+   "district": "Larnaca",
+   "area": "SeaNatra Lounge Bar",
+   "has_pin": false
+  },
+  {
+   "venue_id": "sllip-club",
+   "name": "SLLIP club",
+   "district": "Nicosia",
+   "area": "SLLIP club",
+   "has_pin": false
+  },
+  {
+   "venue_id": "spilia-restaurant-larnaca",
+   "name": "Spilia restaurant larnaca",
+   "district": "Larnaca",
+   "area": "Spilia restaurant larnaca ",
+   "has_pin": false
+  },
+  {
+   "venue_id": "start-caf",
+   "name": "StArt Café",
+   "district": "Larnaca",
+   "area": "StArt Café",
+   "has_pin": false
+  },
+  {
+   "venue_id": "stephanie-restaurant",
+   "name": "Stephanie Restaurant",
+   "district": "Paphos",
+   "area": "Stephanie Restaurant",
+   "has_pin": false
+  },
+  {
+   "venue_id": "taverna-nissi-by-nissi-beach-megaro-xylo",
+   "name": "Taverna Nissi by Nissi Beach / Megaro Xylofagou",
+   "district": "Ayia Napa",
+   "area": "Taverna Nissi by Nissi Beach / Megaro Xylofagou",
+   "has_pin": false
+  },
+  {
+   "venue_id": "the-bay-tree-bar-pissouri",
+   "name": "The Bay Tree Bar Pissouri",
+   "district": "Limassol",
+   "area": "Limassol",
+   "has_pin": true
+  },
+  {
+   "venue_id": "the-bowling-boutique-bar-grill",
+   "name": "The Bowling Boutique Bar & Grill",
+   "district": "Nicosia",
+   "area": "The Bowling Boutique Bar & Grill",
+   "has_pin": false
+  },
+  {
+   "venue_id": "the-hickory-restaurant",
+   "name": "The Hickory Restaurant",
+   "district": "Paphos",
+   "area": "The Hickory Restaurant",
+   "has_pin": false
+  },
+  {
+   "venue_id": "the-hunter-cafe-bar",
+   "name": "The Hunter Cafe Bar",
+   "district": "Paphos",
+   "area": "The Hunter Cafe Bar",
+   "has_pin": false
+  },
+  {
+   "venue_id": "the-only-bar",
+   "name": "The Only Bar",
+   "district": "Larnaca",
+   "area": "Larnaca",
+   "has_pin": true
+  },
+  {
+   "venue_id": "the-rose-pub-cyprus",
+   "name": "The Rose Pub Cyprus",
+   "district": "Paphos",
+   "area": "Paphos",
+   "has_pin": true
+  },
+  {
+   "venue_id": "the-tudor-inn-bar-restaurant",
+   "name": "The Tudor Inn Bar & Restaurant",
+   "district": "Larnaca",
+   "area": "The Tudor Inn Bar & Restaurant",
+   "has_pin": false
+  },
+  {
+   "venue_id": "tudor-inn-bar-restaurant",
+   "name": "Tudor Inn Bar & Restaurant",
+   "district": "Larnaca",
+   "area": "Tudor Inn Bar & Restaurant",
+   "has_pin": false
+  }
+ ]
+}

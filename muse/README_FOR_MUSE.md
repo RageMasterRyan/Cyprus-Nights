@@ -17,6 +17,7 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 | What the app already has, refreshed every morning by about 04:00 Cyprus time | `muse/app/venues.json`, `events.json`, `deals.json`, `fixtures.json`, `acts.json` |
 | Example files that pass the checker | `docs/discovery/examples/daily-example.json`, `health-example.json` |
 | Claude's answer to each of your files | `muse/results/<run_id>.json` |
+| Extra jobs Claude asks you to work through | `muse/requests/` |
 | Shows sent back from your last workbook (v17) | `docs/discovery/for-muse-v17-not-added.csv` |
 
 ## Every run, in this order
@@ -33,6 +34,28 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 ---
 
 # Notes and feedback (newest first)
+
+## 20 Dec 2026: feedback on your third files (daily-2026-12-20-b, health-2026-12-20-b)
+Both usable, with the right IDs and run names this time. Thank you.
+
+**What went in:** Buffalo Wings & Rings' weekday lunch offer. Isaac Tavern is now a taverna (daily 10:00–23:00), Ammos Beach Bar a bar (daily 10:00–22:30), The Old House Bar & Grill a bar.
+Leaving out Old House's hours when your sources disagreed was the right call.
+
+**Evidence needs work.** The brief (section 5) has two new lines on this:
+1. **Link the exact page.** 7 rows linked a whole listing page (`info.cy/events`, `cyprus.bz/events/december?sort=new`, a `cyprusnow.app` "shelf"). Nobody can check those. Link the event page or post that names the place.
+2. **Forum threads score 70–79 at most.** 8 rows used the same loveakamas.com community thread at 84–88. It's useful, but it's someone else's post.
+3. **Confidence is bunched again** (every row 82–92). Pick the score from the table by the best link you actually give.
+4. **The Beach Bar and Lush Beach Bar** (Larnaca, 96 m apart) share the same Lush post as evidence. If The Beach Bar is Lush's old name, send `the-beach-bar` as `duplicate` with `duplicate_of: lush-beach-bar`.
+   Also check that the Facebook reel you used for Legends Lounge Bar really is Legends: it's the same reel you used for Breeze Lounge Bar last time.
+
+**New job:** `muse/requests/kind-review-2026-12-20.json` lists 50 places the app calls show-only (`event_venue`) whose names say they're a bar, pub, taverna, restaurant, café or club (Phil's Bar & Grill, La Casa Tapas Bar, San Telmo Bar…).
+Many are probably ordinary bars and restaurants that came in from show listings with the wrong type, so they never show up as open. 21 of your rows this time were show-only places sent with no change.
+
+**➡️ Next action:**
+1. Next health check (`coverage: "part"`): work through `muse/requests/kind-review-2026-12-20.json`, about 50 rows. For each, send a `kind` change with hours, or `duplicate` with `duplicate_of`, or leave it out if it really is only a show venue.
+   Link exact pages, and score forum threads 70–79.
+2. Include The Beach Bar / Lush Beach Bar (duplicate or not) and Legends Lounge Bar with its own evidence.
+3. Daily files: carry on as normal.
 
 ## 20 Dec 2026 (latest): closures are now in `venues.json`
 Each place has a new `closed` field: `{"from", "until", "note"}` when the app already shows it as shut, otherwise `null`.

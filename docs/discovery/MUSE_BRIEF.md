@@ -193,6 +193,8 @@ don't need a weekly row: send one only if something about them changed or they s
 - **Start with the cheapest signal that settles it:** the place's own site or a recent post (last 60 days) settles "open"; a closure notice or a map listing marked "permanently closed" settles "closed".
 - **Only look deeper** (hours, tags, pin) when that first look shows something changed, or the venue has no hours yet.
 - **Skip owner-managed places** beyond a status check.
+- **Show-only places that are really bars or restaurants:** `venues.json` has some places listed as `event_venue` whose names say they're a bar, pub, taverna, restaurant or café.
+  When you meet one, send a `kind` change (with hours if you can find them), or `duplicate` if it's the same place as another venue. `muse/requests/` lists them.
 - **Skip places already marked closed:** `closed` in `venues.json` (`{"from", "until", "note"}`) means the app already shows the place as shut until `until`.
   Don't send a row for it until 14 days before `until` (then check whether it really reopens), unless you see it has reopened early or closed for good. `coverage: "full"` doesn't need them.
 - **Order:** venues with shows or deals coming up, then venues with no hours, then the rest.
@@ -235,6 +237,8 @@ don't need a weekly row: send one only if something about them changed or they s
 | Nothing recent at all | send `cannot_verify` |
 
 **What counts as evidence:** the place's own website or social pages, ticket and listing sites, news, and dated posts in public groups.
+**Link the exact page**: the event page or post that mentions this place, not a whole listing page ("all December events", a site's events home page, a filtered "shelf"). A person must be able to open the link and see the place.
+**Forum and community threads** (e.g. a "live music this month" thread) are someone else's post: 70–79 at most, however recent.
 **Not evidence:** general guides and blog round-ups ("best bars in Limassol"), which aren't dated and are often out of date, and
 **posts on private people's personal profiles**. Don't link those: they carry personal details, even when they mention the place.
 

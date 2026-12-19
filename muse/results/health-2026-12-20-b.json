@@ -1,0 +1,245 @@
+{
+ "run_id": "health-2026-12-20-b",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "venues",
+   "row": 6,
+   "id": "rumours-bar",
+   "note": "evidence https://cyprusnow.app/?shelf=nightlife%2Fguest-dj is a whole listing page, not this place's own event or page. Link the event itself (or the place's page), so a person can check it"
+  },
+  {
+   "section": "venues",
+   "row": 7,
+   "id": "phil-s-bar-grill",
+   "note": "'Phil's Bar & Grill' is listed in the app as a show-only place but its name says it's a bar or restaurant. Send a kind change (and its hours) instead of a plain row"
+  },
+  {
+   "section": "venues",
+   "row": 7,
+   "id": "phil-s-bar-grill",
+   "note": "evidence https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65 is a forum or community post, which is someone else's post: that's 70–79 at most (section 5), not 84"
+  },
+  {
+   "section": "venues",
+   "row": 8,
+   "id": "la-casa-tapas-bar",
+   "note": "'La Casa Tapas Bar' is listed in the app as a show-only place but its name says it's a bar or restaurant. Send a kind change (and its hours) instead of a plain row"
+  },
+  {
+   "section": "venues",
+   "row": 8,
+   "id": "la-casa-tapas-bar",
+   "note": "evidence https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65 is a forum or community post, which is someone else's post: that's 70–79 at most (section 5), not 88"
+  },
+  {
+   "section": "venues",
+   "row": 10,
+   "id": "san-telmo-bar",
+   "note": "'San Telmo Bar' is listed in the app as a show-only place but its name says it's a bar or restaurant. Send a kind change (and its hours) instead of a plain row"
+  },
+  {
+   "section": "venues",
+   "row": 12,
+   "id": "kings-restaurant",
+   "note": "evidence https://info.cy/events is a whole listing page, not this place's own event or page. Link the event itself (or the place's page), so a person can check it"
+  },
+  {
+   "section": "venues",
+   "row": 13,
+   "id": "brewery-bar",
+   "note": "evidence https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65 is a forum or community post, which is someone else's post: that's 70–79 at most (section 5), not 88"
+  },
+  {
+   "section": "venues",
+   "row": 15,
+   "id": "liza-s-place-tavern",
+   "note": "evidence https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65 is a forum or community post, which is someone else's post: that's 70–79 at most (section 5), not 86"
+  },
+  {
+   "section": "venues",
+   "row": 18,
+   "id": "anesi-restaurant",
+   "note": "evidence https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65 is a forum or community post, which is someone else's post: that's 70–79 at most (section 5), not 88"
+  },
+  {
+   "section": "venues",
+   "row": 22,
+   "id": "madam-mantam",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 23,
+   "id": "tavola-rustica-enoteca",
+   "note": "evidence https://cyprusnow.app/?shelf=nightlife%2Fguest-dj is a whole listing page, not this place's own event or page. Link the event itself (or the place's page), so a person can check it"
+  },
+  {
+   "section": "venues",
+   "row": 24,
+   "id": "hammock-wellness",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 25,
+   "id": "common-room-prozak",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 27,
+   "id": "mcdonald-s-meneou",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 29,
+   "id": "tgi-fridays-diagorou",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 30,
+   "id": "treladiko",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 31,
+   "id": "yfantoyrgio",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 32,
+   "id": "asmation",
+   "note": "evidence https://www.cyprus.bz/events/december?sort=new is a whole listing page, not this place's own event or page. Link the event itself (or the place's page), so a person can check it"
+  },
+  {
+   "section": "venues",
+   "row": 33,
+   "id": "monfik-venue",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 33,
+   "id": "monfik-venue",
+   "note": "evidence https://www.cyprus.bz/events/december?sort=new is a whole listing page, not this place's own event or page. Link the event itself (or the place's page), so a person can check it"
+  },
+  {
+   "section": "venues",
+   "row": 34,
+   "id": "stories-day-night",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 37,
+   "id": "nov-l-the-agora",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 39,
+   "id": "dionysos",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 40,
+   "id": "latchi-breeze",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 40,
+   "id": "latchi-breeze",
+   "note": "evidence https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65 is a forum or community post, which is someone else's post: that's 70–79 at most (section 5), not 86"
+  },
+  {
+   "section": "venues",
+   "row": 41,
+   "id": "maestro",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 43,
+   "id": "magic-oak",
+   "note": "evidence https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65 is a forum or community post, which is someone else's post: that's 70–79 at most (section 5), not 88"
+  },
+  {
+   "section": "venues",
+   "row": 44,
+   "id": "riza-all-day",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 44,
+   "id": "riza-all-day",
+   "note": "evidence https://www.cyprus.bz/events/december?sort=new is a whole listing page, not this place's own event or page. Link the event itself (or the place's page), so a person can check it"
+  },
+  {
+   "section": "venues",
+   "row": 45,
+   "id": "coral-star",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 45,
+   "id": "coral-star",
+   "note": "evidence https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65 is a forum or community post, which is someone else's post: that's 70–79 at most (section 5), not 86"
+  },
+  {
+   "section": "venues",
+   "row": 46,
+   "id": "paramythoupoli",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 46,
+   "id": "paramythoupoli",
+   "note": "evidence https://info.cy/events is a whole listing page, not this place's own event or page. Link the event itself (or the place's page), so a person can check it"
+  },
+  {
+   "section": "venues",
+   "row": 48,
+   "id": "curry-house",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 49,
+   "id": "royal-hills",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "note": "the same evidence https://www.facebook.com/lushbeachbarresto/posts/pfbid02y21m4EAxDdSuPp1cgrXncUpXtGJeky1gmB8RQpS35AJMyk2HADD3AFATKmicig1Sl was used for lush-beach-bar, the-beach-bar. Check it really shows each of them: if it's one place under two names, send a duplicate row"
+  }
+ ],
+ "counts": {
+  "venues": 50,
+  "with_changes": 3,
+  "by_status": {
+   "open": 50
+  }
+ },
+ "resolved": {},
+ "imported": {
+  "when": "2026-12-20",
+  "applied": {
+   "isaac-tavern": "kind taverna, hours daily 10:00-23:00",
+   "ammos-beach-bar": "kind bar, hours daily 10:00-22:30",
+   "the-old-house-bar-grill": "kind bar (no hours: your sources disagreed, right to leave them out)"
+  },
+  "open_rows": "no changes needed"
+ }
+}

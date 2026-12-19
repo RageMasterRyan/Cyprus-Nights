@@ -1,6 +1,6 @@
 {
-"made": "2026-12-19T22:37:31Z",
-"count": 9,
+"made": "2026-12-19T23:08:42Z",
+"count": 10,
 "deals": [
 {
 "app_deal_id": "82083846-8d0c-448d-a1a7-63f5eca751ac",
@@ -25,6 +25,23 @@
 "runs_until": "2027-03-19",
 "posted_by": "listing",
 "source_url": "https://barleys-bar.com/"
+},
+{
+"app_deal_id": "c1618524-b60c-4649-980a-64cd8fecebf9",
+"venue_id": "buffalo-wings-and-rings",
+"title": "Weekday lunch offer",
+"days": [
+"mon",
+"tue",
+"wed",
+"thu",
+"fri"
+],
+"from": "12:00",
+"until": "17:00",
+"runs_until": "2027-03-20",
+"posted_by": "listing",
+"source_url": "https://limassol.bwr-intl.com/"
 },
 {
 "app_deal_id": "746e2e98-e4c3-4ff7-8512-840c5bc11c73",
@@ -55,6 +72,17 @@
 "source_url": "https://facebook.com/groups/312706018901697/permalink/3500994633406137/"
 },
 {
+"app_deal_id": "6c7fafcb-fa79-4a9b-83ad-8b08ea8c2fb9",
+"venue_id": "taps",
+"title": "Happy hour",
+"days": "daily",
+"from": "21:30",
+"until": "22:30",
+"runs_until": "2027-03-19",
+"posted_by": "listing",
+"source_url": "https://www.tapsbarlimassol.com/about/"
+},
+{
 "app_deal_id": "0c652580-639b-47a6-bc50-584f3fa6fdd1",
 "venue_id": "taps",
 "title": "Ladies Night cocktails",
@@ -63,17 +91,6 @@
 ],
 "from": null,
 "until": null,
-"runs_until": "2027-03-19",
-"posted_by": "listing",
-"source_url": "https://www.tapsbarlimassol.com/about/"
-},
-{
-"app_deal_id": "6c7fafcb-fa79-4a9b-83ad-8b08ea8c2fb9",
-"venue_id": "taps",
-"title": "Happy hour",
-"days": "daily",
-"from": "21:30",
-"until": "22:30",
 "runs_until": "2027-03-19",
 "posted_by": "listing",
 "source_url": "https://www.tapsbarlimassol.com/about/"
@@ -92,6 +109,19 @@
 "source_url": "https://facebook.com/groups/hntsntips/permalink/29625145733817253/"
 },
 {
+"app_deal_id": "5fcffa0b-e718-4aba-9429-d14893fd5b00",
+"venue_id": "v743",
+"title": "Free billiards Thursday",
+"days": [
+"thu"
+],
+"from": null,
+"until": null,
+"runs_until": "2027-03-19",
+"posted_by": "listing",
+"source_url": "https://www.studiotapsbar.com/copy-2-of-menu"
+},
+{
 "app_deal_id": "6358b36b-176d-49e8-92fa-b654c16f27b6",
 "venue_id": "v743",
 "title": "Happy hour",
@@ -103,19 +133,6 @@
 ],
 "from": "20:00",
 "until": "22:00",
-"runs_until": "2027-03-19",
-"posted_by": "listing",
-"source_url": "https://www.studiotapsbar.com/copy-2-of-menu"
-},
-{
-"app_deal_id": "5fcffa0b-e718-4aba-9429-d14893fd5b00",
-"venue_id": "v743",
-"title": "Free billiards Thursday",
-"days": [
-"thu"
-],
-"from": null,
-"until": null,
 "runs_until": "2027-03-19",
 "posted_by": "listing",
 "source_url": "https://www.studiotapsbar.com/copy-2-of-menu"

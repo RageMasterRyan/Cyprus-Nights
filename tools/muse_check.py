@@ -401,6 +401,7 @@ def check_health(f, app):
                    and not ((v.get("closed") or {}).get("until", "") > soon)]
         if missing:
             file_err(f"coverage is 'full' but {len(missing)} venues from venues.json are missing (e.g. {', '.join(missing[:5])}). Send every venue, or say coverage: part")
+    used = {}  # evidence link -> venues it was given for
     for i, r in enumerate(rows):
         vid = r.get("venue_id"); sec = "venues"
         if vid not in V:
@@ -445,12 +446,23 @@ def check_health(f, app):
             elif k not in ("name", "kind", "hours", "location", "phone", "website", "calendar_feed", "add_links", "remove_links", "add_tags", "remove_tags"):
                 row_err(sec, i, vid, f"changes.{k}: not a field the app knows")
         if v.get("kind") == "event_venue" and st == "open" and not ch:
-            note(sec, i, vid, "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés")
+            if re.search(r"\b(bar|pub|tavern|taverna|restaurant|grill|caf[eé]|lounge|bistro|kitchen|tapas|brewery|diner|pizzeria)\b", v.get("name", ""), re.I):
+                note(sec, i, vid, f"'{v.get('name')}' is listed in the app as a show-only place but its name says it's a bar or restaurant. Send a kind change (and its hours) instead of a plain row")
+            else:
+                note(sec, i, vid, "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés")
         for u in ev:
             if re.search(r"/guides?/|/blog/|/best-|top-\d+|ultimate-", u):
                 note(sec, i, vid, f"evidence {u} looks like a general guide or blog. It doesn't show the place is open now; use the place's own page or a dated post")
+            elif re.search(r"[?&]shelf=|/events?(/(january|february|march|april|may|june|july|august|september|october|november|december|today|this-week))?/?(\?[^/]*)?$", u, re.I):
+                note(sec, i, vid, f"evidence {u} is a whole listing page, not this place's own event or page. Link the event itself (or the place's page), so a person can check it")
+            elif re.search(r"community\.|/forum|/t/[\w-]+/\d+", u) and st == "open" and r["confidence"] >= 80:
+                note(sec, i, vid, f"evidence {u} is a forum or community post, which is someone else's post: that's 70–79 at most (section 5), not {r['confidence']}")
+            used.setdefault(u, []).append(vid)
         if st == "open" and r["confidence"] < 50:
             note(sec, i, vid, "open with low confidence: this goes to the admin to look at")
+    for u, vids in used.items():
+        if len(set(vids)) > 1 and not re.search(r"/t/[\w-]+/\d+|[?&]shelf=|/events?(/[a-z-]+)?/?(\?[^/]*)?$", u, re.I):
+            out["notes"].append({"section": "venues", "note": f"the same evidence {u} was used for {', '.join(sorted(set(vids)))}. Check it really shows each of them: if it's one place under two names, send a duplicate row"})
     by = {}
     for r in rows: by[r.get("status")] = by.get(r.get("status"), 0) + 1
     out["counts"] = {"venues": len(rows), "with_changes": sum(1 for r in rows if r.get("changes")), "by_status": by}
