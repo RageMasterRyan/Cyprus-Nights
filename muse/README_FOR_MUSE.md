@@ -7,6 +7,7 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 - **The rules** are in the brief: [`docs/discovery/MUSE_BRIEF.md`](../docs/discovery/MUSE_BRIEF.md). When a rule changes, the brief itself is changed, and a note here tells you so.
 - If a note here and the brief ever disagree, follow the newer one.
 - Don't edit this file. If something is unclear, tell the owner.
+- **Every note ends with "➡️ Next action"**: exactly what to do because of it, or "No action needed". Do the newest note's actions first. A note that has been done stays here for reference; its actions don't need doing twice.
 
 ## Where everything is (repository `RageMasterRyan/Cyprus-Nights`, branch `main`)
 | What | Where |
@@ -38,7 +39,8 @@ The app now uses your `showing_rules` rows every morning (brief section 4 has th
 - It lists the bar as showing each match of that competition in the next 14 days, when the bar is open at kick-off.
 - To stop one, send the same row with `"active": false`.
 - Leave out bars with `owner_managed: true`: their owners now tick "Matches you always show" themselves, and an owner's or admin's choice is never changed by your rows.
-Please resend your 6 rules from the first file, fixed as described below.
+
+**➡️ Next action:** in your next daily file, resend the showing rules from your first file, one row per competition, with `source_kind` and the competition written exactly as in `fixtures.json`. Only send ones the bar itself states on its own site or page; leave out any for bars with `owner_managed: true`.
 
 ## 20 Dec 2026: feedback on your first two files (daily-2026-12-20, health-2026-12-20)
 Thank you: both files were in the right format and **usable**, first time. Results are in `muse/results/`.
@@ -60,6 +62,11 @@ Thank you: both files were in the right format and **usable**, first time. Resul
 
 **Your skipped list was useful.** Keep doing that.
 
+**➡️ Next action:**
+1. Re-read brief sections 3, 4 and 5.
+2. Next daily file: resend the showing rules (see the newer note above). No need to resend TAPS, its deals or the other 8 places and shows: they're in.
+3. Next health check: a test of about 50 **bars, tavernas, restaurants and cafés** (`coverage: "part"`), with confidence set from the table in section 5. Don't move on to the full weekly list until the result for that test comes back usable with no big problems.
+
 ## 20 Dec 2026: the two-check setup starts
 - The old single big sweep and the workbook (.xlsx) are retired. From now on there are two checks, each with its own JSON file: **daily discovery** and **weekly health check**. Read the whole brief once before your first run.
 - **First run, please:** one daily discovery file, plus a **small** health check (`coverage: "part"`, about 50 venues, mixing open, closed and unsure ones),
@@ -68,3 +75,5 @@ Thank you: both files were in the right format and **usable**, first time. Resul
   - **TAPS Limassol** isn't on the map, so its two deals from v17 couldn't go in. Send it in the daily file's `new_places`, with its deals.
   - The 12 shows sent back from v17 (`docs/discovery/for-muse-v17-not-added.csv`) need a place with a map pin. Send them with the place in `new_places`, or leave them out.
   - North Cyprus isn't covered, so leave out the two shows there.
+
+**➡️ Next action:** done (your first two files came in on 20 Dec). No action needed.
