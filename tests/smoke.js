@@ -1346,7 +1346,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const t = await text();
     must(/Get the Cyprus Nights app/.test(t) && /Google Play/.test(t) && /Install anyway/.test(t) && /Uninstall it first, just this once/.test(t) && /test almost everything right here on the website/.test(t), "the install guide is incomplete");
     must(/version 0\.3 beta/.test(t), "the guide should name the latest version from latest.json");
-    must(await page.$eval('a[href="/app/cyprus-nights.apk"]', a=>a.hasAttribute("download")), "the download link is missing");
+    must(await page.$eval('a[href$="cyprus-nights.apk"]', a=>a.hasAttribute("download")), "the download link is missing");
   });
 
   await check("Celebrations: confetti and a Level up message, and the sounds setting", async()=>{

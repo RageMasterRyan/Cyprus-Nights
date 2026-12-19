@@ -8108,7 +8108,9 @@ const mapBtn = () => !s.view && s.tab==="map" ? "" : `<button class="hbtn mapbtn
 /* ===== Get the app (beta): download page, and "update ready" inside the app ===== */
 // public/app/latest.json says which app version is newest; the app compares it with its own version number.
 // Every version is signed with the same permanent key, so new versions install over the old one.
-const APP_DL = "/app/cyprus-nights.apk";
+// The file itself can live anywhere (a GitHub release keeps the 10 MB file out of the repository); latest.json's "url" says where.
+const APP_DL_DEFAULT = "/app/cyprus-nights.apk";
+const appDl = () => (APP_LATEST && /^https:\/\//.test(APP_LATEST.url || "")) ? APP_LATEST.url : APP_DL_DEFAULT;
 let APP_LATEST = null, APP_MINE = null;
 async function checkAppVersion(){
   try{ const r = await fetch("/app/latest.json?t=" + Date.now(), {cache:"no-store"}); if(r.ok) APP_LATEST = await r.json(); }catch(err){}
@@ -8124,7 +8126,7 @@ const appBtn = () => !s.acct ? "" : IN_APP ? (appUpdate() ? `<button class="hbtn
   : `<button class="hbtn appbtn" data-getapp><span aria-hidden="true">📲</span> Get the app</button>`;
 function getAppView(){
   const L = APP_LATEST, ver = L ? L.versionName : "beta", size = L && L.size ? `, ${L.size}` : "";
-  const dl = `<a class="cta" href="${APP_DL}" download="cyprus-nights.apk" style="display:inline-block;text-decoration:none;margin-top:8px">⬇️ Download for Android (version ${esc(ver)}${esc(size)})</a>`;
+  const dl = `<a class="cta" href="${esc(appDl())}" download="cyprus-nights.apk" style="display:inline-block;text-decoration:none;margin-top:8px">⬇️ Download for Android (version ${esc(ver)}${esc(size)})</a>`;
   const steps = `<ol style="padding-left:20px;margin:8px 0">
       <li>Tap <b>Download</b>. If your browser warns that the file might be harmful, tap <b>Download anyway</b>.</li>
       <li>Open the file from the download notification, or from your <b>Files</b> app → <b>Downloads</b>.</li>
