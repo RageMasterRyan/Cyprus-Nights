@@ -47,7 +47,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   await check("Map: one map with open lights carrying ratings, date and time controls, events by bar, and the bars and taxis toggles", async()=>{
     must(await page.$("canvas"), "no map canvas");
     must(!(await page.$('[data-mmode]')), "the separate Ratings map should be gone");
-    must(await page.evaluate(()=>s.hmode==="shows"), "the What's on map should open on the Events view");
+    must(await page.evaluate(()=>s.hmode==="bars"), "the map should open on the Open now view");
     must(await page.$eval('[data-pkind="bar"]', b=>/rgb\(255, 227, 154\)/.test(getComputedStyle(b).backgroundColor)), "the Bars button should wear the bar light's colour");
     await page.click('[data-hmode="bars"]'); await page.waitForTimeout(200);
     must(await page.$('details[data-fold="openlist"]:not([open])'), "the list of bars under the map should start folded");

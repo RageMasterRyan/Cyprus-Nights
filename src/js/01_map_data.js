@@ -349,7 +349,7 @@ function openDeepLink(){
 }
 // ----- state -----
 const nowD = new Date();
-Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", acts:[], err:""}, af:{dist:"Paphos", bar:"", newbar:"", more:[], kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:false}, kinds:Object.assign({bar:true, taverna:true, restaurant:false, cafe:false, event_venue:true}, (()=>{ try{ return JSON.parse(localStorage.getItem("cn-kinds")) || {}; }catch(e){ return {}; } })()), hmode:"shows", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
+Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", acts:[], err:""}, af:{dist:"Paphos", bar:"", newbar:"", more:[], kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:false}, kinds:Object.assign({bar:true, taverna:true, restaurant:false, cafe:false, event_venue:true}, (()=>{ try{ return JSON.parse(localStorage.getItem("cn-kinds")) || {}; }catch(e){ return {}; } })()), hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
 const inArea = k => s.dist!=="Custom" || !s.area || !!BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
 /* The blue "You" marker stays where the person last left it (dragged, or "Use my location"), even months later.
@@ -570,7 +570,7 @@ function drawMap(){
   const P = k => [wX(BPOS[k][0])*sc+tx, wY(BPOS[k][1])*sc+ty];
   LBL = []; MK = [];
   const evCnt = {}; // events view: how many shows each place has in the chosen dates (dev note 24)
-  if(!BUSY_ON && s.hmode==="busy") s.hmode = "shows";
+  if(!BUSY_ON && s.hmode==="busy") s.hmode = "bars";
   const busy = BUSY_ON && heat && showBars && s.hmode==="busy";
   if(busy){
     vis().filter(k=>BPOS[k] && BUSY[k]).forEach(k=>{ evCnt[k] = BUSY[k]; const [X,Y] = P(k), r = 22+12*BUSY[k], g = ctx.createRadialGradient(X,Y,0,X,Y,r); g.addColorStop(0,"rgba(255,80,160,.9)"); g.addColorStop(.5,"rgba(255,80,160,.35)"); g.addColorStop(1,"rgba(255,80,160,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,r,0,7); ctx.fill(); });
