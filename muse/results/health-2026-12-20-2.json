@@ -1,0 +1,124 @@
+{
+ "run_id": "health-2026-12-20-2",
+ "usable": true,
+ "file": [],
+ "rows": [
+  {
+   "section": "venues",
+   "row": 40,
+   "id": "CNV-1B9E2D4A",
+   "why": "venue_id isn't in venues.json (new places go in the daily file's new_places)"
+  },
+  {
+   "section": "venues",
+   "row": 41,
+   "id": "CNV-6F7E966A",
+   "why": "venue_id isn't in venues.json (new places go in the daily file's new_places)"
+  },
+  {
+   "section": "venues",
+   "row": 42,
+   "id": "CNV-7BA7E1EC",
+   "why": "venue_id isn't in venues.json (new places go in the daily file's new_places)"
+  },
+  {
+   "section": "venues",
+   "row": 43,
+   "id": "CNV-A693A4F5",
+   "why": "venue_id isn't in venues.json (new places go in the daily file's new_places)"
+  },
+  {
+   "section": "venues",
+   "row": 44,
+   "id": "CNV-2EA8064C",
+   "why": "venue_id isn't in venues.json (new places go in the daily file's new_places)"
+  },
+  {
+   "section": "venues",
+   "row": 45,
+   "id": "CNV-587119EC",
+   "why": "venue_id isn't in venues.json (new places go in the daily file's new_places)"
+  },
+  {
+   "section": "venues",
+   "row": 46,
+   "id": "CNV-63434E73",
+   "why": "venue_id isn't in venues.json (new places go in the daily file's new_places)"
+  },
+  {
+   "section": "venues",
+   "row": 47,
+   "id": "CNV-B080A9DB",
+   "why": "venue_id isn't in venues.json (new places go in the daily file's new_places)"
+  },
+  {
+   "section": "venues",
+   "row": 48,
+   "id": "CNV-DACBDC2A",
+   "why": "venue_id isn't in venues.json (new places go in the daily file's new_places)"
+  },
+  {
+   "section": "venues",
+   "row": 49,
+   "id": "CNV-C02BA00B",
+   "why": "venue_id isn't in venues.json (new places go in the daily file's new_places)"
+  }
+ ],
+ "notes": [
+  {
+   "section": "file",
+   "note": "run_id: a second run the same day ends -b, -c (not -2, -3). Accepted this time"
+  },
+  {
+   "section": "file",
+   "note": "5 places were given by your own CNV- ID instead of the app's venue_id; matched them this time: CNV-13CCC907 = isola-beach-bar, CNV-D13BF087 = v761, CNV-F63A51F5 = guaba-beach-bar, CNV-7E8E1F4C = v183, CNV-258FB0B9 = ritual-lounge-soma. Use the venue_id from venues.json"
+  },
+  {
+   "section": "venues",
+   "row": 15,
+   "id": "ammos-beach-bar",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 27,
+   "id": "isaac-tavern",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  },
+  {
+   "section": "venues",
+   "row": 28,
+   "id": "the-old-house-bar-grill",
+   "note": "show-only place (event_venue) with nothing changed: no need to send it; spend the time on bars, tavernas, restaurants and cafés"
+  }
+ ],
+ "counts": {
+  "venues": 50,
+  "with_changes": 0,
+  "by_status": {
+   "open": 35,
+   "seasonal_closed": 5,
+   "temporarily_closed": 2,
+   "cannot_verify": 8
+  }
+ },
+ "resolved": {},
+ "id_fixes": {
+  "CNV-13CCC907": "isola-beach-bar",
+  "CNV-D13BF087": "v761",
+  "CNV-F63A51F5": "guaba-beach-bar",
+  "CNV-7E8E1F4C": "v183",
+  "CNV-258FB0B9": "ritual-lounge-soma"
+ },
+ "imported": {
+  "when": "2026-12-20",
+  "applied": "nothing changed: no changes were sent, open rows needed nothing, and closed rows were all under 75 so they go to the admin",
+  "for_admin": [
+   "isola-beach-bar",
+   "v761 (Pepper Bar Lounge, reopens 2027-03-26)",
+   "guaba-beach-bar",
+   "v183 (Nissi Bay Beach Bar)",
+   "ritual-lounge-soma"
+  ]
+ }
+}

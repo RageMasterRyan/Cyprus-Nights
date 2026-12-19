@@ -38,6 +38,10 @@ def main(path, result_path):
     if not res.get("usable"):
         sys.exit("The check says this file isn't usable; nothing to import.")
     bad = {(r["section"], r["row"]) for r in res["rows"]}
+    fx = res.get("id_fixes", {})  # Muse CNV- IDs the checker matched to app venue_ids
+    for sec in ("events", "showings", "showing_rules", "deals"):
+        for r in f.get(sec, []):
+            if r.get("venue_id") in fx: r["venue_id"] = fx[r["venue_id"]]
     resolved = res.get("resolved", {})
     ok = lambda sec: [r for i, r in enumerate(f.get(sec, [])) if (sec, i) not in bad]
     where = lambda vid: resolved.get(vid, vid)

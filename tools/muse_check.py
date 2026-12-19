@@ -365,6 +365,24 @@ def check_daily(f, app):
     out["counts"] = {k: len(f.get(k, [])) for k in ("new_places", "new_acts", "fixtures", "events", "showings", "showing_rules", "deals")}
 
 
+def fix_muse_ids(f, app):
+    """Muse sometimes writes its own CNV- ID for a place the app already has. Swap it for the app's venue_id
+    (the importer does the same from out["id_fixes"]) and say so, instead of dropping the row."""
+    V = {v["venue_id"] for v in app["venues"]}
+    M = {v["muse_id"]: v["venue_id"] for v in app["venues"] if v.get("muse_id")}
+    newV = {r.get("id") for r in f.get("new_places", [])}
+    fixes = {}
+    for sec in ("events", "showings", "showing_rules", "deals", "venues"):
+        for r in f.get(sec, []):
+            vid = r.get("venue_id")
+            if isinstance(vid, str) and vid not in V and vid not in newV and vid in M:
+                fixes[vid] = M[vid]; r["venue_id"] = M[vid]
+    if fixes:
+        out["id_fixes"] = fixes
+        out["notes"].append({"section": "file", "note": f"{len(fixes)} places were given by your own CNV- ID instead of the app's venue_id; matched them this time: "
+                             + ", ".join(f"{k} = {v}" for k, v in fixes.items()) + ". Use the venue_id from venues.json"})
+
+
 # ---------------------------------------------------------------- health
 def check_health(f, app):
     V = {v["venue_id"]: v for v in app["venues"]}
@@ -452,11 +470,14 @@ def main():
         fmt = f.get("format")
         if f.get("version") != VERSION: file_err(f"version must be {VERSION}")
         if not is_date(f.get("run_date", "")): file_err("run_date must be YYYY-MM-DD")
-        if not re.match(r"^(daily|health)-\d{4}-\d{2}-\d{2}(-[a-z])?$", f.get("run_id", "")): file_err("run_id must look like daily-2026-12-20 or health-2026-12-21 (add -b, -c for a second run that day)")
+        if re.match(r"^(daily|health)-\d{4}-\d{2}-\d{2}-\d+$", f.get("run_id", "")):
+            out["notes"].append({"section": "file", "note": "run_id: a second run the same day ends -b, -c (not -2, -3). Accepted this time"})
+        elif not re.match(r"^(daily|health)-\d{4}-\d{2}-\d{2}(-[a-z])?$", f.get("run_id", "")): file_err("run_id must look like daily-2026-12-20 or health-2026-12-21 (add -b, -c for a second run that day)")
         if f.get("run_id", "")[6:16] != f.get("run_date") and f.get("run_id", "")[7:17] != f.get("run_date"):
             file_err("run_id's date must be the run_date")
         if f.get("app_files_made") != app.get("venues_made"):
             out["notes"].append({"section": "file", "note": f"app_files_made is {f.get('app_files_made')!r} but the app files here were made {app.get('venues_made')!r}. Muse should use the newest app files"})
+        fix_muse_ids(f, app)
         if fmt == "cyprus-nights-daily": check_daily(f, app)
         elif fmt == "cyprus-nights-health":
             if f.get("coverage") not in ("full", "part"): file_err("coverage must be full or part")

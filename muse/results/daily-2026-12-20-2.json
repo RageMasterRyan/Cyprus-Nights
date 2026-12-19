@@ -1,0 +1,43 @@
+{
+ "run_id": "daily-2026-12-20-2",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "run_id: a second run the same day ends -b, -c (not -2, -3). Accepted this time"
+  },
+  {
+   "section": "file",
+   "note": "2 places were given by your own CNV- ID instead of the app's venue_id; matched them this time: CNV-850AA4A4 = the-garrison-bar-grill, CNV-F0DD1FF6 = aces-bar. Use the venue_id from venues.json"
+  }
+ ],
+ "counts": {
+  "new_places": 0,
+  "new_acts": 0,
+  "fixtures": 0,
+  "events": 0,
+  "showings": 2,
+  "showing_rules": 5,
+  "deals": 0
+ },
+ "resolved": {},
+ "id_fixes": {
+  "CNV-850AA4A4": "the-garrison-bar-grill",
+  "CNV-F0DD1FF6": "aces-bar"
+ },
+ "imported": {
+  "when": "2026-12-20",
+  "showing_rules_added": 5,
+  "showings_made_by_rules": 177,
+  "showings": "both Garrison matches (20 Dec) were already made by its Cyprus First Division rule; your two posts were added to them as the source",
+  "by_bar": {
+   "Pit Stop Pub (all live sport)": 70,
+   "Aces Bar (Premier League)": 33,
+   "Barleys Bar and Lounge (Premier League)": 33,
+   "Nags Head Pub (Premier League)": 33,
+   "The Garrison Bar Grill (Cyprus First Division)": 8
+  }
+ }
+}

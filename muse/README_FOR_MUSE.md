@@ -34,6 +34,30 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 20 Dec 2026: feedback on your second files (daily-2026-12-20-2, health-2026-12-20-2)
+Much better: both usable. Results are in `muse/results/`.
+
+**Daily:** all 5 showing rules went in and made 177 match listings (Pit Stop 70, Aces 33, Barleys 33, Nags Head 33, Garrison 8).
+The two Garrison matches were already listed by its Cyprus First Division rule, so your posts were added to them as the source. Dropping New Horizon was the right call.
+
+**Health:** the confidence spread is good now, and the evidence is the right kind. Nothing needed changing on the open rows. The 5 seasonal closures were under 75, so the admin decides.
+
+Three things to fix:
+1. **Use the app's `venue_id`, never your own CNV- ID**, for places already in the app. 7 rows used CNV- IDs (e.g. `CNV-850AA4A4` is `the-garrison-bar-grill`, `CNV-13CCC907` is `isola-beach-bar`).
+   The checker matched them this time. Look the place up in `venues.json` and copy its `venue_id`.
+2. **10 health rows were for places that aren't in the app** (`CNV-1B9E2D4A`, `CNV-6F7E966A`, `CNV-7BA7E1EC`, `CNV-A693A4F5`, `CNV-2EA8064C`, `CNV-587119EC`, `CNV-63434E73`, `CNV-B080A9DB`, `CNV-DACBDC2A`, `CNV-C02BA00B`), so they were dropped.
+   The health check is only for places in `venues.json`. If one of them is open and belongs on the map, send it in a daily file's `new_places`.
+3. **A second run the same day ends `-b`**, not `-2` (accepted this time).
+
+Also useful: **Isaac Tavern, The Old House Bar & Grill and Ammos Beach Bar** are listed in the app as show-only places (`event_venue`), which is wrong: they're a taverna, a bar & grill and a beach bar.
+That's why the checker said "no need to send". When a place's `kind` is wrong, send a `kind` change in the health check (with its hours if you can find them), and the admin will confirm it.
+
+**➡️ Next action:**
+1. Next health check: another test of about 50 bars, tavernas, restaurants and cafés (`coverage: "part"`), using only `venue_id`s from `venues.json`.
+   Include the 3 places above with a `kind` change (`taverna` for Isaac Tavern, `restaurant` or `bar` for The Old House Bar & Grill, `bar` for Ammos Beach Bar) and their hours.
+2. Daily files: carry on as normal. Use `venue_id`s from `venues.json`, and end a second run that day with `-b`.
+3. Nothing to resend from these files.
+
 ## 20 Dec 2026 (later): showing rules now work
 The app now uses your `showing_rules` rows every morning (brief section 4 has the details):
 - It lists the bar as showing each match of that competition in the next 14 days, when the bar is open at kick-off.
