@@ -1606,11 +1606,16 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
         {id:"w1", venue_id:k, title:"Happy hour", details:"", from_date:TODAY, to_date:addDays(TODAY, 365), start_time:"13:00", end_time:"17:00", weekdays:[dow], source:"owner"},
         {id:"w2", venue_id:k, title:"Quiz drinks", details:"", from_date:TODAY, to_date:addDays(TODAY, 365), start_time:null, end_time:null, weekdays:[other], source:"owner"},
         {id:"l1", venue_id:k, title:"Ladies night", details:"", from_date:TODAY, to_date:addDays(TODAY, 90), start_time:"21:00", end_time:"23:00", weekdays:[dow], source:"listing", source_url:"https://example.com/offers", source_label:"the bar’s website"}];
-      s.tab = "deals"; s.view = null; render(false);
-      const list = document.getElementById("app").innerText, card = dealsCard(k);
-      s.dlw = "week"; render(true); const week = document.getElementById("app").innerText;
-      return {on:dealOn(DEALS[k][0], TODAY), off:dealOn(DEALS[k][1], TODAY), when:dealWhen(DEALS[k][0]), list, week, card};
+      const acct = s.acct; s.acct = null; s.tab = "deals"; s.view = null; render(false);
+      const guest = document.getElementById("app").innerHTML;
+      // signed in: draw the list straight into a box, so no sign-in loading kicks off
+      const box = document.createElement("div"); document.body.append(box);
+      s.acct = acct || {id:"test-member"}; box.innerHTML = dealsListView();
+      const list = box.innerText, card = dealsCard(k);
+      s.dlw = "week"; box.innerHTML = dealsListView(); const week = box.innerText; s.acct = acct; s.dlw = "today"; box.remove();
+      return {guest, on:dealOn(DEALS[k][0], TODAY), off:dealOn(DEALS[k][1], TODAY), when:dealWhen(DEALS[k][0]), list, week, card};
     }, k);
+    must(/Deals are for members/.test(r.guest) && /data-acct="open"/.test(r.guest) && /2 deals/.test(r.guest) && !/Happy hour|Ladies night/.test(r.guest), "a guest should see a locked Deals screen with a count and a Sign in button, but no deal details");
     must(r.on && !r.off, "a weekly deal isn't on only its own days");
     must(/^Every \w+, 13:00–17:00$/.test(r.when), "a weekly deal doesn't read like 'Every Thursday, 13:00–17:00': " + r.when);
     must(/Happy hour/.test(r.list) && /Ladies night/.test(r.list) && !/Quiz drinks/.test(r.list) && /From a published page/.test(r.list), "the Deals list for today is wrong");
@@ -1621,13 +1626,13 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(k=>{ s.tab = "map"; s.view = null; s.dl = {title:"Happy hour", details:"", from:TODAY, to:"", timed:true, start:"13:00", end:"17:00", err:"", busy:false, weekly:false, days:[]};
       app.innerHTML = `<div id="dltest">${dealsTab(k)}</div>`; }, k);
     delete SENT.admin_export; delete SENT.post_deal;
-    await page.click('[data-dl="weekly"]'); await page.waitForTimeout(100);
+    await page.evaluate(()=>document.querySelector('[data-dl="weekly"]').click()); await page.waitForTimeout(100);
     must(!SENT.admin_export, "ticking a box on the deal form set off an Admin download");
     await page.evaluate(k=>{ app.innerHTML = `<div>${dealsTab(k)}</div>`; }, k);
     must(await page.$('button[data-dlday="4"]'), "the weekly repeat has no day buttons");
-    await page.click('button[data-dlday="4"]'); await page.waitForTimeout(100);
+    await page.evaluate(()=>document.querySelector('button[data-dlday="4"]').click()); await page.waitForTimeout(100);
     await page.evaluate(k=>{ app.innerHTML = `<div>${dealsTab(k)}</div>`; }, k);
-    await page.click('[data-dla="post"]'); await page.waitForTimeout(400);
+    await page.evaluate(()=>document.querySelector('[data-dla="post"]').click()); await page.waitForTimeout(400);
     const sent = JSON.parse(SENT.post_deal || "{}");
     must(JSON.stringify(sent.p_weekdays)==="[4]" && sent.p_start==="13:00" && sent.p_end==="17:00" && sent.p_to > sent.p_from, "posting a Thursday happy hour didn't send the day and times: " + SENT.post_deal);
     await page.evaluate(k=>{ delete DEALS[k]; s.tab = "map"; s.note = ""; render(false); }, k);

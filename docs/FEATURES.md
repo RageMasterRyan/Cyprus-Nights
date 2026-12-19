@@ -577,3 +577,9 @@ The 19 places rejected with the old "Not a place we list" button (no reason give
 - Deals found on a published page (Muse): `deals.source = 'listing'` with `source_url` (required) and `source_label`, added with `admin_add_listing_deal` (same bar + link + title updates in place, lasts 90 days from each check). No codes, no notifications, don't use the owner's deal slots. Labelled "From a published page" with a Source link. The bar's own deals always sort first. If an owner or admin removes one, `deal_source_blocks` stops it being added back. Muse's format: docs/discovery/MUSE_BRIEF.md, "Deals tab".
 - New List → Deals tab: deals in the chosen district, Today / Tomorrow / Next 7 days, "On now" first, then nearest.
 - Fixed: tapping anything on the owner's deal form set off the admin "Download a list" button (both used `data-dl`), which showed "That didn't work". Downloads now use `data-export`. Also fixed two smaller clashes of the same kind: stamp removal now uses `data-stamp` (the dashboard period buttons use `data-stp`), and the profile-privacy handler ignores the plan page's `data-pvis` buttons.
+
+### Deals list is for members (19 Dec 2026)
+- Guests who open List → Deals see a locked card: how many deals there are near them (and how many are on now), but no titles, bars or details, plus a "Sign in to see the deals" button (`data-acct="open"`). This is meant to be the first reason a visitor signs in.
+- The district and when chips still work for guests, so the count follows what they pick.
+- Deal cards on a bar's own page are unchanged (guests can still see them there).
+- Code: the `!s.acct` branch at the top of `dealsListView()` in `src/js/08_business.js`. Test: "Deals: weekly…" in tests/smoke.js checks the guest view.

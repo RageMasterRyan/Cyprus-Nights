@@ -8723,6 +8723,12 @@ function dealsListView(){
   const row = ([k, d]) => `<button class="card" data-bar="${k}" style="gap:4px;text-align:left"><span><b>🍹 ${esc(d.title)}</b>${dealNow(d) ? ` <span class="tag">On now</span>` : ""}${isListing(d) ? ` <span class="tag">From a published page</span>` : ""}</span>
     <span>${esc(bars[k].name)} <span class="muted">· ${esc(bars[k].area || "")}${BPOS[k] && s.user ? " · " + kmTxt(k) + " away" : ""}</span></span>
     <span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</button>`;
+  const whenChips = `<div class="chips" role="group" aria-label="When">${chip("today","Today")}${chip("tomorrow","Tomorrow")}${chip("week","Next 7 days")}</div>`;
+  // Guests see how many deals there are, but not what they are: signing in is the hook.
+  if(!s.acct){ const bn = new Set(list.map(x=>x[0])).size, on = list.filter(x=>dealNow(x[1])).length;
+    return head() + distChips(true) + whenChips + `<div class="card" style="gap:8px"><h2>🔒 Deals are for members</h2>
+    <p>${list.length ? `<b>${nTxt(list.length, "deal", "deals")}</b> at ${nTxt(bn, "place", "places")} here${on ? `, ${on} on right now` : ""}.` : "Bars post happy hours and offers here."} Sign in free to see them, get your one-time codes and hear about new deals near you.</p>
+    <button class="cta" data-acct="open">Sign in to see the deals</button></div>`; }
   return head() + distChips(true) + `<div class="chips" role="group" aria-label="When">${chip("today","Today")}${chip("tomorrow","Tomorrow")}${chip("week","Next 7 days")}</div>`
     + `<p class="muted">${list.length ? `${nTxt(list.length, "deal", "deals")}, nearest to the blue “You” marker first.` : "No deals listed here for then yet."} Deals posted by the bar come with a one-time code on the bar’s page. Deals marked “From a published page” were found by Cyprus Nights on the bar’s own website or social pages: check with the bar before you go.</p>`
     + list.map(row).join("");
