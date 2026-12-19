@@ -167,7 +167,7 @@ function levelCalc(pts, names, base){
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Name colours and frames: from Stone and Driftwood up to the Majestic tier (Celestial, Dragonfire, Chromaflair, Infinity)", "15 to 11,250 points"], ["A tagline under your name", "300 points"], ["Beta Founder, a limited collectible sold only during the beta", "150 points"], ["Extra badge slots (second to fifth)", "60 / 150 / 400 / 900 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "20 points"], ["A plan theme", "25 points"], ["Pin a review to your trophy page", "40 points"], ["A passport cover (Gold is for Level 10 and up)", "100 / 250 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds), after the beta", "2,500 points"], ["Change your display name", "500 points"]];
-const PT_WAYS = [["Your birthday (if you’ve added your date of birth): a gift to spend, not counted towards your level or leaderboards", "50"], ["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["A long stay the phone app checked automatically: for every full 30 minutes after the first 30", "+1, up to +8"], ["Group bonus: 2 or more people on the same plan verify a stay at the same stop. Each stop counts on its own: everyone who made it to that stop gets the bonus on their points there (check-in, stay time and reviews). Added the next morning; reviews written later, up to 7 days after the night, get it too", "+50% per extra person at that stop, up to +300%"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Be a Regular at a bar (3 nights there, each within 30 days of the last)", "+10 each bar, each month you keep it up"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Repeatable achievement (monthly, seasonal, big nights)", "10 to 100, more for harder ones"], ["One-time (lifetime) achievement", "25 to 250, more for harder ones"]];
+const PT_WAYS = [["Your birthday (if you’ve added your date of birth): a gift to spend, not counted towards your level or leaderboards", "50"], ["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["A long stay the phone app checked automatically: for every full 15 minutes after the first 30", "+1, up to +8"], ["Group bonus: 2 or more people on the same plan verify a stay at the same stop. Each stop counts on its own: everyone who made it to that stop gets the bonus on their points there (check-in, stay time and reviews). Added the next morning; reviews written later, up to 7 days after the night, get it too", "+50% per extra person at that stop, up to +300%"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Be a Regular at a bar (3 nights there, each within 30 days of the last)", "+10 each bar, each month you keep it up"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Repeatable achievement (monthly, seasonal, big nights)", "10 to 100, more for harder ones"], ["One-time (lifetime) achievement", "25 to 250, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
   if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
@@ -294,7 +294,7 @@ function missionCard(){
   const step = (done, txt) => `<li>${done ? "✓" : "○"} ${txt}${done ? " <span class=\"muted\">(done)</span>" : ""}</li>`;
   return `<div class="mission"><h4>🎯 This week’s mission <span class="muted" style="font-weight:400">· ends ${mDay(m.ends)}</span></h4>
     <p>Visit <b>${name}</b>${m.district ? ` in ${esc(m.district)}` : ""}.</p>
-    <ul class="mission-steps">${step(!!m.visited_at, `Check in, then tap “Confirm” 30 minutes later: <b>+${m.bonus_visit} bonus points</b>`)}${step(!!m.reviewed_at, `Review that visit (within 7 days): <b>+${m.bonus_review} bonus points</b>`)}</ul>
+    <ul class="mission-steps">${step(!!m.visited_at, `Check in, then tap “Confirm” 15 minutes later: <b>+${m.bonus_visit} bonus points</b>`)}${step(!!m.reviewed_at, `Review that visit (within 7 days): <b>+${m.bonus_review} bonus points</b>`)}</ul>
     ${s.missionErr ? `<p role="alert" style="color:var(--accent)">${s.missionErr}</p>` : ""}
     ${!m.visited_at && (m.options || []).length ? `<div class="mission-pick"><p><b>Pick this week’s bar:</b></p><div class="chips">${m.options.filter(v=>bars[v]).map(v=>`<button data-mission="choose" data-v="${esc(v)}">${esc(bars[v].name)}${bars[v].area ? ` <span class="muted">· ${esc(bars[v].area)}</span>` : ""}</button>`).join("")}</div></div>` : ""}
     <div class="chips">${b ? `<button class="cta" data-mission="open">Open ${name}</button>` : ""}${!m.visited_at && !(m.options || []).length ? `<button data-mission="pick">🎯 Choose from 3 bars (${m.pick_cost || 15} points)</button>` : ""}${!m.visited_at ? `<button data-mission="swap">${m.swap_cost ? `Swap for another bar (${m.swap_cost} points)` : "Swap for another bar (free)"}</button>` : ""}</div>
@@ -302,7 +302,7 @@ function missionCard(){
 }
 function missionBanner(k){
   const m = s.mission; if(!m || m.none || m.locked || m.venue_id!==k || m.reviewed_at) return "";
-  return `<div class="mission"><h4>🎯 This is your mission this week</h4><p>${m.visited_at ? `Visit done, nice one! Review this visit within 7 days for <b>+${m.bonus_review} bonus points</b>.` : `Check in here and tap “Confirm” 30 minutes later for <b>+${m.bonus_visit} bonus points</b>, then review the visit for <b>+${m.bonus_review} more</b>. Ends ${mDay(m.ends)}.`}</p></div>`;
+  return `<div class="mission"><h4>🎯 This is your mission this week</h4><p>${m.visited_at ? `Visit done, nice one! Review this visit within 7 days for <b>+${m.bonus_review} bonus points</b>.` : `Check in here and tap “Confirm” 15 minutes later for <b>+${m.bonus_visit} bonus points</b>, then review the visit for <b>+${m.bonus_review} more</b>. Ends ${mDay(m.ends)}.`}</p></div>`;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-mission]"); if(!b || !s.mission) return;
@@ -385,7 +385,7 @@ function challengeCard(k){
     const left = Math.max(0, x.places - x.done);
     return `<div class="chal"><p><b>Visit on ${x.nights} different nights by ${shortDay(x.ends_at)}: +${x.reward} points</b>, paid for by the bar.</p>
       <p class="muted">${left ? `${left} of ${x.places} place${x.places===1?"":"s"} left.` : "All places have been taken."}${s.acct ? (x.me_done ? " ✓ You’ve finished this one!" : ` You: ${Math.min(x.my_nights || 0, x.nights)} of ${x.nights} nights.`) : " Sign in and check in to take part."}</p></div>`; }).join("")}
-    <p class="muted" style="margin:6px 0 0">Nights count when you check in and tap “Confirm” 30 minutes later.</p></div>`;
+    <p class="muted" style="margin:6px 0 0">Nights count when you check in and tap “Confirm” 15 minutes later.</p></div>`;
 }
 function regularsCard(k){
   const r = s.regs[k]; if(!r) return "";
@@ -487,7 +487,7 @@ function collectionCard(){
 }
 // Starter quest (050): five first steps that teach the app, checked on the server
 s.sq = null;
-const SQ_STEPS = [["name","Choose your display name"],["prefs","Set your preferences under “Your kind of night”"],["follow","Follow a bar"],["visit","Verify your first visit (check in, then “Confirm” 30 minutes later)"],["review","Write your first review"]];
+const SQ_STEPS = [["name","Choose your display name"],["prefs","Set your preferences under “Your kind of night”"],["follow","Follow a bar"],["visit","Verify your first visit (check in, then “Confirm” 15 minutes later)"],["review","Write your first review"]];
 function starterCard(){
   const q = s.sq; if(!q || q.complete) return "";
   const done = new Set((q.steps || []).filter(x=>x.done).map(x=>x.k));
@@ -535,8 +535,8 @@ function stampBook(){
   if(!bk) return `<p class="muted">Loading your stamps…</p>`;
   const ver = bk.filter(x=>x.ok).length;
   return foldBox("stamps", false, `<h3 class="ach-sec">🗺️ Your stamps <span class="muted ach-cnt">${bk.length} · ${ver} verified</span></h3>`,
-    bk.length ? `<p class="muted">You get a stamp each time you check in. Tap “Confirm” 30 minutes later and it gets the green ✓ Verified stamp. Removing a stamp only takes it off your journey: your points and achievements stay.</p><ul class="stp-grid">${bk.map(x=>stampTile(x, true)).join("")}</ul>`
-      : `<p class="muted">No stamps yet. Check in at a bar to get your first one, then tap “Confirm” 30 minutes later to make it a verified stay.</p>`, "stp-top");
+    bk.length ? `<p class="muted">You get a stamp each time you check in. Tap “Confirm” 15 minutes later and it gets the green ✓ Verified stamp. Removing a stamp only takes it off your journey: your points and achievements stay.</p><ul class="stp-grid">${bk.map(x=>stampTile(x, true)).join("")}</ul>`
+      : `<p class="muted">No stamps yet. Check in at a bar to get your first one, then tap “Confirm” 15 minutes later to make it a verified stay.</p>`, "stp-top");
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-stp]"); if(!b || !s.pp) return;

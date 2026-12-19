@@ -565,3 +565,7 @@ The 19 places rejected with the old "Not a place we list" button (no reason give
 ### The "You" marker remembers where you left it (19 Dec 2026)
 - Dragging the blue marker or using "Use my location" saves its spot on the device only (localStorage `cn-you`, never sent to us), so it is still there on the next visit, even months later.
 - Once someone has placed it, picking a district no longer moves it. People who have never placed it keep the old behaviour (it jumps to the district's middle). Privacy page updated.
+
+### Confirm after 15 minutes, and a tracking fix (19 Dec 2026, migration 190)
+- A stay can now be confirmed (verified) 15 minutes after checking in, down from 30. Owner's decision: 15 minutes of a bad experience is enough to earn a review. Server: `confirm_visit` (too_soon) and `set_visit_reminder` (reminder due time). App: `VISIT_WAIT` and all the wording. Automatic tracking still checks every 25–30 minutes after that.
+- Fixed: automatic stay checking on the phone read the map position as latitude/longitude when it is stored longitude first (`BPOS[k] = [lng, lat]`), so the phone always thought it was ~340 km away. It only affected the test diary and how often the phone asked the server to check; the server's own verdict was always right. The phone's "moved away" distance now matches the server's "still here" rule (200 m plus up to 150 m of phone accuracy).

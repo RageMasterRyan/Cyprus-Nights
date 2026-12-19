@@ -334,7 +334,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       const ra = reviewHtml({id:"r1", kind:"venue", key:k, bar:k, date:TODAY, h:21, m:40, dur:135, auto:true, rating:4, aspects:null, text:"Good", user:"Anon", ts:0});
       const rm = reviewHtml({id:"r2", kind:"venue", key:k, bar:k, date:TODAY, h:21, m:40, dur:45, auto:false, rating:4, aspects:null, text:"Good", user:"Anon", ts:0});
       return [/2 h 15 min/.test(S[0]) && /4 of your 10 verified stays/.test(S[0]) && /Show nights/.test(S[0]),
-        /Stay checked automatically · Stayed 2 h 15 min, arrived 21:40/.test(ra), /Stay confirmed by hand · Stayed at least 30 minutes, arrived 21:40/.test(rm) && !/45 min/.test(rm), CAN_TRACK===false]; }, FAKE_RPC.stay_stats);
+        /Stay checked automatically · Stayed 2 h 15 min, arrived 21:40/.test(ra), /Stay confirmed by hand · Stayed at least 15 minutes, arrived 21:40/.test(rm) && !/45 min/.test(rm), CAN_TRACK===false]; }, FAKE_RPC.stay_stats);
     must(stay[0], "owner stats don't show how long people stay from automatic stays");
     const bps = await page.evaluate(()=>{ const k = Object.keys(bars).find(x=>!bars[x].test) || Object.keys(bars)[0];
       const D = {upcoming_plans:2, upcoming_people:5, past_plans:4, past_people:10, turned_up:7, first:2, middle:1, last:1, only:0, moving_on:3, auto_moving_on:4, stayed_longer:2, stayed_longer_mins:45, ended_here:1, next_bars:[{name:"Bar Two", plans:2}], days:30};

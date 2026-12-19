@@ -54,7 +54,7 @@ function residTag(kind, id){
   const v = (RESID[kind] || {})[id];
   return v ? ` <span class="tag" title="Only admins see this. From where they said they live.">${v==="local" ? "🏠 Local" : "✈️ Tourist"}</span>` : "";
 }
-const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${residTag("reviews", r.id)}${r.mine ? ` <span class="tag">just added</span>` : ""}${r.edited ? ` <span class="muted">(edited)</span>` : ""}${revEditable(r) ? ` <button class="lnk" data-revedit="${esc(r.id)}">✏️ Edit</button>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)} · ${r.auto ? `Stay checked automatically · Stayed ${durTxt(r.dur)}, arrived ${pad(r.h)}:${pad(r.m)}` : `Stay confirmed by hand · Stayed at least 30 minutes, arrived ${pad(r.h)}:${pad(r.m)}`}</span>${replyHtml(r)}</span></div>`;
+const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${residTag("reviews", r.id)}${r.mine ? ` <span class="tag">just added</span>` : ""}${r.edited ? ` <span class="muted">(edited)</span>` : ""}${revEditable(r) ? ` <button class="lnk" data-revedit="${esc(r.id)}">✏️ Edit</button>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)} · ${r.auto ? `Stay checked automatically · Stayed ${durTxt(r.dur)}, arrived ${pad(r.h)}:${pad(r.m)}` : `Stay confirmed by hand · Stayed at least 15 minutes, arrived ${pad(r.h)}:${pad(r.m)}`}</span>${replyHtml(r)}</span></div>`;
 const newest = (x,y) => x.date<y.date ? 1 : x.date>y.date ? -1 : (y.ts||0)-(x.ts||0);
 function profileRevs(k){
   const all = vRev(k).slice().sort(newest), shown = all.filter(inWin);
@@ -559,9 +559,9 @@ app.addEventListener("click", e=>{
 });
 (function(){ let last = ""; new MutationObserver(()=>{ const el = document.getElementById("ev-prev"); if(!el) { last = ""; return; } const h = prevHtml(); if(el.dataset.p!==h){ el.dataset.p = h; el.innerHTML = h; } }).observe(app, {childList:true, subtree:true}); })();
 /* ===== Profiles continued ===== */
-/* ===== Verified stays: check in, then "Confirm" 30 minutes later. A verified stay can be reviewed for 7 days. ===== */
+/* ===== Verified stays: check in, then "Confirm" 15 minutes later. A verified stay can be reviewed for 7 days. ===== */
 s.visits = [];
-const VISIT_WAIT = 30*60000, VISIT_LIMIT = 6*3600000;
+const VISIT_WAIT = 15*60000, VISIT_LIMIT = 6*3600000;
 async function loadVisits(){
   if(!sb || !s.acct){ s.visits = []; return; }
   const {data, error} = await sb.rpc("my_visits");
@@ -708,7 +708,7 @@ app.addEventListener("click", async e=>{
 });
 function remindHtml(v){
   if(s.rem[v.id]) return `<p class="muted">🔔 We’ll send you a reminder at ${hm(s.rem[v.id])}.</p>`;
-  if(PUSH_OK && !(IOS && !STANDALONE)) return `<button data-remind="${v.id}" style="margin-top:8px">🔔 Remind me in 30 minutes</button>`;
+  if(PUSH_OK && !(IOS && !STANDALONE)) return `<button data-remind="${v.id}" style="margin-top:8px">🔔 Remind me in 15 minutes</button>`;
   if(IOS) return `<p class="muted">Tip: to get a reminder when it’s time, add Cyprus Nights to your Home Screen (tap Share, then “Add to Home Screen”) and open it from there.</p>`;
   return "";
 }
@@ -737,18 +737,18 @@ function ciCard(k){
   let body;
   // Leaving before the stay is confirmed: checking out ends the check-in (no verified stay, no points) (migration 189)
   const coBtn = `<p class="muted" style="margin-top:10px">Leaving before then? Check out so it doesn’t count.</p><button data-ci="checkout">🚪 Check out</button>`;
-  if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 30 minutes later. That verifies your visit, so you can review it.</p>`;
+  if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 15 minutes later. That verifies your visit, so you can review it.</p>`;
   else if(s.ciShow && s.ciShow.k===k) body = ciShowHtml(k);
   else if(s.ciChoice===k && !ov) body = ciChoiceHtml(k);
   else if(ov && ov.auto && s.track && s.track.visit===ov.id) body = `<button disabled>Checking automatically</button><p class="muted">Checked in at ${hm(ov.start)}. We’ll confirm your stay at about ${hm(ov.start + VISIT_WAIT)} without you needing to tap anything. Keep your phone with you.</p><button data-ci="manual">Confirm by hand instead</button>${coBtn}`;
   else if(tv) body = `<p>✅ Your stay is verified. We’re checking until you leave or the bar closes${tv.close ? ` at ${hm(tv.close)}` : ""}, then we’ll stop by ourselves. Leaving early? Check out and your stay ends now.</p><button data-ci="checkout">🚪 Check out</button>`;
-  else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Confirm in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 30 minutes, tap “Confirm” and we’ll check your location again to confirm you stayed. That verifies your visit.</p>${remindHtml(ov)}${coBtn}`;
+  else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Confirm in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 15 minutes, tap “Confirm” and we’ll check your location again to confirm you stayed. That verifies your visit.</p>${remindHtml(ov)}${coBtn}`;
   else if(ov) body = `<button class="cta" data-ci="confirm">Confirm</button><p class="muted">Checked in at ${hm(ov.start)}. Tap “Confirm” and we’ll check your location again to confirm you stayed, which verifies your visit. You can confirm until ${hm(ov.start + VISIT_LIMIT)}.</p>${coBtn}`;
   else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Tap “Check in” to verify you’re here. Your location is only used for this check, and isn’t stored.</p>`;
   const rev = rv.length ? `<button data-rev="open" style="margin-top:8px">Write a review</button><p class="muted">You have ${rv.length===1 ? "a verified stay" : rv.length + " verified stays"} here you can review. ${rv.length===1 ? `You can review it until ${dayTxt(rv[0].exp)}.` : "Each can be reviewed for 7 days."}</p>` : "";
   return `<div class="card${s.ciHi===k ? " ci-hi" : ""}" id="cicard"><h3>${tv ? "Checking your stay" : ov ? "Confirm you stayed" : "Are you here?"}</h3>${body}${rev}</div>`;
 }
-/* ===== Automatic stay tracking (phone app only, migration 094). After a Check in, the app confirms the stay at 30 minutes,
+/* ===== Automatic stay tracking (phone app only, migration 094). After a Check in, the app confirms the stay at 15 minutes,
    then checks every 30 minutes, and whenever the phone moves away, until the person leaves or the bar closes. ===== */
 const BGL = IN_APP && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
 const CAN_TRACK = !!BGL;
@@ -801,13 +801,13 @@ async function trackTick(){
       if(now - t.start < VISIT_WAIT + 20000) return;
       try{
         const exp = await nativeRpc("confirm_visit", args);
-        t.conf = now; t.ping = now; saveTrack(); tlog("✅ Stay verified automatically (30 minutes)");
+        t.conf = now; t.ping = now; saveTrack(); tlog("✅ Stay verified automatically (15 minutes)");
         const v = s.visits.find(x=>x.id===t.visit); if(v){ v.conf = now; v.exp = Date.parse(exp); }
         NOTES.visitOk = ["Thank you for taking part!", `Your stay at ${bars[t.bar].name} is verified. We’ll keep checking until you leave or the bar closes, then stop by themselves, and your review will show how long you stayed. You can review this visit for the next 7 days.`];
         s.note = "visitOk"; Promise.all([loadPassport(), loadMission(), loadVNotes(), loadCollection()]).then(()=>render(true)); render(true);
       }catch(err){
-        tlog("Verify at 30 minutes failed: " + err.message);
-        if(/not_here/.test(err.message)){ NOTES.trackGone = ["You’d left before 30 minutes", "We couldn’t verify this stay because you weren’t at the bar 30 minutes after checking in."]; trackStop("gone", "trackGone"); }
+        tlog("Verify at 15 minutes failed: " + err.message);
+        if(/not_here/.test(err.message)){ NOTES.trackGone = ["You’d left before 15 minutes", "We couldn’t verify this stay because you weren’t at the bar 15 minutes after checking in."]; trackStop("gone", "trackGone"); }
         else if(/too_late|unknown_visit|checkins_blocked/.test(err.message)) trackStop("gone");
         else console.error("confirm failed", err);
       }
@@ -831,7 +831,7 @@ async function trackStop(why, note){
   if(trackWatch!==null){ try{ await BGL.removeWatcher({id:trackWatch}); }catch(err){} }
   trackWatch = null; if(trackTimer){ clearInterval(trackTimer); trackTimer = null; }
   trackLoc = null; trackFarSince = 0; s.track = null; saveTrack();
-  if(why==="denied"){ NOTES.trackDenied = ["Location is off for Cyprus Nights", "Automatic checking needs location permission. You can still confirm your stay by hand: tap Confirm 30 minutes after checking in."]; note = "trackDenied"; }
+  if(why==="denied"){ NOTES.trackDenied = ["Location is off for Cyprus Nights", "Automatic checking needs location permission. You can still confirm your stay by hand: tap Confirm 15 minutes after checking in."]; note = "trackDenied"; }
   if(note) s.note = note;
   render(true);
 }
@@ -895,9 +895,9 @@ function ciShowHtml(k){
 }
 const ciChoiceHtml = k => `<div class="cxbox" id="cichoice"><h3>How should we confirm your stay?</h3>
   <button class="cta" data-ci="start" data-mode="auto">📍 Check automatically</button>
-  <p class="muted">The app checks you’re still here, so you don’t need to come back and tap. It confirms your stay after 30 minutes, then checks every 30 minutes until you leave or ${esc(plain(bars[k].name))} closes, and then stops by itself. Your review will show how long you stayed. While it’s checking, your phone shows a notification. Your phone will ask to let Cyprus Nights use your location and show notifications.</p>
+  <p class="muted">The app checks you’re still here, so you don’t need to come back and tap. It confirms your stay after 15 minutes, then checks every 30 minutes until you leave or ${esc(plain(bars[k].name))} closes, and then stops by itself. Your review will show how long you stayed. While it’s checking, your phone shows a notification. Your phone will ask to let Cyprus Nights use your location and show notifications.</p>
   <button data-ci="start" data-mode="manual">✋ I’ll confirm by hand</button>
-  <p class="muted">Tap Confirm 30 minutes after checking in. Your review will say you stayed at least 30 minutes.</p>
+  <p class="muted">Tap Confirm 15 minutes after checking in. Your review will say you stayed at least 15 minutes.</p>
   <button data-ci="cancel">Not now</button></div>`;
 
 const STAY_M = 200; // the "still here" distance from the venue's pin, in metres, plus the phone's own accuracy up to 150 m: the same rule as the database's _near_venue

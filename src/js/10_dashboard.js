@@ -336,7 +336,7 @@ function dashDetail(kind, id, k, M){
 const TIPS = {
   views:"Sharing your page or your check-in poster’s QR code is the quickest way to get more views. <button class='lnk' data-dp='promote'>Promote your page ›</button>",
   checkins:"Put a check-in poster by your door and table cards on the tables: scanning the QR code opens your page ready to check in. <button class='lnk' data-dp='promote'>Get a poster ›</button>",
-  stays:"A verified stay is someone who checked in and stayed at least 30 minutes. It’s what counts for your points, the leaderboards and Bar of the Month.",
+  stays:"A verified stay is someone who checked in and stayed at least 15 minutes. It’s what counts for your points, the leaderboards and Bar of the Month.",
   stays_act:"Only stays that overlap your show time count for you, so the bar’s earlier customers aren’t counted as yours.",
   followers:"Followers get a notification for every new show you add, so a full calendar keeps them coming back.",
   going:"Everyone going gets a reminder an hour before. If anything changes on the night, post an update from the Shows page and they’re all told.",

@@ -1154,12 +1154,12 @@ Object.assign(NOTES, {
   claimAct: ["Claiming an act profile", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, performers will be verified before they can send shows to bars."],
   claimSent: ["Request sent", "Thanks! We’ve got your request and will check it’s you using the ways you chose. Once we’re sure, we’ll give you a verification code. Enter it here (Claim, then I have a verification code) to unlock the owner tools."],
   claimBar: ["Claiming a business", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools."],
-  checkin: ["You’re checked in", "We’ve confirmed you’re here. In 30 minutes, come back to this page and tap “Confirm”, or tap “Remind me” to get a notification when it’s time. If you’re still there, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
+  checkin: ["You’re checked in", "We’ve confirmed you’re here. In 15 minutes, come back to this page and tap “Confirm”, or tap “Remind me” to get a notification when it’s time. If you’re still there, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
   visitLeft: ["You don’t seem to be here any more", "Your device says you’re not at this venue right now, so we can’t verify your visit. If you’re still inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
   visitMany: ["Too many check-ins", "You’ve checked in a lot today. Please try again tomorrow."],
   locPoor: ["Location not precise enough", "Your phone’s location is too rough to check you in (more than 100 metres out). Try stepping outside, or turn on precise location for this site, then try again."],
   visitBlocked: ["Check-ins are paused", "Check-ins are paused on your account after a check of some unusual check-ins. If you think that’s a mistake, please use Report a problem at the bottom of the page."],
-  visitSoon: ["Not yet", "“Confirm” opens 30 minutes after you check in."],
+  visitSoon: ["Not yet", "“Confirm” opens 15 minutes after you check in."],
   visitErr: ["Something went wrong", "We couldn’t save that. Please check your connection and try again."],
   visitLate: ["This check-in has run out", "“Confirm” has to be tapped within 6 hours of checking in. Check in again next time you’re here."],
   locFar: ["You don’t seem to be here", "Your device says you’re not at this venue right now, so you can’t check in. You need to be at the place itself (within about 40 to 80 metres of its pin, depending on how precise your phone is). If you’re inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
@@ -1756,7 +1756,7 @@ function residTag(kind, id){
   const v = (RESID[kind] || {})[id];
   return v ? ` <span class="tag" title="Only admins see this. From where they said they live.">${v==="local" ? "🏠 Local" : "✈️ Tourist"}</span>` : "";
 }
-const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${residTag("reviews", r.id)}${r.mine ? ` <span class="tag">just added</span>` : ""}${r.edited ? ` <span class="muted">(edited)</span>` : ""}${revEditable(r) ? ` <button class="lnk" data-revedit="${esc(r.id)}">✏️ Edit</button>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)} · ${r.auto ? `Stay checked automatically · Stayed ${durTxt(r.dur)}, arrived ${pad(r.h)}:${pad(r.m)}` : `Stay confirmed by hand · Stayed at least 30 minutes, arrived ${pad(r.h)}:${pad(r.m)}`}</span>${replyHtml(r)}</span></div>`;
+const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${residTag("reviews", r.id)}${r.mine ? ` <span class="tag">just added</span>` : ""}${r.edited ? ` <span class="muted">(edited)</span>` : ""}${revEditable(r) ? ` <button class="lnk" data-revedit="${esc(r.id)}">✏️ Edit</button>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)} · ${r.auto ? `Stay checked automatically · Stayed ${durTxt(r.dur)}, arrived ${pad(r.h)}:${pad(r.m)}` : `Stay confirmed by hand · Stayed at least 15 minutes, arrived ${pad(r.h)}:${pad(r.m)}`}</span>${replyHtml(r)}</span></div>`;
 const newest = (x,y) => x.date<y.date ? 1 : x.date>y.date ? -1 : (y.ts||0)-(x.ts||0);
 function profileRevs(k){
   const all = vRev(k).slice().sort(newest), shown = all.filter(inWin);
@@ -2261,9 +2261,9 @@ app.addEventListener("click", e=>{
 });
 (function(){ let last = ""; new MutationObserver(()=>{ const el = document.getElementById("ev-prev"); if(!el) { last = ""; return; } const h = prevHtml(); if(el.dataset.p!==h){ el.dataset.p = h; el.innerHTML = h; } }).observe(app, {childList:true, subtree:true}); })();
 /* ===== Profiles continued ===== */
-/* ===== Verified stays: check in, then "Confirm" 30 minutes later. A verified stay can be reviewed for 7 days. ===== */
+/* ===== Verified stays: check in, then "Confirm" 15 minutes later. A verified stay can be reviewed for 7 days. ===== */
 s.visits = [];
-const VISIT_WAIT = 30*60000, VISIT_LIMIT = 6*3600000;
+const VISIT_WAIT = 15*60000, VISIT_LIMIT = 6*3600000;
 async function loadVisits(){
   if(!sb || !s.acct){ s.visits = []; return; }
   const {data, error} = await sb.rpc("my_visits");
@@ -2410,7 +2410,7 @@ app.addEventListener("click", async e=>{
 });
 function remindHtml(v){
   if(s.rem[v.id]) return `<p class="muted">🔔 We’ll send you a reminder at ${hm(s.rem[v.id])}.</p>`;
-  if(PUSH_OK && !(IOS && !STANDALONE)) return `<button data-remind="${v.id}" style="margin-top:8px">🔔 Remind me in 30 minutes</button>`;
+  if(PUSH_OK && !(IOS && !STANDALONE)) return `<button data-remind="${v.id}" style="margin-top:8px">🔔 Remind me in 15 minutes</button>`;
   if(IOS) return `<p class="muted">Tip: to get a reminder when it’s time, add Cyprus Nights to your Home Screen (tap Share, then “Add to Home Screen”) and open it from there.</p>`;
   return "";
 }
@@ -2439,18 +2439,18 @@ function ciCard(k){
   let body;
   // Leaving before the stay is confirmed: checking out ends the check-in (no verified stay, no points) (migration 189)
   const coBtn = `<p class="muted" style="margin-top:10px">Leaving before then? Check out so it doesn’t count.</p><button data-ci="checkout">🚪 Check out</button>`;
-  if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 30 minutes later. That verifies your visit, so you can review it.</p>`;
+  if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 15 minutes later. That verifies your visit, so you can review it.</p>`;
   else if(s.ciShow && s.ciShow.k===k) body = ciShowHtml(k);
   else if(s.ciChoice===k && !ov) body = ciChoiceHtml(k);
   else if(ov && ov.auto && s.track && s.track.visit===ov.id) body = `<button disabled>Checking automatically</button><p class="muted">Checked in at ${hm(ov.start)}. We’ll confirm your stay at about ${hm(ov.start + VISIT_WAIT)} without you needing to tap anything. Keep your phone with you.</p><button data-ci="manual">Confirm by hand instead</button>${coBtn}`;
   else if(tv) body = `<p>✅ Your stay is verified. We’re checking until you leave or the bar closes${tv.close ? ` at ${hm(tv.close)}` : ""}, then we’ll stop by ourselves. Leaving early? Check out and your stay ends now.</p><button data-ci="checkout">🚪 Check out</button>`;
-  else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Confirm in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 30 minutes, tap “Confirm” and we’ll check your location again to confirm you stayed. That verifies your visit.</p>${remindHtml(ov)}${coBtn}`;
+  else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Confirm in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 15 minutes, tap “Confirm” and we’ll check your location again to confirm you stayed. That verifies your visit.</p>${remindHtml(ov)}${coBtn}`;
   else if(ov) body = `<button class="cta" data-ci="confirm">Confirm</button><p class="muted">Checked in at ${hm(ov.start)}. Tap “Confirm” and we’ll check your location again to confirm you stayed, which verifies your visit. You can confirm until ${hm(ov.start + VISIT_LIMIT)}.</p>${coBtn}`;
   else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Tap “Check in” to verify you’re here. Your location is only used for this check, and isn’t stored.</p>`;
   const rev = rv.length ? `<button data-rev="open" style="margin-top:8px">Write a review</button><p class="muted">You have ${rv.length===1 ? "a verified stay" : rv.length + " verified stays"} here you can review. ${rv.length===1 ? `You can review it until ${dayTxt(rv[0].exp)}.` : "Each can be reviewed for 7 days."}</p>` : "";
   return `<div class="card${s.ciHi===k ? " ci-hi" : ""}" id="cicard"><h3>${tv ? "Checking your stay" : ov ? "Confirm you stayed" : "Are you here?"}</h3>${body}${rev}</div>`;
 }
-/* ===== Automatic stay tracking (phone app only, migration 094). After a Check in, the app confirms the stay at 30 minutes,
+/* ===== Automatic stay tracking (phone app only, migration 094). After a Check in, the app confirms the stay at 15 minutes,
    then checks every 30 minutes, and whenever the phone moves away, until the person leaves or the bar closes. ===== */
 const BGL = IN_APP && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
 const CAN_TRACK = !!BGL;
@@ -2503,13 +2503,13 @@ async function trackTick(){
       if(now - t.start < VISIT_WAIT + 20000) return;
       try{
         const exp = await nativeRpc("confirm_visit", args);
-        t.conf = now; t.ping = now; saveTrack(); tlog("✅ Stay verified automatically (30 minutes)");
+        t.conf = now; t.ping = now; saveTrack(); tlog("✅ Stay verified automatically (15 minutes)");
         const v = s.visits.find(x=>x.id===t.visit); if(v){ v.conf = now; v.exp = Date.parse(exp); }
         NOTES.visitOk = ["Thank you for taking part!", `Your stay at ${bars[t.bar].name} is verified. We’ll keep checking until you leave or the bar closes, then stop by themselves, and your review will show how long you stayed. You can review this visit for the next 7 days.`];
         s.note = "visitOk"; Promise.all([loadPassport(), loadMission(), loadVNotes(), loadCollection()]).then(()=>render(true)); render(true);
       }catch(err){
-        tlog("Verify at 30 minutes failed: " + err.message);
-        if(/not_here/.test(err.message)){ NOTES.trackGone = ["You’d left before 30 minutes", "We couldn’t verify this stay because you weren’t at the bar 30 minutes after checking in."]; trackStop("gone", "trackGone"); }
+        tlog("Verify at 15 minutes failed: " + err.message);
+        if(/not_here/.test(err.message)){ NOTES.trackGone = ["You’d left before 15 minutes", "We couldn’t verify this stay because you weren’t at the bar 15 minutes after checking in."]; trackStop("gone", "trackGone"); }
         else if(/too_late|unknown_visit|checkins_blocked/.test(err.message)) trackStop("gone");
         else console.error("confirm failed", err);
       }
@@ -2533,7 +2533,7 @@ async function trackStop(why, note){
   if(trackWatch!==null){ try{ await BGL.removeWatcher({id:trackWatch}); }catch(err){} }
   trackWatch = null; if(trackTimer){ clearInterval(trackTimer); trackTimer = null; }
   trackLoc = null; trackFarSince = 0; s.track = null; saveTrack();
-  if(why==="denied"){ NOTES.trackDenied = ["Location is off for Cyprus Nights", "Automatic checking needs location permission. You can still confirm your stay by hand: tap Confirm 30 minutes after checking in."]; note = "trackDenied"; }
+  if(why==="denied"){ NOTES.trackDenied = ["Location is off for Cyprus Nights", "Automatic checking needs location permission. You can still confirm your stay by hand: tap Confirm 15 minutes after checking in."]; note = "trackDenied"; }
   if(note) s.note = note;
   render(true);
 }
@@ -2597,9 +2597,9 @@ function ciShowHtml(k){
 }
 const ciChoiceHtml = k => `<div class="cxbox" id="cichoice"><h3>How should we confirm your stay?</h3>
   <button class="cta" data-ci="start" data-mode="auto">📍 Check automatically</button>
-  <p class="muted">The app checks you’re still here, so you don’t need to come back and tap. It confirms your stay after 30 minutes, then checks every 30 minutes until you leave or ${esc(plain(bars[k].name))} closes, and then stops by itself. Your review will show how long you stayed. While it’s checking, your phone shows a notification. Your phone will ask to let Cyprus Nights use your location and show notifications.</p>
+  <p class="muted">The app checks you’re still here, so you don’t need to come back and tap. It confirms your stay after 15 minutes, then checks every 30 minutes until you leave or ${esc(plain(bars[k].name))} closes, and then stops by itself. Your review will show how long you stayed. While it’s checking, your phone shows a notification. Your phone will ask to let Cyprus Nights use your location and show notifications.</p>
   <button data-ci="start" data-mode="manual">✋ I’ll confirm by hand</button>
-  <p class="muted">Tap Confirm 30 minutes after checking in. Your review will say you stayed at least 30 minutes.</p>
+  <p class="muted">Tap Confirm 15 minutes after checking in. Your review will say you stayed at least 15 minutes.</p>
   <button data-ci="cancel">Not now</button></div>`;
 
 const STAY_M = 200; // the "still here" distance from the venue's pin, in metres, plus the phone's own accuracy up to 150 m: the same rule as the database's _near_venue
@@ -6576,7 +6576,7 @@ function levelCalc(pts, names, base){
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Name colours and frames: from Stone and Driftwood up to the Majestic tier (Celestial, Dragonfire, Chromaflair, Infinity)", "15 to 11,250 points"], ["A tagline under your name", "300 points"], ["Beta Founder, a limited collectible sold only during the beta", "150 points"], ["Extra badge slots (second to fifth)", "60 / 150 / 400 / 900 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "20 points"], ["A plan theme", "25 points"], ["Pin a review to your trophy page", "40 points"], ["A passport cover (Gold is for Level 10 and up)", "100 / 250 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds), after the beta", "2,500 points"], ["Change your display name", "500 points"]];
-const PT_WAYS = [["Your birthday (if you’ve added your date of birth): a gift to spend, not counted towards your level or leaderboards", "50"], ["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["A long stay the phone app checked automatically: for every full 30 minutes after the first 30", "+1, up to +8"], ["Group bonus: 2 or more people on the same plan verify a stay at the same stop. Each stop counts on its own: everyone who made it to that stop gets the bonus on their points there (check-in, stay time and reviews). Added the next morning; reviews written later, up to 7 days after the night, get it too", "+50% per extra person at that stop, up to +300%"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Be a Regular at a bar (3 nights there, each within 30 days of the last)", "+10 each bar, each month you keep it up"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Repeatable achievement (monthly, seasonal, big nights)", "10 to 100, more for harder ones"], ["One-time (lifetime) achievement", "25 to 250, more for harder ones"]];
+const PT_WAYS = [["Your birthday (if you’ve added your date of birth): a gift to spend, not counted towards your level or leaderboards", "50"], ["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["A long stay the phone app checked automatically: for every full 15 minutes after the first 30", "+1, up to +8"], ["Group bonus: 2 or more people on the same plan verify a stay at the same stop. Each stop counts on its own: everyone who made it to that stop gets the bonus on their points there (check-in, stay time and reviews). Added the next morning; reviews written later, up to 7 days after the night, get it too", "+50% per extra person at that stop, up to +300%"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Be a Regular at a bar (3 nights there, each within 30 days of the last)", "+10 each bar, each month you keep it up"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Repeatable achievement (monthly, seasonal, big nights)", "10 to 100, more for harder ones"], ["One-time (lifetime) achievement", "25 to 250, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
   if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
@@ -6703,7 +6703,7 @@ function missionCard(){
   const step = (done, txt) => `<li>${done ? "✓" : "○"} ${txt}${done ? " <span class=\"muted\">(done)</span>" : ""}</li>`;
   return `<div class="mission"><h4>🎯 This week’s mission <span class="muted" style="font-weight:400">· ends ${mDay(m.ends)}</span></h4>
     <p>Visit <b>${name}</b>${m.district ? ` in ${esc(m.district)}` : ""}.</p>
-    <ul class="mission-steps">${step(!!m.visited_at, `Check in, then tap “Confirm” 30 minutes later: <b>+${m.bonus_visit} bonus points</b>`)}${step(!!m.reviewed_at, `Review that visit (within 7 days): <b>+${m.bonus_review} bonus points</b>`)}</ul>
+    <ul class="mission-steps">${step(!!m.visited_at, `Check in, then tap “Confirm” 15 minutes later: <b>+${m.bonus_visit} bonus points</b>`)}${step(!!m.reviewed_at, `Review that visit (within 7 days): <b>+${m.bonus_review} bonus points</b>`)}</ul>
     ${s.missionErr ? `<p role="alert" style="color:var(--accent)">${s.missionErr}</p>` : ""}
     ${!m.visited_at && (m.options || []).length ? `<div class="mission-pick"><p><b>Pick this week’s bar:</b></p><div class="chips">${m.options.filter(v=>bars[v]).map(v=>`<button data-mission="choose" data-v="${esc(v)}">${esc(bars[v].name)}${bars[v].area ? ` <span class="muted">· ${esc(bars[v].area)}</span>` : ""}</button>`).join("")}</div></div>` : ""}
     <div class="chips">${b ? `<button class="cta" data-mission="open">Open ${name}</button>` : ""}${!m.visited_at && !(m.options || []).length ? `<button data-mission="pick">🎯 Choose from 3 bars (${m.pick_cost || 15} points)</button>` : ""}${!m.visited_at ? `<button data-mission="swap">${m.swap_cost ? `Swap for another bar (${m.swap_cost} points)` : "Swap for another bar (free)"}</button>` : ""}</div>
@@ -6711,7 +6711,7 @@ function missionCard(){
 }
 function missionBanner(k){
   const m = s.mission; if(!m || m.none || m.locked || m.venue_id!==k || m.reviewed_at) return "";
-  return `<div class="mission"><h4>🎯 This is your mission this week</h4><p>${m.visited_at ? `Visit done, nice one! Review this visit within 7 days for <b>+${m.bonus_review} bonus points</b>.` : `Check in here and tap “Confirm” 30 minutes later for <b>+${m.bonus_visit} bonus points</b>, then review the visit for <b>+${m.bonus_review} more</b>. Ends ${mDay(m.ends)}.`}</p></div>`;
+  return `<div class="mission"><h4>🎯 This is your mission this week</h4><p>${m.visited_at ? `Visit done, nice one! Review this visit within 7 days for <b>+${m.bonus_review} bonus points</b>.` : `Check in here and tap “Confirm” 15 minutes later for <b>+${m.bonus_visit} bonus points</b>, then review the visit for <b>+${m.bonus_review} more</b>. Ends ${mDay(m.ends)}.`}</p></div>`;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-mission]"); if(!b || !s.mission) return;
@@ -6794,7 +6794,7 @@ function challengeCard(k){
     const left = Math.max(0, x.places - x.done);
     return `<div class="chal"><p><b>Visit on ${x.nights} different nights by ${shortDay(x.ends_at)}: +${x.reward} points</b>, paid for by the bar.</p>
       <p class="muted">${left ? `${left} of ${x.places} place${x.places===1?"":"s"} left.` : "All places have been taken."}${s.acct ? (x.me_done ? " ✓ You’ve finished this one!" : ` You: ${Math.min(x.my_nights || 0, x.nights)} of ${x.nights} nights.`) : " Sign in and check in to take part."}</p></div>`; }).join("")}
-    <p class="muted" style="margin:6px 0 0">Nights count when you check in and tap “Confirm” 30 minutes later.</p></div>`;
+    <p class="muted" style="margin:6px 0 0">Nights count when you check in and tap “Confirm” 15 minutes later.</p></div>`;
 }
 function regularsCard(k){
   const r = s.regs[k]; if(!r) return "";
@@ -6896,7 +6896,7 @@ function collectionCard(){
 }
 // Starter quest (050): five first steps that teach the app, checked on the server
 s.sq = null;
-const SQ_STEPS = [["name","Choose your display name"],["prefs","Set your preferences under “Your kind of night”"],["follow","Follow a bar"],["visit","Verify your first visit (check in, then “Confirm” 30 minutes later)"],["review","Write your first review"]];
+const SQ_STEPS = [["name","Choose your display name"],["prefs","Set your preferences under “Your kind of night”"],["follow","Follow a bar"],["visit","Verify your first visit (check in, then “Confirm” 15 minutes later)"],["review","Write your first review"]];
 function starterCard(){
   const q = s.sq; if(!q || q.complete) return "";
   const done = new Set((q.steps || []).filter(x=>x.done).map(x=>x.k));
@@ -6944,8 +6944,8 @@ function stampBook(){
   if(!bk) return `<p class="muted">Loading your stamps…</p>`;
   const ver = bk.filter(x=>x.ok).length;
   return foldBox("stamps", false, `<h3 class="ach-sec">🗺️ Your stamps <span class="muted ach-cnt">${bk.length} · ${ver} verified</span></h3>`,
-    bk.length ? `<p class="muted">You get a stamp each time you check in. Tap “Confirm” 30 minutes later and it gets the green ✓ Verified stamp. Removing a stamp only takes it off your journey: your points and achievements stay.</p><ul class="stp-grid">${bk.map(x=>stampTile(x, true)).join("")}</ul>`
-      : `<p class="muted">No stamps yet. Check in at a bar to get your first one, then tap “Confirm” 30 minutes later to make it a verified stay.</p>`, "stp-top");
+    bk.length ? `<p class="muted">You get a stamp each time you check in. Tap “Confirm” 15 minutes later and it gets the green ✓ Verified stamp. Removing a stamp only takes it off your journey: your points and achievements stay.</p><ul class="stp-grid">${bk.map(x=>stampTile(x, true)).join("")}</ul>`
+      : `<p class="muted">No stamps yet. Check in at a bar to get your first one, then tap “Confirm” 15 minutes later to make it a verified stay.</p>`, "stp-top");
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-stp]"); if(!b || !s.pp) return;
@@ -7694,7 +7694,7 @@ function statModel(kind, id, days, lite){
   if(kind!=="taxi"){
     sec("audience", "Who your audience is", audienceHtml(kind, id, days).replace(/^<h3[^>]*>[^<]*<\/h3>/, ""), "", audSum(kind, id, days));
     if(v && d.ci_hours){ sec("when_checkins", "When people check in", whenBody("When people check in", d.ci_weekdays, d.ci_hours, "check-ins", ""), "No check-ins in this period yet.", whenSum(d.ci_weekdays, d.ci_hours));
-      sec("when_stays", "When people confirm they stayed", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", "That’s 30 minutes or more after they checked in."), "No verified stays in this period yet.", whenSum(d.st_weekdays, d.st_hours)); }
+      sec("when_stays", "When people confirm they stayed", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", "That’s 15 minutes or more after they checked in."), "No verified stays in this period yet.", whenSum(d.st_weekdays, d.st_hours)); }
     if(kind==="act" && d.st_hours) sec("when_stays", "When people confirm they stayed at your shows", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", ""), "No verified stays on your show nights in this period yet.", whenSum(d.st_weekdays, d.st_hours));
     staySection(kind, id, days, sec); planSection(kind, id, days, sec); plusSections(kind, id, days, sec);
     sec("cancels", "📅 Cancelled shows", relBody(kind, id), "", relSum(kind, id));
@@ -7821,7 +7821,7 @@ function staySection(kind, id, days, sec){
   const o = cached(s.stay, kind + ":" + id + ":" + days, "stay_stats", {p_kind:kind, p_id:id, p_days:days});
   if(o.state!=="ready"){ sec("stay_len", "⏱ How long people stay", o.state==="error" ? `<p class="muted">This couldn’t be loaded.</p>` : `<p class="muted" role="status">Loading…</p>`, "", o.state==="error" ? "Couldn’t be loaded" : "Loading…"); return; }
   const d = o.d, row = (l, r) => `<div class="row"><span>${l}</span><span class="muted" style="flex:none;text-align:right">${r}</span></div>`;
-  const note = `<p class="muted">From people who let the Cyprus Nights phone app check their stay automatically: ${d.auto} of your ${nTxt(d.stays, "verified stay", "verified stays")} in the last ${days} days${d.stays ? ` (${Math.round(100 * d.auto / d.stays)}%)` : ""}. Stays confirmed by hand only tell us people stayed at least 30 minutes, so they aren’t counted here.</p>`;
+  const note = `<p class="muted">From people who let the Cyprus Nights phone app check their stay automatically: ${d.auto} of your ${nTxt(d.stays, "verified stay", "verified stays")} in the last ${days} days${d.stays ? ` (${Math.round(100 * d.auto / d.stays)}%)` : ""}. Stays confirmed by hand only tell us people stayed at least 15 minutes, so they aren’t counted here.</p>`;
   const b = d.bands || {}, DAYS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
   sec("stay_len", "⏱ How long people stay", d.auto ? note + `<p>On average people stay <b>${durTxt(d.avg)}</b>${d.median!=null ? `, and half stay longer than ${durTxt(d.median)}` : ""}.</p>` +
     hbars([{label:"Under 1 hour", n:+b.under1}, {label:"1 to 2 hours", n:+b.h1_2}, {label:"2 to 3 hours", n:+b.h2_3}, {label:"3 hours or more", n:+b.h3plus}], "How long people stay", {keepOrder:true, keepZero:true}) +
@@ -8177,7 +8177,7 @@ function welcomeHtml(){
   const body = w.step===0 ? `<h3 id="wel-h" tabindex="-1">Welcome to Cyprus Nights 🌙</h3><p>Bars, live music and what’s on tonight, all over Cyprus.</p>
       <ul class="wel-l"><li><span aria-hidden="true">🗺️</span> <b>Map</b>: see which bars are open and how they’re rated.</li><li><span aria-hidden="true">📋</span> <b>List</b>: bars, events and acts, with ratings only from people who were really there.</li><li><span aria-hidden="true">🏠</span> <b>Get home</b>: taxis open right now, whenever you need one.</li></ul>`
     : w.step===1 ? `<h3 id="wel-h" tabindex="-1">How check-ins work</h3>
-      <ol class="wel-l"><li>At a bar, tap <b>Check in</b>.</li><li>30 minutes later, tap <b>Confirm</b>. That makes it a verified stay.${IN_APP ? " Or let the app check for you automatically." : ""}</li><li>Verified stays earn points, stamps and achievements, and let you review the bar within 7 days.</li></ol>
+      <ol class="wel-l"><li>At a bar, tap <b>Check in</b>.</li><li>15 minutes later, tap <b>Confirm</b>. That makes it a verified stay.${IN_APP ? " Or let the app check for you automatically." : ""}</li><li>Verified stays earn points, stamps and achievements, and let you review the bar within 7 days.</li></ol>
       <p class="muted">Your location is only used to check you’re at the bar. It’s never stored. Only people with a verified stay can leave a review, so ratings stay honest.</p>`
     : `<h3 id="wel-h" tabindex="-1">Where do you go out?</h3><p>Pick the districts you like. We’ll show you there first${s.acct ? " and save it to your preferences" : ""}. You can change this any time.</p>
       <div class="chips" role="group" aria-label="Districts you like">${DISTS.map(d=>`<button data-weld="${d}" aria-pressed="${w.dists.includes(d)}" class="${w.dists.includes(d) ? "on" : ""}">${w.dists.includes(d) ? "✓ " : ""}${d}</button>`).join("")}</div>
@@ -10153,7 +10153,7 @@ async function makePoster(id){
     for(let r=0;r<n;r++) for(let q=0;q<n;q++) if(qr.isDark(r, q)) x.fillRect(qx + pad + q*cell, qy + pad + r*cell, Math.ceil(cell), Math.ceil(cell));
     y = qy + qs + 110*k;
     x.fillStyle = "#F4F1EA"; x.font = `700 ${50*k}px ${FONT}`; ctr("Scan with your phone camera", y);
-    const steps = ["📍  Tap Check in to say you’re here", "⏱  Stay 30 minutes and confirm", "⭐  Earn points, unlock perks and become a Regular"];
+    const steps = ["📍  Tap Check in to say you’re here", "⏱  Stay 15 minutes and confirm", "⭐  Earn points, unlock perks and become a Regular"];
     x.font = `500 ${40*k}px ${FONT}`; x.fillStyle = "#D9D4E4";
     for(const sp of steps){ y += 76*k; if(y > H - 160*k) break; ctr(sp, y); }
     x.fillStyle = "#F2A541"; x.font = `700 ${44*k}px ${FONT}`; ctr("cyprusnights.com", H - 90*k);
@@ -10797,7 +10797,7 @@ function dashDetail(kind, id, k, M){
 const TIPS = {
   views:"Sharing your page or your check-in poster’s QR code is the quickest way to get more views. <button class='lnk' data-dp='promote'>Promote your page ›</button>",
   checkins:"Put a check-in poster by your door and table cards on the tables: scanning the QR code opens your page ready to check in. <button class='lnk' data-dp='promote'>Get a poster ›</button>",
-  stays:"A verified stay is someone who checked in and stayed at least 30 minutes. It’s what counts for your points, the leaderboards and Bar of the Month.",
+  stays:"A verified stay is someone who checked in and stayed at least 15 minutes. It’s what counts for your points, the leaderboards and Bar of the Month.",
   stays_act:"Only stays that overlap your show time count for you, so the bar’s earlier customers aren’t counted as yours.",
   followers:"Followers get a notification for every new show you add, so a full calendar keeps them coming back.",
   going:"Everyone going gets a reminder an hour before. If anything changes on the night, post an update from the Shows page and they’re all told.",

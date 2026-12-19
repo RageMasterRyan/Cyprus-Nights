@@ -790,7 +790,7 @@ async function makePoster(id){
     for(let r=0;r<n;r++) for(let q=0;q<n;q++) if(qr.isDark(r, q)) x.fillRect(qx + pad + q*cell, qy + pad + r*cell, Math.ceil(cell), Math.ceil(cell));
     y = qy + qs + 110*k;
     x.fillStyle = "#F4F1EA"; x.font = `700 ${50*k}px ${FONT}`; ctr("Scan with your phone camera", y);
-    const steps = ["📍  Tap Check in to say you’re here", "⏱  Stay 30 minutes and confirm", "⭐  Earn points, unlock perks and become a Regular"];
+    const steps = ["📍  Tap Check in to say you’re here", "⏱  Stay 15 minutes and confirm", "⭐  Earn points, unlock perks and become a Regular"];
     x.font = `500 ${40*k}px ${FONT}`; x.fillStyle = "#D9D4E4";
     for(const sp of steps){ y += 76*k; if(y > H - 160*k) break; ctr(sp, y); }
     x.fillStyle = "#F2A541"; x.font = `700 ${44*k}px ${FONT}`; ctr("cyprusnights.com", H - 90*k);
