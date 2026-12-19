@@ -1,274 +1,275 @@
-# Brief for Muse: discovery for Cyprus Nights (19 Dec 2026)
+# Brief for Muse: the two Cyprus Nights checks (version 2, 20 Dec 2026)
 
-Muse, this explains how your work gets into the Cyprus Nights app and what a free daily script already covers.
-It also says what counts as a duplicate and how to hand updates over.
-The goal is that you only spend effort where a script can't: judgment, social media, posters, and anything new.
+Muse, this replaces the earlier brief and the single big sweep you have been doing.
+From now on there are **two separate checks**, each with its own file:
 
----
-
-## 1. Who does what
-
-| | The daily script (free, no AI) | You (Muse) |
+| | **Daily discovery** | **Weekly health check** |
 |---|---|---|
-| Strength | Reads structured pages and feeds the same way every morning | Finding new things, judging identity, reading social media and posters |
-| Weakness | Can't read Facebook or Instagram, sites that block robots, or anything without structure | Costs tokens: don't repeat what the script does |
-| Publishes | Only when the match is certain. Everything else waits for an admin. | Nothing directly. You hand over a workbook, and the owner brings it to Claude to import. |
+| What it finds | New and changed **shows, sports showings, fixtures and deals** (and any new place or act they need) | Whether every place already on the map is **still right**: open or closed, hours, pin, type, tags, links |
+| How often | Every day | Every venue once a week (in one run or split over the week) |
+| Looks at | The next 60 days | The full venue list in `venues.json` |
+| File | `daily-YYYY-MM-DD.json` | `health-YYYY-MM-DD.json` |
 
-**Rule of thumb:** if a source is in section 2, don't re-check it for shows or fixtures.
-Do still tell us if you see that it's wrong, for example a cancelled show that still appears.
-
----
-
-## 2. What the script already covers (every morning, Cyprus time)
-
-### Shows from bars' own websites
-- **Built-in readers:** The Meeting Bar, Du Soleil, Moondog's, Bor Dello, Aura Cocktail & Hookah Lounge.
-- **Calendar feeds:** Kalua Lounge Bar, Love Boat Bar and Vrisi Bar Restaurant (WordPress events).
-- **Any other feed an admin adds:** .ics, Google Calendar, Outlook, or WordPress "The Events Calendar".
-  → **The most valuable thing you can find:** a bar that publishes a calendar feed or a WordPress events page.
-  Send us the link and that bar never needs checking by hand again.
-
-### Public event listings
-- **Covered:** onradar.events, info.cy, Cyprus.bz and Minthis Resort's events page.
-- **How they go in:** a show at a bar we can match for certain goes straight on. A possible match waits in Admin for a person.
-- **Not covered, and staying with you:**
-  - **cypruseventsmap.com:** its robots.txt turns all robots away, and we respect that.
-  - **EventsHub, SoldOut Ticketbox and Kind Events:** they refuse automated visits, and we will not disguise the robot.
-  - **Facebook and Instagram:** pages, groups and events.
-  - **Posters and printed schedules.**
-  - **Any site not listed above.**
-
-### Sports fixtures (from the official league or organiser site)
-- **Covered:**
-  - Premier League
-  - Scottish Premiership, plus the Scottish Cup and League Cup where they appear on club pages
-  - Cyprus First Division
-  - Cyprus Cup
-  - UEFA Champions League, Europa League and Conference League
-- **Kick-off times:** for these, the league's time always wins, because times move for TV.
-- **Still with you:**
-  - every other sport: darts, boxing, UFC/MMA, Formula 1 and MotoGP, rugby, tennis, golf, snooker, cricket, basketball
-  - every other football league: EFL Championship and below, La Liga, Serie A, Bundesliga, international matches, the FA Cup and the EFL Cup
-  - **which bars are showing which match**
-
-### Housekeeping
-- **Website check:** every bar's website is checked to see whether it still loads.
-- **Duplicate shows:** after each run, the script merges duplicate shows it is certain about (see section 5) and lists the possible ones for an admin.
+Both files are read by a **script, not an AI**. That is the point of this brief: everything you send must be in the exact format below,
+so the app can use it on its own. Anything the script can't read is sent back to you with the reason, not guessed at.
 
 ---
 
-## 3. What we need from you, in priority order
+## 0. Before every run: read these first
 
-1. **Which bars are showing which matches.** This is your biggest job, because no script can do it.
-   - Send it in the Events tab: one row per bar per match. The format is in section 4.
-2. **Deals and happy hours** that bars publish themselves. New in this version; the Deals tab format is in section 4.
-   - Look on the bar's own website (drinks menu, offers page), its Facebook and Instagram posts and pinned posts, and menu or chalkboard photos the bar posted.
-   - Typical finds: happy hour times, 2-for-1 cocktails, "ladies' night", cheap pints on match days, student or locals' discounts, set lunch or meal-and-drink offers.
-   - Only regular or currently running offers. Leave out one-night events (those are shows, in the Events tab), offers that have ended, and anything you can't link to.
-   - Signed-in members see deals; guests are told how many there are and asked to sign in (free). Good deal coverage is one of the main reasons people sign up, so this matters.
-3. **Calendar feed links** for any bar or venue that has one (see above).
-4. **Changes to places we already list:**
-   - closed (permanently, or temporarily with a reopening date)
-   - renamed or new owner
-   - moved
-   - new opening hours
-   - seasonal reopening or closing
-   - a new website, Facebook, Instagram or X link
-5. **Shows from sources the script can't read** (section 2, "not covered").
-6. **New places:** bars, pubs, clubs, beach bars and drinking boats.
-   - Tavernas, restaurants and cafés can be collected too. They're on the map already.
-7. **New acts and taxi firms.**
-8. **Pins and fixes for the two lists we sent back.** Ask the owner for them; they're in the repo under `docs/discovery/`.
-   - `for-muse-shows-at-places-not-on-map.csv`: shows we couldn't place. Give the venue a Venue ID and a map pin, and the shows go on at the next import.
-   - `for-muse-held-data-issues.csv`: places held back because of a major data problem (wrong website or phone, or a possible duplicate). Confirm or correct each one.
+1. **`NOTES_FOR_MUSE.md`**: notes Claude leaves for you after checking your last files: what went wrong, what to change, and new rules.
+   **Read it at the start of every run, daily and weekly, and follow it.** Where a note and this brief disagree, the newer note wins.
+2. **The app files** (`venues.json`, `events.json`, `deals.json`, `fixtures.json`, `acts.json`): what the app already has.
+   You check against them so you never send something twice. Use the newest copy you have, and copy its `made` value into your file's `app_files_made`.
+3. **Your last result file** (`results/<run_id>.json`), when there is one: which of your rows went in, and which came back and why.
+   Fix the rows that came back and resend them **with the same IDs**.
 
-**Don't spend effort on:**
-- shows already on the sources the script reads
-- fixtures for the competitions listed in section 2
-- re-checking places that haven't changed: only send what's new or different (see section 6)
+## 1. For now: hand the file to the owner, don't upload it
+
+**Until the owner tells you GitHub is connected, do not upload anything.** At the end of each run, give the owner your file, named as in section 6.
+The owner passes it to Claude. Claude checks it with the same checker the app will use, imports it, and writes feedback in `NOTES_FOR_MUSE.md`.
+The owner then brings you that notes file and fresh app files. We'll repeat this until your files pass cleanly; then we switch on GitHub (section 6).
 
 ---
 
-## 4. Handoff format (the workbook)
+## 2. What the app's own script already covers (don't spend effort here)
 
-Keep using the same workbook layout as v13. The importer reads these tabs by name, so don't rename them:
-**Bars, Acts, Taxis, Events, Venues, Deals, Key fixtures.**
+Every morning, Cyprus time, a free script reads these. **Don't send shows or fixtures from them.**
+Do send a correction if you see one is wrong, for example a cancelled show that still appears.
 
-### General rules
-- **IDs are permanent.** Never renumber, reuse or change an ID, because re-imports find rows by ID.
-  - Prefixes: Bars `CNV-…`, Acts `CNA-…`, Events `CNE-…`, other show venues in the Venues tab `GEO-…`.
-- **If you discover two of your rows are the same place:** keep the older ID, and put the other ID in Notes as "same as CNV-…".
-  - When we merge two listings, the dropped ID is kept as an alias, so an old ID never brings a duplicate back.
-- **Dates:** `YYYY-MM-DD`.
-- **Times:** 24-hour `HH:MM`, always **Cyprus time**. For a match abroad, convert the kick-off.
-- **Links:** full `https://…` addresses only. Anything else is ignored.
-- **Price:** leave it blank when the source doesn't say. Write "Free" only when the source says the event is free. A blank price is shown as nothing, not as "Free".
-- **District:** Paphos, Limassol, Larnaca, Nicosia, Famagusta or Ayia Napa.
-  - Famagusta is shown as Ayia Napa. Troodos is shown as Limassol.
-- **Source and Source URL on every row:** the page where you saw it. The app shows "these details come from …" on shows.
-- **Date checked on every row you looked at.**
+- **Shows from bars' own websites:** The Meeting Bar, Du Soleil, Moondog's, Bor Dello, Aura Cocktail & Hookah Lounge.
+- **Calendar feeds:** Kalua Lounge Bar, Love Boat Bar, Vrisi Bar Restaurant, plus any feed an admin adds (.ics, Google Calendar, Outlook, WordPress "The Events Calendar").
+  **The most valuable thing you can find is a bar's calendar feed.** Send it (health check, `calendar_feed`) and that bar never needs checking by hand again.
+- **Public event listings:** onradar.events, info.cy, Cyprus.bz, Minthis Resort's events page.
+- **Fixtures, from the official league sites:** Premier League, Scottish Premiership, Scottish Cup, Scottish League Cup, Cyprus First Division, Cyprus Cup,
+  UEFA Champions League, Europa League and Conference League. The checker turns away fixtures for these.
+- **Websites:** every bar's website is checked to see whether it still loads.
 
-### Bars tab
-- **Columns:** Venue ID, Name, Type, Area, District, Latitude, Longitude, Mon … Sun (hours), Phone, Website, Facebook, Instagram, X, Description, Features, Season, Calendar feed, Date checked.
-- **A place only goes on the map** with a pin, hours for all 7 days, and at least one link. The exception is a place that has a show.
-  - Without hours it shows "Opening hours not published". That's fine, but hours are better.
-- **Hours, one cell per day:**
-  - `18:00-02:00`: one opening; a close after midnight is fine.
-  - `12:00-15:00, 18:00-late`: split hours, up to 3 openings, in order, not overlapping. `late` means 2am.
-  - `Closed`: closed that day.
-  - `24 hours`: open all day.
-  - Empty: not known. Please don't guess.
-- **Type:**
-  - Taverna or Kafeneio → taverna
-  - Restaurant or Late-night food → restaurant
-  - Café → café
-  - Hotel or Resort → hotel (purple on the map). If the hotel has a bar the public can walk into, add the feature `hotel bar`: it is then listed under Bars too, marked "Hotel bar". Opening hours, if given, should be the bar's.
-  - A bar that sits inside a hotel but has its own name (say "Captain's Bar, St Raphael Resort") → bar, with the feature `hotel bar`.
-  - Anything else (Bar, Pub, Club, Beach bar, Boat…) → bar
-- **Features** (comma-separated), from these exact words: food, cocktails, sports on tv, live music, outdoor seating, garden, terrace, beachfront, karaoke, dj, sea view, sunset views, darts, dancing, craft beer, quiz nights, tribute acts, hotel bar.
-- **No opening hours?** Still send the place. It stays on the map and in the events list; it just isn't shown under "Open now" until it has hours.
-- **Season:** write `Winter closed` for seasonal places, plus the reopening date in Notes if it has been announced.
+**Still yours, because no script can do it:** Facebook and Instagram; cypruseventsmap.com, EventsHub, SoldOut Ticketbox and Kind Events
+(they turn robots away, and we respect that); posters and menu photos; every other sport and league; and above all **which bars are showing which match**.
 
-### Venues tab (theatres, concert halls, resorts, squares: places with shows that aren't bars)
-- **Columns:** Venue ID (GEO-…), Name, Town or Address, District, Latitude, Longitude, Phone, Website, Facebook, Instagram, Last checked.
-- **These appear as "Other venues"**, which light up on the map only on show nights.
+---
 
-### Acts tab
-- **Columns:** Act ID, Name, Type (e.g. "Tribute band", "DJ"), Description, Website, Facebook, Instagram, X.
+## 3. Rules for both files
 
-### Taxis tab
-- **Columns:** Name, Area, District, Latitude, Longitude, Phone, Website, Facebook, Instagram, Description.
-- **Both a pin and a phone number are needed.**
+- **JSON only**, UTF-8, one file per run. A single JSON object exactly as in the examples (`docs/discovery/examples/`).
+- **Leave a field out when you don't know it.** Don't guess, and don't write "unknown" or "TBC" into a field. An empty answer is better than an invented one, most of all for hours, pins and times.
+- **IDs are permanent.** A new ID is the prefix plus 8 capital hex characters, made up at random once and never changed or reused:
+  `CNV-` place, `CNA-` act, `CNE-` show or showing, `CND-` deal, `CNF-` fixture. Example: `CNE-4EF9DB3F`.
+  - Anything already in the app is referred to by **the app's ID from the app files** (`venue_id`, `act_id`, `app_event_id`, `app_deal_id`, `fixture_id`), never by name.
+  - Your older IDs (`CNV-…`, `CN-…`, `GEO-…`, `NOPIN-…`) still work wherever a `venue_id` is asked for, but the app's `venue_id` is preferred.
+- **Dates** `YYYY-MM-DD`. **Times** 24-hour `HH:MM`, always **Cyprus time** (convert kick-offs abroad).
+- **Links:** full `https://…` addresses.
+- **Districts:** `Paphos`, `Limassol`, `Larnaca`, `Nicosia`, `Famagusta`, `Ayia Napa`. Troodos counts as Limassol. North Cyprus isn't covered: leave it out.
+- **Every row has a source link and a `checked` date.** For shows and showings, say what kind of source it is in `source_kind`:
+  `venue_site`, `venue_social`, `venue_feed`, `act_site`, `act_social`, `listing_site`, `ticket_site`, `poster`, `league_site`, `other`.
+  This matters: when two copies of a show disagree, the venue's own copy always wins.
+- **Public sources only.** No private individuals' details (a business phone or email is fine). Don't suggest ways round sites that turn robots away.
+- **Owner-managed places** (`owner_managed: true` in `venues.json`): the owner keeps these up to date. Report their status in the health check, but don't send changes or deals for them. They'd only go to the owner as suggestions.
 
-### Events tab (shows, **and sports showings**)
-- **Columns:** Event ID, Date, Start time, End time, Venue ID, Venue, District, Act ID, Act, Event, Price, Ticket link, Source, Source URL.
-- **Venue ID:** use one from the Bars or Venues tab. If there isn't one, give the Venue name and District, and we try to match it.
-- **Shows with several acts:** put the headline act in Act ID, and the others in the Event title, separated by `+` (e.g. "Mr. Gloss + DJ Samy").
-- **Sports showings:**
-  - Make one row per bar per match.
-  - Title it `Showing: Home vs Away`, with Start time = kick-off in Cyprus time and no Act ID.
-  - The app links it to the fixture by itself, and a bar can only show a match once.
-  - Use the same team names as the league does. Common short forms are fine ("Hearts", "Pafos").
+### Place types, tags and opening hours (used in both files)
+- **`kind`:** `bar` (bars, pubs, clubs, beach bars, boats, hotel bars), `taverna` (tavernas, kafeneia), `restaurant`, `cafe`,
+  `event_venue` (theatres, halls, squares, resorts: places with shows that aren't somewhere you'd go for a drink).
+  A hotel whose bar the public can walk into is a `bar` with the tag `hotel_bar`.
+- **Tags**, only these words: `cocktails`, `craft_beer`, `dancing`, `dj`, `food`, `hotel_bar`, `karaoke`, `live_music`, `outdoor`, `pool_darts`, `quiz`, `sea_view`, `sports`.
+- **Hours** are an object with all seven days, `mon` to `sun`. Each day is one of:
+  - `"18:00-02:00"`: one opening (closing after midnight is fine)
+  - `"12:00-15:00, 18:00-23:00"`: split hours, up to 3 openings, in order, not overlapping
+  - `"Closed"`, or `"24 hours"`
+  - If you don't know every day, leave `hours` out completely.
 
-### Deals tab (happy hours and regular offers)
-Only add a deal when the **bar itself** publishes it (its website, Facebook, Instagram or a menu photo it posted) and you can give the link. No link, no deal. Reviews, blogs and "someone said" don't count.
+---
 
-| Column | What to put |
+## 4. The daily discovery file
+
+**Goal:** everything new or changed in the next 60 days that the script in section 2 can't see. **Only what is new or different.**
+Check what's already in `events.json`, `deals.json` and `fixtures.json` first, and don't resend it.
+
+**Priority order:**
+1. **Which bars are showing which match** (`showings`): your biggest job, because nothing else can do it.
+2. **Deals and happy hours** published by the bar itself (`deals`).
+3. **Shows from sources the script can't read** (`events`): Facebook, Instagram, posters, blocked listing sites.
+4. **Fixtures** for competitions not in section 2 (`fixtures`): darts, boxing, UFC/MMA, F1, MotoGP, rugby, tennis, golf, snooker, cricket, other football.
+5. **Changes and cancellations** to shows and deals the app already has.
+6. **New places and acts**, but only when a show, showing or deal needs them. Other new places wait for the health check (section 5).
+
+### Top of the file
+```json
+{
+  "format": "cyprus-nights-daily",
+  "version": 1,
+  "run_id": "daily-2026-12-20",
+  "run_date": "2026-12-20",
+  "app_files_made": "<the made value from venues.json>",
+  "window": {"from": "2026-12-20", "to": "2027-02-17"},
+  "summary": "One line for the owner: what's new, what changed, what was cancelled.",
+  "new_places": [], "new_acts": [], "fixtures": [], "events": [], "showings": [], "showing_rules": [], "deals": [],
+  "skipped": []
+}
+```
+Leave out any list you have nothing for. `skipped` is for the owner only, and the script ignores it: things you found but couldn't send (no pin, no source), each as `{"what", "why", "source_url"}`.
+
+### `events`: shows (one row per show; not sports, which go in `showings`)
+| Field | |
 |---|---|
-| Bar ID | Your `CNV-…` ID or the app's ID. If you have neither, leave it blank and fill in Bar name + District |
-| Bar name | Only needed when there's no Bar ID: the name exactly as the app shows it |
-| District | Only needed with Bar name |
-| Deal | Short title, 3–80 characters, e.g. "Happy hour" or "2-for-1 cocktails" |
-| Details | Optional, up to 300 characters, e.g. "House spirits and draught beer" |
-| Days | The days it runs: "Thu", "Mon–Fri", "Thu, Sat", "Fri–Sun" or "Weekends". Blank or "Every day" = every day |
-| From | Start time, 24-hour, e.g. 17:00 |
-| Until | End time, e.g. 19:00. Fill in both From and Until, or leave both blank for all day |
-| Source link | The page where the bar published it (required) |
-| Source name | How to describe it, e.g. "the bar's Facebook page" |
-| Checked on | The date you saw it |
+| `id` | New `CNE-` ID (for `add`); for `change`, your ID if you have one |
+| `action` | `add` a new show, `change` one the app has, `cancel` one the app has |
+| `app_event_id` | For `change` and `cancel`: the show's ID from `events.json` |
+| `venue_id` | From `venues.json`, or a `CNV-` ID from this file's `new_places` |
+| `date`, `start`, `end` | `start` required (HH:MM); `end` optional |
+| `title` | 3–120 characters. Several acts: "Mr. Gloss + DJ Samy" |
+| `type` | `live_music`, `dj`, `quiz`, `karaoke`, `comedy`, `dancing`, `theatre`, `games`, `market`, `other` |
+| `act_ids` | Optional list, headline act first: from `acts.json` or this file's `new_acts` |
+| `price` | `"€10"`, `"€5-10"`, `"Free"` only if the source says free; leave out if unknown |
+| `ticket_url` | Optional |
+| `source_url`, `source_kind`, `source_name`, `checked` | Required (`source_name` optional), e.g. "the bar's Facebook page" |
 
-One row per offer. If a bar has happy hour and a separate Thursday cocktail night, that's two rows.
+A `cancel` row needs only `action`, `app_event_id`, `source_url` and `checked`. A `change` row is the whole show as it is now.
 
-What happens when it's imported:
-- A row with the same bar, Source link and Deal title as last time **updates** that deal instead of adding a second copy. So keep the title the same between passes.
-- Rows that can't go in come back to the owner with the reason (bar not found, no link, unreadable days or times), so you can fix them next time.
-- If the bar matches by name only, it goes in only when the match is certain. Otherwise it comes back as "bar not found": add the Bar ID.
+### `showings`: a bar showing a match (one row per bar per match)
+| Field | |
+|---|---|
+| `id` | New `CNE-` ID |
+| `action` | `add` or `cancel` |
+| `venue_id` | The bar |
+| `fixture_id` | From `fixtures.json`, or a `CNF-` ID from this file's `fixtures`. If the match isn't in either, add it to `fixtures` first (unless its competition is in section 2: then it will appear in `fixtures.json` within a day, so send the showing tomorrow) |
+| `source_url`, `source_kind`, `checked` | The bar's post or page saying it's showing the match |
 
-How it's used: the deal shows on the bar's page and in the app's Deals list, labelled "From a published page" with a Source link, for 90 days after each check (re-confirm it on your next pass to keep it). It never gets a one-time code and nobody is notified about it. **A deal the bar posts itself always comes first**, and if the owner or an admin removes one of these, it won't be added back from the same link.
+**Bars that show everything:** if a bar says it shows every match of a competition ("all Premier League games live"), send one `showing_rules` row
+`{"venue_id", "competition", "source_url", "checked"}` instead of a row per match. Send it again in later runs only if it changes.
 
-### Key fixtures tab (only competitions NOT in section 2)
-- **Columns:** Competition, Fixture, Date, Start time, Notes.
-- **Fixture:** `Home vs Away`. For darts sessions and the like, just the event name.
-- **Start time:** `HH:MM` in Cyprus time. Two sessions in one day: `13:00, 20:00`.
-  - Unknown time: `TBC evening`, or `TBC overnight` for early-morning Cyprus times such as US boxing.
-- **Notes:** put `verify` in Notes if the date itself isn't confirmed. We hold the row until you send it again without `verify`.
+### `fixtures`: only competitions not in section 2
+`id` (new `CNF-`), `sport` (`football`, `darts`, `boxing`, `mma`, `rugby`, `motorsport`, `basketball`, `tennis`, `golf`, `cricket`, `snooker`, `other`),
+`competition`, `home` + `away` (team sports) **or** `title` (darts sessions, fight nights, races), `date`, `start` (Cyprus time; leave out if not announced),
+`status` (`scheduled`, `postponed`, `cancelled`), `source_url` (the organiser's own page), `checked`.
 
----
+### `deals`: happy hours and regular offers published by the bar itself
+| Field | |
+|---|---|
+| `id` | New `CND-` ID (for `add`) |
+| `action` | `add`, `change` (one in `deals.json`), `end` (an offer that has stopped) |
+| `app_deal_id` | For `change` and `end`, from `deals.json`. Never for deals with `posted_by: owner` |
+| `venue_id` | The bar |
+| `title` | 3–80 characters, e.g. "Happy hour". Keep it the same between runs |
+| `details` | Optional, up to 300 characters |
+| `days` | `"daily"` or a list from `sun`, `mon`, `tue`, `wed`, `thu`, `fri`, `sat` |
+| `from`, `until` | Both HH:MM, or both left out for all day |
+| `source_url`, `source_kind`, `source_name`, `checked` | `source_kind` must be `venue_site` or `venue_social`. No reviews, blogs or deal sites |
 
-## 5. What counts as a duplicate
+One row per offer. Only regular or running offers; one-night events are shows. A deal stays up for 90 days after each check, so re-confirm it about monthly (as a `change` with the same values and a new `checked` date).
 
-The app now has an automatic duplicate checker. It merges only when it is certain; everything else is shown to an admin.
-Matching these rules in your own lists saves everyone time.
-
-### Shows: same place, same date, and any of these
-- **The same title after tidying.** Capitals, punctuation and spacing are ignored.
-  - Example: "The Big British Quiz" at 6pm and "THE BIG BRITISH QUIZ" at 18:00.
-- **The same act, and start times within 15 minutes.**
-- **Start times within 15 minutes, and very similar titles.**
-
-**Not duplicates:**
-- **Start times more than 45 minutes apart.** A matinee and an evening performance are two shows.
-- **Different titles at the same time.** "Candlelight: Queen" and "Candlelight: ABBA" are different.
-
-**What happens to copies:**
-- **The venue's own copy always wins** (its owner, act, or its own website or calendar). Other copies are merged into it automatically.
-- **Between two public listings** (or one public listing and one of your Muse-only sources), they're merged automatically, and the listing that has given us the most shows wins.
-- **When both copies come from sources only you check** (Facebook/Instagram, Cyprus Events Map, EventsHub, posters), the owner decides. So please be extra careful not to send the same show twice from two of those sources.
-- **Also flagged for the owner:** two different shows at one place at the same time, and one act listed at two places at the same time. Double-check those before sending.
-
-**What you can do:**
-- If you list a show the script already found, that's fine; it is linked rather than added twice.
-- Don't send two rows for one show under different Event IDs.
-
-### Places
-- **Same place:** within about 60 m, with the same name.
-- **Possible, and checked by a person:** within about 150 m, with a similar name.
-- **Renamed bar at the same spot:** keep the **same Venue ID**, change the Name, and say "renamed from …" in Notes.
-- **Different places:**
-  - branches of a chain in different towns
-  - two bars inside one hotel, if they really are separate bars (say so in Notes)
-
-- **Pins:** bar owners and Cyprus Nights can now move a bar's pin in the app (it's where people check in). The old spot is remembered, so listings using the old address still find the bar.
-  - If your pin for a place we list is different from the app's, don't send a move. Say "pin differs" in Notes and the owner will check.
-
-### Deals
-- **Same deal:** the same bar, the same Source link and the same Deal title. The import updates it instead of adding a copy.
-- **Changed offer** (new times, new price): keep the same title and link, and change Days, times or Details.
-- **An offer that's ended:** just stop sending it. It drops off the app 90 days after your last check, or sooner if the owner removes it.
-
-### Acts
-- **Same act:** the same name, ignoring "DJ", "The", "Band" and "Live".
-  - If two different performers share a name (common with tributes), add a note with their home town or link so we keep them apart.
-
-### Fixtures
-- **Same fixture:** the same competition, the same two teams and the same day. A changed kick-off time doesn't make it a new fixture.
+### `new_places` and `new_acts` (only when a row above needs them)
+- **Place:** `id` (new `CNV-`), `name`, `kind`, `district`, `area`, `lat`, `lng` (required: a real pin), `hours` (optional, all 7 days),
+  `phone`, `links` (`{"website", "facebook", "instagram", "x", "calendar_feed"}`), `tags`, `description`, `confidence` (75–100; don't send below 75), `sources`, `checked`.
+- **Act:** `id` (new `CNA-`), `name`, `type` (e.g. "Tribute band"), `description`, `links`, `sources`.
+  If an act in `acts.json` has the same name but is a different performer (common with tributes), add `"not_same_as": "<that act_id>"` and say how they differ in `description`.
 
 ---
 
-## 6. Keeping the workload low
+## 5. The weekly health check file
 
-- **Send changes, not everything.** Re-imports work by ID, so a full workbook is fine. But you only need to re-check rows that are new, changed, or due a check.
-  - **Bars with no shows:** once a month.
-  - **Seasonal places:** around their reopening.
-  - **Anything a customer reported:** at the next handoff (the owner will pass those on).
-- **Prefer one link that keeps working over many one-off shows.** A calendar feed, or a bar's events page with dated events, beats copying shows by hand every week.
-- **Skip what's covered** (section 2).
-- **Confidence:** if you're unsure whether a place is still open, include it with the score in Notes rather than leaving it out.
-  - We add places scoring 75 or more, and hold the rest.
-- **Deals:** re-check each bar's offers about once a month. A deal stays up for 90 days after each check, so a monthly pass keeps it live with room to spare.
-  - Bars whose owner already posts deals in the app don't need deal checks; the owner's own deals always come first.
-- **Sports showings:** if a bar always shows a whole competition (for example "every Premier League match"), say that once in that bar's Notes. That saves a row per match, and we can set it up as a rule.
+**Goal:** every place in `venues.json` is checked once a week, so the map stays right.
+**One row per venue.** For most venues, nothing has changed, and the row is just the status and a link.
+
+**Doing it cheaply:**
+- **Start with the cheapest signal that settles it:** the place's own site or a recent post (last 60 days) settles "open"; a closure notice or a map listing marked "permanently closed" settles "closed".
+- **Only look deeper** (hours, tags, pin) when that first look shows something changed, or the venue has no hours yet.
+- **Skip owner-managed places** beyond a status check.
+- **Order:** venues with shows or deals coming up, then venues with no hours, then the rest.
+- **You can split the week:** send `coverage: "part"` files on several days, as long as each venue is in exactly one file per week.
+  A single file listing every venue is `coverage: "full"`.
+
+### Top of the file
+```json
+{
+  "format": "cyprus-nights-health",
+  "version": 1,
+  "run_id": "health-2026-12-21",
+  "run_date": "2026-12-21",
+  "app_files_made": "<the made value from venues.json>",
+  "coverage": "full",
+  "summary": "One line for the owner: how many closed, moved, changed hours.",
+  "venues": []
+}
+```
+
+### Each venue row
+| Field | |
+|---|---|
+| `venue_id` | From `venues.json` (required). New places don't go here: send them in the daily file's `new_places` |
+| `checked` | Date |
+| `status` | `open`, `seasonal_closed`, `temporarily_closed`, `permanently_closed`, `duplicate`, `cannot_verify` |
+| `confidence` | 0–100: **how sure you are that the status is right** |
+| `evidence` | Links that show it (required, except for `cannot_verify`) |
+| `reopens` | For seasonal or temporary closures, if announced |
+| `duplicate_of` | For `duplicate`: the `venue_id` of the listing it repeats |
+| `changes` | Only fields you checked that are **different** from `venues.json`. Each is `{"value": …, "source_url": "…"}` |
+
+**What can go in `changes`:** `name` (renamed, same place), `kind`, `hours` (all 7 days), `location` (`{"lat", "lng"}`: only if it's 30 m or more from the app's pin),
+`phone` (or `null` to remove), `website` (or `null`), `calendar_feed`, `add_links`, `remove_links`, `add_tags`, `remove_tags`.
+A `source_url` is required for name, kind, hours, location, phone and website.
+
+### What the app does with a health row (so you know what your confidence means)
+| You send | The app |
+|---|---|
+| `open`, 75 or more | Marks it checked and applies the changes (below) |
+| `open` below 75, or `cannot_verify` | Keeps it as it is; the admin is shown it. Three `cannot_verify` weeks in a row → the admin is asked whether to remove it |
+| `permanently_closed`, 90 or more, with evidence | Takes it off the map automatically. It's kept in the removed list, so it can be brought back and never comes back as "new" |
+| `permanently_closed` below 90 | Goes to the admin to decide |
+| `seasonal_closed` / `temporarily_closed`, 75 or more | Kept on the map, marked closed until `reopens` |
+| `duplicate` | Merged by itself only when the app's own duplicate rules (section 7) agree; otherwise the admin decides |
+| **Changes:** hours, phone, website, links, tags, calendar feed | Applied by themselves (not on owner-managed places) |
+| **Changes:** name, kind, location | Always go to the admin first. Pins are where people check in, so a person confirms every move |
 
 ---
 
-## 7. Ground rules
+## 6. Uploading to GitHub (only once the owner says it's connected)
 
-- **Public sources only.** Never include private individuals' personal details. A business phone or email is fine.
-- **Respect sites that turn robots away.** Don't suggest workarounds.
-- **No guessing.** An empty cell is better than an invented value. This matters most for hours, pins and times.
-- **Every row needs a Source URL**, so an admin can check it in one tap. For deals it's required: a deal with no link isn't added.
-- **Deals must come from the bar itself.** Not from review sites, deal-aggregator sites, blogs or forum posts, because those go out of date and the bar may not honour them.
+- **Repository:** `RageMasterRyan/Cyprus-Nights`, branch **`muse-data`** only. Never the `main` branch: that's the app itself.
+- **Folder layout on `muse-data`:**
+  - `muse/NOTES_FOR_MUSE.md`: Claude's notes for you. Read it every run. **Don't edit it.**
+  - `muse/app/`: the app files, refreshed by the app every morning by 04:00 Cyprus time. **Read only.**
+  - `muse/inbox/daily/daily-YYYY-MM-DD.json` and `muse/inbox/health/health-YYYY-MM-DD.json`: **your files.**
+  - `muse/results/<run_id>.json`: the app's answer to each of your files: what went in, what was held for the admin, what came back and why.
+- **Each run adds exactly one new file**, in one commit, with the message `muse: <run_id>` (e.g. `muse: daily-2026-12-20`).
+  - Never change or delete a file that's already there, yours or anyone else's.
+  - If a second run is needed on the same day, add `-b`, `-c`… to the run_id and the filename (`daily-2026-12-20-b`).
+  - Don't upload a half-finished file. If a run fails part-way, upload nothing and run again.
+- **Timing:** daily discovery between 05:00 and 08:00 Cyprus time. The weekly health check (or its parts) at any time, but finish the week by Sunday night.
+- **What happens on upload:** the app checks the file within minutes, with the same checker Claude uses now.
+  - If the file as a whole is unusable (bad JSON, wrong format, an ID used twice), **nothing in it is imported**.
+  - Otherwise good rows go in and bad rows come back in the result file, with the reason. Read it before your next run.
 
 ---
 
-## 8. Handoff checklist
+## 7. What counts as a duplicate (the checker turns these away)
 
-- [ ] Workbook tabs named exactly: Bars, Acts, Taxis, Events, Venues, Deals, Key fixtures
-- [ ] Deals: published by the bar itself, with a Source link; offers still running; same title as last pass for a deal you're re-confirming
-- [ ] No IDs changed or reused; duplicates noted as "same as …"
-- [ ] Times are 24-hour Cyprus time; dates are YYYY-MM-DD
-- [ ] Sports showings: one Events row per bar per match, titled "Showing: Home vs Away"
-- [ ] Nothing re-sent from the sources in section 2 (unless it's a correction)
-- [ ] Calendar feed links listed in the Bars tab "Calendar feed" column
-- [ ] Source URL and Date checked on every row
-- [ ] A short note at the top: what's new, what changed, what closed
+**Shows:** same place, same date, and any of these: the same title after tidying (capitals, punctuation and spacing ignored);
+the same act with start times within 15 minutes; or start times within 15 minutes and one title containing the other.
+- **Not duplicates:** start times more than 45 minutes apart (a matinee and an evening show), or different titles at the same time ("Candlelight: Queen" and "Candlelight: ABBA").
+- **The show is already in `events.json` and something changed?** Send it as `change` with its `app_event_id`, not as `add`.
+- The app also flags two shows at one place at the same time, and one act at two places at the same time. Double-check those before sending.
+
+**Showings:** one per bar per fixture. **Fixtures:** same competition, same teams (or title), same day. A moved kick-off or a postponement isn't a new fixture: send the same fixture again with **the same `CNF-` ID** and the new `start` or `status`.
+
+**Deals:** same bar, same source link and same title. A changed offer keeps its title and link and is sent as `change`.
+
+**Places:** a new place within 150 m of one on the map with the same name (ignoring words like "bar", "pub", "the") is turned away; so is anything within 60 m whose name starts the same way.
+A renamed bar at the same spot is a health check `change` to `name`, not a new place. Branches of a chain in different towns are different places.
+
+**Acts:** the same name, ignoring "DJ", "The", "Band" and "Live", unless you mark `not_same_as`.
+
+**Inside your own file:** an ID used twice makes the whole file unusable. The same show, showing or place twice under different IDs comes back as a duplicate.
+
+---
+
+## 8. Checklist before handing over a file
+
+- [ ] Read `NOTES_FOR_MUSE.md` and your last result file first
+- [ ] `format`, `version`, `run_id`, `run_date` and `app_files_made` filled in
+- [ ] Nothing that's already in the app files, unless it's a `change` or `cancel`
+- [ ] Nothing from the sources and competitions in section 2
+- [ ] Every row has a source link and a `checked` date; every new thing has a new random ID; nothing refers to the app by name
+- [ ] Times are 24-hour Cyprus time; dates are YYYY-MM-DD; unknown fields are left out, not guessed
+- [ ] Health check: one row per venue, changes only where different, confidence means "how sure the status is right"
+- [ ] For now: give the file to the owner. Upload nothing until the owner says GitHub is connected

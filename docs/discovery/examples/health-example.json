@@ -1,0 +1,22 @@
+{
+  "format": "cyprus-nights-health",
+  "version": 1,
+  "run_id": "health-2026-12-21",
+  "run_date": "2026-12-21",
+  "app_files_made": "2026-12-19T20:50:53Z",
+  "coverage": "part",
+  "summary": "Example: 3 venues. A full weekly run lists every venue in venues.json.",
+  "venues": [
+    {"venue_id": "meeting", "checked": "2026-12-21", "status": "open", "confidence": 95,
+     "evidence": ["https://www.facebook.com/TheMeetingBarPaphos/"],
+     "changes": {
+       "hours": {"value": {"mon": "11:00-02:00", "tue": "13:00-01:00", "wed": "13:00-01:00", "thu": "13:00-01:00", "fri": "13:00-02:00", "sat": "13:00-02:00", "sun": "11:00-02:00"},
+                 "source_url": "https://themeetingbar.com/"},
+       "add_tags": {"value": ["quiz"], "source_url": "https://themeetingbar.com/"},
+       "calendar_feed": {"value": "https://themeetingbar.com/events/?ical=1", "source_url": "https://themeetingbar.com/events/"}
+     }},
+    {"venue_id": "meeting-place-cafe", "checked": "2026-12-21", "status": "seasonal_closed", "confidence": 80, "reopens": "2027-03-01",
+     "evidence": ["https://www.facebook.com/103230271558815"]},
+    {"venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c", "checked": "2026-12-21", "status": "cannot_verify", "confidence": 0, "evidence": []}
+  ]
+}
