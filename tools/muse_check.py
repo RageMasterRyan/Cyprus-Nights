@@ -16,7 +16,7 @@ Three levels of problem:
   NOTE    the row goes in, but something looks off and is worth fixing next time.
 The rules are written out in docs/discovery/MUSE_BRIEF.md; keep the two in step.
 """
-import json, math, re, sys, unicodedata, datetime, os
+import datetime, json, math, re, sys, unicodedata, os
 
 VERSION = 1
 DISTRICTS = {"Paphos", "Limassol", "Larnaca", "Nicosia", "Famagusta", "Ayia Napa"}
@@ -395,7 +395,10 @@ def check_health(f, app):
         seen[vid] = i
     if f.get("coverage") == "full":
         # Show-only places (theatres, squares, villages) don't need a weekly check, so "full" means every other place.
-        missing = [k for k, v in V.items() if k not in seen and v.get("kind") != "event_venue"]
+        # ...and places we already know are shut until a date more than 14 days after the run (venues.json "closed").
+        soon = (datetime.date.fromisoformat(f["run_date"]) + datetime.timedelta(days=14)).isoformat() if is_date(f.get("run_date", "")) else "9999"
+        missing = [k for k, v in V.items() if k not in seen and v.get("kind") != "event_venue"
+                   and not ((v.get("closed") or {}).get("until", "") > soon)]
         if missing:
             file_err(f"coverage is 'full' but {len(missing)} venues from venues.json are missing (e.g. {', '.join(missing[:5])}). Send every venue, or say coverage: part")
     for i, r in enumerate(rows):

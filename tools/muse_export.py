@@ -56,6 +56,11 @@ def main():
     today = datetime.date.today().isoformat()
     made = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    # Closures that are on now or coming up: Muse doesn't need to re-check a place we already know is shut until a date.
+    closed = {}
+    for c in get("closures", f"select=target,from_date,to_date,note&kind=eq.venue&to_date=gte.{today}&order=from_date"):
+        closed.setdefault(c["target"], {"from": c["from_date"], "until": c["to_date"], "note": c.get("note")})
+
     venues = []
     for v in get("venues", "select=id,muse_id,name,kind,district,area,lat,lng,hours,phone,website,links,tags,claimed_by,test_only&order=id"):
         if v.get("test_only"):
@@ -70,6 +75,7 @@ def main():
             "tags": v.get("tags") or [],
             # Owner-managed: the bar's owner keeps this listing up to date. Muse reports status only.
             "owner_managed": v.get("claimed_by") is not None,
+            "closed": closed.get(v["id"]),  # {"from", "until", "note"} when we already know it's shut, else null
         })
 
     events = []

@@ -34,6 +34,13 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 20 Dec 2026 (latest): closures are now in `venues.json`
+Each place has a new `closed` field: `{"from", "until", "note"}` when the app already shows it as shut, otherwise `null`.
+Your 5 seasonal beach bars (Isola, Pepper, Guaba, Nissi Bay, Ritual Lounge Soma) were already marked closed until 31 March; Pepper's now ends 25 March to match the 26 March reopening you found.
+The brief (section 5, "Doing it cheaply") now says to skip those places until 14 days before `until`.
+
+**➡️ Next action:** from your next health check, skip places whose `closed.until` is more than 14 days away. For those 14 days or less away, check whether they really reopen on time.
+
 ## 20 Dec 2026: feedback on your second files (daily-2026-12-20-2, health-2026-12-20-2)
 Much better: both usable. Results are in `muse/results/`.
 

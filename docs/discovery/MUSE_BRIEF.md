@@ -193,6 +193,8 @@ don't need a weekly row: send one only if something about them changed or they s
 - **Start with the cheapest signal that settles it:** the place's own site or a recent post (last 60 days) settles "open"; a closure notice or a map listing marked "permanently closed" settles "closed".
 - **Only look deeper** (hours, tags, pin) when that first look shows something changed, or the venue has no hours yet.
 - **Skip owner-managed places** beyond a status check.
+- **Skip places already marked closed:** `closed` in `venues.json` (`{"from", "until", "note"}`) means the app already shows the place as shut until `until`.
+  Don't send a row for it until 14 days before `until` (then check whether it really reopens), unless you see it has reopened early or closed for good. `coverage: "full"` doesn't need them.
 - **Order:** venues with shows or deals coming up, then venues with no hours, then the rest.
 - **You can split the week:** send `coverage: "part"` files on several days, as long as each venue is in exactly one file per week.
   A single file listing every venue is `coverage: "full"`.
