@@ -610,3 +610,8 @@ The 19 places rejected with the old "Not a place we list" button (no reason give
 - The old spot is kept (`venue_old_locations`, RLS, no policies). The listing matcher (`_venue_for_listing`, via `_venue_dist`) measures a listing's distance to the nearest of the current pin and any old pins, so event listings that still use the old address keep landing on the bar. Moves of less than 10 m don't keep an old spot.
 - Server: `set_venue_location(p_venue, p_lat, p_lng)` checks owner or admin, refuses spots outside Cyprus (`not_in_cyprus`), and writes admin moves to the admin activity log.
 - App: `vlocCard()` and its click handler in 08_business.js; the pin map's text in `mapView()` (01_map_data.js) changes when `s.pinning === "venue"`.
+
+## Muse deals import (migration 195)
+- Muse's workbook has a **Deals** tab (bar-published happy hours and regular offers). `tools/muse_import.py` reads it into `"deals"`: days like "Mon–Fri" / "Thu, Sat" / "Weekends" become 0–6 (0 = Sunday), times must be HH:MM, and rows without a source link or with unreadable days/times are listed in "unreadable".
+- `_muse_upsert` now ends with `_muse_deals_upsert(p->'deals')`: finds the bar by Muse ID or app ID, else by name + district only when `_venue_for_listing` is sure. Each row goes through `_listing_deal_upsert` (the rules that `admin_add_listing_deal` used, now shared): same bar + link + title updates in place, 90 days from the "Checked on" date, removed deals stay blocked. The result counts deals_added / updated / blocked and lists `deals_not_added` with the reason, to pass back to Muse.
+- The brief for Muse (`docs/discovery/MUSE_BRIEF.md`) explains what to look for and the tab format.

@@ -128,6 +128,53 @@ def fixtures_from(wb):
                         "note": note[:300] or None, "source": "Muse fixtures list"})
     return out
 
+DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]  # 0 = Sunday, like the app
+def days_of(t):
+    """'Mon-Fri', 'Thu, Sat', 'Every day', 'Weekends' -> [1,2,3,4,5] etc. Empty list = every day. None = unreadable."""
+    t = str(t or "").strip().lower().replace("–", "-").replace("—", "-")
+    if t in ("", "daily", "every day", "everyday", "all week", "7 days"): return []
+    if t in ("weekends", "weekend"): return [0, 6]
+    if t in ("weekdays",): return [1, 2, 3, 4, 5]
+    out = []
+    for part in re.split(r"[,&/]|\band\b", t):
+        m = re.findall(r"(sun|mon|tue|wed|thu|fri|sat)", part)
+        if not m: return None
+        if "-" in part and len(m) == 2:
+            a, b = DAYS.index(m[0]), DAYS.index(m[1]); i = a
+            while True:
+                out.append(i)
+                if i == b: break
+                i = (i + 1) % 7
+        else: out += [DAYS.index(x) for x in m]
+    return sorted(set(out))
+
+def hhmm(x):
+    """A cell holding 17:00 (text or a spreadsheet time) -> '17:00'; empty -> None; anything else -> 'bad'."""
+    if x is None or str(x).strip() == "": return None
+    if isinstance(x, (datetime.time, datetime.datetime)): return f"{x.hour:02d}:{x.minute:02d}"
+    m = re.fullmatch(r"(\d{1,2})[:.](\d{2})", str(x).strip())
+    return f"{int(m.group(1)):02d}:{m.group(2)}" if m and int(m.group(1)) < 24 and int(m.group(2)) < 60 else "bad"
+
+def deals_from(wb):
+    out = []
+    for r in sheet(wb, "Deals"):
+        title = str(r.get("Deal") or "").strip(); src = url(r.get("Source link"))
+        if not title: continue
+        who = r.get("Bar ID") or r.get("Bar name") or "?"
+        if not src: UNREAD.append(f"Deal left out, no source link: {title} ({who})"); continue
+        days = days_of(r.get("Days"))
+        if days is None: UNREAD.append(f"Deal left out, days not readable: {title} ({who}): {r.get('Days')}"); continue
+        st, en = hhmm(r.get("From")), hhmm(r.get("Until"))
+        if "bad" in (st, en) or (st is None) != (en is None): UNREAD.append(f"Deal left out, needs a From and an Until time like 17:00 (or neither): {title} ({who})"); continue
+        chk = r.get("Checked on")
+        chk = (chk.date() if isinstance(chk, datetime.datetime) else chk)
+        out.append({"bar_id": r.get("Bar ID") or None, "bar_name": str(r.get("Bar name") or "").strip() or None,
+                    "district": DIST.get(r.get("District")), "title": title[:80], "details": str(r.get("Details") or "").strip()[:300],
+                    "days": days, "start": st, "end": en,
+                    "source_url": src, "source_label": str(r.get("Source name") or "").strip()[:60] or None,
+                    "checked": str(chk or "")[:10] or None})
+    return out
+
 def main(path, ppath=None, known_path=None):
     """known_path (optional): a text file of Muse IDs already in the database, one per line. Used for
     delta packs (v14 and later): a place already on the map is updated even if this pack doesn't
@@ -222,10 +269,10 @@ def main(path, ppath=None, known_path=None):
                        "time": st + ("–" + en if en else "") if st else "Time to be confirmed",
                        "descr": " · ".join(bits), "source": str(e.get("Source") or "Muse")[:80],
                        "source_url": url(e.get("Source URL"))})
-    fixtures = fixtures_from(wb)
-    json.dump({"venues": venues, "acts": acts, "taxis": taxis, "events": events, "fixtures": fixtures, "held": held, "unreadable": UNREAD},
+    fixtures = fixtures_from(wb); deals = deals_from(wb)
+    json.dump({"venues": venues, "acts": acts, "taxis": taxis, "events": events, "fixtures": fixtures, "deals": deals, "held": held, "unreadable": UNREAD},
               sys.stdout, ensure_ascii=False)
-    print(f"venues {len(venues)}, acts {len(acts)}, taxis {len(taxis)}, events {len(events)}, fixtures {len(fixtures)}, held {len(held)}, unreadable {len(UNREAD)}", file=sys.stderr)
+    print(f"venues {len(venues)}, acts {len(acts)}, taxis {len(taxis)}, events {len(events)}, fixtures {len(fixtures)}, deals {len(deals)}, held {len(held)}, unreadable {len(UNREAD)}", file=sys.stderr)
 
 if __name__ == "__main__":
     main(*sys.argv[1:4])
