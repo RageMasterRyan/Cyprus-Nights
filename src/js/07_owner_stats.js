@@ -36,16 +36,6 @@ app.addEventListener("click", e=>{
   if(kind) logTap(kind, id, action);
 }, true);
 const nTxt = (n, one, many) => `${n} ${n===1 ? one : many}`;
-function viewsChart(daily, cap){
-  if(!daily.length) return "";
-  const max = Math.max(1, ...daily.map(x=>x.n)), H = 72, long = daily.length > 31;
-  const lbl = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", long ? {day:"numeric", month:"short"} : {weekday:"short", day:"numeric"});
-  const cols = daily.map(x=>{ const h = x.n ? Math.max(3, Math.round(x.n / max * H)) : 0;
-    return `<span class="ibar" data-tip="${lbl(x.day)}: ${nTxt(x.n, "view", "views")}" style="height:${H}px"><span style="height:${h}px"></span></span>`; }).join("");
-  const table = `<table class="itable"><caption class="sr-only">Profile views per day, ${cap || "last 14 days"}</caption><thead><tr><th scope="col">Day</th><th scope="col">Views</th></tr></thead><tbody>${daily.map(x=>`<tr><td>${lbl(x.day)}</td><td>${x.n}</td></tr>`).join("")}</tbody></table>`;
-  return `<div class="ichart" aria-hidden="true"><div class="icols"${long ? ` style="gap:1px"` : ""}>${cols}</div><div class="iaxis"><span>${lbl(daily[0].day)}</span><span>Today</span></div><p class="iy">Busiest day: ${max} ${max===1 ? "view" : "views"}</p></div>
-    <details class="ifold"><summary>Show views as a table</summary>${table}</details>`;
-}
 const STATS_FROM = "2026-12-09"; // where visitors came from, taps and busy hours are counted from this day
 const SRC_LBL = {map:"The map", search:"Search", shows:"The Events list", bars:"The bars list", acts:"The acts list", calendar:"The calendar", profile:"Another bar or act’s page", show:"A show’s page", plan:"A night plan", link:"A link someone shared", qr:"Your QR code", push:"A phone notification", notification:"A notification in the app", account:"Their saved and followed list", other:"Somewhere else in the app"};
 const TAP_LBL = {call:"Called you", directions:"Asked for directions", website:"Opened your website", book:"Tapped Book a table", social:"Opened your social pages", share:"Shared your profile"};

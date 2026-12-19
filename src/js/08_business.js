@@ -133,7 +133,6 @@ const schedDay = x => new Date(x + "T12:00:00").toLocaleDateString("en-GB",{week
 // Bars an admin can add a listed show to. One shared suggestion list (a datalist) serves every item, instead of
 // a 2,700-option dropdown per item. Names in bars{} are already HTML-escaped, so labels are compared escaped.
 const lfBars = () => BAR_KEYS.filter(k=>bars[k] && !bars[k].test).map(k=>({id:k, label:bars[k].name + (bars[k].area ? " (" + bars[k].area + ")" : "")})).sort((x,y)=>x.label.localeCompare(y.label));
-const lfKey = p => String(p || "").trim().toLowerCase().replace(/\s+/g, " ");
 function adminSchedHtml(){
   const a = s.adm, d = a.sched;
   const intro = `<p class="muted">Every morning (or when you tap Run the check now) the app reads:</p><ul class="muted">
@@ -661,11 +660,6 @@ app.addEventListener("click", async e=>{
   if(b.dataset.pfr==="stop"){ if(!confirm("Stop sharing? The old link stops working, and everyone who joined is removed from the plan.")) return;
     await sb.rpc("unshare_plan", {p_id:p.id}); p.shared = false; p.members = []; render(true); }
 });
-function joinedCard(){
-  if(!s.joined.length) return "";
-  const night = nightOf(), up = s.joined.filter(x=>x.plan_date>=night).sort((a,b)=>a.plan_date<b.plan_date ? -1 : 1);
-  return `<div class="card"><h3>Plans you’ve joined</h3>${up.length ? up.map(x=>`<button class="card" data-spopen="${x.id}"><b>${esc(x.name)}</b><br><span class="muted">${fmtLong(x.plan_date)} · planned by ${esc(x.owner || "a friend")}</span></button>`).join("") : `<p class="muted">None coming up.</p>`}</div>`;
-}
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-spopen]"); if(b) openShared(b.dataset.spopen, ""); });
 /* One plan per night: saving or joining a plan on a night you already have one asks you to pick (migration 142) */
 s.clash = null;

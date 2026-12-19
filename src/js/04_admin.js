@@ -1052,11 +1052,6 @@ app.addEventListener("click", e=>{
   inp.value = b.dataset.taPick; box.remove(); inp.setAttribute("aria-expanded", "false");
   inp.dispatchEvent(new Event("change", {bubbles:true}));
 });
-function mgOptions(kind, sel){
-  const list = kind==="venue" ? Object.entries(bars).map(([id, b])=>[id, b.name + (b.district ? " · " + b.district : "") + (b.test ? " (test)" : "")])
-    : acts.map(a=>[a.id, a.name + (a.test ? " (test)" : "")]);
-  return list.sort((a, b)=>a[1].localeCompare(b[1])).map(([id, l])=>`<option value="${esc(l)} [${esc(id)}]"></option>`).join("");
-}
 // Type to search (owner, 19 Dec 2026): a long drop-down took ages to scroll. Each suggestion ends with "[id]".
 function mgLabel(kind, id){
   if(!id) return "";

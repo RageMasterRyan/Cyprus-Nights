@@ -54,7 +54,6 @@ async function loadRegion(name){
 }
 const mapStatusText = () => MAPD.state==="ready" ? "Real streets and buildings are loaded. Zoom in to see them." : MAPD.state==="error" ? "The map files couldn’t be loaded, so only the pins are shown." : "Loading streets and buildings…";
 // ----- hours -----
-const HM = (o,c) => [o*60, c*60];
 const HRS = {}; // opening hours per weekday (index 0 is Sunday)
 // A day is null (closed), [open, close] (one opening) or [[o,c],[o2,c2],…] (split day, e.g. lunch and evening).
 // Minutes from that day's midnight; close may pass 1440. Always read days through dayRanges().
@@ -729,7 +728,6 @@ function attachMap(cv){
 }
 window.addEventListener("resize", ()=>{ const cv = document.getElementById("mapcv"); if(cv){ initMap(); } });
 const fmtLong = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
-const evOn = (d,k) => events.filter(e=>e.date===d && (!k || e.bar===k));
 // The shows heat map covers a range of days: one day, a week or a month from the chosen date, or the visitor's own dates
 // (for example their holiday). It opens on a month, so the first view shows the most going on.
 const HRANGE = {day:["Day",1], week:["Week",7], month:["Month",30], custom:["Your dates",0]};

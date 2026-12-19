@@ -56,15 +56,6 @@ const OCUSE = {bad_code:"That code isn’t right. Check it and try again; capita
   too_many_tries:"Too many tries. Please wait an hour and try again.", already:"You’re already the verified owner.",
   delete_reviews_first:"You’ve reviewed this business yourself. Owners can’t review their own business, so tap Claim first to remove your reviews, then enter the code.",
   beta_code_required:"You need a beta invite code first. Open your account page to enter it."};
-function ownCodeHtml(kind, id){
-  if(!s.acct) return "";
-  const key = kind + ":" + id, o = s.ocu && s.ocu.key===key ? s.ocu : null;
-  return `<details class="ocu" data-ocu-key="${esc(key)}" style="margin-top:10px"${o || s.ocuOpen===key ? " open" : ""}><summary>I have a verification code</summary>
-    <p class="muted">If Cyprus Nights gave you a code for this ${kind==="act" ? "act" : "business"}, enter it here to be verified straight away.</p>
-    <label for="ocu-${esc(id)}">Verification code</label><input id="ocu-${esc(id)}" data-ocu-in="${kind}" value="${o ? esc(o.code) : ""}" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="OWNER-XXXXXX">
-    ${o && o.err ? `<p class="un-bad" role="alert">${esc(o.err)}</p>` : ""}
-    <button class="cta" data-ocu="${kind}:${esc(id)}" style="margin-top:8px"${o && o.busy ? " disabled" : ""}>${o && o.busy ? "Checking…" : "Verify me"}</button></details>`;
-}
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.ocu")) s.ocuOpen = d.open ? d.dataset.ocuKey : null; }, true);
 app.addEventListener("input", e=>{ const f = e.target.closest("[data-ocu-in]"); if(!f) return; const id = f.id.slice(4), key = f.dataset.ocuIn + ":" + id;
   if(!s.ocu || s.ocu.key!==key) s.ocu = {key, code:"", err:null}; s.ocu.code = f.value; });

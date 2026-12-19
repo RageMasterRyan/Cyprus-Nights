@@ -92,7 +92,6 @@ async function loadGoing(){
   const {data} = await sb.from("going").select("event_id,remind_at");
   s.going = new Map((data || []).map(g=>[g.event_id, g.remind_at]));
 }
-const goingTxt = e => { const n = GOING[e.id] || 0; return n ? `${n} going` : ""; };
 function goingBtn(e){
   const n = GOING[e.id] || 0, on = s.going.has(e.id);
   if(evPast(e)) return n ? `<span class="muted">${n} went</span>` : "";

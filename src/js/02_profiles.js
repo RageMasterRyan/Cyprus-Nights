@@ -110,7 +110,6 @@ app.addEventListener("click", e=>{
 const DAYS = [["1","Monday"],["2","Tuesday"],["3","Wednesday"],["4","Thursday"],["5","Friday"],["6","Saturday"],["0","Sunday"]];
 const REPL = /regular weekly slot|every |Mon, Wed and Fri/;
 const dayName = v => DAYS.find(d=>d[0]===v)[1];
-const actOpts = sel => `<option value="">No performer</option>` + acts.slice().sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}" ${sel===x.id?"selected":""}>${esc(x.name)}</option>`).join("") + `<option value="__new" ${sel==="__new"?"selected":""}>New act…</option>`;
 // Several acts on one show. `chosen` is a list of act ids; `attr` is "of" (owner form) or "af" (act form).
 // The first act listed is the headline act. Acts that manage their own profile are asked to join and appear once they accept.
 const MAX_ACTS = 6;
