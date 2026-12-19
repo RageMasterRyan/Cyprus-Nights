@@ -1582,6 +1582,16 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await nav; await page.waitForFunction(()=>typeof DATA!=="undefined" && DATA==="ready", null, { timeout: 45000 });
   });
 
+  await check("The blue You marker stays where it was left, after a reload and a district change", async()=>{
+    await fresh();
+    await page.evaluate(()=>localStorage.setItem("cn-you", JSON.stringify({lat:34.9, lng:33.6})));
+    await page.reload(); await page.waitForFunction(()=>typeof s!=="undefined" && s.user && typeof bars!=="undefined" && Object.keys(bars).length > 0, null, {timeout:45000});
+    const u = await page.evaluate(()=>[s.user.lat, s.user.lng, !!s.youSet]);
+    if(u[0]!==34.9 || u[1]!==33.6 || !u[2]) throw new Error("the saved marker position wasn't used: " + u);
+    const d = await page.$('[data-dist="Paphos"]'); if(d){ await d.click(); await calm(); }
+    const v = await page.evaluate(()=>[s.user.lat, s.user.lng]);
+    if(v[0]!==34.9 || v[1]!==33.6) throw new Error("picking a district moved a marker the person had placed: " + v);
+  });
   await check("Pull down at the top of a page refreshes and comes back to the same page", async()=>{
     await fresh();
     const k = await page.evaluate(()=>{ const k = BAR_KEYS[0]; s.view = "bar"; s.id = k; s.stack = [{tab:"map", view:null, id:null}]; render(false); scrollTo(0,0); return k; });

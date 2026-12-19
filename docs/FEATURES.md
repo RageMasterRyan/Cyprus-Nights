@@ -561,3 +561,7 @@ The 19 places rejected with the old "Not a place we list" button (no reason give
 - The "are you still here?" check stays loose (200 m plus up to 150 m), because people step outside or the GPS drifts during a stay. (`_near_venue` = `_near_venue_m(..., 200, 150)`, used by `confirm_visit` and `visit_ping`.)
 - New 🚪 Check out button on the check-in card. Before the stay is verified it cancels the check-in (nothing counts). After it is verified it ends the stay now, so the minutes stop there. Database function `check_out(p_visit)`.
 - Data fixes the same day: a wrong Méli & co. check-in removed (never verified, no points lost); Tea for Two's three Paphos cafés each listed separately (Tombs of the Kings, Paphos Harbour, Poseidonos 56; their website says these are all their branches); Pingouino moved to the Kato Paphos area.
+
+### The "You" marker remembers where you left it (19 Dec 2026)
+- Dragging the blue marker or using "Use my location" saves its spot on the device only (localStorage `cn-you`, never sent to us), so it is still there on the next visit, even months later.
+- Once someone has placed it, picking a district no longer moves it. People who have never placed it keep the old behaviour (it jumps to the district's middle). Privacy page updated.
