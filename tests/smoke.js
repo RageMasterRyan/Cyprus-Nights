@@ -1668,7 +1668,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.reload(); await page.waitForFunction(()=>typeof s!=="undefined" && s.user && typeof bars!=="undefined" && Object.keys(bars).length > 0, null, {timeout:45000});
     const u = await page.evaluate(()=>[s.user.lat, s.user.lng, !!s.youSet]);
     if(u[0]!==34.9 || u[1]!==33.6 || !u[2]) throw new Error("the saved marker position wasn't used: " + u);
-    const d = await page.$('[data-dist="Paphos"]'); if(d){ await d.click(); await calm(); }
+    await page.evaluate(()=>{ const d = document.querySelector('[data-dist="Paphos"]'); if(d) d.click(); }); await calm();
     const v = await page.evaluate(()=>[s.user.lat, s.user.lng]);
     if(v[0]!==34.9 || v[1]!==33.6) throw new Error("picking a district moved a marker the person had placed: " + v);
   });
