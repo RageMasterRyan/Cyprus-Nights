@@ -88,9 +88,13 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     });
   }
 
-  await check("The Events list is one calendar: days with shows are marked and the chosen day's shows are listed under it", async()=>{
+  await check("The Events list: district and date first, then the shows; the calendar opens from Pick a date", async()=>{
     await page.click('button[data-go="list"]'); await page.click('button[data-go="tonight"]'); await page.waitForTimeout(250);
     must(!(await page.$('[data-tnview]')), "the old One day / Month calendar switch is still there");
+    must(!(await page.$(".day")), "the month calendar should be hidden until Pick a date is tapped");
+    must(await page.evaluate(()=>{ const app = document.getElementById("app"), f = app.querySelector("[data-tncal]"), c = app.querySelector("[data-going], .card [data-ev]") || app.querySelector("[data-fold='tn:more']");
+      const etype = app.querySelector("[data-etype]"); return !!f && (!etype || etype.closest("details:not([open])")); }), "the event type buttons should be folded away under Filter and sort");
+    await page.click("[data-tncal]"); await page.waitForTimeout(200);
     must((await page.$$(".day i")).length > 0, "no days with shows marked on the month calendar");
     const d = await page.evaluate(()=>{ const e = events.find(x=>x.date>nightOf()); return e && e.date; });
     if(d){ await page.click(`.day[data-day="${d}"]`); await page.waitForTimeout(250);
@@ -1210,7 +1214,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       if(sh){ s.tab = "tonight"; s.day = sh.date; render(false); out.notInEvents = !document.querySelector(`#app [data-show="${evKey(sh)}"]`); }
       // a match page
       if(sh){ s.tab = "sports"; render(false); openFixture(sh.fx); const t2 = document.body.innerText;
-        out.match = [/Where it’s showing/i.test(t2), !!document.querySelector(`[data-going="${sh.id}"]`), !!document.querySelector(`[data-planshow="${sh.id}"]`), /Points for watching/.test(t2)].join();
+        out.match = [/Where it’s showing|Where it was shown/i.test(t2), !!document.querySelector(`[data-going="${sh.id}"]`), !!document.querySelector(`[data-planshow="${sh.id}"]`), /Points for watching/.test(t2)].join();
         setAcct({id:"00000000-0000-0000-0000-0000000000ad", name:"Me", owner:{}, aown:{}, town:{}}); s.spt.season = null; await loadMySports(true); render(true);
         const f = FIX.find(x=>x.id===sh.fx), team = [f.home, f.away, f.competition].find(t=>t && t!=="Liverpool"), b = document.querySelector(`[data-spfollow="${CSS.escape(team)}"]`);
         out.followBtn = !!b; if(b){ b.click(); await new Promise(r=>setTimeout(r, 400)); out.followed = s.spt.teams.has(team) && !!document.querySelector(`[data-spfollow="${CSS.escape(team)}"][aria-pressed="true"]`); }

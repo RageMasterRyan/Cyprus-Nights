@@ -598,3 +598,8 @@ The 19 places rejected with the old "Not a place we list" button (no reason give
 - "Needs at least 3 reviews" (time slots on bar pages, the rating leaderboard) now means 3 different people.
 - Wording: "from 3 people (4 reviews)" when someone reviewed more than once, otherwise "from 3 reviews".
 - How: each review has a `rater` column, a salted hash of (person, kind, place), set by a trigger on `review_authors`. It is the same for one person's reviews of one place only, so it can't follow someone across places. The salt is in `_rater_salt` (RLS, no policies). Server averages use the `rater_avg(coalesce(rater, id::text), rating)` aggregate (leaderboards `_lb_scores_raw`, `owner_insights_plus`, `report_card`); the app uses `agg()` in app_head.html. Any new rating average must use these, not plain avg().
+
+### Events list simplified (19 Dec 2026)
+- Owner feedback: the Events page had too much above the shows. It now goes: district chips → one date row (‹ Tonight · Sat 19 Dec ›, with "📅 Pick a date" that opens the month calendar inline and closes again when a day is picked) → a folded "Filter and sort" card (event type, favourites, sort, filters; its title shows what's switched on) → the shows.
+- "Plan this night" and "Find my night" moved below the list. Deals, open plans, bars open now and Get home stay at the bottom as before.
+- Keep it this way: don't put new controls above the show list; add them inside "Filter and sort" or below the list.

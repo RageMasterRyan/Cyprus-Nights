@@ -283,20 +283,33 @@ function tonightView(){
   const np = e => bars[e.bar].noPin ? 1 : 0; // shows at places not on the map yet go to the bottom
   const rate = s.tnSort==="act" ? evActRating : s.tnSort==="venue" ? evVenueRating : null;
   list.sort((x,y)=>(np(x) - np(y)) || (rate ? rate(y) - rate(x) : 0) || (key(x) - key(y)) || (km(x) - km(y)));
-  const seg = `<div class="card"><h3>${isTonight ? "Tonight, " : d===addDays(night, 1) ? "Tomorrow, " : ""}${fmtLong(d)}</h3><div class="chips"><button data-tnstep="-1" aria-label="Previous day" ${isTonight ? "disabled" : ""}>‹ Day before</button><button data-tnstep="1" aria-label="Next day" ${d>=last ? "disabled" : ""}>Day after ›</button></div><div class="chips">${isTonight ? "" : `<button data-tnstep="0">Back to tonight</button>`}<button class="cta" data-plannight="${d}">🗓 Plan this night</button></div></div>`;
+  const short = new Date(d + "T12:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short"});
+  const seg = `<div class="card" style="gap:8px"><div class="row" style="align-items:center;gap:8px;justify-content:space-between">
+    <button data-tnstep="-1" aria-label="Day before" ${isTonight ? "disabled" : ""} style="min-width:48px">‹</button>
+    <h3 style="margin:0;text-align:center;flex:1">${isTonight ? "Tonight · " : d===addDays(night, 1) ? "Tomorrow · " : ""}${short}</h3>
+    <button data-tnstep="1" aria-label="Day after" ${d>=last ? "disabled" : ""} style="min-width:48px">›</button></div>
+    <div class="chips" style="justify-content:center"><button data-tncal aria-expanded="${!!s.tnCal}">📅 ${s.tnCal ? "Hide calendar" : "Pick a date"}</button>${isTonight ? "" : `<button data-tnstep="0">Back to tonight</button>`}</div>
+    ${s.tnCal ? calView(true, true) : ""}</div>`;
   const favChip = `<div class="chips"><button data-tnfav class="${T.fav ? "on" : ""}" aria-pressed="${T.fav}">${T.fav ? "♥ Favourites only" : "♡ Favourites only"}</button></div>`;
   const where = s.dist==="All" ? "across Cyprus" : s.dist==="Custom" ? "in your drawn area" : "in " + s.dist;
   const etName = s.etype ? ETYPES.find(x=>x[0]===s.etype)[2].toLowerCase() : "";
   const empty = s.etype && !T.fav ? `No ${etName} events ${where} ${dayWord} yet. Try another day (the calendar numbers show days with ${etName}), or tap “All events”.` : T.fav && !s.favs.size ? `You haven’t saved any favourites yet. Tap “♡ Favourite” on a bar or act to see their shows here.` : `No shows published ${where}${T.fav ? " at your favourites" : ""} ${dayWord} yet. Bars that publish ahead show up here.`;
-  const shows = list.length ? `<p class="muted">${list.length} ${list.length===1 ? "show" : "shows"} ${where}, ${fmtLong(d)}. ${s.tnSort==="act" ? "Best-rated act first (shows whose acts have no reviews yet come after)" : s.tnSort==="venue" ? "Best-rated venue first (places with no reviews yet come after)" : "Soonest first, then nearest to the blue “You” marker on the map"}.${list.some(np) ? " Shows at places we haven’t pinned on the map yet are at the bottom." : ""}</p>` + list.map(tonightCard).join("") : `<div class="card"><p class="muted">${empty}</p></div>`;
+  const shows = list.length ? `<p class="muted"><b>${list.length} ${list.length===1 ? "show" : "shows"} ${where} ${dayWord}</b>, ${s.tnSort==="act" ? "best-rated act first" : s.tnSort==="venue" ? "best-rated venue first" : "soonest first"}.</p>` + list.map(tonightCard).join("") : `<div class="card"><p class="muted">${empty}</p></div>`;
   let open = "";
   if(isTonight && !T.fav){
     const ks = vis().filter(k=>BPOS[k] && openState(k, nowIso(), nowMin())==="open" && barOk(k)).sort((a,b)=>kmTo(a)-kmTo(b));
     open = foldCard("tn:open", `Bars open now (${ks.length})`, false, ks.length ? `<p class="muted">Nearest first. Only bars that publish their hours are included.</p>` + ks.slice(0, 30).map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area} · ${kmTxt(k)} away</span></span></button>`).join("") : `<p class="muted">No bars ${where} with published hours are open right now.</p>`);
   }
   const fnote = s.tf.size && unfiltered>list.length ? `<p class="muted">${unfiltered - list.length} more ${unfiltered - list.length===1 ? "show doesn’t" : "shows don’t"} match your filters.</p>` : "";
-  return head() + `<p><button data-findnight class="primary">🧭 Find my night</button> <span class="muted">Answer a few quick questions and we’ll narrow it down.</span></p>` + distChips(true) + etypeHtml() + calView(true, true) + seg + favChip + tnSortHtml() + tfHtml("tn") + needNote(needHid, "shows") + shows + fnote + tnDealsHtml(d) + openPlansHtml() + open + GETHOME_CARD();
+  // Simple on purpose (owner's request): district, date, then the shows. Everything else is folded away or below the list.
+  const on = [s.etype && etName, T.fav && "favourites", s.tnSort!=="soon" && (s.tnSort==="act" ? "best-rated act" : "best-rated venue"), s.tf.size && nTxt(s.tf.size, "filter", "filters")].filter(Boolean);
+  const more = foldCard("tn:more", `Filter and sort${on.length ? ` <span class="tag">${on.join(" · ")}</span>` : ""}`, false, etypeHtml() + favChip + tnSortHtml() + tfHtml("tn"));
+  return head() + distChips(true) + seg + more + needNote(needHid, "shows") + shows + fnote
+    + `<div class="chips" style="margin-top:12px"><button class="cta" data-plannight="${d}">🗓 Plan this night</button><button data-findnight>🧭 Find my night</button></div><p class="muted">Not sure? Find my night asks a few quick questions and narrows it down.</p>`
+    + tnDealsHtml(d) + openPlansHtml() + open + GETHOME_CARD();
 }
+// picking a day in the calendar folds it away again, so the shows come straight into view
+app.addEventListener("click", e=>{ if(s.tab!=="tonight" || s.view) return; if(e.target.closest("[data-tncal]")){ s.tnCal = !s.tnCal; render(true); return; } if(e.target.closest("[data-day]")) s.tnCal = false; }, true);
 app.addEventListener("click", e=>{
   const t = e.target.closest("[data-tnstep]"); if(t){ const n = +t.dataset.tnstep, night = nightOf(), cur = s.day && s.day>night ? s.day : night; s.day = n ? addDays(cur, n) : night; if(s.day<night) s.day = night; const y = +s.day.slice(0,4), m = +s.day.slice(5,7)-1; s.mi = Math.min(MAX, Math.max(MIN, y*12+m)); render(true); return; }
   if(e.target.closest("[data-tnfav]")){ if(!s.acct && !s.tn.fav){ goLogin(); return; } s.tn.fav = !s.tn.fav; render(true); }
