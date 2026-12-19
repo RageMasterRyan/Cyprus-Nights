@@ -780,7 +780,7 @@ async function trackRun(){
           if(err){ tlog("Location error: " + (err.code || "") + " " + (err.message || "")); if(err.code==="NOT_AUTHORIZED") trackStop("denied"); else console.error("tracking", err); return; }
           trackLoc = {lat:loc.latitude, lng:loc.longitude, acc:loc.accuracy || 0, at:Date.now(), mock:loc.simulated===true};
           const bp = BPOS[t.bar];
-          if(bp && Date.now() - tlogLastLoc > 5*60000){ tlogLastLoc = Date.now(); tlog(`Location: ${Math.round(distM(trackLoc.lat, trackLoc.lng, bp[0], bp[1]))} m from the bar (accuracy ${Math.round(trackLoc.acc)} m)`); }
+          if(bp && Date.now() - tlogLastLoc > 5*60000){ tlogLastLoc = Date.now(); tlog(`Location: ${Math.round(distM(trackLoc.lat, trackLoc.lng, bp[1], bp[0]))} m from the bar (accuracy ${Math.round(trackLoc.acc)} m)`); }
           trackTick();
         });
     }catch(err){ tlog("Couldn't start watching: " + (err && err.message)); console.error("tracking failed to start", err); trackStop("failed"); return; }
@@ -789,9 +789,9 @@ async function trackRun(){
 }
 async function trackTick(){
   const t = s.track; if(!t || !trackLoc || trackBusy) return;
-  const now = Date.now(), b = BPOS[t.bar]; if(!b) return;
-  const far = distM(trackLoc.lat, trackLoc.lng, b[0], b[1]) > CHECKIN_M + Math.min(trackLoc.acc, 100);
-  if(far && !trackFarSince) tlog(`Looks like you've moved away (${Math.round(distM(trackLoc.lat, trackLoc.lng, b[0], b[1]))} m). Checking again in 2 minutes`);
+  const now = Date.now(), b = BPOS[t.bar]; if(!b) return; // BPOS is [lng, lat], so latitude is b[1]
+  const far = distM(trackLoc.lat, trackLoc.lng, b[1], b[0]) > STAY_M + Math.min(trackLoc.acc, 150);
+  if(far && !trackFarSince) tlog(`Looks like you've moved away (${Math.round(distM(trackLoc.lat, trackLoc.lng, b[1], b[0]))} m). Checking again in 2 minutes`);
   if(!far && trackFarSince) tlog("Back near the bar");
   trackFarSince = far ? (trackFarSince || now) : 0;
   const args = {p_visit:t.visit, p_lat:trackLoc.lat, p_lng:trackLoc.lng, p_acc:trackLoc.acc, p_mock:!!trackLoc.mock, p_device:DEVICE};
@@ -900,7 +900,7 @@ const ciChoiceHtml = k => `<div class="cxbox" id="cichoice"><h3>How should we co
   <p class="muted">Tap Confirm 30 minutes after checking in. Your review will say you stayed at least 30 minutes.</p>
   <button data-ci="cancel">Not now</button></div>`;
 
-const CHECKIN_M = 150; // how close you must be to the venue's map position, in metres (plus the device's own accuracy, up to 100 m)
+const STAY_M = 200; // the "still here" distance from the venue's pin, in metres, plus the phone's own accuracy up to 150 m: the same rule as the database's _near_venue
 const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = Math.sin((la2-la1)*r/2)**2 + Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
 const TESTNOTE = `<p class="card" role="note" style="border:2px dashed var(--accent);flex-direction:row;gap:8px"><span aria-hidden="true">🧪</span><span><b>Test profile.</b> This isn’t a real business. The Cyprus Nights team uses it to try out the app, so its shows, deals and reviews are test data. Its owner gets every notification and confirmation step, even for things they did themselves.</span></p>`;
 function barView(k){

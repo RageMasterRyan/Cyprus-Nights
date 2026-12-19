@@ -1582,6 +1582,21 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await nav; await page.waitForFunction(()=>typeof DATA!=="undefined" && DATA==="ready", null, { timeout: 45000 });
   });
 
+  await check("Automatic stay checking measures the distance to the right spot (not 300 km away)", async()=>{
+    await fresh();
+    const r = await page.evaluate(async()=>{
+      const k = BAR_KEYS.find(x=>BPOS[x]), b = BPOS[k];
+      s.track = {visit:"t", bar:k, start:Date.now(), conf:0, ping:0, close:0};
+      trackLoc = {lat:b[1], lng:b[0] + 0.001, acc:10, at:Date.now(), mock:false}; // about 90 m east of the pin
+      await trackTick(); const near = trackFarSince;
+      trackLoc = {lat:b[1] + 0.01, lng:b[0], acc:10, at:Date.now(), mock:false}; // about 1.1 km north
+      await trackTick(); const far = trackFarSince;
+      s.track = null; trackLoc = null; trackFarSince = 0;
+      return [near, far];
+    });
+    if(r[0]!==0) throw new Error("standing 90 m from the bar counted as having left");
+    if(!r[1]) throw new Error("1 km away didn't count as having left");
+  });
   await check("The blue You marker stays where it was left, after a reload and a district change", async()=>{
     await fresh();
     await page.evaluate(()=>localStorage.setItem("cn-you", JSON.stringify({lat:34.9, lng:33.6})));
