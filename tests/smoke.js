@@ -1607,15 +1607,16 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
         {id:"w2", venue_id:k, title:"Quiz drinks", details:"", from_date:TODAY, to_date:addDays(TODAY, 365), start_time:null, end_time:null, weekdays:[other], source:"owner"},
         {id:"l1", venue_id:k, title:"Ladies night", details:"", from_date:TODAY, to_date:addDays(TODAY, 90), start_time:"21:00", end_time:"23:00", weekdays:[dow], source:"listing", source_url:"https://example.com/offers", source_label:"the bar’s website"}];
       const acct = s.acct; s.acct = null; s.tab = "deals"; s.view = null; render(false);
-      const guest = document.getElementById("app").innerHTML;
+      const guest = document.getElementById("app").innerHTML, guestCard = dealsCard(k);
       // signed in: draw the list straight into a box, so no sign-in loading kicks off
       const box = document.createElement("div"); document.body.append(box);
       s.acct = acct || {id:"test-member"}; box.innerHTML = dealsListView();
       const list = box.innerText, card = dealsCard(k);
       s.dlw = "week"; box.innerHTML = dealsListView(); const week = box.innerText; s.acct = acct; s.dlw = "today"; box.remove();
-      return {guest, on:dealOn(DEALS[k][0], TODAY), off:dealOn(DEALS[k][1], TODAY), when:dealWhen(DEALS[k][0]), list, week, card};
+      return {guest, guestCard, on:dealOn(DEALS[k][0], TODAY), off:dealOn(DEALS[k][1], TODAY), when:dealWhen(DEALS[k][0]), list, week, card};
     }, k);
-    must(/Deals are for members/.test(r.guest) && /data-acct="open"/.test(r.guest) && /2 deals/.test(r.guest) && !/Happy hour|Ladies night/.test(r.guest), "a guest should see a locked Deals screen with a count and a Sign in button, but no deal details");
+    must(/Sign in free to see the deals/.test(r.guest) && /free, always/.test(r.guest) && /data-acct="open"/.test(r.guest) && /2 deals/.test(r.guest) && !/Happy hour|Ladies night/.test(r.guest), "a guest should see a locked Deals screen with a count and a Sign in button, but no deal details");
+    must(/has 3 deals/.test(r.guestCard) && /free/.test(r.guestCard) && /data-acct="open"/.test(r.guestCard) && !/Happy hour|Ladies night|data-perk/.test(r.guestCard), "a guest should see how many deals a bar has, but not what they are");
     must(r.on && !r.off, "a weekly deal isn't on only its own days");
     must(/^Every \w+, 13:00–17:00$/.test(r.when), "a weekly deal doesn't read like 'Every Thursday, 13:00–17:00': " + r.when);
     must(/Happy hour/.test(r.list) && /Ladies night/.test(r.list) && !/Quiz drinks/.test(r.list) && /From a published page/.test(r.list), "the Deals list for today is wrong");

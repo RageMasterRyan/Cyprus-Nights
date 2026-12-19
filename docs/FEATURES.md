@@ -583,3 +583,11 @@ The 19 places rejected with the old "Not a place we list" button (no reason give
 - The district and when chips still work for guests, so the count follows what they pick.
 - Deal cards on a bar's own page are unchanged (guests can still see them there).
 - Code: the `!s.acct` branch at the top of `dealsListView()` in `src/js/08_business.js`. Test: "Deals: weekly…" in tests/smoke.js checks the guest view.
+
+### Deals locked for guests everywhere, and deal achievements for bars (19 Dec 2026, migration 192)
+- Guests also can't see deals on a bar's page: the Deals card says how many deals the bar has (e.g. "has 3 deals"), that joining is free, and has a "Sign in free to see the deals" button. Wording everywhere says "free" so nobody thinks it's a paid membership.
+- New bar achievements (Business achievements, group "Deals"), all counted from codes actually used by customers:
+  - Lifetime: Deal Done (1 code), Bargain Spot (50), Deal Destination (250), Island Bargain (1,000); Offer Maker (5 different deals used), Deal Factory (25); Happy Hour Hero (a weekly deal used in 4 different weeks), Happy Hour Institution (12); Treat Your Regulars (Regulars-only deals used 10 times).
+  - Repeatable: Happy Hour Rush (10 codes in one night), Deal of the Month (20 in a month), Deal Rush (100 in a month).
+- Why "codes used" and not "deals posted": posting is free and an owner could post and end deals over and over to farm achievements. A used code needs a real customer. Codes the owner uses on their own account don't count. Deals added by Cyprus Nights from a published page have no codes, so they never count.
+- Database: ended deals are deleted (with their codes), so a trigger on `perk_codes` copies every used code into `deal_redemptions` (RLS on, no policies) and runs `_biz_award`. `_deal_biz_occ` / `_deal_biz_life` feed `_biz_occ` / `_biz_life`. The old achievement list was renamed `_biz_achv_def_base()` and the new `_biz_achv_def()` adds the deal rows on top: to add more business achievements, add rows to `_biz_achv_def()` and the app list `BIZ_ACH` in 08_business.js.
