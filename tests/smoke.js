@@ -1625,15 +1625,15 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/On again/.test(r.card) || /data-perk="w2"/.test(r.card) === false, "a weekly deal that isn't on today offers a code");
     // the owner's form: weekly, Thursday, and no Admin download set off by its fields
     await page.evaluate(k=>{ s.tab = "map"; s.view = null; s.dl = {title:"Happy hour", details:"", from:TODAY, to:"", timed:true, start:"13:00", end:"17:00", err:"", busy:false, weekly:false, days:[]};
-      app.innerHTML = `<div id="dltest">${dealsTab(k)}</div>`; }, k);
+      }, k);
     delete SENT.admin_export; delete SENT.post_deal;
-    await page.evaluate(()=>document.querySelector('[data-dl="weekly"]').click()); await page.waitForTimeout(100);
+    // draw the form and click inside it in one step, so a background redraw can't wipe it in between
+    const tap = (sel) => page.evaluate(([k, sel])=>{ app.innerHTML = `<div id="dltest">${dealsTab(k)}</div>`; const el = document.querySelector(sel); if(!el) return false; el.click(); return true; }, [k, sel]);
+    must(await tap('[data-dl="weekly"]'), "the deal form has no weekly box"); await page.waitForTimeout(100);
     must(!SENT.admin_export, "ticking a box on the deal form set off an Admin download");
-    await page.evaluate(k=>{ app.innerHTML = `<div>${dealsTab(k)}</div>`; }, k);
-    must(await page.$('button[data-dlday="4"]'), "the weekly repeat has no day buttons");
-    await page.evaluate(()=>document.querySelector('button[data-dlday="4"]').click()); await page.waitForTimeout(100);
-    await page.evaluate(k=>{ app.innerHTML = `<div>${dealsTab(k)}</div>`; }, k);
-    await page.evaluate(()=>document.querySelector('[data-dla="post"]').click()); await page.waitForTimeout(400);
+    must(await page.evaluate(()=>s.dl.weekly), "ticking weekly didn't turn on the weekly repeat");
+    must(await tap('button[data-dlday="4"]'), "the weekly repeat has no day buttons"); await page.waitForTimeout(100);
+    must(await tap('[data-dla="post"]'), "the deal form has no Post button"); await page.waitForTimeout(400);
     const sent = JSON.parse(SENT.post_deal || "{}");
     must(JSON.stringify(sent.p_weekdays)==="[4]" && sent.p_start==="13:00" && sent.p_end==="17:00" && sent.p_to > sent.p_from, "posting a Thursday happy hour didn't send the day and times: " + SENT.post_deal);
     await page.evaluate(k=>{ delete DEALS[k]; s.tab = "map"; s.note = ""; render(false); }, k);
