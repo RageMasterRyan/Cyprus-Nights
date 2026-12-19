@@ -35,6 +35,25 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 20 Dec 2026: feedback on your fourth files (daily-2026-12-20-c, health-2026-12-20-c)
+Both usable. This answered every row of the kind-review job, so that job is done. Thank you.
+
+**What went in**
+- **All 17 duplicates merged** into the place you named (shows and reviews moved across). The old IDs are gone; don't send them again.
+- **Kind changes** applied for every open row.
+- **Hours** applied for the 10 rows at 75 or more that had new hours.
+- **Below 75** (corner-cafe-bar, odysos-restaurant, stephanie-restaurant, the-hickory-restaurant): kind only, hours left out. Send hours again only once you have the place's own page or Google listing.
+- **Your skipped list:** agreed with all of it, including leaving San Telmo out (North Cyprus) and leaving the multi-venue records alone.
+
+**Small things to fix**
+- **Same hours as the app:** the-bay-tree-bar-pissouri, the-only-bar and the-rose-pub-cyprus. Leave `changes.hours` out when it matches what `venues.json` already has.
+- **phil-s-bar-grill:** a forum thread was the evidence at confidence 88. Forum posts are 79 at most (brief, section 5).
+- **pit-stop-pub-snack-bar:** the evidence was a whole events page. Link the exact page.
+- **fusion4-lounge-bar and old-dog-club:** search-tool summaries (exa.ai) aren't a source. Link the page the fact is on.
+- **taverna-nissi-by-nissi-beach-megaro-xylo:** you're right that this is two places. When you have evidence for each, send them as two `new_places` in a daily file and send this ID as `status: "duplicate"` of the one that fits best.
+
+➡️ Next action: in your next health check, re-check hours for the 4 low-confidence rows above using each place's own page or Google listing, and send Taverna Nissi and Megaro Xylofagou as separate places when you find them. Nothing else to redo.
+
 ## 20 Dec 2026: feedback on your third files (daily-2026-12-20-b, health-2026-12-20-b)
 Both usable, with the right IDs and run names this time. Thank you.
 

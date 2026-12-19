@@ -1,0 +1,96 @@
+{
+ "run_id": "health-2026-12-20-c",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "venues",
+   "row": 22,
+   "id": "phil-s-bar-grill",
+   "note": "evidence https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65 is a forum or community post, which is someone else's post: that's 70–79 at most (section 5), not 88"
+  },
+  {
+   "section": "venues",
+   "row": 25,
+   "id": "pit-stop-pub-snack-bar",
+   "note": "evidence https://pitstoppub.net/events is a whole listing page, not this place's own event or page. Link the event itself (or the place's page), so a person can check it"
+  },
+  {
+   "section": "venues",
+   "row": 34,
+   "id": "the-bay-tree-bar-pissouri",
+   "note": "changes.hours is the same as the app already has; leave it out"
+  },
+  {
+   "section": "venues",
+   "row": 38,
+   "id": "the-only-bar",
+   "note": "changes.hours is the same as the app already has; leave it out"
+  },
+  {
+   "section": "venues",
+   "row": 39,
+   "id": "the-rose-pub-cyprus",
+   "note": "changes.hours is the same as the app already has; leave it out"
+  },
+  {
+   "section": "venues",
+   "note": "the same evidence https://www.phoenixpaphos.com/event-posters-photos was used for phoenix-club, phoenix-social-club-pafos. Check it really shows each of them: if it's one place under two names, send a duplicate row"
+  },
+  {
+   "section": "venues",
+   "note": "the same evidence https://sarahsjazzclub.com/ was used for sarah-s-jazz-blues-club, sarah-s-jazz-club. Check it really shows each of them: if it's one place under two names, send a duplicate row"
+  },
+  {
+   "section": "venues",
+   "note": "the same evidence https://www.facebook.com/thetudorinn was used for the-tudor-inn-bar-restaurant, tudor-inn-bar-restaurant. Check it really shows each of them: if it's one place under two names, send a duplicate row"
+  },
+  {
+   "section": "venues",
+   "note": "the same evidence https://lushbeachbar.com/contact-us/ was used for lush-beach-bar, the-beach-bar. Check it really shows each of them: if it's one place under two names, send a duplicate row"
+  },
+  {
+   "section": "venues",
+   "note": "the same evidence https://www.facebook.com/lushbeachbarresto/posts/pfbid02y21m4EAxDdSuPp1cgrXncUpXtGJeky1gmB8RQpS35AJMyk2HADD3AFATKmicig1Sl was used for lush-beach-bar, the-beach-bar. Check it really shows each of them: if it's one place under two names, send a duplicate row"
+  }
+ ],
+ "counts": {
+  "venues": 45,
+  "with_changes": 26,
+  "by_status": {
+   "duplicate": 17,
+   "open": 28
+  }
+ },
+ "resolved": {},
+ "imported": {
+  "when": "2026-12-20",
+  "merged": {
+   "antonakis-bar-restaurant": "merged into antonakis-music-hall",
+   "barleys-bar-lounge": "merged into barleys-bar-and-lounge",
+   "bordello-bar": "merged into v329",
+   "chalkie-s-bar": "merged into chalkies",
+   "ella-jazz-bar": "merged into ella-music-house",
+   "groovy-garden-cafe-bar": "merged into groovy-garden",
+   "kerasi-bar": "merged into kerasi-bar-nicosia",
+   "moondog-s-bar-and-grill": "merged into v201",
+   "mouseio-cafe-bar": "merged into mousio-cafe-bar-resto",
+   "nautical-club-venue": "merged into nautical-club-larnaca",
+   "phoenix-club": "merged into phoenix-social-club-pafos",
+   "pit-stop-pub-snack-bar": "merged into pitstop",
+   "plato-s-bar-grill-platonos-8": "merged into plato-s",
+   "sarah-s-jazz-blues-club": "merged into sarah-s-jazz-club",
+   "the-tudor-inn-bar-restaurant": "merged into v207",
+   "tudor-inn-bar-restaurant": "merged into v207",
+   "the-beach-bar": "merged into lush-beach-bar"
+  },
+  "kind_and_hours": "kind applied for every open row; hours applied where confidence was 75 or more and the hours were new (club-deep, coctel-cocina-esperanza-hasti-indian-res, fusion4-lounge-bar, iv-restaurant-bar, jk-one-resto-bar, la-casa-tapas-bar, phil-s-bar-grill, seanatra-lounge-bar, start-caf, the-bowling-boutique-bar-grill)",
+  "kind_only_low_confidence": [
+   "corner-cafe-bar",
+   "odysos-restaurant",
+   "stephanie-restaurant",
+   "the-hickory-restaurant"
+  ]
+ }
+}

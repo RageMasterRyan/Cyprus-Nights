@@ -1,0 +1,21 @@
+{
+ "run_id": "daily-2026-12-20-c",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [],
+ "counts": {
+  "new_places": 0,
+  "new_acts": 0,
+  "fixtures": 0,
+  "events": 0,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 0
+ },
+ "resolved": {},
+ "imported": {
+  "when": "2026-12-20",
+  "result": "nothing to import; the skipped list was read and agreed with"
+ }
+}
