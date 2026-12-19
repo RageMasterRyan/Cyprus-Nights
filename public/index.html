@@ -594,7 +594,13 @@ const hashOf = str => { let h = 7; for(const c of str) h = (h*31 + c.charCodeAt(
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 // Reviews only come from real, checked-in visits. None are invented.
 const reviews = [];
-const agg = l => l.length ? {avg: l.reduce((a,r)=>a+r.rating,0)/l.length, n: l.length} : null;
+// One person counts once: someone who reviewed the same place on several visits has their reviews averaged first,
+// and that average counts as one review (migration 193 gives each review a per-place "rater" tag).
+// n = people, reviews = reviews. Filter the list first (time of day, dates…), then call agg.
+const agg = l => { if(!l.length) return null; const by = {};
+  for(const r of l){ const k = r.rater || r.id; const x = by[k] || (by[k] = [0,0]); x[0] += r.rating; x[1]++; }
+  const v = Object.values(by).map(x=>x[0]/x[1]); return {avg: v.reduce((a,b)=>a+b,0)/v.length, n: v.length, reviews: l.length}; };
+const aggTxt = a => a.reviews > a.n ? `from ${a.n} ${a.n===1 ? "person" : "people"} (${a.reviews} reviews)` : `from ${a.n} review${a.n===1 ? "" : "s"}`;
 let _ri = {n:-1, v:{}, a:{}};
 const _idx = () => { if(_ri.n!==reviews.length){ _ri = {n:reviews.length, v:{}, a:{}}; reviews.forEach(r=>{ const t = r.kind==="venue" ? _ri.v : _ri.a; (t[r.key] = t[r.key] || []).push(r); }); } return _ri; };
 const vRev = k => _idx().v[k] || [];
@@ -603,18 +609,18 @@ const scoreOf = (k,mode) => agg(vRev(k).filter(r=> mode==="overall" || r.slot===
 const endOf = r => { const t = r.h*60 + r.m + r.dur; return pad(Math.floor(t/60)%24) + ":" + pad(t%60); };
 function howItWent(e){
   const a = agg(reviews.filter(r=>r.kind==="act" && r.date===e.date && actsOf(e).includes(r.key)));
-  return a ? `rated ${a.avg.toFixed(1)} from ${a.n} review${a.n===1?"":"s"}` : "no reviews yet";
+  return a ? `rated ${a.avg.toFixed(1)} ${aggTxt(a)}` : "no reviews yet";
 }
 function ratingsCard(k){
   const all = agg(vRev(k));
   const slotRows = SLOTS.map(t=>{ const a = scoreOf(k,t[0]), ok = a && a.n>=3; return `<div class="row" style="align-items:center"><span style="width:64px">${t[0]}</span><div style="flex:1;height:10px;background:var(--line);border-radius:5px"><div style="width:${ok?a.avg/5*100:0}%;height:10px;background:var(--accent);border-radius:5px"></div></div><span style="width:96px;text-align:right">${ok?a.avg.toFixed(1)+" ("+a.n+")":"not enough yet"}</span></div>`; }).join("");
   const recent = vRev(k).sort((x,y)=>x.date<y.date?1:-1).slice(0,5).map(reviewHtml).join("");
-  return `<div class="card"><h3>Rated by time of day</h3><p class="muted">Overall ${all ? all.avg.toFixed(1)+" from "+all.n+" reviews" : "no reviews"}. A time slot needs at least 3 reviews to show.</p>${slotRows}</div><div class="card"><h3>Recent reviews</h3>${recent || '<p class="muted">No reviews yet.</p>'}</div>`;
+  return `<div class="card"><h3>Rated by time of day</h3><p class="muted">Overall ${all ? all.avg.toFixed(1)+" "+aggTxt(all) : "no reviews"}. A time slot needs at least 3 reviews to show.</p>${slotRows}</div><div class="card"><h3>Recent reviews</h3>${recent || '<p class="muted">No reviews yet.</p>'}</div>`;
 }
 function actRatingsCard(id){
   const all = agg(aRev(id));
   const recent = aRev(id).sort((x,y)=>x.date<y.date?1:-1).slice(0,10).map(r=>`<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${r.user}<br>${r.text}<br><span class="muted">Saw the show at ${bars[r.bar].name} on ${fmt(r.date)} · verified stay</span>${replyHtml(r)}</span></div>`).join("");
-  return `<div class="card"><h3>Audience ratings</h3><p class="muted">${all ? all.avg.toFixed(1)+" from "+all.n+" reviews" : "No reviews yet"}. Only people who were at the venue during the show can rate a performer, and it never affects the bar’s score.</p>${recent}</div>`;
+  return `<div class="card"><h3>Audience ratings</h3><p class="muted">${all ? all.avg.toFixed(1)+" "+aggTxt(all) : "No reviews yet"}. Only people who were at the venue during the show can rate a performer, and it never affects the bar’s score.</p>${recent}</div>`;
 }
 const rateTag = (k,mode) => { const m = mode==="schedule" ? "overall" : mode, a = scoreOf(k,m); return a && (m==="overall" || a.n>=3) ? a.avg.toFixed(1)+" ("+a.n+")" : "not enough yet"; };
 function actsList(){
@@ -627,7 +633,7 @@ function actRatingsCard(id){
   const perVenue = venues.map(b=>({b, g:agg(aRev(id).filter(r=>r.bar===b))})).sort((x,y)=>y.g.avg-x.g.avg);
   const rows = perVenue.map(v=>`<div class="row" style="align-items:center"><button data-bar="${v.b}" style="min-height:44px;border:0;padding:0;text-align:left;flex:1">${bars[v.b].name}</button><span>${v.g.avg.toFixed(1)} (${v.g.n})</span></div>`).join("");
   const recent = aRev(id).sort((x,y)=>x.date<y.date?1:-1).slice(0,10).map(r=>`<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${r.user}<br>${r.text}<br><span class="muted">Saw the show at ${bars[r.bar].name} on ${fmt(r.date)} · verified stay</span>${replyHtml(r)}</span></div>`).join("");
-  return `<div class="card"><h3>Rating by venue</h3><p class="muted">Overall ${all ? all.avg.toFixed(1)+" from "+all.n+" reviews" : "no reviews"}. Each venue’s rating only counts reviews from shows at that venue, and never affects the venue’s own score.</p>${rows || '<p class="muted">No reviews yet.</p>'}</div><div class="card"><h3>Recent reviews</h3>${recent || '<p class="muted">No reviews yet.</p>'}</div>`;
+  return `<div class="card"><h3>Rating by venue</h3><p class="muted">Overall ${all ? all.avg.toFixed(1)+" "+aggTxt(all) : "no reviews"}. Each venue’s rating only counts reviews from shows at that venue, and never affects the venue’s own score.</p>${rows || '<p class="muted">No reviews yet.</p>'}</div><div class="card"><h3>Recent reviews</h3>${recent || '<p class="muted">No reviews yet.</p>'}</div>`;
 }
 const venueCard = (k,mode,extra) => `<button class="card" data-bar="${k}"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>${bars[k].name}</h2><span class="tag">${rateTag(k,mode)}</span></div><p class="muted">${bars[k].area}</p><p class="tag">${bars[k].level}</p>${extra}<p class="muted">${hoursLine(k)}</p></button>`;
 function barsList(){
@@ -675,7 +681,7 @@ app.addEventListener("input", e=>{
 });
 function winCard(k){
   const a = winScore(k), l = vRev(k).filter(inWin).sort((x,y)=>x.date<y.date?1:-1).slice(0,3);
-  return `<div class="card"><h3>Your time window</h3><p class="muted">Visits that started between ${hhmm(s.t0)} and ${hhmm(s.t1)}, set on the Bars list. ${a ? "Rating "+a.avg.toFixed(1)+" from "+a.n+" reviews." : "No reviews in this window."}</p>${l.map(reviewHtml).join("")}</div>`;
+  return `<div class="card"><h3>Your time window</h3><p class="muted">Visits that started between ${hhmm(s.t0)} and ${hhmm(s.t1)}, set on the Bars list. ${a ? "Rating "+a.avg.toFixed(1)+" "+aggTxt(a)+"." : "No reviews in this window."}</p>${l.map(reviewHtml).join("")}</div>`;
 }
 function actsList(){
   const mode = s.asort==="soonest" ? "soonest" : "rating";
@@ -710,7 +716,7 @@ function profileRevs(k){
 }
 function profileRatings(k){
   const all = agg(vRev(k));
-  return `<div class="card"><h3>Overall rating</h3><p><span class="tag" style="font-size:28px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? "from "+all.n+" reviews" : "no reviews yet"}</span></p></div>`
+  return `<div class="card"><h3>Overall rating</h3><p><span class="tag" style="font-size:28px">${all ? all.avg.toFixed(1) : "–"}</span> <span class="muted">${all ? aggTxt(all) : "no reviews yet"}</span></p></div>`
     + `<div class="card"><h3>Filter reviews by time of visit</h3><p class="muted">Shows only reviews of visits that started between <b id="t0v">${hhmm(s.t0)}</b> and <b id="t1v">${hhmm(s.t1)}</b>. The overall rating above doesn’t change.</p><label class="muted" for="t0">From</label><input type="range" id="t0" data-time="t0" min="24" max="48" step="1" value="${s.t0}" style="width:100%;accent-color:var(--accent)"><label class="muted" for="t1">To</label><input type="range" id="t1" data-time="t1" min="24" max="48" step="1" value="${s.t1}" style="width:100%;accent-color:var(--accent)"></div>`
     + `<div class="card"><h3>Reviews</h3><div id="revlist">${profileRevs(k)}</div></div>`;
 }
@@ -739,7 +745,7 @@ function dualSlider(){
 function winControls(){ return dualSlider(); }
 function profileHead(k){
   const w = winScore(k), all = agg(vRev(k)), ok = !!w;
-  return `<p><span class="tag" style="font-size:28px">${ok ? w.avg.toFixed(1) : "–"}</span> <span class="muted">${ok ? "from "+w.n+(w.n===1 ? " review" : " reviews") : "no reviews from visits at this time yet"}</span></p>` + (fullWin() ? `` : `<p class="muted">Overall ${all ? all.avg.toFixed(1)+" from "+all.n+" reviews" : "no reviews"}.</p>`);
+  return `<p><span class="tag" style="font-size:28px">${ok ? w.avg.toFixed(1) : "–"}</span> <span class="muted">${ok ? aggTxt(w) : "no reviews from visits at this time yet"}</span></p>` + (fullWin() ? `` : `<p class="muted">Overall ${all ? all.avg.toFixed(1)+" "+aggTxt(all) : "no reviews"}.</p>`);
 }
 function profileRatings(k){
   return `<div class="card"><h3>Rating</h3><div id="profrate">${profileHead(k)}</div></div>` + dualSlider() + `<div class="card"><h3>Reviews</h3><div id="revlist">${profileRevs(k)}</div></div>`;
@@ -2862,7 +2868,7 @@ function acctFrom(u){
 /* ----- reviews and claims, saved in Supabase ----- */
 const revFromRow = x => { const mm = x.visit_minute==null ? 1200 : x.visit_minute, h = Math.floor(mm/60), m = mm%60;
   return {id:x.id, kind:x.kind, key:x.target_id, bar:x.venue_id, date:x.visit_date || String(x.created_at || "").slice(0,10), h, m, dur:x.visit_minutes || 60, auto:x.visit_auto===true, slot:slotOf(h),
-    rating:+x.rating, aspects:x.aspects || null, text:x.body || "", user:x.shown_as==="name" && x.author_name ? x.author_name : "A Cyprus Nights member", ts:Date.parse(x.created_at) || 0, edited:!!x.edited_at}; };
+    rating:+x.rating, aspects:x.aspects || null, text:x.body || "", user:x.shown_as==="name" && x.author_name ? x.author_name : "A Cyprus Nights member", ts:Date.parse(x.created_at) || 0, edited:!!x.edited_at, rater:x.rater || null}; };
 async function loadReviews(){
   if(!sb) return;
   const {data, error} = await sb.from("reviews").select("*").order("created_at", {ascending:false}).limit(5000);
@@ -3581,7 +3587,7 @@ app.addEventListener("click", e=>{
       _ri.n = -1;
       if(kind==="venue") vis.venueDone = true; else vis.actsDone.push(target);
       s.rf = null; s.ptab = f.step==="ent" ? "schedule" : "reviews"; s.note = "reviewed";
-      render(false); Promise.all([loadPassport(), loadMission(), loadVNotes(), loadCollection()]).then(()=>{ if(s.view==="bar" && s.id) barExtras(s.id, true); render(true); });
+      render(false); Promise.all([loadPassport(), loadMission(), loadVNotes(), loadCollection(), loadReviews()]).then(()=>{ if(s.view==="bar" && s.id) barExtras(s.id, true); render(true); });
     });
   }
 });
@@ -7683,7 +7689,7 @@ function statModel(kind, id, days, lite){
     tile("recommended", rb, rb===1 ? "bar recommends you" : "bars recommend you", "Bars that trust you with their customers"); }
   if(kind!=="taxi"){
     const rv = v ? vRev(id) : aRev(id), g = agg(rv), since = addDays(TODAY, 1 - days), nNew = rv.filter(r=>r.date>=since).length;
-    tile("reviews", g ? fmtV(g.avg) + " ★" : "–", g ? `from ${nTxt(g.n, "review", "reviews")}` : "no reviews yet", nNew ? `${nNew} new in the last ${days} days` : `None new in the last ${days} days`);
+    tile("reviews", g ? fmtV(g.avg) + " ★" : "–", g ? aggTxt(g) : "no reviews yet", nNew ? `${nNew} new in the last ${days} days` : `None new in the last ${days} days`);
     if(v && d.deal_used!=null) tile("deal_used", d.deal_used, d.deal_used===1 ? "deal code used" : "deal codes used", `${nTxt(d.deal_codes || 0, "code", "codes")} given out. ${perTrend(d.deal_used, d.deal_used_prev, days)}`, d.deal_used, d.deal_used_prev);
     if(snap && v) tile("plans", snap.plans, snap.plans===1 ? "night plan coming up" : "night plans coming up", "Plans people made that include you");
     tile("favourites", "+" + d.favourites_new, "saved you as a favourite", `${d.favourites} in total`);
@@ -10962,7 +10968,7 @@ const DETAIL = {
     const dist = [5,4,3,2,1].map(n=>({label:`${n} star${n===1 ? "" : "s"}`, n:rv.filter(r=>Math.round(r.rating)===n).length}));
     const months = []; for(let i = 0; i < 6; i++){ const m = monthStart(-i).slice(0, 7), L = rv.filter(r=>r.date.slice(0, 7)===m); if(L.length) months.push([m, L]); }
     const lim = s.dlim.reviews || 10;
-    return {title:"⭐ Reviews", body:dBig(g ? fmtV(g.avg) + " ★" : "–", g ? `average from ${nTxt(g.n, "review", "reviews")}` : "No reviews yet", "", [`${rv.filter(r=>r.date>=since).length} new in the last ${days} days`, un ? `<b>${un} from the last 30 days without a reply</b>` : g ? "Every recent review has a reply" : ""])
+    return {title:"⭐ Reviews", body:dBig(g ? fmtV(g.avg) + " ★" : "–", g ? `average ${aggTxt(g)}` : "No reviews yet", "", [`${rv.filter(r=>r.date>=since).length} new in the last ${days} days`, un ? `<b>${un} from the last 30 days without a reply</b>` : g ? "Every recent review has a reply" : ""])
       + (g ? dCard("Stars", hbars(dist, "Reviews by stars", {keepOrder:true, keepZero:true})) : "")
       + (months.length ? dCard("Month by month", months.map(([m, L])=>`<div class="row"><span>${monthName(m + "-01")}</span><span class="muted" style="flex:none">${fmtV(agg(L).avg)} ★ from ${nTxt(L.length, "review", "reviews")}</span></div>`).join("")) : "")
       + dCard("Latest reviews", rv.length ? dMuted("Reviews are public, and only come from verified stays. Reply under any of them.") + rv.slice(0, lim).map(reviewHtml).join("") + (rv.length > lim ? `<button data-dmore="reviews" data-step="10" style="margin-top:8px">Show ${Math.min(10, rv.length - lim)} more</button>` : "") : dMuted("No reviews yet. People can review you after a verified stay."))

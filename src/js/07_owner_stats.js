@@ -147,7 +147,7 @@ function statModel(kind, id, days, lite){
     tile("recommended", rb, rb===1 ? "bar recommends you" : "bars recommend you", "Bars that trust you with their customers"); }
   if(kind!=="taxi"){
     const rv = v ? vRev(id) : aRev(id), g = agg(rv), since = addDays(TODAY, 1 - days), nNew = rv.filter(r=>r.date>=since).length;
-    tile("reviews", g ? fmtV(g.avg) + " ★" : "–", g ? `from ${nTxt(g.n, "review", "reviews")}` : "no reviews yet", nNew ? `${nNew} new in the last ${days} days` : `None new in the last ${days} days`);
+    tile("reviews", g ? fmtV(g.avg) + " ★" : "–", g ? aggTxt(g) : "no reviews yet", nNew ? `${nNew} new in the last ${days} days` : `None new in the last ${days} days`);
     if(v && d.deal_used!=null) tile("deal_used", d.deal_used, d.deal_used===1 ? "deal code used" : "deal codes used", `${nTxt(d.deal_codes || 0, "code", "codes")} given out. ${perTrend(d.deal_used, d.deal_used_prev, days)}`, d.deal_used, d.deal_used_prev);
     if(snap && v) tile("plans", snap.plans, snap.plans===1 ? "night plan coming up" : "night plans coming up", "Plans people made that include you");
     tile("favourites", "+" + d.favourites_new, "saved you as a favourite", `${d.favourites} in total`);

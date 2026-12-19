@@ -449,7 +449,7 @@ const DETAIL = {
     const dist = [5,4,3,2,1].map(n=>({label:`${n} star${n===1 ? "" : "s"}`, n:rv.filter(r=>Math.round(r.rating)===n).length}));
     const months = []; for(let i = 0; i < 6; i++){ const m = monthStart(-i).slice(0, 7), L = rv.filter(r=>r.date.slice(0, 7)===m); if(L.length) months.push([m, L]); }
     const lim = s.dlim.reviews || 10;
-    return {title:"⭐ Reviews", body:dBig(g ? fmtV(g.avg) + " ★" : "–", g ? `average from ${nTxt(g.n, "review", "reviews")}` : "No reviews yet", "", [`${rv.filter(r=>r.date>=since).length} new in the last ${days} days`, un ? `<b>${un} from the last 30 days without a reply</b>` : g ? "Every recent review has a reply" : ""])
+    return {title:"⭐ Reviews", body:dBig(g ? fmtV(g.avg) + " ★" : "–", g ? `average ${aggTxt(g)}` : "No reviews yet", "", [`${rv.filter(r=>r.date>=since).length} new in the last ${days} days`, un ? `<b>${un} from the last 30 days without a reply</b>` : g ? "Every recent review has a reply" : ""])
       + (g ? dCard("Stars", hbars(dist, "Reviews by stars", {keepOrder:true, keepZero:true})) : "")
       + (months.length ? dCard("Month by month", months.map(([m, L])=>`<div class="row"><span>${monthName(m + "-01")}</span><span class="muted" style="flex:none">${fmtV(agg(L).avg)} ★ from ${nTxt(L.length, "review", "reviews")}</span></div>`).join("")) : "")
       + dCard("Latest reviews", rv.length ? dMuted("Reviews are public, and only come from verified stays. Reply under any of them.") + rv.slice(0, lim).map(reviewHtml).join("") + (rv.length > lim ? `<button data-dmore="reviews" data-step="10" style="margin-top:8px">Show ${Math.min(10, rv.length - lim)} more</button>` : "") : dMuted("No reviews yet. People can review you after a verified stay."))

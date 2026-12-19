@@ -1638,6 +1638,12 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(JSON.stringify(sent.p_weekdays)==="[4]" && sent.p_start==="13:00" && sent.p_end==="17:00" && sent.p_to > sent.p_from, "posting a Thursday happy hour didn't send the day and times: " + SENT.post_deal);
     await page.evaluate(k=>{ delete DEALS[k]; s.tab = "map"; s.note = ""; render(false); }, k);
   });
+  await check("Ratings: one person's several reviews of a place are averaged and count as one", async()=>{
+    const r = await page.evaluate(()=>{ const a = agg([{id:"1", rater:"x", rating:5}, {id:"2", rater:"x", rating:1}, {id:"3", rater:"y", rating:4}, {id:"4", rating:2}]);
+      const one = agg([{id:"1", rater:"x", rating:4}, {id:"2", rater:"x", rating:2}]); return {avg:a.avg, n:a.n, rv:a.reviews, txt:aggTxt(a), one:aggTxt(one), plain:aggTxt(agg([{id:"9", rating:3}]))}; });
+    must(r.avg===3 && r.n===3 && r.rv===4, "the rating should be (3 + 4 + 2) / 3 people = 3: " + JSON.stringify(r));
+    must(r.txt==="from 3 people (4 reviews)" && r.one==="from 1 person (2 reviews)" && r.plain==="from 1 review", "the rating wording is wrong: " + JSON.stringify(r));
+  });
   await check("The blue You marker stays where it was left, after a reload and a district change", async()=>{
     await fresh();
     await page.evaluate(()=>localStorage.setItem("cn-you", JSON.stringify({lat:34.9, lng:33.6})));
