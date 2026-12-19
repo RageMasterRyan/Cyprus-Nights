@@ -1648,6 +1648,20 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(r.avg===3 && r.n===3 && r.rv===4, "the rating should be (3 + 4 + 2) / 3 people = 3: " + JSON.stringify(r));
     must(r.txt==="from 3 people (4 reviews)" && r.one==="from 1 person (2 reviews)" && r.plain==="from 1 review", "the rating wording is wrong: " + JSON.stringify(r));
   });
+  await check("Venue owners can move their map pin, with a warning that it's where people check in", async()=>{
+    await fresh();
+    const k = await page.evaluate(()=>{ const k = BAR_KEYS.find(x=>BPOS[x] && !bars[x].test); startEdit(k, "bar", k); s.view = "bar"; s.id = k; app.innerHTML = `<div>${editForm(k, "bar")}</div>`; return k; });
+    must(/where people check in/.test(await text()), "the profile editor doesn't warn that the pin is where people check in");
+    delete SENT.set_venue_location;
+    await page.evaluate(()=>document.querySelector("[data-vloc]").click()); await page.waitForTimeout(300);
+    must(await page.evaluate(()=>s.pinning==="venue" && /Set location/.test(document.getElementById("app").innerText) && /This is where people check in/.test(document.getElementById("app").innerText)), "Set location didn't open the pin map");
+    const want = await page.evaluate(()=>{ s.mv.cx += 0.001; return [toLat(s.mv.cy), toLng(s.mv.cx)]; });
+    await page.evaluate(()=>document.querySelector('[data-pin="use"]').click()); await page.waitForTimeout(500);
+    const sent = JSON.parse(SENT.set_venue_location || "{}");
+    must(sent.p_venue===k && Math.abs(sent.p_lat - want[0]) < 1e-9 && Math.abs(sent.p_lng - want[1]) < 1e-9, "the new spot wasn't sent: " + SENT.set_venue_location);
+    const r = await page.evaluate(k=>({pin:BPOS[k], pinning:s.pinning, view:s.view, id:s.id, t:document.getElementById("app").innerText}), k);
+    must(Math.abs(r.pin[1] - want[0]) < 1e-9 && !r.pinning && r.view==="bar" && r.id===k && /Location saved/.test(r.t), "after saving, the pin didn't move or the page didn't come back: " + JSON.stringify({pin:r.pin, pinning:r.pinning, view:r.view}));
+  });
   await check("The blue You marker stays where it was left, after a reload and a district change", async()=>{
     await fresh();
     await page.evaluate(()=>localStorage.setItem("cn-you", JSON.stringify({lat:34.9, lng:33.6})));

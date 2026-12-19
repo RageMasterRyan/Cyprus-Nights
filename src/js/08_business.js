@@ -1242,3 +1242,34 @@ function hlRow(e){
 }
 // Thank your Regulars (087): send this month's and last month's Regulars bonus points from the bar's own points
 s.thanks = {}; s.thanksLoading = {}; s.thanksForm = {};
+
+/* ===== Set the venue's map pin (migration 194): owners and admins ===== */
+// The pin is where people check in, so a wrong pin means customers in the bar get told they're too far away.
+// "Set location" opens the place-the-pin map centred on the current pin; "Set location" there saves it.
+// The old spot is kept on the server so event listings that still use the old address keep matching.
+s.vloc = null; // {k, back:{...}, busy}
+function vlocCard(k){
+  const p = BPOS[k];
+  return `<div class="card" style="border:1px solid var(--line);margin-top:12px;gap:6px"><h3>📍 Map pin</h3>
+    <p><b>This is where people check in to ${esc(bars[k] ? bars[k].name : "your venue")}.</b> If the pin is in the wrong place, customers standing in your venue may be told they’re too far away to check in.</p>
+    <p class="muted">Only move it if it’s wrong. Put the pin on your entrance. ${p ? `Now at ${(+p[1]).toFixed(5)}, ${(+p[0]).toFixed(5)}.` : "It isn’t on the map yet."}</p>
+    <button data-vloc="${k}" style="align-self:flex-start">📍 Set location</button></div>`;
+}
+const VLOC_ERR = {not_in_cyprus:"That spot isn’t in Cyprus. Please move the pin onto your venue.", not_owner:"Only the venue’s owner can move its pin.", sign_in_required:"Please sign in again."};
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-vloc]");
+  if(b){ const k = b.dataset.vloc, p = BPOS[k] || [s.user.lng, s.user.lat];
+    s.vloc = {k, back:{tab:s.tab, view:s.view, id:s.id, manage:s.manage, dp:s.dp, dst:s.dst, stack:s.stack.slice()}};
+    s.pinning = "venue"; s.view = null; s.tab = "map"; s.drawing = false; s.mv = {cx:wX(p[0]), cy:wY(p[1]), sc:BPOS[k] ? 1.2 : 0.3}; render(false); window.scrollTo(0, 0); return; }
+  const m = e.target.closest("[data-pin]"); if(!m || s.pinning!=="venue" || !s.vloc) return;
+  e.stopImmediatePropagation(); // the add-a-bar pin handler must not run
+  const v = s.vloc, back = () => { Object.assign(s, {tab:v.back.tab, view:v.back.view, id:v.back.id, manage:v.back.manage, dp:v.back.dp, dst:v.back.dst, stack:v.back.stack}); s.pinning = false; s.mv = null; s.vloc = null; render(false); };
+  if(m.dataset.pin!=="use"){ back(); return; }
+  if(v.busy) return; v.busy = true;
+  const lat = toLat(s.mv.cy), lng = toLng(s.mv.cx);
+  const {data, error} = await sb.rpc("set_venue_location", {p_venue:v.k, p_lat:lat, p_lng:lng});
+  v.busy = false;
+  if(error){ toolNote("Location not saved", VLOC_ERR[(error.message || "").trim()] || "We couldn’t save the new location. Please try again."); render(true); return; }
+  BPOS[v.k] = [lng, lat]; if(bars[v.k]) bars[v.k].noPin = false;
+  back(); toolNote("Location saved", `The pin for ${bars[v.k] ? bars[v.k].name : "your venue"} has moved${data && +data.moved_m ? ` ${nTxt(+data.moved_m, "metre", "metres")}` : ""}. Check-ins now use the new spot. Event listings that use the old address still find you.`); render(true);
+}, true);

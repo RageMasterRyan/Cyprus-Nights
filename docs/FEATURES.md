@@ -603,3 +603,10 @@ The 19 places rejected with the old "Not a place we list" button (no reason give
 - Owner feedback: the Events page had too much above the shows. It now goes: district chips → one date row (‹ Tonight · Sat 19 Dec ›, with "📅 Pick a date" that opens the month calendar inline and closes again when a day is picked) → a folded "Filter and sort" card (event type, favourites, sort, filters; its title shows what's switched on) → the shows.
 - "Plan this night" and "Find my night" moved below the list. Deals, open plans, bars open now and Get home stay at the bottom as before.
 - Keep it this way: don't put new controls above the show list; add them inside "Filter and sort" or below the list.
+
+### Owners and admins can move a venue's map pin (19 Dec 2026, migration 194)
+- In the bar's profile editor (owner dashboard, or the admin view of any bar) there's a "📍 Map pin" box. It warns that the pin is where people check in, so a wrong pin means customers in the bar get told they're too far away, and shows where it is now.
+- "📍 Set location" opens the place-the-pin map centred on the current pin. Move the map until the orange pin is on the entrance and tap "📍 Set location". The pin moves straight away for everyone and check-ins use the new spot.
+- The old spot is kept (`venue_old_locations`, RLS, no policies). The listing matcher (`_venue_for_listing`, via `_venue_dist`) measures a listing's distance to the nearest of the current pin and any old pins, so event listings that still use the old address keep landing on the bar. Moves of less than 10 m don't keep an old spot.
+- Server: `set_venue_location(p_venue, p_lat, p_lng)` checks owner or admin, refuses spots outside Cyprus (`not_in_cyprus`), and writes admin moves to the admin activity log.
+- App: `vlocCard()` and its click handler in 08_business.js; the pin map's text in `mapView()` (01_map_data.js) changes when `s.pinning === "venue"`.

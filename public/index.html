@@ -1645,7 +1645,8 @@ const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" a
 const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>`;
 const TAXI_KEY = when => !when ? `Green markers are taxi firms. Taxis aren’t rated by the public: the number is how many bars recommend the firm, and <b>T</b> means none yet. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Green markers are taxi firms: lit up when open ${when}, dark when closed, and a softer green with ? when we don’t know their hours. The number is how many bars recommend the firm, and <b>T</b> means none yet. Every taxi here has its own website and phone number. Never drink and drive.`;
 function mapView(){
-  if(s.pinning) return `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>${mapCanvas("Map with a pin in the middle. Move the map to place it.")}<div class="chips"><button class="cta" data-pin="use">Use this spot</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
+  if(s.pinning) return (s.pinning==="venue" && s.vloc ? `<h1 style="font-size:24px">Move ${esc(bars[s.vloc.k] ? bars[s.vloc.k].name : "your venue")}’s pin</h1><p><b>This is where people check in.</b> <span class="muted">Move the map until the orange pin sits on your entrance, then tap “Set location”. Zoom in to see the streets and buildings.</span></p>` : `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>`)
+    + `${mapCanvas("Map with a pin in the middle. Move the map to place it.")}<div class="chips"><button class="cta" data-pin="use">${s.pinning==="venue" ? "📍 Set location" : "Use this spot"}</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
   const heat = s.mapMode==="heat", hb = s.hmode==="bars", hbz = BUSY_ON && s.hmode==="busy", d = idxDate(s.hidx), L = s.layers;
   if(heat && hbz && L.bars) loadBusy();
   const seg = ""; // one map: open/closed lights carry each bar's rating (testers, Dec 2026)
@@ -2017,6 +2018,7 @@ function editForm(key, kind){
   <p class="muted">The banner is a wide picture shown at the top of your profile${kind==="taxi" ? "" : `, behind links to it, and behind your shows unless a show has its own picture${kind==="bar" ? " or the performer has one" : ""}`}. Pictures are public once you save.</p>
   <label class="fl" for="ed-name">Name</label><input type="text" id="ed-name" data-ed="name" value="${esc(e.name)}" maxlength="60">`;
   if(kind==="bar" || kind==="taxi") h += `<label class="fl" for="ed-area">Location (shown under the name)</label><input type="text" id="ed-area" data-ed="area" value="${esc(e.area)}" maxlength="80"><label class="fl" for="ed-phone">Phone</label><input type="text" id="ed-phone" data-ed="phone" value="${esc(e.phone)}" maxlength="30" inputmode="tel">${kind==="bar" ? `<label class="fl" for="ed-book">Booking link (optional)</label><input type="url" id="ed-book" data-ed="book" value="${esc(e.book)}" maxlength="300" placeholder="https://wa.me/357…"><p class="muted">Shown as a “Book a table” link. It must start with https://</p>` : `<p class="muted">Shown with a Call button. Use the number customers should ring for a taxi.</p>`}`;
+  if(kind==="bar") h += vlocCard(key);
   else h += `<label class="fl" for="ed-desc">What you do (one line under your name)</label><input type="text" id="ed-desc" data-ed="desc" value="${esc(e.desc)}" maxlength="80">`;
   h += `<label class="fl" for="ed-bio">Bio</label><textarea id="ed-bio" data-ed="bio" rows="5" maxlength="500" placeholder="Tell people about ${kind==="bar" ? "your bar" : kind==="taxi" ? "your taxi firm" : "your act"}">${esc(e.bio)}</textarea>`;
   if(kind==="bar" || kind==="taxi"){
@@ -9432,6 +9434,37 @@ function hlRow(e){
 }
 // Thank your Regulars (087): send this month's and last month's Regulars bonus points from the bar's own points
 s.thanks = {}; s.thanksLoading = {}; s.thanksForm = {};
+
+/* ===== Set the venue's map pin (migration 194): owners and admins ===== */
+// The pin is where people check in, so a wrong pin means customers in the bar get told they're too far away.
+// "Set location" opens the place-the-pin map centred on the current pin; "Set location" there saves it.
+// The old spot is kept on the server so event listings that still use the old address keep matching.
+s.vloc = null; // {k, back:{...}, busy}
+function vlocCard(k){
+  const p = BPOS[k];
+  return `<div class="card" style="border:1px solid var(--line);margin-top:12px;gap:6px"><h3>📍 Map pin</h3>
+    <p><b>This is where people check in to ${esc(bars[k] ? bars[k].name : "your venue")}.</b> If the pin is in the wrong place, customers standing in your venue may be told they’re too far away to check in.</p>
+    <p class="muted">Only move it if it’s wrong. Put the pin on your entrance. ${p ? `Now at ${(+p[1]).toFixed(5)}, ${(+p[0]).toFixed(5)}.` : "It isn’t on the map yet."}</p>
+    <button data-vloc="${k}" style="align-self:flex-start">📍 Set location</button></div>`;
+}
+const VLOC_ERR = {not_in_cyprus:"That spot isn’t in Cyprus. Please move the pin onto your venue.", not_owner:"Only the venue’s owner can move its pin.", sign_in_required:"Please sign in again."};
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-vloc]");
+  if(b){ const k = b.dataset.vloc, p = BPOS[k] || [s.user.lng, s.user.lat];
+    s.vloc = {k, back:{tab:s.tab, view:s.view, id:s.id, manage:s.manage, dp:s.dp, dst:s.dst, stack:s.stack.slice()}};
+    s.pinning = "venue"; s.view = null; s.tab = "map"; s.drawing = false; s.mv = {cx:wX(p[0]), cy:wY(p[1]), sc:BPOS[k] ? 1.2 : 0.3}; render(false); window.scrollTo(0, 0); return; }
+  const m = e.target.closest("[data-pin]"); if(!m || s.pinning!=="venue" || !s.vloc) return;
+  e.stopImmediatePropagation(); // the add-a-bar pin handler must not run
+  const v = s.vloc, back = () => { Object.assign(s, {tab:v.back.tab, view:v.back.view, id:v.back.id, manage:v.back.manage, dp:v.back.dp, dst:v.back.dst, stack:v.back.stack}); s.pinning = false; s.mv = null; s.vloc = null; render(false); };
+  if(m.dataset.pin!=="use"){ back(); return; }
+  if(v.busy) return; v.busy = true;
+  const lat = toLat(s.mv.cy), lng = toLng(s.mv.cx);
+  const {data, error} = await sb.rpc("set_venue_location", {p_venue:v.k, p_lat:lat, p_lng:lng});
+  v.busy = false;
+  if(error){ toolNote("Location not saved", VLOC_ERR[(error.message || "").trim()] || "We couldn’t save the new location. Please try again."); render(true); return; }
+  BPOS[v.k] = [lng, lat]; if(bars[v.k]) bars[v.k].noPin = false;
+  back(); toolNote("Location saved", `The pin for ${bars[v.k] ? bars[v.k].name : "your venue"} has moved${data && +data.moved_m ? ` ${nTxt(+data.moved_m, "metre", "metres")}` : ""}. Check-ins now use the new spot. Event listings that use the old address still find you.`); render(true);
+}, true);
 /* ===== Closed periods (088): a single closed day, or a close-and-return range, set by the owner ===== */
 const clTxt = c => c.from===c.to ? `Closed on ${fmtLong(c.from)}` : `Closed from ${fmtLong(c.from)}, back open on ${fmtLong(addDays(c.to, 1))}`;
 async function loadClosures(){
