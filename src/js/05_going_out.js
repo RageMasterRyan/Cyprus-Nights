@@ -16,6 +16,19 @@ function startHM(e){
   return null;
 }
 function startOf(e){ const hm = startHM(e); if(!hm) return null; return cyUTC(hm[0]<6 ? addDays(e.date, 1) : e.date, hm[0], hm[1]); }
+// When a show ends: the end of a published range ("21:00–23:30", "9pm-11pm"), else 3 hours after the start
+// (the same 3 hours the "On now" badge and calendar files use). Null when there is no start time: those stay listed all night.
+function endOf(e){
+  const st = startOf(e); if(!st) return null;
+  const t = (e.traw || "").toLowerCase(); let r, h = null, m = 0;
+  if((r = /\d(?::\d{2})?\s*(?:am|pm)?\s*[–-]\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)/.exec(t)) && +r[1]>=1 && +r[1]<=12){ h = +r[1]%12 + (r[3]==="pm" ? 12 : 0); m = +(r[2] || 0); }
+  else if((r = /(?:[01]?\d|2[0-3])[:.][0-5]\d\s*[–-]\s*([01]?\d|2[0-3])[:.]([0-5]\d)(?!\d)/.exec(t))){ h = +r[1]; m = +r[2]; }
+  if(h===null) return st + 3*3600000;
+  let end = cyUTC(new Date(st).toLocaleDateString("en-CA", {timeZone:CY_TZ}), h, m); // same Cyprus day as the start
+  while(end <= st) end += 24*3600000; // "22:00–02:00" ends the next morning
+  return end;
+}
+const evOver = e => { const en = endOf(e); return !!en && en <= Date.now(); };
 // "Tonight" runs until 6am, so at 2am it still means the shows from the evening before
 const nightOf = () => { const n = new Date(); return n.getHours()<6 ? addDays(isoOf(n), -1) : isoOf(n); };
 const evPast = e => e.date < nightOf();
@@ -274,6 +287,9 @@ function tonightView(){
   const dayWord = isTonight ? "tonight" : d===addDays(night, 1) ? "tomorrow" : "on " + fmtLong(d);
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, night);
   let list = events.filter(e=>e.date===d && here.has(e.bar) && !e.fx && etypeOk(e)); // match showings are in the Sports tab
+  // Tonight hides shows that have already finished (owner's request); one tap brings them back.
+  const overN = isTonight ? list.filter(evOver).length : 0;
+  if(overN && !T.over) list = list.filter(e=>!evOver(e));
   if(T.fav) list = list.filter(isFavShow);
   const needHid = needsOn() ? list.filter(e=>!showHasNeeds(e)).length : 0;
   if(needsOn()) list = list.filter(showHasNeeds);
@@ -303,7 +319,8 @@ function tonightView(){
   // Simple on purpose (owner's request): district, date, then the shows. Everything else is folded away or below the list.
   const on = [s.etype && etName, T.fav && "favourites", s.tnSort!=="soon" && (s.tnSort==="act" ? "best-rated act" : "best-rated venue"), s.tf.size && nTxt(s.tf.size, "filter", "filters")].filter(Boolean);
   const more = foldCard("tn:more", `Filter and sort${on.length ? ` <span class="tag">${on.join(" · ")}</span>` : ""}`, false, etypeHtml() + favChip + tnSortHtml() + tfHtml("tn"));
-  return head() + distChips(true) + seg + more + needNote(needHid, "shows") + shows + fnote
+  const overBtn = overN ? `<p class="muted">${T.over ? "Including" : "Hiding"} ${nTxt(overN, "show", "shows")} that ${overN===1 ? "has" : "have"} already finished tonight. <button class="lnk" data-tnover aria-pressed="${!!T.over}">${T.over ? "Hide them" : "Show them"}</button></p>` : "";
+  return head() + distChips(true) + seg + more + needNote(needHid, "shows") + shows + overBtn + fnote
     + `<div class="chips" style="margin-top:12px"><button class="cta" data-plannight="${d}">🗓 Plan this night</button><button data-findnight>🧭 Find my night</button></div><p class="muted">Not sure? Find my night asks a few quick questions and narrows it down.</p>`
     + tnDealsHtml(d) + openPlansHtml() + open + GETHOME_CARD();
 }
@@ -311,6 +328,7 @@ function tonightView(){
 app.addEventListener("click", e=>{ if(s.tab!=="tonight" || s.view) return; if(e.target.closest("[data-tncal]")){ s.tnCal = !s.tnCal; render(true); return; } if(e.target.closest("[data-day]")) s.tnCal = false; }, true);
 app.addEventListener("click", e=>{
   const t = e.target.closest("[data-tnstep]"); if(t){ const n = +t.dataset.tnstep, night = nightOf(), cur = s.day && s.day>night ? s.day : night; s.day = n ? addDays(cur, n) : night; if(s.day<night) s.day = night; const y = +s.day.slice(0,4), m = +s.day.slice(5,7)-1; s.mi = Math.min(MAX, Math.max(MIN, y*12+m)); render(true); return; }
+  if(e.target.closest("[data-tnover]")){ s.tn.over = !s.tn.over; render(true); return; }
   if(e.target.closest("[data-tnfav]")){ if(!s.acct && !s.tn.fav){ goLogin(); return; } s.tn.fav = !s.tn.fav; render(true); }
 });
 
