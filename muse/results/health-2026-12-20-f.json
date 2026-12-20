@@ -1,0 +1,319 @@
+{
+ "run_id": "health-2026-12-20-f",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-20T07:04:51Z' but the app files here were made '2026-12-20T12:25:58Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "venues": 104,
+  "with_changes": 55,
+  "by_status": {
+   "open": 72,
+   "cannot_verify": 24,
+   "seasonal_closed": 6,
+   "permanently_closed": 2
+  }
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": null,
+  "applied": [
+   {
+    "key": "venue_set:0",
+    "label": "Annabelle Hotel: website https://www.annabelle.com.cy/",
+    "outcome": "done: website"
+   },
+   {
+    "key": "venue_set:1",
+    "label": "INAMO Asian Philosophy: hours Daily 5pm–midnight; add tags ['cocktails', 'live_music', 'outdoor', 'sea_view']",
+    "outcome": "done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:2",
+    "label": "Jubilee Hotel Troodos: website https://www.jubileehotel.com/; add tags ['food', 'outdoor']",
+    "outcome": "done: website, add_tags"
+   },
+   {
+    "key": "venue_set:3",
+    "label": "La Casa Brunch Bar: hours Mon closed, Tue–Sun 9:30am–2:45pm, 5:30pm–9:45pm; website https://lacasacyprus.com/",
+    "outcome": "done: hours, website"
+   },
+   {
+    "key": "venue_set:4",
+    "label": "Martika's Kitchen: hours Mon 6pm–10pm, Tue–Wed closed, Thu–Sat 6pm–10pm, Sun 12:30pm–8pm; website http://www.martikas-kitchen.com/; add tags ['sea_view']",
+    "outcome": "done: hours, website, add_tags"
+   },
+   {
+    "key": "venue_close:5",
+    "label": "Close Nissi Beach Resort until 2027-03-27",
+    "outcome": "done: closed until 2027-03-27"
+   },
+   {
+    "key": "venue_set:6",
+    "label": "Pendeli Resort: phone +35725550044; add links ['https://www.pendeliresort.com/offers/packages/new-year-celebration']; add tags ['live_music', 'food']",
+    "outcome": "done: phone, add_tags, add_links"
+   },
+   {
+    "key": "venue_set:7",
+    "label": "Rock City: add tags ['pool_darts']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:8",
+    "label": "Sense by the Beach: add tags ['quiz', 'live_music']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:11",
+    "label": "TGI Fridays: website https://fridays.com.cy/",
+    "outcome": "done: website"
+   },
+   {
+    "key": "venue_set:12",
+    "label": "The Frog and Toad: phone +35726343876; add tags ['karaoke', 'quiz', 'food']",
+    "outcome": "done: phone, add_tags"
+   },
+   {
+    "key": "venue_set:13",
+    "label": "The GrandResort: add tags ['live_music']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:14",
+    "label": "Ethers: hours Mon closed, Tue–Sun 10am–midnight; add tags ['hotel_bar', 'sea_view']",
+    "outcome": "done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:15",
+    "label": "Tipsy Turtle: add tags ['quiz']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:16",
+    "label": "Happy Jack's: hours Mon–Thu 9am–2am, Fri–Sun 9am–3am",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:17",
+    "label": "Du Soleil: hours Mon–Thu 10am–1am, Fri–Sat 10am–2am, Sun 10am–1am; add tags ['food', 'sea_view', 'outdoor']",
+    "outcome": "done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:19",
+    "label": "Roofbar: hours Mon–Thu 4:30pm–1am, Fri–Sat 5pm–1:30am, Sun 4:30pm–1am; add tags ['hotel_bar', 'sea_view', 'outdoor']",
+    "outcome": "done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:21",
+    "label": "Sash Limassol: add tags ['sports']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:25",
+    "label": "Bacan Resto-Bar Ayia Napa: add tags ['food']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_close:26",
+    "label": "Close Beer Garden at Aphrodite Hills until 2027-03-20",
+    "outcome": "done: closed until 2027-03-20"
+   },
+   {
+    "key": "venue_set:27",
+    "label": "Centre Stage (Center Stage): hours Daily noon–3am; website https://www.cityofdreamsmed.com.cy/en/dine/centrestage; add tags ['dancing']",
+    "outcome": "done: hours, website, add_tags"
+   },
+   {
+    "key": "venue_set:28",
+    "label": "Cigar Lounge Wines & Spirits: website http://www.cigarspirits.com.cy/; add tags ['outdoor']",
+    "outcome": "done: website, add_tags"
+   },
+   {
+    "key": "venue_set:32",
+    "label": "Faces Club: add tags ['live_music']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:34",
+    "label": "Giraffe Experience: add tags ['dj']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:37",
+    "label": "Mint Bar: add tags ['hotel_bar']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:39",
+    "label": "NAMMOS Limassol: hours Mon–Thu 12:30pm–6pm, Fri–Sat 12:30pm–11pm, Sun 12:30pm–6pm; phone +35797788873; add tags ['hotel_bar']",
+    "outcome": "done: hours, phone, add_tags"
+   },
+   {
+    "key": "venue_set:40",
+    "label": "Oceania Beach Lounge and Bar: hours Daily 9am–10pm; add tags ['food', 'outdoor', 'sea_view']",
+    "outcome": "done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:41",
+    "label": "Orfeas/Sam's bar: hours Mon–Sat 9am–5:30pm, Sun 12:45pm–4pm; add links ['https://www.facebook.com/Orfeasatsamsbar']; add tags ['food']",
+    "outcome": "done: hours, add_tags, add_links"
+   },
+   {
+    "key": "venue_set:42",
+    "label": "Pagkratios Tavern: hours Mon–Sat 6:30pm–midnight, Sun closed; website http://www.pagkratios.com/",
+    "outcome": "done: hours, website"
+   },
+   {
+    "key": "venue_set:44",
+    "label": "Parklane Resort & Spa: phone +35725862000; website https://www.marriott.com/en-us/hotels/pfomd-parklane-a-luxury-collection-resort-and-spa-limassol/dining",
+    "outcome": "done: phone, website"
+   },
+   {
+    "key": "venue_set:45",
+    "label": "Phils Grill and Bar: hours Daily 9am–11pm",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:46",
+    "label": "PlusSea: add tags ['live_music']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:48",
+    "label": "Rooster's Tail Speakeasy Bar & Grill (The Yard at Harry's Inn): phone +35799228087; add tags ['food', 'quiz', 'outdoor']",
+    "outcome": "done: phone, add_tags"
+   },
+   {
+    "key": "venue_set:50",
+    "label": "saintlazarecoffeebar: hours Daily 8am–11:30pm; phone +35797412444; add tags ['cocktails', 'food', 'outdoor']",
+    "outcome": "done: hours, phone, add_tags"
+   },
+   {
+    "key": "venue_set:52",
+    "label": "Studio 54 Retro Club: add tags ['cocktails', 'dancing', 'dj']",
+    "outcome": "done: add_tags"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [
+   {
+    "key": "venue_set:9",
+    "label": "Sesoula Kalamaki: hours Daily 1pm–11pm",
+    "outcome": "hold: Muse is only 65% sure the place is open"
+   },
+   {
+    "key": "venue_set:10",
+    "label": "Shakespeares Pub: website http://shakespeare.cy/; add tags ['sports']",
+    "outcome": "hold: Muse is only 60% sure the place is open"
+   },
+   {
+    "key": "venue_remove:18",
+    "label": "Take G-Bar off the map: closed for good",
+    "outcome": "hold: Muse is 80% sure it has closed for good (90 needed)"
+   },
+   {
+    "key": "venue_set:20",
+    "label": "The Cork N Bottle: hours Mon closed, Tue 6pm–11pm, Wed 6pm–9:30pm, Thu 10am–noon, 5pm–9:30pm, Fri–Sat 10am–noon, 5pm–11pm, Sun closed; add tags ['quiz', 'sports', 'outdoor']",
+    "outcome": "hold: Muse is only 65% sure the place is open"
+   },
+   {
+    "key": "venue_close:22",
+    "label": "Close Akakia Beach Bar until 2027-03-20",
+    "outcome": "hold: Muse is only 55% sure"
+   },
+   {
+    "key": "venue_set:23",
+    "label": "Albatros Pub & Cafe: phone +35796603755; add tags ['food']",
+    "outcome": "hold: Muse is only 55% sure the place is open"
+   },
+   {
+    "key": "venue_set:24",
+    "label": "Aplostra Restaurant-Beach Bar: hours Daily 8am–midnight; add tags ['cocktails', 'dj', 'food', 'outdoor', 'sea_view']",
+    "outcome": "hold: Muse is only 60% sure the place is open"
+   },
+   {
+    "key": "venue_set:29",
+    "label": "Clusters Bar and Grill: hours Mon closed, Tue–Fri 4:30pm–midnight, Sat–Sun 12:30pm–midnight; website http://clusterscy.com/; add tags ['food', 'live_music', 'outdoor', 'pool_darts', 'quiz', 'sea_view'",
+    "outcome": "hold: Muse is only 65% sure the place is open"
+   },
+   {
+    "key": "venue_set:30",
+    "label": "Dolly Snack Bar: add tags ['food']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_remove:31",
+    "label": "Take Drifters Bar & Grill off the map: closed for good",
+    "outcome": "hold: Muse is 58% sure it has closed for good (90 needed)"
+   },
+   {
+    "key": "venue_set:33",
+    "label": "Felix: add tags ['karaoke', 'live_music', 'pool_darts']",
+    "outcome": "hold: Muse is only 55% sure the place is open"
+   },
+   {
+    "key": "venue_set:35",
+    "label": "Island Restaurant / Galini by Island (all-day Bar & Resto): hours Daily 7:30am–10:30pm; add tags ['food', 'hotel_bar']",
+    "outcome": "hold: Muse is only 65% sure the place is open"
+   },
+   {
+    "key": "venue_set:36",
+    "label": "Δικηγορικός Σύλλογος Λάρνακας - Larnaca Bar Association: website http://www.lba.org.cy; add links ['https://www.linkedin.com/company/larnaca-bar-association']",
+    "outcome": "hold: Muse is only 60% sure the place is open"
+   },
+   {
+    "key": "venue_set:38",
+    "label": "Mom's Place: hours Mon closed, Tue–Sat 6pm–11pm, Sun closed; add tags ['dancing', 'karaoke', 'quiz']",
+    "outcome": "hold: Muse is only 60% sure the place is open"
+   },
+   {
+    "key": "venue_set:43",
+    "label": "Palio Cinema: website http://paliocinema.cy/",
+    "outcome": "hold: Muse is only 62% sure the place is open"
+   },
+   {
+    "key": "venue_set:47",
+    "label": "Poolside BAR Hadjios Valley: add tags ['outdoor']",
+    "outcome": "hold: Muse is only 60% sure the place is open"
+   },
+   {
+    "key": "venue_set:49",
+    "label": "Sailor’s Rest Lounge Bar Restaurant: add tags ['hotel_bar']",
+    "outcome": "hold: Muse is only 72% sure the place is open"
+   },
+   {
+    "key": "venue_set:51",
+    "label": "Santa Maria Beach Bar: add tags ['food', 'sea_view']",
+    "outcome": "hold: Muse is only 62% sure the place is open"
+   },
+   {
+    "key": "venue_close:53",
+    "label": "Close Val's Place until 2027-03-20",
+    "outcome": "hold: Muse is only 65% sure"
+   },
+   {
+    "key": "venue_set:54",
+    "label": "Vala Beach Club: phone +35799900043; website https://www.valabeachclub.com.cy/; add tags ['food', 'hotel_bar', 'outdoor', 'sea_view']",
+    "outcome": "hold: Muse is only 65% sure the place is open"
+   },
+   {
+    "key": "venue_close:55",
+    "label": "Close Wave Dancer until 2027-03-20",
+    "outcome": "hold: Muse is only 62% sure"
+   },
+   {
+    "key": "venue_close:56",
+    "label": "Close Waves Beach Bar until 2027-03-20",
+    "outcome": "hold: Muse is only 65% sure"
+   }
+  ],
+  "held_count": 22
+ },
+ "next_action": "Nothing to fix. Some changes are waiting for the owner; their decisions appear in muse/app/decisions.json."
+}

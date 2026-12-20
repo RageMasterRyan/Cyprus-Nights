@@ -1,5 +1,5 @@
 {
-"made": "2026-12-20T07:04:51Z",
+"made": "2026-12-20T12:26:11Z",
 "count": 2740,
 "venues": [
 {
@@ -3230,7 +3230,7 @@
 "lng": 32.4174452,
 "hours": null,
 "phone": null,
-"website": null,
+"website": "https://www.annabelle.com.cy/",
 "links": [],
 "tags": [
 "hotel_bar"
@@ -5299,7 +5299,9 @@
 "links": [
 "https://www.facebook.com/761844243673254"
 ],
-"tags": [],
+"tags": [
+"food"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -6704,7 +6706,11 @@
 "sea_view"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for the season (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "beeroom",
@@ -11204,15 +11210,24 @@
 "area": "Tserkez Tsiflik",
 "lat": 34.6473,
 "lng": 32.99371,
-"hours": null,
+"hours": {
+"mon": "12:00-03:00",
+"tue": "12:00-03:00",
+"wed": "12:00-03:00",
+"thu": "12:00-03:00",
+"fri": "12:00-03:00",
+"sat": "12:00-03:00",
+"sun": "12:00-03:00"
+},
 "phone": "+35725088888",
-"website": "https://www.cityofdreamsmed.com.cy/en/events-agenda",
+"website": "https://www.cityofdreamsmed.com.cy/en/dine/centrestage",
 "links": [
 "https://www.cityofdreamsmed.com.cy/en/events-agenda",
 "https://www.facebook.com/302586352936010"
 ],
 "tags": [
 "cocktails",
+"dancing",
 "dj",
 "food",
 "live_music"
@@ -12796,11 +12811,13 @@
 "lng": 33.0427,
 "hours": null,
 "phone": "+35725051272",
-"website": null,
+"website": "http://www.cigarspirits.com.cy/",
 "links": [
 "https://www.facebook.com/101129611346185"
 ],
-"tags": [],
+"tags": [
+"outdoor"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -20732,7 +20749,9 @@
 "phone": null,
 "website": null,
 "links": [],
-"tags": [],
+"tags": [
+"live_music"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -23754,6 +23773,7 @@
 ],
 "tags": [
 "cocktails",
+"dj",
 "food"
 ],
 "owner_managed": false,
@@ -27725,14 +27745,26 @@
 "area": "Protaras",
 "lat": 35.01639,
 "lng": 34.05103,
-"hours": null,
+"hours": {
+"mon": "17:00-00:00",
+"tue": "17:00-00:00",
+"wed": "17:00-00:00",
+"thu": "17:00-00:00",
+"fri": "17:00-00:00",
+"sat": "17:00-00:00",
+"sun": "17:00-00:00"
+},
 "phone": "+35723831211",
 "website": "https://inamoasian.cy/",
 "links": [
 "https://www.facebook.com/103739931983694"
 ],
 "tags": [
-"food"
+"cocktails",
+"food",
+"live_music",
+"outdoor",
+"sea_view"
 ],
 "owner_managed": false,
 "closed": null
@@ -29304,10 +29336,12 @@
 "lng": 32.877182,
 "hours": null,
 "phone": null,
-"website": null,
+"website": "https://www.jubileehotel.com/",
 "links": [],
 "tags": [
-"hotel_bar"
+"food",
+"hotel_bar",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
@@ -33482,9 +33516,17 @@
 "area": "Peyia",
 "lat": 34.88001,
 "lng": 32.37966,
-"hours": null,
+"hours": {
+"mon": "Closed",
+"tue": "09:30-14:45, 17:30-21:45",
+"wed": "09:30-14:45, 17:30-21:45",
+"thu": "09:30-14:45, 17:30-21:45",
+"fri": "09:30-14:45, 17:30-21:45",
+"sat": "09:30-14:45, 17:30-21:45",
+"sun": "09:30-14:45, 17:30-21:45"
+},
 "phone": "+35796723131",
-"website": "https://www.tripadvisor.com/28095183",
+"website": "https://lacasacyprus.com/",
 "links": [
 "https://www.facebook.com/109783968128046"
 ],
@@ -39122,16 +39164,16 @@
 "lat": 34.83635601,
 "lng": 32.43062446,
 "hours": {
-"mon": "Closed",
+"mon": "18:00-22:00",
 "tue": "Closed",
 "wed": "Closed",
 "thu": "18:00-22:00",
-"fri": "Closed",
-"sat": "Closed",
-"sun": "Closed"
+"fri": "18:00-22:00",
+"sat": "18:00-22:00",
+"sun": "12:30-20:00"
 },
 "phone": "+35796134030",
-"website": null,
+"website": "http://www.martikas-kitchen.com/",
 "links": [
 "https://www.facebook.com/115783106476208",
 "https://www.instagram.com/explore/locations/115783106476208"
@@ -39139,7 +39181,8 @@
 "tags": [
 "cocktails",
 "food",
-"outdoor"
+"outdoor",
+"sea_view"
 ],
 "owner_managed": false,
 "closed": null
@@ -40782,6 +40825,7 @@
 "tags": [
 "cocktails",
 "food",
+"hotel_bar",
 "live_music",
 "outdoor"
 ],
@@ -42811,8 +42855,16 @@
 "area": "Pyrgos Community",
 "lat": 34.71173,
 "lng": 33.17375,
-"hours": null,
-"phone": "+35725862000",
+"hours": {
+"mon": "12:30-18:00",
+"tue": "12:30-18:00",
+"wed": "12:30-18:00",
+"thu": "12:30-18:00",
+"fri": "12:30-23:00",
+"sat": "12:30-23:00",
+"sun": "12:30-18:00"
+},
+"phone": "+35797788873",
 "website": "https://www.marriott.com/en-us/hotels/pfomd-parklane-a-luxury-collection-resort-and-spa-limassol/overview/?scid=d2406702-e8ea-4b45-bb9b-69cddaaef03d",
 "links": [
 "https://www.marriott.com/en-us/hotels/pfomd-parklane-a-luxury-collection-resort-and-spa-limassol/overview/?scid=d2406702-e8ea-4b45-bb9b-69cddaaef03d",
@@ -42823,6 +42875,7 @@
 "cocktails",
 "dj",
 "food",
+"hotel_bar",
 "live_music",
 "outdoor",
 "sea_view"
@@ -43813,7 +43866,11 @@
 "hotel_bar"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-27",
+"note": "Closed for the season, reopening 2027-03-27"
+}
 },
 {
 "venue_id": "nissiotis-beach-bar-and-restaurant",
@@ -44959,7 +45016,15 @@
 "area": "Akrotiri",
 "lat": 34.6132,
 "lng": 33.00562,
-"hours": null,
+"hours": {
+"mon": "09:00-22:00",
+"tue": "09:00-22:00",
+"wed": "09:00-22:00",
+"thu": "09:00-22:00",
+"fri": "09:00-22:00",
+"sat": "09:00-22:00",
+"sun": "09:00-22:00"
+},
 "phone": "+35799999590",
 "website": "https://ladysmilebeach.com.cy/",
 "links": [
@@ -44967,7 +45032,11 @@
 "https://www.facebook.com/317461238405475",
 "https://www.instagram.com/oceaniabeachloungeandbar"
 ],
-"tags": [],
+"tags": [
+"food",
+"outdoor",
+"sea_view"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -46143,11 +46212,22 @@
 "area": "Chloraka",
 "lat": 34.79552,
 "lng": 32.40788,
-"hours": null,
+"hours": {
+"mon": "09:00-17:30",
+"tue": "09:00-17:30",
+"wed": "09:00-17:30",
+"thu": "09:00-17:30",
+"fri": "09:00-17:30",
+"sat": "09:00-17:30",
+"sun": "12:45-16:00"
+},
 "phone": null,
 "website": null,
-"links": [],
+"links": [
+"https://www.facebook.com/Orfeasatsamsbar"
+],
 "tags": [
+"food",
 "outdoor"
 ],
 "owner_managed": false,
@@ -46608,9 +46688,17 @@
 "area": "Paphos old town",
 "lat": 34.77936438,
 "lng": 32.42068474,
-"hours": null,
+"hours": {
+"mon": "18:30-00:00",
+"tue": "18:30-00:00",
+"wed": "18:30-00:00",
+"thu": "18:30-00:00",
+"fri": "18:30-00:00",
+"sat": "18:30-00:00",
+"sun": "Closed"
+},
 "phone": "+35799578007",
-"website": null,
+"website": "http://www.pagkratios.com/",
 "links": [
 "https://www.facebook.com/331463143584290"
 ],
@@ -47646,8 +47734,8 @@
 "lat": null,
 "lng": null,
 "hours": null,
-"phone": null,
-"website": null,
+"phone": "+35725862000",
+"website": "https://www.marriott.com/en-us/hotels/pfomd-parklane-a-luxury-collection-resort-and-spa-limassol/dining",
 "links": [],
 "tags": [
 "hotel_bar"
@@ -48296,11 +48384,15 @@
 "lat": 34.8883304,
 "lng": 32.863368,
 "hours": null,
-"phone": null,
+"phone": "+35725550044",
 "website": null,
-"links": [],
+"links": [
+"https://www.pendeliresort.com/offers/packages/new-year-celebration"
+],
 "tags": [
-"hotel_bar"
+"food",
+"hotel_bar",
+"live_music"
 ],
 "owner_managed": false,
 "closed": null
@@ -48902,7 +48994,15 @@
 "area": "Coral Bay",
 "lat": 34.85613,
 "lng": 32.37871,
-"hours": null,
+"hours": {
+"mon": "09:00-23:00",
+"tue": "09:00-23:00",
+"wed": "09:00-23:00",
+"thu": "09:00-23:00",
+"fri": "09:00-23:00",
+"sat": "09:00-23:00",
+"sun": "09:00-23:00"
+},
 "phone": "+35726622632",
 "website": "https://phils.bar/",
 "links": [
@@ -50707,6 +50807,7 @@
 "tags": [
 "cocktails",
 "food",
+"live_music",
 "outdoor",
 "sea_view"
 ],
@@ -53651,7 +53752,8 @@
 ],
 "tags": [
 "cocktails",
-"dj"
+"dj",
+"pool_darts"
 ],
 "owner_managed": false,
 "closed": null
@@ -54040,7 +54142,7 @@
 "lat": 34.91658,
 "lng": 33.6356,
 "hours": null,
-"phone": "+35796228087",
+"phone": "+35799228087",
 "website": null,
 "links": [
 "https://www.facebook.com/harrys.inn.Cyprus"
@@ -54048,7 +54150,10 @@
 "tags": [
 "cocktails",
 "dj",
-"live_music"
+"food",
+"live_music",
+"outdoor",
+"quiz"
 ],
 "owner_managed": false,
 "closed": null
@@ -54700,14 +54805,26 @@
 "area": "Larnaca",
 "lat": 34.91244,
 "lng": 33.63385,
-"hours": null,
-"phone": "+35724332321",
+"hours": {
+"mon": "08:00-23:30",
+"tue": "08:00-23:30",
+"wed": "08:00-23:30",
+"thu": "08:00-23:30",
+"fri": "08:00-23:30",
+"sat": "08:00-23:30",
+"sun": "08:00-23:30"
+},
+"phone": "+35797412444",
 "website": "https://saintlazarelarnaca.com/",
 "links": [
 "https://saintlazarelarnaca.com/",
 "https://www.facebook.com/101564692698484"
 ],
-"tags": [],
+"tags": [
+"cocktails",
+"food",
+"outdoor"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -56450,7 +56567,9 @@
 "tags": [
 "cocktails",
 "food",
+"live_music",
 "outdoor",
+"quiz",
 "sea_view"
 ],
 "owner_managed": false,
@@ -61017,7 +61136,11 @@
 "links": [
 "https://www.facebook.com/100870569505430"
 ],
-"tags": [],
+"tags": [
+"cocktails",
+"dancing",
+"dj"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -63427,7 +63550,7 @@
 "sun": "12:00-23:30"
 },
 "phone": "+35724816666",
-"website": null,
+"website": "https://fridays.com.cy/",
 "links": [
 "https://www.facebook.com/397891017317138",
 "https://www.instagram.com/explore/locations/397891017317138"
@@ -64814,11 +64937,14 @@
 "sat": "12:00-23:00",
 "sun": "09:00-23:00"
 },
-"phone": null,
+"phone": "+35726343876",
 "website": null,
 "links": [],
 "tags": [
-"live_music"
+"food",
+"karaoke",
+"live_music",
+"quiz"
 ],
 "owner_managed": false,
 "closed": null
@@ -64983,7 +65109,8 @@
 "website": null,
 "links": [],
 "tags": [
-"hotel_bar"
+"hotel_bar",
+"live_music"
 ],
 "owner_managed": false,
 "closed": null
@@ -70749,8 +70876,8 @@
 "lat": 34.67511,
 "lng": 33.04693,
 "hours": {
-"mon": "10:00-00:00",
-"tue": "Closed",
+"mon": "Closed",
+"tue": "10:00-00:00",
 "wed": "10:00-00:00",
 "thu": "10:00-00:00",
 "fri": "10:00-00:00",
@@ -70763,9 +70890,11 @@
 "https://www.nyx-hotels-cyprus.com/nyx-limassol/restaurants"
 ],
 "tags": [
-"outdoor",
 "cocktails",
-"food"
+"food",
+"hotel_bar",
+"outdoor",
+"sea_view"
 ],
 "owner_managed": false,
 "closed": null
@@ -71388,7 +71517,8 @@
 "cocktails",
 "food",
 "live_music",
-"outdoor"
+"outdoor",
+"quiz"
 ],
 "owner_managed": false,
 "closed": null
@@ -71502,13 +71632,13 @@
 "lat": 34.70198,
 "lng": 33.10503,
 "hours": {
-"mon": "08:00-03:00",
-"tue": "08:00-03:00",
-"wed": "08:00-03:00",
-"thu": "08:00-03:00",
-"fri": "08:00-03:00",
-"sat": "08:00-03:00",
-"sun": "08:00-03:00"
+"mon": "09:00-02:00",
+"tue": "09:00-02:00",
+"wed": "09:00-02:00",
+"thu": "09:00-02:00",
+"fri": "09:00-03:00",
+"sat": "09:00-03:00",
+"sun": "09:00-03:00"
 },
 "phone": "+35725103055",
 "website": "https://happyjackspub.com/",
@@ -71875,9 +72005,9 @@
 "tue": "10:00-01:00",
 "wed": "10:00-01:00",
 "thu": "10:00-01:00",
-"fri": "10:00-01:00",
+"fri": "10:00-02:00",
 "sat": "10:00-02:00",
-"sun": "10:00-02:00"
+"sun": "10:00-01:00"
 },
 "phone": "+35770007808",
 "website": "https://bardusoleil.com/",
@@ -71887,8 +72017,11 @@
 "https://www.instagram.com/bardusoleil_limassol/"
 ],
 "tags": [
+"cocktails",
 "dj",
-"cocktails"
+"food",
+"outdoor",
+"sea_view"
 ],
 "owner_managed": false,
 "closed": null
@@ -72320,13 +72453,13 @@
 "lat": 34.75652,
 "lng": 32.41439,
 "hours": {
-"mon": "12:00-01:00",
+"mon": "16:30-01:00",
 "tue": "16:30-01:00",
 "wed": "16:30-01:00",
 "thu": "16:30-01:00",
-"fri": "16:30-01:00",
-"sat": "16:30-01:00",
-"sun": "12:00-01:00"
+"fri": "17:00-01:30",
+"sat": "17:00-01:30",
+"sun": "16:30-01:00"
 },
 "phone": "+35799196020",
 "website": "https://www.tripadvisor.com/28477471",
@@ -72335,7 +72468,10 @@
 ],
 "tags": [
 "cocktails",
-"food"
+"food",
+"hotel_bar",
+"outdoor",
+"sea_view"
 ],
 "owner_managed": false,
 "closed": null
@@ -73387,11 +73523,12 @@
 "https://www.instagram.com/sash_limassol/"
 ],
 "tags": [
-"live_music",
-"dj",
-"karaoke",
 "cocktails",
-"food"
+"dj",
+"food",
+"karaoke",
+"live_music",
+"sports"
 ],
 "owner_managed": false,
 "closed": null
