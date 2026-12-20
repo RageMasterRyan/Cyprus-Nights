@@ -1,6 +1,6 @@
 {
-"made": "2026-12-20T01:05:21Z",
-"count": 225,
+"made": "2026-12-20T01:36:20Z",
+"count": 235,
 "fixtures": [
 {
 "fixture_id": "d13e0351-3f4f-44d0-8795-c4712ee05f85",
@@ -261,6 +261,18 @@
 "home": "Aston Villa",
 "away": "Leeds United",
 "title": "Aston Villa vs Leeds United",
+"kickoff_utc": "2026-12-26T12:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "d0bf8750-9422-4d8f-974a-7fba0ef72a81",
+"sport": "football",
+"competition": "EFL Championship",
+"home": "Sheffield United",
+"away": "Middlesbrough",
+"title": "Sheffield United vs Middlesbrough",
 "kickoff_utc": "2026-12-26T12:30:00+00:00",
 "time_tbc": false,
 "status": "scheduled",
@@ -925,6 +937,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Cyprus FA’s official fixture list"
+},
+{
+"fixture_id": "0faf3129-60f1-4f07-894d-3e7b1498c474",
+"sport": "darts",
+"competition": "PDC World Darts Championship",
+"home": null,
+"away": null,
+"title": "PDC World Darts Championship – final",
+"kickoff_utc": "2027-01-03T20:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
 },
 {
 "fixture_id": "52543643-1f67-48da-9ac1-1066629ac1bc",
@@ -2559,6 +2583,18 @@
 "source": "the Premier League’s official fixture list"
 },
 {
+"fixture_id": "b4b1c9be-c28c-4403-87f3-37f7a995576a",
+"sport": "mma",
+"competition": "UFC",
+"home": null,
+"away": null,
+"title": "UFC 336: Joshua Van vs Manel Kape",
+"kickoff_utc": "2027-01-31T01:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "7248e6bc-33f0-498d-8cc3-eed6a5c18566",
 "sport": "football",
 "competition": "Premier League",
@@ -2701,6 +2737,90 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "196b84f2-a2ea-4f8f-97d6-0dd052793142",
+"sport": "rugby",
+"competition": "Six Nations",
+"home": "Ireland",
+"away": "England",
+"title": "Ireland vs England",
+"kickoff_utc": "2027-02-05T20:10:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "a780f441-6b5c-4970-bd67-087d0d7e73aa",
+"sport": "rugby",
+"competition": "Six Nations",
+"home": "Scotland",
+"away": "Italy",
+"title": "Scotland vs Italy",
+"kickoff_utc": "2027-02-06T14:10:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "c7ef243f-4bb3-421b-b705-e6dca1bbd5dd",
+"sport": "rugby",
+"competition": "Six Nations",
+"home": "France",
+"away": "Wales",
+"title": "France vs Wales",
+"kickoff_utc": "2027-02-06T16:40:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "6c978fb7-881a-43fa-9e66-ff7d501e96ea",
+"sport": "rugby",
+"competition": "Six Nations",
+"home": "Italy",
+"away": "Ireland",
+"title": "Italy vs Ireland",
+"kickoff_utc": "2027-02-13T14:10:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "19f441eb-bf43-4791-858b-a559234cf517",
+"sport": "rugby",
+"competition": "Six Nations",
+"home": "Scotland",
+"away": "Wales",
+"title": "Scotland vs Wales",
+"kickoff_utc": "2027-02-13T16:40:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "59817bc1-220f-47b6-a277-deac9b379d2d",
+"sport": "rugby",
+"competition": "Six Nations",
+"home": "England",
+"away": "France",
+"title": "England vs France",
+"kickoff_utc": "2027-02-14T15:10:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "4c4b9237-46bf-4284-b094-25b8ce3f1522",
+"sport": "other",
+"competition": "NFL",
+"home": null,
+"away": null,
+"title": "Super Bowl LXI",
+"kickoff_utc": "2027-02-14T23:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
 }
 ]
 }
