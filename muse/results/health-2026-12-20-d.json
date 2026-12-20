@@ -1,0 +1,40 @@
+{
+ "run_id": "health-2026-12-20-d",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "venues",
+   "note": "the same evidence https://nissi-beach.com/eat-drink-nissi-beach/taverna-nissi/ was used for taverna-nissi, taverna-nissi-by-nissi-beach-megaro-xylo. Check it really shows each of them: if it's one place under two names, send a duplicate row"
+  }
+ ],
+ "counts": {
+  "venues": 7,
+  "with_changes": 3,
+  "by_status": {
+   "open": 3,
+   "duplicate": 3,
+   "seasonal_closed": 1
+  }
+ },
+ "resolved": {},
+ "imported": {
+  "when": "2026-12-20",
+  "merged": {
+   "odysos-restaurant": "into odyssos-tavern",
+   "the-hickory-restaurant": "into hickory-restaurant",
+   "taverna-nissi-by-nissi-beach-megaro-xylo": "into taverna-nissi"
+  },
+  "hours": [
+   "corner-cafe-bar",
+   "hickory-restaurant"
+  ],
+  "phone": [
+   "stephanie-restaurant"
+  ],
+  "seasonal_closed": {
+   "taverna-nissi": "closed in the app until 2027-03-31 (no reopening date given; check nearer the time)"
+  }
+ }
+}

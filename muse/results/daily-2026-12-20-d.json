@@ -1,0 +1,29 @@
+{
+ "run_id": "daily-2026-12-20-d",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [],
+ "counts": {
+  "new_places": 1,
+  "new_acts": 0,
+  "fixtures": 0,
+  "events": 1,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 0
+ },
+ "resolved": {},
+ "imported": {
+  "when": "2026-12-20",
+  "new_places": {
+   "CNV-1184348A": "added as megaro-xylofagou (use this venue_id from now on)"
+  },
+  "events": {
+   "CNE-C02BB871": "changed by hand: moved to megaro-xylofagou with your title and EventsHub link"
+  },
+  "skipped": {
+   "e4055410-860a-413d-8e48-b9fb2406f398": "merged into the Elpis party: same night, same 21:00 start, and the source was Eleftheria Eleftheriou's own post. The no-pin 'megaron' place was merged into megaro-xylofagou too."
+  }
+ }
+}

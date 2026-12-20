@@ -1,6 +1,6 @@
 {
-"made": "2026-12-19T23:59:05Z",
-"count": 2743,
+"made": "2026-12-20T00:16:28Z",
+"count": 2740,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -15865,7 +15865,15 @@
 "area": "Pyla",
 "lat": 35.01026,
 "lng": 33.69143,
-"hours": null,
+"hours": {
+"mon": "Closed",
+"tue": "12:00-22:00",
+"wed": "12:00-22:00",
+"thu": "12:00-22:00",
+"fri": "12:00-00:00",
+"sat": "12:00-23:45",
+"sun": "12:00-22:00"
+},
 "phone": "+35796360450",
 "website": null,
 "links": [
@@ -26374,13 +26382,13 @@
 "lat": 34.78231542,
 "lng": 32.40591551,
 "hours": {
-"mon": "10:00-22:30",
+"mon": "10:00-21:30",
 "tue": "Closed",
-"wed": "10:00-22:30",
+"wed": "10:00-21:30",
 "thu": "10:00-22:30",
-"fri": "10:00-22:30",
-"sat": "10:00-22:30",
-"sun": "13:00-22:30"
+"fri": "10:00-21:30",
+"sat": "10:00-21:30",
+"sun": "13:00-21:30"
 },
 "phone": "+35797652819",
 "website": "https://www.facebook.com/hickorypaphos/",
@@ -39646,16 +39654,16 @@
 "closed": null
 },
 {
-"venue_id": "megaron",
-"muse_id": "NOPIN-megaron-ayi",
-"name": "Megaron",
+"venue_id": "megaro-xylofagou",
+"muse_id": "CNV-1184348A",
+"name": "Megaro Xylofagou",
 "kind": "event_venue",
-"district": "Ayia Napa",
-"area": "Megaron",
-"lat": null,
-"lng": null,
+"district": "Larnaca",
+"area": "Xylofagou",
+"lat": 34.980126,
+"lng": 33.824377,
 "hours": null,
-"phone": null,
+"phone": "+35797775535",
 "website": null,
 "links": [],
 "tags": [],
@@ -45047,23 +45055,6 @@
 "https://www.facebook.com/194616603949210",
 "https://www.instagram.com/odos_seferi"
 ],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "odysos-restaurant",
-"muse_id": "NOPIN-odysosrestaurant-ayi",
-"name": "Odysos Restaurant",
-"kind": "taverna",
-"district": "Ayia Napa",
-"area": "Odysos Restaurant",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
 "tags": [],
 "owner_managed": false,
 "closed": null
@@ -60167,7 +60158,7 @@
 "lat": null,
 "lng": null,
 "hours": null,
-"phone": null,
+"phone": "+35726652489",
 "website": null,
 "links": [],
 "tags": [],
@@ -62668,24 +62659,11 @@
 "food"
 ],
 "owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "taverna-nissi-by-nissi-beach-megaro-xylo",
-"muse_id": "NOPIN-tavernanissibynissibeachmegaroxylofagou-ayi",
-"name": "Taverna Nissi by Nissi Beach / Megaro Xylofagou",
-"kind": "event_venue",
-"district": "Ayia Napa",
-"area": "Taverna Nissi by Nissi Beach / Megaro Xylofagou",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-31",
+"note": "Closed for the season, opening again soon (from its own website; check nearer the time)"
+}
 },
 {
 "venue_id": "taverna-o-zorpas",
@@ -65205,23 +65183,6 @@
 "tags": [
 "food"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "the-hickory-restaurant",
-"muse_id": "NOPIN-thehickoryrestaurant-pap",
-"name": "The Hickory Restaurant",
-"kind": "restaurant",
-"district": "Paphos",
-"area": "The Hickory Restaurant",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },

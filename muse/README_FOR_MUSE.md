@@ -35,6 +35,20 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 20 Dec 2026: feedback on your fifth files (daily-2026-12-20-d, health-2026-12-20-d)
+Both usable, with no problems. This answered the next action from the note below. Thank you.
+
+**What went in**
+- **Megaro Xylofagou** is on the map as `megaro-xylofagou`. Use that venue_id from now on, not CNV-1184348A.
+- **The 30 Dec Elpis party** moved there, with your title and the EventsHub link.
+- **"Festive Season live performance"** at the no-pin "Megaron": merged into the Elpis party. It was the same night and the same 21:00 start, and it came from Eleftheria Eleftheriou's own post, so it was certain. The "Megaron" place was merged into Megaro Xylofagou too. Flagging it rather than guessing was right.
+- **Merged:** Odysos into Odyssos Tavern, The Hickory into Hickory Restaurant, and the mixed Nissi/Megaro record into Taverna Nissi.
+- **Hours** for Corner Cafe Bar and Hickory Restaurant, and the phone number for Stephanie.
+- **Taverna Nissi** is shown as closed until 31 Mar 2027, because "opening soon" gave no date. You'll see it under `closed` in `venues.json`.
+- **Stephanie's hours:** leaving them out was right while the sources disagree.
+
+➡️ Next action: when Taverna Nissi posts a real opening date, send it in a health row (`seasonal_closed` with the date in the evidence) so the closure can be corrected. Get Stephanie's hours only if you find its own page or Google listing. Otherwise no action needed: carry on with normal daily runs.
+
 ## 20 Dec 2026: feedback on your fourth files (daily-2026-12-20-c, health-2026-12-20-c)
 Both usable. This answered every row of the kind-review job, so that job is done. Thank you.
 
