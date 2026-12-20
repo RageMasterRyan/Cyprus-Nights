@@ -1,7 +1,47 @@
 {
- "made": "2026-12-20T13:03:09+00:00",
+ "made": "2026-12-20T18:12:19+00:00",
  "what": "What the owner decided about changes held for them in the last 30 days",
  "decisions": [
+  {
+   "kind": "venue_set",
+   "label": "Albatros Pub & Cafe: phone +35796603755; add tags ['food']",
+   "run_id": "health-2026-12-20-f",
+   "target": "albatros-pub-cafe",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 55% sure the place is open"
+  },
+  {
+   "kind": "venue_close",
+   "label": "Close Akakia Beach Bar until 2027-03-20",
+   "run_id": "health-2026-12-20-f",
+   "target": "akakia-beach-bar",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 55% sure"
+  },
+  {
+   "kind": "venue_close",
+   "label": "Close Wave Dancer until 2027-03-20",
+   "run_id": "health-2026-12-20-f",
+   "target": "wave-dancer",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 62% sure"
+  },
+  {
+   "kind": "venue_close",
+   "label": "Close Waves Beach Bar until 2027-03-20",
+   "run_id": "health-2026-12-20-f",
+   "target": "waves-beach-bar",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 65% sure"
+  },
   {
    "kind": "venue_remove",
    "label": "Take G-Bar off the map: closed for good",

@@ -1,6 +1,6 @@
 {
-"made": "2026-12-20T13:03:04Z",
-"count": 246,
+"made": "2026-12-20T18:12:12Z",
+"count": 290,
 "fixtures": [
 {
 "fixture_id": "d13e0351-3f4f-44d0-8795-c4712ee05f85",
@@ -519,6 +519,18 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "afc2154a-1a1f-46c3-a94e-edd955041b44",
+"sport": "football",
+"competition": "EFL Championship",
+"home": "Wrexham",
+"away": "Blackburn Rovers",
+"title": "Wrexham vs Blackburn Rovers",
+"kickoff_utc": "2026-12-29T18:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "efce6cf7-9ca2-46f4-bbd8-a8aaf282aa0c",
 "sport": "darts",
 "competition": "PDC World Darts Championship",
@@ -561,6 +573,18 @@
 "home": "Everton",
 "away": "Manchester City",
 "title": "Everton vs Manchester City",
+"kickoff_utc": "2026-12-29T20:15:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "39cbb998-12c8-4779-b3a2-5864bd5c78cc",
+"sport": "football",
+"competition": "EFL Championship",
+"home": "Southampton",
+"away": "West Ham United",
+"title": "Southampton vs West Ham United",
 "kickoff_utc": "2026-12-29T20:15:00+00:00",
 "time_tbc": false,
 "status": "scheduled",
@@ -742,6 +766,30 @@
 "away": "Chelsea",
 "title": "Ipswich Town vs Chelsea",
 "kickoff_utc": "2026-12-30T20:15:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "b602bf15-414e-4cb1-b95b-30ae52ff4786",
+"sport": "football",
+"competition": "EFL Championship",
+"home": "Millwall",
+"away": "Wolverhampton Wanderers",
+"title": "Millwall vs Wolverhampton Wanderers",
+"kickoff_utc": "2027-01-01T12:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "018ff11c-9596-42fc-9f2d-d3f99490a098",
+"sport": "football",
+"competition": "EFL Championship",
+"home": "Burnley",
+"away": "Sheffield United",
+"title": "Burnley vs Sheffield United",
+"kickoff_utc": "2027-01-01T17:30:00+00:00",
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
@@ -1143,6 +1191,18 @@
 "source": "the Premier League’s official fixture list"
 },
 {
+"fixture_id": "e293fe34-4bf3-4a52-be0e-23d74e363402",
+"sport": "basketball",
+"competition": "EuroLeague",
+"home": "Maccabi Rapyd Tel Aviv",
+"away": "Panathinaikos",
+"title": "Maccabi Rapyd Tel Aviv vs Panathinaikos",
+"kickoff_utc": "2027-01-07T19:05:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "91098c6a-b342-4fa5-b916-30fd2c2e550f",
 "sport": "football",
 "competition": "Premier League",
@@ -1177,6 +1237,42 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Cyprus FA’s official fixture list"
+},
+{
+"fixture_id": "65518477-774e-4e6c-be74-604ed516da79",
+"sport": "football",
+"competition": "FA Cup",
+"home": "Bradford City",
+"away": "Arsenal",
+"title": "Bradford City vs Arsenal",
+"kickoff_utc": "2027-01-08T19:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "cd3a0137-426b-402b-9270-f260b239be7b",
+"sport": "rugby",
+"competition": "Champions Cup",
+"home": "Glasgow Warriors",
+"away": "Leicester Tigers",
+"title": "Glasgow Warriors vs Leicester Tigers",
+"kickoff_utc": "2027-01-08T20:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "e4fc8348-ea06-4fec-b406-e41ace106357",
+"sport": "football",
+"competition": "FA Cup",
+"home": "Sunderland",
+"away": "Middlesbrough",
+"title": "Sunderland vs Middlesbrough",
+"kickoff_utc": "2027-01-09T12:15:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
 },
 {
 "fixture_id": "e125d86f-58c7-4553-a3a2-bfb36f7e6acb",
@@ -1215,6 +1311,90 @@
 "source": "the Cyprus FA’s official fixture list"
 },
 {
+"fixture_id": "a1c6b975-9e0f-44fa-9037-ebf3b807153c",
+"sport": "football",
+"competition": "FA Cup",
+"home": "Nottingham Forest",
+"away": "Liverpool",
+"title": "Nottingham Forest vs Liverpool",
+"kickoff_utc": "2027-01-09T17:15:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "6fe321ba-2f4f-4ba1-8b3c-92522cfb9158",
+"sport": "rugby",
+"competition": "Champions Cup",
+"home": "Leinster",
+"away": "Section Paloise (Pau)",
+"title": "Leinster vs Section Paloise (Pau)",
+"kickoff_utc": "2027-01-09T17:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "b8277257-da4f-4f19-9dc7-3cc2d50496e6",
+"sport": "football",
+"competition": "FA Cup",
+"home": "Exeter City",
+"away": "Manchester City",
+"title": "Exeter City vs Manchester City",
+"kickoff_utc": "2027-01-09T20:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "9116fe68-e84a-4829-89e1-3e9f8d795fb9",
+"sport": "rugby",
+"competition": "Champions Cup",
+"home": "Connacht",
+"away": "Stade Toulousain",
+"title": "Connacht vs Stade Toulousain",
+"kickoff_utc": "2027-01-09T20:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "043efa01-7a7a-4a67-b2aa-4c50918b2888",
+"sport": "football",
+"competition": "FA Cup",
+"home": "Coventry City",
+"away": "Barrow",
+"title": "Coventry City vs Barrow",
+"kickoff_utc": "2027-01-10T12:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "329d823a-10f3-422b-8074-aa1199389fcb",
+"sport": "snooker",
+"competition": "Masters",
+"home": "Wu Yize",
+"away": "Ali Carter",
+"title": "Masters first round: Wu Yize v Ali Carter",
+"kickoff_utc": "2027-01-10T13:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "69ac21de-eae0-4f8a-91cc-308c07d1997f",
+"sport": "football",
+"competition": "FA Cup",
+"home": "Mansfield Town",
+"away": "Tottenham Hotspur",
+"title": "Mansfield Town vs Tottenham Hotspur",
+"kickoff_utc": "2027-01-10T13:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "debb62cc-beff-471c-b6a7-4d901abc7e47",
 "sport": "football",
 "competition": "Cyprus First Division",
@@ -1227,6 +1407,30 @@
 "source": "the Cyprus FA’s official fixture list"
 },
 {
+"fixture_id": "da80c808-10fb-49f4-862e-4d93bcae0b1c",
+"sport": "rugby",
+"competition": "Champions Cup",
+"home": "Union Bordeaux Bègles",
+"away": "Munster",
+"title": "Union Bordeaux Bègles vs Munster",
+"kickoff_utc": "2027-01-10T15:15:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "014f36cd-46b2-4b8a-ba43-77fb7c80aac3",
+"sport": "football",
+"competition": "FA Cup",
+"home": "Chelsea",
+"away": "Manchester United",
+"title": "Chelsea vs Manchester United",
+"kickoff_utc": "2027-01-10T16:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "8852a5b6-2b3b-4ca3-81a7-35de7bba2bca",
 "sport": "football",
 "competition": "Cyprus First Division",
@@ -1237,6 +1441,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Cyprus FA’s official fixture list"
+},
+{
+"fixture_id": "708acbc5-b13d-478c-bacd-32fc54e0fe3e",
+"sport": "football",
+"competition": "FA Cup",
+"home": "Blackburn Rovers",
+"away": "Newcastle United",
+"title": "Blackburn Rovers vs Newcastle United",
+"kickoff_utc": "2027-01-11T19:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
 },
 {
 "fixture_id": "2d4789c0-d297-4ebc-af5f-9c6977ddd8e9",
@@ -1261,6 +1477,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Cyprus FA’s official fixture list"
+},
+{
+"fixture_id": "8a9c80ac-818f-4f20-8c02-9ab24d8bf127",
+"sport": "basketball",
+"competition": "EuroLeague",
+"home": "Maccabi Rapyd Tel Aviv",
+"away": "Bayern Munich",
+"title": "Maccabi Rapyd Tel Aviv vs Bayern Munich",
+"kickoff_utc": "2027-01-12T18:00:00+00:00",
+"time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
 },
 {
 "fixture_id": "e52a088e-45fa-4e1b-a807-2d2ae5b07a38",
@@ -1407,6 +1635,42 @@
 "source": "the Premier League’s official fixture list"
 },
 {
+"fixture_id": "0c01d903-b2a1-4783-9f4f-24d4c6a28f23",
+"sport": "rugby",
+"competition": "Champions Cup",
+"home": "Leicester Tigers",
+"away": "Leinster",
+"title": "Leicester Tigers vs Leinster",
+"kickoff_utc": "2027-01-16T20:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "c2211f50-64ca-4455-b5a8-b507e92052b2",
+"sport": "other",
+"competition": "NFL Playoffs",
+"home": null,
+"away": null,
+"title": "NFL Wild Card Game One (teams TBC)",
+"kickoff_utc": "2027-01-16T21:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "adc12475-d2cc-4a43-ad4e-1d3a2f802b65",
+"sport": "mma",
+"competition": "UFC",
+"home": "Yair Rodriguez",
+"away": "Steve Garcia",
+"title": "UFC Fight Night Dallas: Yair Rodriguez v Steve Garcia",
+"kickoff_utc": "2027-01-17T01:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "f5983e27-30fa-4308-9ccd-a25b84b220fe",
 "sport": "football",
 "competition": "Premier League",
@@ -1429,6 +1693,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Cyprus FA’s official fixture list"
+},
+{
+"fixture_id": "4c0fe8e5-7116-42c6-b3a2-7c8279007158",
+"sport": "rugby",
+"competition": "Champions Cup",
+"home": "Stade Toulousain",
+"away": "Saracens",
+"title": "Stade Toulousain vs Saracens",
+"kickoff_utc": "2027-01-17T15:15:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
 },
 {
 "fixture_id": "f68427fb-1321-4035-a675-649717d20ea4",
@@ -1465,6 +1741,42 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Cyprus FA’s official fixture list"
+},
+{
+"fixture_id": "547a45e0-1e8a-4612-b7f6-713445992a39",
+"sport": "snooker",
+"competition": "Masters",
+"home": null,
+"away": null,
+"title": "Masters final (afternoon session; evening session 21:00 Cyprus)",
+"kickoff_utc": "2027-01-17T18:00:00+00:00",
+"time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "020ad4ac-32f0-44f8-9392-458d922ebe8d",
+"sport": "other",
+"competition": "NFL Playoffs",
+"home": null,
+"away": null,
+"title": "NFL Wild Card Game Three (teams TBC)",
+"kickoff_utc": "2027-01-17T18:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "e1bb7975-2dfd-4eb4-8d2d-26632be914ff",
+"sport": "other",
+"competition": "NFL Playoffs",
+"home": null,
+"away": null,
+"title": "NFL Wild Card Game Four (teams TBC)",
+"kickoff_utc": "2027-01-17T21:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
 },
 {
 "fixture_id": "ff644be9-f2a6-40fb-ab94-eb57b4c31bd3",
@@ -2043,6 +2355,30 @@
 "source": "the Premier League’s official fixture list"
 },
 {
+"fixture_id": "505e6ac7-ef5b-47ef-809f-d91d02bd0da0",
+"sport": "other",
+"competition": "NFL Playoffs",
+"home": null,
+"away": null,
+"title": "NFL Divisional Round Game One (teams TBC)",
+"kickoff_utc": "2027-01-23T21:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "63bb4e47-a2fc-439a-8884-a9dace54000b",
+"sport": "mma",
+"competition": "UFC",
+"home": "Gabriel Bonfim",
+"away": "Sean Brady",
+"title": "UFC Fight Night Las Vegas: Gabriel Bonfim v Sean Brady",
+"kickoff_utc": "2027-01-24T01:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "6653be01-2294-4cd4-8030-9275c35e2e46",
 "sport": "football",
 "competition": "Premier League",
@@ -2137,6 +2473,30 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Cyprus FA’s official fixture list"
+},
+{
+"fixture_id": "22beb2f1-adb1-43f5-9a72-869f01dc2143",
+"sport": "other",
+"competition": "NFL Playoffs",
+"home": null,
+"away": null,
+"title": "NFL Divisional Round Game Three (teams TBC)",
+"kickoff_utc": "2027-01-24T20:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "34f13a42-f77e-4ec3-8f16-5ece8de4b3ee",
+"sport": "other",
+"competition": "NFL Playoffs",
+"home": null,
+"away": null,
+"title": "NFL Divisional Round Game Four (teams TBC)",
+"kickoff_utc": "2027-01-24T23:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
 },
 {
 "fixture_id": "e0bb7343-a127-4bb4-bca2-2ab7ce799083",
@@ -2655,6 +3015,30 @@
 "source": "the Premier League’s official fixture list"
 },
 {
+"fixture_id": "60c16abb-aa83-4d2f-9310-56d2c9431c82",
+"sport": "tennis",
+"competition": "Australian Open",
+"home": null,
+"away": null,
+"title": "Australian Open women's singles final",
+"kickoff_utc": "2027-01-30T18:00:00+00:00",
+"time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "2f943ab0-b46d-4408-bf07-7ad642b51e1c",
+"sport": "boxing",
+"competition": "Boxing",
+"home": "Daniel Dubois",
+"away": "Joseph Parker",
+"title": "Daniel Dubois v Joseph Parker",
+"kickoff_utc": "2027-01-30T18:00:00+00:00",
+"time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "b4b1c9be-c28c-4403-87f3-37f7a995576a",
 "sport": "mma",
 "competition": "UFC",
@@ -2763,6 +3147,42 @@
 "source": "the Cyprus FA’s official fixture list"
 },
 {
+"fixture_id": "99583b50-9498-4b48-a250-1e009f351996",
+"sport": "tennis",
+"competition": "Australian Open",
+"home": null,
+"away": null,
+"title": "Australian Open men's singles final",
+"kickoff_utc": "2027-01-31T18:00:00+00:00",
+"time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "e00cbf6f-a99a-4ba4-8bf4-4d8afd2027c7",
+"sport": "other",
+"competition": "NFL Playoffs",
+"home": null,
+"away": null,
+"title": "NFL Conference Championship Game 1 (teams TBC)",
+"kickoff_utc": "2027-01-31T20:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "c4177b54-86ed-4b7d-b940-f09e3a991611",
+"sport": "other",
+"competition": "NFL Playoffs",
+"home": null,
+"away": null,
+"title": "NFL Conference Championship Game 2 (teams TBC)",
+"kickoff_utc": "2027-01-31T23:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "fa3d13f3-a13a-4f78-a8b3-7cf1cc862945",
 "sport": "football",
 "competition": "Cyprus First Division",
@@ -2809,6 +3229,30 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "0b9da9e1-6441-45d4-a2a2-aa69f257620c",
+"sport": "football",
+"competition": "Supercopa de España",
+"home": "FC Barcelona",
+"away": "Atlético Madrid",
+"title": "FC Barcelona vs Atlético Madrid",
+"kickoff_utc": "2027-02-02T19:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "f4ea1e24-334b-4c24-a1fe-a08eacb27f66",
+"sport": "football",
+"competition": "Supercopa de España",
+"home": "Real Sociedad",
+"away": "Real Madrid",
+"title": "Real Sociedad vs Real Madrid",
+"kickoff_utc": "2027-02-03T19:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
 },
 {
 "fixture_id": "196b84f2-a2ea-4f8f-97d6-0dd052793142",
@@ -2907,6 +3351,66 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "e7a6c57a-0a26-4ec6-861d-82965a9d3abc",
+"sport": "boxing",
+"competition": "Boxing",
+"home": "Moses Itauma",
+"away": "Arslanbek Makhmudov",
+"title": "Moses Itauma v Arslanbek Makhmudov",
+"kickoff_utc": "2027-02-06T18:00:00+00:00",
+"time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "da0ba93c-9573-495b-bd2b-bf22abce75da",
+"sport": "boxing",
+"competition": "Boxing",
+"home": "Ryan Garcia",
+"away": "Teofimo Lopez",
+"title": "Ryan Garcia v Teofimo Lopez",
+"kickoff_utc": "2027-02-06T18:00:00+00:00",
+"time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "8fadd78c-3093-45a2-b6fb-8c0f633e90ff",
+"sport": "football",
+"competition": "Supercopa de España",
+"home": "Winner semi-final 1",
+"away": "Winner semi-final 2",
+"title": "Winner semi-final 1 vs Winner semi-final 2",
+"kickoff_utc": "2027-02-06T19:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "cc97c26c-ba99-4703-87fd-74b16f1b895d",
+"sport": "mma",
+"competition": "UFC",
+"home": "Quillan Salkilld",
+"away": "Benoît Saint Denis",
+"title": "UFC Fight Night Sydney: Quillan Salkilld v Benoît Saint Denis",
+"kickoff_utc": "2027-02-07T01:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "336707d9-44f3-425c-b9e5-4970b8f7c66d",
+"sport": "golf",
+"competition": "PGA Tour",
+"home": null,
+"away": null,
+"title": "AT&T Pebble Beach Pro-Am final round (tournament 4-7 Feb)",
+"kickoff_utc": "2027-02-07T18:00:00+00:00",
+"time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "6c978fb7-881a-43fa-9e66-ff7d501e96ea",
 "sport": "rugby",
 "competition": "Six Nations",
@@ -2931,6 +3435,18 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "81396ca5-3cfe-4bb9-9e42-2606c358cd5a",
+"sport": "mma",
+"competition": "UFC",
+"home": "Joe Pyfer",
+"away": "Bo Nickal",
+"title": "UFC Fight Night Cleveland: Joe Pyfer v Bo Nickal",
+"kickoff_utc": "2027-02-14T01:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "59817bc1-220f-47b6-a277-deac9b379d2d",
 "sport": "rugby",
 "competition": "Six Nations",
@@ -2939,6 +3455,18 @@
 "title": "England vs France",
 "kickoff_utc": "2027-02-14T15:10:00+00:00",
 "time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "2b9fe521-b14d-4a20-809f-488728b15f71",
+"sport": "golf",
+"competition": "PGA Tour",
+"home": null,
+"away": null,
+"title": "WM Phoenix Open final round (tournament 11-14 Feb)",
+"kickoff_utc": "2027-02-14T18:00:00+00:00",
+"time_tbc": true,
 "status": "scheduled",
 "source": "Muse fixtures list"
 },

@@ -1,0 +1,78 @@
+{
+ "run_id": "daily-2026-12-20-g",
+ "usable": true,
+ "file": [],
+ "rows": [
+  {
+   "section": "events",
+   "row": 9,
+   "id": "CNE-B4575340",
+   "why": "change/cancel needs app_event_id (or your Muse ID) of a show the app has, from events.json"
+  },
+  {
+   "section": "events",
+   "row": 20,
+   "id": "CNE-1622892F",
+   "why": "duplicate of app event 6ddde40e-02db-4020-8f68-9655b6eb2dae ('cinderella'). Send it as action change with that ID if something changed, otherwise leave it out"
+  }
+ ],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-20T13:03:04Z' but the app files here were made '2026-12-20T18:12:04Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 0,
+  "new_acts": 0,
+  "fixtures": 44,
+  "events": 42,
+  "showings": 1,
+  "showing_rules": 0,
+  "deals": 0
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "fixtures": 44,
+   "deals_added": 0,
+   "rules_added": 0,
+   "events_added": 37,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 31,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_cancel:0",
+    "label": "Cancel “Westzone Live (Westlife vs Boyzone tribute)” (2026-12-21) at Monara Live Music & Sports Bar",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_change:1",
+    "label": "Update “Live music” at Sense by the Beach: now “Davey Woodford live”, 2026-12-21 16:00–19:00 at Sense by the Beach",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:2",
+    "label": "Update “SO DRIVE live” at Latchi Breeze: now “SO DRIVE Christmas Night”, 2026-12-25 19:30 at Latchi Breeze",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "showing_add:3",
+    "label": "Monara Live Music & Sports Bar shows PDC World Darts Championship – evening session",
+    "outcome": "done: showing added"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0
+ },
+ "next_action": "Fix the rows listed under rows (keep the same IDs) and send them again in your next run."
+}

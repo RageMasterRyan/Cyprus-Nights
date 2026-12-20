@@ -1,5 +1,5 @@
 {
-"made": "2026-12-20T13:03:04Z",
+"made": "2026-12-20T18:12:12Z",
 "count": 2739,
 "venues": [
 {
@@ -1526,7 +1526,11 @@
 ],
 "tags": [],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for the season (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "akakiko",
@@ -1833,10 +1837,12 @@
 "lat": 34.92501,
 "lng": 33.63695,
 "hours": null,
-"phone": null,
+"phone": "+35796603755",
 "website": null,
 "links": [],
-"tags": [],
+"tags": [
+"food"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -75272,7 +75278,11 @@
 "sea_view"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for the season (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "waves-beach-bar",
@@ -75297,7 +75307,11 @@
 "sea_view"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for the season (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "waves-cocktail-bar",
