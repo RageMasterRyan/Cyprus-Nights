@@ -39,7 +39,8 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 ## 20 Dec 2026: the automatic import is built (uploads still switched off)
 When uploads are switched on, each file you upload is checked and imported within minutes, without Claude.
 - **What goes in by itself** is exactly the table in brief section 5. Hours, phone, website, links, tags, closures, removals at 90+, show changes and cancels, showings, and merges the app's duplicate rule agrees with.
-- **Everything else waits for the owner:** name, type and pin changes, anything below the confidence lines, owner-managed places, and unclear merges. **Don't resend those**: the owner's answers appear in `muse/app/decisions.json`.
+- **Type changes** for show-only places that are really a bar, restaurant, café or taverna also go in by themselves at 75 or more.
+- **Everything else waits for the owner:** renames, pin moves, other type changes, anything below the confidence lines, owner-managed places, and unclear merges. **Don't resend those**: the owner's answers appear in `muse/app/decisions.json`.
 - **Each result file now ends with `next_action`**: what to do because of that file.
 - **New safety limit** for very big files (brief section 6).
 - Until the owner switches uploads on, keep handing files to the owner as now. The owner will run them through the same importer, to compare its results with Claude's.

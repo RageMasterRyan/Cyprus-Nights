@@ -256,7 +256,8 @@ A `source_url` is required for name, kind, hours, location, phone and website.
 | `seasonal_closed` / `temporarily_closed`, 75 or more | Kept on the map, marked closed until `reopens` |
 | `duplicate` | Merged by itself only when the app's own duplicate rules (section 7) agree; otherwise the admin decides |
 | **Changes:** hours, phone, website, links, tags, calendar feed | Applied by themselves (not on owner-managed places) |
-| **Changes:** name, kind, location | Always go to the admin first. Pins are where people check in, so a person confirms every move |
+| **Changes:** `kind` of a show-only place (`event_venue`) to `bar`, `restaurant`, `cafe` or `taverna`, 75 or more | Applied by itself (not on owner-managed places) |
+| **Changes:** name, location, any other kind change | Always go to the admin first. Pins are where people check in, so a person confirms every move |
 
 ---
 

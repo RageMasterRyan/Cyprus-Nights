@@ -12,7 +12,8 @@ The check result comes from tools/muse_check.py, the same checker used by hand. 
 The database (supabase/migrations/199_muse_auto_import.sql) checks every auto item again before applying it.
 
 What goes in by itself follows the table in docs/discovery/MUSE_BRIEF.md section 5. In short:
-  open 75+            hours, phone, website, links, tags, calendar feed apply; name, type and pin wait for an admin
+  open 75+            hours, phone, website, links, tags, calendar feed apply, and a show-only place becoming a bar,
+                      restaurant, café or taverna; renames, pin moves and other type changes wait for an admin
   open below 75       changes wait for an admin (the row still counts as checked)
   permanently_closed  90+ with evidence: off the map (kept in Admin → Removed); below 90: admin
   seasonal/temporary  75+: closed until "reopens" (or 90 days, to be checked again); below 75: admin
@@ -28,6 +29,7 @@ from muse_import import lines
 # The safety limit: more than this many of one kind in one file and the whole file waits for an admin.
 LIMITS = {"venue_merge": 30, "venue_remove": 10, "venue_close": 40, "hours": 100, "event_cancel": 30, "event_change": 60, "showing_cancel": 60, "all_items": 400}
 AUTO_FIELDS = ("hours", "phone", "website", "add_links", "remove_links", "add_tags", "remove_tags")
+SHOW_ONLY_TO = ("bar", "restaurant", "cafe", "taverna")
 ADMIN_FIELDS = {"name": "Rename", "kind": "Change the type of", "location": "Move the pin for"}
 
 
@@ -112,6 +114,11 @@ def plan(path, res_path, out_path, app_dir="muse/app"):
                 if "calendar_feed" in ch and ch["calendar_feed"].get("value"):
                     add("venue_feed", f"{nm}: calendar feed {ch['calendar_feed']['value']}", "auto" if sure else "hold",
                         None if sure else f"Muse is only {c}% sure the place is open", venue_id=v_id, url=ch["calendar_feed"]["value"])
+                # A show-only place that's really a bar, restaurant, café or taverna changes type by itself (owner, 20 Dec 2026).
+                kv = (ch.get("kind") or {}).get("value")
+                if sure and app.get("kind") == "event_venue" and kv in SHOW_ONLY_TO:
+                    add("venue_set", f"{nm}: type {kv} (was show-only)", venue_id=v_id, set={"kind": kv}, source_url=ch["kind"].get("source_url"))
+                    ch.pop("kind")
                 for k, verb in ADMIN_FIELDS.items():
                     if k not in ch: continue
                     val = ch[k].get("value")
