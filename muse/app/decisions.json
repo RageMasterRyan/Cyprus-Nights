@@ -1,5 +1,36 @@
 {
- "made": "2026-12-20T12:26:19+00:00",
+ "made": "2026-12-20T13:02:13+00:00",
  "what": "What the owner decided about changes held for them in the last 30 days",
- "decisions": []
+ "decisions": [
+  {
+   "kind": "venue_remove",
+   "label": "Take G-Bar off the map: closed for good",
+   "run_id": "health-2026-12-20-f",
+   "target": "v352",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is 80% sure it has closed for good (90 needed)"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Shakespeares Pub: website http://shakespeare.cy/; add tags ['sports']",
+   "run_id": "health-2026-12-20-f",
+   "target": "shakespeares-pub",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 60% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Sesoula Kalamaki: hours Daily 1pm–11pm",
+   "run_id": "health-2026-12-20-f",
+   "target": "sesoula-kalamaki",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 65% sure the place is open"
+  }
+ ]
 }

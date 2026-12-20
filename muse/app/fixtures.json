@@ -1,6 +1,6 @@
 {
-"made": "2026-12-20T12:26:11Z",
-"count": 245,
+"made": "2026-12-20T13:02:05Z",
+"count": 246,
 "fixtures": [
 {
 "fixture_id": "d13e0351-3f4f-44d0-8795-c4712ee05f85",
@@ -925,6 +925,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "d0098917-4b0b-455a-b92d-a18c5c135d6d",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "Rangers",
+"away": "Celtic",
+"title": "Rangers vs Celtic",
+"kickoff_utc": "2027-01-03T12:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
 },
 {
 "fixture_id": "46c6b167-9d36-4517-b316-73c59c03200c",

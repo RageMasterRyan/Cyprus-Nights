@@ -1,6 +1,6 @@
 {
-"made": "2026-12-20T12:26:11Z",
-"count": 2740,
+"made": "2026-12-20T13:02:05Z",
+"count": 2739,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -3955,7 +3955,7 @@
 "sun": "Closed"
 },
 "phone": "+35725945999",
-"website": null,
+"website": "https://argyrideswinery.com/",
 "links": [
 "https://www.facebook.com/187433821467366",
 "https://www.instagram.com/explore/locations/187433821467366"
@@ -4974,7 +4974,7 @@
 "sat": "12:30-23:00",
 "sun": "12:30-23:00"
 },
-"phone": "+35796946494",
+"phone": "+35723722208",
 "website": "https://www.infomelpoantia.com/gallery?lightbox=dataItem-l8keatz78",
 "links": [
 "https://www.facebook.com/254093261617796"
@@ -7120,13 +7120,13 @@
 "lat": 34.8525956,
 "lng": 32.382127,
 "hours": {
-"mon": "09:00-22:00",
-"tue": "09:00-22:00",
-"wed": "Closed",
-"thu": "09:00-22:00",
-"fri": "Closed",
-"sat": "09:00-22:00",
-"sun": "09:00-22:00"
+"mon": "12:00-22:00",
+"tue": "Closed",
+"wed": "12:00-22:00",
+"thu": "Closed",
+"fri": "12:00-22:00",
+"sat": "12:00-22:00",
+"sun": "12:00-22:00"
 },
 "phone": null,
 "website": "https://berlinmeets.com/en",
@@ -9136,7 +9136,9 @@
 "https://www.facebook.com/1314288375100442",
 "https://www.instagram.com/explore/locations/1314288375100442"
 ],
-"tags": [],
+"tags": [
+"sports"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -9187,7 +9189,7 @@
 "sun": "07:00-17:00"
 },
 "phone": "+35796201717",
-"website": null,
+"website": "https://cabanabeachbarcy.com",
 "links": [
 "https://www.facebook.com/109983844078205",
 "https://www.instagram.com/cabanabeachbar"
@@ -9255,7 +9257,9 @@
 "https://www.facebook.com/155790221116715"
 ],
 "tags": [
-"food"
+"cocktails",
+"food",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
@@ -9425,7 +9429,7 @@
 "sun": "10:00-23:00"
 },
 "phone": "+35722510788",
-"website": null,
+"website": "https://www.cafelamode.com.cy",
 "links": [
 "https://www.facebook.com/190600824864011"
 ],
@@ -10029,7 +10033,7 @@
 "sun": "Closed"
 },
 "phone": "+35794003860",
-"website": null,
+"website": "https://www.caffinicyprus.com/",
 "links": [
 "https://www.facebook.com/104140338480074",
 "https://www.instagram.com/explore/locations/104140338480074"
@@ -10221,12 +10225,12 @@
 "lat": 34.91554,
 "lng": 33.63456,
 "hours": {
-"mon": "12:00-22:00",
-"tue": "12:00-22:00",
-"wed": "12:00-22:00",
-"thu": "12:00-22:00",
-"fri": "12:00-22:00",
-"sat": "12:00-23:00",
+"mon": "12:00-21:30",
+"tue": "12:00-21:30",
+"wed": "12:00-21:30",
+"thu": "12:00-21:30",
+"fri": "12:00-21:30",
+"sat": "12:00-21:30",
 "sun": "Closed"
 },
 "phone": "+35724663300",
@@ -10809,6 +10813,7 @@
 "https://www.instagram.com/explore/locations/287757464418361"
 ],
 "tags": [
+"cocktails",
 "food"
 ],
 "owner_managed": false,
@@ -10894,7 +10899,8 @@
 "https://www.instagram.com/explore/locations/337754232967275"
 ],
 "tags": [
-"food"
+"food",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
@@ -11173,13 +11179,14 @@
 "sun": "16:00-00:30"
 },
 "phone": "+35796069000",
-"website": null,
+"website": "https://centralshishaloungebar.com/",
 "links": [
 "https://www.facebook.com/141210509867928",
 "https://www.instagram.com/central_shisha_lounge"
 ],
 "tags": [
-"cocktails"
+"cocktails",
+"food"
 ],
 "owner_managed": false,
 "closed": null
@@ -11254,12 +11261,14 @@
 "sun": "10:00-02:00"
 },
 "phone": "+35725745547",
-"website": "https://centuryhouseofbilliardscom.simplybook.it/",
+"website": "https://www.centuryhouseofbilliards.com",
 "links": [
 "https://www.facebook.com/1133791116480000",
 "https://www.instagram.com/centuryhouseofbilliards"
 ],
-"tags": [],
+"tags": [
+"pool_darts"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -11333,13 +11342,13 @@
 "lat": 35.03442,
 "lng": 32.42434,
 "hours": {
-"mon": "19:00-01:00",
-"tue": "19:00-01:00",
-"wed": "19:00-01:00",
-"thu": "19:00-01:00",
-"fri": "19:00-01:00",
-"sat": "19:00-01:00",
-"sun": "19:00-01:00"
+"mon": "Closed",
+"tue": "Closed",
+"wed": "Closed",
+"thu": "Closed",
+"fri": "18:00-00:00",
+"sat": "18:00-00:00",
+"sun": "18:00-00:00"
 },
 "phone": "+35799105217",
 "website": "https://chateaubarpolis.wixsite.com/chateau-bar-polis",
@@ -11755,7 +11764,9 @@
 "https://www.instagram.com/chernobylcocktailbar"
 ],
 "tags": [
-"cocktails"
+"cocktails",
+"food",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
@@ -11860,13 +11871,13 @@
 "lat": 34.77692,
 "lng": 32.42011,
 "hours": {
-"mon": "10:00-22:30",
+"mon": "08:00-23:00",
 "tue": "Closed",
-"wed": "10:00-22:30",
-"thu": "10:00-22:30",
-"fri": "10:00-22:30",
-"sat": "10:00-22:30",
-"sun": "10:00-22:30"
+"wed": "08:00-23:00",
+"thu": "08:00-23:00",
+"fri": "08:00-23:00",
+"sat": "08:00-23:00",
+"sun": "08:00-23:00"
 },
 "phone": "+35799313002",
 "website": "https://www.chezmammabistro.com/",
@@ -11904,7 +11915,8 @@
 ],
 "tags": [
 "cocktails",
-"food"
+"food",
+"hotel_bar"
 ],
 "owner_managed": false,
 "closed": null
@@ -12243,13 +12255,15 @@
 "sun": "08:00-21:00"
 },
 "phone": "+35799515391",
-"website": "https://www.facebook.com/pages/Chris-Blue-Beach/493492010688466",
+"website": "https://chrisbluebeach.com/cuisine-bar/",
 "links": [
 "https://www.facebook.com/285581915279957",
 "https://www.instagram.com/explore/locations/285581915279957"
 ],
 "tags": [
-"food"
+"cocktails",
+"food",
+"sea_view"
 ],
 "owner_managed": false,
 "closed": null
@@ -12338,7 +12352,8 @@
 "https://asteriashotels.com/restaurants/chrisi-akti-coctail-bar/"
 ],
 "tags": [
-"cocktails"
+"cocktails",
+"hotel_bar"
 ],
 "owner_managed": false,
 "closed": null
@@ -12646,12 +12661,15 @@
 "sun": "09:00-18:00"
 },
 "phone": "+35799034828",
-"website": null,
+"website": "https://www.christoudia.com/wine-tasting-near-lefkara/",
 "links": [
 "https://www.facebook.com/223792934329800",
 "https://www.instagram.com/explore/locations/223792934329800"
 ],
-"tags": [],
+"tags": [
+"food",
+"outdoor"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -56803,13 +56821,13 @@
 "lat": 34.98272529,
 "lng": 34.00162975,
 "hours": {
-"mon": "13:00-23:30",
-"tue": "13:00-23:30",
-"wed": "13:00-23:30",
-"thu": "13:00-23:30",
-"fri": "12:00-23:30",
-"sat": "12:00-23:30",
-"sun": "12:00-23:30"
+"mon": "13:00-23:00",
+"tue": "13:00-23:00",
+"wed": "13:00-23:00",
+"thu": "13:00-23:00",
+"fri": "13:00-23:00",
+"sat": "13:00-23:00",
+"sun": "13:00-23:00"
 },
 "phone": "+35723725525",
 "website": null,
@@ -56996,13 +57014,14 @@
 "sun": "12:00-23:00"
 },
 "phone": "+35725326178",
-"website": null,
+"website": "http://shakespeare.cy/",
 "links": [],
 "tags": [
 "food",
 "karaoke",
 "live_music",
-"pool_darts"
+"pool_darts",
+"sports"
 ],
 "owner_managed": false,
 "closed": null
@@ -72076,31 +72095,6 @@
 "links": [
 "https://www.facebook.com/1580356258908306"
 ],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "v352",
-"muse_id": null,
-"name": "G-Bar",
-"kind": "bar",
-"district": "Limassol",
-"area": "Agia Napa, Limassol, Limassol district",
-"lat": 34.67386,
-"lng": 33.04369,
-"hours": {
-"mon": "10:00-20:00",
-"tue": "08:00-20:00",
-"wed": "08:00-20:00",
-"thu": "08:00-20:00",
-"fri": "08:00-20:00",
-"sat": "08:00-20:00",
-"sun": "10:00-20:00"
-},
-"phone": null,
-"website": null,
-"links": [],
 "tags": [],
 "owner_managed": false,
 "closed": null

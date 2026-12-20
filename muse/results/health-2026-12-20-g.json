@@ -1,0 +1,188 @@
+{
+ "run_id": "health-2026-12-20-g",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-20T12:26:11Z' but the app files here were made '2026-12-20T13:01:53Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "venues": 362,
+  "with_changes": 31,
+  "by_status": {
+   "open": 161,
+   "cannot_verify": 200,
+   "seasonal_closed": 1
+  }
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": null,
+  "applied": [
+   {
+    "key": "venue_set:7",
+    "label": "Argyrides Vasa Winery: website https://argyrideswinery.com/",
+    "outcome": "done: website"
+   },
+   {
+    "key": "venue_set:10",
+    "label": "Avra Tavern: phone +35723722208",
+    "outcome": "done: phone"
+   },
+   {
+    "key": "venue_set:11",
+    "label": "BERLIN meets Coral Bay: hours Mon noon–10pm, Tue closed, Wed noon–10pm, Thu closed, Fri–Sun noon–10pm",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:13",
+    "label": "Byzantiou Cafe: add tags ['sports']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:14",
+    "label": "Cabana: website https://cabanabeachbarcy.com",
+    "outcome": "done: website"
+   },
+   {
+    "key": "venue_set:15",
+    "label": "Cafè Central: add tags ['cocktails', 'outdoor']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:16",
+    "label": "Cafe la Mode Acropolis: website https://www.cafelamode.com.cy",
+    "outcome": "done: website"
+   },
+   {
+    "key": "venue_set:17",
+    "label": "Caffini Coffee Trading Ltd: website https://www.caffinicyprus.com/",
+    "outcome": "done: website"
+   },
+   {
+    "key": "venue_set:18",
+    "label": "Capodecina pasta bar: hours Mon–Sat noon–9:30pm, Sun closed",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:20",
+    "label": "Catrinas Cyprus: add tags ['cocktails']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:21",
+    "label": "Cavallini ristorante: add tags ['outdoor']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:22",
+    "label": "Central Shisha Lounge Bar: website https://centralshishaloungebar.com/; add tags ['food']",
+    "outcome": "done: website, add_tags"
+   },
+   {
+    "key": "venue_set:23",
+    "label": "Century House of Billiards: website https://www.centuryhouseofbilliards.com; add tags ['pool_darts']",
+    "outcome": "done: website, add_tags"
+   },
+   {
+    "key": "venue_set:24",
+    "label": "Château Bar Polis: hours Mon–Thu closed, Fri–Sun 6pm–midnight",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:25",
+    "label": "Chernobyl: add tags ['food', 'outdoor']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:26",
+    "label": "Chez Mamma Bistro: hours Mon 8am–11pm, Tue closed, Wed–Sun 8am–11pm",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:27",
+    "label": "Chia: add tags ['hotel_bar']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:28",
+    "label": "Chris Blue Beach: website https://chrisbluebeach.com/cuisine-bar/; add tags ['cocktails', 'sea_view']",
+    "outcome": "done: website, add_tags"
+   },
+   {
+    "key": "venue_set:29",
+    "label": "Chrisi Akti Coctail Bar: add tags ['hotel_bar']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:30",
+    "label": "Christoudia Winery — Family Winery & Wine Tasting: website https://www.christoudia.com/wine-tasting-near-lefkara/; add tags ['food', 'outdoor']",
+    "outcome": "done: website, add_tags"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [
+   {
+    "key": "venue_set:0",
+    "label": "Acane: website https://www.acane.com.cy/",
+    "outcome": "hold: Muse is only 69% sure the place is open"
+   },
+   {
+    "key": "venue_set:1",
+    "label": "Acropolis Restaurant: website https://www.acropolisrestaurantayianapa.com/",
+    "outcome": "hold: Muse is only 69% sure the place is open"
+   },
+   {
+    "key": "venue_set:2",
+    "label": "AJ’s Gourmet Kitchen by Alex: website https://www.ajsgourmetkitchen.com/",
+    "outcome": "hold: Muse is only 57% sure the place is open"
+   },
+   {
+    "key": "venue_set:3",
+    "label": "Aldente: website https://www.aldente.com.cy/",
+    "outcome": "hold: Muse is only 69% sure the place is open"
+   },
+   {
+    "key": "venue_set:4",
+    "label": "Aldente Cucina Italiana: website https://www.aldente.com.cy/",
+    "outcome": "hold: Muse is only 69% sure the place is open"
+   },
+   {
+    "key": "venue_set:5",
+    "label": "Alki Sports Bar: phone +35795799679",
+    "outcome": "hold: Muse is only 66% sure the place is open"
+   },
+   {
+    "key": "venue_set:6",
+    "label": "Argos Burger: website https://www.argosburger.com/",
+    "outcome": "hold: Muse is only 57% sure the place is open"
+   },
+   {
+    "key": "venue_close:8",
+    "label": "Close Ark Cafe Bar by Polyxenia until 2027-03-20",
+    "outcome": "hold: Muse is only 70% sure"
+   },
+   {
+    "key": "venue_set:9",
+    "label": "Armenaki: website https://www.armenaki.com/",
+    "outcome": "hold: Muse is only 50% sure the place is open"
+   },
+   {
+    "key": "venue_set:12",
+    "label": "Buzz Pub: add links ['https://www.facebook.com/buzzbarpaphos/']; add tags ['sports']",
+    "outcome": "hold: Muse is only 66% sure the place is open"
+   },
+   {
+    "key": "venue_set:19",
+    "label": "Captain's Cabin: website https://fd-grouprestaurants.com/captains-cabin/",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   }
+  ],
+  "held_count": 11
+ },
+ "next_action": "Nothing to fix. Some changes are waiting for the owner; their decisions appear in muse/app/decisions.json."
+}
