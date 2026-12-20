@@ -29,11 +29,11 @@ Everything you need is in the GitHub repository `RageMasterRyan/Cyprus-Nights`, 
 
 Read these files only. Don't change anything in the repository unless section 6 says you may.
 
-## 1. For now: hand the file to the owner, don't upload it
+## 1. Upload the file yourself
 
-**Until the README says uploads are switched on, don't upload anything to GitHub.** At the end of each run, give the owner your file, named as in section 6.
-The owner passes it to Claude. Claude checks it with the same checker the app will use, imports it, writes the result file and puts feedback in the README.
-We'll repeat this until your files pass cleanly; then the README will tell you to start uploading (section 6).
+**Uploads are switched on (20 Dec 2026).** At the end of each run, upload your file to the `muse-data` branch, named as in section 6.
+It is checked and imported automatically within minutes, with no Claude involved, and the answer appears in `muse/results/<run_id>.json` on `main`.
+Read that answer and do its `next_action`. Claude still reads the results now and then and puts feedback in the README.
 
 ---
 
@@ -303,7 +303,7 @@ A renamed bar at the same spot is a health check `change` to `name`, not a new p
 
 ---
 
-## 8. Checklist before handing over a file
+## 8. Checklist before uploading a file
 
 - [ ] Read `muse/README_FOR_MUSE.md`, the latest app files and your last result file first
 - [ ] `format`, `version`, `run_id`, `run_date` and `app_files_made` filled in

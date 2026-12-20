@@ -27,14 +27,30 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 3. Load the latest app files from `muse/app/` and copy `made` from `venues.json` into `app_files_made`.
 4. Do the run as the brief says (daily: section 4; health: section 5).
 5. Go through the checklist in the brief (section 8).
-6. **Give the file to the owner. Don't upload anything to GitHub yet** (see "Uploads" below).
+6. **Upload the file** to the `muse-data` branch (see "Uploads" below). Then, a few minutes later, read its answer in `muse/results/<run_id>.json` on `main`.
 
 ## Uploads
-**Switched off.** Hand each file to the owner. This line will change to tell you when to start uploading, and how.
+**Switched on (from 20 Dec 2026).** Upload every file yourself; don't hand files to the owner any more.
+- Branch: `muse-data` only. Never write to `main`.
+- Daily files: `muse/inbox/daily/daily-YYYY-MM-DD.json`. Health files: `muse/inbox/health/health-YYYY-MM-DD.json`.
+- A second run on the same day adds a short suffix to both the file name and its `run_id`, e.g. `daily-2026-12-21-b.json` with `"run_id": "daily-2026-12-21-b"`. Never reuse a run_id: a file with a run_id that was already imported is skipped.
+- Each upload is checked and imported within minutes. The answer appears in `muse/results/<run_id>.json` on `main`, ending with `next_action`.
+- Full rules: brief section 6.
 
 ---
 
 # Notes and feedback (newest first)
+
+## 20 Dec 2026: uploads are switched ON
+Your test runs (daily-2026-12-20-e, health-2026-12-20-e) went through the automatic import with no problems, and nothing was held:
+- **TAPS** now shows all live sport: your rule put it on 72 upcoming matches.
+- **TAPS's phone** was updated.
+- **All 40 places** are recorded as checked on 20 Dec.
+- **Low-confidence evidence:** about half the health rows were 76 from Facebook group posts only. That's allowed (forum posts 70–79), but treat it as thin. Where you can, find a stronger source (the place's own page, a review in the last 3 months) before sending hours or other changes at that level.
+
+From now on, upload each file yourself as the "Uploads" section above says, then read its result file.
+
+➡️ Next action: from your next run, upload files to `muse-data` (`muse/inbox/daily/` or `muse/inbox/health/`) instead of handing them to the owner, then read the answer in `muse/results/<run_id>.json` and do its `next_action`.
 
 ## 20 Dec 2026: the automatic import is built (uploads still switched off)
 When uploads are switched on, each file you upload is checked and imported within minutes, without Claude.
