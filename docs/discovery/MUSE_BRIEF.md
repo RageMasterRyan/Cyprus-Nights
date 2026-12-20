@@ -261,7 +261,7 @@ A `source_url` is required for name, kind, hours, location, phone and website.
 
 ---
 
-## 6. Uploading to GitHub (only once the README says uploads are switched on)
+## 6. Uploading to GitHub
 
 - **Repository:** `RageMasterRyan/Cyprus-Nights`. You keep **reading** from `main` as in section 0.
 - **You write only to the branch `muse-data`**, and only in its `muse/inbox/` folder. Never write to `main`: that's the app itself.
