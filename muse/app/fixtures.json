@@ -1,6 +1,6 @@
 {
-"made": "2026-12-20T01:36:20Z",
-"count": 235,
+"made": "2026-12-20T07:04:51Z",
+"count": 245,
 "fixtures": [
 {
 "fixture_id": "d13e0351-3f4f-44d0-8795-c4712ee05f85",
@@ -771,6 +771,18 @@
 "source": "the Premier League’s official fixture list"
 },
 {
+"fixture_id": "961dfff6-fe0e-473b-8912-b3fc522738a0",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "Dundee",
+"away": "Dundee United",
+"title": "Dundee vs Dundee United",
+"kickoff_utc": "2027-01-02T12:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
+},
+{
 "fixture_id": "2c276732-9505-4b63-8cbc-254061f972bf",
 "sport": "football",
 "competition": "Premier League",
@@ -843,6 +855,42 @@
 "source": "the Cyprus FA’s official fixture list"
 },
 {
+"fixture_id": "4f659b92-9497-4645-a921-ad3fef4e80db",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "Falkirk",
+"away": "Hibernian",
+"title": "Falkirk vs Hibernian",
+"kickoff_utc": "2027-01-02T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
+},
+{
+"fixture_id": "2d097152-b74b-4969-883a-988b7f1294e1",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "Heart of Midlothian",
+"away": "Kilmarnock",
+"title": "Heart of Midlothian vs Kilmarnock",
+"kickoff_utc": "2027-01-02T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
+},
+{
+"fixture_id": "f4705b74-b132-40e7-837e-f55897598196",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "Motherwell",
+"away": "St. Johnstone",
+"title": "Motherwell vs St. Johnstone",
+"kickoff_utc": "2027-01-02T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
+},
+{
 "fixture_id": "5a83520a-5e7b-46a4-90ba-fb7f9a2d923a",
 "sport": "football",
 "competition": "Cyprus First Division",
@@ -901,6 +949,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "2b3df05a-35b8-4b27-8654-4249f809ec69",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "St. Mirren",
+"away": "Aberdeen",
+"title": "St. Mirren vs Aberdeen",
+"kickoff_utc": "2027-01-03T14:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
 },
 {
 "fixture_id": "54b26c1b-0db9-402f-848b-e7be727b5cfa",
@@ -2761,6 +2821,66 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
+},
+{
+"fixture_id": "4ee14068-a12e-4f06-85c5-b53f1caa1f52",
+"sport": "football",
+"competition": "Premier League",
+"home": "Arsenal",
+"away": "Liverpool",
+"title": "Arsenal vs Liverpool",
+"kickoff_utc": "2027-02-06T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "39a1ba7c-0191-4e5b-aa20-6a84fa840429",
+"sport": "football",
+"competition": "Premier League",
+"home": "Brighton & Hove Albion",
+"away": "Hull City",
+"title": "Brighton & Hove Albion vs Hull City",
+"kickoff_utc": "2027-02-06T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "507f7a15-abe3-44a4-9a34-2207e1b44b1e",
+"sport": "football",
+"competition": "Premier League",
+"home": "Crystal Palace",
+"away": "Coventry City",
+"title": "Crystal Palace vs Coventry City",
+"kickoff_utc": "2027-02-06T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "33e5f271-392a-4f24-b4cc-15c4d1667a35",
+"sport": "football",
+"competition": "Premier League",
+"home": "Everton",
+"away": "Newcastle United",
+"title": "Everton vs Newcastle United",
+"kickoff_utc": "2027-02-06T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "e25b7874-7809-46af-988b-1b871da1f558",
+"sport": "football",
+"competition": "Premier League",
+"home": "Fulham",
+"away": "Manchester City",
+"title": "Fulham vs Manchester City",
+"kickoff_utc": "2027-02-06T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
 },
 {
 "fixture_id": "c7ef243f-4bb3-421b-b705-e6dca1bbd5dd",
