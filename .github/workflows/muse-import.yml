@@ -1,13 +1,7 @@
 # Imports Muse's files by itself. Muse adds one file per run to muse/inbox/ on the muse-data branch (brief section 6).
-# For each file not answered yet, this:
-#   1. refreshes muse/app/ so the check compares with the app as it is right now,
-#   2. checks the file with tools/muse_check.py (the same checker Claude used by hand),
-#   3. turns what passed into a plan (tools/muse_auto.py) and runs it in the database (public._muse_run, migration 199),
-#   4. writes the answer to muse/results/<run_id>.json on main, plus muse/app/decisions.json (what the admin decided
-#      about held changes), so Muse can read both on its next run.
+# ALL the steps are in tools/muse_import_run.sh on main. Keep this file a thin wrapper: a push to muse-data runs the
+# copy of this file that is on muse-data, so anything put here only takes effect after muse-data is updated too.
 # Changes that need a person wait in Admin → Muse with a count on the tab. A file over the safety limit waits whole.
-# Muse's files are only ever read as data: run_ids are checked against a strict pattern, and the plan reaches the
-# database as one dollar-quoted value. The database secret is the one the nightly backup already uses.
 # Commits made here don't start the site deploy (GitHub never starts workflows from this token's pushes).
 name: Muse import
 on:
@@ -30,62 +24,5 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Check the database secret is set
-        run: '[ -n "$DB_URL" ] || { echo "::error::The SUPABASE_DB_URL secret is missing (see BACKUPS.md)"; exit 1; }'
-      - name: Make sure psql is installed
-        run: command -v psql || { sudo apt-get update -q && sudo apt-get install -y -q postgresql-client; }
-      - name: Get Muse's files from the muse-data branch
-        run: |
-          mkdir -p "$RUNNER_TEMP/md" "$RUNNER_TEMP/work"
-          if git fetch -q origin muse-data; then git archive FETCH_HEAD muse/inbox | tar -x -C "$RUNNER_TEMP/md" || true; fi
-          find "$RUNNER_TEMP/md" -name '*.json' | sort
-      - name: Refresh the app files
-        run: python3 -I tools/muse_export.py muse/app
-      - name: Check and import each new file
-        run: |
-          DB_URL=$(printf '%s' "$DB_URL" | tr -d '\r\n\t ')   # copy-and-paste can add an invisible line break (same as backup.yml)
-          W="$RUNNER_TEMP/work"; n=0
-          while IFS= read -r -d '' f; do
-            run=$(python3 -I -c 'import json,re,sys
-          try: r = json.load(open(sys.argv[1], encoding="utf-8")).get("run_id", "")
-          except Exception: r = ""
-          print(r if isinstance(r, str) and re.fullmatch(r"(daily|health)-\d{4}-\d{2}-\d{2}(-[a-z0-9]{1,2})?", r) else "")' "$f")
-            if [ -z "$run" ]; then
-              run="unreadable-$(basename "$f" .json | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9-' | cut -c1-40)"
-              [ -f "muse/results/$run.json" ] && continue
-              python3 -I tools/muse_check.py "$f" --out "$W/$run.res.json" || true
-              python3 -I tools/muse_auto.py plan "$f" "$W/$run.res.json" "$W/$run.plan.json" muse/app
-              python3 -I tools/muse_auto.py report "$W/$run.res.json" "$W/$run.plan.json" /dev/null "muse/results/$run.json"
-              n=$((n+1)); continue
-            fi
-            [ -f "muse/results/$run.json" ] && { echo "$run: answered already"; continue; }
-            echo "::group::$run"
-            python3 -I tools/muse_check.py "$f" --out "$W/$run.res.json" || true
-            python3 -I tools/muse_auto.py plan "$f" "$W/$run.res.json" "$W/$run.plan.json" muse/app
-            reply=/dev/null
-            if ! python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("unusable") else 1)' "$W/$run.plan.json"; then
-              python3 -I tools/muse_auto.py sql "$W/$run.plan.json" > "$W/$run.sql"
-              psql "$DB_URL" -X -q -At -v ON_ERROR_STOP=1 -f "$W/$run.sql" > "$W/$run.reply.json"
-              reply="$W/$run.reply.json"
-            fi
-            python3 -I tools/muse_auto.py report "$W/$run.res.json" "$W/$run.plan.json" "$reply" "muse/results/$run.json"
-            echo "::endgroup::"; n=$((n+1))
-          done < <(find "$RUNNER_TEMP/md" -name '*.json' -print0 | sort -z)
-          echo "Files answered: $n"
-      - name: Refresh the app files again, and the admin's decisions
-        run: |
-          DB_URL=$(printf '%s' "$DB_URL" | tr -d '\r\n\t ')   # copy-and-paste can add an invisible line break (same as backup.yml)
-          python3 -I tools/muse_export.py muse/app
-          psql "$DB_URL" -X -q -At -v ON_ERROR_STOP=1 -c "select public._muse_decisions(30)" > "$RUNNER_TEMP/dec.json"
-          python3 -I -c 'import json,sys,datetime
-          d = json.load(open(sys.argv[1]))
-          json.dump({"made": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "what": "What the owner decided about changes held for them in the last 30 days", "decisions": d},
-                    open("muse/app/decisions.json", "w"), ensure_ascii=False, indent=1)' "$RUNNER_TEMP/dec.json"
-      - name: Save the answers
-        run: |
-          git config user.name "cyprus-nights-bot"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add muse/results muse/app
-          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
-          git commit -m "Muse import: answers for $(ls -t muse/results | head -3 | tr '\n' ' ')"
-          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 10; done; exit 1
+      - name: Check and import Muse's new files (everything is in tools/muse_import_run.sh on main)
+        run: bash tools/muse_import_run.sh
