@@ -43,6 +43,7 @@ jobs:
         run: python3 -I tools/muse_export.py muse/app
       - name: Check and import each new file
         run: |
+          DB_URL=$(printf '%s' "$DB_URL" | tr -d '\r\n\t ')   # copy-and-paste can add an invisible line break (same as backup.yml)
           W="$RUNNER_TEMP/work"; n=0
           while IFS= read -r -d '' f; do
             run=$(python3 -I -c 'import json,re,sys
@@ -73,6 +74,7 @@ jobs:
           echo "Files answered: $n"
       - name: Refresh the app files again, and the admin's decisions
         run: |
+          DB_URL=$(printf '%s' "$DB_URL" | tr -d '\r\n\t ')   # copy-and-paste can add an invisible line break (same as backup.yml)
           python3 -I tools/muse_export.py muse/app
           psql "$DB_URL" -X -q -At -v ON_ERROR_STOP=1 -c "select public._muse_decisions(30)" > "$RUNNER_TEMP/dec.json"
           python3 -I -c 'import json,sys,datetime
