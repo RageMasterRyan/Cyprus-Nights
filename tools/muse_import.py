@@ -14,7 +14,7 @@ Rules (see docs/discovery/source-split.md):
   instead of adding duplicates.
 - Values the script cannot read are listed in "unreadable", word for word.
 """
-import sys, json, re, datetime, unicodedata, openpyxl
+import sys, json, re, datetime, unicodedata
 
 def sheet(wb, *names):
     for n in wb.sheetnames:
@@ -179,6 +179,7 @@ def main(path, ppath=None, known_path=None):
     """known_path (optional): a text file of Muse IDs already in the database, one per line. Used for
     delta packs (v14 and later): a place already on the map is updated even if this pack doesn't
     repeat its hours or links. Its hours are kept when the pack's are unknown."""
+    import openpyxl  # only the workbook import needs it; the automatic JSON import runs without it
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     KNOWN = set(open(known_path).read().split()) if known_path else set()
     B, A, T, E = sheet(wb, "Bars"), sheet(wb, "Acts"), sheet(wb, "Taxis"), sheet(wb, "Events")
