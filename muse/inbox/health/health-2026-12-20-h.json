@@ -1,0 +1,2880 @@
+{
+ "format": "cyprus-nights-health",
+ "version": 1,
+ "run_id": "health-2026-12-20-h",
+ "run_date": "2026-12-20",
+ "app_files_made": "2026-12-20T12:26:11Z",
+ "coverage": "part",
+ "summary": "Part 2 of 6 completing weekly health check: 362 venues checked: 160 open, 4 seasonal closed, 0 temporarily closed, 0 permanently closed, 2 duplicate, 196 cannot verify; 0 with changes.",
+ "venues": [
+  {
+   "venue_id": "cinnamon-cuisine",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "city-pride",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 86,
+   "evidence": [
+    "https://www.instagram.com/reel/Dfy_E2MlX6C/"
+   ]
+  },
+  {
+   "venue_id": "clarabel",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.tripadvisor.ie/Restaurant_Review-g262055-d1544323-Reviews-or15-Clarabel_Restaurant-Ayia_Napa_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "clasico-all-day-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "claudia-grill-house",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "cleopatra-le-bistro",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.tripadvisor.ca/Restaurant_Review-g190387-d26773094-Reviews-Cleopatra_Le_Bistro-Platres_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "cliffs-cafe-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.ie/Restaurant_Review-g2095514-d7094748-Reviews-or30-Cliff_Bar-Tala_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "clock-caf",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "clock-cafe-by-the-sea",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "clock-cafe-salamina",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coa-rooftop-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coast-brasserie-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 75,
+   "evidence": [
+    "https://www.opentable.com/r/coast-brasserie-pissouri?originId=20a0095b-ac5e-4176-a92e-1498b2b6a8e7&corrid=20a0095b-ac5e-4176-a92e-1498b2b6a8e7&avt=eyJ2IjoyLCJtIjoxLCJwIjowLCJzIjowLCJuIjowfQ"
+   ]
+  },
+  {
+   "venue_id": "coco-s-bar-and-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g190384-d3958698-Reviews-Coco_s_Restaurant-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "coffee-aap",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-bar-51",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-berry",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-bliss",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-box-lakatamia",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-cantata-cyprus",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-capital",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-corner-cafe",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g190379-d8710060-Reviews-or15-Coffee_Corner-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "coffee-corner-tala",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-cornero",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-cow",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-crossing",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-express-acropoleos",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-feel-larnaca",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-food-canteen",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-gallery",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 58,
+   "evidence": [
+    "https://www.tripadvisor.ie/Restaurant_Review-g190382-d4732219-Reviews-Coffee_Gallery-Limassol_City_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "coffee-island",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-island-agias-filaxeos",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-island-agios-antonios",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://www.coffeeisland.com.cy/en/stores/index/91-nicosia"
+   ]
+  },
+  {
+   "venue_id": "coffee-island-astromeriti",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://www.coffeeisland.com.cy/en/stores/index/91-nicosia"
+   ]
+  },
+  {
+   "venue_id": "coffee-island-dhekelia",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 60,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190379-d12627303-Reviews-Coffee_Island-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "coffee-island-egkomi",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://www.coffeeisland.com.cy/en/stores/index/91-nicosia"
+   ]
+  },
+  {
+   "venue_id": "coffee-island-finikoudes",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.tripadvisor.ca/Restaurant_Review-g190379-d8342563-Reviews-Coffee_Island_Phinikoudes-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "coffee-island-germasogeia",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://food.bolt.eu/en/442-limassol/p/108715-coffee-island-germasogeia/"
+   ]
+  },
+  {
+   "venue_id": "coffee-island-griva-digeni",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-island-kalavasos-zygi",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-island-kiti",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-island-lakatamia",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://www.coffeeisland.com.cy/en/stores/index/91-nicosia"
+   ]
+  },
+  {
+   "venue_id": "coffee-island-latsia",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://www.coffeeisland.com.cy/en/stores/index/91-nicosia"
+   ]
+  },
+  {
+   "venue_id": "coffee-island-makariou",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-island-omonoias",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-island-parekklisia",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-island-stavrou",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://www.coffeeisland.com.cy/en/stores/index/91-nicosia"
+   ]
+  },
+  {
+   "venue_id": "coffee-island-themistokli-dervi",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://www.coffeeisland.com.cy/en/stores/index/91-nicosia"
+   ]
+  },
+  {
+   "venue_id": "coffee-island-xylofagou",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-lab",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-lab-agias-zonis",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-lab-ellados-ave",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-lab-franklin-roosevelt",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-passion-cy",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-pause",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-station-espresso-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-taste-miltonos",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-taste-moni",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-theory-larnaca",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-therapy",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-tree-cup",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee-trike",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffee4u",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffeebrands",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffeebrands-kaimakli",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffeebrands-makariou",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffeebrands-strovolou",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffeehouse-taste-habitat",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffeehouse-tastehabitat",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffeelab",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffeelab-paralimni",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 60,
+   "evidence": [
+    "https://www.tripadvisor.co.UK/Restaurant_Review-g190375-d23416785-Reviews-Coffee_Lab-Famagusta_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "coffeestreet-delivery-and-drive-thru",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffeesweet-aradippou",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coffeesweet-larnaca",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "colors-cafe",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g7382880-d7141230-Reviews-Colors_Cafe-Agios_Tychon_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "colours",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "columbia-confectionery",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "columbia-pier",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g190382-d25365105-Reviews-Columbia_Pier-Limassol_City_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "columbia-restaurants",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "columbia-steak-house",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190382-d1481028-Reviews-or285-Columbia_Steak_House-Limassol_City_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "comfy",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 90,
+   "evidence": [
+    "https://www.foodbevg.com/CY/Limassol/105275111600133/Comfy"
+   ]
+  },
+  {
+   "venue_id": "companeros-cafe-lounge-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "confuzio-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "constantinou-winery",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "cor-gastronomy",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g2603964-d33226036-Reviews-Cor_Gastronomy-Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "corallo-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.tripadvisor.ie/Restaurant_Review-g190384-d2371834-Reviews-Corallo_Restaurant-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "corfu-grill",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "corfu-tavern",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 60,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g6686791-d10241151-Reviews-Corfu_Tavern_Oroklini-Oroklini_Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "cornaro-art-center-events",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://andysskordis.com/calendar/"
+   ]
+  },
+  {
+   "venue_id": "corona-karaoke-club",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "cosmic-bowling-pro-shop",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "cosmic-world-kids-entertainment",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.tripadvisor.ie/Attraction_Review-g190384-d15579004-Reviews-or10-Cosmic_Bowling-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "cosmopolis-pool-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "costa-coffee",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://www.costacoffee.com.cy/our-stores"
+   ]
+  },
+  {
+   "venue_id": "costaris-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 60,
+   "evidence": [
+    "https://www.tripadvisor.co.za/Restaurant_Review-g2213111-d2723569-Reviews-Costaris-Deryneia_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "costas-corner-cafe-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "costas-koloni-tavern",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "cousins-tavern",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.tripadvisor.co.za/Restaurant_Review-g776028-d3209050-Reviews-Cousins_Restaurant-Peyia_Paphos_District.html#REVIEWS"
+   ]
+  },
+  {
+   "venue_id": "cowfish-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://food.bolt.eu/en/443-larnaca/p/127855-cowfish-restaurant/"
+   ]
+  },
+  {
+   "venue_id": "cozy-cafe-lounge-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "craft-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "craigs-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 60,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Attraction_Review-g262055-d6899990-Reviews-Craig_s_Bar-Ayia_Napa_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "crispy-duck-asian-food",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "crocodile-pub",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.ca/Attraction_Review-g190384-d3372349-Reviews-or70-The_Crocodile_Pub-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "crocolino-luna-park",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "crossle-caf-brunch",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.TripAdvisor.ca/Restaurant_Review-g6686791-d28012974-Reviews-Crossley_Sons-Oroklini_Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "crosta-nostra",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g190383-d24193831-Reviews-or15-Crosta_Nostra-Nicosia_Nicosia_District.html"
+   ]
+  },
+  {
+   "venue_id": "crown-cafe-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "cue-house",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "cultivos-coffee",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "cunia-coffee-shop",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "cup-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "cups-mugs",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "cups-n-bites",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "curry-in-a-hurry",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 60,
+   "evidence": [
+    "https://www.tripadvisor.ca/Restaurant_Review-g1906050-d23956527-Reviews-Curry_In_A_Hurry_By_Curry_House-Chloraka_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "cypriot-cuisine",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "d-a-coffee-rooster",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "d-amore-traditional-italian",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://Www.tripadvisor.in/Restaurant_Review-g12934550-d27455745-Reviews-D_amore_Italian_Restaurant-Pernera_Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "d-avilla-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "d-avtar-indian-restaurant",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "d-d-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "d-o-t-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 58,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g190383-d6637715-Reviews-D_O_T-Nicosia_Nicosia_District.html"
+   ]
+  },
+  {
+   "venue_id": "da-paolo-by-the-sea",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.ca/Restaurant_Review-g667803-d24028806-Reviews-Da_Paolo_Restaurant-Protaras_Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "da-paolo-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://www.facebook.com/DaPaoloCyprus/posts/pfbid02veC98dtsp4smqK7ezjA2nhmMCVFpCwETnAXZXGMPN3DexDoDcVH92id81j3FPwJwl"
+   ]
+  },
+  {
+   "venue_id": "da-vinci",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://cyprusnow.app/event/stantar-monthly-comedy-show-2026-12-19"
+   ]
+  },
+  {
+   "venue_id": "da-vinci-italian-gelato",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "daddy-cool-cantina",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "dafermou-winery",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 64,
+   "evidence": [
+    "https://www.foodbevg.com/CY/Unknown/120894198064159/Dafermou-Winery-%28Ktima-Dafermou%29"
+   ]
+  },
+  {
+   "venue_id": "danae-tavern",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 64,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g7382880-d1746776-Reviews-or90-Danae_Tavern-Agios_Tychon_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "dandy-food-culture",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 86,
+   "evidence": [
+    "https://www.instagram.com/p/DfrJtweCNId/"
+   ]
+  },
+  {
+   "venue_id": "daniel-s-taverna",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 52,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/ShowUserReviews-g190379-d8132518-r753016491-Daniel_Restaurant-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "dante-s-italian-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 52,
+   "evidence": [
+    "https://www.tripadvisor.ie/ShowUserReviews-g262055-d292361-r968671344-Mare_Ayia_Napa-Ayia_Napa_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "daraveri-meze-house",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "david-take-away",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "davinci-gelato",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 60,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g190379-d13004322-Reviews-DaVinci_Gelateria-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "dbar-healthy-concept",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "de-irmenlik-ba-p-nar-restaurant",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "dear-all",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "deb-s-diner-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "delhi-gate-indian-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://www.facebook.com/DelhiGateRestaurant/posts/pfbid02JZ3ckdmUGXBxm96SJosU55jMNS4Atfeh4cWtc2suZDzGtiWYdwtabpcFw1LYeY5ql"
+   ]
+  },
+  {
+   "venue_id": "deli-by-the-sea",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 64,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g262055-d24194434-Reviews-or15-Le_Deli_Robuchon_Ayia_Napa_Marina-Ayia_Napa_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "delish-grill",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g190383-d23379858-Reviews-Delish_Grill-Nicosia_Nicosia_District.html"
+   ]
+  },
+  {
+   "venue_id": "deliyard",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "delizie-complex",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.ca/Restaurant_Review-g616081-d4441832-Reviews-Delizie_cafe-Pissouri_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "delou-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "demari-pool-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "demokritos-tavern",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190384-d1788069-Reviews-Demokritos_Tavern-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "di-capilla-seaside-stories",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.TripAdvisor.co.uk/Restaurant_Review-g12934550-d6650778-Reviews-Di_Capilla_Seaside_Stories-Pernera_Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "diamond-hall",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "diamonds-night-club",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "diarizos-tavern",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://wanderlog.com/place/details/2750216/diarizos-tavern"
+   ]
+  },
+  {
+   "venue_id": "dias-zeus-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 68,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g190384-d1811922-Reviews-or105-Dias_Zeus-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "dietsync-healthy-project",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "diexodos-antonaros-tavern",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "different-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.ie/ShowUserReviews-g190384-d2311549-r1078683125-Different_Bar-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "dimello-cyprus",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "dimitris-grill",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "dimma-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 64,
+   "evidence": [
+    "https://www.tripadvisor.in/Attraction_Review-g1906050-d7127632-Reviews-DIMMA_Bar-Chloraka_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "dine-out-express",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 58,
+   "evidence": [
+    "https://www.tripadvisor.co.za/ShowUserReviews-g6686791-d24054171-r838245504-Dine_Out_Express-Oroklini_Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "diner-on-air",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 58,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190379-d3379545-Reviews-Diner_on_Air-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "dionysus-mansion",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.ca/Restaurant_Review-g190382-d9607091-Reviews-or45-Dionysus_Mansion-Limassol_City_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "dirty-martini-cyprus",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 55,
+   "evidence": [
+    "https://www.tripadvisor.ie/Attraction_Review-g776028-d4355085-Reviews-Millenium_ShowBar-Peyia_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "dna-coffee-pizza",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "do-wine-dine",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 52,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g7382880-d7989519-Reviews-Do_Wine_Dine-Agios_Tychon_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "dolce-cafe",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 55,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190379-d15264297-Reviews-Dolce_Cafe_Radisson_Blu_Hotel_Larnaca-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "don-carlo-italian-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190384-d25050936-Reviews-or120-Don_Carlo_Italian_Restaurant_Cyprus-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "don-s-society-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "dora-s-armenian-kitchen",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "draught-microbrewery",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190382-d2658896-Reviews-Draught-Limassol_City_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "drelio-coffee-more",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "dstrkt",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://eventshub.cy/en/event/kapsouremata-x-dstrkt-pre-christmas-party-2026-12-18"
+   ]
+  },
+  {
+   "venue_id": "dt-s-sunset-bistro-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.za/Restaurant_Review-g190384-d2509983-Reviews-or240-DTs_Sunset_Bar_Bistro_and_Restaurant-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "duende-cocktail-and-more",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 63,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/ShowUserReviews-g190379-d33056914-r1001116200-Duende_Cocktail_More-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "duomo-ristorante-italiano",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190384-d1747111-Reviews-or420-Duomo_Ristorante_Italiano-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "dylan-s-rock-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "eariko-kakopetria",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "eaters-dine-shop",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "edem-s-yard",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 64,
+   "evidence": [
+    "https://www.tripadvisor.ca/Restaurant_Review-g190379-d12827830-Reviews-Edem_s_Yard-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "edesma-cyprus-taverna",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190379-d12659023-Reviews-To_Edesma_Tou_Paradisou-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "efthimis-souvlakia",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 50,
+   "evidence": [
+    "https://www.tripadvisor.ie/ShowUserReviews-g190379-d10496586-r724266765-Efthimis_Souvlakia-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "egophobiamcc-clubhouse",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "ekfraseis-winery",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "el-chico-mexican-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.ca/Restaurant_Review-g667803-d3300914-Reviews-or150-El_Chico_Mexican_Restaurant-Protaras_Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "el-coco-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "el-sabor",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "el-solo-pub",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "el-sotano-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "el-unico-coffee-and-more",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "elatte-coffee-shop",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 58,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190375-d15636262-Reviews-Elatte_Coffee_Shop-Famagusta_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "electus-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 64,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g3359582-d17676985-Reviews-Electus_bar_dine_in-Germasogeia_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "elenas-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 55,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/ShowUserReviews-g190388-d19345922-r970828225-Elena_s_Snack_Bar-Polis_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "elenis-kebab",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "elephant-brunch-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "elia-and-thumari",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "elia-backyard-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 58,
+   "evidence": [
+    "https://www.tripadvisor.ie/ShowUserReviews-g190379-d23547195-r1041687486-Elia_Backyard_Restaurant-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "elisabeth-coffee-shop",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "elisaveta-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g776028-d17378981-Reviews-or60-Elisaveta_Restaurant-Peyia_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "elite-lounge-bar-cy",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "eliz-espresso-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "ellas-greek-grill",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "embers-feggaraki",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "emilios",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "enalia",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.ie/Restaurant_Review-g608724-d14525058-Reviews-or30-Enalia_Restaurant-Pervolia_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "english-rose",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g190384-d4605100-Reviews-The_English_Rose-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "epsilon-resto-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "erato-restaurant-and-steakhouse",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g667803-d3487939-Reviews-Erato-Protaras_Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "ergon-deli-and-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "erimi-kitchen",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 58,
+   "evidence": [
+    "https://www.tripadvisor.ie/Restaurant_Review-g190382-d3390163-Reviews-Erimi_Kitchen-Limassol_City_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "ermi-brunch-tavern",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "ermou-261",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.cyprus.bz/event/2fae/throwback-beats-back-to-the-streets-party-in-nicosia-2026"
+   ]
+  },
+  {
+   "venue_id": "ermou-271-to-dixoro",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 82,
+   "evidence": [
+    "https://www.cyprusskint.com/p/mon-sun-week-of-nov-30-dec-6"
+   ]
+  },
+  {
+   "venue_id": "erofili",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.za/Restaurant_Review-g262055-d3225098-Reviews-Erofili_Restaurant_Tavern-Ayia_Napa_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "escape-night-club",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "esobga-terrace",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "espacio-loca-coffee-house",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "espressaki-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "espressino-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "espresso-drops",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "espresso-nine",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "espresso-nine-skouri",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "espresso-terminal",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "estadio-sports-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 64,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Attraction_Review-g190384-d10272100-Reviews-Estadio_Sportsbar-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "estiades",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 50,
+   "evidence": [
+    "https://www.tripadvisor.ca/ShowUserReviews-g190383-d1233300-r417157536-Estiades-Nicosia_Nicosia_District.html"
+   ]
+  },
+  {
+   "venue_id": "estilo-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 55,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g12934567-d3396536-Reviews-EStilo-Pareklisia_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "estrella",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g190384-d15050158-Reviews-Estrella_Pafos-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "ethal",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://cyprusnews.app/things-to-do-on-friday-october-16/"
+   ]
+  },
+  {
+   "venue_id": "ethimo",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 58,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/ShowUserReviews-g190383-d27184926-r1025689552-Ethimo-Nicosia_Nicosia_District.html"
+   ]
+  },
+  {
+   "venue_id": "ethos-vin-soir-e",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 64,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/ShowUserReviews-g190384-d33316240-r1073443871-Ethos_Vin-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "euphoria-paphos",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "events-cy",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "evinos-taverna",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g262055-d2180081-Reviews-or75-Evinos-Ayia_Napa_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "fabricca-coffee-n-bites",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g190385-d12932441-Reviews-Fabricca_Coffee_n_Bites-Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "facetime-bakery-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "factory",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 55,
+   "evidence": [
+    "https://www.gov.cy/media/sites/26/2024/05/GASTRONOMY_LARNAKA_14.5.2025_EN.pdf"
+   ]
+  },
+  {
+   "venue_id": "falafel-abu-dany",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "falafel-aloosh",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "faliros-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 56,
+   "evidence": [
+    "https://www.tripadvisor.in/ShowUserReviews-g190385-d2236256-r953983433-Faliros-Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "famagusta-view-point-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "famelia",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190379-d31694725-Reviews-Famelia_Tavern-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "family-nest-fish-tavern",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "fanis-snack",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "fanous-lebanese-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g190383-d2231016-Reviews-Fanous_Lebanese_Restaurant-Nicosia_Nicosia_District.html"
+   ]
+  },
+  {
+   "venue_id": "farias-kitchen",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 52,
+   "evidence": [
+    "https://www.gov.cy/media/sites/26/2024/05/GASTRONOMY_LARNAKA_14.5.2025_EN.pdf"
+   ]
+  },
+  {
+   "venue_id": "farmhouse-restaurant-and-lounge-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190384-d20300448-Reviews-Farmhouse_Restaurant_Lounge_Bar-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "faros-group-enterprises-halls",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "fat-boy-crepes",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "fc-frenaros-cafe-bar-restaurant",
+   "checked": "2026-12-20",
+   "status": "duplicate",
+   "confidence": 82,
+   "evidence": [
+    "https://tripadvisor.in/Restaurant_Review-g1940782-d18968900-Reviews-Fc_Frenaros_Cafe_Bar_Restaurant-Frenaros_Famagusta_District.html"
+   ],
+   "duplicate_of": "freneros-2000-bar"
+  },
+  {
+   "venue_id": "feggari-taverna",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g776028-d12381257-Reviews-Feggari_Taverna-Peyia_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "feggarognema-tavern",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "feng-s-house",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "feoudo-fieffranc-1237",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "fereos-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 60,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g3870266-d5308484-Reviews-Fereos_Park_Restaurant-Troodos_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "ficardo-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190384-d1674210-Reviews-or705-Ficardo_Restaurant-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "fig-and-olive",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Hotel_Review-g850702-d565739-Reviews-or560-Aphrodite_Hills_Hotel-Kouklia_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "fig-tree-bay-restaurant-george-zefkas",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 60,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g190385-d6478697-Reviews-George_Zefkas_Sons-Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "fikardos-winery",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://www.byfood.com/experiences/wine-tasting-and-winery-tour-at-fikardos-winery-30559"
+   ]
+  },
+  {
+   "venue_id": "filiotis-by-the-sea-fish-tavern",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 58,
+   "evidence": [
+    "https://www.tripadvisor.co.za/Restaurant_Review-g190384-d2589482-Reviews-Filiotis_By_The_Sea-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "filippos-finikas-tavern",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://community.loveakamas.com/t/a-long-village-lunch-near-polis-tavernas-in-neo-chorio-lysos-drouseia-ineia-and-kritou-tera/52"
+   ]
+  },
+  {
+   "venue_id": "finders",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://www.eventbrite.com/e/festive-animators-meet-up-tickets-2005977821664?utm_source=cyprusit"
+   ]
+  },
+  {
+   "venue_id": "finikas",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g190388-d1092840-Reviews-or120-Finikas_Restaurant-Polis_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "fisa-and-masa",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 82,
+   "evidence": [
+    "https://restaurantguru.com/Fisa-Kai-Masa-Nicosia"
+   ]
+  },
+  {
+   "venue_id": "fishbone-seafood-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g667803-d14210707-Reviews-Fishbone_Seafood_Restaurant-Protaras_Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "five-kings-gaming-lounge",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "fizzy-spritzeria",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://cypruseventsmap.com/venues/fizzy-spritzeria-fizzy-spritzeria-bar-nicosia/"
+   ]
+  },
+  {
+   "venue_id": "flairs",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 69,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Attraction_Review-g190384-d5488673-Reviews-or230-Flairs_Cocktail_Bar-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "flamingo-bar-pissouri",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "flamingo-restaurant",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "flavor-touch",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "flavors-at-the-landmark-indo-thai-restau",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "flintstones",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Attraction_Review-g190384-d2179815-Reviews-or300-Flintstones_Bar-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "flora-cocktail-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "florence-cocktail-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 63,
+   "evidence": [
+    "https://www.tripadvisor.ie/ShowUserReviews-g262055-d1856932-r1082708876-Florence_Hotel-Ayia_Napa_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "flyingpig",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 64,
+   "evidence": [
+    "https://www.tripadvisor.ie/Restaurant_Review-g190384-d25334388-Reviews-The_Flying_Pig_Sports_Bar_And_Grill-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "folia-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "folio-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.in/ShowUserReviews-g667803-d2439584-r1083511651-Folio_Restaurant-Protaras_Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "food-boutique",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 52,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g190382-d7816977-Reviews-Food_Boutique-Limassol_City_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "food-factory",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "food-park-city",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 86,
+   "evidence": [
+    "https://eventshub.cy/en/event/a-jingle-day-at-grandyard-2026-12-20"
+   ]
+  },
+  {
+   "venue_id": "food-park-city-mackenzie",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "fook-you",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "fools-and-horses-pub",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g667803-d3497166-Reviews-or360-Fools_and_Horses-Protaras_Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "forsos-tavern",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "fort-o-lana",
+   "checked": "2026-12-20",
+   "status": "seasonal_closed",
+   "confidence": 84,
+   "evidence": [
+    "https://kanikahotels.com/madefortwo-amavi-paphos/dining/"
+   ]
+  },
+  {
+   "venue_id": "forviotissa-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 58,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g190383-d2413444-Reviews-Forviotissa_Asinou-Nicosia_Nicosia_District.html"
+   ]
+  },
+  {
+   "venue_id": "foul-tou-meze",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "foyer-wine-cocktail-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "frankie-s-bar-and-grill",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/ShowUserReviews-g262055-d4308268-r1082211637-Frankie_s_Bar_and_Grill-Ayia_Napa_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "franx-bar-and-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g7382880-d7229966-Reviews-Franx_Bar_Restaurant-Agios_Tychon_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "fratelli-beach-bar-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "freedom-snack-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "freneros-2000-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 55,
+   "evidence": [
+    "https://tripadvisor.in/Restaurant_Review-g1940782-d18968900-Reviews-Fc_Frenaros_Cafe_Bar_Restaurant-Frenaros_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "frequency-coffee-bar-and-resto",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "fresh-pasta-project",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "friends-bar",
+   "checked": "2026-12-20",
+   "status": "seasonal_closed",
+   "confidence": 88,
+   "evidence": [
+    "https://www.foodyas.com/CY/Kato-Paphos/207455055941009/Friends-Bar-Paphos"
+   ],
+   "reopens": "2027-03-01"
+  },
+  {
+   "venue_id": "fry-menu-nicosia",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "furen",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "fytos-grill-house",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "g-theophanous-winery",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.paradym-media.com/upcomingevents/ark-in-the-park"
+   ]
+  },
+  {
+   "venue_id": "galini-cafe",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.ca/ShowUserReviews-g190377-d7730540-r471861340-Galini-Kakopetria_Nicosia_District.html"
+   ]
+  },
+  {
+   "venue_id": "garden-gourmet",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "gardens-bar-ayia-napa",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.za/Restaurant_Review-g262055-d23571747-Reviews-Gardens_Bar-Ayia_Napa_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "gardens-inn",
+   "checked": "2026-12-20",
+   "status": "duplicate",
+   "confidence": 82,
+   "evidence": [
+    "https://www.tripadvisor.ie/Restaurant_Review-g262055-d1782958-Reviews-or15-Gardens_Restaurant-Ayia_Napa_Famagusta_District.html"
+   ],
+   "duplicate_of": "gardens-bar-ayia-napa"
+  },
+  {
+   "venue_id": "gastra-mageirio-tavernaki",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 68,
+   "evidence": [
+    "https://www.tripadvisor.in/ShowUserReviews-g190382-d7599896-r1086772903-Gastra_Restaurant-Limassol_City_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "gastroland-project",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://eventshub.cy/en/event/join-us-for-a-creative-afternoon-festive-edition-2026-12-05"
+   ]
+  },
+  {
+   "venue_id": "gate-to-india",
+   "checked": "2026-12-20",
+   "status": "seasonal_closed",
+   "confidence": 82,
+   "evidence": [
+    "https://aphroditehillsresidences.co.uk/about/restaurants-cafes-bars"
+   ]
+  },
+  {
+   "venue_id": "gazebo-place",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 55,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190382-d10813388-Reviews-Gazebo_Mare_Marina_Beach_Bar-Limassol_City_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "gemens-caf",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.tripadvisor.ca/ShowTopic-g190384-i9212-k15605034-o20-First_visit-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "gennadios-souvlakia",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "george-s-fish-and-chips",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 68,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/ShowUserReviews-g780609-d5605665-r1084565631-George_s_Fish_and_Chips-Akrotiri_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "georgia-s-avli-tavern",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g667803-d26694916-Reviews-Georgias_Tavern_Avli-Protaras_Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "georgie-s-handy-food",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 63,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g262055-d7158894-Reviews-or15-Georgie_s_Handy_Food-Ayia_Napa_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "gerania-tavern",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "gerolemo-vini-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 69,
+   "evidence": [
+    "https://www.tripadvisor.in/Attraction_Review-g3679738-d12791143-Reviews-Ktima_Gerolemo-Omodos_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "gia-souvlaki-etsi-apla",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "gia-souvlaki-opos-palia-tavern",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "giangusto-piadineria-cyprus",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "giannis-taverna",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "gioco-libero",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "giraffe-deli-brunch-and-espresso",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "giros-stavros-o-salonikios",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "glamore",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "glikomethi-tavern",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "gloria-jean-s-coffees-foinikoudes",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 52,
+   "evidence": [
+    "https://www.tripadvisor.ca/Restaurant_Review-g190379-d12098312-Reviews-Gloria_Jean_s_Coffees_Foinikoudes-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "gloria-jean-s-coffees-makariou",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 58,
+   "evidence": [
+    "https://www.tripadvisor.in/ShowUserReviews-g190382-d4304508-r1043548185-Gloria_Jean_s_Coffees_Makariou_Limassol-Limassol_City_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "gold-box-espresso-bar",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "gold-temple-asian-and-sushi",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 64,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/ShowUserReviews-g776028-d7732834-r1077768844-Gold_Temple_Chinese_Thai_Indian_Restaurant-Peyia_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "golden-bonsai-sushi",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "golden-monkey-thai-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://cbg.com.cy/sum-it-up-2026-two-days-of-inspiration-connection-and-a-vision-for-a-better-life/"
+   ]
+  },
+  {
+   "venue_id": "golem-brewhouse",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 90,
+   "evidence": [
+    "https://www.foodbevg.com/CY/Nicosia/108785958130539/Golem-Brewhouse"
+   ]
+  },
+  {
+   "venue_id": "gonzo-bar-and-grill",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "goppion-caffe-limassol",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "gorilla-coffee-house",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "gourmet-taverna",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190384-d1628004-Reviews-or60-Gourmet_Taverna-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "grada-taverna",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g6686791-d3626427-Reviews-or45-Grada_Tavern-Oroklini_Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "grafico-cafe",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190384-d5207431-Reviews-or15-Grafico_Cafe-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "grains-and-greens-no-1",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 60,
+   "evidence": [
+    "https://wanderlog.com/place/details/3265374"
+   ]
+  },
+  {
+   "venue_id": "granazi",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "grande-cafe-bar-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 64,
+   "evidence": [
+    "https://www.tripadvisor.ca/Restaurant_Review-g776028-d3544677-Reviews-Grande_Cafe_Restaurant_Taverna-Peyia_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "granita-bar",
+   "checked": "2026-12-20",
+   "status": "seasonal_closed",
+   "confidence": 86,
+   "evidence": [
+    "https://malamabeachholidayvillage.com/activities-fitness/"
+   ]
+  },
+  {
+   "venue_id": "grano-caffee",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "grao-de-cafe-coffee-shop",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "grazie-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190384-d785170-Reviews-Grazie_Dry_Raw-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "green-colibri-specialty-coffee",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://www.gemlis.com/CY/Nicosia/114298483757931/Green-Colibri-specialty-coffee"
+   ]
+  },
+  {
+   "venue_id": "green-corner",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190384-d4830841-Reviews-Green_Corner-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "green-garden-restaurant",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "greenery-pub",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.TripAdvisor.co.uk/Restaurant_Review-g667803-d14955646-Reviews-The_Greenery-Protaras_Paralimni_Famagusta_District.html"
+   ]
+  },
+  {
+   "venue_id": "gregory-s",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "gregory-s-coffee-greek-bakery",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.in/Restaurant_Review-g1904143-d23546268-Reviews-or15-Gregory_s_Coffee_Greek_Bakery-Pyla_Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "gregory-s-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 86,
+   "evidence": [
+    "https://www.findglocal.com/CY/Livadia/243261796076429/Gregory%27s-Restaurant"
+   ]
+  },
+  {
+   "venue_id": "grill-chef",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190379-d19907452-Reviews-Grill_Chef-Larnaca_Larnaka_District.html"
+   ]
+  },
+  {
+   "venue_id": "grill-garage",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "grill-lovers-kebab-house",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "grind-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "grinders-coffeehouse",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "grizo-cafe",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "guest-cafe-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 64,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190382-d7816883-Reviews-Guest_Cafe_Bar-Limassol_City_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "gulya-s-restaurant-and-bar",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g7382880-d7675642-Reviews-Gulya_s_Bar_Restaurant-Agios_Tychon_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "gurkha-kitchen",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 62,
+   "evidence": [
+    "https://www.tripadvisor.in/ShowUserReviews-g190382-d12971860-r1066708500-Gurkha_s_kitchen-Limassol_City_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "gustoso-restaurant",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.tripadvisor.co.uk/Restaurant_Review-g190384-d2140787-Reviews-or1065-Gustoso-Paphos_Paphos_District.html"
+   ]
+  },
+  {
+   "venue_id": "gypsy-s-western-saloon",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 58,
+   "evidence": [
+    "https://wanderlog.com/place/details/3639792"
+   ]
+  },
+  {
+   "venue_id": "gyradiko-grill-by-vangelis",
+   "checked": "2026-12-20",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://info.cy/n-858--kapparis-christmas-fair-returns-to-paralimni-for-three-festive-days"
+   ]
+  },
+  {
+   "venue_id": "gyro-goodies",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "gyro-lab-strovolos",
+   "checked": "2026-12-20",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  }
+ ]
+}
