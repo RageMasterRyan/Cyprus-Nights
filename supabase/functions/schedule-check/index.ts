@@ -155,10 +155,16 @@ Deno.serve(async (req) => {
   for (const l of LISTINGS) {
     try {
       const items = await l.read();
-      const { data, error } = await sb.rpc("_listing_save", { p_source: l.source, p_items: items });
-      if (error) throw new Error(error.message);
-      total += (data && data.new) || 0;
-      report[l.name + " (listing)"] = { read: items.length, new: (data && data.new) || 0, waiting: (data && data.waiting) || 0, listing: true };
+      // Batches of 60: matching a new listing to a bar takes ~50 ms and the database stops any call after 8 s.
+      // One big call for onradar's ~900 listings was undone every day; each batch now saves on its own.
+      let nNew = 0, nRej = 0, failed = "";
+      for (let i = 0; i < items.length; i += 60) {
+        const { data, error } = await sb.rpc("_listing_save", { p_source: l.source, p_items: items.slice(i, i + 60) });
+        if (error) { failed = error.message; continue; }
+        nNew += (data && data.new) || 0; nRej += (data && data.rejected) || 0;
+      }
+      total += nNew;
+      report[l.name + " (listing)"] = { read: items.length, new: nNew, rejected: nRej, listing: true, ...(failed ? { error: failed.slice(0, 300) } : {}) };
     } catch (e) {
       report[l.name + " (listing)"] = { error: String((e as Error).message || e).slice(0, 300), listing: true };
     }
