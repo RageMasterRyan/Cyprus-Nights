@@ -3905,10 +3905,10 @@ function admWaiting(k){
     disputes: len(a.disputes), reports: len(a.reports), flags: len(a.flags), safety: a.safety ? a.safety.flags.length : null,
     sched: a.sched ? a.sched.acts.length + a.sched.gone.length + (a.lp ? (a.lp.review || []).length : 0) + (a.cchk ? a.cchk.length : 0) : null,
     health: s.hl.data && !s.hl.data.err ? s.hl.data.reminders_due.length + s.hl.data.sites_down.length : null,
-    errors: len(a.errs), merge: a.dupWaiting != null ? a.dupWaiting : null}[k];
+    errors: len(a.errs), merge: a.dupWaiting != null ? a.dupWaiting : null, muse: a.muse ? a.muse.holds.length + a.muse.runs.length : null}[k];
   return live != null ? live : (+wc[k] || 0);
 }
-const admWaitTotal = () => ["pending","claims","acts","disputes","reports","flags","safety","sched","merge","health","errors"].reduce((t, k)=>t + admWaiting(k), 0);
+const admWaitTotal = () => ["pending","claims","acts","disputes","reports","flags","safety","sched","muse","merge","health","errors"].reduce((t, k)=>t + admWaiting(k), 0);
 async function loadAdminFlag(){
   if(!sb || !s.acct){ return; }
   const {data} = await sb.rpc("is_admin");
@@ -3943,7 +3943,7 @@ function adminView(){
   const a = s.adm, n = a.list ? a.list.length : 0, cl = a.claims || [], nv = cl.filter(c=>c.kind==="venue").length, nt = cl.filter(c=>c.kind==="taxi").length, na = cl.length - nv - nt;
   // Every tab that has something waiting shows a number, and is also listed under "Needs you" wherever it normally lives.
   const groups = [["Needs you", [["overview","Overview"], ["pending","Suggested bars"], ["claims","Ownership claims"], ["acts","New acts"],
-      ["disputes","Disputes"], ["reports","Problem reports"], ["flags","Flagged check-ins"], ["safety","Safety"], ["sched","Schedule check"]]],
+      ["disputes","Disputes"], ["reports","Problem reports"], ["flags","Flagged check-ins"], ["safety","Safety"], ["sched","Schedule check"], ["muse","🤖 Muse"]]],
     ["People", [["members","Members"], ["beta","Beta invites"], ["owner","Owner codes"], ["message","Send a message"], ["banner","Banner"]]],
     ["Listings", [["bizadm","Bars and acts"], ["health","Listing health"], ["merge","Merge duplicates"], ["removed","🗑 Removed"], ["feeds","Calendar feeds"], ["fixtures","⚽ Fixtures"]]],
     ["App", [["settings","⚙️ Switches, prices and texts"], ["downloads","⬇️ Downloads"]]],
@@ -3963,8 +3963,8 @@ function adminView(){
     sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", settings:"Change how the app behaves without an upload: switch features off and on, change shop prices and achievement points, and edit the “How to earn points” lists and the tester guide note. Every change is in the activity log and can be undone.", downloads:"Download lists as spreadsheets (CSV files open in Excel, Google Sheets or Numbers).", stats:"How Cyprus Nights is doing: members, activity, businesses, points, the busiest bars and hours, growth and app health. Counts only, nobody is named.", devnotes:"Your own to-do list for the app: things to fix, change, add or remove, ideas and questions. Only admins see these. Copy a batch to paste to Claude.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
     health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Find shows, bars and acts listed twice, and fold a copy into the one you keep.",
-    feeds:"Add a bar’s calendar so the weekly check picks up its events.", fixtures:"Matches in the Sports tab. Changing a time moves every bar’s showing with it. “Cancelled” takes the match out of the Sports tab; bars’ showings stay until they remove them.", activity:"Who did what in Admin, newest first."};
-  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="everyone" ? everyoneHtml() : a.sub==="removed" ? adminRemovedHtml() : a.sub==="fixtures" ? adminFixturesCard() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminDupHtml() + adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
+    feeds:"Add a bar’s calendar so the weekly check picks up its events.", fixtures:"Matches in the Sports tab. Changing a time moves every bar’s showing with it. “Cancelled” takes the match out of the Sports tab; bars’ showings stay until they remove them.", activity:"Who did what in Admin, newest first.", muse:"Changes Muse found that need a person: name, type and pin changes, merges the app wasn’t sure about, places run by owners, and whole files bigger than the safety limit. Everything else from Muse goes in by itself. Your decisions are passed back to Muse."};
+  return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="muse" ? adminMuseHtml() : a.sub==="everyone" ? everyoneHtml() : a.sub==="removed" ? adminRemovedHtml() : a.sub==="fixtures" ? adminFixturesCard() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminDupHtml() + adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.adm-all")) s.adm.allTools = d.open; }, true);
 /* ===== Admin: send a message to one member, every member or every business owner (migration 067) ===== */
@@ -5383,7 +5383,7 @@ app.addEventListener("click", async e=>{
 });
 app.addEventListener("click", e=>{
   const g = e.target.closest('[data-go="admin"]'); if(g){ s.adm.msg = null; loadAdminQueue(); return; }
-  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="everyone") loadEvery(true); if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="devnotes") loadDevNotes(); if(s.adm.sub==="stats") loadAdmStats(); if(s.adm.sub==="settings") loadAdmSettings(); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); if(s.adm.sub==="merge") loadDups(); loadWaitCounts(); render(true); return; }
+  const at = e.target.closest("[data-adm-tab]"); if(at){ s.adm.sub = at.dataset.admTab; s.adm.msg = null; s.adm.confirm = null; if(s.adm.sub==="everyone") loadEvery(true); if(s.adm.sub==="flags") loadFlags(); if(s.adm.sub==="beta") loadAdmBeta(); if(s.adm.sub==="owner") loadAdmOwner(); if(s.adm.sub==="errors") loadAdmErrors(); if(s.adm.sub==="safety") loadSafety(); if(s.adm.sub==="sched") loadSched(); if(s.adm.sub==="message") loadMsgLog(); if(s.adm.sub==="overview") loadOverview(); if(s.adm.sub==="activity") loadActivity(true); if(s.adm.sub==="devnotes") loadDevNotes(); if(s.adm.sub==="stats") loadAdmStats(); if(s.adm.sub==="settings") loadAdmSettings(); if(s.adm.sub==="health") loadHealth(); if(s.adm.sub==="feeds"){ s.fd.polls = 0; loadFeeds(); } if(s.adm.sub==="banner") loadBanners(); if(s.adm.sub==="merge") loadDups(); if(s.adm.sub==="muse") loadMuse(); loadWaitCounts(); render(true); return; }
   const vt = e.target.closest("[data-adm-vtab]"); if(vt){ s.adm.vsub = vt.dataset.admVtab; s.adm.msg = null; s.adm.confirm = null; render(true); }
 });
 
@@ -5556,6 +5556,63 @@ app.addEventListener("click", async e=>{
   if(s.bz.sel && s.bz.sel.id===id && s.bz.sel.kind===kind) bzOpen(kind, id);
   toolNote(removing ? "Removed from the map" : "Put back", removing ? "It’s kept in Admin → Removed. Nothing was deleted." : "It’s on the map, lists and search again.");
   render(true);
+});
+
+/* ===== Admin → Muse: changes from Muse's files that wait for a person (migration 199, tools/muse_auto.py) =====
+   Each held change shows what it would do and why it was held. "Do it" re-runs it with the admin's say-so;
+   "Don't" records the decision (with an optional note), which goes back to Muse in muse/app/decisions.json.
+   A whole file over the safety limit is shown at the top: let it all in, or turn it all down. */
+s.mz = {busy:null, note:{}};
+async function loadMuse(){
+  if(!sb) return;
+  const {data, error} = await sb.rpc("admin_muse_queue");
+  s.adm.muse = error ? {holds:[], runs:[], recent:[], err:true} : data;
+  if(s.tab==="admin" && s.adm.sub==="muse") render(true); else waitBadges();
+}
+const MUSE_KIND = {venue_set:"Change a place", venue_merge:"Merge two places", venue_close:"Close a place for a while", venue_remove:"Take a place off the map",
+  venue_feed:"Add a calendar feed", event_change:"Update a show", event_cancel:"Cancel a show", showing_add:"Add a match showing", showing_cancel:"Remove a match showing",
+  fixture_status:"Change a match", deal_end:"End a deal", note:"Have a look"};
+function adminMuseHtml(){
+  const M = s.adm.muse;
+  if(!M) return `<div class="card"><p>Loading…</p></div>`;
+  if(M.err) return `<div class="card"><p>Muse’s list couldn’t be loaded. <button class="lnk" data-adm-tab="muse">Try again</button></p></div>`;
+  const runs = M.runs.map(r=>`<div class="card"><h3>📦 Whole file waiting: ${esc(r.run_id)}</h3>
+    <p>${esc(r.why || "")}</p><p class="muted">${r.adds} additions and ${r.items} changes. Nothing in it has gone in yet.</p>
+    <p class="row"><button class="cta" data-mzrun="${esc(r.run_id)}" data-ok="1"${s.mz.busy ? " disabled" : ""}>Let it all in</button>
+    <button data-mzrun="${esc(r.run_id)}" data-ok="0"${s.mz.busy ? " disabled" : ""}>Turn it all down</button></p></div>`).join("");
+  const holds = M.holds.map(h=>{ const it = h.item || {}, st = it.set || {};
+    const what = h.kind==="venue_merge" ? `Fold <b>${esc(h.drop_name || it.drop)}</b> into <b>${esc(h.place || it.keep)}</b>`
+      : h.show ? `${esc(h.show)}` : h.place ? `<b>${esc(h.place)}</b>` : esc(h.target || "");
+    const src = it.source_url || (st && st.source_url);
+    const pin = st.lat != null ? ` <a href="https://www.google.com/maps?q=${+st.lat},${+st.lng}" target="_blank" rel="noopener">See the new pin</a>` : "";
+    const busy = s.mz.busy===h.id;
+    return `<div class="card"><p class="muted">${esc(MUSE_KIND[h.kind] || h.kind)} · from ${esc(h.run_id)}</p>
+      <p>${what}</p><p>${esc(h.label)}${pin}</p>
+      <p class="muted">Held because: ${esc(h.reason)}${src ? ` · <a href="${esc(src)}" target="_blank" rel="noopener">Source</a>` : ""}</p>
+      <label class="sr-only" for="mzn-${h.id}">Note for Muse (optional)</label>
+      <input id="mzn-${h.id}" data-mznote="${h.id}" placeholder="Note for Muse (optional)" maxlength="300" value="${esc(s.mz.note[h.id] || "")}">
+      <p class="row"><button class="cta" data-mz="${h.id}" data-ok="1"${busy ? " disabled" : ""}>${busy ? "Working…" : "Do it"}</button>
+      <button data-mz="${h.id}" data-ok="0"${busy ? " disabled" : ""}>Don’t</button></p></div>`; }).join("");
+  const recent = M.recent.length ? `<details class="card"><summary>Muse’s last files</summary><ul>${M.recent.map(r=>`<li>${esc(r.run_id)}: ${r.status==="applied" ? "imported" : r.status==="held" ? "waiting for you" : "turned down"}${r.held ? ` (${r.held} held for you)` : ""}</li>`).join("")}</ul></details>` : "";
+  return (runs || holds ? runs + holds : `<div class="card"><p>Nothing from Muse is waiting for you 🎉</p></div>`) + recent;
+}
+app.addEventListener("input", e=>{ const n = e.target.closest("[data-mznote]"); if(n) s.mz.note[n.dataset.mznote] = n.value; });
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-mz], [data-mzrun]"); if(!b || !sb) return;
+  const ok = b.dataset.ok==="1";
+  if(b.dataset.mzrun){
+    if(!confirm(ok ? "Let everything in this file in?" : "Turn down everything in this file?")) return;
+    s.mz.busy = "run"; render(true);
+    const {error} = await sb.rpc("admin_muse_run_decide", {p_run:b.dataset.mzrun, p_ok:ok});
+    s.mz.busy = null; s.adm.msg = {text: error ? "That didn’t work: " + esc(error.message) : ok ? "Done: the file has gone in. Anything still unsure is listed below." : "Turned down. Nothing from that file went in."};
+  } else {
+    const id = +b.dataset.mz; s.mz.busy = id; render(true);
+    const {data, error} = await sb.rpc("admin_muse_decide", {p_id:id, p_ok:ok, p_note:s.mz.note[id] || null});
+    s.mz.busy = null; delete s.mz.note[id];
+    const out = data && data.outcome || "";
+    s.adm.msg = {text: error ? "That didn’t work: " + esc(error.message) : !ok ? "Noted. Muse will see you said no." : /^done/.test(out) ? "Done." : /^skip/.test(out) ? "Nothing to do: " + esc(out.slice(6)) : "That didn’t work: " + esc(out)};
+  }
+  await loadMuse(); loadWaitCounts();
 });
 /* ===== Going out: start times, sharing, calendar, going, favourites, Tonight and Get home safe ===== */
 // A show's start, read from its time text the same way the database does for reminders (see 022_going_favourites.sql).

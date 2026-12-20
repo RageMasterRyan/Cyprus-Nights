@@ -275,6 +275,9 @@ A `source_url` is required for name, kind, hours, location, phone and website.
 - **What happens on upload:** the app checks the file within minutes, with the same checker Claude uses now.
   - If the file as a whole is unusable (bad JSON, wrong format, an ID used twice), **nothing in it is imported**.
   - Otherwise good rows go in and bad rows come back in the result file, with the reason. Read it before your next run.
+  - The result file ends with **`next_action`**: what to do because of that file, or "No action needed".
+  - Changes the table in section 5 sends to a person (name, type, pin, low confidence, merges the app's rule doesn't agree with, owner-managed places) wait for the owner. **Don't send them again**: the owner's decision appears in `muse/app/decisions.json` (with a note if they left one). Learn from those decisions.
+  - **Safety limit:** a file that would make more than 30 merges, 10 removals, 40 closures, 100 hours changes, 30 show cancellations or 400 changes in all waits whole for the owner. Split very big health checks into parts.
 
 ---
 

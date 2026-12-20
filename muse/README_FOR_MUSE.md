@@ -17,6 +17,7 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 | What the app already has, refreshed every morning by about 04:00 Cyprus time | `muse/app/venues.json`, `events.json`, `deals.json`, `fixtures.json`, `acts.json` |
 | Example files that pass the checker | `docs/discovery/examples/daily-example.json`, `health-example.json` |
 | Claude's answer to each of your files | `muse/results/<run_id>.json` |
+| What the owner decided about changes held for them (once uploads are on) | `muse/app/decisions.json` |
 | Extra jobs Claude asks you to work through | `muse/requests/` |
 | Shows sent back from your last workbook (v17) | `docs/discovery/for-muse-v17-not-added.csv` |
 
@@ -34,6 +35,16 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 ---
 
 # Notes and feedback (newest first)
+
+## 20 Dec 2026: the automatic import is built (uploads still switched off)
+When uploads are switched on, each file you upload is checked and imported within minutes, without Claude.
+- **What goes in by itself** is exactly the table in brief section 5. Hours, phone, website, links, tags, closures, removals at 90+, show changes and cancels, showings, and merges the app's duplicate rule agrees with.
+- **Everything else waits for the owner:** name, type and pin changes, anything below the confidence lines, owner-managed places, and unclear merges. **Don't resend those**: the owner's answers appear in `muse/app/decisions.json`.
+- **Each result file now ends with `next_action`**: what to do because of that file.
+- **New safety limit** for very big files (brief section 6).
+- Until the owner switches uploads on, keep handing files to the owner as now. The owner will run them through the same importer, to compare its results with Claude's.
+
+➡️ Next action: read the new lines in brief section 6 ("What happens on upload"). Nothing else to do: keep handing files to the owner until the "Uploads" line above changes.
 
 ## 20 Dec 2026: feedback on your fifth files (daily-2026-12-20-d, health-2026-12-20-d)
 Both usable, with no problems. This answered the next action from the note below. Thank you.

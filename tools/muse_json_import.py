@@ -6,8 +6,8 @@ Then:  select public._muse_upsert($J$<payload>$J$::jsonb)
 
 Only rows the checker accepted go in: anything listed under "rows" in the check result is left out,
 and new places the checker found already on the map are pointed at the existing place ("resolved").
-Not handled yet (reported on stderr, left for later): event change/cancel, showings, showing rules.
-This is the piece the automatic GitHub import will run once uploads are switched on.
+Event changes and cancels, showings, deal ends and match status changes aren't in the payload: tools/muse_auto.py
+turns those into separate items (see supabase/migrations/199_muse_auto_import.sql). build() is shared with it.
 """
 import json, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -32,11 +32,16 @@ def day(x):
     return spans[0] if len(spans) == 1 else spans
 
 
-def main(path, result_path):
-    f = json.load(open(path, encoding="utf-8"))
-    res = json.load(open(result_path, encoding="utf-8"))
-    if not res.get("usable"):
-        sys.exit("The check says this file isn't usable; nothing to import.")
+def kickoff(date, start):
+    """Cyprus local date + HH:MM -> ISO time with the right UTC offset (summer or winter). No time yet: 20:00, marked tbc."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    t = datetime.fromisoformat(f"{date}T{start or '20:00'}:00").replace(tzinfo=ZoneInfo("Asia/Nicosia"))
+    return t.isoformat()
+
+
+def build(f, res):
+    """Return (payload for _muse_upsert, list of 'left out' lines). Rows the checker turned away are left out."""
     bad = {(r["section"], r["row"]) for r in res["rows"]}
     fx = res.get("id_fixes", {})  # Muse CNV- IDs the checker matched to app venue_ids
     for sec in ("events", "showings", "showing_rules", "deals"):
@@ -65,7 +70,7 @@ def main(path, result_path):
     events = []
     for r in ok("events"):
         if r["action"] != "add":
-            skipped.append(f"events {r.get('id') or r.get('app_event_id')}: {r['action']} isn't imported automatically yet"); continue
+            continue  # change and cancel: items in muse_auto.py
         bits = [f"Price: {r['price']}"] if r.get("price") else []
         if r.get("ticket_url"): bits.append(f"Tickets: {r['ticket_url']}")
         v = where(r["venue_id"])
@@ -77,8 +82,8 @@ def main(path, result_path):
 
     deals = []
     for r in ok("deals"):
-        if r["action"] != "add":
-            skipped.append(f"deals {r.get('id') or r.get('app_deal_id')}: {r['action']} isn't imported automatically yet"); continue
+        if r["action"] == "end": continue  # an item in muse_auto.py
+        # "change" keeps the same title and link, so it updates the deal the app has (and renews it for 90 days)
         deals.append({"bar_id": where(r["venue_id"]), "bar_name": None, "district": None, "title": r["title"].strip()[:80],
                       "details": (r.get("details") or "")[:300],
                       "days": [] if r["days"] == "daily" else sorted(DOW[d] for d in r["days"]),
@@ -86,17 +91,30 @@ def main(path, result_path):
                       "source_url": r["source_url"], "source_label": (r.get("source_name") or "")[:60] or None,
                       "checked": r.get("checked")})
 
-    fixtures = []  # Muse fixtures (competitions the league readers don't cover)
+    fixtures = []  # Muse fixtures (competitions the league readers don't cover); _fixtures_upsert links ones the app has
     for r in ok("fixtures"):
-        skipped.append(f"fixtures {r['id']}: not imported automatically yet")
+        title = (r.get("title") or f"{r.get('home')} vs {r.get('away')}").strip()[:120]
+        fixtures.append({"ref": r["id"], "sport": r["sport"], "competition": r["competition"], "home": r.get("home"), "away": r.get("away"),
+                         "title": title, "kickoff": kickoff(r["date"], r.get("start")), "tbc": not r.get("start"),
+                         "source": "Muse fixtures list", "note": None})
     for r in ok("showings"):
-        skipped.append(f"showings {r.get('id')}: not imported automatically yet")
+        skipped.append(f"showings {r.get('id')}: handled by muse_auto.py as an item")
     rmap = res.get("resolved", {})
     rules = [{"venue_id": rmap.get(r["venue_id"], r["venue_id"]), "competition": r["competition"],
               "source_url": r["source_url"], "checked": r.get("checked"),
               **({"active": False} if r.get("active") is False else {})} for r in ok("showing_rules")]
 
-    json.dump({"venues": venues, "acts": acts, "taxis": [], "events": events, "fixtures": fixtures, "deals": deals, "showing_rules": rules}, sys.stdout, ensure_ascii=False)
+    return {"venues": venues, "acts": acts, "taxis": [], "events": events, "fixtures": fixtures, "deals": deals, "showing_rules": rules}, skipped
+
+
+def main(path, result_path):
+    f = json.load(open(path, encoding="utf-8"))
+    res = json.load(open(result_path, encoding="utf-8"))
+    if not res.get("usable"):
+        sys.exit("The check says this file isn't usable; nothing to import.")
+    payload, skipped = build(f, res)
+    venues, acts, events, deals, rules = (payload[k] for k in ("venues", "acts", "events", "deals", "showing_rules"))
+    json.dump(payload, sys.stdout, ensure_ascii=False)
     print(f"venues {len(venues)}, acts {len(acts)}, events {len(events)}, deals {len(deals)}, showing rules {len(rules)}, left for later {len(skipped)}", file=sys.stderr)
     for s in skipped: print("LATER", s, file=sys.stderr)
 

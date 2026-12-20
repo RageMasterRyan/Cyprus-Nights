@@ -472,6 +472,11 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Keep this one and fold the other into it\?/.test(await text()), "picking which duplicate to keep doesn't ask to confirm");
     await page.click('[data-dupd="merge"]'); await page.waitForTimeout(400);
     must(/"p_keep":"e1"/.test(SENT.admin_dup_decide || "") && /"p_action":"merge"/.test(SENT.admin_dup_decide || ""), "merging a duplicate isn't sent");
+    t = await tab("muse"); await page.waitForTimeout(300); t = await text();
+    must(/Whole file waiting: daily-2026-12-21/.test(t) && /safety limit/.test(t) && /Let it all in/.test(t) && /Rename The Old Pub/.test(t) && /Held because: Name, type and pin/.test(t)
+      && /Fold Mousio Bar into Mouseio Cafe/.test(t) && /Muse’s last files/.test(t), "Admin → Muse should list the held file and the held changes: " + t.slice(0, 600));
+    await page.fill("#mzn-12", "Different places"); await page.click('[data-mz="12"][data-ok="0"]'); await page.waitForTimeout(400);
+    must(/"p_id":12/.test(SENT.admin_muse_decide || "") && /"p_ok":false/.test(SENT.admin_muse_decide || "") && /Different places/.test(SENT.admin_muse_decide || ""), "turning down a held Muse change (with a note) isn't sent: " + SENT.admin_muse_decide);
     t = await tab("members");
     await page.fill("#mem-q", "Night"); await calm(); await page.click('[data-mem-form] button[type=submit]'); await page.waitForTimeout(400);
     must(/NightOwl2/.test(await text()) && /frozen/.test(await text()), "member search results are missing");
