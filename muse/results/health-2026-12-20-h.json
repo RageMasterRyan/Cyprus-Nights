@@ -1,0 +1,76 @@
+{
+ "run_id": "health-2026-12-20-h",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-20T12:26:11Z' but the app files here were made '2026-12-20T13:02:30Z'. Muse should use the newest app files"
+  },
+  {
+   "section": "venues",
+   "note": "the same evidence https://www.coffeeisland.com.cy/en/stores/index/91-nicosia was used for coffee-island-agios-antonios, coffee-island-astromeriti, coffee-island-egkomi, coffee-island-lakatamia, coffee-island-latsia, coffee-island-stavrou, coffee-island-themistokli-dervi. Check it really shows each of them: if it's one place under two names, send a duplicate row"
+  },
+  {
+   "section": "venues",
+   "note": "the same evidence https://www.gov.cy/media/sites/26/2024/05/GASTRONOMY_LARNAKA_14.5.2025_EN.pdf was used for factory, farias-kitchen. Check it really shows each of them: if it's one place under two names, send a duplicate row"
+  },
+  {
+   "section": "venues",
+   "note": "the same evidence https://tripadvisor.in/Restaurant_Review-g1940782-d18968900-Reviews-Fc_Frenaros_Cafe_Bar_Restaurant-Frenaros_Famagusta_District.html was used for fc-frenaros-cafe-bar-restaurant, freneros-2000-bar. Check it really shows each of them: if it's one place under two names, send a duplicate row"
+  }
+ ],
+ "counts": {
+  "venues": 362,
+  "with_changes": 0,
+  "by_status": {
+   "cannot_verify": 196,
+   "open": 160,
+   "duplicate": 2,
+   "seasonal_closed": 4
+  }
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": null,
+  "applied": [
+   {
+    "key": "venue_close:1",
+    "label": "Close Fort-O-Lana until 2027-03-20",
+    "outcome": "done: closed until 2027-03-20"
+   },
+   {
+    "key": "venue_close:2",
+    "label": "Close Friends bar until 2027-03-01",
+    "outcome": "done: closed until 2027-03-01"
+   },
+   {
+    "key": "venue_close:4",
+    "label": "Close Gate to India until 2027-03-20",
+    "outcome": "done: closed until 2027-03-20"
+   },
+   {
+    "key": "venue_close:5",
+    "label": "Close Granita Bar until 2027-03-20",
+    "outcome": "done: closed until 2027-03-20"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [
+   {
+    "key": "venue_merge:0",
+    "label": "Merge Fc Frenaros Cafe Bar Restaurant into Freneros 2000 Bar",
+    "outcome": "hold: the names don't match closely enough"
+   },
+   {
+    "key": "venue_merge:3",
+    "label": "Merge Gardens Inn into Gardens Bar Ayia Napa",
+    "outcome": "hold: the pins are 902 m apart"
+   }
+  ],
+  "held_count": 2
+ },
+ "next_action": "Nothing to fix. Some changes are waiting for the owner; their decisions appear in muse/app/decisions.json."
+}

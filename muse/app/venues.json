@@ -1,5 +1,5 @@
 {
-"made": "2026-12-20T13:02:05Z",
+"made": "2026-12-20T13:02:39Z",
 "count": 2739,
 "venues": [
 {
@@ -22506,7 +22506,11 @@
 "food"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for the season (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "forviotissa-restaurant",
@@ -22866,7 +22870,11 @@
 "outdoor"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-01",
+"note": "Closed for the season, reopening 2027-03-01"
+}
 },
 {
 "venue_id": "fry-menu-nicosia",
@@ -23302,7 +23310,11 @@
 "food"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for the season (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "gazebo-barleys-bar-lounge-rio-bravo-salo",
@@ -24523,7 +24535,11 @@
 "cocktails"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for the season (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "grano-caffee",
@@ -25690,7 +25706,11 @@
 ],
 "tags": [],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-02-27",
+"note": "Closed for the season, reopening 2027-02-27"
+}
 },
 {
 "venue_id": "habibi",
@@ -25702,16 +25722,16 @@
 "lat": 35.16058,
 "lng": 33.33991,
 "hours": {
-"mon": "10:00-23:30",
-"tue": "10:00-23:30",
-"wed": "10:00-23:30",
-"thu": "10:00-23:30",
-"fri": "10:00-23:30",
-"sat": "10:00-23:30",
-"sun": "10:00-23:30"
+"mon": "16:00-02:00",
+"tue": "16:00-02:00",
+"wed": "16:00-02:00",
+"thu": "16:00-02:00",
+"fri": "16:00-02:00",
+"sat": "16:00-02:00",
+"sun": "16:00-02:00"
 },
-"phone": null,
-"website": null,
+"phone": "+35722591722",
+"website": "https://habibi.quiqi.net/",
 "links": [
 "https://www.facebook.com/105967364533583",
 "https://www.instagram.com/habibicaferestaurant"
@@ -26951,13 +26971,13 @@
 "lat": 34.9915934,
 "lng": 33.99739794,
 "hours": {
-"mon": "12:00-23:00",
-"tue": "12:00-23:00",
-"wed": "12:00-23:00",
-"thu": "12:00-23:00",
-"fri": "12:00-23:00",
-"sat": "12:00-23:00",
-"sun": "12:00-23:00"
+"mon": "12:00-22:00",
+"tue": "12:00-22:00",
+"wed": "12:00-22:00",
+"thu": "12:00-22:00",
+"fri": "12:00-22:00",
+"sat": "12:00-22:00",
+"sun": "12:00-22:00"
 },
 "phone": "+35723725205",
 "website": "https://www.facebook.com/hungryhorsetaverna/",
@@ -28208,7 +28228,8 @@
 "https://www.instagram.com/explore/locations/1215834981610802"
 ],
 "tags": [
-"food"
+"food",
+"hotel_bar"
 ],
 "owner_managed": false,
 "closed": null
@@ -28276,7 +28297,11 @@
 "sea_view"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for now (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "island-restaurant-galini-by-island-all-d",
@@ -28356,7 +28381,7 @@
 "wed": "08:00-21:00",
 "thu": "08:00-21:00",
 "fri": "08:00-21:00",
-"sat": "09:00-19:00",
+"sat": "09:00-18:00",
 "sun": "09:00-18:00"
 },
 "phone": "+35722251110",
@@ -28874,7 +28899,11 @@
 "food"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-02-28",
+"note": "Closed for the season, reopening 2027-02-28"
+}
 },
 {
 "venue_id": "jaze-resto-bar",
@@ -29039,12 +29068,12 @@
 "lng": 32.40650442,
 "hours": {
 "mon": "Closed",
-"tue": "12:30-22:00",
-"wed": "14:00-21:30",
-"thu": "14:00-22:00",
-"fri": "12:30-22:00",
-"sat": "12:30-22:00",
-"sun": "12:30-22:00"
+"tue": "12:30-21:30",
+"wed": "15:00-21:30",
+"thu": "15:00-21:30",
+"fri": "12:30-21:30",
+"sat": "12:30-21:30",
+"sun": "12:30-21:30"
 },
 "phone": "+35726933966",
 "website": null,
@@ -35434,7 +35463,7 @@
 "sun": "18:00-00:30"
 },
 "phone": "+35796108877",
-"website": null,
+"website": "https://www.librarybarcy.com/",
 "links": [
 "https://www.facebook.com/275958994444",
 "https://www.instagram.com/librarybar"
@@ -35582,7 +35611,11 @@
 "food"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for the season (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "limassol-diamond-hall",
@@ -35780,13 +35813,13 @@
 "lat": 34.87630332,
 "lng": 32.83713626,
 "hours": {
-"mon": "10:00-17:00",
-"tue": "09:00-20:00",
-"wed": "10:00-17:00",
-"thu": "09:00-20:00",
+"mon": "10:00-18:00",
+"tue": "10:00-18:00",
+"wed": "10:00-18:00",
+"thu": "10:00-18:00",
 "fri": "10:00-20:00",
-"sat": "09:00-20:00",
-"sun": "09:00-18:00"
+"sat": "10:00-20:00",
+"sun": "10:00-18:00"
 },
 "phone": "+35725422525",
 "website": "https://lionspirit.eu/",
@@ -36596,7 +36629,7 @@
 "lat": 35.16506529,
 "lng": 33.35852739,
 "hours": {
-"mon": "19:00-23:00",
+"mon": "Closed",
 "tue": "19:00-23:00",
 "wed": "19:00-23:00",
 "thu": "19:00-23:00",
@@ -36677,7 +36710,11 @@
 "outdoor"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for the season (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "loutraki-modern-fusion-restaurant",
@@ -37080,7 +37117,11 @@
 "outdoor"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for the season (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "m-cnv-410cf3a3",
@@ -37219,7 +37260,7 @@
 "sun": "08:00-16:00"
 },
 "phone": null,
-"website": null,
+"website": "https://www.instagram.com/meliandco.paphos/",
 "links": [
 "https://www.facebook.com/1166523469881304",
 "https://www.instagram.com/explore/locations/1166523469881304"
@@ -37498,12 +37539,12 @@
 "lat": 35.16228128,
 "lng": 33.34555251,
 "hours": {
-"mon": "12:30-23:30",
-"tue": "12:30-23:30",
-"wed": "12:30-23:30",
-"thu": "12:30-23:30",
-"fri": "12:30-23:30",
-"sat": "12:30-23:30",
+"mon": "12:30-16:00, 19:30-23:30",
+"tue": "12:30-16:00, 19:30-23:30",
+"wed": "12:30-16:00, 19:30-23:30",
+"thu": "12:30-16:00, 19:30-23:30",
+"fri": "12:30-16:00, 19:30-23:30",
+"sat": "12:30-16:00, 19:30-23:30",
 "sun": "12:30-16:00"
 },
 "phone": "+35722262598",

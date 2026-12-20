@@ -1,0 +1,214 @@
+{
+ "run_id": "health-2026-12-20-i",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-20T12:26:11Z' but the app files here were made '2026-12-20T13:02:30Z'. Muse should use the newest app files"
+  },
+  {
+   "section": "venues",
+   "note": "the same evidence https://www.foodyas.com/CY/Paphos/105383068900958/Jimmy%27s-Killer-Prawns-Cyprus was used for jimmy-s-killer-prawns-paphos, jimmys-killer-prawns. Check it really shows each of them: if it's one place under two names, send a duplicate row"
+  },
+  {
+   "section": "venues",
+   "note": "the same evidence https://www.tripadvisor.co.uk/Restaurant_Review-g262055-d3162734-Reviews-The_King_s_Sword-Ayia_Napa_Famagusta_District.html was used for king-s-sword, kingssword-ayia-napa. Check it really shows each of them: if it's one place under two names, send a duplicate row"
+  }
+ ],
+ "counts": {
+  "venues": 362,
+  "with_changes": 27,
+  "by_status": {
+   "cannot_verify": 200,
+   "open": 153,
+   "seasonal_closed": 5,
+   "temporarily_closed": 2,
+   "permanently_closed": 1,
+   "duplicate": 1
+  }
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": null,
+  "applied": [
+   {
+    "key": "venue_close:0",
+    "label": "Close Habanos Lounge until 2027-02-27",
+    "outcome": "done: closed until 2027-02-27"
+   },
+   {
+    "key": "venue_set:1",
+    "label": "Habibi: hours Daily 4pm–2am; phone +35722591722; website https://habibi.quiqi.net/",
+    "outcome": "done: hours, phone, website"
+   },
+   {
+    "key": "venue_set:3",
+    "label": "Hungry Horse Taverna: hours Daily noon–10pm",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:6",
+    "label": "Island Affair Restaurant: add tags ['hotel_bar']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_close:7",
+    "label": "Close Island beach bar until 2027-03-20",
+    "outcome": "done: closed until 2027-03-20"
+   },
+   {
+    "key": "venue_set:8",
+    "label": "Istorja House No 9: hours Mon–Fri 8am–9pm, Sat–Sun 9am–6pm",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_close:10",
+    "label": "Close Jayanta Indian Restaurant until 2027-02-28",
+    "outcome": "done: closed until 2027-02-28"
+   },
+   {
+    "key": "venue_set:12",
+    "label": "Jimmy's Killer Prawns Paphos: hours Mon closed, Tue 12:30pm–9:30pm, Wed–Thu 3pm–9:30pm, Fri–Sun 12:30pm–9:30pm",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:21",
+    "label": "Library Bar: website https://www.librarybarcy.com/",
+    "outcome": "done: website"
+   },
+   {
+    "key": "venue_close:22",
+    "label": "Close Limani Taverna until 2027-03-20",
+    "outcome": "done: closed until 2027-03-20"
+   },
+   {
+    "key": "venue_set:23",
+    "label": "LionSpirit Winery & Distillery: hours Mon–Thu 10am–6pm, Fri–Sat 10am–8pm, Sun 10am–6pm",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:26",
+    "label": "Loucoullos Restaurant: hours Mon closed, Tue–Sat 7pm–11pm, Sun closed",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_close:27",
+    "label": "Close Louise until 2027-03-20",
+    "outcome": "done: closed until 2027-03-20"
+   },
+   {
+    "key": "venue_close:28",
+    "label": "Close ᑎᗩᑭᗩ ᐯIEᗯ until 2027-03-20",
+    "outcome": "done: closed until 2027-03-20"
+   },
+   {
+    "key": "venue_set:29",
+    "label": "Méli & co.: website https://www.instagram.com/meliandco.paphos/",
+    "outcome": "done: website"
+   },
+   {
+    "key": "venue_set:30",
+    "label": "Maestro Place: hours Mon–Sat 12:30pm–4pm, 7:30pm–11:30pm, Sun 12:30pm–4pm",
+    "outcome": "done: hours"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [
+   {
+    "key": "venue_set:2",
+    "label": "Holy Cow: hours Mon closed, Tue–Sun noon–11pm",
+    "outcome": "hold: Muse is only 62% sure the place is open"
+   },
+   {
+    "key": "venue_set:4",
+    "label": "IL Castello Restaurant: hours Daily 9am–midnight",
+    "outcome": "hold: Muse is only 65% sure the place is open"
+   },
+   {
+    "key": "venue_set:5",
+    "label": "Imperial Chinese Restaurant: hours Daily 6pm–10:45pm",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_remove:9",
+    "label": "Take Jasmine Restaurant Aphrodite Hills Hotel by Atlantica off the map: closed for good",
+    "outcome": "hold: Muse is 65% sure it has closed for good (90 needed)"
+   },
+   {
+    "key": "venue_set:11",
+    "label": "Jello Cafe Restaurant: hours Daily 9am–2am",
+    "outcome": "hold: Muse is only 65% sure the place is open"
+   },
+   {
+    "key": "venue_close:13",
+    "label": "Close Katina's Tasty Food Caribbean Restaurant until 2027-03-20",
+    "outcome": "hold: Muse is only 72% sure"
+   },
+   {
+    "key": "venue_set:14",
+    "label": "King's Road: phone +35726911536",
+    "outcome": "hold: Muse is only 62% sure the place is open"
+   },
+   {
+    "key": "venue_merge:15",
+    "label": "Merge Kingssword Ayia Napa into King's Sword",
+    "outcome": "hold: the names don't match closely enough"
+   },
+   {
+    "key": "venue_set:16",
+    "label": "La Terrasse 4 U: hours Mon closed, Tue–Sun 9am–midnight",
+    "outcome": "hold: Muse is only 69% sure the place is open"
+   },
+   {
+    "key": "venue_set:17",
+    "label": "La Veranda Restaurant: hours Mon 3:30pm–10:30pm, Tue–Sun 12:30pm–10:30pm",
+    "outcome": "hold: Muse is only 64% sure the place is open"
+   },
+   {
+    "key": "venue_set:18",
+    "label": "Laona Restaurant: hours Mon 11am–3pm, Tue 11am–3pm, 6pm–9pm, Wed 11am–4pm, Thu 11am–3pm, Fri 11am–3pm, 6pm–9pm, Sat 11am–4pm, Sun closed",
+    "outcome": "hold: Muse is only 68% sure the place is open"
+   },
+   {
+    "key": "venue_set:19",
+    "label": "Laterna Taverna: hours Daily 11am–midnight",
+    "outcome": "hold: Muse is only 68% sure the place is open"
+   },
+   {
+    "key": "venue_set:20",
+    "label": "Lemongrass Pan Asian Cuisine: hours Daily 5pm–11pm",
+    "outcome": "hold: Muse is only 68% sure the place is open"
+   },
+   {
+    "key": "venue_set:24",
+    "label": "Liquid: phone +35723819276",
+    "outcome": "hold: Muse is only 68% sure the place is open"
+   },
+   {
+    "key": "venue_set:25",
+    "label": "Londos Perasma: hours Mon–Sat 9am–11pm, Sun closed",
+    "outcome": "hold: Muse is only 68% sure the place is open"
+   },
+   {
+    "key": "venue_set:31",
+    "label": "Makarounas Vineyards: website https://www.makarounaswinery.com/",
+    "outcome": "hold: Muse is only 55% sure the place is open"
+   },
+   {
+    "key": "venue_set:32",
+    "label": "Malu Bistro: website https://malubistro.com/",
+    "outcome": "hold: Muse is only 64% sure the place is open"
+   },
+   {
+    "key": "venue_set:33",
+    "label": "Mambo’s: phone +35799959000",
+    "outcome": "hold: Muse is only 64% sure the place is open"
+   }
+  ],
+  "held_count": 18
+ },
+ "next_action": "Nothing to fix. Some changes are waiting for the owner; their decisions appear in muse/app/decisions.json."
+}
