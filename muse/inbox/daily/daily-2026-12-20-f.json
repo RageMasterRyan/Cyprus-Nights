@@ -1,0 +1,182 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-20-f",
+ "run_date": "2026-12-20",
+ "app_files_made": "2026-12-20T01:05:21Z",
+ "window": {
+  "from": "2026-12-20",
+  "to": "2027-02-17"
+ },
+ "summary": "10 new fixtures (Six Nations, EFL Championship Boxing Day, darts final, UFC 336, Super Bowl); no new shows, showings or deals verified beyond the app and existing rules.",
+ "new_places": [],
+ "new_acts": [],
+ "fixtures": [
+  {
+   "id": "CNF-36608880",
+   "sport": "rugby",
+   "competition": "Six Nations",
+   "home": "Ireland",
+   "away": "England",
+   "title": null,
+   "date": "2027-02-05",
+   "start": "22:10",
+   "status": "scheduled",
+   "source_url": "https://www.sixnationsrugby.com/en/news/1206461/le-calendrier-des-matchs-du-tournoi-des-six-nations-2027",
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "CNF-675394E7",
+   "sport": "rugby",
+   "competition": "Six Nations",
+   "home": "Scotland",
+   "away": "Italy",
+   "title": null,
+   "date": "2027-02-06",
+   "start": "16:10",
+   "status": "scheduled",
+   "source_url": "https://www.sixnationsrugby.com/en/news/1206461/le-calendrier-des-matchs-du-tournoi-des-six-nations-2027",
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "CNF-4432C7A6",
+   "sport": "rugby",
+   "competition": "Six Nations",
+   "home": "France",
+   "away": "Wales",
+   "title": null,
+   "date": "2027-02-06",
+   "start": "18:40",
+   "status": "scheduled",
+   "source_url": "https://www.sixnationsrugby.com/en/news/1206461/le-calendrier-des-matchs-du-tournoi-des-six-nations-2027",
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "CNF-9D3F542B",
+   "sport": "rugby",
+   "competition": "Six Nations",
+   "home": "Italy",
+   "away": "Ireland",
+   "title": null,
+   "date": "2027-02-13",
+   "start": "16:10",
+   "status": "scheduled",
+   "source_url": "https://www.sixnationsrugby.com/en/news/1206461/le-calendrier-des-matchs-du-tournoi-des-six-nations-2027",
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "CNF-A8A936ED",
+   "sport": "rugby",
+   "competition": "Six Nations",
+   "home": "Scotland",
+   "away": "Wales",
+   "title": null,
+   "date": "2027-02-13",
+   "start": "18:40",
+   "status": "scheduled",
+   "source_url": "https://www.sixnationsrugby.com/en/news/1206461/le-calendrier-des-matchs-du-tournoi-des-six-nations-2027",
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "CNF-FBC6A56B",
+   "sport": "rugby",
+   "competition": "Six Nations",
+   "home": "England",
+   "away": "France",
+   "title": null,
+   "date": "2027-02-14",
+   "start": "17:10",
+   "status": "scheduled",
+   "source_url": "https://www.sixnationsrugby.com/en/news/1206461/le-calendrier-des-matchs-du-tournoi-des-six-nations-2027",
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "CNF-0FA9CE5C",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "home": "Sheffield United",
+   "away": "Middlesbrough",
+   "title": null,
+   "date": "2026-12-26",
+   "start": "14:30",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/how-to-watch/tv-broadcast/",
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "CNF-759C53FA",
+   "sport": "darts",
+   "competition": "PDC World Darts Championship",
+   "home": null,
+   "away": null,
+   "title": "PDC World Darts Championship – final",
+   "date": "2027-01-03",
+   "start": "22:00",
+   "status": "scheduled",
+   "source_url": "https://www.pdc.tv/news/2026/december/11/where-to-watch-the-2026-27-paddy-power-world-darts-championship/",
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "CNF-4AA04ACF",
+   "sport": "mma",
+   "competition": "UFC",
+   "home": null,
+   "away": null,
+   "title": "UFC 336: Joshua Van vs Manel Kape",
+   "date": "2027-01-31",
+   "start": "03:00",
+   "status": "scheduled",
+   "source_url": "https://www.ufc.com/event/ufc-336",
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "CNF-FB57FFDB",
+   "sport": "other",
+   "competition": "NFL",
+   "home": null,
+   "away": null,
+   "title": "Super Bowl LXI",
+   "date": "2027-02-15",
+   "start": "01:30",
+   "status": "scheduled",
+   "source_url": "https://www.nbcsports.com/nfl/news/2027-nfl-playoff-schedule-dates-times-how-it-works",
+   "checked": "2026-12-20"
+  }
+ ],
+ "events": [],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [],
+ "skipped": [
+  {
+   "what": "Queen Vic Paphos live entertainment today 20 Dec",
+   "why": "poster OCR garbled, start time/act not verified",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3777223472433643/"
+  },
+  {
+   "what": "Hill View Restaurant Sunday Lunch Carvery (venue for the unreadable carvery poster)",
+   "why": "no start time or price in source; recurring",
+   "source_url": "https://facebook.com/groups/180730923032467/permalink/1814928166279393/"
+  },
+  {
+   "what": "Rout 66 in town, Limassol today 15:00",
+   "why": "venue unnamed, no pin",
+   "source_url": "https://www.facebook.com/events/1738985707639133/"
+  },
+  {
+   "what": "BRAVO BBQ BAR happy hour, Limassol Agora",
+   "why": "venue/pin resolved but deal post dated 20 Nov 2025, not fresh evidence it still runs",
+   "source_url": "https://www.limassolagora.com/post/bravo-bbq-happy-hours-specials"
+  },
+  {
+   "what": "New Horizon / Mammas Sports Bar showing rules",
+   "why": "only mirrored posts found, not the bars' own exact posts",
+   "source_url": "https://www.bars10.com/CY/Paphos/196155840420685/The-New-Horizon-Pub"
+  },
+  {
+   "what": "Corner Cafe Bar Pyla Christmas closure 23 Dec-5 Jan",
+   "why": "place closure belongs in health check, not daily",
+   "source_url": "https://facebook.com/groups/1502793843422433/permalink/3075576739477461/"
+  }
+ ]
+}
