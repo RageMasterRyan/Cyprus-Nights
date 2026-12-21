@@ -1133,12 +1133,13 @@ function clampView(v, W, H){
   v.cy = y1-y0 <= 2*hh ? (y0+y1)/2 : Math.min(y1-hh, Math.max(y0+hh, v.cy));
 }
 // One pre-drawn glow picture per kind of place, reused for every lit pin (drawing thousands of gradients was slow on phones)
-// Names on the map are drawn last, most important first. Each name tries spots around its pin (right, left, above,
-// below, then further out with a thin line back to the pin) and takes the first one that covers no other name or
-// marker, so every name is shown. Only if no spot is free does it take the one that overlaps least.
+// Names on the map are drawn last, most important first (open now, then rated, then the rest). Each name tries the
+// spots right next to its pin and takes the first that covers no other name and no map button. If none is free, the
+// name waits until you zoom in, and a line under the map says how many are hidden (owner, 21 Dec 2026: the old
+// rule "show every name even if they overlap" turned busy town centres into an unreadable pile).
+// Pins that would sit on top of each other are grouped into one numbered circle; tapping it zooms in (CLU).
 // A coarse grid of the boxes already placed keeps this quick with hundreds of names.
-let LBL = [], MK = [];
-const LBL_FAR = [36, 56, 80, 110, 145, 185].flatMap((R, ri)=>[...Array(12).keys()].map(i=>[R, (i + (ri % 2) / 2) * Math.PI / 6, ri]));
+let LBL = [], MK = [], CLU = [];
 function drawLabels(ctx, W, H){
   ctx.font = "500 11px Inter,system-ui,sans-serif"; ctx.textAlign = "left"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10";
   const G = 64, grid = new Map(), key = (gx, gy) => gx * 4096 + gy;
@@ -1152,30 +1153,24 @@ function drawLabels(ctx, W, H){
   const cv = document.getElementById("mapcv"), cr = cv && cv.getBoundingClientRect();
   if(cr && cv.parentElement) cv.parentElement.querySelectorAll("button").forEach(b=>{ const r = b.getBoundingClientRect();
     if(r.width && r.right > cr.left && r.left < cr.right && r.bottom > cr.top && r.top < cr.bottom) add([r.left - cr.left - 4, r.top - cr.top - 4, r.width + 8, r.height + 8, 1]); });
+  let hidden = 0;
   LBL.sort((a, b)=>b[4] - a[4]).forEach(([X, Y, t, col])=>{
-    if(X < -20 || X > W + 20 || Y < -10 || Y > H + 10) return;
+    if(X < 0 || X > W || Y < 0 || Y > H) return;
     const w = ctx.measureText(t).width + 4, h = 16;
     const near = [[X + 14, Y - 8], [X - 14 - w, Y - 8], [X - w/2, Y - 30], [X - w/2, Y + 14], [X + 10, Y - 26], [X - 10 - w, Y - 26], [X + 10, Y + 10], [X - 10 - w, Y + 10]];
-    const far = LBL_FAR.map(([R, a, ri])=>{ const cx = X + Math.cos(a) * R, cy = Y + Math.sin(a) * R, c = Math.cos(a); return [c > 0.3 ? cx : c < -0.3 ? cx - w : cx - w/2, cy - h/2, true, ri]; });
     let best = null, bc = Infinity;
-    for(const p of near.concat(far)){
+    for(const p of near){
       const r = [p[0], p[1], w, h];
       let c = cost(r, X, Y); if(hit([X - 12, Y - 12, 24, 24], r)) c -= 1; // its own marker doesn't count
-      if(p[2]) c += 0.3 + p[3] * 0.3; // prefer spots close to the pin: a free spot further out beats covering a marker nearby only after a few rings
       if(c < bc){ bc = c; best = p; if(c <= 0) break; }
     }
-    if(bc >= 50){ // every spot near the pin covers another name: take the nearest free space anywhere on screen
-      let bd = Infinity;
-      for(let y = 4; y + h < H; y += 18) for(let x = 4; x + w < W; x += 24){ const d = (x + w/2 - X) ** 2 + (y + h/2 - Y) ** 2;
-        if(d < bd && cost([x, y, w, h], X, Y) < 50){ bd = d; best = [x, y, true, 9]; } }
-      if(bd < Infinity) bc = 0;
-    }
-    if(!best || bc >= 1e6) return;
+    if(!best || bc >= 2){ hidden++; return; } // would cover another name, a map button, or several pins: wait for a closer zoom
     const r = [best[0], best[1], w, h, 1]; add(r);
-    if(best[2]){ const ex = Math.max(r[0], Math.min(X, r[0] + w)), ey = Math.max(r[1], Math.min(Y, r[1] + h)), a = Math.atan2(ey - Y, ex - X);
-      ctx.save(); ctx.strokeStyle = "rgba(220,215,235,.55)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * 12, Y + Math.sin(a) * 12); ctx.lineTo(ex, ey); ctx.stroke(); ctx.restore(); }
     ctx.strokeText(t, r[0] + 1, r[1] + 8); ctx.fillStyle = col; ctx.fillText(t, r[0] + 1, r[1] + 8);
   });
+  const hint = document.getElementById("lblhid");
+  if(hint){ const n = CLU.length, msg = [hidden ? `Zoom in to see all names (${hidden} hidden here)` : "", n ? "Tap a numbered circle to zoom in on the places inside it." : ""].filter(Boolean).join(". ");
+    if(hint.textContent !== msg) hint.textContent = msg; }
   ctx.textAlign = "center"; ctx.font = "700 12px Inter,system-ui,sans-serif";
 }
 // One pre-drawn glow picture per kind of place, reused for every lit pin (drawing thousands of gradients was slow on phones)
@@ -1280,6 +1275,17 @@ function drawMap(){
     if(glows.length <= 500) glows.forEach(([X,Y,K])=>ctx.drawImage(glowSprite(K), X-14, Y-14, 28, 28)); // the glow is the slow part, so only when there are few
     Object.entries(groups).forEach(([col, path])=>{ ctx.fillStyle = col; ctx.fill(path); });
   }
+  // Pins closer than about one pin's width are grouped into one numbered circle, unless fully zoomed in
+  // (then places in the same building stay separate and their names find room around them).
+  CLU = [];
+  if(!(lights && dense) && sc < SCMAX * 0.8 && inView.length > 1){
+    const pr = k => lights ? ({open:3, unknown:1, closed:0}[lstate(k)] || 0) + (agg(vRev(k)) ? 0.5 : 0) : heat ? 0 : (agg(vRev(k)) ? 1 : 0);
+    const keep = [];
+    inView.slice().sort((x,y)=>pr(y) - pr(x)).forEach(k=>{ const [X,Y] = P(k), c = keep.find(q=>Math.hypot(q.X - X, q.Y - Y) < 34);
+      if(c) c.ks.push(k); else keep.push({X, Y, ks:[k]}); });
+    CLU = keep.filter(c=>c.ks.length > 1);
+    const grouped = new Set(CLU.flatMap(c=>c.ks)); inView = inView.filter(k=>!grouped.has(k));
+  }
   (lights && dense ? [] : inView).forEach(k=>{
     const [X,Y] = P(k);
     let label = true; const g = heat ? null : agg(vRev(k));
@@ -1302,8 +1308,17 @@ function drawMap(){
     } else { // no verified in-app reviews yet
       ctx.fillStyle = "#3FBF7F"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,11,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#0B0A10"; ctx.fillText("?",X,Y+1);
     }
-    MK.push([X, Y]); if(label && sc>=(g ? 0.1 : 0.4)) LBL.push([X, Y, SHORT[k], "#F4F1EA", heat && !lights ? evCnt[k] || 0 : lights && lstate(k)==="open" ? 2 : 1]);
+    MK.push([X, Y]); if(label && sc>=(g ? 0.1 : 0.4)) LBL.push([X, Y, SHORT[k], "#F4F1EA", heat && !lights ? evCnt[k] || 0 : (lights && lstate(k)==="open" ? 2 : 1) + (g || (lights && agg(vRev(k))) ? 0.5 : 0)]);
   });
+  CLU.forEach(c=>{
+    const n = c.ks.length, txt = n > 99 ? "99+" : String(n), anyOpen = lights && c.ks.some(k=>lstate(k)==="open"), rr = n > 9 ? 16 : 14;
+    if(anyOpen) ctx.drawImage(glowSprite(KINDS[kindOf(c.ks.find(k=>lstate(k)==="open"))]), c.X-32, c.Y-32, 64, 64);
+    ctx.fillStyle = "#F4F1EA"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.X,c.Y,rr,0,7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.X,c.Y,rr+3,0,7); ctx.stroke(); // the ring says "several places"
+    ctx.fillStyle = "#14121A"; ctx.font = "800 12px Inter,system-ui,sans-serif"; ctx.fillText(txt, c.X, c.Y+1);
+    MK.push([c.X, c.Y]);
+  });
+  ctx.font = "700 12px Inter,system-ui,sans-serif";
   if(showTaxis){ // taxis are green round lights like the places; the list and key say “taxi” in words
     const [td, tt] = taxiWhen(), rr = (X,Y,h) => { ctx.beginPath(); ctx.roundRect(X-h,Y-h,2*h,2*h,4); };
     tvis().forEach(k=>{
@@ -1380,6 +1395,8 @@ function attachMap(cv){
     if(mode==="lasso"){ if(s.lasso && s.lasso.length>=8){ s.area = s.lasso; s.drawing = false; s.dist = "Custom"; s.limit = 40; if(s.custom){ s.custom = false; s.tab = s.backTab || "bars"; window.scrollTo(0,0); } } s.lasso = null; mode = null; render(true); return; }
     if(mode==="user"){ mode = null; if(s.follow){ followStop(); render(true); } s.youSet = true; saveYou(); const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); redraw(); return; }
     if(mode==="pan" && moved<8 && !s.pinning){
+      const cq = CLU.find(c=>Math.hypot(p.x - c.X, p.y - c.Y) < 22);
+      if(cq){ mode = null; zoomBy(cv, 3, cq.X, cq.Y); return; }
       let best = null, bd = 26;
       (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).filter(k=>BPOS[k]).forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]) + (s.mapMode!=="heat" && bars[k] && !agg(vRev(k)) ? 8 : 0); if(d<bd){ bd = d; best = k; } }); // a rated pin drawn on top wins a tap over an unreviewed one under it
       mode = null; if(best){ if(taxis[best]) openTaxi(best); else openBar(best); return; }
@@ -1575,7 +1592,7 @@ function mapView(){
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
   const barList = !L.bars ? "" : hbz ? foldCard("busylist", "Busy places, busiest first", true, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${busyList()}</div>`) : hb ? foldCard("openlist", "Open " + placeWord() + ", nearest first", false, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${lightsList(d,s.htime)}</div>`) : `<div id="hlist">${heatList(rgOn ? rg : [d,d])}</div>`;
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
-  return head() + seg + `<div class="mapctl">${sub}${layers}</div>` + area + key + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div>` + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
+  return head() + seg + `<div class="mapctl">${sub}${layers}</div>` + area + (key ? `<div class="card mapkey">${key}</div>` : "") + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div><p class="muted" id="lblhid" style="margin:4px 2px 0;font-size:13px"></p>` + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
     + `<p class="muted" id="mapstatus">${mapStatusText()}</p><details class="maphelp"><summary>How to use the map</summary><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Positions are approximate, so don’t use this map for navigation.</p></details><p class="muted mapcredit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) and © Overture Maps Foundation</p>`
     + taxiList + sorts + barList + (L.bars ? openPlansHtml() + addPromptHtml() : "");
 }
