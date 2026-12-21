@@ -1,7 +1,467 @@
 {
- "made": "2026-12-20T18:12:19+00:00",
+ "made": "2026-12-21T18:11:45+00:00",
  "what": "What the owner decided about changes held for them in the last 30 days",
  "decisions": [
+  {
+   "kind": "venue_remove",
+   "label": "Take Drifters Bar & Grill off the map: closed for good",
+   "run_id": "health-2026-12-20-f",
+   "target": "drifters-bar-grill",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is 58% sure it has closed for good (90 needed)"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Mambo’s: phone +35799959000",
+   "run_id": "health-2026-12-20-i",
+   "target": "mambos",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 64% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Malu Bistro: website https://malubistro.com/",
+   "run_id": "health-2026-12-20-i",
+   "target": "malu-bistro",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 64% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "King's Road: phone +35726911536",
+   "run_id": "health-2026-12-20-i",
+   "target": "king-s-road",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 62% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Makarounas Vineyards: website https://www.makarounaswinery.com/",
+   "run_id": "health-2026-12-20-i",
+   "target": "makarounas-vineyards",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 55% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Londos Perasma: hours Mon–Sat 9am–11pm, Sun closed",
+   "run_id": "health-2026-12-20-i",
+   "target": "londos-perasma",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 68% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Liquid: phone +35723819276",
+   "run_id": "health-2026-12-20-i",
+   "target": "liquid",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 68% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Lemongrass Pan Asian Cuisine: hours Daily 5pm–11pm",
+   "run_id": "health-2026-12-20-i",
+   "target": "lemongrass-pan-asian-cuisine",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 68% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Laterna Taverna: hours Daily 11am–midnight",
+   "run_id": "health-2026-12-20-i",
+   "target": "laterna-taverna",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 68% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Laona Restaurant: hours Mon 11am–3pm, Tue 11am–3pm, 6pm–9pm, Wed 11am–4pm, Thu 11am–3pm, Fri 11am–3pm, 6pm–9pm, Sat 11am–4pm, Sun closed",
+   "run_id": "health-2026-12-20-i",
+   "target": "laona-restaurant",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 68% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "La Veranda Restaurant: hours Mon 3:30pm–10:30pm, Tue–Sun 12:30pm–10:30pm",
+   "run_id": "health-2026-12-20-i",
+   "target": "la-veranda-restaurant",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 64% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "La Terrasse 4 U: hours Mon closed, Tue–Sun 9am–midnight",
+   "run_id": "health-2026-12-20-i",
+   "target": "la-terrasse-4-u",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 69% sure the place is open"
+  },
+  {
+   "kind": "venue_merge",
+   "label": "Merge Kingssword Ayia Napa into King's Sword",
+   "run_id": "health-2026-12-20-i",
+   "target": "kingssword-ayia-napa",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "the names don't match closely enough"
+  },
+  {
+   "kind": "venue_close",
+   "label": "Close Katina's Tasty Food Caribbean Restaurant until 2027-03-20",
+   "run_id": "health-2026-12-20-i",
+   "target": "katina-s-tasty-food-caribbean-restaurant",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 72% sure"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Jello Cafe Restaurant: hours Daily 9am–2am",
+   "run_id": "health-2026-12-20-i",
+   "target": "jello-cafe-restaurant",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 65% sure the place is open"
+  },
+  {
+   "kind": "venue_remove",
+   "label": "Take Jasmine Restaurant Aphrodite Hills Hotel by Atlantica off the map: closed for good",
+   "run_id": "health-2026-12-20-i",
+   "target": "jasmine-restaurant-aphrodite-hills-hotel",
+   "decided": "2026-12-20",
+   "decision": "turned down",
+   "admin_note": null,
+   "held_because": "Muse is 65% sure it has closed for good (90 needed)"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Imperial Chinese Restaurant: hours Daily 6pm–10:45pm",
+   "run_id": "health-2026-12-20-i",
+   "target": "imperial-chinese-restaurant",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "IL Castello Restaurant: hours Daily 9am–midnight",
+   "run_id": "health-2026-12-20-i",
+   "target": "il-castello-restaurant",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 65% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Holy Cow: hours Mon closed, Tue–Sun noon–11pm",
+   "run_id": "health-2026-12-20-i",
+   "target": "holy-cow",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 62% sure the place is open"
+  },
+  {
+   "kind": "venue_merge",
+   "label": "Merge Fc Frenaros Cafe Bar Restaurant into Freneros 2000 Bar",
+   "run_id": "health-2026-12-20-h",
+   "target": "fc-frenaros-cafe-bar-restaurant",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "the names don't match closely enough"
+  },
+  {
+   "kind": "venue_merge",
+   "label": "Merge Gardens Inn into Gardens Bar Ayia Napa",
+   "run_id": "health-2026-12-20-h",
+   "target": "gardens-inn",
+   "decided": "2026-12-20",
+   "decision": "turned down",
+   "admin_note": null,
+   "held_because": "the pins are 902 m apart"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Captain's Cabin: website https://fd-grouprestaurants.com/captains-cabin/",
+   "run_id": "health-2026-12-20-g",
+   "target": "captain-s-cabin",
+   "decided": "2026-12-20",
+   "decision": "turned down",
+   "admin_note": null,
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Aldente: website https://www.aldente.com.cy/",
+   "run_id": "health-2026-12-20-g",
+   "target": "aldente",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 69% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Alki Sports Bar: phone +35795799679",
+   "run_id": "health-2026-12-20-g",
+   "target": "alki-sports-bar",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 66% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Acropolis Restaurant: website https://www.acropolisrestaurantayianapa.com/",
+   "run_id": "health-2026-12-20-g",
+   "target": "acropolis-restaurant",
+   "decided": "2026-12-20",
+   "decision": "turned down",
+   "admin_note": null,
+   "held_because": "Muse is only 69% sure the place is open"
+  },
+  {
+   "kind": "venue_close",
+   "label": "Close Ark Cafe Bar by Polyxenia until 2027-03-20",
+   "run_id": "health-2026-12-20-g",
+   "target": "ark-cafe-bar-by-polyxenia",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 70% sure"
+  },
+  {
+   "kind": "venue_set",
+   "label": "AJ’s Gourmet Kitchen by Alex: website https://www.ajsgourmetkitchen.com/",
+   "run_id": "health-2026-12-20-g",
+   "target": "aj-s-gourmet-kitchen-by-alex",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 57% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Acane: website https://www.acane.com.cy/",
+   "run_id": "health-2026-12-20-g",
+   "target": "acane",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 69% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Buzz Pub: add links ['https://www.facebook.com/buzzbarpaphos/']",
+   "run_id": "health-2026-12-20-g",
+   "target": "buzz-pub",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 66% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Armenaki: website https://www.armenaki.com/",
+   "run_id": "health-2026-12-20-g",
+   "target": "armenaki",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 50% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Argos Burger: website https://www.argosburger.com/",
+   "run_id": "health-2026-12-20-g",
+   "target": "argos-burger",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 57% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Aldente Cucina Italiana: website https://www.aldente.com.cy/",
+   "run_id": "health-2026-12-20-g",
+   "target": "aldente-cucina-italiana",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 69% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Vala Beach Club: phone +35799900043; website https://www.valabeachclub.com.cy/",
+   "run_id": "health-2026-12-20-f",
+   "target": "vala-beach-club",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 65% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Mom's Place: hours Mon closed, Tue–Sat 6pm–11pm, Sun closed",
+   "run_id": "health-2026-12-20-f",
+   "target": "mom-s-place",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 60% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Island Restaurant / Galini by Island (all-day Bar & Resto): hours Daily 7:30am–10:30pm",
+   "run_id": "health-2026-12-20-f",
+   "target": "island-restaurant-galini-by-island-all-d",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 65% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Clusters Bar and Grill: hours Mon closed, Tue–Fri 4:30pm–midnight, Sat–Sun 12:30pm–midnight; website http://clusterscy.com/",
+   "run_id": "health-2026-12-20-f",
+   "target": "clusters-bar-and-grill",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 65% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Palio Cinema: website http://paliocinema.cy/",
+   "run_id": "health-2026-12-20-f",
+   "target": "palio-cinema",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 62% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "The Cork N Bottle: hours Mon closed, Tue 6pm–11pm, Wed 6pm–9:30pm, Thu 10am–noon, 5pm–9:30pm, Fri–Sat 10am–noon, 5pm–11pm, Sun closed",
+   "run_id": "health-2026-12-20-f",
+   "target": "v591",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 65% sure the place is open"
+  },
+  {
+   "kind": "venue_close",
+   "label": "Close Val's Place until 2027-03-20",
+   "run_id": "health-2026-12-20-f",
+   "target": "val-s-place",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 65% sure"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Sailor’s Rest Lounge Bar Restaurant: add tags ['hotel_bar']",
+   "run_id": "health-2026-12-20-f",
+   "target": "sailors-rest-lounge-bar-restaurant",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": "Owner approved the tags",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Poolside BAR Hadjios Valley: add tags ['outdoor']",
+   "run_id": "health-2026-12-20-f",
+   "target": "poolside-bar-hadjios-valley",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": "Owner approved the tags",
+   "held_because": "Muse is only 60% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Dolly Snack Bar: add tags ['food']",
+   "run_id": "health-2026-12-20-f",
+   "target": "dolly-snack-bar",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": "Owner approved the tags",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Santa Maria Beach Bar: add tags ['food', 'sea_view']",
+   "run_id": "health-2026-12-20-f",
+   "target": "santa-maria-beach-bar",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": "Owner approved the tags",
+   "held_because": "Muse is only 62% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Δικηγορικός Σύλλογος Λάρνακας - Larnaca Bar Association: website http://www.lba.org.cy; add links ['https://www.linkedin.com/company/larnaca-bar-association']",
+   "run_id": "health-2026-12-20-f",
+   "target": "larnaca-bar-association",
+   "decided": "2026-12-20",
+   "decision": "turned down",
+   "admin_note": null,
+   "held_because": "Muse is only 60% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Felix: add tags ['karaoke', 'live_music', 'pool_darts']",
+   "run_id": "health-2026-12-20-f",
+   "target": "felix",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 55% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Aplostra Restaurant-Beach Bar: hours Daily 8am–midnight; add tags ['cocktails', 'dj', 'food', 'outdoor', 'sea_view']",
+   "run_id": "health-2026-12-20-f",
+   "target": "aplostra-restaurant-beach-bar",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": null,
+   "held_because": "Muse is only 60% sure the place is open"
+  },
   {
    "kind": "venue_set",
    "label": "Albatros Pub & Cafe: phone +35796603755; add tags ['food']",

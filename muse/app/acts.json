@@ -1,6 +1,6 @@
 {
-"made": "2026-12-21T07:52:31Z",
-"count": 72,
+"made": "2026-12-21T18:11:36Z",
+"count": 71,
 "acts": [
 {
 "act_id": "act-adjk",
@@ -77,14 +77,6 @@
 "muse_id": null,
 "name": "Cyprus Theatre Organisation (THOC)",
 "links": []
-},
-{
-"act_id": "act-danny-dubz",
-"muse_id": "CNA-90E03748",
-"name": "Danny Dubz",
-"links": [
-"https://dannydubbz.com/"
-]
 },
 {
 "act_id": "act-davey-woodford",

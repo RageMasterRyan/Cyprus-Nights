@@ -1,0 +1,67 @@
+{
+ "run_id": "daily-2026-12-21",
+ "usable": true,
+ "file": [],
+ "rows": [
+  {
+   "section": "events",
+   "row": 16,
+   "id": "CNE-F4720552",
+   "why": "venue_id 'sarah-s-jazz-club' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  }
+ ],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-21T07:52:31Z' but the app files here were made '2026-12-21T18:11:17Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 0,
+  "new_acts": 0,
+  "fixtures": 127,
+  "events": 35,
+  "showings": 2,
+  "showing_rules": 0,
+  "deals": 1
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "fixtures": 127,
+   "deals_added": 1,
+   "rules_added": 0,
+   "events_added": 33,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 111,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Irish Folk Night” at Monara Live Music & Sports Bar: now “Tony H live”, 2026-12-23 20:30 at Monara Live Music & Sports Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "showing_add:1",
+    "label": "Alexander's shows Chelsea vs Aston Villa",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:2",
+    "label": "Alexander's shows PDC World Darts Championship – evening session",
+    "outcome": "done: showing added"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0
+ },
+ "next_action": "Fix the rows listed under rows (keep the same IDs) and send them again in your next run."
+}

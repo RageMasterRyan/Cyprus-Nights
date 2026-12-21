@@ -1,7 +1,18 @@
 {
-"made": "2026-12-21T07:52:31Z",
-"count": 10,
+"made": "2026-12-21T18:11:36Z",
+"count": 11,
 "deals": [
+{
+"app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
+"venue_id": "barleys-bar-and-lounge",
+"title": "Happy hour",
+"days": "daily",
+"from": "17:30",
+"until": "19:30",
+"runs_until": "2027-03-19",
+"posted_by": "listing",
+"source_url": "https://barleys-bar.com/"
+},
 {
 "app_deal_id": "82083846-8d0c-448d-a1a7-63f5eca751ac",
 "venue_id": "barleys-bar-and-lounge",
@@ -16,15 +27,15 @@
 "source_url": "https://barleys-bar.com/"
 },
 {
-"app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
-"venue_id": "barleys-bar-and-lounge",
+"app_deal_id": "a8ce1666-c515-440d-8b7e-3c0f3714eb00",
+"venue_id": "borracho-pub",
 "title": "Happy hour",
 "days": "daily",
-"from": "17:30",
-"until": "19:30",
-"runs_until": "2027-03-19",
+"from": "12:00",
+"until": "16:00",
+"runs_until": "2027-03-21",
 "posted_by": "listing",
-"source_url": "https://barleys-bar.com/"
+"source_url": "https://www.facebook.com/people/Borracho-Pub-Larnaka/100063806830386/"
 },
 {
 "app_deal_id": "c1618524-b60c-4649-980a-64cd8fecebf9",

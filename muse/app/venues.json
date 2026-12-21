@@ -1,6 +1,6 @@
 {
-"made": "2026-12-21T07:52:31Z",
-"count": 2736,
+"made": "2026-12-21T18:11:36Z",
+"count": 2735,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -55573,7 +55573,7 @@
 {
 "venue_id": "sarah-jazz-club",
 "muse_id": "CNV-1791DF5A",
-"name": "Sarah Jazz Club",
+"name": "Sarah's Jazz Club",
 "kind": "bar",
 "district": "Nicosia",
 "area": "Tabakhane",
@@ -55598,25 +55598,6 @@
 "cocktails",
 "live_music"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "sarah-s-jazz-club",
-"muse_id": "CN-292BB220",
-"name": "Sarah's Jazz Club",
-"kind": "bar",
-"district": "Nicosia",
-"area": "Agios Savvas",
-"lat": 35.16996,
-"lng": 33.36582,
-"hours": null,
-"phone": "+35795147711",
-"website": null,
-"links": [
-"https://www.facebook.com/381821958672810"
-],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -56634,12 +56615,12 @@
 {
 "venue_id": "sense-kissonerga",
 "muse_id": null,
-"name": "Sense by the Beach",
+"name": "Sense by the Sea",
 "kind": "bar",
 "district": "Paphos",
 "area": "Potima Bay, Kissonerga, Paphos",
-"lat": 34.834,
-"lng": 32.389,
+"lat": 34.8344754567464,
+"lng": 32.3912477620466,
 "hours": {
 "mon": "09:00-23:00",
 "tue": "09:00-23:00",
