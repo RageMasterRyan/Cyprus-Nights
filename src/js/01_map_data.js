@@ -620,6 +620,7 @@ function drawMap(){
   }
   if(s.area && s.dist==="Custom" && !s.drawing){ ctx.beginPath(); s.area.forEach((p,i)=>i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fillStyle = "rgba(242,165,65,.13)"; ctx.fill(); ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2/sc; ctx.setLineDash([8/sc,6/sc]); ctx.stroke(); ctx.setLineDash([]); }
   if(s.lasso && s.lasso.length>1){ ctx.beginPath(); s.lasso.forEach((p,i)=>i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2.5/sc; ctx.stroke(); }
+  nightOverlay(ctx, sc); // Track my night: a night's route, or a friend sharing their night (13_night.js)
   ctx.restore();
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -966,7 +967,7 @@ function mapListHtml(){
 }
 // Map buttons sit on the map itself, like most map apps: zoom top right, "where am I" bottom left, framing bottom right
 const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button class="mbtn" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button></div>
-  <div class="mctl tl">${mapCiBtn()}</div>
+  <div class="mctl tl">${mapCiBtn()}${nightBtn()}${nightMapCtl()}</div>
   <div class="mctl bl">${s.follow ? `<button class="mbtn txt" data-locate="stop" aria-pressed="true"><span aria-hidden="true">📍</span> Following you · Stop</button>` : `<button class="mbtn txt" data-locate><span aria-hidden="true">📍</span> Use my location</button>`}</div>
   <div class="mctl br"><button class="mbtn" data-zoom="me" aria-label="Centre on you" title="Centre on you"><span aria-hidden="true">◎</span></button><button class="mbtn" data-zoom="cyprus" aria-label="Show all of Cyprus" title="All of Cyprus"><span aria-hidden="true">⤢</span></button></div>`;
 const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>`;
@@ -994,7 +995,7 @@ function mapView(){
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
   const barList = !L.bars ? "" : hbz ? foldCard("busylist", "Busy places, busiest first", true, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${busyList()}</div>`) : hb ? foldCard("openlist", "Open " + placeWord() + ", nearest first", false, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${lightsList(d,s.htime)}</div>`) : `<div id="hlist">${heatList(rgOn ? rg : [d,d])}</div>`;
   const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
-  return head() + seg + `<div class="mapctl">${sub}${layers}</div>` + area + (key ? `<div class="card mapkey">${key}</div>` : "") + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div><p class="muted" id="lblhid" style="margin:4px 2px 0;font-size:13px"></p>` + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
+  return head() + seg + `<div class="mapctl">${sub}${layers}</div>` + area + (key ? `<div class="card mapkey">${key}</div>` : "") + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div><p class="muted" id="lblhid" style="margin:4px 2px 0;font-size:13px"></p>` + friendNightsCard() + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
     + `<p class="muted" id="mapstatus">${mapStatusText()}</p><details class="maphelp"><summary>How to use the map</summary><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Positions are approximate, so don’t use this map for navigation.</p></details><p class="muted mapcredit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) and © Overture Maps Foundation</p>`
     + taxiList + sorts + barList + (L.bars ? openPlansHtml() + addPromptHtml() : "");
 }

@@ -986,7 +986,7 @@ function adminMembersHtml(){
   const owns = (m.owns || []).map(o=>`<li><button class="lnk" ${o.kind==="venue" ? `data-bar` : o.kind==="act" ? `data-act` : `data-taxi`}="${esc(o.id)}">${esc(o.name)}</button> <span class="muted">${o.kind==="venue" ? "bar" : o.kind}</span></li>`).join("");
   const held = m.hold, banned = held && held.status==="banned";
   return search + `<div class="card" aria-live="polite"><h3>${esc(m.name || "Member")}${residTag("members", m._uid)}</h3>
-    ${m.name ? `<p><button data-member="${esc(m.name)}">👁 See their trophy page as others see it</button></p><p class="muted">For privacy, admins can’t sign in as a member or see their private screens, only what others can see plus the details on this card.</p>` : ""}
+    ${m.name ? `<p><button data-member="${esc(m.name)}">👁 See their trophy page as others see it</button> <button data-nadm="${esc(m.name)}">🌙 Tracked nights</button></p><p class="muted">Opening tracked nights is recorded in the admin log. Only do it to fix a problem, answer their request, or for anonymous stats.</p><p class="muted">For privacy, admins can’t sign in as a member or see their private screens, only what others can see plus the details on this card.</p>` : ""}
     <p>Level <b>${m.level}</b> · ${(+m.earned).toLocaleString("en-GB")} points earned · <b>${(+m.balance).toLocaleString("en-GB")}</b> to spend · joined ${admDay(m.joined)}</p>
     ${held || m.paused ? `<p><b>${memStatus(m)}</b>${held && m.paused ? " · " : ""}${m.paused ? "<b>⏸ Check-ins paused</b>" : ""}</p>` : `<p class="muted">No holds on this account.</p>`}
     ${m.on_board===false ? `<p class="muted">Hidden from the leaderboard.</p>` : ""}

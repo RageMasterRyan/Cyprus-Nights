@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Where they are tonight</title>
+<!-- Track my night: the private link page (migration 213, night_public). The link's secret is after the # so it is never
+     sent to the web server or kept in its logs. Shows only: name, last position, when it updated, battery, where they are
+     checked in, and when tracking stops. Nothing once tracking has stopped. No menus or links into the app, on purpose. -->
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;font:16px/1.45 Inter,system-ui,sans-serif;background:#1B1924;color:#F4F1FA}
+  main{max-width:640px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:14px}
+  h1{font-size:24px;margin:0}
+  .card{background:#262233;border:1px solid #3A3450;border-radius:16px;padding:14px 16px;display:grid;gap:6px}
+  .muted{color:#B7B0C8}
+  .big{font-size:20px;font-weight:700}
+  iframe{width:100%;height:320px;border:0;border-radius:12px;background:#221F2E}
+  a.btn,button{display:inline-block;font:inherit;font-weight:600;padding:12px 16px;border-radius:12px;border:1px solid #4A4363;background:#2F2A40;color:#F4F1FA;text-decoration:none;text-align:center;cursor:pointer}
+  a.sos{background:#C62828;border-color:#C62828;color:#fff;font-size:18px}
+  a:focus-visible,button:focus-visible{outline:3px solid #F2A541;outline-offset:2px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="h">Where they are tonight</h1>
+  <div id="out" aria-live="polite"><p class="muted">Loading…</p></div>
+  <div class="card" role="note">
+    <p style="margin:0"><b>This is not an emergency service.</b> The location can be out of date or a little off. If you think someone is in danger, call the emergency services.</p>
+    <div class="row"><a class="btn sos" href="tel:112">📞 Call 112 (emergency)</a></div>
+  </div>
+  <p class="muted" style="font-size:14px">Shared with you through Cyprus Nights’ “Track my night”. This page only works while they are tracking and shows nothing afterwards.</p>
+</main>
+<script>
+const SB_URL = "https://wisabofypanacfgxlcmf.supabase.co", SB_KEY = "sb_publishable_rnl0rl80fLXWqsY_6PmlfQ_7H6kMAmU";
+const tok = decodeURIComponent(location.hash.slice(1));
+const esc = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const hm = ms => new Date(ms).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"});
+const ago = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 1 ? "just now" : m < 60 ? m + " minute" + (m===1 ? "" : "s") + " ago" : Math.floor(m/60) + " h " + (m%60) + " min ago"; };
+let lastKey = "";
+async function load(){
+  const out = document.getElementById("out");
+  let d = null;
+  try{
+    const r = await fetch(SB_URL + "/rest/v1/rpc/night_public", {method:"POST", headers:{apikey:SB_KEY, Authorization:"Bearer " + SB_KEY, "Content-Type":"application/json"}, body:JSON.stringify({p_token:tok})});
+    d = r.ok ? await r.json() : null;
+  }catch(e){ d = null; }
+  if(!d){ out.innerHTML = `<div class="card"><p>We couldn’t load this just now. We’ll try again in a minute.</p></div>`; return; }
+  if(!d.live){ document.getElementById("h").textContent = "Tracking has stopped"; out.innerHTML = `<div class="card"><p class="big">This link isn’t showing anything now.</p><p class="muted">Either they stopped tracking, it reached the time they chose, or they turned the link off.</p></div>`; lastKey = ""; return; }
+  document.getElementById("h").textContent = "Where " + (d.name || "they") + " is tonight";
+  const at = d.at ? Date.parse(d.at) : 0, stale = at && Date.now() - at > 20 * 60000;
+  const info = `<div class="card">
+      ${d.place ? `<p class="big" style="margin:0">📍 At ${esc(d.place)}</p>` : ""}
+      <p style="margin:0">${at ? `Last updated <b>${ago(at)}</b> (${hm(at)})` : "No location received yet."}${stale ? ` <span class="muted">· their phone hasn’t sent a new location for a while (it may be in a pocket with no signal, or off).</span>` : ""}</p>
+      ${d.battery != null ? `<p style="margin:0">🔋 Phone battery: <b>${d.battery}%</b></p>` : ""}
+      <p style="margin:0">⏹ Tracking stops automatically at <b>${hm(Date.parse(d.stop_at))}</b>${new Date(d.stop_at).toDateString() !== new Date().toDateString() ? " tomorrow" : ""}.</p>
+    </div>`;
+  let map = "";
+  if(d.lat != null){
+    const la = +d.lat, lo = +d.lng, dx = 0.006, dy = 0.004;
+    map = `<div class="card"><iframe title="Map showing where they are" src="https://www.openstreetmap.org/export/embed.html?bbox=${lo-dx},${la-dy},${lo+dx},${la+dy}&layer=mapnik&marker=${la},${lo}" loading="lazy"></iframe>
+      <div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div>
+      ${d.acc ? `<p class="muted" style="margin:0">Accurate to about ${Math.round(d.acc)} metres.</p>` : ""}</div>`;
+  }
+  const key = JSON.stringify([d.lat, d.lng]);
+  if(key !== lastKey || !document.querySelector("iframe")){ out.innerHTML = info + map; lastKey = key; }
+  else out.firstElementChild.outerHTML = info; // keep the map still if they haven't moved
+}
+if(tok.length < 20){ document.getElementById("out").innerHTML = `<div class="card"><p>This link isn’t complete. Ask them to send it again.</p></div>`; }
+else { window.addEventListener("hashchange", ()=>location.reload()); load(); setInterval(load, 60000); document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") load(); }); }
+</script>
+</body>
+</html>

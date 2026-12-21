@@ -765,6 +765,43 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     delete SENT.start_visit;
   });
 
+  await check("Track my night: guest and website popups, start and stop, a night's page with auto check-ins, deleting with a warning", async()=>{
+    const modal = ()=>page.evaluate(()=>{ const m = document.querySelector(".modal [data-night]"); return m ? m.closest(".modal").innerText : ""; });
+    await page.evaluate(()=>{ setAcct(null); s.nm = null; s.view = null; s.tab = "map"; render(false); });
+    must(!!(await page.$('[data-night="open"]')), "the map should have a Track my night button");
+    await page.$eval('[data-night="open"]', b=>b.click()); await page.waitForTimeout(100);
+    let t = await modal(); must(/Sign in free/.test(t) && /free/.test(t), "a guest should be asked to sign in free: " + t);
+    await page.$eval('[data-night="close"]', b=>b.click());
+    await signIn();
+    await page.$eval('[data-night="open"]', b=>b.click()); await page.waitForTimeout(100);
+    t = await modal(); must(/Get the app/.test(t), "on the website it should point to the app: " + t);
+    await page.evaluate(()=>{ s.nm = {step:"consent"}; render(true); });
+    t = await modal(); must(/Who sees it/.test(t) && /Cyprus Nights team/.test(t) && /delete/.test(t) && /can’t be undone/.test(t), "the first-use screen should explain who sees it and deleting: " + t);
+    await page.$eval('[data-night="agree"]', b=>b.click()); await page.waitForTimeout(300);
+    t = await modal(); must(/Stop tracking at/.test(t) && /Start tracking/.test(t), "agreeing should ask for the stop time: " + t);
+    await page.$eval('[data-nm-pick="06:00"]', b=>b.click());
+    await page.$eval('[data-night="start"]', b=>b.click()); await page.waitForTimeout(500);
+    must(/p_stop_at/.test(SENT.night_start || ""), "Start should send the stop time");
+    t = await modal(); must(/Tracking your night/.test(t) && /Stop now/.test(t) && /Change the stop time/.test(t) && /private link/.test(t), "tracking should show change, stop and sharing: " + t);
+    must(/Tracking until/.test(await text()), "the map button should say tracking until the stop time");
+    await page.$eval('[data-night="linkon"]', b=>b.click()); await page.waitForTimeout(300);
+    must(await page.evaluate(()=>/night\.html#tok-test/.test(document.querySelector('.modal input[readonly]').value)), "the private link should be shown");
+    await page.$eval('[data-night="stop"]', b=>b.click()); await page.waitForTimeout(500);
+    t = await modal(); must(/Your night is saved/.test(t) && !(await page.evaluate(()=>!!s.night)), "Stop should end tracking: " + t);
+    await page.$eval('[data-night="night"]', b=>b.click()); await page.waitForTimeout(600);
+    t = await text();
+    must(/Your night/.test(t) && /Verified stay/.test(t) && /Auto checked in/.test(t) && /not verified, so no points/.test(t) && /Review this visit/.test(t), "the night page should list the stops with auto check-ins marked: " + t.slice(0, 600));
+    must(!!(await page.$('svg[aria-label^="Your route"]')), "the night page should draw the route");
+    await page.$eval('[data-ndel="one"]', b=>b.click()); await page.waitForTimeout(100);
+    must(/This can’t be undone/.test(await text()) && /gone for good/.test(await text()), "deleting should warn it can't be undone");
+    await page.$eval('[data-ndel="yes"]', b=>b.click()); await page.waitForTimeout(600);
+    must(SENT.night_delete && await page.evaluate(()=>s.view==="nights"), "confirming should delete and go to the list");
+    await page.$eval('[data-ndel="all"]', b=>b.click()); await page.waitForTimeout(100);
+    must(/Delete all your tracked nights/.test(await text()), "Delete all should ask first");
+    await page.$eval('[data-ndel="no"]', b=>b.click());
+    await page.evaluate(()=>{ s.night = null; nightSave(); s.nm = null; s.note = null; s.stack = []; setAcct(null); s.view = null; s.tab = "map"; render(false); });
+  });
+
   await check("Show nights: checking in by hand before the show warns and offers to wait; during the show it counts", async()=>{
     await signIn();
     const k = await page.evaluate(()=>Object.keys(bars)[0]);
@@ -1694,7 +1731,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const k = await page.evaluate(()=>{ const k = BAR_KEYS.find(x=>BPOS[x] && !bars[x].test); startEdit("b:"+k, "bar", k); s.view = "bar"; s.id = k; app.innerHTML = `<div>${editForm("b:"+k, "bar")}</div>`; return k; /* "b:"+id is the key the real owner page uses */ });
     must(/where people check in/.test(await text()), "the profile editor doesn't warn that the pin is where people check in");
     delete SENT.set_venue_location;
-    await page.evaluate(()=>document.querySelector("[data-vloc]").click()); await page.waitForTimeout(300);
+    // the page can redraw itself after signing in, which drops the editor put in by hand above: put it back if so
+    await page.evaluate(k=>{ if(!document.querySelector("[data-vloc]")) app.innerHTML = `<div>${editForm("b:"+k, "bar")}</div>`; document.querySelector("[data-vloc]").click(); }, k); await page.waitForTimeout(300);
     must(await page.evaluate(()=>s.pinning==="venue" && /Set location/.test(document.getElementById("app").innerText) && /This is where people check in/.test(document.getElementById("app").innerText)), "Set location didn't open the pin map");
     const want = await page.evaluate(()=>{ s.mv.cx += 0.001; return [toLat(s.mv.cy), toLng(s.mv.cx)]; });
     await page.evaluate(()=>document.querySelector('[data-pin="use"]').click()); await page.waitForTimeout(500);

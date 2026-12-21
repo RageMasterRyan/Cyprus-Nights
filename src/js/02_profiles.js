@@ -570,7 +570,9 @@ async function loadVisits(){
     const tr = await sb.rpc("my_visit_tracking");
     if(!tr.error) for(const x of tr.data || []){ const v = s.visits.find(y=>y.id===x.id); if(v){ v.auto = !!x.auto; v.left = x.left_at ? Date.parse(x.left_at) : 0; v.close = x.close_at ? Date.parse(x.close_at) : 0; } }
     if(!s.track || trackWatch===null) trackResume();
+    nightResume();
   }
+  if(!error) loadFriendNights();
 }
 const openVisit = k => s.visits.find(v=>v.bar===k && !v.conf && Date.now()-v.start < VISIT_LIMIT);
 const hm = ms => { const d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
@@ -771,6 +773,7 @@ let tlogLastLoc = 0;
 const durTxt = m => { m = Math.round(m); const h = Math.floor(m/60), r = m%60; return h ? `${h} h${r ? " " + r + " min" : ""}` : `${r} min`; };
 async function trackRun(){
   const t = s.track; if(!t || !BGL) return;
+  if(s.night){ nightWatchMode(true); if(!trackTimer) trackTimer = setInterval(trackTick, 60000); return; } // Track my night's watcher feeds this stay too (13_night.js)
   if(trackWatch===null){
     tlog("Started watching location (" + ((bars[t.bar] || {}).name || t.bar) + ")");
     try{
@@ -831,6 +834,7 @@ async function trackStop(why, note){
   if(trackWatch!==null){ try{ await BGL.removeWatcher({id:trackWatch}); }catch(err){} }
   trackWatch = null; if(trackTimer){ clearInterval(trackTimer); trackTimer = null; }
   trackLoc = null; trackFarSince = 0; s.track = null; saveTrack();
+  if(s.night) nightWatchMode(false); // back to fewer location updates while only the night is tracked
   if(why==="denied"){ NOTES.trackDenied = ["Location is off for Cyprus Nights", "Automatic checking needs location permission. You can still confirm your stay by hand: tap Confirm 15 minutes after checking in."]; note = "trackDenied"; }
   if(note) s.note = note;
   render(true);

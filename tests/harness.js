@@ -47,11 +47,21 @@ function ownerDetailFake(a){
   }
   return null;
 }
-const READ_RPC = ["sports_meta", "member_showcase", "biz_points_history", "member_looks", "biz_plan_stats", "my_group_bonus", "open_plans", "my_regular_bars", "member_journey", "taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
+const READ_RPC = ["catalog_changes", "sports_meta", "member_showcase", "biz_points_history", "member_looks", "biz_plan_stats", "my_group_bonus", "open_plans", "my_regular_bars", "member_journey", "taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
 const FAKE_RPC = {
   start_visit: [{id:"v-map-ci", started_at:new Date().toISOString()}],
+  // Track my night (13_night.js): stand-ins for the night_* functions
+  night_consent: true,
+  night_start: {id:"n-test", started_at:new Date().toISOString(), stop_at:new Date(Date.now() + 5*3600e3).toISOString(), share:null, friends:[]},
+  night_stop: true, night_delete: true, night_delete_all: 2, night_share_link: "tok-test-0123456789abcdefghij", night_share_friends: {friends:["Pal"]},
+  friend_nights: [], my_friends: {friends:[{name:"Pal"}]},
+  my_nights: [{id:"n-old", started_at:"2026-12-19T19:30:00Z", stop_at:"2026-12-20T04:00:00Z", ended_at:"2026-12-20T00:40:00Z", end_reason:"stopped", places:2}],
+  night_detail: {started_at:"2026-12-19T19:30:00Z", stop_at:"2026-12-20T04:00:00Z", ended_at:"2026-12-20T00:40:00Z", end_reason:"stopped", n:3,
+    route:{o:[3475750, 3241300, 1797895800], d:[[20, 15, 300], [35, -10, 300]]},
+    stops:[{visit:"v1", venue:"baracas", name:"Test bar", start:"2026-12-19T20:00:00Z", left:"2026-12-19T22:10:00Z", verified:true, auto:true, expires:"2099-01-01T00:00:00Z", reviewed:false},
+           {visit:"v2", venue:"baracas", name:"Test bar", start:"2026-12-19T22:30:00Z", left:"2026-12-19T22:45:00Z", verified:false, auto:true, expires:null, reviewed:false}]},
   admin_remove_profile: {ok:true, name:"Test"}, admin_restore_profile: {ok:true, name:"Test"},
   admin_removed_list: [{id:1, kind:"venue", target:"gone-bar", name:"Old Closed Bar", district:"Paphos", reason:"manual", note:"Closed for good", by:"AdminP", at:"2026-12-19T10:00:00Z", restored_at:null, gone:false},
     {id:2, kind:"venue", target:"auto-bar", name:"Quiet Bar", district:"Limassol", reason:"auto_no_hours", note:null, by:null, at:"2026-12-18T10:00:00Z", restored_at:"2026-12-19T09:00:00Z", gone:false}],
