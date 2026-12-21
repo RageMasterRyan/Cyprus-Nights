@@ -19,8 +19,8 @@ android {
     defaultConfig {
         applicationId "com.cyprusnights.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 3
-        versionName "0.3 beta"
+        versionCode 4
+        versionName "0.4 beta"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -41,7 +41,10 @@ android {
     buildTypes {
         release {
             if (ksFile.exists()) { signingConfig signingConfigs.release }
-            minifyEnabled false
+            // Shrinking (22 Dec 2026): removes unused code and pictures so the download is much smaller.
+            // Capacitor and its plugins ship their own keep rules; proguard-rules.pro adds ours.
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

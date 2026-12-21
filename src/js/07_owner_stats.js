@@ -542,7 +542,7 @@ const mapBtn = () => !s.view && s.tab==="map" ? "" : `<button class="hbtn mapbtn
 // public/app/latest.json says which app version is newest; the app compares it with its own version number.
 // Every version is signed with the same permanent key, so new versions install over the old one.
 // The file itself can live anywhere (a GitHub release keeps the 10 MB file out of the repository); latest.json's "url" says where.
-const APP_DL_DEFAULT = "/app/cyprus-nights.apk";
+const APP_DL_DEFAULT = "https://github.com/RageMasterRyan/Cyprus-Nights/releases/latest/download/cyprus-nights.apk"; // used only if latest.json can't be read
 const appDl = () => (APP_LATEST && /^https:\/\//.test(APP_LATEST.url || "")) ? APP_LATEST.url : APP_DL_DEFAULT;
 let APP_LATEST = null, APP_MINE = null;
 async function checkAppVersion(){

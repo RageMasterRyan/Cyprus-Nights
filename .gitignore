@@ -10,3 +10,4 @@ __pycache__/
 keystore.properties
 !public/app/cyprus-nights.apk
 tests/out/
+public/app/*.apk

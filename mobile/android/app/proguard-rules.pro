@@ -19,3 +19,12 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Cyprus Nights: keep every Capacitor plugin class and the methods the web page calls by name
+-keep class com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin public class * { *; }
+-keep class com.equimaps.capacitor_background_geolocation.** { *; }
+-keep class com.capacitorjs.plugins.** { *; }
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
+-keepclassmembers class * { @com.getcapacitor.PluginMethod public *; @android.webkit.JavascriptInterface <methods>; }
+-dontwarn com.google.errorprone.annotations.**
