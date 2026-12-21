@@ -36,7 +36,10 @@ a timeline of places with times, the route on the map, and review buttons for ea
 - Agreed approach: keep trails **until the person deletes that night or closes their account**; say so plainly on the first-use screen and in privacy.html and terms.html.
 - They can delete any single night. Account deletion deletes all trails.
 - Trails are never shown to bar owners or used in stats.
-- OPEN: will we ever use trails for anything else (e.g. anonymous busy-street stats)? If yes, it must be stated from day one.
+- **Anonymous stats (decided 21 Dec 2026):** we may later use trails for anonymous stats (e.g. busiest streets or areas). Say this plainly from day one on the first-use screen and in privacy.html: only combined, anonymous figures, never anything that shows one person's movements, and never shared with bar owners or anyone else as individual data.
+- **The person is in full control (owner's words):** they choose exactly when they are and aren't tracked; nobody sees their trail except the people they choose to share it with; they can delete it at will.
+- **Deleting must be very easy:** a "Delete this night" button on each night, plus "Delete all my tracked nights" in account settings. Before deleting, warn clearly: "This can't be undone. Once you confirm, this night's route is gone for good and we can't get it back." Then actually delete the rows (no soft delete for trails). Deleted nights are also left out of any anonymous stats made afterwards.
+- Make sure the privacy text is true to what the code does: if a backup still holds deleted rows for a while, say how long (backups roll off after N days).
 
 ## Also needed
 - privacy.html and terms.html updates; tester guide mention.
