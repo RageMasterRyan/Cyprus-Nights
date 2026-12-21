@@ -1,6 +1,6 @@
 {
-"made": "2026-12-21T18:11:36Z",
-"count": 2735,
+"made": "2026-12-21T19:37:45Z",
+"count": 2736,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -64363,6 +64363,28 @@
 "tags": [
 "food",
 "outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "the-club-cap-st-georges-hotel-resort",
+"muse_id": "CNV-26B9DC64",
+"name": "The Club – Cap St Georges Hotel & Resort",
+"kind": "bar",
+"district": "Paphos",
+"area": "Agios Georgios Pegeia",
+"lat": 34.895228,
+"lng": 32.325375,
+"hours": null,
+"phone": "+35726623223",
+"website": "https://www.capstgeorges.com/",
+"links": [],
+"tags": [
+"dancing",
+"dj",
+"hotel_bar",
+"live_music"
 ],
 "owner_managed": false,
 "closed": null

@@ -1,18 +1,7 @@
 {
-"made": "2026-12-21T18:11:36Z",
-"count": 11,
+"made": "2026-12-21T19:37:45Z",
+"count": 12,
 "deals": [
-{
-"app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
-"venue_id": "barleys-bar-and-lounge",
-"title": "Happy hour",
-"days": "daily",
-"from": "17:30",
-"until": "19:30",
-"runs_until": "2027-03-19",
-"posted_by": "listing",
-"source_url": "https://barleys-bar.com/"
-},
 {
 "app_deal_id": "82083846-8d0c-448d-a1a7-63f5eca751ac",
 "venue_id": "barleys-bar-and-lounge",
@@ -22,6 +11,17 @@
 ],
 "from": null,
 "until": null,
+"runs_until": "2027-03-19",
+"posted_by": "listing",
+"source_url": "https://barleys-bar.com/"
+},
+{
+"app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
+"venue_id": "barleys-bar-and-lounge",
+"title": "Happy hour",
+"days": "daily",
+"from": "17:30",
+"until": "19:30",
 "runs_until": "2027-03-19",
 "posted_by": "listing",
 "source_url": "https://barleys-bar.com/"
@@ -70,6 +70,23 @@
 "runs_until": "2027-03-19",
 "posted_by": "listing",
 "source_url": "https://limassol.bwr-intl.com/happy-hour/"
+},
+{
+"app_deal_id": "9bc4b214-bb94-42a3-b9ea-bec6425b8a6b",
+"venue_id": "my-mamma-mia-italian-corner",
+"title": "Buy one pasta or large pizza, second 50% off",
+"days": [
+"sun",
+"wed",
+"thu",
+"fri",
+"sat"
+],
+"from": null,
+"until": null,
+"runs_until": "2027-03-21",
+"posted_by": "listing",
+"source_url": "https://www.facebook.com/reel/1183859957332430/"
 },
 {
 "app_deal_id": "b7c86ef0-9682-469d-82f3-c300de67dbe2",

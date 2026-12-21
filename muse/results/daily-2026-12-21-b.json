@@ -1,0 +1,50 @@
+{
+ "run_id": "daily-2026-12-21-b",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-21T18:11:17Z' but the app files here were made '2026-12-21T19:37:35Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 1,
+  "new_acts": 0,
+  "fixtures": 0,
+  "events": 8,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 1
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "deals_added": 1,
+   "rules_added": 0,
+   "events_added": 7,
+   "venues_added": 1,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 0,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Christmas Festive Afternoon” at Mulberry Tavern: now “Christmas Festive Afternoon (in aid of AIRS Foundation)”, 2026-12-22 16:00–19:00 at Rimini",
+    "outcome": "done: show updated"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0
+ },
+ "next_action": "No action needed."
+}
