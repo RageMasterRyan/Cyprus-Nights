@@ -48,3 +48,11 @@ a timeline of places with times, the route on the map, and review buttons for ea
 - "Your night" page must work well on a computer.
 - New Android app version (native changes) and the Google Play background-location declaration (may need a short video; can take days, so start it as soon as the build works).
 - Smoke tests for: stop-time popup, change/stop popup, auto check-in label, share link page, delete a night.
+
+## Capacity (21 Dec 2026): we are on Supabase's FREE plan
+Free plan limits: 500 MB database, 1 GB file storage, 5 GB downloads a month.
+- Track my night at ~5 KB a night fits easily (500 MB holds ~90,000 nights).
+- The real first limit is downloads: each app open takes ~1 MB, so ~5,000 opens a month. Two fixes, also in Admin dev notes #28 and #29, should go in with or soon after this build:
+  1. **Save the bar and show lists on the phone and download only changes** (dev note 28). Cuts an open to a few KB.
+  2. **Shrink review videos on the phone to ~5 MB** before upload (dev note 29). Videos can be 50 MB now; 1 GB storage is ~20 of them.
+- When real users arrive, move to Pro ($25/month: 8 GB database, 100 GB storage, 250 GB downloads). Next step after that is a bigger database server (Small ~$15/month extra).
