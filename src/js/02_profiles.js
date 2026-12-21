@@ -91,7 +91,7 @@ function relBody(kind, id){
 /* ===== Profile calendars ===== */
 function pcalHtml(key){
   const st = s.pc[key] || (s.pc[key] = {mi:s.mi, day:TODAY}), kind = key[0], pid = key.slice(2);
-  const match = e => kind==="b" ? e.bar===pid : actsOf(e).includes(pid);
+  const match = e => kind==="b" ? e.bar===pid && !e.fx : actsOf(e).includes(pid); // the bar calendar shows events only; sports are listed apart
   const y = Math.floor(st.mi/12), m = st.mi%12, first = new Date(y,m,1), lead = (first.getDay()+6)%7, n = new Date(y,m+1,0).getDate();
   let cells = ""; for(let i=0;i<lead;i++) cells += "<span></span>";
   for(let d=1; d<=n; d++){ const iso = `${y}-${pad(m+1)}-${pad(d)}`, c = events.filter(e=>e.date===iso && match(e)).length; cells += `<button class="day ${iso===st.day?"sel":""}" data-pcal="d" data-key="${key}" data-v="${iso}" ${iso<LAUNCH?"disabled":""}>${d}${c?`<i>${c}</i>`:""}</button>`; }
@@ -914,7 +914,6 @@ function barView(k){
   ${dealsCard(k)}${perksCard(k)}
   ${bomBarCard(k)}
   ${ciCard(k)}${tlogCard()}${nudgeCard(k)}${challengeCard(k)}${regularsCard(k)}
-  ${barSportsCard(k)}
   ${canManage("venue", k) ? "" : ownerCard(k)}
   ${getThereCard(k)}
   ${bioCard(b)}
@@ -922,7 +921,7 @@ function barView(k){
   ${recTaxisCard(k)}
   ${nearTaxiCard(k)}
   <div class="seg"><button data-ptab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-ptab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
-  ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) : profileRatings(k)}
+  ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) + barSportsCard(k) : profileRatings(k)}
   <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>${reportHtml("venue", k, b.name)}${disputeHtml("venue", k)}${admMergeCard("venue", k)}`;
 }
 function actView(id){

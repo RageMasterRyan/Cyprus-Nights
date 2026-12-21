@@ -495,7 +495,8 @@ function nextShow(k){
   return e ? `Next: ${fmt(e.date)} · ${e.title}` : "No dated schedule published";
 }
 function barSched(k){
-  const b = bars[k], mine = events.filter(e=>e.bar===k).sort((x,y)=>x.date<y.date?-1:1);
+  const b = bars[k], mine = events.filter(e=>e.bar===k && !e.fx).sort( // sports showings have their own list (barSportsCard), owner 21 Dec 2026
+  (x,y)=>x.date<y.date?-1:1);
   const up = mine.filter(e=>e.date>=TODAY).slice(0,8), past = mine.filter(e=>e.date<TODAY).reverse().slice(0,8);
   const about = b.about ? foldCard("b:"+k+":sched", "Schedule", true, `<p>${b.about}</p><p class="muted">Bars that publish their lineup as text get a full listing here, and show up first when people sort by schedule.</p>`) : "";
   const rows = l => l.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b><br>${showLink(e)}<br><span class="muted">${e.time}</span><span class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</span></span></div>`).join("");
