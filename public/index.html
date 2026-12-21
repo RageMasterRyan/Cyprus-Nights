@@ -921,15 +921,72 @@ async function reloadEvents(){
   const {data, error} = await allRows(()=>sb.from("events").select(EV_COLS).order("event_date").order("id"));
   if(!error && data) setEvents(data);
 }
+/* ===== Keeping the lists on the phone (dev note 28, migration 210) =====
+   The bar, act, show and taxi lists are ~3 MB. Instead of downloading them on every open, the phone keeps a copy
+   (IndexedDB) and asks catalog_changes(since) for just the rows that changed, were deleted or became hidden.
+   The copy is thrown away (full download) when: the column lists change (CAT_VER), a different person is signed in
+   (hidden places differ for owners and admins), it is older than 14 days, or the server says "full".
+   "since" is moved back 10 minutes to cover a change that was being saved while we last read. */
+const CAT_VER = "1|" + VENUE_COLS + "|" + ACT_COLS + "|" + EV_COLS + "|" + TAXI_COLS;
+const CAT_TABLES = ["venues", "acts", "events", "taxis"];
+function catDb(){
+  return new Promise((ok, no)=>{
+    if(!window.indexedDB) return no(new Error("no indexedDB"));
+    const r = indexedDB.open("cn-catalog", 1);
+    r.onupgradeneeded = ()=>r.result.createObjectStore("c");
+    r.onsuccess = ()=>ok(r.result); r.onerror = ()=>no(r.error);
+  });
+}
+async function catGet(){
+  try{ const db = await catDb(); return await new Promise(ok=>{ const q = db.transaction("c").objectStore("c").get("all"); q.onsuccess = ()=>ok(q.result || null); q.onerror = ()=>ok(null); }); }catch(e){ return null; }
+}
+async function catPut(v){
+  try{ const db = await catDb(); db.transaction("c", "readwrite").objectStore("c").put(v, "all"); }catch(e){}
+}
+function catClear(){ catPut(null); }
+const catCmp = (a, b) => a==null ? (b==null ? 0 : 1) : b==null ? -1 : a < b ? -1 : a > b ? 1 : 0;
+const CAT_ORDER = {
+  venues:(a, b)=>catCmp(a.seed, b.seed) || catCmp(a.name, b.name) || catCmp(a.id, b.id),
+  acts:(a, b)=>catCmp(a.name, b.name) || catCmp(a.id, b.id),
+  events:(a, b)=>catCmp(a.event_date, b.event_date) || catCmp(a.id, b.id),
+  taxis:(a, b)=>catCmp(a.name, b.name) || catCmp(a.id, b.id)
+};
+const catOut = c => Object.fromEntries(CAT_TABLES.map(t=>[t, {data:Object.values(c[t] || {}).sort(CAT_ORDER[t]), error:null}]));
+async function catalogRows(){
+  let uid = ""; try{ uid = (await sb.auth.getSession()).data.session?.user?.id || ""; }catch(e){}
+  const c = await catGet();
+  if(c && c.ver===CAT_VER && c.uid===uid && c.at && Date.now() - Date.parse(c.at) < 14 * 864e5){
+    const {data, error} = await sb.rpc("catalog_changes", {p_since:new Date(Date.parse(c.at) - 10 * 60e3).toISOString()});
+    if(!error && data && data.now && !data.full){
+      for(const t of CAT_TABLES){
+        const m = c[t] || (c[t] = {});
+        for(const r of (data[t] || [])) m[r.id] = r;
+        for(const id of ((data.gone || {})[t] || [])) delete m[id];
+      }
+      c.at = data.now; catPut(c);
+      return catOut(c);
+    }
+  }
+  let t0 = null; try{ const r = await sb.rpc("catalog_changes", {p_since:null}); t0 = r.error ? null : (r.data || {}).now || null; }catch(e){}
+  const [venues, acts_, events_, taxis_] = await Promise.all([
+    allRows(()=>sb.from("venues").select(VENUE_COLS).order("seed").order("name").order("id")),
+    allRows(()=>sb.from("acts").select(ACT_COLS).order("name").order("id")),
+    allRows(()=>sb.from("events").select(EV_COLS).order("event_date").order("id")),
+    allRows(()=>sb.from("taxis").select(TAXI_COLS).order("name").order("id"))
+  ]);
+  const out = {venues, acts:acts_, events:events_, taxis:taxis_};
+  if(t0 && CAT_TABLES.every(t=>!out[t].error)){
+    const v = {ver:CAT_VER, uid, at:t0};
+    for(const t of CAT_TABLES) v[t] = Object.fromEntries(out[t].data.map(r=>[r.id, r]));
+    catPut(v);
+  }
+  return out;
+}
 async function loadData(){
   if(!sb){ DATA = "error"; s.note = "venuesErr"; render(true); return; }
   try{
-    const [vr, ar, er, tr] = await Promise.all([
-      allRows(()=>sb.from("venues").select(VENUE_COLS).order("seed").order("name").order("id")),
-      allRows(()=>sb.from("acts").select(ACT_COLS).order("name").order("id")),
-      allRows(()=>sb.from("events").select(EV_COLS).order("event_date").order("id")),
-      allRows(()=>sb.from("taxis").select(TAXI_COLS).order("name").order("id"))
-    ]);
+    const cr = await catalogRows();
+    const [vr, ar, er, tr] = [cr.venues, cr.acts, cr.events, cr.taxis];
     for(const r of [vr, ar, er]) if(r.error) throw r.error;
     vr.data.forEach(addVenueRow);
     ar.data.forEach(a=>{ acts.push(actEntry(a)); });
@@ -946,7 +1003,7 @@ async function loadData(){
     loadFounders(); loadAppFlags(); loadFixtures();
     DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
     s.mv = null; // frame the map again now the bars are known (all districts by default)
-  }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; }
+  }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; catClear(); } // a bad saved copy must not break every open
   render(true);
   if(!ptrRestore()) openDeepLink();
 }
