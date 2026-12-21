@@ -1,0 +1,207 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-21-b",
+ "run_date": "2026-12-21",
+ "app_files_made": "2026-12-21T18:11:17Z",
+ "window": {
+  "from": "2026-12-21",
+  "to": "2027-02-19"
+ },
+ "summary": "Second run 21 Dec (Feed + poster steps added): Sarah's Jazz Club 27 Dec resent with corrected venue_id; 7 new shows (Music Man Froggy Finale 22 Dec, Steve Welsh Lofty's 22 Dec, Pulsar Band Groovy Garden 23 Dec, Cap Bohème 26 Dec + 1 & 2 Jan at new place The Club Cap St Georges); 1 change (AIRS Christmas Festive Afternoon 22 Dec venue change Mulberry Tavern -> Rimini); 1 deal (My Mamma Mia buy-one-second-50%-off, venue's own reel); 0 showings, 0 fixtures new since 20:00 run. Savino duplicate venues/events (savino-rock-bar + savino-live, Panic Over Cyprus 23 Dec twice) flagged for merge, not resent.",
+ "new_places": [
+  {
+   "id": "CNV-26B9DC64",
+   "name": "The Club – Cap St Georges Hotel & Resort",
+   "kind": "bar",
+   "district": "Paphos",
+   "area": "Agios Georgios Pegeia",
+   "lat": 34.895228,
+   "lng": 32.325375,
+   "phone": "+35726623223",
+   "links": {
+    "website": "https://www.capstgeorges.com/"
+   },
+   "tags": [
+    "hotel_bar",
+    "dancing",
+    "dj",
+    "live_music"
+   ],
+   "description": "Hotel supper club / show venue at Cap St Georges Hotel & Resort, 3 Maniki Street, Agios Georgios Pegeia. Pin is the resort pin; The Club is inside the resort.",
+   "confidence": 80,
+   "sources": [
+    "https://www.capstgeorges.com/cap-boheme-supper-club-show-party-at-cap-st-georges-hotel-amp-resort/"
+   ],
+   "checked": "2026-12-21"
+  }
+ ],
+ "new_acts": [],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-F4720552",
+   "action": "add",
+   "venue_id": "sarah-jazz-club",
+   "date": "2026-12-27",
+   "start": "20:30",
+   "title": "Live Jazz Night with the Styliannie Pitsillou Quartet",
+   "type": "live_music",
+   "price": "€13",
+   "source_url": "https://www.facebook.com/events/2117092588991874/",
+   "source_kind": "other",
+   "source_name": "Facebook event (resent with corrected venue_id sarah-jazz-club, same ID as daily-2026-12-21)",
+   "checked": "2026-12-21"
+  },
+  {
+   "id": "CNE-D140294F",
+   "action": "add",
+   "venue_id": "the-frog-and-toad",
+   "date": "2026-12-22",
+   "start": "14:00",
+   "end": "17:00",
+   "title": "Jim the Music Man karaoke – Froggy Finale (final show of 2026)",
+   "type": "karaoke",
+   "act_ids": [
+    "act-jim-outram-jim-the-music-man"
+   ],
+   "price": "Free",
+   "source_url": "https://www.themusicman.org.uk/latest-info",
+   "source_kind": "act_site",
+   "source_name": "Jim the Music Man website",
+   "checked": "2026-12-21"
+  },
+  {
+   "id": "CNE-B1713445",
+   "action": "add",
+   "venue_id": "lofty-s",
+   "date": "2026-12-22",
+   "start": "15:00",
+   "title": "Tuesday Afternoon with Steve Welsh",
+   "type": "live_music",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3780101815479142/",
+   "source_kind": "other",
+   "source_name": "Whats on in Paphos Cyprus Facebook group poster (poster stored locally)",
+   "checked": "2026-12-21"
+  },
+  {
+   "id": "CNE-74CFB6F1",
+   "action": "add",
+   "venue_id": "groovy-garden",
+   "date": "2026-12-23",
+   "start": "20:30",
+   "title": "The Pulsar Band – Original Songs",
+   "type": "live_music",
+   "price": "Free",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30335019119434227/",
+   "source_kind": "other",
+   "source_name": "NB Music Cyprus Live Music Listings Paphos Facebook group poster (poster stored locally)",
+   "checked": "2026-12-21"
+  },
+  {
+   "id": "CNE-31968DD7",
+   "action": "change",
+   "app_event_id": "3ed9e71a-344c-4011-a728-7ff5e19224c4",
+   "venue_id": "rimini",
+   "date": "2026-12-22",
+   "start": "16:00",
+   "end": "19:00",
+   "title": "Christmas Festive Afternoon (in aid of AIRS Foundation)",
+   "type": "live_music",
+   "act_ids": [
+    "act-una-pettiford"
+   ],
+   "price": "€55",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3780117118810945/",
+   "source_kind": "other",
+   "source_name": "Whats on in Paphos Cyprus Facebook group: AIRS venue-change poster, now at Rimini Resto Bar (poster stored locally)",
+   "checked": "2026-12-21"
+  },
+  {
+   "id": "CNE-B61282AD",
+   "action": "add",
+   "venue_id": "CNV-26B9DC64",
+   "date": "2026-12-26",
+   "start": "20:00",
+   "title": "Cap Bohème: Supper Club – Show – Party",
+   "type": "dancing",
+   "price": "€50-150",
+   "source_url": "https://www.capstgeorges.com/cap-boheme-supper-club-show-party-at-cap-st-georges-hotel-amp-resort/",
+   "source_kind": "venue_site",
+   "source_name": "Cap St Georges Hotel & Resort website",
+   "checked": "2026-12-21"
+  },
+  {
+   "id": "CNE-C2D670B0",
+   "action": "add",
+   "venue_id": "CNV-26B9DC64",
+   "date": "2027-01-01",
+   "start": "20:00",
+   "title": "Cap Bohème: Supper Club – Show – Party",
+   "type": "dancing",
+   "price": "€50-150",
+   "source_url": "https://www.capstgeorges.com/cap-boheme-supper-club-show-party-at-cap-st-georges-hotel-amp-resort/",
+   "source_kind": "venue_site",
+   "source_name": "Cap St Georges Hotel & Resort website",
+   "checked": "2026-12-21"
+  },
+  {
+   "id": "CNE-786CC16A",
+   "action": "add",
+   "venue_id": "CNV-26B9DC64",
+   "date": "2027-01-02",
+   "start": "20:00",
+   "title": "Cap Bohème: Supper Club – Show – Party",
+   "type": "dancing",
+   "price": "€50-150",
+   "source_url": "https://www.capstgeorges.com/cap-boheme-supper-club-show-party-at-cap-st-georges-hotel-amp-resort/",
+   "source_kind": "venue_site",
+   "source_name": "Cap St Georges Hotel & Resort website",
+   "checked": "2026-12-21"
+  }
+ ],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [
+  {
+   "id": "CND-0AFD332B",
+   "action": "add",
+   "venue_id": "my-mamma-mia-italian-corner",
+   "title": "Buy one pasta or large pizza, second 50% off",
+   "details": "Buy one pasta or large pizza, get the second one 50% off. Limited time offer, valid for dine-in & takeout.",
+   "days": [
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "source_url": "https://www.facebook.com/reel/1183859957332430/",
+   "source_kind": "venue_social",
+   "source_name": "My Mamma Mia Italian Corner Facebook page (venue's own reel)",
+   "checked": "2026-12-21"
+  }
+ ],
+ "skipped": [
+  {
+   "what": "Pizza Roulette, Pizza Pronto Paphos",
+   "why": "Venue's own page publishes it but no price/discount/terms stated anywhere; novelty menu item, not a deal. Venue not in venues.json either.",
+   "source_url": "https://www.facebook.com/reel/1672319327692890/"
+  },
+  {
+   "what": "Panic Over Cyprus, Savino, 23 Dec 20:30",
+   "why": "Already in app twice under duplicate venues savino-rock-bar and savino-live; not resent. Flagged for Ryan/Claude to merge duplicate venue/events (also Babis Stokas 21 Dec appears under both).",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30747815728141510/"
+  },
+  {
+   "what": "Evis Simple Cafe & Snacks Bar festive celebration 25 & 31 Dec 13:00-20:00",
+   "why": "Venue ambiguous: app has simple-evis-bar-evis-pub (Ekso Vrisi) and v175 Evis pub (Kato Paphos), neither under this name; not guessed. Poster stored locally.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3780126568810000/"
+  },
+  {
+   "what": "Feed leads already known (7 of 9): Joanna Fusion4 NYE, EGKLIMATA 26-27 Dec, Rat Pack Coral Star 28 Dec, Ethismos 29 Dec, Paschalidis 26-28 Dec, Kapparis Fair 24 Dec, Cyprus Symphony 22-23 Dec",
+   "why": "All already in events.json (some under variant spellings / script-covered onradar/info.cy); not resent.",
+   "source_url": "https://www.capstgeorges.com/cap-boheme-supper-club-show-party-at-cap-st-georges-hotel-amp-resort/"
+  }
+ ]
+}
