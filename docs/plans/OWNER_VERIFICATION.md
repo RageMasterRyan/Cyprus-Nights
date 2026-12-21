@@ -9,7 +9,7 @@ Owner: "Owner verification is an important step because me issuing a code manual
 Prove control of something the real business already has, using contact details WE already hold (from Muse / the bar's website / Google listing), never ones the claimant types in.
 
 ## Methods, strongest first
-1. **Code to the listed business phone**: SMS, or an automated voice call for landlines, to venues.phone. Needs an SMS/voice provider (e.g. Twilio, ~EUR 0.05-0.10 per code to Cyprus) and an edge function; rate-limit per claim/user/number. OPEN: owner OK with the cost and setting up the provider account.
+1. ~~Code to the listed business phone~~: DECIDED 21 Dec: not now. Owner wants free methods only (no SMS/voice, no Twilio).
 2. **Email to an address on the bar's own website domain** (info@theirdomain): the server finds addresses on the website (or the domain from venues.website) and sends a code. Free with the existing email setup.
 3. **Facebook page admin**: already built; needs Meta App Review + Business Verification.
 4. **Code on their website / Instagram / Facebook bio**: app gives a code; website checked automatically by the server; social bios checked by admin with one tap in Admin (fast, not a code-issuing chore).
@@ -22,7 +22,19 @@ Prove control of something the real business already has, using contact details 
 - Changing the bar's phone or website re-triggers a check / alerts admin.
 - Rate limits and admin alerts on repeated failed attempts (possible impersonation).
 - **Acts**: methods 2, 4 and 6 (rarely have a business phone).
-- **Team members**: verified owner invites staff to help run the page (own logins, own logged actions, owner can remove them). OPEN: first version or later?
+- **Team members (DECIDED: in the plan)**: the verified owner invites staff by username or a one-time invite link; staff use their own logins; every staff action is logged under their name (owner sees who did what); staff can run shows, deals, hours and replies but cannot claim, transfer, invite/remove others or delete the page; the **owner can remove a staff member at any time** (takes effect immediately, they get a notification); staff can leave by themselves; admin can see and remove staff too. Staff do not count as the owner for points/achievements tied to ownership, and cannot review the place (same rule as owners).
 
-## OPEN decision
-Instant vs approval: suggested that strong methods (1, 2, 3, website code) verify instantly; weaker ones (social bio, documents) wait for admin's one-tap approval.
+## DECIDED (21 Dec 2026)
+- Free methods only: website-domain email, Facebook page admin, website code, social bio code, documents, admin code (last resort).
+- **Instant**: website-domain email, Facebook page admin, code found on their own website.
+- **One-tap admin approval** (Admin tab with a count): social bio code (admin opens the bio link from the card and taps Approve/Decline), business documents.
+- Team members are part of the plan (above).
+
+## Build order (when we do it)
+1. DB: claim_checks table (method, code hash, target address/url, expiry, tries), staff table (venue/act, user, role, invited_by, added_at), RPCs with is_admin()/owner checks, rate limits; dispute window on claims.
+2. Email: server reads the website for addresses on the same domain, sends a 6-digit code (expires 30 min, 5 tries).
+3. Website code: server fetches the page and looks for the code.
+4. Bio code + documents: Admin "Claims" one-tap cards (documents in a private storage bucket, deleted after decision).
+5. Claim screen: shows the available methods for that place, strongest first; Recently claimed banner + "Not the real owner?"
+6. Staff: invite, accept, list with Remove in owner tools; staff-aware owner checks (_biz_owner_ok etc.); activity log names.
+7. Tests, privacy page (what we store for verification, documents deleted), FEATURES, HANDOFF.
