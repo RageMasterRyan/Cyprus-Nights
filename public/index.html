@@ -2359,7 +2359,7 @@ async function trackRun(){
     tlog("Started watching location (" + ((bars[t.bar] || {}).name || t.bar) + ")");
     try{
       trackWatch = await BGL.addWatcher({backgroundTitle:"Checking your visit to " + plain((bars[t.bar] || {}).name || "the bar"),
-        backgroundMessage:"Stops by itself when you leave or the bar closes. Tap to open Cyprus Nights.", requestPermissions:true, stale:false, distanceFilter:20},
+        backgroundMessage:"Stops by itself when you leave or the bar closes. Tap to open Cyprus Nights.", requestPermissions:true, stale:false, distanceFilter:0}, // 0, not 20: with 20 a phone sitting still at the table sent nothing, so checks came 30-40 min apart and the server ended a 4-hour stay as "lost" after 3 h (owner, 21 Dec 2026). trackTick still only calls the server every 5 minutes.
         (loc, err)=>{
           if(err){ tlog("Location error: " + (err.code || "") + " " + (err.message || "")); if(err.code==="NOT_AUTHORIZED") trackStop("denied"); else console.error("tracking", err); return; }
           trackLoc = {lat:loc.latitude, lng:loc.longitude, acc:loc.accuracy || 0, at:Date.now(), mock:loc.simulated===true};
