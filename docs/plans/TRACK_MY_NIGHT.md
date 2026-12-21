@@ -18,6 +18,7 @@ a timeline of places with times, the route on the map, and review buttons for ea
 - Position stored **on our server** (so they can see it from a computer next day if the phone is lost), in a new table (e.g. night_tracks / night_points) with row-level security: only the owner, plus anyone they shared with while sharing is on.
 - Battery: record often while moving, much less while still; use the existing background-location plugin and its foreground notification ("Tracking your night until 03:00"). Do whatever saves battery without losing accuracy.
 - Phone going quiet: keep the last known position and its time.
+- **Storage and load (estimated 21 Dec 2026):** phones send points in batches every 1-2 minutes (fewer requests, less battery). When a night ends, compress its points into one row holding an encoded polyline with timestamps (~5 KB a night instead of ~50 KB) and delete the raw points. At that size the Pro plan's 8 GB holds over a million nights; 1,000 people tracking at once is only ~10-15 small writes a second.
 
 ## Automatic check-in and check-out
 - Inside a place's check-in range for **5 minutes** and not checked in anywhere → check in automatically (same server rule as start_visit).
