@@ -507,7 +507,10 @@ function showsHtml(id){
   return ev.length ? ev.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b> · ${e.date<TODAY?"Past":e.date===TODAY?"Today":"Upcoming"}<br>${showLink(e)}<br><span class="muted">${bars[e.bar].name} · ${e.time}${e.date<TODAY?" · how it went: "+howItWent(e):""}</span><span class="chips"><button data-bar="${e.bar}">Open ${bars[e.bar].name}</button></span></span></div>`).join("") : `<p class="muted">No dated shows published yet.</p>`;
 }
 const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const TODAY = isoOf(new Date());
+// The clock the app goes by is Cyprus time, wherever the phone is set (Muse, 21 Dec 2026: a browser on UK time
+// showed 16:30 at 18:40 in Cyprus). cyNow() is a Date whose hours and minutes are Cyprus wall-clock time.
+const cyNow = () => { try{ return new Date(new Date().toLocaleString("en-US", {timeZone:"Asia/Nicosia"})); }catch(e){ return new Date(); } };
+const TODAY = isoOf(cyNow());
 const MIN = +LAUNCH.slice(0,4)*12 + (+LAUNCH.slice(5,7)-1), MAX = MIN + 13;
 let s = {tab:"map", view:null, id:null, checked:false, stack:[], day:TODAY, mi:Math.min(MAX, Math.max(MIN, +TODAY.slice(0,4)*12 + (+TODAY.slice(5,7)-1)))};
 function calView(inner, gridOnly){
@@ -829,8 +832,8 @@ async function refreshTaxi(k){
 }
 // Taxis in the chosen district (a drawn area keeps all of them, so you can still find a ride home)
 const tvis = () => s.dist==="All" || s.dist==="Custom" ? TAXI_KEYS : TAXI_KEYS.filter(k=>taxis[k].dist===s.dist);
-const nowIso = () => isoOf(new Date());
-const nowMin = () => { const n = new Date(); return n.getHours()*60 + n.getMinutes(); };
+const nowIso = () => isoOf(cyNow());
+const nowMin = () => { const n = cyNow(); return n.getHours()*60 + n.getMinutes(); };
 const mTxt = m => m<1000 ? Math.round(m/10)*10 + " m" : (m/1000).toFixed(1) + " km";
 const walkTxt = m => m<=1500 ? `about ${Math.max(1, Math.round(m/80))} min walk` : "too far to walk";
 const TSTATE = {open:"Open", closed:"Closed", unknown:"Hours not published, phone to check"};
@@ -1007,7 +1010,7 @@ function openDeepLink(){
   if(["bar","show","act","taxi","plan","myplan","food","admin","src","passport","leaders","member"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
 }
 // ----- state -----
-const nowD = new Date();
+const nowD = cyNow();
 Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", acts:[], err:""}, af:{dist:"Paphos", bar:"", newbar:"", more:[], kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:false}, kinds:Object.assign({bar:true, taverna:true, restaurant:false, cafe:false, event_venue:true}, (()=>{ try{ return JSON.parse(localStorage.getItem("cn-kinds")) || {}; }catch(e){ return {}; } })()), hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
 const inArea = k => s.dist!=="Custom" || !s.area || !!BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
@@ -1431,6 +1434,10 @@ async function loadBusy(force){
   busyAt = Date.now(); const {data, error} = await sb.rpc("busy_now");
   if(!error && data){ BUSY = data; if(s.tab==="map" && s.hmode==="busy") updateHeat(); }
 }
+// The open-now time follows the Cyprus clock while the page stays open, until someone moves the time slider or picks another day.
+setInterval(()=>{ if(s.htimeSet || document.hidden) return; const n = cyNow(), t = n.getHours()*2 + (n.getMinutes()>=30?1:0), today = Math.max(0, idxOf(isoOf(n)));
+  if(s.htime===t) return; const wasToday = s.hidx===Math.max(0, idxOf(TODAY)) || s.hidx===today - 1; if(!wasToday) return;
+  s.htime = t; s.hidx = Math.min(MAXI, today); if(s.tab==="map" && s.mapMode==="heat") render(true); }, 60000);
 if(BUSY_ON) setInterval(()=>{ if(s.tab==="map" && s.mapMode==="heat" && s.hmode==="busy" && !document.hidden) loadBusy(); }, 60000);
 function busyList(){
   const near = k => BPOS[k] ? kmTo(k) : 1e9, all = vis().filter(k=>BUSY[k]).sort((a,b)=>(BUSY[b] - BUSY[a]) || (near(a) - near(b)));
@@ -1561,7 +1568,7 @@ app.addEventListener("click", e=>{
   else if(hm){ s.hmode = hm.dataset.hmode; render(true); if(s.hmode==="busy") loadBusy(true); }
   else if(e.target.closest("[data-hrange]")){ const r = e.target.closest("[data-hrange]").dataset.hrange; if(r==="custom" && (s.hrange||"month")!=="custom"){ const [a,b] = hRange(); s.hfrom = a; s.hto = b; } s.hrange = r; s.limit = 40; render(true); }
   else if(st){ s.hidx = Math.min(MAXI, Math.max(0, s.hidx + +st.dataset.hstep)); render(true); }
-  else if(hn){ const n = new Date(); s.hidx = Math.min(MAXI, Math.max(0, idxOf(isoOf(n)))); s.htime = n.getHours()*2 + (n.getMinutes()>=30?1:0); render(true); }
+  else if(hn){ const n = cyNow(); s.htimeSet = false; s.hidx = Math.min(MAXI, Math.max(0, idxOf(isoOf(n)))); s.htime = n.getHours()*2 + (n.getMinutes()>=30?1:0); render(true); }
   else if(ar){ const a = ar.dataset.area; if(a==="redraw"){ startDraw(false); return; } if(a==="cancel"){ s.drawing = false; s.custom = false; } else if(a==="clear"){ s.area = null; s.drawing = false; s.custom = false; if(s.dist==="Custom") s.dist = "All"; } render(true); }
   else if(ms){ s.msort = ms.dataset.msort; render(true); }
   else if(e.target.closest("[data-dist]")){
@@ -1579,7 +1586,7 @@ app.addEventListener("click", e=>{
 app.addEventListener("input", e=>{
   const t = e.target; if(!t.dataset) return;
   if("hdate" in t.dataset){ if(!t.value) return; const i = idxOf(t.value); s.hidx = Math.min(MAXI, Math.max(0, i)); render(true); }
-  else if("ht" in t.dataset){ s.htime = +t.value; updateHeat(); }
+  else if("ht" in t.dataset){ s.htimeSet = true; s.htime = +t.value; updateHeat(); }
   else if("hfrom" in t.dataset || "hto" in t.dataset){ if(!t.value) return; s["hfrom" in t.dataset ? "hfrom" : "hto"] = t.value; s.limit = 40; updateHeat(); const h = document.getElementById("hdl"); if(h) h.textContent = rangeTitle(hRange()); }
   else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
 });

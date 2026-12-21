@@ -507,7 +507,10 @@ function showsHtml(id){
   return ev.length ? ev.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b> · ${e.date<TODAY?"Past":e.date===TODAY?"Today":"Upcoming"}<br>${showLink(e)}<br><span class="muted">${bars[e.bar].name} · ${e.time}${e.date<TODAY?" · how it went: "+howItWent(e):""}</span><span class="chips"><button data-bar="${e.bar}">Open ${bars[e.bar].name}</button></span></span></div>`).join("") : `<p class="muted">No dated shows published yet.</p>`;
 }
 const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const TODAY = isoOf(new Date());
+// The clock the app goes by is Cyprus time, wherever the phone is set (Muse, 21 Dec 2026: a browser on UK time
+// showed 16:30 at 18:40 in Cyprus). cyNow() is a Date whose hours and minutes are Cyprus wall-clock time.
+const cyNow = () => { try{ return new Date(new Date().toLocaleString("en-US", {timeZone:"Asia/Nicosia"})); }catch(e){ return new Date(); } };
+const TODAY = isoOf(cyNow());
 const MIN = +LAUNCH.slice(0,4)*12 + (+LAUNCH.slice(5,7)-1), MAX = MIN + 13;
 let s = {tab:"map", view:null, id:null, checked:false, stack:[], day:TODAY, mi:Math.min(MAX, Math.max(MIN, +TODAY.slice(0,4)*12 + (+TODAY.slice(5,7)-1)))};
 function calView(inner, gridOnly){

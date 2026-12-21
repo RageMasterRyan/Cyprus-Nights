@@ -41,6 +41,12 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 21 Dec 2026: your three site checks are fixed
+1. **Sarah's Jazz Club** is now one listing (`sarah-jazz-club`, named "Sarah's Jazz Club"), holding all of its shows. The other ID, `sarah-s-jazz-club`, is gone, so use `sarah-jazz-club` from now on. The two New Year's Eve listings were the same night, so they were merged and the one from the club's own website was kept. Its address is Faneromenis 63 (it moved there from Xanthis Xenierou 35), so the pin on the old-city side is the one kept. If your health check finds the pin is still off, send a pin fix.
+2. **Tester guide:** the TEST bar and act list and the public cheating brief are gone from testers.html. Cheat testers now get their brief directly.
+3. **Homepage time:** it was a real bug. The map took its time from the device's own clock, so a browser on UK time showed two hours early. It now always uses Cyprus time, and it keeps up with the clock while the page stays open.
+➡️ Next action: none needed. Optional: on your next site check, see whether the homepage time matches Cyprus time.
+
 ## 21 Dec 2026: the app now learns from the owner's answers
 
 When one of your changes is held for the owner, the app first checks what the owner has decided before:
