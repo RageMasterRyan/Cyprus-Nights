@@ -3483,7 +3483,7 @@ function rfHtml(){
   const photoBox = !featOn("review_photos") ? "" : lim ? `<div class="rf-ph"><p style="margin:12px 0 6px"><b>📷 Photos</b> <span class="muted">(${lim===1 ? "1 photo" : "up to 4"})</span></p>${pics.length ? `<span class="rph">${pics.map((u,i)=>`<span class="rph-i"><img src="${u}" alt="Photo ${i+1} you’re adding"><button class="lnk" data-rev="unpic" data-i="${i}" aria-label="Remove photo ${i+1}">Remove</button></span>`).join("")}</span>` : ""}${pics.length < lim ? `<label class="fl" for="rf-pics">${pics.length ? "Add another photo" : lim===1 ? "Add a photo" : "Add photos"}</label><input type="file" id="rf-pics" data-revpics accept="image/jpeg,image/png,image/webp" ${lim>1 ? "multiple" : ""}>` : ""}<p class="muted">Photos show with your review for everyone to see. Please only post photos of the place and the night, not of people who haven’t agreed.</p></div>`
     : `<p class="muted" style="margin-top:12px">📷 Want to add photos? Unlock photo uploads in the points shop: 250 points for one photo per review, then 1,000 points for up to 4.</p>`;
   const vd = f.video;
-  const videoBox = ownsItem("video") ? `<div class="rf-ph"><p style="margin:12px 0 6px"><b>🎬 Video</b> <span class="muted">(1 video, up to 20 seconds)</span></p>${vd ? `<span class="rvd"><video src="${vd.url}" controls playsinline preload="metadata" aria-label="The video you’re adding"></video><span class="muted">${vd.secs.toFixed(1)} seconds</span><button class="lnk" data-rev="unvid" aria-label="Remove the video">Remove</button></span>` : `<label class="fl" for="rf-vid">Add a video</label><input type="file" id="rf-vid" data-revvid accept="video/mp4,video/quicktime,video/webm">`}<p class="muted">Up to 20 seconds and 50 MB. If your phone’s video is too big, record at a lower quality (1080p rather than 4K). Videos show with your review for everyone to see; please only film the place and the night, not people who haven’t agreed.</p></div>` : "";
+  const videoBox = ownsItem("video") ? `<div class="rf-ph"><p style="margin:12px 0 6px"><b>🎬 Video</b> <span class="muted">(1 video, up to 20 seconds)</span></p>${f.vbusy !== undefined ? `<p class="muted" id="rf-vbusy" role="status" aria-live="polite">Making your video smaller to upload… ${f.vbusy}%</p>` : vd ? `<span class="rvd"><video src="${vd.url}" controls playsinline preload="metadata" aria-label="The video you’re adding"></video><span class="muted">${vd.secs.toFixed(1)} seconds</span><button class="lnk" data-rev="unvid" aria-label="Remove the video">Remove</button></span>` : `<label class="fl" for="rf-vid">Add a video</label><input type="file" id="rf-vid" data-revvid accept="video/mp4,video/quicktime,video/webm">`}<p class="muted">Up to 20 seconds. Big videos are made smaller on your phone before they upload (this takes as long as the video). Videos show with your review for everyone to see; please only film the place and the night, not people who haven’t agreed.</p></div>` : "";
   let body;
   const v = s.visits.find(x=>x.id===f.vid), vTxt = v ? `${dayTxt(v.start)}, ${hm(v.start)}–${hm(v.conf)}` : "";
   if(f.step==="visit"){
@@ -3660,21 +3660,61 @@ async function addRevVideo(rid, v){
     const {error:e2} = await sb.rpc("add_review_video", {p_review:rid, p_path:path, p_seconds:Math.round(v.secs * 10) / 10});
     if(e2){ await sb.storage.from("review-video").remove([path]); throw e2; }
     URL.revokeObjectURL(v.url); await loadRevVideos(); toolNote("Video added", "Your video is up on your review."); render(true);
-  }catch(err){ console.error("review video", err); toolNote("Video not added", /too_long/.test((err && err.message) || "") ? "Your review is saved, but the video is longer than 20 seconds." : "Your review is saved, but the video couldn’t be uploaded. Please check your connection; videos need to be under 50 MB."); }
+  }catch(err){ console.error("review video", err); toolNote("Video not added", /too_long/.test((err && err.message) || "") ? "Your review is saved, but the video is longer than 20 seconds." : "Your review is saved, but the video couldn’t be uploaded. Please check your connection and try again."); }
 }
 // Reads a chosen video's length in the browser before it's uploaded
 const videoSecs = file => new Promise((ok, bad)=>{ const u = URL.createObjectURL(file), v = document.createElement("video"); v.preload = "metadata"; v.muted = true;
   v.onloadedmetadata = () => { const d = v.duration; if(!isFinite(d)){ v.currentTime = 1e6; v.ontimeupdate = () => { v.ontimeupdate = null; ok([v.duration, u]); }; } else ok([d, u]); };
   v.onerror = () => { URL.revokeObjectURL(u); bad(new Error("unreadable")); }; v.src = u; });
+/* Making review videos smaller on the phone before upload (dev note 29, 22 Dec 2026)
+   Phone cameras record 20 seconds at 30-50 MB; the free plan has 1 GB of file storage in all. A video over VID_KEEP
+   is replayed once into a canvas at most 720 px on its long side and recorded again at ~1.6 Mbit/s (about 4-5 MB for
+   20 seconds), with its sound. It takes as long as the video plays, so the form shows progress. If the browser can't
+   do it, the original is used when it is under the store's limit (VID_MAX, set on the review-video bucket too). */
+const VID_KEEP = 6 * 1024 * 1024, VID_MAX = 15 * 1024 * 1024;
+function shrinkVideo(file, secs, onPct){
+  return new Promise((ok, bad)=>{
+    if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return bad(new Error("unsupported"));
+    const mime = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
+    if(!mime) return bad(new Error("unsupported"));
+    const u = URL.createObjectURL(file), v = document.createElement("video");
+    v.src = u; v.playsInline = true; v.preload = "auto";
+    v.onerror = ()=>{ URL.revokeObjectURL(u); bad(new Error("unreadable")); };
+    v.onloadedmetadata = async ()=>{
+      try{
+        const k = Math.min(1, 720 / Math.max(v.videoWidth || 720, v.videoHeight || 720));
+        const cv = document.createElement("canvas"); cv.width = Math.round((v.videoWidth || 720) * k / 2) * 2; cv.height = Math.round((v.videoHeight || 1280) * k / 2) * 2;
+        const ctx = cv.getContext("2d"), st = cv.captureStream(30);
+        let ac = null;
+        try{ ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaElementSource(v), dst = ac.createMediaStreamDestination(); src.connect(dst); dst.stream.getAudioTracks().forEach(tr=>st.addTrack(tr)); }catch(_){ ac = null; } // no sound track: still a video
+        const rec = new MediaRecorder(st, {mimeType:mime, videoBitsPerSecond:1600000, audioBitsPerSecond:96000}), parts = [];
+        rec.ondataavailable = e=>{ if(e.data && e.data.size) parts.push(e.data); };
+        rec.onstop = ()=>{ URL.revokeObjectURL(u); if(ac) ac.close(); const type = mime.split(";")[0]; ok(new File(parts, "review." + (type==="video/mp4" ? "mp4" : "webm"), {type})); };
+        let raf = 0; const draw = ()=>{ ctx.drawImage(v, 0, 0, cv.width, cv.height); onPct && onPct(Math.min(99, Math.round(100 * v.currentTime / (secs || v.duration || 20)))); if(!v.ended) raf = requestAnimationFrame(draw); };
+        v.onended = ()=>{ cancelAnimationFrame(raf); setTimeout(()=>rec.stop(), 150); };
+        rec.start(1000); await v.play(); draw();
+      }catch(err){ URL.revokeObjectURL(u); bad(err); }
+    };
+  });
+}
 app.addEventListener("change", async e=>{
   const t = e.target; if(!t.dataset || !("revvid" in t.dataset) || !s.rf || !t.files || !t.files[0]) return;
-  const f = s.rf, file = t.files[0];
-  if(file.size > 50 * 1024 * 1024){ f.err = "That video is bigger than 50 MB. Try recording at a lower quality, or a shorter clip."; redrawRF(); return; }
+  const f = s.rf; let file = t.files[0]; t.value = "";
+  if(file.size > 200 * 1024 * 1024){ f.err = "That video is too big to use. Try a shorter clip."; redrawRF(); return; }
   let got = null; try{ got = await videoSecs(file); }catch(_){ got = null; }
-  if(!got || !isFinite(got[0])){ if(got) URL.revokeObjectURL(got[1]); f.err = "That video couldn’t be read. Please try an MP4 or a video from your phone’s camera."; }
-  else if(got[0] > 20.5){ URL.revokeObjectURL(got[1]); f.err = `That video is ${Math.round(got[0])} seconds long. Videos can be up to 20 seconds; trim it on your phone first.`; }
+  if(!got || !isFinite(got[0])){ if(got) URL.revokeObjectURL(got[1]); f.err = "That video couldn’t be read. Please try an MP4 or a video from your phone’s camera."; redrawRF(); return; }
+  if(got[0] > 20.5){ URL.revokeObjectURL(got[1]); f.err = `That video is ${Math.round(got[0])} seconds long. Videos can be up to 20 seconds; trim it on your phone first.`; redrawRF(); return; }
+  if(file.size > VID_KEEP){
+    f.err = ""; f.vbusy = 0; redrawRF();
+    try{
+      const small = await shrinkVideo(file, got[0], pct=>{ if(f.vbusy !== pct){ f.vbusy = pct; const el = document.getElementById("rf-vbusy"); if(el) el.textContent = `Making your video smaller to upload… ${pct}%`; } });
+      if(small && small.size > 0 && small.size < file.size){ URL.revokeObjectURL(got[1]); file = small; got[1] = URL.createObjectURL(small); }
+    }catch(err){ console.warn("video shrink", err); }
+    delete f.vbusy;
+  }
+  if(file.size > VID_MAX){ URL.revokeObjectURL(got[1]); f.err = "That video is still too big after making it smaller. Try recording at a lower quality, or a shorter clip."; }
   else { f.video = {file, url:got[1], secs:got[0]}; f.err = ""; }
-  t.value = ""; redrawRF();
+  redrawRF();
 });
 // Videos on reviews (unlocked with points). Anyone can see them.
 const REV_VIDEOS = {};
