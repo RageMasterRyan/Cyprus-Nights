@@ -52,7 +52,7 @@ button[disabled]{opacity:.55;cursor:default}
 .seg button{flex:1;border:0;padding:0 4px;font-size:14px}.seg-wrap{flex-wrap:wrap;border-radius:18px}.seg-wrap button{flex:1 1 auto;padding:0 12px;min-height:40px}
 .on{background:var(--accent)!important;color:var(--on-accent)!important;font-weight:500}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.mapwrap{position:relative}.mctl{position:absolute;display:flex;flex-direction:column;gap:8px;z-index:2}.mctl.tr{top:10px;right:10px}.mctl.br{bottom:10px;right:10px}.mctl.bl{bottom:10px;left:10px}.mbtn{min-height:44px;min-width:44px;padding:0;border-radius:22px;background:rgba(20,18,28,.88);border-color:rgba(255,255,255,.22);font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.35)}.mbtn.txt{padding:0 14px;font-size:14px;font-weight:600}.mbtn:hover{background:rgba(40,36,52,.95)}
+.mapwrap{position:relative}.mctl{position:absolute;display:flex;flex-direction:column;gap:8px;z-index:2}.mctl.tr{top:10px;right:10px}.mctl.br{bottom:10px;right:10px}.mctl.bl{bottom:10px;left:10px}.mctl.tl{top:10px;left:10px}.mbtn.cta{background:var(--accent);color:#1B1924;border-color:var(--accent)}.mbtn{min-height:44px;min-width:44px;padding:0;border-radius:22px;background:rgba(20,18,28,.88);border-color:rgba(255,255,255,.22);font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.35)}.mbtn.txt{padding:0 14px;font-size:14px;font-weight:600}.mbtn:hover{background:rgba(40,36,52,.95)}
 button.need{background:#C62828;border-color:#C62828;color:#fff;font-weight:600}
 button.dislike{background:#4A4560;border-color:#8A84A0;color:#fff}
 button.refuse{background:#2A0E12;border:2px dashed #E5484D;color:#fff;font-weight:600}
@@ -1378,7 +1378,7 @@ function attachMap(cv){
     ptrs.delete(e.pointerId);
     if(mode==="pinch"){ if(ptrs.size<2){ mode = null; pinch = 0; } return; }
     if(mode==="lasso"){ if(s.lasso && s.lasso.length>=8){ s.area = s.lasso; s.drawing = false; s.dist = "Custom"; s.limit = 40; if(s.custom){ s.custom = false; s.tab = s.backTab || "bars"; window.scrollTo(0,0); } } s.lasso = null; mode = null; render(true); return; }
-    if(mode==="user"){ mode = null; s.youSet = true; saveYou(); const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); redraw(); return; }
+    if(mode==="user"){ mode = null; if(s.follow){ followStop(); render(true); } s.youSet = true; saveYou(); const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); redraw(); return; }
     if(mode==="pan" && moved<8 && !s.pinning){
       let best = null, bd = 26;
       (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).filter(k=>BPOS[k]).forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]) + (s.mapMode!=="heat" && bars[k] && !agg(vRev(k)) ? 8 : 0); if(d<bd){ bd = d; best = k; } }); // a rated pin drawn on top wins a tap over an unreviewed one under it
@@ -1497,16 +1497,40 @@ function getFix(ok, fail){
   if(!navigator.geolocation) return end(null, {code:2});
   wid = navigator.geolocation.watchPosition(p=>{ if(Date.now() - p.timestamp > 30000) return; take(p); }, err=>{ if(err.code===1) end(null, err); }, {enableHighAccuracy:true, maximumAge:0, timeout:25000});
 }
+/* Live follow (owner, 21 Dec 2026): after "Use my location" finds you, the blue "You" marker keeps following the
+   phone while the map is open, until they tap "Stop", drag the marker somewhere else, or leave the page in the background
+   (it picks up again when they come back). Positions only move the marker on this device; nothing is sent. */
+let FOLW = null, followSaved = 0;
+function followStart(){
+  if(FOLW) return; FOLW = {wid:null, nid:null};
+  const take = (lat, lng, acc) => { if(!s.follow || acc > 150 || lat<34.4 || lat>35.8 || lng<32.1 || lng>34.7) return;
+    s.user = {lat, lng}; s.youSet = true; if(Date.now() - followSaved > 30000){ followSaved = Date.now(); saveYou(); }
+    if(s.tab==="map" && typeof redraw==="function") redraw(); };
+  const BG = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
+  if(BG){ try{ const w = BG.addWatcher({requestPermissions:false, stale:false, distanceFilter:5}, (loc, err)=>{ if(!err && loc) take(loc.latitude, loc.longitude, loc.accuracy || 999); });
+      Promise.resolve(w).then(id=>{ if(FOLW) FOLW.nid = id; else BG.removeWatcher({id}).catch(()=>{}); }).catch(()=>{}); }catch(err){} return; }
+  if(navigator.geolocation) FOLW.wid = navigator.geolocation.watchPosition(p=>take(p.coords.latitude, p.coords.longitude, p.coords.accuracy || 999), ()=>{}, {enableHighAccuracy:true, maximumAge:5000, timeout:30000});
+}
+function followPause(){
+  if(!FOLW) return; const f = FOLW; FOLW = null; saveYou();
+  if(f.wid!==null && navigator.geolocation) navigator.geolocation.clearWatch(f.wid);
+  const BG = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
+  if(f.nid!==null && BG) BG.removeWatcher({id:f.nid}).catch(()=>{});
+}
+function followStop(){ s.follow = false; followPause(); }
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) followPause(); else if(s.follow) followStart(); });
 // "Use my location": move the blue marker to the device's position and centre the map on it.
 // The position moves the marker and is remembered on this device only (saveYou); it is never sent anywhere.
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-locate]"); if(!b) return;
+  if(b.dataset.locate==="stop"){ followStop(); render(true); return; }
   if(!navigator.geolocation){ s.note = "locMapNone"; render(true); return; }
   b.disabled = true; b.innerHTML = `<span aria-hidden="true">📍</span> Finding you…`;
   getFix(p=>{
     const lat = p.coords.latitude, lng = p.coords.longitude;
     if(lat<34.4 || lat>35.8 || lng<32.1 || lng>34.7){ s.note = "locOutside"; render(true); return; }
     s.user = {lat, lng}; s.youSet = true; saveYou();
+    s.follow = true; followStart();
     // Fit the view around you and the three nearest bars on the map
     const cv = document.getElementById("mapcv"), near = (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).filter(k=>BPOS[k]).sort((x,y)=>kmTo(x)-kmTo(y)).slice(0,3);
     const xs = [wX(lng)].concat(near.map(k=>wX(BPOS[k][0]))), ys = [wY(lat)].concat(near.map(k=>wY(BPOS[k][1])));
@@ -1523,7 +1547,8 @@ function mapListHtml(){
 }
 // Map buttons sit on the map itself, like most map apps: zoom top right, "where am I" bottom left, framing bottom right
 const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button class="mbtn" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button></div>
-  <div class="mctl bl"><button class="mbtn txt" data-locate><span aria-hidden="true">📍</span> Use my location</button></div>
+  <div class="mctl tl">${mapCiBtn()}</div>
+  <div class="mctl bl">${s.follow ? `<button class="mbtn txt" data-locate="stop" aria-pressed="true"><span aria-hidden="true">📍</span> Following you · Stop</button>` : `<button class="mbtn txt" data-locate><span aria-hidden="true">📍</span> Use my location</button>`}</div>
   <div class="mctl br"><button class="mbtn" data-zoom="me" aria-label="Centre on you" title="Centre on you"><span aria-hidden="true">◎</span></button><button class="mbtn" data-zoom="cyprus" aria-label="Show all of Cyprus" title="All of Cyprus"><span aria-hidden="true">⤢</span></button></div>`;
 const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>`;
 const TAXI_KEY = when => !when ? `Green markers are taxi firms. Taxis aren’t rated by the public: the number is how many bars recommend the firm, and <b>T</b> means none yet. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Green markers are taxi firms: lit up when open ${when}, dark when closed, and a softer green with ? when we don’t know their hours. The number is how many bars recommend the firm, and <b>T</b> means none yet. Every taxi here has its own website and phone number. Never drink and drive.`;
@@ -2491,6 +2516,77 @@ const ciChoiceHtml = k => `<div class="cxbox" id="cichoice"><h3>How should we co
   <button data-ci="start" data-mode="manual">✋ I’ll confirm by hand</button>
   <p class="muted">Tap Confirm 15 minutes after checking in. Your review will say you stayed at least 15 minutes.</p>
   <button data-ci="cancel">Not now</button></div>`;
+
+/* ----- "Check in" straight from the map (owner, 21 Dec 2026) -----
+   One tap finds where you are and asks "Check in at <the nearest place>?". Confirm and it's done; other places
+   close enough to check in at are listed below, so a wrong guess is one tap to fix. Guests see the button too
+   (a reason to sign in) and get a "sign in free" prompt. The rule for "close enough" is the server's own
+   (start_visit: within 40 m of the pin, plus the phone's accuracy up to another 40 m), so anything offered can be checked into.
+   On the app it checks automatically (better data, nothing to remember); on the web it's by hand, as on the bar page. */
+const CI_BASE = 40, CI_ACC = 40, CI_ACC_MAX = 100;
+const curVisit = () => s.visits.find(v=>!v.left && ((s.track && s.track.visit===v.id) || (!v.conf && Date.now()-v.start < VISIT_LIMIT)));
+function mapCiBtn(){
+  const v = s.acct && curVisit(), b = v && bars[v.bar];
+  if(b) return `<button class="mbtn txt" data-mci="open" data-k="${esc(v.bar)}"><span aria-hidden="true">✅</span> Checked in: ${esc(plain(b.name)).slice(0, 22)}</button>`;
+  return `<button class="mbtn txt cta" data-mci="start"><span aria-hidden="true">✅</span> Check in</button>`;
+}
+function mciNear(p){
+  const lat = p.coords.latitude, lng = p.coords.longitude, acc = p.coords.accuracy || 0, reach = CI_BASE + Math.min(Math.max(acc, 0), CI_ACC);
+  const all = Object.keys(bars).filter(k=>BPOS[k] && !bars[k].removed).map(k=>({k, m:distM(lat, lng, BPOS[k][1], BPOS[k][0])})).sort((a,b)=>a.m-b.m);
+  return {ok:all.filter(x=>x.m <= reach).slice(0, 6), near:all.slice(0, 3), acc};
+}
+function mciHtml(){
+  const m = s.mci, close = `<button data-mci="close">Not now</button>`;
+  let body;
+  if(m.step==="guest") body = `<h3 id="mci-h">Check in for free</h3><p>Sign in to check in where you are. It’s free, and checking in earns you points and achievements and lets you review the places you’ve been.</p>
+    <button class="cta" data-mci="login">Sign in free</button>${close}`;
+  else if(m.step==="finding") body = `<h3 id="mci-h">Finding where you are…</h3><p class="muted">This takes a few seconds. Your location is only used to find the place you’re at.</p>${close}`;
+  else if(m.step==="poor") body = `<h3 id="mci-h">We can’t tell exactly where you are</h3><p>Your phone’s location is only accurate to about ${Math.round(m.acc)} metres, which isn’t close enough to check in. Try again outside or near a window, or turn on precise location.</p><button class="cta" data-mci="start">Try again</button>${close}`;
+  else if(m.step==="none") body = `<h3 id="mci-h">No place close enough</h3><p>You need to be at the place itself to check in.${m.near.length ? ` The nearest we know of:` : ""}</p>
+    ${m.near.map(x=>`<button data-mci="bar" data-k="${esc(x.k)}">${esc(plain(bars[x.k].name))} <span class="muted">· ${x.m < 1000 ? Math.round(x.m) + " m" : (x.m/1000).toFixed(1) + " km"} away</span></button>`).join("")}
+    <p class="muted">At a place that isn’t on the map? <button class="lnk" data-add data-mci="suggest">Suggest it</button></p><button data-mci="start">Try again</button>${close}`;
+  else {
+    const [top, ...rest] = m.ok, k = top.k, b = bars[k], show = !CAN_TRACK && showsNotStarted(k).length;
+    body = `<h3 id="mci-h">Check in at ${esc(plain(b.name))}?</h3>${show ? `<p class="muted">🎤 There’s a show here later. Checking in by hand now counts for the bar but not for the show; you can check in again on the bar page once it starts.</p>` : ""}
+    <button class="cta" data-mci="go" data-k="${esc(k)}"${m.busy ? " disabled" : ""}>${m.busy ? "Checking you in…" : "✅ Confirm"}</button>
+    ${rest.length ? `<p class="muted" style="margin-bottom:0">Not there? You could be at:</p>${rest.map(x=>`<button data-mci="go" data-k="${esc(x.k)}"${m.busy ? " disabled" : ""}>${esc(plain(bars[x.k].name))} <span class="muted">· ${Math.round(x.m)} m</span></button>`).join("")}` : ""}
+    ${close}`;
+  }
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mci-h"><div class="card" style="gap:8px;max-height:88vh;overflow:auto">${body}</div></div>`;
+}
+async function mciGo(k){
+  const m = s.mci; if(!m || m.busy) return; m.busy = true; render(true);
+  const p = m.fix, pos = {p_lat:p.coords.latitude, p_lng:p.coords.longitude, p_acc:p.coords.accuracy || 0, p_mock:!!p.mock, p_device:DEVICE};
+  const {data, error} = await sb.rpc("start_visit", {p_venue:k, ...pos});
+  s.mci = null;
+  if(error){ s.note = /not_here/.test(error.message) ? "locFar" : /too_many/.test(error.message) ? "visitMany" : /poor_accuracy/.test(error.message) ? "locPoor" : /beta_code_required/.test(error.message) ? "betaNeed" : /checkins_blocked/.test(error.message) ? "visitBlocked" : "visitErr"; render(true); return; }
+  const row = (data || [])[0]; if(row && !s.visits.some(v=>v.id===row.id)) s.visits.unshift({id:row.id, bar:k, start:Date.parse(row.started_at), conf:0, exp:0, venueDone:false, actsDone:[]});
+  s.note = "checkin";
+  const v = row && s.visits.find(x=>x.id===row.id);
+  if(v && CAN_TRACK && await trackBegin(v, k)){ NOTES.trackOn = ["Checked in", `You’re checked in at ${bars[k].name}. We’ll confirm your stay automatically at about ${hm(v.start + VISIT_WAIT)}. You don’t need to do anything else.`]; s.note = "trackOn"; }
+  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = k; s.ptab = null; render(false);
+}
+app.addEventListener("click", e=>{
+  const t = e.target.closest("[data-mci]"); if(!t) return;
+  const a = t.dataset.mci;
+  if(a==="close"){ s.mci = null; render(true); return; }
+  if(a==="login"){ s.mci = null; goLogin(); return; }
+  if(a==="suggest"){ s.mci = null; return; } // the "Suggest a place" page opens through data-add
+  if(a==="open" || a==="bar"){ s.mci = null; s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = t.dataset.k; s.ptab = null; render(false); return; }
+  if(a==="go"){ mciGo(t.dataset.k); return; }
+  if(a==="start"){
+    if(!s.acct){ s.mci = {step:"guest"}; render(true); return; }
+    if(!navigator.geolocation && !BGL){ s.note = "locDenied"; render(true); return; }
+    s.mci = {step:"finding"}; render(true);
+    getFix(p=>{
+      if(!s.mci) return;
+      const r = mciNear(p);
+      s.mci = r.acc > CI_ACC_MAX ? {step:"poor", acc:r.acc} : r.ok.length ? {step:"pick", ok:r.ok, fix:p} : {step:"none", near:r.near};
+      render(true);
+    }, err=>{ s.mci = null; s.note = err && err.code===1 ? "locDenied" : "locFail"; render(true); });
+  }
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.mci){ s.mci = null; render(true); } });
 
 const STAY_M = 200; // the "still here" distance from the venue's pin, in metres, plus the phone's own accuracy up to 150 m: the same rule as the database's _near_venue
 const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = Math.sin((la2-la1)*r/2)**2 + Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
@@ -3594,7 +3690,7 @@ function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();

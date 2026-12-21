@@ -51,6 +51,7 @@ const READ_RPC = ["sports_meta", "member_showcase", "biz_points_history", "membe
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
 const FAKE_RPC = {
+  start_visit: [{id:"v-map-ci", started_at:new Date().toISOString()}],
   admin_remove_profile: {ok:true, name:"Test"}, admin_restore_profile: {ok:true, name:"Test"},
   admin_removed_list: [{id:1, kind:"venue", target:"gone-bar", name:"Old Closed Bar", district:"Paphos", reason:"manual", note:"Closed for good", by:"AdminP", at:"2026-12-19T10:00:00Z", restored_at:null, gone:false},
     {id:2, kind:"venue", target:"auto-bar", name:"Quiet Bar", district:"Limassol", reason:"auto_no_hours", note:null, by:null, at:"2026-12-18T10:00:00Z", restored_at:"2026-12-19T09:00:00Z", gone:false}],

@@ -900,6 +900,77 @@ const ciChoiceHtml = k => `<div class="cxbox" id="cichoice"><h3>How should we co
   <p class="muted">Tap Confirm 15 minutes after checking in. Your review will say you stayed at least 15 minutes.</p>
   <button data-ci="cancel">Not now</button></div>`;
 
+/* ----- "Check in" straight from the map (owner, 21 Dec 2026) -----
+   One tap finds where you are and asks "Check in at <the nearest place>?". Confirm and it's done; other places
+   close enough to check in at are listed below, so a wrong guess is one tap to fix. Guests see the button too
+   (a reason to sign in) and get a "sign in free" prompt. The rule for "close enough" is the server's own
+   (start_visit: within 40 m of the pin, plus the phone's accuracy up to another 40 m), so anything offered can be checked into.
+   On the app it checks automatically (better data, nothing to remember); on the web it's by hand, as on the bar page. */
+const CI_BASE = 40, CI_ACC = 40, CI_ACC_MAX = 100;
+const curVisit = () => s.visits.find(v=>!v.left && ((s.track && s.track.visit===v.id) || (!v.conf && Date.now()-v.start < VISIT_LIMIT)));
+function mapCiBtn(){
+  const v = s.acct && curVisit(), b = v && bars[v.bar];
+  if(b) return `<button class="mbtn txt" data-mci="open" data-k="${esc(v.bar)}"><span aria-hidden="true">✅</span> Checked in: ${esc(plain(b.name)).slice(0, 22)}</button>`;
+  return `<button class="mbtn txt cta" data-mci="start"><span aria-hidden="true">✅</span> Check in</button>`;
+}
+function mciNear(p){
+  const lat = p.coords.latitude, lng = p.coords.longitude, acc = p.coords.accuracy || 0, reach = CI_BASE + Math.min(Math.max(acc, 0), CI_ACC);
+  const all = Object.keys(bars).filter(k=>BPOS[k] && !bars[k].removed).map(k=>({k, m:distM(lat, lng, BPOS[k][1], BPOS[k][0])})).sort((a,b)=>a.m-b.m);
+  return {ok:all.filter(x=>x.m <= reach).slice(0, 6), near:all.slice(0, 3), acc};
+}
+function mciHtml(){
+  const m = s.mci, close = `<button data-mci="close">Not now</button>`;
+  let body;
+  if(m.step==="guest") body = `<h3 id="mci-h">Check in for free</h3><p>Sign in to check in where you are. It’s free, and checking in earns you points and achievements and lets you review the places you’ve been.</p>
+    <button class="cta" data-mci="login">Sign in free</button>${close}`;
+  else if(m.step==="finding") body = `<h3 id="mci-h">Finding where you are…</h3><p class="muted">This takes a few seconds. Your location is only used to find the place you’re at.</p>${close}`;
+  else if(m.step==="poor") body = `<h3 id="mci-h">We can’t tell exactly where you are</h3><p>Your phone’s location is only accurate to about ${Math.round(m.acc)} metres, which isn’t close enough to check in. Try again outside or near a window, or turn on precise location.</p><button class="cta" data-mci="start">Try again</button>${close}`;
+  else if(m.step==="none") body = `<h3 id="mci-h">No place close enough</h3><p>You need to be at the place itself to check in.${m.near.length ? ` The nearest we know of:` : ""}</p>
+    ${m.near.map(x=>`<button data-mci="bar" data-k="${esc(x.k)}">${esc(plain(bars[x.k].name))} <span class="muted">· ${x.m < 1000 ? Math.round(x.m) + " m" : (x.m/1000).toFixed(1) + " km"} away</span></button>`).join("")}
+    <p class="muted">At a place that isn’t on the map? <button class="lnk" data-add data-mci="suggest">Suggest it</button></p><button data-mci="start">Try again</button>${close}`;
+  else {
+    const [top, ...rest] = m.ok, k = top.k, b = bars[k], show = !CAN_TRACK && showsNotStarted(k).length;
+    body = `<h3 id="mci-h">Check in at ${esc(plain(b.name))}?</h3>${show ? `<p class="muted">🎤 There’s a show here later. Checking in by hand now counts for the bar but not for the show; you can check in again on the bar page once it starts.</p>` : ""}
+    <button class="cta" data-mci="go" data-k="${esc(k)}"${m.busy ? " disabled" : ""}>${m.busy ? "Checking you in…" : "✅ Confirm"}</button>
+    ${rest.length ? `<p class="muted" style="margin-bottom:0">Not there? You could be at:</p>${rest.map(x=>`<button data-mci="go" data-k="${esc(x.k)}"${m.busy ? " disabled" : ""}>${esc(plain(bars[x.k].name))} <span class="muted">· ${Math.round(x.m)} m</span></button>`).join("")}` : ""}
+    ${close}`;
+  }
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mci-h"><div class="card" style="gap:8px;max-height:88vh;overflow:auto">${body}</div></div>`;
+}
+async function mciGo(k){
+  const m = s.mci; if(!m || m.busy) return; m.busy = true; render(true);
+  const p = m.fix, pos = {p_lat:p.coords.latitude, p_lng:p.coords.longitude, p_acc:p.coords.accuracy || 0, p_mock:!!p.mock, p_device:DEVICE};
+  const {data, error} = await sb.rpc("start_visit", {p_venue:k, ...pos});
+  s.mci = null;
+  if(error){ s.note = /not_here/.test(error.message) ? "locFar" : /too_many/.test(error.message) ? "visitMany" : /poor_accuracy/.test(error.message) ? "locPoor" : /beta_code_required/.test(error.message) ? "betaNeed" : /checkins_blocked/.test(error.message) ? "visitBlocked" : "visitErr"; render(true); return; }
+  const row = (data || [])[0]; if(row && !s.visits.some(v=>v.id===row.id)) s.visits.unshift({id:row.id, bar:k, start:Date.parse(row.started_at), conf:0, exp:0, venueDone:false, actsDone:[]});
+  s.note = "checkin";
+  const v = row && s.visits.find(x=>x.id===row.id);
+  if(v && CAN_TRACK && await trackBegin(v, k)){ NOTES.trackOn = ["Checked in", `You’re checked in at ${bars[k].name}. We’ll confirm your stay automatically at about ${hm(v.start + VISIT_WAIT)}. You don’t need to do anything else.`]; s.note = "trackOn"; }
+  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = k; s.ptab = null; render(false);
+}
+app.addEventListener("click", e=>{
+  const t = e.target.closest("[data-mci]"); if(!t) return;
+  const a = t.dataset.mci;
+  if(a==="close"){ s.mci = null; render(true); return; }
+  if(a==="login"){ s.mci = null; goLogin(); return; }
+  if(a==="suggest"){ s.mci = null; return; } // the "Suggest a place" page opens through data-add
+  if(a==="open" || a==="bar"){ s.mci = null; s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = t.dataset.k; s.ptab = null; render(false); return; }
+  if(a==="go"){ mciGo(t.dataset.k); return; }
+  if(a==="start"){
+    if(!s.acct){ s.mci = {step:"guest"}; render(true); return; }
+    if(!navigator.geolocation && !BGL){ s.note = "locDenied"; render(true); return; }
+    s.mci = {step:"finding"}; render(true);
+    getFix(p=>{
+      if(!s.mci) return;
+      const r = mciNear(p);
+      s.mci = r.acc > CI_ACC_MAX ? {step:"poor", acc:r.acc} : r.ok.length ? {step:"pick", ok:r.ok, fix:p} : {step:"none", near:r.near};
+      render(true);
+    }, err=>{ s.mci = null; s.note = err && err.code===1 ? "locDenied" : "locFail"; render(true); });
+  }
+});
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.mci){ s.mci = null; render(true); } });
+
 const STAY_M = 200; // the "still here" distance from the venue's pin, in metres, plus the phone's own accuracy up to 150 m: the same rule as the database's _near_venue
 const distM = (la1, lo1, la2, lo2) => { const R = 6371000, r = Math.PI/180, a = Math.sin((la2-la1)*r/2)**2 + Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
 const TESTNOTE = `<p class="card" role="note" style="border:2px dashed var(--accent);flex-direction:row;gap:8px"><span aria-hidden="true">🧪</span><span><b>Test profile.</b> This isn’t a real business. The Cyprus Nights team uses it to try out the app, so its shows, deals and reviews are test data. Its owner gets every notification and confirmation step, even for things they did themselves.</span></p>`;

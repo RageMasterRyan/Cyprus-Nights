@@ -736,6 +736,35 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ setAcct(null); s.view = null; s.tab = "map"; render(false); });
   });
 
+  await check("Map: Check in button finds where you are and asks to confirm; guests are asked to sign in free; Use my location follows you", async()=>{
+    await page.evaluate(()=>{ setAcct(null); s.mci = null; s.view = null; s.tab = "map"; render(false); });
+    await page.$eval('[data-mci="start"]', b=>b.click()); await page.waitForTimeout(100);
+    let t = await page.evaluate(()=>(document.querySelector(".modal [data-mci]") || {closest:()=>({innerText:""})}).closest(".modal").innerText);
+    must(/Check in for free/.test(t) && /Sign in free/.test(t), "a guest should be asked to sign in free: " + t);
+    await page.$eval('[data-mci="close"]', b=>b.click());
+    await signIn();
+    const k = await page.evaluate(()=>{ const ks = Object.keys(bars).filter(k=>BPOS[k] && !bars[k].removed); const k = ks[0], [lng, lat] = BPOS[k];
+      window._gf = getFix; getFix = ok => ok({coords:{latitude:lat + 0.0001, longitude:lng, accuracy:15}}); s.visits = []; s.view = null; s.tab = "map"; render(false); return k; });
+    await page.waitForTimeout(400);
+    await page.$eval('[data-mci="start"]', b=>b.click()); await page.waitForTimeout(100);
+    t = await page.evaluate(()=>(document.querySelector(".modal [data-mci]") || {closest:()=>({innerText:""})}).closest(".modal").innerText);
+    const nm = await page.evaluate(k=>plain(bars[k].name), k);
+    must(t.includes("Check in at " + nm) && /Confirm/.test(t), "the popup should ask to check in at the nearest place: " + t);
+    await page.$eval('[data-mci="go"]', b=>b.click()); await page.waitForTimeout(400);
+    const after = await page.evaluate(()=>({view:s.view, id:s.id, modal:!!document.querySelector(".modal [data-mci]")}));
+    must(SENT.start_visit && after.view==="bar" && after.id===k && !after.modal, "Confirm should check in and open the bar: " + JSON.stringify(after));
+    await page.evaluate(()=>{ getFix = ok => ok({coords:{latitude:34.95, longitude:32.6, accuracy:15}}); s.visits = []; s.note = null; s.view = null; s.tab = "map"; render(false); });
+    await page.$eval('[data-mci="start"]', b=>b.click()); await page.waitForTimeout(100);
+    t = await page.evaluate(()=>(document.querySelector(".modal [data-mci]") || {closest:()=>({innerText:""})}).closest(".modal").innerText);
+    must(/No place close enough/.test(t), "far from everywhere should say so: " + t);
+    await page.$eval('[data-mci="close"]', b=>b.click());
+    const f = await page.evaluate(()=>{ s.follow = true; render(true); const on = !!document.querySelector('[data-locate="stop"]'); followStop(); render(true); return on && !!document.querySelector("[data-locate]:not([data-locate=stop])") || [on, s.tab, s.view, document.querySelectorAll("[data-locate]").length].join(); });
+    if(f!==true) console.log("follow:", f);
+    must(f===true, "Use my location should switch to 'Following you · Stop' and back");
+    await page.evaluate(()=>{ getFix = window._gf; s.visits = []; setAcct(null); s.view = null; s.tab = "map"; render(false); });
+    delete SENT.start_visit;
+  });
+
   await check("Show nights: checking in by hand before the show warns and offers to wait; during the show it counts", async()=>{
     await signIn();
     const k = await page.evaluate(()=>Object.keys(bars)[0]);

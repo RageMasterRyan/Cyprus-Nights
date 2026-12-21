@@ -723,7 +723,7 @@ function attachMap(cv){
     ptrs.delete(e.pointerId);
     if(mode==="pinch"){ if(ptrs.size<2){ mode = null; pinch = 0; } return; }
     if(mode==="lasso"){ if(s.lasso && s.lasso.length>=8){ s.area = s.lasso; s.drawing = false; s.dist = "Custom"; s.limit = 40; if(s.custom){ s.custom = false; s.tab = s.backTab || "bars"; window.scrollTo(0,0); } } s.lasso = null; mode = null; render(true); return; }
-    if(mode==="user"){ mode = null; s.youSet = true; saveYou(); const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); redraw(); return; }
+    if(mode==="user"){ mode = null; if(s.follow){ followStop(); render(true); } s.youSet = true; saveYou(); const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); redraw(); return; }
     if(mode==="pan" && moved<8 && !s.pinning){
       let best = null, bd = 26;
       (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).filter(k=>BPOS[k]).forEach(k=>{ const q = worldToScreen(cv, wX(BPOS[k][0]), wY(BPOS[k][1])), d = Math.hypot(p.x-q[0], p.y-q[1]) + (s.mapMode!=="heat" && bars[k] && !agg(vRev(k)) ? 8 : 0); if(d<bd){ bd = d; best = k; } }); // a rated pin drawn on top wins a tap over an unreviewed one under it
@@ -842,16 +842,40 @@ function getFix(ok, fail){
   if(!navigator.geolocation) return end(null, {code:2});
   wid = navigator.geolocation.watchPosition(p=>{ if(Date.now() - p.timestamp > 30000) return; take(p); }, err=>{ if(err.code===1) end(null, err); }, {enableHighAccuracy:true, maximumAge:0, timeout:25000});
 }
+/* Live follow (owner, 21 Dec 2026): after "Use my location" finds you, the blue "You" marker keeps following the
+   phone while the map is open, until they tap "Stop", drag the marker somewhere else, or leave the page in the background
+   (it picks up again when they come back). Positions only move the marker on this device; nothing is sent. */
+let FOLW = null, followSaved = 0;
+function followStart(){
+  if(FOLW) return; FOLW = {wid:null, nid:null};
+  const take = (lat, lng, acc) => { if(!s.follow || acc > 150 || lat<34.4 || lat>35.8 || lng<32.1 || lng>34.7) return;
+    s.user = {lat, lng}; s.youSet = true; if(Date.now() - followSaved > 30000){ followSaved = Date.now(); saveYou(); }
+    if(s.tab==="map" && typeof redraw==="function") redraw(); };
+  const BG = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
+  if(BG){ try{ const w = BG.addWatcher({requestPermissions:false, stale:false, distanceFilter:5}, (loc, err)=>{ if(!err && loc) take(loc.latitude, loc.longitude, loc.accuracy || 999); });
+      Promise.resolve(w).then(id=>{ if(FOLW) FOLW.nid = id; else BG.removeWatcher({id}).catch(()=>{}); }).catch(()=>{}); }catch(err){} return; }
+  if(navigator.geolocation) FOLW.wid = navigator.geolocation.watchPosition(p=>take(p.coords.latitude, p.coords.longitude, p.coords.accuracy || 999), ()=>{}, {enableHighAccuracy:true, maximumAge:5000, timeout:30000});
+}
+function followPause(){
+  if(!FOLW) return; const f = FOLW; FOLW = null; saveYou();
+  if(f.wid!==null && navigator.geolocation) navigator.geolocation.clearWatch(f.wid);
+  const BG = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
+  if(f.nid!==null && BG) BG.removeWatcher({id:f.nid}).catch(()=>{});
+}
+function followStop(){ s.follow = false; followPause(); }
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) followPause(); else if(s.follow) followStart(); });
 // "Use my location": move the blue marker to the device's position and centre the map on it.
 // The position moves the marker and is remembered on this device only (saveYou); it is never sent anywhere.
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-locate]"); if(!b) return;
+  if(b.dataset.locate==="stop"){ followStop(); render(true); return; }
   if(!navigator.geolocation){ s.note = "locMapNone"; render(true); return; }
   b.disabled = true; b.innerHTML = `<span aria-hidden="true">📍</span> Finding you…`;
   getFix(p=>{
     const lat = p.coords.latitude, lng = p.coords.longitude;
     if(lat<34.4 || lat>35.8 || lng<32.1 || lng>34.7){ s.note = "locOutside"; render(true); return; }
     s.user = {lat, lng}; s.youSet = true; saveYou();
+    s.follow = true; followStart();
     // Fit the view around you and the three nearest bars on the map
     const cv = document.getElementById("mapcv"), near = (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).filter(k=>BPOS[k]).sort((x,y)=>kmTo(x)-kmTo(y)).slice(0,3);
     const xs = [wX(lng)].concat(near.map(k=>wX(BPOS[k][0]))), ys = [wY(lat)].concat(near.map(k=>wY(BPOS[k][1])));
@@ -868,7 +892,8 @@ function mapListHtml(){
 }
 // Map buttons sit on the map itself, like most map apps: zoom top right, "where am I" bottom left, framing bottom right
 const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button class="mbtn" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button></div>
-  <div class="mctl bl"><button class="mbtn txt" data-locate><span aria-hidden="true">📍</span> Use my location</button></div>
+  <div class="mctl tl">${mapCiBtn()}</div>
+  <div class="mctl bl">${s.follow ? `<button class="mbtn txt" data-locate="stop" aria-pressed="true"><span aria-hidden="true">📍</span> Following you · Stop</button>` : `<button class="mbtn txt" data-locate><span aria-hidden="true">📍</span> Use my location</button>`}</div>
   <div class="mctl br"><button class="mbtn" data-zoom="me" aria-label="Centre on you" title="Centre on you"><span aria-hidden="true">◎</span></button><button class="mbtn" data-zoom="cyprus" aria-label="Show all of Cyprus" title="All of Cyprus"><span aria-hidden="true">⤢</span></button></div>`;
 const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>`;
 const TAXI_KEY = when => !when ? `Green markers are taxi firms. Taxis aren’t rated by the public: the number is how many bars recommend the firm, and <b>T</b> means none yet. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Green markers are taxi firms: lit up when open ${when}, dark when closed, and a softer green with ? when we don’t know their hours. The number is how many bars recommend the firm, and <b>T</b> means none yet. Every taxi here has its own website and phone number. Never drink and drive.`;
