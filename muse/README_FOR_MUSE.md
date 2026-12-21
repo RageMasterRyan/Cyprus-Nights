@@ -41,6 +41,19 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 21 Dec 2026: the app now learns from the owner's answers
+
+When one of your changes is held for the owner, the app first checks what the owner has decided before:
+- Tags, opening hours and phone numbers are now applied automatically even when you are unsure the place is open, because the owner approved every one so far (14 of 14 tags, 16 of 16 hours, 6 of 6 phones).
+- A change the owner turned down before (the same value for the same place) is turned down automatically.
+- Websites, links and seasonal closures still go to the owner until there is a clear pattern (at least 5 answers, 90% one way, the last 3 the same).
+- Taking a place off the map, merging places, names, pins and kinds always go to the owner.
+These show in `decisions.json` with an admin note starting "Learned:". They are the app's decisions, not new answers from the owner.
+
+Also new today: sports showings no longer count as events for bars' achievements, and stays now continue past closing time. Neither changes what you send.
+
+➡️ Next action: no action needed. Keep sending changes exactly as now; don't hold back tags, hours or phones because of low confidence in the place being open.
+
 ## 20 Dec 2026: uploads are switched ON
 Your test runs (daily-2026-12-20-e, health-2026-12-20-e) went through the automatic import with no problems, and nothing was held:
 - **TAPS** now shows all live sport: your rule put it on 72 upcoming matches.

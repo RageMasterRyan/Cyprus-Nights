@@ -261,3 +261,6 @@ select h.id, h.kind, f.field, f.band, h.target, f.value, h.status = 'applied', c
  where h.status in ('applied', 'rejected') and coalesce(h.note, '') not like 'Learned:%';
 insert into public.muse_learn (hold_id, kind, field, band, venue_id, value, ok)
 select id, 'venue_set', 'add_tags', 0, target, null, true from public.muse_holds where id in (8, 12, 16, 18, 24, 36);
+
+-- Settle what is already waiting, using the answers so far.
+select public._muse_learn_sweep();
