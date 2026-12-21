@@ -46,6 +46,7 @@ a timeline of places with times, the route on the map, and review buttons for ea
 ## Also needed
 - privacy.html and terms.html updates; tester guide mention.
 - "Your night" page must work well on a computer.
+- **Same new app version: make it a proper release build (decided 21 Dec 2026).** Turn on code shrinking/minifying and resource shrinking, sign with the permanent release key, aim for ~3-5 MB instead of today's 10 MB debug APK. Publish it as a GitHub Release (not inside the website), point public/app/latest.json and the "Get the app" button at the release asset, then `git rm public/app/cyprus-nights.apk`, and update HANDOFF and FEATURES. Bump versionCode/versionName so existing installs see the update.
 - New Android app version (native changes) and the Google Play background-location declaration (may need a short video; can take days, so start it as soon as the build works).
 - Smoke tests for: stop-time popup, change/stop popup, auto check-in label, share link page, delete a night.
 
