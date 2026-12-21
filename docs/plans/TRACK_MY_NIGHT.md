@@ -1,0 +1,45 @@
+# Track my night: agreed plan (21 Dec 2026, build on Thursday 24 Dec)
+
+Dev note #27. Decided with the owner; build it as written. Anything marked OPEN still needs the owner's answer.
+
+## What it is
+A "🌙 Track my night" button on the map (Android app only; on the website it says "Get the app to track your night").
+It records where the person goes, checks them in and out of places automatically, and next day shows "Your night":
+a timeline of places with times, the route on the map, and review buttons for each place.
+
+## Starting, changing, stopping
+- Tapping "Track my night" opens a popup asking **what time to stop** (they pick; suggest 06:00). Tracking stops by itself then.
+- Tapping it again while tracking opens the same popup: **change the stop time** or **stop now**.
+- Notification 15 minutes before the stop time: "Tracking stops at 03:00. Extend?"
+- Next morning: notification "See your night".
+- First use only: a clear screen saying what is recorded, that it's stored on our server, how long it's kept and how to delete it. They must agree.
+
+## Recording
+- Position stored **on our server** (so they can see it from a computer next day if the phone is lost), in a new table (e.g. night_tracks / night_points) with row-level security: only the owner, plus anyone they shared with while sharing is on.
+- Battery: record often while moving, much less while still; use the existing background-location plugin and its foreground notification ("Tracking your night until 03:00"). Do whatever saves battery without losing accuracy.
+- Phone going quiet: keep the last known position and its time.
+
+## Automatic check-in and check-out
+- Inside a place's check-in range for **5 minutes** and not checked in anywhere → check in automatically (same server rule as start_visit).
+- Leaving → check out automatically.
+- The stay still verifies at **15 minutes** as now; points only come with verification (stops farming by walking past bars).
+- Check-ins that never get verified are shown on stamps/history as **"Auto checked in"**.
+
+## Sharing (optional, chosen each night)
+- Share live with **selected friends** in the app.
+- A **private link** for people not on the app (e.g. a partner): its own page with no other links or menus, showing where they are, "last updated N minutes ago", phone battery level, and **exactly when tracking stops automatically**.
+- Link is long and unguessable, can be switched off any time, shows nothing once tracking ends, and is marked noindex.
+- Share page says it is not an emergency service and has a 112 button.
+
+## Keeping the data (GDPR: Cyprus is in the EU)
+- We must state what we keep, why and for how long, and allow deletion. "At our discretion" is not allowed.
+- Agreed approach: keep trails **until the person deletes that night or closes their account**; say so plainly on the first-use screen and in privacy.html and terms.html.
+- They can delete any single night. Account deletion deletes all trails.
+- Trails are never shown to bar owners or used in stats.
+- OPEN: will we ever use trails for anything else (e.g. anonymous busy-street stats)? If yes, it must be stated from day one.
+
+## Also needed
+- privacy.html and terms.html updates; tester guide mention.
+- "Your night" page must work well on a computer.
+- New Android app version (native changes) and the Google Play background-location declaration (may need a short video; can take days, so start it as soon as the build works).
+- Smoke tests for: stop-time popup, change/stop popup, auto check-in label, share link page, delete a night.
