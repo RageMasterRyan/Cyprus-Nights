@@ -741,7 +741,7 @@ function ciCard(k){
   else if(s.ciShow && s.ciShow.k===k) body = ciShowHtml(k);
   else if(s.ciChoice===k && !ov) body = ciChoiceHtml(k);
   else if(ov && ov.auto && s.track && s.track.visit===ov.id) body = `<button disabled>Checking automatically</button><p class="muted">Checked in at ${hm(ov.start)}. We’ll confirm your stay at about ${hm(ov.start + VISIT_WAIT)} without you needing to tap anything. Keep your phone with you.</p><button data-ci="manual">Confirm by hand instead</button>${coBtn}`;
-  else if(tv) body = `<p>✅ Your stay is verified. We’re checking until you leave or the bar closes${tv.close ? ` at ${hm(tv.close)}` : ""}, then we’ll stop by ourselves. Leaving early? Check out and your stay ends now.</p><button data-ci="checkout">🚪 Check out</button>`;
+  else if(tv) body = `<p>✅ Your stay is verified. We’re checking until you leave, even if you stay past closing time, then we’ll stop by ourselves (after 12 hours at most). Leaving early? Check out and your stay ends now.</p><button data-ci="checkout">🚪 Check out</button>`;
   else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Confirm in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 15 minutes, tap “Confirm” and we’ll check your location again to confirm you stayed. That verifies your visit.</p>${remindHtml(ov)}${coBtn}`;
   else if(ov) body = `<button class="cta" data-ci="confirm">Confirm</button><p class="muted">Checked in at ${hm(ov.start)}. Tap “Confirm” and we’ll check your location again to confirm you stayed, which verifies your visit. You can confirm until ${hm(ov.start + VISIT_LIMIT)}.</p>${coBtn}`;
   else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Tap “Check in” to verify you’re here. Your location is only used for this check, and isn’t stored.</p>`;
@@ -749,7 +749,7 @@ function ciCard(k){
   return `<div class="card${s.ciHi===k ? " ci-hi" : ""}" id="cicard"><h3>${tv ? "Checking your stay" : ov ? "Confirm you stayed" : "Are you here?"}</h3>${body}${rev}</div>`;
 }
 /* ===== Automatic stay tracking (phone app only, migration 094). After a Check in, the app confirms the stay at 15 minutes,
-   then checks every 5 minutes, and whenever the phone moves away, until the person leaves or the bar closes. ===== */
+   then checks every 5 minutes, and whenever the phone moves away, until the person leaves (stays past closing time count too, owner 21 Dec 2026; 12-hour limit, migration 205). ===== */
 const BGL = IN_APP && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
 const CAN_TRACK = !!BGL;
 const TRACK_EVERY = 5*60000;  // a "still here" check every 5 minutes, so stays are recorded to the nearest 5 minutes (owner, 19 Dec 2026). The server still ends a visit after 50 minutes without one, in case Android holds the app back.
@@ -775,7 +775,7 @@ async function trackRun(){
     tlog("Started watching location (" + ((bars[t.bar] || {}).name || t.bar) + ")");
     try{
       trackWatch = await BGL.addWatcher({backgroundTitle:"Checking your visit to " + plain((bars[t.bar] || {}).name || "the bar"),
-        backgroundMessage:"Stops by itself when you leave or the bar closes. Tap to open Cyprus Nights.", requestPermissions:true, stale:false, distanceFilter:0}, // 0, not 20: with 20 a phone sitting still at the table sent nothing, so checks came 30-40 min apart and the server ended a 4-hour stay as "lost" after 3 h (owner, 21 Dec 2026). trackTick still only calls the server every 5 minutes.
+        backgroundMessage:"Stops by itself when you leave. Tap to open Cyprus Nights.", requestPermissions:true, stale:false, distanceFilter:0}, // 0, not 20: with 20 a phone sitting still at the table sent nothing, so checks came 30-40 min apart and the server ended a 4-hour stay as "lost" after 3 h (owner, 21 Dec 2026). trackTick still only calls the server every 5 minutes.
         (loc, err)=>{
           if(err){ tlog("Location error: " + (err.code || "") + " " + (err.message || "")); if(err.code==="NOT_AUTHORIZED") trackStop("denied"); else console.error("tracking", err); return; }
           trackLoc = {lat:loc.latitude, lng:loc.longitude, acc:loc.accuracy || 0, at:Date.now(), mock:loc.simulated===true};
@@ -803,7 +803,7 @@ async function trackTick(){
         const exp = await nativeRpc("confirm_visit", args);
         t.conf = now; t.ping = now; saveTrack(); tlog("✅ Stay verified automatically (15 minutes)");
         const v = s.visits.find(x=>x.id===t.visit); if(v){ v.conf = now; v.exp = Date.parse(exp); }
-        NOTES.visitOk = ["Thank you for taking part!", `Your stay at ${bars[t.bar].name} is verified. We’ll keep checking until you leave or the bar closes, then stop by themselves, and your review will show how long you stayed. You can review this visit for the next 7 days.`];
+        NOTES.visitOk = ["Thank you for taking part!", `Your stay at ${bars[t.bar].name} is verified. We’ll keep checking until you leave, even past closing time, then stop by ourselves, and your review will show how long you stayed. You can review this visit for the next 7 days.`];
         s.note = "visitOk"; Promise.all([loadPassport(), loadMission(), loadVNotes(), loadCollection()]).then(()=>render(true)); render(true);
       }catch(err){
         tlog("Verify at 15 minutes failed: " + err.message);
@@ -895,7 +895,7 @@ function ciShowHtml(k){
 }
 const ciChoiceHtml = k => `<div class="cxbox" id="cichoice"><h3>How should we confirm your stay?</h3>
   <button class="cta" data-ci="start" data-mode="auto">📍 Check automatically</button>
-  <p class="muted">The app checks you’re still here, so you don’t need to come back and tap. It confirms your stay after 15 minutes, then checks every 5 minutes until you leave or ${esc(plain(bars[k].name))} closes, and then stops by itself. Your review will show how long you stayed. While it’s checking, your phone shows a notification. Your phone will ask to let Cyprus Nights use your location and show notifications.</p>
+  <p class="muted">The app checks you’re still here, so you don’t need to come back and tap. It confirms your stay after 15 minutes, then checks every 5 minutes until you leave, even if you stay after closing time, and then stops by itself (after 12 hours at most). Your review will show how long you stayed. While it’s checking, your phone shows a notification. Your phone will ask to let Cyprus Nights use your location and show notifications.</p>
   <button data-ci="start" data-mode="manual">✋ I’ll confirm by hand</button>
   <p class="muted">Tap Confirm 15 minutes after checking in. Your review will say you stayed at least 15 minutes.</p>
   <button data-ci="cancel">Not now</button></div>`;
