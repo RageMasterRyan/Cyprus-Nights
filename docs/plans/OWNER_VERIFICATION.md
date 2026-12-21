@@ -38,3 +38,9 @@ Prove control of something the real business already has, using contact details 
 5. Claim screen: shows the available methods for that place, strongest first; Recently claimed banner + "Not the real owner?"
 6. Staff: invite, accept, list with Remove in owner tools; staff-aware owner checks (_biz_owner_ok etc.); activity log names.
 7. Tests, privacy page (what we store for verification, documents deleted), FEATURES, HANDOFF.
+
+## Email setup status (21 Dec 2026, waiting for the owner)
+- Domain DNS is at Porkbun; Porkbun email forwarding is already on (MX fwd1/fwd2.porkbun.com, SPF include:_spf.porkbun.com).
+- TODO owner: Porkbun → Domain Management → cyprusnights.com → Email → forward info@ and admin@ to their Gmail.
+- noreply@ is only a sender name in Resend; no mailbox.
+- Later: Resend account (EU region), DNS records in Porkbun (resend._domainkey TXT, send MX + TXT, _dmarc TXT), RESEND_API_KEY as a Supabase edge function secret (never in chat or the repo). Optionally use Resend as Supabase Auth SMTP.
