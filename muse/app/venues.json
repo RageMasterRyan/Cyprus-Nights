@@ -1,6 +1,6 @@
 {
-"made": "2026-12-20T18:12:12Z",
-"count": 2739,
+"made": "2026-12-21T07:52:31Z",
+"count": 2736,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -814,7 +814,7 @@
 "sun": "18:00-00:00"
 },
 "phone": "+35725353536",
-"website": null,
+"website": "https://www.acane.com.cy/",
 "links": [
 "https://www.facebook.com/427776310426600"
 ],
@@ -1498,7 +1498,7 @@
 "sun": "13:00-21:00"
 },
 "phone": "+35795748718",
-"website": null,
+"website": "https://www.ajsgourmetkitchen.com/",
 "links": [
 "https://www.facebook.com/379680435226587",
 "https://www.instagram.com/explore/locations/379680435226587"
@@ -1896,7 +1896,7 @@
 "sun": "09:30-22:00"
 },
 "phone": "+35724040040",
-"website": null,
+"website": "https://www.aldente.com.cy/",
 "links": [
 "https://www.facebook.com/108845348303431",
 "https://www.instagram.com/explore/locations/108845348303431"
@@ -1926,7 +1926,7 @@
 "sun": "09:30-22:30"
 },
 "phone": "+35724664540",
-"website": null,
+"website": "https://www.aldente.com.cy/",
 "links": [
 "https://www.facebook.com/414428358571679",
 "https://www.instagram.com/explore/locations/414428358571679"
@@ -2197,7 +2197,7 @@
 "sat": "06:30-01:00",
 "sun": "06:30-00:00"
 },
-"phone": "+35799128399",
+"phone": "+35795799679",
 "website": null,
 "links": [
 "https://www.facebook.com/profile.php?id=100063761734685",
@@ -3416,14 +3416,28 @@
 "area": "Tserkez Tsiflik",
 "lat": 34.62078,
 "lng": 33.00588,
-"hours": null,
+"hours": {
+"mon": "08:00-00:00",
+"tue": "08:00-00:00",
+"wed": "08:00-00:00",
+"thu": "08:00-00:00",
+"fri": "08:00-00:00",
+"sat": "08:00-00:00",
+"sun": "08:00-00:00"
+},
 "phone": "+35725211711",
 "website": "https://www.aplostrabeach.com/",
 "links": [
 "https://www.aplostrabeach.com/",
 "https://www.facebook.com/1909666039264045"
 ],
-"tags": [],
+"tags": [
+"cocktails",
+"dj",
+"food",
+"outdoor",
+"sea_view"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -3931,7 +3945,7 @@
 "sun": "12:00-22:00"
 },
 "phone": "+35726910810",
-"website": null,
+"website": "https://www.argosburger.com/",
 "links": [
 "https://www.facebook.com/152409835396036",
 "https://www.instagram.com/explore/locations/152409835396036"
@@ -4147,7 +4161,11 @@
 "cocktails"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for the season (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "armadillo-tex-mex",
@@ -4199,7 +4217,7 @@
 "sun": "Closed"
 },
 "phone": "+35722378383",
-"website": null,
+"website": "https://www.armenaki.com/",
 "links": [
 "https://www.facebook.com/369098199941348"
 ],
@@ -9051,12 +9069,14 @@
 "website": "https://www.tripadvisor.com/4606330",
 "links": [
 "https://www.facebook.com/125189394292770",
+"https://www.facebook.com/buzzbarpaphos/",
 "https://www.instagram.com/explore/locations/125189394292770"
 ],
 "tags": [
 "cocktails",
 "pool_darts",
-"quiz"
+"quiz",
+"sports"
 ],
 "owner_managed": false,
 "closed": null
@@ -13469,13 +13489,27 @@
 "area": "Lempa",
 "lat": 34.80782,
 "lng": 32.39632,
-"hours": null,
+"hours": {
+"mon": "Closed",
+"tue": "16:30-00:00",
+"wed": "16:30-00:00",
+"thu": "16:30-00:00",
+"fri": "16:30-00:00",
+"sat": "12:30-00:00",
+"sun": "12:30-00:00"
+},
 "phone": "+35799872814",
-"website": null,
+"website": "http://clusterscy.com/",
 "links": [
 "https://www.facebook.com/110967508622558"
 ],
 "tags": [
+"food",
+"live_music",
+"outdoor",
+"pool_darts",
+"quiz",
+"sea_view",
 "sports"
 ],
 "owner_managed": false,
@@ -18448,7 +18482,9 @@
 "links": [
 "https://www.facebook.com/177636292365494"
 ],
-"tags": [],
+"tags": [
+"food"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -18664,26 +18700,6 @@
 ],
 "tags": [
 "cocktails"
-],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "drifters-bar-grill",
-"muse_id": null,
-"name": "Drifters Bar & Grill",
-"kind": "bar",
-"district": "Limassol",
-"area": "Mouttagiaka",
-"lat": 34.70367,
-"lng": 33.10977,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [
-"food",
-"live_music"
 ],
 "owner_managed": false,
 "closed": null
@@ -21276,35 +21292,6 @@
 "closed": null
 },
 {
-"venue_id": "fc-frenaros-cafe-bar-restaurant",
-"muse_id": "CNV-E2C7DD9E",
-"name": "Fc Frenaros Cafe Bar Restaurant",
-"kind": "bar",
-"district": "Ayia Napa",
-"area": "Frenaros",
-"lat": 35.04791,
-"lng": 33.91446,
-"hours": {
-"mon": "12:00-23:00",
-"tue": "12:00-23:00",
-"wed": "12:00-23:00",
-"thu": "12:00-23:00",
-"fri": "12:00-23:00",
-"sat": "12:00-23:00",
-"sun": "12:00-23:00"
-},
-"phone": "+35799452968",
-"website": null,
-"links": [
-"https://www.facebook.com/315242592524728"
-],
-"tags": [
-"food"
-],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "feggari-taverna",
 "muse_id": "CNV-68843336",
 "name": "FEGGARI taverna",
@@ -21383,6 +21370,9 @@
 ],
 "tags": [
 "cocktails",
+"karaoke",
+"live_music",
+"pool_darts",
 "sports"
 ],
 "owner_managed": false,
@@ -26724,13 +26714,13 @@
 "lat": 34.92661642,
 "lng": 33.63623498,
 "hours": {
-"mon": "18:00-22:00",
-"tue": "18:00-22:00",
-"wed": "Closed",
-"thu": "18:00-22:00",
-"fri": "18:00-22:30",
-"sat": "12:00-22:30",
-"sun": "12:00-22:00"
+"mon": "Closed",
+"tue": "12:00-23:00",
+"wed": "12:00-23:00",
+"thu": "12:00-23:00",
+"fri": "12:00-23:00",
+"sat": "12:00-23:00",
+"sun": "12:00-23:00"
 },
 "phone": "+35724650114",
 "website": null,
@@ -27481,13 +27471,13 @@
 "lat": 34.67269626,
 "lng": 33.04219576,
 "hours": {
-"mon": "09:30-00:00",
-"tue": "09:30-00:00",
-"wed": "09:30-00:00",
-"thu": "09:30-00:00",
-"fri": "09:30-00:00",
-"sat": "09:30-00:00",
-"sun": "09:30-00:00"
+"mon": "09:00-00:00",
+"tue": "09:00-00:00",
+"wed": "09:00-00:00",
+"thu": "09:00-00:00",
+"fri": "09:00-00:00",
+"sat": "09:00-00:00",
+"sun": "09:00-00:00"
 },
 "phone": "+35799338686",
 "website": "https://www.facebook.com/ilcastellocaferestaurant",
@@ -27654,13 +27644,13 @@
 "lat": 34.75615756,
 "lng": 32.41725832,
 "hours": {
-"mon": "17:45-23:00",
-"tue": "17:45-23:00",
-"wed": "17:45-23:00",
-"thu": "17:45-23:00",
-"fri": "17:45-23:00",
-"sat": "17:45-23:00",
-"sun": "17:45-23:00"
+"mon": "18:00-22:45",
+"tue": "18:00-22:45",
+"wed": "18:00-22:45",
+"thu": "18:00-22:45",
+"fri": "18:00-22:45",
+"sat": "18:00-22:45",
+"sun": "18:00-22:45"
 },
 "phone": "+35726954010",
 "website": "https://www.facebook.com/imperialchinesepaphos",
@@ -28318,7 +28308,15 @@
 "area": "Larnaca",
 "lat": 34.89448,
 "lng": 33.6388,
-"hours": null,
+"hours": {
+"mon": "07:30-22:30",
+"tue": "07:30-22:30",
+"wed": "07:30-22:30",
+"thu": "07:30-22:30",
+"fri": "07:30-22:30",
+"sat": "07:30-22:30",
+"sun": "07:30-22:30"
+},
 "phone": "+35724664430",
 "website": "https://www.islandhotelcy.com/",
 "links": [
@@ -28327,6 +28325,8 @@
 ],
 "tags": [
 "cocktails",
+"food",
+"hotel_bar",
 "outdoor",
 "sea_view"
 ],
@@ -28979,13 +28979,13 @@
 "lat": 34.98388651,
 "lng": 34.00105228,
 "hours": {
-"mon": "09:00-01:00",
-"tue": "09:00-01:00",
-"wed": "09:00-01:00",
-"thu": "09:00-01:00",
-"fri": "09:00-01:00",
-"sat": "09:00-01:00",
-"sun": "09:00-01:00"
+"mon": "09:00-02:00",
+"tue": "09:00-02:00",
+"wed": "09:00-02:00",
+"thu": "09:00-02:00",
+"fri": "09:00-02:00",
+"sat": "09:00-02:00",
+"sun": "09:00-02:00"
 },
 "phone": "+35723724128",
 "website": null,
@@ -31046,7 +31046,11 @@
 "food"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for now (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "katwi",
@@ -31739,7 +31743,7 @@
 "sat": "09:00-02:30",
 "sun": "09:00-02:00"
 },
-"phone": null,
+"phone": "+35726911536",
 "website": null,
 "links": [
 "https://www.facebook.com/The-Kings-Road-Cafe-Pub-Sports-Bar-243758109627512/"
@@ -31778,7 +31782,10 @@
 "https://www.instagram.com/explore/locations/186483368069452"
 ],
 "tags": [
-"food"
+"dancing",
+"food",
+"karaoke",
+"quiz"
 ],
 "owner_managed": false,
 "closed": null
@@ -31871,39 +31878,6 @@
 "cocktails",
 "food",
 "live_music"
-],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "kingssword-ayia-napa",
-"muse_id": "CNV-804B0B4A",
-"name": "Kingssword Ayia Napa",
-"kind": "bar",
-"district": "Ayia Napa",
-"area": "Ayia Thekla",
-"lat": 34.99374,
-"lng": 33.95402,
-"hours": {
-"mon": "09:00-02:00",
-"tue": "09:00-02:00",
-"wed": "09:00-02:00",
-"thu": "09:00-02:00",
-"fri": "09:00-02:00",
-"sat": "09:00-02:00",
-"sun": "09:00-02:00"
-},
-"phone": "+35799334897",
-"website": "https://linktr.ee/Kingsswordayianapa",
-"links": [
-"https://www.facebook.com/1557093124564720",
-"https://www.instagram.com/ayianapamarina"
-],
-"tags": [
-"dancing",
-"food",
-"karaoke",
-"quiz"
 ],
 "owner_managed": false,
 "closed": null
@@ -34133,12 +34107,12 @@
 "lng": 32.42407,
 "hours": {
 "mon": "Closed",
-"tue": "10:00-01:00",
-"wed": "10:00-01:00",
-"thu": "10:00-01:00",
-"fri": "10:00-01:00",
-"sat": "10:00-01:00",
-"sun": "10:00-01:00"
+"tue": "09:00-00:00",
+"wed": "09:00-00:00",
+"thu": "09:00-00:00",
+"fri": "09:00-00:00",
+"sat": "09:00-00:00",
+"sun": "09:00-00:00"
 },
 "phone": "+35797785445",
 "website": "https://laterrasse4u.com/",
@@ -34163,13 +34137,13 @@
 "lat": 34.97861779,
 "lng": 33.69286142,
 "hours": {
-"mon": "13:00-22:00",
-"tue": "13:00-22:00",
-"wed": "13:00-22:00",
-"thu": "13:00-22:00",
-"fri": "13:00-22:00",
-"sat": "13:00-22:00",
-"sun": "13:00-22:00"
+"mon": "15:30-22:30",
+"tue": "12:30-22:30",
+"wed": "12:30-22:30",
+"thu": "12:30-22:30",
+"fri": "12:30-22:30",
+"sat": "12:30-22:30",
+"sun": "12:30-22:30"
 },
 "phone": "+35724646777",
 "website": "https://laverandarestaurant.com/",
@@ -34391,11 +34365,11 @@
 "lng": 32.42007709,
 "hours": {
 "mon": "11:00-15:00",
-"tue": "11:00-21:00",
-"wed": "11:00-15:00",
+"tue": "11:00-15:00, 18:00-21:00",
+"wed": "11:00-16:00",
 "thu": "11:00-15:00",
-"fri": "11:00-21:00",
-"sat": "11:00-15:00",
+"fri": "11:00-15:00, 18:00-21:00",
+"sat": "11:00-16:00",
 "sun": "Closed"
 },
 "phone": "+35726937121",
@@ -34587,13 +34561,13 @@
 "lat": 34.76940697,
 "lng": 32.41037233,
 "hours": {
-"mon": "12:00-23:00",
-"tue": "12:00-23:00",
-"wed": "12:00-23:00",
-"thu": "12:00-23:00",
-"fri": "12:00-23:00",
-"sat": "12:00-23:00",
-"sun": "12:00-23:00"
+"mon": "11:00-00:00",
+"tue": "11:00-00:00",
+"wed": "11:00-00:00",
+"thu": "11:00-00:00",
+"fri": "11:00-00:00",
+"sat": "11:00-00:00",
+"sun": "11:00-00:00"
 },
 "phone": "+35726932393",
 "website": "https://www.facebook.com/laternataverna/",
@@ -35075,13 +35049,13 @@
 "lat": 35.01512,
 "lng": 34.05288,
 "hours": {
-"mon": "17:30-23:00",
-"tue": "17:30-23:00",
-"wed": "17:30-23:00",
-"thu": "17:30-23:00",
-"fri": "17:30-23:00",
-"sat": "17:30-23:00",
-"sun": "17:30-23:00"
+"mon": "17:00-23:00",
+"tue": "17:00-23:00",
+"wed": "17:00-23:00",
+"thu": "17:00-23:00",
+"fri": "17:00-23:00",
+"sat": "17:00-23:00",
+"sun": "17:00-23:00"
 },
 "phone": "+35723250000",
 "website": null,
@@ -35855,7 +35829,7 @@
 "sat": "09:00-02:00",
 "sun": "09:00-02:00"
 },
-"phone": "+35723722300",
+"phone": "+35723819276",
 "website": "https://liquidcafebar.com/about/",
 "links": [
 "https://www.facebook.com/1542086329216556",
@@ -36496,7 +36470,7 @@
 "lng": 32.51202556,
 "hours": {
 "mon": "09:00-23:00",
-"tue": "09:00-21:30",
+"tue": "09:00-23:00",
 "wed": "09:00-23:00",
 "thu": "09:00-23:00",
 "fri": "09:00-23:00",
@@ -37912,7 +37886,7 @@
 "sun": "Closed"
 },
 "phone": "+35799791915",
-"website": null,
+"website": "https://www.makarounaswinery.com/",
 "links": [
 "https://www.facebook.com/717290745107541",
 "https://www.instagram.com/explore/locations/717290745107541"
@@ -38189,7 +38163,7 @@
 "sun": "09:00-23:30"
 },
 "phone": "+35799328837",
-"website": null,
+"website": "https://malubistro.com/",
 "links": [
 "https://www.facebook.com/118372431254061"
 ],
@@ -38247,7 +38221,7 @@
 "sat": "09:00-01:00",
 "sun": "09:00-01:00"
 },
-"phone": null,
+"phone": "+35799959000",
 "website": null,
 "links": [
 "https://m.facebook.com/mambosbarandrestaurant/"
@@ -41249,14 +41223,26 @@
 "area": "Akrotiri",
 "lat": 34.60184,
 "lng": 32.95409,
-"hours": null,
+"hours": {
+"mon": "Closed",
+"tue": "18:00-23:00",
+"wed": "18:00-23:00",
+"thu": "18:00-23:00",
+"fri": "18:00-23:00",
+"sat": "18:00-23:00",
+"sun": "Closed"
+},
 "phone": null,
 "website": "https://britishforcescyprus.info/aki/stn-ents/",
 "links": [
 "https://britishforcescyprus.info/aki/stn-ents/",
 "https://www.facebook.com/848829255133421"
 ],
-"tags": [],
+"tags": [
+"dancing",
+"karaoke",
+"quiz"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -46905,7 +46891,7 @@
 "lng": 32.8286,
 "hours": null,
 "phone": "+35799130275",
-"website": null,
+"website": "http://paliocinema.cy/",
 "links": [
 "https://www.facebook.com/639474949248921"
 ],
@@ -51081,7 +51067,9 @@
 "https://www.facebook.com/447799475326894",
 "https://www.instagram.com/hadjios_valley"
 ],
-"tags": [],
+"tags": [
+"outdoor"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -54825,6 +54813,7 @@
 "tags": [
 "dj",
 "food",
+"hotel_bar",
 "outdoor",
 "sea_view"
 ],
@@ -55454,7 +55443,9 @@
 "https://www.instagram.com/explore/locations/110323548720304"
 ],
 "tags": [
-"outdoor"
+"food",
+"outdoor",
+"sea_view"
 ],
 "owner_managed": false,
 "closed": null
@@ -73055,12 +73046,12 @@
 "lng": 32.53441,
 "hours": {
 "mon": "Closed",
-"tue": "Closed",
-"wed": "18:30-23:00",
-"thu": "17:00-21:30",
-"fri": "17:00-23:00",
-"sat": "17:00-23:00",
-"sun": "17:00-23:00"
+"tue": "18:00-23:00",
+"wed": "18:00-21:30",
+"thu": "10:00-12:00, 17:00-21:30",
+"fri": "10:00-12:00, 17:00-23:00",
+"sat": "10:00-12:00, 17:00-23:00",
+"sun": "Closed"
 },
 "phone": "+35797717058",
 "website": "https://www.thecorknbottle.com/",
@@ -73070,7 +73061,10 @@
 "https://www.instagram.com/thecorknbottle/"
 ],
 "tags": [
-"food"
+"food",
+"outdoor",
+"quiz",
+"sports"
 ],
 "owner_managed": false,
 "closed": null
@@ -73593,7 +73587,11 @@
 "food"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2026-12-20",
+"until": "2027-03-20",
+"note": "Closed for the season (no reopening date yet; check nearer the time)"
+}
 },
 {
 "venue_id": "vala-beach-club",
@@ -73605,13 +73603,18 @@
 "lat": 34.98791,
 "lng": 33.97506,
 "hours": null,
-"phone": "+35723840000",
-"website": "https://www.adams.com.cy/vala-beach-club/",
+"phone": "+35799900043",
+"website": "https://www.valabeachclub.com.cy/",
 "links": [
 "https://www.adams.com.cy/vala-beach-club/",
 "https://www.facebook.com/322380694296932"
 ],
-"tags": [],
+"tags": [
+"food",
+"hotel_bar",
+"outdoor",
+"sea_view"
+],
 "owner_managed": false,
 "closed": null
 },
