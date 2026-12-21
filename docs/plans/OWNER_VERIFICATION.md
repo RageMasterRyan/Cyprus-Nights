@@ -32,7 +32,7 @@ Prove control of something the real business already has, using contact details 
 
 ## Build order (when we do it)
 1. DB: claim_checks table (method, code hash, target address/url, expiry, tries), staff table (venue/act, user, role, invited_by, added_at), RPCs with is_admin()/owner checks, rate limits; dispute window on claims.
-2. Email: server reads the website for addresses on the same domain, sends a 6-digit code (expires 30 min, 5 tries).
+2. Email (NEEDS the owner: a free email-sending account, e.g. Resend free tier 3,000 emails/month or Brevo 300/day, plus a DNS record on cyprusnights.com so codes come from noreply@cyprusnights.com and do not land in spam; the key goes in Supabase edge function secrets, never the repo): server reads the website for addresses on the same domain, sends a 6-digit code (expires 30 min, 5 tries).
 3. Website code: server fetches the page and looks for the code.
 4. Bio code + documents: Admin "Claims" one-tap cards (documents in a private storage bucket, deleted after decision).
 5. Claim screen: shows the available methods for that place, strongest first; Recently claimed banner + "Not the real owner?"
