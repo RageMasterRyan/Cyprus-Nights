@@ -9621,8 +9621,11 @@ function bizListFlair(kind, id){
 const BIZ_SLOTS = [["slot:2","Second featured award",300],["slot:3","Third featured award",600],["slot:4","Fourth featured award",1000],["slot:5","Fifth featured award",2500]];
 const BIZ_BAN_PRICE = {venue:{flames:150, party:300, rammed:600, hundred:200, classic:800, talked:150, fans:150, bom:500, hall:1500}, act:{flames:150, party:300, rammed:600, spot:150, head:600, week:200, tour:800, crowd:300, famous:1500, talked:150, fans:150}};
 const banAch = (kind, b) => BAN_ACH[kind][b];
-function bizShopCard(kind, id){
-  const d = bizP(kind, id); if(!d || !d.can_buy) return "";
+// part "show": the card that picks which achievements, collectable badges and banner show on the public page
+// (owner, 21 Dec 2026: it was hidden inside the shop). Anything else: the shop itself.
+function bizShopCard(kind, id, part){
+  const d = bizP(kind, id); if(!d) return "";
+  if(!d.can_buy) return part==="show" ? foldCard("dash:bizshow:" + kind, "🎖️ What’s shown on the page", true, `<p class="muted">The verified owner of this ${kind==="venue" ? "bar" : "act"} chooses which achievements and collectable badges show on its page. Until then, its hardest achievement is shown by itself.</p>`) : "";
   const bal = +d.balance || 0, owned = d.owned || [], has = it => owned.includes(it), won = d.unlocked || {};
   const slots = 1 + owned.filter(x=>x.startsWith("slot:")).length;
   const unl = Object.keys(won).filter(c=>BIZ_ACH_BY[c]);
@@ -9636,13 +9639,13 @@ function bizShopCard(kind, id){
   const ownBans = owned.filter(x=>x.startsWith("ban:")).map(x=>x.slice(4)).filter(b=>BIZ_BANNERS[b]);
   const show = `<div class="ach-badge">${unl.length || extraB.length ? Array.from({length:slots}, (_, i)=>`<label for="bfe${i}"><b>Featured award ${i+1}</b></label><select id="bfe${i}" data-bfe>${opts(chosen[i] || "")}</select>`).join("") : `<p class="muted">Unlock an achievement to feature it here.</p>`}
     ${ownBans.length ? `<label for="bban-sel"><b>Banner</b></label><select id="bban-sel" data-bban><option value="">No banner</option>${ownBans.map(b=>`<option value="${b}"${b===d.banner?" selected":""}>${BIZ_BANNERS[b][0]} ${BIZ_BANNERS[b][1]}</option>`).join("")}</select>` : ""}
-    ${unl.length || ownBans.length ? `<button class="cta" data-bshop="save">Save what’s shown</button>` : ""}</div>`;
+    ${unl.length || extraB.length || ownBans.length ? `<button class="cta" data-bshop="save">Save what’s shown</button>` : ""}</div>`;
+  if(part==="show") return foldCard("dash:bizshow:" + kind, "🎖️ What’s shown on your page", true, `<p class="muted">Pick which achievements and collectable badges sit next to your name on your page and in the ${kind==="venue" ? "Bars" : "Acts"} list. You get ${slots===1 ? "1 spot" : slots + " spots"}${slots < 5 ? "; buy more in the shop below" : ""}. If you don’t choose, your hardest achievement is shown.</p>` + show.replace("Unlock an achievement to feature it here.", "Nothing to show yet. When you unlock an achievement or win a collectable badge (like Bar of the Month), pick it here."));
   const dsl = 5 + owned.filter(x=>x.startsWith("dslot:")).length, nx = dsl + 1, nxp = 50 * (nx - 4);
   const dealSlots = kind!=="venue" ? "" : `<h4 class="ach-g">Deal slots</h4><p class="muted">You can run up to <b>${dsl} deals</b> at once (running or coming up). Buy one more slot at a time, up to 20. Each slot costs a little more than the last.</p><ul class="shop"><li class="shop-row"><span class="shop-pv" aria-hidden="true">🏷️</span><span class="shop-tx"><b>${nx <= 20 ? `Deal slot ${nx}` : "All 20 deal slots"}</b><span class="ach-m">${nx <= 20 ? `Run ${nx} deals at once. Yours for good.${nx < 20 ? ` The one after costs ${50 * (nx - 3)} points.` : " This is the last one."}` : "You have the most deal slots there are."}</span></span><span class="shop-act">${nx <= 20 ? buy("dslot:" + nx, "deal slot " + nx, nxp) : `<span class="tag">✓ 20 of 20</span>`}</span></li></ul>`;
   const hlInfo = `<h4 class="ach-g">Highlight a show</h4><p class="muted">Make one upcoming ${kind==="venue" ? "show or event" : "show"} stand out in the Events list with a glowing outline and a “✨ Highlighted” label, until it’s over. 100 points each, up to 3 at a time. It changes how it looks, not where it’s listed. Use the ✨ button next to a show under “Coming up in the next 7 days”.</p>`;
-  return foldCard("dash:bizshop:" + kind, `🛍 Business shop (${bal.toLocaleString("en-GB")} points to spend)`, false, `
+  return foldCard("dash:bizshop:" + kind, `🛍 Shop (${bal.toLocaleString("en-GB")} points to spend)`, false, `
     <p class="muted">Spend the points your customers earn you. Spending never lowers your level. Points have no cash value.</p>
-    <h4 class="ach-g">What’s shown on your page</h4>${show}
     <h4 class="ach-g">Featured award slots</h4><p class="muted">You get 1 free. If you don’t choose, your hardest award is shown.</p><ul class="shop">${slotRows}</ul>
     <h4 class="ach-g">Achievement banners</h4><p class="muted">A banner shows on your page and on your card in the ${kind==="venue" ? "Bars" : "Acts"} list. Each one needs its achievement first.</p><ul class="shop">${banRows}</ul>${dealSlots}${hlInfo}
     <h4 class="ach-g">Your name and tagline</h4><p class="muted">The same name colours, frames and tagline members can buy, for your ${kind==="venue" ? "bar" : "act"}’s name on your page and on the leaderboard. Tap a section to open it.</p>${bizLookHtml(kind, id, d, bal, buy)}`);
@@ -10636,7 +10639,7 @@ function dashAreas(kind, id){
   A.push({k:"stats", icon:"📊", title:"Your stats", status:"Every number, with the detail behind it"});
   if(v){ barExtras(id); const r = s.regs[id]; A.push({k:"regs", icon:"👑", title:"Regulars and rewards", status:r ? `${nTxt(r.count, "Regular", "Regulars")} right now` : "Challenges and thank-yous"}); }
   if(kind!=="taxi"){ const d = bizP(kind, id), lv = d ? bizLevelOf(+d.points || 0, kind) : null;
-    A.push({k:"points", icon:"🏅", title:"Points and shop", status:lv ? `Level ${lv.level}${d.can_buy ? ` · ${(+d.balance || 0).toLocaleString("en-GB")} to spend` : ""}` : "Your level, awards and shop"});
+    A.push({k:"points", icon:"🏅", title:"Points and achievements", status:lv ? `Level ${lv.level}${d.can_buy ? ` · ${(+d.balance || 0).toLocaleString("en-GB")} to spend` : ""}` : "Your level, achievements and shop"});
     A.push({k:"promote", icon:"📣", title:"Promote", status:v ? "Pictures, posters and your link" : "Pictures and your link"}); }
   const pc = profCheck(kind, id);
   A.push({k:"profile", icon:"✏️", title:"Profile", status:pc.done===pc.all ? "Everything filled in" : `${pc.done} of ${pc.all} filled in`, alert:pc.items.some(i=>!i[2] && i[3])});
@@ -10756,8 +10759,8 @@ function dashArea(kind, id, dp, T){
     body = dMuted("A Regular has verified stays here on 3 different nights, each within 30 days of the last. Challenges and thank-yous turn visitors into Regulars and keep them coming back.")
       + (regDashCard(id) || `<div class="card"><p class="muted" role="status">Loading…</p></div>`)
       + (own ? chalToolCard(id) + thanksCard(id) : dCard("", dMuted("Only the verified owner can start challenges or thank Regulars, because they’re paid for with the business’s points."))); }
-  else if(dp==="points"){ openDef(["dash:bizach:" + kind, "dash:bizshop:" + kind]);
-    body = dMuted(`Every check-in, verified stay, review and follower earns ${v ? "your bar" : "you"} points. Climb the levels, win awards, and spend points in your shop.`) + bizAchCard(kind, id) + bizShopCard(kind, id); }
+  else if(dp==="points"){ openDef(["dash:bizach:" + kind, "dash:bizshow:" + kind]);
+    body = dMuted(`Every check-in, verified stay, review and follower earns ${v ? "your bar" : "you"} points. Climb the levels, win awards, and spend points in your shop.`) + bizAchCard(kind, id) + bizShopCard(kind, id, "show") + bizShopCard(kind, id); }
   else if(dp==="promote") body = dPromote(kind, id);
   else if(dp==="sports") body = sportsDash(id);
   else if(dp==="profile") body = dProfile(kind, id, tab);

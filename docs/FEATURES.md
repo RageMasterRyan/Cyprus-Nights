@@ -193,6 +193,8 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Owners get a 'biz_achievement' notification for unlocks and level-ups. Public pages show level and awards (`biz_profile`); the owner dashboard shows progress and a points breakdown.
 
 ## Business shop (migration 043)
+
+*21 Dec 2026:* the owner tools page is called **Points and achievements**. Choosing which achievements, collectable badges and banner show on the page is its own card, "What’s shown on your page", open at the top (it used to be hidden inside the shop). Only the verified owner can choose; anyone else (an admin on an unclaimed bar) sees a short note saying so. The shop itself is just "Shop".
 - Bars and acts spend the points customers earn them (`biz_buy`, owner only, never admins). Prices are deliberately much higher than the visitor shop because bars earn from every check-in: featured-award slots 2/3/4 cost 300/600/1000; achievement banners 150 to 1500, each needing its achievement first (list in `_biz_shop()` and `BIZ_BAN_PRICE` in the app).
 - Levels use points earned only (`_biz_total` ignores spending); `_biz_balance` is what can be spent.
 - Featured awards (1 free slot; the hardest award fills it if the owner hasn't chosen) and the banner show on the public page and on Bars/Acts list cards (`biz_flair_all`). Set with `biz_set_flair`, which checks slots, unlocked awards and owned banners.

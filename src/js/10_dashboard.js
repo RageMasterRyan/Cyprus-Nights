@@ -151,7 +151,7 @@ function dashAreas(kind, id){
   A.push({k:"stats", icon:"📊", title:"Your stats", status:"Every number, with the detail behind it"});
   if(v){ barExtras(id); const r = s.regs[id]; A.push({k:"regs", icon:"👑", title:"Regulars and rewards", status:r ? `${nTxt(r.count, "Regular", "Regulars")} right now` : "Challenges and thank-yous"}); }
   if(kind!=="taxi"){ const d = bizP(kind, id), lv = d ? bizLevelOf(+d.points || 0, kind) : null;
-    A.push({k:"points", icon:"🏅", title:"Points and shop", status:lv ? `Level ${lv.level}${d.can_buy ? ` · ${(+d.balance || 0).toLocaleString("en-GB")} to spend` : ""}` : "Your level, awards and shop"});
+    A.push({k:"points", icon:"🏅", title:"Points and achievements", status:lv ? `Level ${lv.level}${d.can_buy ? ` · ${(+d.balance || 0).toLocaleString("en-GB")} to spend` : ""}` : "Your level, achievements and shop"});
     A.push({k:"promote", icon:"📣", title:"Promote", status:v ? "Pictures, posters and your link" : "Pictures and your link"}); }
   const pc = profCheck(kind, id);
   A.push({k:"profile", icon:"✏️", title:"Profile", status:pc.done===pc.all ? "Everything filled in" : `${pc.done} of ${pc.all} filled in`, alert:pc.items.some(i=>!i[2] && i[3])});
@@ -271,8 +271,8 @@ function dashArea(kind, id, dp, T){
     body = dMuted("A Regular has verified stays here on 3 different nights, each within 30 days of the last. Challenges and thank-yous turn visitors into Regulars and keep them coming back.")
       + (regDashCard(id) || `<div class="card"><p class="muted" role="status">Loading…</p></div>`)
       + (own ? chalToolCard(id) + thanksCard(id) : dCard("", dMuted("Only the verified owner can start challenges or thank Regulars, because they’re paid for with the business’s points."))); }
-  else if(dp==="points"){ openDef(["dash:bizach:" + kind, "dash:bizshop:" + kind]);
-    body = dMuted(`Every check-in, verified stay, review and follower earns ${v ? "your bar" : "you"} points. Climb the levels, win awards, and spend points in your shop.`) + bizAchCard(kind, id) + bizShopCard(kind, id); }
+  else if(dp==="points"){ openDef(["dash:bizach:" + kind, "dash:bizshow:" + kind]);
+    body = dMuted(`Every check-in, verified stay, review and follower earns ${v ? "your bar" : "you"} points. Climb the levels, win awards, and spend points in your shop.`) + bizAchCard(kind, id) + bizShopCard(kind, id, "show") + bizShopCard(kind, id); }
   else if(dp==="promote") body = dPromote(kind, id);
   else if(dp==="sports") body = sportsDash(id);
   else if(dp==="profile") body = dProfile(kind, id, tab);

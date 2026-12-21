@@ -599,8 +599,11 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const html = await page.evaluate(()=>bizAchCard("act", "test-act"));
     must(/Level 1: New Find/.test(html) && /Full Room/.test(html) && /4 of 10/.test(html) && /35 more to reach Level 2/.test(html), "the owner's achievement card didn't show progress");
     await page.evaluate(()=>{ s.bizp["act:test-act"].d = Object.assign(s.bizp["act:test-act"].d, {can_buy:true, balance:320, owned:["slot:2"], unlocked:{a_show10:new Date().toISOString()}, featured:["a_show10"], banner:null}); });
-    const shop = await page.evaluate(()=>bizShopCard("act", "test-act"));
-    must(/Business shop/.test(shop) && /320 points to spend/.test(shop) && /Third featured award/.test(shop) && /Buy for 150 points/.test(shop) && /Unlock Headliner first/.test(shop) && /Featured award 2/.test(shop), "the business shop didn't show slots, banners and featured choices");
+    const shop = await page.evaluate(()=>bizShopCard("act", "test-act")), shw = await page.evaluate(()=>bizShopCard("act", "test-act", "show"));
+    must(/Shop \(320 points to spend/.test(shop) && /Third featured award/.test(shop) && /Buy for 150 points/.test(shop) && /Unlock Headliner first/.test(shop) && !/Featured award 2/.test(shop), "the business shop didn't show slots and banners (or still holds the featured choices)");
+    must(/What’s shown on your page/.test(shw) && /Featured award 2/.test(shw) && /Save what’s shown/.test(shw), "the 'What’s shown on your page' card is missing its choices");
+    const shwNo = await page.evaluate(()=>{ const d = s.bizp["act:test-act"].d, was = d.can_buy; d.can_buy = false; const h = bizShopCard("act", "test-act", "show"); d.can_buy = was; return h; });
+    must(/verified owner of this act chooses/.test(shwNo), "someone who isn't the owner isn't told who chooses what's shown");
     const vshop = await page.evaluate(()=>{ s.bizp["venue:meeting"] = {d:{points:200, level:3, can_buy:true, balance:900, owned:["dslot:6","dslot:7"], unlocked:{}}, at:Date.now()}; return bizShopCard("venue", "meeting"); });
     must(/up to <b>7 deals<\/b>/.test(vshop) && /Deal slot 8/.test(vshop) && /Buy for 200 points/.test(vshop) && /The one after costs 250 points/.test(vshop) && /Highlight a show/.test(vshop), "deal slots (rising price) or highlight info are missing from the bar's business shop");
     const thx = await page.evaluate(()=>{ s.manage = "bar:meeting"; s.thanks.meeting = {regulars:4, slots:7}; s.fold["dash:thanks:meeting"] = true; const h = thanksCard("meeting"); s.thanks.meeting = {regulars:4, next:new Date(Date.now()+3*864e5).toISOString()}; const h2 = thanksCard("meeting"); s.manage = null; return h + "||" + h2; });
