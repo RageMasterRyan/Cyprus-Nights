@@ -22,12 +22,13 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     errors.length = 0;
     page = await H.openPage(browser, url, { welcome: !!fresh.welcome, errors });
   }
-  const { text, openMenu, signIn, calm, tap } = H.helpers(()=>page);
+  const { text, openMenu, signIn, calm, tap, pick, until } = H.helpers(()=>page);
 
   async function check(name, fn){
     const i = at++; if(PART[1] && Math.min(PART[1] - 1, Math.floor(i * PART[1] / TOTAL)) !== PART[0] - 1){ skipped++; return; }
     if(ONLY.length && !ONLY.some(w=>name.toLowerCase().includes(w))){ skipped++; return; }
     if(!page) await fresh(); // in quick mode the first check run may not open the app itself
+    await page.settle(); // nothing left over from the check before is still on its way
     const t0 = Date.now();
     try{
       await fn();
@@ -371,10 +372,10 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(shown==="ok" || shown==="no reviews", "frames and extra badges didn't show on a named review, or showed on an anonymous one");
     await page.evaluate(()=>{ s.view = null; s.stack = []; s.tab = "bars"; render(false); });
     must(/Bar and Restaurant of the Month/.test(await text()), "the Bars tab has no Bar of the Month card");
-    await page.click('[data-bom="open"]'); await page.waitForTimeout(800);
+    await tap('[data-bom="open"]'); await until(()=>!!document.querySelector('[data-bom="vote"]'), "the Bar of the Month page has no vote button");
     const b = await text();
     must(/votes so far/i.test(b) && /2 of 3/.test(b) && !!(await page.$('[data-bom="vote"]')), "the Bar of the Month page didn't show votes and a vote button");
-    await page.click('[data-bom="vote"]'); await page.waitForTimeout(1200);
+    await tap('[data-bom="vote"]'); await until(()=>/Vote counted/.test(document.body.innerText), "voting didn't confirm");
     const vst = await page.evaluate(()=>JSON.stringify({note:s.note, n:NOTES.ownerSaved, view:s.view, btn:!!document.querySelector("[data-bom=vote]")}));
     must(/Vote counted/.test(await text()), "voting didn't confirm " + vst);
     must(!/Boost/.test(await text()) && /counts ×/.test(await text()), "the Bar of the Month page should show the vote weight and no paid boosts");
@@ -481,8 +482,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.fill("#mzn-12", "Different places"); await page.click('[data-mz="12"][data-ok="0"]'); await page.waitForTimeout(400);
     must(/"p_id":12/.test(SENT.admin_muse_decide || "") && /"p_ok":false/.test(SENT.admin_muse_decide || "") && /Different places/.test(SENT.admin_muse_decide || ""), "turning down a held Muse change (with a note) isn't sent: " + SENT.admin_muse_decide);
     t = await tab("members");
-    await page.fill("#mem-q", "Night"); await calm(); await page.click('[data-mem-form] button[type=submit]'); await page.waitForTimeout(400);
-    must(/NightOwl2/.test(await text()) && /frozen/.test(await text()), "member search results are missing");
+    await page.fill("#mem-q", "Night"); await calm(); await tap('[data-mem-form] button[type=submit]');
+    await until(()=>/NightOwl2/.test(document.body.innerText) && /frozen/.test(document.body.innerText), "member search results are missing");
     await calm(); await page.click('[data-mem-open="m1"]'); await page.waitForTimeout(400);
     t = await text();
     must(/Level 3/.test(t) && /95 to spend/.test(t) && /Adjusted by Cyprus Nights: Missed check-in/.test(t) && /Pause check-ins/.test(t) && /Freeze account/.test(t) && /Runs/.test(t), "the member page is wrong: " + t.slice(0, 900));
@@ -1468,7 +1469,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await fresh();
     must(!(await page.$('[data-getapp]')), "Get the app shouldn't show before signing in");
     await page.evaluate(()=>{ s.note = null; setAcct({id:"00000000-0000-0000-0000-0000000000ac", name:"T", owner:{}, aown:{}, town:{}}); s.acct.username = "Tester"; s.acct.needUsername = false; s.beta = {required:true, ok:true}; s.pushAsk = "off"; s.demo = {age_band:"na",gender:"na",lives:"na"}; render(false); });
-    await openMenu(); await page.click('[data-getapp]'); await page.waitForTimeout(1200);
+    await openMenu(); await page.click('[data-getapp]'); await until(()=>/Get the Cyprus Nights app/.test(document.body.innerText) && /version \d/.test(document.body.innerText), "the install guide didn't open with its version");
     const t = await text();
     must(/Get the Cyprus Nights app/.test(t) && /Google Play/.test(t) && /Install anyway/.test(t) && /Uninstall it first, just this once/.test(t) && /test almost everything right here on the website/.test(t), "the install guide is incomplete");
     const latest = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "public", "app", "latest.json"), "utf8")).versionName; // not a fixed number, so a new app version doesn't break this check
@@ -1502,18 +1503,19 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   await check("Leaderboards for people, bars and acts, linked to the map's area; Bar of the Month per district", async()=>{
     await fresh();
     await page.evaluate(()=>{ s.dist = "Paphos"; s.view = null; s.tab = "map"; render(false); });
-    await page.click('[data-lb="area"]'); await page.waitForTimeout(1500);
+    const loaded = msg => until(()=>!!s.lb.data, msg);
+    await tap('[data-lb="area"]'); await loaded("the bars leaderboard didn't load");
     let t = await text();
     must(/Leaderboards/.test(t) && /Ranked by/.test(t) && /Showing bars and tavernas in Paphos/.test(t), "the bars leaderboard didn't open for the map's district");
     must(!/couldn’t be loaded/.test(t), "the bars leaderboard failed to load");
-    await page.selectOption('[data-lbm]', 'followers'); await page.waitForTimeout(1200);
-    must(await page.evaluate(()=>s.lb.metric.venue==="followers" && !!s.lb.data && !s.lb.data.err), "changing the stat didn't reload the leaderboard");
-    await page.click('[data-lb="all"]'); await page.waitForTimeout(1200);
+    await pick('[data-lbm]', 'followers'); await loaded("changing the stat didn't reload the leaderboard");
+    must(await page.evaluate(()=>s.lb.metric.venue==="followers" && !s.lb.data.err), "changing the stat gave an error");
+    await tap('[data-lb="all"]'); await loaded("All time didn't load");
     must(/Followers/.test(await text()) && await page.evaluate(()=>s.lb.period==="all"), "All time didn't work");
-    await page.click('[data-lbk="act"]'); await page.waitForTimeout(1200);
+    await tap('[data-lbk="act"]'); await loaded("the acts leaderboard didn't load");
     t = await text();
     must(/acts that played at bars in/.test(t) && !/couldn’t be loaded/.test(t), "the acts leaderboard didn't load");
-    await page.click('[data-lbk="member"]'); await page.waitForTimeout(800);
+    await tap('[data-lbk="member"]'); await loaded("the people leaderboard didn't load");
     must(/Points earned from verified visits/.test(await text()), "the people leaderboard is missing");
     const bom = await page.evaluate(()=>{ s.bom = {month:"2026-12-01", top:[], winners:[{m:"2026-11-01", v:TBAR, n:4, d:"Paphos"}]}; s.bomD = "Paphos"; return bomView(); });
     must(/Last winner in Paphos/.test(bom) && /3 free votes per district/.test(bom), "Bar of the Month isn't per district");
@@ -1781,8 +1783,9 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   });
   await check("Venue owners can move their map pin, with a warning that it's where people check in", async()=>{
     await fresh();
-    const k = await page.evaluate(()=>{ const k = BAR_KEYS.find(x=>BPOS[x] && !bars[x].test); startEdit("b:"+k, "bar", k); s.view = "bar"; s.id = k; app.innerHTML = `<div>${editForm("b:"+k, "bar")}</div>`; return k; /* "b:"+id is the key the real owner page uses */ });
-    must(/where people check in/.test(await text()), "the profile editor doesn't warn that the pin is where people check in");
+    // read in the same step, because the page can redraw itself while its lists are still loading
+    const [k, form] = await page.evaluate(()=>{ const k = BAR_KEYS.find(x=>BPOS[x] && !bars[x].test); startEdit("b:"+k, "bar", k); s.view = "bar"; s.id = k; app.innerHTML = `<div>${editForm("b:"+k, "bar")}</div>`; return [k, app.innerText]; /* "b:"+id is the key the real owner page uses */ });
+    must(/where people check in/.test(form), "the profile editor doesn't warn that the pin is where people check in");
     delete SENT.set_venue_location;
     // the page can redraw itself after signing in, which drops the editor put in by hand above: put it back if so
     await page.evaluate(k=>{ if(!document.querySelector("[data-vloc]")) app.innerHTML = `<div>${editForm("b:"+k, "bar")}</div>`; document.querySelector("[data-vloc]").click(); }, k); await page.waitForTimeout(300);

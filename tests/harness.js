@@ -151,10 +151,13 @@ const FAKE_RPC = {
 const TBAR = { key: "baracas" };
 // Opens the app in a fresh phone-sized browser tab. Read-only lookups reach the real database; known writes get a
 // fake answer from FAKE_RPC; anything else is blocked (and listed in `blocked`), so a new write can never reach real data.
+// LAG=400 slows every real database answer down by about that many milliseconds, like GitHub's computers, which are far from the
+// database. A check that only passes here because answers are quick will fail with it: LAG=400 PART=1/4 node tests/smoke.js
+const LAG = +process.env.LAG || 0, late = ()=>LAG && new Promise(done=>setTimeout(done, LAG * (0.5 + Math.random())));
 async function openPage(browser, url, { welcome = false, errors = [] } = {}){
   const ctx = await browser.newContext({ ...devices["iPhone 13"], geolocation: { latitude: 34.7575, longitude: 32.4130 }, permissions: ["geolocation"] });
   if(!welcome) await ctx.addInitScript(()=>localStorage.setItem("cn-welcomed","1"));
-  await ctx.route("**/rest/v1/**", r=>{
+  await ctx.route("**/rest/v1/**", async r=>{
     const url = r.request().url(), method = r.request().method();
     if(url.includes("/rpc/")){
       const fn = url.split("/rpc/")[1].split("?")[0];
@@ -162,13 +165,19 @@ async function openPage(browser, url, { welcome = false, errors = [] } = {}){
   // A fake can be a function of the arguments sent (owner_detail answers differently for each stats page)
       if(fn in FAKE_RPC){ const v = FAKE_RPC[fn], body = typeof v==="function" ? v(JSON.parse(r.request().postData() || "{}")) : v;
         return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body).split('"baracas"').join(JSON.stringify(TBAR.key)) }); }
-      if(READ_RPC.includes(fn)) return r.continue();
+      if(READ_RPC.includes(fn)){ await late(); return r.continue().catch(()=>{}); }
       blocked.push(fn); return r.fulfill({ status: 200, contentType: "application/json", body: "null" });
     }
     if(method !== "GET" && method !== "HEAD"){ blocked.push(method + " " + url.split("/rest/v1/")[1].split("?")[0]); return r.fulfill({ status: 204, body: "" }); }
-    return r.continue();
+    await late(); return r.continue().catch(()=>{}); // (the page may have been closed while it waited)
   });
   const page = await ctx.newPage();
+  // Every answer from the database redraws the page, so a check that starts while some are still on their way can lose a
+  // press or have its page redrawn. settle() waits until none are left (at most 10 seconds).
+  const open = new Set();
+  page.on("request", q=>{ if(q.url().includes("/rest/v1/")) open.add(q); });
+  for(const done of ["requestfinished", "requestfailed"]) page.on(done, q=>open.delete(q));
+  page.settle = async()=>{ const end = Date.now() + 10000; let quiet = 0; while(quiet < 3 && Date.now() < end){ await page.waitForTimeout(50); quiet = open.size ? 0 : quiet + 1; } };
   page.on("pageerror", e=>errors.push("Page error: " + e.message));
   page.on("console", m=>{ if(m.type()==="error" && !/Failed to load resource|favicon/.test(m.text())) errors.push("Console error: " + m.text()); });
   await page.goto(url);
@@ -176,7 +185,7 @@ async function openPage(browser, url, { welcome = false, errors = [] } = {}){
   // A real Paphos bar for checks that need one (any real bar can be merged or renamed, so it's chosen each run).
   // Fake answers that mention "baracas" are rewritten to this bar; checks use TBAR in the page.
   TBAR.key = await page.evaluate(()=>{ window.TBAR = BAR_KEYS.filter(k=>bars[k] && !bars[k].test && !bars[k].evOnly && bars[k].kind==="bar" && bars[k].dist==="Paphos").sort()[0]; return window.TBAR; });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(600); await page.settle();
   return page;
 }
 
@@ -189,7 +198,14 @@ const helpers = page => ({
   // Finds a button and presses it in one step. Finding it first and pressing it a moment later can miss: a list that finishes
   // loading in between redraws the page, and the press lands on a button that's no longer there.
   tap: sel=>page().evaluate(q=>{ const b = document.querySelector(q); if(!b) throw new Error("There's no " + q + " to press"); b.click(); }, sel),
-  signIn: ()=>page().evaluate(()=>{ setAcct({ id: "00000000-0000-0000-0000-0000000000aa", name: "Test visitor", owner: {}, aown: {}, town: {} }); render(false); }),
+  // Chooses an option from a list in one step, for the same reason
+  pick: (sel, value)=>page().evaluate(([q, v])=>{ const l = document.querySelector(q); if(!l) throw new Error("There's no " + q + " to choose from"); l.value = v; if(l.value!==v) throw new Error(q + " has no option " + v);
+    for(const n of ["input", "change"]) l.dispatchEvent(new Event(n, {bubbles:true})); }, [sel, value]),
+  // Waits until something is true (up to 10 seconds), then goes on straight away. Use it for anything that comes from the
+  // database: it usually answers in a quarter of a second, but the free plan has the odd moment when it takes three.
+  until: (fn, msg, arg)=>page().waitForFunction(fn, arg, {timeout: 10000}).catch(()=>{ throw new Error(msg); }),
+  signIn: async()=>{ await page().evaluate(()=>{ setAcct({ id: "00000000-0000-0000-0000-0000000000aa", name: "Test visitor", owner: {}, aown: {}, town: {} }); render(false); }); await page().settle(); },
+  settle: ()=>page().settle(),
 });
 const must = (ok, msg)=>{ if(!ok) throw new Error(msg); };
 
