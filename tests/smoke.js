@@ -2017,6 +2017,21 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     down = false; answers["zz-later"] = {to:H.TBAR.key, name:"X"}; await tap("[data-late]"); await until(()=>bars[s.id], "Try again didn't open the page");
     await page.context().unroute("**/rpc/find_moved"); errors.length = 0; await fresh();
   });
+  await check("A shared night link: draws its own map, tells no map company where they are, and shows nothing once stopped", async()=>{
+    const ctx = await browser.newContext({viewport:{width:390, height:844}}), p = await ctx.newPage(), hosts = new Set(), bad = []; let live = true, down = false;
+    p.on("request", q=>hosts.add(new URL(q.url()).host)); p.on("pageerror", e=>bad.push(e.message)); p.on("console", m=>{ if(m.type()==="error" && !down) bad.push(m.text()); });
+    await ctx.route("**/rpc/night_public", r=>down ? r.abort() : r.fulfill({json:!live ? {live:false} : {live:true, name:"<b>Hawk</b>", lat:34.7576, lng:32.4163, acc:20, battery:64, place:null, at:new Date(Date.now() - 3*60e3).toISOString(),
+      stop_at:new Date(Date.now() + 2*3600e3).toISOString(), near:[{n:"Test <i>bar", lat:34.7579, lng:32.4170, m:72}]}}));
+    await p.goto(new URL("night.html#" + "t".repeat(32), base).href); await p.waitForFunction(()=>LAYERS.paphos && LAYERS.paphos.roads, null, {timeout:30000});
+    const t = await p.innerText("main"), seen = await p.evaluate(()=>{ const c = document.getElementById("map"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, n = new Set(); for(let i=0;i<d.length;i+=40) n.add(d[i] + "," + d[i+1] + "," + d[i+2]); return n.size; });
+    must(/Where <b>Hawk<\/b> is tonight/.test(t) && /Near Test <i>bar \(about 70 metres away\), Paphos/.test(t) && /Last updated 3 minutes ago/.test(t) && /64%/.test(t), "the page doesn't say where they are: " + t.slice(0, 200));
+    must(seen > 8, "the map is blank");
+    await p.click('[data-z="1.6"]'); await p.click("[data-c]");
+    down = true; await p.evaluate(()=>load()); must(/couldn’t get an update/.test(await p.innerText("main")) && await p.isVisible("#map"), "with no signal it should keep the last place and say so");
+    down = live = false; await p.evaluate(()=>load()); must(/isn’t showing anything now/.test(await p.innerText("main")) && !await p.isVisible("#map") && !await p.isVisible("#info"), "it still shows something after tracking stopped");
+    const own = new URL(base).host, others = [...hosts].filter(h=>h!==own && !/\.supabase\.co$/.test(h)); must(!others.length, "the page contacted " + others.join());
+    must(!bad.length, bad.join(" | ")); await ctx.close();
+  });
   await check("A deal that runs past midnight still works at 1am, and stops when the night is over", async()=>{
     await signIn(); const day = await page.evaluate(()=>TODAY), at = t => page.clock.setSystemTime(new Date(`${t}Z`));
     const look = (d, on) => page.evaluate(([d, k])=>{ const next = addDays(d.from_date, 7), x = {id:"t1", venue_id:k, title:"Late test deal", details:"", weekdays:[dowOf(d.from_date)], to_date:next, source:"owner", ...d};

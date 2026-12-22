@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Only this page's own script runs, and it can only talk to our own site and database. So the position of the person sharing
+     can't reach anyone else. ./build.sh fills in the script's fingerprint: edit src/night.html, never public/night.html. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '__SCRIPT_SHA256__'; style-src 'unsafe-inline'; connect-src 'self' https://wisabofypanacfgxlcmf.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Where they are tonight</title>
+<!-- Track my night: the private link page (migrations 213 and 225, night_public). The link's secret is after the # so it is
+     never sent to the web server or kept in its logs. Shows only: name, last position, when it updated, battery, where they
+     are checked in, and when tracking stops. Nothing once tracking has stopped. No menus or links into the app, on purpose. -->
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;font:16px/1.45 Inter,system-ui,sans-serif;background:#1B1924;color:#F4F1FA}
+  main{max-width:640px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:14px}
+  h1{font-size:24px;margin:0;overflow-wrap:anywhere}
+  p{margin:0}
+  #out{display:grid;gap:14px}
+  .card{background:#262233;border:1px solid #3A3450;border-radius:16px;padding:14px 16px;display:grid;gap:8px}
+  .muted{color:#B7B0C8}
+  .warn{color:#FFD08A}
+  .big{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+  canvas{display:block;width:100%;height:340px;border-radius:12px;background:#1B1924;touch-action:none;cursor:grab}
+  a.btn,button{display:inline-block;box-sizing:border-box;min-height:46px;font:inherit;font-weight:600;padding:11px 16px;border-radius:12px;border:1px solid #4A4363;background:#2F2A40;color:#F4F1FA;text-decoration:none;text-align:center;cursor:pointer}
+  a.sos{background:#C62828;border-color:#C62828;color:#fff;font-size:18px}
+  a:focus-visible,button:focus-visible{outline:3px solid #F2A541;outline-offset:2px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .z{min-width:48px;font-size:20px;line-height:1;padding:11px 0}
+  .small{font-size:13px}
+  .small a{color:inherit}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="h">Where they are tonight</h1>
+  <div id="out">
+    <div class="card" id="msg"><p class="muted">Loading…</p></div>
+    <div class="card" id="info" hidden>
+      <p class="big" id="place" aria-live="polite"></p>
+      <div id="facts" style="display:grid;gap:8px"></div>
+    </div>
+    <div class="card" id="mapcard" hidden>
+      <canvas id="map" role="img" aria-label="Map"></canvas>
+      <div class="row">
+        <button class="z" data-z="1.6" aria-label="Zoom in">＋</button><button class="z" data-z="0.625" aria-label="Zoom out">−</button>
+        <button data-c>◎ Centre on them</button>
+        <a class="btn" id="gm" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+      </div>
+      <p class="muted" id="acc"></p>
+      <p class="muted small">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> and Overture Maps Foundation.</p>
+    </div>
+  </div>
+  <div class="card" role="note">
+    <p><b>This is not an emergency service.</b> The location can be out of date or a little off. If you think someone is in danger, call the emergency services.</p>
+    <div class="row"><a class="btn sos" href="tel:112">📞 Call 112 (emergency)</a></div>
+  </div>
+  <p class="muted" style="font-size:14px">Shared with you through Cyprus Nights’ “Track my night”. This page only works while they are tracking and shows nothing afterwards.</p>
+</main>
+<script>
+const SB_URL = "https://wisabofypanacfgxlcmf.supabase.co", SB_KEY = "sb_publishable_rnl0rl80fLXWqsY_6PmlfQ_7H6kMAmU";
+const tok = (()=>{ try{ return decodeURIComponent(location.hash.slice(1)); }catch(e){ return ""; } })();
+const $ = id => document.getElementById(id);
+const esc = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const hm = ms => new Date(ms).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"});
+const ago = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 1 ? "just now" : m < 60 ? m + " minute" + (m===1 ? "" : "s") + " ago" : Math.floor(m/60) + " h " + (m%60) + " min ago"; };
+
+/* ----- The map: drawn here from our own street files (data/), the same ones, projection and colours as the app's map
+   (src/js/01_map_data.js). No map company is asked for anything, so none of them learns where the person is. ----- */
+const COSP = Math.cos(35*Math.PI/180), wX = lng => (lng-32)*1e5*COSP, wY = lat => -(lat-34)*1e5, UNIT = 1.11; // 1 unit on the map = 1.11 m
+const TOWNS = {paphos:[32.31,34.70,32.53,34.91], limassol:[32.97,34.635,33.14,34.735], larnaca:[33.575,34.875,33.665,34.965], nicosia:[33.30,35.115,33.42,35.20], ayianapa:[33.92,34.965,34.09,35.06]};
+const ROADS = [["f","#38334C",1.5,.6,.5],["v","#3A364E",4,.8,.25],["U","#48435F",7,1,.1],["R","#4B4666",7,1,.08],["p","#4B4666",5,1,.2],["3","#5E5880",9,1.2,.03],["S","#756F9B",11,1.3,.004],["P","#A28D6A",14,1.5,0],["T","#B8975A",16,1.7,0],["M","#D1A24C",18,2,0]]; // kind, colour, width in metres, thinnest line, from which zoom
+const CITIES = [["Nicosia",33.3823,35.1856],["Limassol",33.0226,34.6823],["Larnaca",33.6232,34.9229],["Paphos",32.4297,34.7754],["Polis",32.4259,35.0366],["Kyrenia",33.3190,35.3364],["Famagusta",33.9500,35.1250],["Ayia Napa",34.0120,34.9880]];
+const LAYERS = {}, V = {x:0, y:0, sc:0, follow:true};
+const START = () => (D.near || []).length ? .55 : .12; // about 600 m across, or 3 km where there's little around to recognise
+let sea = null, ext = null, D = null;
+const line = (p, a) => { let x = 0, y = 0; for(let i=0;i<a.length;i+=2){ x += a[i]; y += a[i+1]; if(i) p.lineTo(x*COSP, -y); else p.moveTo(x*COSP, -y); } };
+const box = t => { const [w,s,e,n] = TOWNS[t]; return [wX(w), wY(n), wX(e), wY(s)]; };
+// Fetches a street file the first time it's needed ("island" has the main roads everywhere); after a failure, again 20 seconds later
+async function layer(n){
+  const L = LAYERS[n]; if(L && (L.roads || L.busy || Date.now() - L.at < 20000)) return;
+  LAYERS[n] = {busy:true};
+  try{
+    const r = await fetch(n==="sea" ? "data/ocean.json" : "data/roads_" + n + ".json"); if(!r.ok) throw 0; const d = await r.json(), roads = {};
+    if(n==="sea"){
+      const p = new Path2D(); let a = [1e9,1e9,-1e9,-1e9];
+      d.forEach(s=>{ line(p, s); p.closePath(); let x = 0, y = 0; for(let i=0;i<s.length;i+=2){ x += s[i]; y += s[i+1]; a = [Math.min(a[0],x*COSP), Math.min(a[1],-y), Math.max(a[2],x*COSP), Math.max(a[3],-y)]; } });
+      sea = p; ext = a;
+    } else { const im = n==="island" ? {m:"M", T:"T", p:"P", s:"S"} : null; d.forEach(([c, a])=>{ const k = im ? im[c] : c; line(roads[k] = roads[k] || new Path2D(), a); }); }
+    LAYERS[n] = {roads};
+  }catch(e){ LAYERS[n] = {at:Date.now()}; }
+  draw();
+}
+function draw(){
+  const cv = $("map"), W = cv.clientWidth, H = cv.clientHeight; if(!D || D.lat == null || !W) return;
+  const dpr = Math.min(3, window.devicePixelRatio || 1), c = cv.getContext("2d");
+  if(cv.width !== Math.round(W*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  if(!V.sc) V.sc = START();
+  if(V.follow){ V.x = wX(+D.lng); V.y = wY(+D.lat); }
+  const sc = V.sc, tx = W/2 - V.x*sc, ty = H/2 - V.y*sc, x0 = -tx/sc, y0 = -ty/sc, x1 = (W-tx)/sc, y1 = (H-ty)/sc;
+  const towns = sc >= .01 ? Object.keys(TOWNS).filter(t=>{ const b = box(t); return !(b[2]<x0 || b[0]>x1 || b[3]<y0 || b[1]>y1); }) : [];
+  const inside = towns.some(t=>{ const b = box(t); return b[0]<=x0 && b[2]>=x1 && b[1]<=y0 && b[3]>=y1; });
+  layer("sea"); towns.forEach(layer); if(!inside) layer("island");
+  c.setTransform(dpr*sc,0,0,dpr*sc,dpr*tx,dpr*ty); c.lineJoin = c.lineCap = "round";
+  c.fillStyle = "#1B1924"; c.fillRect(x0,y0,x1-x0,y1-y0);
+  if(sea){ c.fillStyle = "#12283A"; c.fillRect(x0,y0,x1-x0,y1-y0); c.fillStyle = "#1B1924"; c.fillRect(ext[0],ext[1],ext[2]-ext[0],ext[3]-ext[1]); c.fillStyle = "#12283A"; c.fill(sea,"evenodd"); }
+  const got = towns.filter(t=>LAYERS[t] && LAYERS[t].roads), isl = LAYERS.island && LAYERS.island.roads;
+  ROADS.forEach(([k,col,w,min,from])=>{ if(sc<from) return; c.strokeStyle = col; c.lineWidth = Math.max(min, w/UNIT*sc)/sc;
+    got.forEach(t=>{ if(LAYERS[t].roads[k]) c.stroke(LAYERS[t].roads[k]); }); if(isl && isl[k] && !(inside && got.length)) c.stroke(isl[k]); });
+  c.setTransform(dpr,0,0,dpr,0,0); c.textBaseline = "middle";
+  const X = wX(+D.lng)*sc+tx, Y = wY(+D.lat)*sc+ty, who = D.name || "Here"; c.font = "700 14px Inter,system-ui,sans-serif";
+  const nw = c.measureText(who).width/2 + 4, nx = Math.min(W-nw, Math.max(nw, X)), used = [[X-14,Y-14,X+14,Y+14],[nx-nw,Y-32,nx+nw,Y-12]]; // where words already are
+  const text = (t, x, y, font, col) => { c.font = font; c.lineWidth = 4; c.strokeStyle = "rgba(20,18,28,.9)"; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); };
+  if(+D.acc > 5){ c.beginPath(); c.arc(X, Y, D.acc/UNIT*sc, 0, 7); c.fillStyle = "rgba(242,165,65,.16)"; c.fill(); c.strokeStyle = "rgba(242,165,65,.6)"; c.lineWidth = 1; c.stroke(); } // how far off it could be
+  c.textAlign = "center";
+  if(sc < .03) CITIES.forEach(p=>{ const x = wX(p[1])*sc+tx, y = wY(p[2])*sc+ty; if(!used.some(u=>u[0]<x+34 && u[2]>x-34 && u[1]<y+8 && u[3]>y-8)) text(p[0], x, y, "500 12px Inter,system-ui,sans-serif", "#B7B0C8"); });
+  else if(sc >= .2) (D.near || []).forEach(p=>{ // names of places close by, nearest first; one that would cover another is only a dot
+    const x = wX(p.lng)*sc+tx, y = wY(p.lat)*sc+ty; if(x<0 || y<0 || x>W || y>H) return;
+    c.beginPath(); c.arc(x, y, 3.5, 0, 7); c.fillStyle = "#8FD3FF"; c.fill();
+    const t = p.n.length > 26 ? p.n.slice(0, 25) + "…" : p.n; c.font = "500 12px Inter,system-ui,sans-serif"; const w = c.measureText(t).width, r = x + 9 + w < W, b = r ? [x-4,y-8,x+9+w,y+8] : [x-9-w,y-8,x+4,y+8];
+    if(b[0] < 2 || used.some(u=>u[0]<b[2] && u[2]>b[0] && u[1]<b[3] && u[3]>b[1])) return; used.push(b);
+    c.textAlign = r ? "left" : "right"; text(t, r ? x+8 : x-8, y, "500 12px Inter,system-ui,sans-serif", "#D9E9F5"); });
+  c.beginPath(); c.arc(X, Y, 10, 0, 7); c.fillStyle = "#F2A541"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#fff"; c.stroke();
+  c.textAlign = "center"; text(who, nx, Y-22, "700 14px Inter,system-ui,sans-serif", "#fff");
+}
+const clampSc = z => Math.min(3, Math.max(.0035, z));
+function zoomAt(x, y, f){ const cv = $("map"), W = cv.clientWidth, H = cv.clientHeight, n = clampSc(V.sc*f), gx = V.x + (x-W/2)/V.sc, gy = V.y + (y-H/2)/V.sc; V.x = gx - (x-W/2)/n; V.y = gy - (y-H/2)/n; V.sc = n; draw(); }
+(function(){
+  const cv = $("map"), P = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  cv.addEventListener("pointerdown", e=>{ try{ cv.setPointerCapture(e.pointerId); }catch(x){} P.set(e.pointerId, at(e)); });
+  cv.addEventListener("pointermove", e=>{
+    const a = P.get(e.pointerId); if(!a) return; const b = at(e);
+    if(P.size===1){ V.follow = false; V.x -= (b[0]-a[0])/V.sc; V.y -= (b[1]-a[1])/V.sc; draw(); }
+    else if(P.size===2){ const o = [...P].find(([id])=>id!==e.pointerId)[1], d0 = Math.hypot(a[0]-o[0], a[1]-o[1]), d1 = Math.hypot(b[0]-o[0], b[1]-o[1]); V.follow = false; if(d0 > 8) zoomAt((b[0]+o[0])/2, (b[1]+o[1])/2, d1/d0); }
+    P.set(e.pointerId, b);
+  });
+  ["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t, e=>P.delete(e.pointerId)));
+  cv.addEventListener("wheel", e=>{ e.preventDefault(); const p = at(e); V.follow = false; zoomAt(p[0], p[1], e.deltaY<0 ? 1.2 : 1/1.2); }, {passive:false});
+  document.addEventListener("click", e=>{ const z = e.target.closest("[data-z]"); if(z) zoomAt(cv.clientWidth/2, cv.clientHeight/2, +z.dataset.z); else if(e.target.closest("[data-c]")){ V.follow = true; V.sc = 0; draw(); } });
+  window.addEventListener("resize", draw);
+})();
+
+/* ----- What it says ----- */
+// The nearest town, for people who don't know the place: "Nicosia", or "about 14 km from Paphos"
+function town(la, lo){
+  const [n, m] = CITIES.map(c=>[c[0], Math.hypot((c[2]-la)*111.2, (c[1]-lo)*111.2*COSP)]).sort((a, b)=>a[1]-b[1])[0];
+  return m < 7 ? n : "about " + Math.round(m) + " km from " + n;
+}
+const say = (title, body) => { if(title) $("h").textContent = title; $("msg").innerHTML = body; $("msg").hidden = !body; };
+async function load(){
+  let d = null;
+  try{
+    const r = await fetch(SB_URL + "/rest/v1/rpc/night_public", {method:"POST", headers:{apikey:SB_KEY, Authorization:"Bearer " + SB_KEY, "Content-Type":"application/json"}, body:JSON.stringify({p_token:tok})});
+    d = r.ok ? await r.json() : null;
+  }catch(e){ d = null; }
+  if(!d){ // no signal: keep what we last knew on the page (its age keeps counting), and say so
+    say("", `<p class="${D ? "warn" : ""}">We couldn’t get ${D ? "an update" : "this"} just now. We’ll try again in a minute.</p>`);
+    if(D) facts(); return;
+  }
+  if(!d.live){
+    D = null; $("info").hidden = $("mapcard").hidden = true;
+    say("Tracking has stopped", `<p class="big">This link isn’t showing anything now.</p><p class="muted">Either they stopped tracking, it reached the time they chose, or they turned the link off.</p>`); return;
+  }
+  D = d; say(d.name ? "Where " + d.name + " is tonight" : "Where they are tonight", "");
+  facts(); $("info").hidden = false; $("mapcard").hidden = d.lat == null;
+  if(d.lat != null){
+    $("gm").href = "https://www.google.com/maps/search/?api=1&query=" + (+d.lat) + "," + (+d.lng);
+    $("map").setAttribute("aria-label", "Map of where " + (d.name || "they") + (d.name ? " is" : " are") + ". " + $("place").textContent);
+    $("acc").textContent = d.acc ? "Accurate to about " + Math.round(d.acc) + " metres." : "";
+    draw();
+  }
+}
+function facts(){
+  const d = D, at = d.at ? Date.parse(d.at) : 0, stale = at && Date.now() - at > 20 * 60000, n = (d.near || [])[0], stop = new Date(d.stop_at);
+  const spot = d.place ? "At " + d.place : n ? (n.m <= 25 ? "At or next to " : "Near ") + n.n + (n.m > 25 ? " (about " + (n.m < 100 ? Math.round(n.m/10)*10 : Math.round(n.m/50)*50) + " metres away)" : "") : "";
+  const tw = d.lat != null ? town(+d.lat, +d.lng) : "", where = spot || tw ? "📍 " + (spot ? spot + (tw ? ", " + tw : "") : tw[0].toUpperCase() + tw.slice(1)) : "";
+  if($("place").textContent !== where) $("place").textContent = where; // only read out when it changes
+  $("place").hidden = !where;
+  $("facts").innerHTML = `<p>${at ? `Last updated <b>${ago(at)}</b> (${hm(at)})` : "No location received yet."}${stale ? ` <span class="warn">· Their phone hasn’t sent a new location for a while (it may be in a pocket with no signal, or off).</span>` : ""}</p>
+    ${d.battery != null ? `<p>🔋 Phone battery: <b>${+d.battery}%</b></p>` : ""}
+    <p>⏹ Tracking stops automatically at <b>${hm(stop)}</b>${stop.toDateString() !== new Date().toDateString() ? " tomorrow" : ""}.</p>`;
+}
+if(tok.length < 20) say("", `<p>This link isn’t complete. Ask them to send it again.</p>`);
+else { load(); setInterval(load, 60000); document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible") load(); }); }
+window.addEventListener("hashchange", ()=>location.reload());
+</script>
+</body>
+</html>
