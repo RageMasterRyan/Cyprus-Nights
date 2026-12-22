@@ -1,6 +1,6 @@
 {
-"made": "2026-12-22T07:56:21Z",
-"count": 2736,
+"made": "2026-12-22T13:24:56Z",
+"count": 2719,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -2958,7 +2958,7 @@
 "thu": "17:00-12:00",
 "fri": "17:00-12:00",
 "sat": "17:00-00:00",
-"sun": "24 hours"
+"sun": "00:00-12:00"
 },
 "phone": "+35723831533",
 "website": "https://www.tripadvisor.com/1475113",
@@ -4809,9 +4809,9 @@
 "name": "Attikon Cultural Centre",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Attikon Cultural Centre",
-"lat": null,
-"lng": null,
+"area": "Paphos town",
+"lat": 34.77656,
+"lng": 32.42238,
 "hours": null,
 "phone": null,
 "website": null,
@@ -6746,13 +6746,13 @@
 "lat": 34.778,
 "lng": 32.4211,
 "hours": {
-"mon": "17:30-01:00",
-"tue": "Closed",
+"mon": "Closed",
+"tue": "17:30-01:00",
 "wed": "17:30-01:00",
 "thu": "17:30-01:00",
-"fri": "17:30-01:00",
+"fri": "17:30-02:00",
 "sat": "17:30-02:00",
-"sun": "17:30-02:00"
+"sun": "17:30-01:00"
 },
 "phone": null,
 "website": "https://www.beeroom.com.cy/",
@@ -7093,23 +7093,6 @@
 "tags": [
 "food"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "berlin-meet",
-"muse_id": "NOPIN-berlinmeet-pap",
-"name": "Berlin Meet",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Berlin Meet",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -13447,23 +13430,6 @@
 "closed": null
 },
 {
-"venue_id": "clubhouse-bar-m-minthis-resort",
-"muse_id": "NOPIN-clubhousebarmminthisresort-pap",
-"name": "Clubhouse / Bar-M, Minthis Resort",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Clubhouse / Bar-M, Minthis Resort",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "clubhouse-minthis-resort",
 "muse_id": "GEO-8FDAC283",
 "name": "Clubhouse, Minthis Resort",
@@ -15630,23 +15596,6 @@
 "closed": null
 },
 {
-"venue_id": "community-church-polis",
-"muse_id": "NOPIN-communitychurchpolis-pap",
-"name": "Community Church Polis",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Community Church Polis",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "companeros-cafe-lounge-bar",
 "muse_id": "CNV-59C4E9C9",
 "name": "Companeros Cafe Lounge Bar",
@@ -15758,23 +15707,6 @@
 "tags": [
 "food"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "coral-bay-strip-peyia-cyprus",
-"muse_id": "NOPIN-coralbaystrippeyiacyprus-pap",
-"name": "Coral Bay strip, Peyia, Cyprus",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Coral Bay strip, Peyia, Cyprus",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -16329,23 +16261,6 @@
 "craft_beer",
 "outdoor"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "craft-live-stage",
-"muse_id": "NOPIN-craftlivestage-pap",
-"name": "Craft Live Stage",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Craft Live Stage",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -18278,23 +18193,6 @@
 "area": "Paphos",
 "lat": 34.7567838,
 "lng": 32.4168142,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "dionysos-coral-bay",
-"muse_id": "NOPIN-dionysoscoralbay-pap",
-"name": "Dionysos Coral Bay",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Dionysos Coral Bay",
-"lat": null,
-"lng": null,
 "hours": null,
 "phone": null,
 "website": null,
@@ -27666,23 +27564,6 @@
 "closed": null
 },
 {
-"venue_id": "imperial-crystals",
-"muse_id": "NOPIN-imperialcrystals-pap",
-"name": "Imperial Crystals",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Imperial Crystals",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "imperial-wok",
 "muse_id": "CNV-99FC1E45",
 "name": "Imperial wok",
@@ -28488,31 +28369,6 @@
 "food",
 "live_music"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "iv-restaurant-bar",
-"muse_id": "NOPIN-ivrestaurantbar-pap",
-"name": "IV Restaurant & Bar",
-"kind": "restaurant",
-"district": "Paphos",
-"area": "IV Restaurant & Bar",
-"lat": null,
-"lng": null,
-"hours": {
-"mon": "Closed",
-"tue": "Closed",
-"wed": "09:00-23:00",
-"thu": "09:00-23:00",
-"fri": "09:00-23:00",
-"sat": "09:00-23:00",
-"sun": "10:00-22:00"
-},
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -29493,8 +29349,8 @@
 "lat": 34.82259,
 "lng": 32.4023212,
 "hours": {
-"mon": "10:00-02:00",
-"tue": "Closed",
+"mon": "Closed",
+"tue": "10:00-02:00",
 "wed": "10:00-02:00",
 "thu": "10:00-02:00",
 "fri": "10:00-02:00",
@@ -31711,7 +31567,7 @@
 "thu": "15:00-12:00",
 "fri": "15:00-12:00",
 "sat": "15:00-00:00",
-"sun": "24 hours"
+"sun": "00:00-12:00"
 },
 "phone": "+35795559111",
 "website": "https://www.instagram.com/kingsresort__?igsh=MXdnend4d2V4MXN4OA%3D%3D",
@@ -36022,23 +35878,6 @@
 "closed": null
 },
 {
-"venue_id": "liza-s-place",
-"muse_id": "NOPIN-lizasplace-pap",
-"name": "Liza's Place",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Liza's Place",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "liza-s-place-tavern",
 "muse_id": "CNV-6056C3FD",
 "name": "Liza'S Place Tavern",
@@ -39022,13 +38861,13 @@
 "lat": 34.836489,
 "lng": 32.4304278,
 "hours": {
-"mon": "13:00-21:00",
+"mon": "11:00-02:00",
 "tue": "11:00-02:00",
 "wed": "11:00-02:00",
 "thu": "11:00-02:00",
-"fri": "11:00-02:00",
-"sat": "11:00-00:00",
-"sun": "11:00-02:00"
+"fri": "11:00-00:00",
+"sat": "11:00-02:00",
+"sun": "13:00-21:00"
 },
 "phone": null,
 "website": null,
@@ -39047,9 +38886,9 @@
 "name": "Markideio Municipal Theatre",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Markideio Municipal Theatre",
-"lat": null,
-"lng": null,
+"area": "Paphos town",
+"lat": 34.77816,
+"lng": 32.42319,
 "hours": null,
 "phone": null,
 "website": null,
@@ -39619,12 +39458,12 @@
 "lat": 34.7585,
 "lng": 32.4169,
 "hours": {
-"mon": "11:00-02:00",
+"mon": "13:00-01:00",
 "tue": "13:00-01:00",
 "wed": "13:00-01:00",
 "thu": "13:00-01:00",
 "fri": "13:00-01:00",
-"sat": "13:00-01:00",
+"sat": "11:00-02:00",
 "sun": "11:00-02:00"
 },
 "phone": "+357 95 132093",
@@ -42188,23 +42027,6 @@
 "tags": [
 "food"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "mulberry-tavern",
-"muse_id": "NOPIN-mulberrytavern-pap",
-"name": "Mulberry Tavern",
-"kind": "taverna",
-"district": "Paphos",
-"area": "Mulberry Tavern",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -47118,9 +46940,9 @@
 "name": "Pano Arodes village",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Pano Arodes village",
-"lat": null,
-"lng": null,
+"area": "Pano Arodes",
+"lat": 34.93619,
+"lng": 32.40711,
 "hours": null,
 "phone": null,
 "website": null,
@@ -47483,40 +47305,6 @@
 "https://www.facebook.com/129684734271296",
 "https://www.instagram.com/varsanides"
 ],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "paphos-christmas-avenue",
-"muse_id": "NOPIN-paphoschristmasavenue-pap",
-"name": "Paphos Christmas Avenue",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Paphos Christmas Avenue",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "paphos-christmas-avenue-location-no-7",
-"muse_id": "NOPIN-paphoschristmasavenuelocationno7-pap",
-"name": "Paphos Christmas Avenue (Location No. 7)",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Paphos Christmas Avenue (Location No. 7)",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
 "tags": [],
 "owner_managed": false,
 "closed": null
@@ -49401,8 +49189,8 @@
 "lat": 34.7778,
 "lng": 32.4196,
 "hours": {
-"mon": "09:00-23:00",
-"tue": "Closed",
+"mon": "Closed",
+"tue": "09:00-23:00",
 "wed": "09:00-23:00",
 "thu": "09:00-23:00",
 "fri": "09:00-23:00",
@@ -49952,13 +49740,13 @@
 "lat": 34.7676,
 "lng": 32.4108,
 "hours": {
-"mon": "15:00-02:00",
+"mon": "10:00-02:00",
 "tue": "10:00-02:00",
 "wed": "10:00-02:00",
 "thu": "10:00-02:00",
 "fri": "10:00-02:00",
 "sat": "10:00-02:00",
-"sun": "10:00-02:00"
+"sun": "15:00-02:00"
 },
 "phone": "+357 26 933852",
 "website": "https://www.pitstoppub.net/",
@@ -54918,9 +54706,9 @@
 "name": "Salamiou village square",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Salamiou village square",
-"lat": null,
-"lng": null,
+"area": "Salamiou",
+"lat": 34.84003,
+"lng": 32.68947,
 "hours": null,
 "phone": null,
 "website": null,
@@ -55899,8 +55687,8 @@
 "lng": 32.4159,
 "hours": {
 "mon": "16:00-02:00",
-"tue": "16:00-02:00",
-"wed": "Closed",
+"tue": "Closed",
+"wed": "16:00-02:00",
 "thu": "16:00-02:00",
 "fri": "16:00-02:00",
 "sat": "16:00-02:00",
@@ -57548,23 +57336,6 @@
 "closed": null
 },
 {
-"venue_id": "signature-concept-store",
-"muse_id": "NOPIN-signatureconceptstore-pap",
-"name": "Signature Concept Store",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Signature Concept Store",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "siko-seaside",
 "muse_id": "CNV-D580C3CC",
 "name": "Siko Seaside",
@@ -57863,23 +57634,6 @@
 "area": "Aglantzia",
 "lat": 35.15196,
 "lng": 33.39773,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "sklavenitis-hypermarket-ellados-street-k",
-"muse_id": "NOPIN-sklavenitishypermarketelladosstreetkings-pap",
-"name": "Sklavenitis Hypermarket Ellados Street; Kings Avenue Mall; Pizza Hut Geroskipou",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Sklavenitis Hypermarket Ellados Street; Kings Avenue Mall; Pizza Hut Geroskipou",
-"lat": null,
-"lng": null,
 "hours": null,
 "phone": null,
 "website": null,
@@ -58443,7 +58197,7 @@
 "thu": "17:00-12:00",
 "fri": "17:00-12:00",
 "sat": "17:00-00:00",
-"sun": "24 hours"
+"sun": "00:00-12:00"
 },
 "phone": "+35724427037",
 "website": "https://www.instagram.com/soutsostavernkiti?igsh=MXFrN3B1eDh5djdrcQ%3D%3D",
@@ -60311,9 +60065,9 @@
 "name": "Stephanie Restaurant",
 "kind": "restaurant",
 "district": "Paphos",
-"area": "Stephanie Restaurant",
-"lat": null,
-"lng": null,
+"area": "Tala",
+"lat": 34.83157,
+"lng": 32.42849,
 "hours": null,
 "phone": "+35726652489",
 "website": null,
@@ -64023,23 +63777,6 @@
 "closed": null
 },
 {
-"venue_id": "the-bookish-loft",
-"muse_id": "NOPIN-thebookishloft-pap",
-"name": "The Bookish Loft",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "The Bookish Loft",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "the-bowling-boutique",
 "muse_id": "CNV-D6A0C6F7",
 "name": "The Bowling Boutique",
@@ -64989,13 +64726,13 @@
 "lat": 34.85816,
 "lng": 32.36578,
 "hours": {
-"mon": "10:00-23:00",
+"mon": "12:00-23:00",
 "tue": "12:00-23:00",
 "wed": "12:00-23:00",
 "thu": "12:00-23:00",
 "fri": "12:00-23:00",
-"sat": "12:00-23:00",
-"sun": "09:00-23:00"
+"sat": "09:00-23:00",
+"sun": "10:00-23:00"
 },
 "phone": "+35726343876",
 "website": null,
@@ -65327,23 +65064,6 @@
 "closed": null
 },
 {
-"venue_id": "the-healing-space-by-katarina",
-"muse_id": "NOPIN-thehealingspacebykatarina-pap",
-"name": "The Healing Space by Katarina",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "The Healing Space by Katarina",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "the-healthy-way",
 "muse_id": "CNV-FD920703",
 "name": "The Healthy Way",
@@ -65576,13 +65296,13 @@
 "lat": 34.7997214,
 "lng": 32.4081069,
 "hours": {
-"mon": "09:00-19:00",
-"tue": "09:00-23:00",
-"wed": "09:00-00:00",
-"thu": "09:00-20:00",
-"fri": "Closed",
+"mon": "09:00-23:00",
+"tue": "09:00-00:00",
+"wed": "09:00-20:00",
+"thu": "Closed",
+"fri": "09:00-23:00",
 "sat": "09:00-23:00",
-"sun": "09:00-23:00"
+"sun": "09:00-19:00"
 },
 "phone": "+35799647064",
 "website": null,
@@ -70868,11 +70588,11 @@
 "lat": 34.6986,
 "lng": 33.0726,
 "hours": {
-"mon": "22:00-04:00",
+"mon": "Closed",
 "tue": "Closed",
-"wed": "Closed",
+"wed": "22:00-02:00",
 "thu": "22:00-02:00",
-"fri": "22:00-02:00",
+"fri": "22:00-04:00",
 "sat": "22:00-04:00",
 "sun": "22:00-04:00"
 },
@@ -70903,13 +70623,13 @@
 "lat": 34.67269,
 "lng": 33.04206,
 "hours": {
-"mon": "12:30-23:00",
-"tue": "Closed",
+"mon": "Closed",
+"tue": "16:30-00:00",
 "wed": "16:30-00:00",
 "thu": "16:30-00:00",
-"fri": "16:30-00:00",
-"sat": "16:30-00:30",
-"sun": "12:30-00:30"
+"fri": "16:30-00:30",
+"sat": "12:30-00:30",
+"sun": "12:30-23:00"
 },
 "phone": "+35770009381",
 "website": "https://www.chillout.cy/",
@@ -70973,9 +70693,9 @@
 "tue": "20:00-02:00",
 "wed": "20:00-02:00",
 "thu": "20:00-02:00",
-"fri": "20:00-02:00",
+"fri": "20:00-03:00",
 "sat": "20:00-03:00",
-"sun": "20:00-03:00"
+"sun": "20:00-02:00"
 },
 "phone": "+35799179785",
 "website": "https://jelsomino.eu/",
@@ -71067,13 +70787,13 @@
 "lat": 34.6723,
 "lng": 33.04216,
 "hours": {
-"mon": "08:00-00:00",
+"mon": "08:00-01:30",
 "tue": "08:00-01:30",
 "wed": "08:00-01:30",
 "thu": "08:00-01:30",
 "fri": "08:00-01:30",
 "sat": "08:00-01:30",
-"sun": "08:00-01:30"
+"sun": "08:00-00:00"
 },
 "phone": "+35725260160",
 "website": null,
@@ -71126,12 +70846,12 @@
 "lat": 34.82229,
 "lng": 32.40307,
 "hours": {
-"mon": "12:00-18:00",
-"tue": "12:00-20:00",
-"wed": "Closed",
-"thu": "12:00-20:00",
+"mon": "12:00-20:00",
+"tue": "Closed",
+"wed": "12:00-20:00",
+"thu": "Closed",
 "fri": "Closed",
-"sat": "Closed",
+"sat": "12:00-18:00",
 "sun": "12:00-18:00"
 },
 "phone": "+357 99 054710",
@@ -71160,9 +70880,9 @@
 "tue": "18:00-01:00",
 "wed": "18:00-01:00",
 "thu": "18:00-01:00",
-"fri": "18:00-01:00",
+"fri": "18:00-01:30",
 "sat": "18:00-01:30",
-"sun": "18:00-01:30"
+"sun": "18:00-01:00"
 },
 "phone": "+357 26 933000",
 "website": "https://www.ethosvin.com/",
@@ -71404,9 +71124,9 @@
 "tue": "21:00-02:30",
 "wed": "21:00-02:30",
 "thu": "21:00-02:30",
-"fri": "21:00-02:30",
+"fri": "21:00-03:30",
 "sat": "21:00-03:30",
-"sun": "21:00-03:30"
+"sun": "21:00-02:30"
 },
 "phone": "+35799625247",
 "website": "https://thebellbarayianapa.com/",
@@ -71528,8 +71248,8 @@
 "lat": 34.77086,
 "lng": 32.41063,
 "hours": {
-"mon": "11:00-22:00",
-"tue": "Closed",
+"mon": "Closed",
+"tue": "11:00-22:00",
 "wed": "11:00-22:00",
 "thu": "11:00-22:00",
 "fri": "11:00-22:00",
@@ -71560,13 +71280,13 @@
 "lat": 35.02735,
 "lng": 34.04117,
 "hours": {
-"mon": "12:00-17:00",
-"tue": "12:00-22:00",
-"wed": "Closed",
-"thu": "12:00-22:00",
+"mon": "12:00-22:00",
+"tue": "Closed",
+"wed": "12:00-22:00",
+"thu": "12:00-23:00",
 "fri": "12:00-23:00",
 "sat": "12:00-23:00",
-"sun": "12:00-23:00"
+"sun": "12:00-17:00"
 },
 "phone": "+357 99 729338",
 "website": null,
@@ -71594,8 +71314,8 @@
 "lng": 33.63739,
 "hours": {
 "mon": "19:00-01:00",
-"tue": "19:00-01:00",
-"wed": "Closed",
+"tue": "Closed",
+"wed": "19:00-01:00",
 "thu": "19:00-01:00",
 "fri": "19:00-01:00",
 "sat": "19:00-01:00",
@@ -71788,13 +71508,13 @@
 "lat": 34.91195,
 "lng": 33.63498,
 "hours": {
-"mon": "Closed",
+"mon": "12:00-23:00",
 "tue": "12:00-23:00",
 "wed": "12:00-23:00",
 "thu": "12:00-23:00",
 "fri": "12:00-23:00",
 "sat": "12:00-23:00",
-"sun": "12:00-23:00"
+"sun": "Closed"
 },
 "phone": "+35724103078",
 "website": "https://www.tripadvisor.com/7290563",
@@ -71848,13 +71568,13 @@
 "lat": 34.68117,
 "lng": 33.04459,
 "hours": {
-"mon": "Closed",
+"mon": "08:30-23:00",
 "tue": "08:30-23:00",
 "wed": "08:30-23:00",
 "thu": "08:30-23:00",
 "fri": "08:30-23:00",
 "sat": "08:30-23:00",
-"sun": "08:30-23:00"
+"sun": "Closed"
 },
 "phone": null,
 "website": "https://bonorestaurant.com/",
@@ -71907,13 +71627,13 @@
 "lat": 34.98302,
 "lng": 33.65556,
 "hours": {
-"mon": "12:00-00:00",
+"mon": "09:00-00:00",
 "tue": "09:00-00:00",
 "wed": "09:00-00:00",
 "thu": "09:00-00:00",
 "fri": "09:00-00:00",
 "sat": "09:00-00:00",
-"sun": "09:00-00:00"
+"sun": "12:00-00:00"
 },
 "phone": "+35724819900",
 "website": null,
@@ -72028,13 +71748,13 @@
 "lat": 34.67444,
 "lng": 33.0448,
 "hours": {
-"mon": "19:00-23:30",
+"mon": "Closed",
 "tue": "Closed",
-"wed": "Closed",
-"thu": "20:00-00:30",
-"fri": "Closed",
+"wed": "20:00-00:30",
+"thu": "Closed",
+"fri": "21:00-02:30",
 "sat": "21:00-02:30",
-"sun": "21:00-02:30"
+"sun": "19:00-23:30"
 },
 "phone": "+35770005868",
 "website": "https://www.breezegroup.com.cy/bordello",
@@ -72096,12 +71816,12 @@
 "lat": 34.67248,
 "lng": 33.04316,
 "hours": {
-"mon": "09:00-02:00",
+"mon": "16:00-02:00",
 "tue": "16:00-02:00",
 "wed": "16:00-02:00",
 "thu": "16:00-02:00",
 "fri": "16:00-02:00",
-"sat": "16:00-02:00",
+"sat": "09:00-02:00",
 "sun": "09:00-02:00"
 },
 "phone": "+357 99 302564",
@@ -72273,11 +71993,11 @@
 "lat": 35.02674,
 "lng": 34.03939,
 "hours": {
-"mon": "21:00-02:00",
+"mon": "Closed",
 "tue": "Closed",
 "wed": "Closed",
 "thu": "Closed",
-"fri": "Closed",
+"fri": "21:00-02:00",
 "sat": "21:00-02:00",
 "sun": "21:00-02:00"
 },
@@ -72302,12 +72022,12 @@
 "lat": 35.02516,
 "lng": 34.04992,
 "hours": {
-"mon": "11:00-02:00",
+"mon": "13:00-01:00",
 "tue": "13:00-01:00",
 "wed": "13:00-01:00",
 "thu": "13:00-01:00",
 "fri": "13:00-01:00",
-"sat": "13:00-01:00",
+"sat": "11:00-02:00",
 "sun": "11:00-02:00"
 },
 "phone": "+357 99 008500",
@@ -72329,11 +72049,11 @@
 "lat": 34.6745899,
 "lng": 32.9192394,
 "hours": {
-"mon": "12:00-00:00",
+"mon": "15:00-00:00",
 "tue": "15:00-00:00",
 "wed": "15:00-00:00",
 "thu": "15:00-00:00",
-"fri": "15:00-00:00",
+"fri": "12:00-00:00",
 "sat": "12:00-00:00",
 "sun": "12:00-00:00"
 },
@@ -72362,13 +72082,13 @@
 "lat": 35.1681,
 "lng": 33.3585,
 "hours": {
-"mon": "09:00-19:00",
+"mon": "07:00-00:00",
 "tue": "07:00-00:00",
 "wed": "07:00-00:00",
 "thu": "07:00-00:00",
-"fri": "07:00-00:00",
+"fri": "07:00-01:00",
 "sat": "07:00-01:00",
-"sun": "07:00-01:00"
+"sun": "09:00-19:00"
 },
 "phone": "+35777770997",
 "website": "https://sevenmonkeysthebar.com/reserve",
@@ -72392,12 +72112,12 @@
 "lng": 33.0911782,
 "hours": {
 "mon": "12:00-00:00",
-"tue": "12:00-00:00",
+"tue": "12:00-01:00",
 "wed": "12:00-01:00",
 "thu": "12:00-01:00",
-"fri": "12:00-01:00",
+"fri": "12:00-02:00",
 "sat": "12:00-02:00",
-"sun": "12:00-02:00"
+"sun": "12:00-00:00"
 },
 "phone": "+357 25 221300",
 "website": "https://limassol.harats.com/en/limassol/",
@@ -72422,13 +72142,13 @@
 "lat": 34.6793419,
 "lng": 33.0450786,
 "hours": {
-"mon": "21:00-02:00",
-"tue": "Closed",
+"mon": "Closed",
+"tue": "21:00-02:00",
 "wed": "21:00-02:00",
 "thu": "21:00-02:00",
-"fri": "21:00-02:00",
+"fri": "21:00-03:00",
 "sat": "21:00-03:00",
-"sun": "21:00-03:00"
+"sun": "21:00-02:00"
 },
 "phone": "+357 96 914101",
 "website": "https://voice-karaoke.club/",
@@ -72455,11 +72175,11 @@
 "lat": 34.77818,
 "lng": 32.41988,
 "hours": {
-"mon": "09:00-02:00",
+"mon": "10:00-01:00",
 "tue": "10:00-01:00",
 "wed": "10:00-01:00",
 "thu": "10:00-01:00",
-"fri": "10:00-01:00",
+"fri": "09:00-02:00",
 "sat": "09:00-02:00",
 "sun": "09:00-02:00"
 },
@@ -72521,13 +72241,13 @@
 "lat": 34.6864,
 "lng": 33.06373,
 "hours": {
-"mon": "09:00-01:00",
-"tue": "17:00-01:00",
+"mon": "17:00-01:00",
+"tue": "10:00-01:00",
 "wed": "10:00-01:00",
 "thu": "10:00-01:00",
 "fri": "10:00-01:00",
 "sat": "10:00-01:00",
-"sun": "10:00-01:00"
+"sun": "09:00-01:00"
 },
 "phone": "+35725582180",
 "website": "https://www.theshipinnlimassol.com/",
@@ -72552,13 +72272,13 @@
 "lat": 35.17508,
 "lng": 33.3665,
 "hours": {
-"mon": "17:30-00:00",
-"tue": "Closed",
+"mon": "Closed",
+"tue": "17:30-00:00",
 "wed": "17:30-00:00",
-"thu": "17:30-00:00",
+"thu": "17:30-01:00",
 "fri": "17:30-01:00",
 "sat": "17:30-01:00",
-"sun": "17:30-01:00"
+"sun": "17:30-00:00"
 },
 "phone": "+35722333390",
 "website": "https://www.thehidenicosia.com/",
@@ -72644,12 +72364,12 @@
 "lng": 33.0424,
 "hours": {
 "mon": "18:30-01:00",
-"tue": "18:30-01:00",
+"tue": "Closed",
 "wed": "Closed",
 "thu": "Closed",
-"fri": "Closed",
+"fri": "18:30-02:00",
 "sat": "18:30-02:00",
-"sun": "18:30-02:00"
+"sun": "18:30-01:00"
 },
 "phone": "+35797739910",
 "website": "https://www.tripadvisor.com/32906629",
@@ -72742,9 +72462,9 @@
 "tue": "16:30-02:00",
 "wed": "16:30-02:00",
 "thu": "16:30-02:00",
-"fri": "16:30-02:00",
+"fri": "16:30-03:00",
 "sat": "16:30-03:00",
-"sun": "16:30-03:00"
+"sun": "16:30-02:00"
 },
 "phone": "22666138",
 "website": null,
@@ -72833,9 +72553,9 @@
 "tue": "11:30-02:30",
 "wed": "11:30-02:30",
 "thu": "11:30-02:30",
-"fri": "11:30-02:30",
+"fri": "11:30-03:30",
 "sat": "11:30-03:30",
-"sun": "11:30-03:30"
+"sun": "11:30-02:30"
 },
 "phone": "+35724644418",
 "website": "https://www.tripadvisor.com/12205536",
@@ -72862,12 +72582,12 @@
 "lng": 33.3209,
 "hours": {
 "mon": "Closed",
-"tue": "Closed",
+"tue": "11:00-19:00",
 "wed": "11:00-19:00",
 "thu": "11:00-19:00",
 "fri": "11:00-19:00",
 "sat": "11:00-19:00",
-"sun": "11:00-19:00"
+"sun": "Closed"
 },
 "phone": "+357 22322222",
 "website": "https://pavilionhall.com/",
@@ -72932,8 +72652,8 @@
 "wed": "10:00-23:00",
 "thu": "10:00-23:00",
 "fri": "10:00-23:00",
-"sat": "10:00-23:00",
-"sun": "Closed"
+"sat": "Closed",
+"sun": "10:00-23:00"
 },
 "phone": "+35799675202",
 "website": "https://www.tripadvisor.com/7006667",
@@ -72962,9 +72682,9 @@
 "tue": "07:00-22:00",
 "wed": "07:00-22:00",
 "thu": "07:00-22:00",
-"fri": "07:00-22:00",
+"fri": "07:00-23:00",
 "sat": "07:00-23:00",
-"sun": "07:00-23:00"
+"sun": "07:00-22:00"
 },
 "phone": "+35724646434",
 "website": null,
@@ -72987,12 +72707,12 @@
 "lng": 33.36549,
 "hours": {
 "mon": "Closed",
-"tue": "Closed",
+"tue": "18:00-02:00",
 "wed": "18:00-02:00",
 "thu": "18:00-02:00",
 "fri": "18:00-02:00",
 "sat": "18:00-02:00",
-"sun": "18:00-02:00"
+"sun": "Closed"
 },
 "phone": "+35722104077",
 "website": "https://www.tripadvisor.com/9813992",
@@ -73015,13 +72735,13 @@
 "lat": 34.76012,
 "lng": 32.45358,
 "hours": {
-"mon": "Closed",
+"mon": "08:30-17:00",
 "tue": "08:30-17:00",
 "wed": "08:30-17:00",
 "thu": "08:30-17:00",
 "fri": "08:30-17:00",
 "sat": "08:30-17:00",
-"sun": "08:30-17:00"
+"sun": "Closed"
 },
 "phone": "+35799419560",
 "website": "https://www.tripadvisor.com/12097133",
@@ -73082,13 +72802,13 @@
 "lat": 35.06947,
 "lng": 32.47342,
 "hours": {
-"mon": "Closed",
+"mon": "09:00-22:00",
 "tue": "09:00-22:00",
 "wed": "09:00-22:00",
 "thu": "09:00-22:00",
 "fri": "09:00-22:00",
 "sat": "09:00-22:00",
-"sun": "09:00-22:00"
+"sun": "Closed"
 },
 "phone": "+35726323493",
 "website": "https://flyagainargaka.com/",
@@ -73154,8 +72874,8 @@
 "lat": 34.88349,
 "lng": 32.38143,
 "hours": {
-"mon": "15:00-02:00",
-"tue": "Closed",
+"mon": "Closed",
+"tue": "15:00-02:00",
 "wed": "15:00-02:00",
 "thu": "15:00-02:00",
 "fri": "15:00-02:00",
@@ -73221,12 +72941,12 @@
 "lat": 35.16456,
 "lng": 33.36051,
 "hours": {
-"mon": "17:00-01:00",
+"mon": "09:00-00:00",
 "tue": "09:00-00:00",
 "wed": "09:00-00:00",
 "thu": "09:00-00:00",
 "fri": "09:00-00:00",
-"sat": "09:00-00:00",
+"sat": "17:00-01:00",
 "sun": "17:00-01:00"
 },
 "phone": "+35770006300",
@@ -73251,13 +72971,13 @@
 "lat": 35.1673,
 "lng": 33.3567,
 "hours": {
-"mon": "Closed",
+"mon": "18:00-00:30",
 "tue": "18:00-00:30",
 "wed": "18:00-00:30",
-"thu": "18:00-00:30",
-"fri": "18:30-00:30",
+"thu": "18:30-00:30",
+"fri": "18:00-01:30",
 "sat": "18:00-01:30",
-"sun": "18:00-01:30"
+"sun": "Closed"
 },
 "phone": "+35794056670",
 "website": "https://www.ukiyolisteningbar.com/",
@@ -73350,12 +73070,12 @@
 "lat": 34.67237,
 "lng": 33.04091,
 "hours": {
-"mon": "11:00-02:00",
-"tue": "Closed",
+"mon": "Closed",
+"tue": "17:00-02:00",
 "wed": "17:00-02:00",
 "thu": "17:00-02:00",
 "fri": "17:00-02:00",
-"sat": "17:00-02:00",
+"sat": "11:00-02:00",
 "sun": "11:00-02:00"
 },
 "phone": "+35725762761",
@@ -73414,13 +73134,13 @@
 "lat": 35.16895,
 "lng": 33.35935,
 "hours": {
-"mon": "Closed",
-"tue": "23:00-03:00",
+"mon": "23:00-03:00",
+"tue": "Closed",
 "wed": "Closed",
 "thu": "Closed",
-"fri": "Closed",
+"fri": "23:59-04:00",
 "sat": "23:59-04:00",
-"sun": "23:59-04:00"
+"sun": "Closed"
 },
 "phone": "+35770009023",
 "website": "https://clubteez.com.cy/",
@@ -73485,8 +73205,8 @@
 "lng": 33.6356,
 "hours": {
 "mon": "16:00-02:00",
-"tue": "16:00-02:00",
-"wed": "Closed",
+"tue": "Closed",
+"wed": "16:00-02:00",
 "thu": "16:00-02:00",
 "fri": "16:00-02:00",
 "sat": "16:00-02:00",
@@ -74128,13 +73848,13 @@
 "lat": 34.8758592,
 "lng": 32.3557257,
 "hours": {
-"mon": "12:00-20:00",
-"tue": "Closed",
+"mon": "Closed",
+"tue": "11:00-20:00",
 "wed": "11:00-20:00",
-"thu": "11:00-20:00",
-"fri": "Closed",
+"thu": "Closed",
+"fri": "11:00-20:00",
 "sat": "11:00-20:00",
-"sun": "11:00-20:00"
+"sun": "12:00-20:00"
 },
 "phone": "+35796314857",
 "website": null,
@@ -75164,23 +74884,6 @@
 "outdoor",
 "sea_view"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "warehouse-49",
-"muse_id": "NOPIN-warehouse49-pap",
-"name": "Warehouse 49",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Warehouse 49",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
