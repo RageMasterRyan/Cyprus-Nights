@@ -778,7 +778,7 @@ const KINDS = {bar:{many:"Bars", one:"Bar", fill:"#FFE39A", glow:"255,200,80", r
 // No Hotels tab (owner, 18 Dec 2026: too few markers, and they were all hotels with bars). Hotels are bars tagged
 // "hotel_bar" (migration 188 converts them in the database, and venueEntry below does the same for any old row).
 // Map markers (22 Dec 2026): unrated places show an icon for their kind instead of "?"; rated ones show "4.3★"; ♪ = show tonight
-const KIND_ICON = {bar:"🍺", taverna:"🫒", restaurant:"🍴", cafe:"☕", event_venue:"🎭"};
+const KIND_ICON = {bar:"🍺", taverna:"🫒", restaurant:"🍴", cafe:"☕", event_venue:"🎤"};
 function mkInner(ctx, k, X, Y, r, txtCol, big){
   if(r){ ctx.fillStyle = txtCol; ctx.font = (big ? "800 " : "700 ") + "10px Inter,system-ui,sans-serif"; ctx.fillText(r.avg.toFixed(1) + "★", X, Y+1); }
   else { ctx.font = "12px system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; ctx.fillText(KIND_ICON[kindOf(k)] || "🍺", X, Y+1); }
@@ -1357,13 +1357,16 @@ function drawMap(){
   // Pins closer than about one pin's width are grouped into one numbered circle, unless fully zoomed in
   // (then places in the same building stay separate and their names find room around them).
   CLU = [];
-  if(!(lights && dense) && sc < SCMAX * 0.8 && inView.length > 1){
-    const pr = k => lights ? ({open:3, unknown:1, closed:0}[lstate(k)] || 0) + (agg(vRev(k)) ? 0.5 : 0) : heat ? 0 : (agg(vRev(k)) ? 1 : 0);
+  // Taxis join the same numbered circles as places (22 Dec 2026), so a taxi never sits on top of a cluster
+  const txIn = showTaxis && !(lights && dense) ? tvis().filter(k=>BPOS[k]).filter(k=>{ const [X,Y] = P(k); return !(X<-40||X>W+40||Y<-40||Y>H+40); }) : [];
+  let txGrouped = new Set();
+  if(!(lights && dense) && sc < SCMAX * 0.8 && inView.length + txIn.length > 1){
+    const pr = k => taxis[k] && !bars[k] ? 0.2 : lights ? ({open:3, unknown:1, closed:0}[lstate(k)] || 0) + (agg(vRev(k)) ? 0.5 : 0) : heat ? 0 : (agg(vRev(k)) ? 1 : 0);
     const keep = [];
-    inView.slice().sort((x,y)=>pr(y) - pr(x)).forEach(k=>{ const [X,Y] = P(k), c = keep.find(q=>Math.hypot(q.X - X, q.Y - Y) < 34);
+    inView.concat(txIn).sort((x,y)=>pr(y) - pr(x)).forEach(k=>{ const [X,Y] = P(k), c = keep.find(q=>Math.hypot(q.X - X, q.Y - Y) < 34);
       if(c) c.ks.push(k); else keep.push({X, Y, ks:[k]}); });
     CLU = keep.filter(c=>c.ks.length > 1);
-    const grouped = new Set(CLU.flatMap(c=>c.ks)); inView = inView.filter(k=>!grouped.has(k));
+    const grouped = new Set(CLU.flatMap(c=>c.ks)); inView = inView.filter(k=>!grouped.has(k)); txGrouped = grouped;
   }
   const night0 = (()=>{ try{ return curNight(); }catch(e){ return TODAY; } })(), showTonight = new Set(events.filter(e=>e.date===night0 && !e.cancelled).map(e=>e.bar));
   (lights && dense ? [] : inView).forEach(k=>{
@@ -1391,8 +1394,8 @@ function drawMap(){
     MK.push([X, Y]); if(label && sc>=(g ? 0.1 : 0.4)) LBL.push([X, Y, SHORT[k], "#F4F1EA", heat && !lights ? evCnt[k] || 0 : (lights && lstate(k)==="open" ? 2 : 1) + (g || (lights && agg(vRev(k))) ? 0.5 : 0)]);
   });
   CLU.forEach(c=>{
-    const n = c.ks.length, txt = n > 99 ? "99+" : String(n), anyOpen = lights && c.ks.some(k=>lstate(k)==="open"), rr = n > 9 ? 16 : 14;
-    if(anyOpen) ctx.drawImage(glowSprite(KINDS[kindOf(c.ks.find(k=>lstate(k)==="open"))]), c.X-32, c.Y-32, 64, 64);
+    const n = c.ks.length, txt = n > 99 ? "99+" : String(n), anyOpen = lights && c.ks.some(k=>bars[k] && lstate(k)==="open"), rr = n > 9 ? 16 : 14;
+    if(anyOpen) ctx.drawImage(glowSprite(KINDS[kindOf(c.ks.find(k=>bars[k] && lstate(k)==="open"))]), c.X-32, c.Y-32, 64, 64);
     ctx.fillStyle = "#F4F1EA"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.X,c.Y,rr,0,7); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = "#F2A541"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.X,c.Y,rr+3,0,7); ctx.stroke(); // the ring says "several places"
     ctx.fillStyle = "#14121A"; ctx.font = "800 12px Inter,system-ui,sans-serif"; ctx.fillText(txt, c.X, c.Y+1);
@@ -1402,13 +1405,15 @@ function drawMap(){
   if(showTaxis){ // taxis are green round lights like the places; the list and key say “taxi” in words
     const [td, tt] = taxiWhen(), rr = (X,Y,h) => { ctx.beginPath(); ctx.roundRect(X-h,Y-h,2*h,2*h,4); };
     tvis().forEach(k=>{
+      if(txGrouped.has(k)) return; // drawn inside a numbered circle
       const [X,Y] = P(k); if(X<-40||X>W+40||Y<-40||Y>H+40) return;
-      const st = openState(k, td, tt), n = recN(k), txt = n ? String(n) : "T"; // round lights like the places, in taxi green; T or the number of recommendations
+      const st = openState(k, td, tt), n = recN(k); // round lights like the places, in taxi green; T or the number of recommendations
       if(st==="open"){ ctx.drawImage(glowSprite(TAXI_K), X-32, Y-32, 64, 64); ctx.fillStyle = TAXI_FILL; ctx.strokeStyle = "#0B0A10"; }
       else if(st==="closed"){ ctx.fillStyle = "#1F3329"; ctx.strokeStyle = TAXI_K.ring; }
       else { ctx.fillStyle = st==="plain" ? TAXI_FILL : "#2E8F5C"; ctx.strokeStyle = "#0B0A10"; } // hours unknown: a softer green
-      ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,11,0,7); ctx.fill(); ctx.stroke();
-      ctx.font = "800 11px Inter,system-ui,sans-serif"; ctx.fillStyle = st==="closed" ? "#7FBF9C" : st==="unknown" ? "#fff" : "#0B0A10"; ctx.fillText(st==="unknown" && !n ? "?" : txt, X, Y+1);
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X,Y,12,0,7); ctx.fill(); ctx.stroke();
+      if(st==="closed") ctx.globalAlpha = .6; ctx.font = "12px system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; ctx.fillText("🚕", X, Y+1); ctx.globalAlpha = 1;
+      if(n){ ctx.fillStyle = "#14121A"; ctx.strokeStyle = TAXI_FILL; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X+10, Y-10, 7, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#BFF5D4"; ctx.font = "800 9px Inter,system-ui,sans-serif"; ctx.fillText(n > 9 ? "9+" : String(n), X+10, Y-9); } // how many bars recommend them
       MK.push([X, Y]); if(sc>=0.1) LBL.push([X, Y, SHORT[k], "#BFF5D4", st==="open" ? 2 : 1]);
     });
     ctx.font = "700 12px Inter,system-ui,sans-serif";
@@ -1648,7 +1653,7 @@ const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" a
   <div class="mctl bl">${s.follow ? `<button class="mbtn txt" data-locate="stop" aria-pressed="true"><span aria-hidden="true">📍</span> Following you · Stop</button>` : `<button class="mbtn txt" data-locate><span aria-hidden="true">📍</span> Use my location</button>`}</div>
   <div class="mctl br"><button class="mbtn" data-zoom="me" aria-label="Centre on you" title="Centre on you"><span aria-hidden="true">◎</span></button><button class="mbtn" data-zoom="cyprus" aria-label="Show all of Cyprus" title="All of Cyprus"><span aria-hidden="true">⤢</span></button></div>`;
 const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>`;
-const TAXI_KEY = when => !when ? `Green markers are taxi firms. Taxis aren’t rated by the public: the number is how many bars recommend the firm, and <b>T</b> means none yet. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Green markers are taxi firms: lit up when open ${when}, dark when closed, and a softer green with ? when we don’t know their hours. The number is how many bars recommend the firm, and <b>T</b> means none yet. Every taxi here has its own website and phone number. Never drink and drive.`;
+const TAXI_KEY = when => !when ? `Green markers are taxi firms. Taxis aren’t rated by the public: each shows a 🚕, and the small number on it is how many bars recommend the firm. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Green markers are taxi firms: lit up when open ${when}, dark when closed, and a softer green when we don’t know their hours. Each shows a 🚕, and the small number on it is how many bars recommend the firm. Every taxi here has its own website and phone number. Never drink and drive.`;
 function mapView(){
   if(s.pinning) return (s.pinning==="venue" && s.vloc ? `<h1 style="font-size:24px">Move ${esc(bars[s.vloc.k] ? bars[s.vloc.k].name : "your venue")}’s pin</h1><p><b>This is where people check in.</b> <span class="muted">Move the map until the orange pin sits on your entrance, then tap “Set location”. Zoom in to see the streets and buildings.</span></p>` : `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>`)
     + `${mapCanvas("Map with a pin in the middle. Move the map to place it.")}<div class="chips"><button class="cta" data-pin="use">${s.pinning==="venue" ? "📍 Set location" : "Use this spot"}</button><button data-pin="cancel">Cancel</button><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-locate>Use my location</button></div><p class="muted" id="mapstatus">${mapStatusText()}</p>`;
@@ -1667,7 +1672,7 @@ function mapView(){
     ${rangeSeg}${datePick}
     ${timed ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)">` : ""}<div class="chips"><button data-hnow>Right now</button></div></div>` : "";
   const area = !L.bars || !hb ? "" : s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : "";
-  const key = [L.bars ? (heat ? (hbz ? `Pink glows show where people have checked in during the last 2 hours: ▲ a few people, ▲▲ busy, ▲▲▲ packed, and the name says it in words. Faint dots are places with no check-ins right now.` : hb ? `Round lights are places to go: lit when open, dark when closed. The light’s colour shows the kind of place (bar, taverna, restaurant, café or other venue), and the list below says it in words. Other venues, like theatres and halls, light up on nights they have a show. The number inside is the rating (★). Places not reviewed yet show an icon instead: 🍺 bar, 🫒 taverna, 🍴 restaurant, ☕ café, 🎭 other venue. A purple ♪ means there’s a show tonight.` : `Glows show places with events, and the number on each marker is how many events it has ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}: bigger and brighter means more. A ring round a marker means several places close together, added up. Faint dots are places with nothing on.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified visits. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
+  const key = [L.bars ? (heat ? (hbz ? `Pink glows show where people have checked in during the last 2 hours: ▲ a few people, ▲▲ busy, ▲▲▲ packed, and the name says it in words. Faint dots are places with no check-ins right now.` : hb ? `Round lights are places to go: lit when open, dark when closed. The light’s colour shows the kind of place (bar, taverna, restaurant, café or other venue), and the list below says it in words. Other venues, like theatres and halls, light up on nights they have a show. The number inside is the rating (★). Places not reviewed yet show an icon instead: 🍺 bar, 🫒 taverna, 🍴 restaurant, ☕ café, 🎤 other venue. A purple ♪ means there’s a show tonight.` : `Glows show places with events, and the number on each marker is how many events it has ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}: bigger and brighter means more. A ring round a marker means several places close together, added up. Faint dots are places with nothing on.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified visits. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
   const label = "Map of Cyprus" + (L.bars ? " with the bars marked" : "") + (L.taxis ? (L.bars ? " and" : " with") + " taxi firms marked" : "") + ". The same places are listed below.";
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
   const barList = !L.bars ? "" : hbz ? foldCard("busylist", "Busy places, busiest first", true, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${busyList()}</div>`) : hb ? foldCard("openlist", "Open " + placeWord() + ", nearest first", false, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${lightsList(d,s.htime)}</div>`) : `<div id="hlist">${heatList(rgOn ? rg : [d,d])}</div>`;
