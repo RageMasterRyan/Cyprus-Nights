@@ -664,3 +664,16 @@ Plan and the owner's decisions: `docs/plans/TRACK_MY_NIGHT.md`. Android app only
 
 ## Release app 0.4 beta (22 Dec 2026)
 Shrinking turned on (4.3 MB instead of 10.5 MB), same permanent key. Served from `public/app/cyprus-nights.apk` (a cloud session may not create GitHub Releases; `tools/release_apk.sh` does it where allowed).
+
+## App health watch (migration 215, 22 Dec 2026)
+- `_health_check()` runs daily at 05:52 UTC (cron `health-check`) and from Admin → 🩺 App health → "Check now" (`admin_health(true)`).
+- It checks: new kinds of app error in 24 h (and more than 50 errors); scheduled jobs (a daily or weekly job whose last run failed; a frequent job failing more than 10% of the day's runs, because the odd "job startup timeout" is normal on the free plan; jobs that haven't run for 8 days); the schedule check (not run for 2 days, or never finished); calendar feeds with errors; Muse (failed uploads, nothing for 3 days); tracked nights past their stop time but still open; and free-plan space (warns at 350/450 MB of database and 700/900 MB of files).
+- Reports are kept in `health_checks` for 90 days. Admins get one `health` notification only for items that weren't in the previous report. "Hide for 7 days" uses `health_snooze` (`admin_health_hide`). The tab number comes from `admin_waiting_counts().apphealth`. The key `health` already belongs to Listing health, so don't reuse it.
+- The app side is `adminAppHealthHtml()` in 09_extras.js. `adminHealthHtml()` in 04_admin.js is the separate Listing health page.
+
+## Delete my account (migration 215)
+- It's on the account page under "🗑 Delete my account". It warns you, makes you wait 10 seconds, then you type DELETE.
+- The app first removes the person's review photos (`pics/review/<uid>/…`) and videos (`review-video/<uid>/…`) through the storage API, using `my_account_files()`, because SQL deletes on storage.objects are blocked. Then it calls `delete_my_account('DELETE')`.
+- `delete_my_account('DELETE')` runs `_fresh_start` (which takes back points given to bars and acts). It then clears the references that would block the delete: bars, acts and taxis become unclaimed (the listing stays), and shows, deals, replies, perks, closures, reports, app errors and codes stay without the person's name. It deletes the rows that name the person but have no foreign key. Finally it deletes the `auth.users` row, which removes everything else through cascades.
+- Admins are refused (`is_admin`), so the app always keeps an admin. It was tested on the live database with a throwaway account: the profile and nights were gone afterwards, and the taxi it had claimed stayed listed with no owner.
+- If a new table points at auth.users without `on delete cascade`, add it to `delete_my_account`, or deleting accounts will start failing.

@@ -802,6 +802,35 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ s.night = null; nightSave(); s.nm = null; s.note = null; s.stack = []; setAcct(null); s.view = null; s.tab = "map"; render(false); });
   });
 
+  await check("Delete my account: warns, waits, needs DELETE typed, then deletes and signs out", async()=>{
+    await signIn();
+    await page.evaluate(()=>{ s.delacc = null; s.view = "acct"; s.fold["acct:delacc"] = true; render(false); });
+    must(!!(await page.$('[data-delacc="ask"]')), "the account page should have Delete my account");
+    await page.$eval('[data-delacc="ask"]', b=>b.click()); await page.waitForTimeout(100);
+    let t = await text(); must(/can’t be undone/.test(t) && /confirm in/.test(t), "it should warn and make you wait: " + t.slice(-600));
+    await page.evaluate(()=>{ s.delacc.t0 = Date.now() - 11000; render(true); });
+    must(await page.$eval('[data-delacc="go"]', b=>b.disabled), "the delete button should wait for DELETE to be typed");
+    await page.fill("#delacc-in", "delete");
+    must(!(await page.$eval('[data-delacc="go"]', b=>b.disabled)), "typing DELETE should allow it");
+    delete SENT.delete_my_account;
+    await page.$eval('[data-delacc="go"]', b=>b.click()); await page.waitForTimeout(3500);
+    must(/DELETE/.test(SENT.delete_my_account || "") && await page.evaluate(()=>!s.acct), "it should delete and sign out: " + SENT.delete_my_account);
+    await page.evaluate(()=>{ s.note = null; s.view = null; s.tab = "map"; render(false); });
+  });
+
+  await check("Admin → App health: problems, hidden items, Check now and hiding", async()=>{
+    await page.evaluate(()=>{ setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Admin", admin:true, owner:{}, aown:{}, town:{}}); s.acct.admin = true; s.tab = "admin"; s.view = null; s.adm.sub = "apphealth"; s.adm.health = null; render(false); });
+    await page.waitForTimeout(800);
+    const t = await text();
+    must(/Problem: 2 new kinds of app error/.test(t) && /Hidden for now \(1\)/.test(t) && /41 MB/.test(t) && /Check now/.test(t), "the health page should list the problem, the hidden item and the space: " + t.slice(0, 900));
+    delete SENT.admin_health;
+    await page.$eval('[data-hcheck]', b=>b.click()); await page.waitForTimeout(500);
+    must(/"p_run":true/.test(SENT.admin_health || ""), "Check now should run a fresh check");
+    await page.$eval('[data-hhide="errors_new"]', b=>b.click()); await page.waitForTimeout(400);
+    must(/errors_new/.test(SENT.admin_health_hide || "") && /"p_days":7/.test(SENT.admin_health_hide || ""), "Hide for 7 days should be sent");
+    await page.evaluate(()=>{ setAcct(null); s.tab = "map"; s.adm.sub = null; render(false); });
+  });
+
   await check("Show nights: checking in by hand before the show warns and offers to wait; during the show it counts", async()=>{
     await signIn();
     const k = await page.evaluate(()=>Object.keys(bars)[0]);

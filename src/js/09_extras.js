@@ -1099,3 +1099,94 @@ function popOnce(){
 }
 const popOnceRender0 = render;
 render = function(keep){ popOnceRender0(keep); try{ popOnce(); }catch(err){} };
+
+/* ===== Delete my account (migration 215). Store rules need an in-app way; before this it was "ask us by Report a problem".
+   Same pattern as Start again from zero: ask, wait 10 seconds, then type DELETE. The app first removes the person's own
+   review photos and videos through the storage API (my_account_files; Supabase refuses deletes from SQL), then
+   delete_my_account('DELETE') takes back points they gave, unclaims any business (the listing stays) and deletes the
+   account, which takes everything else with it. Admins are refused on the server so the app always keeps one. ===== */
+const DELACC_WAIT = 10;
+function delAccCard(){
+  if(!s.acct) return "";
+  const D = s.delacc || {};
+  const left = D.t0 ? Math.max(0, Math.ceil((DELACC_WAIT*1000 - (Date.now() - D.t0))/1000)) : 0;
+  const biz = Object.keys(s.acct.owner || {}).length + Object.keys(s.acct.aown || {}).length + Object.keys(s.acct.town || {}).length;
+  let body;
+  if(D.done) body = `<p role="status"><b>Your account has been deleted.</b> Thank you for trying Cyprus Nights. Signing you out…</p>`;
+  else if(s.acct.admin) body = `<p class="muted">You’re an admin, so this account can’t be deleted from here (the app must always have an admin). Remove yourself as an admin first.</p>`;
+  else if(!D.t0) body = `<button data-delacc="ask">Delete my account…</button>`;
+  else body = `<div class="cxbox" role="alertdialog" aria-labelledby="delacc-h"><p id="delacc-h"><b>Are you sure? This can’t be undone.</b> Your account and everything in it are deleted for good: your profile and name, check-ins and stays, reviews, photos and videos, points, achievements, friends, messages, plans, tracked nights and shop items. We can’t get any of it back.</p>
+    ${biz ? `<p><b>Your business ${biz === 1 ? "page stays" : "pages stay"} on Cyprus Nights</b> without an owner, so customers can still find ${biz === 1 ? "it" : "them"}. You or a colleague can claim ${biz === 1 ? "it" : "them"} again later.</p>` : ""}
+    <p class="muted">Just want a clean slate instead? Use “Start again from zero” above: it keeps your account.</p>
+    ${D.busy ? `<p role="status">${esc(D.busy)}</p>` : left > 0 ? `<button class="cxwait" disabled id="delaccbtn">Read the warning: you can confirm in ${left}</button>`
+      : `<label class="fl" for="delacc-in">Type <b>DELETE</b> to confirm</label><input id="delacc-in" autocomplete="off" autocapitalize="characters" value="${esc(D.typed || "")}" data-delacc-in style="max-width:200px">
+         <button class="cta" data-delacc="go"${/^\s*delete\s*$/i.test(D.typed || "") ? "" : " disabled"} style="background:#C62828;border-color:#C62828;color:#fff">Delete my account for good</button>`}
+    ${D.err ? `<p class="un-bad" role="alert">${esc(D.err)}</p>` : ""}
+    <button data-delacc="no">Keep my account</button></div>`;
+  return `<div class="card"><h3>🗑 Delete my account</h3><p class="muted">Removes your account and everything linked to it from Cyprus Nights.</p>${body}</div>`;
+}
+async function delAccGo(){
+  const D = s.delacc; if(!D || D.busy || D.done) return;
+  D.err = ""; D.busy = "Removing your photos and videos…"; render(true);
+  try{
+    const {data:f} = await sb.rpc("my_account_files");
+    if(f && f.pics && f.pics.length) await sb.storage.from("pics").remove(f.pics);
+    if(f && f.videos && f.videos.length) await sb.storage.from("review-video").remove(f.videos);
+  }catch(err){ /* files are tidied again by hand if this fails; the account delete still goes ahead */ }
+  D.busy = "Deleting your account…"; render(true);
+  const {error} = await sb.rpc("delete_my_account", {p_confirm:"DELETE"});
+  D.busy = null;
+  if(error){ const m = error.message || ""; D.err = /is_admin/.test(m) ? "Admins can’t delete their own account here." : "That didn’t work, and nothing was deleted from your account. Please try again, or use Report a problem and we’ll do it for you."; render(true); return; }
+  D.done = true; render(true);
+  try{ localStorage.removeItem("cn-night"); localStorage.removeItem("cn-nightq"); localStorage.removeItem("cn-nightok"); if(typeof catClear==="function") catClear(); }catch(e){}
+  setTimeout(()=>{ (typeof pushUnlink==="function" ? pushUnlink() : Promise.resolve()).catch(()=>{}).finally(()=>{ setAcct(null); s.delacc = null; s.stack = []; s.view = null; s.tab = "map"; if(sb) sb.auth.signOut(); render(false);
+    toolNote("Account deleted", "Your Cyprus Nights account and everything in it have been deleted."); }); }, 2500);
+}
+app.addEventListener("click", e=>{
+  const b = e.target.closest("[data-delacc]"); if(!b) return;
+  const a = b.dataset.delacc;
+  if(a==="ask") s.delacc = {t0: Date.now()};
+  else if(a==="go"){ delAccGo(); return; }
+  else s.delacc = null;
+  render(true);
+});
+app.addEventListener("input", e=>{
+  if(!e.target.dataset || !("delaccIn" in e.target.dataset) || !s.delacc) return;
+  s.delacc.typed = e.target.value; const b = document.querySelector('[data-delacc="go"]'); if(b) b.disabled = !/^\s*delete\s*$/i.test(e.target.value);
+});
+setInterval(()=>{
+  const D = s.delacc; if(!D || !D.t0 || D.busy || D.done || s.view!=="acct") return;
+  const left = Math.ceil((DELACC_WAIT*1000 - (Date.now() - D.t0))/1000), b = document.getElementById("delaccbtn");
+  if(left > 0){ if(b) b.textContent = "Read the warning: you can confirm in " + left; } else if(b) render(true);
+}, 250);
+
+/* ===== Admin → 🩺 App health (migration 215): the daily health check, "Check now", hide an item for 7 days ===== */
+async function loadAdmHealth(run){
+  if(run){ s.adm.health = Object.assign(s.adm.health || {}, {busy:true}); render(true); }
+  const {data, error} = await sb.rpc("admin_health", {p_run:!!run});
+  s.adm.health = error ? {err:true} : data; if(run) loadWaitCounts(); if(s.tab==="admin") render(true);
+}
+function adminAppHealthHtml(){
+  const H = s.adm.health;
+  if(!H){ loadAdmHealth(false); return `<p class="muted" role="status">Loading…</p>`; }
+  if(H.err) return `<p class="muted">The health check couldn’t be loaded. Please try again.</p>`;
+  const items = H.items || [], shown = items.filter(x=>!x.hidden_until), hidden = items.filter(x=>x.hidden_until);
+  const when = H.at ? new Date(H.at).toLocaleString("en-GB", {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "never";
+  const card = x => `<div class="card" style="gap:6px;border-color:${x.level==="problem" ? "#E57373" : "var(--line)"}"><h3>${x.level==="problem" ? "⚠️ Problem:" : "ℹ️ Worth a look:"} ${esc(x.title)}</h3><p>${esc(x.detail || "")}</p>
+    <div class="chips">${x.tab ? `<button data-adm-tab="${esc(x.tab)}">Open ${esc({errors:"App errors", sched:"Schedule check", feeds:"Calendar feeds", muse:"Muse"}[x.tab] || x.tab)}</button>` : ""}
+    ${x.hidden_until ? `<button data-hhide="${esc(x.key)}" data-days="0">Show it again</button><span class="muted">Hidden until ${new Date(x.hidden_until).toLocaleDateString("en-GB", {day:"numeric", month:"short"})}</span>` : `<button data-hhide="${esc(x.key)}" data-days="7">Hide for 7 days</button>`}</div></div>`;
+  return `<div class="card"><p>Last checked <b>${esc(when)}</b>. It checks by itself every morning, and sends you a notification when something new goes wrong.</p>
+      <button class="cta" data-hcheck${H.busy ? " disabled" : ""}>${H.busy ? "Checking…" : "🩺 Check now"}</button></div>
+    ${shown.length ? shown.map(card).join("") : `<div class="card"><p>✅ <b>All good.</b> No new app errors, every scheduled job ran, the schedule check, calendar feeds and Muse are working, and there’s plenty of space.</p></div>`}
+    ${hidden.length ? `<details><summary>Hidden for now (${hidden.length})</summary>${hidden.map(card).join("")}</details>` : ""}
+    <div class="card"><h3>Free plan space</h3><p>Database: <b>${H.db_mb} MB</b> of 500 MB · Pictures and videos: <b>${H.files_mb} MB</b> of 1,000 MB · Accounts: <b>${H.users}</b></p>
+      <p class="muted">You’ll get a warning here at 350 MB of database or 700 MB of pictures, well before anything stops working.</p></div>
+    <p class="muted">GitHub emails you itself if a website upload or Muse’s upload fails, so those aren’t repeated here.</p>`;
+}
+app.addEventListener("click", async e=>{
+  if(e.target.closest("[data-hcheck]")){ if(isAdm()) loadAdmHealth(true); return; }
+  const b = e.target.closest("[data-hhide]"); if(!b || !isAdm()) return; b.disabled = true;
+  const {error} = await sb.rpc("admin_health_hide", {p_key:b.dataset.hhide, p_days:+b.dataset.days});
+  if(error){ s.adm.msg = {text:"That didn’t work. Please try again."}; render(true); return; }
+  loadAdmHealth(false); loadWaitCounts();
+});

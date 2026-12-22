@@ -158,7 +158,7 @@ const VPOP_GOOD = {gift:"big", plan_bonus:"big", new_deal:"deal", regular_perk:"
   new_follower:"good", member_follow:"good", plan_invite:"good", plan_joined:"good", new_show:"good", show_update:"good", show_reminder:"good", review_reply:"good", report_card:"good", taxi_recommended:"good", weekly_recap:"good", booking_reply:"good", act_added_own:"good"};
 const VPOP_ICON = {gift:"🎁", plan_bonus:"🤝", new_deal:"🎉", regular_perk:"👑", regular_thanks:"👑", bar_of_month:"🏆", biz_achievement:"🏅", claim_verified:"✅", streak:"🔥", streak_frozen:"🧊", mission:"🎯", challenge:"🎯",
   new_follower:"💛", member_follow:"🤝", plan_invite:"🗓", plan_joined:"🗓", plan_updated:"🗓", plan_deleted:"🗓", new_show:"🎶", show_update:"🎶", show_reminder:"⏰", review_reply:"💬", report_card:"📊", taxi_recommended:"🚕",
-  admin_message:"📣", going_cancelled:"😕", show_cancelled:"😕", deal_ended:"⌛", venue_closed:"🚪", claim_declined:"🏷", booking_request:"📩", booking_reply:"📩", new_report:"⚑", safety_flag:"🛡"};
+  admin_message:"📣", going_cancelled:"😕", show_cancelled:"😕", deal_ended:"⌛", venue_closed:"🚪", claim_declined:"🏷", booking_request:"📩", booking_reply:"📩", new_report:"⚑", health:"🩺", safety_flag:"🛡"};
 s.vpop = null; s.myRegs = new Set();
 async function loadMyRegs(){ if(!sb || !s.acct){ s.myRegs = new Set(); return; } const {data, error} = await sb.rpc("my_regular_bars"); if(!error) s.myRegs = new Set(data || []); }
 const vpopSeenKey = () => "cn-vpop-" + (s.acct ? s.acct.id : "");
@@ -366,6 +366,7 @@ function acctView(){
   ${acctFold("fx", fxCard())}
   ${acctFold("links", idsCard())}
   ${acctFold("fresh", freshCard())}
+  ${acctFold("delacc", delAccCard())}
   ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Management at the top of the page.</p>` : ""}
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }

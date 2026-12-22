@@ -52,6 +52,11 @@ const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
 const FAKE_RPC = {
   start_visit: [{id:"v-map-ci", started_at:new Date().toISOString()}],
+  // Health watch and Delete my account (migration 215)
+  admin_health: {at:new Date().toISOString(), db_mb:41, files_mb:1, users:7, items:[
+    {key:"errors_new", level:"problem", tab:"errors", title:"2 new kinds of app error in the last day", detail:"Something broke: x is not defined", hidden_until:null},
+    {key:"feeds_err", level:"warning", tab:"feeds", title:"1 calendar feed can’t be read", detail:"The last check failed for: Test bar.", hidden_until:"2099-01-01T00:00:00Z"}]},
+  admin_health_hide: null, my_account_files: {pics:[], videos:[]}, delete_my_account: {ok:true, businesses_released:0},
   // Track my night (13_night.js): stand-ins for the night_* functions
   night_consent: true,
   night_start: {id:"n-test", started_at:new Date().toISOString(), stop_at:new Date(Date.now() + 5*3600e3).toISOString(), share:null, friends:[]},
