@@ -2,7 +2,7 @@
 // and the opening-hours tools that swap files with Muse. Run: node tests/unit.mjs
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { cyWhen, ldEvents } from "../supabase/functions/schedule-check/sources.js";
+import { cyWhen, ldEvents, parseOnradar, placedOnly, townsAt } from "../supabase/functions/schedule-check/sources.js";
 import { pool, reader, runClock, SLOW } from "../supabase/functions/schedule-check/budget.js";
 
 let bad = 0, n = 0;
@@ -18,6 +18,22 @@ for (const [v, date, time] of [
 for (const v of [null, "", "24/12/2026", "2026-13-45", "soon"]) same(`unreadable start ${v}`, cyWhen(v), null);
 const page = `<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Late show","startDate":"2026-12-24T22:30:00+00:00","location":{"@type":"Place","name":"A Bar"}}</script>`;
 same("an event page in UTC", ldEvents(page, "https://x.test/e").map((e) => [e.title, e.date, e.time]), [["Late show", "2026-12-25", "00:30"]]);
+
+/* ----- touring shows: a night only goes in at the place the listing gives for it (22 Dec 2026: one orchestra, two cities at once) ----- */
+for (const [place, towns] of [["Rialto Theatre, Limassol / Strovolos Municipal Theatre, Nicosia", ["Limassol", "Nicosia"]], ["Lemesou Avenue 12, Nicosia", ["Nicosia"]],
+  ["Δημοτικό Θέατρο «Γ. Λυκούργος», Λάρνακα / Μαρκίδειο Θέατρο, Πάφος / Θέατρο Ριάλτο, Λεμεσός", ["Larnaca", "Paphos", "Limassol"]], ["Paralimni, Nicosia, Larnaca", ["Famagusta", "Nicosia", "Larnaca"]],
+  ["Municipal Market, Kanari St. / Saripolou Square, Old Town", []], ["Ayia Napa Square, Ayia Napa, Famagusta", ["Famagusta"]], ["Larnaca Municipal Theatre, Larnaca", ["Larnaca"]], ["", []], [null, []]])
+  same(`towns in "${place}"`, townsAt(place), towns);
+{ const spot = (n) => ({ "@type": "Place", name: n }), ev = (o) => `<script type="application/ld+json">${JSON.stringify({ "@type": "Event", name: "Concert", url: "https://x.test/c", startDate: "2026-12-22T18:30:00Z", endDate: "2026-12-23T18:30:00Z", ...o })}</script>`;
+  const night = (d, n) => ({ "@type": "Event", name: "Night", startDate: `2026-12-${d}T18:30:00Z`, location: spot(n) }), brief = (l) => l.map((e) => [e.title, e.date, e.time, e.place, !!e.tour]);
+  same("a tour's own page", brief(ldEvents(ev({ location: [spot("B Hall"), spot("A Hall")], subEvent: [night(22, "A Hall"), night(23, "B Hall")] }), "https://x.test/c")),
+    [["Concert", "2026-12-22", "20:30", "A Hall", true], ["Concert", "2026-12-23", "20:30", "B Hall", true]]);
+  same("several nights at one place aren't a tour", brief(ldEvents(ev({ location: spot("A Hall"), subEvent: [night(22, "A Hall"), night(23, "A Hall")] }), "https://x.test/c")).map((e) => [e[1], e[3], e[4]]),
+    [["2026-12-22", "A Hall", false], ["2026-12-23", "A Hall", false]]);
+  const said = [], radar = parseOnradar({ events: { fields: ["id", "title", "categories", "occurrences", "venue", "district", "lat", "lng", "kids"], rows: [
+    [1, "Concert", ["music"], [["2026-12-22", "20:30"], ["2026-12-23", "20:30"]], "Rialto Theatre, Limassol / Strovolos Municipal Theatre, Nicosia", null, null, null, 0],
+    [2, "Jazz", ["music"], [["2026-12-22", "21:00"]], "Rialto Theatre, Limassol", "limassol", null, null, 0]] } });
+  same("a tour with no place per night is left out", [placedOnly(radar, (t) => said.push(t)).map((e) => e.title), said], [["Jazz"], ["1 touring show left out: the listing doesn't say which night is in which town"]]); }
 
 /* ----- time limits: one slow website can't use up the whole check ----- */
 { let t = 0; const c = runClock(100000, () => t);

@@ -119,6 +119,24 @@ export function parseCfa(html, competition, now = new Date()) {
   return out.filter(x => !seen.has(x.ref) && seen.add(x.ref));
 }
 
+/* ---------- Touring shows ---------- */
+// One listing can cover several towns: "Rialto Theatre, Limassol / Strovolos Municipal Theatre, Nicosia", 22 and 23 December.
+// Putting every night at the first place had the orchestra in two cities at once on 22 Dec 2026, so a night only goes in when
+// the listing says which place it's at. A town counts when it stands on its own ("..., Limassol"), not inside a street name
+// ("Lemesou Avenue 12, Nicosia").
+const TOWNS = { limassol: "Limassol", lemesos: "Limassol", "λεμεσος": "Limassol", nicosia: "Nicosia", lefkosia: "Nicosia", "λευκωσια": "Nicosia",
+  larnaca: "Larnaca", larnaka: "Larnaca", "λαρνακα": "Larnaca", paphos: "Paphos", pafos: "Paphos", "παφος": "Paphos",
+  "ayia napa": "Famagusta", "agia napa": "Famagusta", "αγια ναπα": "Famagusta", paralimni: "Famagusta", "παραλιμνι": "Famagusta",
+  protaras: "Famagusta", "πρωταρας": "Famagusta", famagusta: "Famagusta", ammochostos: "Famagusta", "αμμοχωστος": "Famagusta" };
+export const townsAt = (place) => [...new Set(String(place ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+  .split(/[,;/&|()]|\s-\s|\sand\s|\sκαι\s/).map(x => TOWNS[x.trim()]).filter(Boolean))];
+// Leaves out nights whose place names two or more towns, and says so in the check's report.
+export function placedOnly(items, note = () => {}) {
+  const tour = new Set(items.filter(x => townsAt(x.place).length > 1).map(x => x.title));
+  if (tour.size) note(`${tour.size} touring show${tour.size === 1 ? "" : "s"} left out: the listing doesn't say which night is in which town`);
+  return items.filter(x => townsAt(x.place).length < 2);
+}
+
 /* ---------- Event listings ---------- */
 const NIGHT_CATS = new Set(["music", "night", "stage", "fest", "social", "sport"]);
 // onradar.events publishes its listings at /api/events (allowed in its robots.txt).
@@ -138,11 +156,14 @@ export function parseOnradar(json) {
 }
 // schema.org Event data that many sites put in their pages (cyprus.bz, info.cy, Minthis and many bar websites).
 export function ldEvents(html, pageUrl) {
-  const out = [];
+  const out = [], at = (x) => ([].concat(x.location || [])[0] || {}).name;
   const walk = (x) => {
     if (!x || typeof x !== "object") return;
     if (Array.isArray(x)) return x.forEach(walk);
-    const ty = [].concat(x["@type"] || []);
+    const ty = [].concat(x["@type"] || []), nights = [].concat(x.subEvent || []).filter(n => n && n.startDate && at(n));
+    // A tour: the page lists each night with its own place, so the nights go in and the event as a whole doesn't.
+    if (x.name && new Set(nights.map(at)).size > 1 && !x.tour)
+      return nights.forEach(n => walk({ ...x, endDate: undefined, ...n, name: x.name, url: x.url, subEvent: undefined, tour: true }));
     if (ty.some(t => /Event$/.test(t)) && x.name && x.startDate) {
       const loc = [].concat(x.location || [])[0] || {}, addr = loc.address || {}, geo = loc.geo || {};
       const when = cyWhen(x.startDate), date = when && when.date, tm = when ? when.time : "";
@@ -153,7 +174,7 @@ export function ldEvents(html, pageUrl) {
           district: typeof addr === "object" ? strip(addr.addressRegion || addr.addressLocality || "") : "",
           lat: geo.latitude != null ? +geo.latitude : null, lng: geo.longitude != null ? +geo.longitude : null,
           url: x.url || pageUrl || "", end: (cyWhen(x.endDate) || {}).date || null,
-          acts: [].concat(x.performer || []).map(p => strip(typeof p === "string" ? p : p.name)).filter(Boolean) });
+          acts: [].concat(x.performer || []).map(p => strip(typeof p === "string" ? p : p.name)).filter(Boolean), ...(x.tour ? { tour: true } : {}) });
       }
     }
     Object.values(x).forEach(v => { if (v && typeof v === "object") walk(v); });

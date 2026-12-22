@@ -10,7 +10,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { meetingAssetUrl, parseMeeting, parseTribe, parseWix, parseAura, parseIcs } from "./parsers.js";
 import { runClock, reader, pool, SITE_MS } from "./budget.js";
-import { parsePL, parseUefa, parseSpfl, spflClubs, parseCfa, cfaFixturesLink, parseOnradar, ldEvents, infoCyLinks } from "./sources.js";
+import { parsePL, parseUefa, parseSpfl, spflClubs, parseCfa, cfaFixturesLink, parseOnradar, ldEvents, infoCyLinks, placedOnly } from "./sources.js";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -70,10 +70,22 @@ const FIXTURES: { name: string; source: string; read: (get: Get) => Promise<any[
 // info.cy is last because it's the slow one: 40 pages, one per event. Pages never read before come first, then the ones
 // read longest ago (_pages_order), so a slow day only delays pages we've already seen.
 type Listing = { name: string; source: string; ms?: number; read: (get: Get, stop: () => boolean, note: (t: string) => void) => Promise<any[]> };
+// Runs of over a month are markets and exhibitions, which stay in one place.
+const several = (e: any) => e.end && e.end > e.date && Date.parse(e.end) - Date.parse(e.date) < 32 * 864e5;
 const LISTINGS: Listing[] = [
   { name: "onradar.events", source: "the onradar.events listing", read: async (get) =>
       parseOnradar(JSON.parse(await get(`https://onradar.events/api/events?from=${today()}&to=${inDays(45)}`))) },
-  { name: "Cyprus.bz", source: "the Cyprus.bz events listing", read: async (get) => ldEvents(await get("https://www.cyprus.bz/"), "https://www.cyprus.bz/") },
+  { name: "Cyprus.bz", source: "the Cyprus.bz events listing", read: async (get, stop, note) => {
+      // The front page gives an event that runs over several days one place. Its own page says if the nights are at different
+      // places (a tour), so those pages are read too. A page that doesn't load is left for tomorrow: a wrong place would stay.
+      const all = ldEvents(await get("https://www.cyprus.bz/"), "https://www.cyprus.bz/"), runs = all.filter(several), out: any[] = all.filter(e => !several(e));
+      let read = 0;
+      await pool(runs, 4, async (e: any) => {
+        try { const nights = ldEvents(await get(e.url), e.url).filter(x => x.tour); out.push(...(nights.length ? nights : [e])); read++; } catch { /* tomorrow */ }
+      }, stop);
+      if (read < runs.length) note(`${runs.length - read} of ${runs.length} longer events left for tomorrow: their pages didn't load`);
+      return out;
+    } },
   { name: "Minthis Resort", source: "Minthis Resort’s events page", read: async (get) =>
       ldEvents(await get("https://www.minthisresort.com/events-agenda/"), "https://www.minthisresort.com/events-agenda/")
         .map(e => ({ ...e, place: e.place && /minthis/i.test(e.place) ? e.place : `Minthis Resort${e.place ? ", " + e.place : ""}` })) },
@@ -167,7 +179,7 @@ Deno.serve(async (req) => {
     const name = l.name + " (listing)";
     try {
       const until = clock.until(l.ms || SITE_MS), notes: string[] = [];
-      const items = await l.read(getUntil(until), () => Date.now() >= until, (t) => notes.push(t));
+      const items = placedOnly(await l.read(getUntil(until), () => Date.now() >= until, (t) => notes.push(t)), (t: string) => notes.push(t));
       // Batches of 60: matching a new listing to a bar takes ~50 ms and the database stops any call after 8 s.
       // One big call for onradar's ~900 listings was undone every day; each batch now saves on its own.
       let nNew = 0, nRej = 0, failed = "";
