@@ -198,15 +198,16 @@ function ptLabel(h){
 s.pp = null; s.achNew = null;
 async function loadPassport(celebrate){
   if(!sb || !s.acct){ s.pp = null; return; }
+  const me = s.acct.id, gone = () => !s.acct || s.acct.id!==me; // signed out while it was on its way: it isn't for this page any more
   if(!s.sq || !s.sq.complete){
-    const sq = await sb.rpc("starter_quest");
+    const sq = await sb.rpc("starter_quest"); if(gone()) return;
     if(!sq.error && sq.data){ if(sq.data.complete && (!s.sq || !s.sq.complete) && ((s.mission && s.mission.locked) || (s.coll && s.coll.locked))) Promise.all([loadMission(), loadCollection()]).then(()=>render(true)); s.sq = sq.data; if(sq.data.new > 0 && !s.note) toolNote(sq.data.complete ? "Starter quest complete!" : "Starter quest", sq.data.complete ? `+${sq.data.new} points. You’ve done all five first steps. Welcome to Cyprus Nights!` : `+${sq.data.new} points for your first steps. Keep going: see the Starter quest in your Night Out Passport.`); }
   }
-  const {data, error} = await sb.rpc("my_passport");
+  const {data, error} = await sb.rpc("my_passport"); if(gone()) return;
   if(error || !data) return false;
   s.pp = data; loadBook();
   // Celebrate unlocks this phone hasn't shown yet (only recent ones, so a new phone doesn't replay old wins)
-  const key = "cn-ach-seen-" + s.acct.id, seen = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+  const key = "cn-ach-seen-" + me, seen = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
   const fresh = Object.keys(data.unlocked || {}).filter(c=>ACH[c] && !seen.has(c) && Date.now() - Date.parse(data.unlocked[c]) < 7*864e5);
   Object.keys(data.unlocked || {}).forEach(c=>seen.add(c));
   localStorage.setItem(key, JSON.stringify([...seen]));

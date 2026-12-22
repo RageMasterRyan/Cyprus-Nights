@@ -190,7 +190,9 @@ async function openPage(browser, url, { welcome = false, errors = [] } = {}){
   // Every answer from the database redraws the page, so a check that starts while some are still on their way can lose a
   // press or have its page redrawn. settle() waits until none are left (at most 10 seconds).
   const open = new Set();
-  page.on("request", q=>{ if(q.url().includes("/rest/v1/")) open.add(q); });
+  // What the old page was still asking for is never answered once the page opens afresh, so don't wait for it
+  const afresh = q=>{ try{ return q.isNavigationRequest() && q.frame()===page.mainFrame(); }catch(e){ return false; } };
+  page.on("request", q=>{ if(afresh(q)) open.clear(); else if(q.url().includes("/rest/v1/")) open.add(q); });
   for(const done of ["requestfinished", "requestfailed"]) page.on(done, q=>open.delete(q));
   page.on("requestfinished", q=>{ if(q.method()==="GET" && LISTS.test(q.url())) listKeep(q); });
   page.settle = async()=>{ const end = Date.now() + 10000; let quiet = 0; while(quiet < 3 && Date.now() < end){ await page.waitForTimeout(50); quiet = open.size ? 0 : quiet + 1; } };

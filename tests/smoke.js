@@ -942,6 +942,12 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ s.demo = undefined; s.demoF = null; setAcct(null); s.view = null; s.tab = "map"; render(false); });
   });
 
+  await check("Signing out while the passport is still loading: what arrives late is dropped", async()=>{
+    const r = await page.evaluate(async()=>{ setAcct({id:"u-late", name:"T", username:"Tester", owner:{}, aown:{}, town:{}}); s.pp = null; s.myCols = null; s.sq = null;
+      const wait = [loadPassport(), loadMyCols()]; setAcct(null); s.view = null; s.tab = "map"; render(false); await Promise.all(wait); return [s.pp, s.myCols, s.sq]; });
+    must(r.every(x=>!x), "a passport that arrived after signing out was kept: " + JSON.stringify(r).slice(0, 200));
+  });
+
   await check("Connected accounts: see which sign-ins are linked, connect another, and never remove the last one", async()=>{
     const r = await page.evaluate(async()=>{ const wait=ms=>new Promise(x=>setTimeout(x,ms));
       let ids=[{provider:"google", identity_data:{email:"me@example.com"}}];

@@ -6,7 +6,7 @@
 --   * bar_perks()         a guest gets the number of Regulars-only deals, without their text.
 --   * muse_known_deals()  for tools/muse_export.py. Deals found on public web pages in full (that's where they came from, and
 --                         Muse's file is public anyway). Deals a bar posted in the app only as "there is one, on these days".
--- The table itself is closed to guests in the next migration, once the app version that uses deals_teaser() is live.
+-- The table itself is closed to guests in migration 230, once the app version that uses deals_teaser() is live.
 --
 -- Pictures: Postgres only deletes rows a person may also see, and nobody could see their own files, so every picture or video
 -- deleted in the app stayed in storage without a word. Now you can see and delete your own files (the folder with your id), even

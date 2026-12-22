@@ -744,8 +744,9 @@ function myBadgeChoices(){
   (s.myGifts || []).forEach(y=>out.push("bday:" + y));
   return out;
 }
-async function loadMyCols(){ if(!sb || !s.acct || !s.acct.username) return; const {data} = await sb.rpc("public_profile", {p_name:s.acct.username}); s.myCols = (data && data.collectibles) || []; s.myLb = (data && data.lb) || []; s.myHof = +(data && data.hof) || 0;
-  const {data:g} = await sb.from("gifts").select("year").eq("kind", "member").eq("target", s.acct.id).eq("occasion", "birthday"); s.myGifts = (g || []).map(x=>x.year).sort((a,b)=>b-a); render(true); }
+async function loadMyCols(){ if(!sb || !s.acct || !s.acct.username) return; const me = s.acct.id, gone = () => !s.acct || s.acct.id!==me;
+  const {data} = await sb.rpc("public_profile", {p_name:s.acct.username}); if(gone()) return; s.myCols = (data && data.collectibles) || []; s.myLb = (data && data.lb) || []; s.myHof = +(data && data.hof) || 0;
+  const {data:g} = await sb.from("gifts").select("year").eq("kind", "member").eq("target", me).eq("occasion", "birthday"); if(gone()) return; s.myGifts = (g || []).map(x=>x.year).sort((a,b)=>b-a); render(true); }
 
 /* ===== Business looks (108): name colours, frames and a tagline for bars and acts, at 10 times the member price ===== */
 s.bwins = {};

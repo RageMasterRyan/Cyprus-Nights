@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Only the app's own scripts may run (build.sh fills in the script's fingerprint). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-6Pw/VuA/y2Inl+XHfpRN55SZNgDM97gznHipkSkoY/M='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-GUgah1Jlo8eBT8itQHF80viTFytgFLOEBEYBClxHeFs='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -7127,15 +7127,16 @@ function ptLabel(h){
 s.pp = null; s.achNew = null;
 async function loadPassport(celebrate){
   if(!sb || !s.acct){ s.pp = null; return; }
+  const me = s.acct.id, gone = () => !s.acct || s.acct.id!==me; // signed out while it was on its way: it isn't for this page any more
   if(!s.sq || !s.sq.complete){
-    const sq = await sb.rpc("starter_quest");
+    const sq = await sb.rpc("starter_quest"); if(gone()) return;
     if(!sq.error && sq.data){ if(sq.data.complete && (!s.sq || !s.sq.complete) && ((s.mission && s.mission.locked) || (s.coll && s.coll.locked))) Promise.all([loadMission(), loadCollection()]).then(()=>render(true)); s.sq = sq.data; if(sq.data.new > 0 && !s.note) toolNote(sq.data.complete ? "Starter quest complete!" : "Starter quest", sq.data.complete ? `+${sq.data.new} points. You’ve done all five first steps. Welcome to Cyprus Nights!` : `+${sq.data.new} points for your first steps. Keep going: see the Starter quest in your Night Out Passport.`); }
   }
-  const {data, error} = await sb.rpc("my_passport");
+  const {data, error} = await sb.rpc("my_passport"); if(gone()) return;
   if(error || !data) return false;
   s.pp = data; loadBook();
   // Celebrate unlocks this phone hasn't shown yet (only recent ones, so a new phone doesn't replay old wins)
-  const key = "cn-ach-seen-" + s.acct.id, seen = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+  const key = "cn-ach-seen-" + me, seen = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
   const fresh = Object.keys(data.unlocked || {}).filter(c=>ACH[c] && !seen.has(c) && Date.now() - Date.parse(data.unlocked[c]) < 7*864e5);
   Object.keys(data.unlocked || {}).forEach(c=>seen.add(c));
   localStorage.setItem(key, JSON.stringify([...seen]));
@@ -9214,7 +9215,7 @@ const dealLock = (list, when) => { const on = list.filter(x=>dealNow(x[1])).leng
     <button class="cta" data-acct="open" style="align-self:flex-start">Sign in free to see the deals</button>`; };
 const dealsCard = k => { barExtras(k); const pub = dealsAt(k), regs = (((s.perks[k] || {}).deals) || []).filter(d=>d.title || !s.acct); if(!pub.length && !regs.length) return "";
   if(!s.acct){ const n = pub.length + regs.length; // guests: how many, not what
-    return `<div class="card"><h3>Deals</h3><p><span aria-hidden="true">🔒</span> <b>${esc(bars[k].name)} has ${nTxt(n, "deal", "deals")}</b> for Cyprus Nights members.</p><p class="muted">Joining is free, always. Sign in to see ${n===1 ? "it" : "them"} and get your one-time code.</p><button class="cta" data-acct="open" style="align-self:flex-start">Sign in free to see ${n===1 ? "the deal" : "the deals"}</button></div>`; }
+    return `<div class="card"><h3>Deals</h3><p><span aria-hidden="true">🔒</span> <b>${esc(bars[k].name)} has ${nTxt(n, "deal", "deals")}</b>.</p><p class="muted">A Cyprus Nights account is free, always. Sign in to see ${n===1 ? "it" : "them"} and get your one-time code.</p><button class="cta" data-acct="open" style="align-self:flex-start">Sign in free to see ${n===1 ? "the deal" : "the deals"}</button></div>`; }
   return `<div class="card"><h3>Deals</h3>${pub.map(d=>dealRow(d).replace(/<\/div>$/, dealCode(k, d) + "</div>")).join("")}${regs.map(d=>regDealRow(k, d)).join("")}${pub.some(d=>!isListing(d)) ? `<p class="muted">Deals from the bar work once per person, with a one-time code (weekly deals: once each time they’re on). Get yours here and show it to the staff.</p>` : ""}</div>`; };
 s.dl = {title:"", details:"", from:"", to:"", timed:false, start:"18:00", end:"20:00", err:"", busy:false, weekly:false, days:[]};
 const DLERR = {bad_title:"Please give the deal a short title (3 to 80 characters).", bad_dates:"Please pick dates from today, starting within the next 60 days: up to 30 days for a one-off deal, or up to a year for a weekly one.", no_days:"Please pick at least one day of the week that falls between those dates.", bad_times:"Please give a start and end time that are different.", too_many:"You’ve used all your deal slots. End a deal first, or buy another slot in the Business shop on your dashboard."};
@@ -10754,8 +10755,9 @@ function myBadgeChoices(){
   (s.myGifts || []).forEach(y=>out.push("bday:" + y));
   return out;
 }
-async function loadMyCols(){ if(!sb || !s.acct || !s.acct.username) return; const {data} = await sb.rpc("public_profile", {p_name:s.acct.username}); s.myCols = (data && data.collectibles) || []; s.myLb = (data && data.lb) || []; s.myHof = +(data && data.hof) || 0;
-  const {data:g} = await sb.from("gifts").select("year").eq("kind", "member").eq("target", s.acct.id).eq("occasion", "birthday"); s.myGifts = (g || []).map(x=>x.year).sort((a,b)=>b-a); render(true); }
+async function loadMyCols(){ if(!sb || !s.acct || !s.acct.username) return; const me = s.acct.id, gone = () => !s.acct || s.acct.id!==me;
+  const {data} = await sb.rpc("public_profile", {p_name:s.acct.username}); if(gone()) return; s.myCols = (data && data.collectibles) || []; s.myLb = (data && data.lb) || []; s.myHof = +(data && data.hof) || 0;
+  const {data:g} = await sb.from("gifts").select("year").eq("kind", "member").eq("target", me).eq("occasion", "birthday"); if(gone()) return; s.myGifts = (g || []).map(x=>x.year).sort((a,b)=>b-a); render(true); }
 
 /* ===== Business looks (108): name colours, frames and a tagline for bars and acts, at 10 times the member price ===== */
 s.bwins = {};
