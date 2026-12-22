@@ -1419,7 +1419,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await openMenu(); await page.click('[data-getapp]'); await page.waitForTimeout(1200);
     const t = await text();
     must(/Get the Cyprus Nights app/.test(t) && /Google Play/.test(t) && /Install anyway/.test(t) && /Uninstall it first, just this once/.test(t) && /test almost everything right here on the website/.test(t), "the install guide is incomplete");
-    must(/version 0\.3 beta/.test(t), "the guide should name the latest version from latest.json");
+    const latest = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "public", "app", "latest.json"), "utf8")).versionName; // not a fixed number, so a new app version doesn't break this check
+    must(t.includes("version " + latest), "the guide should name the latest version from latest.json (" + latest + ")");
     must(await page.$eval('a[href$="cyprus-nights.apk"]', a=>a.hasAttribute("download")), "the download link is missing");
   });
 
