@@ -64,6 +64,8 @@ const FAKE_RPC = {
   night_start: {id:"n-test", started_at:new Date().toISOString(), stop_at:new Date(Date.now() + 5*3600e3).toISOString(), share:null, friends:[]},
   night_stop: true, night_delete: true, night_delete_all: 2, night_share_link: "tok-test-0123456789abcdefghij", night_share_friends: {friends:["Pal"]},
   friend_nights: [], member_plans: [], my_friends: {friends:[{name:"Pal"}]},
+  // Blocking a member (migration 226)
+  my_blocks: [], member_block: q=>q.p_on===false ? "unblocked" : "blocked",
   my_nights: [{id:"n-old", started_at:"2026-12-19T19:30:00Z", stop_at:"2026-12-20T04:00:00Z", ended_at:"2026-12-20T00:40:00Z", end_reason:"stopped", places:2}],
   night_detail: {started_at:"2026-12-19T19:30:00Z", stop_at:"2026-12-20T04:00:00Z", ended_at:"2026-12-20T00:40:00Z", end_reason:"stopped", n:3,
     route:{o:[3475750, 3241300, 1797895800], d:[[20, 15, 300], [35, -10, 300]]},

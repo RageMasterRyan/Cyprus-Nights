@@ -191,7 +191,7 @@ async function sendAct(){
   let pic = "";
   if(f.pic){
     try{ pic = await uploadPic("actsub/" + s.acct.id, f.pic); }
-    catch(err){ console.error("upload failed", err); f.busy = false; f.err = "The picture couldn’t be uploaded, so nothing was sent. Please try again or choose another picture."; render(true); return; }
+    catch(err){ console.error("upload failed", err); f.busy = false; f.err = picErr(err, "the picture", ", so nothing was sent"); render(true); return; }
   }
   const {error} = await rpc("submit_act", {p_name:f.name.trim(), p_descr:f.descr.trim(), p_bio:f.bio.trim(), p_slot:f.slot.trim(), p_home_venue:f.bar || null, p_pic_url:pic || null, p_is_own:f.own==="yes"});
   f.busy = false;
@@ -1004,7 +1004,7 @@ function adminMembersHtml(){
     ${banned ? banSummaryHtml(m) : ""}
     ${M.confirm ? banConfirmHtml(M.confirm, m) : ""}
     <p class="muted">Pausing stops new check-ins and tells them. Freezing is silent: they carry on as normal, but nothing they earn counts until you unfreeze. <b>Banning</b> hides everything they’ve ever done (check-ins, stays, reviews and photos, points, votes, follows) everywhere in the app, takes back points and achievements bars and acts got because of them, and turns their check-ins off. Nothing is deleted: you can unban and restore it all exactly as it was, or unban and reset the account to zero.</p></div>
-  <div class="card"><h3>Their reports</h3><p class="muted">${m.reports_muted ? "🔇 Their reports are <b>muted</b>: they’re still saved, but you’re not notified and they don’t appear in the open list. They aren’t told." : "Members can send as many reports as they like. If someone is flooding you, mute their reports. They won’t be told."}</p>
+  <div class="card"><h3>Their reports</h3><p class="muted">${m.reports_muted ? "🔇 Their reports are <b>muted</b>: they’re still saved, but you’re not notified and they don’t appear in the open list. They aren’t told." : "A member can send up to 10 reports an hour and 30 a day. If someone keeps flooding you, mute their reports. They won’t be told."}${+m.blocked_by ? ` <b>🚫 Blocked by ${nTxt(+m.blocked_by, "member", "members")}.</b>` : ""}</p>
     <button data-mem-mute="${m.reports_muted ? "off" : "on"}">${m.reports_muted ? "Unmute their reports" : "Mute their reports"}</button></div>
   <div class="card"><h3>Add or take off points</h3>
     <p class="muted">Use a minus sign to take points off (for example −20). They get a notification with your reason, and it shows in their points history as “Adjusted by Cyprus Nights”.</p>

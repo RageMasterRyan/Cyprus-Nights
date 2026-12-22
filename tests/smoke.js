@@ -1110,7 +1110,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(await page.evaluate(()=>!!document.querySelector('[aria-labelledby="achsh-h"] img')), "sharing an achievement didn't make a picture");
     await page.click('[data-achsh="close"]');
     const id = await page.evaluate(()=>BAR_KEYS.find(k=>!bars[k].test));
-    await page.evaluate(id=>openBar(id), id); await page.waitForTimeout(500);
+    await page.evaluate(id=>openBar(id), id);
+    await page.waitForFunction(()=>/Perks for Regulars/.test(app.innerText) && /Regulars only/.test(app.innerText), null, {timeout:8000}).catch(()=>{});
     must(/Perks for Regulars/.test(await text()) && /10% off drinks/.test(await text()) && /Regulars only/.test(await text()), "a Regular doesn't see the perks card and the Regulars-only deal");
     await page.click("[data-rpass]"); await page.waitForSelector("#pass-clock", {timeout:5000}).catch(()=>{});
     const c1 = await page.textContent("#pass-clock").catch(()=>null);
@@ -1568,6 +1569,31 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ sb.from = window.__from; });
     must(await page.evaluate(()=>s.chat && s.chat.name==="Pal"), "Read and reply didn't open the chat");
     await page.evaluate(()=>{ s.chat = null; s.vnotes = []; s.vpop = null; s.friends = null; s.convos = null; s.acct = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
+  });
+
+  await check("Blocking a member: asked first, their reviews left out, no friend button, listed under Friends, and undone", async()=>{
+    const k = await page.evaluate(()=>{ setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}}); s.acct.username = "SmokeTester"; s.blocks = [];
+      const k = BAR_KEYS.find(x=>!bars[x].test), rv = (id, user, text)=>({id, kind:"venue", key:k, bar:k, date:addDays(nightOf(), -3), h:21, m:0, dur:60, auto:true, slot:0, rating:4, aspects:null, text, user, ts:Date.now() - 864e5, edited:false, rater:id});
+      window.__rev = reviews.length; reviews.push(rv("bl-1", "Pest", "Written by Pest"), rv("bl-2", "Pal", "Written by <i>Pal</i>")); _ri.n = -1;
+      s.member = {name:"Pest", data:{name:"Pest", earned:10, bars:1, unlocked:{}, badges:[], reps:{}}, fs:{friend:true, friends:1}}; s.stack = [{tab:"map", view:null, id:null}]; s.view = "member"; s.id = "Pest"; s.friends = {friends:[{name:"Pest"}], incoming:[], sent:[]}; render(false); return k; });
+    await page.click('[data-blk="ask"]'); await page.waitForTimeout(150);
+    must(/Block Pest\?/.test(await text()) && /They won’t be told/.test(await text()) && !SENT.member_block, "Block didn't ask first and say what it does");
+    await page.click('[data-blk="no"]'); await page.waitForTimeout(100);
+    must(!(await page.$('[data-blk="yes"]')), "Cancel didn't close the question");
+    await page.click('[data-blk="ask"]'); await page.click('[data-blk="yes"]'); await page.waitForTimeout(400);
+    must(JSON.parse(SENT.member_block).p_name==="Pest" && JSON.parse(SENT.member_block).p_on===true, "the block wasn't sent");
+    must(/Pest is blocked/.test(await text()), "no message after blocking");
+    await page.evaluate(()=>{ s.note = ""; s.member = {name:"Pest", data:{name:"Pest", hidden:true}, fs:{blocked:true}}; render(true); });
+    must(/You’ve blocked Pest/.test(await text()) && !!(await page.$('[data-blk="un"]')) && !(await page.$('[data-mfriend="add"]')), "a blocked member's page doesn't say so, or still offers to add them");
+    const t = await page.evaluate(k=>{ s.view = "bar"; s.id = k; s.ptab = "reviews"; s.wd = null; s.t0 = 0; s.t1 = 48; render(false); const a = app.innerText; s.allRev = {kind:"venue", key:k, who:"all"}; const b = allRevHtml(); s.allRev = null; return [a, b, app.querySelector("#revlist i") ? 1 : 0]; }, k);
+    must(!/Written by Pest/.test(t[0] + t[1]) && /Written by <i>Pal/.test(t[0]) && !t[2] && /Not shown: 1 review by someone you’ve blocked/.test(t[0]) && /Not shown: 1 review/.test(t[1]), "a blocked member's review still shows, or it isn't said that one is left out");
+    const ap = await page.evaluate(()=>{ const a = acts.find(x=>!x.removed), k = BAR_KEYS.find(x=>!bars[x].test); reviews.forEach(r=>{ if(/^bl-/.test(r.id)){ r.kind = "act"; r.key = a.id; r.bar = k; } }); _ri.n = -1; const h = actRatingsCard(a.id); return h; });
+    must(!/Written by Pest/.test(ap) && /Written by &lt;i&gt;Pal/.test(ap) && /Not shown: 1 review/.test(ap), "an act's reviews show a blocked member's, or print a review as page code");
+    await page.evaluate(()=>{ reviews.length = window.__rev; _ri.n = -1; s.friends = {friends:[], incoming:[], sent:[]}; s.convos = []; s.view = "acct"; s.id = null; s.fold["acct:friends"] = true; s.fold.blocks = true; render(false); });
+    must(/People you’ve blocked \(1\)/.test(await text()), "the Friends card doesn't list blocked people");
+    await page.click('[data-blk="un"]'); await page.waitForTimeout(400);
+    must(JSON.parse(SENT.member_block).p_on===false && /Pest is unblocked/.test(await text()) && await page.evaluate(()=>!s.blocks.length), "unblocking didn't work");
+    await page.evaluate(()=>{ s.note = ""; s.member = null; s.vnotes = []; s.friends = null; s.convos = null; s.acct = null; s.blocks = null; s.ptab = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
   await check("Tapping a badge, award or banner explains it", async()=>{

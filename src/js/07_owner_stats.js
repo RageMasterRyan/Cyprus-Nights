@@ -584,7 +584,7 @@ app.addEventListener("click", e=>{ if(!e.target.closest("[data-home]")) return;
   s.stack = []; s.view = null; s.id = null; s.manage = null; s.dp = ""; s.dst = ""; s.pinning = null; s.tab = "map"; render(false); });
 const rpBtn = () => `<button class="hbtn rpbtn" data-rp="site"><span aria-hidden="true">⚑</span> Report a problem</button>`;
 s.rp = null; // {kind, id, name, reason, details, err, busy}
-const reportHtml = (kind, id, name) => `<div class="rp-prof" style="margin-top:${kind==="show" ? "16px" : "8px"}"><button class="rp-pbtn" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}"><span aria-hidden="true">⚑</span> Report this ${RP_WHAT[kind]}</button><span class="muted" style="font-size:13px">Not open when listed, a deal not honoured, rude words or anything else. Our team checks every report.</span></div>`;
+const reportHtml = (kind, id, name) => `<div class="rp-prof" style="margin-top:${kind==="show" ? "16px" : "8px"}"><button class="rp-pbtn" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}"><span aria-hidden="true">⚑</span> Report this ${RP_WHAT[kind]}</button><span class="muted" style="font-size:13px">${kind==="member" ? "A rude name, unfair play, bothering people or anything else." : "Not open when listed, a deal not honoured, rude words or anything else."} Our team checks every report.</span></div>`;
 function rpHtml(){
   const r = s.rp; if(!r) return "";
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rp-h"><div class="card" style="max-height:88vh;overflow:auto;max-width:480px">

@@ -57,8 +57,8 @@ function residTag(kind, id){
 const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${residTag("reviews", r.id)}${r.mine ? ` <span class="tag">just added</span>` : ""}${r.edited ? ` <span class="muted">(edited)</span>` : ""}${revEditable(r) ? ` <button class="lnk" data-revedit="${esc(r.id)}">✏️ Edit</button>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)} · ${r.auto ? `Stay checked automatically · Stayed ${durTxt(r.dur)}, arrived ${pad(r.h)}:${pad(r.m)}` : `Stay confirmed by hand · Stayed at least 15 minutes, arrived ${pad(r.h)}:${pad(r.m)}`}</span>${replyHtml(r)}</span></div>`;
 const newest = (x,y) => x.date<y.date ? 1 : x.date>y.date ? -1 : (y.ts||0)-(x.ts||0);
 function profileRevs(k){
-  const all = vRev(k).slice().sort(newest), shown = all.filter(inWin);
-  return `<p class="muted">Showing ${shown.length} of ${all.length} reviews</p>` + (shown.length ? shown.slice(0,12).map(reviewHtml).join("") : `<p class="muted">No reviews from visits in this time window.</p>`);
+  const all = vRev(k).slice().sort(newest), win = all.filter(inWin), shown = win.filter(r=>!revBlk(r));
+  return `<p class="muted">Showing ${shown.length} of ${all.length} reviews</p>` + blkNote(win.length - shown.length) + (shown.length ? shown.slice(0,12).map(reviewHtml).join("") : `<p class="muted">No reviews from visits in this time window.</p>`);
 }
 /* ===== Schedule reliability (091) ===== */
 // Share of shows cancelled more than an hour after being added (quick fixes of a mistake don't count), split by who cancelled, with their reasons.
@@ -145,6 +145,9 @@ const whenArgs = f => ({p_recurrence:f.kind, p_weekday:f.kind==="weekly" ? +f.da
 const plural = (n, w) => n + " " + w + (n===1 ? "" : "s");
 // Pictures are resized in the browser, then uploaded to the profile's or show's own folder
 const dataBlob = u => { const bin = atob(u.split(",")[1]), a = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i] = bin.charCodeAt(i); return new Blob([a], {type:"image/jpeg"}); };
+// Why a picture didn't upload. The store refuses more once someone has added a lot in one day, or a folder is full (pic_room, migration 226).
+const picErr = (err, what, rest) => /row-level security/i.test((err && err.message) || "") ? `You’ve added a lot of pictures, so ${what} couldn’t be uploaded${rest}. Please try again tomorrow, or carry on without it.`
+  : `${what[0].toUpperCase() + what.slice(1)} couldn’t be uploaded${rest}. Please try again or choose another picture.`;
 async function uploadPic(folder, dataUrl){
   const path = folder + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2,6) + ".jpg";
   const {error} = await sb.storage.from("pics").upload(path, dataBlob(dataUrl), {contentType:"image/jpeg", upsert:false});
@@ -354,12 +357,12 @@ async function saveEdit(){
   let pic = e.pic;
   if(pic && pic.startsWith("data:")){
     try{ pic = await uploadPic((e.kind==="bar" ? "venue/" : e.kind==="taxi" ? "taxi/" : "act/") + id, pic); }
-    catch(err){ console.error("upload failed", err); e.busy = false; e.err = "The picture couldn’t be uploaded, so nothing was saved. Please try again or choose another picture."; render(true); return; }
+    catch(err){ console.error("upload failed", err); e.busy = false; e.err = picErr(err, "the picture", ", so nothing was saved"); render(true); return; }
   }
   let banner = e.banner;
   if(banner && banner.startsWith("data:")){
     try{ banner = await uploadPic((e.kind==="bar" ? "venue/" : e.kind==="taxi" ? "taxi/" : "act/") + id, banner); }
-    catch(err){ console.error("upload failed", err); e.busy = false; e.err = "The banner couldn’t be uploaded, so nothing was saved. Please try again or choose another picture."; render(true); return; }
+    catch(err){ console.error("upload failed", err); e.busy = false; e.err = picErr(err, "the banner", ", so nothing was saved"); render(true); return; }
   }
   const put = f => e[f]===e.was[f] ? null : e[f].trim(), hrs = {p_publish_hours:hSame ? null : !!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null}; // null = not touched
   const {error} = e.kind==="taxi"
@@ -1217,7 +1220,7 @@ app.addEventListener("change", e=>{
     const ev = events.find(x=>x._k===key); if(!ev) return;
     s.sd.busy = true; s.sd.err = ""; render(true);
     try{ const url = await uploadPic("show/" + ev.id, c.toDataURL("image/jpeg", .8)); if(await saveShow(ev, unesc(ev.desc), url)) toolNote("Saved", "The picture is now on the show page."); }
-    catch(err){ console.error("upload failed", err); s.sd.err = "The picture couldn’t be uploaded. Please try again or choose another picture."; }
+    catch(err){ console.error("upload failed", err); s.sd.err = picErr(err, "the picture", ""); }
     s.sd.busy = false; if(s.view==="show") render(true);
   }; im.src = rd.result; };
   rd.readAsDataURL(t.files[0]);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Only the app's own scripts may run (build.sh fills in the script's fingerprint). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-DTPeCOPG3EbgVv/Pj6k4AIrwgDNZ0a5NFfv7r8CX6N0='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-6pV0dEtOfqedFTXGXTmYU67MSdrGINp7Dicv8O9t+ZU='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -610,8 +610,8 @@ function actRatingsCard(id){
   const venues = [...new Set(aRev(id).map(r=>r.bar))];
   const perVenue = venues.map(b=>({b, g:agg(aRev(id).filter(r=>r.bar===b))})).sort((x,y)=>y.g.avg-x.g.avg);
   const rows = perVenue.map(v=>`<div class="row" style="align-items:center"><button data-bar="${v.b}" style="min-height:44px;border:0;padding:0;text-align:left;flex:1">${bars[v.b].name}</button><span>${v.g.avg.toFixed(1)} (${v.g.n})</span></div>`).join("");
-  const recent = aRev(id).sort((x,y)=>x.date<y.date?1:-1).slice(0,10).map(r=>`<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${r.user}<br>${r.text}<br><span class="muted">Saw the show at ${bars[r.bar].name} on ${fmt(r.date)} · verified visit</span>${replyHtml(r)}</span></div>`).join("");
-  return `<div class="card"><h3>Rating by venue</h3><p class="muted">Overall ${all ? all.avg.toFixed(1)+" "+aggTxt(all) : "no reviews"}. Each venue’s rating only counts reviews from shows at that venue, and never affects the venue’s own score.</p>${rows || '<p class="muted">No reviews yet.</p>'}</div><div class="card"><h3>Recent reviews</h3>${recent || '<p class="muted">No reviews yet.</p>'}</div>`;
+  const mine = aRev(id).filter(r=>!revBlk(r)), recent = mine.sort((x,y)=>x.date<y.date?1:-1).slice(0,10).map(r=>`<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br><span class="muted">Saw the show at ${bars[r.bar].name} on ${fmt(r.date)} · verified visit</span>${replyHtml(r)}</span></div>`).join("");
+  return `<div class="card"><h3>Rating by venue</h3><p class="muted">Overall ${all ? all.avg.toFixed(1)+" "+aggTxt(all) : "no reviews"}. Each venue’s rating only counts reviews from shows at that venue, and never affects the venue’s own score.</p>${rows || '<p class="muted">No reviews yet.</p>'}</div><div class="card"><h3>Recent reviews</h3>${blkNote(aRev(id).length - mine.length)}${recent || '<p class="muted">No reviews yet.</p>'}</div>`;
 }
 s.t0 = 0; s.t1 = 48; // time-of-visit window in half hours over the full day; start after end means overnight
 const hhmm = v => v===48 ? "24:00" : pad(Math.floor(v/2)) + ":" + pad((v%2)*30);
@@ -1936,8 +1936,8 @@ function residTag(kind, id){
 const reviewHtml = r => `<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${revName(r)}${revBadge(r)}${residTag("reviews", r.id)}${r.mine ? ` <span class="tag">just added</span>` : ""}${r.edited ? ` <span class="muted">(edited)</span>` : ""}${revEditable(r) ? ` <button class="lnk" data-revedit="${esc(r.id)}">✏️ Edit</button>` : ""}<br>${r.text ? esc(r.text) : `<span class="muted">(no written review)</span>`}<br>${revPhotosHtml(r)}${revVideoHtml(r)}${r.aspects ? `<span class="muted">${ASP.filter(a=>r.aspects[a[0]]).map(a=>a[1]+" "+r.aspects[a[0]]).join(" · ")}</span><br>` : ""}<span class="muted">Visited ${fmt(r.date)} · ${r.auto ? `Stay checked automatically · Stayed ${durTxt(r.dur)}, arrived ${pad(r.h)}:${pad(r.m)}` : `Stay confirmed by hand · Stayed at least 15 minutes, arrived ${pad(r.h)}:${pad(r.m)}`}</span>${replyHtml(r)}</span></div>`;
 const newest = (x,y) => x.date<y.date ? 1 : x.date>y.date ? -1 : (y.ts||0)-(x.ts||0);
 function profileRevs(k){
-  const all = vRev(k).slice().sort(newest), shown = all.filter(inWin);
-  return `<p class="muted">Showing ${shown.length} of ${all.length} reviews</p>` + (shown.length ? shown.slice(0,12).map(reviewHtml).join("") : `<p class="muted">No reviews from visits in this time window.</p>`);
+  const all = vRev(k).slice().sort(newest), win = all.filter(inWin), shown = win.filter(r=>!revBlk(r));
+  return `<p class="muted">Showing ${shown.length} of ${all.length} reviews</p>` + blkNote(win.length - shown.length) + (shown.length ? shown.slice(0,12).map(reviewHtml).join("") : `<p class="muted">No reviews from visits in this time window.</p>`);
 }
 /* ===== Schedule reliability (091) ===== */
 // Share of shows cancelled more than an hour after being added (quick fixes of a mistake don't count), split by who cancelled, with their reasons.
@@ -2024,6 +2024,9 @@ const whenArgs = f => ({p_recurrence:f.kind, p_weekday:f.kind==="weekly" ? +f.da
 const plural = (n, w) => n + " " + w + (n===1 ? "" : "s");
 // Pictures are resized in the browser, then uploaded to the profile's or show's own folder
 const dataBlob = u => { const bin = atob(u.split(",")[1]), a = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i] = bin.charCodeAt(i); return new Blob([a], {type:"image/jpeg"}); };
+// Why a picture didn't upload. The store refuses more once someone has added a lot in one day, or a folder is full (pic_room, migration 226).
+const picErr = (err, what, rest) => /row-level security/i.test((err && err.message) || "") ? `You’ve added a lot of pictures, so ${what} couldn’t be uploaded${rest}. Please try again tomorrow, or carry on without it.`
+  : `${what[0].toUpperCase() + what.slice(1)} couldn’t be uploaded${rest}. Please try again or choose another picture.`;
 async function uploadPic(folder, dataUrl){
   const path = folder + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2,6) + ".jpg";
   const {error} = await sb.storage.from("pics").upload(path, dataBlob(dataUrl), {contentType:"image/jpeg", upsert:false});
@@ -2233,12 +2236,12 @@ async function saveEdit(){
   let pic = e.pic;
   if(pic && pic.startsWith("data:")){
     try{ pic = await uploadPic((e.kind==="bar" ? "venue/" : e.kind==="taxi" ? "taxi/" : "act/") + id, pic); }
-    catch(err){ console.error("upload failed", err); e.busy = false; e.err = "The picture couldn’t be uploaded, so nothing was saved. Please try again or choose another picture."; render(true); return; }
+    catch(err){ console.error("upload failed", err); e.busy = false; e.err = picErr(err, "the picture", ", so nothing was saved"); render(true); return; }
   }
   let banner = e.banner;
   if(banner && banner.startsWith("data:")){
     try{ banner = await uploadPic((e.kind==="bar" ? "venue/" : e.kind==="taxi" ? "taxi/" : "act/") + id, banner); }
-    catch(err){ console.error("upload failed", err); e.busy = false; e.err = "The banner couldn’t be uploaded, so nothing was saved. Please try again or choose another picture."; render(true); return; }
+    catch(err){ console.error("upload failed", err); e.busy = false; e.err = picErr(err, "the banner", ", so nothing was saved"); render(true); return; }
   }
   const put = f => e[f]===e.was[f] ? null : e[f].trim(), hrs = {p_publish_hours:hSame ? null : !!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null}; // null = not touched
   const {error} = e.kind==="taxi"
@@ -3096,7 +3099,7 @@ app.addEventListener("change", e=>{
     const ev = events.find(x=>x._k===key); if(!ev) return;
     s.sd.busy = true; s.sd.err = ""; render(true);
     try{ const url = await uploadPic("show/" + ev.id, c.toDataURL("image/jpeg", .8)); if(await saveShow(ev, unesc(ev.desc), url)) toolNote("Saved", "The picture is now on the show page."); }
-    catch(err){ console.error("upload failed", err); s.sd.err = "The picture couldn’t be uploaded. Please try again or choose another picture."; }
+    catch(err){ console.error("upload failed", err); s.sd.err = picErr(err, "the picture", ""); }
     s.sd.busy = false; if(s.view==="show") render(true);
   }; im.src = rd.result; };
   rd.readAsDataURL(t.files[0]);
@@ -3190,7 +3193,7 @@ app.addEventListener("click", async e=>{
   s.note = "ownCodeOk"; render(true); loadClaims();
 });
 /* ===== Claim pop-up: enter a code, or apply for one and say how we can check it's you ===== */
-const CLAIM_APPLY_ERR = {need_how:"Please tick at least one way we can check it’s you.", need_note:"Please explain in the box how else we can check it’s you.", claimed_by_other:"Someone else is already the verified owner. If that’s wrong, tell us through ⚑ Report a problem.", beta_code_required:"You need a beta invite code first. Open your account page to enter it."};
+const CLAIM_APPLY_ERR = {too_many_claims:"You’ve asked to claim a lot of businesses. Please wait until we’ve checked them, or try again tomorrow.", declined_often:"We’ve turned this claim down a few times, so it can’t be sent again for 30 days. If something has changed, tell us through ⚑ Report a problem.", already_owner:"You’re already the verified owner.", need_how:"Please tick at least one way we can check it’s you.", need_note:"Please explain in the box how else we can check it’s you.", claimed_by_other:"Someone else is already the verified owner. If that’s wrong, tell us through ⚑ Report a problem.", beta_code_required:"You need a beta invite code first. Open your account page to enter it."};
 function claimTargetName(kind, key){ return kind==="venue" ? (bars[key] ? bars[key].name : "this business") : kind==="taxi" ? (taxis[key] ? taxis[key].name : "this taxi firm") : ((acts.find(x=>x.id===key) || {}).name || "this act"); }
 function claimFormHtml(){
   const c = s.claimF; if(!c || !s.acct) return "";
@@ -3655,7 +3658,7 @@ function afterSignIn(){
   return true;
 }
 // Everything that belongs to the signed-in person
-const loadMine = () => Promise.all([markMine(), loadClaims(), loadVNotes(), loadMyRegs(), loadBeta(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), once("pp", loadPassport), loadMission(), loadCollection()]);
+const loadMine = () => Promise.all([once("blocks", loadBlocks), markMine(), loadClaims(), loadVNotes(), loadMyRegs(), loadBeta(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), once("pp", loadPassport), loadMission(), loadCollection()]);
 /* ===== Signing out (22 Dec 2026) =====
    The next person to use this phone or computer must find nothing of the last one. signOutGo() stops any tracking, tells the
    database this device no longer gets the account's notifications, ends the sign-in, deletes what the app saved here for that
@@ -3908,7 +3911,7 @@ async function addRevPhotos(rid, pics){
     const {error} = await sb.rpc("add_review_photos", {p_review:rid, p_paths:paths});
     if(error) throw error;
     await loadRevPhotos(); render(true);
-  }catch(err){ console.error("review photos", err); toolNote("Photos not added", "Your review is saved, but its photos couldn’t be uploaded. Please check your connection."); }
+  }catch(err){ console.error("review photos", err); toolNote("Photos not added", /row-level security/i.test((err && err.message) || "") ? "Your review is saved, but you’ve added a lot of photos, so these couldn’t be uploaded." : "Your review is saved, but its photos couldn’t be uploaded. Please check your connection."); }
 }
 // Uploads a review's video to your own folder in the review-video store, then attaches it
 async function addRevVideo(rid, v){
@@ -3921,7 +3924,7 @@ async function addRevVideo(rid, v){
     const {error:e2} = await sb.rpc("add_review_video", {p_review:rid, p_path:path, p_seconds:Math.round(v.secs * 10) / 10});
     if(e2){ await sb.storage.from("review-video").remove([path]); throw e2; }
     URL.revokeObjectURL(v.url); await loadRevVideos(); toolNote("Video added", "Your video is up on your review."); render(true);
-  }catch(err){ console.error("review video", err); toolNote("Video not added", /too_long/.test((err && err.message) || "") ? "Your review is saved, but the video is longer than 20 seconds." : "Your review is saved, but the video couldn’t be uploaded. Please check your connection and try again."); }
+  }catch(err){ console.error("review video", err); toolNote("Video not added", /too_long/.test((err && err.message) || "") ? "Your review is saved, but the video is longer than 20 seconds." : /row-level security/i.test((err && err.message) || "") ? "Your review is saved, but you’ve added a lot of videos, so this one couldn’t be uploaded." : "Your review is saved, but the video couldn’t be uploaded. Please check your connection and try again."); }
 }
 // Reads a chosen video's length in the browser before it's uploaded
 const videoSecs = file => new Promise((ok, bad)=>{ const u = URL.createObjectURL(file), v = document.createElement("video"); v.preload = "metadata"; v.muted = true;
@@ -4313,7 +4316,7 @@ async function sendAct(){
   let pic = "";
   if(f.pic){
     try{ pic = await uploadPic("actsub/" + s.acct.id, f.pic); }
-    catch(err){ console.error("upload failed", err); f.busy = false; f.err = "The picture couldn’t be uploaded, so nothing was sent. Please try again or choose another picture."; render(true); return; }
+    catch(err){ console.error("upload failed", err); f.busy = false; f.err = picErr(err, "the picture", ", so nothing was sent"); render(true); return; }
   }
   const {error} = await rpc("submit_act", {p_name:f.name.trim(), p_descr:f.descr.trim(), p_bio:f.bio.trim(), p_slot:f.slot.trim(), p_home_venue:f.bar || null, p_pic_url:pic || null, p_is_own:f.own==="yes"});
   f.busy = false;
@@ -5126,7 +5129,7 @@ function adminMembersHtml(){
     ${banned ? banSummaryHtml(m) : ""}
     ${M.confirm ? banConfirmHtml(M.confirm, m) : ""}
     <p class="muted">Pausing stops new check-ins and tells them. Freezing is silent: they carry on as normal, but nothing they earn counts until you unfreeze. <b>Banning</b> hides everything they’ve ever done (check-ins, stays, reviews and photos, points, votes, follows) everywhere in the app, takes back points and achievements bars and acts got because of them, and turns their check-ins off. Nothing is deleted: you can unban and restore it all exactly as it was, or unban and reset the account to zero.</p></div>
-  <div class="card"><h3>Their reports</h3><p class="muted">${m.reports_muted ? "🔇 Their reports are <b>muted</b>: they’re still saved, but you’re not notified and they don’t appear in the open list. They aren’t told." : "Members can send as many reports as they like. If someone is flooding you, mute their reports. They won’t be told."}</p>
+  <div class="card"><h3>Their reports</h3><p class="muted">${m.reports_muted ? "🔇 Their reports are <b>muted</b>: they’re still saved, but you’re not notified and they don’t appear in the open list. They aren’t told." : "A member can send up to 10 reports an hour and 30 a day. If someone keeps flooding you, mute their reports. They won’t be told."}${+m.blocked_by ? ` <b>🚫 Blocked by ${nTxt(+m.blocked_by, "member", "members")}.</b>` : ""}</p>
     <button data-mem-mute="${m.reports_muted ? "off" : "on"}">${m.reports_muted ? "Unmute their reports" : "Mute their reports"}</button></div>
   <div class="card"><h3>Add or take off points</h3>
     <p class="muted">Use a minus sign to take points off (for example −20). They get a notification with your reason, and it shows in their points history as “Adjusted by Cyprus Nights”.</p>
@@ -7378,7 +7381,7 @@ app.addEventListener("click", async e=>{
   const {data, error} = await sb.rpc("claim_perk", {p_deal:b.dataset.perk});
   if(error){ const x = Object.keys(PERK_ERR).find(z=>(error.message || "").includes(z)); toolNote("No code yet", x ? PERK_ERR[x] : "That didn’t work. Please try again."); }
   else toolNote("Your one-time code", `Your code is <b class="perk-code">${esc(String(data || ""))}</b>. Show it to the staff to get the deal. It works once, and it stays on the bar’s page under the deal.`);
-  await barExtras(b.dataset.v, true); render(true);
+  render(true); await barExtras(b.dataset.v, true); render(true); // the code first, then the page behind it
 });
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-showreg]"); if(!b || !s.acct) return;
@@ -7872,7 +7875,7 @@ app.addEventListener("click", async e=>{ const b = e.target.closest("[data-jvis]
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-member]"); if(!b) return; e.preventDefault(); openMember(b.dataset.member); if(b.dataset.mas && s.member) s.member.as = b.dataset.mas; });
 // Your own trophy page can be previewed as a stranger or a friend sees it
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-mas]"); if(!b || b.closest("[data-member]") || !s.member) return; s.member.as = b.dataset.mas; render(true); });
-const FR_ERR = {username_required:"Choose your display name first.", no_such_member:"We couldn’t find that member.", not_yourself:"That’s you!", too_many_requests:"You’ve sent a lot of friend requests today. Try again tomorrow.", no_request:"That request is no longer waiting."};
+const FR_ERR = {username_required:"Choose your display name first.", no_such_member:"We couldn’t find that member.", not_yourself:"That’s you!", too_many_requests:"You’ve sent a lot of friend requests today. Try again tomorrow.", no_request:"That request is no longer waiting.", you_blocked:"You’ve blocked this member. Unblock them first if you’d like to be friends.", asked_recently:"You’ve already asked them recently. You can ask again in a few weeks."};
 async function friendAct(act, name){
   if(!s.acct){ goLogin(); return null; }
   const fn = act==="add" ? "friend_request" : act==="remove" || act==="cancel" ? "friend_remove" : "friend_respond";
@@ -7904,7 +7907,8 @@ function memberView(name){
   const m = s.member, d = m.data, back = `<button class="back" data-back>← Back</button>`;
   if(!d) return back + late("member:" + name, ()=>loadMember(m), "this member’s trophies");
   if(d.err || d.missing) return back + `<div class="card"><p>We couldn’t find that member.</p></div>`;
-  if(d.hidden) return back + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p class="muted">${esc(d.name)} keeps their trophies private.</p></div>`;
+  if(isBlk(d.name)) return back + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p><b>🚫 You’ve blocked ${esc(d.name)}.</b></p><p class="muted">${BLK_WHAT}</p><div class="chips"><button class="cta" data-blk="un" data-n="${esc(d.name)}">Unblock ${esc(d.name)}</button></div>${reportHtml("member", d.name, d.name)}</div>`;
+  if(d.hidden) return back + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p class="muted">${esc(d.name)} keeps their trophies private.</p>${s.acct ? reportHtml("member", d.name, d.name) + blockBtn(d.name) : ""}</div>`;
   const as = d.me ? (m.as || "me") : null;
   const asBar = d.me ? `<div class="card" role="group" aria-label="See your page as"><p style="margin:0 0 6px"><b>👁 See how others see your page</b></p><div class="seg">${[["me","Me"],["friend","A friend"],["stranger","A stranger"]].map(([k, lbl])=>`<button data-mas="${k}" class="${as===k ? "on" : ""}" aria-pressed="${as===k}">${lbl}</button>`).join("")}</div>${as!=="me" ? `<p class="muted" style="margin:6px 0 0">This is exactly what ${as==="friend" ? "a friend" : "someone who isn’t your friend"} sees. Change who sees your journey, or hide from the leaderboard, on your account page.</p>` : ""}</div>` : "";
   if(as && as!=="me" && s.acct && s.acct.onLb===false) return back + asBar + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p class="muted">${esc(d.name)} keeps their trophies private.</p></div>`;
@@ -7919,7 +7923,7 @@ function memberView(name){
     <p class="muted">${d.bars} bar${d.bars===1?"":"s"} visited${d.regular_at ? ` · a 👑 Regular at ${d.regular_at} bar${d.regular_at===1?"":"s"}` : ""} · ${un.length} achievement${un.length===1?"":"s"}</p>
     ${m.fs ? `<p class="muted">🤝 ${m.fs.friends} friend${m.fs.friends===1?"":"s"}</p>` : ""}
     ${friendBtns(m, d)}
-    ${!d.me && s.acct ? reportHtml("member", d.name, d.name) : ""}
+    ${!d.me && s.acct ? reportHtml("member", d.name, d.name) + blockBtn(d.name) : ""}
     <p class="muted" style="margin-top:6px">${d.me && as==="me" ? "This is how others see your page. Your journey only shows to the people you choose on your account page." : "Friends need to accept each other. Friends appear on your Friends leaderboard, can send each other night plans, see plans shared with friends, and hear when the other unlocks an achievement. Members choose whether anyone can see their journey."}</p></div>
     ${pinned}${memberPlansCard(m, d)}${journeyCard(m, d)}${showcaseCards(m, d)}${shown.length ? `<div class="card"><h3>Achievements</h3><ul class="ach-grid">${shown.map(c=>{ const x = ACH[c], tt = ACH_TIER[x.tier], rp = d.reps && d.reps[c];
       return `<li class="ach ach-on t-${x.tier}"><span class="ach-ic" aria-hidden="true">${x.icon}</span><span class="ach-tx"><b>${x.name}</b><span class="ach-d">${x.desc}</span><span class="ach-m">${tt.word}${rp ? ` · ${timesTxt(c, rp[0])}` : ""}</span></span></li>`; }).join("")}</ul></div>` : `<div class="card"><p class="muted">No achievements yet.</p></div>`}`;
@@ -8644,7 +8648,7 @@ app.addEventListener("click", e=>{ if(!e.target.closest("[data-home]")) return;
   s.stack = []; s.view = null; s.id = null; s.manage = null; s.dp = ""; s.dst = ""; s.pinning = null; s.tab = "map"; render(false); });
 const rpBtn = () => `<button class="hbtn rpbtn" data-rp="site"><span aria-hidden="true">⚑</span> Report a problem</button>`;
 s.rp = null; // {kind, id, name, reason, details, err, busy}
-const reportHtml = (kind, id, name) => `<div class="rp-prof" style="margin-top:${kind==="show" ? "16px" : "8px"}"><button class="rp-pbtn" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}"><span aria-hidden="true">⚑</span> Report this ${RP_WHAT[kind]}</button><span class="muted" style="font-size:13px">Not open when listed, a deal not honoured, rude words or anything else. Our team checks every report.</span></div>`;
+const reportHtml = (kind, id, name) => `<div class="rp-prof" style="margin-top:${kind==="show" ? "16px" : "8px"}"><button class="rp-pbtn" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}"><span aria-hidden="true">⚑</span> Report this ${RP_WHAT[kind]}</button><span class="muted" style="font-size:13px">${kind==="member" ? "A rude name, unfair play, bothering people or anything else." : "Not open when listed, a deal not honoured, rude words or anything else."} Our team checks every report.</span></div>`;
 function rpHtml(){
   const r = s.rp; if(!r) return "";
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rp-h"><div class="card" style="max-height:88vh;overflow:auto;max-width:480px">
@@ -10543,9 +10547,9 @@ function allRevHtml(){
   let body;
   if(fr && !s.acct) body = `<p class="muted">Sign in to see reviews from your friends.</p>`;
   else if(fr && !s.frRev) body = late("frev", loadFriendRevs, "your friends’ reviews");
-  else { const rows = fr ? list.filter(r=>s.frRev.has(r.id)) : list;
-    body = rows.length ? `<p class="muted">${rows.length} ${rows.length===1 ? "review" : "reviews"}, newest first.</p>` + rows.map(reviewHtml).join("")
-      : `<p class="muted">${fr ? "None of your friends have reviewed here yet. Add friends from their trophy page (tap a name on the leaderboard)." : "No reviews yet."}</p>`; }
+  else { const all = fr ? list.filter(r=>s.frRev.has(r.id)) : list, rows = all.filter(r=>!revBlk(r)), note = blkNote(all.length - rows.length);
+    body = rows.length ? `<p class="muted">${rows.length} ${rows.length===1 ? "review" : "reviews"}, newest first.</p>` + note + rows.map(reviewHtml).join("")
+      : note || `<p class="muted">${fr ? "None of your friends have reviewed here yet. Add friends from their trophy page (tap a name on the leaderboard)." : "No reviews yet."}</p>`; }
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ar-h"><div class="card" style="max-height:86vh;overflow:auto">
     <h3 id="ar-h">⭐ Reviews of ${esc(name || "")}</h3>
     <div class="seg" role="group" aria-label="Whose reviews"><button data-arwho="all" aria-pressed="${!fr}" class="${fr ? "" : "on"}">Everyone</button><button data-arwho="friends" aria-pressed="${fr}" class="${fr ? "on" : ""}">👥 Friends only</button></div>
@@ -10610,7 +10614,7 @@ function friendsCard(){
     ${fr.length ? `<h4>Your friends</h4><ul class="fr-list">${fr.map(x=>`<li>${nm(x)} <button class="fr-msg" data-chat="${esc(x.name)}" aria-label="Message ${esc(x.name)}">💬 Message</button></li>`).join("")}</ul>` : `<p class="muted">No friends yet. Open someone’s trophy page (tap their name on the leaderboard or a review) and tap 👋 Add friend. They need to accept.</p>`}
     ${sent.length ? `<p class="muted">Waiting for: ${sent.map(x=>whoNm(x.name, {nolevel:true})).join(", ")}</p>` : ""}
     <label for="fr-add"><b>Add a friend by display name</b></label><div class="row" style="gap:8px"><input id="fr-add" autocomplete="off" maxlength="30" placeholder="Their display name"><button data-frq="add">Send request</button></div>
-    ${convoHtml()}
+    ${convoHtml()}${blocksHtml()}
     <p class="muted">Friends see each other on the Friends leaderboard and can send each other messages and night plans. Nobody sees where you go unless you share your journey.</p></div>`;
 }
 app.addEventListener("click", async e=>{
@@ -10620,6 +10624,38 @@ app.addEventListener("click", async e=>{
   const r = await friendAct(act, name.trim());
   if(r && act==="add") toolNote("Friends", r==="friends" ? `You and ${name.trim()} are now friends.` : `Friend request sent to ${name.trim()}. They’ll see it in their notifications.`);
   await loadFriends();
+});
+/* ===== Blocking a member (22 Dec 2026, migration 226) =====
+   The database keeps the two apart both ways: no friendship, requests, messages, trophies, journey, plans or live location. This part
+   has the buttons, the list in the Friends card, and leaves out the reviews a blocked person posted under their name (ratings don't
+   change, and an owner still sees every review of their own place in their dashboard). Nobody is told they were blocked. */
+s.blocks = null; s.blkAsk = null; // the people you've blocked [{name, at}]; the one you're being asked about
+const BLK_WHAT = "You’re not friends, and neither of you sees the other’s trophies, journey or plans. You don’t get their friend requests or messages, or see reviews they post under their name. They aren’t told.";
+async function loadBlocks(){ if(!sb || !s.acct){ s.blocks = null; return; } const {data, error} = await sb.rpc("my_blocks"); if(error) return false; s.blocks = data || []; }
+const isBlk = n => !!n && (s.blocks || []).some(x=>x.name.toLowerCase()===String(n).toLowerCase());
+const revBlk = r => !!(s.blocks && s.blocks.length) && (isBlk(r.user) || isBlk((REV_BADGE[r.id] || {}).name));
+const blkNote = n => n ? `<p class="muted">🚫 Not shown: ${nTxt(n, "review", "reviews")} by someone you’ve blocked. The rating still counts ${n===1 ? "it" : "them"}.</p>` : "";
+const blockBtn = n => s.blkAsk!==n ? `<div><button class="lnk muted" data-blk="ask" data-n="${esc(n)}">🚫 Block ${esc(n)}</button></div>`
+  : `<div class="cxbox" role="alertdialog" aria-label="Block ${esc(n)}?"><p><b>Block ${esc(n)}?</b></p><p>They won’t be told. You’ll stop being friends, neither of you will see the other’s trophies, journey or plans, and you won’t get their friend requests or messages or see reviews they post under their name.${s.night && s.night.share ? " If you gave them the private link to your night, stop sharing it too." : ""} You can unblock them at any time.</p>
+    <div class="chips" style="margin-top:8px"><button class="cta" data-blk="yes" data-n="${esc(n)}">Yes, block</button><button data-blk="no">Cancel</button></div></div>`;
+function blocksHtml(){
+  if(!s.blocks){ const h = late("blocks", loadBlocks, "the people you’ve blocked"); return LATE.blocks==="failed" ? h : ""; }
+  if(!s.blocks.length) return "";
+  return foldBox("blocks", false, `🚫 People you’ve blocked (${s.blocks.length})`, `<ul class="fr-list">${s.blocks.map(x=>`<li><button class="lnk" data-member="${esc(x.name)}">${esc(x.name)}</button><button class="fr-msg" data-blk="un" data-n="${esc(x.name)}" aria-label="Unblock ${esc(x.name)}">Unblock</button></li>`).join("")}</ul><p class="muted">Only you can see this list.</p>`);
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-blk]"); if(!b) return; const v = b.dataset.blk, n = b.dataset.n, on = v==="yes";
+  if(v==="ask" || v==="no"){ s.blkAsk = v==="ask" ? n : null; render(true); const y = v==="ask" && document.querySelector('[data-blk="yes"]'); if(y) y.focus(); return; }
+  if(!sb || !s.acct || b.disabled) return; b.disabled = true;
+  const {error} = await sb.rpc("member_block", {p_name:n, p_on:on});
+  if(error){ toolNote(on ? "Not blocked" : "Not unblocked", /no_such_member/.test(error.message) ? "We couldn’t find that member." : "That didn’t work. Please check your connection and try again."); render(true); return; }
+  s.blocks = (s.blocks || []).filter(x=>x.name.toLowerCase()!==n.toLowerCase()).concat(on ? [{name:n, at:new Date().toISOString()}] : []);
+  s.blkAsk = null; if(s.chat && s.chat.name===n) s.chat = null;
+  s.friends = s.convos = s.frRev = null; s.vnotes = (s.vnotes || []).filter(x=>!(on && x.member===n)); // read again without them
+  if(s.night && s.night.friends) s.night.friends = s.night.friends.filter(x=>(x.name || x)!==n);
+  if(s.member && s.member.name.toLowerCase()===n.toLowerCase()) s.member = null; // the page loads again as it is now
+  toolNote(on ? `${esc(n)} is blocked` : `${esc(n)} is unblocked`, on ? "They won’t be told. You can unblock them at any time: they’re listed under Friends on your account page." : "You can see each other again. You aren’t friends any more, so send a friend request if you’d like to be.");
+  render(true);
 });
 function planSendHtml(p){
   if(!s.friends){ const h = late("friends", loadFriends, "your friends"); return LATE.friends==="failed" ? h : ""; }
@@ -10980,6 +11016,7 @@ function chatHtml(){
     <div id="chat-log" class="chat-log" role="log" aria-live="polite">${log}</div>${box}
     <p class="muted" style="font-size:12px">Only you and ${esc(c.name)} can read these messages. They arrive as a notification. Deleting a message or the chat only removes it for you; ${esc(c.name)} keeps their copy until they delete it too.</p>
     ${c.msgs && c.msgs.length ? (c.delAll ? `<p role="alert"><b>Delete this whole chat for you?</b></p><div class="chips"><button class="danger" data-chatdel="all">Yes, delete the chat</button><button data-chatdel="no">Keep it</button></div>` : `<button class="lnk muted" data-chatdel="askall">🗑 Delete this chat</button>`) : ""}
+    ${c.loading || c.err ? "" : blockBtn(c.name)}
     <button data-chatclose style="margin-top:6px">Close</button></div></div>`;
 }
 app.addEventListener("click", e=>{

@@ -462,7 +462,7 @@ app.addEventListener("click", async e=>{
   const {data, error} = await sb.rpc("claim_perk", {p_deal:b.dataset.perk});
   if(error){ const x = Object.keys(PERK_ERR).find(z=>(error.message || "").includes(z)); toolNote("No code yet", x ? PERK_ERR[x] : "That didn’t work. Please try again."); }
   else toolNote("Your one-time code", `Your code is <b class="perk-code">${esc(String(data || ""))}</b>. Show it to the staff to get the deal. It works once, and it stays on the bar’s page under the deal.`);
-  await barExtras(b.dataset.v, true); render(true);
+  render(true); await barExtras(b.dataset.v, true); render(true); // the code first, then the page behind it
 });
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-showreg]"); if(!b || !s.acct) return;
@@ -956,7 +956,7 @@ app.addEventListener("click", async e=>{ const b = e.target.closest("[data-jvis]
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-member]"); if(!b) return; e.preventDefault(); openMember(b.dataset.member); if(b.dataset.mas && s.member) s.member.as = b.dataset.mas; });
 // Your own trophy page can be previewed as a stranger or a friend sees it
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-mas]"); if(!b || b.closest("[data-member]") || !s.member) return; s.member.as = b.dataset.mas; render(true); });
-const FR_ERR = {username_required:"Choose your display name first.", no_such_member:"We couldn’t find that member.", not_yourself:"That’s you!", too_many_requests:"You’ve sent a lot of friend requests today. Try again tomorrow.", no_request:"That request is no longer waiting."};
+const FR_ERR = {username_required:"Choose your display name first.", no_such_member:"We couldn’t find that member.", not_yourself:"That’s you!", too_many_requests:"You’ve sent a lot of friend requests today. Try again tomorrow.", no_request:"That request is no longer waiting.", you_blocked:"You’ve blocked this member. Unblock them first if you’d like to be friends.", asked_recently:"You’ve already asked them recently. You can ask again in a few weeks."};
 async function friendAct(act, name){
   if(!s.acct){ goLogin(); return null; }
   const fn = act==="add" ? "friend_request" : act==="remove" || act==="cancel" ? "friend_remove" : "friend_respond";
@@ -988,7 +988,8 @@ function memberView(name){
   const m = s.member, d = m.data, back = `<button class="back" data-back>← Back</button>`;
   if(!d) return back + late("member:" + name, ()=>loadMember(m), "this member’s trophies");
   if(d.err || d.missing) return back + `<div class="card"><p>We couldn’t find that member.</p></div>`;
-  if(d.hidden) return back + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p class="muted">${esc(d.name)} keeps their trophies private.</p></div>`;
+  if(isBlk(d.name)) return back + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p><b>🚫 You’ve blocked ${esc(d.name)}.</b></p><p class="muted">${BLK_WHAT}</p><div class="chips"><button class="cta" data-blk="un" data-n="${esc(d.name)}">Unblock ${esc(d.name)}</button></div>${reportHtml("member", d.name, d.name)}</div>`;
+  if(d.hidden) return back + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p class="muted">${esc(d.name)} keeps their trophies private.</p>${s.acct ? reportHtml("member", d.name, d.name) + blockBtn(d.name) : ""}</div>`;
   const as = d.me ? (m.as || "me") : null;
   const asBar = d.me ? `<div class="card" role="group" aria-label="See your page as"><p style="margin:0 0 6px"><b>👁 See how others see your page</b></p><div class="seg">${[["me","Me"],["friend","A friend"],["stranger","A stranger"]].map(([k, lbl])=>`<button data-mas="${k}" class="${as===k ? "on" : ""}" aria-pressed="${as===k}">${lbl}</button>`).join("")}</div>${as!=="me" ? `<p class="muted" style="margin:6px 0 0">This is exactly what ${as==="friend" ? "a friend" : "someone who isn’t your friend"} sees. Change who sees your journey, or hide from the leaderboard, on your account page.</p>` : ""}</div>` : "";
   if(as && as!=="me" && s.acct && s.acct.onLb===false) return back + asBar + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p class="muted">${esc(d.name)} keeps their trophies private.</p></div>`;
@@ -1003,7 +1004,7 @@ function memberView(name){
     <p class="muted">${d.bars} bar${d.bars===1?"":"s"} visited${d.regular_at ? ` · a 👑 Regular at ${d.regular_at} bar${d.regular_at===1?"":"s"}` : ""} · ${un.length} achievement${un.length===1?"":"s"}</p>
     ${m.fs ? `<p class="muted">🤝 ${m.fs.friends} friend${m.fs.friends===1?"":"s"}</p>` : ""}
     ${friendBtns(m, d)}
-    ${!d.me && s.acct ? reportHtml("member", d.name, d.name) : ""}
+    ${!d.me && s.acct ? reportHtml("member", d.name, d.name) + blockBtn(d.name) : ""}
     <p class="muted" style="margin-top:6px">${d.me && as==="me" ? "This is how others see your page. Your journey only shows to the people you choose on your account page." : "Friends need to accept each other. Friends appear on your Friends leaderboard, can send each other night plans, see plans shared with friends, and hear when the other unlocks an achievement. Members choose whether anyone can see their journey."}</p></div>
     ${pinned}${memberPlansCard(m, d)}${journeyCard(m, d)}${showcaseCards(m, d)}${shown.length ? `<div class="card"><h3>Achievements</h3><ul class="ach-grid">${shown.map(c=>{ const x = ACH[c], tt = ACH_TIER[x.tier], rp = d.reps && d.reps[c];
       return `<li class="ach ach-on t-${x.tier}"><span class="ach-ic" aria-hidden="true">${x.icon}</span><span class="ach-tx"><b>${x.name}</b><span class="ach-d">${x.desc}</span><span class="ach-m">${tt.word}${rp ? ` · ${timesTxt(c, rp[0])}` : ""}</span></span></li>`; }).join("")}</ul></div>` : `<div class="card"><p class="muted">No achievements yet.</p></div>`}`;

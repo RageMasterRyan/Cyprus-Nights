@@ -86,7 +86,7 @@ app.addEventListener("click", async e=>{
   s.note = "ownCodeOk"; render(true); loadClaims();
 });
 /* ===== Claim pop-up: enter a code, or apply for one and say how we can check it's you ===== */
-const CLAIM_APPLY_ERR = {need_how:"Please tick at least one way we can check it’s you.", need_note:"Please explain in the box how else we can check it’s you.", claimed_by_other:"Someone else is already the verified owner. If that’s wrong, tell us through ⚑ Report a problem.", beta_code_required:"You need a beta invite code first. Open your account page to enter it."};
+const CLAIM_APPLY_ERR = {too_many_claims:"You’ve asked to claim a lot of businesses. Please wait until we’ve checked them, or try again tomorrow.", declined_often:"We’ve turned this claim down a few times, so it can’t be sent again for 30 days. If something has changed, tell us through ⚑ Report a problem.", already_owner:"You’re already the verified owner.", need_how:"Please tick at least one way we can check it’s you.", need_note:"Please explain in the box how else we can check it’s you.", claimed_by_other:"Someone else is already the verified owner. If that’s wrong, tell us through ⚑ Report a problem.", beta_code_required:"You need a beta invite code first. Open your account page to enter it."};
 function claimTargetName(kind, key){ return kind==="venue" ? (bars[key] ? bars[key].name : "this business") : kind==="taxi" ? (taxis[key] ? taxis[key].name : "this taxi firm") : ((acts.find(x=>x.id===key) || {}).name || "this act"); }
 function claimFormHtml(){
   const c = s.claimF; if(!c || !s.acct) return "";
@@ -551,7 +551,7 @@ function afterSignIn(){
   return true;
 }
 // Everything that belongs to the signed-in person
-const loadMine = () => Promise.all([markMine(), loadClaims(), loadVNotes(), loadMyRegs(), loadBeta(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), once("pp", loadPassport), loadMission(), loadCollection()]);
+const loadMine = () => Promise.all([once("blocks", loadBlocks), markMine(), loadClaims(), loadVNotes(), loadMyRegs(), loadBeta(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), once("pp", loadPassport), loadMission(), loadCollection()]);
 /* ===== Signing out (22 Dec 2026) =====
    The next person to use this phone or computer must find nothing of the last one. signOutGo() stops any tracking, tells the
    database this device no longer gets the account's notifications, ends the sign-in, deletes what the app saved here for that
@@ -804,7 +804,7 @@ async function addRevPhotos(rid, pics){
     const {error} = await sb.rpc("add_review_photos", {p_review:rid, p_paths:paths});
     if(error) throw error;
     await loadRevPhotos(); render(true);
-  }catch(err){ console.error("review photos", err); toolNote("Photos not added", "Your review is saved, but its photos couldn’t be uploaded. Please check your connection."); }
+  }catch(err){ console.error("review photos", err); toolNote("Photos not added", /row-level security/i.test((err && err.message) || "") ? "Your review is saved, but you’ve added a lot of photos, so these couldn’t be uploaded." : "Your review is saved, but its photos couldn’t be uploaded. Please check your connection."); }
 }
 // Uploads a review's video to your own folder in the review-video store, then attaches it
 async function addRevVideo(rid, v){
@@ -817,7 +817,7 @@ async function addRevVideo(rid, v){
     const {error:e2} = await sb.rpc("add_review_video", {p_review:rid, p_path:path, p_seconds:Math.round(v.secs * 10) / 10});
     if(e2){ await sb.storage.from("review-video").remove([path]); throw e2; }
     URL.revokeObjectURL(v.url); await loadRevVideos(); toolNote("Video added", "Your video is up on your review."); render(true);
-  }catch(err){ console.error("review video", err); toolNote("Video not added", /too_long/.test((err && err.message) || "") ? "Your review is saved, but the video is longer than 20 seconds." : "Your review is saved, but the video couldn’t be uploaded. Please check your connection and try again."); }
+  }catch(err){ console.error("review video", err); toolNote("Video not added", /too_long/.test((err && err.message) || "") ? "Your review is saved, but the video is longer than 20 seconds." : /row-level security/i.test((err && err.message) || "") ? "Your review is saved, but you’ve added a lot of videos, so this one couldn’t be uploaded." : "Your review is saved, but the video couldn’t be uploaded. Please check your connection and try again."); }
 }
 // Reads a chosen video's length in the browser before it's uploaded
 const videoSecs = file => new Promise((ok, bad)=>{ const u = URL.createObjectURL(file), v = document.createElement("video"); v.preload = "metadata"; v.muted = true;

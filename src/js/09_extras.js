@@ -555,9 +555,9 @@ function allRevHtml(){
   let body;
   if(fr && !s.acct) body = `<p class="muted">Sign in to see reviews from your friends.</p>`;
   else if(fr && !s.frRev) body = late("frev", loadFriendRevs, "your friends’ reviews");
-  else { const rows = fr ? list.filter(r=>s.frRev.has(r.id)) : list;
-    body = rows.length ? `<p class="muted">${rows.length} ${rows.length===1 ? "review" : "reviews"}, newest first.</p>` + rows.map(reviewHtml).join("")
-      : `<p class="muted">${fr ? "None of your friends have reviewed here yet. Add friends from their trophy page (tap a name on the leaderboard)." : "No reviews yet."}</p>`; }
+  else { const all = fr ? list.filter(r=>s.frRev.has(r.id)) : list, rows = all.filter(r=>!revBlk(r)), note = blkNote(all.length - rows.length);
+    body = rows.length ? `<p class="muted">${rows.length} ${rows.length===1 ? "review" : "reviews"}, newest first.</p>` + note + rows.map(reviewHtml).join("")
+      : note || `<p class="muted">${fr ? "None of your friends have reviewed here yet. Add friends from their trophy page (tap a name on the leaderboard)." : "No reviews yet."}</p>`; }
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ar-h"><div class="card" style="max-height:86vh;overflow:auto">
     <h3 id="ar-h">⭐ Reviews of ${esc(name || "")}</h3>
     <div class="seg" role="group" aria-label="Whose reviews"><button data-arwho="all" aria-pressed="${!fr}" class="${fr ? "" : "on"}">Everyone</button><button data-arwho="friends" aria-pressed="${fr}" class="${fr ? "on" : ""}">👥 Friends only</button></div>
@@ -622,7 +622,7 @@ function friendsCard(){
     ${fr.length ? `<h4>Your friends</h4><ul class="fr-list">${fr.map(x=>`<li>${nm(x)} <button class="fr-msg" data-chat="${esc(x.name)}" aria-label="Message ${esc(x.name)}">💬 Message</button></li>`).join("")}</ul>` : `<p class="muted">No friends yet. Open someone’s trophy page (tap their name on the leaderboard or a review) and tap 👋 Add friend. They need to accept.</p>`}
     ${sent.length ? `<p class="muted">Waiting for: ${sent.map(x=>whoNm(x.name, {nolevel:true})).join(", ")}</p>` : ""}
     <label for="fr-add"><b>Add a friend by display name</b></label><div class="row" style="gap:8px"><input id="fr-add" autocomplete="off" maxlength="30" placeholder="Their display name"><button data-frq="add">Send request</button></div>
-    ${convoHtml()}
+    ${convoHtml()}${blocksHtml()}
     <p class="muted">Friends see each other on the Friends leaderboard and can send each other messages and night plans. Nobody sees where you go unless you share your journey.</p></div>`;
 }
 app.addEventListener("click", async e=>{
@@ -632,6 +632,38 @@ app.addEventListener("click", async e=>{
   const r = await friendAct(act, name.trim());
   if(r && act==="add") toolNote("Friends", r==="friends" ? `You and ${name.trim()} are now friends.` : `Friend request sent to ${name.trim()}. They’ll see it in their notifications.`);
   await loadFriends();
+});
+/* ===== Blocking a member (22 Dec 2026, migration 226) =====
+   The database keeps the two apart both ways: no friendship, requests, messages, trophies, journey, plans or live location. This part
+   has the buttons, the list in the Friends card, and leaves out the reviews a blocked person posted under their name (ratings don't
+   change, and an owner still sees every review of their own place in their dashboard). Nobody is told they were blocked. */
+s.blocks = null; s.blkAsk = null; // the people you've blocked [{name, at}]; the one you're being asked about
+const BLK_WHAT = "You’re not friends, and neither of you sees the other’s trophies, journey or plans. You don’t get their friend requests or messages, or see reviews they post under their name. They aren’t told.";
+async function loadBlocks(){ if(!sb || !s.acct){ s.blocks = null; return; } const {data, error} = await sb.rpc("my_blocks"); if(error) return false; s.blocks = data || []; }
+const isBlk = n => !!n && (s.blocks || []).some(x=>x.name.toLowerCase()===String(n).toLowerCase());
+const revBlk = r => !!(s.blocks && s.blocks.length) && (isBlk(r.user) || isBlk((REV_BADGE[r.id] || {}).name));
+const blkNote = n => n ? `<p class="muted">🚫 Not shown: ${nTxt(n, "review", "reviews")} by someone you’ve blocked. The rating still counts ${n===1 ? "it" : "them"}.</p>` : "";
+const blockBtn = n => s.blkAsk!==n ? `<div><button class="lnk muted" data-blk="ask" data-n="${esc(n)}">🚫 Block ${esc(n)}</button></div>`
+  : `<div class="cxbox" role="alertdialog" aria-label="Block ${esc(n)}?"><p><b>Block ${esc(n)}?</b></p><p>They won’t be told. You’ll stop being friends, neither of you will see the other’s trophies, journey or plans, and you won’t get their friend requests or messages or see reviews they post under their name.${s.night && s.night.share ? " If you gave them the private link to your night, stop sharing it too." : ""} You can unblock them at any time.</p>
+    <div class="chips" style="margin-top:8px"><button class="cta" data-blk="yes" data-n="${esc(n)}">Yes, block</button><button data-blk="no">Cancel</button></div></div>`;
+function blocksHtml(){
+  if(!s.blocks){ const h = late("blocks", loadBlocks, "the people you’ve blocked"); return LATE.blocks==="failed" ? h : ""; }
+  if(!s.blocks.length) return "";
+  return foldBox("blocks", false, `🚫 People you’ve blocked (${s.blocks.length})`, `<ul class="fr-list">${s.blocks.map(x=>`<li><button class="lnk" data-member="${esc(x.name)}">${esc(x.name)}</button><button class="fr-msg" data-blk="un" data-n="${esc(x.name)}" aria-label="Unblock ${esc(x.name)}">Unblock</button></li>`).join("")}</ul><p class="muted">Only you can see this list.</p>`);
+}
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-blk]"); if(!b) return; const v = b.dataset.blk, n = b.dataset.n, on = v==="yes";
+  if(v==="ask" || v==="no"){ s.blkAsk = v==="ask" ? n : null; render(true); const y = v==="ask" && document.querySelector('[data-blk="yes"]'); if(y) y.focus(); return; }
+  if(!sb || !s.acct || b.disabled) return; b.disabled = true;
+  const {error} = await sb.rpc("member_block", {p_name:n, p_on:on});
+  if(error){ toolNote(on ? "Not blocked" : "Not unblocked", /no_such_member/.test(error.message) ? "We couldn’t find that member." : "That didn’t work. Please check your connection and try again."); render(true); return; }
+  s.blocks = (s.blocks || []).filter(x=>x.name.toLowerCase()!==n.toLowerCase()).concat(on ? [{name:n, at:new Date().toISOString()}] : []);
+  s.blkAsk = null; if(s.chat && s.chat.name===n) s.chat = null;
+  s.friends = s.convos = s.frRev = null; s.vnotes = (s.vnotes || []).filter(x=>!(on && x.member===n)); // read again without them
+  if(s.night && s.night.friends) s.night.friends = s.night.friends.filter(x=>(x.name || x)!==n);
+  if(s.member && s.member.name.toLowerCase()===n.toLowerCase()) s.member = null; // the page loads again as it is now
+  toolNote(on ? `${esc(n)} is blocked` : `${esc(n)} is unblocked`, on ? "They won’t be told. You can unblock them at any time: they’re listed under Friends on your account page." : "You can see each other again. You aren’t friends any more, so send a friend request if you’d like to be.");
+  render(true);
 });
 function planSendHtml(p){
   if(!s.friends){ const h = late("friends", loadFriends, "your friends"); return LATE.friends==="failed" ? h : ""; }
@@ -992,6 +1024,7 @@ function chatHtml(){
     <div id="chat-log" class="chat-log" role="log" aria-live="polite">${log}</div>${box}
     <p class="muted" style="font-size:12px">Only you and ${esc(c.name)} can read these messages. They arrive as a notification. Deleting a message or the chat only removes it for you; ${esc(c.name)} keeps their copy until they delete it too.</p>
     ${c.msgs && c.msgs.length ? (c.delAll ? `<p role="alert"><b>Delete this whole chat for you?</b></p><div class="chips"><button class="danger" data-chatdel="all">Yes, delete the chat</button><button data-chatdel="no">Keep it</button></div>` : `<button class="lnk muted" data-chatdel="askall">🗑 Delete this chat</button>`) : ""}
+    ${c.loading || c.err ? "" : blockBtn(c.name)}
     <button data-chatclose style="margin-top:6px">Close</button></div></div>`;
 }
 app.addEventListener("click", e=>{
