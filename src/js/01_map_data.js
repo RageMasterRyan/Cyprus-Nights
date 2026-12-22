@@ -485,14 +485,15 @@ function ptrRestore(){
 function openDeepLink(){
   const q = new URLSearchParams(location.search), b = q.get("bar");
   const sh = q.get("show"), ev = sh && events.find(e=>e._k===sh);
-  const a = q.get("act"), tx = q.get("taxi"), src = q.get("src");
+  const a = q.get("act"), tx = q.get("taxi"), src = q.get("src"); // one that isn't in the lists: see goneView() in 03_account.js
   s.vsrc = src==="qr" ? "qr" : src==="push" ? "push" : "link";
-  if(b && bars[b]){ s.stack = []; s.tab = "map"; s.view = "bar"; s.id = b; s.ptab = "schedule"; render(false);
-    if(q.get("ci")==="1"){ s.ciHi = b; setTimeout(()=>{ s.ciHi = null; }, 8000);
-      setTimeout(()=>{ const c = document.getElementById("cicard"); if(!c) return; c.scrollIntoView({block:"center"}); const btn = c.querySelector("button:not([disabled])"); if(btn) btn.focus({preventScroll:true}); }, 700); } }
+  if(b){ s.stack = []; s.tab = "map"; s.view = "bar"; s.id = b; s.ptab = "schedule"; render(false);
+    if(q.get("ci")==="1"){ s.ciHi = s.id; setTimeout(()=>{ s.ciHi = null; }, 8000);
+      const toCheckIn = n => setTimeout(()=>{ const c = document.getElementById("cicard"); if(!c){ if(n) toCheckIn(n - 1); return; } c.scrollIntoView({block:"center"}); const btn = c.querySelector("button:not([disabled])"); if(btn) btn.focus({preventScroll:true}); }, 700);
+      toCheckIn(8); } } // a merged bar takes a moment longer
   else if(sh){ s.stack = []; s.tab = "map"; s.view = "show"; s.id = ev ? ev._k : sh; s.sd = {as:"", text:"", desc:null, err:""}; render(false); } // a show that's gone says so
-  else if(a && acts.some(x=>x.id===a)){ s.stack = []; s.tab = "map"; s.view = "act"; s.id = a; s.atab = "schedule"; render(false); }
-  else if(tx && taxis[tx]){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
+  else if(a){ s.stack = []; s.tab = "map"; s.view = "act"; s.id = a; s.atab = "schedule"; render(false); }
+  else if(tx){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
   if(q.has("leaders")){ s.stack = []; s.tab = "map"; openLeaders(); }
   if(q.has("find")){ s.stack = []; s.tab = "tonight"; openFind(); }

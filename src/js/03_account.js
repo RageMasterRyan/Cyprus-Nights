@@ -928,6 +928,25 @@ function late(key, load, what){
   if(!LATE[key]){ LATE[key] = "busy"; once(key, load).then(ok=>{ LATE[key] = ok===false ? "failed" : "loaded"; render(true); if(LATE[key]==="loaded") delete LATE[key]; }); }
   return `<p class="muted" role="status">Loading ${what}…</p>`;
 }
+/* ----- A page that isn't in the lists: a link, QR code or notification for a place, act or taxi that was merged into another one,
+   taken off, or never there. The database remembers the first two (find_moved, migration 223): a merged one opens the page that was
+   kept, anything else says plainly that it isn't listed. ----- */
+const MISSING = {bar:k=>!bars[k], act:id=>!acts.some(a=>a.id===id), taxi:k=>!taxis[k]}, MOVED = {};
+const pageGone = () => !!MISSING[s.view] && MISSING[s.view](s.id);
+function followMove(){ // before a page is drawn: go to the kept page when we know there is one
+  const r = pageGone() && MOVED[s.view + "|" + s.id]; if(!r || !r.to || MISSING[s.view](r.to)) return;
+  const now = (s.view==="bar" ? bars[r.to] : s.view==="taxi" ? taxis[r.to] : acts.find(a=>a.id===r.to)).name;
+  if(s.ciHi===s.id) s.ciHi = r.to;
+  s.id = r.to; setTimeout(logViewOnce);
+  if(r.name && fold(r.name)!==fold(now)) toolNote("It has a new page", `“${esc(r.name)}” is listed as <b>${now}</b> now, so we’ve opened that page.`);
+}
+function goneView(){
+  const key = s.view + "|" + s.id, r = MOVED[key], kind = s.view==="bar" ? "venue" : s.view, what = {bar:"place", act:"act", taxi:"taxi firm"}[s.view], back = `<button class="back" data-back>← Back</button>`;
+  if(!r) return back + late("gone:" + key, async()=>{ const {data, error} = await sb.rpc("find_moved", {p_kind:kind, p_id:String(s.id)}); if(error) return false; MOVED[key] = data || {}; }, "this page");
+  return back + `<div class="card"><h1 style="font-size:22px;margin:0">${r.name ? `${esc(r.name)} isn’t listed any more` : `We can’t find this ${what}`}</h1>
+    <p>${r.name ? (s.view==="act" ? "Acts are listed while they have shows, so it may come back when there’s a new one." : `This ${what} was taken off Cyprus Nights. It may have closed.`) : "The link may be incomplete, or it may have been taken off Cyprus Nights."}</p>
+    <div class="chips"><button class="cta" data-search>🔍 Search</button><button data-go="map">Go to the map</button></div></div>`;
+}
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-late]"); if(b){ delete LATE[b.dataset.late]; render(true); } });
 window.addEventListener("online", ()=>{ const f = Object.keys(LATE).filter(k=>LATE[k]==="failed"); if(f.length){ f.forEach(k=>delete LATE[k]); render(true); } });
 // The database answers with a code when it says no; no code means it couldn't be reached
@@ -935,6 +954,7 @@ const netErr = err => !(err && err.code);
 // Each page remembers its scroll position for Back; dashboard pages count as separate pages (dev note 26)
 const SCROLL_AT = {}; const pageKey = () => [s.tab, s.view || "", s.id || "", s.manage && s.manage===s.view + ":" + s.id ? "d/" + (s.dp || "") + "/" + (s.dst || "") : ""].join("|");
 function render(keep){
+  followMove();
   if(!keep && pageKey._last) SCROLL_AT[pageKey._last] = scrollY; // remember where you were on the page you’re leaving, for Back
   if(!keep) for(const k in LATE) if(LATE[k]==="failed") delete LATE[k]; // opening a page always tries again
   rpTrail();
@@ -944,7 +964,7 @@ function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning); document.body.classList.toggle("hasbot", s.view!=="login" && !s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (s.view==="settings" ? settingsView() : s.view==="ptshelp" ? ptsHelpView() : s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView(s.id) : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml() + botNav();
+  app.innerHTML = acctBar() + (pageGone() ? goneView() : s.view==="settings" ? settingsView() : s.view==="ptshelp" ? ptsHelpView() : s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView(s.id) : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml() + botNav();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();

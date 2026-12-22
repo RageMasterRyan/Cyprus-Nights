@@ -1962,6 +1962,23 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click("[data-back]"); await until(()=>s.member && s.member.name==="NightOwl" && s.id==="NightOwl", "Back didn't return to the first member");
     await page.evaluate(()=>{ s.view = null; s.stack = []; setAcct(null); render(false); });
   });
+  await check("A link or QR code for a merged place opens the one that was kept; a removed one says so", async()=>{
+    const taxi = await page.evaluate(()=>TAXI_KEYS[0]), act = await page.evaluate(()=>acts.find(a=>!a.removed).id);
+    const answers = {"zz-merged":{to:H.TBAR.key, name:"The Old Name"}, "zz-taxi":{to:taxi, name:"Old Taxis"}, "zz-act":{to:act, name:""}, "zz-gone":{name:"Closed <b>Bar</b>"}}; let down = false;
+    await page.context().route("**/rpc/find_moved", r=>down ? r.abort() : r.fulfill({status:200, contentType:"application/json", body:JSON.stringify(answers[JSON.parse(r.request().postData()).p_id] || {})}));
+    const open = async q => { await page.goto(base + "?" + q); await page.waitForFunction(()=>DATA==="ready" && !/Loading this page/.test(app.innerText), null, {timeout:15000}); await page.waitForTimeout(200); return page.evaluate(()=>({view:s.view, id:s.id, text:document.body.innerText})); };
+    let p = await open("bar=zz-merged&ci=1&src=qr");
+    must(p.view==="bar" && p.id===H.TBAR.key && /The Old Name” is listed as/.test(p.text), "the merged bar's link didn't open the kept one with a note: " + p.view + " " + p.id);
+    must(await page.evaluate(()=>!!document.getElementById("cicard")), "the check-in card is missing after a merged bar's QR code");
+    p = await open("taxi=zz-taxi"); must(p.view==="taxi" && p.id===taxi, "the merged taxi's link didn't open the kept one");
+    p = await open("act=zz-act"); must(p.view==="act" && p.id===act && !/It has a new page/.test(p.text), "the merged act's link didn't open the kept one, or explained a name that didn't change");
+    p = await open("bar=zz-gone"); must(/Closed <b>Bar<\/b> isn’t listed any more/.test(p.text) && /It may have closed/.test(p.text), "a removed bar's link doesn't say so");
+    await page.click('.card [data-go="map"]'); must(await page.evaluate(()=>!s.view && s.tab==="map"), "“Go to the map” didn't work");
+    p = await open("act=zz-never"); must(/We can’t find this act/.test(p.text), "an unknown act's link doesn't say so");
+    down = true; p = await open("bar=zz-later"); must(/This page couldn’t be loaded/.test(p.text), "with no answer from the database it should offer to try again");
+    down = false; answers["zz-later"] = {to:H.TBAR.key, name:"X"}; await tap("[data-late]"); await until(()=>bars[s.id], "Try again didn't open the page");
+    await page.context().unroute("**/rpc/find_moved"); errors.length = 0; await fresh();
+  });
   await check("A deal that runs past midnight still works at 1am, and stops when the night is over", async()=>{
     await signIn(); const day = await page.evaluate(()=>TODAY), at = t => page.clock.setSystemTime(new Date(`${t}Z`));
     const look = (d, on) => page.evaluate(([d, k])=>{ const next = addDays(d.from_date, 7), x = {id:"t1", venue_id:k, title:"Late test deal", details:"", weekdays:[dowOf(d.from_date)], to_date:next, source:"owner", ...d};

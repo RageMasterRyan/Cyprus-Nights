@@ -2,6 +2,7 @@
 // Views are counted once per profile per browser session, without saying who looked. Owners and admins looking at their own profile aren't counted.
 s.ins = {}; s.ost = {};
 function logViewOnce(){
+  if(pageGone()) return; // counted once we know which page it really is (followMove)
   const src0 = s.vsrc; s.vsrc = null;
   if(!sb || !s.view) return;
   const kind = s.view==="bar" ? "venue" : s.view==="act" ? "act" : s.view==="taxi" ? "taxi" : null; if(!kind) return;
