@@ -953,7 +953,7 @@ function attachMap(cv){
   cv.addEventListener("wheel", e=>{ e.preventDefault(); const r = cv.getBoundingClientRect(); zoomBy(cv, e.deltaY<0 ? 1.3 : 1/1.3, e.clientX-r.left, e.clientY-r.top); }, {passive:false});
 }
 window.addEventListener("resize", ()=>{ const cv = document.getElementById("mapcv"); if(cv){ initMap(); } });
-const fmtLong = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
+const fmtLong = remember(d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:"numeric"}));
 // The shows heat map covers a range of days: one day, a week or a month from the chosen date, or the visitor's own dates
 // (for example their holiday). It opens on a month, so the first view shows the most going on.
 const HRANGE = {day:["Day",1], week:["Week",7], month:["Month",30], custom:["Your dates",0]};
@@ -984,7 +984,7 @@ const evGroup = (a, b) => {
 };
 const evIn = ([a,b],k) => { const g = evGroup(a, b); return k ? (g.by.get(k) || []).slice() : g.all.slice(); };
 const evInCount = ([a,b],k) => (evGroup(a, b).by.get(k) || []).length;
-const fmtShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const fmtShort = fmt;
 const rangeTitle = ([a,b]) => a===b ? fmtLong(a) : `${fmtShort(a)}${a.slice(0,4)!==b.slice(0,4) ? " " + a.slice(0,4) : ""} to ${fmtShort(b)} ${b.slice(0,4)}`;
 const rangeWord = ([a,b]) => a===b ? "on this day" : "in these dates";
 function heatSummary(rg){

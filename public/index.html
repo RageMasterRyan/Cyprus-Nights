@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Only the app's own scripts may run (build.sh fills in the script's fingerprint). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OPUc0AC6qjO68hxggG7xPS2q7v2dUQP7XlcBzA/5JTA='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-m0Z4YeHepEiKkAr97J1BwX1o243/P8+hJyUmzlw6CnY='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -493,8 +493,11 @@ body.hasbot{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 const bars = {}, acts = [], events = [];
 const LAUNCH = "2026-11-29"; // first day the calendar can show
 const pad = n => String(n).padStart(2,"0");
+// Remembers the answers of a function that always gives the same answer to the same question (dates in Cyprus time, names without
+// accents). Asking the browser is slow, and one redraw asks thousands of times. Only for functions of one text or number.
+const remember = (fn, max = 6000) => { const m = new Map(); return x => { let v = m.get(x); if(v===undefined){ if(m.size>=max) m.clear(); m.set(x, v = fn(x)); } return v; }; };
 const actsOf = e => [].concat(e.act || []);
-const fmt = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const fmt = remember(d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}));
 function whenOf(a){
   const ev = events.filter(e=>actsOf(e).includes(a.id)).sort((x,y)=>x.date<y.date?-1:1);
   const up = ev.find(e=>e.date>=TODAY), e = up || ev[ev.length-1];
@@ -1631,7 +1634,7 @@ function attachMap(cv){
   cv.addEventListener("wheel", e=>{ e.preventDefault(); const r = cv.getBoundingClientRect(); zoomBy(cv, e.deltaY<0 ? 1.3 : 1/1.3, e.clientX-r.left, e.clientY-r.top); }, {passive:false});
 }
 window.addEventListener("resize", ()=>{ const cv = document.getElementById("mapcv"); if(cv){ initMap(); } });
-const fmtLong = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
+const fmtLong = remember(d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long",year:"numeric"}));
 // The shows heat map covers a range of days: one day, a week or a month from the chosen date, or the visitor's own dates
 // (for example their holiday). It opens on a month, so the first view shows the most going on.
 const HRANGE = {day:["Day",1], week:["Week",7], month:["Month",30], custom:["Your dates",0]};
@@ -1662,7 +1665,7 @@ const evGroup = (a, b) => {
 };
 const evIn = ([a,b],k) => { const g = evGroup(a, b); return k ? (g.by.get(k) || []).slice() : g.all.slice(); };
 const evInCount = ([a,b],k) => (evGroup(a, b).by.get(k) || []).length;
-const fmtShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const fmtShort = fmt;
 const rangeTitle = ([a,b]) => a===b ? fmtLong(a) : `${fmtShort(a)}${a.slice(0,4)!==b.slice(0,4) ? " " + a.slice(0,4) : ""} to ${fmtShort(b)} ${b.slice(0,4)}`;
 const rangeWord = ([a,b]) => a===b ? "on this day" : "in these dates";
 function heatSummary(rg){
@@ -6108,13 +6111,14 @@ app.addEventListener("click", async e=>{
 // A show's start, read from its time text the same way the database does for reminders (see 022_going_favourites.sql).
 // Times before 6am belong to the night before. Shows are in Cyprus time, wherever the phone is.
 const CY_TZ = "Asia/Nicosia";
-function cyUTC(iso, h, m){ // Cyprus wall-clock time -> epoch ms
-  const guess = Date.UTC(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10), h, m);
+const cyUTCof = remember(guess => { // how far Cyprus is from UTC changes twice a year, so the browser is asked, once for each time
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone:CY_TZ, hourCycle:"h23", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"}).formatToParts(new Date(guess)).map(x=>[x.type, x.value]));
   const shown = Date.UTC(+p.year, +p.month-1, +p.day, +p.hour, +p.minute);
   return guess - (shown - guess);
-}
+});
+const cyUTC = (iso, h, m) => cyUTCof(Date.UTC(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10), h, m)); // Cyprus wall-clock time -> epoch ms
 const addDays = (iso, n) => { const d = new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return isoOf(d); };
+const cyDate = remember(ms => new Date(ms).toLocaleDateString("en-CA", {timeZone:CY_TZ})); // the calendar day in Cyprus at that moment
 function startHM(e){
   const t = (e.traw || "").toLowerCase(); let r;
   if((r = /(\d{1,2})(?::(\d{2}))?\s*(?:[–-]\s*\d{1,2}(?::\d{2})?\s*)?(am|pm)/.exec(t)) && +r[1]>=1 && +r[1]<=12) return [+r[1]%12 + (r[3]==="pm" ? 12 : 0), +(r[2] || 0)];
@@ -6130,7 +6134,7 @@ function endOf(e){
   if((r = /\d(?::\d{2})?\s*(?:am|pm)?\s*[–-]\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)/.exec(t)) && +r[1]>=1 && +r[1]<=12){ h = +r[1]%12 + (r[3]==="pm" ? 12 : 0); m = +(r[2] || 0); }
   else if((r = /(?:[01]?\d|2[0-3])[:.][0-5]\d\s*[–-]\s*([01]?\d|2[0-3])[:.]([0-5]\d)(?!\d)/.exec(t))){ h = +r[1]; m = +r[2]; }
   if(h===null) return st + 3*3600000;
-  let end = cyUTC(new Date(st).toLocaleDateString("en-CA", {timeZone:CY_TZ}), h, m); // same Cyprus day as the start
+  let end = cyUTC(cyDate(st), h, m); // same Cyprus day as the start
   while(end <= st) end += 24*3600000; // "22:00–02:00" ends the next morning
   return end;
 }
@@ -9048,7 +9052,8 @@ app.addEventListener("click", async e=>{
 });
 
 /* ===== Search across everything: bars, acts, upcoming shows and taxis ===== */
-const fold = x => plain(String(x || "")).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const foldOf = remember(x => plain(x).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(), 30000); // every name is compared again for each letter typed
+const fold = x => foldOf(String(x || ""));
 s.srq = "";
 function openSearch(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "search"; s.id = null; render(false); const i = document.getElementById("sr-q"); if(i) i.focus(); }
 function searchResults(){
@@ -9095,6 +9100,16 @@ const dealOn = (d, day) => d.from_date<=day && d.to_date>=day && (!d.weekdays ||
 const daysTxt = w => { const o = w.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)); return o.length===1 ? DOW_LONG[o[0]] : o.map(x=>DDOW[x]).join(", "); };
 const dealNext = d => { for(let i=0;i<8;i++){ const x = addDays(TODAY, i); if(dealOn(d, x)) return x; } return null; };
 const isListing = d => d.source==="listing";
+const hmMin = t => { const [h, m] = String(t).split(":").map(Number); return h*60 + m; };
+// The day a deal is running for right now, or null when it isn't on. Until 6am, or until the deal's own end when it runs past
+// midnight, the night before comes first: a Friday 22:00–02:00 deal still works at 1am on Saturday. The database gives out and
+// accepts codes by the same rule (_deal_day, migration 222).
+const pastMid = d => !!d.start_time && hmMin(d.end_time) < hmMin(d.start_time);
+const dealDay = d => { const m = nowMin(), cal = nowIso(), eve = addDays(cal, -1);
+  return dealOn(d, eve) && m < Math.max(360, pastMid(d) ? hmMin(d.end_time) : 0) ? eve : dealOn(d, cal) ? cal : null; };
+const dealNow = d => { const day = dealDay(d); if(!day || !d.start_time) return !!day;
+  const m = nowMin(), a = hmMin(d.start_time), b = hmMin(d.end_time), late = day < nowIso(); // late: in the small hours of that night
+  return pastMid(d) ? (late ? m < b : m >= a) : m >= a && m < b && (late || a >= 360); };
 const dealsOn = (k, day) => (DEALS[k] || []).filter(d=>dealOn(d, day));
 function dealWhen(d){
   const t = d.start_time ? `${d.start_time}–${d.end_time}` : "all day";
@@ -9110,19 +9125,20 @@ function dealCode(k, d){
   return dealCodeMine(k, d, o) + stats;
 }
 function dealCodeMine(k, d, o){
-  if(o.code && o.used && d.weekdays && isoOf(new Date(o.used)) < TODAY && dealOn(d, TODAY)) o = {}; // a weekly deal: a fresh code each time it's on
+  const day = dealDay(d);
+  if(o.code && o.used && d.weekdays && day && cyDate(Date.parse(o.used) - 6*3600e3) < day) o = {}; // a weekly deal: a fresh code each night it's on
   if(o.code) return `<span class="perk-code" aria-label="Your code is ${o.code.split("").join(" ")}">${o.code}</span><span class="muted">${o.used ? `Used ${new Date(o.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff to get the deal. It works once."}</span>`;
-  if(d.from_date > TODAY) return `<span class="muted">Starts ${shortDay(d.from_date)}. Come back then for your one-time code.</span>`;
-  if(!dealOn(d, TODAY)){ const n = dealNext(d); return `<span class="muted">${n ? `On again ${n===addDays(TODAY, 1) ? "tomorrow" : DOW_LONG[dowOf(n)]}. Come back then for your one-time code.` : "Not on today."}</span>`; }
+  if(!day && d.from_date > TODAY) return `<span class="muted">Starts ${shortDay(d.from_date)}. Come back then for your one-time code.</span>`;
+  if(!day){ const n = dealNext(d); return `<span class="muted">${n ? `On again ${n===addDays(TODAY, 1) ? "tomorrow" : DOW_LONG[dowOf(n)]}. Come back then for your one-time code.` : "Not on today."}</span>`; }
   return `<button class="cta" data-perk="${d.id}" data-v="${k}" style="align-self:flex-start">${s.acct ? "Get my one-time code" : "Sign in to get your one-time code"}</button>`;
 }
 function regDealRow(k, d){
   const p = s.perks[k] || {}, locked = !p.regular;
-  const base = `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>👑 ${esc(d.title)}</b> <span class="tag">Regulars only</span></span><span class="muted">${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end, weekdays:d.weekdays})}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}`;
+  const x = {id:d.id, from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end, weekdays:d.weekdays};
+  const base = `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>👑 ${esc(d.title)}</b> <span class="tag">Regulars only</span></span><span class="muted">${dealWhen(x)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}`;
   const stats = p.owner ? `<span class="muted">As the owner: ${d.claimed} code${d.claimed===1?"":"s"} given out · ${d.redeemed} used</span>` : "";
   const tail = locked ? `<span class="muted"><span aria-hidden="true">🔒</span> Only ${esc(bars[k].name)}’s Regulars can get a code. Verify visits here on 3 different nights, each within 30 days of the last, to become one.</span>`
-    : d.code ? `<span class="perk-code" aria-label="Your code is ${d.code.split("").join(" ")}">${d.code}</span><span class="muted">${d.used ? `Used ${new Date(d.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff to get the deal. It works once."}</span>`
-    : d.from > TODAY ? `<span class="muted">Starts ${shortDay(d.from)}.</span>` : `<button class="cta" data-perk="${d.id}" data-v="${k}" style="align-self:flex-start">Get my one-time code</button>`;
+    : dealCodeMine(k, x, {code:d.code, used:d.used});
   return base + tail + stats + `</div>`;
 }
 const dealsCard = k => { barExtras(k); const pub = DEALS[k] || [], regs = ((s.perks[k] || {}).deals) || []; if(!pub.length && !regs.length) return "";
@@ -9195,8 +9211,6 @@ function tnDealsHtml(d){
    Uses the map's district or drawn area, like the other lists. A bar's own deals and deals found on published pages both show;
    the second kind is labelled with its source. ===== */
 s.dlw = "today";
-const hmMin = t => { const [h, m] = String(t).split(":").map(Number); return h*60 + m; };
-const dealNow = d => dealOn(d, TODAY) && (!d.start_time || (()=>{ const n = new Date(), m = n.getHours()*60 + n.getMinutes(), a = hmMin(d.start_time), b = hmMin(d.end_time); return b > a ? m>=a && m<b : m>=a || m<b; })());
 function dealsListView(){
   const here = inDist(), when = s.dlw, days = when==="today" ? [TODAY] : when==="tomorrow" ? [addDays(TODAY, 1)] : [0,1,2,3,4,5,6].map(i=>addDays(TODAY, i));
   const list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>DEALS[k].filter(d=>days.some(x=>dealOn(d, x))).map(d=>[k, d]));
@@ -11891,10 +11905,10 @@ const SPORT_ICON = {football:"⚽", darts:"🎯", boxing:"🥊", mma:"🥊", rug
 const SPORT_NAME = {football:"Football", darts:"Darts", boxing:"Boxing", mma:"MMA", rugby:"Rugby", motorsport:"Motorsport", basketball:"Basketball", tennis:"Tennis", golf:"Golf", cricket:"Cricket", snooker:"Snooker", other:"Other"};
 const FIX_COLS = "id,sport,competition,home,away,title,kickoff,duration_min,time_tbc,status,note";
 // Times are always shown in Cyprus time, whatever the phone's own time zone is
-const cyTime = iso => new Date(iso).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"});
-const cyDay = iso => new Date(iso).toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short", timeZone:"Asia/Nicosia"});
+const cyTime = remember(iso => new Date(iso).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"}));
+const cyDay = remember(iso => new Date(iso).toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short", timeZone:"Asia/Nicosia"}));
 // The "night" a match belongs to, as for every other event: before 6am counts as the night before
-const fxNight = f => new Date(new Date(f.kickoff).getTime() - 6*3600e3).toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"});
+const fxNight = f => cyDate(new Date(f.kickoff).getTime() - 6*3600e3);
 const fxWhen = f => `${cyDay(f.kickoff)} · ${f.time_tbc ? "time to be confirmed" : cyTime(f.kickoff)}`;
 const fxEnd = f => new Date(f.kickoff).getTime() + (f.duration_min || 120) * 60000;
 const fxLive = f => Date.now() >= new Date(f.kickoff).getTime() && Date.now() < fxEnd(f);

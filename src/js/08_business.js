@@ -410,7 +410,8 @@ app.addEventListener("click", async e=>{
 });
 
 /* ===== Search across everything: bars, acts, upcoming shows and taxis ===== */
-const fold = x => plain(String(x || "")).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const foldOf = remember(x => plain(x).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(), 30000); // every name is compared again for each letter typed
+const fold = x => foldOf(String(x || ""));
 s.srq = "";
 function openSearch(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "search"; s.id = null; render(false); const i = document.getElementById("sr-q"); if(i) i.focus(); }
 function searchResults(){
@@ -457,6 +458,16 @@ const dealOn = (d, day) => d.from_date<=day && d.to_date>=day && (!d.weekdays ||
 const daysTxt = w => { const o = w.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)); return o.length===1 ? DOW_LONG[o[0]] : o.map(x=>DDOW[x]).join(", "); };
 const dealNext = d => { for(let i=0;i<8;i++){ const x = addDays(TODAY, i); if(dealOn(d, x)) return x; } return null; };
 const isListing = d => d.source==="listing";
+const hmMin = t => { const [h, m] = String(t).split(":").map(Number); return h*60 + m; };
+// The day a deal is running for right now, or null when it isn't on. Until 6am, or until the deal's own end when it runs past
+// midnight, the night before comes first: a Friday 22:00–02:00 deal still works at 1am on Saturday. The database gives out and
+// accepts codes by the same rule (_deal_day, migration 222).
+const pastMid = d => !!d.start_time && hmMin(d.end_time) < hmMin(d.start_time);
+const dealDay = d => { const m = nowMin(), cal = nowIso(), eve = addDays(cal, -1);
+  return dealOn(d, eve) && m < Math.max(360, pastMid(d) ? hmMin(d.end_time) : 0) ? eve : dealOn(d, cal) ? cal : null; };
+const dealNow = d => { const day = dealDay(d); if(!day || !d.start_time) return !!day;
+  const m = nowMin(), a = hmMin(d.start_time), b = hmMin(d.end_time), late = day < nowIso(); // late: in the small hours of that night
+  return pastMid(d) ? (late ? m < b : m >= a) : m >= a && m < b && (late || a >= 360); };
 const dealsOn = (k, day) => (DEALS[k] || []).filter(d=>dealOn(d, day));
 function dealWhen(d){
   const t = d.start_time ? `${d.start_time}–${d.end_time}` : "all day";
@@ -472,19 +483,20 @@ function dealCode(k, d){
   return dealCodeMine(k, d, o) + stats;
 }
 function dealCodeMine(k, d, o){
-  if(o.code && o.used && d.weekdays && isoOf(new Date(o.used)) < TODAY && dealOn(d, TODAY)) o = {}; // a weekly deal: a fresh code each time it's on
+  const day = dealDay(d);
+  if(o.code && o.used && d.weekdays && day && cyDate(Date.parse(o.used) - 6*3600e3) < day) o = {}; // a weekly deal: a fresh code each night it's on
   if(o.code) return `<span class="perk-code" aria-label="Your code is ${o.code.split("").join(" ")}">${o.code}</span><span class="muted">${o.used ? `Used ${new Date(o.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff to get the deal. It works once."}</span>`;
-  if(d.from_date > TODAY) return `<span class="muted">Starts ${shortDay(d.from_date)}. Come back then for your one-time code.</span>`;
-  if(!dealOn(d, TODAY)){ const n = dealNext(d); return `<span class="muted">${n ? `On again ${n===addDays(TODAY, 1) ? "tomorrow" : DOW_LONG[dowOf(n)]}. Come back then for your one-time code.` : "Not on today."}</span>`; }
+  if(!day && d.from_date > TODAY) return `<span class="muted">Starts ${shortDay(d.from_date)}. Come back then for your one-time code.</span>`;
+  if(!day){ const n = dealNext(d); return `<span class="muted">${n ? `On again ${n===addDays(TODAY, 1) ? "tomorrow" : DOW_LONG[dowOf(n)]}. Come back then for your one-time code.` : "Not on today."}</span>`; }
   return `<button class="cta" data-perk="${d.id}" data-v="${k}" style="align-self:flex-start">${s.acct ? "Get my one-time code" : "Sign in to get your one-time code"}</button>`;
 }
 function regDealRow(k, d){
   const p = s.perks[k] || {}, locked = !p.regular;
-  const base = `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>👑 ${esc(d.title)}</b> <span class="tag">Regulars only</span></span><span class="muted">${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end, weekdays:d.weekdays})}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}`;
+  const x = {id:d.id, from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end, weekdays:d.weekdays};
+  const base = `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>👑 ${esc(d.title)}</b> <span class="tag">Regulars only</span></span><span class="muted">${dealWhen(x)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}`;
   const stats = p.owner ? `<span class="muted">As the owner: ${d.claimed} code${d.claimed===1?"":"s"} given out · ${d.redeemed} used</span>` : "";
   const tail = locked ? `<span class="muted"><span aria-hidden="true">🔒</span> Only ${esc(bars[k].name)}’s Regulars can get a code. Verify visits here on 3 different nights, each within 30 days of the last, to become one.</span>`
-    : d.code ? `<span class="perk-code" aria-label="Your code is ${d.code.split("").join(" ")}">${d.code}</span><span class="muted">${d.used ? `Used ${new Date(d.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff to get the deal. It works once."}</span>`
-    : d.from > TODAY ? `<span class="muted">Starts ${shortDay(d.from)}.</span>` : `<button class="cta" data-perk="${d.id}" data-v="${k}" style="align-self:flex-start">Get my one-time code</button>`;
+    : dealCodeMine(k, x, {code:d.code, used:d.used});
   return base + tail + stats + `</div>`;
 }
 const dealsCard = k => { barExtras(k); const pub = DEALS[k] || [], regs = ((s.perks[k] || {}).deals) || []; if(!pub.length && !regs.length) return "";
@@ -557,8 +569,6 @@ function tnDealsHtml(d){
    Uses the map's district or drawn area, like the other lists. A bar's own deals and deals found on published pages both show;
    the second kind is labelled with its source. ===== */
 s.dlw = "today";
-const hmMin = t => { const [h, m] = String(t).split(":").map(Number); return h*60 + m; };
-const dealNow = d => dealOn(d, TODAY) && (!d.start_time || (()=>{ const n = new Date(), m = n.getHours()*60 + n.getMinutes(), a = hmMin(d.start_time), b = hmMin(d.end_time); return b > a ? m>=a && m<b : m>=a || m<b; })());
 function dealsListView(){
   const here = inDist(), when = s.dlw, days = when==="today" ? [TODAY] : when==="tomorrow" ? [addDays(TODAY, 1)] : [0,1,2,3,4,5,6].map(i=>addDays(TODAY, i));
   const list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>DEALS[k].filter(d=>days.some(x=>dealOn(d, x))).map(d=>[k, d]));

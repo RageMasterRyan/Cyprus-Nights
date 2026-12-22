@@ -2,13 +2,14 @@
 // A show's start, read from its time text the same way the database does for reminders (see 022_going_favourites.sql).
 // Times before 6am belong to the night before. Shows are in Cyprus time, wherever the phone is.
 const CY_TZ = "Asia/Nicosia";
-function cyUTC(iso, h, m){ // Cyprus wall-clock time -> epoch ms
-  const guess = Date.UTC(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10), h, m);
+const cyUTCof = remember(guess => { // how far Cyprus is from UTC changes twice a year, so the browser is asked, once for each time
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {timeZone:CY_TZ, hourCycle:"h23", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"}).formatToParts(new Date(guess)).map(x=>[x.type, x.value]));
   const shown = Date.UTC(+p.year, +p.month-1, +p.day, +p.hour, +p.minute);
   return guess - (shown - guess);
-}
+});
+const cyUTC = (iso, h, m) => cyUTCof(Date.UTC(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10), h, m)); // Cyprus wall-clock time -> epoch ms
 const addDays = (iso, n) => { const d = new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return isoOf(d); };
+const cyDate = remember(ms => new Date(ms).toLocaleDateString("en-CA", {timeZone:CY_TZ})); // the calendar day in Cyprus at that moment
 function startHM(e){
   const t = (e.traw || "").toLowerCase(); let r;
   if((r = /(\d{1,2})(?::(\d{2}))?\s*(?:[–-]\s*\d{1,2}(?::\d{2})?\s*)?(am|pm)/.exec(t)) && +r[1]>=1 && +r[1]<=12) return [+r[1]%12 + (r[3]==="pm" ? 12 : 0), +(r[2] || 0)];
@@ -24,7 +25,7 @@ function endOf(e){
   if((r = /\d(?::\d{2})?\s*(?:am|pm)?\s*[–-]\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)/.exec(t)) && +r[1]>=1 && +r[1]<=12){ h = +r[1]%12 + (r[3]==="pm" ? 12 : 0); m = +(r[2] || 0); }
   else if((r = /(?:[01]?\d|2[0-3])[:.][0-5]\d\s*[–-]\s*([01]?\d|2[0-3])[:.]([0-5]\d)(?!\d)/.exec(t))){ h = +r[1]; m = +r[2]; }
   if(h===null) return st + 3*3600000;
-  let end = cyUTC(new Date(st).toLocaleDateString("en-CA", {timeZone:CY_TZ}), h, m); // same Cyprus day as the start
+  let end = cyUTC(cyDate(st), h, m); // same Cyprus day as the start
   while(end <= st) end += 24*3600000; // "22:00–02:00" ends the next morning
   return end;
 }

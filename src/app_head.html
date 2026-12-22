@@ -493,8 +493,11 @@ body.hasbot{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 const bars = {}, acts = [], events = [];
 const LAUNCH = "2026-11-29"; // first day the calendar can show
 const pad = n => String(n).padStart(2,"0");
+// Remembers the answers of a function that always gives the same answer to the same question (dates in Cyprus time, names without
+// accents). Asking the browser is slow, and one redraw asks thousands of times. Only for functions of one text or number.
+const remember = (fn, max = 6000) => { const m = new Map(); return x => { let v = m.get(x); if(v===undefined){ if(m.size>=max) m.clear(); m.set(x, v = fn(x)); } return v; }; };
 const actsOf = e => [].concat(e.act || []);
-const fmt = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const fmt = remember(d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}));
 function whenOf(a){
   const ev = events.filter(e=>actsOf(e).includes(a.id)).sort((x,y)=>x.date<y.date?-1:1);
   const up = ev.find(e=>e.date>=TODAY), e = up || ev[ev.length-1];

@@ -1962,6 +1962,20 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click("[data-back]"); await until(()=>s.member && s.member.name==="NightOwl" && s.id==="NightOwl", "Back didn't return to the first member");
     await page.evaluate(()=>{ s.view = null; s.stack = []; setAcct(null); render(false); });
   });
+  await check("A deal that runs past midnight still works at 1am, and stops when the night is over", async()=>{
+    await signIn(); const day = await page.evaluate(()=>TODAY), at = t => page.clock.setSystemTime(new Date(`${t}Z`));
+    const look = (d, on) => page.evaluate(([d, k])=>{ const next = addDays(d.from_date, 7), x = {id:"t1", venue_id:k, title:"Late test deal", details:"", weekdays:[dowOf(d.from_date)], to_date:next, source:"owner", ...d};
+      DEALS[k] = [x]; s.perks[k] = {deals:[], open:[]}; const html = dealsCard(k); return [dealDay(x), dealNow(x), /Get my one-time code/.test(html), (/On again (\w+)/.exec(html) || [])[1] || ""].join(); }, [d, on || H.TBAR.key]);
+    const late = {from_date:day, start_time:"22:00", end_time:"02:00"}, next = await page.evaluate(()=>addDays(TODAY, 1)), was = await page.evaluate(k=>JSON.stringify([DEALS[k] || null, s.perks[k] || null]), H.TBAR.key);
+    const got = [];
+    for(const [t, ds] of [[day + "T19:30:00", [late]], [day + "T20:30:00", [late]], [day + "T23:00:00", [late, {...late, start_time:"18:00", end_time:"20:00"}, {...late, start_time:null, end_time:null}]], [next + "T01:00:00", [late]], [next + "T05:00:00", [late]]]){
+      await at(t); await page.waitForTimeout(1050); for(const d of ds) got.push(await look(d)); }
+    // each answer: the day it counts for, "On now", a code can be had, and otherwise when it's on again
+    must(got.slice(0, 6).join(" ")===["false", "true", "true", "false", "true", "false"].map(now=>`${day},${now},true,`).join(" "), "21:30, 22:30, 01:00 (three deals) and 03:00 gave " + JSON.stringify(got));
+    must(/^,false,false,\w+$/.test(got[6]), "at 7am the deal should be over until next week: " + got[6]);
+    await page.evaluate(([k, was])=>{ const [d, p] = JSON.parse(was); if(d) DEALS[k] = d; else delete DEALS[k]; if(p) s.perks[k] = p; else delete s.perks[k]; setAcct(null); }, [H.TBAR.key, was]);
+    await page.clock.setSystemTime(new Date()); errors.length = 0; await fresh();
+  });
   await check("An app left open overnight moves on to the new day, and comes back to the same page", async()=>{
     await fresh(); let version = null;
     await page.context().route("**/version.txt*", r=>version ? r.fulfill({status:200, contentType:"text/plain", body:version}) : r.abort());

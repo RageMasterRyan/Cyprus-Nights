@@ -14,10 +14,10 @@ const SPORT_ICON = {football:"⚽", darts:"🎯", boxing:"🥊", mma:"🥊", rug
 const SPORT_NAME = {football:"Football", darts:"Darts", boxing:"Boxing", mma:"MMA", rugby:"Rugby", motorsport:"Motorsport", basketball:"Basketball", tennis:"Tennis", golf:"Golf", cricket:"Cricket", snooker:"Snooker", other:"Other"};
 const FIX_COLS = "id,sport,competition,home,away,title,kickoff,duration_min,time_tbc,status,note";
 // Times are always shown in Cyprus time, whatever the phone's own time zone is
-const cyTime = iso => new Date(iso).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"});
-const cyDay = iso => new Date(iso).toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short", timeZone:"Asia/Nicosia"});
+const cyTime = remember(iso => new Date(iso).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"}));
+const cyDay = remember(iso => new Date(iso).toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short", timeZone:"Asia/Nicosia"}));
 // The "night" a match belongs to, as for every other event: before 6am counts as the night before
-const fxNight = f => new Date(new Date(f.kickoff).getTime() - 6*3600e3).toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"});
+const fxNight = f => cyDate(new Date(f.kickoff).getTime() - 6*3600e3);
 const fxWhen = f => `${cyDay(f.kickoff)} · ${f.time_tbc ? "time to be confirmed" : cyTime(f.kickoff)}`;
 const fxEnd = f => new Date(f.kickoff).getTime() + (f.duration_min || 120) * 60000;
 const fxLive = f => Date.now() >= new Date(f.kickoff).getTime() && Date.now() < fxEnd(f);
