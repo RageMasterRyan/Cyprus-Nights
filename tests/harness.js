@@ -51,6 +51,7 @@ const READ_RPC = ["catalog_changes", "sports_meta", "member_showcase", "biz_poin
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
 const FAKE_RPC = {
+  save_venue_profile: null,
   start_visit: [{id:"v-map-ci", started_at:new Date().toISOString()}],
   // Health watch and Delete my account (migration 215)
   admin_health: {at:new Date().toISOString(), db_mb:41, files_mb:1, users:7, items:[
@@ -185,6 +186,9 @@ const helpers = page => ({
   openMenu: async()=>{ if(!(await page().$("#hmenu-panel"))){ await page().click("[data-hmenu]"); await page().waitForSelector("#hmenu-panel"); } },
   // close the pop-ups that can appear on their own (turn on notifications, feedback prompt) so clicks land
   calm: ()=>page().evaluate(()=>{ if(s.pushAsk==="show" || s.fbAsk){ s.pushAsk = "off"; s.fbAsk = false; render(true); } }),
+  // Finds a button and presses it in one step. Finding it first and pressing it a moment later can miss: a list that finishes
+  // loading in between redraws the page, and the press lands on a button that's no longer there.
+  tap: sel=>page().evaluate(q=>{ const b = document.querySelector(q); if(!b) throw new Error("There's no " + q + " to press"); b.click(); }, sel),
   signIn: ()=>page().evaluate(()=>{ setAcct({ id: "00000000-0000-0000-0000-0000000000aa", name: "Test visitor", owner: {}, aown: {}, town: {} }); render(false); }),
 });
 const must = (ok, msg)=>{ if(!ok) throw new Error(msg); };

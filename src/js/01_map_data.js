@@ -93,13 +93,14 @@ const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3
 const VENUE_COLS = "hidden,id,kind,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
 // Text from the database is escaped once here, so the screens can show it as it is.
 // A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
+// bioDb is exactly what the database holds (not escaped: never print it without esc()), for the profile editor.
 function venueEntry(v){
   const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc(v.bio || "");
   return {test:!!v.test_only, evOnly:v.kind==="event_venue", kind:KINDS[v.kind] ? v.kind : "bar", tags:v.kind==="hotel" && !(v.tags || []).includes("hotel_bar") ? (v.tags || []).concat("hotel_bar") : (v.tags || []), name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
-    level: (lines.length && /hours not published/i.test(v.level || "")) ? "Opening hours published" : (v.level || (lines.length ? "Opening hours published" : "Opening hours not published")), // older labels said "not published" before hours were found
+    level: esc((lines.length && /hours not published/i.test(v.level || "")) ? "Opening hours published" : (v.level || (lines.length ? "Opening hours published" : "Opening hours not published"))), // older labels said "not published" before hours were found
     source: esc(v.source || "Public listing"),
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
-    bio: claimed ? bio : "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website]),
+    bio: claimed ? bio : "", bioDb: v.bio || "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website]),
     about: claimed ? "" : bio || (v.seed ? "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet." : "")};
 }
 // Kinds of place on the map. Bars are the core; tavernas, restaurants and cafés can be switched on and off.
@@ -133,8 +134,10 @@ const placeWord = (one) => { const on = Object.keys(KINDS).filter(x=>(s.kinds ||
 function addVenueRow(v){
   const k = v.id;
   if(bars[k]) return false;
+  // A place of any kind can be waiting for its map pin. It's listed, with its shows, and says "not on the map yet"; it's just
+  // never drawn, and you can't check in there. (Until 22 Dec 2026 bars, tavernas, restaurants and cafés without a pin were
+  // left out completely, which hid 10 upcoming shows.)
   const noPin = v.lat==null || v.lng==null;
-  if(noPin && v.kind!=="event_venue" && v.kind!=="hotel" && !(v.tags || []).includes("hotel_bar")) return false; // only show places and hotel bars may wait for a pin; they are listed, never drawn
   bars[k] = Object.assign(venueEntry(v), {week:[], upcoming:[], noPin, removed:!!v.hidden});
   // Removed by an admin: kept so its page still opens for admins (and its owner), but off the map, lists and search
   if(!v.hidden) BAR_KEYS.push(k); if(!noPin) BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
@@ -433,6 +436,7 @@ const saveYou = () => { try{ localStorage.setItem("cn-you", JSON.stringify(s.use
 try{ const y = JSON.parse(localStorage.getItem("cn-you") || "null"); if(y && y.lat>34.4 && y.lat<35.8 && y.lng>32.1 && y.lng<34.7){ s.user = {lat:+y.lat, lng:+y.lng}; s.youSet = true; } }catch(err){}
 function kmTo(k){ if(!BPOS[k]) return 9999; const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 const kmTxt = k => { const d = kmTo(k); return d<1 ? Math.round(d*10)*100 + " m" : d.toFixed(1) + " km"; };
+const awayTxt = k => BPOS[k] ? kmTxt(k) + " away" : "not on the map yet"; // for lists that can include places without a pin
 function ranks(){
   const list = vis().filter(inArea).map(k=>({k, g:agg(vRev(k))})).filter(x=>x.g).sort((a,b)=>b.g.avg-a.g.avg), pos = {};
   list.forEach((x,i)=>{ pos[x.k] = i+1; });
@@ -500,6 +504,9 @@ const visCached = () => {
   return _visC = {key, list, set:null};
 };
 const vis = () => visCached().list;
+// The Events, Deals and Sports lists have no place-type buttons of their own, so they must not follow the map's (restaurants and
+// cafés start switched off there): that silently left out every show, deal and match at those places. They use the district only.
+const inDist = () => new Set(visAll());
 const visSet = () => { const c = visCached(); return c.set || (c.set = new Set(c.list)); };
 // How many shows a place has. Used inside sorts of every place, so the counts are worked out once per piece of work.
 let _ecC = null;
@@ -979,7 +986,7 @@ app.addEventListener("click", e=>{
 function mapListHtml(){
   const rk = ranks();
   const keys = vis().slice().sort(s.msort==="rank" ? (a,b)=>(rk.pos[a]||99)-(rk.pos[b]||99) || kmTo(a)-kmTo(b) : (a,b)=>kmTo(a)-kmTo(b));
-  return keys.slice(0,s.limit).map(k=>{ const g = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${kmTxt(k)} away · ${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}${s.area && !inArea(k) ? " · outside your area" : ""}</span><br><span class="muted">${nextShow(k)}</span></span></button>`; }).join("") + moreBtn(keys.length);
+  return keys.slice(0,s.limit).map(k=>{ const g = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${awayTxt(k)} · ${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}${s.area && !inArea(k) ? " · outside your area" : ""}</span><br><span class="muted">${nextShow(k)}</span></span></button>`; }).join("") + moreBtn(keys.length);
 }
 // Map buttons sit on the map itself, like most map apps: zoom top right, "where am I" bottom left, framing bottom right
 const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button class="mbtn" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button></div>

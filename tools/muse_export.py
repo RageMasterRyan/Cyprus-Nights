@@ -18,7 +18,7 @@ import json, os, sys, urllib.request, datetime
 
 URL = "https://wisabofypanacfgxlcmf.supabase.co/rest/v1/"
 KEY = "sb_publishable_rnl0rl80fLXWqsY_6PmlfQ_7H6kMAmU"  # public anon key, the same one the app ships
-DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]  # the app stores hours Monday first
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]  # the order in Muse's files; the app stores the week Sunday first (migration 219)
 
 
 def get(table, query):
@@ -70,7 +70,7 @@ def main():
             "venue_id": v["id"], "muse_id": v.get("muse_id"), "name": v["name"], "kind": v.get("kind") or "bar",
             "district": v.get("district"), "area": v.get("area"),
             "lat": v.get("lat"), "lng": v.get("lng"),
-            "hours": {DAYS[i]: day_text(d) for i, d in enumerate(h)} if isinstance(h, list) and len(h) == 7 else None,
+            "hours": {d: day_text(h[(i + 1) % 7]) for i, d in enumerate(DAYS)} if isinstance(h, list) and len(h) == 7 else None,
             "phone": v.get("phone"), "website": v.get("website"), "links": v.get("links") or [],
             "tags": v.get("tags") or [],
             # Owner-managed: the bar's owner keeps this listing up to date. Muse reports status only.

@@ -24,7 +24,7 @@ If a file would change more than LIMITS below, nothing in it goes in: it waits w
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from muse_json_import import build, day, DAYS
-from muse_import import lines
+from muse_import import app_week, lines
 
 # The safety limit: more than this many of one kind in one file and the whole file waits for an admin.
 LIMITS = {"venue_merge": 30, "venue_remove": 10, "venue_close": 40, "hours": 100, "event_cancel": 30, "event_change": 60, "showing_cancel": 60, "all_items": 400}
@@ -105,7 +105,7 @@ def plan(path, res_path, out_path, app_dir="muse/app"):
                     if k not in ch: continue
                     val = ch[k].get("value")
                     if k == "hours":
-                        hs = [day(val[d]) for d in DAYS]; s["hours"] = hs; s["hours_lines"] = lines(hs)
+                        hs = [day(val[d]) for d in DAYS]; s["hours"] = app_week(hs); s["hours_lines"] = lines(hs)
                     else: s[k] = val
                 if s:
                     desc = "; ".join(("hours " + ", ".join(s["hours_lines"])) if k == "hours" else f"{k.replace('_', ' ')} {s[k]}" for k in s if k != "hours_lines")

@@ -159,10 +159,11 @@ function adminSchedHtml(){
   const running = a.schedRun || (L && !L.finished && Date.now() - new Date(L.started) < 180000);
   const last = `<div class="card"><h3>Last check</h3>${!L ? `<p class="muted">The check hasn’t run yet.</p>` : running ? `<p role="status">Checking the websites now. This takes about a minute…</p>`
       : `<p>${when(L.finished || L.started)}${L.manual ? " (run by an admin)" : " (daily)"}: ${L.report ? `${L.report.new} new event${L.report.new===1?"":"s"} added.` : "it didn’t report back."}</p>`
+        + (L.report && L.report.cut_short ? `<p><b>This check stopped before it finished</b>, so some websites may not have been read. The app did the last steps by itself (duplicates and messages). Tap Run the check now to read them all again.</p>` : "")
         + (R ? `<ul>${Object.entries(R).map(([k,v])=>`<li>${esc(k)}: ${v.error ? `<b>couldn’t be read</b> (${esc(v.error)})`
             : v.fixtures ? `${v.read} upcoming, ${v.new} new${v.moved ? `, ${v.moved} kick-off time${v.moved===1?"":"s"} updated` : ""}`
             : v.listing ? `${v.read} listed, ${v.new} added${v.waiting ? `, ${v.waiting} waiting for you` : ""}`
-            : `${v.read} listed, ${v.new} new`}</li>`).join("")}</ul>` : "")}
+            : `${v.read} listed, ${v.new} new`}${v.note ? ` <span class="muted">(${esc(v.note)})</span>` : ""}</li>`).join("")}</ul>` : "")}
     <div class="chips"><button class="cta" data-schedrun="1" ${running ? "disabled" : ""}>${running ? "Checking…" : "Run the check now"}</button></div></div>`;
   const realActs = acts.filter(x=>!x.test).slice().sort((x,y)=>x.name.localeCompare(y.name));
   const actCards = d.acts.length ? d.acts.map(q=>`<div class="card"><h3>${esc(q.name)}</h3>
@@ -545,7 +546,7 @@ app.addEventListener("click", async e=>{
 });
 // "Deals" on the Events list, for the chosen night
 function tnDealsHtml(d){
-  const here = new Set(vis().filter(barOk)), list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>dealsOn(k, d).map(x=>[k, x]));
+  const here = new Set(visAll().filter(barOk)), list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>dealsOn(k, d).map(x=>[k, x]));
   if(!list.length) return "";
   list.sort((a,b)=>(BPOS[a[0]] && s.user ? kmTo(a[0]) : 999) - (BPOS[b[0]] && s.user ? kmTo(b[0]) : 999));
   return foldCard("tn:deals", `Deals (${list.length})`, true, list.map(([k,x])=>`<button class="card" data-bar="${k}" style="gap:4px"><b>🍹 ${esc(x.title)}</b><span class="muted">${bars[k].name} · ${x.start_time ? x.start_time + "–" + x.end_time : "all day"}</span>${x.details ? `<span>${esc(x.details)}</span>` : ""}</button>`).join(""));
@@ -558,7 +559,7 @@ s.dlw = "today";
 const hmMin = t => { const [h, m] = String(t).split(":").map(Number); return h*60 + m; };
 const dealNow = d => dealOn(d, TODAY) && (!d.start_time || (()=>{ const n = new Date(), m = n.getHours()*60 + n.getMinutes(), a = hmMin(d.start_time), b = hmMin(d.end_time); return b > a ? m>=a && m<b : m>=a || m<b; })());
 function dealsListView(){
-  const here = new Set(vis()), when = s.dlw, days = when==="today" ? [TODAY] : when==="tomorrow" ? [addDays(TODAY, 1)] : [0,1,2,3,4,5,6].map(i=>addDays(TODAY, i));
+  const here = inDist(), when = s.dlw, days = when==="today" ? [TODAY] : when==="tomorrow" ? [addDays(TODAY, 1)] : [0,1,2,3,4,5,6].map(i=>addDays(TODAY, i));
   const list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>DEALS[k].filter(d=>days.some(x=>dealOn(d, x))).map(d=>[k, d]));
   list.sort((a,b)=>(dealNow(b[1]) - dealNow(a[1])) || ((BPOS[a[0]] && s.user ? kmTo(a[0]) : 999) - (BPOS[b[0]] && s.user ? kmTo(b[0]) : 999)) || (isListing(a[1]) - isListing(b[1])));
   const chip = (k, l) => `<button data-dlw="${k}" aria-pressed="${when===k}" class="${when===k ? "on" : ""}">${l}</button>`;
@@ -1120,6 +1121,10 @@ const bomLeft = (d, b) => s.pp ? Math.max(0, 3 - (+((s.pp.votes_by || {})[(b==="
 const bomW = () => s.pp ? (+s.pp.vote_weight || 1) : 1;
 const fmtV = n => { n = +n || 0; return (Math.round(n * 10) / 10).toString(); };
 const vWord = n => (+n === 1 ? "vote" : "votes");
+// Rule since 22 Dec 2026 (migration 221): a place needs votes from at least 3 different people to win. x.p = people so far, never who.
+const BOM_MIN = 3;
+const bomRow = (x, i) => { const need = x.p == null ? 0 : Math.max(0, BOM_MIN - x.p);
+  return `<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>${need ? `<br><span class="ach-m">Needs votes from ${need} more ${need===1 ? "person" : "people"} to be able to win</span>` : ""}</span><span class="lb-pt"><b>${fmtV(x.n)}</b> ${vWord(x.n)}</span></li>`; };
 // You can only vote for a place where you've had a verified visit this month (Cyprus time)
 const bomMonth = () => (s.bom && s.bom.month) || new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,7) + "-01";
 const bomVoteable = () => { if(!s.pp) return []; const mo = bomMonth().slice(0,7); return [...new Set((s.pp.stamps || []).filter(x=>String(x.n || "").slice(0,7)===mo).map(x=>x.v))].filter(k=>bars[k] && !bars[k].test && s.owner[k]!=="verified"); };
@@ -1141,9 +1146,9 @@ function boyCard(dist, b){
   const d = s.bom; if(!d) return "";
   const T = BOMT[b], yr = d.year || new Date().getFullYear(), top = (d.year_top || []).filter(x=>bars[x.v] && x.d===dist && xB(x)===b);
   const last = (d.year_winners || []).filter(x=>x.d===dist && bars[x.v] && xB(x)===b), ly = last.length ? Math.max(...last.map(x=>x.y)) : null;
-  return `<div class="card"><h3>👑 ${T.y} ${yr} in ${esc(dist)}</h3><p class="muted">Every ${T.m} vote counts towards ${T.y} too. The ${T.one} with the most votes over the whole year wins its district, crowned on 1 January.</p>
+  return `<div class="card"><h3>👑 ${T.y} ${yr} in ${esc(dist)}</h3><p class="muted">Every ${T.m} vote counts towards ${T.y} too. The ${T.one} with the most votes over the whole year wins its district, crowned on 1 January. It needs votes from at least ${BOM_MIN} different people.</p>
     ${ly ? `<p><b>${ly} winner:</b> ${last.filter(x=>x.y===ly).map(x=>`<button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>`).join(" and ")}</p>` : ""}
-    ${top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${fmtV(x.n)}</b> ${vWord(x.n)}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this year.</p>`}</div>`;
+    ${top.length ? `<ol class="lb">${top.map(bomRow).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this year.</p>`}</div>`;
 }
 function openBom(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bom"; render(false); loadBom(); if(s.acct) loadPassport(false).then(()=>render(true)); }
 function bomView(){
@@ -1159,10 +1164,10 @@ function bomView(){
        ${left > 0 ? "" : `<p class="muted">You’ve used your 3 ${esc(dist)} ${b==="food" ? "restaurant " : ""}votes this month. You get 3 new ones on the 1st.</p>`}`;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏆 ${T.m}</h1>
     <div class="chips" role="group" aria-label="Which award"><button data-bomb="bar" class="${b==="bar"?"on":""}" aria-pressed="${b==="bar"}">🍻 Bars</button><button data-bomb="food" class="${b==="food"?"on":""}" aria-pressed="${b==="food"}">🍽️ Restaurants and cafés</button></div>
-    <p class="muted">Every month each district crowns its own Bar of the Month and its own Restaurant of the Month, voted for by people who actually went. Tavernas count as bars here. You get 3 free votes per district for each award every month, and they count for more as your level goes up (×1 at first, ×2 from level 10, ×3 from level 20). The place with the most votes wins. You can only vote for places where you’ve had a verified visit this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
+    <p class="muted">Every month each district crowns its own Bar of the Month and its own Restaurant of the Month, voted for by people who actually went. Tavernas count as bars here. You get 3 free votes per district for each award every month, and they count for more as your level goes up (×1 at first, ×2 from level 10, ×3 from level 20). The place with the most votes wins, as long as at least ${BOM_MIN} different people voted for it. You can only vote for places where you’ve had a verified visit this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
     <div class="chips mini" role="group" aria-label="District">${DISTS.map(x=>`<button data-bomd="${x}" class="${x===dist?"on":""}" aria-pressed="${x===dist}">${x}${s.ldist && s.ldist.has(x) ? " ♥" : ""}</button>`).join("")}</div>
     ${lw.length ? `<div class="card"><h3>Last winner in ${esc(dist)}</h3>${lw.map(x=>`<button class="card" data-bar="${esc(x.v)}"><b>${esc(bars[x.v].name)}</b><br><span class="muted">${monthName(x.m)} · ${fmtV(x.n)} ${vWord(x.n)}</span></button>`).join("")}</div>` : ""}
-    <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${fmtV(x.n)}</b> ${vWord(x.n)}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
+    <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map(bomRow).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
     <div class="card"><h3>Your ${esc(dist)} votes</h3>${voteRows}</div>
     ${boyCard(dist, b)}`;
 }

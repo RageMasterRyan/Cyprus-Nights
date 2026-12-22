@@ -41,6 +41,9 @@ jobs:
         run: |
           ./build.sh
           git diff --exit-code public/index.html || (echo "public/index.html is out of date: run ./build.sh and commit it" && exit 1)
+      - name: Quick checks (the show check's readers and time limits, opening-hours tools)
+        if: steps.scope.outputs.full == 'true'
+        run: node tests/unit.mjs
       - name: Install the test browser
         if: steps.scope.outputs.full == 'true'
         run: |

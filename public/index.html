@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only the app's own scripts may run (build.sh fills in the script's fingerprint). Code hidden in a review, a name or a listing does nothing. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vhM5rh1suU5lGbILDn+z+yO8wAsGAF0il9tl15WltsQ='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -528,7 +530,7 @@ function calView(inner, gridOnly){
   const y = Math.floor(s.mi/12), m = s.mi%12, first = new Date(y,m,1);
   const lead = (first.getDay()+6)%7, n = new Date(y,m+1,0).getDate();
   // Only shows at bars in the district or custom area chosen (shared with the map and bars list)
-  const here = new Set(vis()), evs0 = events.filter(e=>here.has(e.bar) && !e.fx && (typeof etypeOk!=="function" || etypeOk(e)));
+  const here = inDist(), evs0 = events.filter(e=>here.has(e.bar) && !e.fx && (typeof etypeOk!=="function" || etypeOk(e)));
   let cells = "";
   for(let i=0;i<lead;i++) cells += "<span></span>";
   for(let d=1; d<=n; d++){
@@ -759,13 +761,14 @@ const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3
 const VENUE_COLS = "hidden,id,kind,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
 // Text from the database is escaped once here, so the screens can show it as it is.
 // A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
+// bioDb is exactly what the database holds (not escaped: never print it without esc()), for the profile editor.
 function venueEntry(v){
   const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc(v.bio || "");
   return {test:!!v.test_only, evOnly:v.kind==="event_venue", kind:KINDS[v.kind] ? v.kind : "bar", tags:v.kind==="hotel" && !(v.tags || []).includes("hotel_bar") ? (v.tags || []).concat("hotel_bar") : (v.tags || []), name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
-    level: (lines.length && /hours not published/i.test(v.level || "")) ? "Opening hours published" : (v.level || (lines.length ? "Opening hours published" : "Opening hours not published")), // older labels said "not published" before hours were found
+    level: esc((lines.length && /hours not published/i.test(v.level || "")) ? "Opening hours published" : (v.level || (lines.length ? "Opening hours published" : "Opening hours not published"))), // older labels said "not published" before hours were found
     source: esc(v.source || "Public listing"),
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
-    bio: claimed ? bio : "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website]),
+    bio: claimed ? bio : "", bioDb: v.bio || "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website]),
     about: claimed ? "" : bio || (v.seed ? "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet." : "")};
 }
 // Kinds of place on the map. Bars are the core; tavernas, restaurants and cafés can be switched on and off.
@@ -799,8 +802,10 @@ const placeWord = (one) => { const on = Object.keys(KINDS).filter(x=>(s.kinds ||
 function addVenueRow(v){
   const k = v.id;
   if(bars[k]) return false;
+  // A place of any kind can be waiting for its map pin. It's listed, with its shows, and says "not on the map yet"; it's just
+  // never drawn, and you can't check in there. (Until 22 Dec 2026 bars, tavernas, restaurants and cafés without a pin were
+  // left out completely, which hid 10 upcoming shows.)
   const noPin = v.lat==null || v.lng==null;
-  if(noPin && v.kind!=="event_venue" && v.kind!=="hotel" && !(v.tags || []).includes("hotel_bar")) return false; // only show places and hotel bars may wait for a pin; they are listed, never drawn
   bars[k] = Object.assign(venueEntry(v), {week:[], upcoming:[], noPin, removed:!!v.hidden});
   // Removed by an admin: kept so its page still opens for admins (and its owner), but off the map, lists and search
   if(!v.hidden) BAR_KEYS.push(k); if(!noPin) BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
@@ -1099,6 +1104,7 @@ const saveYou = () => { try{ localStorage.setItem("cn-you", JSON.stringify(s.use
 try{ const y = JSON.parse(localStorage.getItem("cn-you") || "null"); if(y && y.lat>34.4 && y.lat<35.8 && y.lng>32.1 && y.lng<34.7){ s.user = {lat:+y.lat, lng:+y.lng}; s.youSet = true; } }catch(err){}
 function kmTo(k){ if(!BPOS[k]) return 9999; const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 const kmTxt = k => { const d = kmTo(k); return d<1 ? Math.round(d*10)*100 + " m" : d.toFixed(1) + " km"; };
+const awayTxt = k => BPOS[k] ? kmTxt(k) + " away" : "not on the map yet"; // for lists that can include places without a pin
 function ranks(){
   const list = vis().filter(inArea).map(k=>({k, g:agg(vRev(k))})).filter(x=>x.g).sort((a,b)=>b.g.avg-a.g.avg), pos = {};
   list.forEach((x,i)=>{ pos[x.k] = i+1; });
@@ -1166,6 +1172,9 @@ const visCached = () => {
   return _visC = {key, list, set:null};
 };
 const vis = () => visCached().list;
+// The Events, Deals and Sports lists have no place-type buttons of their own, so they must not follow the map's (restaurants and
+// cafés start switched off there): that silently left out every show, deal and match at those places. They use the district only.
+const inDist = () => new Set(visAll());
 const visSet = () => { const c = visCached(); return c.set || (c.set = new Set(c.list)); };
 // How many shows a place has. Used inside sorts of every place, so the counts are worked out once per piece of work.
 let _ecC = null;
@@ -1645,7 +1654,7 @@ app.addEventListener("click", e=>{
 function mapListHtml(){
   const rk = ranks();
   const keys = vis().slice().sort(s.msort==="rank" ? (a,b)=>(rk.pos[a]||99)-(rk.pos[b]||99) || kmTo(a)-kmTo(b) : (a,b)=>kmTo(a)-kmTo(b));
-  return keys.slice(0,s.limit).map(k=>{ const g = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${kmTxt(k)} away · ${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}${s.area && !inArea(k) ? " · outside your area" : ""}</span><br><span class="muted">${nextShow(k)}</span></span></button>`; }).join("") + moreBtn(keys.length);
+  return keys.slice(0,s.limit).map(k=>{ const g = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${awayTxt(k)} · ${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}${s.area && !inArea(k) ? " · outside your area" : ""}</span><br><span class="muted">${nextShow(k)}</span></span></button>`; }).join("") + moreBtn(keys.length);
 }
 // Map buttons sit on the map itself, like most map apps: zoom top right, "where am I" bottom left, framing bottom right
 const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button class="mbtn" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button></div>
@@ -1722,7 +1731,7 @@ function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><
   ${searchBtn()}<div class="seg" role="group" aria-label="Main sections"><button data-go="map" class="${s.tab==="map"?"on":""}" aria-pressed="${s.tab==="map"}">Map</button><button data-go="list" class="${LIST_TABS.includes(s.tab)?"on":""}" aria-pressed="${LIST_TABS.includes(s.tab)}">List</button></div>
   ${LIST_TABS.includes(s.tab) ? `<div class="seg seg-sub" role="group" aria-label="List">${[["bars","Bars"],["tonight","Events"],["deals","Deals"],["sports","Sports"],["acts","Acts"]].map(([k,l])=>`<button data-go="${k}" class="${s.tab===k?"on":""}" aria-pressed="${s.tab===k}">${l}</button>`).join("")}</div>` : ""}`; }
 const LIST_TABS = ["bars","tonight","deals","sports","acts"];
-const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${bizListFlair("venue", k)}${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
+const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+awayTxt(k) : ""}</span><span class="tag">${bars[k].level}</span>${bizListFlair("venue", k)}${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
   let keys = vis().filter(k=>isBar(k) && barOk(k));
   const needHid = needsOn() ? vis().filter(k=>!barHasNeeds(k)).length : 0;
@@ -2025,11 +2034,11 @@ function editForm(key, kind){
   <label class="fl">Profile picture</label><div style="display:flex;gap:12px;align-items:center">${pic}<div><input type="file" accept="image/*" data-edpic aria-label="Choose a profile picture">${e.pic ? `<button data-ed="rmpic">Remove picture</button>` : ""}</div></div>
   <label class="fl">Banner picture</label>${e.banner ? `<div class="banner pbanner" style="background:url(${e.banner}) center/cover" role="img" aria-label="Banner preview"></div>` : `<p class="muted">No banner yet.</p>`}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><input type="file" accept="image/*" data-edbanner aria-label="Choose a banner picture">${e.banner ? `<button data-ed="rmbanner">Remove banner</button>` : ""}</div>
   <p class="muted">The banner is a wide picture shown at the top of your profile${kind==="taxi" ? "" : `, behind links to it, and behind your shows unless a show has its own picture${kind==="bar" ? " or the performer has one" : ""}`}. Pictures are public once you save.</p>
-  <label class="fl" for="ed-name">Name</label><input type="text" id="ed-name" data-ed="name" value="${esc(e.name)}" maxlength="60">`;
-  if(kind==="bar" || kind==="taxi") h += `<label class="fl" for="ed-area">Location (shown under the name)</label><input type="text" id="ed-area" data-ed="area" value="${esc(e.area)}" maxlength="80"><label class="fl" for="ed-phone">Phone</label><input type="text" id="ed-phone" data-ed="phone" value="${esc(e.phone)}" maxlength="30" inputmode="tel">${kind==="bar" ? `<label class="fl" for="ed-book">Booking link (optional)</label><input type="url" id="ed-book" data-ed="book" value="${esc(e.book)}" maxlength="300" placeholder="https://wa.me/357…"><p class="muted">Shown as a “Book a table” link. It must start with https://</p>` : `<p class="muted">Shown with a Call button. Use the number customers should ring for a taxi.</p>`}`;
+  <label class="fl" for="ed-name">Name</label><input type="text" id="ed-name" data-ed="name" value="${esc(e.name)}" maxlength="${Math.max(60, e.was.name.length)}">`;
+  if(kind==="bar" || kind==="taxi") h += `<label class="fl" for="ed-area">Location (shown under the name)</label><input type="text" id="ed-area" data-ed="area" value="${esc(e.area)}" maxlength="${Math.max(80, e.was.area.length)}"><label class="fl" for="ed-phone">Phone</label><input type="text" id="ed-phone" data-ed="phone" value="${esc(e.phone)}" maxlength="30" inputmode="tel">${kind==="bar" ? `<label class="fl" for="ed-book">Booking link (optional)</label><input type="url" id="ed-book" data-ed="book" value="${esc(e.book)}" maxlength="300" placeholder="https://wa.me/357…"><p class="muted">Shown as a “Book a table” link. It must start with https://</p>` : `<p class="muted">Shown with a Call button. Use the number customers should ring for a taxi.</p>`}`;
   if(kind==="bar") h += vlocCard(key.replace(/^b:/, "")); // the edit key is "b:"+id; the pin needs the bare venue id
-  else h += `<label class="fl" for="ed-desc">What you do (one line under your name)</label><input type="text" id="ed-desc" data-ed="desc" value="${esc(e.desc)}" maxlength="80">`;
-  h += `<label class="fl" for="ed-bio">Bio</label><textarea id="ed-bio" data-ed="bio" rows="5" maxlength="500" placeholder="Tell people about ${kind==="bar" ? "your bar" : kind==="taxi" ? "your taxi firm" : "your act"}">${esc(e.bio)}</textarea>`;
+  else if(kind==="act") h += `<label class="fl" for="ed-desc">What you do (one line under your name)</label><input type="text" id="ed-desc" data-ed="desc" value="${esc(e.desc)}" maxlength="${Math.max(80, e.was.desc.length)}">`;
+  h += `<label class="fl" for="ed-bio">Bio</label><textarea id="ed-bio" data-ed="bio" rows="5" maxlength="${Math.max(500, e.was.bio.length)}" placeholder="Tell people about ${kind==="bar" ? "your bar" : kind==="taxi" ? "your taxi firm" : "your act"}">${esc(e.bio)}</textarea>`;
   if(kind==="bar" || kind==="taxi"){
     h += `<label class="fl" for="ed-hon">Opening hours</label><select id="ed-hon" data-ed="hon"><option value="0" ${e.hon==="0"?"selected":""}>Don’t publish opening hours</option><option value="1" ${e.hon==="1"?"selected":""}>Publish opening hours</option></select>`;
     if(e.hon==="1") h += hrsRows(e.hrs, "edh", `data-ed="hrsall"`);
@@ -2040,25 +2049,32 @@ function editForm(key, kind){
   h += `${e.err ? `<p role="alert" style="color:var(--accent)">${e.err}</p>` : ""}<div class="chips" style="margin-top:12px"><button class="cta" data-ed="save" ${e.busy ? "disabled" : ""}>${e.busy ? "Saving…" : "Save changes"}</button><button data-ed="discard">Discard changes</button></div></div>`;
   return h;
 }
+// What the form held when it was opened. Anything still the same is sent as null ("not touched"), so saving can never wipe or
+// re-write something nobody changed (migration 220: a save in Admin used to clear the description and re-label the hours).
+const edHrs = e => JSON.stringify([e.hon, e.hon==="1" ? e.hrs : 0]);
+const edWas = e => ({name:e.name, area:e.area, phone:e.phone, bio:e.bio, book:e.book, desc:e.desc, hours:edHrs(e), links:JSON.stringify(e.links)});
 function startEdit(key, kind, id){
   if(kind==="taxi"){
     const b = taxis[id], arr = HRS[id], hrs = hrsFromArr(arr, 0, 1440);
     s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), book:"", hon:arr ? "1" : "0", hrs, pic:b.pic||"", banner:b.banner||"", links:b.links.length ? b.links.slice() : [""], err:""};
-    return;
+    s.ed.was = edWas(s.ed); return;
   }
   if(kind==="bar"){
     const b = bars[id], arr = HRS[id], hrs = hrsFromArr(arr, 1080, 1500);
-    s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), book:unesc(b.book||""), hon:arr ? "1" : "0", hrs, pic:b.pic||"", banner:b.banner||"", links:b.links.length ? b.links.slice() : [""], err:""};
+    s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:b.bioDb, book:unesc(b.book||""), hon:arr ? "1" : "0", hrs, pic:b.pic||"", banner:b.banner||"", links:b.links.length ? b.links.slice() : [""], err:""};
   } else {
     const a = acts.find(x=>x.id===id);
     s.ed = {key, kind, name:unesc(a.name), desc:unesc(a.act), bio:unesc(a.bio||""), pic:a.pic||"", banner:a.banner||"", links:a.links.length ? a.links.slice() : [""], err:""};
   }
+  s.ed.was = edWas(s.ed);
 }
 async function saveEdit(){
   const e = s.ed; if(!e || e.busy) return; const name = e.name.trim(), id = e.key.slice(2);
   if(!name){ e.err = "Please enter a name."; render(true); return; }
   let arr = null;
-  if((e.kind==="bar" || e.kind==="taxi") && e.hon==="1"){ const hv = hrsToArr(e.hrs); if(hv.err){ e.err = hv.err; render(true); return; } arr = hv.arr || [null,null,null,null,null,null,null]; }
+  // An owner's hours are always sent, so saving also confirms them; in Admin they're only sent if they were changed
+  const mine = e.kind!=="act" && !!s.acct && ((e.kind==="taxi" ? taxis : bars)[id] || {}).claimedBy===s.acct.id, hSame = !mine && edHrs(e)===e.was.hours;
+  if((e.kind==="bar" || e.kind==="taxi") && e.hon==="1" && !hSame){ const hv = hrsToArr(e.hrs); if(hv.err){ e.err = hv.err; render(true); return; } arr = hv.arr || [null,null,null,null,null,null,null]; }
   if(e.kind==="bar" && e.book.trim() && !/^https:\/\//.test(e.book.trim())){ e.err = TOOLERR.bad_link; render(true); return; }
   const links = e.links.map(normLink).filter(Boolean), badLink = e.links.find(u=>{ const x = normLink(u); return x && (!LINK_RE.test(x) || x.length>300); });
   if(badLink){ e.err = `“${esc(badLink.trim())}” doesn’t look like a web address. Please check it, or remove it.`; render(true); return; }
@@ -2073,12 +2089,13 @@ async function saveEdit(){
     try{ banner = await uploadPic((e.kind==="bar" ? "venue/" : e.kind==="taxi" ? "taxi/" : "act/") + id, banner); }
     catch(err){ console.error("upload failed", err); e.busy = false; e.err = "The banner couldn’t be uploaded, so nothing was saved. Please try again or choose another picture."; render(true); return; }
   }
+  const put = f => e[f]===e.was[f] ? null : e[f].trim(), hrs = {p_publish_hours:hSame ? null : !!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null}; // null = not touched
   const {error} = e.kind==="taxi"
-    ? await rpc("save_taxi_profile", {p_id:id, p_name:name, p_area:e.area.trim(), p_phone:e.phone.trim(), p_bio:e.bio.trim(), p_publish_hours:!!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null, p_pic_url:pic || null, p_banner_url:banner || ""})
+    ? await rpc("save_taxi_profile", {p_id:id, p_name:put("name"), p_area:put("area"), p_phone:put("phone"), p_bio:put("bio"), ...hrs, p_pic_url:pic || null, p_banner_url:banner || ""})
     : e.kind==="bar"
-    ? await rpc("save_venue_profile", {p_id:id, p_name:name, p_area:e.area.trim(), p_phone:e.phone.trim(), p_bio:e.bio.trim(), p_publish_hours:!!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null, p_booking_url:e.book.trim(), p_pic_url:pic || null, p_banner_url:banner || ""})
-    : await rpc("save_act_profile", {p_id:id, p_name:name, p_descr:e.desc.trim(), p_bio:e.bio.trim(), p_pic_url:pic || null, p_banner_url:banner || ""});
-  const lr = error ? null : await rpc("save_profile_links", {p_kind:e.kind==="bar" ? "venue" : e.kind==="taxi" ? "taxi" : "act", p_id:id, p_links:links});
+    ? await rpc("save_venue_profile", {p_id:id, p_name:put("name"), p_area:put("area"), p_phone:put("phone"), p_bio:put("bio"), ...hrs, p_booking_url:put("book"), p_pic_url:pic || null, p_banner_url:banner || ""})
+    : await rpc("save_act_profile", {p_id:id, p_name:put("name"), p_descr:put("desc"), p_bio:put("bio"), p_pic_url:pic || null, p_banner_url:banner || ""});
+  const lr = error || JSON.stringify(e.links)===e.was.links ? {} : await rpc("save_profile_links", {p_kind:e.kind==="bar" ? "venue" : e.kind==="taxi" ? "taxi" : "act", p_id:id, p_links:links});
   e.busy = false;
   if(error || lr.error){ e.err = toolErr(error || lr.error); render(true); return; }
   if(e.kind==="bar") await refreshVenue(id); else if(e.kind==="taxi") await refreshTaxi(id); else { await refreshAct(id); await loadReqs(); }
@@ -2458,7 +2475,9 @@ function ciCard(k){
   let body;
   // Leaving before the stay is confirmed: checking out ends the check-in (no verified visit, no points) (migration 189)
   const coBtn = `<p class="muted" style="margin-top:10px">Leaving before then? Check out so it doesn’t count.</p><button data-ci="checkout">🚪 Check out</button>`;
-  if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 15 minutes later. That verifies your visit, so you can review it.</p>`;
+  // No map pin yet: there's nothing to measure "you're here" against, so say so instead of "you're too far away"
+  if(bars[k].noPin && !ov && !tv) body = `<p class="muted">You can’t check in here yet, because we don’t know this place’s exact spot on the map.</p>`;
+  else if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 15 minutes later. That verifies your visit, so you can review it.</p>`;
   else if(s.ciShow && s.ciShow.k===k) body = ciShowHtml(k);
   else if(s.ciChoice===k && !ov) body = ciChoiceHtml(k);
   else if(ov && ov.auto && s.track && s.track.visit===ov.id) body = `<button disabled>Checking automatically</button><p class="muted">Checked in at ${hm(ov.start)}. We’ll confirm your stay at about ${hm(ov.start + VISIT_WAIT)} without you needing to tap anything. Keep your phone with you.</p><button data-ci="manual">Confirm by hand instead</button>${coBtn}`;
@@ -2775,11 +2794,11 @@ app.addEventListener("click", e=>{
 /* ===== Collapsible sections (native details/summary, open state kept between re-renders) ===== */
 s.fold = {};
 const foldCard = (key, title, openByDefault, body) => { const o = key in s.fold ? s.fold[key] : openByDefault;
-  return `<details class="card fold" data-fold="${key}" ${o ? "open" : ""}><summary><h3>${title}</h3><span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
+  return `<details class="card fold" data-fold="${esc(key)}" ${o ? "open" : ""}><summary><h3>${title}</h3><span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.dataset && "fold" in d.dataset && d.isConnected) s.fold[d.dataset.fold] = d.open; }, true);
 // A plain collapsible block (not a card) whose open state is kept between re-renders
 const foldBox = (key, openByDefault, summary, body, cls) => { const o = key in s.fold ? s.fold[key] : openByDefault;
-  return `<details class="foldbox ${cls || ""}" data-fold="${key}" ${o ? "open" : ""}><summary>${summary}<span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
+  return `<details class="foldbox ${cls || ""}" data-fold="${esc(key)}" ${o ? "open" : ""}><summary>${summary}<span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
 const ACH_G_ICON = {"Big nights": "🎉", "Your month": "📅", "Seasonal (once a year)": "🎄", "Leaderboard": "🏅", "Hidden": "❔", "Getting out": "🚶", "Different bars": "🍻", "Explorer": "🧭", "Weekend streak": "🔥", "Shows": "🎤", "Reviews": "✍️", "Staying a while": "⏳", "Friends": "👥", "Bar of the Month and Year wins": "👑", "Check-ins": "📍", "Leaderboard titles": "🏅", "Live crowds": "🎶", "Regulars": "⭐", "Reviews and fans": "💬", "Shows hosted": "🎪", "Shows played": "🎸", "Superfans": "💖", "Verified visits": "✅", "Bar of the Month and Year": "👑", "Busy nights (check-ins)": "🌃", "Busy show nights": "🎆", "Buzz this month": "📣", "Check-ins in a month": "📍", "Crowds at one show": "🙌", "Fans this month": "💖", "Gigs this month": "🎸", "Leaderboards": "🏅", "Nights people stayed": "⏳", "Regulars in a month": "⭐", "Verified visits in a month": "✅", "What’s on this month": "🗓️"};
 // Achievements as collapsible sections and categories, with how many are unlocked in each
 function achSections(groups, tile, isOn, keyPre, subs){
@@ -2951,9 +2970,12 @@ function acctFrom(u){
   return {id:u.id, provider:(u.app_metadata || {}).provider || "google", name:"", sub:"", owner:{}, aown:{}, town:{}};
 }
 /* ----- reviews and claims, saved in Supabase ----- */
+// A review's scores: only the six the app knows, and only as numbers. They're printed on the page, so nothing else may get through
+// (the database refuses anything else too, migration 218).
+const aspNums = a => { const o = {}; if(a && typeof a==="object") for(const [k] of ASP){ const v = +a[k]; if(v >= 1 && v <= 5) o[k] = Math.round(v*10)/10; } return Object.keys(o).length ? o : null; };
 const revFromRow = x => { const mm = x.visit_minute==null ? 1200 : x.visit_minute, h = Math.floor(mm/60), m = mm%60;
   return {id:x.id, kind:x.kind, key:x.target_id, bar:x.venue_id, date:x.visit_date || String(x.created_at || "").slice(0,10), h, m, dur:x.visit_minutes || 60, auto:x.visit_auto===true, slot:slotOf(h),
-    rating:+x.rating, aspects:x.aspects || null, text:x.body || "", user:x.shown_as==="name" && x.author_name ? x.author_name : "A Cyprus Nights member", ts:Date.parse(x.created_at) || 0, edited:!!x.edited_at, rater:x.rater || null}; };
+    rating:+x.rating, aspects:aspNums(x.aspects), text:x.body || "", user:x.shown_as==="name" && x.author_name ? x.author_name : "A Cyprus Nights member", ts:Date.parse(x.created_at) || 0, edited:!!x.edited_at, rater:x.rater || null}; };
 async function loadReviews(){
   if(!sb) return;
   const {data, error} = await sb.from("reviews").select("*").order("created_at", {ascending:false}).limit(5000);
@@ -4245,10 +4267,10 @@ function adminView(){
     claims:"People asking to run a bar, act or taxi profile. Check they’re genuine before approving.", acts:"New act profiles made by members, waiting for a look.",
     disputes:"Someone says a profile was claimed by the wrong person.", reports:"Problems people reported with the “Report a problem” link.",
     flags:"Check-ins that looked impossible (too far, too fast). They counted; decide whether they were genuine.", safety:"Accounts the daily check thinks are gaining points too fast, and everyone frozen or banned.",
-    sched:"The weekly check of bar websites: performer names to confirm, and shows that vanished.", settings:"Change how the app behaves without an upload: switch features off and on, change shop prices and achievement points, and edit the “How to earn points” lists and the tester guide note. Every change is in the activity log and can be undone.", downloads:"Download lists as spreadsheets (CSV files open in Excel, Google Sheets or Numbers).", stats:"How Cyprus Nights is doing: members, activity, businesses, points, the busiest bars and hours, growth and app health. Counts only, nobody is named.", devnotes:"Your own to-do list for the app: things to fix, change, add or remove, ideas and questions. Only admins see these. Copy a batch to paste to Claude.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
+    sched:"The daily check of bar websites, event listings and fixture lists: performer names to confirm, and shows that vanished.", settings:"Change how the app behaves without an upload: switch features off and on, change shop prices and achievement points, and edit the “How to earn points” lists and the tester guide note. Every change is in the activity log and can be undone.", downloads:"Download lists as spreadsheets (CSV files open in Excel, Google Sheets or Numbers).", stats:"How Cyprus Nights is doing: members, activity, businesses, points, the busiest bars and hours, growth and app health. Counts only, nobody is named.", devnotes:"Your own to-do list for the app: things to fix, change, add or remove, ideas and questions. Only admins see these. Copy a batch to paste to Claude.", bizadm:"Look up any bar or act: change or reset its points, re-check its achievements, change its owner, hide it or freeze it.", members:"Look someone up, pause their check-ins, freeze them or change their points.",
     message:"Send a notification to one member, everyone, or every owner.", banner:"A short message at the top of the app for everyone.",
     health:"Listings that may be out of date: broken websites, quiet bars, missing pictures and seasonal reminders.", merge:"Find shows, bars and acts listed twice, and fold a copy into the one you keep.",
-    feeds:"Add a bar’s calendar so the weekly check picks up its events.", fixtures:"Matches in the Sports tab. Changing a time moves every bar’s showing with it. “Cancelled” takes the match out of the Sports tab; bars’ showings stay until they remove them.", activity:"Who did what in Admin, newest first.", muse:"Changes Muse found that need a person: name, type and pin changes, merges the app wasn’t sure about, places run by owners, and whole files bigger than the safety limit. Everything else from Muse goes in by itself. Your decisions are passed back to Muse."};
+    feeds:"Add a bar’s calendar so the daily check picks up its events.", fixtures:"Matches in the Sports tab. Changing a time moves every bar’s showing with it. “Cancelled” takes the match out of the Sports tab; bars’ showings stay until they remove them.", activity:"Who did what in Admin, newest first.", muse:"Changes Muse found that need a person: name, type and pin changes, merges the app wasn’t sure about, places run by owners, and whole files bigger than the safety limit. Everything else from Muse goes in by itself. Your decisions are passed back to Muse."};
   return head() + `<h2>Admin</h2>` + tabs + (ADM_HELP[a.sub] ? `<p class="muted adm-help">${ADM_HELP[a.sub]}</p>` : "") + msg + (a.sub==="apphealth" ? adminAppHealthHtml() : a.sub==="muse" ? adminMuseHtml() : a.sub==="everyone" ? everyoneHtml() : a.sub==="removed" ? adminRemovedHtml() : a.sub==="fixtures" ? adminFixturesCard() : a.sub==="message" ? adminMsgHtml() : a.sub==="beta" ? adminBetaHtml() : a.sub==="owner" ? adminOwnerHtml() : a.sub==="errors" ? adminErrorsHtml() : a.sub==="claims" ? adminClaimsHtml(nv, na, nt) : a.sub==="acts" ? adminActsHtml() : a.sub==="disputes" ? adminDisputesHtml() : a.sub==="reports" ? adminReportsHtml() : a.sub==="flags" ? adminFlagsHtml() : a.sub==="safety" ? adminSafetyHtml() : a.sub==="sched" ? adminSchedHtml() : a.sub==="overview" ? adminOverviewHtml() : a.sub==="activity" ? adminActivityHtml() : a.sub==="members" ? adminMembersHtml() : a.sub==="bizadm" ? adminBizToolsHtml() : a.sub==="devnotes" ? devNotesHtml() : a.sub==="stats" ? admStatsHtml() : a.sub==="settings" ? admSettingsHtml() : a.sub==="downloads" ? admDownloadsHtml() : a.sub==="merge" ? adminDupHtml() + adminMergeHtml() : a.sub==="health" ? adminHealthHtml() : a.sub==="feeds" ? adminFeedsHtml() : a.sub==="banner" ? adminBannerHtml() : adminBizHtml());
 }
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.matches && d.matches("details.adm-all")) s.adm.allTools = d.open; }, true);
@@ -5079,12 +5101,12 @@ function adminFeedsHtml(){
     return `<div class="card"><h4 style="margin:0">${hlBar(f.venue, f.name)} ${f.enabled ? `<span class="pill">On</span>` : `<span class="pill muted">Off</span>`}</h4>
       <p class="muted" style="word-break:break-all">${esc(f.url)} · ${f.kind==="tribe" ? "WordPress events" : "calendar file"}</p>${st}
       ${items.length ? `<details><summary>What it found (first ${items.length})</summary><ul>${items.map(x=>`<li>${admDay(x.date)}${x.time ? " · " + esc(x.time) : ""}: ${esc(x.title)}${x.acts && x.acts.length ? ` <span class="muted">(performers: ${esc(x.acts.join(", "))})</span>` : ""}</li>`).join("")}</ul></details>` : ""}
-      ${f.last_run ? `<p class="muted">Last weekly check ${admD(f.last_run)}: ${f.last_error ? "couldn’t be read (" + esc(f.last_error) + ")" : nTxt(+f.last_new || 0, "new event", "new events") + " added"}.</p>` : ""}
+      ${f.last_run ? `<p class="muted">Last check ${admD(f.last_run)}: ${f.last_error ? "couldn’t be read (" + esc(f.last_error) + ")" : nTxt(+f.last_new || 0, "new event", "new events") + " added"}.</p>` : ""}
       <div class="chips">${f.enabled ? `<button data-fd="off" data-id="${f.id}">Switch off</button>` : `<button class="cta" data-fd="on" data-id="${f.id}"${f.test!=="ok" ? " disabled" : ""}>Switch on</button>`}
       <button data-fd="test" data-id="${f.id}">Test again</button><button data-fd="delete" data-id="${f.id}">Remove</button></div></div>`;
   }).join("");
   return `<div class="card"><h3>Calendar feeds</h3>
-    <p class="muted">If a bar publishes its events as a calendar, paste the link here and the weekly schedule check will add its events, just like the five bars it already reads. It works with:</p>
+    <p class="muted">If a bar publishes its events as a calendar, paste the link here and the daily schedule check will add its events, just like the five bars it already reads. It works with:</p>
     <ul class="muted"><li>calendar subscription links ending in <b>.ics</b> (or starting <b>webcal://</b>), from Google, Apple, Outlook and most booking sites</li>
       <li>a public <b>Google Calendar</b> link (the page link is fine)</li><li>a WordPress site using “The Events Calendar” (paste the site’s <b>/events/</b> page)</li></ul>
     <p class="muted">You’ll see what it finds before you switch it on.</p>
@@ -5940,9 +5962,12 @@ const siteUrl = q => location.origin + location.pathname + (q ? "?" + q : "");
 async function shareIt(title, text, url){
   if(navigator.share){ try { await navigator.share({title, text, url}); } catch(err) {} return; } // closing the share sheet isn't an error
   try { await navigator.clipboard.writeText(text + "\n" + url); toolNote("Link copied", "The link is copied. Paste it into WhatsApp or anywhere else to share it."); }
-  catch(err){ toolNote("Share this link", `Copy this link to share it:<br><input readonly value="${esc(url)}" aria-label="Link to share" style="width:100%;margin-top:8px" onfocus="this.select()">`); }
+  catch(err){ toolNote("Share this link", `Copy this link to share it:<br><input readonly value="${esc(url)}" aria-label="Link to share" style="width:100%;margin-top:8px" data-selall>`); }
   render(true);
 }
+// Links to copy: tapping one selects all of it. (Not an onfocus attribute: the security policy blocks code written into the HTML.)
+document.addEventListener("focusin", e=>{ if(e.target.matches && e.target.matches("input[data-selall]")) e.target.select(); });
+document.addEventListener("click", e=>{ if(e.target.matches && e.target.matches("input[data-selall]")) e.target.select(); });
 const shareBtn = (kind, id, label) => `<button data-share="${kind}" data-id="${esc(id)}">↗ ${label || "Share"}</button>`;
 function shareData(kind, id){
   if(kind==="show"){ const e = events.find(x=>x._k===id); if(!e) return null; const b = bars[e.bar];
@@ -6184,7 +6209,7 @@ function tonightView(){
   const T = s.tn, night = nightOf();
   if(!s.day) s.day = night;
   if(s.day<night) return head() + distChips(true) + etypeHtml() + calView(true) + GETHOME_CARD(); // past days: what happened
-  const d = s.day, isTonight = d===night, here = new Set(vis());
+  const d = s.day, isTonight = d===night, here = inDist();
   const dayWord = isTonight ? "tonight" : d===addDays(night, 1) ? "tomorrow" : "on " + fmtLong(d);
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, night);
   let list = events.filter(e=>e.date===d && here.has(e.bar) && !e.fx && etypeOk(e)); // match showings are in the Sports tab
@@ -7685,7 +7710,8 @@ function leadersView(){
     body = `${per}<label class="fl" for="lb-metric">Ranked by</label><select id="lb-metric" data-lbm>${LB_METRICS[kind].map(x=>`<option value="${x[0]}" ${x[0]===m?"selected":""}>${lbMetricName(kind, x[0], lb.period)}</option>`).join("")}</select>
     ${kind==="venue" ? `<div class="chips mini" role="group" aria-label="Which places"><button data-lbvb="bar" class="${lbB()==="bar"?"on":""}" aria-pressed="${lbB()==="bar"}">🍻 Bars and tavernas</button><button data-lbvb="food" class="${lbB()==="food"?"on":""}" aria-pressed="${lbB()==="food"}">🍽️ Restaurants and cafés</button></div>` : ""}<div class="card lb-area"><p>📍 Showing ${kind==="venue" ? (lbB()==="food" ? "restaurants and cafés" : "bars and tavernas") : "acts that played at bars"} in <b>${esc(lbAreaName())}</b>${lb.period==="month" ? " this month" : ""}.</p>${distChips(true)}<p class="muted">The same area as the map. Pick a district, or tap Custom to draw an area.</p></div>
     <div class="card">${bizLbRows()}</div>
-    <p class="muted">${kind==="venue" ? "Test profiles aren’t ranked. At the end of each month, the top bars in each district earn leaderboard achievements: District Champion and District Podium for points, plus the busiest and most followed bar in each district." : "Test profiles aren’t ranked. At the end of each month the top acts on the island earn leaderboard achievements: Act of the Month, Podium Act and Top Ten Act for points, plus Biggest Crowds for people going."}</p>`;
+    ${m==="points" ? `<p class="muted">${lb.period==="month" ? "This month’s points come only from what customers do: check-ins, visits, reviews, follows, favourites and going to shows. Points for listing shows don’t count here." : "All points ever earned, including achievements. This is what levels are based on."}</p>` : ""}
+    <p class="muted">${kind==="venue" ? "Test profiles aren’t ranked. At the end of each month, the top bars in each district earn leaderboard achievements: District Champion and District Podium for points, plus the busiest and most followed bar in each district. An award needs at least 3 different customers that month." : "Test profiles aren’t ranked. At the end of each month the top acts on the island earn leaderboard achievements: Act of the Month, Podium Act and Top Ten Act for points, plus Biggest Crowds for people going. An award needs at least 3 different people that month."}</p>`;
   }
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏅 Leaderboards</h1>
     <p><button data-lb="hof">🏛 Hall of Fame</button></p>
@@ -8554,10 +8580,11 @@ function adminSchedHtml(){
   const running = a.schedRun || (L && !L.finished && Date.now() - new Date(L.started) < 180000);
   const last = `<div class="card"><h3>Last check</h3>${!L ? `<p class="muted">The check hasn’t run yet.</p>` : running ? `<p role="status">Checking the websites now. This takes about a minute…</p>`
       : `<p>${when(L.finished || L.started)}${L.manual ? " (run by an admin)" : " (daily)"}: ${L.report ? `${L.report.new} new event${L.report.new===1?"":"s"} added.` : "it didn’t report back."}</p>`
+        + (L.report && L.report.cut_short ? `<p><b>This check stopped before it finished</b>, so some websites may not have been read. The app did the last steps by itself (duplicates and messages). Tap Run the check now to read them all again.</p>` : "")
         + (R ? `<ul>${Object.entries(R).map(([k,v])=>`<li>${esc(k)}: ${v.error ? `<b>couldn’t be read</b> (${esc(v.error)})`
             : v.fixtures ? `${v.read} upcoming, ${v.new} new${v.moved ? `, ${v.moved} kick-off time${v.moved===1?"":"s"} updated` : ""}`
             : v.listing ? `${v.read} listed, ${v.new} added${v.waiting ? `, ${v.waiting} waiting for you` : ""}`
-            : `${v.read} listed, ${v.new} new`}</li>`).join("")}</ul>` : "")}
+            : `${v.read} listed, ${v.new} new`}${v.note ? ` <span class="muted">(${esc(v.note)})</span>` : ""}</li>`).join("")}</ul>` : "")}
     <div class="chips"><button class="cta" data-schedrun="1" ${running ? "disabled" : ""}>${running ? "Checking…" : "Run the check now"}</button></div></div>`;
   const realActs = acts.filter(x=>!x.test).slice().sort((x,y)=>x.name.localeCompare(y.name));
   const actCards = d.acts.length ? d.acts.map(q=>`<div class="card"><h3>${esc(q.name)}</h3>
@@ -8940,7 +8967,7 @@ app.addEventListener("click", async e=>{
 });
 // "Deals" on the Events list, for the chosen night
 function tnDealsHtml(d){
-  const here = new Set(vis().filter(barOk)), list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>dealsOn(k, d).map(x=>[k, x]));
+  const here = new Set(visAll().filter(barOk)), list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>dealsOn(k, d).map(x=>[k, x]));
   if(!list.length) return "";
   list.sort((a,b)=>(BPOS[a[0]] && s.user ? kmTo(a[0]) : 999) - (BPOS[b[0]] && s.user ? kmTo(b[0]) : 999));
   return foldCard("tn:deals", `Deals (${list.length})`, true, list.map(([k,x])=>`<button class="card" data-bar="${k}" style="gap:4px"><b>🍹 ${esc(x.title)}</b><span class="muted">${bars[k].name} · ${x.start_time ? x.start_time + "–" + x.end_time : "all day"}</span>${x.details ? `<span>${esc(x.details)}</span>` : ""}</button>`).join(""));
@@ -8953,7 +8980,7 @@ s.dlw = "today";
 const hmMin = t => { const [h, m] = String(t).split(":").map(Number); return h*60 + m; };
 const dealNow = d => dealOn(d, TODAY) && (!d.start_time || (()=>{ const n = new Date(), m = n.getHours()*60 + n.getMinutes(), a = hmMin(d.start_time), b = hmMin(d.end_time); return b > a ? m>=a && m<b : m>=a || m<b; })());
 function dealsListView(){
-  const here = new Set(vis()), when = s.dlw, days = when==="today" ? [TODAY] : when==="tomorrow" ? [addDays(TODAY, 1)] : [0,1,2,3,4,5,6].map(i=>addDays(TODAY, i));
+  const here = inDist(), when = s.dlw, days = when==="today" ? [TODAY] : when==="tomorrow" ? [addDays(TODAY, 1)] : [0,1,2,3,4,5,6].map(i=>addDays(TODAY, i));
   const list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>DEALS[k].filter(d=>days.some(x=>dealOn(d, x))).map(d=>[k, d]));
   list.sort((a,b)=>(dealNow(b[1]) - dealNow(a[1])) || ((BPOS[a[0]] && s.user ? kmTo(a[0]) : 999) - (BPOS[b[0]] && s.user ? kmTo(b[0]) : 999)) || (isListing(a[1]) - isListing(b[1])));
   const chip = (k, l) => `<button data-dlw="${k}" aria-pressed="${when===k}" class="${when===k ? "on" : ""}">${l}</button>`;
@@ -9515,6 +9542,10 @@ const bomLeft = (d, b) => s.pp ? Math.max(0, 3 - (+((s.pp.votes_by || {})[(b==="
 const bomW = () => s.pp ? (+s.pp.vote_weight || 1) : 1;
 const fmtV = n => { n = +n || 0; return (Math.round(n * 10) / 10).toString(); };
 const vWord = n => (+n === 1 ? "vote" : "votes");
+// Rule since 22 Dec 2026 (migration 221): a place needs votes from at least 3 different people to win. x.p = people so far, never who.
+const BOM_MIN = 3;
+const bomRow = (x, i) => { const need = x.p == null ? 0 : Math.max(0, BOM_MIN - x.p);
+  return `<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>${need ? `<br><span class="ach-m">Needs votes from ${need} more ${need===1 ? "person" : "people"} to be able to win</span>` : ""}</span><span class="lb-pt"><b>${fmtV(x.n)}</b> ${vWord(x.n)}</span></li>`; };
 // You can only vote for a place where you've had a verified visit this month (Cyprus time)
 const bomMonth = () => (s.bom && s.bom.month) || new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,7) + "-01";
 const bomVoteable = () => { if(!s.pp) return []; const mo = bomMonth().slice(0,7); return [...new Set((s.pp.stamps || []).filter(x=>String(x.n || "").slice(0,7)===mo).map(x=>x.v))].filter(k=>bars[k] && !bars[k].test && s.owner[k]!=="verified"); };
@@ -9536,9 +9567,9 @@ function boyCard(dist, b){
   const d = s.bom; if(!d) return "";
   const T = BOMT[b], yr = d.year || new Date().getFullYear(), top = (d.year_top || []).filter(x=>bars[x.v] && x.d===dist && xB(x)===b);
   const last = (d.year_winners || []).filter(x=>x.d===dist && bars[x.v] && xB(x)===b), ly = last.length ? Math.max(...last.map(x=>x.y)) : null;
-  return `<div class="card"><h3>👑 ${T.y} ${yr} in ${esc(dist)}</h3><p class="muted">Every ${T.m} vote counts towards ${T.y} too. The ${T.one} with the most votes over the whole year wins its district, crowned on 1 January.</p>
+  return `<div class="card"><h3>👑 ${T.y} ${yr} in ${esc(dist)}</h3><p class="muted">Every ${T.m} vote counts towards ${T.y} too. The ${T.one} with the most votes over the whole year wins its district, crowned on 1 January. It needs votes from at least ${BOM_MIN} different people.</p>
     ${ly ? `<p><b>${ly} winner:</b> ${last.filter(x=>x.y===ly).map(x=>`<button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>`).join(" and ")}</p>` : ""}
-    ${top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${fmtV(x.n)}</b> ${vWord(x.n)}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this year.</p>`}</div>`;
+    ${top.length ? `<ol class="lb">${top.map(bomRow).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this year.</p>`}</div>`;
 }
 function openBom(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bom"; render(false); loadBom(); if(s.acct) loadPassport(false).then(()=>render(true)); }
 function bomView(){
@@ -9554,10 +9585,10 @@ function bomView(){
        ${left > 0 ? "" : `<p class="muted">You’ve used your 3 ${esc(dist)} ${b==="food" ? "restaurant " : ""}votes this month. You get 3 new ones on the 1st.</p>`}`;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏆 ${T.m}</h1>
     <div class="chips" role="group" aria-label="Which award"><button data-bomb="bar" class="${b==="bar"?"on":""}" aria-pressed="${b==="bar"}">🍻 Bars</button><button data-bomb="food" class="${b==="food"?"on":""}" aria-pressed="${b==="food"}">🍽️ Restaurants and cafés</button></div>
-    <p class="muted">Every month each district crowns its own Bar of the Month and its own Restaurant of the Month, voted for by people who actually went. Tavernas count as bars here. You get 3 free votes per district for each award every month, and they count for more as your level goes up (×1 at first, ×2 from level 10, ×3 from level 20). The place with the most votes wins. You can only vote for places where you’ve had a verified visit this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
+    <p class="muted">Every month each district crowns its own Bar of the Month and its own Restaurant of the Month, voted for by people who actually went. Tavernas count as bars here. You get 3 free votes per district for each award every month, and they count for more as your level goes up (×1 at first, ×2 from level 10, ×3 from level 20). The place with the most votes wins, as long as at least ${BOM_MIN} different people voted for it. You can only vote for places where you’ve had a verified visit this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
     <div class="chips mini" role="group" aria-label="District">${DISTS.map(x=>`<button data-bomd="${x}" class="${x===dist?"on":""}" aria-pressed="${x===dist}">${x}${s.ldist && s.ldist.has(x) ? " ♥" : ""}</button>`).join("")}</div>
     ${lw.length ? `<div class="card"><h3>Last winner in ${esc(dist)}</h3>${lw.map(x=>`<button class="card" data-bar="${esc(x.v)}"><b>${esc(bars[x.v].name)}</b><br><span class="muted">${monthName(x.m)} · ${fmtV(x.n)} ${vWord(x.n)}</span></button>`).join("")}</div>` : ""}
-    <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${fmtV(x.n)}</b> ${vWord(x.n)}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
+    <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map(bomRow).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
     <div class="card"><h3>Your ${esc(dist)} votes</h3>${voteRows}</div>
     ${boyCard(dist, b)}`;
 }
@@ -10490,8 +10521,10 @@ app.addEventListener("click", e=>{
   if(pb.dataset.poster==="print" && st.url){
     const w = window.open("", "_blank"); if(!w) return;
     const f = POSTER_FMT[st.fmt];
-    w.document.write(`<!DOCTYPE html><title>Cyprus Nights poster</title><style>@page{size:${st.fmt==="a5" ? "A5" : "A6"};margin:0}html,body{margin:0}img{width:100%;height:auto;display:block}</style><img src="${st.url}" alt="${esc(f.label)}" onload="setTimeout(()=>{focus();print()},200)">`);
+    w.document.write(`<!DOCTYPE html><title>Cyprus Nights poster</title><style>@page{size:${st.fmt==="a5" ? "A5" : "A6"};margin:0}html,body{margin:0}img{width:100%;height:auto;display:block}</style><img src="${st.url}" alt="${esc(f.label)}">`);
     w.document.close();
+    const im = w.document.querySelector("img"), go = () => setTimeout(()=>{ w.focus(); w.print(); }, 200); // the new window follows this page's security policy, so no onload attribute in its HTML
+    if(im.complete) go(); else im.addEventListener("load", go, {once:true});
   }
 });
 
@@ -10878,9 +10911,9 @@ function ptsHelpView(){
   ${sec("⭐ Ways to earn points", li(waysOv("earn_member", PT_WAYS)))}
   ${sec("📈 Levels", `<p>Your level comes from all the points you’ve ever earned. Spending points in the shop never lowers it. Each level needs a little more than the one before, and there’s no top level.</p>`)}
   ${sec("🏆 Achievements, stamps and collections", `<p><b>Achievements</b> are like video game trophies: visit new places, try different districts, stay out late, review shows and more. Some are hidden until you find them. Each one gives points.</p><p><b>Stamps</b> are your private record of every verified visit. Only you see them.</p><p><b>Collections</b> change every month: a set of featured bars is chosen, and visiting enough of them that month earns that month’s collectible. Once the month is over it can’t be earned any more. Collections start once you’ve finished the starter quest.</p>`)}
-  ${sec("👑 Regulars and Bar of the Month", `<p>Visit the same bar on 3 different nights in a calendar month and you’re one of its <b>Regulars</b> that month. Bars can give their Regulars perks.</p><p>Each month you get votes for <b>Bar of the Month</b> in each district, for bars where you’ve had a verified visit. The winners are crowned on the 1st.</p>`)}
+  ${sec("👑 Regulars and Bar of the Month", `<p>Visit the same bar on 3 different nights in a calendar month and you’re one of its <b>Regulars</b> that month. Bars can give their Regulars perks.</p><p>Each month you get votes for <b>Bar of the Month</b> in each district, for bars where you’ve had a verified visit. The winners are crowned on the 1st. A place needs votes from at least 3 different people to win.</p>`)}
   ${sec("🛍 Spending points", li(PT_USES) + `<p class="muted">Open the shop from ☰ Menu → Points shop.</p>`)}
-  ${sec("🏅 Leaderboards", `<p>Leaderboards show who earned the most points this month and of all time. You can hide yourself from them on the leaderboard page.</p>`)}
+  ${sec("🏅 Leaderboards", `<p>Leaderboards show who earned the most points this month and of all time. You can hide yourself from them on the leaderboard page.</p><p>For places and acts, the monthly board only counts what customers do: check-ins, visits, reviews, follows, favourites and going to shows. Points for listing shows count towards their level, not towards the monthly board or its awards.</p>`)}
   ${sec("💼 For bars and acts", `<p>Businesses have their own points and levels, earned from their customers. Points are never taken from members to pay a business.</p><h4>Bars earn</h4>${li(waysOv("earn_venue", BIZ_WAYS.venue))}<h4>Acts earn</h4>${li(waysOv("earn_act", BIZ_WAYS.act))}`)}`;
 }
 app.addEventListener("click", e=>{
@@ -11682,7 +11715,7 @@ async function followTeam(team, on){
 
 /* ----- The Sports tab ----- */
 function sportsView(){
-  const P = s.spt, here = new Set(vis()), night = nightOf();
+  const P = s.spt, here = inDist(), night = nightOf();
   if(s.acct && !P.season) loadMySports();
   const places = f => fxShows(f.id).filter(e=>here.has(e.bar)).length;
   let list = FIX.filter(f=>f.status!=="cancelled" && fxEnd(f) > Date.now());
@@ -11732,7 +11765,7 @@ function fixtureView(id){
   const f = FIX.find(x=>x.id===id), back = `<button class="back" data-back>← Back</button>`;
   if(!f) return back + `<div class="card"><h2>This match isn’t listed any more</h2><p class="muted">It may have finished or been taken off.</p></div>`;
   if(s.acct && !s.spt.season) loadMySports();
-  const m = FIXMETA[f.id] || {}, here = new Set(vis()), past = fxEnd(f) < Date.now();
+  const m = FIXMETA[f.id] || {}, here = inDist(), past = fxEnd(f) < Date.now();
   const km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 9999;
   const sh = fxShows(f.id).sort((a, b)=>(!!bars[a.bar].noPin - !!bars[b.bar].noPin) || (here.has(b.bar) - here.has(a.bar)) || (km(a) - km(b)) || bars[a.bar].name.localeCompare(bars[b.bar].name));
   const fol = t => { const on = !!(s.spt.teams && s.spt.teams.has(t)); return `<button data-spfollow="${esc(t)}" data-on="${on ? 1 : 0}" class="${on ? "on" : ""}" aria-pressed="${on}">${on ? "★ Following" : "☆ Follow"} ${esc(t)}</button>`; };
@@ -11749,7 +11782,7 @@ function fixtureView(id){
     <div class="chips" style="margin-top:8px">${[...fxTeams(f), f.competition].map(fol).join("")}</div></div>
   <h2 class="dh2">${past ? "Where it was shown" : "Where it’s showing"} <span class="muted">(${sh.length})</span></h2>
   ${sh.length ? `<p class="muted">${s.user ? "Nearest to the blue “You” marker first." : "Set your location on the map to see the nearest first."}</p>` + sh.map(row).join("")
-    : `<div class="card"><p style="margin:0">No bar has listed this match yet.${nearby.length ? " These sports bars near you often show the big games, so it’s worth a call:" : ""}</p>${nearby.map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0;text-align:left"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${s.user ? " · " + kmTxt(k) + " away" : ""}</span></span></button>`).join("")}</div>`}
+    : `<div class="card"><p style="margin:0">No bar has listed this match yet.${nearby.length ? " These sports bars near you often show the big games, so it’s worth a call:" : ""}</p>${nearby.map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0;text-align:left"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${s.user ? " · " + awayTxt(k) : ""}</span></span></button>`).join("")}</div>`}
   ${mine.length && !past ? `<div class="card"><h3>Showing it at your bar?</h3><p class="muted">Add it and everyone looking for this match will see you.</p><div class="chips">${mine.map(x=>`<button class="cta" data-spaddmine="${esc(x.id)}">＋ Add to ${x.name}</button>`).join("")}</div></div>` : ""}
   <div class="card"><h3>Points for watching</h3><p class="muted" style="margin:0">Check in at a bar showing it while the match is on. If the app checks your stay (20 minutes or more during the match) you get 8 points, or 4 for a check-in by hand during the match. Matches count towards Kick-Off, Hat-Trick, True Colours and the other sports achievements.</p></div>`;
 }
@@ -12010,7 +12043,7 @@ function nightHtml(){
     <button class="cta" data-night="stop"${m.busy ? " disabled" : ""}>⏹ Stop now</button>
     <h4 style="margin:10px 0 0">Share where you are (optional)</h4>
     ${n.share ? `<p class="muted">Anyone with this link sees where you are, when it last updated, your battery and when tracking stops, until tracking stops. It shows nothing after that.</p>
-       <input readonly value="${esc(NIGHT_SHARE_URL(n.share))}" aria-label="Your private link" onclick="this.select()">
+       <input readonly value="${esc(NIGHT_SHARE_URL(n.share))}" aria-label="Your private link" data-selall>
        <div class="chips"><button data-night="sharelink">📤 Send the link</button><button data-night="copylink">Copy</button><button data-night="linkoff">Turn the link off</button></div>`
      : `<p class="muted">A private link for someone not on the app, like your partner. It only works while you’re tracking.</p><button data-night="linkon">🔗 Make a private link</button>`}
     <details><summary><b>Share with friends in the app</b>${(n.friends || []).length ? ` <span class="muted">(${n.friends.length})</span>` : ""}</summary>

@@ -75,7 +75,7 @@ function nightHtml(){
     <button class="cta" data-night="stop"${m.busy ? " disabled" : ""}>⏹ Stop now</button>
     <h4 style="margin:10px 0 0">Share where you are (optional)</h4>
     ${n.share ? `<p class="muted">Anyone with this link sees where you are, when it last updated, your battery and when tracking stops, until tracking stops. It shows nothing after that.</p>
-       <input readonly value="${esc(NIGHT_SHARE_URL(n.share))}" aria-label="Your private link" onclick="this.select()">
+       <input readonly value="${esc(NIGHT_SHARE_URL(n.share))}" aria-label="Your private link" data-selall>
        <div class="chips"><button data-night="sharelink">📤 Send the link</button><button data-night="copylink">Copy</button><button data-night="linkoff">Turn the link off</button></div>`
      : `<p class="muted">A private link for someone not on the app, like your partner. It only works while you’re tracking.</p><button data-night="linkon">🔗 Make a private link</button>`}
     <details><summary><b>Share with friends in the app</b>${(n.friends || []).length ? ` <span class="muted">(${n.friends.length})</span>` : ""}</summary>

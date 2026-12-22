@@ -17,6 +17,24 @@ export function zonedIso(date, time, tz) {
 }
 const cyDate = (iso) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Nicosia" }).format(new Date(iso));
 const cyTime = (iso) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Nicosia", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+// A start time as a website writes it -> the date and time on a Cyprus clock.
+// No zone, "+02:00" or "+03:00": it's already Cyprus time, so it's used as written. Any other zone is converted. Cyprus.bz
+// writes UTC ("+00:00"); reading that as Cyprus time listed its shows 2 hours early until 22 Dec 2026 (3 in summer), and
+// put shows after midnight on the wrong date. Midnight exactly means the site only knows the day, so the time is left blank.
+export function cyWhen(v) {
+  const m = String(v ?? "").trim().match(/^(\d{4})-(\d\d?)-(\d\d?)(?:[T ](\d\d?)(?::(\d\d))?(?::\d\d(?:\.\d+)?)?\s*(Z|[+-]\d\d?(?::?\d\d)?)?)?/i);
+  if (!m) return null;
+  const p2 = (x) => String(x).padStart(2, "0"), blank = (t) => t === "00:00" ? "" : t;
+  const date = `${m[1]}-${p2(m[2])}-${p2(m[3])}`;
+  if (isNaN(Date.parse(date + "T12:00:00Z"))) return null;
+  if (m[4] === undefined || m[5] === undefined) return { date, time: "" };
+  const time = `${p2(m[4])}:${m[5]}`, z = m[6];
+  if (!z) return { date, time: blank(time) };
+  const zm = z.match(/^([+-])(\d\d?):?(\d\d)?$/), off = zm ? (zm[1] === "-" ? -1 : 1) * (+zm[2] * 60 + +(zm[3] || 0)) : 0;
+  if (off === 120 || off === 180) return { date, time: blank(time) };
+  const iso = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - off * 60000).toISOString();
+  return { date: cyDate(iso), time: blank(cyTime(iso)) };
+}
 const fx = (o) => ({ sport: "football", duration: 120, tbc: false, ...o, title: `${o.home} vs ${o.away}` });
 
 /* ---------- Premier League: the league's own fixtures feed (footballapi.pulselive.com, used by premierleague.com) ---------- */
@@ -127,14 +145,14 @@ export function ldEvents(html, pageUrl) {
     const ty = [].concat(x["@type"] || []);
     if (ty.some(t => /Event$/.test(t)) && x.name && x.startDate) {
       const loc = [].concat(x.location || [])[0] || {}, addr = loc.address || {}, geo = loc.geo || {};
-      const sd = String(x.startDate), date = sd.slice(0, 10), tm = (sd.match(/T(\d\d:\d\d)/) || [])[1] || "";
-      if (/^\d{4}-\d\d-\d\d$/.test(date) && !/Cancelled|Postponed/i.test(String(x.eventStatus || ""))) {
+      const when = cyWhen(x.startDate), date = when && when.date, tm = when ? when.time : "";
+      if (when && !/Cancelled|Postponed/i.test(String(x.eventStatus || ""))) {
         // Multi-day runs (endDate) are listed once on their first upcoming day; weekly series are left for a person.
         out.push({ ref: `${(x.url || pageUrl || "").replace(/[?#].*$/, "")}#${date}`, title: strip(x.name), date, time: tm,
           place: strip([loc.name, typeof addr === "string" ? addr : [addr.streetAddress, addr.addressLocality].filter(Boolean).join(", ")].filter(Boolean).join(", ")),
           district: typeof addr === "object" ? strip(addr.addressRegion || addr.addressLocality || "") : "",
           lat: geo.latitude != null ? +geo.latitude : null, lng: geo.longitude != null ? +geo.longitude : null,
-          url: x.url || pageUrl || "", end: x.endDate ? String(x.endDate).slice(0, 10) : null,
+          url: x.url || pageUrl || "", end: (cyWhen(x.endDate) || {}).date || null,
           acts: [].concat(x.performer || []).map(p => strip(typeof p === "string" ? p : p.name)).filter(Boolean) });
       }
     }

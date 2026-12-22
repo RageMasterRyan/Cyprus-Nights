@@ -9,9 +9,12 @@ function acctFrom(u){
   return {id:u.id, provider:(u.app_metadata || {}).provider || "google", name:"", sub:"", owner:{}, aown:{}, town:{}};
 }
 /* ----- reviews and claims, saved in Supabase ----- */
+// A review's scores: only the six the app knows, and only as numbers. They're printed on the page, so nothing else may get through
+// (the database refuses anything else too, migration 218).
+const aspNums = a => { const o = {}; if(a && typeof a==="object") for(const [k] of ASP){ const v = +a[k]; if(v >= 1 && v <= 5) o[k] = Math.round(v*10)/10; } return Object.keys(o).length ? o : null; };
 const revFromRow = x => { const mm = x.visit_minute==null ? 1200 : x.visit_minute, h = Math.floor(mm/60), m = mm%60;
   return {id:x.id, kind:x.kind, key:x.target_id, bar:x.venue_id, date:x.visit_date || String(x.created_at || "").slice(0,10), h, m, dur:x.visit_minutes || 60, auto:x.visit_auto===true, slot:slotOf(h),
-    rating:+x.rating, aspects:x.aspects || null, text:x.body || "", user:x.shown_as==="name" && x.author_name ? x.author_name : "A Cyprus Nights member", ts:Date.parse(x.created_at) || 0, edited:!!x.edited_at, rater:x.rater || null}; };
+    rating:+x.rating, aspects:aspNums(x.aspects), text:x.body || "", user:x.shown_as==="name" && x.author_name ? x.author_name : "A Cyprus Nights member", ts:Date.parse(x.created_at) || 0, edited:!!x.edited_at, rater:x.rater || null}; };
 async function loadReviews(){
   if(!sb) return;
   const {data, error} = await sb.from("reviews").select("*").order("created_at", {ascending:false}).limit(5000);

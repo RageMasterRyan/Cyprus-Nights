@@ -41,6 +41,30 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 22 Dec 2026: opening hours were a day out in `venues.json`, and 9 closing times to re-check
+
+**What was wrong (our side, now fixed).** The app keeps a week from Sunday, and your files run from Monday. Some places were stored without converting, so `venues.json` showed 49 places' hours on the wrong day (The Meeting Bar was one). Your files were right. Keep sending hours exactly as you do now, Monday to Sunday: the import converts them.
+
+`venues.json` is rebuilt today with the right days. If a health check before today said a place's hours were wrong by exactly one day, that was this, so check it again against the new file before you send a change.
+
+**Please re-check these 9 closing times.** They close at "noon", which looks like 12 AM typed as 12 PM. If you find the real hours, send them as a normal hours fix with the source. If the source really says noon, leave it.
+
+| ID | Name | What the app has |
+|---|---|---|
+| `king-s-resort-pool-bar` | King's Resort Pool Bar | Mon–Fri 3pm–noon, Sat 3pm–midnight, Sun midnight–noon |
+| `arena-billiards-club` | Arena Billiards Club | Mon 4pm–noon, Tue–Fri 4pm–midnight, Sat–Sun 10am–noon |
+| `7-linoi` | 7 LINOI | Fri 7:30pm–noon |
+| `soutsos-tavern` | Soutsos Tavern | Mon–Fri 5pm–noon, Sat 5pm–midnight, Sun midnight–noon |
+| `teukros-tavern` | Teukros Tavern | Tue–Fri 6:30pm–noon, Sun 6:30pm–noon |
+| `anatolia-restaurant` | Anatolia Restaurant | Mon–Fri 5pm–noon, Sat 5pm–midnight, Sun midnight–noon |
+| `stoa-aristotelous` | Stoa Aristotelous | Tue–Fri 7pm–noon, Sat 7pm–midnight, Sun midnight–5pm |
+| `tremithos-cafe` | Tremithos Cafe | Tue 9am–noon, Wed 3pm–noon, Fri–Sat 3pm–noon |
+| `vivid-kitchen-and-bar` | Vivid Kitchen and Bar | Mon–Fri 4pm–noon, Sat 4pm–midnight, Sun midnight–noon |
+
+An opening longer than 24 hours is now refused, so check for 12 AM and 12 PM before you send hours.
+
+➡️ Next action: put these 9 places first in your next weekly health check. Nothing changes for the daily run.
+
 ## 21 Dec 2026: your three site checks are fixed
 1. **Sarah's Jazz Club** is now one listing (`sarah-jazz-club`, named "Sarah's Jazz Club"), holding all of its shows. The other ID, `sarah-s-jazz-club`, is gone, so use `sarah-jazz-club` from now on. The two New Year's Eve listings were the same night, so they were merged and the one from the club's own website was kept. Its address is Faneromenis 63 (it moved there from Xanthis Xenierou 35), so the pin on the old-city side is the one kept. If your health check finds the pin is still off, send a pin fix.
 2. **Tester guide:** the TEST bar and act list and the public cheating brief are gone from testers.html. Cheat testers now get their brief directly.

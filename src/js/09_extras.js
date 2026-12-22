@@ -814,8 +814,10 @@ app.addEventListener("click", e=>{
   if(pb.dataset.poster==="print" && st.url){
     const w = window.open("", "_blank"); if(!w) return;
     const f = POSTER_FMT[st.fmt];
-    w.document.write(`<!DOCTYPE html><title>Cyprus Nights poster</title><style>@page{size:${st.fmt==="a5" ? "A5" : "A6"};margin:0}html,body{margin:0}img{width:100%;height:auto;display:block}</style><img src="${st.url}" alt="${esc(f.label)}" onload="setTimeout(()=>{focus();print()},200)">`);
+    w.document.write(`<!DOCTYPE html><title>Cyprus Nights poster</title><style>@page{size:${st.fmt==="a5" ? "A5" : "A6"};margin:0}html,body{margin:0}img{width:100%;height:auto;display:block}</style><img src="${st.url}" alt="${esc(f.label)}">`);
     w.document.close();
+    const im = w.document.querySelector("img"), go = () => setTimeout(()=>{ w.focus(); w.print(); }, 200); // the new window follows this page's security policy, so no onload attribute in its HTML
+    if(im.complete) go(); else im.addEventListener("load", go, {once:true});
   }
 });
 
@@ -1202,9 +1204,9 @@ function ptsHelpView(){
   ${sec("⭐ Ways to earn points", li(waysOv("earn_member", PT_WAYS)))}
   ${sec("📈 Levels", `<p>Your level comes from all the points you’ve ever earned. Spending points in the shop never lowers it. Each level needs a little more than the one before, and there’s no top level.</p>`)}
   ${sec("🏆 Achievements, stamps and collections", `<p><b>Achievements</b> are like video game trophies: visit new places, try different districts, stay out late, review shows and more. Some are hidden until you find them. Each one gives points.</p><p><b>Stamps</b> are your private record of every verified visit. Only you see them.</p><p><b>Collections</b> change every month: a set of featured bars is chosen, and visiting enough of them that month earns that month’s collectible. Once the month is over it can’t be earned any more. Collections start once you’ve finished the starter quest.</p>`)}
-  ${sec("👑 Regulars and Bar of the Month", `<p>Visit the same bar on 3 different nights in a calendar month and you’re one of its <b>Regulars</b> that month. Bars can give their Regulars perks.</p><p>Each month you get votes for <b>Bar of the Month</b> in each district, for bars where you’ve had a verified visit. The winners are crowned on the 1st.</p>`)}
+  ${sec("👑 Regulars and Bar of the Month", `<p>Visit the same bar on 3 different nights in a calendar month and you’re one of its <b>Regulars</b> that month. Bars can give their Regulars perks.</p><p>Each month you get votes for <b>Bar of the Month</b> in each district, for bars where you’ve had a verified visit. The winners are crowned on the 1st. A place needs votes from at least 3 different people to win.</p>`)}
   ${sec("🛍 Spending points", li(PT_USES) + `<p class="muted">Open the shop from ☰ Menu → Points shop.</p>`)}
-  ${sec("🏅 Leaderboards", `<p>Leaderboards show who earned the most points this month and of all time. You can hide yourself from them on the leaderboard page.</p>`)}
+  ${sec("🏅 Leaderboards", `<p>Leaderboards show who earned the most points this month and of all time. You can hide yourself from them on the leaderboard page.</p><p>For places and acts, the monthly board only counts what customers do: check-ins, visits, reviews, follows, favourites and going to shows. Points for listing shows count towards their level, not towards the monthly board or its awards.</p>`)}
   ${sec("💼 For bars and acts", `<p>Businesses have their own points and levels, earned from their customers. Points are never taken from members to pay a business.</p><h4>Bars earn</h4>${li(waysOv("earn_venue", BIZ_WAYS.venue))}<h4>Acts earn</h4>${li(waysOv("earn_act", BIZ_WAYS.act))}`)}`;
 }
 app.addEventListener("click", e=>{

@@ -4,25 +4,28 @@
 // so running the checks never changes real data. A failed check stops the upload.
 // Quick mode: `ONLY=review node tests/smoke.js` runs only the checks whose name contains "review" (any case;
 // several words separated by commas). FULLERR=1 prints whole error messages.
+// Faster: `PART=1/4 node tests/smoke.js` runs the first quarter of the checks, so the four parts can run at the same time.
 const fs = require("fs"), path = require("path");
 const H = require("./harness");
 const { serve, chromium, devices, READ_RPC, FAKE_RPC, SENT, blocked, THIS_MONTH_DAY, must } = H;
+const PART = (process.env.PART || "").split("/").map(Number), TOTAL = (fs.readFileSync(__filename, "utf8").match(/await check\("/g) || []).length;
 const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).filter(Boolean);
 
 (async()=>{
   const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}/`;
   const browser = await chromium.launch();
   const results = [];
-  let page, errors = [], skipped = 0;
+  let page, errors = [], skipped = 0, at = 0;
 
   async function fresh(url = base){
     if(page) await page.context().close();
     errors.length = 0;
     page = await H.openPage(browser, url, { welcome: !!fresh.welcome, errors });
   }
-  const { text, openMenu, signIn, calm } = H.helpers(()=>page);
+  const { text, openMenu, signIn, calm, tap } = H.helpers(()=>page);
 
   async function check(name, fn){
+    const i = at++; if(PART[1] && Math.min(PART[1] - 1, Math.floor(i * PART[1] / TOTAL)) !== PART[0] - 1){ skipped++; return; }
     if(ONLY.length && !ONLY.some(w=>name.toLowerCase().includes(w))){ skipped++; return; }
     if(!page) await fresh(); // in quick mode the first check run may not open the app itself
     const t0 = Date.now();
@@ -738,26 +741,26 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
 
   await check("Map: Check in button finds where you are and asks to confirm; guests are asked to sign in free; Use my location follows you", async()=>{
     await page.evaluate(()=>{ setAcct(null); s.mci = null; s.view = null; s.tab = "map"; render(false); });
-    await page.$eval('[data-mci="start"]', b=>b.click()); await page.waitForTimeout(100);
+    await tap('[data-mci="start"]'); await page.waitForTimeout(100);
     let t = await page.evaluate(()=>(document.querySelector(".modal [data-mci]") || {closest:()=>({innerText:""})}).closest(".modal").innerText);
     must(/Check in for free/.test(t) && /Sign in free/.test(t), "a guest should be asked to sign in free: " + t);
-    await page.$eval('[data-mci="close"]', b=>b.click());
+    await tap('[data-mci="close"]');
     await signIn();
     const k = await page.evaluate(()=>{ const ks = Object.keys(bars).filter(k=>BPOS[k] && !bars[k].removed); const k = ks[0], [lng, lat] = BPOS[k];
       window._gf = getFix; getFix = ok => ok({coords:{latitude:lat + 0.0001, longitude:lng, accuracy:15}}); s.visits = []; s.view = null; s.tab = "map"; render(false); return k; });
     await page.waitForTimeout(400);
-    await page.$eval('[data-mci="start"]', b=>b.click()); await page.waitForTimeout(100);
+    await tap('[data-mci="start"]'); await page.waitForTimeout(100);
     t = await page.evaluate(()=>(document.querySelector(".modal [data-mci]") || {closest:()=>({innerText:""})}).closest(".modal").innerText);
     const nm = await page.evaluate(k=>plain(bars[k].name), k);
     must(t.includes("Check in at " + nm) && /Confirm/.test(t), "the popup should ask to check in at the nearest place: " + t);
-    await page.$eval('[data-mci="go"]', b=>b.click()); await page.waitForTimeout(400);
+    await tap('[data-mci="go"]'); await page.waitForTimeout(400);
     const after = await page.evaluate(()=>({view:s.view, id:s.id, modal:!!document.querySelector(".modal [data-mci]")}));
     must(SENT.start_visit && after.view==="bar" && after.id===k && !after.modal, "Confirm should check in and open the bar: " + JSON.stringify(after));
     await page.evaluate(()=>{ getFix = ok => ok({coords:{latitude:34.95, longitude:32.6, accuracy:15}}); s.visits = []; s.note = null; s.view = null; s.tab = "map"; render(false); });
-    await page.$eval('[data-mci="start"]', b=>b.click()); await page.waitForTimeout(100);
+    await tap('[data-mci="start"]'); await page.waitForTimeout(100);
     t = await page.evaluate(()=>(document.querySelector(".modal [data-mci]") || {closest:()=>({innerText:""})}).closest(".modal").innerText);
     must(/No place close enough/.test(t), "far from everywhere should say so: " + t);
-    await page.$eval('[data-mci="close"]', b=>b.click());
+    await tap('[data-mci="close"]');
     const f = await page.evaluate(()=>{ s.follow = true; render(true); const on = !!document.querySelector('[data-locate="stop"]'); followStop(); render(true); return on && !!document.querySelector("[data-locate]:not([data-locate=stop])") || [on, s.tab, s.view, document.querySelectorAll("[data-locate]").length].join(); });
     if(f!==true) console.log("follow:", f);
     must(f===true, "Use my location should switch to 'Following you · Stop' and back");
@@ -771,50 +774,50 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(!(await page.$('.mapwrap [data-night="open"]')), "guests shouldn't see Track my night on the map (simpler map for first visits)");
     await page.evaluate(()=>{ s.nm = {step:"guest"}; render(true); }); await page.waitForTimeout(100);
     let t = await modal(); must(/Sign in free/.test(t) && /free/.test(t), "a guest should be asked to sign in free: " + t);
-    await page.$eval('[data-night="close"]', b=>b.click());
+    await tap('[data-night="close"]');
     await signIn();
     must(!!(await page.$('.mapwrap [data-night="open"]')), "members should see Track my night on the map");
-    await page.$eval('[data-night="open"]', b=>b.click()); await page.waitForTimeout(100);
+    await tap('[data-night="open"]'); await page.waitForTimeout(100);
     t = await modal(); must(/Get the app/.test(t), "on the website it should point to the app: " + t);
     await page.evaluate(()=>{ s.nm = {step:"consent"}; render(true); });
     t = await modal(); must(/Who sees it/.test(t) && /Cyprus Nights team/.test(t) && /delete/.test(t) && /can’t be undone/.test(t), "the first-use screen should explain who sees it and deleting: " + t);
-    await page.$eval('[data-night="agree"]', b=>b.click()); await page.waitForTimeout(300);
+    await tap('[data-night="agree"]'); await page.waitForTimeout(300);
     t = await modal(); must(/Stop tracking at/.test(t) && /Start tracking/.test(t), "agreeing should ask for the stop time: " + t);
-    await page.$eval('[data-nm-pick="06:00"]', b=>b.click());
-    await page.$eval('[data-night="start"]', b=>b.click()); await page.waitForTimeout(500);
+    await tap('[data-nm-pick="06:00"]');
+    await tap('[data-night="start"]'); await page.waitForTimeout(500);
     must(/p_stop_at/.test(SENT.night_start || ""), "Start should send the stop time");
     t = await modal(); must(/Tracking your night/.test(t) && /Stop now/.test(t) && /Change the stop time/.test(t) && /private link/.test(t), "tracking should show change, stop and sharing: " + t);
     must(/Tracking until/.test(await text()), "the map button should say tracking until the stop time");
-    await page.$eval('[data-night="linkon"]', b=>b.click()); await page.waitForTimeout(300);
+    await tap('[data-night="linkon"]'); await page.waitForTimeout(300);
     must(await page.evaluate(()=>/night\.html#tok-test/.test(document.querySelector('.modal input[readonly]').value)), "the private link should be shown");
-    await page.$eval('[data-night="stop"]', b=>b.click()); await page.waitForTimeout(500);
+    await tap('[data-night="stop"]'); await page.waitForTimeout(500);
     t = await modal(); must(/Your night is saved/.test(t) && !(await page.evaluate(()=>!!s.night)), "Stop should end tracking: " + t);
-    await page.$eval('[data-night="night"]', b=>b.click()); await page.waitForTimeout(600);
+    await tap('[data-night="night"]'); await page.waitForTimeout(600);
     t = await text();
     must(/Your night/.test(t) && /Verified visit/.test(t) && /Auto checked in/.test(t) && /not verified, so no points/.test(t) && /Review this visit/.test(t), "the night page should list the stops with auto check-ins marked: " + t.slice(0, 600));
     must(!!(await page.$('svg[aria-label^="Your route"]')), "the night page should draw the route");
-    await page.$eval('[data-ndel="one"]', b=>b.click()); await page.waitForTimeout(100);
+    await tap('[data-ndel="one"]'); await page.waitForTimeout(100);
     must(/This can’t be undone/.test(await text()) && /gone for good/.test(await text()), "deleting should warn it can't be undone");
-    await page.$eval('[data-ndel="yes"]', b=>b.click()); await page.waitForTimeout(600);
+    await tap('[data-ndel="yes"]'); await page.waitForTimeout(600);
     must(SENT.night_delete && await page.evaluate(()=>s.view==="nights"), "confirming should delete and go to the list");
-    await page.$eval('[data-ndel="all"]', b=>b.click()); await page.waitForTimeout(100);
+    await tap('[data-ndel="all"]'); await page.waitForTimeout(100);
     must(/Delete all your tracked nights/.test(await text()), "Delete all should ask first");
-    await page.$eval('[data-ndel="no"]', b=>b.click());
+    await tap('[data-ndel="no"]');
     await page.evaluate(()=>{ s.night = null; nightSave(); s.nm = null; s.note = null; s.stack = []; setAcct(null); s.view = null; s.tab = "map"; render(false); });
   });
 
   await check("New layout: bottom bar, Settings and privacy page, How points work, Admin waiting list", async()=>{
     await page.evaluate(()=>{ setAcct(null); s.view = null; s.tab = "map"; render(false); });
     must(!!(await page.$('.botnav [data-go="tonight"]')) && !!(await page.$('.botnav [data-acct="open"]')), "guests should see the bottom bar with Sign in");
-    await page.$eval('.botnav [data-go="deals"]', b=>b.click()); await page.waitForTimeout(150);
+    await tap('.botnav [data-go="deals"]'); await page.waitForTimeout(150);
     must(await page.evaluate(()=>s.tab==="deals" && !!document.querySelector('.botnav [data-go="deals"][aria-current="page"]')), "the bottom bar should open Deals and mark it");
     await signIn();
-    await page.$eval('.botnav [data-acct="acct"]', b=>b.click()); await page.waitForTimeout(200);
+    await tap('.botnav [data-acct="acct"]'); await page.waitForTimeout(200);
     must(!!(await page.$('[data-acct="settings"]')) && !(await page.$('details[data-fold="acct:delacc"]')), "the account page should link to Settings and no longer hold the danger zone");
-    await page.$eval('[data-acct="settings"]', b=>b.click()); await page.waitForTimeout(200);
+    await tap('[data-acct="settings"]'); await page.waitForTimeout(200);
     let t = await text(); must(/Settings and privacy/.test(t) && !!(await page.$('details[data-fold="acct:delacc"]')) && !!(await page.$('details[data-fold="acct:fresh"]')), "Settings and privacy should hold delete and start again");
-    await page.$eval('[data-back]', b=>b.click()); await page.waitForTimeout(150);
-    await page.$eval('[data-ptshelp]', b=>b.click()); await page.waitForTimeout(150);
+    await tap('[data-back]'); await page.waitForTimeout(150);
+    await tap('[data-ptshelp]'); await page.waitForTimeout(150);
     t = await text(); must(/How points work/.test(t) && /verified visit/.test(t) && /Bars earn/.test(t), "the points help page is missing");
     await page.evaluate(()=>{ setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Admin", admin:true, owner:{}, aown:{}, town:{}}); s.acct.admin = true; s.tab = "admin"; s.view = null; s.adm.sub = "overview"; s.adm.wc = {claims:2}; render(false); });
     await page.waitForTimeout(400);
@@ -826,14 +829,14 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await signIn();
     await page.evaluate(()=>{ s.delacc = null; s.view = "settings"; s.fold["acct:delacc"] = true; render(false); });
     must(!!(await page.$('[data-delacc="ask"]')), "the account page should have Delete my account");
-    await page.$eval('[data-delacc="ask"]', b=>b.click()); await page.waitForTimeout(100);
+    await tap('[data-delacc="ask"]'); await page.waitForTimeout(100);
     let t = await text(); must(/can’t be undone/.test(t) && /confirm in/.test(t), "it should warn and make you wait: " + t.slice(-600));
     await page.evaluate(()=>{ s.delacc.t0 = Date.now() - 11000; render(true); });
     must(await page.$eval('[data-delacc="go"]', b=>b.disabled), "the delete button should wait for DELETE to be typed");
     await page.fill("#delacc-in", "delete");
     must(!(await page.$eval('[data-delacc="go"]', b=>b.disabled)), "typing DELETE should allow it");
     delete SENT.delete_my_account;
-    await page.$eval('[data-delacc="go"]', b=>b.click()); await page.waitForTimeout(3500);
+    await tap('[data-delacc="go"]'); await page.waitForTimeout(3500);
     must(/DELETE/.test(SENT.delete_my_account || "") && await page.evaluate(()=>!s.acct), "it should delete and sign out: " + SENT.delete_my_account);
     await page.evaluate(()=>{ s.note = null; s.view = null; s.tab = "map"; render(false); });
   });
@@ -844,9 +847,9 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const t = await text();
     must(/Problem: 2 new kinds of app error/.test(t) && /Hidden for now \(1\)/.test(t) && /41 MB/.test(t) && /Check now/.test(t), "the health page should list the problem, the hidden item and the space: " + t.slice(0, 900));
     delete SENT.admin_health;
-    await page.$eval('[data-hcheck]', b=>b.click()); await page.waitForTimeout(500);
+    await tap('[data-hcheck]'); await page.waitForTimeout(500);
     must(/"p_run":true/.test(SENT.admin_health || ""), "Check now should run a fresh check");
-    await page.$eval('[data-hhide="errors_new"]', b=>b.click()); await page.waitForTimeout(400);
+    await tap('[data-hhide="errors_new"]'); await page.waitForTimeout(400);
     must(/errors_new/.test(SENT.admin_health_hide || "") && /"p_days":7/.test(SENT.admin_health_hide || ""), "Hide for 7 days should be sent");
     await page.evaluate(()=>{ setAcct(null); s.tab = "map"; s.adm.sub = null; render(false); });
   });
@@ -858,11 +861,11 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const soon = await page.evaluate(()=>{ const d = new Date(Date.now()+40*60000); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); });
     const aid = await page.evaluate(([k, tm])=>{ const a = acts[0].id; events.push({id:"ev-show-t", _k:"ev-show-t", date:nightOf(), bar:k, act:a, title:"Test show", traw:tm, time:tm, src:"", desc:"", pic:"", upd:"", updAt:""});
       s.visits = []; s.ciShow = null; s.view = "bar"; s.id = k; render(false); return a; }, [k, soon]);
-    await page.click('[data-ci="start"][data-mode="manual"], [data-ci="start"]'); await page.waitForTimeout(150);
+    await tap('[data-ci="start"][data-mode="manual"], [data-ci="start"]'); await page.waitForTimeout(150);
     let c = await page.evaluate(()=>(document.querySelector("#cishow")||{}).innerText || "");
     must(/show here tonight/.test(c) && /won’t count for the show/.test(c) && /while the show is on/.test(c), "no warning before checking in by hand ahead of the show: " + c);
     must(!!(await page.$('#cishow [data-ci="start"][data-sure]')) && !!(await page.$('#cishow [data-ci="cishowwait"]')), "the warning needs 'anyway' and 'wait' buttons");
-    await page.click('[data-ci="cishowwait"]'); await page.waitForTimeout(100);
+    await tap('[data-ci="cishowwait"]'); await page.waitForTimeout(100);
     must(!(await page.$("#cishow")) && !SENT.start_visit, "Wait should close the warning without checking in");
     const during = await page.evaluate(k=>{ const e = events.find(e=>e.id==="ev-show-t"); const d = new Date(Date.now()-30*60000);
       e.time = e.traw = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); return showsNotStarted(k).length; }, k);
@@ -1817,8 +1820,94 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(st[0]==="bar" && st[1]===k && st[2]===1, "after refreshing it didn't return to the same bar page: " + st.join(","));
   });
 
+  // ---- 22 Dec 2026: the eight problems found in the full review. Each check is here so that problem can't come back unnoticed ----
+  await check("Events, calendar and Deals include restaurants, cafés and places with no map pin, whatever is switched on on the map", async()=>{
+    await fresh();
+    const r = await page.evaluate(()=>{
+      const plainT = t => { const d = document.createElement("div"); d.innerHTML = t; return d.textContent; }, bad = [], day = nightOf(), out = {};
+      // a hall with no pin yet and a restaurant, both with something on tonight
+      addVenueRow({id:"zz-nopin", name:"ZZ No Pin Hall", area:"Tala", district:"Paphos", kind:"event_venue", lat:null, lng:null, hours:null, hours_lines:null, tags:[], links:null, tier:"C"});
+      const rest = BAR_KEYS.find(k=>kindOf(k)==="restaurant" && bars[k].dist==="Paphos" && BPOS[k]);
+      const like = events.find(e=>!e.fx && bars[e.bar]);
+      for(const [id, bar, title] of [["zz1", "zz-nopin", "ZZ show at a hall with no pin"], ["zz2", rest, "ZZ show at a restaurant"]]) events.push({...like, id, _k:id, oid:undefined, date:day, bar, title, raw:"11:30pm", traw:"23:30", time:"11:30pm"});
+      s.view = null; s.tab = "tonight"; s.day = day; s.limit = 5000;
+      for(const dist of ["Paphos", "All"]) for(let i = 0; i < 3; i++){
+        s.dist = dist; s.day = addDays(day, i); s.tnCal = true; if(s.tn) s.tn.over = true; render(false);
+        const want = events.filter(e=>e.date===s.day && !e.fx && bars[e.bar] && !bars[e.bar].test && !bars[e.bar].removed && (dist==="All" || bars[e.bar].dist===dist));
+        const txt = document.getElementById("app").textContent, gone = want.filter(e=>!txt.includes(plainT(e.title)));
+        if(gone.length) bad.push(`${dist} ${s.day}: ${gone.length} of ${want.length} missing, such as “${gone[0].title}” (${gone[0].bar})`);
+      }
+      s.tnCal = false; s.dist = "Paphos"; s.view = "bar"; s.id = "zz-nopin"; render(false); out.page = document.getElementById("app").innerText;
+      s.view = null; s.tab = "map"; render(false);
+      return {...out, bad, rest};
+    });
+    must(r.rest, "no Paphos restaurant was found to test with");
+    must(!r.bad.length, "shows are missing from the Events list: " + r.bad.join("; "));
+    must(/ZZ No Pin Hall/.test(r.page) && /ZZ show at a hall with no pin/.test(r.page), "the page of a place with no map pin didn't open with its show");
+  });
+  await check("Hidden code can't run: review scores are cleaned, and the page refuses scripts that aren't ours", async()=>{
+    const r = await page.evaluate(async()=>{
+      window.__hit = []; const box = document.createElement("div"); document.body.append(box);
+      box.innerHTML = `<img src="x:" onerror="__hit.push('picture')"><svg onload="__hit.push('drawing')"></svg><a id="zzjs" href="javascript:__hit.push('link')">x</a>`;
+      document.getElementById("zzjs").click(); const sc = document.createElement("script"); sc.textContent = "__hit.push('script')"; document.body.append(sc);
+      await new Promise(r=>setTimeout(r, 400)); box.remove(); sc.remove();
+      const v = revFromRow({id:"00000000-0000-0000-0000-000000000001", kind:"venue", target_id:TBAR, venue_id:TBAR, rating:4, visit_date:nowIso(), created_at:new Date().toISOString(), body:"<b>hi</b>", shown_as:"name", author_name:"X",
+        aspects:{music:"<img src=x onerror=1>", service:4, drinks:"3", price:99, evil:"<i>"}});
+      return {ran:window.__hit, aspects:v.aspects, html:reviewHtml(v), policy:!!document.querySelector('meta[http-equiv="Content-Security-Policy"]')};
+    });
+    // the browser reports each refusal as an error on purpose
+    const mine = /Content Security Policy|Refused to/i; errors.splice(0, errors.length, ...errors.filter(e=>!mine.test(e)));
+    must(r.policy, "the page policy is missing from the page"); must(!r.ran.length, "planted code ran: " + r.ran.join(", "));
+    must(!/<img|<i>|<b>hi/.test(r.html) && /Service 4/.test(r.html), "a review printed code, or lost its real scores: " + JSON.stringify(r.aspects));
+  });
+  await check("Opening hours are on the right day: the stored week matches the written hours at every place", async()=>{
+    await fresh();
+    const r = await page.evaluate(()=>{
+      const D = ["sun","mon","tue","wed","thu","fri","sat"];
+      const clock = t => { t = t.trim().toLowerCase(); if(t==="noon") return 720; if(t==="midnight") return 0; const m = t.match(/^(\d{1,2})(?::(\d\d))?(am|pm)?$/); return !m ? NaN : m[3] ? ((+m[1] % 12) + (m[3]==="pm" ? 12 : 0))*60 + +(m[2] || 0) : +m[1]*60 + +(m[2] || 0); };
+      const week = lines => { const w = Array(7).fill(null);
+        for(const l of lines){ const m = l.match(/^(Daily|(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)(?:–(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat))?) (.+)$/); if(!m) return null;
+          const ds = []; if(m[1]==="Daily") ds.push(0,1,2,3,4,5,6); else { const [a, b] = m[1].toLowerCase().split("–"); let i = D.indexOf(a); const z = b ? D.indexOf(b) : i; for(;;){ ds.push(i); if(i===z) break; i = (i + 1) % 7; } }
+          const v = m[2]==="closed" ? "closed" : m[2].split(", ").map(x=>{ const [o, c] = x.split("–").map(clock); return o + "-" + c % 1440; }).join(); if(/NaN/.test(v)) return null; ds.forEach(d=>{ w[d] = v; }); }
+        return w.includes(null) ? null : w; };
+      let read = 0; const wrong = [];
+      for(const k of BAR_KEYS){ const b = bars[k]; if(!HRS[k] || !b.hours) continue; const w = week(b.hours.map(x=>unesc(String(x)))); if(!w) continue; read++;
+        const st = HRS[k].map(d=>{ const rs = dayRanges(d); return !rs.length ? "closed" : rs.map(x=>x[0] % 1440 + "-" + x[1] % 1440).join(); }); if(st.join("|")!==w.join("|")) wrong.push(k); }
+      return {read, wrong:wrong.length, eg:wrong.slice(0, 5), meeting:HRS.meeting && !wrong.includes("meeting")};
+    });
+    must(r.read > 1000, `only ${r.read} places' written hours could be read`);
+    // one odd place shouldn't stop an upload (Admin's health check lists those); a whole import a day out must
+    must(r.wrong <= r.read / 100, `${r.wrong} of ${r.read} places open on the wrong day, such as ${r.eg.join(", ")}`); must(r.meeting, "The Meeting Bar's hours are on the wrong day");
+  });
+  await check("Saving a place's profile in Admin sends only what was changed, so nothing else can be wiped", async()=>{
+    await fresh();
+    const r = await page.evaluate(async()=>{
+      setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Test visitor", admin:true, owner:{}, aown:{}, town:{}});
+      const k = BAR_KEYS.find(x=>!bars[x].claimedBy && bars[x].bioDb.length > 60 && HRS[x]), box = document.createElement("div");
+      startEdit("b:" + k, "bar", k); box.innerHTML = editForm("b:" + k, "bar"); const shown = box.querySelector("#ed-bio").value;
+      s.ed.phone = "+357 26 000000"; await saveEdit(); s.note = null; return {k, shown, bio:bars[k].bioDb.replace(/\r\n?/g, "\n")};
+    });
+    must(r.shown===r.bio, "the form doesn't show the place's description, so saving could wipe it");
+    const sent = JSON.parse(SENT.save_venue_profile || "{}"); delete SENT.save_venue_profile;
+    must(sent.p_id===r.k && sent.p_phone==="+357 26 000000", "the changed phone number wasn't sent: " + JSON.stringify(sent));
+    must(["p_name","p_area","p_bio","p_publish_hours","p_hours","p_booking_url"].every(f=>sent[f]===null), "fields nobody touched were sent too: " + JSON.stringify(sent));
+    await page.evaluate(()=>{ s.ed = null; setAcct(null); render(false); });
+  });
+  await check("A place needs votes from 3 different people to be Bar of the Month, and the page says so", async()=>{
+    const r = await page.evaluate(()=>[1, 2, 3].map(p=>bomRow({v:TBAR, n:9, p}, 0)));
+    must(/2 more people/.test(r[0]) && /1 more person/.test(r[1]) && !/more/.test(r[2]), "the list doesn't say how many more people a place needs");
+    await page.evaluate(()=>{ s.view = "bom"; render(false); }); must(/at least 3 different people/.test(await text()), "the Bar of the Month page doesn't explain the rule");
+    await page.evaluate(()=>{ s.view = null; s.lb.kind = "venue"; s.lb.period = "month"; openLeaders(); }); await page.waitForTimeout(700);
+    must(/only from what customers do/.test(await text()) && /at least 3 different customers/.test(await text()), "the places leaderboard doesn't explain what counts");
+    await page.evaluate(()=>{ s.lb.kind = "member"; s.lb.period = "all"; s.view = null; s.stack = []; render(false); });
+  });
+  await check("Admin is told when the daily show check stops before it finishes", async()=>{
+    const t = await page.evaluate(()=>{ const was = s.adm.sched; s.adm.sched = {added:[], gone:[], acts:[], last:{started:"2026-12-22T05:37:00Z", finished:"2026-12-22T05:42:00Z", manual:false, report:{new:13, cut_short:true}}}; let h = ""; try{ h = adminSchedHtml(); }catch(e){ h = "ERROR " + e.message; } s.adm.sched = was; return h; });
+    must(/stopped before it finished/.test(t), "nothing says the last check was cut short: " + t.slice(0, 200));
+  });
+
   await browser.close(); srv.close();
   const failed = results.filter(r=>!r[0]).length;
-  console.log(`\n${results.length - failed} of ${results.length} checks passed.` + (skipped ? ` (${skipped} skipped by ONLY)` : ""));
+  console.log(`\n${results.length - failed} of ${results.length} checks passed.` + (skipped ? ` (${skipped} skipped by ${PART[1] ? "PART" : "ONLY"})` : ""));
   process.exit(failed ? 1 : 0);
 })().catch(e=>{ console.error(e); process.exit(1); });

@@ -61,7 +61,7 @@ async function followTeam(team, on){
 
 /* ----- The Sports tab ----- */
 function sportsView(){
-  const P = s.spt, here = new Set(vis()), night = nightOf();
+  const P = s.spt, here = inDist(), night = nightOf();
   if(s.acct && !P.season) loadMySports();
   const places = f => fxShows(f.id).filter(e=>here.has(e.bar)).length;
   let list = FIX.filter(f=>f.status!=="cancelled" && fxEnd(f) > Date.now());
@@ -111,7 +111,7 @@ function fixtureView(id){
   const f = FIX.find(x=>x.id===id), back = `<button class="back" data-back>← Back</button>`;
   if(!f) return back + `<div class="card"><h2>This match isn’t listed any more</h2><p class="muted">It may have finished or been taken off.</p></div>`;
   if(s.acct && !s.spt.season) loadMySports();
-  const m = FIXMETA[f.id] || {}, here = new Set(vis()), past = fxEnd(f) < Date.now();
+  const m = FIXMETA[f.id] || {}, here = inDist(), past = fxEnd(f) < Date.now();
   const km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 9999;
   const sh = fxShows(f.id).sort((a, b)=>(!!bars[a.bar].noPin - !!bars[b.bar].noPin) || (here.has(b.bar) - here.has(a.bar)) || (km(a) - km(b)) || bars[a.bar].name.localeCompare(bars[b.bar].name));
   const fol = t => { const on = !!(s.spt.teams && s.spt.teams.has(t)); return `<button data-spfollow="${esc(t)}" data-on="${on ? 1 : 0}" class="${on ? "on" : ""}" aria-pressed="${on}">${on ? "★ Following" : "☆ Follow"} ${esc(t)}</button>`; };
@@ -128,7 +128,7 @@ function fixtureView(id){
     <div class="chips" style="margin-top:8px">${[...fxTeams(f), f.competition].map(fol).join("")}</div></div>
   <h2 class="dh2">${past ? "Where it was shown" : "Where it’s showing"} <span class="muted">(${sh.length})</span></h2>
   ${sh.length ? `<p class="muted">${s.user ? "Nearest to the blue “You” marker first." : "Set your location on the map to see the nearest first."}</p>` + sh.map(row).join("")
-    : `<div class="card"><p style="margin:0">No bar has listed this match yet.${nearby.length ? " These sports bars near you often show the big games, so it’s worth a call:" : ""}</p>${nearby.map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0;text-align:left"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${s.user ? " · " + kmTxt(k) + " away" : ""}</span></span></button>`).join("")}</div>`}
+    : `<div class="card"><p style="margin:0">No bar has listed this match yet.${nearby.length ? " These sports bars near you often show the big games, so it’s worth a call:" : ""}</p>${nearby.map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0;text-align:left"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${s.user ? " · " + awayTxt(k) : ""}</span></span></button>`).join("")}</div>`}
   ${mine.length && !past ? `<div class="card"><h3>Showing it at your bar?</h3><p class="muted">Add it and everyone looking for this match will see you.</p><div class="chips">${mine.map(x=>`<button class="cta" data-spaddmine="${esc(x.id)}">＋ Add to ${x.name}</button>`).join("")}</div></div>` : ""}
   <div class="card"><h3>Points for watching</h3><p class="muted" style="margin:0">Check in at a bar showing it while the match is on. If the app checks your stay (20 minutes or more during the match) you get 8 points, or 4 for a check-in by hand during the match. Matches count towards Kick-Off, Hat-Trick, True Colours and the other sports achievements.</p></div>`;
 }

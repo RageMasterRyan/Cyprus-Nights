@@ -39,9 +39,12 @@ const siteUrl = q => location.origin + location.pathname + (q ? "?" + q : "");
 async function shareIt(title, text, url){
   if(navigator.share){ try { await navigator.share({title, text, url}); } catch(err) {} return; } // closing the share sheet isn't an error
   try { await navigator.clipboard.writeText(text + "\n" + url); toolNote("Link copied", "The link is copied. Paste it into WhatsApp or anywhere else to share it."); }
-  catch(err){ toolNote("Share this link", `Copy this link to share it:<br><input readonly value="${esc(url)}" aria-label="Link to share" style="width:100%;margin-top:8px" onfocus="this.select()">`); }
+  catch(err){ toolNote("Share this link", `Copy this link to share it:<br><input readonly value="${esc(url)}" aria-label="Link to share" style="width:100%;margin-top:8px" data-selall>`); }
   render(true);
 }
+// Links to copy: tapping one selects all of it. (Not an onfocus attribute: the security policy blocks code written into the HTML.)
+document.addEventListener("focusin", e=>{ if(e.target.matches && e.target.matches("input[data-selall]")) e.target.select(); });
+document.addEventListener("click", e=>{ if(e.target.matches && e.target.matches("input[data-selall]")) e.target.select(); });
 const shareBtn = (kind, id, label) => `<button data-share="${kind}" data-id="${esc(id)}">↗ ${label || "Share"}</button>`;
 function shareData(kind, id){
   if(kind==="show"){ const e = events.find(x=>x._k===id); if(!e) return null; const b = bars[e.bar];
@@ -283,7 +286,7 @@ function tonightView(){
   const T = s.tn, night = nightOf();
   if(!s.day) s.day = night;
   if(s.day<night) return head() + distChips(true) + etypeHtml() + calView(true) + GETHOME_CARD(); // past days: what happened
-  const d = s.day, isTonight = d===night, here = new Set(vis());
+  const d = s.day, isTonight = d===night, here = inDist();
   const dayWord = isTonight ? "tonight" : d===addDays(night, 1) ? "tomorrow" : "on " + fmtLong(d);
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, night);
   let list = events.filter(e=>e.date===d && here.has(e.bar) && !e.fx && etypeOk(e)); // match showings are in the Sports tab

@@ -11,7 +11,7 @@ turns those into separate items (see supabase/migrations/199_muse_auto_import.sq
 """
 import json, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from muse_import import lines  # same "Mon–Sat 10am–2am" summary lines the workbook import makes
+from muse_import import app_week, lines  # same "Mon–Sat 10am–2am" summary lines the workbook import makes
 
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 DOW = {"sun": 0, "mon": 1, "tue": 2, "wed": 3, "thu": 4, "fri": 5, "sat": 6}
@@ -60,7 +60,7 @@ def build(f, res):
         venues.append({"muse_id": r["id"], "name": r["name"].strip(), "area": r.get("area"), "district": r["district"],
                        "lat": r["lat"], "lng": r["lng"], "phone": (r.get("phone") or "").replace(" ", "") or None,
                        "website": L.get("website"), "bio": r.get("description"), "kind": r["kind"],
-                       "hours": hs, "hours_lines": lines(hs) if hs else [],
+                       "hours": app_week(hs) if hs else None, "hours_lines": lines(hs) if hs else [],
                        "links": [L[k] for k in ("facebook", "instagram", "x") if L.get(k)], "tags": sorted(r.get("tags") or []),
                        "checked": r.get("checked"), "winter": False, "feed": L.get("calendar_feed")})
 

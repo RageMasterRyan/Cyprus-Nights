@@ -3,7 +3,7 @@ function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><
   ${searchBtn()}<div class="seg" role="group" aria-label="Main sections"><button data-go="map" class="${s.tab==="map"?"on":""}" aria-pressed="${s.tab==="map"}">Map</button><button data-go="list" class="${LIST_TABS.includes(s.tab)?"on":""}" aria-pressed="${LIST_TABS.includes(s.tab)}">List</button></div>
   ${LIST_TABS.includes(s.tab) ? `<div class="seg seg-sub" role="group" aria-label="List">${[["bars","Bars"],["tonight","Events"],["deals","Deals"],["sports","Sports"],["acts","Acts"]].map(([k,l])=>`<button data-go="${k}" class="${s.tab===k?"on":""}" aria-pressed="${s.tab===k}">${l}</button>`).join("")}</div>` : ""}`; }
 const LIST_TABS = ["bars","tonight","deals","sports","acts"];
-const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+kmTxt(k)+" away" : ""}</span><span class="tag">${bars[k].level}</span>${bizListFlair("venue", k)}${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
+const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+awayTxt(k) : ""}</span><span class="tag">${bars[k].level}</span>${bizListFlair("venue", k)}${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
   let keys = vis().filter(k=>isBar(k) && barOk(k));
   const needHid = needsOn() ? vis().filter(k=>!barHasNeeds(k)).length : 0;
@@ -306,11 +306,11 @@ function editForm(key, kind){
   <label class="fl">Profile picture</label><div style="display:flex;gap:12px;align-items:center">${pic}<div><input type="file" accept="image/*" data-edpic aria-label="Choose a profile picture">${e.pic ? `<button data-ed="rmpic">Remove picture</button>` : ""}</div></div>
   <label class="fl">Banner picture</label>${e.banner ? `<div class="banner pbanner" style="background:url(${e.banner}) center/cover" role="img" aria-label="Banner preview"></div>` : `<p class="muted">No banner yet.</p>`}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><input type="file" accept="image/*" data-edbanner aria-label="Choose a banner picture">${e.banner ? `<button data-ed="rmbanner">Remove banner</button>` : ""}</div>
   <p class="muted">The banner is a wide picture shown at the top of your profile${kind==="taxi" ? "" : `, behind links to it, and behind your shows unless a show has its own picture${kind==="bar" ? " or the performer has one" : ""}`}. Pictures are public once you save.</p>
-  <label class="fl" for="ed-name">Name</label><input type="text" id="ed-name" data-ed="name" value="${esc(e.name)}" maxlength="60">`;
-  if(kind==="bar" || kind==="taxi") h += `<label class="fl" for="ed-area">Location (shown under the name)</label><input type="text" id="ed-area" data-ed="area" value="${esc(e.area)}" maxlength="80"><label class="fl" for="ed-phone">Phone</label><input type="text" id="ed-phone" data-ed="phone" value="${esc(e.phone)}" maxlength="30" inputmode="tel">${kind==="bar" ? `<label class="fl" for="ed-book">Booking link (optional)</label><input type="url" id="ed-book" data-ed="book" value="${esc(e.book)}" maxlength="300" placeholder="https://wa.me/357…"><p class="muted">Shown as a “Book a table” link. It must start with https://</p>` : `<p class="muted">Shown with a Call button. Use the number customers should ring for a taxi.</p>`}`;
+  <label class="fl" for="ed-name">Name</label><input type="text" id="ed-name" data-ed="name" value="${esc(e.name)}" maxlength="${Math.max(60, e.was.name.length)}">`;
+  if(kind==="bar" || kind==="taxi") h += `<label class="fl" for="ed-area">Location (shown under the name)</label><input type="text" id="ed-area" data-ed="area" value="${esc(e.area)}" maxlength="${Math.max(80, e.was.area.length)}"><label class="fl" for="ed-phone">Phone</label><input type="text" id="ed-phone" data-ed="phone" value="${esc(e.phone)}" maxlength="30" inputmode="tel">${kind==="bar" ? `<label class="fl" for="ed-book">Booking link (optional)</label><input type="url" id="ed-book" data-ed="book" value="${esc(e.book)}" maxlength="300" placeholder="https://wa.me/357…"><p class="muted">Shown as a “Book a table” link. It must start with https://</p>` : `<p class="muted">Shown with a Call button. Use the number customers should ring for a taxi.</p>`}`;
   if(kind==="bar") h += vlocCard(key.replace(/^b:/, "")); // the edit key is "b:"+id; the pin needs the bare venue id
-  else h += `<label class="fl" for="ed-desc">What you do (one line under your name)</label><input type="text" id="ed-desc" data-ed="desc" value="${esc(e.desc)}" maxlength="80">`;
-  h += `<label class="fl" for="ed-bio">Bio</label><textarea id="ed-bio" data-ed="bio" rows="5" maxlength="500" placeholder="Tell people about ${kind==="bar" ? "your bar" : kind==="taxi" ? "your taxi firm" : "your act"}">${esc(e.bio)}</textarea>`;
+  else if(kind==="act") h += `<label class="fl" for="ed-desc">What you do (one line under your name)</label><input type="text" id="ed-desc" data-ed="desc" value="${esc(e.desc)}" maxlength="${Math.max(80, e.was.desc.length)}">`;
+  h += `<label class="fl" for="ed-bio">Bio</label><textarea id="ed-bio" data-ed="bio" rows="5" maxlength="${Math.max(500, e.was.bio.length)}" placeholder="Tell people about ${kind==="bar" ? "your bar" : kind==="taxi" ? "your taxi firm" : "your act"}">${esc(e.bio)}</textarea>`;
   if(kind==="bar" || kind==="taxi"){
     h += `<label class="fl" for="ed-hon">Opening hours</label><select id="ed-hon" data-ed="hon"><option value="0" ${e.hon==="0"?"selected":""}>Don’t publish opening hours</option><option value="1" ${e.hon==="1"?"selected":""}>Publish opening hours</option></select>`;
     if(e.hon==="1") h += hrsRows(e.hrs, "edh", `data-ed="hrsall"`);
@@ -321,25 +321,32 @@ function editForm(key, kind){
   h += `${e.err ? `<p role="alert" style="color:var(--accent)">${e.err}</p>` : ""}<div class="chips" style="margin-top:12px"><button class="cta" data-ed="save" ${e.busy ? "disabled" : ""}>${e.busy ? "Saving…" : "Save changes"}</button><button data-ed="discard">Discard changes</button></div></div>`;
   return h;
 }
+// What the form held when it was opened. Anything still the same is sent as null ("not touched"), so saving can never wipe or
+// re-write something nobody changed (migration 220: a save in Admin used to clear the description and re-label the hours).
+const edHrs = e => JSON.stringify([e.hon, e.hon==="1" ? e.hrs : 0]);
+const edWas = e => ({name:e.name, area:e.area, phone:e.phone, bio:e.bio, book:e.book, desc:e.desc, hours:edHrs(e), links:JSON.stringify(e.links)});
 function startEdit(key, kind, id){
   if(kind==="taxi"){
     const b = taxis[id], arr = HRS[id], hrs = hrsFromArr(arr, 0, 1440);
     s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), book:"", hon:arr ? "1" : "0", hrs, pic:b.pic||"", banner:b.banner||"", links:b.links.length ? b.links.slice() : [""], err:""};
-    return;
+    s.ed.was = edWas(s.ed); return;
   }
   if(kind==="bar"){
     const b = bars[id], arr = HRS[id], hrs = hrsFromArr(arr, 1080, 1500);
-    s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:unesc(b.bio||""), book:unesc(b.book||""), hon:arr ? "1" : "0", hrs, pic:b.pic||"", banner:b.banner||"", links:b.links.length ? b.links.slice() : [""], err:""};
+    s.ed = {key, kind, name:unesc(b.name), area:unesc(b.area), phone:unesc(b.phone||""), bio:b.bioDb, book:unesc(b.book||""), hon:arr ? "1" : "0", hrs, pic:b.pic||"", banner:b.banner||"", links:b.links.length ? b.links.slice() : [""], err:""};
   } else {
     const a = acts.find(x=>x.id===id);
     s.ed = {key, kind, name:unesc(a.name), desc:unesc(a.act), bio:unesc(a.bio||""), pic:a.pic||"", banner:a.banner||"", links:a.links.length ? a.links.slice() : [""], err:""};
   }
+  s.ed.was = edWas(s.ed);
 }
 async function saveEdit(){
   const e = s.ed; if(!e || e.busy) return; const name = e.name.trim(), id = e.key.slice(2);
   if(!name){ e.err = "Please enter a name."; render(true); return; }
   let arr = null;
-  if((e.kind==="bar" || e.kind==="taxi") && e.hon==="1"){ const hv = hrsToArr(e.hrs); if(hv.err){ e.err = hv.err; render(true); return; } arr = hv.arr || [null,null,null,null,null,null,null]; }
+  // An owner's hours are always sent, so saving also confirms them; in Admin they're only sent if they were changed
+  const mine = e.kind!=="act" && !!s.acct && ((e.kind==="taxi" ? taxis : bars)[id] || {}).claimedBy===s.acct.id, hSame = !mine && edHrs(e)===e.was.hours;
+  if((e.kind==="bar" || e.kind==="taxi") && e.hon==="1" && !hSame){ const hv = hrsToArr(e.hrs); if(hv.err){ e.err = hv.err; render(true); return; } arr = hv.arr || [null,null,null,null,null,null,null]; }
   if(e.kind==="bar" && e.book.trim() && !/^https:\/\//.test(e.book.trim())){ e.err = TOOLERR.bad_link; render(true); return; }
   const links = e.links.map(normLink).filter(Boolean), badLink = e.links.find(u=>{ const x = normLink(u); return x && (!LINK_RE.test(x) || x.length>300); });
   if(badLink){ e.err = `“${esc(badLink.trim())}” doesn’t look like a web address. Please check it, or remove it.`; render(true); return; }
@@ -354,12 +361,13 @@ async function saveEdit(){
     try{ banner = await uploadPic((e.kind==="bar" ? "venue/" : e.kind==="taxi" ? "taxi/" : "act/") + id, banner); }
     catch(err){ console.error("upload failed", err); e.busy = false; e.err = "The banner couldn’t be uploaded, so nothing was saved. Please try again or choose another picture."; render(true); return; }
   }
+  const put = f => e[f]===e.was[f] ? null : e[f].trim(), hrs = {p_publish_hours:hSame ? null : !!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null}; // null = not touched
   const {error} = e.kind==="taxi"
-    ? await rpc("save_taxi_profile", {p_id:id, p_name:name, p_area:e.area.trim(), p_phone:e.phone.trim(), p_bio:e.bio.trim(), p_publish_hours:!!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null, p_pic_url:pic || null, p_banner_url:banner || ""})
+    ? await rpc("save_taxi_profile", {p_id:id, p_name:put("name"), p_area:put("area"), p_phone:put("phone"), p_bio:put("bio"), ...hrs, p_pic_url:pic || null, p_banner_url:banner || ""})
     : e.kind==="bar"
-    ? await rpc("save_venue_profile", {p_id:id, p_name:name, p_area:e.area.trim(), p_phone:e.phone.trim(), p_bio:e.bio.trim(), p_publish_hours:!!arr, p_hours:arr, p_hours_lines:arr ? hoursLines(arr) : null, p_booking_url:e.book.trim(), p_pic_url:pic || null, p_banner_url:banner || ""})
-    : await rpc("save_act_profile", {p_id:id, p_name:name, p_descr:e.desc.trim(), p_bio:e.bio.trim(), p_pic_url:pic || null, p_banner_url:banner || ""});
-  const lr = error ? null : await rpc("save_profile_links", {p_kind:e.kind==="bar" ? "venue" : e.kind==="taxi" ? "taxi" : "act", p_id:id, p_links:links});
+    ? await rpc("save_venue_profile", {p_id:id, p_name:put("name"), p_area:put("area"), p_phone:put("phone"), p_bio:put("bio"), ...hrs, p_booking_url:put("book"), p_pic_url:pic || null, p_banner_url:banner || ""})
+    : await rpc("save_act_profile", {p_id:id, p_name:put("name"), p_descr:put("desc"), p_bio:put("bio"), p_pic_url:pic || null, p_banner_url:banner || ""});
+  const lr = error || JSON.stringify(e.links)===e.was.links ? {} : await rpc("save_profile_links", {p_kind:e.kind==="bar" ? "venue" : e.kind==="taxi" ? "taxi" : "act", p_id:id, p_links:links});
   e.busy = false;
   if(error || lr.error){ e.err = toolErr(error || lr.error); render(true); return; }
   if(e.kind==="bar") await refreshVenue(id); else if(e.kind==="taxi") await refreshTaxi(id); else { await refreshAct(id); await loadReqs(); }
@@ -739,7 +747,9 @@ function ciCard(k){
   let body;
   // Leaving before the stay is confirmed: checking out ends the check-in (no verified visit, no points) (migration 189)
   const coBtn = `<p class="muted" style="margin-top:10px">Leaving before then? Check out so it doesn’t count.</p><button data-ci="checkout">🚪 Check out</button>`;
-  if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 15 minutes later. That verifies your visit, so you can review it.</p>`;
+  // No map pin yet: there's nothing to measure "you're here" against, so say so instead of "you're too far away"
+  if(bars[k].noPin && !ov && !tv) body = `<p class="muted">You can’t check in here yet, because we don’t know this place’s exact spot on the map.</p>`;
+  else if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 15 minutes later. That verifies your visit, so you can review it.</p>`;
   else if(s.ciShow && s.ciShow.k===k) body = ciShowHtml(k);
   else if(s.ciChoice===k && !ov) body = ciChoiceHtml(k);
   else if(ov && ov.auto && s.track && s.track.visit===ov.id) body = `<button disabled>Checking automatically</button><p class="muted">Checked in at ${hm(ov.start)}. We’ll confirm your stay at about ${hm(ov.start + VISIT_WAIT)} without you needing to tap anything. Keep your phone with you.</p><button data-ci="manual">Confirm by hand instead</button>${coBtn}`;
@@ -1056,11 +1066,11 @@ app.addEventListener("click", e=>{
 /* ===== Collapsible sections (native details/summary, open state kept between re-renders) ===== */
 s.fold = {};
 const foldCard = (key, title, openByDefault, body) => { const o = key in s.fold ? s.fold[key] : openByDefault;
-  return `<details class="card fold" data-fold="${key}" ${o ? "open" : ""}><summary><h3>${title}</h3><span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
+  return `<details class="card fold" data-fold="${esc(key)}" ${o ? "open" : ""}><summary><h3>${title}</h3><span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
 app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.dataset && "fold" in d.dataset && d.isConnected) s.fold[d.dataset.fold] = d.open; }, true);
 // A plain collapsible block (not a card) whose open state is kept between re-renders
 const foldBox = (key, openByDefault, summary, body, cls) => { const o = key in s.fold ? s.fold[key] : openByDefault;
-  return `<details class="foldbox ${cls || ""}" data-fold="${key}" ${o ? "open" : ""}><summary>${summary}<span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
+  return `<details class="foldbox ${cls || ""}" data-fold="${esc(key)}" ${o ? "open" : ""}><summary>${summary}<span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
 const ACH_G_ICON = {"Big nights": "🎉", "Your month": "📅", "Seasonal (once a year)": "🎄", "Leaderboard": "🏅", "Hidden": "❔", "Getting out": "🚶", "Different bars": "🍻", "Explorer": "🧭", "Weekend streak": "🔥", "Shows": "🎤", "Reviews": "✍️", "Staying a while": "⏳", "Friends": "👥", "Bar of the Month and Year wins": "👑", "Check-ins": "📍", "Leaderboard titles": "🏅", "Live crowds": "🎶", "Regulars": "⭐", "Reviews and fans": "💬", "Shows hosted": "🎪", "Shows played": "🎸", "Superfans": "💖", "Verified visits": "✅", "Bar of the Month and Year": "👑", "Busy nights (check-ins)": "🌃", "Busy show nights": "🎆", "Buzz this month": "📣", "Check-ins in a month": "📍", "Crowds at one show": "🙌", "Fans this month": "💖", "Gigs this month": "🎸", "Leaderboards": "🏅", "Nights people stayed": "⏳", "Regulars in a month": "⭐", "Verified visits in a month": "✅", "What’s on this month": "🗓️"};
 // Achievements as collapsible sections and categories, with how many are unlocked in each
 function achSections(groups, tile, isOn, keyPre, subs){

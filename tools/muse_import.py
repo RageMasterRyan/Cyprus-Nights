@@ -64,7 +64,13 @@ def fmt(mn):
     h, m = divmod(mn, 60); ap = "am" if h < 12 else "pm"; h = h % 12 or 12
     return f"{h}{':%02d' % m if m else ''}{ap}"
 
+def app_week(hs):
+    """The app stores the week SUNDAY first; hours here are Monday first (as Muse writes them). Migration 219."""
+    return [hs[6], *hs[:6]]
+
+
 def lines(hs):
+    """The written hours, from a Monday-first week."""
     out, i = [], 0
     while i < 7:
         j = i
@@ -214,7 +220,7 @@ def main(path, ppath=None, known_path=None):
             "district": dist, "lat": float(r["Latitude"]), "lng": float(r["Longitude"]),
             "phone": str(r["Phone"]).replace(" ", "") if r.get("Phone") else None, "website": web,
             "bio": r.get("Description") or None, "kind": KIND.get(typ, "bar"),
-            "hours": hs if known else None, "hours_lines": lines(hs) if known else [],
+            "hours": app_week(hs) if known else None, "hours_lines": lines(hs) if known else [],
             "links": links, "tags": sorted({TAG[f] for f in feats if f in TAG}),
             "checked": str(r.get("Date checked") or "")[:10],
             "winter": "winter closed" in season.lower() or (p or {}).get("Operating status") == "Seasonal",
