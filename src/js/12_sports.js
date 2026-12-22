@@ -55,7 +55,7 @@ async function followTeam(team, on){
   if(r.error && !/duplicate/i.test(r.error.message)){ toolNote("Couldn’t save that", "Please try again in a moment."); render(true); return; }
   if(on) s.spt.teams.add(team); else s.spt.teams.delete(team);
   if(s.spt.season && s.spt.season.teams) s.spt.season.teams = [...s.spt.teams];
-  toolNote(on ? "Following " + team : "Stopped following " + team, on ? "On days they play we’ll send you one message saying where it’s on (only when a place is showing it)." : "You won’t get match-day messages for them any more.");
+  toolNote((on ? "Following " : "Stopped following ") + esc(team), on ? "On days they play we’ll send you one message saying where it’s on (only when a place is showing it)." : "You won’t get match-day messages for them any more.");
   loadFixMeta(); render(true);
 }
 

@@ -1908,6 +1908,25 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(r.policy, "the page policy is missing from the page"); must(!r.ran.length, "planted code ran: " + r.ran.join(", "));
     must(!/<img|<i>|<b>hi/.test(r.html) && /Service 4/.test(r.html), "a review printed code, or lost its real scores: " + JSON.stringify(r.aspects));
   });
+  await check("One odd row can't stop the app: wrongly shaped opening hours are ignored, and a match's names print as plain text", async()=>{
+    const r = await page.evaluate(async()=>{
+      const out = {odd:[], marks:0}, id = "odd-hours", home = ()=>{ s.view = null; s.stack = []; s.tab = "map"; s.hmode = "bars"; s.dist = "All"; render(false); };
+      const gone = ()=>{ [bars, taxis, HRS, BPOS, SHORT].forEach(o=>delete o[id]); [BAR_KEYS, TAXI_KEYS].forEach(l=>{ const i = l.indexOf(id); if(i >= 0) l.splice(i, 1); }); };
+      const row = h=>({id, kind:"bar", name:"Odd Hours", district:"Paphos", area:"Paphos", lat:34.75, lng:32.42, hours:h}), week = [null,[600,1500],null,null,null,null,null];
+      for(const h of [{a:1}, "abc", 5, [[540,1080]]]) for(const add of [addVenueRow, addTaxiRow]){
+        try{ add(row(h)); home(); if(HRS[id] || openState(id, nowIso(), nowMin())!=="unknown") out.odd.push("kept " + JSON.stringify(h)); }catch(e){ out.odd.push(JSON.stringify(h) + " crashed: " + e.message); } gone(); }
+      addVenueRow(row(week)); out.good = hasHours(id); gone();
+      // a match somebody typed code into: the Sports tab, its page, a bar's page and the "Following" message
+      for(let i = 0; i < 40 && !FIX.length; i++) await new Promise(r=>setTimeout(r, 250));
+      const X = '<i data-odd="1">x</i>', sh = events.find(e=>e.fx && bars[e.bar] && FIX.some(f=>f.id===e.fx)), f = FIX.find(x=>x.id===sh.fx), was = Object.assign({}, f), look = w=>{ const n = document.querySelectorAll("[data-odd]").length; if(n) out.odd.push(w + ": " + n); };
+      Object.assign(f, {competition:"Cup " + X, home:"A " + X, away:"B " + X, title:"A v B " + X, note:"Note " + X, kickoff:new Date(Date.now() + 36e5).toISOString()});
+      s.tab = "sports"; s.view = null; s.dist = "All"; s.spt.when = "all"; s.spt.sport = ""; render(false); out.shown = app.innerText.includes("Cup <i"); look("Sports tab");
+      openFixture(f.id); look("match page"); s.view = "bar"; s.id = sh.bar; render(false); look("bar page");
+      toolNote("Following " + esc(f.home), ""); s.view = "fixture"; s.id = f.id; setAcct({id:"00000000-0000-0000-0000-0000000000ad", name:"Me", owner:{}, aown:{}, town:{}}); s.spt.teams = new Set(); s.note = ""; render(false);
+      const real = sb.from; sb.from = ()=>({insert:async()=>({}), delete:()=>({eq:async()=>({})})}); await followTeam(f.home, true); look("Following message"); out.note = /Following A <i/.test(document.body.innerText); sb.from = real;
+      Object.assign(f, was); s.note = ""; setAcct(null); s.spt.teams = null; home(); return out; });
+    must(!r.odd.length, "odd data stopped the app or was printed as page code: " + r.odd.join("; ")); must(r.good && r.shown && r.note, "good hours were dropped, or the match's names don't show: " + JSON.stringify(r));
+  });
   await check("Opening hours are on the right day: the stored week matches the written hours at every place", async()=>{
     await fresh();
     const r = await page.evaluate(()=>{

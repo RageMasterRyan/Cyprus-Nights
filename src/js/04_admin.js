@@ -1145,7 +1145,7 @@ app.addEventListener("click", async e=>{
     H.busy = false;
     if(error){ toolNote("They weren’t merged", /same_show/.test(error.message || "") ? "Choose two different shows." : /not_found/.test(error.message || "") ? "One of the shows no longer exists." : "Please try again in a moment."); render(true); return; }
     const onShow = s.view==="show"; s.shm = {keep:onShow ? H.keep : null, drop:null, res:{keep:[], drop:[]}, busy:false, why:"", note:""};
-    toolNote("Merged", `Everything now sits under ${data.kept}.`);
+    toolNote("Merged", `Everything now sits under ${esc(data.kept)}.`);
     await reloadEvents(); loadWaitCounts && loadWaitCounts(); render(true); return;
   }
   if(b.dataset.shm==="remove"){
@@ -1353,7 +1353,7 @@ app.addEventListener("click", async e=>{
       g.busy = false;
       if(error){ const k = Object.keys(MG_ERR).find(x=>(error.message || "").includes(x)); toolNote("They weren’t merged", k ? MG_ERR[k] : "Please try again in a moment."); render(true); return; }
       const kept = g.keep, drop = g.drop, kind = g.kind; s.mg = {kind, keep:"", drop:"", prev:null, busy:false};
-      toolNote("Merged", `Everything now sits under ${data.name}.`);
+      toolNote("Merged", `Everything now sits under ${esc(data.name)}.`);
       if(kind==="venue"){ delete bars[drop]; const bi = BAR_KEYS.indexOf(drop); if(bi >= 0) BAR_KEYS.splice(bi, 1); const {data:vr} = await sb.from("venues").select(VENUE_COLS).eq("id", kept).maybeSingle(); if(vr && bars[kept]) Object.assign(bars[kept], venueEntry(vr)); }
       else { const {data:ar} = await sb.from("acts").select(ACT_COLS).order("name"); if(ar){ acts.length = 0; ar.forEach(x=>acts.push(actEntry(x))); } }
       if(kind==="act" && s.id===drop && acts.some(x=>x.id===kept)) s.id = kept;

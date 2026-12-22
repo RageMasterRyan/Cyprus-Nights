@@ -67,6 +67,8 @@ const HRS = {}; // opening hours per weekday (index 0 is Sunday)
 // A day is null (closed), [open, close] (one opening) or [[o,c],[o2,c2],…] (split day, e.g. lunch and evening).
 // Minutes from that day's midnight; close may pass 1440. Always read days through dayRanges().
 const dayRanges = x => !Array.isArray(x) || !x.length ? [] : Array.isArray(x[0]) ? x.filter(r=>Array.isArray(r) && r.length===2) : x.length===2 ? [x] : [];
+// Hours from the database: a list of 7 days, or nothing. Anything else is ignored: one bad row must never stop the map for everyone.
+const weekOf = h => Array.isArray(h) && h.length===7 ? h : null;
 const dayStore = rs => !rs.length ? null : rs.length===1 ? [rs[0][0], rs[0][1]] : rs.map(r=>[r[0], r[1]]); // HRS: from the database
 const CLOSED = {}; // closed periods per bar or taxi firm (088), loaded from the database
 const isoPrev = iso => { const d = new Date(iso+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()-1); return d.toISOString().slice(0,10); };
@@ -150,7 +152,7 @@ function addVenueRow(v){
   bars[k] = Object.assign(venueEntry(v), {week:[], upcoming:[], noPin, removed:!!v.hidden});
   // Removed by an admin: kept so its page still opens for admins (and its owner), but off the map, lists and search
   if(!v.hidden) BAR_KEYS.push(k); if(!noPin) BPOS[k] = [v.lng, v.lat]; SHORT[k] = shortName(v.name);
-  if(v.hours) HRS[k] = v.hours;
+  if(weekOf(v.hours)) HRS[k] = v.hours;
   if(bars[k].pic) PICS[bars[k].name] = bars[k].pic;
   return true;
 }
@@ -158,7 +160,7 @@ function addVenueRow(v){
 async function refreshVenue(k){
   const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", k).maybeSingle(); if(!v || !bars[k]) return;
   delete PICS[bars[k].name]; Object.assign(bars[k], venueEntry(v)); SHORT[k] = shortName(v.name);
-  if(v.hours) HRS[k] = v.hours; else delete HRS[k];
+  if(weekOf(v.hours)) HRS[k] = v.hours; else delete HRS[k];
   if(bars[k].pic) PICS[bars[k].name] = bars[k].pic;
 }
 let DATA = "loading"; // loading, ready or error
@@ -188,13 +190,13 @@ function taxiEntry(t){
 function addTaxiRow(t){
   const k = t.id; if(t.lat==null || t.lng==null || taxis[k]) return;
   taxis[k] = taxiEntry(t); TAXI_KEYS.push(k); BPOS[k] = [t.lng, t.lat]; SHORT[k] = shortName(t.name);
-  if(t.hours) HRS[k] = t.hours;
+  if(weekOf(t.hours)) HRS[k] = t.hours;
   if(taxis[k].pic) PICS[taxis[k].name] = taxis[k].pic;
 }
 async function refreshTaxi(k){
   const {data:t} = await sb.from("taxis").select(TAXI_COLS).eq("id", k).maybeSingle(); if(!t || !taxis[k]) return;
   delete PICS[taxis[k].name]; Object.assign(taxis[k], taxiEntry(t)); SHORT[k] = shortName(t.name);
-  if(t.hours) HRS[k] = t.hours; else delete HRS[k];
+  if(weekOf(t.hours)) HRS[k] = t.hours; else delete HRS[k];
   if(taxis[k].pic) PICS[taxis[k].name] = taxis[k].pic;
 }
 // Taxis in the chosen district (a drawn area keeps all of them, so you can still find a ride home)
