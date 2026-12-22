@@ -1,10 +1,10 @@
 /* ===== Collectibles and points history on profiles (dev notes 2 and 11, migration 158) =====
    Members choose who sees each (everyone / friends / just me), like the journey. A bar's or act's points history is public.
    The database never sends where points came from (no bar names, no other members), only the kind, the amount and when. */
-const PTS_KIND = {visit:"Verified stays", new_bar:"New places visited", review:"Reviews", report:"Problem reports that got fixed", achievement:"Achievements",
+const PTS_KIND = {visit:"Verified visits", new_bar:"New places visited", review:"Reviews", report:"Problem reports that got fixed", achievement:"Achievements",
   mission:"Weekly missions", first_review:"First reviews", regular:"Being a Regular", collection:"Monthly collections", challenge:"Bar challenges",
   adjust:"Adjusted by the Cyprus Nights team", starter:"Starter quest", gift:"Gifts", grant:"Gifts (for spending only)", plan_bonus:"Group bonuses on night plans", stay:"Staying a while", match:"Watching matches at a bar"};
-const BIZ_PTS_KIND = {checkin:"Check-ins", visit:"Verified stays", review:"Reviews", going:"People going to a show", attend:"People at a show",
+const BIZ_PTS_KIND = {checkin:"Check-ins", visit:"Verified visits", review:"Reviews", going:"People going to a show", attend:"People at a show",
   kept:"People who said they’d come and came", follow:"New followers", favourite:"Added to favourites", achievement:"Achievements",
   adjust:"Adjusted by the Cyprus Nights team", grant:"Gifts (for spending only)", gift:"Anniversary gifts", match_fan:"Fans who watched a match here"};
 const ptsDay = t => new Date(t).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"});
@@ -97,7 +97,7 @@ app.addEventListener("click", e=>{ const a = e.target.closest("[data-oflall]"), 
    Everything members and businesses do, newest first, from activity_log (filled by database triggers).
    Tabs pick a kind of activity; the search box narrows to a member's display name or a bar's or act's name. */
 s.ev = {tab:"all", who:"", rows:null, counts:{}, done:false, busy:false, err:false};
-const EV_TABS = [["all","Everything"], ["checkins","Check-ins"], ["stays","Verified stays"], ["follows","Follows and favourites"], ["friends","Friends and messages"],
+const EV_TABS = [["all","Everything"], ["checkins","Check-ins"], ["stays","Verified visits"], ["follows","Follows and favourites"], ["friends","Friends and messages"],
   ["reviews","Reviews"], ["going","Going and plans"], ["shop","Shop and votes"], ["taps","Button taps"], ["reports","Reports and claims"], ["sports","Sports"]];
 const EV_TAB_KINDS = {checkins:["checkin"], stays:["verified","left"], follows:["follow","unfollow","favourite","unfavourite"], friends:["friend_request","friend_added","friend_removed","message"],
   reviews:["review"], going:["going","not_going","calendar_add","plan_created","plan_joined"], shop:["bought","vote"], taps:["tap"], reports:["report","claim"], sports:["watched","fan_team"]};

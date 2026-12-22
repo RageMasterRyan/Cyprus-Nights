@@ -149,7 +149,7 @@ async function doClaim(kind, key, purge){
   if(purge){ purgeOwnReviews(kind, key); s.note = "reviewsRemoved"; } else s.note = kind==="venue" ? "claimBar" : kind==="taxi" ? "claimTaxi" : "claimAct";
   render(true);
 }
-const REVERR = {show_not_covered:"This stay doesn’t cover the show, so you can’t review it. It counts if you checked in by hand while the show was on, or the app checked you automatically while it was on.", beta_code_required:"Please enter your beta invite code first.", username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified stays can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
+const REVERR = {show_not_covered:"This stay doesn’t cover the show, so you can’t review it. It counts if you checked in by hand while the show was on, or the app checked you automatically while it was on.", beta_code_required:"Please enter your beta invite code first.", username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified visits can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
 
 /* ===== Notifications as pop-ups, with a celebration for good news ===== */
 // Each unread notification pops up once on this phone. Good news gets sound, a buzz and confetti:
@@ -222,7 +222,7 @@ function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "l
 // The header keeps Get home and the account in view; everything else lives in the Menu so pages start near the top
 const menuBtn = () => `<button class="hbtn menubtn${s.menuOpen ? " on" : ""}" data-hmenu aria-expanded="${!!s.menuOpen}" aria-controls="hmenu-panel"><span aria-hidden="true">${s.menuOpen ? "✕" : "☰"}</span> Menu</button>`;
 const menuPanel = () => s.menuOpen ? `<div id="hmenu-panel" class="hmenu-panel" role="region" aria-label="Menu">${lbBtn()}${s.acct ? shopBtn() : ""}${IN_APP ? "" : appBtn()}${rpBtn()}${supBtn()}</div>` : "";
-const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${menuBtn()}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn${s.acct.username && s.acct.username.length>8 ? " nm-long" : ""}" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm${s.acct.username && s.acct.username.length>12 ? " nm-s" : s.acct.username && s.acct.username.length>8 ? " nm-m" : ""}">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${admBtn()}${IN_APP ? appBtn() : ""}</div></div>` + menuPanel();
+const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${menuBtn()}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn${s.acct.username && s.acct.username.length>8 ? " nm-long" : ""}" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm${s.acct.username && s.acct.username.length>12 ? " nm-s" : s.acct.username && s.acct.username.length>8 ? " nm-m" : ""}">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${admBtn()}${IN_APP ? appBtn() : ""}</div></div>` + menuPanel();
 app.addEventListener("click", e=>{
   if(e.target.closest("[data-hmenu]")){ s.menuOpen = !s.menuOpen; render(true); return; }
 }, true);
@@ -360,14 +360,27 @@ function acctView(){
   ${demoCard()}
   ${acctFold("favs", favsCard())}
   ${acctFold("friends", friendsCard())}
-  ${acctFold("journey", journeyPrivacyCard())}${acctFold("vis-collect", visCard("collect"))}${acctFold("vis-points", visCard("points"))}
   ${acctFold("following", followingCard())}
+  <button class="drow setrow" data-acct="settings"><span><b>⚙️ Settings and privacy</b><span class="muted">Who sees what, notifications, sign-in methods, start again or delete your account</span></span><span class="chev" aria-hidden="true">›</span></button>
+  <button class="drow setrow" data-ptshelp><span><b>❓ How points work</b><span class="muted">Points, levels, achievements, the shop, Regulars and Bar of the Month</span></span><span class="chev" aria-hidden="true">›</span></button>
+  ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Management at the top of the page.</p>` : ""}
+  <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
+}
+// Settings and privacy (22 Dec 2026): the account page was one very long list, so the privacy, notification,
+// sign-in and danger-zone cards moved here. Fold keys stay "acct:*" so saved open/closed states and links still work.
+function settingsView(){
+  const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">⚙️ Settings and privacy</h1>
+  <h2 class="dh2">Who can see what</h2>
+  ${acctFold("journey", journeyPrivacyCard())}${acctFold("vis-collect", visCard("collect"))}${acctFold("vis-points", visCard("points"))}
+  <h2 class="dh2">Notifications and look</h2>
   ${acctFold("push", pushCard())}
   ${acctFold("fx", fxCard())}
+  <h2 class="dh2">Your account</h2>
   ${acctFold("links", idsCard())}
   ${acctFold("fresh", freshCard())}
   ${acctFold("delacc", delAccCard())}
-  ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Management at the top of the page.</p>` : ""}
+  <p class="muted">Read how we use your data in the <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }
 /* ===== Verify a claim instantly through the official Facebook page ===== */
@@ -554,6 +567,7 @@ app.addEventListener("click", e=>{
   const t = e.target.closest("[data-acct]"); if(!t) return; const v = t.dataset.acct;
   if(v==="open") goLogin();
   else if(v==="google" || v==="facebook" || v==="twitter") googleSignIn(t, v);
+  else if(v==="settings"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "settings"; render(false); syncPush().then(()=>{ if(s.view==="settings") render(true); }); }
   else if(v==="acct"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "acct"; render(false); syncPush().then(()=>{ if(s.view==="acct") render(true); }); } // check the device again, in case notifications were allowed or blocked elsewhere
   else if(v==="out"){ t.disabled = true; pushUnlink().finally(()=>{ setAcct(null); s.stack = []; s.view = null; render(false); if(sb) sb.auth.signOut(); }); } // this device stops getting this account's notifications
 });
@@ -580,7 +594,7 @@ function rfHtml(){
   const v = s.visits.find(x=>x.id===f.vid), vTxt = v ? `${dayTxt(v.start)}, ${hm(v.start)}–${hm(v.conf)}` : "";
   if(f.step==="visit"){
     const rv = reviewable(f.k);
-    body = `<h3>Which visit are you reviewing?</h3><p class="muted">${b.name}. These are your verified stays. Each one can be reviewed for 7 days.</p>${rv.length ? rv.map(x=>`<button class="card" data-rev="visit" data-id="${x.id}" style="text-align:left"><b>${dayTxt(x.start)}, ${hm(x.start)}–${hm(x.conf)}</b><br><span class="muted">Review by ${dayTxt(x.exp)}${x.venueDone ? " · venue already reviewed" : ""}</span></button>`).join("") : `<p>You don’t have a verified stay here left to review.</p>`}<button data-rev="close">Cancel</button>`;
+    body = `<h3>Which visit are you reviewing?</h3><p class="muted">${b.name}. These are your verified visits. Each one can be reviewed for 7 days.</p>${rv.length ? rv.map(x=>`<button class="card" data-rev="visit" data-id="${x.id}" style="text-align:left"><b>${dayTxt(x.start)}, ${hm(x.start)}–${hm(x.conf)}</b><br><span class="muted">Review by ${dayTxt(x.exp)}${x.venueDone ? " · venue already reviewed" : ""}</span></button>`).join("") : `<p>You don’t have a verified visit here left to review.</p>`}<button data-rev="close">Cancel</button>`;
   }
   else if(f.step==="choose") body = `<h3>What would you like to review?</h3><p class="muted">${b.name} · your visit on ${vTxt}</p>${f.gb ? `<p class="tag" role="status">🤝 This visit was on your plan “${esc(f.gb.plan)}” and ${f.gb.attendees} of you made it here, so your review gets the group bonus: +${f.gb.pct}% points.</p>` : ""}${v && v.venueDone ? (myVenueRev(f.k) ? `<button data-revedit="${esc(myVenueRev(f.k).id)}">✏️ Edit your venue review</button><p class="muted">You’ve reviewed the venue for this visit. You can change it for 7 days after posting.</p>` : `<button disabled>Venue (already reviewed for this visit)</button>`) : `<button class="cta" data-rev="venue">Venue</button>`}<button class="cta" data-rev="ent">Entertainment</button><button data-rev="vback">Back</button>`;
   else if(f.step==="ent"){
@@ -633,12 +647,12 @@ app.addEventListener("click", e=>{
     s.ciShow = null;
     if(act==="checkout"){
       const v = s.visits.find(x=>x.bar===k && !x.left && (x.id===(s.track && s.track.visit) || !x.conf)); if(!v){ render(true); return; }
-      if(!confirm(v.conf ? "Check out now? Your stay stays verified and ends now." : "Check out now? This check-in won’t count as a verified stay.")) return;
+      if(!confirm(v.conf ? "Check out now? Your stay stays verified and ends now." : "Check out now? This check-in won’t count as a verified visit.")) return;
       c.disabled = true;
       sb.rpc("check_out", {p_visit:v.id}).then(({data, error})=>{
         if(error){ c.disabled = false; s.note = "visitErr"; render(true); return; }
         if(v.conf){ v.left = Date.now(); NOTES.checkedOut = ["Checked out", `Your stay at ${bars[k].name} is verified and ended at ${hm(Date.now())}${data && data.minutes ? `, after ${data.minutes} minutes` : ""}. You can still review it for 7 days.`]; }
-        else { s.visits = s.visits.filter(x=>x!==v); NOTES.checkedOut = ["Checked out", `You’ve checked out of ${bars[k].name}. This check-in won’t count as a verified stay.`]; }
+        else { s.visits = s.visits.filter(x=>x!==v); NOTES.checkedOut = ["Checked out", `You’ve checked out of ${bars[k].name}. This check-in won’t count as a verified visit.`]; }
         if(s.track && s.track.visit===v.id) trackStop("user", "checkedOut"); else { s.note = "checkedOut"; render(true); }
       });
       return;
@@ -893,12 +907,23 @@ function render(keep){
   if(s.tab==="list") s.tab = s.ltab || "bars";
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; } // the calendar now lives in the Events list
-  document.body.classList.toggle("inner", !!s.view || !!s.pinning);
+  document.body.classList.toggle("inner", !!s.view || !!s.pinning); document.body.classList.toggle("hasbot", s.view!=="login" && !s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="settings" ? settingsView() : s.view==="ptshelp" ? ptsHelpView() : s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml() + botNav();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
+}
+
+/* ===== Bottom bar (22 Dec 2026): the main sections where phone users expect them. Map, What's on (the Events list),
+   Sports, Deals and Me. Hidden while placing a pin and on the sign-in page. Uses the same data-go / data-acct
+   buttons as the rest of the app, so nothing new handles the clicks. ===== */
+function botNav(){
+  if(s.view==="login" || s.pinning) return "";
+  const me = s.view==="acct" || s.view==="settings" || s.view==="ptshelp";
+  const on = k => !s.view && s.tab===k;
+  const b = (attrs, on, icon, label, extra) => `<button ${attrs} class="${on ? "on" : ""}"${on ? ' aria-current="page"' : ""}><span class="bn-i" aria-hidden="true">${icon}</span><span class="bn-l">${label}</span>${extra || ""}</button>`;
+  return `<nav class="botnav" aria-label="Main sections">${b('data-go="map"', on("map"), "🗺️", "Map")}${b('data-go="tonight"', on("tonight"), "🎶", "What’s on")}${b('data-go="sports"', on("sports"), "⚽", "Sports")}${b('data-go="deals"', on("deals"), "🍹", "Deals", s.acct ? "" : '<span class="sr-only"> (free account)</span>')}${s.acct ? b('data-acct="acct"', me, "👤", "Me") : b('data-acct="open"', false, "👤", "Sign in")}</nav>`;
 }

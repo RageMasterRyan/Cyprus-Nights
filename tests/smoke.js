@@ -282,7 +282,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     // stamp book: every check-in, verified ones stamped green, remove explains it only leaves the journey
     await page.evaluate(()=>{ s.pp.book = [{id:"st1", v:TBAR, t:"2026-12-04T19:30:00Z", ok:true}, {id:"st2", v:TBAR, t:"2026-12-05T20:10:00Z", ok:false}]; s.fold.stamps = true; render(true); });
     let st = await text();
-    must(/Your stamps/.test(st) && /2 · 1 verified/.test(st) && /✓ VERIFIED/.test(st) && /Verified stay/.test(st) && /Checked in/.test(st) && /21:30/.test(st), "the stamp book didn't show both stamps with time and the verified mark: " + st.slice(st.indexOf("Your stamps"), st.indexOf("Your stamps")+300));
+    must(/Your stamps/.test(st) && /2 · 1 verified/.test(st) && /✓ VERIFIED/.test(st) && /Verified visit/.test(st) && /Checked in/.test(st) && /21:30/.test(st), "the stamp book didn't show both stamps with time and the verified mark: " + st.slice(st.indexOf("Your stamps"), st.indexOf("Your stamps")+300));
     await page.click('[data-stamp="ask"][data-v="st2"]'); await page.waitForTimeout(100);
     must(/won’t be seen by anyone you let see your journey/.test(await text()), "removing a stamp didn't explain what it does");
     await page.click('[data-stamp="go"][data-v="st2"]'); await page.waitForTimeout(300);
@@ -316,7 +316,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       return [/My points shop/.test(h) && /Business shop/.test(h) && /data-shop="biz"/.test(h), /<details[^>]*data-fold="dash:chal"/.test(ch), /<details[^>]*data-fold="dash:regs"/.test(rg)]; });
     must(pick[0], "owners aren't offered a choice between their points shop and their business shop");
     const home = await page.evaluate(()=>{ const was = [s.view, s.tab, s.stack.slice(), s.id]; s.stack = [{tab:"map"}, {tab:"bars", view:"bar"}]; s.view = "shop"; render(true);
-      const btn = document.querySelector("[data-home]"); if(!btn) return "no button"; btn.click(); const ok = !s.view && s.tab==="map" && !s.stack.length && !document.querySelector("[data-home]");
+      const btn = document.querySelector('.botnav [data-go="map"]'); if(!btn) return "no button"; btn.click(); const ok = !s.view && s.tab==="map" && !s.stack.length && !!document.querySelector('.botnav [data-go="map"].on');
       s.view = was[0]; s.tab = was[1]; s.stack = was[2]; s.id = was[3]; render(true); return ok; });
     const cal = await page.evaluate(()=>{ const k = Object.keys(bars)[0], a = acts[0]; return [/<details[^>]*data-fold="b:[^"]*:cal"/.test(pcalHtml("b:" + k)), /<details[^>]*data-fold="a:[^"]*:cal"/.test(pcalHtml("a:" + a.id))]; });
     const rel = await page.evaluate(()=>{ const k = Object.keys(bars)[0];
@@ -337,9 +337,9 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       s.stay["venue:" + k + ":30"] = {state:"ready", at:Date.now(), d:ST}; const S = []; staySection("venue", k, 30, (key, title, body, empty)=>S.push(body || empty));
       const ra = reviewHtml({id:"r1", kind:"venue", key:k, bar:k, date:TODAY, h:21, m:40, dur:135, auto:true, rating:4, aspects:null, text:"Good", user:"Anon", ts:0});
       const rm = reviewHtml({id:"r2", kind:"venue", key:k, bar:k, date:TODAY, h:21, m:40, dur:45, auto:false, rating:4, aspects:null, text:"Good", user:"Anon", ts:0});
-      return [/2 h 15 min/.test(S[0]) && /4 of your 10 verified stays/.test(S[0]) && /Show nights/.test(S[0]),
+      return [/2 h 15 min/.test(S[0]) && /4 of your 10 verified visits/.test(S[0]) && /Show nights/.test(S[0]),
         /Stay checked automatically · Stayed 2 h 15 min, arrived 21:40/.test(ra), /Stay confirmed by hand · Stayed at least 15 minutes, arrived 21:40/.test(rm) && !/45 min/.test(rm), CAN_TRACK===false]; }, FAKE_RPC.stay_stats);
-    must(stay[0], "owner stats don't show how long people stay from automatic stays");
+    must(stay[0], "owner stats don't show how long people stay from automatic visits");
     const bps = await page.evaluate(()=>{ const k = Object.keys(bars).find(x=>!bars[x].test) || Object.keys(bars)[0];
       const D = {upcoming_plans:2, upcoming_people:5, past_plans:4, past_people:10, turned_up:7, first:2, middle:1, last:1, only:0, moving_on:3, auto_moving_on:4, stayed_longer:2, stayed_longer_mins:45, ended_here:1, next_bars:[{name:"Bar Two", plans:2}], days:30};
       s.bps["venue:" + k + ":30"] = {state:"ready", at:Date.now(), d:D}; const S = []; planSection("venue", k, 30, (key, title, body, empty)=>S.push([key, body || empty]));
@@ -358,7 +358,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(rel[1], "cancelling a show doesn't require a reason");
     must(rel[2], "admins can't mark a cancelled website-check show as our mistake");
     must(cal[0] && cal[1], "the Calendar on bar and act pages can't be folded on its own");
-    must(home===true, "the Map button in the header didn't take you straight back to the map (" + home + ")");
+    must(home===true, "the Map button in the bottom bar didn't take you straight back to the map (" + home + ")");
     must(pick[1] && pick[2], "the Challenges and Your Regulars boxes on the dashboard can't be folded");
     await page.click('[data-back]'); await page.waitForTimeout(200);
     must(!!(await page.$("[data-ach-badgex]")), "the extra badge choice is missing from the passport");
@@ -768,11 +768,12 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   await check("Track my night: guest and website popups, start and stop, a night's page with auto check-ins, deleting with a warning", async()=>{
     const modal = ()=>page.evaluate(()=>{ const m = document.querySelector(".modal [data-night]"); return m ? m.closest(".modal").innerText : ""; });
     await page.evaluate(()=>{ setAcct(null); s.nm = null; s.view = null; s.tab = "map"; render(false); });
-    must(!!(await page.$('[data-night="open"]')), "the map should have a Track my night button");
-    await page.$eval('[data-night="open"]', b=>b.click()); await page.waitForTimeout(100);
+    must(!(await page.$('.mapwrap [data-night="open"]')), "guests shouldn't see Track my night on the map (simpler map for first visits)");
+    await page.evaluate(()=>{ s.nm = {step:"guest"}; render(true); }); await page.waitForTimeout(100);
     let t = await modal(); must(/Sign in free/.test(t) && /free/.test(t), "a guest should be asked to sign in free: " + t);
     await page.$eval('[data-night="close"]', b=>b.click());
     await signIn();
+    must(!!(await page.$('.mapwrap [data-night="open"]')), "members should see Track my night on the map");
     await page.$eval('[data-night="open"]', b=>b.click()); await page.waitForTimeout(100);
     t = await modal(); must(/Get the app/.test(t), "on the website it should point to the app: " + t);
     await page.evaluate(()=>{ s.nm = {step:"consent"}; render(true); });
@@ -790,7 +791,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     t = await modal(); must(/Your night is saved/.test(t) && !(await page.evaluate(()=>!!s.night)), "Stop should end tracking: " + t);
     await page.$eval('[data-night="night"]', b=>b.click()); await page.waitForTimeout(600);
     t = await text();
-    must(/Your night/.test(t) && /Verified stay/.test(t) && /Auto checked in/.test(t) && /not verified, so no points/.test(t) && /Review this visit/.test(t), "the night page should list the stops with auto check-ins marked: " + t.slice(0, 600));
+    must(/Your night/.test(t) && /Verified visit/.test(t) && /Auto checked in/.test(t) && /not verified, so no points/.test(t) && /Review this visit/.test(t), "the night page should list the stops with auto check-ins marked: " + t.slice(0, 600));
     must(!!(await page.$('svg[aria-label^="Your route"]')), "the night page should draw the route");
     await page.$eval('[data-ndel="one"]', b=>b.click()); await page.waitForTimeout(100);
     must(/This can’t be undone/.test(await text()) && /gone for good/.test(await text()), "deleting should warn it can't be undone");
@@ -802,9 +803,28 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ s.night = null; nightSave(); s.nm = null; s.note = null; s.stack = []; setAcct(null); s.view = null; s.tab = "map"; render(false); });
   });
 
+  await check("New layout: bottom bar, Settings and privacy page, How points work, Admin waiting list", async()=>{
+    await page.evaluate(()=>{ setAcct(null); s.view = null; s.tab = "map"; render(false); });
+    must(!!(await page.$('.botnav [data-go="tonight"]')) && !!(await page.$('.botnav [data-acct="open"]')), "guests should see the bottom bar with Sign in");
+    await page.$eval('.botnav [data-go="deals"]', b=>b.click()); await page.waitForTimeout(150);
+    must(await page.evaluate(()=>s.tab==="deals" && !!document.querySelector('.botnav [data-go="deals"][aria-current="page"]')), "the bottom bar should open Deals and mark it");
+    await signIn();
+    await page.$eval('.botnav [data-acct="acct"]', b=>b.click()); await page.waitForTimeout(200);
+    must(!!(await page.$('[data-acct="settings"]')) && !(await page.$('details[data-fold="acct:delacc"]')), "the account page should link to Settings and no longer hold the danger zone");
+    await page.$eval('[data-acct="settings"]', b=>b.click()); await page.waitForTimeout(200);
+    let t = await text(); must(/Settings and privacy/.test(t) && !!(await page.$('details[data-fold="acct:delacc"]')) && !!(await page.$('details[data-fold="acct:fresh"]')), "Settings and privacy should hold delete and start again");
+    await page.$eval('[data-back]', b=>b.click()); await page.waitForTimeout(150);
+    await page.$eval('[data-ptshelp]', b=>b.click()); await page.waitForTimeout(150);
+    t = await text(); must(/How points work/.test(t) && /verified visit/.test(t) && /Bars earn/.test(t), "the points help page is missing");
+    await page.evaluate(()=>{ setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Admin", admin:true, owner:{}, aown:{}, town:{}}); s.acct.admin = true; s.tab = "admin"; s.view = null; s.adm.sub = "overview"; s.adm.wc = {claims:2}; render(false); });
+    await page.waitForTimeout(400);
+    t = await text(); must(/Waiting for you/.test(t) && /ownership claims to approve/.test(t), "Admin overview should list what's waiting: " + t.slice(0, 600));
+    await page.evaluate(()=>{ setAcct(null); s.tab = "map"; s.adm.sub = null; s.adm.wc = null; render(false); });
+  });
+
   await check("Delete my account: warns, waits, needs DELETE typed, then deletes and signs out", async()=>{
     await signIn();
-    await page.evaluate(()=>{ s.delacc = null; s.view = "acct"; s.fold["acct:delacc"] = true; render(false); });
+    await page.evaluate(()=>{ s.delacc = null; s.view = "settings"; s.fold["acct:delacc"] = true; render(false); });
     must(!!(await page.$('[data-delacc="ask"]')), "the account page should have Delete my account");
     await page.$eval('[data-delacc="ask"]', b=>b.click()); await page.waitForTimeout(100);
     let t = await text(); must(/can’t be undone/.test(t) && /confirm in/.test(t), "it should warn and make you wait: " + t.slice(-600));
@@ -901,7 +921,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       sb.auth.linkIdentity = async()=>({data:{url:null}, error:{message:"Manual linking is disabled"}});
       PROVIDERS = {google:true, facebook:true, twitter:false};
       setAcct({id:"u-ids", name:"T", username:"Tester", owner:{}, aown:{}, town:{}}); s.acct.needUsername=false; s.demo={age_band:"na",gender:"na",lives:"na"}; s.pushAsk="off"; s.note=null; s.un=null; s.achNew=null;
-      s.view="acct"; render(false); await wait(200);
+      s.view="settings"; render(false); await wait(200);
       const box = ()=>{ const h=[...document.querySelectorAll('summary,h3')].find(x=>/Connected accounts/.test(x.textContent)); const d=h&&(h.closest('details')||h.closest('.card')); if(d && d.tagName==="DETAILS") d.open=true; return d ? d.textContent : ""; };
       const out = {one:box()};
       document.querySelector('[data-ids="link"][data-p="facebook"]').click(); await wait(150); out.off = s.note; s.note=null;
@@ -1027,8 +1047,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click('.dtool[data-dp="stats"]'); await page.waitForTimeout(500);
     const st = await text();
     must(/Where visitors found you/.test(st) && /What visitors tapped/.test(st) && /Your customers/.test(st) && /How people find you/.test(st), "the stats page is missing its groups");
-    must(/8\s*check-ins/.test(st) && /6\s*verified stays/.test(st) && /75% of check-ins/.test(st), "the stats page doesn't show check-ins and verified stays separately");
-    must(/When people check in/.test(st) && /Busiest: Fridays/.test(st) && /When people confirm they stayed/.test(st), "the stats page doesn't show when check-ins and stays happen");
+    must(/8\s*check-ins/.test(st) && /6\s*verified visits/.test(st) && /75% of check-ins/.test(st), "the stats page doesn't show check-ins and verified visits separately");
+    must(/When people check in/.test(st) && /Busiest: Fridays/.test(st) && /When people confirm they stayed/.test(st), "the stats page doesn't show when check-ins and verified visits happen");
     must(/3\s*deal codes used/.test(st) && /3 of 4 codes used/.test(st), "the stats page doesn't show deal codes used");
     must(await page.evaluate(()=>document.querySelectorAll(".dtiles .dtile[data-dst]").length >= 8), "the key numbers aren't buttons");
     // Every number opens its own page: when and what, never who
@@ -1244,13 +1264,13 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       s.view = "member"; s.member = {name:"MeMyself", data:{name:"MeMyself", me:true, earned:120, bars:1, unlocked:{}, badges:[]}, fs:{friends:2}, jr:{vis:"friends", me:true, stops:[]}, sc};
       s.fold.mpoints = true; render(false);
       const out = {}, t = document.body.innerText;
-      out.cards = /Collectibles · 3/.test(t) && /Beta Founder/.test(t) && /Birthday 2026/.test(t) && /Paphos · November 2026/.test(t) && /Points history · 120 earned/.test(t) && /Verified stays/.test(t) && /40 times/.test(t);
+      out.cards = /Collectibles · 3/.test(t) && /Beta Founder/.test(t) && /Birthday 2026/.test(t) && /Paphos · November 2026/.test(t) && /Points history · 120 earned/.test(t) && /Verified visits/.test(t) && /40 times/.test(t);
       document.querySelector('[data-mas="stranger"]').click(); const ts = document.body.innerText;
       out.stranger = /Beta Founder/.test(ts) && /only shares their points history with friends/.test(ts);
       document.querySelector('[data-mas="me"]').click();
       s.member.sc = {...sc, me:false, collect:null, collect_vis:"private"}; render(false);
       out.hidden = /keeps their collectibles private/.test(document.body.innerText);
-      s.member = null; s.view = "acct"; s.stack = []; s.fold["acct:vis-points"] = true; render(false);
+      s.member = null; s.view = "settings"; s.stack = []; s.fold["acct:vis-points"] = true; render(false);
       out.setting = /Who sees your points history/.test(document.body.innerText);
       document.querySelector('[data-pvis="points:public"]').click(); await new Promise(r=>setTimeout(r, 300));
       out.saved = s.acct.pointsVis==="public";
@@ -1465,7 +1485,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       s.achNew = ["triple"]; render(true); await wait(400); out.ach = !!document.querySelector("canvas[aria-hidden]");
       document.querySelectorAll("canvas[aria-hidden]").forEach(c=>c.remove()); fxBusy = false; fxLastBurst = 0;
       fxConfetti("gold", ["🏆","🤝"], 500); fxConfetti("gold", ["🏆"], 500); out.one = document.querySelectorAll("canvas[aria-hidden]").length <= 1;
-      s.achNew = null; s.view = "acct"; render(false); return out; });
+      s.achNew = null; s.view = "settings"; render(false); return out; });
     must(r.one, "two confetti bursts ran at the same time");
     must(r.lvl, "levelling up didn't show the Level up message");
     must(r.canvas && r.ach, "confetti didn't appear");
@@ -1491,7 +1511,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     t = await text();
     must(/acts that played at bars in/.test(t) && !/couldn’t be loaded/.test(t), "the acts leaderboard didn't load");
     await page.click('[data-lbk="member"]'); await page.waitForTimeout(800);
-    must(/Points earned from verified stays/.test(await text()), "the people leaderboard is missing");
+    must(/Points earned from verified visits/.test(await text()), "the people leaderboard is missing");
     const bom = await page.evaluate(()=>{ s.bom = {month:"2026-12-01", top:[], winners:[{m:"2026-11-01", v:TBAR, n:4, d:"Paphos"}]}; s.bomD = "Paphos"; return bomView(); });
     must(/Last winner in Paphos/.test(bom) && /3 free votes per district/.test(bom), "Bar of the Month isn't per district");
   });
@@ -1680,7 +1700,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   await check("Start again from zero: account page asks, waits, then a slide starts the account again", async()=>{
     FAKE_RPC.my_fresh_start = { visits: 2, reviews: 1, points: 55 };
     await fresh(); await signIn();
-    await page.evaluate(()=>{ s.view = "acct"; s.stack = []; render(false); });
+    await page.evaluate(()=>{ s.view = "settings"; s.stack = []; render(false); });
     await page.waitForTimeout(1500); await calm(); await page.click('details[data-fold="acct:fresh"] > summary'); await page.waitForTimeout(150);
     await page.click('[data-fresh="ask"]'); await page.waitForTimeout(150);
     must(/can’t be undone/.test(await text()) && !!(await page.$("#freshbtn[disabled]")) && !(await page.$("[data-freshslide]")), "it should warn and make you wait before the slide");

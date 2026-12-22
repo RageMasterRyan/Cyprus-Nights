@@ -145,7 +145,7 @@ function thanksCard(k){
   if(!x){ if(sb && !s.thanksLoading[k]){ s.thanksLoading[k] = true; sb.rpc("thanks_info", {p_venue:k}).then(({data})=>{ s.thanks[k] = data || {regulars:0}; s.thanksLoading[k] = false; render(true); }); } return ""; }
   const f = s.thanksForm[k] || (s.thanksForm[k] = {each:10, msg:"", err:"", busy:false}), n = +x.regulars || 0, bp = bizP("venue", k), bal = bp ? +bp.balance || 0 : null;
   const next = x.next && new Date(x.next) > new Date() ? new Date(x.next).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"short"}) : null;
-  const body = !n ? `<p class="muted">You don’t have any Regulars yet. A Regular is someone with verified stays on 3 different nights, each within 30 days of the last, who keeps coming back at least once every 30 days. Once you have some, you can thank them here with bonus points.</p>`
+  const body = !n ? `<p class="muted">You don’t have any Regulars yet. A Regular is someone with verified visits on 3 different nights, each within 30 days of the last, who keeps coming back at least once every 30 days. Once you have some, you can thank them here with bonus points.</p>`
     : next ? `<p>You thanked your Regulars recently. You can do it again on <b>${next}</b>.</p>`
     : `<p>Send your <b>${nTxt(n, "Regular", "Regulars")}</b> bonus points from your business points, with a short message.</p>
       <div class="chips" role="group" aria-label="Points for each Regular">${[5,10,25].map(v=>`<button data-bx="each" data-v="${v}" class="${f.each===v ? "on" : ""}" aria-pressed="${f.each===v}">+${v} each</button>`).join("")}</div>
@@ -312,7 +312,7 @@ function bizAchCard(kind, id){
 }
 
 /* ===== Sounds, vibration and confetti =====
-   Little rewards for checking in, verified stays, reviews, achievements and levelling up.
+   Little rewards for checking in, verified visits, reviews, achievements and levelling up.
    Sounds are made on the fly with Web Audio (no sound files). Each person can turn sounds and vibration off on their account page.
    Confetti is skipped for people who ask their phone for reduced motion; it never blocks taps. */
 const FX = {sound: localStorage.getItem("cn-sound")!=="off", buzz: localStorage.getItem("cn-buzz")!=="off"};
@@ -918,7 +918,7 @@ function freshCard(){
   let body;
   if(F.done) body = `<p role="status"><b>Done.</b> Your account is brand new. Reloading…</p>`;
   else if(!F.t0) body = `<button data-fresh="ask">Start again from zero…</button>`;
-  else body = `<div class="cxbox" role="alertdialog" aria-labelledby="fresh-h"><p id="fresh-h"><b>Are you sure? This can’t be undone.</b> Everything goes for good: your check-ins and stays, reviews and photos, points and level, achievements and badges, votes, follows, friends, plans and everything you bought in the shop. You stay signed in and keep your display name, your settings and any business you run.</p>
+  else body = `<div class="cxbox" role="alertdialog" aria-labelledby="fresh-h"><p id="fresh-h"><b>Are you sure? This can’t be undone.</b> Everything goes for good: your check-ins and verified visits, reviews and photos, points and level, achievements and badges, votes, follows, friends, plans and everything you bought in the shop. You stay signed in and keep your display name, your settings and any business you run.</p>
     ${F.busy ? `<p role="status">Starting again…</p>` : left > 0 ? `<button class="cxwait" disabled id="freshbtn">Read the warning: you can confirm in ${left}</button>` : `<div class="slidebox"><span>Slide to start again from zero</span><input type="range" class="slide" min="0" max="100" value="0" data-freshslide aria-label="Slide all the way to start again from zero"></div>`}
     ${F.err ? `<p class="un-bad" role="alert">${esc(F.err)}</p>` : ""}
     <button data-fresh="no">Keep everything</button></div>`;
@@ -1115,7 +1115,7 @@ function delAccCard(){
   if(D.done) body = `<p role="status"><b>Your account has been deleted.</b> Thank you for trying Cyprus Nights. Signing you out…</p>`;
   else if(s.acct.admin) body = `<p class="muted">You’re an admin, so this account can’t be deleted from here (the app must always have an admin). Remove yourself as an admin first.</p>`;
   else if(!D.t0) body = `<button data-delacc="ask">Delete my account…</button>`;
-  else body = `<div class="cxbox" role="alertdialog" aria-labelledby="delacc-h"><p id="delacc-h"><b>Are you sure? This can’t be undone.</b> Your account and everything in it are deleted for good: your profile and name, check-ins and stays, reviews, photos and videos, points, achievements, friends, messages, plans, tracked nights and shop items. We can’t get any of it back.</p>
+  else body = `<div class="cxbox" role="alertdialog" aria-labelledby="delacc-h"><p id="delacc-h"><b>Are you sure? This can’t be undone.</b> Your account and everything in it are deleted for good: your profile and name, check-ins and verified visits, reviews, photos and videos, points, achievements, friends, messages, plans, tracked nights and shop items. We can’t get any of it back.</p>
     ${biz ? `<p><b>Your business ${biz === 1 ? "page stays" : "pages stay"} on Cyprus Nights</b> without an owner, so customers can still find ${biz === 1 ? "it" : "them"}. You or a colleague can claim ${biz === 1 ? "it" : "them"} again later.</p>` : ""}
     <p class="muted">Just want a clean slate instead? Use “Start again from zero” above: it keeps your account.</p>
     ${D.busy ? `<p role="status">${esc(D.busy)}</p>` : left > 0 ? `<button class="cxwait" disabled id="delaccbtn">Read the warning: you can confirm in ${left}</button>`
@@ -1189,4 +1189,25 @@ app.addEventListener("click", async e=>{
   const {error} = await sb.rpc("admin_health_hide", {p_key:b.dataset.hhide, p_days:+b.dataset.days});
   if(error){ s.adm.msg = {text:"That didn’t work. Please try again."}; render(true); return; }
   loadAdmHealth(false); loadWaitCounts();
+});
+
+/* ===== How points work (22 Dec 2026): one plain page for members and owners. The earning lists come from the same
+   PT_WAYS / BIZ_WAYS lists the passport shows (admins can replace them in Admin → Switches, prices and texts). ===== */
+function ptsHelpView(){
+  const li = L => `<ul style="padding-left:18px;margin:8px 0">${L.map(([w, n])=>`<li>${w}${n ? `: <b>${n}</b>` : ""}</li>`).join("")}</ul>`;
+  const sec = (t, body) => `<div class="card ph-sec"><h3>${t}</h3>${body}</div>`;
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">❓ How points work</h1>
+  <p class="muted">Everything here is free. Points are just for fun and for unlocking extras: you can’t buy them with money.</p>
+  ${sec("✅ Check-ins and verified visits", `<p>Tap <b>Check in</b> when you arrive at a bar. If you’re still there 15 minutes later, confirm it${IN_APP ? " (or let the app check for you)" : ""} and it becomes a <b>verified visit</b>. Most points, achievements and stamps come from verified visits, so a quick tap from down the road doesn’t count.</p>`)}
+  ${sec("⭐ Ways to earn points", li(waysOv("earn_member", PT_WAYS)))}
+  ${sec("📈 Levels", `<p>Your level comes from all the points you’ve ever earned. Spending points in the shop never lowers it. Each level needs a little more than the one before, and there’s no top level.</p>`)}
+  ${sec("🏆 Achievements, stamps and collections", `<p><b>Achievements</b> are like video game trophies: visit new places, try different districts, stay out late, review shows and more. Some are hidden until you find them. Each one gives points.</p><p><b>Stamps</b> are your private record of every verified visit. Only you see them.</p><p><b>Collections</b> change every month: a set of featured bars is chosen, and visiting enough of them that month earns that month’s collectible. Once the month is over it can’t be earned any more. Collections start once you’ve finished the starter quest.</p>`)}
+  ${sec("👑 Regulars and Bar of the Month", `<p>Visit the same bar on 3 different nights in a calendar month and you’re one of its <b>Regulars</b> that month. Bars can give their Regulars perks.</p><p>Each month you get votes for <b>Bar of the Month</b> in each district, for bars where you’ve had a verified visit. The winners are crowned on the 1st.</p>`)}
+  ${sec("🛍 Spending points", li(PT_USES) + `<p class="muted">Open the shop from ☰ Menu → Points shop.</p>`)}
+  ${sec("🏅 Leaderboards", `<p>Leaderboards show who earned the most points this month and of all time. You can hide yourself from them on the leaderboard page.</p>`)}
+  ${sec("💼 For bars and acts", `<p>Businesses have their own points and levels, earned from their customers. Points are never taken from members to pay a business.</p><h4>Bars earn</h4>${li(waysOv("earn_venue", BIZ_WAYS.venue))}<h4>Acts earn</h4>${li(waysOv("earn_act", BIZ_WAYS.act))}`)}`;
+}
+app.addEventListener("click", e=>{
+  if(!e.target.closest("[data-ptshelp]")) return;
+  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "ptshelp"; render(false);
 });

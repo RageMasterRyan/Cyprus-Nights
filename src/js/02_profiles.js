@@ -559,7 +559,7 @@ app.addEventListener("click", e=>{
 });
 (function(){ let last = ""; new MutationObserver(()=>{ const el = document.getElementById("ev-prev"); if(!el) { last = ""; return; } const h = prevHtml(); if(el.dataset.p!==h){ el.dataset.p = h; el.innerHTML = h; } }).observe(app, {childList:true, subtree:true}); })();
 /* ===== Profiles continued ===== */
-/* ===== Verified stays: check in, then "Confirm" 15 minutes later. A verified stay can be reviewed for 7 days. ===== */
+/* ===== Verified visits: check in, then "Confirm" 15 minutes later. A verified visit can be reviewed for 7 days. ===== */
 s.visits = [];
 const VISIT_WAIT = 15*60000, VISIT_LIMIT = 6*3600000;
 async function loadVisits(){
@@ -737,7 +737,7 @@ const countdown = v => { const r = Math.max(0, Math.ceil((VISIT_WAIT - (Date.now
 function ciCard(k){
   const ov = s.acct && openVisit(k), rv = s.acct ? reviewable(k) : [], tv = s.acct && s.track && s.track.bar===k && s.track.conf ? s.visits.find(v=>v.id===s.track.visit) : null;
   let body;
-  // Leaving before the stay is confirmed: checking out ends the check-in (no verified stay, no points) (migration 189)
+  // Leaving before the stay is confirmed: checking out ends the check-in (no verified visit, no points) (migration 189)
   const coBtn = `<p class="muted" style="margin-top:10px">Leaving before then? Check out so it doesn’t count.</p><button data-ci="checkout">🚪 Check out</button>`;
   if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 15 minutes later. That verifies your visit, so you can review it.</p>`;
   else if(s.ciShow && s.ciShow.k===k) body = ciShowHtml(k);
@@ -747,7 +747,7 @@ function ciCard(k){
   else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Confirm in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 15 minutes, tap “Confirm” and we’ll check your location again to confirm you stayed. That verifies your visit.</p>${remindHtml(ov)}${coBtn}`;
   else if(ov) body = `<button class="cta" data-ci="confirm">Confirm</button><p class="muted">Checked in at ${hm(ov.start)}. Tap “Confirm” and we’ll check your location again to confirm you stayed, which verifies your visit. You can confirm until ${hm(ov.start + VISIT_LIMIT)}.</p>${coBtn}`;
   else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Tap “Check in” to verify you’re here. Your location is only used for this check, and isn’t stored.</p>`;
-  const rev = rv.length ? `<button data-rev="open" style="margin-top:8px">Write a review</button><p class="muted">You have ${rv.length===1 ? "a verified stay" : rv.length + " verified stays"} here you can review. ${rv.length===1 ? `You can review it until ${dayTxt(rv[0].exp)}.` : "Each can be reviewed for 7 days."}</p>` : "";
+  const rev = rv.length ? `<button data-rev="open" style="margin-top:8px">Write a review</button><p class="muted">You have ${rv.length===1 ? "a verified visit" : rv.length + " verified visits"} here you can review. ${rv.length===1 ? `You can review it until ${dayTxt(rv[0].exp)}.` : "Each can be reviewed for 7 days."}</p>` : "";
   return `<div class="card${s.ciHi===k ? " ci-hi" : ""}" id="cicard"><h3>${tv ? "Checking your stay" : ov ? "Confirm you stayed" : "Are you here?"}</h3>${body}${rev}</div>`;
 }
 /* ===== Automatic stay tracking (phone app only, migration 094). After a Check in, the app confirms the stay at 15 minutes,
@@ -1061,7 +1061,7 @@ app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.dataset && "fo
 // A plain collapsible block (not a card) whose open state is kept between re-renders
 const foldBox = (key, openByDefault, summary, body, cls) => { const o = key in s.fold ? s.fold[key] : openByDefault;
   return `<details class="foldbox ${cls || ""}" data-fold="${key}" ${o ? "open" : ""}><summary>${summary}<span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
-const ACH_G_ICON = {"Big nights": "🎉", "Your month": "📅", "Seasonal (once a year)": "🎄", "Leaderboard": "🏅", "Hidden": "❔", "Getting out": "🚶", "Different bars": "🍻", "Explorer": "🧭", "Weekend streak": "🔥", "Shows": "🎤", "Reviews": "✍️", "Staying a while": "⏳", "Friends": "👥", "Bar of the Month and Year wins": "👑", "Check-ins": "📍", "Leaderboard titles": "🏅", "Live crowds": "🎶", "Regulars": "⭐", "Reviews and fans": "💬", "Shows hosted": "🎪", "Shows played": "🎸", "Superfans": "💖", "Verified stays": "✅", "Bar of the Month and Year": "👑", "Busy nights (check-ins)": "🌃", "Busy show nights": "🎆", "Buzz this month": "📣", "Check-ins in a month": "📍", "Crowds at one show": "🙌", "Fans this month": "💖", "Gigs this month": "🎸", "Leaderboards": "🏅", "Nights people stayed": "⏳", "Regulars in a month": "⭐", "Verified stays in a month": "✅", "What’s on this month": "🗓️"};
+const ACH_G_ICON = {"Big nights": "🎉", "Your month": "📅", "Seasonal (once a year)": "🎄", "Leaderboard": "🏅", "Hidden": "❔", "Getting out": "🚶", "Different bars": "🍻", "Explorer": "🧭", "Weekend streak": "🔥", "Shows": "🎤", "Reviews": "✍️", "Staying a while": "⏳", "Friends": "👥", "Bar of the Month and Year wins": "👑", "Check-ins": "📍", "Leaderboard titles": "🏅", "Live crowds": "🎶", "Regulars": "⭐", "Reviews and fans": "💬", "Shows hosted": "🎪", "Shows played": "🎸", "Superfans": "💖", "Verified visits": "✅", "Bar of the Month and Year": "👑", "Busy nights (check-ins)": "🌃", "Busy show nights": "🎆", "Buzz this month": "📣", "Check-ins in a month": "📍", "Crowds at one show": "🙌", "Fans this month": "💖", "Gigs this month": "🎸", "Leaderboards": "🏅", "Nights people stayed": "⏳", "Regulars in a month": "⭐", "Verified visits in a month": "✅", "What’s on this month": "🗓️"};
 // Achievements as collapsible sections and categories, with how many are unlocked in each
 function achSections(groups, tile, isOn, keyPre, subs){
   return [["month","🔁 Repeatable", subs.month],["life","🏛️ Lifetime", subs.life]].map(([per, h, sub])=>{

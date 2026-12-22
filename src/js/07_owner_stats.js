@@ -54,7 +54,7 @@ function hbars(rows, label, opts){
 s.aud = {}; s.audW = "visitors";
 function audienceHtml(kind, id, days){
   const a = cached(s.aud, kind + ":" + id + ":" + days, "audience_stats", {p_kind:kind, p_target:id, p_days:days});
-  const groups = kind==="act" ? [["visitors","Verified stays on your show nights"],["going","Going to your shows"],["followers","Followers"]] : [["visitors","People with a verified stay"],["followers","Followers"]];
+  const groups = kind==="act" ? [["visitors","Verified visits on your show nights"],["going","Going to your shows"],["followers","Followers"]] : [["visitors","People with a verified visit"],["followers","Followers"]];
   const w = groups.some(g=>g[0]===s.audW) ? s.audW : "visitors";
   const chips = `<div class="chips" role="group" aria-label="Which people">${groups.map(([k,l])=>`<button data-audw="${k}" class="${w===k?"on":""}" aria-pressed="${w===k}">${l}</button>`).join("")}</div>`;
   const intro = `<p class="muted">From members’ private “About you” answers. You only ever see totals for groups of at least 5 people who answered, never who anyone is. ${w==="followers" ? "Everyone following you now." : `People from the last ${days} days.`}</p>`;
@@ -95,7 +95,7 @@ function cached(store, key, fn, args, maxAge){
 const lc1 = t => t ? t[0].toLowerCase() + t.slice(1) : "";
 const firstSentence = t => { t = String(t || "").replace(/<[^>]+>/g, ""); const m = t.match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); };
 const shortTrend = (now, prev) => !now && !prev ? "" : now>prev ? `↑ ${now-prev} on the week before` : now<prev ? `↓ ${prev-now} on the week before` : "Same as the week before";
-// "When…" sections: day of the week and time of day, for views, check-ins and verified stays
+// "When…" sections: day of the week and time of day, for views, check-ins and verified visits
 function whenData(wd, hrs){
   const dayRows = DOW.map((l,i)=>({label:l, n:+((wd || {})[i+1] || 0)}));
   const hourRows = HOUR_BANDS.map(([l,hs])=>({label:l, n:hs.reduce((a,h)=>a + +((hrs || {})[String(h).padStart(2,"0")] || 0), 0)}));
@@ -124,9 +124,9 @@ function statModel(kind, id, days, lite){
   const sec = (k, title, body, empty, sum) => S.push({k, title, body:body || `<p class="muted">${empty}</p>`, sum:body ? (sum || "") : firstSentence(empty), empty:!body});
   if(v && d.checkins!=null){
     tile("checkins", d.checkins, d.checkins===1 ? "check-in" : "check-ins", perTrend(d.checkins, d.checkins_prev, days), d.checkins, d.checkins_prev);
-    tile("stays", d.stays, d.stays===1 ? "verified stay" : "verified stays", (d.checkins ? `${Math.round(100 * Math.min(d.stays, d.checkins) / d.checkins)}% of check-ins. ` : "") + perTrend(d.stays, d.stays_prev, days), d.stays, d.stays_prev);
+    tile("stays", d.stays, d.stays===1 ? "verified visit" : "verified visits", (d.checkins ? `${Math.round(100 * Math.min(d.stays, d.checkins) / d.checkins)}% of check-ins. ` : "") + perTrend(d.stays, d.stays_prev, days), d.stays, d.stays_prev);
   }
-  if(kind==="act" && d.stays!=null) tile("stays", d.stays, d.stays===1 ? "verified stay at your shows" : "verified stays at your shows", perTrend(d.stays, d.stays_prev, days), d.stays, d.stays_prev);
+  if(kind==="act" && d.stays!=null) tile("stays", d.stays, d.stays===1 ? "verified visit at your shows" : "verified visits at your shows", perTrend(d.stays, d.stays_prev, days), d.stays, d.stays_prev);
   if(kind==="act") tile("going", d.going, (d.going===1 ? "person" : "people") + " said they’re going", perTrend(d.going, d.going_prev, days), d.going, d.going_prev);
   tile("views", d.views, d.views===1 ? "profile view" : "profile views", perTrend(d.views, d.views_prev, days), d.views, d.views_prev);
   if(kind!=="taxi") tile("followers", "+" + d.followers_new, d.followers_new===1 ? "new follower" : "new followers", `${nTxt(d.followers, "follower", "followers")} in total`, d.followers_new, d.followers_prev);
@@ -148,8 +148,8 @@ function statModel(kind, id, days, lite){
   if(kind!=="taxi"){
     sec("audience", "Who your audience is", audienceHtml(kind, id, days).replace(/^<h3[^>]*>[^<]*<\/h3>/, ""), "", audSum(kind, id, days));
     if(v && d.ci_hours){ sec("when_checkins", "When people check in", whenBody("When people check in", d.ci_weekdays, d.ci_hours, "check-ins", ""), "No check-ins in this period yet.", whenSum(d.ci_weekdays, d.ci_hours));
-      sec("when_stays", "When people confirm they stayed", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", "That’s 15 minutes or more after they checked in."), "No verified stays in this period yet.", whenSum(d.st_weekdays, d.st_hours)); }
-    if(kind==="act" && d.st_hours) sec("when_stays", "When people confirm they stayed at your shows", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", ""), "No verified stays on your show nights in this period yet.", whenSum(d.st_weekdays, d.st_hours));
+      sec("when_stays", "When people confirm they stayed", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified visits", "That’s 15 minutes or more after they checked in."), "No verified visits in this period yet.", whenSum(d.st_weekdays, d.st_hours)); }
+    if(kind==="act" && d.st_hours) sec("when_stays", "When people confirm they stayed at your shows", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified visits", ""), "No verified visits on your show nights in this period yet.", whenSum(d.st_weekdays, d.st_hours));
     staySection(kind, id, days, sec); planSection(kind, id, days, sec); plusSections(kind, id, days, sec);
     sec("cancels", "📅 Cancelled shows", relBody(kind, id), "", relSum(kind, id));
     const ps = d.past_shows || [];
@@ -182,7 +182,7 @@ const relSum = (kind, id) => { const r = s.rel[kind + ":" + id]; if(!r || r.load
   const tot = +r.total || 0, late = +r.late || 0;
   return !tot ? "No shows in the last 12 months yet" : late ? `${nTxt(late, "show", "shows")} of ${tot} cancelled in 12 months` : `All ${tot} went ahead or are still on`; };
 const rcSum = (kind, id) => { const m = ((s.rcSel || {})[kind + ":" + id]) || monthStart(-1), o = s.rc[kind + ":" + id + ":" + m];
-  return o && o.state==="ready" ? `${monthName(m)}: ${nTxt(+o.d.stays || 0, "verified stay", "verified stays")}, ${nTxt(+o.d.followers_new || 0, "new follower", "new followers")}` : "Your month in one picture you can share"; };
+  return o && o.state==="ready" ? `${monthName(m)}: ${nTxt(+o.d.stays || 0, "verified visit", "verified visits")}, ${nTxt(+o.d.followers_new || 0, "new follower", "new followers")}` : "Your month in one picture you can share"; };
 // Favourite stats: kept on the owner's account (084), so they follow them to any phone
 s.favSt = null;
 function favStats(){
@@ -214,7 +214,7 @@ function plusSections(kind, id, days, sec){
   sec("funnel", "From looking to going", f.views ? `<p class="muted">What happened after people looked at your page in the last ${days} days.</p>` +
     hbars([{label:"Looked at your page", n:+f.views}, {label:"Followed you", n:+f.follows}, {label:"Said they’re going to a show", n:+f.going}, {label:kind==="venue" ? "Verified a stay" : "Verified a stay at your shows", n:+f.stays}], "From looking to going", {keepOrder:true, keepZero:true}) +
     `<p>${pct(f.follows, f.views)} of views led to a follow, and ${pct(f.going, f.views)} to someone saying they’re going.</p>` : "", `No page views in the last ${days} days yet.`,
-    `${nTxt(+f.views || 0, "view", "views")} → ${nTxt(+f.follows || 0, "follow", "follows")} → ${nTxt(+f.stays || 0, "verified stay", "verified stays")}`);
+    `${nTxt(+f.views || 0, "view", "views")} → ${nTxt(+f.follows || 0, "follow", "follows")} → ${nTxt(+f.stays || 0, "verified visit", "verified visits")}`);
   // Bookings
   const b = d.bookings || {}, bt = (+b.sent || 0) + (+b.received || 0);
   sec("bookings", "Booking requests", bt ? row("Sent by you", b.sent) + row(kind==="venue" ? "Sent to you by acts" : "Sent to you by bars", b.received) + row("Confirmed", b.confirmed) + row("Declined", b.declined) + row("Still waiting", b.pending) + row("Cancelled", b.cancelled) +
@@ -223,24 +223,24 @@ function plusSections(kind, id, days, sec){
     `${nTxt(bt, "request", "requests")}: ${b.confirmed} confirmed, ${b.pending} waiting`);
   if(kind==="venue"){
     const se = d.shows_effect || {};
-    sec("shows_effect", "Which nights bring people in", (se.act_nights || se.event_nights) ? `<p class="muted">Average verified stays per night in the last ${days} days.</p>` +
+    sec("shows_effect", "Which nights bring people in", (se.act_nights || se.event_nights) ? `<p class="muted">Average verified visits per night in the last ${days} days.</p>` +
       row(`🎤 Nights with an act (${se.act_nights})`, avgTxt(se.act_avg) + " a night") + row(`🎱 Nights with an event but no act (${se.event_nights})`, avgTxt(se.event_avg) + " a night") + row(`Nights with nothing on (${se.plain_nights})`, avgTxt(se.plain_avg) + " a night") +
       ((d.top_acts || []).length ? `<h4>Your acts, last 12 months</h4>` + d.top_acts.map(a=>row(`${esc(a.name)} · ${nTxt(a.shows, "show", "shows")}`, `${avgTxt(a.stays)} stays · ${avgTxt(a.going)} going, on average`)).join("") : "") +
       ((d.top_kinds || []).length ? `<h4>By kind of act</h4>` + d.top_kinds.map(k=>row(`${esc(TAG_A[k.tag] || k.tag)} · ${nTxt(k.nights, "night", "nights")}`, avgTxt(k.stays) + " stays a night")).join("") : "") : "", `No shows or events in the last ${days} days.`,
       `Act nights: ${avgTxt(se.act_avg)} stays a night · nights with nothing on: ${avgTxt(se.plain_avg)}`);
     const fl = d.flow || {};
-    sec("flow", "Where your customers go before and after", fl.people ? `<p class="muted">From verified stays in the last 12 months. A bar only shows when 3 or more of your customers went there the same night, so nobody can be picked out.</p>` +
+    sec("flow", "Where your customers go before and after", fl.people ? `<p class="muted">From verified visits in the last 12 months. A bar only shows when 3 or more of your customers went there the same night, so nobody can be picked out.</p>` +
       `<p>${nTxt(fl.with_other, "person", "people")} of ${fl.people} also verified a stay at another bar the same night.</p>` +
       ((fl.before || []).length ? `<h4>Before coming to you</h4>` + fl.before.map(x=>row(vName(x.id), nTxt(x.n, "person", "people"))).join("") : "") +
       ((fl.after || []).length ? `<h4>After leaving you</h4>` + fl.after.map(x=>row(vName(x.id), nTxt(x.n, "person", "people"))).join("") : "") +
-      (!(fl.before || []).length && !(fl.after || []).length ? `<p class="muted">No other bar has 3 or more of your customers yet.</p>` : "") : "", "No verified stays in the last 12 months yet.",
+      (!(fl.before || []).length && !(fl.after || []).length ? `<p class="muted">No other bar has 3 or more of your customers yet.</p>` : "") : "", "No verified visits in the last 12 months yet.",
       `${fl.with_other} of ${fl.people} also went to another bar the same night`);
     const ly = d.loyalty || {};
     sec("loyalty", "New and returning customers", ly.people || ly.cohort ? (ly.people ? `<p>In the last ${days} days, <b>${ly.new}</b> ${ly.new===1 ? "was a first visit" : "were first visits"} and <b>${ly.returning}</b> ${ly.returning===1 ? "was someone coming back" : "were people coming back"}.</p>` + hbars([{label:"First time", n:+ly.new}, {label:"Coming back", n:+ly.returning}], "New and returning", {keepOrder:true, keepZero:true}) : "") +
-      (ly.cohort ? `<p>Of the ${nTxt(ly.cohort, "person", "people")} whose first visit was 1–4 months ago, <b>${ly.came_back}</b> (${pct(ly.came_back, ly.cohort)}) came back within 30 days.</p>` : "") : "", `No verified stays in the last ${days} days yet.`,
+      (ly.cohort ? `<p>Of the ${nTxt(ly.cohort, "person", "people")} whose first visit was 1–4 months ago, <b>${ly.came_back}</b> (${pct(ly.came_back, ly.cohort)}) came back within 30 days.</p>` : "") : "", `No verified visits in the last ${days} days yet.`,
       ly.people ? `${nTxt(+ly.new, "first visit", "first visits")}, ${ly.returning} coming back` : `${pct(ly.came_back, ly.cohort)} of new customers came back`);
     const de = d.deal_effect || [];
-    sec("deal_effect", "Did your deals work?", de.length ? `<p class="muted">Verified stays per day during each deal’s hours, against the same days and hours in the 4 weeks before it started. Other things change too, like the weather, so treat it as a guide.</p>` +
+    sec("deal_effect", "Did your deals work?", de.length ? `<p class="muted">Verified visits per day during each deal’s hours, against the same days and hours in the 4 weeks before it started. Other things change too, like the weather, so treat it as a guide.</p>` +
       de.map(x=>{ const up = x.before ? Math.round(100 * (x.during - x.before) / x.before) : null;
         return row(`🍹 ${esc(x.title)} · ${nTxt(x.days, "day", "days")} · ${nTxt(x.used, "code used", "codes used")}`, `${fmtV(x.during)} a day vs ${fmtV(x.before)} before${up==null ? "" : up>0 ? ` · <b>up ${up}%</b>` : up<0 ? ` · down ${-up}%` : " · no change"}`); }).join("") : "", `No deals ran in the last ${days} days.`,
       `${nTxt(de.length, "deal", "deals")} compared with the weeks before`);
@@ -252,37 +252,37 @@ function plusSections(kind, id, days, sec){
       asp.length ? `Best scored: ${ASP[asp[0][0]] || esc(asp[0][0])} (${fmtV(asp[0][1])} out of 5)` : `From ${nTxt(rt.count, "review", "reviews")}`);
     const di = d.district || {};
     sec("district", `You and other bars in ${esc(di.name || "your district")}`, di.bars ? `<p class="muted">Compared with the average of ${di.bars} bars in ${esc(di.name)}. Other bars are never named.</p>` +
-      row(`Verified stays, last ${days} days`, `You: <b>${di.my_stays}</b> · average: ${avgTxt(di.stays_avg)}`) +
+      row(`Verified visits, last ${days} days`, `You: <b>${di.my_stays}</b> · average: ${avgTxt(di.stays_avg)}`) +
       row("Rating, last 12 months", `You: <b>${di.my_rating==null ? "no reviews" : fmtV(di.my_rating)}</b> · average: ${di.rating_avg==null ? "–" : fmtV(di.rating_avg)}`) +
       row(`People going per show, last ${days} days`, `You: <b>${avgTxt(di.my_going)}</b> · average: ${avgTxt(di.going_avg)}`) : "", "Not enough bars in your district to compare yet.",
-      `Your verified stays: ${di.my_stays} · district average: ${avgTxt(di.stays_avg)}`);
+      `Your verified visits: ${di.my_stays} · district average: ${avgTxt(di.stays_avg)}`);
   } else {
     const p = d.pull || {};
     sec("pull", "How many people you bring in", p.shows ? `<p>At your ${nTxt(p.shows, "show", "shows")} in the last ${days} days, an average of <b>${avgTxt(p.stays)}</b> ${+p.stays===1 ? "person" : "people"} verified a stay and <b>${avgTxt(p.going)}</b> said they were going.</p>` +
-      `<p>On other nights at the same bars, the average was <b>${avgTxt(p.base)}</b> verified stays.${p.base!=null && p.stays!=null && +p.stays > +p.base ? " That’s the difference you make." : ""}</p>` : "", `No shows in the last ${days} days.`,
-      `${avgTxt(p.stays)} verified stays a show · ${avgTxt(p.base)} on other nights`);
+      `<p>On other nights at the same bars, the average was <b>${avgTxt(p.base)}</b> verified visits.${p.base!=null && p.stays!=null && +p.stays > +p.base ? " That’s the difference you make." : ""}</p>` : "", `No shows in the last ${days} days.`,
+      `${avgTxt(p.stays)} verified visits a show · ${avgTxt(p.base)} on other nights`);
     sec("best_bars", "Your best bars", (d.best_bars || []).length ? `<p class="muted">Last 12 months, averages per show.</p>` + d.best_bars.map(x=>row(`${vName(x.id)} · ${nTxt(x.shows, "show", "shows")}`, `${avgTxt(x.stays)} stays · ${avgTxt(x.going)} going${x.rating!=null ? ` · ${fmtV(x.rating)} ★` : ""}`)).join("") : "", "No shows in the last 12 months yet.",
       (d.best_bars || []).length ? `Best: ${vName(d.best_bars[0].id)}, ${avgTxt(d.best_bars[0].stays)} stays a show` : "");
     const fa = d.fans || {};
     sec("fans", "Fans who follow you around", fa.people ? `<p class="muted">People who verified a stay at your shows in the last 12 months. Never named.</p>` +
-      row("Came to at least one show", fa.people) + row("Came to 2 or more", fa.repeat) + row("Followed you to 2 or more bars", fa.multi_bar) + row("Superfans: 5 or more shows", fa.super) : "", "No verified stays at your shows in the last 12 months yet.",
+      row("Came to at least one show", fa.people) + row("Came to 2 or more", fa.repeat) + row("Followed you to 2 or more bars", fa.multi_bar) + row("Superfans: 5 or more shows", fa.super) : "", "No verified visits at your shows in the last 12 months yet.",
       `${nTxt(+fa.people, "person", "people")}, ${fa.repeat} came back, ${nTxt(+fa.super, "superfan", "superfans")}`);
   }
 }
-/* ===== How long people stay (094): automatic stays only ===== */
+/* ===== How long people stay (094): automatic visits only ===== */
 s.stay = {};
 function staySection(kind, id, days, sec){
   const o = cached(s.stay, kind + ":" + id + ":" + days, "stay_stats", {p_kind:kind, p_id:id, p_days:days});
   if(o.state!=="ready"){ sec("stay_len", "⏱ How long people stay", o.state==="error" ? `<p class="muted">This couldn’t be loaded.</p>` : `<p class="muted" role="status">Loading…</p>`, "", o.state==="error" ? "Couldn’t be loaded" : "Loading…"); return; }
   const d = o.d, row = (l, r) => `<div class="row"><span>${l}</span><span class="muted" style="flex:none;text-align:right">${r}</span></div>`;
-  const note = `<p class="muted">From people who let the Cyprus Nights phone app check their stay automatically: ${d.auto} of your ${nTxt(d.stays, "verified stay", "verified stays")} in the last ${days} days${d.stays ? ` (${Math.round(100 * d.auto / d.stays)}%)` : ""}. Stays confirmed by hand only tell us people stayed at least 15 minutes, so they aren’t counted here.</p>`;
+  const note = `<p class="muted">From people who let the Cyprus Nights phone app check their stay automatically: ${d.auto} of your ${nTxt(d.stays, "verified visit", "verified visits")} in the last ${days} days${d.stays ? ` (${Math.round(100 * d.auto / d.stays)}%)` : ""}. Stays confirmed by hand only tell us people stayed at least 15 minutes, so they aren’t counted here.</p>`;
   const b = d.bands || {}, DAYS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
   sec("stay_len", "⏱ How long people stay", d.auto ? note + `<p>On average people stay <b>${durTxt(d.avg)}</b>${d.median!=null ? `, and half stay longer than ${durTxt(d.median)}` : ""}.</p>` +
     hbars([{label:"Under 1 hour", n:+b.under1}, {label:"1 to 2 hours", n:+b.h1_2}, {label:"2 to 3 hours", n:+b.h2_3}, {label:"3 hours or more", n:+b.h3plus}], "How long people stay", {keepOrder:true, keepZero:true}) +
     (Object.keys(d.by_day || {}).length ? `<h4>By night of the week</h4>` + [1,2,3,4,5,6,0].filter(i=>d.by_day[i]).map(i=>row(DAYS[i], `${durTxt(d.by_day[i].avg)} on average · ${nTxt(d.by_day[i].n, "stay", "stays")}`)).join("") : "") +
     (kind==="venue" && (d.show_n || d.plain_n) ? `<h4>Show nights and other nights</h4>` + row(`🎤 Nights with an act (${nTxt(d.show_n, "stay", "stays")})`, d.show_avg!=null ? durTxt(d.show_avg) : "–") + row(`Other nights (${nTxt(d.plain_n, "stay", "stays")})`, d.plain_avg!=null ? durTxt(d.plain_avg) : "–") : "") +
     (kind==="act" && (d.by_bar || []).length ? `<h4>At each bar on your show nights</h4>` + d.by_bar.map(x=>row(`${vName(x.id)} · ${nTxt(x.n, "stay", "stays")}`, durTxt(x.avg))).join("") : "")
-    : "", `No automatic stays in the last ${days} days yet. This fills up as people use the Cyprus Nights phone app and let it check their stay automatically.`,
+    : "", `No automatic visits in the last ${days} days yet. This fills up as people use the Cyprus Nights phone app and let it check their stay automatically.`,
     d.auto ? `${durTxt(d.avg)} on average, from ${nTxt(+d.auto, "stay", "stays")} checked by the app` : "");
 }
 /* ===== Night plans (143): how often you're in plans, who turns up, who stays longer than planned ===== */
@@ -318,7 +318,7 @@ async function loadRc(kind, id, m){
 }
 function rcLines(d){
   const L = [], ch = (a, b) => b ? (a>b ? ` (up from ${b})` : a<b ? ` (down from ${b})` : " (same as before)") : "";
-  L.push(["🧾", `${nTxt(d.stays, "verified stay", "verified stays")}${ch(d.stays, d.stays_prev)}`]);
+  L.push(["🧾", `${nTxt(d.stays, "verified visit", "verified visits")}${ch(d.stays, d.stays_prev)}`]);
   if(d.best_night) L.push(["🌟", `Best night: ${fmt(d.best_night.night)}, ${nTxt(d.best_night.n, "stay", "stays")}${d.best_night.show ? ` (${plain(d.best_night.show)})` : ""}`]);
   if(d.biggest_show) L.push(["🎤", `Biggest show: ${plain(d.biggest_show.title)}, ${nTxt(d.biggest_show.going, "person", "people")} going`]);
   L.push(["📅", `${nTxt(d.shows, "show or event", "shows and events")}`]);

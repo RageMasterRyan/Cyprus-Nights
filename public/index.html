@@ -469,6 +469,17 @@ h1[tabindex="-1"]:focus{outline:none}
 .dup-side{border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 10px}
 .dup-facts{margin:4px 0 8px;padding-left:18px;font-size:.92em}
 .tbl-wrap{overflow-x:auto}.tbl{border-collapse:collapse;width:100%;font-size:.9em}.tbl th,.tbl td{border-bottom:1px solid rgba(255,255,255,.12);padding:5px 6px;text-align:left;vertical-align:top}
+/* Bottom bar (22 Dec 2026) */
+body.hasbot{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+.botnav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;background:rgba(17,15,24,.97);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom,0px);backdrop-filter:blur(6px)}
+.botnav button{flex:1 1 0;max-width:120px;min-height:60px;border:0;border-radius:12px;margin:3px 1px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:transparent;color:var(--muted);font-size:12px;line-height:1.2}
+.botnav button .bn-i{font-size:21px;line-height:1}
+.botnav button.on{color:var(--accent-fg);background:rgba(242,165,65,.12);font-weight:700}
+.botnav button.on .bn-l{text-decoration:underline;text-underline-offset:3px}
+.botnav button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.setrow{width:100%;margin:6px 0}
+.inbox-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.inbox-row:first-of-type{border-top:0}.inbox-row b.n{min-width:34px;font-size:22px;color:var(--accent-fg)}
+.ph-sec h3{margin-top:0}
 </style>
 </head>
 <body>
@@ -584,7 +595,7 @@ function actRatingsCard(id){
   const venues = [...new Set(aRev(id).map(r=>r.bar))];
   const perVenue = venues.map(b=>({b, g:agg(aRev(id).filter(r=>r.bar===b))})).sort((x,y)=>y.g.avg-x.g.avg);
   const rows = perVenue.map(v=>`<div class="row" style="align-items:center"><button data-bar="${v.b}" style="min-height:44px;border:0;padding:0;text-align:left;flex:1">${bars[v.b].name}</button><span>${v.g.avg.toFixed(1)} (${v.g.n})</span></div>`).join("");
-  const recent = aRev(id).sort((x,y)=>x.date<y.date?1:-1).slice(0,10).map(r=>`<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${r.user}<br>${r.text}<br><span class="muted">Saw the show at ${bars[r.bar].name} on ${fmt(r.date)} · verified stay</span>${replyHtml(r)}</span></div>`).join("");
+  const recent = aRev(id).sort((x,y)=>x.date<y.date?1:-1).slice(0,10).map(r=>`<div class="row"><span><b>${fmtR(r.rating)}/5</b> · ${r.user}<br>${r.text}<br><span class="muted">Saw the show at ${bars[r.bar].name} on ${fmt(r.date)} · verified visit</span>${replyHtml(r)}</span></div>`).join("");
   return `<div class="card"><h3>Rating by venue</h3><p class="muted">Overall ${all ? all.avg.toFixed(1)+" "+aggTxt(all) : "no reviews"}. Each venue’s rating only counts reviews from shows at that venue, and never affects the venue’s own score.</p>${rows || '<p class="muted">No reviews yet.</p>'}</div><div class="card"><h3>Recent reviews</h3>${recent || '<p class="muted">No reviews yet.</p>'}</div>`;
 }
 s.t0 = 0; s.t1 = 48; // time-of-visit window in half hours over the full day; start after end means overnight
@@ -1622,7 +1633,7 @@ function mapListHtml(){
 }
 // Map buttons sit on the map itself, like most map apps: zoom top right, "where am I" bottom left, framing bottom right
 const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button class="mbtn" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button></div>
-  <div class="mctl tl">${mapCiBtn()}${nightBtn()}${nightMapCtl()}</div>
+  <div class="mctl tl">${mapCiBtn()}${s.acct ? nightBtn() : ""}${nightMapCtl()}</div>
   <div class="mctl bl">${s.follow ? `<button class="mbtn txt" data-locate="stop" aria-pressed="true"><span aria-hidden="true">📍</span> Following you · Stop</button>` : `<button class="mbtn txt" data-locate><span aria-hidden="true">📍</span> Use my location</button>`}</div>
   <div class="mctl br"><button class="mbtn" data-zoom="me" aria-label="Centre on you" title="Centre on you"><span aria-hidden="true">◎</span></button><button class="mbtn" data-zoom="cyprus" aria-label="Show all of Cyprus" title="All of Cyprus"><span aria-hidden="true">⤢</span></button></div>`;
 const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>`;
@@ -1645,7 +1656,7 @@ function mapView(){
     ${rangeSeg}${datePick}
     ${timed ? `<label class="muted" for="ht">Time: <b id="htl">${hhmm(s.htime)}</b></label><input type="range" id="ht" data-ht min="0" max="47" step="1" value="${s.htime}" style="width:100%;accent-color:var(--accent)">` : ""}<div class="chips"><button data-hnow>Right now</button></div></div>` : "";
   const area = !L.bars || !hb ? "" : s.drawing ? `<div class="chips"><button data-area="cancel">Cancel drawing</button></div><p class="muted"><b>Drag on the map to outline your area.</b></p>` : s.dist==="Custom" && s.area ? `<div class="chips"><button data-area="redraw">Redraw area</button><button data-area="clear">Clear area</button></div>` : "";
-  const key = [L.bars ? (heat ? (hbz ? `Pink glows show where people have checked in during the last 2 hours: ▲ a few people, ▲▲ busy, ▲▲▲ packed, and the name says it in words. Faint dots are places with no check-ins right now.` : hb ? `Round lights are places to go: lit when open, dark when closed. The light’s colour shows the kind of place (bar, taverna, restaurant, café or other venue), and the list below says it in words. Other venues, like theatres and halls, light up on nights they have a show. The number inside is the rating; ? means no reviews yet.` : `Glows show places with events, and the number on each marker is how many events it has ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}: bigger and brighter means more. A ring round a marker means several places close together, added up. Faint dots are places with nothing on.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified stays. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
+  const key = [L.bars ? (heat ? (hbz ? `Pink glows show where people have checked in during the last 2 hours: ▲ a few people, ▲▲ busy, ▲▲▲ packed, and the name says it in words. Faint dots are places with no check-ins right now.` : hb ? `Round lights are places to go: lit when open, dark when closed. The light’s colour shows the kind of place (bar, taverna, restaurant, café or other venue), and the list below says it in words. Other venues, like theatres and halls, light up on nights they have a show. The number inside is the rating; ? means no reviews yet.` : `Glows show places with events, and the number on each marker is how many events it has ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}: bigger and brighter means more. A ring round a marker means several places close together, added up. Faint dots are places with nothing on.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified visits. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
   const label = "Map of Cyprus" + (L.bars ? " with the bars marked" : "") + (L.taxis ? (L.bars ? " and" : " with") + " taxi firms marked" : "") + ". The same places are listed below.";
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
   const barList = !L.bars ? "" : hbz ? foldCard("busylist", "Busy places, busiest first", true, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${busyList()}</div>`) : hb ? foldCard("openlist", "Open " + placeWord() + ", nearest first", false, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${lightsList(d,s.htime)}</div>`) : `<div id="hlist">${heatList(rgOn ? rg : [d,d])}</div>`;
@@ -2251,7 +2262,7 @@ app.addEventListener("click", e=>{
 });
 (function(){ let last = ""; new MutationObserver(()=>{ const el = document.getElementById("ev-prev"); if(!el) { last = ""; return; } const h = prevHtml(); if(el.dataset.p!==h){ el.dataset.p = h; el.innerHTML = h; } }).observe(app, {childList:true, subtree:true}); })();
 /* ===== Profiles continued ===== */
-/* ===== Verified stays: check in, then "Confirm" 15 minutes later. A verified stay can be reviewed for 7 days. ===== */
+/* ===== Verified visits: check in, then "Confirm" 15 minutes later. A verified visit can be reviewed for 7 days. ===== */
 s.visits = [];
 const VISIT_WAIT = 15*60000, VISIT_LIMIT = 6*3600000;
 async function loadVisits(){
@@ -2429,7 +2440,7 @@ const countdown = v => { const r = Math.max(0, Math.ceil((VISIT_WAIT - (Date.now
 function ciCard(k){
   const ov = s.acct && openVisit(k), rv = s.acct ? reviewable(k) : [], tv = s.acct && s.track && s.track.bar===k && s.track.conf ? s.visits.find(v=>v.id===s.track.visit) : null;
   let body;
-  // Leaving before the stay is confirmed: checking out ends the check-in (no verified stay, no points) (migration 189)
+  // Leaving before the stay is confirmed: checking out ends the check-in (no verified visit, no points) (migration 189)
   const coBtn = `<p class="muted" style="margin-top:10px">Leaving before then? Check out so it doesn’t count.</p><button data-ci="checkout">🚪 Check out</button>`;
   if(!s.acct) body = `<button class="cta" data-ci="start">Sign in to check in</button><p class="muted">Check in when you arrive to verify you’re here, then confirm you stayed 15 minutes later. That verifies your visit, so you can review it.</p>`;
   else if(s.ciShow && s.ciShow.k===k) body = ciShowHtml(k);
@@ -2439,7 +2450,7 @@ function ciCard(k){
   else if(ov && Date.now()-ov.start < VISIT_WAIT) body = `<button disabled>Confirm in <span id="ci-count">${countdown(ov)}</span></button><p class="muted">Checked in at ${hm(ov.start)}. In 15 minutes, tap “Confirm” and we’ll check your location again to confirm you stayed. That verifies your visit.</p>${remindHtml(ov)}${coBtn}`;
   else if(ov) body = `<button class="cta" data-ci="confirm">Confirm</button><p class="muted">Checked in at ${hm(ov.start)}. Tap “Confirm” and we’ll check your location again to confirm you stayed, which verifies your visit. You can confirm until ${hm(ov.start + VISIT_LIMIT)}.</p>${coBtn}`;
   else body = `<button class="cta" data-ci="start">Check in</button><p class="muted">Tap “Check in” to verify you’re here. Your location is only used for this check, and isn’t stored.</p>`;
-  const rev = rv.length ? `<button data-rev="open" style="margin-top:8px">Write a review</button><p class="muted">You have ${rv.length===1 ? "a verified stay" : rv.length + " verified stays"} here you can review. ${rv.length===1 ? `You can review it until ${dayTxt(rv[0].exp)}.` : "Each can be reviewed for 7 days."}</p>` : "";
+  const rev = rv.length ? `<button data-rev="open" style="margin-top:8px">Write a review</button><p class="muted">You have ${rv.length===1 ? "a verified visit" : rv.length + " verified visits"} here you can review. ${rv.length===1 ? `You can review it until ${dayTxt(rv[0].exp)}.` : "Each can be reviewed for 7 days."}</p>` : "";
   return `<div class="card${s.ciHi===k ? " ci-hi" : ""}" id="cicard"><h3>${tv ? "Checking your stay" : ov ? "Confirm you stayed" : "Are you here?"}</h3>${body}${rev}</div>`;
 }
 /* ===== Automatic stay tracking (phone app only, migration 094). After a Check in, the app confirms the stay at 15 minutes,
@@ -2753,7 +2764,7 @@ app.addEventListener("toggle", e=>{ const d = e.target; if(d && d.dataset && "fo
 // A plain collapsible block (not a card) whose open state is kept between re-renders
 const foldBox = (key, openByDefault, summary, body, cls) => { const o = key in s.fold ? s.fold[key] : openByDefault;
   return `<details class="foldbox ${cls || ""}" data-fold="${key}" ${o ? "open" : ""}><summary>${summary}<span class="chev" aria-hidden="true">▾</span></summary>${body}</details>`; };
-const ACH_G_ICON = {"Big nights": "🎉", "Your month": "📅", "Seasonal (once a year)": "🎄", "Leaderboard": "🏅", "Hidden": "❔", "Getting out": "🚶", "Different bars": "🍻", "Explorer": "🧭", "Weekend streak": "🔥", "Shows": "🎤", "Reviews": "✍️", "Staying a while": "⏳", "Friends": "👥", "Bar of the Month and Year wins": "👑", "Check-ins": "📍", "Leaderboard titles": "🏅", "Live crowds": "🎶", "Regulars": "⭐", "Reviews and fans": "💬", "Shows hosted": "🎪", "Shows played": "🎸", "Superfans": "💖", "Verified stays": "✅", "Bar of the Month and Year": "👑", "Busy nights (check-ins)": "🌃", "Busy show nights": "🎆", "Buzz this month": "📣", "Check-ins in a month": "📍", "Crowds at one show": "🙌", "Fans this month": "💖", "Gigs this month": "🎸", "Leaderboards": "🏅", "Nights people stayed": "⏳", "Regulars in a month": "⭐", "Verified stays in a month": "✅", "What’s on this month": "🗓️"};
+const ACH_G_ICON = {"Big nights": "🎉", "Your month": "📅", "Seasonal (once a year)": "🎄", "Leaderboard": "🏅", "Hidden": "❔", "Getting out": "🚶", "Different bars": "🍻", "Explorer": "🧭", "Weekend streak": "🔥", "Shows": "🎤", "Reviews": "✍️", "Staying a while": "⏳", "Friends": "👥", "Bar of the Month and Year wins": "👑", "Check-ins": "📍", "Leaderboard titles": "🏅", "Live crowds": "🎶", "Regulars": "⭐", "Reviews and fans": "💬", "Shows hosted": "🎪", "Shows played": "🎸", "Superfans": "💖", "Verified visits": "✅", "Bar of the Month and Year": "👑", "Busy nights (check-ins)": "🌃", "Busy show nights": "🎆", "Buzz this month": "📣", "Check-ins in a month": "📍", "Crowds at one show": "🙌", "Fans this month": "💖", "Gigs this month": "🎸", "Leaderboards": "🏅", "Nights people stayed": "⏳", "Regulars in a month": "⭐", "Verified visits in a month": "✅", "What’s on this month": "🗓️"};
 // Achievements as collapsible sections and categories, with how many are unlocked in each
 function achSections(groups, tile, isOn, keyPre, subs){
   return [["month","🔁 Repeatable", subs.month],["life","🏛️ Lifetime", subs.life]].map(([per, h, sub])=>{
@@ -3064,7 +3075,7 @@ async function doClaim(kind, key, purge){
   if(purge){ purgeOwnReviews(kind, key); s.note = "reviewsRemoved"; } else s.note = kind==="venue" ? "claimBar" : kind==="taxi" ? "claimTaxi" : "claimAct";
   render(true);
 }
-const REVERR = {show_not_covered:"This stay doesn’t cover the show, so you can’t review it. It counts if you checked in by hand while the show was on, or the app checked you automatically while it was on.", beta_code_required:"Please enter your beta invite code first.", username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified stays can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
+const REVERR = {show_not_covered:"This stay doesn’t cover the show, so you can’t review it. It counts if you checked in by hand while the show was on, or the app checked you automatically while it was on.", beta_code_required:"Please enter your beta invite code first.", username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified visits can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
 
 /* ===== Notifications as pop-ups, with a celebration for good news ===== */
 // Each unread notification pops up once on this phone. Good news gets sound, a buzz and confetti:
@@ -3137,7 +3148,7 @@ function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "l
 // The header keeps Get home and the account in view; everything else lives in the Menu so pages start near the top
 const menuBtn = () => `<button class="hbtn menubtn${s.menuOpen ? " on" : ""}" data-hmenu aria-expanded="${!!s.menuOpen}" aria-controls="hmenu-panel"><span aria-hidden="true">${s.menuOpen ? "✕" : "☰"}</span> Menu</button>`;
 const menuPanel = () => s.menuOpen ? `<div id="hmenu-panel" class="hmenu-panel" role="region" aria-label="Menu">${lbBtn()}${s.acct ? shopBtn() : ""}${IN_APP ? "" : appBtn()}${rpBtn()}${supBtn()}</div>` : "";
-const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${mapBtn()}${menuBtn()}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn${s.acct.username && s.acct.username.length>8 ? " nm-long" : ""}" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm${s.acct.username && s.acct.username.length>12 ? " nm-s" : s.acct.username && s.acct.username.length>8 ? " nm-m" : ""}">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${admBtn()}${IN_APP ? appBtn() : ""}</div></div>` + menuPanel();
+const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${menuBtn()}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn${s.acct.username && s.acct.username.length>8 ? " nm-long" : ""}" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm${s.acct.username && s.acct.username.length>12 ? " nm-s" : s.acct.username && s.acct.username.length>8 ? " nm-m" : ""}">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${admBtn()}${IN_APP ? appBtn() : ""}</div></div>` + menuPanel();
 app.addEventListener("click", e=>{
   if(e.target.closest("[data-hmenu]")){ s.menuOpen = !s.menuOpen; render(true); return; }
 }, true);
@@ -3275,14 +3286,27 @@ function acctView(){
   ${demoCard()}
   ${acctFold("favs", favsCard())}
   ${acctFold("friends", friendsCard())}
-  ${acctFold("journey", journeyPrivacyCard())}${acctFold("vis-collect", visCard("collect"))}${acctFold("vis-points", visCard("points"))}
   ${acctFold("following", followingCard())}
+  <button class="drow setrow" data-acct="settings"><span><b>⚙️ Settings and privacy</b><span class="muted">Who sees what, notifications, sign-in methods, start again or delete your account</span></span><span class="chev" aria-hidden="true">›</span></button>
+  <button class="drow setrow" data-ptshelp><span><b>❓ How points work</b><span class="muted">Points, levels, achievements, the shop, Regulars and Bar of the Month</span></span><span class="chev" aria-hidden="true">›</span></button>
+  ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Management at the top of the page.</p>` : ""}
+  <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
+}
+// Settings and privacy (22 Dec 2026): the account page was one very long list, so the privacy, notification,
+// sign-in and danger-zone cards moved here. Fold keys stay "acct:*" so saved open/closed states and links still work.
+function settingsView(){
+  const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">⚙️ Settings and privacy</h1>
+  <h2 class="dh2">Who can see what</h2>
+  ${acctFold("journey", journeyPrivacyCard())}${acctFold("vis-collect", visCard("collect"))}${acctFold("vis-points", visCard("points"))}
+  <h2 class="dh2">Notifications and look</h2>
   ${acctFold("push", pushCard())}
   ${acctFold("fx", fxCard())}
+  <h2 class="dh2">Your account</h2>
   ${acctFold("links", idsCard())}
   ${acctFold("fresh", freshCard())}
   ${acctFold("delacc", delAccCard())}
-  ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Management at the top of the page.</p>` : ""}
+  <p class="muted">Read how we use your data in the <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>
   <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
 }
 /* ===== Verify a claim instantly through the official Facebook page ===== */
@@ -3469,6 +3493,7 @@ app.addEventListener("click", e=>{
   const t = e.target.closest("[data-acct]"); if(!t) return; const v = t.dataset.acct;
   if(v==="open") goLogin();
   else if(v==="google" || v==="facebook" || v==="twitter") googleSignIn(t, v);
+  else if(v==="settings"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "settings"; render(false); syncPush().then(()=>{ if(s.view==="settings") render(true); }); }
   else if(v==="acct"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "acct"; render(false); syncPush().then(()=>{ if(s.view==="acct") render(true); }); } // check the device again, in case notifications were allowed or blocked elsewhere
   else if(v==="out"){ t.disabled = true; pushUnlink().finally(()=>{ setAcct(null); s.stack = []; s.view = null; render(false); if(sb) sb.auth.signOut(); }); } // this device stops getting this account's notifications
 });
@@ -3495,7 +3520,7 @@ function rfHtml(){
   const v = s.visits.find(x=>x.id===f.vid), vTxt = v ? `${dayTxt(v.start)}, ${hm(v.start)}–${hm(v.conf)}` : "";
   if(f.step==="visit"){
     const rv = reviewable(f.k);
-    body = `<h3>Which visit are you reviewing?</h3><p class="muted">${b.name}. These are your verified stays. Each one can be reviewed for 7 days.</p>${rv.length ? rv.map(x=>`<button class="card" data-rev="visit" data-id="${x.id}" style="text-align:left"><b>${dayTxt(x.start)}, ${hm(x.start)}–${hm(x.conf)}</b><br><span class="muted">Review by ${dayTxt(x.exp)}${x.venueDone ? " · venue already reviewed" : ""}</span></button>`).join("") : `<p>You don’t have a verified stay here left to review.</p>`}<button data-rev="close">Cancel</button>`;
+    body = `<h3>Which visit are you reviewing?</h3><p class="muted">${b.name}. These are your verified visits. Each one can be reviewed for 7 days.</p>${rv.length ? rv.map(x=>`<button class="card" data-rev="visit" data-id="${x.id}" style="text-align:left"><b>${dayTxt(x.start)}, ${hm(x.start)}–${hm(x.conf)}</b><br><span class="muted">Review by ${dayTxt(x.exp)}${x.venueDone ? " · venue already reviewed" : ""}</span></button>`).join("") : `<p>You don’t have a verified visit here left to review.</p>`}<button data-rev="close">Cancel</button>`;
   }
   else if(f.step==="choose") body = `<h3>What would you like to review?</h3><p class="muted">${b.name} · your visit on ${vTxt}</p>${f.gb ? `<p class="tag" role="status">🤝 This visit was on your plan “${esc(f.gb.plan)}” and ${f.gb.attendees} of you made it here, so your review gets the group bonus: +${f.gb.pct}% points.</p>` : ""}${v && v.venueDone ? (myVenueRev(f.k) ? `<button data-revedit="${esc(myVenueRev(f.k).id)}">✏️ Edit your venue review</button><p class="muted">You’ve reviewed the venue for this visit. You can change it for 7 days after posting.</p>` : `<button disabled>Venue (already reviewed for this visit)</button>`) : `<button class="cta" data-rev="venue">Venue</button>`}<button class="cta" data-rev="ent">Entertainment</button><button data-rev="vback">Back</button>`;
   else if(f.step==="ent"){
@@ -3548,12 +3573,12 @@ app.addEventListener("click", e=>{
     s.ciShow = null;
     if(act==="checkout"){
       const v = s.visits.find(x=>x.bar===k && !x.left && (x.id===(s.track && s.track.visit) || !x.conf)); if(!v){ render(true); return; }
-      if(!confirm(v.conf ? "Check out now? Your stay stays verified and ends now." : "Check out now? This check-in won’t count as a verified stay.")) return;
+      if(!confirm(v.conf ? "Check out now? Your stay stays verified and ends now." : "Check out now? This check-in won’t count as a verified visit.")) return;
       c.disabled = true;
       sb.rpc("check_out", {p_visit:v.id}).then(({data, error})=>{
         if(error){ c.disabled = false; s.note = "visitErr"; render(true); return; }
         if(v.conf){ v.left = Date.now(); NOTES.checkedOut = ["Checked out", `Your stay at ${bars[k].name} is verified and ended at ${hm(Date.now())}${data && data.minutes ? `, after ${data.minutes} minutes` : ""}. You can still review it for 7 days.`]; }
-        else { s.visits = s.visits.filter(x=>x!==v); NOTES.checkedOut = ["Checked out", `You’ve checked out of ${bars[k].name}. This check-in won’t count as a verified stay.`]; }
+        else { s.visits = s.visits.filter(x=>x!==v); NOTES.checkedOut = ["Checked out", `You’ve checked out of ${bars[k].name}. This check-in won’t count as a verified visit.`]; }
         if(s.track && s.track.visit===v.id) trackStop("user", "checkedOut"); else { s.note = "checkedOut"; render(true); }
       });
       return;
@@ -3808,14 +3833,25 @@ function render(keep){
   if(s.tab==="list") s.tab = s.ltab || "bars";
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
   if(s.tab==="cal"){ s.tab = "tonight"; } // the calendar now lives in the Events list
-  document.body.classList.toggle("inner", !!s.view || !!s.pinning);
+  document.body.classList.toggle("inner", !!s.view || !!s.pinning); document.body.classList.toggle("hasbot", s.view!=="login" && !s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml();
+  app.innerHTML = acctBar() + (s.view==="settings" ? settingsView() : s.view==="ptshelp" ? ptsHelpView() : s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml() + botNav();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();
   if(!keep && typeof logViewOnce==="function") logViewOnce();
+}
+
+/* ===== Bottom bar (22 Dec 2026): the main sections where phone users expect them. Map, What's on (the Events list),
+   Sports, Deals and Me. Hidden while placing a pin and on the sign-in page. Uses the same data-go / data-acct
+   buttons as the rest of the app, so nothing new handles the clicks. ===== */
+function botNav(){
+  if(s.view==="login" || s.pinning) return "";
+  const me = s.view==="acct" || s.view==="settings" || s.view==="ptshelp";
+  const on = k => !s.view && s.tab===k;
+  const b = (attrs, on, icon, label, extra) => `<button ${attrs} class="${on ? "on" : ""}"${on ? ' aria-current="page"' : ""}><span class="bn-i" aria-hidden="true">${icon}</span><span class="bn-l">${label}</span>${extra || ""}</button>`;
+  return `<nav class="botnav" aria-label="Main sections">${b('data-go="map"', on("map"), "🗺️", "Map")}${b('data-go="tonight"', on("tonight"), "🎶", "What’s on")}${b('data-go="sports"', on("sports"), "⚽", "Sports")}${b('data-go="deals"', on("deals"), "🍹", "Deals", s.acct ? "" : '<span class="sr-only"> (free account)</span>')}${s.acct ? b('data-acct="acct"', me, "👤", "Me") : b('data-acct="open"', false, "👤", "Sign in")}</nav>`;
 }
 /* ===== Add business: pick a public place from OpenStreetMap ===== */
 // Search uses Photon (OpenStreetMap data). The add-venue edge function looks the place
@@ -4499,7 +4535,7 @@ function adminBizToolsHtml(){
   if(!m) return search + addNew;
   if(m==="loading") return search + `<p class="muted" role="status">Loading…</p>`;
   const n = x => (+x || 0).toLocaleString("en-GB"), held = m.hold, banned = held==="banned";
-  const BZR = {adjust:"Adjusted by the team", grant:"Gift from the team (spending only)", achievement:"Achievement", spend:"Shop purchase", checkin:"Check-in", visit:"Verified stay", going:"Someone going", attend:"Show attended", review:"Review", follow:"New follower", favourite:"Added to favourites"};
+  const BZR = {adjust:"Adjusted by the team", grant:"Gift from the team (spending only)", achievement:"Achievement", spend:"Shop purchase", checkin:"Check-in", visit:"Verified visit", going:"Someone going", attend:"Show attended", review:"Review", follow:"New follower", favourite:"Added to favourites"};
   const conf = Z.confirm ? `<div class="card" role="alertdialog" aria-labelledby="bz-h" style="border-color:var(--accent)"><h4 id="bz-h">${BZ_TXT[Z.confirm][0]}</h4><p>${BZ_TXT[Z.confirm][1]}</p>
     <div class="chips"><button class="cta" data-bz-act="${Z.confirm}">${BZ_TXT[Z.confirm][2]}</button><button data-bz-act="noconfirm">Cancel</button></div></div>` : "";
   const pts = (m.recent || []).map(h=>`<li>${esc(BZR[h.r] || String(h.r).replace(/_/g, " "))}${/^admin:/.test(h.ref || "") ? " · " + esc(String(h.ref).split(":").slice(2).join(":")) : ""}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${admDay(h.t)}</span></li>`).join("");
@@ -4679,7 +4715,7 @@ function admStatsHtml(){
   const hrs = Object.entries(d.hours || {}).map(([h, c])=>({h:+h, c})).sort((a, b)=>((a.h + 18) % 24) - ((b.h + 18) % 24));
   return `<div class="card">${per}<p class="muted" style="margin:6px 0 0">Numbers marked “${per1}” follow this choice. ${A.busy ? "Updating…" : ""}</p></div>
   ${foldCard("ast:people", "👥 People", true, `<div class="ast-grid">${tile(P.members, "members", `${n(P.named)} with a display name`)}${tile(P.new, "new members", per1)}${tile(P.active_1, "active today", "checked in, earned points or messaged")}${tile(P.active_7, "active this week")}${tile(P.active_30, "active this month")}${tile(P.push, "with notifications on", pct(P.push, P.members) + " of members")}</div>`)}
-  ${foldCard("ast:activity", "📍 Activity", true, `<div class="ast-grid">${tile(Ac.checkins, "check-ins", per1)}${tile(Ac.stays, "verified stays", pct(Ac.stays, Ac.checkins) + " of check-ins")}${tile(Ac.auto_stays, "stays tracked by the app")}${tile(Ac.reviews, "reviews", per1)}${tile(Ac.messages, "friend messages", per1)}${tile(Ac.views, "profile views", per1)}</div>`)}
+  ${foldCard("ast:activity", "📍 Activity", true, `<div class="ast-grid">${tile(Ac.checkins, "check-ins", per1)}${tile(Ac.stays, "verified visits", pct(Ac.stays, Ac.checkins) + " of check-ins")}${tile(Ac.auto_stays, "stays tracked by the app")}${tile(Ac.reviews, "reviews", per1)}${tile(Ac.messages, "friend messages", per1)}${tile(Ac.views, "profile views", per1)}</div>`)}
   ${foldCard("ast:trend", "📈 Growth", true, (d.trend && d.trend.length ? astTrend(d.trend, "checkins", "Check-ins") + astTrend(d.trend, "signups", "New members") + astTrend(d.trend, "devices", "Phones and computers that opened the app") : "") +
     `<div class="ast-grid">${tile(Dv.app_7, "opened the Android app", "last 7 days")}${tile(Dv.web_7, "opened the website", "last 7 days")}${tile(Dv.today, "opened it today")}${tile(d.beta.used, "joined with a beta code", n(d.beta.codes) + " codes still open")}</div>${Dv.since ? "" : `<p class="muted">Counting app and website opens starts after your next upload, one tick per phone or computer per day.</p>`}`)}
   ${foldCard("ast:biz", "💼 Businesses", false, `<div class="ast-grid">${tile(B.bars, "bars on the map")}${tile(B.acts, "acts")}${tile(B.owned_bars, "bars with a verified owner", pct(B.owned_bars, B.bars))}${tile(B.owned_acts, "acts run by the act")}${tile(B.owners, "verified owners")}${tile(B.claims_waiting, "claims waiting")}${tile(B.shows_ahead, "shows in the next 30 days")}</div>`)}
@@ -6611,20 +6647,20 @@ const ACH_GROUPS = [
     ["marathon","🏃","Marathon Night","Visit 5 bars in one night.","gold"],
     ["dinner_drinks","🍽️","Dinner and Drinks","Eat at a restaurant or taverna, then go on to a bar, on the same night.","bronze"]]],
   ["month","Your month", [
-    ["m_visits4","🍻","Out and About","4 verified stays in one month.","bronze"],
-    ["m_visits12","🎉","Big Month","12 verified stays in one month.","silver"],
-    ["m_visits20","🪩","Party Month","20 verified stays in one month.","gold"],
+    ["m_visits4","🍻","Out and About","4 verified visits in one month.","bronze"],
+    ["m_visits12","🎉","Big Month","12 verified visits in one month.","silver"],
+    ["m_visits20","🪩","Party Month","20 verified visits in one month.","gold"],
     ["m_new3","🧭","Explorer","Try 3 bars you’ve never been to in one month.","bronze"],
     ["m_new8","🗺️","Trailfinder","Try 8 new bars in one month.","silver"],
     ["m_weekends","📅","Every Weekend","Go out on 4 different weekends (Friday to Sunday) in one month.","silver"],
-    ["m_shows3","🎤","Gig-goer","Catch 3 shows in one month (a verified stay at the bar while an act is playing).","bronze"],
+    ["m_shows3","🎤","Gig-goer","Catch 3 shows in one month (a verified visit at the bar while an act is playing).","bronze"],
     ["m_shows8","🎸","Music Lover","Catch 8 shows in one month.","silver"],
     ["m_rev3","✍️","Critic of the Month","Write 3 reviews in one month.","bronze"],
     ["m_rev10","📝","Prolific Critic","Write 10 reviews in one month.","silver"],
     ["m_stay90_3","🌙","Long Nights","Review 3 stays of 90 minutes or more in one month (stays the app checked automatically).","silver"],
     ["m_frnights4","🥂","Friends Month","Go out with friends on 4 nights in one month.","silver"],
-    ["m_eat4","🍲","Eating Out","4 verified stays at restaurants or tavernas in one month.","bronze"],
-    ["m_cafe4","☕","Coffee Month","4 verified stays at cafés in one month.","bronze"]]],
+    ["m_eat4","🍲","Eating Out","4 verified visits at restaurants or tavernas in one month.","bronze"],
+    ["m_cafe4","☕","Coffee Month","4 verified visits at cafés in one month.","bronze"]]],
   ["month","Seasonal (once a year)", [
     ["xmas","🎄","Christmas Crawl","Visit 3 different bars between 20 and 26 December.","silver"],
     ["countdown","🎆","Countdown","Go out on New Year’s Eve.","gold"],
@@ -6643,9 +6679,9 @@ const ACH_GROUPS = [
     ["groupie","🎸","Groupie","See the same act play at 3 different bars in one month.","gold", true]]],
   ["life","Getting out", [
     ["first_round","🍻","First Round","Verify your first visit anywhere (a bar, taverna, restaurant, café or other venue).","bronze"],
-    ["l_visits25","🙂","Familiar Face","25 verified stays.","silver"],
-    ["l_visits100","🌃","Night Life","100 verified stays.","gold"],
-    ["l_visits500","🌟","Living the Dream","500 verified stays.","legend"]]],
+    ["l_visits25","🙂","Familiar Face","25 verified visits.","silver"],
+    ["l_visits100","🌃","Night Life","100 verified visits.","gold"],
+    ["l_visits500","🌟","Living the Dream","500 verified visits.","legend"]]],
   ["life","Different bars", [
     ["bar_hopper","🗺️","Bar Hopper","Visit 10 different bars (hotel bars count; tavernas, restaurants and cafés have their own achievements).","bronze"],
     ["connoisseur","🥃","Connoisseur","Visit 25 different bars.","silver"],
@@ -6684,7 +6720,7 @@ const ACH_GROUPS = [
     ["weekend_12","🎟️","Season Ticket","Keep it going for 12 weekends in a row.","gold"],
     ["weekend_26","🔥","Half a Year of Weekends","Keep it going for 26 weekends in a row.","legend"]]],
   ["life","Shows", [
-    ["l_shows10","🎶","Live Music Fan","Catch 10 shows (a verified stay at the bar while an act is playing).","bronze"],
+    ["l_shows10","🎶","Live Music Fan","Catch 10 shows (a verified visit at the bar while an act is playing).","bronze"],
     ["l_shows50","🎤","Front Row","Catch 50 shows.","silver"],
     ["l_shows200","🏟️","Gig Legend","Catch 200 shows.","gold"],
     ["superfan","🎸","Superfan","See the same act play on 5 different nights.","gold"],
@@ -6732,14 +6768,14 @@ const ACH_GROUPS = [
   ["life","Hidden", [
     ["trailblazer","🧭","Trailblazer","Be the very first person to verify a visit at a place.","silver", true],
     ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true],
-    ["seven_nights","📅","Seven Nights","Verified stays on every night of the week: Monday to Sunday, in any weeks.","silver", true],
-    ["old_haunt","🕰️","Old Haunt","Go back to a place a year or more after your first verified stay there.","gold", true],
+    ["seven_nights","📅","Seven Nights","Verified visits on every night of the week: Monday to Sunday, in any weeks.","silver", true],
+    ["old_haunt","🕰️","Old Haunt","Go back to a place a year or more after your first verified visit there.","gold", true],
     ["first_word","🖋️","First Word","Write the very first review of 3 bars or acts.","silver", true]]]
 ];
 const ACH_REPEAT = new Set();
 const ACH = {}; for(const [per, , list] of ACH_GROUPS) for(const [code, icon, name, desc, tier, hidden] of list){ ACH[code] = {code, icon, name, desc, tier, hidden:!!hidden, per}; if(per==="month") ACH_REPEAT.add(code); }
 // Levels have no cap. Level 1 to 2 costs one first night out; each level after costs 20% more than the one before.
-// Visitors: 65 = full starter quest 35 + verified stay 2 + new-bar bonus 3 + review 5 + First Round 10 + First Verdict 10.
+// Visitors: 65 = full starter quest 35 + verified visit 2 + new-bar bonus 3 + review 5 + First Round 10 + First Verdict 10.
 // Bars: 45 = a first busy night (10 people check in and verify 30, a review 5, Busy Night 10).
 // Acts: 55 = 10 going 10 + 10 verified on the show night 20 + a review 5 + Busy Night 10 + Full Room 10.
 // Levels 1-10 have names (visitors a noun, businesses the matching adjective); past 10: "Legend · 1st degree", "Legendary · 2nd degree"...
@@ -6756,7 +6792,7 @@ function levelCalc(pts, names, base){
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Name colours and frames: from Stone and Driftwood up to the Majestic tier (Celestial, Dragonfire, Chromaflair, Infinity)", "15 to 11,250 points"], ["A tagline under your name", "300 points"], ["Beta Founder, a limited collectible sold only during the beta", "150 points"], ["Extra badge slots (second to fifth)", "60 / 150 / 400 / 900 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "20 points"], ["A plan theme", "25 points"], ["Pin a review to your trophy page", "40 points"], ["A passport cover (Gold is for Level 10 and up)", "100 / 250 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds), after the beta", "2,500 points"], ["Change your display name", "500 points"]];
-const PT_WAYS = [["Your birthday (if you’ve added your date of birth): a gift to spend, not counted towards your level or leaderboards", "50"], ["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["A long stay the phone app checked automatically: for every full 15 minutes after the first 30", "+1, up to +8"], ["Group bonus: 2 or more people on the same plan verify a stay at the same stop. Each stop counts on its own: everyone who made it to that stop gets the bonus on their points there (check-in, stay time and reviews). Added the next morning; reviews written later, up to 7 days after the night, get it too", "+50% per extra person at that stop, up to +300%"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Be a Regular at a bar (3 nights there, each within 30 days of the last)", "+10 each bar, each month you keep it up"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Repeatable achievement (monthly, seasonal, big nights)", "10 to 100, more for harder ones"], ["One-time (lifetime) achievement", "25 to 250, more for harder ones"]];
+const PT_WAYS = [["Your birthday (if you’ve added your date of birth): a gift to spend, not counted towards your level or leaderboards", "50"], ["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified visit (check in, then “Confirm”)", "2"], ["A long stay the phone app checked automatically: for every full 15 minutes after the first 30", "+1, up to +8"], ["Group bonus: 2 or more people on the same plan verify a stay at the same stop. Each stop counts on its own: everyone who made it to that stop gets the bonus on their points there (check-in, stay time and reviews). Added the next morning; reviews written later, up to 7 days after the night, get it too", "+50% per extra person at that stop, up to +300%"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Be a Regular at a bar (3 nights there, each within 30 days of the last)", "+10 each bar, each month you keep it up"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Repeatable achievement (monthly, seasonal, big nights)", "10 to 100, more for harder ones"], ["One-time (lifetime) achievement", "25 to 250, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
   if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
@@ -6782,7 +6818,7 @@ function ptLabel(h){
   if(h.r==="stay") return "Stayed a while (checked automatically)";
   if(h.r==="plan_bonus") return /^planrev:/.test(h.f || "") ? "Group bonus on a review" : "Group bonus at " + bar((h.f || "").split(":")[2]);
   if(h.r==="first_review") return /^show:/.test(h.f) ? "First review of a show" : /^act:/.test(h.f) ? "First review of an act" : "First review of a bar";
-  return h.r==="visit" ? "Verified stay: " + bar(h.f.split(":")[0]) : h.r==="new_bar" ? "New bar bonus: " + bar(h.f) : h.r==="review" ? "Review" : h.r==="report" ? "Problem report fixed" : h.r==="achievement" ? "Achievement: " + (ACH[h.f] ? ACH[h.f].name : "unlocked") : /^username:/.test(h.f) ? "Changed display name" : /^freeze/.test(h.f) ? "Bought a streak freeze" : /^frame:/.test(h.f) ? "Bought the " + ((SHOP_ITEMS.find(x=>h.f.startsWith(x[0]+":")) || [0,"a"])[1]) : /^slot:/.test(h.f) ? "Bought a badge slot" : /^vote:/.test(h.f) ? "Bar of the Month vote: " + bar(h.f.split(":")[1]) : /^boost:/.test(h.f) ? "Bar of the Month boost: " + bar(h.f.split(":")[1]) : "Points spent";
+  return h.r==="visit" ? "Verified visit: " + bar(h.f.split(":")[0]) : h.r==="new_bar" ? "New bar bonus: " + bar(h.f) : h.r==="review" ? "Review" : h.r==="report" ? "Problem report fixed" : h.r==="achievement" ? "Achievement: " + (ACH[h.f] ? ACH[h.f].name : "unlocked") : /^username:/.test(h.f) ? "Changed display name" : /^freeze/.test(h.f) ? "Bought a streak freeze" : /^frame:/.test(h.f) ? "Bought the " + ((SHOP_ITEMS.find(x=>h.f.startsWith(x[0]+":")) || [0,"a"])[1]) : /^slot:/.test(h.f) ? "Bought a badge slot" : /^vote:/.test(h.f) ? "Bar of the Month vote: " + bar(h.f.split(":")[1]) : /^boost:/.test(h.f) ? "Bar of the Month boost: " + bar(h.f.split(":")[1]) : "Points spent";
 }
 s.pp = null; s.achNew = null;
 async function loadPassport(celebrate){
@@ -6865,7 +6901,7 @@ function achTile(a, big){
     <span class="ach-m">${t.word} · ${achPts(a)} points · ${un ? "Unlocked " + when : "Locked"}${ACH_REPEAT.has(a.code) ? " · 🔁 again and again" : ""}</span>${un && s.pp && s.pp.repeats && s.pp.repeats[a.code] ? `<span class="ach-m"><b>${timesTxt(a.code, s.pp.repeats[a.code][0])}</b> · ${repWhen(a.code, s.pp.repeats[a.code][1])}</span>` : ""}
     ${un && !big ? `<button class="lnk ach-sh" data-achshare="${a.code}" aria-label="Share ${a.name}">Share</button>` : ""}${un || big ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${pr[0]}"><span style="width:${pct}%"></span></span><span class="ach-m">${pr[0]} of ${pr[1]}</span>`}</span></li>`;
 }
-// Weekly mission (046_missions.sql): one bar a week, +15 for a verified stay there and +15 for reviewing it.
+// Weekly mission (046_missions.sql): one bar a week, +15 for a verified visit there and +15 for reviewing it.
 s.mission = null; s.missionErr = "";
 async function loadMission(){
   if(!sb || !s.acct){ s.mission = null; return; }
@@ -6901,7 +6937,7 @@ app.addEventListener("click", async e=>{
     if(!confirm(`See 3 bars that fit you and pick this week’s mission? This costs ${c} points.`)) return;
     b.disabled = true; s.missionErr = "";
     const {data, error} = await sb.rpc("mission_choices");
-    if(error) s.missionErr = /not_enough_points/.test(error.message) ? `You need ${c} points to choose your mission. Verified stays and reviews earn points.` : /nothing_else|no_options/.test(error.message) ? "There aren’t other bars that fit your districts right now." : /already_visited/.test(error.message) ? "You’ve already visited your mission bar this week." : "That didn’t work. Please try again.";
+    if(error) s.missionErr = /not_enough_points/.test(error.message) ? `You need ${c} points to choose your mission. Verified visits and reviews earn points.` : /nothing_else|no_options/.test(error.message) ? "There aren’t other bars that fit your districts right now." : /already_visited/.test(error.message) ? "You’ve already visited your mission bar this week." : "That didn’t work. Please try again.";
     else { s.mission = data; loadPassport(false).then(()=>render(true)); }
     render(true); return;
   }
@@ -6917,7 +6953,7 @@ app.addEventListener("click", async e=>{
     if(!confirm(c ? `Swap this week’s mission for another bar? This swap costs ${c} points.` : "Swap this week’s mission for another bar? Your first swap this week is free; after that, each swap costs 5 points.")) return;
     b.disabled = true; s.missionErr = "";
     const {data, error} = await sb.rpc("swap_mission");
-    if(error){ s.missionErr = /nothing_else/.test(error.message) ? "There’s no other bar that fits your districts right now." : /not_enough_points/.test(error.message) ? `You need ${s.mission.swap_cost || 5} points to swap again. Verified stays and reviews earn points.` : /already_visited/.test(error.message) ? "You’ve already visited your mission bar this week, so it can’t be swapped." : "That didn’t work. Please try again."; }
+    if(error){ s.missionErr = /nothing_else/.test(error.message) ? "There’s no other bar that fits your districts right now." : /not_enough_points/.test(error.message) ? `You need ${s.mission.swap_cost || 5} points to swap again. Verified visits and reviews earn points.` : /already_visited/.test(error.message) ? "You’ve already visited your mission bar this week, so it can’t be swapped." : "That didn’t work. Please try again."; }
     else { s.mission = data; if(c) loadPassport(false).then(()=>render(true)); toolNote("Mission swapped", "Your new mission bar is " + (bars[data.venue_id] ? bars[data.venue_id].name : "ready") + "."); }
     render(true);
   }
@@ -6951,7 +6987,7 @@ function nudgeCard(k){
   const next = codes => codes.find(c=>!un[c] && pr[c]);
   if(!visited){
     const kd = isHotelBar(k) ? "bar" : kindOf(k), L = KIND_LADDER[kd];
-    lines.push(`New ${L.word} for you: <b>+3 bonus points</b> on your first verified stay.`);
+    lines.push(`New ${L.word} for you: <b>+3 bonus points</b> on your first verified visit.`);
     const c = next(L.codes); if(c) lines.push(`Counts towards <b>${ACH[c].name}</b>: ${pr[c][0]} of ${pr[c][1]} ${L.many} so far.`);
     if(isHotelBar(k)){ const h = next(KIND_LADDER.hotel.codes); if(h) lines.push(`Counts towards <b>${ACH[h].name}</b>: ${pr[h][0]} of ${pr[h][1]} hotel bars so far.`); }
   }
@@ -6966,7 +7002,7 @@ function nudgeCard(k){
     ? `Featured in this month’s <b>🏝️ island collection</b>: ${x.have} of ${x.needed} districts covered${(x.visited || []).some(v=>bars[v] && bars[v].dist===bars[k].dist) ? " (you already have " + esc(bars[k].dist) + ")" : ""}.`
     : `Featured in this month’s <b>🎟 ${esc(x.scope)} collection</b>: ${x.have} of ${x.needed} collected.`));
   if(!lines.length) return "";
-  return `<div class="card nudge"><h3>🎯 A verified stay here counts towards</h3><ul>${lines.slice(0, 5).map(l=>`<li>${l}</li>`).join("")}</ul></div>`;
+  return `<div class="card nudge"><h3>🎯 A verified visit here counts towards</h3><ul>${lines.slice(0, 5).map(l=>`<li>${l}</li>`).join("")}</ul></div>`;
 }
 function challengeCard(k){
   const c = s.chals[k]; if(!c || !(c.running || []).length) return "";
@@ -6981,7 +7017,7 @@ function regularsCard(k){
   if(!r.count && !r.me) return "";
   const until = r.my_until ? new Date(r.my_until + "T12:00").toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"}) : "";
   return `<div class="card"><h3>👑 Regulars: ${r.count}</h3>
-    <p class="muted">A Regular has verified stays here on 3 different nights, each within 30 days of the last, and keeps coming back at least once every 30 days.</p>
+    <p class="muted">A Regular has verified visits here on 3 different nights, each within 30 days of the last, and keeps coming back at least once every 30 days.</p>
     ${r.me ? `<p>You’re a Regular here!${until ? ` Check in again by <b>${until}</b> to stay one.` : ""}</p>` : ""}
     ${(r.names || []).length ? `<p>${r.names.map(n=>whoNm(n, {nolevel:true})).join(", ")}${r.count > r.names.length ? ` and ${r.count - r.names.length} more` : ""}</p>` : ""}
     ${s.acct ? `<p class="muted">Only Regulars who choose to are listed by name. <button class="lnk" data-showreg="${s.acct.showReg ? "off" : "on"}">${s.acct.showReg ? "Stop listing my name" : "List my name when I’m a Regular"}</button></p>` : ""}</div>`;
@@ -7031,7 +7067,7 @@ app.addEventListener("click", async e=>{
     s.op = {id:null, title:"", details:"", err:"", busy:false}; barExtras(b.dataset.v, true); toolNote("Saved", "Your Regulars can see it now on your page."); render(true);
   }
 });
-const PERK_ERR = {no_perk:"That deal has ended.", not_started:"That deal hasn’t started yet.", not_regular:"This perk is for Regulars only. Verify stays here on 3 different nights, each within 30 days of the last, to become one.", unknown_code:"That code isn’t one of your deal codes. Check it and try again.", perk_ended:"That deal has ended, so the code can’t be used any more.", not_owner:"Only the bar’s owner can check codes."};
+const PERK_ERR = {no_perk:"That deal has ended.", not_started:"That deal hasn’t started yet.", not_regular:"This perk is for Regulars only. Verify visits here on 3 different nights, each within 30 days of the last, to become one.", unknown_code:"That code isn’t one of your deal codes. Check it and try again.", perk_ended:"That deal has ended, so the code can’t be used any more.", not_owner:"Only the bar’s owner can check codes."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-perk]"); if(!b) return;
   if(!s.acct){ goLogin(); return; }
@@ -7105,18 +7141,18 @@ function passportCard(){
     <div class="chips"><button class="cta" data-shop="open">🛍 Points shop: spend your ${+s.pp.points || 0} points</button></div>
     <details class="ach-st"><summary>How to earn and use points</summary><ul style="padding-left:18px;margin:8px 0">${waysOv("earn_member", PT_WAYS).map(([w,n])=>`<li>${w}${n ? `: <b>${n}</b>` : ""}</li>`).join("")}</ul><p><b>Using points</b></p><ul style="padding-left:18px;margin:8px 0">${PT_USES.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">More ways to use points are coming. Spending points never lowers your level or your leaderboard place.</p></details>
     ${(s.pp.history || []).length ? `<details class="ach-st"><summary>Points history</summary><ul style="padding-left:18px;margin:8px 0">${s.pp.history.map(h=>`<li>${esc(ptLabel(h))}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${new Date(h.t).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}</span></li>`).join("")}</ul></details>` : ""}
-    <p class="muted">${un} of ${total} achievements unlocked · ${hidFound} of ${hidAll.length} hidden ones found · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified stay (check in, then “Confirm”) adds a stamp and earns points, and every review counts too.</p>
+    <p class="muted">${un} of ${total} achievements unlocked · ${hidFound} of ${hidAll.length} hidden ones found · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified visit (check in, then “Confirm”) adds a stamp and earns points, and every review counts too.</p>
     ${foldBox("ach-all", true, `<h3 class="ach-sec">🏆 Achievements <span class="muted ach-cnt">${un} of ${total}</span></h3>`, achSections(ACH_GROUPS, x=>achTile(ACH[x[0]]), c=>!!(s.pp.unlocked || {})[c], "pp", {month:"Earned again and again: some every big night, some every month, some every season or year. The count shows how often.", life:"Earned once, for your all-time totals."}), "ach-top")}
     ${stampBook()}</div>`;
 }
-// Stamp book: every check-in is a stamp with the bar's logo, date and time; a verified stay gets a green stamp on top (128)
+// Stamp book: every check-in is a stamp with the bar's logo, date and time; a verified visit gets a green stamp on top (128)
 const stampWhen = t => new Date(t).toLocaleString("en-GB", {weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"});
 function stampTile(x, own){
   const b = bars[x.v], nm = b ? b.name : "A bar no longer listed";
   const logo = b && b.pic ? `<img src="${esc(b.pic)}" alt="" loading="lazy">` : `<span class="stp-ini" aria-hidden="true">${esc((nm.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase())}</span>`;
   const ask = own && s.stpAsk===x.id;
   return `<li class="stp${x.ok ? " stp-ok" : ""}"><div class="stp-face">${logo}${x.ok ? `<span class="stp-ver" aria-hidden="true">✓ VERIFIED</span>` : ""}</div>
-    <div class="stp-txt">${b ? `<button class="lnk" data-ach-bar="${esc(x.v)}">${esc(nm)}</button>` : esc(nm)}<span class="muted">${stampWhen(x.t)}</span><span class="stp-kind">${x.ok ? "✅ Verified stay" + (x.auto ? " (checked by the app)" : "") : "📍 Checked in"}</span>
+    <div class="stp-txt">${b ? `<button class="lnk" data-ach-bar="${esc(x.v)}">${esc(nm)}</button>` : esc(nm)}<span class="muted">${stampWhen(x.t)}</span><span class="stp-kind">${x.ok ? "✅ Verified visit" + (x.auto ? " (checked by the app)" : "") : "📍 Checked in"}</span>
     ${!own ? "" : ask ? `<span class="stp-ask" role="group" aria-label="Remove this stamp?"><span>Remove this stamp from your journey? It won’t be seen by anyone you let see your journey. Your points and achievements stay.</span><span class="chips"><button class="danger" data-stamp="go" data-v="${esc(x.id)}">Yes, remove it</button><button data-stamp="no">Keep it</button></span></span>` : `<button class="lnk stp-del" data-stamp="ask" data-v="${esc(x.id)}" aria-label="Remove the stamp for ${esc(nm)}, ${stampWhen(x.t)}">Remove stamp</button>`}</div></li>`;
 }
 function stampBook(){
@@ -7125,7 +7161,7 @@ function stampBook(){
   const ver = bk.filter(x=>x.ok).length;
   return foldBox("stamps", false, `<h3 class="ach-sec">🗺️ Your stamps <span class="muted ach-cnt">${bk.length} · ${ver} verified</span></h3>`,
     bk.length ? `<p class="muted">You get a stamp each time you check in. Tap “Confirm” 15 minutes later and it gets the green ✓ Verified stamp. Removing a stamp only takes it off your journey: your points and achievements stay.</p><ul class="stp-grid">${bk.map(x=>stampTile(x, true)).join("")}</ul>`
-      : `<p class="muted">No stamps yet. Check in at a bar to get your first one, then tap “Confirm” 15 minutes later to make it a verified stay.</p>`, "stp-top");
+      : `<p class="muted">No stamps yet. Check in at a bar to get your first one, then tap “Confirm” 15 minutes later to make it a verified visit.</p>`, "stp-top");
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-stamp]"); if(!b || !s.pp) return; // data-stp is the owner dashboard's period buttons
@@ -7214,7 +7250,7 @@ function shopView(){
     return foldCard("shop:t:" + tk, `${title} <span class="muted">· ${lo.toLocaleString("en-GB")} to ${hi.toLocaleString("en-GB")} points</span>`, false,
       `<p class="muted">${d}</p><h4 class="ach-g">Name colours</h4><ul class="shop">${cs.map(c=>nmRow([c.n, NAME_STYLES[c.n]])).join("")}</ul><h4 class="ach-g">Frames around your name</h4><ul class="shop">${cs.map(c=>frRow(["frame:" + c.f, FRAMES[c.f], c.fprice])).join("")}</ul>`); }).join("");
   return back + `<h1 style="font-size:26px">🛍 Points shop</h1>
-    <div class="card"><p style="margin:0"><b style="font-size:22px">${pts}</b> points to spend <span class="muted">· Level ${lvl}</span></p><p class="muted" style="margin:6px 0 0">Spend points on extras. Spending never lowers your level or your leaderboard place, and nothing here changes rankings or votes. Points have no cash value. Earn more with verified stays, reviews and missions. Tap a section to open it.</p></div>
+    <div class="card"><p style="margin:0"><b style="font-size:22px">${pts}</b> points to spend <span class="muted">· Level ${lvl}</span></p><p class="muted" style="margin:6px 0 0">Spend points on extras. Spending never lowers your level or your leaderboard place, and nothing here changes rankings or votes. Points have no cash value. Earn more with verified visits, reviews and missions. Tap a section to open it.</p></div>
     <h2 class="ach-g" style="margin-top:14px">Your name</h2>
     ${foldCard("shop:tagline", "✍️ Tagline · 300 points", false, `<ul class="shop">${tagline}</ul>`)}
     ${tiers}
@@ -7403,7 +7439,7 @@ app.addEventListener("click", async e=>{
 s.un = null; // the "choose / change your display name" box: {val, status, busy, err, change}
 const UN_MSG = {too_short:"At least 3 characters, please.", too_long:"20 characters at most, please.", bad_start:"Start with a letter.",
   bad_chars:"Use only letters, numbers and underscores (_), with no spaces.", reserved:"That name isn’t available. Please choose another.",
-  taken:"Someone already has that name. Try another.", not_enough_points:"Changing your display name costs 500 points, and you don’t have enough yet. Verified stays and reviews earn points.", ok:"✓ That name is available."};
+  taken:"Someone already has that name. Try another.", not_enough_points:"Changing your display name costs 500 points, and you don’t have enough yet. Verified visits and reviews earn points.", ok:"✓ That name is available."};
 function unSuggest(){
   const W = ["Night", "Moon", "Neon", "Sunset", "Harbour", "Cocktail", "Disco", "Encore", "Starlight", "Midnight"], N = ["Owl", "Rover", "Dancer", "Fox", "Wanderer", "Hopper", "Spark", "Tide"];
   let b = W[Math.floor(Math.random() * W.length)] + N[Math.floor(Math.random() * N.length)];
@@ -7468,8 +7504,8 @@ app.addEventListener("click", async e=>{
 s.lb = {kind:"member", period:"all", who:"all", metric:{venue:"points", act:"points"}, data:null, loading:false};
 // Bars and acts leaderboards (063): every tracked stat, this month or all time, for the bars in the map's district or drawn area
 const LB_METRICS = {
-  venue:[["points","Points this month","Points earned"],["checkins","Check-ins",""],["visits","Verified stays",""],["followers","New followers","Followers"],["regulars","Regulars",""],["reviews","Reviews",""],["rating","Rating","Rating"],["going","People going to shows",""],["shows","Shows hosted (with an act)",""],["events","Events hosted (any kind)",""],["views","Profile views",""],["favourites","Favourites",""],["bom","Bar of the Month votes","Bar of the Month wins"]],
-  act:[["points","Points this month","Points earned"],["going","People going to shows",""],["visits","Verified stays on show nights",""],["followers","New followers","Followers"],["fans","Repeat crowd",""],["reviews","Reviews",""],["rating","Rating",""],["shows","Shows played",""],["views","Profile views",""],["favourites","Favourites",""]]};
+  venue:[["points","Points this month","Points earned"],["checkins","Check-ins",""],["visits","Verified visits",""],["followers","New followers","Followers"],["regulars","Regulars",""],["reviews","Reviews",""],["rating","Rating","Rating"],["going","People going to shows",""],["shows","Shows hosted (with an act)",""],["events","Events hosted (any kind)",""],["views","Profile views",""],["favourites","Favourites",""],["bom","Bar of the Month votes","Bar of the Month wins"]],
+  act:[["points","Points this month","Points earned"],["going","People going to shows",""],["visits","Verified visits on show nights",""],["followers","New followers","Followers"],["fans","Repeat crowd",""],["reviews","Reviews",""],["rating","Rating",""],["shows","Shows played",""],["views","Profile views",""],["favourites","Favourites",""]]};
 const lbMetricName = (kind, m, period) => { const x = LB_METRICS[kind].find(y=>y[0]===m) || LB_METRICS[kind][0]; return period==="all" && x[2] ? x[2] : x[1]; };
 // Venues are ranked on two boards (dev note 16): bars (with tavernas) and restaurants with cafés
 const lbB = () => s.lb.vb === "food" ? "food" : "bar";
@@ -7625,7 +7661,7 @@ function leadersView(){
   if(kind==="member"){
     const {rows, me, hidden} = memberLbRows();
     body = `${per}${s.acct ? `<div class="chips mini" role="group" aria-label="Who"><button data-lb="everyone" class="${lb.who!=="friends"?"on":""}" aria-pressed="${lb.who!=="friends"}">Everyone</button><button data-lb="friendsTab" class="${lb.who==="friends"?"on":""}" aria-pressed="${lb.who==="friends"}">👥 Friends</button></div>` : ""}
-    <p class="muted">Points earned from verified stays, reviews, fixed problem reports and achievements. Only display names are shown, never where anyone went.${d && d.total ? ` ${d.total} ${d.total===1?"person":"people"} on the board.` : ""} At the end of each month the top 10 earn leaderboard achievements.</p>
+    <p class="muted">Points earned from verified visits, reviews, fixed problem reports and achievements. Only display names are shown, never where anyone went.${d && d.total ? ` ${d.total} ${d.total===1?"person":"people"} on the board.` : ""} At the end of each month the top 10 earn leaderboard achievements.</p>
     <div class="card">${rows}${me}</div>
     ${s.acct ? `<div class="card"><p>${hidden ? "You’re hidden from the leaderboard. Your points still count." : `You appear as <b>${esc(s.acct.username || "")}</b>.`}</p><button data-lb="${hidden ? "show" : "hide"}">${hidden ? "Show me on the leaderboard" : "Hide me from the leaderboard"}</button></div>` : `<p class="muted">Sign in, choose a display name and check in at bars to join.</p>`}`;
   } else {
@@ -7770,7 +7806,7 @@ function hbars(rows, label, opts){
 s.aud = {}; s.audW = "visitors";
 function audienceHtml(kind, id, days){
   const a = cached(s.aud, kind + ":" + id + ":" + days, "audience_stats", {p_kind:kind, p_target:id, p_days:days});
-  const groups = kind==="act" ? [["visitors","Verified stays on your show nights"],["going","Going to your shows"],["followers","Followers"]] : [["visitors","People with a verified stay"],["followers","Followers"]];
+  const groups = kind==="act" ? [["visitors","Verified visits on your show nights"],["going","Going to your shows"],["followers","Followers"]] : [["visitors","People with a verified visit"],["followers","Followers"]];
   const w = groups.some(g=>g[0]===s.audW) ? s.audW : "visitors";
   const chips = `<div class="chips" role="group" aria-label="Which people">${groups.map(([k,l])=>`<button data-audw="${k}" class="${w===k?"on":""}" aria-pressed="${w===k}">${l}</button>`).join("")}</div>`;
   const intro = `<p class="muted">From members’ private “About you” answers. You only ever see totals for groups of at least 5 people who answered, never who anyone is. ${w==="followers" ? "Everyone following you now." : `People from the last ${days} days.`}</p>`;
@@ -7811,7 +7847,7 @@ function cached(store, key, fn, args, maxAge){
 const lc1 = t => t ? t[0].toLowerCase() + t.slice(1) : "";
 const firstSentence = t => { t = String(t || "").replace(/<[^>]+>/g, ""); const m = t.match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); };
 const shortTrend = (now, prev) => !now && !prev ? "" : now>prev ? `↑ ${now-prev} on the week before` : now<prev ? `↓ ${prev-now} on the week before` : "Same as the week before";
-// "When…" sections: day of the week and time of day, for views, check-ins and verified stays
+// "When…" sections: day of the week and time of day, for views, check-ins and verified visits
 function whenData(wd, hrs){
   const dayRows = DOW.map((l,i)=>({label:l, n:+((wd || {})[i+1] || 0)}));
   const hourRows = HOUR_BANDS.map(([l,hs])=>({label:l, n:hs.reduce((a,h)=>a + +((hrs || {})[String(h).padStart(2,"0")] || 0), 0)}));
@@ -7840,9 +7876,9 @@ function statModel(kind, id, days, lite){
   const sec = (k, title, body, empty, sum) => S.push({k, title, body:body || `<p class="muted">${empty}</p>`, sum:body ? (sum || "") : firstSentence(empty), empty:!body});
   if(v && d.checkins!=null){
     tile("checkins", d.checkins, d.checkins===1 ? "check-in" : "check-ins", perTrend(d.checkins, d.checkins_prev, days), d.checkins, d.checkins_prev);
-    tile("stays", d.stays, d.stays===1 ? "verified stay" : "verified stays", (d.checkins ? `${Math.round(100 * Math.min(d.stays, d.checkins) / d.checkins)}% of check-ins. ` : "") + perTrend(d.stays, d.stays_prev, days), d.stays, d.stays_prev);
+    tile("stays", d.stays, d.stays===1 ? "verified visit" : "verified visits", (d.checkins ? `${Math.round(100 * Math.min(d.stays, d.checkins) / d.checkins)}% of check-ins. ` : "") + perTrend(d.stays, d.stays_prev, days), d.stays, d.stays_prev);
   }
-  if(kind==="act" && d.stays!=null) tile("stays", d.stays, d.stays===1 ? "verified stay at your shows" : "verified stays at your shows", perTrend(d.stays, d.stays_prev, days), d.stays, d.stays_prev);
+  if(kind==="act" && d.stays!=null) tile("stays", d.stays, d.stays===1 ? "verified visit at your shows" : "verified visits at your shows", perTrend(d.stays, d.stays_prev, days), d.stays, d.stays_prev);
   if(kind==="act") tile("going", d.going, (d.going===1 ? "person" : "people") + " said they’re going", perTrend(d.going, d.going_prev, days), d.going, d.going_prev);
   tile("views", d.views, d.views===1 ? "profile view" : "profile views", perTrend(d.views, d.views_prev, days), d.views, d.views_prev);
   if(kind!=="taxi") tile("followers", "+" + d.followers_new, d.followers_new===1 ? "new follower" : "new followers", `${nTxt(d.followers, "follower", "followers")} in total`, d.followers_new, d.followers_prev);
@@ -7864,8 +7900,8 @@ function statModel(kind, id, days, lite){
   if(kind!=="taxi"){
     sec("audience", "Who your audience is", audienceHtml(kind, id, days).replace(/^<h3[^>]*>[^<]*<\/h3>/, ""), "", audSum(kind, id, days));
     if(v && d.ci_hours){ sec("when_checkins", "When people check in", whenBody("When people check in", d.ci_weekdays, d.ci_hours, "check-ins", ""), "No check-ins in this period yet.", whenSum(d.ci_weekdays, d.ci_hours));
-      sec("when_stays", "When people confirm they stayed", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", "That’s 15 minutes or more after they checked in."), "No verified stays in this period yet.", whenSum(d.st_weekdays, d.st_hours)); }
-    if(kind==="act" && d.st_hours) sec("when_stays", "When people confirm they stayed at your shows", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified stays", ""), "No verified stays on your show nights in this period yet.", whenSum(d.st_weekdays, d.st_hours));
+      sec("when_stays", "When people confirm they stayed", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified visits", "That’s 15 minutes or more after they checked in."), "No verified visits in this period yet.", whenSum(d.st_weekdays, d.st_hours)); }
+    if(kind==="act" && d.st_hours) sec("when_stays", "When people confirm they stayed at your shows", whenBody("When people confirm they stayed", d.st_weekdays, d.st_hours, "verified visits", ""), "No verified visits on your show nights in this period yet.", whenSum(d.st_weekdays, d.st_hours));
     staySection(kind, id, days, sec); planSection(kind, id, days, sec); plusSections(kind, id, days, sec);
     sec("cancels", "📅 Cancelled shows", relBody(kind, id), "", relSum(kind, id));
     const ps = d.past_shows || [];
@@ -7898,7 +7934,7 @@ const relSum = (kind, id) => { const r = s.rel[kind + ":" + id]; if(!r || r.load
   const tot = +r.total || 0, late = +r.late || 0;
   return !tot ? "No shows in the last 12 months yet" : late ? `${nTxt(late, "show", "shows")} of ${tot} cancelled in 12 months` : `All ${tot} went ahead or are still on`; };
 const rcSum = (kind, id) => { const m = ((s.rcSel || {})[kind + ":" + id]) || monthStart(-1), o = s.rc[kind + ":" + id + ":" + m];
-  return o && o.state==="ready" ? `${monthName(m)}: ${nTxt(+o.d.stays || 0, "verified stay", "verified stays")}, ${nTxt(+o.d.followers_new || 0, "new follower", "new followers")}` : "Your month in one picture you can share"; };
+  return o && o.state==="ready" ? `${monthName(m)}: ${nTxt(+o.d.stays || 0, "verified visit", "verified visits")}, ${nTxt(+o.d.followers_new || 0, "new follower", "new followers")}` : "Your month in one picture you can share"; };
 // Favourite stats: kept on the owner's account (084), so they follow them to any phone
 s.favSt = null;
 function favStats(){
@@ -7930,7 +7966,7 @@ function plusSections(kind, id, days, sec){
   sec("funnel", "From looking to going", f.views ? `<p class="muted">What happened after people looked at your page in the last ${days} days.</p>` +
     hbars([{label:"Looked at your page", n:+f.views}, {label:"Followed you", n:+f.follows}, {label:"Said they’re going to a show", n:+f.going}, {label:kind==="venue" ? "Verified a stay" : "Verified a stay at your shows", n:+f.stays}], "From looking to going", {keepOrder:true, keepZero:true}) +
     `<p>${pct(f.follows, f.views)} of views led to a follow, and ${pct(f.going, f.views)} to someone saying they’re going.</p>` : "", `No page views in the last ${days} days yet.`,
-    `${nTxt(+f.views || 0, "view", "views")} → ${nTxt(+f.follows || 0, "follow", "follows")} → ${nTxt(+f.stays || 0, "verified stay", "verified stays")}`);
+    `${nTxt(+f.views || 0, "view", "views")} → ${nTxt(+f.follows || 0, "follow", "follows")} → ${nTxt(+f.stays || 0, "verified visit", "verified visits")}`);
   // Bookings
   const b = d.bookings || {}, bt = (+b.sent || 0) + (+b.received || 0);
   sec("bookings", "Booking requests", bt ? row("Sent by you", b.sent) + row(kind==="venue" ? "Sent to you by acts" : "Sent to you by bars", b.received) + row("Confirmed", b.confirmed) + row("Declined", b.declined) + row("Still waiting", b.pending) + row("Cancelled", b.cancelled) +
@@ -7939,24 +7975,24 @@ function plusSections(kind, id, days, sec){
     `${nTxt(bt, "request", "requests")}: ${b.confirmed} confirmed, ${b.pending} waiting`);
   if(kind==="venue"){
     const se = d.shows_effect || {};
-    sec("shows_effect", "Which nights bring people in", (se.act_nights || se.event_nights) ? `<p class="muted">Average verified stays per night in the last ${days} days.</p>` +
+    sec("shows_effect", "Which nights bring people in", (se.act_nights || se.event_nights) ? `<p class="muted">Average verified visits per night in the last ${days} days.</p>` +
       row(`🎤 Nights with an act (${se.act_nights})`, avgTxt(se.act_avg) + " a night") + row(`🎱 Nights with an event but no act (${se.event_nights})`, avgTxt(se.event_avg) + " a night") + row(`Nights with nothing on (${se.plain_nights})`, avgTxt(se.plain_avg) + " a night") +
       ((d.top_acts || []).length ? `<h4>Your acts, last 12 months</h4>` + d.top_acts.map(a=>row(`${esc(a.name)} · ${nTxt(a.shows, "show", "shows")}`, `${avgTxt(a.stays)} stays · ${avgTxt(a.going)} going, on average`)).join("") : "") +
       ((d.top_kinds || []).length ? `<h4>By kind of act</h4>` + d.top_kinds.map(k=>row(`${esc(TAG_A[k.tag] || k.tag)} · ${nTxt(k.nights, "night", "nights")}`, avgTxt(k.stays) + " stays a night")).join("") : "") : "", `No shows or events in the last ${days} days.`,
       `Act nights: ${avgTxt(se.act_avg)} stays a night · nights with nothing on: ${avgTxt(se.plain_avg)}`);
     const fl = d.flow || {};
-    sec("flow", "Where your customers go before and after", fl.people ? `<p class="muted">From verified stays in the last 12 months. A bar only shows when 3 or more of your customers went there the same night, so nobody can be picked out.</p>` +
+    sec("flow", "Where your customers go before and after", fl.people ? `<p class="muted">From verified visits in the last 12 months. A bar only shows when 3 or more of your customers went there the same night, so nobody can be picked out.</p>` +
       `<p>${nTxt(fl.with_other, "person", "people")} of ${fl.people} also verified a stay at another bar the same night.</p>` +
       ((fl.before || []).length ? `<h4>Before coming to you</h4>` + fl.before.map(x=>row(vName(x.id), nTxt(x.n, "person", "people"))).join("") : "") +
       ((fl.after || []).length ? `<h4>After leaving you</h4>` + fl.after.map(x=>row(vName(x.id), nTxt(x.n, "person", "people"))).join("") : "") +
-      (!(fl.before || []).length && !(fl.after || []).length ? `<p class="muted">No other bar has 3 or more of your customers yet.</p>` : "") : "", "No verified stays in the last 12 months yet.",
+      (!(fl.before || []).length && !(fl.after || []).length ? `<p class="muted">No other bar has 3 or more of your customers yet.</p>` : "") : "", "No verified visits in the last 12 months yet.",
       `${fl.with_other} of ${fl.people} also went to another bar the same night`);
     const ly = d.loyalty || {};
     sec("loyalty", "New and returning customers", ly.people || ly.cohort ? (ly.people ? `<p>In the last ${days} days, <b>${ly.new}</b> ${ly.new===1 ? "was a first visit" : "were first visits"} and <b>${ly.returning}</b> ${ly.returning===1 ? "was someone coming back" : "were people coming back"}.</p>` + hbars([{label:"First time", n:+ly.new}, {label:"Coming back", n:+ly.returning}], "New and returning", {keepOrder:true, keepZero:true}) : "") +
-      (ly.cohort ? `<p>Of the ${nTxt(ly.cohort, "person", "people")} whose first visit was 1–4 months ago, <b>${ly.came_back}</b> (${pct(ly.came_back, ly.cohort)}) came back within 30 days.</p>` : "") : "", `No verified stays in the last ${days} days yet.`,
+      (ly.cohort ? `<p>Of the ${nTxt(ly.cohort, "person", "people")} whose first visit was 1–4 months ago, <b>${ly.came_back}</b> (${pct(ly.came_back, ly.cohort)}) came back within 30 days.</p>` : "") : "", `No verified visits in the last ${days} days yet.`,
       ly.people ? `${nTxt(+ly.new, "first visit", "first visits")}, ${ly.returning} coming back` : `${pct(ly.came_back, ly.cohort)} of new customers came back`);
     const de = d.deal_effect || [];
-    sec("deal_effect", "Did your deals work?", de.length ? `<p class="muted">Verified stays per day during each deal’s hours, against the same days and hours in the 4 weeks before it started. Other things change too, like the weather, so treat it as a guide.</p>` +
+    sec("deal_effect", "Did your deals work?", de.length ? `<p class="muted">Verified visits per day during each deal’s hours, against the same days and hours in the 4 weeks before it started. Other things change too, like the weather, so treat it as a guide.</p>` +
       de.map(x=>{ const up = x.before ? Math.round(100 * (x.during - x.before) / x.before) : null;
         return row(`🍹 ${esc(x.title)} · ${nTxt(x.days, "day", "days")} · ${nTxt(x.used, "code used", "codes used")}`, `${fmtV(x.during)} a day vs ${fmtV(x.before)} before${up==null ? "" : up>0 ? ` · <b>up ${up}%</b>` : up<0 ? ` · down ${-up}%` : " · no change"}`); }).join("") : "", `No deals ran in the last ${days} days.`,
       `${nTxt(de.length, "deal", "deals")} compared with the weeks before`);
@@ -7968,37 +8004,37 @@ function plusSections(kind, id, days, sec){
       asp.length ? `Best scored: ${ASP[asp[0][0]] || esc(asp[0][0])} (${fmtV(asp[0][1])} out of 5)` : `From ${nTxt(rt.count, "review", "reviews")}`);
     const di = d.district || {};
     sec("district", `You and other bars in ${esc(di.name || "your district")}`, di.bars ? `<p class="muted">Compared with the average of ${di.bars} bars in ${esc(di.name)}. Other bars are never named.</p>` +
-      row(`Verified stays, last ${days} days`, `You: <b>${di.my_stays}</b> · average: ${avgTxt(di.stays_avg)}`) +
+      row(`Verified visits, last ${days} days`, `You: <b>${di.my_stays}</b> · average: ${avgTxt(di.stays_avg)}`) +
       row("Rating, last 12 months", `You: <b>${di.my_rating==null ? "no reviews" : fmtV(di.my_rating)}</b> · average: ${di.rating_avg==null ? "–" : fmtV(di.rating_avg)}`) +
       row(`People going per show, last ${days} days`, `You: <b>${avgTxt(di.my_going)}</b> · average: ${avgTxt(di.going_avg)}`) : "", "Not enough bars in your district to compare yet.",
-      `Your verified stays: ${di.my_stays} · district average: ${avgTxt(di.stays_avg)}`);
+      `Your verified visits: ${di.my_stays} · district average: ${avgTxt(di.stays_avg)}`);
   } else {
     const p = d.pull || {};
     sec("pull", "How many people you bring in", p.shows ? `<p>At your ${nTxt(p.shows, "show", "shows")} in the last ${days} days, an average of <b>${avgTxt(p.stays)}</b> ${+p.stays===1 ? "person" : "people"} verified a stay and <b>${avgTxt(p.going)}</b> said they were going.</p>` +
-      `<p>On other nights at the same bars, the average was <b>${avgTxt(p.base)}</b> verified stays.${p.base!=null && p.stays!=null && +p.stays > +p.base ? " That’s the difference you make." : ""}</p>` : "", `No shows in the last ${days} days.`,
-      `${avgTxt(p.stays)} verified stays a show · ${avgTxt(p.base)} on other nights`);
+      `<p>On other nights at the same bars, the average was <b>${avgTxt(p.base)}</b> verified visits.${p.base!=null && p.stays!=null && +p.stays > +p.base ? " That’s the difference you make." : ""}</p>` : "", `No shows in the last ${days} days.`,
+      `${avgTxt(p.stays)} verified visits a show · ${avgTxt(p.base)} on other nights`);
     sec("best_bars", "Your best bars", (d.best_bars || []).length ? `<p class="muted">Last 12 months, averages per show.</p>` + d.best_bars.map(x=>row(`${vName(x.id)} · ${nTxt(x.shows, "show", "shows")}`, `${avgTxt(x.stays)} stays · ${avgTxt(x.going)} going${x.rating!=null ? ` · ${fmtV(x.rating)} ★` : ""}`)).join("") : "", "No shows in the last 12 months yet.",
       (d.best_bars || []).length ? `Best: ${vName(d.best_bars[0].id)}, ${avgTxt(d.best_bars[0].stays)} stays a show` : "");
     const fa = d.fans || {};
     sec("fans", "Fans who follow you around", fa.people ? `<p class="muted">People who verified a stay at your shows in the last 12 months. Never named.</p>` +
-      row("Came to at least one show", fa.people) + row("Came to 2 or more", fa.repeat) + row("Followed you to 2 or more bars", fa.multi_bar) + row("Superfans: 5 or more shows", fa.super) : "", "No verified stays at your shows in the last 12 months yet.",
+      row("Came to at least one show", fa.people) + row("Came to 2 or more", fa.repeat) + row("Followed you to 2 or more bars", fa.multi_bar) + row("Superfans: 5 or more shows", fa.super) : "", "No verified visits at your shows in the last 12 months yet.",
       `${nTxt(+fa.people, "person", "people")}, ${fa.repeat} came back, ${nTxt(+fa.super, "superfan", "superfans")}`);
   }
 }
-/* ===== How long people stay (094): automatic stays only ===== */
+/* ===== How long people stay (094): automatic visits only ===== */
 s.stay = {};
 function staySection(kind, id, days, sec){
   const o = cached(s.stay, kind + ":" + id + ":" + days, "stay_stats", {p_kind:kind, p_id:id, p_days:days});
   if(o.state!=="ready"){ sec("stay_len", "⏱ How long people stay", o.state==="error" ? `<p class="muted">This couldn’t be loaded.</p>` : `<p class="muted" role="status">Loading…</p>`, "", o.state==="error" ? "Couldn’t be loaded" : "Loading…"); return; }
   const d = o.d, row = (l, r) => `<div class="row"><span>${l}</span><span class="muted" style="flex:none;text-align:right">${r}</span></div>`;
-  const note = `<p class="muted">From people who let the Cyprus Nights phone app check their stay automatically: ${d.auto} of your ${nTxt(d.stays, "verified stay", "verified stays")} in the last ${days} days${d.stays ? ` (${Math.round(100 * d.auto / d.stays)}%)` : ""}. Stays confirmed by hand only tell us people stayed at least 15 minutes, so they aren’t counted here.</p>`;
+  const note = `<p class="muted">From people who let the Cyprus Nights phone app check their stay automatically: ${d.auto} of your ${nTxt(d.stays, "verified visit", "verified visits")} in the last ${days} days${d.stays ? ` (${Math.round(100 * d.auto / d.stays)}%)` : ""}. Stays confirmed by hand only tell us people stayed at least 15 minutes, so they aren’t counted here.</p>`;
   const b = d.bands || {}, DAYS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
   sec("stay_len", "⏱ How long people stay", d.auto ? note + `<p>On average people stay <b>${durTxt(d.avg)}</b>${d.median!=null ? `, and half stay longer than ${durTxt(d.median)}` : ""}.</p>` +
     hbars([{label:"Under 1 hour", n:+b.under1}, {label:"1 to 2 hours", n:+b.h1_2}, {label:"2 to 3 hours", n:+b.h2_3}, {label:"3 hours or more", n:+b.h3plus}], "How long people stay", {keepOrder:true, keepZero:true}) +
     (Object.keys(d.by_day || {}).length ? `<h4>By night of the week</h4>` + [1,2,3,4,5,6,0].filter(i=>d.by_day[i]).map(i=>row(DAYS[i], `${durTxt(d.by_day[i].avg)} on average · ${nTxt(d.by_day[i].n, "stay", "stays")}`)).join("") : "") +
     (kind==="venue" && (d.show_n || d.plain_n) ? `<h4>Show nights and other nights</h4>` + row(`🎤 Nights with an act (${nTxt(d.show_n, "stay", "stays")})`, d.show_avg!=null ? durTxt(d.show_avg) : "–") + row(`Other nights (${nTxt(d.plain_n, "stay", "stays")})`, d.plain_avg!=null ? durTxt(d.plain_avg) : "–") : "") +
     (kind==="act" && (d.by_bar || []).length ? `<h4>At each bar on your show nights</h4>` + d.by_bar.map(x=>row(`${vName(x.id)} · ${nTxt(x.n, "stay", "stays")}`, durTxt(x.avg))).join("") : "")
-    : "", `No automatic stays in the last ${days} days yet. This fills up as people use the Cyprus Nights phone app and let it check their stay automatically.`,
+    : "", `No automatic visits in the last ${days} days yet. This fills up as people use the Cyprus Nights phone app and let it check their stay automatically.`,
     d.auto ? `${durTxt(d.avg)} on average, from ${nTxt(+d.auto, "stay", "stays")} checked by the app` : "");
 }
 /* ===== Night plans (143): how often you're in plans, who turns up, who stays longer than planned ===== */
@@ -8034,7 +8070,7 @@ async function loadRc(kind, id, m){
 }
 function rcLines(d){
   const L = [], ch = (a, b) => b ? (a>b ? ` (up from ${b})` : a<b ? ` (down from ${b})` : " (same as before)") : "";
-  L.push(["🧾", `${nTxt(d.stays, "verified stay", "verified stays")}${ch(d.stays, d.stays_prev)}`]);
+  L.push(["🧾", `${nTxt(d.stays, "verified visit", "verified visits")}${ch(d.stays, d.stays_prev)}`]);
   if(d.best_night) L.push(["🌟", `Best night: ${fmt(d.best_night.night)}, ${nTxt(d.best_night.n, "stay", "stays")}${d.best_night.show ? ` (${plain(d.best_night.show)})` : ""}`]);
   if(d.biggest_show) L.push(["🎤", `Biggest show: ${plain(d.biggest_show.title)}, ${nTxt(d.biggest_show.going, "person", "people")} going`]);
   L.push(["📅", `${nTxt(d.shows, "show or event", "shows and events")}`]);
@@ -8349,8 +8385,8 @@ function welcomeHtml(){
   const body = w.step===0 ? `<h3 id="wel-h" tabindex="-1">Welcome to Cyprus Nights 🌙</h3><p>Bars, live music and what’s on tonight, all over Cyprus.</p>
       <ul class="wel-l"><li><span aria-hidden="true">🗺️</span> <b>Map</b>: see which bars are open and how they’re rated.</li><li><span aria-hidden="true">📋</span> <b>List</b>: bars, events and acts, with ratings only from people who were really there.</li><li><span aria-hidden="true">🏠</span> <b>Get home</b>: taxis open right now, whenever you need one.</li></ul>`
     : w.step===1 ? `<h3 id="wel-h" tabindex="-1">How check-ins work</h3>
-      <ol class="wel-l"><li>At a bar, tap <b>Check in</b>.</li><li>15 minutes later, tap <b>Confirm</b>. That makes it a verified stay.${IN_APP ? " Or let the app check for you automatically." : ""}</li><li>Verified stays earn points, stamps and achievements, and let you review the bar within 7 days.</li></ol>
-      <p class="muted">Your location is only used to check you’re at the bar. It’s never stored. Only people with a verified stay can leave a review, so ratings stay honest.</p>`
+      <ol class="wel-l"><li>At a bar, tap <b>Check in</b>.</li><li>15 minutes later, tap <b>Confirm</b>. That makes it a verified visit.${IN_APP ? " Or let the app check for you automatically." : ""}</li><li>Verified visits earn points, stamps and achievements, and let you review the bar within 7 days.</li></ol>
+      <p class="muted">Your location is only used to check you’re at the bar. It’s never stored. Only people with a verified visit can leave a review, so ratings stay honest.</p>`
     : `<h3 id="wel-h" tabindex="-1">Where do you go out?</h3><p>Pick the districts you like. We’ll show you there first${s.acct ? " and save it to your preferences" : ""}. You can change this any time.</p>
       <div class="chips" role="group" aria-label="Districts you like">${DISTS.map(d=>`<button data-weld="${d}" aria-pressed="${w.dists.includes(d)}" class="${w.dists.includes(d) ? "on" : ""}">${w.dists.includes(d) ? "✓ " : ""}${d}</button>`).join("")}</div>
       <p>Then try the <b>starter quest</b>: five first steps worth up to <b>35 points</b>, which also unlock weekly missions and monthly collections.</p>`;
@@ -8401,7 +8437,19 @@ async function loadOverview(){
   s.adm.ov = error ? {err:true} : data; if(s.tab==="admin" && !s.view) render(true);
 }
 const ovChange = (now, prev) => now===prev ? "same as last week" : prev===0 ? `▲ up from 0 last week` : `${now > prev ? "▲ up" : "▼ down"} from ${prev} last week`;
+// "Waiting for you" (22 Dec 2026): everything that needs the admin, in one list, with a button to each place.
+const INBOX = [["pending","suggested bars or places to check"], ["claims","ownership claims to approve"], ["acts","new acts to approve"], ["disputes","ownership disputes"],
+  ["reports","problem reports"], ["flags","flagged check-ins"], ["safety","safety checks"], ["sched","schedule-check finds to confirm"], ["muse","Muse changes held for you"],
+  ["apphealth","app health problems"], ["merge","possible duplicates to decide"], ["health","listings that may be out of date"], ["errors","new app errors"]];
+function adminInboxHtml(){
+  const rows = INBOX.map(([k, what])=>[k, what, admWaiting(k)]).filter(r=>r[2] > 0);
+  if(!rows.length) return `<div class="card"><h3>📥 Waiting for you</h3><p style="margin:0">🎉 Nothing is waiting. You’re all caught up.</p></div>`;
+  return `<div class="card"><h3>📥 Waiting for you</h3>${rows.map(([k, what, n])=>`<div class="inbox-row"><b class="n">${n}</b><span style="flex:1">${what}</span><button data-adm-tab="${k}">Open</button></div>`).join("")}</div>`;
+}
 function adminOverviewHtml(){
+  return adminInboxHtml() + adminOverviewHtml0();
+}
+function adminOverviewHtml0(){
   const a = s.adm, o = a.ov;
   if(!o) return `<p class="muted" role="status">Loading…</p>`;
   if(o.err) return `<div class="card"><p>The overview couldn’t be loaded. <button class="lnk" data-adm-tab="overview">Try again</button></p></div>`;
@@ -8412,11 +8460,11 @@ function adminOverviewHtml(){
   const p = o.points, top = o.top || [];
   return `<div class="card"><h3>Waiting for you</h3>${waiting.length ? `<ul class="ov-wait">${waiting.map(([k, l, n])=>`<li><button data-adm-tab="${k}">${l}: <b>${n}</b></button></li>`).join("")}</ul>` : `<p>Nothing is waiting for you. 🎉</p>`}</div>
     <div class="card"><h3>The last 7 days</h3><p class="muted">Compared with the 7 days before. Test profiles are left out.</p>
-      <div class="ov-grid">${tile("New accounts", w.signups)}${tile("Active people", w.active, "made a verified stay or earned points")}${tile("Check-ins", w.checkins)}${tile("Verified stays", w.visits, "checked in, then confirmed they stayed")}
+      <div class="ov-grid">${tile("New accounts", w.signups)}${tile("Active people", w.active, "made a verified visit or earned points")}${tile("Check-ins", w.checkins)}${tile("Verified visits", w.visits, "checked in, then confirmed they stayed")}
       ${tile("Reviews", w.reviews)}${tile("Follows", w.follows)}${tile("“Going” taps", w.going)}${tile("Profile views", w.views)}</div>
       <p class="muted" style="margin-top:8px">${num(o.accounts)} accounts in total · ${num(o.push)} with phone notifications on.</p></div>
     <div class="card"><h3>Busiest bars this week</h3>${top.length ? `<div style="overflow-x:auto"><table class="ov-tb"><caption class="sr-only">The 5 busiest bars in the last 7 days</caption>
-      <thead><tr><th scope="col">Bar</th><th scope="col">Verified stays</th><th scope="col">Check-ins</th><th scope="col">Reviews</th><th scope="col">Views</th></tr></thead>
+      <thead><tr><th scope="col">Bar</th><th scope="col">Verified visits</th><th scope="col">Check-ins</th><th scope="col">Reviews</th><th scope="col">Views</th></tr></thead>
       <tbody>${top.map(b=>`<tr><th scope="row">${bars[b.id] ? `<button class="lnk" data-bar="${esc(b.id)}">${esc(b.name)}</button>` : esc(b.name)}</th><td>${num(b.visits)}</td><td>${num(b.checkins)}</td><td>${num(b.reviews)}</td><td>${num(b.views)}</td></tr>`).join("")}</tbody></table></div>`
       : `<p class="muted">No bar activity yet this week.</p>`}</div>
     <div class="card"><h3>Points</h3>
@@ -8641,7 +8689,7 @@ async function loadSafety(){
   const [{data, error}, ties] = await Promise.all([sb.rpc("admin_safety"), sb.rpc("admin_ban_ties")]);
   s.adm.safety = error ? null : data; s.adm.safetyErr = !!error; s.adm.ties = ties.error ? [] : (ties.data || []); if(s.tab==="admin") render(true);
 }
-const SAFE_WHY = {fast_points:"Gaining points unusually fast", many_visits:"Lots of verified stays", new_accounts:"Check-ins mostly from brand-new accounts"};
+const SAFE_WHY = {fast_points:"Gaining points unusually fast", many_visits:"Lots of verified visits", new_accounts:"Check-ins mostly from brand-new accounts"};
 const SAFE_KIND = {member:"Member", venue:"Bar", act:"Act"};
 function banTiesHtml(){
   const L = s.adm.ties || [];
@@ -8659,7 +8707,7 @@ function adminSafetyHtml(){
   const a = s.adm, d = a.safety;
   if(a.safetyErr) return `<p class="muted">The safety list couldn’t be loaded. Please try again.</p>`;
   if(!d) return `<p class="muted" role="status">Loading…</p>`;
-  const intro = `<p class="muted">Every night the app checks for members, bars and acts gaining points unusually fast: more than 300 points or 8 verified stays in 24 hours for a member; for a bar or act, more than 60 points from customers in 24 hours and over 5 times its usual daily amount, or most check-ins coming from accounts less than a week old. <b>Dismiss</b> clears the flag. <b>Freeze</b> lets the account carry on as normal, but nothing it does counts on the records until you unfreeze it or ban it.</p>`;
+  const intro = `<p class="muted">Every night the app checks for members, bars and acts gaining points unusually fast: more than 300 points or 8 verified visits in 24 hours for a member; for a bar or act, more than 60 points from customers in 24 hours and over 5 times its usual daily amount, or most check-ins coming from accounts less than a week old. <b>Dismiss</b> clears the flag. <b>Freeze</b> lets the account carry on as normal, but nothing it does counts on the records until you unfreeze it or ban it.</p>`;
   const flags = d.flags.length ? d.flags.map(f=>`<div class="card"><h3>${esc(f.name || f.t)} <span class="tag">${SAFE_KIND[f.k]}</span></h3>
       <p><b>${SAFE_WHY[f.reason] || esc(f.reason)}:</b> ${esc(f.detail || "")} <span class="muted">${safeWhen(f.at)}</span></p>
       <div class="chips"><button data-safe="dismiss" data-f="${f.id}">Dismiss</button><button data-safe="freeze" data-f="${f.id}">Freeze</button></div></div>`).join("")
@@ -8811,7 +8859,7 @@ function regDealRow(k, d){
   const p = s.perks[k] || {}, locked = !p.regular;
   const base = `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>👑 ${esc(d.title)}</b> <span class="tag">Regulars only</span></span><span class="muted">${dealWhen({from_date:d.from, to_date:d.to, start_time:d.start, end_time:d.end, weekdays:d.weekdays})}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}`;
   const stats = p.owner ? `<span class="muted">As the owner: ${d.claimed} code${d.claimed===1?"":"s"} given out · ${d.redeemed} used</span>` : "";
-  const tail = locked ? `<span class="muted"><span aria-hidden="true">🔒</span> Only ${esc(bars[k].name)}’s Regulars can get a code. Verify stays here on 3 different nights, each within 30 days of the last, to become one.</span>`
+  const tail = locked ? `<span class="muted"><span aria-hidden="true">🔒</span> Only ${esc(bars[k].name)}’s Regulars can get a code. Verify visits here on 3 different nights, each within 30 days of the last, to become one.</span>`
     : d.code ? `<span class="perk-code" aria-label="Your code is ${d.code.split("").join(" ")}">${d.code}</span><span class="muted">${d.used ? `Used ${new Date(d.used).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}. Each code works once.` : "Show this code to the staff to get the deal. It works once."}</span>`
     : d.from > TODAY ? `<span class="muted">Starts ${shortDay(d.from)}.</span>` : `<button class="cta" data-perk="${d.id}" data-v="${k}" style="align-self:flex-start">Get my one-time code</button>`;
   return base + tail + stats + `</div>`;
@@ -9058,7 +9106,7 @@ function manageCard(kind, id){
 }
 function regDashCard(id){
   barExtras(id); const r = s.regs[id]; if(!r) return "";
-  return foldCard("dash:regs", `👑 Your Regulars (${r.count})`, false, `<p><b>${r.count}</b> Regular${r.count===1?"":"s"} right now</p><p class="muted">A Regular has verified stays here on 3 different nights, each within 30 days of the last. They stop being a Regular if they don’t check in for 30 days. You only see how many, plus the display names of Regulars who chose to be listed${(r.names || []).length ? `: ${r.names.map(esc).join(", ")}` : ""}. A challenge is a good way to turn visitors into Regulars.</p>`);
+  return foldCard("dash:regs", `👑 Your Regulars (${r.count})`, false, `<p><b>${r.count}</b> Regular${r.count===1?"":"s"} right now</p><p class="muted">A Regular has verified visits here on 3 different nights, each within 30 days of the last. They stop being a Regular if they don’t check in for 30 days. You only see how many, plus the display names of Regulars who chose to be listed${(r.names || []).length ? `: ${r.names.map(esc).join(", ")}` : ""}. A challenge is a good way to turn visitors into Regulars.</p>`);
 }
 s.chf = {nights:3, reward:20, places:20, days:30, busy:false, err:""};
 function chalToolCard(id){
@@ -9451,7 +9499,7 @@ const bomLeft = (d, b) => s.pp ? Math.max(0, 3 - (+((s.pp.votes_by || {})[(b==="
 const bomW = () => s.pp ? (+s.pp.vote_weight || 1) : 1;
 const fmtV = n => { n = +n || 0; return (Math.round(n * 10) / 10).toString(); };
 const vWord = n => (+n === 1 ? "vote" : "votes");
-// You can only vote for a place where you've had a verified stay this month (Cyprus time)
+// You can only vote for a place where you've had a verified visit this month (Cyprus time)
 const bomMonth = () => (s.bom && s.bom.month) || new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}).slice(0,7) + "-01";
 const bomVoteable = () => { if(!s.pp) return []; const mo = bomMonth().slice(0,7); return [...new Set((s.pp.stamps || []).filter(x=>String(x.n || "").slice(0,7)===mo).map(x=>x.v))].filter(k=>bars[k] && !bars[k].test && s.owner[k]!=="verified"); };
 const bomDist = () => { const v = bomVoteable()[0]; return s.bomD || [...(s.ldist || [])][0] || (s.dist && DISTS.includes(s.dist) ? s.dist : v ? bars[v].dist : DISTS[0]); };
@@ -9482,15 +9530,15 @@ function bomView(){
   const top = ((d && d.top) || []).filter(x=>bars[x.v] && (x.d || bars[x.v].dist)===dist && xB(x)===b);
   const lw = bomLatest(dist, b), mine = (s.pp && s.pp.my_votes) || {}, left = bomLeft(dist, b);
   const can = bomVoteable().filter(k=>bars[k].dist===dist && bomBoardOf(k)===b).sort((a,c)=>bars[a].name.localeCompare(bars[c].name));
-  const voteRows = !s.acct ? `<p class="muted">Sign in, then check in at places you go to. You can vote for any ${T.one} where you’ve had a verified stay this month.</p><button data-acct="open">Sign in</button>`
+  const voteRows = !s.acct ? `<p class="muted">Sign in, then check in at places you go to. You can vote for any ${T.one} where you’ve had a verified visit this month.</p><button data-acct="open">Sign in</button>`
     : !s.pp ? `<p class="muted">Loading…</p>`
-    : !can.length ? `<p class="muted">You can vote for ${esc(dist)} ${T.many} where you’ve had a verified stay (check in, then “Confirm”) this month. You haven’t had one in ${esc(dist)} yet this month.</p>`
+    : !can.length ? `<p class="muted">You can vote for ${esc(dist)} ${T.many} where you’ve had a verified visit (check in, then “Confirm”) this month. You haven’t had one in ${esc(dist)} yet this month.</p>`
     : `<p>You have <b>${left} of 3</b> free ${esc(dist)} ${b==="food" ? "restaurant " : ""}votes left this month. You’re level ${levelOf(+s.pp.earned || 0).level}, so each of your votes counts <b>×${fmtV(bomW())}</b>.</p>
        <ul class="shop">${can.map(k=>`<li class="shop-row"><span class="shop-tx"><b>${esc(bars[k].name)}</b><span class="ach-m">${esc(bars[k].area || "")}${mine[k] ? ` · your votes count as ${fmtV(mine[k])}` : ""}</span></span><span class="shop-act">${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote</button>` : ""}</span></li>`).join("")}</ul>
        ${left > 0 ? "" : `<p class="muted">You’ve used your 3 ${esc(dist)} ${b==="food" ? "restaurant " : ""}votes this month. You get 3 new ones on the 1st.</p>`}`;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏆 ${T.m}</h1>
     <div class="chips" role="group" aria-label="Which award"><button data-bomb="bar" class="${b==="bar"?"on":""}" aria-pressed="${b==="bar"}">🍻 Bars</button><button data-bomb="food" class="${b==="food"?"on":""}" aria-pressed="${b==="food"}">🍽️ Restaurants and cafés</button></div>
-    <p class="muted">Every month each district crowns its own Bar of the Month and its own Restaurant of the Month, voted for by people who actually went. Tavernas count as bars here. You get 3 free votes per district for each award every month, and they count for more as your level goes up (×1 at first, ×2 from level 10, ×3 from level 20). The place with the most votes wins. You can only vote for places where you’ve had a verified stay this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
+    <p class="muted">Every month each district crowns its own Bar of the Month and its own Restaurant of the Month, voted for by people who actually went. Tavernas count as bars here. You get 3 free votes per district for each award every month, and they count for more as your level goes up (×1 at first, ×2 from level 10, ×3 from level 20). The place with the most votes wins. You can only vote for places where you’ve had a verified visit this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
     <div class="chips mini" role="group" aria-label="District">${DISTS.map(x=>`<button data-bomd="${x}" class="${x===dist?"on":""}" aria-pressed="${x===dist}">${x}${s.ldist && s.ldist.has(x) ? " ♥" : ""}</button>`).join("")}</div>
     ${lw.length ? `<div class="card"><h3>Last winner in ${esc(dist)}</h3>${lw.map(x=>`<button class="card" data-bar="${esc(x.v)}"><b>${esc(bars[x.v].name)}</b><br><span class="muted">${monthName(x.m)} · ${fmtV(x.n)} ${vWord(x.n)}</span></button>`).join("")}</div>` : ""}
     <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map((x,i)=>`<li><span class="lb-rk">#${i+1}</span><span class="lb-nm"><button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button></span><span class="lb-pt"><b>${fmtV(x.n)}</b> ${vWord(x.n)}</span></li>`).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
@@ -9499,7 +9547,7 @@ function bomView(){
 }
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-bomb]"); if(!b) return; s.bomB = b.dataset.bomb; render(true); });
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-bomd]"); if(!b) return; s.bomD = b.dataset.bomd; render(true); });
-const BOMERR = {not_visited:"You can only vote for bars where you’ve had a verified stay this month.", own_bar:"You can’t vote for a bar you run.", no_votes_left:"You’ve used your 3 free votes for that district this month. You get 3 new ones on the 1st."};
+const BOMERR = {not_visited:"You can only vote for bars where you’ve had a verified visit this month.", own_bar:"You can’t vote for a bar you run.", no_votes_left:"You’ve used your 3 free votes for that district this month. You get 3 new ones on the 1st."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-bom]"); if(!b) return;
   if(b.dataset.bom==="open"){ openBom(); return; }
@@ -9514,13 +9562,13 @@ app.addEventListener("click", async e=>{
 });
 
 // ---------- Points, levels and achievements for bars and acts (migration 042) ----------
-// Customers earn these for the business: check-ins, verified stays, reviews, people going to shows, verified stays on a show night, followers.
+// Customers earn these for the business: check-ins, verified visits, reviews, people going to shows, verified visits on a show night, followers.
 const BIZ_NAMES = ["New Find","Discovered","Familiar","Favoured","Stellar","Heroic","Celebrated","Famous","Iconic","Legendary"];
 // Monthly ones (and per-night ones) can be earned again and again; lifetime ones once (migration 056)
 const BIZ_ACH = {
   venue: [["month","Busy nights (check-ins)", [["v_busy10","🔥","Busy Night","10 check-ins in one night","bronze"],["v_busy25","🎉","Packed House","25 check-ins in one night","silver"],["v_busy50","🚀","Rammed","50 check-ins in one night","gold"]]],
-          ["month","Nights people stayed", [["vs_n10","🛋️","Crowd That Stayed","10 verified stays in one night (people who checked in and confirmed they stayed)","bronze"],["vs_n25","🌙","Nobody Left Early","25 verified stays in one night","silver"],["vs_n50","🔐","Lock-In","50 verified stays in one night","gold"]]],
-          ["month","Verified stays in a month", [["vsm_50","⏳","Staying Power","50 verified stays in one month","bronze"],["vsm_200","🧲","Hard to Leave","200 verified stays in one month","silver"],["vsm_750","🏠","Second Home","750 verified stays in one month","gold"]]],
+          ["month","Nights people stayed", [["vs_n10","🛋️","Crowd That Stayed","10 verified visits in one night (people who checked in and confirmed they stayed)","bronze"],["vs_n25","🌙","Nobody Left Early","25 verified visits in one night","silver"],["vs_n50","🔐","Lock-In","50 verified visits in one night","gold"]]],
+          ["month","Verified visits in a month", [["vsm_50","⏳","Staying Power","50 verified visits in one month","bronze"],["vsm_200","🧲","Hard to Leave","200 verified visits in one month","silver"],["vsm_750","🏠","Second Home","750 verified visits in one month","gold"]]],
           ["month","Check-ins in a month", [["vm_ci100","📈","Good Month","100 check-ins in one month","bronze"],["vm_ci300","⭐","Great Month","300 check-ins in one month","silver"],["vm_ci1000","💥","Massive Month","1,000 check-ins in one month","gold"],["vm_ci1500","👑","Month of Legends","1,500 check-ins in one month (rammed every night)","legend"]]],
           ["month","Regulars in a month", [["v_reg10","🙋","Local Crowd","10 Regulars in one month","bronze"],["v_reg25","🍻","Familiar Faces","25 Regulars in one month","silver"],["v_reg50","🏡","Home From Home","50 Regulars in one month","gold"],["v_reg100","🏰","Local Institution","100 Regulars in one month","legend"]]],
           ["month","Buzz this month", [["vm_rev5","🗨️","Buzzing","5 reviews in one month","bronze"],["vm_rev20","📣","Talk of the Town","20 reviews in one month","silver"],["vm_fol10","✨","Rising Star","10 new followers in one month","bronze"],["vm_fol50","📈","Trending","50 new followers in one month","silver"]]],
@@ -9537,22 +9585,22 @@ const BIZ_ACH = {
           ["life","Getting started", [["v_verified","✅","Verified","The owner was verified. A one-off boost to get you going","bronze"]]],
           ["life","Loyal followers", [["vl_keep10","💛","Loyal Ten","10 people have followed you for a year or more","bronze"],["vl_keep50","🧡","Loyal Fifty","50 people have followed you for a year or more","silver"],["vl_keep100","❤️","Loyal Hundred","100 people have followed you for a year or more","gold"],["vl_keep3_10","🤞","Old Friends","10 people have followed you for 3 years or more","silver"],["vl_keep3_50","⚓","Through Thick and Thin","50 people have followed you for 3 years or more","gold"],["vl_keep3_100","♾️","Lifers","100 people have followed you for 3 years or more","legend"]]],
           ["life","Check-ins", [["v_ci100","💯","Hundred Club","100 check-ins","bronze"],["v_ci1000","🏛️","Thousand Nights","1,000 check-ins","silver"],["v_ci5000","🗿","Island Landmark","5,000 check-ins","gold"],["v_ci10000","👑","Cyprus Classic","10,000 check-ins","legend"]]],
-          ["life","Verified stays", [["vs_100","🛎️","Worth Staying For","100 verified stays","bronze"],["vs_1000","🏨","A Place to Stay","1,000 verified stays","silver"],["vs_5000","🌴","Island Hangout","5,000 verified stays","gold"]]],
+          ["life","Verified visits", [["vs_100","🛎️","Worth Staying For","100 verified visits","bronze"],["vs_1000","🏨","A Place to Stay","1,000 verified visits","silver"],["vs_5000","🌴","Island Hangout","5,000 verified visits","gold"]]],
           ["life","Regulars", [["vl_reg100","🤝","Loyal Following","100 different people have been Regulars","silver"],["vl_reg500","🏘️","Community Hub","500 different people have been Regulars","gold"],["vl_reg1000","🏝️","Island Home","1,000 different people have been Regulars","legend"]]],
           ["life","Reviews and fans", [["v_rev10","💬","Talked About","10 reviews","bronze"],["v_rev50","📣","Word of Mouth","50 reviews","silver"],["v_rev250","💖","Much Loved","250 reviews","gold"],["v_fol25","❤️","Fan Club","25 followers","bronze"],["v_fol100","💞","Big Following","100 followers","silver"],["v_fol500","🌍","Island Favourite","500 followers","gold"],["v_fol1000","💫","Island Icon","1,000 followers","legend"]]],
           ["life","Shows hosted", [["vl_host25","🎤","The Stage Is Set","25 shows with an act","bronze"],["vl_host100","🎸","Live Music Venue","100 shows with an act","silver"],["vl_host500","🏟️","Island Stage","500 shows with an act","gold"]]],
           ["life","Leaderboard titles", [["vl_lb3","👑","Reigning Champion","District Champion in 3 different months","gold"],["vl_lb12","🏰","Dynasty","District Champion in 12 different months","legend"],["vl_pod6","🏅","Podium Regular","Finish in your district’s top 3 in six different months","gold"],["vl_d10x6","📊","Always in the Mix","Finish in your district’s top 10 in six different months","gold"]]],
           ["life","Bar of the Month and Year wins", [["v_bom3","🌟","Hall of Fame","Win Bar of the Month 3 times","gold"],["v_bom12","📅","A Year of Wins","Win Bar of the Month 12 times (a year’s worth)","gold"],["v_bom30","👑","Island Royalty","Win Bar of the Month 30 times","legend"],["v_boy3","🏰","Triple Crown","Win Bar of the Year 3 times","legend"]]]],
-  act: [["month","Busy show nights", [["a_busy10","🔥","Busy Night","10 verified stays at the bar on one of your show nights","bronze"],["a_busy25","🎉","Packed House","25 verified stays on one show night","silver"],["a_busy50","🚀","Rammed","50 verified stays on one show night","gold"]]],
+  act: [["month","Busy show nights", [["a_busy10","🔥","Busy Night","10 verified visits at the bar on one of your show nights","bronze"],["a_busy25","🎉","Packed House","25 verified visits on one show night","silver"],["a_busy50","🚀","Rammed","50 verified visits on one show night","gold"]]],
         ["month","Crowds at one show", [["a_show10","🎤","Full Room","10 people going to one show","bronze"],["a_show25","🎸","Packed Out","25 people going to one show","silver"],["a_show50","🌟","Headliner","50 people going to one show","gold"]]],
-        ["month","Your month", [["am_going25","📅","Busy Month","25 people going to your shows in one month","bronze"],["a_month100","🗓️","Month of Gigs","100 people going in one month","silver"],["a_month250","🚌","On Tour","250 people going in one month","gold"],["am_att50","👏","Big Month","50 verified stays on your show nights in one month","silver"]]],
+        ["month","Your month", [["am_going25","📅","Busy Month","25 people going to your shows in one month","bronze"],["a_month100","🗓️","Month of Gigs","100 people going in one month","silver"],["a_month250","🚌","On Tour","250 people going in one month","gold"],["am_att50","👏","Big Month","50 verified visits on your show nights in one month","silver"]]],
         ["month","Buzz this month", [["am_rev5","🗨️","Buzzing","5 reviews in one month","bronze"],["am_rev20","📣","Talk of the Town","20 reviews in one month","silver"],["am_fol10","✨","Rising Star","10 new followers in one month","bronze"],["am_fol50","📈","Trending","50 new followers in one month","silver"]]],
         ["month","Fans this month", [["am_fans5","🔁","Repeat Crowd","5 people came to 2 or more of your shows in one month","bronze"],["am_fans20","🫶","Loyal Crowd","20 people came to 2 or more of your shows in one month","silver"]]],
         ["month","Leaderboards", [["alb_i10","🔟","Top Ten Act","Finish a month in the island’s top 10 acts for points","bronze"],["alb_i3","🥉","Podium Act","Finish a month in the top 3 acts","silver"],["alb_i1","🥇","Act of the Month","Finish a month as the top act on the island","gold"],["alb_go1","👥","Biggest Crowds","Most people going to your shows in a month","silver"]]],
         ["month","Gigs this month", [["am_gig4","🎶","Weekly Slot","4 shows in one month","bronze"],["am_gig12","🥁","Gigging Machine","12 shows in one month","silver"]]],
         ["life","Getting started", [["a_verified","✅","Verified","The act was verified. A one-off boost to get you going","bronze"]]],
         ["life","Loyal followers", [["al_keep10","💛","Loyal Ten","10 people have followed you for a year or more","bronze"],["al_keep50","🧡","Loyal Fifty","50 people have followed you for a year or more","silver"],["al_keep100","❤️","Loyal Hundred","100 people have followed you for a year or more","gold"],["al_keep3_10","🤞","Old Friends","10 people have followed you for 3 years or more","silver"],["al_keep3_50","⚓","Through Thick and Thin","50 people have followed you for 3 years or more","gold"],["al_keep3_100","♾️","Lifers","100 people have followed you for 3 years or more","legend"]]],
-        ["life","Live crowds", [["a_att50","👏","Crowd Pleaser","100 verified stays on your show nights","bronze"],["a_att500","👑","Island Famous","500 verified stays on your show nights","gold"],["a_att2000","🌋","Living Legend","2,000 verified stays on your show nights","legend"]]],
+        ["life","Live crowds", [["a_att50","👏","Crowd Pleaser","100 verified visits on your show nights","bronze"],["a_att500","👑","Island Famous","500 verified visits on your show nights","gold"],["a_att2000","🌋","Living Legend","2,000 verified visits on your show nights","legend"]]],
         ["life","Reviews and fans", [["a_rev10","💬","Talked About","10 reviews","bronze"],["a_rev50","📣","Word of Mouth","50 reviews","silver"],["a_rev250","💖","Much Loved","250 reviews","gold"],["a_fol25","❤️","Fan Club","25 followers","bronze"],["a_fol100","💞","Big Following","100 followers","silver"],["a_fol500","🌍","Island Favourite","500 followers","gold"],["a_fol1000","💫","Island Icon","1,000 followers","legend"]]],
         ["life","Superfans", [["al_super10","💜","Fan Base","10 people have seen you on 5 or more nights","silver"],["al_super50","🔥","Cult Following","50 superfans","gold"],["al_super250","🌋","Island Phenomenon","250 superfans","legend"]]],
         ["life","Leaderboard titles", [["al_lb3","📀","Chart Topper","Act of the Month 3 times","gold"],["al_lb12","🎖️","Island Headliner","Act of the Month 12 times","legend"],["al_i3x3","🏅","Podium Regular","Finish in the island’s top 3 acts in three different months","silver"],["al_i10x6","📊","Always on the Bill","Finish in the island’s top 10 acts in six different months","gold"]]],
@@ -9560,7 +9608,7 @@ const BIZ_ACH = {
 };
 const BIZ_REPEAT = new Set();
 const BIZ_ACH_BY = {}; for(const kind in BIZ_ACH) for(const [per, , list] of BIZ_ACH[kind]) for(const [code, icon, name, desc, tier] of list){ BIZ_ACH_BY[code] = {code, icon, name, desc, tier, per}; if(per==="month") BIZ_REPEAT.add(code); }
-const BIZ_WAYS = {venue:[["Get verified as the owner (once)","25"],["Every year on the day you were verified: an anniversary gift to spend (not counted towards your level or leaderboards)","100"],["Someone checks in","1"],["They confirm they stayed (a verified stay)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["…and they come, checked automatically during the show","+3"],["Someone follows you","1"],["Someone adds you to their favourites","2"],["You unlock a repeatable achievement","10 to 100"],["You unlock a one-time (lifetime) achievement","25 to 250"]],
+const BIZ_WAYS = {venue:[["Get verified as the owner (once)","25"],["Every year on the day you were verified: an anniversary gift to spend (not counted towards your level or leaderboards)","100"],["Someone checks in","1"],["They confirm they stayed (a verified visit)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["…and they come, checked automatically during the show","+3"],["Someone follows you","1"],["Someone adds you to their favourites","2"],["You unlock a repeatable achievement","10 to 100"],["You unlock a one-time (lifetime) achievement","25 to 250"]],
   act:[["Get verified as the owner (once)","25"],["Every year on the day you were verified: an anniversary gift to spend (not counted towards your level or leaderboards)","100"],["Someone says they’re going to your show","1"],["Someone checks in by hand while your show is on, or the app checks them automatically while it’s on (and their stay is verified)","2"],["…and they’d said they were going (kept their word)","+3"],["Someone reviews you","5"],["Someone follows you","1"],["Someone adds you to their favourites","2"],["You unlock a repeatable achievement","10 to 100"],["You unlock a one-time (lifetime) achievement","25 to 250"]]};
 const bizLevelOf = (pts, kind) => levelCalc(pts, BIZ_NAMES, LV_BASE[kind] || LV_BASE.venue);
 s.bizp = {};
@@ -9757,7 +9805,7 @@ function thanksCard(k){
   if(!x){ if(sb && !s.thanksLoading[k]){ s.thanksLoading[k] = true; sb.rpc("thanks_info", {p_venue:k}).then(({data})=>{ s.thanks[k] = data || {regulars:0}; s.thanksLoading[k] = false; render(true); }); } return ""; }
   const f = s.thanksForm[k] || (s.thanksForm[k] = {each:10, msg:"", err:"", busy:false}), n = +x.regulars || 0, bp = bizP("venue", k), bal = bp ? +bp.balance || 0 : null;
   const next = x.next && new Date(x.next) > new Date() ? new Date(x.next).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"short"}) : null;
-  const body = !n ? `<p class="muted">You don’t have any Regulars yet. A Regular is someone with verified stays on 3 different nights, each within 30 days of the last, who keeps coming back at least once every 30 days. Once you have some, you can thank them here with bonus points.</p>`
+  const body = !n ? `<p class="muted">You don’t have any Regulars yet. A Regular is someone with verified visits on 3 different nights, each within 30 days of the last, who keeps coming back at least once every 30 days. Once you have some, you can thank them here with bonus points.</p>`
     : next ? `<p>You thanked your Regulars recently. You can do it again on <b>${next}</b>.</p>`
     : `<p>Send your <b>${nTxt(n, "Regular", "Regulars")}</b> bonus points from your business points, with a short message.</p>
       <div class="chips" role="group" aria-label="Points for each Regular">${[5,10,25].map(v=>`<button data-bx="each" data-v="${v}" class="${f.each===v ? "on" : ""}" aria-pressed="${f.each===v}">+${v} each</button>`).join("")}</div>
@@ -9924,7 +9972,7 @@ function bizAchCard(kind, id){
 }
 
 /* ===== Sounds, vibration and confetti =====
-   Little rewards for checking in, verified stays, reviews, achievements and levelling up.
+   Little rewards for checking in, verified visits, reviews, achievements and levelling up.
    Sounds are made on the fly with Web Audio (no sound files). Each person can turn sounds and vibration off on their account page.
    Confetti is skipped for people who ask their phone for reduced motion; it never blocks taps. */
 const FX = {sound: localStorage.getItem("cn-sound")!=="off", buzz: localStorage.getItem("cn-buzz")!=="off"};
@@ -10530,7 +10578,7 @@ function freshCard(){
   let body;
   if(F.done) body = `<p role="status"><b>Done.</b> Your account is brand new. Reloading…</p>`;
   else if(!F.t0) body = `<button data-fresh="ask">Start again from zero…</button>`;
-  else body = `<div class="cxbox" role="alertdialog" aria-labelledby="fresh-h"><p id="fresh-h"><b>Are you sure? This can’t be undone.</b> Everything goes for good: your check-ins and stays, reviews and photos, points and level, achievements and badges, votes, follows, friends, plans and everything you bought in the shop. You stay signed in and keep your display name, your settings and any business you run.</p>
+  else body = `<div class="cxbox" role="alertdialog" aria-labelledby="fresh-h"><p id="fresh-h"><b>Are you sure? This can’t be undone.</b> Everything goes for good: your check-ins and verified visits, reviews and photos, points and level, achievements and badges, votes, follows, friends, plans and everything you bought in the shop. You stay signed in and keep your display name, your settings and any business you run.</p>
     ${F.busy ? `<p role="status">Starting again…</p>` : left > 0 ? `<button class="cxwait" disabled id="freshbtn">Read the warning: you can confirm in ${left}</button>` : `<div class="slidebox"><span>Slide to start again from zero</span><input type="range" class="slide" min="0" max="100" value="0" data-freshslide aria-label="Slide all the way to start again from zero"></div>`}
     ${F.err ? `<p class="un-bad" role="alert">${esc(F.err)}</p>` : ""}
     <button data-fresh="no">Keep everything</button></div>`;
@@ -10727,7 +10775,7 @@ function delAccCard(){
   if(D.done) body = `<p role="status"><b>Your account has been deleted.</b> Thank you for trying Cyprus Nights. Signing you out…</p>`;
   else if(s.acct.admin) body = `<p class="muted">You’re an admin, so this account can’t be deleted from here (the app must always have an admin). Remove yourself as an admin first.</p>`;
   else if(!D.t0) body = `<button data-delacc="ask">Delete my account…</button>`;
-  else body = `<div class="cxbox" role="alertdialog" aria-labelledby="delacc-h"><p id="delacc-h"><b>Are you sure? This can’t be undone.</b> Your account and everything in it are deleted for good: your profile and name, check-ins and stays, reviews, photos and videos, points, achievements, friends, messages, plans, tracked nights and shop items. We can’t get any of it back.</p>
+  else body = `<div class="cxbox" role="alertdialog" aria-labelledby="delacc-h"><p id="delacc-h"><b>Are you sure? This can’t be undone.</b> Your account and everything in it are deleted for good: your profile and name, check-ins and verified visits, reviews, photos and videos, points, achievements, friends, messages, plans, tracked nights and shop items. We can’t get any of it back.</p>
     ${biz ? `<p><b>Your business ${biz === 1 ? "page stays" : "pages stay"} on Cyprus Nights</b> without an owner, so customers can still find ${biz === 1 ? "it" : "them"}. You or a colleague can claim ${biz === 1 ? "it" : "them"} again later.</p>` : ""}
     <p class="muted">Just want a clean slate instead? Use “Start again from zero” above: it keeps your account.</p>
     ${D.busy ? `<p role="status">${esc(D.busy)}</p>` : left > 0 ? `<button class="cxwait" disabled id="delaccbtn">Read the warning: you can confirm in ${left}</button>`
@@ -10801,6 +10849,27 @@ app.addEventListener("click", async e=>{
   const {error} = await sb.rpc("admin_health_hide", {p_key:b.dataset.hhide, p_days:+b.dataset.days});
   if(error){ s.adm.msg = {text:"That didn’t work. Please try again."}; render(true); return; }
   loadAdmHealth(false); loadWaitCounts();
+});
+
+/* ===== How points work (22 Dec 2026): one plain page for members and owners. The earning lists come from the same
+   PT_WAYS / BIZ_WAYS lists the passport shows (admins can replace them in Admin → Switches, prices and texts). ===== */
+function ptsHelpView(){
+  const li = L => `<ul style="padding-left:18px;margin:8px 0">${L.map(([w, n])=>`<li>${w}${n ? `: <b>${n}</b>` : ""}</li>`).join("")}</ul>`;
+  const sec = (t, body) => `<div class="card ph-sec"><h3>${t}</h3>${body}</div>`;
+  return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">❓ How points work</h1>
+  <p class="muted">Everything here is free. Points are just for fun and for unlocking extras: you can’t buy them with money.</p>
+  ${sec("✅ Check-ins and verified visits", `<p>Tap <b>Check in</b> when you arrive at a bar. If you’re still there 15 minutes later, confirm it${IN_APP ? " (or let the app check for you)" : ""} and it becomes a <b>verified visit</b>. Most points, achievements and stamps come from verified visits, so a quick tap from down the road doesn’t count.</p>`)}
+  ${sec("⭐ Ways to earn points", li(waysOv("earn_member", PT_WAYS)))}
+  ${sec("📈 Levels", `<p>Your level comes from all the points you’ve ever earned. Spending points in the shop never lowers it. Each level needs a little more than the one before, and there’s no top level.</p>`)}
+  ${sec("🏆 Achievements, stamps and collections", `<p><b>Achievements</b> are like video game trophies: visit new places, try different districts, stay out late, review shows and more. Some are hidden until you find them. Each one gives points.</p><p><b>Stamps</b> are your private record of every verified visit. Only you see them.</p><p><b>Collections</b> change every month: a set of featured bars is chosen, and visiting enough of them that month earns that month’s collectible. Once the month is over it can’t be earned any more. Collections start once you’ve finished the starter quest.</p>`)}
+  ${sec("👑 Regulars and Bar of the Month", `<p>Visit the same bar on 3 different nights in a calendar month and you’re one of its <b>Regulars</b> that month. Bars can give their Regulars perks.</p><p>Each month you get votes for <b>Bar of the Month</b> in each district, for bars where you’ve had a verified visit. The winners are crowned on the 1st.</p>`)}
+  ${sec("🛍 Spending points", li(PT_USES) + `<p class="muted">Open the shop from ☰ Menu → Points shop.</p>`)}
+  ${sec("🏅 Leaderboards", `<p>Leaderboards show who earned the most points this month and of all time. You can hide yourself from them on the leaderboard page.</p>`)}
+  ${sec("💼 For bars and acts", `<p>Businesses have their own points and levels, earned from their customers. Points are never taken from members to pay a business.</p><h4>Bars earn</h4>${li(waysOv("earn_venue", BIZ_WAYS.venue))}<h4>Acts earn</h4>${li(waysOv("earn_act", BIZ_WAYS.act))}`)}`;
+}
+app.addEventListener("click", e=>{
+  if(!e.target.closest("[data-ptshelp]")) return;
+  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "ptshelp"; render(false);
 });
 /* ===== Owner dashboard (dev note 26, 17 Dec 2026) =====
    Read docs/OWNER_DASHBOARD.md before changing anything here: it explains why each part is the way it is, so a later
@@ -11007,9 +11076,12 @@ function dTonight(kind, id){
   }
   if(kind==="taxi") return out + `<p class="muted" style="margin:6px 0 0">${(TREC[id] || []).length ? recTxt(id) + ". " : ""}People can call you from your page${(bizRec(kind, id) || {}).phone ? "" : " once you add a phone number"}.</p>`;
   const fact = (n, one, many, dst) => `<button class="dfact" data-dst="${dst}" data-days="7"><b>${n}</b> ${n===1 ? one : many}</button>`;
-  if(live) out += `<div class="dfacts-b">${v ? fact(+live.here, "person here now", "people here now", "checkins") + fact(+live.checkins, "check-in tonight", "check-ins tonight", "checkins") + fact(+live.stays, "verified stay tonight", "verified stays tonight", "stays")
-      : fact(+live.stays, "verified stay at tonight’s show", "verified stays at tonight’s show", "stays")}${fact(+live.going, "person going tonight", "people going tonight", "going")}</div>${v ? `<p class="muted" style="font-size:13px;margin:4px 0 0">“Here now” counts people who checked in during the last 2 hours, or who the phone app shows are still here, unless they’ve left.</p>` : ""}`;
+  if(live) out += `<div class="dfacts-b">${v ? fact(+live.here, "person here now", "people here now", "checkins") + fact(+live.checkins, "check-in tonight", "check-ins tonight", "checkins") + fact(+live.stays, "verified visit tonight", "verified visits tonight", "stays")
+      : fact(+live.stays, "verified visit at tonight’s show", "verified visits at tonight’s show", "stays")}${fact(+live.going, "person going tonight", "people going tonight", "going")}</div>${v ? `<p class="muted" style="font-size:13px;margin:4px 0 0">“Here now” counts people who checked in during the last 2 hours, or who the phone app shows are still here, unless they’ve left.</p>` : ""}`;
   else if(L && L.state==="loading") out += `<p class="muted" role="status">Loading tonight…</p>`;
+  if(v){ const dl = dealsOn(id, night).filter(d=>!isListing(d));
+    out += dl.length ? `<h4 class="drec-h">${dl.length===1 ? "Today’s deal" : "Today’s deals"}</h4>` + dl.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1"><b>${esc(d.title)}</b><br><span class="muted">${d.start_time ? esc(d.start_time + "–" + d.end_time) : "All day"}</span></span></div>`).join("")
+      : `<p style="margin:10px 0 4px">No deal on today. Deals bring people in: members see them on the Deals list and your page.</p><button data-dp="deals">＋ Add a deal</button>`; }
   const shows = events.filter(e=>e.date===night && !e.cancelled && bizMatch(kind, id)(e)).sort((a,b)=>String(a.time).localeCompare(String(b.time)));
   out += shows.length ? `<h4 class="drec-h">${shows.length===1 ? "Tonight’s show" : "Tonight’s shows"}</h4>` + shows.map(e=>dShowRow(kind, id, e, night)).join("")
     : `<p style="margin:10px 0 4px">${v ? "Nothing on tonight." : "No gig tonight."}</p><button data-dp="shows" data-addopen>＋ Add a show</button>`;
@@ -11072,11 +11144,11 @@ function dashArea(kind, id, dp, T){
   else if(dp==="req") body = `<div class="card">${tab("req")}</div>`;
   else if(dp==="deals") body = `<div class="card">${tab("deals")}</div>` + dCard("", dRows(`<button class="drow" data-dst="deal_used"><span><b>How your deals are doing</b><span class="muted">Codes given out and used, deal by deal, and when</span></span><span class="chev" aria-hidden="true">›</span></button>`));
   else if(dp==="regs"){ openDef(["dash:regs", "dash:chal", "dash:thanks:" + id]); barExtras(id);
-    body = dMuted("A Regular has verified stays here on 3 different nights, each within 30 days of the last. Challenges and thank-yous turn visitors into Regulars and keep them coming back.")
+    body = dMuted("A Regular has verified visits here on 3 different nights, each within 30 days of the last. Challenges and thank-yous turn visitors into Regulars and keep them coming back.")
       + (regDashCard(id) || `<div class="card"><p class="muted" role="status">Loading…</p></div>`)
       + (own ? chalToolCard(id) + thanksCard(id) : dCard("", dMuted("Only the verified owner can start challenges or thank Regulars, because they’re paid for with the business’s points."))); }
   else if(dp==="points"){ openDef(["dash:bizach:" + kind, "dash:bizshow:" + kind]);
-    body = dMuted(`Every check-in, verified stay, review and follower earns ${v ? "your bar" : "you"} points. Climb the levels, win awards, and spend points in your shop.`) + bizAchCard(kind, id) + bizShopCard(kind, id, "show") + bizShopCard(kind, id); }
+    body = dMuted(`Every check-in, verified visit, review and follower earns ${v ? "your bar" : "you"} points. Climb the levels, win awards, and spend points in your shop.`) + bizAchCard(kind, id) + bizShopCard(kind, id, "show") + bizShopCard(kind, id); }
   else if(dp==="promote") body = dPromote(kind, id);
   else if(dp==="sports") body = sportsDash(id);
   else if(dp==="profile") body = dProfile(kind, id, tab);
@@ -11092,7 +11164,7 @@ function dPromote(kind, id){
   return dMuted("Ready-made pictures, posters and links that bring people in. Nothing is posted anywhere until you share it yourself.")
     + `<div class="card"><h3>📸 Share your week</h3>${sh ? shimgHtml() : `<p class="muted">A picture of your next 7 days of shows for your Instagram or Facebook story, with a QR code to your page.</p><button class="cta" data-biz="share">Make the picture</button>`}</div>`
     + (v ? posterCard(id) : "")
-    + `<div class="card"><h3>📋 Monthly report card</h3><p class="muted">Your month in one picture: verified stays, your best night, biggest show, new followers and your rating.</p><div id="rcard">${reportCardHtml(kind, id)}</div></div>`
+    + `<div class="card"><h3>📋 Monthly report card</h3><p class="muted">Your month in one picture: verified visits, your best night, biggest show, new followers and your rating.</p><div id="rcard">${reportCardHtml(kind, id)}</div></div>`
     + `<div class="card"><h3>🔗 Your page’s link</h3><p class="muted">Put it in your Instagram bio, on your website and in messages. It opens your page on Cyprus Nights.</p><div class="chips">${shareBtn(kind, id, "Share your page")}</div></div>`;
 }
 function dProfile(kind, id, tab){
@@ -11140,7 +11212,7 @@ function dashDetail(kind, id, k, M){
 const TIPS = {
   views:"Sharing your page or your check-in poster’s QR code is the quickest way to get more views. <button class='lnk' data-dp='promote'>Promote your page ›</button>",
   checkins:"Put a check-in poster by your door and table cards on the tables: scanning the QR code opens your page ready to check in. <button class='lnk' data-dp='promote'>Get a poster ›</button>",
-  stays:"A verified stay is someone who checked in and stayed at least 15 minutes. It’s what counts for your points, the leaderboards and Bar of the Month.",
+  stays:"A verified visit is someone who checked in and stayed at least 15 minutes. It’s what counts for your points, the leaderboards and Bar of the Month.",
   stays_act:"Only stays that overlap your show time count for you, so the bar’s earlier customers aren’t counted as yours.",
   followers:"Followers get a notification for every new show you add, so a full calendar keeps them coming back.",
   going:"Everyone going gets a reminder an hour before. If anything changes on the night, post an update from the Shows page and they’re all told.",
@@ -11175,29 +11247,29 @@ const DETAIL = {
       + relRows(M, ["loyalty", "flow", "when_checkins"]) + dTip(TIPS.checkins)}; },
   stays(kind, id, M, days){
     if(kind==="act"){ const o = od(kind, id, "stays", days), d = M.d;
-      if(o.state!=="ready") return {title:"✅ Verified stays at your shows", body:dBig(d.stays, d.stays===1 ? "verified stay" : "verified stays", perTrend(d.stays, d.stays_prev, days)) + dLoad(o)};
+      if(o.state!=="ready") return {title:"✅ Verified visits at your shows", body:dBig(d.stays, d.stays===1 ? "verified visit" : "verified visits", perTrend(d.stays, d.stays_prev, days)) + dLoad(o)};
       const a = o.d, sh = a.shows || [];
-      return {title:"✅ Verified stays at your shows", body:dBig(a.total, +a.total===1 ? "verified stay at your shows" : "verified stays at your shows", perTrend(+a.total, +a.prev, days), [+a.kept ? `${a.kept} kept their word: said they were going, then came and stayed` : ""])
-        + dCard("Night by night", dayChart(a.daily || [], "verified stay", "verified stays"))
-        + dCard("Show by show", sh.length ? sh.map(x=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(x.date)}</b>${x.time ? " · " + esc(x.time) : ""} · ${esc(x.title)}</span><span class="muted">${esc(x.bar)} · ${nTxt(+x.stays, "verified stay", "verified stays")} · ${x.going} going${+x.kept ? ` · ${x.kept} kept their word` : ""}${x.avg_mins!=null ? ` · ${durTxt(x.avg_mins)} average stay` : ""}</span></div>`).join("") : dMuted(`No shows in the last ${days} days.`))
+      return {title:"✅ Verified visits at your shows", body:dBig(a.total, +a.total===1 ? "verified visit at your shows" : "verified visits at your shows", perTrend(+a.total, +a.prev, days), [+a.kept ? `${a.kept} kept their word: said they were going, then came and stayed` : ""])
+        + dCard("Night by night", dayChart(a.daily || [], "verified visit", "verified visits"))
+        + dCard("Show by show", sh.length ? sh.map(x=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(x.date)}</b>${x.time ? " · " + esc(x.time) : ""} · ${esc(x.title)}</span><span class="muted">${esc(x.bar)} · ${nTxt(+x.stays, "verified visit", "verified visits")} · ${x.going} going${+x.kept ? ` · ${x.kept} kept their word` : ""}${x.avg_mins!=null ? ` · ${durTxt(x.avg_mins)} average stay` : ""}</span></div>`).join("") : dMuted(`No shows in the last ${days} days.`))
         + secCard(M, "when_stays") + relRows(M, ["pull", "fans", "best_bars", "stay_len"]) + dTip(TIPS.stays_act)}; }
     if(kind!=="venue") return null;
     const o = od(kind, id, "checkins", days), d = M.d;
-    if(o.state!=="ready") return {title:"✅ Verified stays", body:dBig(d.stays, d.stays===1 ? "verified stay" : "verified stays", perTrend(d.stays, d.stays_prev, days)) + dLoad(o)};
+    if(o.state!=="ready") return {title:"✅ Verified visits", body:dBig(d.stays, d.stays===1 ? "verified visit" : "verified visits", perTrend(d.stays, d.stays_prev, days)) + dLoad(o)};
     const c = o.d, rows = (c.rows || []).filter(r=>r.ok), night = curNight();
-    return {title:"✅ Verified stays", body:dBig(c.stays, +c.stays===1 ? "verified stay" : "verified stays", perTrend(+c.stays, +c.stays_prev, days),
+    return {title:"✅ Verified visits", body:dBig(c.stays, +c.stays===1 ? "verified visit" : "verified visits", perTrend(+c.stays, +c.stays_prev, days),
         [`${pctOf(Math.min(+c.stays, +c.total), +c.total)} of check-ins`, +c.auto ? `${c.auto} checked by the phone app` : "", c.avg_mins!=null ? `${durTxt(c.avg_mins)} average stay` : ""])
-      + dCard("Night by night", dayChart(c.daily || [], "verified stay", "verified stays", "s"))
-      + dCard("When people confirm they stayed", busyGrid(rows.filter(r=>r.st).map(r=>r.st), "verified stay", "verified stays", "Verified stays by night of the week and time of night"))
+      + dCard("Night by night", dayChart(c.daily || [], "verified visit", "verified visits", "s"))
+      + dCard("When people confirm they stayed", busyGrid(rows.filter(r=>r.st).map(r=>r.st), "verified visit", "verified visits", "Verified visits by night of the week and time of night"))
       + secCard(M, "stay_len")
-      + dCard("Every verified stay", rows.length ? dMuted("Newest first. You see when, never who.") + dRecs("stays", rows, r=>r.n, (g, L)=>`${nightTxt(g, night)} · ${nTxt(L.length, "verified stay", "verified stays")}`, r=>recLi(cyParts(r.t).hm, `Checked in${r.st ? `, confirmed ${cyParts(r.st).hm}` : ""}${r.m!=null ? ` · ⏱ stayed ${durTxt(r.m)}` : ""}${r.first ? " · ⭐ First visit" : ""}${r.show ? ` · 🎤 ${esc(r.show)}` : ""}`)) : dMuted("No verified stays in this period yet."))
+      + dCard("Every verified visit", rows.length ? dMuted("Newest first. You see when, never who.") + dRecs("stays", rows, r=>r.n, (g, L)=>`${nightTxt(g, night)} · ${nTxt(L.length, "verified visit", "verified visits")}`, r=>recLi(cyParts(r.t).hm, `Checked in${r.st ? `, confirmed ${cyParts(r.st).hm}` : ""}${r.m!=null ? ` · ⏱ stayed ${durTxt(r.m)}` : ""}${r.first ? " · ⭐ First visit" : ""}${r.show ? ` · 🎤 ${esc(r.show)}` : ""}`)) : dMuted("No verified visits in this period yet."))
       + relRows(M, ["loyalty", "shows_effect", "district"]) + dTip(TIPS.stays)}; },
   followers(kind, id, M, days){ if(kind==="taxi") return null;
     const o = od(kind, id, "followers", days), d = M.d;
     if(o.state!=="ready") return {title:"➕ Followers", body:dBig("+" + d.followers_new, d.followers_new===1 ? "new follower" : "new followers", "") + dLoad(o)};
     const f = o.d;
     return {title:"➕ Followers", body:dBig("+" + f.new, +f.new===1 ? "new follower" : "new followers", perTrend(+f.new, +f.prev, days),
-        [`${nTxt(+f.total, "follower", "followers")} in total`, `${f.came} of them ${kind==="venue" ? "had a verified stay here" : "came to a show"} in this period`, `${f.going_next} ${+f.going_next===1 ? "is" : "are"} going to your next shows`])
+        [`${nTxt(+f.total, "follower", "followers")} in total`, `${f.came} of them ${kind==="venue" ? "had a verified visit here" : "came to a show"} in this period`, `${f.going_next} ${+f.going_next===1 ? "is" : "are"} going to your next shows`])
       + dCard("Day by day", dayChart(f.daily || [], "new follower", "new followers"))
       + dCard("When people followed you", (f.rows || []).length ? dRecs("followers", f.rows, t=>cyParts(t).date, (g, L)=>`${fmt(g)} · ${nTxt(L.length, "new follower", "new followers")}`, t=>recLi(cyParts(t).hm, "Followed you")) : dMuted("No new followers in this period yet."))
       + followersListCard(kind, id) + relRows(M, ["funnel", "audience"]) + dTip(TIPS.followers)}; },
@@ -11256,16 +11328,16 @@ const DETAIL = {
     return {title:"⭐ Reviews", body:dBig(g ? fmtV(g.avg) + " ★" : "–", g ? `average ${aggTxt(g)}` : "No reviews yet", "", [`${rv.filter(r=>r.date>=since).length} new in the last ${days} days`, un ? `<b>${un} from the last 30 days without a reply</b>` : g ? "Every recent review has a reply" : ""])
       + (g ? dCard("Stars", hbars(dist, "Reviews by stars", {keepOrder:true, keepZero:true})) : "")
       + (months.length ? dCard("Month by month", months.map(([m, L])=>`<div class="row"><span>${monthName(m + "-01")}</span><span class="muted" style="flex:none">${fmtV(agg(L).avg)} ★ from ${nTxt(L.length, "review", "reviews")}</span></div>`).join("")) : "")
-      + dCard("Latest reviews", rv.length ? dMuted("Reviews are public, and only come from verified stays. Reply under any of them.") + rv.slice(0, lim).map(reviewHtml).join("") + (rv.length > lim ? `<button data-dmore="reviews" data-step="10" style="margin-top:8px">Show ${Math.min(10, rv.length - lim)} more</button>` : "") : dMuted("No reviews yet. People can review you after a verified stay."))
+      + dCard("Latest reviews", rv.length ? dMuted("Reviews are public, and only come from verified visits. Reply under any of them.") + rv.slice(0, lim).map(reviewHtml).join("") + (rv.length > lim ? `<button data-dmore="reviews" data-step="10" style="margin-top:8px">Show ${Math.min(10, rv.length - lim)} more</button>` : "") : dMuted("No reviews yet. People can review you after a verified visit."))
       + secCard(M, "review_talk") + relRows(M, ["district"]) + dTip(TIPS.reviews)}; }
 };
 /* ===== Collectibles and points history on profiles (dev notes 2 and 11, migration 158) =====
    Members choose who sees each (everyone / friends / just me), like the journey. A bar's or act's points history is public.
    The database never sends where points came from (no bar names, no other members), only the kind, the amount and when. */
-const PTS_KIND = {visit:"Verified stays", new_bar:"New places visited", review:"Reviews", report:"Problem reports that got fixed", achievement:"Achievements",
+const PTS_KIND = {visit:"Verified visits", new_bar:"New places visited", review:"Reviews", report:"Problem reports that got fixed", achievement:"Achievements",
   mission:"Weekly missions", first_review:"First reviews", regular:"Being a Regular", collection:"Monthly collections", challenge:"Bar challenges",
   adjust:"Adjusted by the Cyprus Nights team", starter:"Starter quest", gift:"Gifts", grant:"Gifts (for spending only)", plan_bonus:"Group bonuses on night plans", stay:"Staying a while", match:"Watching matches at a bar"};
-const BIZ_PTS_KIND = {checkin:"Check-ins", visit:"Verified stays", review:"Reviews", going:"People going to a show", attend:"People at a show",
+const BIZ_PTS_KIND = {checkin:"Check-ins", visit:"Verified visits", review:"Reviews", going:"People going to a show", attend:"People at a show",
   kept:"People who said they’d come and came", follow:"New followers", favourite:"Added to favourites", achievement:"Achievements",
   adjust:"Adjusted by the Cyprus Nights team", grant:"Gifts (for spending only)", gift:"Anniversary gifts", match_fan:"Fans who watched a match here"};
 const ptsDay = t => new Date(t).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"});
@@ -11358,7 +11430,7 @@ app.addEventListener("click", e=>{ const a = e.target.closest("[data-oflall]"), 
    Everything members and businesses do, newest first, from activity_log (filled by database triggers).
    Tabs pick a kind of activity; the search box narrows to a member's display name or a bar's or act's name. */
 s.ev = {tab:"all", who:"", rows:null, counts:{}, done:false, busy:false, err:false};
-const EV_TABS = [["all","Everything"], ["checkins","Check-ins"], ["stays","Verified stays"], ["follows","Follows and favourites"], ["friends","Friends and messages"],
+const EV_TABS = [["all","Everything"], ["checkins","Check-ins"], ["stays","Verified visits"], ["follows","Follows and favourites"], ["friends","Friends and messages"],
   ["reviews","Reviews"], ["going","Going and plans"], ["shop","Shop and votes"], ["taps","Button taps"], ["reports","Reports and claims"], ["sports","Sports"]];
 const EV_TAB_KINDS = {checkins:["checkin"], stays:["verified","left"], follows:["follow","unfollow","favourite","unfavourite"], friends:["friend_request","friend_added","friend_removed","message"],
   reviews:["review"], going:["going","not_going","calendar_add","plan_created","plan_joined"], shop:["bought","vote"], taps:["tap"], reports:["report","claim"], sports:["watched","fan_team"]};
@@ -11704,7 +11776,7 @@ function sportsDash(id){
   if(O.state==="error" || !O.d) return `<div class="card"><p>This couldn’t be loaded. <button class="lnk" data-dreload>Try again</button></p></div>`;
   const d = O.d, pick = s.ofx[id] || (s.ofx[id] = new Set());
   const tiles = [[d.showings, "matches shown (last 4 months)"], [d.watchers, "watched here"], [d.auto, "of those checked by the app"], [d.loyal, "fans who came to 3 or more"]];
-  const avg = d.match_avg!=null && d.other_avg!=null ? `<p style="margin:8px 0 0">On match nights you average <b>${d.match_avg}</b> verified stays, against <b>${d.other_avg}</b> on other nights.</p>` : "";
+  const avg = d.match_avg!=null && d.other_avg!=null ? `<p style="margin:8px 0 0">On match nights you average <b>${d.match_avg}</b> verified visits, against <b>${d.other_avg}</b> on other nights.</p>` : "";
   const byDay = {}; (d.upcoming || []).forEach(u=>{ const k = fxNight(u); (byDay[k] = byDay[k] || []).push(u); });
   const upRow = u => { const on = pick.has(u.id), dist = u.places_here ? `${u.places_here} in your district` : "none in your district yet";
     return u.mine ? `<div class="row"><span>✅ <b>${esc(u.title)}</b><br><span class="muted">${esc(u.competition)} · ${u.time_tbc ? "time to be confirmed" : cyTime(u.kickoff)} · you’re showing it${u.fans ? ` · ${u.fans} fans following` : ""}</span></span><button data-sprm="${u.mine}">Remove</button></div>`
@@ -11853,7 +11925,7 @@ document.addEventListener("visibilitychange", async ()=>{
      then packs them into ~5 KB.
    * checks in automatically after NIGHT_AUTO_MS inside a place's check-in range (same rule and server function as a
      normal check-in, start_visit), marks it via='track', then the normal automatic stay checks take over
-     (verify at 15 minutes, check out on leaving). Points still only come with a verified stay. Unverified ones show
+     (verify at 15 minutes, check out on leaving). Points still only come with a verified visit. Unverified ones show
      as "Auto checked in" on the night page.
    * one location watcher feeds both this and the stay checks (trackLoc/trackTick in 02_profiles.js), so there is one
      "tracking" notification. It asks for every location update (distanceFilter 0) only while a stay is being
@@ -11907,7 +11979,7 @@ function nightHtml(){
       <li><b>The Cyprus Nights team</b> can see your tracked nights when needed to fix problems or answer your support requests, and to make anonymous stats. Every time we look is recorded. We never show or give them to anyone else.</li>
       <li><b>Anonymous stats:</b> we may use tracked nights for combined, anonymous figures (for example the busiest streets), never anything that shows one person’s movements.</li>
       <li><b>How long:</b> until you delete the night, or your account. You can delete any night, or all of them, at any time; deleting can’t be undone.</li>
-      <li><b>Check-ins:</b> if you stay 5 minutes at a place, we check you in automatically. Points still need a verified stay (15 minutes).</li>
+      <li><b>Check-ins:</b> if you stay 5 minutes at a place, we check you in automatically. Points still need a verified visit (15 minutes).</li>
     </ul>
     <p class="muted">Tracking uses some battery: about as much as a map app running in the background. More in our <a href="privacy.html" target="_blank" rel="noopener">privacy page</a>.</p>
     <button class="cta" data-night="agree">I agree, carry on</button>${close}`;
@@ -12246,7 +12318,7 @@ function nightView(id){
   const live = !d.ended && s.night && s.night.id===d.id;
   const stops = d.stops.length ? `<ol class="list" style="padding-left:0;list-style:none">${d.stops.map((st, i)=>{
       const a = Date.parse(st.start), l = st.left ? Date.parse(st.left) : 0, canRev = st.verified && !st.reviewed && st.expires && Date.parse(st.expires) > Date.now();
-      const label = st.verified ? "✅ Verified stay" : st.auto ? "🌙 Auto checked in" : "Checked in";
+      const label = st.verified ? "✅ Verified visit" : st.auto ? "🌙 Auto checked in" : "Checked in";
       return `<li class="card" style="gap:4px"><b>${i + 1}. ${bars[st.venue] ? `<button class="lnk" data-bar="${esc(st.venue)}">${esc(st.name)}</button>` : esc(st.name)}</b>
         <span class="muted">${hm(a)}${l ? " – " + hm(l) + " (" + durTxt((l - a) / 60e3) + ")" : live ? " – now" : ""} · ${label}${!st.verified ? " (not verified, so no points)" : ""}</span>
         ${canRev && !s.nadm ? `<button data-bar="${esc(st.venue)}">⭐ Review this visit</button>` : st.reviewed ? `<span class="muted">You reviewed this visit.</span>` : ""}</li>`; }).join("")}</ol>`

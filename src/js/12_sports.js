@@ -171,7 +171,7 @@ function sportsDash(id){
   if(O.state==="error" || !O.d) return `<div class="card"><p>This couldn’t be loaded. <button class="lnk" data-dreload>Try again</button></p></div>`;
   const d = O.d, pick = s.ofx[id] || (s.ofx[id] = new Set());
   const tiles = [[d.showings, "matches shown (last 4 months)"], [d.watchers, "watched here"], [d.auto, "of those checked by the app"], [d.loyal, "fans who came to 3 or more"]];
-  const avg = d.match_avg!=null && d.other_avg!=null ? `<p style="margin:8px 0 0">On match nights you average <b>${d.match_avg}</b> verified stays, against <b>${d.other_avg}</b> on other nights.</p>` : "";
+  const avg = d.match_avg!=null && d.other_avg!=null ? `<p style="margin:8px 0 0">On match nights you average <b>${d.match_avg}</b> verified visits, against <b>${d.other_avg}</b> on other nights.</p>` : "";
   const byDay = {}; (d.upcoming || []).forEach(u=>{ const k = fxNight(u); (byDay[k] = byDay[k] || []).push(u); });
   const upRow = u => { const on = pick.has(u.id), dist = u.places_here ? `${u.places_here} in your district` : "none in your district yet";
     return u.mine ? `<div class="row"><span>✅ <b>${esc(u.title)}</b><br><span class="muted">${esc(u.competition)} · ${u.time_tbc ? "time to be confirmed" : cyTime(u.kickoff)} · you’re showing it${u.fans ? ` · ${u.fans} fans following` : ""}</span></span><button data-sprm="${u.mine}">Remove</button></div>`

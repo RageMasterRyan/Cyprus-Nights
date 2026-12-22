@@ -6,7 +6,7 @@
      then packs them into ~5 KB.
    * checks in automatically after NIGHT_AUTO_MS inside a place's check-in range (same rule and server function as a
      normal check-in, start_visit), marks it via='track', then the normal automatic stay checks take over
-     (verify at 15 minutes, check out on leaving). Points still only come with a verified stay. Unverified ones show
+     (verify at 15 minutes, check out on leaving). Points still only come with a verified visit. Unverified ones show
      as "Auto checked in" on the night page.
    * one location watcher feeds both this and the stay checks (trackLoc/trackTick in 02_profiles.js), so there is one
      "tracking" notification. It asks for every location update (distanceFilter 0) only while a stay is being
@@ -60,7 +60,7 @@ function nightHtml(){
       <li><b>The Cyprus Nights team</b> can see your tracked nights when needed to fix problems or answer your support requests, and to make anonymous stats. Every time we look is recorded. We never show or give them to anyone else.</li>
       <li><b>Anonymous stats:</b> we may use tracked nights for combined, anonymous figures (for example the busiest streets), never anything that shows one person’s movements.</li>
       <li><b>How long:</b> until you delete the night, or your account. You can delete any night, or all of them, at any time; deleting can’t be undone.</li>
-      <li><b>Check-ins:</b> if you stay 5 minutes at a place, we check you in automatically. Points still need a verified stay (15 minutes).</li>
+      <li><b>Check-ins:</b> if you stay 5 minutes at a place, we check you in automatically. Points still need a verified visit (15 minutes).</li>
     </ul>
     <p class="muted">Tracking uses some battery: about as much as a map app running in the background. More in our <a href="privacy.html" target="_blank" rel="noopener">privacy page</a>.</p>
     <button class="cta" data-night="agree">I agree, carry on</button>${close}`;
@@ -399,7 +399,7 @@ function nightView(id){
   const live = !d.ended && s.night && s.night.id===d.id;
   const stops = d.stops.length ? `<ol class="list" style="padding-left:0;list-style:none">${d.stops.map((st, i)=>{
       const a = Date.parse(st.start), l = st.left ? Date.parse(st.left) : 0, canRev = st.verified && !st.reviewed && st.expires && Date.parse(st.expires) > Date.now();
-      const label = st.verified ? "✅ Verified stay" : st.auto ? "🌙 Auto checked in" : "Checked in";
+      const label = st.verified ? "✅ Verified visit" : st.auto ? "🌙 Auto checked in" : "Checked in";
       return `<li class="card" style="gap:4px"><b>${i + 1}. ${bars[st.venue] ? `<button class="lnk" data-bar="${esc(st.venue)}">${esc(st.name)}</button>` : esc(st.name)}</b>
         <span class="muted">${hm(a)}${l ? " – " + hm(l) + " (" + durTxt((l - a) / 60e3) + ")" : live ? " – now" : ""} · ${label}${!st.verified ? " (not verified, so no points)" : ""}</span>
         ${canRev && !s.nadm ? `<button data-bar="${esc(st.venue)}">⭐ Review this visit</button>` : st.reviewed ? `<span class="muted">You reviewed this visit.</span>` : ""}</li>`; }).join("")}</ol>`

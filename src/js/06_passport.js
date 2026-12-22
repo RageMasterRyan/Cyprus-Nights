@@ -22,20 +22,20 @@ const ACH_GROUPS = [
     ["marathon","🏃","Marathon Night","Visit 5 bars in one night.","gold"],
     ["dinner_drinks","🍽️","Dinner and Drinks","Eat at a restaurant or taverna, then go on to a bar, on the same night.","bronze"]]],
   ["month","Your month", [
-    ["m_visits4","🍻","Out and About","4 verified stays in one month.","bronze"],
-    ["m_visits12","🎉","Big Month","12 verified stays in one month.","silver"],
-    ["m_visits20","🪩","Party Month","20 verified stays in one month.","gold"],
+    ["m_visits4","🍻","Out and About","4 verified visits in one month.","bronze"],
+    ["m_visits12","🎉","Big Month","12 verified visits in one month.","silver"],
+    ["m_visits20","🪩","Party Month","20 verified visits in one month.","gold"],
     ["m_new3","🧭","Explorer","Try 3 bars you’ve never been to in one month.","bronze"],
     ["m_new8","🗺️","Trailfinder","Try 8 new bars in one month.","silver"],
     ["m_weekends","📅","Every Weekend","Go out on 4 different weekends (Friday to Sunday) in one month.","silver"],
-    ["m_shows3","🎤","Gig-goer","Catch 3 shows in one month (a verified stay at the bar while an act is playing).","bronze"],
+    ["m_shows3","🎤","Gig-goer","Catch 3 shows in one month (a verified visit at the bar while an act is playing).","bronze"],
     ["m_shows8","🎸","Music Lover","Catch 8 shows in one month.","silver"],
     ["m_rev3","✍️","Critic of the Month","Write 3 reviews in one month.","bronze"],
     ["m_rev10","📝","Prolific Critic","Write 10 reviews in one month.","silver"],
     ["m_stay90_3","🌙","Long Nights","Review 3 stays of 90 minutes or more in one month (stays the app checked automatically).","silver"],
     ["m_frnights4","🥂","Friends Month","Go out with friends on 4 nights in one month.","silver"],
-    ["m_eat4","🍲","Eating Out","4 verified stays at restaurants or tavernas in one month.","bronze"],
-    ["m_cafe4","☕","Coffee Month","4 verified stays at cafés in one month.","bronze"]]],
+    ["m_eat4","🍲","Eating Out","4 verified visits at restaurants or tavernas in one month.","bronze"],
+    ["m_cafe4","☕","Coffee Month","4 verified visits at cafés in one month.","bronze"]]],
   ["month","Seasonal (once a year)", [
     ["xmas","🎄","Christmas Crawl","Visit 3 different bars between 20 and 26 December.","silver"],
     ["countdown","🎆","Countdown","Go out on New Year’s Eve.","gold"],
@@ -54,9 +54,9 @@ const ACH_GROUPS = [
     ["groupie","🎸","Groupie","See the same act play at 3 different bars in one month.","gold", true]]],
   ["life","Getting out", [
     ["first_round","🍻","First Round","Verify your first visit anywhere (a bar, taverna, restaurant, café or other venue).","bronze"],
-    ["l_visits25","🙂","Familiar Face","25 verified stays.","silver"],
-    ["l_visits100","🌃","Night Life","100 verified stays.","gold"],
-    ["l_visits500","🌟","Living the Dream","500 verified stays.","legend"]]],
+    ["l_visits25","🙂","Familiar Face","25 verified visits.","silver"],
+    ["l_visits100","🌃","Night Life","100 verified visits.","gold"],
+    ["l_visits500","🌟","Living the Dream","500 verified visits.","legend"]]],
   ["life","Different bars", [
     ["bar_hopper","🗺️","Bar Hopper","Visit 10 different bars (hotel bars count; tavernas, restaurants and cafés have their own achievements).","bronze"],
     ["connoisseur","🥃","Connoisseur","Visit 25 different bars.","silver"],
@@ -95,7 +95,7 @@ const ACH_GROUPS = [
     ["weekend_12","🎟️","Season Ticket","Keep it going for 12 weekends in a row.","gold"],
     ["weekend_26","🔥","Half a Year of Weekends","Keep it going for 26 weekends in a row.","legend"]]],
   ["life","Shows", [
-    ["l_shows10","🎶","Live Music Fan","Catch 10 shows (a verified stay at the bar while an act is playing).","bronze"],
+    ["l_shows10","🎶","Live Music Fan","Catch 10 shows (a verified visit at the bar while an act is playing).","bronze"],
     ["l_shows50","🎤","Front Row","Catch 50 shows.","silver"],
     ["l_shows200","🏟️","Gig Legend","Catch 200 shows.","gold"],
     ["superfan","🎸","Superfan","See the same act play on 5 different nights.","gold"],
@@ -143,14 +143,14 @@ const ACH_GROUPS = [
   ["life","Hidden", [
     ["trailblazer","🧭","Trailblazer","Be the very first person to verify a visit at a place.","silver", true],
     ["mission_master","🎯","Mission Master","Complete 4 weekly missions (visit and review).","gold", true],
-    ["seven_nights","📅","Seven Nights","Verified stays on every night of the week: Monday to Sunday, in any weeks.","silver", true],
-    ["old_haunt","🕰️","Old Haunt","Go back to a place a year or more after your first verified stay there.","gold", true],
+    ["seven_nights","📅","Seven Nights","Verified visits on every night of the week: Monday to Sunday, in any weeks.","silver", true],
+    ["old_haunt","🕰️","Old Haunt","Go back to a place a year or more after your first verified visit there.","gold", true],
     ["first_word","🖋️","First Word","Write the very first review of 3 bars or acts.","silver", true]]]
 ];
 const ACH_REPEAT = new Set();
 const ACH = {}; for(const [per, , list] of ACH_GROUPS) for(const [code, icon, name, desc, tier, hidden] of list){ ACH[code] = {code, icon, name, desc, tier, hidden:!!hidden, per}; if(per==="month") ACH_REPEAT.add(code); }
 // Levels have no cap. Level 1 to 2 costs one first night out; each level after costs 20% more than the one before.
-// Visitors: 65 = full starter quest 35 + verified stay 2 + new-bar bonus 3 + review 5 + First Round 10 + First Verdict 10.
+// Visitors: 65 = full starter quest 35 + verified visit 2 + new-bar bonus 3 + review 5 + First Round 10 + First Verdict 10.
 // Bars: 45 = a first busy night (10 people check in and verify 30, a review 5, Busy Night 10).
 // Acts: 55 = 10 going 10 + 10 verified on the show night 20 + a review 5 + Busy Night 10 + Full Room 10.
 // Levels 1-10 have names (visitors a noun, businesses the matching adjective); past 10: "Legend · 1st degree", "Legendary · 2nd degree"...
@@ -167,7 +167,7 @@ function levelCalc(pts, names, base){
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Name colours and frames: from Stone and Driftwood up to the Majestic tier (Celestial, Dragonfire, Chromaflair, Infinity)", "15 to 11,250 points"], ["A tagline under your name", "300 points"], ["Beta Founder, a limited collectible sold only during the beta", "150 points"], ["Extra badge slots (second to fifth)", "60 / 150 / 400 / 900 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "20 points"], ["A plan theme", "25 points"], ["Pin a review to your trophy page", "40 points"], ["A passport cover (Gold is for Level 10 and up)", "100 / 250 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds), after the beta", "2,500 points"], ["Change your display name", "500 points"]];
-const PT_WAYS = [["Your birthday (if you’ve added your date of birth): a gift to spend, not counted towards your level or leaderboards", "50"], ["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified stay (check in, then “Confirm”)", "2"], ["A long stay the phone app checked automatically: for every full 15 minutes after the first 30", "+1, up to +8"], ["Group bonus: 2 or more people on the same plan verify a stay at the same stop. Each stop counts on its own: everyone who made it to that stop gets the bonus on their points there (check-in, stay time and reviews). Added the next morning; reviews written later, up to 7 days after the night, get it too", "+50% per extra person at that stop, up to +300%"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified stay confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified stay at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Be a Regular at a bar (3 nights there, each within 30 days of the last)", "+10 each bar, each month you keep it up"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Repeatable achievement (monthly, seasonal, big nights)", "10 to 100, more for harder ones"], ["One-time (lifetime) achievement", "25 to 250, more for harder ones"]];
+const PT_WAYS = [["Your birthday (if you’ve added your date of birth): a gift to spend, not counted towards your level or leaderboards", "50"], ["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified visit (check in, then “Confirm”)", "2"], ["A long stay the phone app checked automatically: for every full 15 minutes after the first 30", "+1, up to +8"], ["Group bonus: 2 or more people on the same plan verify a stay at the same stop. Each stop counts on its own: everyone who made it to that stop gets the bonus on their points there (check-in, stay time and reviews). Added the next morning; reviews written later, up to 7 days after the night, get it too", "+50% per extra person at that stop, up to +300%"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Be a Regular at a bar (3 nights there, each within 30 days of the last)", "+10 each bar, each month you keep it up"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Repeatable achievement (monthly, seasonal, big nights)", "10 to 100, more for harder ones"], ["One-time (lifetime) achievement", "25 to 250, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
   if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
@@ -193,7 +193,7 @@ function ptLabel(h){
   if(h.r==="stay") return "Stayed a while (checked automatically)";
   if(h.r==="plan_bonus") return /^planrev:/.test(h.f || "") ? "Group bonus on a review" : "Group bonus at " + bar((h.f || "").split(":")[2]);
   if(h.r==="first_review") return /^show:/.test(h.f) ? "First review of a show" : /^act:/.test(h.f) ? "First review of an act" : "First review of a bar";
-  return h.r==="visit" ? "Verified stay: " + bar(h.f.split(":")[0]) : h.r==="new_bar" ? "New bar bonus: " + bar(h.f) : h.r==="review" ? "Review" : h.r==="report" ? "Problem report fixed" : h.r==="achievement" ? "Achievement: " + (ACH[h.f] ? ACH[h.f].name : "unlocked") : /^username:/.test(h.f) ? "Changed display name" : /^freeze/.test(h.f) ? "Bought a streak freeze" : /^frame:/.test(h.f) ? "Bought the " + ((SHOP_ITEMS.find(x=>h.f.startsWith(x[0]+":")) || [0,"a"])[1]) : /^slot:/.test(h.f) ? "Bought a badge slot" : /^vote:/.test(h.f) ? "Bar of the Month vote: " + bar(h.f.split(":")[1]) : /^boost:/.test(h.f) ? "Bar of the Month boost: " + bar(h.f.split(":")[1]) : "Points spent";
+  return h.r==="visit" ? "Verified visit: " + bar(h.f.split(":")[0]) : h.r==="new_bar" ? "New bar bonus: " + bar(h.f) : h.r==="review" ? "Review" : h.r==="report" ? "Problem report fixed" : h.r==="achievement" ? "Achievement: " + (ACH[h.f] ? ACH[h.f].name : "unlocked") : /^username:/.test(h.f) ? "Changed display name" : /^freeze/.test(h.f) ? "Bought a streak freeze" : /^frame:/.test(h.f) ? "Bought the " + ((SHOP_ITEMS.find(x=>h.f.startsWith(x[0]+":")) || [0,"a"])[1]) : /^slot:/.test(h.f) ? "Bought a badge slot" : /^vote:/.test(h.f) ? "Bar of the Month vote: " + bar(h.f.split(":")[1]) : /^boost:/.test(h.f) ? "Bar of the Month boost: " + bar(h.f.split(":")[1]) : "Points spent";
 }
 s.pp = null; s.achNew = null;
 async function loadPassport(celebrate){
@@ -276,7 +276,7 @@ function achTile(a, big){
     <span class="ach-m">${t.word} · ${achPts(a)} points · ${un ? "Unlocked " + when : "Locked"}${ACH_REPEAT.has(a.code) ? " · 🔁 again and again" : ""}</span>${un && s.pp && s.pp.repeats && s.pp.repeats[a.code] ? `<span class="ach-m"><b>${timesTxt(a.code, s.pp.repeats[a.code][0])}</b> · ${repWhen(a.code, s.pp.repeats[a.code][1])}</span>` : ""}
     ${un && !big ? `<button class="lnk ach-sh" data-achshare="${a.code}" aria-label="Share ${a.name}">Share</button>` : ""}${un || big ? "" : `<span class="ach-bar" role="progressbar" aria-label="${a.name} progress" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${pr[0]}"><span style="width:${pct}%"></span></span><span class="ach-m">${pr[0]} of ${pr[1]}</span>`}</span></li>`;
 }
-// Weekly mission (046_missions.sql): one bar a week, +15 for a verified stay there and +15 for reviewing it.
+// Weekly mission (046_missions.sql): one bar a week, +15 for a verified visit there and +15 for reviewing it.
 s.mission = null; s.missionErr = "";
 async function loadMission(){
   if(!sb || !s.acct){ s.mission = null; return; }
@@ -312,7 +312,7 @@ app.addEventListener("click", async e=>{
     if(!confirm(`See 3 bars that fit you and pick this week’s mission? This costs ${c} points.`)) return;
     b.disabled = true; s.missionErr = "";
     const {data, error} = await sb.rpc("mission_choices");
-    if(error) s.missionErr = /not_enough_points/.test(error.message) ? `You need ${c} points to choose your mission. Verified stays and reviews earn points.` : /nothing_else|no_options/.test(error.message) ? "There aren’t other bars that fit your districts right now." : /already_visited/.test(error.message) ? "You’ve already visited your mission bar this week." : "That didn’t work. Please try again.";
+    if(error) s.missionErr = /not_enough_points/.test(error.message) ? `You need ${c} points to choose your mission. Verified visits and reviews earn points.` : /nothing_else|no_options/.test(error.message) ? "There aren’t other bars that fit your districts right now." : /already_visited/.test(error.message) ? "You’ve already visited your mission bar this week." : "That didn’t work. Please try again.";
     else { s.mission = data; loadPassport(false).then(()=>render(true)); }
     render(true); return;
   }
@@ -328,7 +328,7 @@ app.addEventListener("click", async e=>{
     if(!confirm(c ? `Swap this week’s mission for another bar? This swap costs ${c} points.` : "Swap this week’s mission for another bar? Your first swap this week is free; after that, each swap costs 5 points.")) return;
     b.disabled = true; s.missionErr = "";
     const {data, error} = await sb.rpc("swap_mission");
-    if(error){ s.missionErr = /nothing_else/.test(error.message) ? "There’s no other bar that fits your districts right now." : /not_enough_points/.test(error.message) ? `You need ${s.mission.swap_cost || 5} points to swap again. Verified stays and reviews earn points.` : /already_visited/.test(error.message) ? "You’ve already visited your mission bar this week, so it can’t be swapped." : "That didn’t work. Please try again."; }
+    if(error){ s.missionErr = /nothing_else/.test(error.message) ? "There’s no other bar that fits your districts right now." : /not_enough_points/.test(error.message) ? `You need ${s.mission.swap_cost || 5} points to swap again. Verified visits and reviews earn points.` : /already_visited/.test(error.message) ? "You’ve already visited your mission bar this week, so it can’t be swapped." : "That didn’t work. Please try again."; }
     else { s.mission = data; if(c) loadPassport(false).then(()=>render(true)); toolNote("Mission swapped", "Your new mission bar is " + (bars[data.venue_id] ? bars[data.venue_id].name : "ready") + "."); }
     render(true);
   }
@@ -362,7 +362,7 @@ function nudgeCard(k){
   const next = codes => codes.find(c=>!un[c] && pr[c]);
   if(!visited){
     const kd = isHotelBar(k) ? "bar" : kindOf(k), L = KIND_LADDER[kd];
-    lines.push(`New ${L.word} for you: <b>+3 bonus points</b> on your first verified stay.`);
+    lines.push(`New ${L.word} for you: <b>+3 bonus points</b> on your first verified visit.`);
     const c = next(L.codes); if(c) lines.push(`Counts towards <b>${ACH[c].name}</b>: ${pr[c][0]} of ${pr[c][1]} ${L.many} so far.`);
     if(isHotelBar(k)){ const h = next(KIND_LADDER.hotel.codes); if(h) lines.push(`Counts towards <b>${ACH[h].name}</b>: ${pr[h][0]} of ${pr[h][1]} hotel bars so far.`); }
   }
@@ -377,7 +377,7 @@ function nudgeCard(k){
     ? `Featured in this month’s <b>🏝️ island collection</b>: ${x.have} of ${x.needed} districts covered${(x.visited || []).some(v=>bars[v] && bars[v].dist===bars[k].dist) ? " (you already have " + esc(bars[k].dist) + ")" : ""}.`
     : `Featured in this month’s <b>🎟 ${esc(x.scope)} collection</b>: ${x.have} of ${x.needed} collected.`));
   if(!lines.length) return "";
-  return `<div class="card nudge"><h3>🎯 A verified stay here counts towards</h3><ul>${lines.slice(0, 5).map(l=>`<li>${l}</li>`).join("")}</ul></div>`;
+  return `<div class="card nudge"><h3>🎯 A verified visit here counts towards</h3><ul>${lines.slice(0, 5).map(l=>`<li>${l}</li>`).join("")}</ul></div>`;
 }
 function challengeCard(k){
   const c = s.chals[k]; if(!c || !(c.running || []).length) return "";
@@ -392,7 +392,7 @@ function regularsCard(k){
   if(!r.count && !r.me) return "";
   const until = r.my_until ? new Date(r.my_until + "T12:00").toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"}) : "";
   return `<div class="card"><h3>👑 Regulars: ${r.count}</h3>
-    <p class="muted">A Regular has verified stays here on 3 different nights, each within 30 days of the last, and keeps coming back at least once every 30 days.</p>
+    <p class="muted">A Regular has verified visits here on 3 different nights, each within 30 days of the last, and keeps coming back at least once every 30 days.</p>
     ${r.me ? `<p>You’re a Regular here!${until ? ` Check in again by <b>${until}</b> to stay one.` : ""}</p>` : ""}
     ${(r.names || []).length ? `<p>${r.names.map(n=>whoNm(n, {nolevel:true})).join(", ")}${r.count > r.names.length ? ` and ${r.count - r.names.length} more` : ""}</p>` : ""}
     ${s.acct ? `<p class="muted">Only Regulars who choose to are listed by name. <button class="lnk" data-showreg="${s.acct.showReg ? "off" : "on"}">${s.acct.showReg ? "Stop listing my name" : "List my name when I’m a Regular"}</button></p>` : ""}</div>`;
@@ -442,7 +442,7 @@ app.addEventListener("click", async e=>{
     s.op = {id:null, title:"", details:"", err:"", busy:false}; barExtras(b.dataset.v, true); toolNote("Saved", "Your Regulars can see it now on your page."); render(true);
   }
 });
-const PERK_ERR = {no_perk:"That deal has ended.", not_started:"That deal hasn’t started yet.", not_regular:"This perk is for Regulars only. Verify stays here on 3 different nights, each within 30 days of the last, to become one.", unknown_code:"That code isn’t one of your deal codes. Check it and try again.", perk_ended:"That deal has ended, so the code can’t be used any more.", not_owner:"Only the bar’s owner can check codes."};
+const PERK_ERR = {no_perk:"That deal has ended.", not_started:"That deal hasn’t started yet.", not_regular:"This perk is for Regulars only. Verify visits here on 3 different nights, each within 30 days of the last, to become one.", unknown_code:"That code isn’t one of your deal codes. Check it and try again.", perk_ended:"That deal has ended, so the code can’t be used any more.", not_owner:"Only the bar’s owner can check codes."};
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-perk]"); if(!b) return;
   if(!s.acct){ goLogin(); return; }
@@ -516,18 +516,18 @@ function passportCard(){
     <div class="chips"><button class="cta" data-shop="open">🛍 Points shop: spend your ${+s.pp.points || 0} points</button></div>
     <details class="ach-st"><summary>How to earn and use points</summary><ul style="padding-left:18px;margin:8px 0">${waysOv("earn_member", PT_WAYS).map(([w,n])=>`<li>${w}${n ? `: <b>${n}</b>` : ""}</li>`).join("")}</ul><p><b>Using points</b></p><ul style="padding-left:18px;margin:8px 0">${PT_USES.map(([w,n])=>`<li>${w}: <b>${n}</b></li>`).join("")}</ul><p class="muted">More ways to use points are coming. Spending points never lowers your level or your leaderboard place.</p></details>
     ${(s.pp.history || []).length ? `<details class="ach-st"><summary>Points history</summary><ul style="padding-left:18px;margin:8px 0">${s.pp.history.map(h=>`<li>${esc(ptLabel(h))}: <b>${h.a > 0 ? "+" : ""}${h.a}</b> <span class="muted">${new Date(h.t).toLocaleDateString("en-GB",{day:"numeric", month:"short"})}</span></li>`).join("")}</ul></details>` : ""}
-    <p class="muted">${un} of ${total} achievements unlocked · ${hidFound} of ${hidAll.length} hidden ones found · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified stay (check in, then “Confirm”) adds a stamp and earns points, and every review counts too.</p>
+    <p class="muted">${un} of ${total} achievements unlocked · ${hidFound} of ${hidAll.length} hidden ones found · ${barsN} bar${barsN===1?"":"s"} over ${nights} night${nights===1?"":"s"}. Every verified visit (check in, then “Confirm”) adds a stamp and earns points, and every review counts too.</p>
     ${foldBox("ach-all", true, `<h3 class="ach-sec">🏆 Achievements <span class="muted ach-cnt">${un} of ${total}</span></h3>`, achSections(ACH_GROUPS, x=>achTile(ACH[x[0]]), c=>!!(s.pp.unlocked || {})[c], "pp", {month:"Earned again and again: some every big night, some every month, some every season or year. The count shows how often.", life:"Earned once, for your all-time totals."}), "ach-top")}
     ${stampBook()}</div>`;
 }
-// Stamp book: every check-in is a stamp with the bar's logo, date and time; a verified stay gets a green stamp on top (128)
+// Stamp book: every check-in is a stamp with the bar's logo, date and time; a verified visit gets a green stamp on top (128)
 const stampWhen = t => new Date(t).toLocaleString("en-GB", {weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"});
 function stampTile(x, own){
   const b = bars[x.v], nm = b ? b.name : "A bar no longer listed";
   const logo = b && b.pic ? `<img src="${esc(b.pic)}" alt="" loading="lazy">` : `<span class="stp-ini" aria-hidden="true">${esc((nm.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase())}</span>`;
   const ask = own && s.stpAsk===x.id;
   return `<li class="stp${x.ok ? " stp-ok" : ""}"><div class="stp-face">${logo}${x.ok ? `<span class="stp-ver" aria-hidden="true">✓ VERIFIED</span>` : ""}</div>
-    <div class="stp-txt">${b ? `<button class="lnk" data-ach-bar="${esc(x.v)}">${esc(nm)}</button>` : esc(nm)}<span class="muted">${stampWhen(x.t)}</span><span class="stp-kind">${x.ok ? "✅ Verified stay" + (x.auto ? " (checked by the app)" : "") : "📍 Checked in"}</span>
+    <div class="stp-txt">${b ? `<button class="lnk" data-ach-bar="${esc(x.v)}">${esc(nm)}</button>` : esc(nm)}<span class="muted">${stampWhen(x.t)}</span><span class="stp-kind">${x.ok ? "✅ Verified visit" + (x.auto ? " (checked by the app)" : "") : "📍 Checked in"}</span>
     ${!own ? "" : ask ? `<span class="stp-ask" role="group" aria-label="Remove this stamp?"><span>Remove this stamp from your journey? It won’t be seen by anyone you let see your journey. Your points and achievements stay.</span><span class="chips"><button class="danger" data-stamp="go" data-v="${esc(x.id)}">Yes, remove it</button><button data-stamp="no">Keep it</button></span></span>` : `<button class="lnk stp-del" data-stamp="ask" data-v="${esc(x.id)}" aria-label="Remove the stamp for ${esc(nm)}, ${stampWhen(x.t)}">Remove stamp</button>`}</div></li>`;
 }
 function stampBook(){
@@ -536,7 +536,7 @@ function stampBook(){
   const ver = bk.filter(x=>x.ok).length;
   return foldBox("stamps", false, `<h3 class="ach-sec">🗺️ Your stamps <span class="muted ach-cnt">${bk.length} · ${ver} verified</span></h3>`,
     bk.length ? `<p class="muted">You get a stamp each time you check in. Tap “Confirm” 15 minutes later and it gets the green ✓ Verified stamp. Removing a stamp only takes it off your journey: your points and achievements stay.</p><ul class="stp-grid">${bk.map(x=>stampTile(x, true)).join("")}</ul>`
-      : `<p class="muted">No stamps yet. Check in at a bar to get your first one, then tap “Confirm” 15 minutes later to make it a verified stay.</p>`, "stp-top");
+      : `<p class="muted">No stamps yet. Check in at a bar to get your first one, then tap “Confirm” 15 minutes later to make it a verified visit.</p>`, "stp-top");
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-stamp]"); if(!b || !s.pp) return; // data-stp is the owner dashboard's period buttons
@@ -625,7 +625,7 @@ function shopView(){
     return foldCard("shop:t:" + tk, `${title} <span class="muted">· ${lo.toLocaleString("en-GB")} to ${hi.toLocaleString("en-GB")} points</span>`, false,
       `<p class="muted">${d}</p><h4 class="ach-g">Name colours</h4><ul class="shop">${cs.map(c=>nmRow([c.n, NAME_STYLES[c.n]])).join("")}</ul><h4 class="ach-g">Frames around your name</h4><ul class="shop">${cs.map(c=>frRow(["frame:" + c.f, FRAMES[c.f], c.fprice])).join("")}</ul>`); }).join("");
   return back + `<h1 style="font-size:26px">🛍 Points shop</h1>
-    <div class="card"><p style="margin:0"><b style="font-size:22px">${pts}</b> points to spend <span class="muted">· Level ${lvl}</span></p><p class="muted" style="margin:6px 0 0">Spend points on extras. Spending never lowers your level or your leaderboard place, and nothing here changes rankings or votes. Points have no cash value. Earn more with verified stays, reviews and missions. Tap a section to open it.</p></div>
+    <div class="card"><p style="margin:0"><b style="font-size:22px">${pts}</b> points to spend <span class="muted">· Level ${lvl}</span></p><p class="muted" style="margin:6px 0 0">Spend points on extras. Spending never lowers your level or your leaderboard place, and nothing here changes rankings or votes. Points have no cash value. Earn more with verified visits, reviews and missions. Tap a section to open it.</p></div>
     <h2 class="ach-g" style="margin-top:14px">Your name</h2>
     ${foldCard("shop:tagline", "✍️ Tagline · 300 points", false, `<ul class="shop">${tagline}</ul>`)}
     ${tiers}
@@ -814,7 +814,7 @@ app.addEventListener("click", async e=>{
 s.un = null; // the "choose / change your display name" box: {val, status, busy, err, change}
 const UN_MSG = {too_short:"At least 3 characters, please.", too_long:"20 characters at most, please.", bad_start:"Start with a letter.",
   bad_chars:"Use only letters, numbers and underscores (_), with no spaces.", reserved:"That name isn’t available. Please choose another.",
-  taken:"Someone already has that name. Try another.", not_enough_points:"Changing your display name costs 500 points, and you don’t have enough yet. Verified stays and reviews earn points.", ok:"✓ That name is available."};
+  taken:"Someone already has that name. Try another.", not_enough_points:"Changing your display name costs 500 points, and you don’t have enough yet. Verified visits and reviews earn points.", ok:"✓ That name is available."};
 function unSuggest(){
   const W = ["Night", "Moon", "Neon", "Sunset", "Harbour", "Cocktail", "Disco", "Encore", "Starlight", "Midnight"], N = ["Owl", "Rover", "Dancer", "Fox", "Wanderer", "Hopper", "Spark", "Tide"];
   let b = W[Math.floor(Math.random() * W.length)] + N[Math.floor(Math.random() * N.length)];
@@ -879,8 +879,8 @@ app.addEventListener("click", async e=>{
 s.lb = {kind:"member", period:"all", who:"all", metric:{venue:"points", act:"points"}, data:null, loading:false};
 // Bars and acts leaderboards (063): every tracked stat, this month or all time, for the bars in the map's district or drawn area
 const LB_METRICS = {
-  venue:[["points","Points this month","Points earned"],["checkins","Check-ins",""],["visits","Verified stays",""],["followers","New followers","Followers"],["regulars","Regulars",""],["reviews","Reviews",""],["rating","Rating","Rating"],["going","People going to shows",""],["shows","Shows hosted (with an act)",""],["events","Events hosted (any kind)",""],["views","Profile views",""],["favourites","Favourites",""],["bom","Bar of the Month votes","Bar of the Month wins"]],
-  act:[["points","Points this month","Points earned"],["going","People going to shows",""],["visits","Verified stays on show nights",""],["followers","New followers","Followers"],["fans","Repeat crowd",""],["reviews","Reviews",""],["rating","Rating",""],["shows","Shows played",""],["views","Profile views",""],["favourites","Favourites",""]]};
+  venue:[["points","Points this month","Points earned"],["checkins","Check-ins",""],["visits","Verified visits",""],["followers","New followers","Followers"],["regulars","Regulars",""],["reviews","Reviews",""],["rating","Rating","Rating"],["going","People going to shows",""],["shows","Shows hosted (with an act)",""],["events","Events hosted (any kind)",""],["views","Profile views",""],["favourites","Favourites",""],["bom","Bar of the Month votes","Bar of the Month wins"]],
+  act:[["points","Points this month","Points earned"],["going","People going to shows",""],["visits","Verified visits on show nights",""],["followers","New followers","Followers"],["fans","Repeat crowd",""],["reviews","Reviews",""],["rating","Rating",""],["shows","Shows played",""],["views","Profile views",""],["favourites","Favourites",""]]};
 const lbMetricName = (kind, m, period) => { const x = LB_METRICS[kind].find(y=>y[0]===m) || LB_METRICS[kind][0]; return period==="all" && x[2] ? x[2] : x[1]; };
 // Venues are ranked on two boards (dev note 16): bars (with tavernas) and restaurants with cafés
 const lbB = () => s.lb.vb === "food" ? "food" : "bar";
@@ -1036,7 +1036,7 @@ function leadersView(){
   if(kind==="member"){
     const {rows, me, hidden} = memberLbRows();
     body = `${per}${s.acct ? `<div class="chips mini" role="group" aria-label="Who"><button data-lb="everyone" class="${lb.who!=="friends"?"on":""}" aria-pressed="${lb.who!=="friends"}">Everyone</button><button data-lb="friendsTab" class="${lb.who==="friends"?"on":""}" aria-pressed="${lb.who==="friends"}">👥 Friends</button></div>` : ""}
-    <p class="muted">Points earned from verified stays, reviews, fixed problem reports and achievements. Only display names are shown, never where anyone went.${d && d.total ? ` ${d.total} ${d.total===1?"person":"people"} on the board.` : ""} At the end of each month the top 10 earn leaderboard achievements.</p>
+    <p class="muted">Points earned from verified visits, reviews, fixed problem reports and achievements. Only display names are shown, never where anyone went.${d && d.total ? ` ${d.total} ${d.total===1?"person":"people"} on the board.` : ""} At the end of each month the top 10 earn leaderboard achievements.</p>
     <div class="card">${rows}${me}</div>
     ${s.acct ? `<div class="card"><p>${hidden ? "You’re hidden from the leaderboard. Your points still count." : `You appear as <b>${esc(s.acct.username || "")}</b>.`}</p><button data-lb="${hidden ? "show" : "hide"}">${hidden ? "Show me on the leaderboard" : "Hide me from the leaderboard"}</button></div>` : `<p class="muted">Sign in, choose a display name and check in at bars to join.</p>`}`;
   } else {

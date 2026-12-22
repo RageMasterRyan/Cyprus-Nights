@@ -203,9 +203,12 @@ function dTonight(kind, id){
   }
   if(kind==="taxi") return out + `<p class="muted" style="margin:6px 0 0">${(TREC[id] || []).length ? recTxt(id) + ". " : ""}People can call you from your page${(bizRec(kind, id) || {}).phone ? "" : " once you add a phone number"}.</p>`;
   const fact = (n, one, many, dst) => `<button class="dfact" data-dst="${dst}" data-days="7"><b>${n}</b> ${n===1 ? one : many}</button>`;
-  if(live) out += `<div class="dfacts-b">${v ? fact(+live.here, "person here now", "people here now", "checkins") + fact(+live.checkins, "check-in tonight", "check-ins tonight", "checkins") + fact(+live.stays, "verified stay tonight", "verified stays tonight", "stays")
-      : fact(+live.stays, "verified stay at tonight’s show", "verified stays at tonight’s show", "stays")}${fact(+live.going, "person going tonight", "people going tonight", "going")}</div>${v ? `<p class="muted" style="font-size:13px;margin:4px 0 0">“Here now” counts people who checked in during the last 2 hours, or who the phone app shows are still here, unless they’ve left.</p>` : ""}`;
+  if(live) out += `<div class="dfacts-b">${v ? fact(+live.here, "person here now", "people here now", "checkins") + fact(+live.checkins, "check-in tonight", "check-ins tonight", "checkins") + fact(+live.stays, "verified visit tonight", "verified visits tonight", "stays")
+      : fact(+live.stays, "verified visit at tonight’s show", "verified visits at tonight’s show", "stays")}${fact(+live.going, "person going tonight", "people going tonight", "going")}</div>${v ? `<p class="muted" style="font-size:13px;margin:4px 0 0">“Here now” counts people who checked in during the last 2 hours, or who the phone app shows are still here, unless they’ve left.</p>` : ""}`;
   else if(L && L.state==="loading") out += `<p class="muted" role="status">Loading tonight…</p>`;
+  if(v){ const dl = dealsOn(id, night).filter(d=>!isListing(d));
+    out += dl.length ? `<h4 class="drec-h">${dl.length===1 ? "Today’s deal" : "Today’s deals"}</h4>` + dl.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1"><b>${esc(d.title)}</b><br><span class="muted">${d.start_time ? esc(d.start_time + "–" + d.end_time) : "All day"}</span></span></div>`).join("")
+      : `<p style="margin:10px 0 4px">No deal on today. Deals bring people in: members see them on the Deals list and your page.</p><button data-dp="deals">＋ Add a deal</button>`; }
   const shows = events.filter(e=>e.date===night && !e.cancelled && bizMatch(kind, id)(e)).sort((a,b)=>String(a.time).localeCompare(String(b.time)));
   out += shows.length ? `<h4 class="drec-h">${shows.length===1 ? "Tonight’s show" : "Tonight’s shows"}</h4>` + shows.map(e=>dShowRow(kind, id, e, night)).join("")
     : `<p style="margin:10px 0 4px">${v ? "Nothing on tonight." : "No gig tonight."}</p><button data-dp="shows" data-addopen>＋ Add a show</button>`;
@@ -268,11 +271,11 @@ function dashArea(kind, id, dp, T){
   else if(dp==="req") body = `<div class="card">${tab("req")}</div>`;
   else if(dp==="deals") body = `<div class="card">${tab("deals")}</div>` + dCard("", dRows(`<button class="drow" data-dst="deal_used"><span><b>How your deals are doing</b><span class="muted">Codes given out and used, deal by deal, and when</span></span><span class="chev" aria-hidden="true">›</span></button>`));
   else if(dp==="regs"){ openDef(["dash:regs", "dash:chal", "dash:thanks:" + id]); barExtras(id);
-    body = dMuted("A Regular has verified stays here on 3 different nights, each within 30 days of the last. Challenges and thank-yous turn visitors into Regulars and keep them coming back.")
+    body = dMuted("A Regular has verified visits here on 3 different nights, each within 30 days of the last. Challenges and thank-yous turn visitors into Regulars and keep them coming back.")
       + (regDashCard(id) || `<div class="card"><p class="muted" role="status">Loading…</p></div>`)
       + (own ? chalToolCard(id) + thanksCard(id) : dCard("", dMuted("Only the verified owner can start challenges or thank Regulars, because they’re paid for with the business’s points."))); }
   else if(dp==="points"){ openDef(["dash:bizach:" + kind, "dash:bizshow:" + kind]);
-    body = dMuted(`Every check-in, verified stay, review and follower earns ${v ? "your bar" : "you"} points. Climb the levels, win awards, and spend points in your shop.`) + bizAchCard(kind, id) + bizShopCard(kind, id, "show") + bizShopCard(kind, id); }
+    body = dMuted(`Every check-in, verified visit, review and follower earns ${v ? "your bar" : "you"} points. Climb the levels, win awards, and spend points in your shop.`) + bizAchCard(kind, id) + bizShopCard(kind, id, "show") + bizShopCard(kind, id); }
   else if(dp==="promote") body = dPromote(kind, id);
   else if(dp==="sports") body = sportsDash(id);
   else if(dp==="profile") body = dProfile(kind, id, tab);
@@ -288,7 +291,7 @@ function dPromote(kind, id){
   return dMuted("Ready-made pictures, posters and links that bring people in. Nothing is posted anywhere until you share it yourself.")
     + `<div class="card"><h3>📸 Share your week</h3>${sh ? shimgHtml() : `<p class="muted">A picture of your next 7 days of shows for your Instagram or Facebook story, with a QR code to your page.</p><button class="cta" data-biz="share">Make the picture</button>`}</div>`
     + (v ? posterCard(id) : "")
-    + `<div class="card"><h3>📋 Monthly report card</h3><p class="muted">Your month in one picture: verified stays, your best night, biggest show, new followers and your rating.</p><div id="rcard">${reportCardHtml(kind, id)}</div></div>`
+    + `<div class="card"><h3>📋 Monthly report card</h3><p class="muted">Your month in one picture: verified visits, your best night, biggest show, new followers and your rating.</p><div id="rcard">${reportCardHtml(kind, id)}</div></div>`
     + `<div class="card"><h3>🔗 Your page’s link</h3><p class="muted">Put it in your Instagram bio, on your website and in messages. It opens your page on Cyprus Nights.</p><div class="chips">${shareBtn(kind, id, "Share your page")}</div></div>`;
 }
 function dProfile(kind, id, tab){
@@ -336,7 +339,7 @@ function dashDetail(kind, id, k, M){
 const TIPS = {
   views:"Sharing your page or your check-in poster’s QR code is the quickest way to get more views. <button class='lnk' data-dp='promote'>Promote your page ›</button>",
   checkins:"Put a check-in poster by your door and table cards on the tables: scanning the QR code opens your page ready to check in. <button class='lnk' data-dp='promote'>Get a poster ›</button>",
-  stays:"A verified stay is someone who checked in and stayed at least 15 minutes. It’s what counts for your points, the leaderboards and Bar of the Month.",
+  stays:"A verified visit is someone who checked in and stayed at least 15 minutes. It’s what counts for your points, the leaderboards and Bar of the Month.",
   stays_act:"Only stays that overlap your show time count for you, so the bar’s earlier customers aren’t counted as yours.",
   followers:"Followers get a notification for every new show you add, so a full calendar keeps them coming back.",
   going:"Everyone going gets a reminder an hour before. If anything changes on the night, post an update from the Shows page and they’re all told.",
@@ -371,29 +374,29 @@ const DETAIL = {
       + relRows(M, ["loyalty", "flow", "when_checkins"]) + dTip(TIPS.checkins)}; },
   stays(kind, id, M, days){
     if(kind==="act"){ const o = od(kind, id, "stays", days), d = M.d;
-      if(o.state!=="ready") return {title:"✅ Verified stays at your shows", body:dBig(d.stays, d.stays===1 ? "verified stay" : "verified stays", perTrend(d.stays, d.stays_prev, days)) + dLoad(o)};
+      if(o.state!=="ready") return {title:"✅ Verified visits at your shows", body:dBig(d.stays, d.stays===1 ? "verified visit" : "verified visits", perTrend(d.stays, d.stays_prev, days)) + dLoad(o)};
       const a = o.d, sh = a.shows || [];
-      return {title:"✅ Verified stays at your shows", body:dBig(a.total, +a.total===1 ? "verified stay at your shows" : "verified stays at your shows", perTrend(+a.total, +a.prev, days), [+a.kept ? `${a.kept} kept their word: said they were going, then came and stayed` : ""])
-        + dCard("Night by night", dayChart(a.daily || [], "verified stay", "verified stays"))
-        + dCard("Show by show", sh.length ? sh.map(x=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(x.date)}</b>${x.time ? " · " + esc(x.time) : ""} · ${esc(x.title)}</span><span class="muted">${esc(x.bar)} · ${nTxt(+x.stays, "verified stay", "verified stays")} · ${x.going} going${+x.kept ? ` · ${x.kept} kept their word` : ""}${x.avg_mins!=null ? ` · ${durTxt(x.avg_mins)} average stay` : ""}</span></div>`).join("") : dMuted(`No shows in the last ${days} days.`))
+      return {title:"✅ Verified visits at your shows", body:dBig(a.total, +a.total===1 ? "verified visit at your shows" : "verified visits at your shows", perTrend(+a.total, +a.prev, days), [+a.kept ? `${a.kept} kept their word: said they were going, then came and stayed` : ""])
+        + dCard("Night by night", dayChart(a.daily || [], "verified visit", "verified visits"))
+        + dCard("Show by show", sh.length ? sh.map(x=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>${fmt(x.date)}</b>${x.time ? " · " + esc(x.time) : ""} · ${esc(x.title)}</span><span class="muted">${esc(x.bar)} · ${nTxt(+x.stays, "verified visit", "verified visits")} · ${x.going} going${+x.kept ? ` · ${x.kept} kept their word` : ""}${x.avg_mins!=null ? ` · ${durTxt(x.avg_mins)} average stay` : ""}</span></div>`).join("") : dMuted(`No shows in the last ${days} days.`))
         + secCard(M, "when_stays") + relRows(M, ["pull", "fans", "best_bars", "stay_len"]) + dTip(TIPS.stays_act)}; }
     if(kind!=="venue") return null;
     const o = od(kind, id, "checkins", days), d = M.d;
-    if(o.state!=="ready") return {title:"✅ Verified stays", body:dBig(d.stays, d.stays===1 ? "verified stay" : "verified stays", perTrend(d.stays, d.stays_prev, days)) + dLoad(o)};
+    if(o.state!=="ready") return {title:"✅ Verified visits", body:dBig(d.stays, d.stays===1 ? "verified visit" : "verified visits", perTrend(d.stays, d.stays_prev, days)) + dLoad(o)};
     const c = o.d, rows = (c.rows || []).filter(r=>r.ok), night = curNight();
-    return {title:"✅ Verified stays", body:dBig(c.stays, +c.stays===1 ? "verified stay" : "verified stays", perTrend(+c.stays, +c.stays_prev, days),
+    return {title:"✅ Verified visits", body:dBig(c.stays, +c.stays===1 ? "verified visit" : "verified visits", perTrend(+c.stays, +c.stays_prev, days),
         [`${pctOf(Math.min(+c.stays, +c.total), +c.total)} of check-ins`, +c.auto ? `${c.auto} checked by the phone app` : "", c.avg_mins!=null ? `${durTxt(c.avg_mins)} average stay` : ""])
-      + dCard("Night by night", dayChart(c.daily || [], "verified stay", "verified stays", "s"))
-      + dCard("When people confirm they stayed", busyGrid(rows.filter(r=>r.st).map(r=>r.st), "verified stay", "verified stays", "Verified stays by night of the week and time of night"))
+      + dCard("Night by night", dayChart(c.daily || [], "verified visit", "verified visits", "s"))
+      + dCard("When people confirm they stayed", busyGrid(rows.filter(r=>r.st).map(r=>r.st), "verified visit", "verified visits", "Verified visits by night of the week and time of night"))
       + secCard(M, "stay_len")
-      + dCard("Every verified stay", rows.length ? dMuted("Newest first. You see when, never who.") + dRecs("stays", rows, r=>r.n, (g, L)=>`${nightTxt(g, night)} · ${nTxt(L.length, "verified stay", "verified stays")}`, r=>recLi(cyParts(r.t).hm, `Checked in${r.st ? `, confirmed ${cyParts(r.st).hm}` : ""}${r.m!=null ? ` · ⏱ stayed ${durTxt(r.m)}` : ""}${r.first ? " · ⭐ First visit" : ""}${r.show ? ` · 🎤 ${esc(r.show)}` : ""}`)) : dMuted("No verified stays in this period yet."))
+      + dCard("Every verified visit", rows.length ? dMuted("Newest first. You see when, never who.") + dRecs("stays", rows, r=>r.n, (g, L)=>`${nightTxt(g, night)} · ${nTxt(L.length, "verified visit", "verified visits")}`, r=>recLi(cyParts(r.t).hm, `Checked in${r.st ? `, confirmed ${cyParts(r.st).hm}` : ""}${r.m!=null ? ` · ⏱ stayed ${durTxt(r.m)}` : ""}${r.first ? " · ⭐ First visit" : ""}${r.show ? ` · 🎤 ${esc(r.show)}` : ""}`)) : dMuted("No verified visits in this period yet."))
       + relRows(M, ["loyalty", "shows_effect", "district"]) + dTip(TIPS.stays)}; },
   followers(kind, id, M, days){ if(kind==="taxi") return null;
     const o = od(kind, id, "followers", days), d = M.d;
     if(o.state!=="ready") return {title:"➕ Followers", body:dBig("+" + d.followers_new, d.followers_new===1 ? "new follower" : "new followers", "") + dLoad(o)};
     const f = o.d;
     return {title:"➕ Followers", body:dBig("+" + f.new, +f.new===1 ? "new follower" : "new followers", perTrend(+f.new, +f.prev, days),
-        [`${nTxt(+f.total, "follower", "followers")} in total`, `${f.came} of them ${kind==="venue" ? "had a verified stay here" : "came to a show"} in this period`, `${f.going_next} ${+f.going_next===1 ? "is" : "are"} going to your next shows`])
+        [`${nTxt(+f.total, "follower", "followers")} in total`, `${f.came} of them ${kind==="venue" ? "had a verified visit here" : "came to a show"} in this period`, `${f.going_next} ${+f.going_next===1 ? "is" : "are"} going to your next shows`])
       + dCard("Day by day", dayChart(f.daily || [], "new follower", "new followers"))
       + dCard("When people followed you", (f.rows || []).length ? dRecs("followers", f.rows, t=>cyParts(t).date, (g, L)=>`${fmt(g)} · ${nTxt(L.length, "new follower", "new followers")}`, t=>recLi(cyParts(t).hm, "Followed you")) : dMuted("No new followers in this period yet."))
       + followersListCard(kind, id) + relRows(M, ["funnel", "audience"]) + dTip(TIPS.followers)}; },
@@ -452,6 +455,6 @@ const DETAIL = {
     return {title:"⭐ Reviews", body:dBig(g ? fmtV(g.avg) + " ★" : "–", g ? `average ${aggTxt(g)}` : "No reviews yet", "", [`${rv.filter(r=>r.date>=since).length} new in the last ${days} days`, un ? `<b>${un} from the last 30 days without a reply</b>` : g ? "Every recent review has a reply" : ""])
       + (g ? dCard("Stars", hbars(dist, "Reviews by stars", {keepOrder:true, keepZero:true})) : "")
       + (months.length ? dCard("Month by month", months.map(([m, L])=>`<div class="row"><span>${monthName(m + "-01")}</span><span class="muted" style="flex:none">${fmtV(agg(L).avg)} ★ from ${nTxt(L.length, "review", "reviews")}</span></div>`).join("")) : "")
-      + dCard("Latest reviews", rv.length ? dMuted("Reviews are public, and only come from verified stays. Reply under any of them.") + rv.slice(0, lim).map(reviewHtml).join("") + (rv.length > lim ? `<button data-dmore="reviews" data-step="10" style="margin-top:8px">Show ${Math.min(10, rv.length - lim)} more</button>` : "") : dMuted("No reviews yet. People can review you after a verified stay."))
+      + dCard("Latest reviews", rv.length ? dMuted("Reviews are public, and only come from verified visits. Reply under any of them.") + rv.slice(0, lim).map(reviewHtml).join("") + (rv.length > lim ? `<button data-dmore="reviews" data-step="10" style="margin-top:8px">Show ${Math.min(10, rv.length - lim)} more</button>` : "") : dMuted("No reviews yet. People can review you after a verified visit."))
       + secCard(M, "review_talk") + relRows(M, ["district"]) + dTip(TIPS.reviews)}; }
 };
