@@ -1,67 +1,7 @@
 {
-"made": "2026-12-21T19:37:45Z",
-"count": 409,
+"made": "2026-12-22T07:56:21Z",
+"count": 405,
 "fixtures": [
-{
-"fixture_id": "8121a6cc-05a0-4a18-9752-520ce8ebd079",
-"sport": "darts",
-"competition": "PDC World Darts Championship",
-"home": null,
-"away": null,
-"title": "PDC World Darts Championship – afternoon session",
-"kickoff_utc": "2026-12-21T12:30:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "Muse fixtures list"
-},
-{
-"fixture_id": "59fd7d24-2661-4121-8551-09f3f428c2a4",
-"sport": "football",
-"competition": "Cyprus First Division",
-"home": "Olympiakos Nicosia",
-"away": "Pafos FC",
-"title": "Olympiakos Nicosia vs Pafos FC",
-"kickoff_utc": "2026-12-21T17:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "Muse fixtures list"
-},
-{
-"fixture_id": "8bdafff4-fe6c-4f05-b372-d5125dd5b5f5",
-"sport": "football",
-"competition": "Cyprus First Division",
-"home": "Krasava ENY",
-"away": "Omonia Aradippou",
-"title": "Krasava ENY vs Omonia Aradippou",
-"kickoff_utc": "2026-12-21T17:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "Muse fixtures list"
-},
-{
-"fixture_id": "963671ae-8c02-4ce4-92ee-ab023c62b654",
-"sport": "darts",
-"competition": "PDC World Darts Championship",
-"home": null,
-"away": null,
-"title": "PDC World Darts Championship – evening session",
-"kickoff_utc": "2026-12-21T19:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "Muse fixtures list"
-},
-{
-"fixture_id": "aa8c266b-8a3d-417c-bd91-2f096ccc7e66",
-"sport": "football",
-"competition": "Premier League",
-"home": "Chelsea",
-"away": "Aston Villa",
-"title": "Chelsea vs Aston Villa",
-"kickoff_utc": "2026-12-21T20:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "Muse fixtures list"
-},
 {
 "fixture_id": "daf35c64-1eec-46c7-ab7b-fcb45f070c7b",
 "sport": "darts",
@@ -4749,6 +4689,18 @@
 "home": "Nottingham Forest",
 "away": "Brentford",
 "title": "Nottingham Forest vs Brentford",
+"kickoff_utc": "2027-02-06T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "15a383ab-aa63-4daf-b64f-cbda471c2587",
+"sport": "football",
+"competition": "Premier League",
+"home": "Sunderland",
+"away": "Aston Villa",
+"title": "Sunderland vs Aston Villa",
 "kickoff_utc": "2027-02-06T15:00:00+00:00",
 "time_tbc": false,
 "status": "scheduled",
