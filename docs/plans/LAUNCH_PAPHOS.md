@@ -27,13 +27,14 @@ Legend: 👤 = only the owner can do this · 🤖 = Claude can do this in a sess
 People forgive a plain app. They don't forgive turning up to a closed bar or a show that isn't on.
 
 - [ ] 👤 Walk or drive the main strips (Kato Paphos harbour, Bar Street, Tombs of the Kings Road, Coral Bay, Peyia, Chloraka, the old town) and check each bar you pass in the app: is it there, is the pin on the right building, are the hours roughly right? Use the admin tools on the bar's page to fix or remove it on the spot.
-- [ ] 🤖 Pin the 27 unpinned "other venues" or hide the ones that are not real nightlife places.
+- [x] 🤖 Pin the 27 unpinned "other venues" or hide the ones that are not real nightlife places. *(22 Dec: of the 33 unpinned places, 5 were pinned from OpenStreetMap (Markideio Theatre, Attikon, Stephanie in Tala, Salamiou and Pano Arodes village squares) and 17 with no pin and no upcoming shows were moved to Admin → Removed with the note "Launch tidy-up", so they can be restored.)*
+- [ ] 👤 Drop a pin for the 11 places still unpinned, all with upcoming shows: Central Square, Bottles Cava and Ezousa Pool (Minthis Resort), the Nativity church hall, Phoenix Social Club, Royal Hills, St George Park new church, St Michael Hospice charity shop (Polemi), La Casa Tapas Bar, The Hunter Cafe Bar and Yoga Kala. Open each one's page → admin tools → set location, or remove it if it isn't a night out.
 - [ ] 🧠 Muse weekly health check covers all Paphos places at least once before launch.
 - [ ] 👤 Pick the 20 bars you'd send a friend to. Make sure each has correct hours, a photo, and this week's shows.
 - [ ] 👤 For one week, check the Events list for Paphos each evening against what's actually happening. Write down every wrong one in a dev note. That tells us which sources are unreliable.
 - [ ] 🤖 Fix or drop any listing source that keeps producing wrong shows.
 - [ ] 👤 Add a few real happy hours and deals. Deals are what guests have to sign in for, and 3 isn't enough to make that worthwhile.
-- [ ] 🤖 Check that taxi firms' phone numbers work (format, not dead links) and hide any without a number.
+- [x] 🤖 Check that taxi firms' phone numbers work (format, not dead links) and hide any without a number. *(22 Dec: all 27 Paphos numbers are valid Cyprus numbers; 2 dead websites removed (Daphne Taxis, Pafos Union Taxi). Jack & Sons is listed twice with two different numbers; check which is right and merge them.)*
 
 ## 2. Bar owners
 
@@ -79,7 +80,7 @@ Everything about tracking has only been tested in a simulator.
 ## 7. App stores (after the soft launch, but start early)
 
 - [ ] 👤 Google Play developer account (one-off fee of about $25). Note: new personal accounts must run a closed test with at least 12 testers for 14 days before going public, so starting this during the soft launch saves two weeks later. The testers from section 6 can be those testers.
-- [ ] 🤖 Prepare the store listing text, screenshots and the data safety form answers from the privacy page.
+- [x] 🤖 Prepare the store listing text and the data safety form answers from the privacy page. *(docs/store/PLAY_STORE_LISTING.md. Screenshots are taken once the account exists.)*
 - [ ] 👤 Apple App Store: needs an Apple developer account (about $99 a year) and a Mac to build. Leave until Android is live.
 
 ## 8. Before you invite anyone (final 10-minute check)
