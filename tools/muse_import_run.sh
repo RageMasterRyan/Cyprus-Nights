@@ -28,16 +28,7 @@ ask() {
   done
   echo "::error::The Muse import couldn't reach the database (see above)"; return 1
 }
-if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
-  # The copy of the workflow on muse-data hasn't been updated yet: the old way, with the full database password.
-  [ -n "${DB_URL:-}" ] || { echo "::error::GitHub gave this run no pass: .github/workflows/muse-import.yml needs 'id-token: write' (on muse-data too)"; exit 1; }
-  DB_URL=$(printf '%s' "$DB_URL" | tr -d '\r\n\t ')   # copy-and-paste can add an invisible line break (same as backup.yml)
-  command -v psql >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q postgresql-client; }
-  ask() {
-    if [ "$1" = run ]; then python3 -I tools/muse_auto.py sql "$3" > "$T/run.sql"; else echo "select public._muse_decisions(30);" > "$T/run.sql"; fi
-    psql "$DB_URL" -X -q -At -v ON_ERROR_STOP=1 -f "$T/run.sql" > "$2"
-  }
-fi
+[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] || { echo "::error::GitHub gave this run no pass: .github/workflows/muse-import.yml needs 'id-token: write' (on muse-data too)"; exit 1; }
 
 mkdir -p "$T/md" "$T/work"
 if git fetch -q origin muse-data; then git archive FETCH_HEAD muse/inbox | tar -x -C "$T/md" || true; fi

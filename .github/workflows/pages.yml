@@ -22,15 +22,16 @@ jobs:
           fetch-depth: 0
       # Uploads that only change pictures or plain-text pages/notes can't break the app, so they skip the checks
       # and go live in about a minute. Anything else (any code, the app page, workflows, tests) gets the full checks.
+      # The comparison is with the version that's live, not with the previous push: when an earlier upload failed or was stopped,
+      # its code still has to pass the checks before a notes-only upload can take it live.
       - name: Decide whether this upload needs the checks
         id: scope
-        env:
-          BEFORE: ${{ github.event.before }}
         run: |
-          if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then echo "full=true" >> "$GITHUB_OUTPUT"; echo "No earlier upload to compare with: running the checks."; exit 0; fi
-          git diff --name-only "$BEFORE" HEAD > changed.txt
-          echo "Changed files:"; cat changed.txt
-          SAFE='^(public/logos/[^/]+\.(webp|png|jpe?g|svg)|public/[^/]+\.(webp|png|jpe?g|svg|ico)|public/(privacy|terms|testers)\.html|[^/]+\.md|docs/.*|archive/.*)$'
+          LIVE=$(curl -fsS --max-time 20 "https://cyprusnights.com/version.txt?x=$GITHUB_RUN_ID" | tr -d '[:space:]' || true)
+          if ! [[ "$LIVE" =~ ^[0-9a-f]{40}$ ]] || ! git cat-file -e "$LIVE^{commit}" 2>/dev/null; then echo "full=true" >> "$GITHUB_OUTPUT"; echo "Can't tell which version is live: running the checks."; exit 0; fi
+          git diff --name-only "$LIVE" HEAD > changed.txt
+          echo "Changed since the live version ($LIVE):"; cat changed.txt
+          SAFE='^(public/logos/[^/]+\.(webp|png|jpe?g|svg)|public/[^/]+\.(webp|png|jpe?g|svg|ico)|public/(privacy|terms|testers)\.html|[^/]+\.md|docs/.*|archive/.*|muse/.*)$'
           if [ -s changed.txt ] && ! grep -Evq "$SAFE" changed.txt; then echo "full=false" >> "$GITHUB_OUTPUT"; echo "Only pictures or plain-text pages changed: skipping the checks."; else echo "full=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v4
         if: steps.scope.outputs.full == 'true'
@@ -48,7 +49,9 @@ jobs:
         if: steps.scope.outputs.full == 'true'
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
+          # Extra fonts: normally a few seconds, but Ubuntu's download server can crawl (over 6 minutes on 22 Dec 2026). The checks don't need them.
+          sudo env "PATH=$PATH" timeout -k 5 90 npx playwright install-deps chromium || echo "::notice::The extra fonts didn't arrive in time: carrying on without them"
       - name: Run the automatic checks against the real database (signed out, writes stubbed)
         if: steps.scope.outputs.full == 'true'
         run: node tests/smoke.js
