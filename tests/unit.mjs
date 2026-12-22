@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { cyWhen, ldEvents, parseOnradar, placedOnly, townsAt } from "../supabase/functions/schedule-check/sources.js";
 import { pool, reader, runClock, SLOW } from "../supabase/functions/schedule-check/budget.js";
+import { passOk } from "../supabase/functions/muse-import/pass.js";
 
 let bad = 0, n = 0;
 const same = (what, got, want) => { n++; if (JSON.stringify(got) !== JSON.stringify(want)) { bad++; console.log("FAILED", what, "\n  got ", JSON.stringify(got), "\n  want", JSON.stringify(want)); } };
@@ -34,6 +35,13 @@ for (const [place, towns] of [["Rialto Theatre, Limassol / Strovolos Municipal T
     [1, "Concert", ["music"], [["2026-12-22", "20:30"], ["2026-12-23", "20:30"]], "Rialto Theatre, Limassol / Strovolos Municipal Theatre, Nicosia", null, null, null, 0],
     [2, "Jazz", ["music"], [["2026-12-22", "21:00"]], "Rialto Theatre, Limassol", "limassol", null, null, 0]] } });
   same("a tour with no place per night is left out", [placedOnly(radar, (t) => said.push(t)).map((e) => e.title), said], [["Jazz"], ["1 touring show left out: the listing doesn't say which night is in which town"]]); }
+
+/* ----- Muse's import has no password: only GitHub's pass for our own import workflow opens its door ----- */
+{ const pass = { repository_id: "1487756400", repository: "RageMasterRyan/Cyprus-Nights", event_name: "push", workflow_ref: "RageMasterRyan/Cyprus-Nights/.github/workflows/muse-import.yml@refs/heads/muse-data" };
+  const on = (o) => passOk({ ...pass, ...o }), ref = (r) => pass.workflow_ref.replace(/@.*/, "@" + r);
+  same("our import, by itself and by hand", [on({}), on({ event_name: "workflow_dispatch", workflow_ref: ref("refs/heads/main") }), on({ workflow_ref: "New/Name/.github/workflows/muse-import.yml@refs/heads/main" })], [true, true, true]);
+  same("anything else", [on({ repository_id: "1" }), on({ repository_id: undefined }), on({ event_name: "pull_request" }), on({ workflow_ref: ref("refs/heads/other") }), on({ workflow_ref: ref("refs/pull/3/merge") }),
+    on({ workflow_ref: "RageMasterRyan/Cyprus-Nights/.github/workflows/pages.yml@refs/heads/main" }), on({ workflow_ref: undefined }), passOk(null)], Array(8).fill(false)); }
 
 /* ----- time limits: one slow website can't use up the whole check ----- */
 { let t = 0; const c = runClock(100000, () => t);

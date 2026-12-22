@@ -11,6 +11,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  id-token: write   # GitHub's signed pass for this run opens the import's one door into the database, so it needs no password
 concurrency:
   group: muse-import
   cancel-in-progress: false
@@ -18,8 +19,6 @@ jobs:
   import:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
       - uses: actions/checkout@v4
         with:

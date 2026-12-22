@@ -2,7 +2,7 @@
 """Automatic import of Muse's files (run by .github/workflows/muse-import.yml; you can also run it by hand).
 
     python3 -I tools/muse_auto.py plan   <muse-file.json> <check-result.json> <plan.json> [app_folder]
-    python3 -I tools/muse_auto.py sql    <plan.json>                                   > run.sql   (then: psql "$DB_URL" -f run.sql)
+    python3 -I tools/muse_auto.py sql    <plan.json>                                   > run.sql   (by hand only: psql "$DB_URL" -f run.sql)
     python3 -I tools/muse_auto.py report <check-result.json> <plan.json> <db-reply.json> <results/run_id.json>
 
 The check result comes from tools/muse_check.py, the same checker used by hand. "plan" turns the rows it accepted into:
@@ -166,6 +166,10 @@ def report(res_path, plan_path, reply_path, out_path):
     res, p = load(res_path), load(plan_path)
     try: reply = load(reply_path) if reply_path and os.path.getsize(reply_path) else {}
     except (OSError, ValueError): reply = {}
+    # Only files without an answer in muse/results/ get this far. "Already imported" with its report therefore means an earlier try
+    # reached the database but was cut off before its answer was written: that report is the answer.
+    if reply.get("already") and reply.get("report"): reply = reply["report"]
+    elif reply.get("already") and reply.get("status") == "held": reply = {"held": True, "why": "it changes more than one file may change by itself"}
     if p.get("unusable"):
         res["imported"] = {"mode": "automatic", "result": "Nothing imported: the file as a whole isn't usable (see file)."}
         nxt = "Fix the problems listed under file, then upload the file again with the next run letter (-b, -c…)."
