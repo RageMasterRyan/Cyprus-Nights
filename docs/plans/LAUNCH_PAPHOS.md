@@ -34,7 +34,7 @@ People forgive a plain app. They don't forgive turning up to a closed bar or a s
 - [ ] 👤 For one week, check the Events list for Paphos each evening against what's actually happening. Write down every wrong one in a dev note. That tells us which sources are unreliable.
 - [ ] 🤖 Fix or drop any listing source that keeps producing wrong shows.
 - [ ] 👤 Add a few real happy hours and deals. Deals are what guests have to sign in for, and 3 isn't enough to make that worthwhile.
-- [x] 🤖 Check that taxi firms' phone numbers work (format, not dead links) and hide any without a number. *(22 Dec: all 27 Paphos numbers are valid Cyprus numbers; 2 dead websites removed (Daphne Taxis, Pafos Union Taxi). Jack & Sons is listed twice with two different numbers; check which is right and merge them.)*
+- [x] 🤖 Check that taxi firms' phone numbers work (format, not dead links) and hide any without a number. *(22 Dec: all 27 Paphos numbers are valid Cyprus numbers; 2 dead websites removed (Daphne Taxis, Pafos Union Taxi). Jack & Sons was listed twice; merged into one listing with the number from their own website (7000 5800).)*
 
 ## 2. Bar owners
 
