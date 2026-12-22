@@ -966,6 +966,7 @@ async function freshGo(){
   const F = s.fresh; if(!F || F.busy || F.done) return;
   F.busy = true; F.err = ""; render(true);
   const {error} = await sb.rpc("my_fresh_start");
+  if(!error) await Promise.race([dropFiles(p=>p.startsWith("review/")).catch(err=>console.error("old review pictures weren't removed", err)), after(20000)]);
   F.busy = false;
   if(error){ F.err = /on_hold/.test(error.message || "") ? "Your account is on hold, so this can’t be done right now. Please use Report a problem if you need help." : "That didn’t work. Please try again in a moment."; render(true); return; }
   F.done = true; render(true);
@@ -1164,14 +1165,21 @@ function delAccCard(){
     <button data-delacc="no">Keep my account</button></div>`;
   return `<div class="card"><h3>🗑 Delete my account</h3><p class="muted">Removes your account and everything linked to it from Cyprus Nights.</p>${body}</div>`;
 }
+// Deletes the person's own pictures and videos. Storage doesn't say when it leaves a file behind, so afterwards we look again.
+async function dropFiles(want){
+  const left = async()=>{ const {data, error} = await sb.rpc("my_account_files"); if(error) throw error; const f = data || {}; return {pics:(f.pics || []).filter(want || (()=>true)), videos:f.videos || []}; };
+  let f = await left();
+  for(let i = 0; i < 2 && f.pics.length + f.videos.length; i++){
+    if(f.pics.length) await sb.storage.from("pics").remove(f.pics);
+    if(f.videos.length) await sb.storage.from("review-video").remove(f.videos);
+    f = await left();
+  }
+  return !(f.pics.length + f.videos.length);
+}
 async function delAccGo(){
   const D = s.delacc; if(!D || D.busy || D.done) return;
   D.err = ""; D.busy = "Removing your photos and videos…"; render(true);
-  try{
-    const {data:f} = await sb.rpc("my_account_files");
-    if(f && f.pics && f.pics.length) await sb.storage.from("pics").remove(f.pics);
-    if(f && f.videos && f.videos.length) await sb.storage.from("review-video").remove(f.videos);
-  }catch(err){ /* files are tidied again by hand if this fails; the account delete still goes ahead */ }
+  if(!await dropFiles().catch(()=>false)){ D.busy = null; D.err = "Your photos and videos couldn’t all be removed, so your account hasn’t been deleted. Please check your connection and try again, or use Report a problem and we’ll do it for you."; render(true); return; }
   D.busy = "Deleting your account…"; render(true);
   const {error} = await sb.rpc("delete_my_account", {p_confirm:"DELETE"});
   D.busy = null;

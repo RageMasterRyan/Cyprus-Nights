@@ -47,7 +47,7 @@ function ownerDetailFake(a){
   }
   return null;
 }
-const READ_RPC = ["find_moved", "catalog_changes", "sports_meta", "member_showcase", "biz_points_history", "member_looks", "biz_plan_stats", "my_group_bonus", "open_plans", "my_regular_bars", "member_journey", "taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
+const READ_RPC = ["deals_teaser", "find_moved", "catalog_changes", "sports_meta", "member_showcase", "biz_points_history", "member_looks", "biz_plan_stats", "my_group_bonus", "open_plans", "my_regular_bars", "member_journey", "taglines", "beta_founders", "hall_of_fame", "current_announcement", "review_name_styles", "member_follow_state", "bar_regulars", "bar_challenges", "public_profile", "leaderboard", "review_flair", "bom_standings", "biz_profile", "biz_flair_all", "follower_counts", "taxi_recommendations", "going_counts", "is_admin", "deal_list", "get_shared_plan", "biz_leaderboard"];
 const blocked = [];
 const SENT = {}; // the last body sent to each stubbed function
 const FAKE_RPC = {

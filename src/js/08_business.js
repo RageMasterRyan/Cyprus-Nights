@@ -440,12 +440,18 @@ app.addEventListener("click", e=>{ if(e.target.closest("[data-search]")) openSea
 const searchBtn = () => `<button class="searchbtn" data-search><span aria-hidden="true">🔍</span> Search places, acts, shows and taxis</button>`;
 
 /* ===== Deals and happy hours: owners post short offers; followers hear about at most one a day per bar (deals, migration 025) ===== */
-const DEALS = {}; let DEALSOK = false; // venue id -> [deal]; DEALSOK: the deals have arrived
+// DEALS: venue id -> [deal]. Guests are told how many deals there are, where and when, but not what they are: the database doesn't
+// even send them the text (deals_teaser, migration 228). So signing in asks again.
+const DEALS = {}; let DEALSOK = "", dealsAs = ""; // whose list has arrived, and whose was asked for last: "guest" or "member"
+const dealsIn = () => !!DEALSOK && !(s.acct && DEALSOK==="guest");
+const dealsAt = k => (DEALS[k] || []).filter(d=>d.title || !s.acct); // just signed in: the text is still on its way
 async function loadDeals(){
   if(!sb) return;
-  const {data, error} = await allRows(()=>sb.from("deals").select("id,venue_id,title,details,from_date,to_date,start_time,end_time,weekdays,source,source_url,source_label").gte("to_date", TODAY).order("from_date").order("id"));
+  const {data:{session}} = await sb.auth.getSession(), as = dealsAs = session ? "member" : "guest";
+  const {data, error} = await allRows(()=>as==="guest" ? sb.rpc("deals_teaser") : sb.from("deals").select("id,venue_id,title,details,from_date,to_date,start_time,end_time,weekdays,source,source_url,source_label").gte("to_date", TODAY).order("from_date").order("id"));
+  if(as!==dealsAs) return; // signed in meanwhile: the full list is on its way
   if(error) return false;
-  for(const k in DEALS) delete DEALS[k]; DEALSOK = true;
+  for(const k in DEALS) delete DEALS[k]; DEALSOK = as;
   (data || []).forEach(d=>{ (DEALS[d.venue_id] = DEALS[d.venue_id] || []).push(d); });
   for(const k in DEALS) DEALS[k].sort((a,b)=>(a.source==='listing') - (b.source==='listing')); // the bar's own deals always come first
   render(true);
@@ -468,7 +474,7 @@ const dealDay = d => { const m = nowMin(), cal = nowIso(), eve = addDays(cal, -1
 const dealNow = d => { const day = dealDay(d); if(!day || !d.start_time) return !!day;
   const m = nowMin(), a = hmMin(d.start_time), b = hmMin(d.end_time), late = day < nowIso(); // late: in the small hours of that night
   return pastMid(d) ? (late ? m < b : m >= a) : m >= a && m < b && (late || a >= 360); };
-const dealsOn = (k, day) => (DEALS[k] || []).filter(d=>dealOn(d, day));
+const dealsOn = (k, day) => dealsAt(k).filter(d=>dealOn(d, day));
 function dealWhen(d){
   const t = d.start_time ? `${d.start_time}–${d.end_time}` : "all day";
   if(d.weekdays && d.weekdays.length) return `Every ${daysTxt(d.weekdays)}, ${t}${d.from_date>TODAY ? `, from ${fmt(d.from_date)}` : ""}${isListing(d) || d.to_date > addDays(TODAY, 120) ? "" : `, until ${fmt(d.to_date)}`}`;
@@ -499,7 +505,12 @@ function regDealRow(k, d){
     : dealCodeMine(k, x, {code:d.code, used:d.used});
   return base + tail + stats + `</div>`;
 }
-const dealsCard = k => { barExtras(k); const pub = DEALS[k] || [], regs = ((s.perks[k] || {}).deals) || []; if(!pub.length && !regs.length) return "";
+// Guests: how many deals there are, never what they are. Signing in to see them is the hook, and it must be clear that it's free.
+const dealLock = (list, when) => { const on = list.filter(x=>dealNow(x[1])).length;
+  return `<p>${list.length ? `<span aria-hidden="true">🔒</span> <b>${nTxt(list.length, "deal", "deals")}</b> at ${nTxt(new Set(list.map(x=>x[0])).size, "place", "places")} here${when}${on ? `, ${on} on right now` : ""}.` : "Bars post happy hours and offers here."}</p>
+    <p class="muted">A Cyprus Nights account is free, always. Sign in to see every deal, get your one-time codes and hear about new deals near you.</p>
+    <button class="cta" data-acct="open" style="align-self:flex-start">Sign in free to see the deals</button>`; };
+const dealsCard = k => { barExtras(k); const pub = dealsAt(k), regs = (((s.perks[k] || {}).deals) || []).filter(d=>d.title || !s.acct); if(!pub.length && !regs.length) return "";
   if(!s.acct){ const n = pub.length + regs.length; // guests: how many, not what
     return `<div class="card"><h3>Deals</h3><p><span aria-hidden="true">🔒</span> <b>${esc(bars[k].name)} has ${nTxt(n, "deal", "deals")}</b> for Cyprus Nights members.</p><p class="muted">Joining is free, always. Sign in to see ${n===1 ? "it" : "them"} and get your one-time code.</p><button class="cta" data-acct="open" style="align-self:flex-start">Sign in free to see ${n===1 ? "the deal" : "the deals"}</button></div>`; }
   return `<div class="card"><h3>Deals</h3>${pub.map(d=>dealRow(d).replace(/<\/div>$/, dealCode(k, d) + "</div>")).join("")}${regs.map(d=>regDealRow(k, d)).join("")}${pub.some(d=>!isListing(d)) ? `<p class="muted">Deals from the bar work once per person, with a one-time code (weekly deals: once each time they’re on). Get yours here and show it to the staff.</p>` : ""}</div>`; };
@@ -508,7 +519,7 @@ const DLERR = {bad_title:"Please give the deal a short title (3 to 80 characters
 function dealsTab(k){
   const f = s.dl; if(!f.from) f.from = TODAY; if(!f.to || f.to<f.from) f.to = f.weekly ? addDays(f.from, 365) : f.from;
   if(!f.weekly && f.to > addDays(f.from, 30)) f.to = f.from;
-  const mine = DEALS[k] || []; barExtras(k); const perks = ((s.perks[k] || {}).deals || []);
+  const mine = dealsAt(k); barExtras(k); const perks = ((s.perks[k] || {}).deals || []);
   return `<p class="muted">Post a short offer, like “2-for-1 cocktails 6–8pm”, or a weekly one like a happy hour every Thursday. It shows on your page, in the Deals list and in the Events list. Each person gets a one-time code to show your staff, so every deal is used once per person. People who follow you get a notification, at most once a day.</p>
     <label class="fl" for="dl-t">Deal</label><input type="text" id="dl-t" data-dl="title" maxlength="80" value="${esc(f.title)}" placeholder="e.g. 2-for-1 cocktails">
     <label class="fl" for="dl-d">Details (optional)</label><textarea id="dl-d" data-dl="details" rows="2" maxlength="300" placeholder="e.g. House cocktails only, at the bar">${esc(f.details)}</textarea>
@@ -561,6 +572,7 @@ app.addEventListener("click", async e=>{
 function tnDealsHtml(d){
   const here = new Set(visAll().filter(barOk)), list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>dealsOn(k, d).map(x=>[k, x]));
   if(!list.length) return "";
+  if(!s.acct) return foldCard("tn:deals", `Deals (${list.length})`, true, dealLock(list, d===TODAY ? "" : " that night"));
   list.sort((a,b)=>(kmTo(a[0]) - kmTo(b[0])) || AZ(bars[a[0]].name, bars[b[0]].name));
   return foldCard("tn:deals", `Deals (${list.length})`, true, list.map(([k,x])=>`<button class="card" data-bar="${k}" style="gap:4px"><b>🍹 ${esc(x.title)}</b><span class="muted">${bars[k].name} · ${x.start_time ? x.start_time + "–" + x.end_time : "all day"}</span>${x.details ? `<span>${esc(x.details)}</span>` : ""}</button>`).join(""));
 }
@@ -571,20 +583,16 @@ function tnDealsHtml(d){
 s.dlw = "today";
 function dealsListView(){
   const here = inDist(), when = s.dlw, days = when==="today" ? [TODAY] : when==="tomorrow" ? [addDays(TODAY, 1)] : [0,1,2,3,4,5,6].map(i=>addDays(TODAY, i));
-  const list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>DEALS[k].filter(d=>days.some(x=>dealOn(d, x))).map(d=>[k, d]));
+  const list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>dealsAt(k).filter(d=>days.some(x=>dealOn(d, x))).map(d=>[k, d]));
   list.sort((a,b)=>(dealNow(b[1]) - dealNow(a[1])) || (kmTo(a[0]) - kmTo(b[0])) || (isListing(a[1]) - isListing(b[1])) || AZ(bars[a[0]].name, bars[b[0]].name));
   const chip = (k, l) => `<button data-dlw="${k}" aria-pressed="${when===k}" class="${when===k ? "on" : ""}">${l}</button>`;
   const row = ([k, d]) => `<button class="card" data-bar="${k}" style="gap:4px;text-align:left"><span><b>🍹 ${esc(d.title)}</b>${dealNow(d) ? ` <span class="tag">On now</span>` : ""}${isListing(d) ? ` <span class="tag">From a published page</span>` : ""}</span>
     <span>${esc(bars[k].name)} <span class="muted">· ${esc(bars[k].area || "")}${BPOS[k] ? awayBit(k) : ""}</span></span>
     <span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</button>`;
   const whenChips = `<div class="chips" role="group" aria-label="When">${chip("today","Today")}${chip("tomorrow","Tomorrow")}${chip("week","Next 7 days")}</div>`;
-  if(!DEALSOK && DATA==="ready") return head() + distChips(true) + whenChips + late("deals", loadDeals, "the deals");
+  if(!dealsIn() && DATA==="ready") return head() + distChips(true) + whenChips + late("deals", loadDeals, "the deals");
   // Guests see how many deals there are, but not what they are: signing in is the hook.
-  if(!s.acct){ const bn = new Set(list.map(x=>x[0])).size, on = list.filter(x=>dealNow(x[1])).length;
-    return head() + distChips(true) + whenChips + `<div class="card" style="gap:8px"><h2><span aria-hidden="true">🔒</span> Sign in free to see the deals</h2>
-    <p>${list.length ? `<b>${nTxt(list.length, "deal", "deals")}</b> at ${nTxt(bn, "place", "places")} here${on ? `, ${on} on right now` : ""}.` : "Bars post happy hours and offers here."}</p>
-    <p class="muted">A Cyprus Nights account is free, always. Sign in to see every deal, get your one-time codes and hear about new deals near you.</p>
-    <button class="cta" data-acct="open">Sign in free to see the deals</button></div>`; }
+  if(!s.acct) return head() + distChips(true) + whenChips + `<div class="card" style="gap:8px"><h2>Sign in free to see the deals</h2>${dealLock(list, "")}</div>`;
   return head() + distChips(true) + whenChips
     + `<p class="muted">${list.length ? `${nTxt(list.length, "deal", "deals")}${s.youSet ? ", nearest to the blue “You” marker first." : "." + nearBtn()}` : "No deals listed here for then yet."} Deals posted by the bar come with a one-time code on the bar’s page. Deals marked “From a published page” were found by Cyprus Nights on the bar’s own website or social pages: check with the bar before you go.</p>`
     + list.map(row).join("");

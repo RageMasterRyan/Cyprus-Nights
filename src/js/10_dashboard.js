@@ -144,7 +144,7 @@ function dashAreas(kind, id){
     A.push({k:"shows", icon:"🎤", title:"Shows", status:wk ? `${nTxt(wk, "show", "shows")} in the next 7 days` : "Nothing on in the next 7 days", alert:!wk});
     A.push({k:"req", icon:"📥", title:"Booking requests", status:rq ? `${rq} waiting for your answer` : "None waiting", alert:rq > 0});
   }
-  if(v){ const n = (DEALS[id] || []).length + (((s.perks[id] || {}).deals) || []).length;
+  if(v){ const n = dealsAt(id).length + (((s.perks[id] || {}).deals) || []).length;
     A.push({k:"deals", icon:"🏷", title:"Deals", status:n ? `${nTxt(n, "deal", "deals")} running or coming up` : "No deals running"});
     const sp = events.filter(e=>e.bar===id && e.fx && e.date>=TODAY && e.date<=addDays(TODAY, 6)).length;
     A.push({k:"sports", icon:"📺", title:"Sports on TV", status:sp ? `${nTxt(sp, "match", "matches")} in the next 7 days` : "Pick the matches you’re showing"}); }

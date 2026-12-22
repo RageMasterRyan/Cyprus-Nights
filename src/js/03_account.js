@@ -216,7 +216,7 @@ function purgeOwnReviews(kind, key){
 const isBarClaimed = k => !!(bars[k] && bars[k].claimedBy);
 const isActClaimed = id => !!ACT_CLAIMED[id];
 const claimedByOther = (kind, id) => { const by = kind==="b" ? bars[id] && bars[id].claimedBy : kind==="t" ? taxis[id] && taxis[id].claimedBy : ACT_CLAIMED[id]; return !!by && (!s.acct || by!==s.acct.id); };
-function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.beta = null; s.bc = null; s.ids = null; s.idsAsk = null; s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
+function setAcct(a){ if(!a || !s.acct || a.id !== s.acct.id){ s.beta = null; s.bc = null; s.ids = null; s.idsAsk = null; s.demo = undefined; s.demoF = null; s.pushAsk = "wait"; s.favSt = null; s.regs = {}; s.chals = {}; s.perks = {}; } s.acct = a; s.owner = a ? a.owner : {}; s.aown = a ? a.aown : {}; s.town = a ? a.town : {}; s.ed = null; s.cx = null; if(!a) s.reqs = []; }
 function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "login"; render(false); }
 // The header keeps Get home and the account in view; everything else lives in the Menu so pages start near the top
 const menuBtn = () => `<button class="hbtn menubtn${s.menuOpen ? " on" : ""}" data-hmenu aria-expanded="${!!s.menuOpen}" aria-controls="hmenu-panel"><span aria-hidden="true">${s.menuOpen ? "✕" : "☰"}</span> Menu</button>`;
@@ -554,7 +554,7 @@ function afterSignIn(){
   return true;
 }
 // Everything that belongs to the signed-in person
-const loadMine = () => Promise.all([once("blocks", loadBlocks), markMine(), loadClaims(), loadVNotes(), loadMyRegs(), loadBeta(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), once("pp", loadPassport), loadMission(), loadCollection()]);
+const loadMine = () => Promise.all([once("blocks", loadBlocks), markMine(), loadClaims(), loadVNotes(), loadMyRegs(), loadBeta(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), once("pp", loadPassport), loadMission(), loadCollection(), dealsAs==="guest" ? loadDeals() : null]);
 /* ===== Signing out (22 Dec 2026) =====
    The next person to use this phone or computer must find nothing of the last one. signOutGo() stops any tracking, tells the
    database this device no longer gets the account's notifications, ends the sign-in, deletes what the app saved here for that

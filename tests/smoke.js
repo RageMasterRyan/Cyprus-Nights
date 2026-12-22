@@ -855,6 +855,12 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(await page.$eval('[data-delacc="go"]', b=>b.disabled), "the delete button should wait for DELETE to be typed");
     await page.fill("#delacc-in", "delete");
     must(!(await page.$eval('[data-delacc="go"]', b=>b.disabled)), "typing DELETE should allow it");
+    // pictures that storage leaves behind stop the deletion: "everything is deleted" must be true
+    FAKE_RPC.my_account_files = {pics:["review/x/a.jpg"], videos:[]};
+    await page.evaluate(()=>{ window.__rm = []; Object.defineProperty(sb, "storage", {configurable:true, value:{from:b=>({remove:async f=>{ window.__rm.push(b + ":" + f.join()); return {data:[], error:null}; }})}}); });
+    delete SENT.delete_my_account; await page.evaluate(()=>delAccGo());
+    must(SENT.delete_my_account===undefined && /hasn’t been deleted/.test(await text()) && (await page.evaluate(()=>window.__rm.length))===2, "the account was deleted although its pictures couldn't be");
+    FAKE_RPC.my_account_files = {pics:[], videos:[]};
     delete SENT.delete_my_account;
     await tap('[data-delacc="go"]'); await page.waitForTimeout(3500);
     must(/DELETE/.test(SENT.delete_my_account || "") && await page.evaluate(()=>!s.acct), "it should delete and sign out: " + SENT.delete_my_account);
@@ -1778,6 +1784,32 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     if(r[0]!==0) throw new Error("standing 90 m from the bar counted as having left");
     if(!r[1]) throw new Error("1 km away didn't count as having left");
   });
+  await check("Guests are told how many deals there are, but the database never sends them what they are; signing in asks again", async()=>{
+    const k = H.TBAR.key, day = await page.evaluate(()=>TODAY), end = await page.evaluate(()=>addDays(TODAY, 9));
+    const slot = {venue_id:k, from_date:day, to_date:end, start_time:null, end_time:null, weekdays:null};
+    const mine = ["my_visits", "my_reminders", "my_joined_plans"].filter(f=>!(f in FAKE_RPC)); mine.forEach(f=>{ FAKE_RPC[f] = []; }); // read when someone signs in
+    FAKE_RPC.deals_teaser = [slot, {...slot, start_time:"03:01", end_time:"03:02"}];
+    try{
+      await fresh(); await until(()=>DEALSOK, "the deals never arrived");
+      const g = await page.evaluate(k=>{ s.dist = "All"; s.tab = "deals"; s.view = null; render(false); const list = app.innerText; s.tab = "tonight"; render(false); const ev = app.innerText;
+        return {as:DEALSOK, n:(DEALS[k] || []).length, places:Object.keys(DEALS).length, list, ev, card:dealsCard(k)}; }, k);
+      must(g.as==="guest" && g.n===2 && g.places===1, "a guest's phone should get the number of deals from deals_teaser only: " + JSON.stringify([g.as, g.n, g.places]));
+      must(/2 deals at 1 place here/.test(g.list) && /Sign in free to see the deals/.test(g.list), "the Deals list doesn't tell a guest how many deals there are");
+      must(/Deals \(2\)/.test(g.ev) && /2 deals at 1 place here/.test(g.ev) && /Sign in free to see the deals/.test(g.ev), "Events doesn't tell a guest how many deals are on, or doesn't ask them to sign in");
+      must(/has 2 deals/.test(g.card) && !/undefined|null/.test(g.list + g.ev + g.card), "a guest's bar page has the wrong number of deals, or prints a missing title");
+      // signing in without the page opening afresh (the phone app): the text is asked for, and nothing half-known shows meanwhile
+      const m = await page.evaluate(async([k, day, end])=>{
+        const from = sb.from, sess = sb.auth.getSession; let go; const wait = new Promise(r=>go = r), q = {};
+        ["select", "gte", "order"].forEach(f=>{ q[f] = ()=>q; }); q.range = async()=>{ await wait; return {data:[{id:"d1", venue_id:k, title:"Two for one", details:"", from_date:day, to_date:end, start_time:null, end_time:null, weekdays:null, source:"owner"}], error:null}; };
+        sb.from = t=>t==="deals" ? q : from.call(sb, t); sb.auth.getSession = async()=>({data:{session:{user:{id:"x"}}}, error:null});
+        try{ setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Test visitor", owner:{}, aown:{}, town:{}}); s.tab = "deals"; render(false); const before = app.innerText + dealsCard(k);
+          const p = loadMine(); go(); await p; s.tab = "deals"; s.view = null; render(false); return {before, as:DEALSOK, after:app.innerText, card:dealsCard(k)}; }
+        finally{ sb.from = from; sb.auth.getSession = sess; } }, [k, day, end]);
+      must(/Loading the deals/.test(m.before) && !/undefined|null/.test(m.before), "right after signing in, the page shows deals it doesn't know yet: " + m.before.slice(-200));
+      must(m.as==="member" && /Two for one/.test(m.after) && /Two for one/.test(m.card), "signing in didn't bring the full deals");
+    } finally { [...mine, "deals_teaser"].forEach(f=>{ delete FAKE_RPC[f]; }); }
+    errors.length = 0; await fresh();
+  });
   await check("Deals: weekly repeats, the Deals list, deals from a published page, and the deal form doesn't set off Admin downloads", async()=>{
     await fresh();
     const k = await page.evaluate(()=>BAR_KEYS.find(x=>BPOS[x] && vis().includes(x)));
@@ -1792,7 +1824,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       const guest = document.getElementById("app").innerHTML, guestCard = dealsCard(k);
       // signed in: draw the list straight into a box, so no sign-in loading kicks off
       const box = document.createElement("div"); document.body.append(box);
-      s.acct = acct || {id:"test-member"}; box.innerHTML = dealsListView();
+      s.acct = acct || {id:"test-member"}; DEALSOK = "member"; box.innerHTML = dealsListView();
       const list = box.innerText, card = dealsCard(k);
       s.dlw = "week"; box.innerHTML = dealsListView(); const week = box.innerText; s.acct = acct; s.dlw = "today"; box.remove();
       return {guest, guestCard, on:dealOn(DEALS[k][0], TODAY), off:dealOn(DEALS[k][1], TODAY), when:dealWhen(DEALS[k][0]), list, week, card};

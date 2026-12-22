@@ -163,7 +163,7 @@ A `cancel` row needs only `action`, `app_event_id`, `source_url` and `checked`. 
 |---|---|
 | `id` | New `CND-` ID (for `add`) |
 | `action` | `add`, `change` (one in `deals.json`), `end` (an offer that has stopped) |
-| `app_deal_id` | For `change` and `end`, from `deals.json`. Never for deals with `posted_by: owner` |
+| `app_deal_id` | For `change` and `end`, from `deals.json`. Never for deals with `posted_by: owner` (those show their days and times but not their text) |
 | `venue_id` | The bar |
 | `title` | 3–80 characters, e.g. "Happy hour". Keep it the same between runs |
 | `details` | Optional, up to 300 characters |

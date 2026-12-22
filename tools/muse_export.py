@@ -86,8 +86,10 @@ def main():
                        "source": e.get("source"), "source_url": e.get("source_url")})
 
     deals = []
-    for d in get("deals", f"select=id,venue_id,title,details,weekdays,start_time,end_time,from_date,to_date,source,source_url&or=(to_date.is.null,to_date.gte.{today})&order=venue_id"):
-        deals.append({"app_deal_id": d["id"], "venue_id": d["venue_id"], "title": d["title"],
+    # Through a function, not the table: what a bar posts in the app is for people with an account, so those deals arrive without
+    # their text ("there is one, on these days"). Deals found on public pages arrive in full. (Migration 228)
+    for d in get("rpc/muse_known_deals", "select=*"):
+        deals.append({"app_deal_id": d["id"], "venue_id": d["venue_id"], "title": d["title"] or "(posted by the bar in the app)",
                       "days": [["sun", "mon", "tue", "wed", "thu", "fri", "sat"][i] for i in (d.get("weekdays") or [])] or "daily",
                       "from": d.get("start_time"), "until": d.get("end_time"),
                       "runs_until": d.get("to_date"),
