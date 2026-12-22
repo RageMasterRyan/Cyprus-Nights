@@ -555,11 +555,15 @@ const bgCls = u => u ? " pbg" : "";
 const bannerTop = (u, name) => u ? `<div class="banner pbanner" style="background:url(${u}) center/cover" role="img" aria-label="Banner picture for ${esc(unesc(name))}"></div>` : "";
 const thumbStyle = (n,px) => PICS[n] ? `width:${px}px;height:${px}px;background:url(${PICS[n]}) center/cover` :  `width:${px}px;height:${px}px;background:hsl(${hashOf(n)%360} 35% 24%);font-size:${Math.round(px/3)}px`;
 const thumbSpan = (n,px=56) => `<span class="thumb" aria-hidden="true" style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</span>`;
-const thumbBtn = (n,px=88) => `<button class="thumb" data-note="media" aria-label="Photos from the verified owner. Not available yet." style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</button>`;
+// At the top of a profile: tap the picture to see it full size. Without a picture it's just the initials, nothing to tap.
+const thumbBtn = (n,px=88) => PICS[n] ? `<button class="thumb" data-pic aria-label="See the picture full size" style="${thumbStyle(n,px)}"></button>` : thumbSpan(n,px);
+app.addEventListener("click", e=>{
+  if(!e.target.closest("[data-pic]")) return;
+  const x = s.view==="bar" ? bars[s.id] : s.view==="act" ? acts.find(a=>a.id===s.id) : null; if(!x || !PICS[x.name]) return;
+  toolNote(x.name, `<img src="${esc(PICS[x.name])}" alt="${esc(unesc(x.name))}" style="display:block;max-width:100%;max-height:60vh;margin:0 auto;border-radius:14px">`); render(true);
+});
 Object.assign(NOTES, {
-  claimAct: ["Claiming an act profile", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, performers will be verified before they can send shows to bars."],
   claimSent: ["Request sent", "Thanks! We’ve got your request and will check it’s you using the ways you chose. Once we’re sure, we’ll give you a verification code. Enter it here (Claim, then I have a verification code) to unlock the owner tools."],
-  claimBar: ["Claiming a business", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools."],
   checkin: ["You’re checked in", "We’ve confirmed you’re here. In 15 minutes, come back to this page and tap “Confirm”, or tap “Remind me” to get a notification when it’s time. If you’re still there, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
   visitLeft: ["You don’t seem to be here any more", "Your device says you’re not at this venue right now, so we can’t verify your visit. If you’re still inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
   visitMany: ["Too many check-ins", "You’ve checked in a lot today. Please try again tomorrow."],
@@ -577,15 +581,12 @@ Object.assign(NOTES, {
   locNone: ["Check in isn’t available here yet", "We don’t have this venue’s exact position yet, so we can’t confirm you’re here."],
   signinOff: ["That sign-in option isn’t switched on yet", "Sign-in needs one more setup step before it works. Please try again later."],
   ownCodeOk: ["You’re verified 🎉", "The owner tools are open for you now, just below. Welcome to Cyprus Nights."],
-  claimErr: ["Your claim wasn’t saved", "Something went wrong while saving your claim. Please check your connection and try again."],
   signinErr: ["Sign-in didn’t work", "Something went wrong while connecting to Google. Please check your internet connection and try again."],
   locMapDenied: ["We couldn’t get your location", "Please allow location for this site in your browser settings and try again. You can also drag the blue marker on the map to where you’ll be. Your location only moves that marker: it stays on this device and isn’t sent to us."],
   locMapFail: ["We couldn’t get your location", "Your device didn’t give a position in time. Please try again, or drag the blue marker to where you’ll be."],
   locMapNone: ["Location isn’t available", "This browser can’t share your location. You can drag the blue marker to where you’ll be instead."],
   betaNeed: ["Invite code needed", "Cyprus Nights is in a closed beta. Enter your invite code to start checking in."],
   locOutside: ["You’re outside Cyprus right now", "“Use my location” only works when you’re in Cyprus. From outside Cyprus you can still use the map: drag the blue “You” marker to where you’ll be, and distances, the nearest bars and taxis all work from there."],
-  media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
-  cloud: ["Cloud storage not yet implemented", "Cloud storage system not yet implemented. Photo and video uploads will work once it is."],
   revEdited: ["Review updated", "Your changes are saved, and the rating has been updated. The review now shows “(edited)”."],
   reviewed: ["Review added", "Thanks! Your review is saved. It’s at the top of the reviews, and the rating has been updated. You’ve also earned points for your Night Out Passport: 5 for a stay you confirmed by hand, and up to 20 for a long stay the app checked automatically."]
 });

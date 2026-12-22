@@ -103,7 +103,7 @@ function seasonCard(){
   return foldCard("sp:season", `🏟 Your season <span class="muted">· ${nTxt(w.length, "match", "matches")} watched</span>`, false,
     `${teams.length ? `<p style="margin:0 0 6px">Following: ${teams.map(t=>`<span class="tag">★ ${esc(t)}</span>`).join(" ")}</p>` : `<p class="muted">Follow a team or league from any match page and we’ll tell you on the day where it’s on.</p>`}
     ${last ? `<ul style="margin:0;padding-left:18px">${last}</ul>` : `<p class="muted">No matches watched yet. Check in at a bar while a match it’s showing is on.</p>`}
-    <p class="muted">Each match you watch at a bar earns 8 points when the app checks your stay (20 minutes or more during the match), or 4 for a check-in by hand during the match. <button class="lnk" data-spach>See your sports achievements ›</button></p>`);
+    <p class="muted">Each match you watch at a bar earns 8 points when the app checks your stay (20 minutes or more during the match), or 4 if you check in by hand (from 15 minutes before it starts until it ends) and confirm you stayed. <button class="lnk" data-spach>See your sports achievements ›</button></p>`);
 }
 
 /* ----- A match page ----- */
@@ -131,7 +131,7 @@ function fixtureView(id){
   ${sh.length ? `<p class="muted">${s.youSet ? "Nearest to the blue “You” marker first." : "A to Z." + nearBtn()}</p>` + sh.map(row).join("")
     : `<div class="card"><p style="margin:0">No bar has listed this match yet.${nearby.length ? ` These sports bars${s.youSet ? " near you" : ""} often show the big games, so it’s worth a call:` : ""}</p>${nearby.map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0;text-align:left"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${awayBit(k)}</span></span></button>`).join("")}</div>`}
   ${mine.length && !past ? `<div class="card"><h3>Showing it at your bar?</h3><p class="muted">Add it and everyone looking for this match will see you.</p><div class="chips">${mine.map(x=>`<button class="cta" data-spaddmine="${esc(x.id)}">＋ Add to ${x.name}</button>`).join("")}</div></div>` : ""}
-  <div class="card"><h3>Points for watching</h3><p class="muted" style="margin:0">Check in at a bar showing it while the match is on. If the app checks your stay (20 minutes or more during the match) you get 8 points, or 4 for a check-in by hand during the match. Matches count towards Kick-Off, Hat-Trick, True Colours and the other sports achievements.</p></div>`;
+  <div class="card"><h3>Points for watching</h3><p class="muted" style="margin:0">Check in at a bar showing it while the match is on. If the app checks your stay (20 minutes or more during the match) you get 8 points, or 4 if you check in by hand (from 15 minutes before it starts until it ends) and confirm you stayed. Matches count towards Kick-Off, Hat-Trick, True Colours and the other sports achievements.</p></div>`;
 }
 function openFixture(id){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "fixture"; s.id = id; render(false); }
 

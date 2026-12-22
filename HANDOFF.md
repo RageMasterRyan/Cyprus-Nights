@@ -10,7 +10,7 @@ A nightlife app for Cyprus: bars, acts (performers), shows and events, taxis, a 
 - No Facebook scraping. Facebook tools exist but are hidden (`FB_TOOLS = false`) until the Meta setup is done.
 - The most recently posted information wins. A verified owner's input overrides every other source, including cancelling a show.
 - A show has an act tagged; anything without an act is an "event".
-- Reviews only from verified stays (check in, then confirm 30+ minutes later, or automatic tracking in the app), within 7 days, editable for 7 days. You can't review what you own.
+- Reviews only from verified stays (check in, then confirm 15+ minutes later, or automatic tracking in the app), within 7 days, editable for 7 days. You can't review what you own.
 - Usernames only in public: we never read or store names or pictures from Google, Facebook or X.
 - Members can't follow members; friends need an accepted request. Members follow bars and acts.
 - Every suggested bar or act needs admin approval (Review page: red = needed for the map, yellow = helpful).

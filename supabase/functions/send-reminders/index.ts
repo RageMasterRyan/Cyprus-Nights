@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
   for (const r of due || []) {
     await sendTo(r.user_id, {
       title: `Confirm you stayed at ${r.venue_name}`,
-      body: "It’s been 30 minutes since you checked in. Tap here, then tap Confirm to verify your visit.",
+      body: "It’s been 15 minutes since you checked in. Tap here, then tap Confirm to verify your visit.",
       url: `./?bar=${encodeURIComponent(r.venue_id)}`,
       tag: `visit-${r.visit_id}`,
     });

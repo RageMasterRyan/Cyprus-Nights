@@ -496,8 +496,7 @@ app.addEventListener("click", async e=>{
   const o = e.target.closest("[data-own]"), q = e.target.closest("[data-req]"), ao = e.target.closest("[data-aown]"), ar = e.target.closest("[data-areq]");
   if(o && s.view==="bar"){
     const k = s.id, v = o.dataset.own, f = s.of;
-    if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("b",k)) s.note = "claimedOther"; else if(ownRevCount("venue",k)){ s.cc = {kind:"venue", key:k}; render(true); return; } else { doClaim("venue", k); return; } }
-    else if(v==="kind"){ f.kind = o.dataset.v; f.err = ""; }
+    if(v==="kind"){ f.kind = o.dataset.v; f.err = ""; }
     else if(v==="add"){
       const time = timeText(f), title = f.title.trim(), perf = f.perf.trim(), sel = f.perfSel, chosen = f.acts.slice();
       if(!title){ f.err = "Please enter the event title. It is published exactly as written."; render(true); return; }
@@ -526,8 +525,7 @@ app.addEventListener("click", async e=>{
   if(ar && s.view==="act"){ const r = s.reqs.find(x=>x.id===ar.dataset.v); if(r) respond(r, ar.dataset.areq==="ok"); return; }
   if(ao && s.view==="act"){
     const id = s.id, v = ao.dataset.aown, f = s.af, a = acts.find(x=>x.id===id);
-    if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("a",id)) s.note = "claimedOther"; else if(ownRevCount("act",id)){ s.cc = {kind:"act", key:id}; render(true); return; } else { doClaim("act", id); return; } }
-    else if(v==="kind"){ f.kind = ao.dataset.v; f.err = ""; }
+    if(v==="kind"){ f.kind = ao.dataset.v; f.err = ""; }
     else if(v==="add"){
       const time = timeText(f), nb = f.newbar.trim();
       if(!f.bar){ f.err = "Please choose a bar from the list, or New bar."; render(true); return; }
@@ -1056,13 +1054,6 @@ function taxiView(k){
   ${near.length ? `<div class="card"><h3>Bars within a short walk</h3>${near.map(([b,m])=>`<button class="lnk" data-bar="${b}" style="display:block">${bars[b].name}<span class="muted" style="font-weight:400"> · ${mTxt(m)}, ${walkTxt(m)}</span></button>`).join("")}</div>` : ""}
   <p class="muted">${x.level}. Source: ${x.source}. Position is approximate. Not for navigation.</p>${reportHtml("taxi", k, x.name)}${disputeHtml("taxi", k)}`;
 }
-Object.assign(NOTES, {claimTaxi: ["Claiming a taxi profile", "Your claim is saved and waiting for verification. An admin will check it with the phone number or email on your firm’s own website before the owner tools are unlocked."]});
-app.addEventListener("click", e=>{
-  const b = e.target.closest("[data-town]"); if(!b || s.view!=="taxi") return;
-  if(!s.acct){ goLogin(); return; }
-  if(claimedByOther("t", s.id)){ s.note = "claimedOther"; render(true); return; }
-  doClaim("taxi", s.id);
-});
 /* ===== Collapsible sections (native details/summary, open state kept between re-renders) ===== */
 s.fold = {};
 const foldCard = (key, title, openByDefault, body) => { const o = key in s.fold ? s.fold[key] : openByDefault;

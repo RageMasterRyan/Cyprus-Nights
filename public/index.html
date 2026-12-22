@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Only the app's own scripts may run (build.sh fills in the script's fingerprint). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OdkkFb48383fZtumn/2H5DLhCE/5DvYSyvHJuw8hW3o='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-DTPeCOPG3EbgVv/Pj6k4AIrwgDNZ0a5NFfv7r8CX6N0='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -627,11 +627,8 @@ const BAR_KEYS = [];
 Object.assign(s, {sources:[], note:"", formErr:"", formOk:"", draftUrl:""});
 // Escapes text for HTML. Safe to apply twice: an "&" that already starts one of these escapes is left alone.
 const esc = x => String(x).replace(/&(?!(amp|lt|gt|quot);)|[<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const NOTES = {
-  checkin: ["Check-in isn’t switched on yet", "Location services haven’t been added yet. In the real app, tapping Check in will confirm you are at the venue, and the review buttons will unlock after you’ve been there 30 minutes. Your location won’t be stored."],
-  claimBar: ["Claiming a business", "The verification process isn’t implemented yet, so nothing has been submitted. In the real app, owners will be verified before they can claim and manage a venue profile."],
-  claimAct: ["Claiming an act profile", "The verification process isn’t implemented yet, so nothing has been submitted. In the real app, performers will be verified before they can claim and manage their profile."]
-};
+// Pop-up messages with an OK button: [title, text]. Each one is added next to the code that shows it (s.note = its name).
+const NOTES = {};
 function noteHtml(){
   const n = NOTES[s.note];
   return n ? `<div class="modal" role="dialog" aria-modal="true" aria-label="${n[0]}"><div class="card"><h3>${n[0]}</h3><p>${n[1]}</p><button class="cta" data-note="">OK</button></div></div>` : "";
@@ -1236,11 +1233,15 @@ const bgCls = u => u ? " pbg" : "";
 const bannerTop = (u, name) => u ? `<div class="banner pbanner" style="background:url(${u}) center/cover" role="img" aria-label="Banner picture for ${esc(unesc(name))}"></div>` : "";
 const thumbStyle = (n,px) => PICS[n] ? `width:${px}px;height:${px}px;background:url(${PICS[n]}) center/cover` :  `width:${px}px;height:${px}px;background:hsl(${hashOf(n)%360} 35% 24%);font-size:${Math.round(px/3)}px`;
 const thumbSpan = (n,px=56) => `<span class="thumb" aria-hidden="true" style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</span>`;
-const thumbBtn = (n,px=88) => `<button class="thumb" data-note="media" aria-label="Photos from the verified owner. Not available yet." style="${thumbStyle(n,px)}">${PICS[n] ? "" : initials(n)}</button>`;
+// At the top of a profile: tap the picture to see it full size. Without a picture it's just the initials, nothing to tap.
+const thumbBtn = (n,px=88) => PICS[n] ? `<button class="thumb" data-pic aria-label="See the picture full size" style="${thumbStyle(n,px)}"></button>` : thumbSpan(n,px);
+app.addEventListener("click", e=>{
+  if(!e.target.closest("[data-pic]")) return;
+  const x = s.view==="bar" ? bars[s.id] : s.view==="act" ? acts.find(a=>a.id===s.id) : null; if(!x || !PICS[x.name]) return;
+  toolNote(x.name, `<img src="${esc(PICS[x.name])}" alt="${esc(unesc(x.name))}" style="display:block;max-width:100%;max-height:60vh;margin:0 auto;border-radius:14px">`); render(true);
+});
 Object.assign(NOTES, {
-  claimAct: ["Claiming an act profile", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, performers will be verified before they can send shows to bars."],
   claimSent: ["Request sent", "Thanks! We’ve got your request and will check it’s you using the ways you chose. Once we’re sure, we’ll give you a verification code. Enter it here (Claim, then I have a verification code) to unlock the owner tools."],
-  claimBar: ["Claiming a business", "Your claim is saved and waiting for verification. Verification isn’t ready yet. Once it is, we’ll send a one-time code to the phone number or email on your venue’s own website, and only then unlock the owner tools."],
   checkin: ["You’re checked in", "We’ve confirmed you’re here. In 15 minutes, come back to this page and tap “Confirm”, or tap “Remind me” to get a notification when it’s time. If you’re still there, your visit is verified and you can review it. Your location was only used for this check and hasn’t been stored."],
   visitLeft: ["You don’t seem to be here any more", "Your device says you’re not at this venue right now, so we can’t verify your visit. If you’re still inside, try again near the entrance or with Wi-Fi switched on. Your location hasn’t been stored."],
   visitMany: ["Too many check-ins", "You’ve checked in a lot today. Please try again tomorrow."],
@@ -1258,15 +1259,12 @@ Object.assign(NOTES, {
   locNone: ["Check in isn’t available here yet", "We don’t have this venue’s exact position yet, so we can’t confirm you’re here."],
   signinOff: ["That sign-in option isn’t switched on yet", "Sign-in needs one more setup step before it works. Please try again later."],
   ownCodeOk: ["You’re verified 🎉", "The owner tools are open for you now, just below. Welcome to Cyprus Nights."],
-  claimErr: ["Your claim wasn’t saved", "Something went wrong while saving your claim. Please check your connection and try again."],
   signinErr: ["Sign-in didn’t work", "Something went wrong while connecting to Google. Please check your internet connection and try again."],
   locMapDenied: ["We couldn’t get your location", "Please allow location for this site in your browser settings and try again. You can also drag the blue marker on the map to where you’ll be. Your location only moves that marker: it stays on this device and isn’t sent to us."],
   locMapFail: ["We couldn’t get your location", "Your device didn’t give a position in time. Please try again, or drag the blue marker to where you’ll be."],
   locMapNone: ["Location isn’t available", "This browser can’t share your location. You can drag the blue marker to where you’ll be instead."],
   betaNeed: ["Invite code needed", "Cyprus Nights is in a closed beta. Enter your invite code to start checking in."],
   locOutside: ["You’re outside Cyprus right now", "“Use my location” only works when you’re in Cyprus. From outside Cyprus you can still use the map: drag the blue “You” marker to where you’ll be, and distances, the nearest bars and taxis all work from there."],
-  media: ["Photos aren’t available yet", "The media service isn’t implemented yet. In the real app, this picture will come from the verified owner, and tapping it will open more of their pictures."],
-  cloud: ["Cloud storage not yet implemented", "Cloud storage system not yet implemented. Photo and video uploads will work once it is."],
   revEdited: ["Review updated", "Your changes are saved, and the rating has been updated. The review now shows “(edited)”."],
   reviewed: ["Review added", "Thanks! Your review is saved. It’s at the top of the reviews, and the rating has been updated. You’ve also earned points for your Night Out Passport: 5 for a stay you confirmed by hand, and up to 20 for a long stay the app checked automatically."]
 });
@@ -2377,8 +2375,7 @@ app.addEventListener("click", async e=>{
   const o = e.target.closest("[data-own]"), q = e.target.closest("[data-req]"), ao = e.target.closest("[data-aown]"), ar = e.target.closest("[data-areq]");
   if(o && s.view==="bar"){
     const k = s.id, v = o.dataset.own, f = s.of;
-    if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("b",k)) s.note = "claimedOther"; else if(ownRevCount("venue",k)){ s.cc = {kind:"venue", key:k}; render(true); return; } else { doClaim("venue", k); return; } }
-    else if(v==="kind"){ f.kind = o.dataset.v; f.err = ""; }
+    if(v==="kind"){ f.kind = o.dataset.v; f.err = ""; }
     else if(v==="add"){
       const time = timeText(f), title = f.title.trim(), perf = f.perf.trim(), sel = f.perfSel, chosen = f.acts.slice();
       if(!title){ f.err = "Please enter the event title. It is published exactly as written."; render(true); return; }
@@ -2407,8 +2404,7 @@ app.addEventListener("click", async e=>{
   if(ar && s.view==="act"){ const r = s.reqs.find(x=>x.id===ar.dataset.v); if(r) respond(r, ar.dataset.areq==="ok"); return; }
   if(ao && s.view==="act"){
     const id = s.id, v = ao.dataset.aown, f = s.af, a = acts.find(x=>x.id===id);
-    if(v==="claim"){ if(!s.acct){ goLogin(); return; } if(claimedByOther("a",id)) s.note = "claimedOther"; else if(ownRevCount("act",id)){ s.cc = {kind:"act", key:id}; render(true); return; } else { doClaim("act", id); return; } }
-    else if(v==="kind"){ f.kind = ao.dataset.v; f.err = ""; }
+    if(v==="kind"){ f.kind = ao.dataset.v; f.err = ""; }
     else if(v==="add"){
       const time = timeText(f), nb = f.newbar.trim();
       if(!f.bar){ f.err = "Please choose a bar from the list, or New bar."; render(true); return; }
@@ -2937,13 +2933,6 @@ function taxiView(k){
   ${near.length ? `<div class="card"><h3>Bars within a short walk</h3>${near.map(([b,m])=>`<button class="lnk" data-bar="${b}" style="display:block">${bars[b].name}<span class="muted" style="font-weight:400"> · ${mTxt(m)}, ${walkTxt(m)}</span></button>`).join("")}</div>` : ""}
   <p class="muted">${x.level}. Source: ${x.source}. Position is approximate. Not for navigation.</p>${reportHtml("taxi", k, x.name)}${disputeHtml("taxi", k)}`;
 }
-Object.assign(NOTES, {claimTaxi: ["Claiming a taxi profile", "Your claim is saved and waiting for verification. An admin will check it with the phone number or email on your firm’s own website before the owner tools are unlocked."]});
-app.addEventListener("click", e=>{
-  const b = e.target.closest("[data-town]"); if(!b || s.view!=="taxi") return;
-  if(!s.acct){ goLogin(); return; }
-  if(claimedByOther("t", s.id)){ s.note = "claimedOther"; render(true); return; }
-  doClaim("taxi", s.id);
-});
 /* ===== Collapsible sections (native details/summary, open state kept between re-renders) ===== */
 s.fold = {};
 const foldCard = (key, title, openByDefault, body) => { const o = key in s.fold ? s.fold[key] : openByDefault;
@@ -3163,7 +3152,6 @@ async function loadClaims(){
   for(const k in a.owner) delete a.owner[k]; for(const k in a.aown) delete a.aown[k]; for(const k in a.town) delete a.town[k];
   (data || []).forEach(c=>{ if(c.status==="rejected") return; (c.kind==="venue" ? a.owner : c.kind==="taxi" ? a.town : a.aown)[c.target_id] = c.status; });
 }
-const CLAIMERR = {claimed_by_other:"claimedOther"};
 // How a claimant can show they own the business (123)
 const CLAIM_HOW = {in_person:["🤝", "Meet in person or show you at the business"], phone:["📞", "Call the phone number the business publishes (website, Google, signage)"], email:["✉️", "Email from the address on the business’s own website"], social:["📱", "A message from the business’s official Facebook or Instagram page"], other:["💬", "Something else (explain below)"]};
 // Admin: make a code for a claimant, verify instantly with a delay + slide, copy the code
@@ -3269,15 +3257,6 @@ app.addEventListener("click", async e=>{
     s.claimF = null; s.note = "claimSent"; render(true);
   }
 });
-async function doClaim(kind, key, purge){
-  if(!sb || !s.acct){ goLogin(); return; }
-  if(purge){ const {error} = await sb.rpc("delete_my_reviews_for", {p_kind:kind, p_target:key}); if(error){ s.note = "claimErr"; render(true); return; } }
-  const {error} = await sb.rpc("claim_profile", {p_kind:kind, p_target:key});
-  if(error){ s.note = CLAIMERR[(error.message || "").trim()] || "claimErr"; if(purge) await loadReviews(); render(true); return; }
-  (kind==="venue" ? s.owner : kind==="taxi" ? s.town : s.aown)[key] = "pending";
-  if(purge){ purgeOwnReviews(kind, key); s.note = "reviewsRemoved"; } else s.note = kind==="venue" ? "claimBar" : kind==="taxi" ? "claimTaxi" : "claimAct";
-  render(true);
-}
 const REVERR = {show_not_covered:"This stay doesn’t cover the show, so you can’t review it. It counts if you checked in by hand while the show was on, or the app checked you automatically while it was on.", beta_code_required:"Please enter your beta invite code first.", username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified visits can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
 
 /* ===== Notifications as pop-ups, with a celebration for good news ===== */
@@ -3322,23 +3301,15 @@ const vpopRender0 = render;
 render = function(keep){ vpopRender0(keep); try{ vpopWatch(); }catch(err){} };
 app.addEventListener("click", e=>{ const b = e.target.closest('[data-vpop="later"]'); if(!b) return; s.vpop = null; render(true); });
 const PROVNAME = {google:"Google", facebook:"Facebook", twitter:"X"};
-Object.assign(s, {acct:null, cc:null});
-app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset || !("cslide" in t.dataset) || +t.value<98 || !s.cc) return; const c = s.cc; s.cc = null; render(true); doClaim(c.kind, c.key, true); });
-app.addEventListener("change", e=>{ const t = e.target; if(t.dataset && "cslide" in t.dataset && +t.value<98) t.value = 0; });
-app.addEventListener("click", e=>{ if(e.target.closest("[data-cc]")){ s.cc = null; render(true); } });
+Object.assign(s, {acct:null});
 const ownsBar = k => !!s.acct && !!s.owner[k];
 const ownsAct = id => !!s.acct && !!s.aown[id];
 const ownRevCount = (kind, key) => s.acct ? reviews.filter(x=>x.uid===s.acct.id && x.kind===kind && x.key===key).length : 0;
-function ccHtml(){
-  const c = s.cc; if(!c || !s.acct) return ""; const n = ownRevCount(c.kind,c.key), nm = c.kind==="venue" ? bars[c.key].name : acts.find(x=>x.id===c.key).name;
-  return `<div class="modal" role="dialog" aria-modal="true" aria-label="Delete your reviews to claim"><div class="card"><h3>Delete your reviews to claim ${nm}</h3><p>You’ve left ${n} review${n===1?"":"s"} for ${nm}. To claim it you must delete ${n===1?"it":"all of them"} first. Reviews from people connected to a profile are biased, so they aren’t accepted, and you can’t review a profile you own.</p><p class="muted">This can’t be undone. If you don’t want to delete ${n===1?"it":"them"}, keep your review${n===1?"":"s"} and don’t claim the profile.</p><div class="slidebox"><span>Slide to delete my reviews and continue</span><input type="range" class="slide" min="0" max="100" value="0" data-cslide aria-label="Slide to delete my reviews and continue claiming"></div><button data-cc="cancel">Keep my reviews, don’t claim</button></div></div>`;
-}
 function purgeOwnReviews(kind, key){
   let n = 0;
   for(let i=reviews.length-1;i>=0;i--){ const x = reviews[i]; if(x.uid && s.acct && x.uid===s.acct.id && x.kind===kind && x.key===key){ reviews.splice(i,1); n++; } }
   _ri.n = -1;
   if(n){
-    NOTES.reviewsRemoved = ["Your earlier reviews were removed", `You had left ${n} review${n===1?"":"s"} for ${esc(kind==="venue" ? bars[key].name : acts.find(x=>x.id===key).name)}, and ${n===1?"it has":"they have"} been removed. Reviews from people connected to a profile are biased, so they aren’t accepted. You can’t review a profile you own.<br><br><span class=\"muted\">${kind==="venue" ? NOTES.claimBar[1] : NOTES.claimAct[1]}</span>`];
     s.notes.push({id:"n"+Date.now().toString(36)+kind, to:"acct:"+s.acct.id, text:`${n} of your reviews of ${esc(kind==="venue" ? bars[key].name : acts.find(x=>x.id===key).name)} were removed because you claimed that profile. Biased reviews aren’t accepted, and you can’t review a profile you own.`});
   }
   return n;
@@ -4132,7 +4103,7 @@ function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning); document.body.classList.toggle("hasbot", s.view!=="login" && !s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (pageGone() ? goneView() : s.view==="settings" ? settingsView() : s.view==="ptshelp" ? ptsHelpView() : s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView(s.id) : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml() + botNav();
+  app.innerHTML = acctBar() + (pageGone() ? goneView() : s.view==="settings" ? settingsView() : s.view==="ptshelp" ? ptsHelpView() : s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView(s.id) : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml() + botNav();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();
@@ -7112,7 +7083,7 @@ function levelCalc(pts, names, base){
 }
 // How points are earned (the database gives them; see migration 037)
 const PT_USES = [["Name colours and frames: from Stone and Driftwood up to the Majestic tier (Celestial, Dragonfire, Chromaflair, Infinity)", "15 to 11,250 points"], ["A tagline under your name", "300 points"], ["Beta Founder, a limited collectible sold only during the beta", "150 points"], ["Extra badge slots (second to fifth)", "60 / 150 / 400 / 900 points"], ["Swap your weekly mission (the first swap each week is free)", "5 points"], ["Choose your weekly mission from 3 bars", "15 points"], ["A streak freeze (keeps your weekend streak if you miss one weekend)", "20 points"], ["A plan theme", "25 points"], ["Pin a review to your trophy page", "40 points"], ["A passport cover (Gold is for Level 10 and up)", "100 / 250 points"], ["Achievement banners", "50 to 120 points"], ["Review photos / more review photos", "250 / 1,000 points"], ["Review videos (up to 20 seconds), after the beta", "2,500 points"], ["Change your display name", "500 points"]];
-const PT_WAYS = [["Your birthday (if you’ve added your date of birth): a gift to spend, not counted towards your level or leaderboards", "50"], ["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified visit (check in, then “Confirm”)", "2"], ["A long stay the phone app checked automatically: for every full 15 minutes after the first 30", "+1, up to +8"], ["Group bonus: 2 or more people on the same plan verify a stay at the same stop. Each stop counts on its own: everyone who made it to that stop gets the bonus on their points there (check-in, stay time and reviews). Added the next morning; reviews written later, up to 7 days after the night, get it too", "+50% per extra person at that stop, up to +300%"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Be a Regular at a bar (3 nights there, each within 30 days of the last)", "+10 each bar, each month you keep it up"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Repeatable achievement (monthly, seasonal, big nights)", "10 to 100, more for harder ones"], ["One-time (lifetime) achievement", "25 to 250, more for harder ones"]];
+const PT_WAYS = [["Your birthday (if you’ve added your date of birth): a gift to spend, not counted towards your level or leaderboards", "50"], ["Starter quest: each of the 5 first steps", "5"], ["Finishing the whole starter quest", "+10 bonus"], ["Verified visit (check in, then “Confirm”)", "2"], ["A long stay the phone app checked automatically: for every full 30 minutes after the first 30", "+1, up to +8"], ["Watching a match at a bar that’s showing it: 20 minutes or more of it, checked by the app / checked in by hand from 15 minutes before it starts", "8 / 4"], ["Group bonus: 2 or more people on the same plan verify a stay at the same stop. Each stop counts on its own: everyone who made it to that stop gets the bonus on their points there (check-in, stay time and reviews). Added the next morning; reviews written later, up to 7 days after the night, get it too", "+50% per extra person at that stop, up to +300%"], ["First visit to a bar you haven’t been to before", "+3 bonus"], ["Review after a verified visit confirmed by hand", "5"], ["Review after a stay the app checked automatically", "6 (under 1 hour), 8 (1 hour+), 10 (1½ hours+), 14 (2 hours+), 20 (3 hours+)"], ["This week’s mission: verified visit at your mission bar", "+15 bonus"], ["This week’s mission: review that visit", "+15 bonus"], ["First ever review of a bar or an act", "+10 bonus"], ["First review of a show (an act’s night at a bar)", "+5 bonus"], ["Be a Regular at a bar (3 nights there, each within 30 days of the last)", "+10 each bar, each month you keep it up"], ["District collection: 3 of a district’s 5 featured bars this month", "+15"], ["Island collection: a featured bar in every district this month", "+50"], ["Finish a challenge set by a bar", "the bar’s reward"], ["A thank-you from a bar to its Regulars", "the bar’s gift"], ["A problem report our team fixes", "5"], ["Repeatable achievement (monthly, seasonal, big nights)", "10 to 100, more for harder ones"], ["One-time (lifetime) achievement", "25 to 250, more for harder ones"]];
 function ptLabel(h){
   const bar = k => bars[k] ? bars[k].name : "a bar";
   if(/^mission_swap:/.test(h.f)) return "Swapped your weekly mission";
@@ -7789,7 +7760,7 @@ function unHtml(){
     <label for="un-in"><b>Display name</b></label>
     <input id="un-in" data-un-in maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(u.val)}" aria-describedby="un-st un-rules">
     <p id="un-st" class="${u.status==="ok" && !u.err ? "un-ok" : "un-bad"}" aria-live="polite">${esc(st)}</p>
-    <p id="un-rules" class="muted">3 to 20 letters, numbers or underscores, starting with a letter. It must be unique. ${u.change ? "" : "Choosing it now is free; changing it later costs 5 points."}</p>
+    <p id="un-rules" class="muted">3 to 20 letters, numbers or underscores, starting with a letter. It must be unique. ${u.change ? "" : "Choosing it now is free; changing it later costs 500 points."}</p>
     ${u.change ? `<p class="un-cost">Changing your display name costs <b>500 points</b>${s.pp ? `. You have <b>${+s.pp.points || 0}</b>.` : "."} Changing only capital letters is free.</p>` : ""}
     <div class="chips"><button class="cta" data-un="save"${u.busy ? " disabled" : ""}>${u.busy ? "Saving…" : "Save display name"}</button>${u.change ? `<button data-un="cancel">Cancel</button>` : `<button data-un="new">Suggest another</button>${outBtn()}`}</div>
   </div></div>`;
@@ -9964,7 +9935,7 @@ const BIZ_ACH = {
 };
 const BIZ_REPEAT = new Set();
 const BIZ_ACH_BY = {}; for(const kind in BIZ_ACH) for(const [per, , list] of BIZ_ACH[kind]) for(const [code, icon, name, desc, tier] of list){ BIZ_ACH_BY[code] = {code, icon, name, desc, tier, per}; if(per==="month") BIZ_REPEAT.add(code); }
-const BIZ_WAYS = {venue:[["Get verified as the owner (once)","25"],["Every year on the day you were verified: an anniversary gift to spend (not counted towards your level or leaderboards)","100"],["Someone checks in","1"],["They confirm they stayed (a verified visit)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["…and they come, checked automatically during the show","+3"],["Someone follows you","1"],["Someone adds you to their favourites","2"],["You unlock a repeatable achievement","10 to 100"],["You unlock a one-time (lifetime) achievement","25 to 250"]],
+const BIZ_WAYS = {venue:[["Get verified as the owner (once)","25"],["Every year on the day you were verified: an anniversary gift to spend (not counted towards your level or leaderboards)","100"],["Someone checks in","1"],["They confirm they stayed (a verified visit)","+2"],["Someone reviews you","5"],["Someone says they’re going to one of your shows","1"],["…and they come, checked automatically during the show","+3"],["Someone watches a match you’re showing","2"],["Someone follows you","1"],["Someone adds you to their favourites","2"],["You unlock a repeatable achievement","10 to 100"],["You unlock a one-time (lifetime) achievement","25 to 250"]],
   act:[["Get verified as the owner (once)","25"],["Every year on the day you were verified: an anniversary gift to spend (not counted towards your level or leaderboards)","100"],["Someone says they’re going to your show","1"],["Someone checks in by hand while your show is on, or the app checks them automatically while it’s on (and their stay is verified)","2"],["…and they’d said they were going (kept their word)","+3"],["Someone reviews you","5"],["Someone follows you","1"],["Someone adds you to their favourites","2"],["You unlock a repeatable achievement","10 to 100"],["You unlock a one-time (lifetime) achievement","25 to 250"]]};
 const bizLevelOf = (pts, kind) => levelCalc(pts, BIZ_NAMES, LV_BASE[kind] || LV_BASE.venue);
 s.bizp = {};
@@ -10914,7 +10885,7 @@ app.addEventListener("click", async e=>{
 
 /* ===== Pop-ups: tap outside to close, and a ✕ at the top (testers' reports, Dec 2026) ===== */
 // The pop-up's own close control: Close, Cancel, Not now, Maybe later, Skip… Pop-ups without one (must-answer ones) stay open.
-const SHUT_SEL = '[data-vpop="later"],[data-chatclose],[data-clf="close"],[data-shut],[data-arclose],[data-reclose],[data-dirno],[data-ach="close"],[data-achsh="close"],[data-gh="close"],[data-ky="close"],[data-rcsh="close"],[data-rp="close"],[data-fb="later"],[data-tour="done"],[data-un="cancel"],[data-cc="cancel"],[data-rev="close"],[data-wel="skip"],[data-wel="done"]';
+const SHUT_SEL = '[data-vpop="later"],[data-chatclose],[data-clf="close"],[data-shut],[data-arclose],[data-reclose],[data-dirno],[data-ach="close"],[data-achsh="close"],[data-gh="close"],[data-ky="close"],[data-rcsh="close"],[data-rp="close"],[data-fb="later"],[data-tour="done"],[data-un="cancel"],[data-rev="close"],[data-wel="skip"],[data-wel="done"]';
 function modalShut(m){ const c = m.querySelector(".card") || m; return [...c.querySelectorAll(SHUT_SEL)].filter(b=>!b.classList.contains("mx") && !b.disabled).pop(); }
 document.addEventListener("click", e=>{
   const m = e.target.classList && e.target.classList.contains("modal") ? e.target : null; if(!m) return;
@@ -11223,7 +11194,7 @@ function ptsHelpView(){
   ${sec("⭐ Ways to earn points", li(waysOv("earn_member", PT_WAYS)))}
   ${sec("📈 Levels", `<p>Your level comes from all the points you’ve ever earned. Spending points in the shop never lowers it. Each level needs a little more than the one before, and there’s no top level.</p>`)}
   ${sec("🏆 Achievements, stamps and collections", `<p><b>Achievements</b> are like video game trophies: visit new places, try different districts, stay out late, review shows and more. Some are hidden until you find them. Each one gives points.</p><p><b>Stamps</b> are your private record of every verified visit. Only you see them.</p><p><b>Collections</b> change every month: a set of featured bars is chosen, and visiting enough of them that month earns that month’s collectible. Once the month is over it can’t be earned any more. Collections start once you’ve finished the starter quest.</p>`)}
-  ${sec("👑 Regulars and Bar of the Month", `<p>Visit the same bar on 3 different nights in a calendar month and you’re one of its <b>Regulars</b> that month. Bars can give their Regulars perks.</p><p>Each month you get votes for <b>Bar of the Month</b> in each district, for bars where you’ve had a verified visit. The winners are crowned on the 1st. A place needs votes from at least 3 different people to win.</p>`)}
+  ${sec("👑 Regulars and Bar of the Month", `<p>Have verified visits at the same bar on 3 different nights, each within 30 days of the last, and you’re one of its <b>Regulars</b>. You stay one while you go back at least once every 30 days. Bars can give their Regulars perks.</p><p>Each month you get votes for <b>Bar of the Month</b> in each district, for bars where you’ve had a verified visit. The winners are crowned on the 1st. A place needs votes from at least 3 different people to win.</p>`)}
   ${sec("🛍 Spending points", li(PT_USES) + `<p class="muted">Open the shop from ☰ Menu → Points shop.</p>`)}
   ${sec("🏅 Leaderboards", `<p>Leaderboards show who earned the most points this month and of all time. You can hide yourself from them on the leaderboard page.</p><p>For places and acts, the monthly board only counts what customers do: check-ins, visits, reviews, follows, favourites and going to shows. Points for listing shows count towards their level, not towards the monthly board or its awards.</p>`)}
   ${sec("💼 For bars and acts", `<p>Businesses have their own points and levels, earned from their customers. Points are never taken from members to pay a business.</p><h4>Bars earn</h4>${li(waysOv("earn_venue", BIZ_WAYS.venue))}<h4>Acts earn</h4>${li(waysOv("earn_act", BIZ_WAYS.act))}`)}`;
@@ -12067,7 +12038,7 @@ function seasonCard(){
   return foldCard("sp:season", `🏟 Your season <span class="muted">· ${nTxt(w.length, "match", "matches")} watched</span>`, false,
     `${teams.length ? `<p style="margin:0 0 6px">Following: ${teams.map(t=>`<span class="tag">★ ${esc(t)}</span>`).join(" ")}</p>` : `<p class="muted">Follow a team or league from any match page and we’ll tell you on the day where it’s on.</p>`}
     ${last ? `<ul style="margin:0;padding-left:18px">${last}</ul>` : `<p class="muted">No matches watched yet. Check in at a bar while a match it’s showing is on.</p>`}
-    <p class="muted">Each match you watch at a bar earns 8 points when the app checks your stay (20 minutes or more during the match), or 4 for a check-in by hand during the match. <button class="lnk" data-spach>See your sports achievements ›</button></p>`);
+    <p class="muted">Each match you watch at a bar earns 8 points when the app checks your stay (20 minutes or more during the match), or 4 if you check in by hand (from 15 minutes before it starts until it ends) and confirm you stayed. <button class="lnk" data-spach>See your sports achievements ›</button></p>`);
 }
 
 /* ----- A match page ----- */
@@ -12095,7 +12066,7 @@ function fixtureView(id){
   ${sh.length ? `<p class="muted">${s.youSet ? "Nearest to the blue “You” marker first." : "A to Z." + nearBtn()}</p>` + sh.map(row).join("")
     : `<div class="card"><p style="margin:0">No bar has listed this match yet.${nearby.length ? ` These sports bars${s.youSet ? " near you" : ""} often show the big games, so it’s worth a call:` : ""}</p>${nearby.map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0;text-align:left"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${awayBit(k)}</span></span></button>`).join("")}</div>`}
   ${mine.length && !past ? `<div class="card"><h3>Showing it at your bar?</h3><p class="muted">Add it and everyone looking for this match will see you.</p><div class="chips">${mine.map(x=>`<button class="cta" data-spaddmine="${esc(x.id)}">＋ Add to ${x.name}</button>`).join("")}</div></div>` : ""}
-  <div class="card"><h3>Points for watching</h3><p class="muted" style="margin:0">Check in at a bar showing it while the match is on. If the app checks your stay (20 minutes or more during the match) you get 8 points, or 4 for a check-in by hand during the match. Matches count towards Kick-Off, Hat-Trick, True Colours and the other sports achievements.</p></div>`;
+  <div class="card"><h3>Points for watching</h3><p class="muted" style="margin:0">Check in at a bar showing it while the match is on. If the app checks your stay (20 minutes or more during the match) you get 8 points, or 4 if you check in by hand (from 15 minutes before it starts until it ends) and confirm you stayed. Matches count towards Kick-Off, Hat-Trick, True Colours and the other sports achievements.</p></div>`;
 }
 function openFixture(id){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "fixture"; s.id = id; render(false); }
 

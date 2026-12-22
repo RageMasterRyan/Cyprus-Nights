@@ -48,7 +48,6 @@ async function loadClaims(){
   for(const k in a.owner) delete a.owner[k]; for(const k in a.aown) delete a.aown[k]; for(const k in a.town) delete a.town[k];
   (data || []).forEach(c=>{ if(c.status==="rejected") return; (c.kind==="venue" ? a.owner : c.kind==="taxi" ? a.town : a.aown)[c.target_id] = c.status; });
 }
-const CLAIMERR = {claimed_by_other:"claimedOther"};
 // How a claimant can show they own the business (123)
 const CLAIM_HOW = {in_person:["🤝", "Meet in person or show you at the business"], phone:["📞", "Call the phone number the business publishes (website, Google, signage)"], email:["✉️", "Email from the address on the business’s own website"], social:["📱", "A message from the business’s official Facebook or Instagram page"], other:["💬", "Something else (explain below)"]};
 // Admin: make a code for a claimant, verify instantly with a delay + slide, copy the code
@@ -154,15 +153,6 @@ app.addEventListener("click", async e=>{
     s.claimF = null; s.note = "claimSent"; render(true);
   }
 });
-async function doClaim(kind, key, purge){
-  if(!sb || !s.acct){ goLogin(); return; }
-  if(purge){ const {error} = await sb.rpc("delete_my_reviews_for", {p_kind:kind, p_target:key}); if(error){ s.note = "claimErr"; render(true); return; } }
-  const {error} = await sb.rpc("claim_profile", {p_kind:kind, p_target:key});
-  if(error){ s.note = CLAIMERR[(error.message || "").trim()] || "claimErr"; if(purge) await loadReviews(); render(true); return; }
-  (kind==="venue" ? s.owner : kind==="taxi" ? s.town : s.aown)[key] = "pending";
-  if(purge){ purgeOwnReviews(kind, key); s.note = "reviewsRemoved"; } else s.note = kind==="venue" ? "claimBar" : kind==="taxi" ? "claimTaxi" : "claimAct";
-  render(true);
-}
 const REVERR = {show_not_covered:"This stay doesn’t cover the show, so you can’t review it. It counts if you checked in by hand while the show was on, or the app checked you automatically while it was on.", beta_code_required:"Please enter your beta invite code first.", username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified visits can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
 
 /* ===== Notifications as pop-ups, with a celebration for good news ===== */
@@ -207,23 +197,15 @@ const vpopRender0 = render;
 render = function(keep){ vpopRender0(keep); try{ vpopWatch(); }catch(err){} };
 app.addEventListener("click", e=>{ const b = e.target.closest('[data-vpop="later"]'); if(!b) return; s.vpop = null; render(true); });
 const PROVNAME = {google:"Google", facebook:"Facebook", twitter:"X"};
-Object.assign(s, {acct:null, cc:null});
-app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset || !("cslide" in t.dataset) || +t.value<98 || !s.cc) return; const c = s.cc; s.cc = null; render(true); doClaim(c.kind, c.key, true); });
-app.addEventListener("change", e=>{ const t = e.target; if(t.dataset && "cslide" in t.dataset && +t.value<98) t.value = 0; });
-app.addEventListener("click", e=>{ if(e.target.closest("[data-cc]")){ s.cc = null; render(true); } });
+Object.assign(s, {acct:null});
 const ownsBar = k => !!s.acct && !!s.owner[k];
 const ownsAct = id => !!s.acct && !!s.aown[id];
 const ownRevCount = (kind, key) => s.acct ? reviews.filter(x=>x.uid===s.acct.id && x.kind===kind && x.key===key).length : 0;
-function ccHtml(){
-  const c = s.cc; if(!c || !s.acct) return ""; const n = ownRevCount(c.kind,c.key), nm = c.kind==="venue" ? bars[c.key].name : acts.find(x=>x.id===c.key).name;
-  return `<div class="modal" role="dialog" aria-modal="true" aria-label="Delete your reviews to claim"><div class="card"><h3>Delete your reviews to claim ${nm}</h3><p>You’ve left ${n} review${n===1?"":"s"} for ${nm}. To claim it you must delete ${n===1?"it":"all of them"} first. Reviews from people connected to a profile are biased, so they aren’t accepted, and you can’t review a profile you own.</p><p class="muted">This can’t be undone. If you don’t want to delete ${n===1?"it":"them"}, keep your review${n===1?"":"s"} and don’t claim the profile.</p><div class="slidebox"><span>Slide to delete my reviews and continue</span><input type="range" class="slide" min="0" max="100" value="0" data-cslide aria-label="Slide to delete my reviews and continue claiming"></div><button data-cc="cancel">Keep my reviews, don’t claim</button></div></div>`;
-}
 function purgeOwnReviews(kind, key){
   let n = 0;
   for(let i=reviews.length-1;i>=0;i--){ const x = reviews[i]; if(x.uid && s.acct && x.uid===s.acct.id && x.kind===kind && x.key===key){ reviews.splice(i,1); n++; } }
   _ri.n = -1;
   if(n){
-    NOTES.reviewsRemoved = ["Your earlier reviews were removed", `You had left ${n} review${n===1?"":"s"} for ${esc(kind==="venue" ? bars[key].name : acts.find(x=>x.id===key).name)}, and ${n===1?"it has":"they have"} been removed. Reviews from people connected to a profile are biased, so they aren’t accepted. You can’t review a profile you own.<br><br><span class=\"muted\">${kind==="venue" ? NOTES.claimBar[1] : NOTES.claimAct[1]}</span>`];
     s.notes.push({id:"n"+Date.now().toString(36)+kind, to:"acct:"+s.acct.id, text:`${n} of your reviews of ${esc(kind==="venue" ? bars[key].name : acts.find(x=>x.id===key).name)} were removed because you claimed that profile. Biased reviews aren’t accepted, and you can’t review a profile you own.`});
   }
   return n;
@@ -1017,7 +999,7 @@ function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning); document.body.classList.toggle("hasbot", s.view!=="login" && !s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (pageGone() ? goneView() : s.view==="settings" ? settingsView() : s.view==="ptshelp" ? ptsHelpView() : s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView(s.id) : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml() + botNav();
+  app.innerHTML = acctBar() + (pageGone() ? goneView() : s.view==="settings" ? settingsView() : s.view==="ptshelp" ? ptsHelpView() : s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView(s.id) : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml() + botNav();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();

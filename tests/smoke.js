@@ -822,10 +822,27 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await tap('[data-back]'); await page.waitForTimeout(150);
     await tap('[data-ptshelp]'); await page.waitForTimeout(150);
     t = await text(); must(/How points work/.test(t) && /verified visit/.test(t) && /Bars earn/.test(t), "the points help page is missing");
+    // The numbers here must say what the database really pays (_stay_pts, _regular_on, _sport_tick)
+    must(/every full 30 minutes after the first 30/.test(t) && !/every full 15 minutes/.test(t), "a long stay earns 1 point per full 30 minutes after the first 30");
+    must(/each within 30 days of the last/.test(t) && !/in a calendar month/.test(t), "the Regulars rule on this page is the old one");
+    must(/Watching a match at a bar/.test(t) && /Someone watches a match you’re showing/.test(t), "points for watching matches are missing");
     await page.evaluate(()=>{ setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Admin", admin:true, owner:{}, aown:{}, town:{}}); s.acct.admin = true; s.tab = "admin"; s.view = null; s.adm.sub = "overview"; s.adm.wc = {claims:2}; render(false); });
     await page.waitForTimeout(400);
     t = await text(); must(/Waiting for you/.test(t) && /ownership claims to approve/.test(t), "Admin overview should list what's waiting: " + t.slice(0, 600));
     await page.evaluate(()=>{ setAcct(null); s.tab = "map"; s.adm.sub = null; s.adm.wc = null; render(false); });
+  });
+
+  await check("A place's picture opens full size; without a picture there's nothing to tap", async()=>{
+    await calm();
+    const [pic, none] = await page.evaluate(()=>[BAR_KEYS.find(k=>bars[k].pic), BAR_KEYS.find(k=>!bars[k].pic && !bars[k].noPin)]);
+    await page.evaluate(k=>{ s.tab = "bars"; s.view = "bar"; s.id = k; render(false); }, pic);
+    await tap("[data-pic]");
+    must(await page.evaluate(()=>{ const i = document.querySelector(".modal img"); return !!i && i.getAttribute("src")===PICS[bars[s.id].name] && !!i.alt; }), "tapping the picture should show it bigger");
+    must(!/isn’t implemented|aren’t available yet/.test(await text()), "the old “photos aren't available yet” message is back");
+    await tap('.modal [data-note=""]');
+    await page.evaluate(k=>{ s.view = "bar"; s.id = k; render(false); }, none);
+    must(!(await page.$("[data-pic]")) && !!(await page.$(".thumb")), "a place without a picture should only show its initials");
+    await page.evaluate(()=>{ s.view = null; s.tab = "map"; render(false); });
   });
 
   await check("Delete my account: warns, waits, needs DELETE typed, then deletes and signs out", async()=>{
