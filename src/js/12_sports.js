@@ -28,7 +28,7 @@ const myTeam = f => !!(s.spt.teams && (fxTeams(f).some(t=>s.spt.teams.has(t)) ||
 async function loadFixtures(){
   if(!sb) return;
   const from = new Date(Date.now() - 36*3600e3).toISOString(), to = new Date(Date.now() + 40*86400e3).toISOString();
-  const {data, error} = await sb.from("fixtures").select(FIX_COLS).gte("kickoff", from).lte("kickoff", to).order("kickoff").limit(1000);
+  const {data, error} = await allRows(()=>sb.from("fixtures").select(FIX_COLS).gte("kickoff", from).lte("kickoff", to).order("kickoff").order("id"));
   if(error){ console.error("fixtures failed", error); return false; }
   FIX = data; FIXOK = true;
   loadFixMeta();

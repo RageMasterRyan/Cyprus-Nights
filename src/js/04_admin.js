@@ -1355,7 +1355,7 @@ app.addEventListener("click", async e=>{
       const kept = g.keep, drop = g.drop, kind = g.kind; s.mg = {kind, keep:"", drop:"", prev:null, busy:false};
       toolNote("Merged", `Everything now sits under ${esc(data.name)}.`);
       if(kind==="venue"){ delete bars[drop]; const bi = BAR_KEYS.indexOf(drop); if(bi >= 0) BAR_KEYS.splice(bi, 1); const {data:vr} = await sb.from("venues").select(VENUE_COLS).eq("id", kept).maybeSingle(); if(vr && bars[kept]) Object.assign(bars[kept], venueEntry(vr)); }
-      else { const {data:ar} = await sb.from("acts").select(ACT_COLS).order("name"); if(ar){ acts.length = 0; ar.forEach(x=>acts.push(actEntry(x))); } }
+      else { await reloadActs(); }
       if(kind==="act" && s.id===drop && acts.some(x=>x.id===kept)) s.id = kept;
       await reloadEvents(); render(true);
       if(kind==="venue" && bars[kept]) openBar(kept);
@@ -1863,7 +1863,7 @@ async function dupRefresh(places){
   if(places){
     const {data:ids} = await allRows(()=>sb.from("venues").select("id").order("id"));
     if(ids){ const keep = new Set(ids.map(x=>x.id)); for(const k of Object.keys(bars)) if(!keep.has(k)){ delete bars[k]; const bi = BAR_KEYS.indexOf(k); if(bi >= 0) BAR_KEYS.splice(bi, 1); } }
-    const {data:ar} = await sb.from("acts").select(ACT_COLS).order("name"); if(ar){ acts.length = 0; ar.forEach(x=>acts.push(actEntry(x))); }
+    await reloadActs();
   }
   await reloadEvents();
 }

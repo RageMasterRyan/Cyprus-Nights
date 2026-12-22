@@ -99,7 +99,7 @@ var GOING = {}; // show id -> how many people are going
 s.going = new Map(); // your shows: show id -> reminder time
 async function loadGoingCounts(){
   if(!sb) return;
-  const {data, error} = await sb.rpc("going_counts");
+  const {data, error} = await allRows(()=>sb.rpc("going_counts").order("event_id"));
   if(error){ console.error("going counts failed", error); return; }
   GOING = {}; (data || []).forEach(r=>{ GOING[r.event_id] = Number(r.n); });
   if(DATA==="ready") render(true);

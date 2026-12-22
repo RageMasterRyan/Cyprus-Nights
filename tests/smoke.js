@@ -1908,6 +1908,22 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(r.policy, "the page policy is missing from the page"); must(!r.ran.length, "planted code ran: " + r.ran.join(", "));
     must(!/<img|<i>|<b>hi/.test(r.html) && /Service 4/.test(r.html), "a review printed code, or lost its real scores: " + JSON.stringify(r.aspects));
   });
+  await check("Every review counts, however many there are, and the same goes for photos, replies and matches", async()=>{
+    const r = await page.evaluate(async()=>{
+      const k = BAR_KEYS.find(x=>!bars[x].test), real = sb.from, rpcReal = sb.rpc, asked = {}, N = 2350, out = {};
+      const id = i=>"00000000-0000-4000-8000-" + String(i).padStart(12, "0"), day = i=>new Date(Date.UTC(2026, 0, 1) + i * 3600e3).toISOString();
+      const rows = {reviews:i=>({id:id(i), kind:"venue", target_id:k, venue_id:k, rating:i < 1350 ? 5 : 1, body:"", rater:"r" + i, visit_date:"2026-11-0" + (1 + i % 9), visit_minute:1260, visit_minutes:60, created_at:day(i)}),
+        review_photos:i=>({id:id(i), review_id:id(i), path:"x", position:0}), review_replies:i=>({review_id:id(i), body:"Thanks", as_name:"Bar"}), review_flair:i=>({review_id:id(i), name:"", badges:[], reps:{}})};
+      // the database's own habit: never more than 1,000 rows in one answer, whatever is asked for
+      const fake = t=>{ const q = {}; ["select", "order", "gte", "lte", "eq", "in", "limit"].forEach(m=>{ q[m] = ()=>q; }); let a = 0, b = 999; q.range = (x, y)=>{ a = x; b = y; return q; };
+        q.then = (ok, no)=>{ asked[t] = (asked[t] || 0) + 1; const l = []; for(let i = a; i <= Math.min(b, a + 999) && rows[t] && i < N; i++) l.push(rows[t](i)); return Promise.resolve({data:l, error:null}).then(ok, no); }; return q; };
+      sb.from = t=>t in rows ? fake(t) : real.call(sb, t); sb.rpc = (f, a)=>f in rows ? fake(f) : rpcReal.call(sb, f, a);
+      try{ await loadReviews(); const a = agg(vRev(k)); Object.assign(out, {n:vRev(k).length, avg:+a.avg.toFixed(2), newest:reviews[0].id===id(N - 1), photos:Object.keys(REV_PHOTOS).length, replies:Object.keys(REPLIES).length, badges:Object.keys(REV_BADGE).length, asked}); }
+      finally{ sb.from = real; sb.rpc = rpcReal; }
+      await loadReviews(); return out; });
+    must(r.n===2350 && r.avg===3.3, "older reviews don't count: " + JSON.stringify(r)); // 1,350 fives and 1,000 ones; the newest 1,000 alone would say 1.0
+    must(r.newest && r.photos===2350 && r.replies===2350 && r.badges===2350, "photos, replies or name badges stop at 1,000, or the order changed: " + JSON.stringify(r));
+  });
   await check("One odd row can't stop the app: wrongly shaped opening hours are ignored, and a match's names print as plain text", async()=>{
     const r = await page.evaluate(async()=>{
       const out = {odd:[], marks:0}, id = "odd-hours", home = ()=>{ s.view = null; s.stack = []; s.tab = "map"; s.hmode = "bars"; s.dist = "All"; render(false); };

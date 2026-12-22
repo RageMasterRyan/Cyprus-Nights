@@ -285,7 +285,7 @@ app.addEventListener("click", async e=>{
   const {error} = await sb.rpc("admin_act_decide", {p_id:q, p_action:action, p_act:act});
   if(error) toolNote("That didn’t work", toolErr(error));
   else toolNote(action==="notact" ? "Noted" : "Linked", action==="notact" ? "It won’t be asked about again." : action==="new" ? "The new act profile is listed under Acts, and its shows are linked. Next time this name appears it’s linked automatically." : "Its shows are linked. Next time this name appears it’s linked automatically.");
-  if(!error && action!=="notact"){ if(action==="new"){ const {data:ar} = await sb.from("acts").select(ACT_COLS).order("name"); if(ar){ acts.length = 0; ar.forEach(x=>acts.push(actEntry(x))); } } await reloadEvents(); }
+  if(!error && action!=="notact"){ if(action==="new"){ await reloadActs(); } await reloadEvents(); }
   loadSched();
 });
 app.addEventListener("click", async e=>{
@@ -443,7 +443,7 @@ const searchBtn = () => `<button class="searchbtn" data-search><span aria-hidden
 const DEALS = {}; let DEALSOK = false; // venue id -> [deal]; DEALSOK: the deals have arrived
 async function loadDeals(){
   if(!sb) return;
-  const {data, error} = await sb.from("deals").select("id,venue_id,title,details,from_date,to_date,start_time,end_time,weekdays,source,source_url,source_label").gte("to_date", TODAY).order("from_date");
+  const {data, error} = await allRows(()=>sb.from("deals").select("id,venue_id,title,details,from_date,to_date,start_time,end_time,weekdays,source,source_url,source_label").gte("to_date", TODAY).order("from_date").order("id"));
   if(error) return false;
   for(const k in DEALS) delete DEALS[k]; DEALSOK = true;
   (data || []).forEach(d=>{ (DEALS[d.venue_id] = DEALS[d.venue_id] || []).push(d); });
@@ -1073,7 +1073,7 @@ const REV_PHOTOS = {};
 const photoUrl = path => sb ? sb.storage.from("pics").getPublicUrl(path).data.publicUrl : "";
 async function loadRevPhotos(){
   if(!sb) return;
-  const {data, error} = await sb.from("review_photos").select("id,review_id,path,position").order("position");
+  const {data, error} = await allRows(()=>sb.from("review_photos").select("id,review_id,path,position").order("position").order("id"));
   if(error){ console.error("review photos failed", error); return; }
   for(const k in REV_PHOTOS) delete REV_PHOTOS[k];
   (data || []).forEach(x=>{ (REV_PHOTOS[x.review_id] = REV_PHOTOS[x.review_id] || []).push(x); });
@@ -1083,7 +1083,7 @@ const revPhotosHtml = r => { const ph = REV_PHOTOS[r.id]; if(!ph || !ph.length) 
   return `<span class="rph">${ph.map((x,i)=>`<span class="rph-i"><a href="${esc(photoUrl(x.path))}" target="_blank" rel="noopener"><img src="${esc(photoUrl(x.path))}" alt="Photo ${i+1} from this review" loading="lazy"></a>${canDel ? `<button class="lnk" data-rph="${x.id}" aria-label="Remove photo ${i+1}">Remove</button>` : ""}</span>`).join("")}</span><br>`; };
 async function loadReplies(){
   if(!sb) return;
-  const {data, error} = await sb.from("review_replies").select("review_id,body,as_name,updated_at");
+  const {data, error} = await allRows(()=>sb.from("review_replies").select("review_id,body,as_name,updated_at").order("review_id"));
   if(error){ console.error("replies failed", error); return; }
   for(const k in REPLIES) delete REPLIES[k];
   (data || []).forEach(x=>{ REPLIES[x.review_id] = x; });

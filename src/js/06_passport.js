@@ -226,7 +226,7 @@ const levelOf = pts => levelCalc(pts, ACH_NAMES);
 const REV_BADGE = {}, REV_STYLE = {};
 async function loadReviewBadges(){
   if(!sb) return;
-  const [{data}, st] = await Promise.all([sb.rpc("review_flair"), sb.rpc("review_name_styles")]);
+  const [{data}, st] = await Promise.all(["review_flair", "review_name_styles"].map(f=>allRows(()=>sb.rpc(f).order("review_id"))));
   for(const k in REV_STYLE) delete REV_STYLE[k];
   ((st && !st.error && st.data) || []).forEach(x=>{ if(NAME_STYLES[x.style]) REV_STYLE[x.review_id] = x.style; });
   for(const k in REV_BADGE) delete REV_BADGE[k];

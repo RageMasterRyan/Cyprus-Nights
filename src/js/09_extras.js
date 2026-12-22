@@ -2,7 +2,7 @@
 const clTxt = c => c.from===c.to ? `Closed on ${fmtLong(c.from)}` : `Closed from ${fmtLong(c.from)}, back open on ${fmtLong(addDays(c.to, 1))}`;
 async function loadClosures(){
   if(!sb) return;
-  const {data, error} = await sb.from("closures").select("id,kind,target,from_date,to_date,note").gte("to_date", addDays(TODAY, -1)).order("from_date");
+  const {data, error} = await allRows(()=>sb.from("closures").select("id,kind,target,from_date,to_date,note").gte("to_date", addDays(TODAY, -1)).order("from_date").order("id"));
   if(error) return;
   for(const k in CLOSED) delete CLOSED[k];
   (data || []).forEach(r=>{ (CLOSED[r.target] || (CLOSED[r.target] = [])).push({id:r.id, kind:r.kind, from:r.from_date, to:r.to_date, note:r.note || ""}); });

@@ -28,10 +28,13 @@ const revFromRow = x => { const mm = x.visit_minute==null ? 1200 : x.visit_minut
     rating:+x.rating, aspects:aspNums(x.aspects), text:x.body || "", user:x.shown_as==="name" && x.author_name ? x.author_name : "A Cyprus Nights member", ts:Date.parse(x.created_at) || 0, edited:!!x.edited_at, rater:x.rater || null}; };
 async function loadReviews(){
   if(!sb) return;
-  const {data, error} = await sb.from("reviews").select("*").order("created_at", {ascending:false}).limit(5000);
+  // Every review, a thousand at a time (the database never sends more in one go; until 22 Dec 2026 anything older than the newest
+  // 1,000 stopped counting). Oldest first, so one posted meanwhile can't shift the pages. Past 10,000 or so, add the ratings up in
+  // the database instead of on the phone.
+  const {data, error} = await allRows(()=>sb.from("reviews").select("*").order("created_at").order("id"));
   if(error){ console.error("reviews failed", error); return; }
   reviews.length = 0;
-  data.forEach(x=>{ if(x.venue_id && !bars[x.venue_id]) return; if(x.kind==="act" && !acts.some(a=>a.id===x.target_id)) return; reviews.push(revFromRow(x)); });
+  data.reverse().forEach(x=>{ if(x.venue_id && !bars[x.venue_id]) return; if(x.kind==="act" && !acts.some(a=>a.id===x.target_id)) return; reviews.push(revFromRow(x)); });
   _ri.n = -1; await Promise.all([markMine(), loadReplies(), loadReviewBadges(), loadRevPhotos(), loadRevVideos()]); render(true);
 }
 // Marks which reviews are yours, so the app can stop you reviewing or claiming a profile you have reviewed. Only you can see this.
@@ -238,7 +241,7 @@ function loginView(){
 s.follows = new Set();
 var FCOUNT = {}; // "venue:id" or "act:id" -> how many people follow it (never who)
 async function loadFollowerCounts(){
-  const {data, error} = await sb.rpc("follower_counts");
+  const {data, error} = await allRows(()=>sb.rpc("follower_counts").order("kind").order("target_id"));
   if(error){ console.error("follower counts failed", error); return; }
   FCOUNT = {}; (data || []).forEach(r=>{ FCOUNT[r.kind + ":" + r.target_id] = Number(r.n); });
   if(s.view==="bar" || s.view==="act") render(true);
@@ -878,7 +881,7 @@ const REV_VIDEOS = {};
 const videoUrl = path => sb ? sb.storage.from("review-video").getPublicUrl(path).data.publicUrl : "";
 async function loadRevVideos(){
   if(!sb) return;
-  const {data, error} = await sb.from("review_videos").select("id,review_id,path,seconds");
+  const {data, error} = await allRows(()=>sb.from("review_videos").select("id,review_id,path,seconds").order("id"));
   if(error){ console.error("review videos failed", error); return; }
   for(const k in REV_VIDEOS) delete REV_VIDEOS[k];
   (data || []).forEach(x=>{ REV_VIDEOS[x.review_id] = x; });

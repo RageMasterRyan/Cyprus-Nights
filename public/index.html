@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Only the app's own scripts may run (build.sh fills in the script's fingerprint). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-AjSjbEz3z1jUFgwR3/LkWhLO+VVGLc7UHlEbuoT8LoY='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-nHOxbTlqvZA7vaP2yCWIb01LwXygPbE4bKZGDATrmnY='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -961,8 +961,13 @@ async function allRows(make){
       r = await make().range(i, i + 999);
     }
     if(r.error) return {data:null, error:r.error};
-    out.push(...r.data); if(r.data.length < 1000) return {data:out, error:null};
+    const rows = r.data || []; out.push(...rows); if(rows.length < 1000) return {data:out, error:null};
   }
+}
+// Re-reads every act (after an admin adds, links or merges one)
+async function reloadActs(){
+  const {data} = await allRows(()=>sb.from("acts").select(ACT_COLS).order("name").order("id"));
+  if(data){ acts.length = 0; data.forEach(x=>acts.push(actEntry(x))); }
 }
 // Re-reads the public schedule after a change
 async function reloadEvents(){
@@ -3137,10 +3142,13 @@ const revFromRow = x => { const mm = x.visit_minute==null ? 1200 : x.visit_minut
     rating:+x.rating, aspects:aspNums(x.aspects), text:x.body || "", user:x.shown_as==="name" && x.author_name ? x.author_name : "A Cyprus Nights member", ts:Date.parse(x.created_at) || 0, edited:!!x.edited_at, rater:x.rater || null}; };
 async function loadReviews(){
   if(!sb) return;
-  const {data, error} = await sb.from("reviews").select("*").order("created_at", {ascending:false}).limit(5000);
+  // Every review, a thousand at a time (the database never sends more in one go; until 22 Dec 2026 anything older than the newest
+  // 1,000 stopped counting). Oldest first, so one posted meanwhile can't shift the pages. Past 10,000 or so, add the ratings up in
+  // the database instead of on the phone.
+  const {data, error} = await allRows(()=>sb.from("reviews").select("*").order("created_at").order("id"));
   if(error){ console.error("reviews failed", error); return; }
   reviews.length = 0;
-  data.forEach(x=>{ if(x.venue_id && !bars[x.venue_id]) return; if(x.kind==="act" && !acts.some(a=>a.id===x.target_id)) return; reviews.push(revFromRow(x)); });
+  data.reverse().forEach(x=>{ if(x.venue_id && !bars[x.venue_id]) return; if(x.kind==="act" && !acts.some(a=>a.id===x.target_id)) return; reviews.push(revFromRow(x)); });
   _ri.n = -1; await Promise.all([markMine(), loadReplies(), loadReviewBadges(), loadRevPhotos(), loadRevVideos()]); render(true);
 }
 // Marks which reviews are yours, so the app can stop you reviewing or claiming a profile you have reviewed. Only you can see this.
@@ -3347,7 +3355,7 @@ function loginView(){
 s.follows = new Set();
 var FCOUNT = {}; // "venue:id" or "act:id" -> how many people follow it (never who)
 async function loadFollowerCounts(){
-  const {data, error} = await sb.rpc("follower_counts");
+  const {data, error} = await allRows(()=>sb.rpc("follower_counts").order("kind").order("target_id"));
   if(error){ console.error("follower counts failed", error); return; }
   FCOUNT = {}; (data || []).forEach(r=>{ FCOUNT[r.kind + ":" + r.target_id] = Number(r.n); });
   if(s.view==="bar" || s.view==="act") render(true);
@@ -3987,7 +3995,7 @@ const REV_VIDEOS = {};
 const videoUrl = path => sb ? sb.storage.from("review-video").getPublicUrl(path).data.publicUrl : "";
 async function loadRevVideos(){
   if(!sb) return;
-  const {data, error} = await sb.from("review_videos").select("id,review_id,path,seconds");
+  const {data, error} = await allRows(()=>sb.from("review_videos").select("id,review_id,path,seconds").order("id"));
   if(error){ console.error("review videos failed", error); return; }
   for(const k in REV_VIDEOS) delete REV_VIDEOS[k];
   (data || []).forEach(x=>{ REV_VIDEOS[x.review_id] = x; });
@@ -5482,7 +5490,7 @@ app.addEventListener("click", async e=>{
       const kept = g.keep, drop = g.drop, kind = g.kind; s.mg = {kind, keep:"", drop:"", prev:null, busy:false};
       toolNote("Merged", `Everything now sits under ${esc(data.name)}.`);
       if(kind==="venue"){ delete bars[drop]; const bi = BAR_KEYS.indexOf(drop); if(bi >= 0) BAR_KEYS.splice(bi, 1); const {data:vr} = await sb.from("venues").select(VENUE_COLS).eq("id", kept).maybeSingle(); if(vr && bars[kept]) Object.assign(bars[kept], venueEntry(vr)); }
-      else { const {data:ar} = await sb.from("acts").select(ACT_COLS).order("name"); if(ar){ acts.length = 0; ar.forEach(x=>acts.push(actEntry(x))); } }
+      else { await reloadActs(); }
       if(kind==="act" && s.id===drop && acts.some(x=>x.id===kept)) s.id = kept;
       await reloadEvents(); render(true);
       if(kind==="venue" && bars[kept]) openBar(kept);
@@ -5990,7 +5998,7 @@ async function dupRefresh(places){
   if(places){
     const {data:ids} = await allRows(()=>sb.from("venues").select("id").order("id"));
     if(ids){ const keep = new Set(ids.map(x=>x.id)); for(const k of Object.keys(bars)) if(!keep.has(k)){ delete bars[k]; const bi = BAR_KEYS.indexOf(k); if(bi >= 0) BAR_KEYS.splice(bi, 1); } }
-    const {data:ar} = await sb.from("acts").select(ACT_COLS).order("name"); if(ar){ acts.length = 0; ar.forEach(x=>acts.push(actEntry(x))); }
+    await reloadActs();
   }
   await reloadEvents();
 }
@@ -6258,7 +6266,7 @@ var GOING = {}; // show id -> how many people are going
 s.going = new Map(); // your shows: show id -> reminder time
 async function loadGoingCounts(){
   if(!sb) return;
-  const {data, error} = await sb.rpc("going_counts");
+  const {data, error} = await allRows(()=>sb.rpc("going_counts").order("event_id"));
   if(error){ console.error("going counts failed", error); return; }
   GOING = {}; (data || []).forEach(r=>{ GOING[r.event_id] = Number(r.n); });
   if(DATA==="ready") render(true);
@@ -7147,7 +7155,7 @@ const levelOf = pts => levelCalc(pts, ACH_NAMES);
 const REV_BADGE = {}, REV_STYLE = {};
 async function loadReviewBadges(){
   if(!sb) return;
-  const [{data}, st] = await Promise.all([sb.rpc("review_flair"), sb.rpc("review_name_styles")]);
+  const [{data}, st] = await Promise.all(["review_flair", "review_name_styles"].map(f=>allRows(()=>sb.rpc(f).order("review_id"))));
   for(const k in REV_STYLE) delete REV_STYLE[k];
   ((st && !st.error && st.data) || []).forEach(x=>{ if(NAME_STYLES[x.style]) REV_STYLE[x.review_id] = x.style; });
   for(const k in REV_BADGE) delete REV_BADGE[k];
@@ -8979,7 +8987,7 @@ app.addEventListener("click", async e=>{
   const {error} = await sb.rpc("admin_act_decide", {p_id:q, p_action:action, p_act:act});
   if(error) toolNote("That didn’t work", toolErr(error));
   else toolNote(action==="notact" ? "Noted" : "Linked", action==="notact" ? "It won’t be asked about again." : action==="new" ? "The new act profile is listed under Acts, and its shows are linked. Next time this name appears it’s linked automatically." : "Its shows are linked. Next time this name appears it’s linked automatically.");
-  if(!error && action!=="notact"){ if(action==="new"){ const {data:ar} = await sb.from("acts").select(ACT_COLS).order("name"); if(ar){ acts.length = 0; ar.forEach(x=>acts.push(actEntry(x))); } } await reloadEvents(); }
+  if(!error && action!=="notact"){ if(action==="new"){ await reloadActs(); } await reloadEvents(); }
   loadSched();
 });
 app.addEventListener("click", async e=>{
@@ -9137,7 +9145,7 @@ const searchBtn = () => `<button class="searchbtn" data-search><span aria-hidden
 const DEALS = {}; let DEALSOK = false; // venue id -> [deal]; DEALSOK: the deals have arrived
 async function loadDeals(){
   if(!sb) return;
-  const {data, error} = await sb.from("deals").select("id,venue_id,title,details,from_date,to_date,start_time,end_time,weekdays,source,source_url,source_label").gte("to_date", TODAY).order("from_date");
+  const {data, error} = await allRows(()=>sb.from("deals").select("id,venue_id,title,details,from_date,to_date,start_time,end_time,weekdays,source,source_url,source_label").gte("to_date", TODAY).order("from_date").order("id"));
   if(error) return false;
   for(const k in DEALS) delete DEALS[k]; DEALSOK = true;
   (data || []).forEach(d=>{ (DEALS[d.venue_id] = DEALS[d.venue_id] || []).push(d); });
@@ -9767,7 +9775,7 @@ const REV_PHOTOS = {};
 const photoUrl = path => sb ? sb.storage.from("pics").getPublicUrl(path).data.publicUrl : "";
 async function loadRevPhotos(){
   if(!sb) return;
-  const {data, error} = await sb.from("review_photos").select("id,review_id,path,position").order("position");
+  const {data, error} = await allRows(()=>sb.from("review_photos").select("id,review_id,path,position").order("position").order("id"));
   if(error){ console.error("review photos failed", error); return; }
   for(const k in REV_PHOTOS) delete REV_PHOTOS[k];
   (data || []).forEach(x=>{ (REV_PHOTOS[x.review_id] = REV_PHOTOS[x.review_id] || []).push(x); });
@@ -9777,7 +9785,7 @@ const revPhotosHtml = r => { const ph = REV_PHOTOS[r.id]; if(!ph || !ph.length) 
   return `<span class="rph">${ph.map((x,i)=>`<span class="rph-i"><a href="${esc(photoUrl(x.path))}" target="_blank" rel="noopener"><img src="${esc(photoUrl(x.path))}" alt="Photo ${i+1} from this review" loading="lazy"></a>${canDel ? `<button class="lnk" data-rph="${x.id}" aria-label="Remove photo ${i+1}">Remove</button>` : ""}</span>`).join("")}</span><br>`; };
 async function loadReplies(){
   if(!sb) return;
-  const {data, error} = await sb.from("review_replies").select("review_id,body,as_name,updated_at");
+  const {data, error} = await allRows(()=>sb.from("review_replies").select("review_id,body,as_name,updated_at").order("review_id"));
   if(error){ console.error("replies failed", error); return; }
   for(const k in REPLIES) delete REPLIES[k];
   (data || []).forEach(x=>{ REPLIES[x.review_id] = x; });
@@ -9996,7 +10004,7 @@ app.addEventListener("click", async e=>{
 const clTxt = c => c.from===c.to ? `Closed on ${fmtLong(c.from)}` : `Closed from ${fmtLong(c.from)}, back open on ${fmtLong(addDays(c.to, 1))}`;
 async function loadClosures(){
   if(!sb) return;
-  const {data, error} = await sb.from("closures").select("id,kind,target,from_date,to_date,note").gte("to_date", addDays(TODAY, -1)).order("from_date");
+  const {data, error} = await allRows(()=>sb.from("closures").select("id,kind,target,from_date,to_date,note").gte("to_date", addDays(TODAY, -1)).order("from_date").order("id"));
   if(error) return;
   for(const k in CLOSED) delete CLOSED[k];
   (data || []).forEach(r=>{ (CLOSED[r.target] || (CLOSED[r.target] = [])).push({id:r.id, kind:r.kind, from:r.from_date, to:r.to_date, note:r.note || ""}); });
@@ -12002,7 +12010,7 @@ const myTeam = f => !!(s.spt.teams && (fxTeams(f).some(t=>s.spt.teams.has(t)) ||
 async function loadFixtures(){
   if(!sb) return;
   const from = new Date(Date.now() - 36*3600e3).toISOString(), to = new Date(Date.now() + 40*86400e3).toISOString();
-  const {data, error} = await sb.from("fixtures").select(FIX_COLS).gte("kickoff", from).lte("kickoff", to).order("kickoff").limit(1000);
+  const {data, error} = await allRows(()=>sb.from("fixtures").select(FIX_COLS).gte("kickoff", from).lte("kickoff", to).order("kickoff").order("id"));
   if(error){ console.error("fixtures failed", error); return false; }
   FIX = data; FIXOK = true;
   loadFixMeta();

@@ -283,8 +283,13 @@ async function allRows(make){
       r = await make().range(i, i + 999);
     }
     if(r.error) return {data:null, error:r.error};
-    out.push(...r.data); if(r.data.length < 1000) return {data:out, error:null};
+    const rows = r.data || []; out.push(...rows); if(rows.length < 1000) return {data:out, error:null};
   }
+}
+// Re-reads every act (after an admin adds, links or merges one)
+async function reloadActs(){
+  const {data} = await allRows(()=>sb.from("acts").select(ACT_COLS).order("name").order("id"));
+  if(data){ acts.length = 0; data.forEach(x=>acts.push(actEntry(x))); }
 }
 // Re-reads the public schedule after a change
 async function reloadEvents(){
