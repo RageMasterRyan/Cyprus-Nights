@@ -1,6 +1,6 @@
 {
-"made": "2026-12-22T17:54:01Z",
-"count": 12,
+"made": "2026-12-22T18:11:42Z",
+"count": 14,
 "deals": [
 {
 "app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
@@ -10,6 +10,19 @@
 "from": "17:30",
 "until": "19:30",
 "runs_until": "2027-03-19",
+"posted_by": "listing",
+"source_url": "https://barleys-bar.com/"
+},
+{
+"app_deal_id": "5417d3ef-17bf-4068-8238-4473bd889057",
+"venue_id": "barleys-bar-and-lounge",
+"title": "Curry Sunday",
+"days": [
+"sun"
+],
+"from": null,
+"until": null,
+"runs_until": "2027-03-22",
 "posted_by": "listing",
 "source_url": "https://barleys-bar.com/"
 },
@@ -98,6 +111,19 @@
 "runs_until": "2027-03-19",
 "posted_by": "listing",
 "source_url": "https://facebook.com/groups/312706018901697/permalink/3500994633406137/"
+},
+{
+"app_deal_id": "e5a93d0a-91ad-4b88-a2e7-f12e3d93a23b",
+"venue_id": "saffron-pissouri",
+"title": "Sunday Curry Buffet",
+"days": [
+"sun"
+],
+"from": "13:30",
+"until": "17:00",
+"runs_until": "2027-03-22",
+"posted_by": "listing",
+"source_url": "https://www.facebook.com/events/1424378519882069/"
 },
 {
 "app_deal_id": "0c652580-639b-47a6-bc50-584f3fa6fdd1",

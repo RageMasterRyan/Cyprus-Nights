@@ -1,0 +1,55 @@
+{
+ "run_id": "daily-2026-12-22",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-22T17:54:01Z' but the app files here were made '2026-12-22T18:11:35Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 0,
+  "new_acts": 0,
+  "fixtures": 58,
+  "events": 15,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 2
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "fixtures": 58,
+   "deals_added": 2,
+   "rules_added": 0,
+   "events_added": 13,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 45,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Live Jazz Night with the Styliannie Pitsillou Quartet” at Sarah's Jazz Club: now “Live Jazz Night with the Styliannie Pitsillou Quartet”, 2026-12-27 21:30 at Sarah's Jazz Club",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:1",
+    "label": "Update “Live music” at Sense by the Beach: now “Davey Woodford live at Sense by the Beach”, 2026-12-28 16:00–19:00 at Sense by the Beach",
+    "outcome": "done: show updated"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0
+ },
+ "next_action": "No action needed."
+}
