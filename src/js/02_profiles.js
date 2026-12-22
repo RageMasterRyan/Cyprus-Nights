@@ -684,7 +684,7 @@ async function syncPush(){
 async function pushUnlink(){
   if(NP){ try{ if(NTOKEN && sb && s.acct) await sb.rpc("delete_app_push", {p_token:NTOKEN}); }catch(err){ console.error("push unlink failed", err); } s.pushOn = false; return; }
   try{
-    const reg = swReg || await navigator.serviceWorker.ready, sub = reg && await reg.pushManager.getSubscription();
+    const reg = swReg || await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); // not "ready": that waits for ever where there's none
     if(sub && sb && s.acct) await sb.rpc("delete_push_sub", {p_endpoint:sub.endpoint});
   }catch(err){ console.error("push unlink failed", err); }
   s.pushOn = false;

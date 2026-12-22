@@ -794,7 +794,7 @@ function demoHtml(){
     <p>This helps bars and acts understand who comes to see them. ${DEMO_WHY}</p>
     ${demoForm(f, "dm")}
     ${f.err ? `<p class="un-bad" role="alert">${esc(f.err)}</p>` : ""}
-    <div class="chips"><button class="cta" data-demo="save"${f.busy || !demoDone(f) ? " disabled" : ""}>${f.busy ? "Saving…" : "Save"}</button><button data-acct="out">Sign out</button></div>
+    <div class="chips"><button class="cta" data-demo="save"${f.busy || !demoDone(f) ? " disabled" : ""}>${f.busy ? "Saving…" : "Save"}</button>${outBtn()}</div>
     <p class="muted">You can change these any time under “About you” on your account page.</p>
   </div></div>`;
 }
@@ -846,7 +846,7 @@ function unHtml(){
     <p id="un-st" class="${u.status==="ok" && !u.err ? "un-ok" : "un-bad"}" aria-live="polite">${esc(st)}</p>
     <p id="un-rules" class="muted">3 to 20 letters, numbers or underscores, starting with a letter. It must be unique. ${u.change ? "" : "Choosing it now is free; changing it later costs 5 points."}</p>
     ${u.change ? `<p class="un-cost">Changing your display name costs <b>500 points</b>${s.pp ? `. You have <b>${+s.pp.points || 0}</b>.` : "."} Changing only capital letters is free.</p>` : ""}
-    <div class="chips"><button class="cta" data-un="save"${u.busy ? " disabled" : ""}>${u.busy ? "Saving…" : "Save display name"}</button>${u.change ? `<button data-un="cancel">Cancel</button>` : `<button data-un="new">Suggest another</button><button data-acct="out">Sign out</button>`}</div>
+    <div class="chips"><button class="cta" data-un="save"${u.busy ? " disabled" : ""}>${u.busy ? "Saving…" : "Save display name"}</button>${u.change ? `<button data-un="cancel">Cancel</button>` : `<button data-un="new">Suggest another</button>${outBtn()}`}</div>
   </div></div>`;
 }
 let _unT = 0;

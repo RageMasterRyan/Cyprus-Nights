@@ -335,7 +335,7 @@ async function freshen(back){
   if(!v) return; // no connection, or too slow: tried again in a minute
   if(!dayOld && (!verNow || v===verNow)){ verAsk = false; if(!verNow) verNow = v; return; }
   if(document.hidden || halfDone() || usedAt > at) return;
-  savePlace(window.scrollY); location.reload();
+  savePlace(window.scrollY); reloadApp();
 }
 ["pointerdown", "keydown", "wheel", "touchmove"].forEach(t=>document.addEventListener(t, ()=>{ usedAt = Date.now(); }, {passive:true, capture:true}));
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) hiddenAt = Date.now(); else freshen(true); });

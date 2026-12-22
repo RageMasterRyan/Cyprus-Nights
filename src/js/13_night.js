@@ -67,6 +67,9 @@ function nightHtml(){
   else if(m.step==="start") body = `<h3 id="nm-h">🌙 Track my night</h3><p class="muted">We’ll record where you go and check you in automatically, then stop by ourselves at the time you choose. You can change it or stop any time.</p>
     ${nightPicker(0)}${m.err ? `<p class="un-bad" role="alert">${esc(m.err)}</p>` : ""}
     <button class="cta" data-night="start"${m.busy ? " disabled" : ""}>${m.busy ? "Starting…" : "Start tracking"}</button>${close}`;
+  else if(m.step==="signout") body = `<h3 id="nm-h">Sign out and stop tracking?</h3>
+    <p>${n ? `You’re tracking your night until ${hm(n.stop)}. Signing out stops it, and anyone you’re sharing with won’t see where you are any more. Your night so far is saved in your account.` : s.track && s.track.conf ? `We’re checking how long you stay at ${(bars[s.track.bar] || {}).name || "the bar"}. Signing out ends your stay now. It’s still verified.` : `We’re waiting to verify your stay at ${(bars[(s.track || {}).bar] || {}).name || "the bar"}. Signing out stops that, so you’d need to sign in again while you’re still there and confirm it by hand.`}</p>
+    <button class="cta" data-acct="outnow">Stop and sign out</button><button data-night="close">Stay signed in</button>`;
   else if(m.step==="live" && n){
     const fr = m.friends || null, sharedF = new Set((n.friends || []).map(x=>x.toLowerCase()));
     body = `<h3 id="nm-h">🌙 Tracking your night</h3><p>Started ${hm(n.start)} · stops by itself at <b>${hm(n.stop)}</b>${n.stop - Date.now() < 86400e3 && new Date(n.stop).getDate()!==new Date().getDate() ? " tomorrow" : ""}.</p>
@@ -205,7 +208,7 @@ async function nightEnd(why){
   try{ const LN = window.Capacitor.Plugins.LocalNotifications; if(LN) await LN.cancel({notifications:[{id:NIGHT_LN_SOON}]}); }catch(e){}
   if(s.track) trackRun(); // a stay is still being checked: it needs its own watcher now
   if(why==="denied") NOTES.nightDenied = ["Location is off for Cyprus Nights", "Track my night needs location permission, set to “Allow all the time”. Turn it on in your phone’s settings for Cyprus Nights and try again."], s.note = "nightDenied";
-  else if(why!=="gone") s.nm = {step:"done", id:n.id};
+  else if(why!=="gone" && !s.leaving) s.nm = {step:"done", id:n.id};
   render(true);
 }
 async function nightResume(){

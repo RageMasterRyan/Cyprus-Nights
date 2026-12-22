@@ -53,6 +53,7 @@ const SENT = {}; // the last body sent to each stubbed function
 const FAKE_RPC = {
   save_venue_profile: null,
   start_visit: [{id:"v-map-ci", started_at:new Date().toISOString()}],
+  set_visit_auto: {close_at:new Date(Date.now() + 12*3600e3).toISOString()},
   // Health watch and Delete my account (migration 215)
   admin_health: {at:new Date().toISOString(), db_mb:41, files_mb:1, users:7, items:[
     {key:"errors_new", level:"problem", tab:"errors", title:"2 new kinds of app error in the last day", detail:"Something broke: x is not defined", hidden_until:null},

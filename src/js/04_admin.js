@@ -420,7 +420,7 @@ function betaHtml(){
     <label for="bc-in">Invite code</label>
     <input id="bc-in" data-bc-in value="${esc(b.val)}" placeholder="NIGHT-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20">
     ${b.err ? `<p role="alert" style="color:#FF8A80">${esc(b.err)}</p>` : ""}
-    <div class="chips" style="margin-top:10px"><button class="cta" data-bc="go"${b.busy ? " disabled" : ""}>${b.busy ? "Checking…" : "Join the beta"}</button><button data-acct="out">Sign out</button></div>
+    <div class="chips" style="margin-top:10px"><button class="cta" data-bc="go"${b.busy ? " disabled" : ""}>${b.busy ? "Checking…" : "Join the beta"}</button>${outBtn()}</div>
     <p class="muted" style="margin-top:10px">No code? You can still look around without signing in. Check-ins, reviews and points open up once you’re in.</p>
   </div></div>`;
 }

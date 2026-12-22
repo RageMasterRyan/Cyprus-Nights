@@ -937,7 +937,7 @@ async function freshGo(){
   F.busy = false;
   if(error){ F.err = /on_hold/.test(error.message || "") ? "Your account is on hold, so this can’t be done right now. Please use Report a problem if you need help." : "That didn’t work. Please try again in a moment."; render(true); return; }
   F.done = true; render(true);
-  setTimeout(()=>location.reload(), 2500);
+  setTimeout(()=>{ forgetMine(); reloadApp(); }, 2500);
 }
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-fresh]"); if(!b) return;
@@ -1144,9 +1144,7 @@ async function delAccGo(){
   D.busy = null;
   if(error){ const m = error.message || ""; D.err = /is_admin/.test(m) ? "Admins can’t delete their own account here." : "That didn’t work, and nothing was deleted from your account. Please try again, or use Report a problem and we’ll do it for you."; render(true); return; }
   D.done = true; render(true);
-  try{ localStorage.removeItem("cn-night"); localStorage.removeItem("cn-nightq"); localStorage.removeItem("cn-nightok"); if(typeof catClear==="function") catClear(); }catch(e){}
-  setTimeout(()=>{ (typeof pushUnlink==="function" ? pushUnlink() : Promise.resolve()).catch(()=>{}).finally(()=>{ setAcct(null); s.delacc = null; s.stack = []; s.view = null; s.tab = "map"; if(sb) sb.auth.signOut(); render(false);
-    toolNote("Account deleted", "Your Cyprus Nights account and everything in it have been deleted."); }); }, 2500);
+  catClear(); setTimeout(()=>signOutGo({gone:true}), 2500);
 }
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-delacc]"); if(!b) return;

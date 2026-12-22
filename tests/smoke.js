@@ -1962,6 +1962,27 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click("[data-back]"); await until(()=>s.member && s.member.name==="NightOwl" && s.id==="NightOwl", "Back didn't return to the first member");
     await page.evaluate(()=>{ s.view = null; s.stack = []; setAcct(null); render(false); });
   });
+  await check("Signing out leaves nothing of the last person on the phone, and says so when a sign-in ends by itself", async()=>{
+    const back = async why => { await page.waitForFunction(()=>window.__old!==true && typeof DATA!=="undefined" && DATA==="ready", null, {timeout:20000}).catch(()=>{ throw new Error("the app didn't open afresh " + why); }); await page.waitForTimeout(200); };
+    const mine = () => page.evaluate(()=>Object.keys(localStorage).filter(k=>MINE.includes(k) || k.startsWith(SB_TOKEN)));
+    const fill = () => page.evaluate(()=>{ window.__old = true; MINE.forEach(k=>localStorage.setItem(k, "[]")); localStorage.setItem("cn-who", s.acct.id); localStorage.setItem(SB_TOKEN + "-user", "x"); localStorage.setItem("cn-kinds", "{}"); localStorage.setItem("cn-you", '{"lat":34.76,"lng":32.42}'); });
+    await signIn(); await fill();
+    const ev = await page.evaluate(()=>{ const e = events.find(x=>x.date>=TODAY && !x.cancelled); s.going = new Set([e.id]); s.favs = new Set(["b:" + e.bar]); s.view = "acct"; render(false); return e.id; });
+    await tap('[data-acct="out"]'); await back("after signing out");
+    must((await mine()).length===0, "still on the phone after signing out: " + (await mine()).join(", "));
+    must(await page.evaluate(id=>!s.acct && !(s.going && s.going.has(id)) && !(s.favs && s.favs.size) && localStorage.getItem("cn-kinds")==="{}" && /34.76/.test(localStorage.getItem("cn-you")), ev), "marks were left behind, or the phone's own settings were lost");
+    // While we're checking a stay, it asks first
+    await signIn(); await page.evaluate(k=>{ window.__old = true; s.track = {visit:"v-x", bar:k, start:Date.now(), conf:0}; s.view = "settings"; render(false); }, H.TBAR.key);
+    await tap('.chips [data-acct="out"]'); must(/Sign out and stop tracking/.test(await text()) && await page.evaluate(()=>!!s.acct && window.__old===true), "it should ask before stopping the checks");
+    await tap('.modal [data-night="close"]'); must(await page.evaluate(()=>!!s.acct && !s.nm), "“Stay signed in” didn't keep them signed in");
+    await tap('.chips [data-acct="out"]'); await tap('[data-acct="outnow"]'); await back("after agreeing to stop");
+    must(await page.evaluate(()=>!s.acct && !s.track), "still checking a stay after signing out");
+    // The sign-in ended by itself: say so, and keep what the same person may still need; someone else signing in clears it
+    await signIn(); await fill(); await page.evaluate(()=>{ sb.auth._notifyAllSubscribers("SIGNED_OUT", null); }); await back("when the sign-in ended");
+    must(/You’ve been signed out/.test(await text()), "it doesn't say that the sign-in ended"); must((await mine()).includes("cn-nightq"), "a night's unsent parts were thrown away");
+    must(await page.evaluate(()=>{ ownThings(localStorage.getItem("cn-who")); const same = !!localStorage.getItem("cn-nightq"); ownThings("someone-else"); return same && !localStorage.getItem("cn-nightq") && !localStorage.getItem("cn-tlog"); }), "someone else signing in should clear the last person's things, and the same person should keep them");
+    await page.evaluate(()=>Object.keys(localStorage).filter(k=>MINE.includes(k) || k.startsWith(SB_TOKEN) || k==="cn-you" || k==="cn-kinds").forEach(k=>localStorage.removeItem(k))); await fresh();
+  });
   await check("A link or QR code for a merged place opens the one that was kept; a removed one says so", async()=>{
     const taxi = await page.evaluate(()=>TAXI_KEYS[0]), act = await page.evaluate(()=>acts.find(a=>!a.removed).id);
     const answers = {"zz-merged":{to:H.TBAR.key, name:"The Old Name"}, "zz-taxi":{to:taxi, name:"Old Taxis"}, "zz-act":{to:act, name:""}, "zz-gone":{name:"Closed <b>Bar</b>"}}; let down = false;

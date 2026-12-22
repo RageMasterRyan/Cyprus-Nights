@@ -332,7 +332,7 @@ async function catUid(){
   const asked = sb.auth.getSession().then(r=>r.error ? null : r.data.session ? r.data.session.user.id : "", ()=>null);
   const uid = await Promise.race([asked, after(3000, null)]);
   if(uid!==null) return uid;
-  try{ return JSON.parse(localStorage.getItem("sb-" + new URL(SB_URL).hostname.split(".")[0] + "-auth-token")).user.id || ""; }catch(e){ return ""; }
+  try{ return JSON.parse(localStorage.getItem(SB_TOKEN)).user.id || ""; }catch(e){ return ""; }
 }
 // The newest lists: only the changes when there's a recent copy (c), otherwise everything. Fails if the database can't be reached.
 async function catNewest(uid, c){
@@ -478,7 +478,7 @@ function ptrRestore(){
     if(y0===null) return; y0 = null;
     if(dy < PTR_GO){ show("", 0); return; }
     show("Refreshing…", PTR_GO);
-    savePlace(); location.reload();
+    savePlace(); reloadApp();
   });
 })();
 // Links such as ?bar=<id> (used by notifications) open that bar's page

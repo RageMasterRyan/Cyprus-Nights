@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Only the app's own scripts may run (build.sh fills in the script's fingerprint). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-DWiGFvp/f0RlTZVQ1EekZMU534Ht2d2cnqPRviGQu9g='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OdkkFb48383fZtumn/2H5DLhCE/5DvYSyvHJuw8hW3o='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1013,7 +1013,7 @@ async function catUid(){
   const asked = sb.auth.getSession().then(r=>r.error ? null : r.data.session ? r.data.session.user.id : "", ()=>null);
   const uid = await Promise.race([asked, after(3000, null)]);
   if(uid!==null) return uid;
-  try{ return JSON.parse(localStorage.getItem("sb-" + new URL(SB_URL).hostname.split(".")[0] + "-auth-token")).user.id || ""; }catch(e){ return ""; }
+  try{ return JSON.parse(localStorage.getItem(SB_TOKEN)).user.id || ""; }catch(e){ return ""; }
 }
 // The newest lists: only the changes when there's a recent copy (c), otherwise everything. Fails if the database can't be reached.
 async function catNewest(uid, c){
@@ -1159,7 +1159,7 @@ function ptrRestore(){
     if(y0===null) return; y0 = null;
     if(dy < PTR_GO){ show("", 0); return; }
     show("Refreshing…", PTR_GO);
-    savePlace(); location.reload();
+    savePlace(); reloadApp();
   });
 })();
 // Links such as ?bar=<id> (used by notifications) open that bar's page
@@ -2565,7 +2565,7 @@ async function syncPush(){
 async function pushUnlink(){
   if(NP){ try{ if(NTOKEN && sb && s.acct) await sb.rpc("delete_app_push", {p_token:NTOKEN}); }catch(err){ console.error("push unlink failed", err); } s.pushOn = false; return; }
   try{
-    const reg = swReg || await navigator.serviceWorker.ready, sub = reg && await reg.pushManager.getSubscription();
+    const reg = swReg || await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); // not "ready": that waits for ever where there's none
     if(sub && sb && s.acct) await sb.rpc("delete_push_sub", {p_endpoint:sub.endpoint});
   }catch(err){ console.error("push unlink failed", err); }
   s.pushOn = false;
@@ -3127,6 +3127,7 @@ function sbFetch(url, opt){
   return fetch(url, Object.assign({}, opt, {signal:c.signal})).then(r=>{ clearTimeout(t); t = setTimeout(stop, 90000); return r; }, err=>{ clearTimeout(t); throw err; });
 }
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {global:{fetch:sbFetch}}) : null;
+const SB_TOKEN = "sb-" + new URL(SB_URL).hostname.split(".")[0] + "-auth-token"; // where supabase-js keeps the sign-in on this device
 const pubName = a => a ? (a.username || "") : ""; // the public display name (migration 039); real names stay private
 function acctFrom(u){
   if(!u) return null;
@@ -3493,7 +3494,7 @@ function acctView(){
   <button class="drow setrow" data-acct="settings"><span><b>⚙️ Settings and privacy</b><span class="muted">Who sees what, notifications, sign-in methods, start again or delete your account</span></span><span class="chev" aria-hidden="true">›</span></button>
   <button class="drow setrow" data-ptshelp><span><b>❓ How points work</b><span class="muted">Points, levels, achievements, the shop, Regulars and Bar of the Month</span></span><span class="chev" aria-hidden="true">›</span></button>
   ${pend ? `<p class="muted">${pend} claim${pend===1?"":"s"} waiting for verification. Once approved, it appears under 💼 Management at the top of the page.</p>` : ""}
-  <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
+  <div class="chips">${outBtn("cta")}</div>`;
 }
 // Settings and privacy (22 Dec 2026): the account page was one very long list, so the privacy, notification,
 // sign-in and danger-zone cards moved here. Fold keys stay "acct:*" so saved open/closed states and links still work.
@@ -3510,7 +3511,9 @@ function settingsView(){
   ${acctFold("fresh", freshCard())}
   ${acctFold("delacc", delAccCard())}
   <p class="muted">Read how we use your data in the <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>
-  <div class="chips"><button class="cta" data-acct="out">Sign out</button></div>`;
+  <div class="chips">${outBtn("cta")}</div>
+  <p class="muted" style="margin-top:14px">Lost your phone, or signed in somewhere you shouldn’t have? This signs you out everywhere, this device included.</p>
+  <button data-acct="outall"${s.leaving ? " disabled" : ""}>Sign out on all my devices</button>`;
 }
 /* ===== Verify a claim instantly through the official Facebook page ===== */
 // Facebook verification and the Facebook events import are hidden until their backend is finished (Meta app review).
@@ -3682,15 +3685,63 @@ function afterSignIn(){
 }
 // Everything that belongs to the signed-in person
 const loadMine = () => Promise.all([markMine(), loadClaims(), loadVNotes(), loadMyRegs(), loadBeta(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), once("pp", loadPassport), loadMission(), loadCollection()]);
+/* ===== Signing out (22 Dec 2026) =====
+   The next person to use this phone or computer must find nothing of the last one. signOutGo() stops any tracking, tells the
+   database this device no longer gets the account's notifications, ends the sign-in, deletes what the app saved here for that
+   person (MINE) and opens the app afresh: a new page can't show what was left in memory, or an answer that was still on its way.
+   Kept on purpose: the device's own choices (map filters, sounds, where the "You" marker was left) and the public lists.
+   "Sign out" is for this device only, so signing out on a computer doesn't stop the phone tracking your night; Settings has "Sign out
+   on all my devices" for a lost phone.
+   A sign-in that ends by itself (signed out from another device, account removed) opens the app afresh too, but keeps MINE in case the
+   same person signs in again, as a tracked night may have parts that weren't sent yet. If someone else signs in, ownThings() clears it. */
+const MINE = ["cn-track", "cn-tlog", "cn-night", "cn-nightq", "cn-nightok", "cn-plan-draft", "cn-who"];
+const forgetMine = () => { try{ MINE.forEach(k=>localStorage.removeItem(k)); }catch(e){} s.night = null; s.track = null; };
+function ownThings(uid){ // someone signed in: what's saved here is theirs, or it goes
+  try{ const was = localStorage.getItem("cn-who"); if(was && was!==uid) forgetMine(); localStorage.setItem("cn-who", uid); }catch(e){}
+}
+// The phone app's location watchers live outside the page. Left running, every reload would add another one: more battery, and a
+// "checking your visit" notification that never goes away. The new page starts its own.
+async function watchersOff(){
+  const ids = [trackWatch, nightWatch].filter(x=>x!==null); trackWatch = nightWatch = nightWatchFine = null;
+  if(trackTimer){ clearInterval(trackTimer); trackTimer = null; } if(nightTimer){ clearInterval(nightTimer); nightTimer = null; }
+  followPause();
+  if(BGL) await Promise.all(ids.map(id=>Promise.resolve(BGL.removeWatcher({id})).catch(()=>{})));
+}
+const reloadApp = async() => { await Promise.race([watchersOff().catch(()=>{}), after(1500)]); location.reload(); };
+const BYE = {ended:["You’ve been signed out", "Your sign-in on this device has ended. Sign in again to carry on where you left off."],
+  all:["Signed out everywhere", "This device is signed out now. Any others are signed out within an hour."],
+  some:["Signed out on this device", "We couldn’t sign out your other devices because the connection dropped. Sign in again and tap “Sign out on all my devices” once more."],
+  deleted:["Account deleted", "Your Cyprus Nights account and everything in it have been deleted."]};
+try{ const b = BYE[sessionStorage.getItem("cn-bye")]; sessionStorage.removeItem("cn-bye"); if(b) toolNote(...b); }catch(e){}
+function openAfresh(bye){
+  try{ sessionStorage.clear(); if(bye) sessionStorage.setItem("cn-bye", bye); }catch(e){}
+  location.replace(location.pathname);
+}
+const outBtn = cls => `<button${cls ? ` class="${cls}"` : ""} data-acct="out"${s.leaving ? " disabled" : ""}>${s.leaving ? "Signing out…" : "Sign out"}</button>`;
+// o.all: on every device. o.gone: the account was just deleted, so there's nothing left to tell the database.
+async function signOutGo(o = {}){
+  if(s.leaving) return; s.leaving = true; s.nm = null; render(true);
+  const soon = (job, ms) => Promise.race([Promise.resolve().then(job).catch(err=>{ console.error("signing out", err); }), after(ms)]);
+  if(o.all){ const r = await soon(()=>sb.rpc("my_visits"), 8000); // is there a connection? Nothing is stopped until we know there is
+    if(!r || (r.error && netErr(r.error))){ s.leaving = false; toolNote("That didn’t work", "We couldn’t reach Cyprus Nights to sign out your other devices. Please check your connection and try again."); render(true); return; } }
+  const uid = s.acct && s.acct.id;
+  if(s.night && !o.gone) await soon(()=>nightEnd("stopped"), 8000);
+  if(s.track && !o.gone) await soon(()=>sb.rpc("set_visit_auto", {p_visit:s.track.visit, p_on:false}), 4000); // a verified stay ends here; one that isn't can be confirmed by hand later
+  await soon(watchersOff, 1500);
+  if(!o.gone) await soon(pushUnlink, 4000);
+  const done = sb && await soon(()=>sb.auth.signOut({scope:o.all ? "global" : "local"}), 6000); // "local" works without a connection too
+  forgetMine();
+  try{ Object.keys(localStorage).filter(k=>k.startsWith(SB_TOKEN) || (o.gone && uid && k.includes(uid))).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  openAfresh(o.gone ? "deleted" : !o.all ? "" : done && !done.error ? "all" : "some");
+}
 if(sb) sb.auth.onAuthStateChange((ev, session) => {
   const u = session ? session.user : null;
+  if(s.leaving) return; // signOutGo opens the app afresh by itself
   if(session && session.provider_token && (sessionStorage.getItem("cn-fbverify") || sessionStorage.getItem("cn-fbimport"))){ const tok = session.provider_token; setTimeout(()=>fbTokenBack(tok), 300); }
   if((s.acct ? s.acct.id : null) === (u ? u.id : null)) return;
+  if(s.acct){ s.leaving = true; setTimeout(async()=>{ await Promise.race([watchersOff().catch(()=>{}), after(1500)]); openAfresh(u ? "" : "ended"); }, 0); return; }
   setTimeout(() => { // run outside the auth callback, as the Supabase docs advise
-    setAcct(acctFrom(u));
-    if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
-    if(!u && s.tab==="admin") s.tab = "map";
-    render(false);
+    ownThings(u.id); setAcct(acctFrom(u)); afterSignIn(); render(false);
     Promise.all([welcomeAfterLogin(), loadMine(), syncPush().then(()=>{ if(s.pushAsk==="wait") s.pushAsk = "show"; })]).then(()=>{ if(localStorage.getItem("cn-welcome-go")){ localStorage.removeItem("cn-welcome-go"); s.wantPassport = true; } if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
   }, 0);
 });
@@ -3700,7 +3751,9 @@ app.addEventListener("click", e=>{
   else if(v==="google" || v==="facebook" || v==="twitter") googleSignIn(t, v);
   else if(v==="settings"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "settings"; render(false); syncPush().then(()=>{ if(s.view==="settings") render(true); }); }
   else if(v==="acct"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "acct"; render(false); syncPush().then(()=>{ if(s.view==="acct") render(true); }); } // check the device again, in case notifications were allowed or blocked elsewhere
-  else if(v==="out"){ t.disabled = true; pushUnlink().finally(()=>{ setAcct(null); s.stack = []; s.view = null; render(false); if(sb) sb.auth.signOut(); }); } // this device stops getting this account's notifications
+  else if(v==="out"){ if(s.night || s.track){ s.nm = {step:"signout"}; render(true); } else signOutGo(); }
+  else if(v==="outnow") signOutGo(); // tracking stops too, they said yes
+  else if(v==="outall") signOutGo({all:true});
 });
 Object.assign(NOTES, {needName:["Choose a display name first", "Reviews always show your display name, never your real name. Choose one on your account page (tap My account at the top), then come back to write your review."], ownReview:["You can’t review your own profile", "You’ve claimed this business, so you can’t review it. Reviews from owners and performers would be biased, so they aren’t accepted."], claimedOther:["Already claimed", "Another account has already claimed this profile. Disputes with proof of ownership will be possible later."]});
 
@@ -4518,7 +4571,7 @@ function betaHtml(){
     <label for="bc-in">Invite code</label>
     <input id="bc-in" data-bc-in value="${esc(b.val)}" placeholder="NIGHT-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20">
     ${b.err ? `<p role="alert" style="color:#FF8A80">${esc(b.err)}</p>` : ""}
-    <div class="chips" style="margin-top:10px"><button class="cta" data-bc="go"${b.busy ? " disabled" : ""}>${b.busy ? "Checking…" : "Join the beta"}</button><button data-acct="out">Sign out</button></div>
+    <div class="chips" style="margin-top:10px"><button class="cta" data-bc="go"${b.busy ? " disabled" : ""}>${b.busy ? "Checking…" : "Join the beta"}</button>${outBtn()}</div>
     <p class="muted" style="margin-top:10px">No code? You can still look around without signing in. Check-ins, reviews and points open up once you’re in.</p>
   </div></div>`;
 }
@@ -7686,7 +7739,7 @@ function demoHtml(){
     <p>This helps bars and acts understand who comes to see them. ${DEMO_WHY}</p>
     ${demoForm(f, "dm")}
     ${f.err ? `<p class="un-bad" role="alert">${esc(f.err)}</p>` : ""}
-    <div class="chips"><button class="cta" data-demo="save"${f.busy || !demoDone(f) ? " disabled" : ""}>${f.busy ? "Saving…" : "Save"}</button><button data-acct="out">Sign out</button></div>
+    <div class="chips"><button class="cta" data-demo="save"${f.busy || !demoDone(f) ? " disabled" : ""}>${f.busy ? "Saving…" : "Save"}</button>${outBtn()}</div>
     <p class="muted">You can change these any time under “About you” on your account page.</p>
   </div></div>`;
 }
@@ -7738,7 +7791,7 @@ function unHtml(){
     <p id="un-st" class="${u.status==="ok" && !u.err ? "un-ok" : "un-bad"}" aria-live="polite">${esc(st)}</p>
     <p id="un-rules" class="muted">3 to 20 letters, numbers or underscores, starting with a letter. It must be unique. ${u.change ? "" : "Choosing it now is free; changing it later costs 5 points."}</p>
     ${u.change ? `<p class="un-cost">Changing your display name costs <b>500 points</b>${s.pp ? `. You have <b>${+s.pp.points || 0}</b>.` : "."} Changing only capital letters is free.</p>` : ""}
-    <div class="chips"><button class="cta" data-un="save"${u.busy ? " disabled" : ""}>${u.busy ? "Saving…" : "Save display name"}</button>${u.change ? `<button data-un="cancel">Cancel</button>` : `<button data-un="new">Suggest another</button><button data-acct="out">Sign out</button>`}</div>
+    <div class="chips"><button class="cta" data-un="save"${u.busy ? " disabled" : ""}>${u.busy ? "Saving…" : "Save display name"}</button>${u.change ? `<button data-un="cancel">Cancel</button>` : `<button data-un="new">Suggest another</button>${outBtn()}`}</div>
   </div></div>`;
 }
 let _unT = 0;
@@ -10901,7 +10954,7 @@ async function freshGo(){
   F.busy = false;
   if(error){ F.err = /on_hold/.test(error.message || "") ? "Your account is on hold, so this can’t be done right now. Please use Report a problem if you need help." : "That didn’t work. Please try again in a moment."; render(true); return; }
   F.done = true; render(true);
-  setTimeout(()=>location.reload(), 2500);
+  setTimeout(()=>{ forgetMine(); reloadApp(); }, 2500);
 }
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-fresh]"); if(!b) return;
@@ -11108,9 +11161,7 @@ async function delAccGo(){
   D.busy = null;
   if(error){ const m = error.message || ""; D.err = /is_admin/.test(m) ? "Admins can’t delete their own account here." : "That didn’t work, and nothing was deleted from your account. Please try again, or use Report a problem and we’ll do it for you."; render(true); return; }
   D.done = true; render(true);
-  try{ localStorage.removeItem("cn-night"); localStorage.removeItem("cn-nightq"); localStorage.removeItem("cn-nightok"); if(typeof catClear==="function") catClear(); }catch(e){}
-  setTimeout(()=>{ (typeof pushUnlink==="function" ? pushUnlink() : Promise.resolve()).catch(()=>{}).finally(()=>{ setAcct(null); s.delacc = null; s.stack = []; s.view = null; s.tab = "map"; if(sb) sb.auth.signOut(); render(false);
-    toolNote("Account deleted", "Your Cyprus Nights account and everything in it have been deleted."); }); }, 2500);
+  catClear(); setTimeout(()=>signOutGo({gone:true}), 2500);
 }
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-delacc]"); if(!b) return;
@@ -12248,7 +12299,7 @@ async function freshen(back){
   if(!v) return; // no connection, or too slow: tried again in a minute
   if(!dayOld && (!verNow || v===verNow)){ verAsk = false; if(!verNow) verNow = v; return; }
   if(document.hidden || halfDone() || usedAt > at) return;
-  savePlace(window.scrollY); location.reload();
+  savePlace(window.scrollY); reloadApp();
 }
 ["pointerdown", "keydown", "wheel", "touchmove"].forEach(t=>document.addEventListener(t, ()=>{ usedAt = Date.now(); }, {passive:true, capture:true}));
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) hiddenAt = Date.now(); else freshen(true); });
@@ -12323,6 +12374,9 @@ function nightHtml(){
   else if(m.step==="start") body = `<h3 id="nm-h">🌙 Track my night</h3><p class="muted">We’ll record where you go and check you in automatically, then stop by ourselves at the time you choose. You can change it or stop any time.</p>
     ${nightPicker(0)}${m.err ? `<p class="un-bad" role="alert">${esc(m.err)}</p>` : ""}
     <button class="cta" data-night="start"${m.busy ? " disabled" : ""}>${m.busy ? "Starting…" : "Start tracking"}</button>${close}`;
+  else if(m.step==="signout") body = `<h3 id="nm-h">Sign out and stop tracking?</h3>
+    <p>${n ? `You’re tracking your night until ${hm(n.stop)}. Signing out stops it, and anyone you’re sharing with won’t see where you are any more. Your night so far is saved in your account.` : s.track && s.track.conf ? `We’re checking how long you stay at ${(bars[s.track.bar] || {}).name || "the bar"}. Signing out ends your stay now. It’s still verified.` : `We’re waiting to verify your stay at ${(bars[(s.track || {}).bar] || {}).name || "the bar"}. Signing out stops that, so you’d need to sign in again while you’re still there and confirm it by hand.`}</p>
+    <button class="cta" data-acct="outnow">Stop and sign out</button><button data-night="close">Stay signed in</button>`;
   else if(m.step==="live" && n){
     const fr = m.friends || null, sharedF = new Set((n.friends || []).map(x=>x.toLowerCase()));
     body = `<h3 id="nm-h">🌙 Tracking your night</h3><p>Started ${hm(n.start)} · stops by itself at <b>${hm(n.stop)}</b>${n.stop - Date.now() < 86400e3 && new Date(n.stop).getDate()!==new Date().getDate() ? " tomorrow" : ""}.</p>
@@ -12461,7 +12515,7 @@ async function nightEnd(why){
   try{ const LN = window.Capacitor.Plugins.LocalNotifications; if(LN) await LN.cancel({notifications:[{id:NIGHT_LN_SOON}]}); }catch(e){}
   if(s.track) trackRun(); // a stay is still being checked: it needs its own watcher now
   if(why==="denied") NOTES.nightDenied = ["Location is off for Cyprus Nights", "Track my night needs location permission, set to “Allow all the time”. Turn it on in your phone’s settings for Cyprus Nights and try again."], s.note = "nightDenied";
-  else if(why!=="gone") s.nm = {step:"done", id:n.id};
+  else if(why!=="gone" && !s.leaving) s.nm = {step:"done", id:n.id};
   render(true);
 }
 async function nightResume(){
