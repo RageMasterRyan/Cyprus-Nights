@@ -1,0 +1,1095 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-22",
+ "run_date": "2026-12-22",
+ "app_files_made": "2026-12-22T17:54:01Z",
+ "window": {
+  "from": "2026-12-22",
+  "to": "2027-02-20"
+ },
+ "summary": "13 new shows, 2 changes (Sarah's 27 Dec live 21:30, Sense by the Beach 28 Dec Davey Woodford 16:00), 0 showings, 0 showing rules, 2 deals (Saffron Sunday Curry Buffet, Barley's Curry Sunday), 58 fixtures. Frog and Toad 23 Dec open mic cancelled (no app row to cancel). Feed listing unavailable - not checked. Posters: 66 unreadable, 60 processed (cap), 47 fetched/readable, 1 candidate.",
+ "new_places": [],
+ "new_acts": [],
+ "fixtures": [
+  {
+   "id": "CNF-0620FF93",
+   "sport": "basketball",
+   "competition": "EuroLeague",
+   "date": "2026-12-22",
+   "status": "scheduled",
+   "source_url": "https://www.sofavpn.com/news/euroleague-round-19-preview-can-panathinaikos-keep-the-pressure-on-olympiacos",
+   "checked": "2026-12-22",
+   "home": "Bayern Munich",
+   "away": "Olympiacos",
+   "start": "22:00"
+  },
+  {
+   "id": "CNF-558DECE0",
+   "sport": "basketball",
+   "competition": "EuroLeague",
+   "date": "2026-12-23",
+   "status": "scheduled",
+   "source_url": "https://sportradar.com/?q=4865949791173954122",
+   "checked": "2026-12-22",
+   "home": "Dubai Basketball",
+   "away": "Panathinaikos",
+   "start": "18:00"
+  },
+  {
+   "id": "CNF-C9219B8F",
+   "sport": "football",
+   "competition": "EFL League One",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/football/news/13623781/all-108-efl-matches-from-three-festive-rounds-exclusively-live-on-sky-sports",
+   "checked": "2026-12-22",
+   "home": "Leicester City",
+   "away": "AFC Wimbledon",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-BF4FCEFA",
+   "sport": "football",
+   "competition": "EFL League One",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/football/news/13623781/all-108-efl-matches-from-three-festive-rounds-exclusively-live-on-sky-sports",
+   "checked": "2026-12-22",
+   "home": "Burton Albion",
+   "away": "Sheffield Wednesday",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-28A949EC",
+   "sport": "football",
+   "competition": "EFL League One",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/football/news/13623781/all-108-efl-matches-from-three-festive-rounds-exclusively-live-on-sky-sports",
+   "checked": "2026-12-22",
+   "home": "Huddersfield Town",
+   "away": "Blackpool",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-DA52DDFF",
+   "sport": "football",
+   "competition": "EFL League One",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/football/news/13623781/all-108-efl-matches-from-three-festive-rounds-exclusively-live-on-sky-sports",
+   "checked": "2026-12-22",
+   "home": "Peterborough United",
+   "away": "Wycombe Wanderers",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-8CD987F1",
+   "sport": "rugby",
+   "competition": "Gallagher Premiership",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/rugby-union/competitions/gallagher-prem/fixtures",
+   "checked": "2026-12-22",
+   "home": "Bristol Bears",
+   "away": "Newcastle Red Bulls",
+   "start": "17:05"
+  },
+  {
+   "id": "CNF-98A9FD21",
+   "sport": "rugby",
+   "competition": "Gallagher Premiership",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/rugby-union/competitions/gallagher-prem/fixtures",
+   "checked": "2026-12-22",
+   "home": "Sale Sharks",
+   "away": "Gloucester",
+   "start": "19:30"
+  },
+  {
+   "id": "CNF-AEB017DA",
+   "sport": "rugby",
+   "competition": "Gallagher Premiership",
+   "date": "2026-12-27",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/rugby-union/competitions/gallagher-prem/fixtures",
+   "checked": "2026-12-22",
+   "home": "Exeter Chiefs",
+   "away": "Saracens",
+   "start": "17:05"
+  },
+  {
+   "id": "CNF-0B667B97",
+   "sport": "rugby",
+   "competition": "Gallagher Premiership",
+   "date": "2026-12-27",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/rugby-union/competitions/gallagher-prem/fixtures",
+   "checked": "2026-12-22",
+   "home": "Bath",
+   "away": "Leicester Tigers",
+   "start": "19:30"
+  },
+  {
+   "id": "CNF-F2972A5A",
+   "sport": "rugby",
+   "competition": "Gallagher Premiership",
+   "date": "2026-12-28",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/rugby-union/competitions/gallagher-prem/fixtures",
+   "checked": "2026-12-22",
+   "home": "Harlequins",
+   "away": "Northampton Saints",
+   "start": "19:00"
+  },
+  {
+   "id": "CNF-D3B7A28F",
+   "sport": "football",
+   "competition": "EFL League One",
+   "date": "2026-12-29",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/football/news/13623781/all-108-efl-matches-from-three-festive-rounds-exclusively-live-on-sky-sports",
+   "checked": "2026-12-22",
+   "home": "Leyton Orient",
+   "away": "Leicester City",
+   "start": "21:45"
+  },
+  {
+   "id": "CNF-58E13F53",
+   "sport": "football",
+   "competition": "EFL League One",
+   "date": "2027-01-01",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/football/news/13623781/all-108-efl-matches-from-three-festive-rounds-exclusively-live-on-sky-sports",
+   "checked": "2026-12-22",
+   "home": "Sheffield Wednesday",
+   "away": "Huddersfield Town",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-AB2B4871",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2027-01-01",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/football/news/13623781/all-108-efl-matches-from-three-festive-rounds-exclusively-live-on-sky-sports",
+   "checked": "2026-12-22",
+   "home": "Accrington Stanley",
+   "away": "Shrewsbury Town",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-3C808256",
+   "sport": "rugby",
+   "competition": "Gallagher Premiership",
+   "date": "2027-01-01",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/rugby-union/competitions/gallagher-prem/fixtures",
+   "checked": "2026-12-22",
+   "home": "Gloucester",
+   "away": "Bristol Bears",
+   "start": "21:45"
+  },
+  {
+   "id": "CNF-C9277FD8",
+   "sport": "rugby",
+   "competition": "Gallagher Premiership",
+   "date": "2027-01-02",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/rugby-union/competitions/gallagher-prem/fixtures",
+   "checked": "2026-12-22",
+   "home": "Saracens",
+   "away": "Bath",
+   "start": "17:05"
+  },
+  {
+   "id": "CNF-647186AD",
+   "sport": "rugby",
+   "competition": "Gallagher Premiership",
+   "date": "2027-01-02",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/rugby-union/competitions/gallagher-prem/fixtures",
+   "checked": "2026-12-22",
+   "home": "Leicester Tigers",
+   "away": "Exeter Chiefs",
+   "start": "19:30"
+  },
+  {
+   "id": "CNF-EEDAF766",
+   "sport": "rugby",
+   "competition": "Gallagher Premiership",
+   "date": "2027-01-02",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/rugby-union/competitions/gallagher-prem/fixtures",
+   "checked": "2026-12-22",
+   "home": "Newcastle Red Bulls",
+   "away": "Harlequins",
+   "start": "19:30"
+  },
+  {
+   "id": "CNF-49F75360",
+   "sport": "cricket",
+   "competition": "Test cricket",
+   "date": "2027-01-03",
+   "status": "scheduled",
+   "source_url": "https://pitchsidecric.com/cricket-schedule-2027",
+   "checked": "2026-12-22",
+   "home": "South Africa",
+   "away": "England"
+  },
+  {
+   "id": "CNF-FF8E95A4",
+   "sport": "rugby",
+   "competition": "Gallagher Premiership",
+   "date": "2027-01-03",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/rugby-union/competitions/gallagher-prem/fixtures",
+   "checked": "2026-12-22",
+   "home": "Northampton Saints",
+   "away": "Sale Sharks",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-F6F48F89",
+   "sport": "basketball",
+   "competition": "Greek Basketball League",
+   "date": "2027-01-03",
+   "status": "scheduled",
+   "source_url": "https://sportradar.com/?q=4865949791173954122",
+   "checked": "2026-12-22",
+   "home": "Panathinaikos",
+   "away": "Olympiacos",
+   "start": "21:00"
+  },
+  {
+   "id": "CNF-99647C11",
+   "sport": "cricket",
+   "competition": "Test cricket",
+   "date": "2027-01-04",
+   "status": "scheduled",
+   "source_url": "https://pitchsidecric.com/cricket-schedule-2027",
+   "checked": "2026-12-22",
+   "home": "Australia",
+   "away": "New Zealand"
+  },
+  {
+   "id": "CNF-913B506D",
+   "sport": "football",
+   "competition": "EFL League One",
+   "date": "2027-01-09",
+   "status": "scheduled",
+   "source_url": "https://www.skysports.com/football/news/13550693/live-efl-2026-12-fixtures-on-sky-sports-championship-league-one-league-two-games-dates-kick-off-times",
+   "checked": "2026-12-22",
+   "home": "Oxford United",
+   "away": "AFC Wimbledon",
+   "start": "14:30"
+  },
+  {
+   "id": "CNF-B9609E48",
+   "sport": "football",
+   "competition": "Greek Super League",
+   "date": "2027-01-09",
+   "status": "scheduled",
+   "source_url": "https://sportradar.com/?q=1663780789647918915",
+   "checked": "2026-12-22",
+   "home": "AEK Athens",
+   "away": "Atromitos",
+   "start": "19:00"
+  },
+  {
+   "id": "CNF-1CF3CB18",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "date": "2027-01-15",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/championship/fixtures/",
+   "checked": "2026-12-22",
+   "home": "West Ham United",
+   "away": "Swansea City",
+   "start": "22:00"
+  },
+  {
+   "id": "CNF-20E368BA",
+   "sport": "football",
+   "competition": "Greek Super League",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://sportradar.com/?q=1663780789647918915",
+   "checked": "2026-12-22",
+   "home": "PAOK",
+   "away": "Olympiacos"
+  },
+  {
+   "id": "CNF-0DE40041",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/championship/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Wolverhampton Wanderers",
+   "away": "Burnley",
+   "start": "14:30"
+  },
+  {
+   "id": "CNF-206BD872",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/championship/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Queens Park Rangers",
+   "away": "Birmingham City",
+   "start": "14:30"
+  },
+  {
+   "id": "CNF-6698D42D",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/championship/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Stoke City",
+   "away": "Derby County",
+   "start": "14:30"
+  },
+  {
+   "id": "CNF-88EF9C3A",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/championship/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Preston North End",
+   "away": "Wrexham",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-1FA14F10",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/championship/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Cardiff City",
+   "away": "Middlesbrough",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-9243F905",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/championship/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Sheffield United",
+   "away": "Bristol City",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-53A1E479",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/championship/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Portsmouth",
+   "away": "Norwich City",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-2DEFDA40",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/championship/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Lincoln City",
+   "away": "Millwall",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-C0C4E00A",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/championship/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Bolton Wanderers",
+   "away": "Southampton",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-6C501075",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/championship/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Blackburn Rovers",
+   "away": "West Bromwich Albion",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-AA7F77C2",
+   "sport": "cricket",
+   "competition": "SA20",
+   "date": "2027-01-17",
+   "status": "scheduled",
+   "source_url": "https://www.lawsofsports.com/blog/t20-leagues-2026-27-calendar-and-rules",
+   "checked": "2026-12-22",
+   "home": "Sunrisers Eastern Cape",
+   "away": "Pretoria Capitals"
+  },
+  {
+   "id": "CNF-3BCD0D4B",
+   "sport": "football",
+   "competition": "EFL Championship",
+   "date": "2027-01-17",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/championship/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Charlton Athletic",
+   "away": "Watford",
+   "start": "14:00"
+  },
+  {
+   "id": "CNF-CE7C879A",
+   "sport": "cricket",
+   "competition": "Test cricket",
+   "date": "2027-01-21",
+   "status": "scheduled",
+   "source_url": "https://pitchsidecric.com/cricket-schedule-2027",
+   "checked": "2026-12-22",
+   "home": "India",
+   "away": "Australia"
+  },
+  {
+   "id": "CNF-4FAF24B6",
+   "sport": "basketball",
+   "competition": "EuroLeague",
+   "date": "2027-01-21",
+   "status": "scheduled",
+   "source_url": "https://sportapi.ai/basketball/teams/panathinaikos-bc",
+   "checked": "2026-12-22",
+   "home": "Hapoel Tel Aviv",
+   "away": "Panathinaikos"
+  },
+  {
+   "id": "CNF-6CF5E754",
+   "sport": "basketball",
+   "competition": "EuroLeague",
+   "date": "2027-01-21",
+   "status": "scheduled",
+   "source_url": "https://basketballall.com/basketball-live-centre/league/euroleague/584/upcoming",
+   "checked": "2026-12-22",
+   "home": "Partizan",
+   "away": "Olympiacos"
+  },
+  {
+   "id": "CNF-21909514",
+   "sport": "football",
+   "competition": "Ligue 1",
+   "date": "2027-01-23",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/ligue-1/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Paris Saint Germain",
+   "away": "Auxerre"
+  },
+  {
+   "id": "CNF-980B3CA5",
+   "sport": "football",
+   "competition": "Bundesliga",
+   "date": "2027-01-23",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/bundesliga/fixtures/",
+   "checked": "2026-12-22",
+   "home": "VfB Stuttgart",
+   "away": "FC Bayern München",
+   "start": "16:30"
+  },
+  {
+   "id": "CNF-74F3885B",
+   "sport": "football",
+   "competition": "Bundesliga",
+   "date": "2027-01-23",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/bundesliga/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Hamburger SV",
+   "away": "Borussia Dortmund",
+   "start": "19:30"
+  },
+  {
+   "id": "CNF-A3098138",
+   "sport": "football",
+   "competition": "Serie A",
+   "date": "2027-01-23",
+   "status": "scheduled",
+   "source_url": "https://fanline.io/news/serie-a-matchday-20-21-kick-off-times/",
+   "checked": "2026-12-22",
+   "home": "Inter",
+   "away": "Venezia",
+   "start": "20:00"
+  },
+  {
+   "id": "CNF-7E967B01",
+   "sport": "football",
+   "competition": "Ligue 1",
+   "date": "2027-01-24",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/ligue-1/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Lorient",
+   "away": "Olympique Marseille"
+  },
+  {
+   "id": "CNF-777BDBD3",
+   "sport": "football",
+   "competition": "Serie A",
+   "date": "2027-01-24",
+   "status": "scheduled",
+   "source_url": "https://fanline.io/news/serie-a-matchday-20-21-kick-off-times/",
+   "checked": "2026-12-22",
+   "home": "Como",
+   "away": "Napoli",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-AE8CBF54",
+   "sport": "football",
+   "competition": "Serie A",
+   "date": "2027-01-24",
+   "status": "scheduled",
+   "source_url": "https://fanline.io/news/serie-a-matchday-20-21-kick-off-times/",
+   "checked": "2026-12-22",
+   "home": "Juventus",
+   "away": "Cagliari",
+   "start": "22:45"
+  },
+  {
+   "id": "CNF-05F3994C",
+   "sport": "cricket",
+   "competition": "Big Bash League",
+   "date": "2027-01-26",
+   "status": "scheduled",
+   "source_url": "https://www.lawsofsports.com/blog/t20-leagues-2026-27-calendar-and-rules",
+   "checked": "2026-12-22",
+   "title": "Big Bash League final (teams TBC)"
+  },
+  {
+   "id": "CNF-E42A4613",
+   "sport": "basketball",
+   "competition": "EuroLeague",
+   "date": "2027-01-29",
+   "status": "scheduled",
+   "source_url": "https://basketballall.com/basketball-live-centre/league/euroleague/584/upcoming",
+   "checked": "2026-12-22",
+   "home": "Fenerbahce",
+   "away": "Real Madrid"
+  },
+  {
+   "id": "CNF-2090979F",
+   "sport": "basketball",
+   "competition": "EuroLeague",
+   "date": "2027-01-29",
+   "status": "scheduled",
+   "source_url": "https://sportapi.ai/basketball/teams/panathinaikos-bc",
+   "checked": "2026-12-22",
+   "home": "Panathinaikos",
+   "away": "Anadolu Efes"
+  },
+  {
+   "id": "CNF-AC092FA1",
+   "sport": "football",
+   "competition": "Greek Super League",
+   "date": "2027-01-30",
+   "status": "scheduled",
+   "source_url": "https://sportradar.com/?q=212241235162398550",
+   "checked": "2026-12-22",
+   "home": "Panathinaikos",
+   "away": "Olympiacos"
+  },
+  {
+   "id": "CNF-9A986F98",
+   "sport": "football",
+   "competition": "Ligue 1",
+   "date": "2027-01-30",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/ligue-1/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Monaco",
+   "away": "Paris Saint Germain"
+  },
+  {
+   "id": "CNF-9D5AE948",
+   "sport": "basketball",
+   "competition": "EuroLeague",
+   "date": "2027-02-02",
+   "status": "scheduled",
+   "source_url": "https://sportapi.ai/basketball/teams/panathinaikos-bc",
+   "checked": "2026-12-22",
+   "home": "Panathinaikos",
+   "away": "Dubai Basketball"
+  },
+  {
+   "id": "CNF-A40E3C2F",
+   "sport": "football",
+   "competition": "Ligue 1",
+   "date": "2027-02-07",
+   "status": "scheduled",
+   "source_url": "https://www.vavel.com/en/data/ligue-1/fixtures/",
+   "checked": "2026-12-22",
+   "home": "Paris Saint Germain",
+   "away": "Olympique Marseille"
+  },
+  {
+   "id": "CNF-6954FE60",
+   "sport": "basketball",
+   "competition": "EuroLeague",
+   "date": "2027-02-12",
+   "status": "scheduled",
+   "source_url": "https://sportapi.ai/basketball/teams/panathinaikos-bc",
+   "checked": "2026-12-22",
+   "home": "Olympiacos",
+   "away": "Panathinaikos"
+  },
+  {
+   "id": "CNF-7E5FD12D",
+   "sport": "snooker",
+   "competition": "Welsh Open",
+   "date": "2027-02-14",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/full-calendar/",
+   "checked": "2026-12-22",
+   "title": "Welsh Open final"
+  },
+  {
+   "id": "CNF-D4F9320A",
+   "sport": "cricket",
+   "competition": "SA20",
+   "date": "2027-02-16",
+   "status": "scheduled",
+   "source_url": "https://www.lawsofsports.com/blog/t20-leagues-2026-27-calendar-and-rules",
+   "checked": "2026-12-22",
+   "title": "SA20 Qualifier 1 (teams TBC)"
+  }
+ ],
+ "events": [
+  {
+   "id": "CNE-F626F4C3",
+   "action": "add",
+   "venue_id": "phil-s-bar-grill",
+   "date": "2026-12-23",
+   "start": "19:00",
+   "title": "Davey Woodford live at Phil's Bar",
+   "type": "live_music",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30752879364301813/",
+   "source_kind": "other",
+   "checked": "2026-12-22",
+   "act_ids": [
+    "act-davey-woodford"
+   ],
+   "source_name": "Facebook group post (poster stored locally)"
+  },
+  {
+   "id": "CNE-5A5F721D",
+   "action": "add",
+   "venue_id": "markideio-theatre",
+   "date": "2026-12-23",
+   "start": "20:00",
+   "title": "Paphos Music School Christmas Concert (second performance)",
+   "type": "live_music",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29891915707109577/",
+   "source_kind": "other",
+   "checked": "2026-12-22",
+   "source_name": "Facebook group post (poster stored locally)"
+  },
+  {
+   "id": "CNE-56A64BE4",
+   "action": "add",
+   "venue_id": "queens-arms",
+   "date": "2026-12-24",
+   "start": "21:30",
+   "title": "Christmas Eve Party with DJ Mike",
+   "type": "dj",
+   "source_url": "https://facebook.com/groups/1502793843422433/permalink/3079278232440645/",
+   "source_kind": "other",
+   "checked": "2026-12-22",
+   "source_name": "Facebook group poster (poster stored locally)"
+  },
+  {
+   "id": "CNE-37535FA8",
+   "action": "add",
+   "venue_id": "kathikas-village",
+   "date": "2026-12-26",
+   "start": "16:00",
+   "title": "Christmas Wine Celebration, Kathika",
+   "type": "other",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29894394770195004/",
+   "source_kind": "other",
+   "checked": "2026-12-22",
+   "end": "22:00",
+   "source_name": "Facebook group post (poster stored locally)"
+  },
+  {
+   "id": "CNE-2150195F",
+   "action": "add",
+   "venue_id": "sarah-jazz-club",
+   "date": "2026-12-26",
+   "start": "21:30",
+   "title": "Boxing Day Jazz Night ft. Marios Charalambous & Jazz Bros",
+   "type": "live_music",
+   "source_url": "https://www.facebook.com/events/1192532203258502/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-22",
+   "price": "€13-15",
+   "source_name": "Facebook event"
+  },
+  {
+   "id": "CNE-32001033",
+   "action": "change",
+   "venue_id": "sarah-jazz-club",
+   "date": "2026-12-27",
+   "start": "21:30",
+   "title": "Live Jazz Night with the Styliannie Pitsillou Quartet",
+   "type": "live_music",
+   "source_url": "https://facebook.com/groups/139691159955942/permalink/2272909376634099/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-22",
+   "price": "€13-15",
+   "app_event_id": "6a5ce06d-e725-417a-9918-725dcf63c74c",
+   "source_name": "Facebook group post (poster stored locally)"
+  },
+  {
+   "id": "CNE-2FD7C6D1",
+   "action": "change",
+   "venue_id": "sense-by-the-beach",
+   "date": "2026-12-28",
+   "start": "16:00",
+   "title": "Davey Woodford live at Sense by the Beach",
+   "type": "live_music",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30752879364301813/",
+   "source_kind": "other",
+   "checked": "2026-12-22",
+   "end": "19:00",
+   "act_ids": [
+    "act-davey-woodford"
+   ],
+   "app_event_id": "bbf91cd8-5dd2-45ce-b078-e91ae0926e4c",
+   "source_name": "Facebook group post (poster stored locally)"
+  },
+  {
+   "id": "CNE-E3210F0E",
+   "action": "add",
+   "venue_id": "tzar",
+   "date": "2026-12-30",
+   "start": "22:00",
+   "title": "Ugly Sweater Party at TZAR",
+   "type": "dj",
+   "source_url": "https://www.facebook.com/events/1561225935537819/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-22",
+   "source_name": "Facebook event"
+  },
+  {
+   "id": "CNE-EC42CEC2",
+   "action": "add",
+   "venue_id": "mouflon-coffee-co",
+   "date": "2026-12-31",
+   "start": "07:00",
+   "title": "New Year's Eve Sip & Sparkle at Mouflon Coffee Co",
+   "type": "other",
+   "source_url": "https://www.facebook.com/events/2086569985392732/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-22",
+   "end": "19:00",
+   "source_name": "Facebook event"
+  },
+  {
+   "id": "CNE-60D25C60",
+   "action": "add",
+   "venue_id": "rock-city",
+   "date": "2027-01-01",
+   "start": "00:30",
+   "title": "New Year's Eve at Rock City (after midnight)",
+   "type": "dj",
+   "source_url": "https://www.facebook.com/events/1040687355092892/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-22",
+   "source_name": "Facebook event"
+  },
+  {
+   "id": "CNE-A4865476",
+   "action": "add",
+   "venue_id": "mouflon-coffee-co",
+   "date": "2027-01-01",
+   "start": "07:00",
+   "title": "New Year's Day Big Recovery at Mouflon Coffee Co",
+   "type": "other",
+   "source_url": "https://www.facebook.com/events/2519697401888713/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-22",
+   "end": "19:00",
+   "source_name": "Facebook event"
+  },
+  {
+   "id": "CNE-CA27A8FE",
+   "action": "add",
+   "venue_id": "nicosia-municipal-theatre",
+   "date": "2027-01-17",
+   "start": "15:00",
+   "title": "K-POP FEVER - Cyprus (additional matinee)",
+   "type": "live_music",
+   "source_url": "https://eventshub.cy/en/event/k-pop-fever-cyprus-2027-01-17",
+   "source_kind": "listing_site",
+   "checked": "2026-12-22",
+   "price": "€25",
+   "source_name": "EventsHub exact event page"
+  },
+  {
+   "id": "CNE-B7882DEA",
+   "action": "add",
+   "venue_id": "strovolos-municipal-theatre",
+   "date": "2027-01-28",
+   "start": "20:30",
+   "title": "STARLIGHT 3 - Works by Finnish composers",
+   "type": "live_music",
+   "source_url": "https://eventshub.cy/en/event/starlight-3-works-by-finnish-composers-2027-01-28",
+   "source_kind": "listing_site",
+   "checked": "2026-12-22",
+   "source_name": "EventsHub exact event page"
+  },
+  {
+   "id": "CNE-D7B4822A",
+   "action": "add",
+   "venue_id": "pallas-theater",
+   "date": "2027-02-05",
+   "start": "20:30",
+   "title": "Cypriot Composers and Young Soloists",
+   "type": "live_music",
+   "source_url": "https://eventshub.cy/en/event/kyprioi-synthetes-kai-nearoi-solist-2027-02-05",
+   "source_kind": "listing_site",
+   "checked": "2026-12-22",
+   "price": "€10",
+   "source_name": "EventsHub exact event page"
+  },
+  {
+   "id": "CNE-2D1246E7",
+   "action": "add",
+   "venue_id": "pattihio-municipal-theatre",
+   "date": "2027-02-15",
+   "start": "19:00",
+   "title": "Opera Gala: Celebrate the Love",
+   "type": "live_music",
+   "source_url": "https://eventshub.cy/en/event/opera-gala-celebrate-the-love-2027-02-13",
+   "source_kind": "listing_site",
+   "checked": "2026-12-22",
+   "price": "€60",
+   "source_name": "EventsHub exact event page"
+  }
+ ],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [
+  {
+   "id": "CND-8826D52A",
+   "action": "add",
+   "venue_id": "saffron-pissouri",
+   "title": "Sunday Curry Buffet",
+   "details": "Every Sunday, seatings 13:30 & 15:00, buffet until 17:00. Adults €21.95, vegetarian €18.95, children under 7 €12. Note 8 Nov 2026 buffet was cancelled per source; series running.",
+   "days": [
+    "sun"
+   ],
+   "source_url": "https://www.facebook.com/events/1424378519882069/",
+   "source_kind": "venue_social",
+   "source_name": "venue's own Facebook event",
+   "checked": "2026-12-22",
+   "from": "13:30",
+   "until": "17:00"
+  },
+  {
+   "id": "CND-A4135BF6",
+   "action": "add",
+   "venue_id": "barleys-bar-and-lounge",
+   "title": "Curry Sunday",
+   "details": "Curry Sunday from 12:00, weekly ritual on venue's own site. No price stated.",
+   "days": [
+    "sun"
+   ],
+   "source_url": "https://barleys-bar.com/",
+   "source_kind": "venue_site",
+   "source_name": "venue's own website",
+   "checked": "2026-12-22"
+  }
+ ],
+ "skipped": [
+  {
+   "what": "Christmas Fun Day in Protaras (Fig Tree Bay) 2026-12-23 15:00 at Fig Tree Bay, Protaras",
+   "why": "No Fig Tree Bay square/beach venue in venues file; fig-tree-bay-restaurant-george-zefkas is a restaurant, not this municipal event site — needs a new event_venue place with a real pin before sending.",
+   "source_url": "https://facebook.com/groups/mojcypr/permalink/3215973018739130/"
+  },
+  {
+   "what": "Christmas Fun Quiz at Dice Bar 2026-12-23 18:00 at Dice Bar",
+   "why": "No Dice Bar in the 2740-venue file (Polis/Latchi group post); needs a new place with a real pin before sending.",
+   "source_url": "https://facebook.com/groups/284040879091601/permalink/2413752249453776/"
+  },
+  {
+   "what": "Music Bingo at The Mill Bar 2026-12-23 18:30 at The Mill Bar",
+   "why": "No The Mill Bar in the 2740-venue file; needs a new place with a real pin before sending. Date inferred: poster collage is 'this Week' including Christmas Eve disco, so Wednesday = 2026-12-23.",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30342198525382953/"
+  },
+  {
+   "what": "Christmas Eve Disco Party at The Mill Bar 2026-12-24 21:00 at The Mill Bar",
+   "why": "No The Mill Bar in the 2740-venue file; needs a new place with a real pin before sending.",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30342198525382953/"
+  },
+  {
+   "what": "The Openest Mic XXXII + KENO-oke vol 3 2026-12-25 19:30 at Makarios 42, Nicosia",
+   "why": "No Makarios 42 / KENO venue in venues file; address-only venue, needs a new event_venue place with a real pin before sending.",
+   "source_url": "https://facebook.com/groups/nicosiaexpats/permalink/4451963328281442/"
+  },
+  {
+   "what": "Teen Event with DJ Sunny at Schnitzelhaus Stroumpi 2027-01-09 13:30 at Schnitzelhaus Stroumpi",
+   "why": "No Schnitzelhaus Stroumpi in the 2740-venue file; needs a new place with a real pin before sending.",
+   "source_url": "https://facebook.com/groups/deutschezyperngruppenetzwerkveranstaltungen/permalink/2404276090369336/"
+  },
+  {
+   "what": "Latin Music Night with DJ Sunny at Schnitzelhaus Stroumpi 2027-01-15 19:00 at Schnitzelhaus Stroumpi",
+   "why": "No Schnitzelhaus Stroumpi in the 2740-venue file; needs a new place with a real pin before sending.",
+   "source_url": "https://facebook.com/groups/deutschezyperngruppenetzwerkveranstaltungen/permalink/2404276090369336/"
+  },
+  {
+   "what": "Frog and Toad jamming/open mic cancelled Wed 23 Dec (back 30 Dec 14:00, already in app); who cancelled not stated (signed Colin/Mel)",
+   "why": "No 23 Dec row in events.json to cancel; recorded so it is not added",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29893911090243372/"
+  },
+  {
+   "what": "The Phoenix Smells of Onion 2026-12-27 20:00 at PSI Foundation, Limassol",
+   "why": "Venue not in venues.json; needs new place with real pin before sending. Lia Haraki solo performance, Synergatismou 27 Limassol; also 2 & 3 Jan (separate rows). No PSI venue in venues.json - needs new place/pin.",
+   "source_url": "https://www.facebook.com/events/2249752612614221/"
+  },
+  {
+   "what": "The Phoenix Smells of Onion 2027-01-02 20:00 at PSI Foundation, Limassol",
+   "why": "Venue not in venues.json; needs new place with real pin before sending. Second performance date from same FB event.",
+   "source_url": "https://www.facebook.com/events/2249752612614221/"
+  },
+  {
+   "what": "The Phoenix Smells of Onion 2027-01-03 20:00 at PSI Foundation, Limassol",
+   "why": "Venue not in venues.json; needs new place with real pin before sending. Third performance date from same FB event.",
+   "source_url": "https://www.facebook.com/events/2249752612614221/"
+  },
+  {
+   "what": "Pantelis Thalassinos & Manolis Androulidakis: 2 Guitars - 2 Voices 2027-01-17",
+   "why": "Already in events.json same venue/date/time under variant title; not resent",
+   "source_url": "https://eventshub.cy/en/event/pantelis-thalassinos-manolis-androulidakis-2-kithares-2-fones-2027-01-17"
+  },
+  {
+   "what": "Manolis Neophytou - 40 Years on Stage 2027-01-11",
+   "why": "Already in events.json same venue/date/time under variant title; not resent",
+   "source_url": "https://eventshub.cy/en/event/manolis-neofytou-40-chronia-epi-skinis-2027-01-11"
+  },
+  {
+   "what": "Wild Seed 2027-02-05 20:00 at Dendro Theatre, Pallouriotissa",
+   "why": "Venue not in venues.json; needs new place with real pin before sending. Also 6 Feb 20:00, 7 Feb 18:30 (+more dates from 16 Jan per EventsHub, not enumerated here). No Dendro venue in venues.json - needs new place/pin.",
+   "source_url": "https://eventshub.cy/en/event/agrios-sporos-2027-01-16?date=2027-02-05"
+  },
+  {
+   "what": "Wild Seed 2027-02-06 20:00 at Dendro Theatre, Pallouriotissa",
+   "why": "Venue not in venues.json; needs new place with real pin before sending. See 5 Feb row.",
+   "source_url": "https://eventshub.cy/en/event/agrios-sporos-2027-01-16?date=2027-02-06"
+  },
+  {
+   "what": "Wild Seed 2027-02-07 18:30 at Dendro Theatre, Pallouriotissa",
+   "why": "Venue not in venues.json; needs new place with real pin before sending. See 5 Feb row.",
+   "source_url": "https://eventshub.cy/en/event/agrios-sporos-2027-01-16?date=2027-02-07"
+  },
+  {
+   "what": "Hakuna Matata - A Story About Living Without Fear 2027-02-06 11:00 at Polemidia Municipal Theatre / Mikis Theodorakis Hall",
+   "why": "Venue not in venues.json; needs new place with real pin before sending. Also 6 Feb 16:00 Limassol and 7 Feb 11:00/16:00 PASIDY Amphitheatre Nicosia. Venue not in venues.json.",
+   "source_url": "https://eventshub.cy/en/event/chakouna-matata-mia-istoria-gia-to-na-zeis-choris-fovo-2027-02-06"
+  },
+  {
+   "what": "Hakuna Matata - A Story About Living Without Fear 2027-02-06 16:00 at Polemidia Municipal Theatre / Mikis Theodorakis Hall",
+   "why": "Venue not in venues.json; needs new place with real pin before sending. Second show same day.",
+   "source_url": "https://eventshub.cy/en/event/chakouna-matata-mia-istoria-gia-to-na-zeis-choris-fovo-2027-02-06"
+  },
+  {
+   "what": "Hakuna Matata - A Story About Living Without Fear 2027-02-07 11:00 at PASIDY Amphitheatre, Nicosia",
+   "why": "Venue not in venues.json; needs new place with real pin before sending. Also 16:00 same day. Venue not in venues.json.",
+   "source_url": "https://eventshub.cy/en/event/chakouna-matata-mia-istoria-gia-to-na-zeis-choris-fovo-2027-02-06"
+  },
+  {
+   "what": "Hakuna Matata - A Story About Living Without Fear 2027-02-07 16:00 at PASIDY Amphitheatre, Nicosia",
+   "why": "Venue not in venues.json; needs new place with real pin before sending. Second show same day.",
+   "source_url": "https://eventshub.cy/en/event/chakouna-matata-mia-istoria-gia-to-na-zeis-choris-fovo-2027-02-06"
+  },
+  {
+   "what": "Barley's showing rule possible: Premier League",
+   "why": "Premier League rule already sent 20 Dec (run 2) - not resent. Own site says 'all major sporting events', not explicit every match; not sent as showing_rule",
+   "source_url": "https://barleys-bar.com/"
+  },
+  {
+   "what": "Barley's showing rule possible: UEFA Champions League",
+   "why": "Own site says 'all major sporting events', not explicit every match; not sent as showing_rule",
+   "source_url": "https://barleys-bar.com/"
+  },
+  {
+   "what": "Everton vs Manchester City (semi-final first leg) 2027-01-12",
+   "why": "Semi-final exact date/kick-off TBC (w/c 11 Jan / w/c 1 Feb); provisional date not sent",
+   "source_url": "https://www.efl.com/news/2026/december/17/carabao-cup-semi-final-draw--man-city-v-everton--liverpool-v-palace/"
+  },
+  {
+   "what": "Liverpool vs Crystal Palace (semi-final first leg) 2027-01-13",
+   "why": "Semi-final exact date/kick-off TBC (w/c 11 Jan / w/c 1 Feb); provisional date not sent",
+   "source_url": "https://www.efl.com/news/2026/december/17/carabao-cup-semi-final-draw--man-city-v-everton--liverpool-v-palace/"
+  },
+  {
+   "what": "Manchester City vs Everton (semi-final second leg) 2027-02-02",
+   "why": "Semi-final exact date/kick-off TBC (w/c 11 Jan / w/c 1 Feb); provisional date not sent",
+   "source_url": "https://www.efl.com/news/2026/december/17/carabao-cup-semi-final-draw--man-city-v-everton--liverpool-v-palace/"
+  },
+  {
+   "what": "Crystal Palace vs Liverpool (semi-final second leg) 2027-02-03",
+   "why": "Semi-final exact date/kick-off TBC (w/c 11 Jan / w/c 1 Feb); provisional date not sent",
+   "source_url": "https://www.efl.com/news/2026/december/17/carabao-cup-semi-final-draw--man-city-v-everton--liverpool-v-palace/"
+  },
+  {
+   "what": "Feed step: Ryan's Muse Feed units since last run",
+   "why": "feed.unit_list/feed.search unavailable in this run's tools (only feed.unit_create); Feed NOT checked, watermark not advanced - coverage gap",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "Poster step over cap: 6 unreadable posts (Koula Christoforou x3, Eugenios Uhrin x3)",
+   "why": "66 unreadable, cap 60/run priority order; 60 processed, 47 thumbnails fetched/readable, 1 candidate (Queens Arms), 13 no thumbnail",
+   "source_url": "https://facebook.com/groups/airssanctuary/permalink/2245988705981324/"
+  },
+  {
+   "what": "{'what': 'Rocky 50th anniversary screening 22 Dec 20:30', 'detail': 'App has it at venue tgi-fridays-diagorou; FB event says Pantheon Cinema, 29 Diagoras St Nicosia (pantheon-theat",
+   "why": "Enrichment/flag only, not a new row sent",
+   "source_url": "https://www.facebook.com/events/1944616610185625/"
+  },
+  {
+   "what": "{'what': 'Big Baby Tape 10 Jan', 'detail': \"App time 'Time to be confirmed'; Kind exact page: 20:00, Monte Caputo, €59/€99.\", 'source_url': 'https://kind.events/events/big-baby-tap",
+   "why": "Enrichment/flag only, not a new row sent",
+   "source_url": "https://kind.events/events/big-baby-tape-big-concert-in-limassol"
+  },
+  {
+   "what": "{'what': 'HOG Marios Nicolaou 23 Dec, Carousel singles events 23/25 Dec, Openest Mic 25 Dec', 'detail': 'Still not in events.json; were candidates on 2026-12-21 - not re-listed her",
+   "why": "Enrichment/flag only, not a new row sent",
+   "source_url": "https://www.facebook.com/events/1076033872190034/"
+  }
+ ]
+}
