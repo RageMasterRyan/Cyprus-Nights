@@ -7,11 +7,12 @@ set -euo pipefail
 REPO=RageMasterRyan/Cyprus-Nights
 APK=mobile/android/app/build/outputs/apk/release/app-release.apk
 BT=$(ls -d ~/android-sdk/build-tools/* | tail -1)
-info=$("$BT/aapt" dump badging "$APK" | head -1)
+info=$("$BT/aapt" dump badging "$APK" | grep -m1 "^package:" || true)  # grep -m1, not head: head makes aapt fail under pipefail
 code=$(sed -E "s/.*versionCode='([0-9]+)'.*/\1/" <<<"$info"); name=$(sed -E "s/.*versionName='([^']+)'.*/\1/" <<<"$info")
 tag="app-$(tr ' ' '-' <<<"$name")"
 "$BT/apksigner" verify "$APK"   # refuses to publish an unsigned or broken file
 id=$(gh api "repos/$REPO/releases/tags/$tag" -q .id 2>/dev/null || true)
+[[ "$id" =~ ^[0-9]+$ ]] || id=""   # a missing release answers with an error message, not a number
 if [ -z "$id" ]; then
   id=$(gh api "repos/$REPO/releases" -f tag_name="$tag" -f target_commitish=main -f name="Cyprus Nights app $name" \
        -f body="Android app version $name (build $code). Install from https://cyprusnights.com (Menu, Get the app)." -q .id)

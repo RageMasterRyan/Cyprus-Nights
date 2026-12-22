@@ -663,4 +663,4 @@ Plan and the owner's decisions: `docs/plans/TRACK_MY_NIGHT.md`. Android app only
 - Review videos over 6 MB are re-recorded on the phone at up to 720 px and ~1.6 Mbps before upload (a 19 MB 1080p clip became about 1 MB); the bucket limit is 15 MB.
 
 ## Release app 0.4 beta (22 Dec 2026)
-Shrinking turned on (4.3 MB instead of 10.5 MB), same permanent key. Published as a GitHub Release by `tools/release_apk.sh`; `public/app/latest.json` points at it.
+Shrinking turned on (4.3 MB instead of 10.5 MB), same permanent key. Served from `public/app/cyprus-nights.apk` (a cloud session may not create GitHub Releases; `tools/release_apk.sh` does it where allowed).
