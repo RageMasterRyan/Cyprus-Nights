@@ -113,13 +113,13 @@ function fixtureView(id){
   if(!f) return back + `<div class="card"><h2>This match isn’t listed any more</h2><p class="muted">It may have finished or been taken off.</p></div>`;
   if(s.acct && !s.spt.season) loadMySports();
   const m = FIXMETA[f.id] || {}, here = inDist(), past = fxEnd(f) < Date.now();
-  const km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 9999;
+  const km = e => kmTo(e.bar);
   const sh = fxShows(f.id).sort((a, b)=>(!!bars[a.bar].noPin - !!bars[b.bar].noPin) || (here.has(b.bar) - here.has(a.bar)) || (km(a) - km(b)) || bars[a.bar].name.localeCompare(bars[b.bar].name));
   const fol = t => { const on = !!(s.spt.teams && s.spt.teams.has(t)); return `<button data-spfollow="${esc(t)}" data-on="${on ? 1 : 0}" class="${on ? "on" : ""}" aria-pressed="${on}">${on ? "★ Following" : "☆ Follow"} ${esc(t)}</button>`; };
   const row = e => { const b = bars[e.bar], st = BPOS[e.bar] ? openState(e.bar, nowIso(), nowMin()) : "unknown";
-    return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${ltHtml(st)}<span style="flex:1;min-width:0"><button class="lnk" data-bar="${e.bar}"><b>${b.name}</b></button><br><span class="muted">${b.area}${BPOS[e.bar] && s.user ? " · " + kmTxt(e.bar) + " away" : ""}${b.noPin ? " · not on the map yet" : ""}</span>${e.desc ? `<br><span>${e.desc}</span>` : ""}</span></div>
+    return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${ltHtml(st)}<span style="flex:1;min-width:0"><button class="lnk" data-bar="${e.bar}"><b>${b.name}</b></button><br><span class="muted">${b.area}${awayBit(e.bar)}</span>${e.desc ? `<br><span>${e.desc}</span>` : ""}</span></div>
       <div class="chips" style="margin-top:8px">${goingBtn(e)}${planShowBtn(e)}<button data-show="${evKey(e)}">Details</button></div></div>`; };
-  const nearby = !sh.length && !past ? vis().filter(k=>(bars[k].tags || []).includes("sports") && isBar(k)).sort((a, b)=>kmTo(a) - kmTo(b)).slice(0, 6) : [];
+  const nearby = !sh.length && !past ? vis().filter(k=>(bars[k].tags || []).includes("sports") && isBar(k)).map(k=>[k, s.youSet ? kmTo(k) : -evCount(k)]).sort((a, b)=>a[1] - b[1]).slice(0, 6).map(x=>x[0]) : []; // nearest, or the busiest schedules
   const mine = myBiz().filter(x=>x.kind==="venue" && !sh.some(e=>e.bar===x.id));
   const stats = [m.fans ? nTxt(+m.fans, "fan following", "fans following") : "", m.going ? `${m.going} going` : "", +m.watched ? `${m.watched} watched at a bar` : ""].filter(Boolean);
   return `${back}<p class="tag" style="margin-top:12px">${SPORT_ICON[f.sport] || "🏆"} ${esc(f.competition)}</p><h1 style="font-size:26px">${esc(f.title)}</h1>
@@ -128,8 +128,8 @@ function fixtureView(id){
     ${stats.length ? `<p class="muted" style="margin:6px 0 0">${stats.join(" · ")}</p>` : ""}
     <div class="chips" style="margin-top:8px">${[...fxTeams(f), f.competition].map(fol).join("")}</div></div>
   <h2 class="dh2">${past ? "Where it was shown" : "Where it’s showing"} <span class="muted">(${sh.length})</span></h2>
-  ${sh.length ? `<p class="muted">${s.user ? "Nearest to the blue “You” marker first." : "Set your location on the map to see the nearest first."}</p>` + sh.map(row).join("")
-    : `<div class="card"><p style="margin:0">No bar has listed this match yet.${nearby.length ? " These sports bars near you often show the big games, so it’s worth a call:" : ""}</p>${nearby.map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0;text-align:left"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${s.user ? " · " + awayTxt(k) : ""}</span></span></button>`).join("")}</div>`}
+  ${sh.length ? `<p class="muted">${s.youSet ? "Nearest to the blue “You” marker first." : "A to Z." + nearBtn()}</p>` + sh.map(row).join("")
+    : `<div class="card"><p style="margin:0">No bar has listed this match yet.${nearby.length ? ` These sports bars${s.youSet ? " near you" : ""} often show the big games, so it’s worth a call:` : ""}</p>${nearby.map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0;text-align:left"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${awayBit(k)}</span></span></button>`).join("")}</div>`}
   ${mine.length && !past ? `<div class="card"><h3>Showing it at your bar?</h3><p class="muted">Add it and everyone looking for this match will see you.</p><div class="chips">${mine.map(x=>`<button class="cta" data-spaddmine="${esc(x.id)}">＋ Add to ${x.name}</button>`).join("")}</div></div>` : ""}
   <div class="card"><h3>Points for watching</h3><p class="muted" style="margin:0">Check in at a bar showing it while the match is on. If the app checks your stay (20 minutes or more during the match) you get 8 points, or 4 for a check-in by hand during the match. Matches count towards Kick-Off, Hat-Trick, True Colours and the other sports achievements.</p></div>`;
 }

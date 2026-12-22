@@ -416,14 +416,14 @@ function openSearch(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view =
 function searchResults(){
   const q = fold(s.srq).trim(); if(q.length<2) return `<p class="muted">Type at least 2 letters. You can search by name, town or area, or what’s on, like “karaoke” or “quiz”.</p>`;
   const words = q.split(/\s+/), hit = (...xs) => { const h = xs.map(fold).join(" "); return words.every(w=>h.includes(w)); };
-  const near = k => BPOS[k] && s.user ? kmTo(k) : 999;
-  const bs = BAR_KEYS.filter(k=>hit(bars[k].name, bars[k].area, bars[k].dist, (bars[k].tags || []).map(t=>TAG_V[t]).join(" "))).sort((a,b)=>near(a)-near(b)).slice(0, 12);
+  const start = xs => fold(xs).startsWith(q) ? 0 : 1; // names that start with what was typed come first when we don't know what's near
+  const bs = BAR_KEYS.filter(k=>hit(bars[k].name, bars[k].area, bars[k].dist, (bars[k].tags || []).map(t=>TAG_V[t]).join(" "))).sort((a,b)=>s.youSet ? kmTo(a)-kmTo(b) : start(bars[a].name)-start(bars[b].name) || AZ(bars[a].name, bars[b].name)).slice(0, 12);
   const as = acts.filter(a=>!a.removed && hit(a.name, a.act, (a.tags || []).map(t=>TAG_A[t]).join(" "))).slice(0, 10);
   const evs = events.filter(e=>!evPast(e) && hit(e.title, bars[e.bar] ? bars[e.bar].name : "", bars[e.bar] ? bars[e.bar].area : "", actsOf(e).map(id=>(acts.find(a=>a.id===id) || {}).name).join(" "))).sort(evOrder).slice(0, 15);
   const ts = TAXI_KEYS.filter(k=>taxis[k] && hit(taxis[k].name, taxis[k].area, taxis[k].dist, "taxi")).slice(0, 8);
   const sec = (title, n, rows) => n ? `<h2 style="font-size:18px;margin-top:12px">${title} (${n})</h2>` + rows : "";
   const row = (attr, name, sub) => `<button class="card" ${attr} style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(name)}<span style="flex:1;min-width:0;text-align:left"><b>${name}</b><br><span class="muted">${sub}</span></span></button>`;
-  const out = sec("Bars", bs.length, bs.map(k=>row(`data-bar="${k}"`, bars[k].name, bars[k].area + (BPOS[k] && s.user ? " · " + kmTxt(k) + " away" : ""))).join(""))
+  const out = sec("Bars", bs.length, bs.map(k=>row(`data-bar="${k}"`, bars[k].name, bars[k].area + (BPOS[k] ? awayBit(k) : ""))).join(""))
     + sec("Acts", as.length, as.map(a=>row(`data-act="${a.id}"`, a.name, a.act)).join(""))
     + sec("Shows coming up", evs.length, evs.map(e=>row(`data-show="${evKey(e)}"`, e.title, `${fmt(e.date)} · ${e.time} · ${bars[e.bar] ? bars[e.bar].name : ""}`)).join(""))
     + sec("Taxis", ts.length, ts.map(k=>row(`data-taxi="${k}"`, taxis[k].name, taxis[k].area)).join(""));
@@ -549,7 +549,7 @@ app.addEventListener("click", async e=>{
 function tnDealsHtml(d){
   const here = new Set(visAll().filter(barOk)), list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>dealsOn(k, d).map(x=>[k, x]));
   if(!list.length) return "";
-  list.sort((a,b)=>(BPOS[a[0]] && s.user ? kmTo(a[0]) : 999) - (BPOS[b[0]] && s.user ? kmTo(b[0]) : 999));
+  list.sort((a,b)=>(kmTo(a[0]) - kmTo(b[0])) || AZ(bars[a[0]].name, bars[b[0]].name));
   return foldCard("tn:deals", `Deals (${list.length})`, true, list.map(([k,x])=>`<button class="card" data-bar="${k}" style="gap:4px"><b>🍹 ${esc(x.title)}</b><span class="muted">${bars[k].name} · ${x.start_time ? x.start_time + "–" + x.end_time : "all day"}</span>${x.details ? `<span>${esc(x.details)}</span>` : ""}</button>`).join(""));
 }
 
@@ -562,10 +562,10 @@ const dealNow = d => dealOn(d, TODAY) && (!d.start_time || (()=>{ const n = new 
 function dealsListView(){
   const here = inDist(), when = s.dlw, days = when==="today" ? [TODAY] : when==="tomorrow" ? [addDays(TODAY, 1)] : [0,1,2,3,4,5,6].map(i=>addDays(TODAY, i));
   const list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>DEALS[k].filter(d=>days.some(x=>dealOn(d, x))).map(d=>[k, d]));
-  list.sort((a,b)=>(dealNow(b[1]) - dealNow(a[1])) || ((BPOS[a[0]] && s.user ? kmTo(a[0]) : 999) - (BPOS[b[0]] && s.user ? kmTo(b[0]) : 999)) || (isListing(a[1]) - isListing(b[1])));
+  list.sort((a,b)=>(dealNow(b[1]) - dealNow(a[1])) || (kmTo(a[0]) - kmTo(b[0])) || (isListing(a[1]) - isListing(b[1])) || AZ(bars[a[0]].name, bars[b[0]].name));
   const chip = (k, l) => `<button data-dlw="${k}" aria-pressed="${when===k}" class="${when===k ? "on" : ""}">${l}</button>`;
   const row = ([k, d]) => `<button class="card" data-bar="${k}" style="gap:4px;text-align:left"><span><b>🍹 ${esc(d.title)}</b>${dealNow(d) ? ` <span class="tag">On now</span>` : ""}${isListing(d) ? ` <span class="tag">From a published page</span>` : ""}</span>
-    <span>${esc(bars[k].name)} <span class="muted">· ${esc(bars[k].area || "")}${BPOS[k] && s.user ? " · " + kmTxt(k) + " away" : ""}</span></span>
+    <span>${esc(bars[k].name)} <span class="muted">· ${esc(bars[k].area || "")}${BPOS[k] ? awayBit(k) : ""}</span></span>
     <span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</button>`;
   const whenChips = `<div class="chips" role="group" aria-label="When">${chip("today","Today")}${chip("tomorrow","Tomorrow")}${chip("week","Next 7 days")}</div>`;
   if(!DEALSOK && DATA==="ready") return head() + distChips(true) + whenChips + late("deals", loadDeals, "the deals");
@@ -576,7 +576,7 @@ function dealsListView(){
     <p class="muted">A Cyprus Nights account is free, always. Sign in to see every deal, get your one-time codes and hear about new deals near you.</p>
     <button class="cta" data-acct="open">Sign in free to see the deals</button></div>`; }
   return head() + distChips(true) + whenChips
-    + `<p class="muted">${list.length ? `${nTxt(list.length, "deal", "deals")}, nearest to the blue “You” marker first.` : "No deals listed here for then yet."} Deals posted by the bar come with a one-time code on the bar’s page. Deals marked “From a published page” were found by Cyprus Nights on the bar’s own website or social pages: check with the bar before you go.</p>`
+    + `<p class="muted">${list.length ? `${nTxt(list.length, "deal", "deals")}${s.youSet ? ", nearest to the blue “You” marker first." : "." + nearBtn()}` : "No deals listed here for then yet."} Deals posted by the bar come with a one-time code on the bar’s page. Deals marked “From a published page” were found by Cyprus Nights on the bar’s own website or social pages: check with the bar before you go.</p>`
     + list.map(row).join("");
 }
 app.addEventListener("click", e=>{ const b = e.target.closest("button[data-dlw]"); if(!b) return; s.dlw = b.dataset.dlw; render(true); });

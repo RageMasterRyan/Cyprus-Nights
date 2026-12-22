@@ -3,19 +3,19 @@ function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><
   ${searchBtn()}<div class="seg" role="group" aria-label="Main sections"><button data-go="map" class="${s.tab==="map"?"on":""}" aria-pressed="${s.tab==="map"}">Map</button><button data-go="list" class="${LIST_TABS.includes(s.tab)?"on":""}" aria-pressed="${LIST_TABS.includes(s.tab)}">List</button></div>
   ${LIST_TABS.includes(s.tab) ? `<div class="seg seg-sub" role="group" aria-label="List">${[["bars","Bars"],["tonight","Events"],["deals","Deals"],["sports","Sports"],["acts","Acts"]].map(([k,l])=>`<button data-go="${k}" class="${s.tab===k?"on":""}" aria-pressed="${s.tab===k}">${l}</button>`).join("")}</div>` : ""}`; }
 const LIST_TABS = ["bars","tonight","deals","sports","acts"];
-const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? " · "+awayTxt(k) : ""}</span><span class="tag">${bars[k].level}</span>${bizListFlair("venue", k)}${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
+const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? awayBit(k) : ""}</span><span class="tag">${bars[k].level}</span>${bizListFlair("venue", k)}${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
   let keys = vis().filter(k=>isBar(k) && barOk(k));
   const needHid = needsOn() ? vis().filter(k=>!barHasNeeds(k)).length : 0;
   const val = k => { const a = winScore(k); return a ? a.avg + a.n/1e4 : -1; };
   const F = s.sort==="fit" && hasTaste() ? fitSort(keys) : null;
-  if(s.sort==="near") keys.sort((a,b)=>kmTo(a)-kmTo(b));
+  if(s.sort==="near" && s.youSet) nearSort(keys);
   else if(!F) keys.sort((x,y)=>(val(y)-val(x)) || (evCount(y)-evCount(x))); // unrated bars: fullest schedule first
   const fitNote = F ? `<p class="muted">Bars with everything you need come first, then those with the most of what you like.</p>` : "";
   return `<p class="muted">${keys.length} venues${s.dist==="All" ? "" : s.dist==="Custom" ? " in your drawn area" : " in the "+s.dist+" district"}.</p>${s.dist==="Custom" ? `<div class="chips"><button data-redraw>Redraw area on the map</button></div>` : ""}` + needNote(needHid, "bars") + fitNote + keys.slice(0,s.limit).map(k=>vCard(k,`${F ? `<span>${fitLine(F[k])}</span>` : ""}${dealsOn(k, TODAY).length ? `<span>🍹 Deal today: ${esc(dealsOn(k, TODAY)[0].title)}</span>` : ""}<span>${nextShow(k)}</span>`)).join("") + moreBtn(keys.length);
 }
 function barsList(){
-  const mode = s.sort==="near" ? "near" : s.sort==="fit" && hasTaste() ? "fit" : "rating";
+  const mode = s.sort==="near" && s.youSet ? "near" : s.sort==="fit" && hasTaste() ? "fit" : "rating";
   const chips = [["rating","Best rated"],["near","Nearest to you"],["fit","For you"]].map(c=>`<button data-sort="${c[0]}" class="${mode===c[0]?"on":""}" aria-pressed="${mode===c[0]}">${c[1]}</button>`).join("");
   return head() + distChips(true) + tfHtml("bars") + dualSlider() + `<div class="chips" role="group" aria-label="Sort bars" style="margin:4px 0 10px"><span class="muted" style="align-self:center">Sort:</span>${chips}</div>${bomStrip()}<div id="list">${venueRows()}</div><div class="card" style="margin-top:12px"><h3>Don’t see a bar?</h3><p class="muted">Add a bar or venue that isn’t listed yet. An admin checks every new business before it appears.</p><button class="cta" data-add>Add business</button></div>`;
 }

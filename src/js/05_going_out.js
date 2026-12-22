@@ -241,7 +241,7 @@ s.tn = {fav:false}; s.day = nightOf(); // the calendar opens on tonight (after m
 function tonightCard(e){
   const b = bars[e.bar], st = startOf(e), ago = st ? Date.now() - st : -1;
   const badge = ago>=0 && ago<3*3600000 ? `<span class="tag">On now</span> ` : "";
-  return `<div class="card${evCls(e)}"${evBg(e)}><p>${badge}${HL.has(e.id) ? `<span class="tag">✨ Highlighted</span> ` : ""}<b>${e.time}</b></p><h3>${showLink(e)}</h3><p><button class="lnk" data-bar="${e.bar}">${b.name}</button> <span class="muted">· ${b.area}${BPOS[e.bar] && s.user ? " · " + kmTxt(e.bar) + " away" : ""}${b.noPin ? " · 📍 not on the map yet" : ""}</span></p>${actsOf(e).length ? `<div class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}<div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`;
+  return `<div class="card${evCls(e)}"${evBg(e)}><p>${badge}${HL.has(e.id) ? `<span class="tag">✨ Highlighted</span> ` : ""}<b>${e.time}</b></p><h3>${showLink(e)}</h3><p><button class="lnk" data-bar="${e.bar}">${b.name}</button> <span class="muted">· ${b.area}${b.noPin ? " · 📍 not on the map yet" : awayBit(e.bar)}</span></p>${actsOf(e).length ? `<div class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}<div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`;
 }
 const GETHOME_CARD = () => `<div class="card"><h3>Getting home</h3><p class="muted">Plan your way home before you go out. Never drink and drive.</p><button class="ghbtn" data-gh="open" style="align-self:flex-start">${GH_ICON}<span>Get home safe</span></button></div>`;
 // Event type chips and sorting for the Events list (dev notes 9 and 18). One type at a time, so "just football" is one tap.
@@ -297,7 +297,7 @@ function tonightView(){
   const needHid = needsOn() ? list.filter(e=>!showHasNeeds(e)).length : 0;
   if(needsOn()) list = list.filter(showHasNeeds);
   const unfiltered = list.length; list = list.filter(tfShowOk);
-  const key = e => startOf(e) || Infinity, km = e => BPOS[e.bar] && s.user ? kmTo(e.bar) : 999;
+  const key = e => startOf(e) || Infinity, km = e => kmTo(e.bar);
   const np = e => bars[e.bar].noPin ? 1 : 0; // shows at places not on the map yet go to the bottom
   const rate = s.tnSort==="act" ? evActRating : s.tnSort==="venue" ? evVenueRating : null;
   list.sort((x,y)=>(np(x) - np(y)) || (rate ? rate(y) - rate(x) : 0) || (key(x) - key(y)) || (km(x) - km(y)));
@@ -315,8 +315,8 @@ function tonightView(){
   const shows = list.length ? `<p class="muted"><b>${list.length} ${list.length===1 ? "show" : "shows"} ${where} ${dayWord}</b>, ${s.tnSort==="act" ? "best-rated act first" : s.tnSort==="venue" ? "best-rated venue first" : "soonest first"}.</p>` + list.map(tonightCard).join("") : `<div class="card"><p class="muted">${empty}</p></div>`;
   let open = "";
   if(isTonight && !T.fav){
-    const ks = vis().filter(k=>BPOS[k] && openState(k, nowIso(), nowMin())==="open" && barOk(k)).sort((a,b)=>kmTo(a)-kmTo(b));
-    open = foldCard("tn:open", `Bars open now (${ks.length})`, false, ks.length ? `<p class="muted">Nearest first. Only bars that publish their hours are included.</p>` + ks.slice(0, 30).map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area} · ${kmTxt(k)} away</span></span></button>`).join("") : `<p class="muted">No bars ${where} with published hours are open right now.</p>`);
+    const ks = nearSort(vis().filter(k=>BPOS[k] && openState(k, nowIso(), nowMin())==="open" && barOk(k)));
+    open = foldCard("tn:open", `Bars open now (${ks.length})`, false, ks.length ? `<p class="muted">${s.youSet ? "Nearest first." : NEAR_ELSE[0].toUpperCase() + NEAR_ELSE.slice(1) + "." + nearBtn()} Only bars that publish their hours are included.</p>` + ks.slice(0, 30).map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${awayBit(k)}</span></span></button>`).join("") : `<p class="muted">No bars ${where} with published hours are open right now.</p>`);
   }
   const fnote = s.tf.size && unfiltered>list.length ? `<p class="muted">${unfiltered - list.length} more ${unfiltered - list.length===1 ? "show doesn’t" : "shows don’t"} match your filters.</p>` : "";
   // Simple on purpose (owner's request): district, date, then the shows. Everything else is folded away or below the list.
@@ -344,15 +344,27 @@ function ghTaxis(pos){
   const rank = x => x.st==="open" ? 0 : x.st==="unknown" ? 1 : 2;
   return ks.filter(x=>x.st!=="closed" && x.m<=30000).sort((a,b)=>rank(a)-rank(b) || a.m-b.m).slice(0, 4); // firms come to you, but not from the other end of the island
 }
+// Where to look for a taxi from: where you are now, the blue marker, or the bar whose page is open. Without any of those, the
+// chosen district's firms are listed; with no district either, it asks.
+function ghFrom(){
+  const g = s.gh, b = s.view==="bar" && BPOS[s.id];
+  if(g.pos) return {pos:g.pos, near:"you", txt:"Nearest to where you are now."};
+  if(s.youSet) return {pos:s.user, near:"the “You” marker", txt:"Nearest to the blue “You” marker on the map."};
+  if(b) return {pos:{lat:b[1], lng:b[0]}, near:bars[s.id].name, txt:`Nearest to ${bars[s.id].name}.`};
+  return DISTS.includes(s.dist) ? {near:s.dist, txt:`Firms in the ${s.dist} district.`} : null;
+}
+const ghDist = d => { const rank = {open:0, unknown:1};
+  return TAXI_KEYS.filter(k=>taxis[k].dist===d).map(k=>({k, m:null, st:openState(k, nowIso(), nowMin())})).filter(x=>x.st!=="closed").sort((a,b)=>rank[a.st]-rank[b.st] || recN(b.k)-recN(a.k) || AZ(taxis[a.k].name, taxis[b.k].name)).slice(0, 5); };
 function ghHtml(){
   const g = s.gh; if(!g) return "";
-  const pos = g.pos || s.user, list = pos ? ghTaxis(pos) : [];
+  const from = ghFrom(), list = !from ? [] : from.pos ? ghTaxis(from.pos) : ghDist(s.dist);
   const recs = s.view==="bar" && (BREC[s.id] || []).filter(x=>taxis[x]);
-  const taxisHtml = list.length ? list.map(x=>{ const t = taxis[x.k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(x.st)}<button class="lnk" data-taxi="${x.k}" style="flex:1;min-width:0;text-align:left"><b>${t.name}</b><br><span class="muted" style="font-weight:400">${mTxt(x.m)} away · ${x.st==="open" ? "Open now" : "Hours not published, phone to check"}${recN(x.k) ? `<br>👍 ${recTxt(x.k)}` : ""}</span></button>${t.tel ? `<a class="callbtn" href="tel:${t.tel}" data-tap="call" data-tapfor="taxi:${x.k}" aria-label="Call ${t.name}">Call</a>` : ""}</div>`; }).join("") : `<p class="muted">None of the taxi firms we list near ${g.pos ? "you" : "the “You” marker"} are open right now. Ask the bar staff to call you a taxi.</p>`;
+  const taxisHtml = list.length ? list.map(x=>{ const t = taxis[x.k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(x.st)}<button class="lnk" data-taxi="${x.k}" style="flex:1;min-width:0;text-align:left"><b>${t.name}</b><br><span class="muted" style="font-weight:400">${x.m==null ? t.area : mTxt(x.m) + " away"} · ${x.st==="open" ? "Open now" : "Hours not published, phone to check"}${recN(x.k) ? `<br>👍 ${recTxt(x.k)}` : ""}</span></button>${t.tel ? `<a class="callbtn" href="tel:${t.tel}" data-tap="call" data-tapfor="taxi:${x.k}" aria-label="Call ${t.name}">Call</a>` : ""}</div>`; }).join("") : from ? `<p class="muted">None of the taxi firms we list near ${from.near} are open right now. Ask the bar staff to call you a taxi.</p>` : "";
+  const pick = !g.pos && !(from && from.pos) ? `<div class="chips" role="group" aria-label="Pick your district">${DISTS.map(d=>`<button data-dist="${d}" class="${s.dist===d ? "on" : ""}" aria-pressed="${s.dist===d}">${d}</button>`).join("")}</div>` : "";
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="gh-h"><div class="card" style="max-height:88vh;overflow:auto;max-width:480px">
     <h2 id="gh-h" tabindex="-1" style="font-size:22px;outline:none">Get home safe</h2>
-    <h3 style="margin-top:12px">Taxis open now</h3><p class="muted">${g.pos ? "Nearest to where you are now." : "Nearest to the blue “You” marker on the map."} Phone first if hours aren’t published.</p>
-    ${g.pos ? "" : `<button data-gh="locate" ${g.busy==="locate" ? "disabled" : ""}>${g.busy==="locate" ? "Finding you…" : "Use where I am now"}</button>`}
+    <h3 style="margin-top:12px">Taxis open now</h3><p class="muted">${from ? from.txt + " Phone first if hours aren’t published." : "Use where you are now, or pick your district, to see the taxis near you."}</p>
+    ${g.pos ? "" : `<button data-gh="locate"${from ? "" : ' class="cta"'} ${g.busy==="locate" ? "disabled" : ""}>${g.busy==="locate" ? "Finding you…" : "📍 Use where I am now"}</button>`}${pick}
     ${taxisHtml}
     ${recs && recs.length ? `<p class="muted">${bars[s.id].name} also recommends ${recs.map(x=>`<button class="lnk" data-taxi="${x}">${taxis[x].name}</button>`).join(", ")}.</p>` : ""}
     <h3 style="margin-top:16px">Bolt</h3><p class="muted">Bolt works in Nicosia, Limassol, Larnaca and Paphos, with fewer cars outside the towns. It opens the Bolt app if you have it, or the app store if you don’t.</p>
@@ -526,21 +538,23 @@ function stopHtml(p, st, i){
     <div class="chips"><button data-pdel="${i}" aria-label="Remove ${esc(plain(b.name))} from the plan">Remove</button></div></div>`;
 }
 // Suggestions for the next stop: that night's shows, then your favourite bars, nearest to the last stop first
-function planFrom(p){ const l = p.stops[p.stops.length-1]; return (l && barPos(l.bar)) || s.user; }
+// From the last stop, or the blue marker once it's been placed. null: we don't know, so the chosen district's places are listed without distances.
+function planFrom(p){ const l = p.stops[p.stops.length-1]; return (l && barPos(l.bar)) || (s.youSet ? s.user : null); }
+const planOrder = p => planFrom(p) ? `Nearest to ${p.stops.length ? "your last stop" : "the blue “You” marker on the map"} first.` : "";
 function planSuggest(p){
-  const from = planFrom(p), km = k => BPOS[k] ? distM(from.lat, from.lng, BPOS[k][1], BPOS[k][0]) : 1e9, have = new Set(p.stops.map(x=>x.ev).filter(Boolean));
-  const shows = events.filter(e=>e.date===p.date && !have.has(e.id) && showOk(e)).sort((a,b)=>km(a.bar)-km(b.bar)).slice(0, 12);
+  const from = planFrom(p), here = from ? null : inDist(), km = k => from && BPOS[k] ? distM(from.lat, from.lng, BPOS[k][1], BPOS[k][0]) : 1e9, have = new Set(p.stops.map(x=>x.ev).filter(Boolean));
+  const shows = events.filter(e=>e.date===p.date && !have.has(e.id) && (!here || here.has(e.bar)) && !evPast(e) && showOk(e)).sort((a,b)=>(km(a.bar)-km(b.bar)) || evOrder(a, b)).slice(0, 12);
   const favs = [...s.favs].filter(f=>f.startsWith("venue:")).map(f=>f.slice(6)).filter(k=>bars[k] && !p.stops.some(x=>x.bar===k)).sort((a,b)=>km(a)-km(b)).slice(0, 8);
-  return {shows, favs, km};
+  return {shows, favs, away:k=>from && BPOS[k] ? " · " + mTxt(km(k)) : ""};
 }
 // Bars for the next stop: nearest to the last stop (or the "You" marker) first; typing narrows the list
 s.pqn = 15;
 function planSearchHtml(){
   const q = fold(s.pq || "").trim(), p = s.plan, from = planFrom(p), words = q.split(/\s+/).filter(Boolean);
-  const km = k => BPOS[k] ? distM(from.lat, from.lng, BPOS[k][1], BPOS[k][0]) : 1e12;
-  const all = BAR_KEYS.filter(k=>!words.length || words.every(w=>fold(bars[k].name + " " + bars[k].area).includes(w))).sort((a,b)=>km(a)-km(b)), hits = all.slice(0, s.pqn);
+  const km = k => from && BPOS[k] ? distM(from.lat, from.lng, BPOS[k][1], BPOS[k][0]) : 1e12, here = from || words.length ? null : inDist();
+  const all = BAR_KEYS.filter(k=>words.length ? words.every(w=>fold(bars[k].name + " " + bars[k].area).includes(w)) : !here || here.has(k)), hits = topBy(all, km, s.pqn);
   if(!hits.length) return `<p class="muted">No bars match “${esc(s.pq.trim())}”. Try fewer letters or another spelling.</p>`;
-  return `<p class="muted">${words.length ? `${all.length} ${all.length===1 ? "bar matches" : "bars match"}, nearest` : "Nearest"} to ${p.stops.length ? "your last stop" : "the blue “You” marker on the map"} first.</p>` + hits.map(k=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${BPOS[k] ? " · " + mTxt(distM(from.lat, from.lng, BPOS[k][1], BPOS[k][0])) : ""}</span></span>${p.stops.some(x=>x.bar===k) ? `<span class="muted" style="flex:none">In your plan</span>` : `<button data-padd="${k}" style="flex:none">＋ Add</button>`}</div>`).join("") + (all.length>hits.length ? `<button data-pqmore style="margin-top:8px">Show more bars (${all.length - hits.length} more)</button>` : "");
+  return `<p class="muted">${words.length ? `${all.length} ${all.length===1 ? "bar matches" : "bars match"}. ` : ""}${planOrder(p) || "A to Z." + nearBtn()}</p>` + hits.map(k=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${from && BPOS[k] ? " · " + mTxt(km(k)) : ""}</span></span>${p.stops.some(x=>x.bar===k) ? `<span class="muted" style="flex:none">In your plan</span>` : `<button data-padd="${k}" style="flex:none">＋ Add</button>`}</div>`).join("") + (all.length>hits.length ? `<button data-pqmore style="margin-top:8px">Show more bars (${all.length - hits.length} more)</button>` : "");
 }
 app.addEventListener("click", e=>{ if(e.target.closest("[data-pqmore]")){ s.pqn += 15; const r = document.getElementById("pl-res"); if(r) r.innerHTML = planSearchHtml(); } });
 function planTaxiHtml(p){
@@ -564,9 +578,9 @@ function planView(){
     <p class="muted" style="margin:0">${fmtLong(p.date)}${p.date===night ? " (tonight)" : ""}${past ? ". This night has passed. You can still look at it, or pick a new date to reuse it." : ""}</p></div>`;
   const stops = `<h2 style="font-size:20px;margin-top:8px">Your night</h2>${p.stops.length ? p.stops.map((st,i)=>stopHtml(p, st, i)).join("") + `<p class="muted">Stops are kept in order of arrival time. Times after midnight count as the same night.</p>` : `<div class="card"><p class="muted">No stops yet. Add a show or a bar below.</p></div>`}${s.planMsg ? `<p role="alert" style="color:var(--accent)">${s.planMsg}</p>` : ""}${s.clash && s.clash.from==="save" ? clashHtml(s.clash) : ""}${0 ? "" : ""}`;
   const add = p.stops.length>=PLAN_MAX ? `<div class="card"><p class="muted">That’s the most stops a plan can have (${PLAN_MAX}).</p></div>` : `<div class="card"><h3>Add a stop</h3>
-    ${foldCard("pl:shows", `Shows on ${fmt(p.date)} (${sg.shows.length})`, true, tfHtml("plan", true) + (sg.shows.length ? `<p class="muted">Nearest to ${p.stops.length ? "your last stop" : "the blue “You” marker on the map"} first.</p>` + sg.shows.map(e=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${e.title}</b><br><span class="muted">${bars[e.bar].name} · ${e.time}${BPOS[e.bar] ? " · " + mTxt(sg.km(e.bar)) : ""}</span></span><button data-padd="${e.bar}" data-pev="${e.id}" style="flex:none">＋ Add</button></div>`).join("") : `<p class="muted">${s.tf.size ? "No shows match your filter on this date." : "No shows published for this date yet. You can still add bars."}</p>`))}
-    ${sg.favs.length ? foldCard("pl:favs", "Your favourite bars", false, sg.favs.map(k=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>♥ ${bars[k].name}</b><br><span class="muted">${bars[k].area}${BPOS[k] ? " · " + mTxt(sg.km(k)) : ""}</span></span><button data-padd="${k}" style="flex:none">＋ Add</button></div>`).join("")) : ""}
-    ${foldCard("pl:bars", "Bars, nearest first", true, `<label class="sr-only" for="pl-q">Search bars</label><input id="pl-q" data-pq type="search" placeholder="🔍 Search bars by name or area" value="${esc(s.pq || "")}" autocomplete="off"><div id="pl-res">${planSearchHtml()}</div>`)}</div>`;
+    ${foldCard("pl:shows", `Shows on ${fmt(p.date)} (${sg.shows.length})`, true, tfHtml("plan", true) + (sg.shows.length ? `<p class="muted">${planOrder(p) || (DISTS.includes(s.dist) ? `In ${s.dist}, soonest first.` : "Soonest first.") + nearBtn()}</p>` + sg.shows.map(e=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>${e.title}</b><br><span class="muted">${bars[e.bar].name} · ${e.time}${sg.away(e.bar)}</span></span><button data-padd="${e.bar}" data-pev="${e.id}" style="flex:none">＋ Add</button></div>`).join("") : `<p class="muted">${s.tf.size ? "No shows match your filter on this date." : "No shows published for this date yet. You can still add bars."}</p>`))}
+    ${sg.favs.length ? foldCard("pl:favs", "Your favourite bars", false, sg.favs.map(k=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1;min-width:0"><b>♥ ${bars[k].name}</b><br><span class="muted">${bars[k].area}${sg.away(k)}</span></span><button data-padd="${k}" style="flex:none">＋ Add</button></div>`).join("")) : ""}
+    ${foldCard("pl:bars", planFrom(p) ? "Bars, nearest first" : "Bars", true, `<label class="sr-only" for="pl-q">Search bars</label><input id="pl-q" data-pq type="search" placeholder="🔍 Search bars by name or area" value="${esc(s.pq || "")}" autocomplete="off"><div id="pl-res">${planSearchHtml()}</div>`)}</div>`;
   const lastSt = p.stops[p.stops.length-1], lp = lastSt && barPos(lastSt.bar), lm2 = lastSt ? minsOf(lastSt.time) + 120 : 0;
   const home = `<h2 style="font-size:20px;margin-top:8px">Getting home</h2><div class="card">${planTaxiHtml(p)}<p class="muted">Never drink and drive. On the night, “Get home” at the top of every page finds taxis open near you.</p></div>`;
   const acts = `<div class="card"><div class="chips"><button class="cta" data-plan="save">${s.acct ? (p.id ? "Save changes" : "Save plan") : "Sign in to save"}</button>${p.stops.length ? `<button data-plan="share">↗ Share plan</button>` : ""}${s.acct && notGoing.length ? `<button data-plan="going">＋ Going to ${notGoing.length===1 ? "this show" : `all ${notGoing.length} shows`}</button>` : ""}${p.id ? `<button data-plan="new">＋ New plan</button><button data-plan="del">Delete plan</button>` : p.stops.length ? `<button data-plan="new">Start again</button>` : ""}</div>
@@ -675,10 +689,13 @@ function fitSort(keys){
 }
 
 /* ===== "Plan my night for me": 1–3 bars near the "You" marker, in walking order, ending with a taxi =====
-   Place needs must hold at every stop; what's-on needs (karaoke, rock...) at one stop or more. */
+   Place needs must hold at every stop; what's-on needs (karaoke, rock...) at one stop or more.
+   It starts from the blue marker or, if that hasn't been placed, the middle of the chosen district; with neither it asks. */
 const WALK_MAX = 1500;
+const autoFrom = () => { const mid = !s.youSet && DISTS.includes(s.dist) && distMid(s.dist); return s.youSet ? {at:s.user, txt:"near the blue “You” marker on the map"} : mid ? {at:mid, txt:"in the middle of " + s.dist} : null; };
 function autoPlan(p){
-  const from = s.user, date = p.date, pNeeds = [...s.needs].filter(t=>TF_PLACE.includes(t)), wNeeds = [...s.needs].filter(t=>!TF_PLACE.includes(t));
+  const start = autoFrom(); if(!start) return {ok:false, msg:"Tell us where you’ll be first: use your location or pick a district."};
+  const from = start.at, date = p.date, pNeeds = [...s.needs].filter(t=>TF_PLACE.includes(t)), wNeeds = [...s.needs].filter(t=>!TF_PLACE.includes(t));
   const near = (a, k) => BPOS[k] ? distM(a.lat, a.lng, BPOS[k][1], BPOS[k][0]) : 1e9;
   const rating = k => { const a = agg(vRev(k)); return a ? a.avg : 0; };
   const pool = BAR_KEYS.filter(k=>!bars[k].test && isBar(k) && BPOS[k] && near(from, k)<=12000 && pNeeds.every(t=>hasTag(k, t, date)) && ![...s.refuses].some(t=>hasTag(k, t)));
@@ -705,7 +722,7 @@ function autoPlan(p){
     used.add(best.k); wNeeds.forEach(t=>{ if(hasTag(best.k, t, date)) covered.add(t); });
     at = best.time + 90;
   }
-  if(!stops.length) return {ok:false, msg:`We couldn’t find a bar near the blue “You” marker${s.refuses.size ? " without anything you refuse" : ""}${pNeeds.length ? " that lists " + pNeeds.map(tagName).join(" and ") + " and is" : " that’s"} open that night. Move the marker on the map, or try another date.`};
+  if(!stops.length) return {ok:false, msg:`We couldn’t find a bar ${start.txt}${s.refuses.size ? " without anything you refuse" : ""}${pNeeds.length ? " that lists " + pNeeds.map(tagName).join(" and ") + " and is" : " that’s"} open that night. Try another ${s.youSet ? "spot on the map" : "district"} or another date.`};
   p.stops = stops; sortStops(p);
   // A taxi home: one the last bar recommends, else the nearest, open about two hours after the last arrival
   const lastSt = p.stops[p.stops.length-1], c = barPos(lastSt.bar), lm = minsOf(lastSt.time) + 120, iso = lm>=1440 ? addDays(date, 1) : date;
@@ -716,8 +733,9 @@ function autoPlan(p){
   return {ok:true, msg: missed.length ? `Here’s the closest match we found. None of the bars nearby has ${missed.map(tagName).join(" or ")} that night, so check other dates too.` : stops.length===1 ? "We found one bar that suits you, with no others within walking distance. You can add more stops below." : ""};
 }
 function autoPlanCard(p){
-  const taste = hasTaste();
-  return `<div class="card"><h3>✨ Plan my night for me</h3><p class="muted">We’ll pick up to 3 bars near the blue “You” marker on the map, within walking distance of each other, with shows on ${fmt(p.date)} where we can, and a taxi home. ${taste ? `They’ll have everything you <b>need</b> and as much as possible of what you <b>like</b>, from “Your kind of night” on your account page.` : `It works from what you like, so first tell us under “Your kind of night” on your account page.`} You can change anything afterwards.</p><div class="chips"><button class="cta" data-plan="auto">${p.stops.length ? "Replace my stops with a suggestion" : "Plan it for me"}</button></div></div>`;
+  const taste = hasTaste(), start = autoFrom();
+  const where = start && s.youSet ? "" : `<p class="muted">${start ? "Not there? Pick another district or use your location." : "First, where will you be?"}</p><div class="chips" role="group" aria-label="Where the night starts"><button data-locate="list">📍 Use my location</button>${DISTS.map(d=>`<button data-dist="${d}" class="${s.dist===d ? "on" : ""}" aria-pressed="${s.dist===d}">${d}</button>`).join("")}</div>`;
+  return `<div class="card"><h3>✨ Plan my night for me</h3><p class="muted">We’ll pick up to 3 bars ${start ? start.txt : "near you"}, within walking distance of each other, with shows on ${fmt(p.date)} where we can, and a taxi home. ${taste ? `They’ll have everything you <b>need</b> and as much as possible of what you <b>like</b>, from “Your kind of night” on your account page.` : `It works from what you like, so first tell us under “Your kind of night” on your account page.`} You can change anything afterwards.</p>${where}<div class="chips"><button class="cta" data-plan="auto">${p.stops.length ? "Replace my stops with a suggestion" : "Plan it for me"}</button></div></div>`;
 }
 // Suggestions need to know you: without any "Your kind of night" choices, explain instead of guessing
 s.ky = false;

@@ -166,7 +166,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   });
   await check("Plan my night for me and For you: explain without preferences, suggest with them", async()=>{
     // Without any preferences, both explain instead of suggesting
-    await page.evaluate(()=>{ s.plan.stops = []; s.user = {lat:34.7570, lng:32.4126}; render(true); });
+    await page.evaluate(()=>{ s.plan.stops = []; s.youSet = false; s.dist = "All"; render(true); });
     await page.click('[data-plan="auto"]'); await page.waitForTimeout(150);
     must(/know you well enough/.test(await text()) && await page.evaluate(()=>s.plan.stops.length===0), "Plan my night didn't explain it needs your preferences");
     await page.click('[data-ky="close"]'); await page.waitForTimeout(100);
@@ -174,8 +174,10 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     // With some preferences it plans a night
     await page.evaluate(()=>{ s.acct = {id:"smoke", name:"Smoke test"}; s.prefs = new Set(["cocktails"]); s.needs = new Set(); render(true); });
     await page.click('[data-plan="auto"]'); await page.waitForTimeout(200);
-    must(await page.evaluate(()=>s.plan.stops.length>=1 && !!s.plan.taxi), "no stops or no taxi were suggested");
-    await page.evaluate(()=>{ s.view = null; s.tab = "bars"; render(false); });
+    must(/Tell us where you’ll be first/.test(await text()) && await page.evaluate(()=>!s.plan.stops.length), "with no location and no district it should ask where, not guess");
+    await page.click('.card [data-dist="Paphos"]'); await page.click('[data-plan="auto"]'); await page.waitForTimeout(200);
+    must(await page.evaluate(()=>s.plan.stops.length>=1 && !!s.plan.taxi && s.plan.stops.every(x=>bars[x.bar].dist==="Paphos")), "no stops or no taxi were suggested in the chosen district");
+    await page.evaluate(()=>{ s.view = null; s.tab = "bars"; s.dist = "All"; render(false); });
     await page.click('[data-sort="fit"]'); await page.waitForTimeout(150);
     must(/of your likes/.test(await text()), "For you didn't rank bars by your likes");
     await page.evaluate(()=>{ s.acct = null; s.prefs = new Set(); s.sort = "rating"; render(false); });
@@ -1916,6 +1918,21 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       const jobs = [()=>zoomBy(cv, 1.5, 100, 100), ()=>drawMap(), ()=>screenToWorld(cv, 50, 50), ()=>worldToScreen(cv, 0, 0)];
       const bad = jobs.map(f=>{ s.mv = null; try{ f(); return s.mv ? "" : "no view"; }catch(e){ return e.message; } }).filter(Boolean); s.mv = was; drawMap(); return bad; });
     must(!r.length, "the map broke while it was being framed: " + r.join(" | "));
+  });
+  await check("Nothing shows a distance until someone has shared where they are or moved the marker", async()=>{
+    await page.evaluate(()=>localStorage.removeItem("cn-you")); await fresh(); await signIn();
+    const away = ()=>page.evaluate(()=>{ const out = {}, was = s.fold, t = () => (app.innerText.match(/[\d.]+ k?m( away|$)/gm) || []).length;
+      s.fold = {...was, openlist:true, taxilist:true, "tn:open":true}; s.layers.taxis = true; s.mapMode = "heat"; s.hmode = "bars"; s.hNow = false; s.htime = 42;
+      const at = (n, f) => { s.view = null; s.gh = null; f(); render(false); out[n] = t(); };
+      at("map", ()=>{ s.tab = "map"; }); at("events", ()=>{ s.tab = "tonight"; }); at("bars", ()=>{ s.tab = "bars"; s.sort = "near"; }); at("search", ()=>{ s.view = "search"; s.srq = "bar"; });
+      at("home", ()=>{ s.tab = "map"; s.gh = {pos:null, busy:null, err:""}; }); at("plan", ()=>{ s.plan = newPlan(null); s.view = "plan"; });
+      s.view = null; s.gh = null; s.plan = null; s.fold = was; s.sort = "rating"; s.srq = ""; s.layers.taxis = false; s.hNow = true; s.tab = "bars"; render(false); return out; });
+    const none = await away(); must(Object.values(none).every(n=>n===0), "distances from a made-up place: " + JSON.stringify(none));
+    await page.context().grantPermissions(["geolocation"]); await page.context().setGeolocation({latitude:35.1720, longitude:33.3617, accuracy:20});
+    await tap('[data-sort="near"]'); await until(()=>s.youSet && s.sort==="near", "“Nearest to you” didn't ask where the visitor is");
+    must(await page.evaluate(()=>/Nicosia|Faneromeni|Tabakhane|m away/.test(document.querySelector("#list .card").innerText)), "the nearest place isn't first");
+    const some = await away(); must(Object.values(some).every(n=>n>0), "distances are missing after sharing a location: " + JSON.stringify(some));
+    await page.context().clearPermissions(); await page.evaluate(()=>{ localStorage.removeItem("cn-you"); setAcct(null); }); await fresh();
   });
   await check("Weak signal: the lists saved on the phone show at once with a note, and the newest ones arrive by themselves", async()=>{
     await fresh(); await page.waitForTimeout(500); // the copy is being saved

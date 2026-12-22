@@ -210,7 +210,7 @@ function nearTaxi(k){
   TAXI_KEYS.forEach(t=>{ const d = distM(b[1], b[0], BPOS[t][1], BPOS[t][0]); if(d<bd){ bd = d; best = t; } });
   return best ? {k:best, m:bd} : null;
 }
-const taxiRow = (k, m, st, tail) => { const x = taxis[k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(st)}<button class="lnk" data-taxi="${k}" style="flex:1;min-width:0;text-align:left"><b>${x.name}</b><br><span class="muted" style="font-weight:400">${mTxt(m)} away, ${walkTxt(m)} · ${TSTATE[st]}${tail || ""}${recN(k) ? `<br>👍 ${recTxt(k)}` : ""}</span></button>${x.tel ? `<a class="callbtn" href="tel:${x.tel}" data-tap="call" data-tapfor="taxi:${k}" aria-label="Call ${x.name}">Call</a>` : ""}</div>`; };
+const taxiRow = (k, m, st, tail) => { const x = taxis[k]; return `<div class="card" style="flex-direction:row;align-items:center;gap:12px">${ltHtml(st)}<button class="lnk" data-taxi="${k}" style="flex:1;min-width:0;text-align:left"><b>${x.name}</b><br><span class="muted" style="font-weight:400">${m==null ? x.area : `${mTxt(m)} away, ${walkTxt(m)}`} · ${TSTATE[st]}${tail || ""}${recN(k) ? `<br>👍 ${recTxt(k)}` : ""}</span></button>${x.tel ? `<a class="callbtn" href="tel:${x.tel}" data-tap="call" data-tapfor="taxi:${k}" aria-label="Call ${x.name}">Call</a>` : ""}</div>`; };
 /* ===== Taxi recommendations: bar owners vouch for taxi firms; there are no public taxi ratings ===== */
 var TREC = {}, BREC = {}; // taxi -> bars recommending it; bar -> taxis it recommends
 async function loadTaxiRecs(){
@@ -239,10 +239,11 @@ app.addEventListener("click", async e=>{
 // Taxis are shown open or closed at the heat map's chosen date and time, or right now on the plain map
 const taxiWhen = () => s.mapMode==="heat" ? [idxDate(s.hidx), s.htime*30] : [nowIso(), nowMin()];
 function taxiListHtml(){
-  const [d, t] = taxiWhen(), ks = tvis().slice().sort((a,b)=>kmTo(a)-kmTo(b));
+  const [d, t] = taxiWhen(), st = {}, rank = {open:0, unknown:1, closed:2}, ks = tvis().slice(); ks.forEach(k=>{ st[k] = openState(k,d,t); });
+  ks.sort(s.youSet ? (a,b)=>kmTo(a)-kmTo(b) : (a,b)=>rank[st[a]]-rank[st[b]] || recN(b)-recN(a) || AZ(taxis[a].name, taxis[b].name));
   if(!ks.length) return `<p class="muted">No verified taxis in this district yet. Try “All districts”.</p>`;
-  const nOpen = ks.filter(k=>openState(k,d,t)==="open").length;
-  return `<p class="muted">Nearest first, measured from the blue “You” marker. ${nOpen} of ${ks.length} open ${s.mapMode==="heat" ? `at ${hhmm(s.htime)} on ${fmtLong(d)}` : "right now"}.</p>` + ks.map(k=>taxiRow(k, kmTo(k)*1000, openState(k,d,t))).join("");
+  const nOpen = ks.filter(k=>st[k]==="open").length;
+  return `<p class="muted">${s.youSet ? "Nearest first, measured from the blue “You” marker." : "Open ones first."} ${nOpen} of ${ks.length} open ${s.mapMode==="heat" ? `at ${hhmm(s.htime)} on ${fmtLong(d)}` : "right now"}.${nearBtn()}</p>` + ks.map(k=>taxiRow(k, s.youSet ? kmTo(k)*1000 : null, st[k])).join("");
 }
 // A bar's own taxi recommendations, nearest first
 function recTaxisCard(k){
@@ -509,13 +510,36 @@ Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{},
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
 const inArea = k => s.dist!=="Custom" || !s.area || !!BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
 /* The blue "You" marker stays where the person last left it (dragged, or "Use my location"), even months later.
-   Kept only on this phone or computer (localStorage "cn-you"); never sent to us. Picking a district only moves
-   the marker if they have never placed it themselves. */
+   Kept only on this phone or computer (localStorage "cn-you"); never sent to us.
+   Distances are only real once they've put it somewhere (s.youSet). Until then it waits at a made-up spot, which used to make every
+   list say "2 km away" from a place the person had never been. Now kmTo() treats every place as equally far, nothing shows a
+   distance, and lists use another order and offer to find where you are (nearSort, nearBtn). */
 const saveYou = () => { try{ localStorage.setItem("cn-you", JSON.stringify(s.user)); }catch(err){} };
-try{ const y = JSON.parse(localStorage.getItem("cn-you") || "null"); if(y && y.lat>34.4 && y.lat<35.8 && y.lng>32.1 && y.lng<34.7){ s.user = {lat:+y.lat, lng:+y.lng}; s.youSet = true; } }catch(err){}
-function kmTo(k){ if(!BPOS[k]) return 9999; const R = 6371, rad = Math.PI/180, a = s.user, b = BPOS[k], dl = (b[1]-a.lat)*rad, dg = (b[0]-a.lng)*rad; const h = Math.sin(dl/2)**2 + Math.cos(a.lat*rad)*Math.cos(b[1]*rad)*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+const inCyprus = (lat, lng) => lat>34.4 && lat<35.8 && lng>32.1 && lng<34.7;
+const setYou = (lat, lng) => { s.user = {lat, lng}; s.youSet = true; saveYou(); };
+const youFrom = p => { const {latitude:a, longitude:b} = p.coords; if(!s.youSet && inCyprus(a, b)) setYou(a, b); }; // the first real position we get places a marker nobody has placed
+try{ const y = JSON.parse(localStorage.getItem("cn-you") || "null"); if(y && inCyprus(+y.lat, +y.lng)){ s.user = {lat:+y.lat, lng:+y.lng}; s.youSet = true; } }catch(err){}
+const kmTo = k => s.youSet && BPOS[k] ? distM(s.user.lat, s.user.lng, BPOS[k][1], BPOS[k][0])/1000 : 9999;
 const kmTxt = k => { const d = kmTo(k); return d<1 ? Math.round(d*10)*100 + " m" : d.toFixed(1) + " km"; };
-const awayTxt = k => BPOS[k] ? kmTxt(k) + " away" : "not on the map yet"; // for lists that can include places without a pin
+const awayTxt = k => !BPOS[k] ? "not on the map yet" : s.youSet ? kmTxt(k) + " away" : ""; // for lists that can include places without a pin
+const awayBit = k => { const t = awayTxt(k); return t ? " · " + t : ""; };
+const AZ = new Intl.Collator("en", {sensitivity:"base", numeric:true}).compare;
+// Places in a list: nearest first or, while we don't know where you are, best rated first and then A to Z
+const NEAR_ELSE = "rated places first, then A to Z";
+function nearSort(ks){
+  const v = new Map(ks.map(k=>{ const r = s.youSet ? null : agg(vRev(k)); return [k, s.youSet ? kmTo(k) : r ? -r.avg : 0]; }));
+  return ks.sort((a,b)=>(v.get(a) - v.get(b)) || AZ(bars[a].name, bars[b].name));
+}
+// The first n places by a number (a distance), then A to Z
+const topBy = (ks, num, n) => ks.map(k=>[num(k), k]).sort((a,b)=>(a[0] - b[0]) || AZ(bars[a[1]].name, bars[b[1]].name)).slice(0, n).map(x=>x[1]);
+const nearBtn = () => s.youSet ? "" : ` <button class="lnk" data-locate="list">📍 Show the nearest first</button>`;
+// The middle of a district: halfway along its places both ways, so it lands where most of them are
+const midOf = xs => xs.sort((a,b)=>a-b)[xs.length>>1];
+function distMid(d){
+  if(d==="Paphos") return {lng:32.4126, lat:34.7570}; // Kato Paphos, where the bars are, rather than the old town
+  const ps = BAR_KEYS.filter(k=>bars[k].dist===d && BPOS[k]).map(k=>BPOS[k]);
+  return ps.length ? {lng:midOf(ps.map(q=>q[0])), lat:midOf(ps.map(q=>q[1]))} : null;
+}
 function ranks(){
   const list = vis().filter(inArea).map(k=>({k, g:agg(vRev(k))})).filter(x=>x.g).sort((a,b)=>b.g.avg-a.g.avg), pos = {};
   list.forEach((x,i)=>{ pos[x.k] = i+1; });
@@ -554,7 +578,7 @@ Object.assign(NOTES, {
   ownCodeOk: ["You’re verified 🎉", "The owner tools are open for you now, just below. Welcome to Cyprus Nights."],
   claimErr: ["Your claim wasn’t saved", "Something went wrong while saving your claim. Please check your connection and try again."],
   signinErr: ["Sign-in didn’t work", "Something went wrong while connecting to Google. Please check your internet connection and try again."],
-  locMapDenied: ["We couldn’t get your location", "Please allow location for this site in your browser settings and try again. You can also drag the blue marker to where you’ll be. Your location only moves the marker on this page and isn’t stored or sent anywhere."],
+  locMapDenied: ["We couldn’t get your location", "Please allow location for this site in your browser settings and try again. You can also drag the blue marker on the map to where you’ll be. Your location only moves that marker: it stays on this device and isn’t sent to us."],
   locMapFail: ["We couldn’t get your location", "Your device didn’t give a position in time. Please try again, or drag the blue marker to where you’ll be."],
   locMapNone: ["Location isn’t available", "This browser can’t share your location. You can drag the blue marker to where you’ll be instead."],
   betaNeed: ["Invite code needed", "Cyprus Nights is in a closed beta. Enter your invite code to start checking in."],
@@ -842,10 +866,13 @@ function drawMap(){
     ctx.font = "700 12px Inter,system-ui,sans-serif";
   }
   drawLabels(ctx, W, H);
-  const U = s.pinning ? [-99,-99] : [wX(s.user.lng)*sc+tx, wY(s.user.lat)*sc+ty];
-  ctx.fillStyle = "rgba(76,154,255,.25)"; ctx.beginPath(); ctx.arc(U[0],U[1],20,0,7); ctx.fill();
-  ctx.fillStyle = "#4C9AFF"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(U[0],U[1],9,0,7); ctx.fill(); ctx.stroke();
-  ctx.font = "700 11px Inter,system-ui,sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText("You",U[0],U[1]-20); ctx.fillStyle = "#cfe3ff"; ctx.fillText("You",U[0],U[1]-20);
+  if(!s.pinning){ // The blue marker. Until someone has placed it, it's hollow and asks to be moved instead of claiming to be them.
+    const X = wX(s.user.lng)*sc+tx, Y = wY(s.user.lat)*sc+ty, on = s.youSet, txt = on ? "You" : "Drag me to where you are";
+    ctx.fillStyle = on ? "rgba(76,154,255,.25)" : "rgba(76,154,255,.15)"; ctx.beginPath(); ctx.arc(X,Y,20,0,7); ctx.fill();
+    ctx.fillStyle = on ? "#4C9AFF" : "#14121A"; ctx.strokeStyle = on ? "#fff" : "#8FC0FF"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X,Y,9,0,7); ctx.fill(); ctx.stroke();
+    ctx.font = "700 11px Inter,system-ui,sans-serif"; const tw = ctx.measureText(txt).width/2 + 6, tX = X>-20 && X<W+20 ? Math.max(tw, Math.min(W-tw, X)) : X;
+    ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(txt,tX,Y-20); ctx.fillStyle = "#cfe3ff"; ctx.fillText(txt,tX,Y-20);
+  }
   if(s.pinning){ // the pin's point is the exact centre of the map
     const X = W/2, Y = H/2;
     ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(X, Y, 7, 3, 0, 0, 7); ctx.fill();
@@ -861,14 +888,20 @@ function initMap(){
   const cv = document.getElementById("mapcv"); if(!cv) return;
   const r = cv.getBoundingClientRect(), W = Math.round(r.width), H = Math.max(380, Math.round(window.innerHeight*0.6)), dpr = window.devicePixelRatio || 1;
   cv.style.height = H + "px"; cv.width = W*dpr; cv.height = H*dpr; cv._w = W; cv._h = H; cv._dpr = dpr;
-  if(!s.mv) s.mv = fitBars(W,H);
+  mapV(cv);
   attachMap(cv);
   drawMap();
   loadMap();
 }
 // The part of the map on screen. s.mv is empty for a moment whenever the map has to be framed again (the lists have just loaded, or
 // the district changed), and someone can be pinching or dragging in that moment, so nothing below may use s.mv without asking for it here.
-const mapV = cv => s.mv || (s.mv = fitBars(cv._w, cv._h));
+function mapV(cv){
+  if(!s.mv){
+    if(!s.youSet) s.user = distMid(s.dist) || s.user; // a "You" marker nobody has placed waits in the middle of the district; a placed one stays put
+    s.mv = fitBars(cv._w, cv._h);
+  }
+  return s.mv;
+}
 const screenToWorld = (cv,x,y) => { const r = cv.getBoundingClientRect(), v = mapV(cv); return [v.cx + (x-r.left-cv._w/2)/v.sc, v.cy + (y-r.top-cv._h/2)/v.sc]; };
 const worldToScreen = (cv,X,Y) => { const v = mapV(cv); return [(X-v.cx)*v.sc + cv._w/2, (Y-v.cy)*v.sc + cv._h/2]; };
 function zoomBy(cv, f, px, py){
@@ -904,7 +937,9 @@ function attachMap(cv){
     ptrs.delete(e.pointerId);
     if(mode==="pinch"){ if(ptrs.size<2){ mode = null; pinch = 0; } return; }
     if(mode==="lasso"){ if(s.lasso && s.lasso.length>=8){ s.area = s.lasso; s.drawing = false; s.dist = "Custom"; s.limit = 40; if(s.custom){ s.custom = false; s.tab = s.backTab || "bars"; window.scrollTo(0,0); } } s.lasso = null; mode = null; render(true); return; }
-    if(mode==="user"){ mode = null; if(s.follow){ followStop(); render(true); } s.youSet = true; saveYou(); const l = document.getElementById("maplist"); if(l) l.innerHTML = mapListHtml(); const tl = document.getElementById("txlist"); if(tl) tl.innerHTML = taxiListHtml(); redraw(); return; }
+    if(mode==="user"){ mode = null; if(moved<8 && !s.youSet) return; // a tap isn't a move
+      const first = !s.youSet; if(s.follow) followStop(); s.youSet = true; saveYou();
+      if(first || s.mapMode!=="heat") render(true); else updateHeat(); return; }
     if(mode==="pan" && moved<8 && !s.pinning){
       const cq = CLU.find(c=>Math.hypot(p.x - c.X, p.y - c.Y) < 22);
       if(cq){ mode = null; zoomBy(cv, 3, cq.X, cq.Y); return; }
@@ -993,10 +1028,10 @@ function heatList(rg){
 }
 function lightsList(d,t){
   // Only bars open at the chosen time, nearest first (closed ones and ones without hours are left out)
-  const near = k => BPOS[k] ? kmTo(k) : 1e9, total = vis().filter(k=>isBar(k) && hasHours(k)).length, w = placeWord();
-  const all = vis().filter(isBar).map(k=>[k, openState(k,d,t*30)]).filter(x=>x[1]==="open").sort((a,b)=>near(a[0])-near(b[0]));
+  const total = vis().filter(k=>isBar(k) && hasHours(k)).length, w = placeWord();
+  const all = nearSort(vis().filter(k=>isBar(k) && openState(k,d,t*30)==="open")).map(k=>[k, "open"]);
   if(!all.length) return `<p class="muted">None of the ${total} ${w} here are open at ${hhmm(t)}. Try another time.</p>`;
-  return `<p class="muted">${all.length} of ${total} ${w} open at ${hhmm(t)}, nearest first. The number in a light is the rating (★). Places without one aren’t reviewed yet and show an icon for the kind of place. ♪ means a show tonight.</p>` + all.slice(0,s.limit).map(([k,st])=>{ const r = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px"><span class="lt ${st==="unknown" ? "q" : st}">${r ? r.avg.toFixed(1) : "?"}</span><span><b>${bars[k].name}</b>${kindOf(k)!=="bar" ? ` <span class="muted">· ${KINDS[kindOf(k)].one}</span>` : ""}<br><span class="muted">${st==="open" ? "Open at "+hhmm(t) : st==="closed" ? "Closed at "+hhmm(t) : "Opening hours not published"} · ${r ? `rated ${r.avg.toFixed(1)} from ${r.n} review${r.n===1?"":"s"}` : "no reviews yet"}${BPOS[k] ? " · " + kmTxt(k) + " away" : ""}</span></span></button>`; }).join("") + moreBtn(all.length);
+  return `<p class="muted">${all.length} of ${total} ${w} open at ${hhmm(t)}, ${s.youSet ? "nearest first" : NEAR_ELSE}.${nearBtn()} The number in a light is the rating (★). Places without one aren’t reviewed yet and show an icon for the kind of place. ♪ means a show tonight.</p>` + all.slice(0,s.limit).map(([k,st])=>{ const r = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px"><span class="lt ${st==="unknown" ? "q" : st}">${r ? r.avg.toFixed(1) : "?"}</span><span><b>${bars[k].name}</b>${kindOf(k)!=="bar" ? ` <span class="muted">· ${KINDS[kindOf(k)].one}</span>` : ""}<br><span class="muted">${st==="open" ? "Open at "+hhmm(t) : st==="closed" ? "Closed at "+hhmm(t) : "Opening hours not published"} · ${r ? `rated ${r.avg.toFixed(1)} from ${r.n} review${r.n===1?"":"s"}` : "no reviews yet"}${awayBit(k)}</span></span></button>`; }).join("") + moreBtn(all.length);
 }
 function updateHeat(){
   const rgOn = hShows(), d = rgOn ? hDay() : idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");
@@ -1020,6 +1055,7 @@ function getFix(ok, fail){
   const end = (p, err) => { if(done) return; done = true; clearTimeout(t1); clearTimeout(t2);
     if(wid!==null) navigator.geolocation.clearWatch(wid);
     if(nid!==null) BG.removeWatcher({id:nid}).catch(()=>{});
+    if(p) youFrom(p);
     p ? ok(p) : fail(err || {code:3}); };
   const take = p => { if(done) return; if(!best || p.coords.accuracy < best.coords.accuracy) best = p; if(p.coords.accuracy <= 60) end(p); };
   t1 = setTimeout(()=>{ if(best) end(best); }, 8000);
@@ -1042,7 +1078,7 @@ function getFix(ok, fail){
 let FOLW = null, followSaved = 0;
 function followStart(){
   if(FOLW) return; FOLW = {wid:null, nid:null};
-  const take = (lat, lng, acc) => { if(!s.follow || acc > 150 || lat<34.4 || lat>35.8 || lng<32.1 || lng>34.7) return;
+  const take = (lat, lng, acc) => { if(!s.follow || acc > 150 || !inCyprus(lat, lng)) return;
     s.user = {lat, lng}; s.youSet = true; if(Date.now() - followSaved > 30000){ followSaved = Date.now(); saveYou(); }
     if(s.tab==="map" && typeof redraw==="function") redraw(); };
   const BG = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins ? window.Capacitor.Plugins.BackgroundGeolocation : null;
@@ -1058,31 +1094,40 @@ function followPause(){
 }
 function followStop(){ s.follow = false; followPause(); }
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) followPause(); else if(s.follow) followStart(); });
-// "Use my location": move the blue marker to the device's position and centre the map on it.
-// The position moves the marker and is remembered on this device only (saveYou); it is never sent anywhere.
+// Puts the blue marker where the device is, then runs then(). The position is remembered on this device only (setYou); it is never sent anywhere.
+function locateMe(b, then){
+  if(!navigator.geolocation){ s.note = "locMapNone"; render(true); return; }
+  if(b){ b.disabled = true; b.innerHTML = `<span aria-hidden="true">📍</span> Finding you…`; }
+  getFix(p=>{
+    const lat = p.coords.latitude, lng = p.coords.longitude;
+    if(!inCyprus(lat, lng)){ s.note = "locOutside"; render(true); return; }
+    setYou(lat, lng); then(lat, lng); render(true);
+  }, err=>{ s.note = err.code===1 ? "locMapDenied" : "locMapFail"; render(true); });
+}
+// "Use my location" on the map: the marker follows you and the map centres on it, with the three nearest places in view
+function locateOnMap(lat, lng){
+  s.follow = true; followStart();
+  const cv = document.getElementById("mapcv"), near = (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).filter(k=>BPOS[k]).sort((x,y)=>kmTo(x)-kmTo(y)).slice(0,3);
+  const xs = [wX(lng)].concat(near.map(k=>wX(BPOS[k][0]))), ys = [wY(lat)].concat(near.map(k=>wY(BPOS[k][1])));
+  const x0 = Math.min(...xs)-300, x1 = Math.max(...xs)+300, y0 = Math.min(...ys)-300, y1 = Math.max(...ys)+300;
+  const W = cv ? cv._w : 360, H = cv ? cv._h : 500;
+  s.mv = {cx:wX(lng), cy:wY(lat), sc:Math.max(scMin(W), Math.min(1, W/2/Math.max(wX(lng)-x0, x1-wX(lng)), H/2/Math.max(wY(lat)-y0, y1-wY(lat))))};
+}
+// data-locate: "" = on the map, "list" = only so a list can show the nearest first, "stop" = stop following
 app.addEventListener("click", e=>{
   const b = e.target.closest("[data-locate]"); if(!b) return;
   if(b.dataset.locate==="stop"){ followStop(); render(true); return; }
-  if(!navigator.geolocation){ s.note = "locMapNone"; render(true); return; }
-  b.disabled = true; b.innerHTML = `<span aria-hidden="true">📍</span> Finding you…`;
-  getFix(p=>{
-    const lat = p.coords.latitude, lng = p.coords.longitude;
-    if(lat<34.4 || lat>35.8 || lng<32.1 || lng>34.7){ s.note = "locOutside"; render(true); return; }
-    s.user = {lat, lng}; s.youSet = true; saveYou();
-    s.follow = true; followStart();
-    // Fit the view around you and the three nearest bars on the map
-    const cv = document.getElementById("mapcv"), near = (s.layers.bars ? vis() : []).concat(s.layers.taxis ? tvis() : []).filter(k=>BPOS[k]).sort((x,y)=>kmTo(x)-kmTo(y)).slice(0,3);
-    const xs = [wX(lng)].concat(near.map(k=>wX(BPOS[k][0]))), ys = [wY(lat)].concat(near.map(k=>wY(BPOS[k][1])));
-    const x0 = Math.min(...xs)-300, x1 = Math.max(...xs)+300, y0 = Math.min(...ys)-300, y1 = Math.max(...ys)+300;
-    const W = cv ? cv._w : 360, H = cv ? cv._h : 500;
-    s.mv = {cx:wX(lng), cy:wY(lat), sc:Math.max(scMin(W), Math.min(1, W/2/Math.max(wX(lng)-x0, x1-wX(lng)), H/2/Math.max(wY(lat)-y0, y1-wY(lat))))};
-    render(true);
-  }, err=>{ s.note = err.code===1 ? "locMapDenied" : "locMapFail"; render(true); });
+  locateMe(b, b.dataset.locate==="list" ? ()=>{} : locateOnMap);
 });
+// "Nearest to you" on the Bars list needs a location first
+app.addEventListener("click", e=>{
+  const b = e.target.closest('[data-sort="near"]'); if(!b || s.youSet) return;
+  e.stopImmediatePropagation(); e.stopPropagation(); locateMe(b, ()=>{ s.sort = "near"; });
+}, true);
 function mapListHtml(){
   const rk = ranks();
   const keys = vis().slice().sort(s.msort==="rank" ? (a,b)=>(rk.pos[a]||99)-(rk.pos[b]||99) || kmTo(a)-kmTo(b) : (a,b)=>kmTo(a)-kmTo(b));
-  return keys.slice(0,s.limit).map(k=>{ const g = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${awayTxt(k)} · ${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}${s.area && !inArea(k) ? " · outside your area" : ""}</span><br><span class="muted">${nextShow(k)}</span></span></button>`; }).join("") + moreBtn(keys.length);
+  return keys.slice(0,s.limit).map(k=>{ const g = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${awayBit(k)} · ${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}${s.area && !inArea(k) ? " · outside your area" : ""}</span><br><span class="muted">${nextShow(k)}</span></span></button>`; }).join("") + moreBtn(keys.length);
 }
 // Map buttons sit on the map itself, like most map apps: zoom top right, "where am I" bottom left, framing bottom right
 const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button class="mbtn" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button></div>
@@ -1112,10 +1157,10 @@ function mapView(){
   const key = [L.bars ? (heat ? (hbz ? `Pink glows show where people have checked in during the last 2 hours: ▲ a few people, ▲▲ busy, ▲▲▲ packed, and the name says it in words. Faint dots are places with no check-ins right now.` : hb ? `Round lights are places to go: lit when open, dark when closed. The light’s colour shows the kind of place (bar, taverna, restaurant, café or other venue), and the list below says it in words. Other venues, like theatres and halls, light up on nights they have a show. The number inside is the rating (★). Places not reviewed yet show an icon instead: 🍺 bar, 🫒 taverna, 🍴 restaurant, ☕ café, 🎤 other venue. A purple ♪ means there’s a show tonight.` : `Glows show places with events, and the number on each marker is how many events it has ${L.taxis ? "on this day" : (s.hrange||"month")==="day" ? "on this day" : "in the chosen dates"}: bigger and brighter means more. A ring round a marker means several places close together, added up. Faint dots are places with nothing on.${L.taxis ? " Turn taxis off to see a week, a month or your own dates." : ""}`) : `Round pins are bars, showing their average rating from verified visits. A green <b>?</b> means no verified in-app reviews yet.${s.dist==="Custom" && s.area ? " Only bars inside your drawn area are shown." : ""}`) : "", L.taxis ? TAXI_KEY(heat ? "at the chosen time" : "") : "", !L.bars && !L.taxis ? "Turn on bars or taxis to see them on the map." : ""].filter(Boolean).map(x=>`<p class="muted">${x}</p>`).join("");
   const label = "Map of Cyprus" + (L.bars ? " with the bars marked" : "") + (L.taxis ? (L.bars ? " and" : " with") + " taxi firms marked" : "") + ". The same places are listed below.";
   const sorts = !heat && L.bars ? `<div class="chips"><button data-msort="near" class="${s.msort==="rank"?"":"on"}">Nearest</button><button data-msort="rank" class="${s.msort==="rank"?"on":""}">Best rated</button></div>` : "";
-  const barList = !L.bars ? "" : hbz ? foldCard("busylist", "Busy places, busiest first", true, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${busyList()}</div>`) : hb ? foldCard("openlist", "Open " + placeWord() + ", nearest first", false, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${lightsList(d,s.htime)}</div>`) : `<div id="hlist">${heatList(rgOn ? rg : [d,d])}</div>`;
-  const taxiList = L.taxis ? foldCard("taxilist", "Taxis nearest to you", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
+  const barList = !L.bars ? "" : hbz ? foldCard("busylist", "Busy places, busiest first", true, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${busyList()}</div>`) : hb ? foldCard("openlist", "Open " + placeWord() + (s.youSet ? ", nearest first" : ""), false, `<div id="hlist" style="display:flex;flex-direction:column;gap:12px">${lightsList(d,s.htime)}</div>`) : `<div id="hlist">${heatList(rgOn ? rg : [d,d])}</div>`;
+  const taxiList = L.taxis ? foldCard("taxilist", s.youSet ? "Taxis nearest to you" : "Taxis", true, `<div id="txlist" style="display:flex;flex-direction:column;gap:12px">${taxiListHtml()}</div>`) : "";
   return head() + seg + `<div class="mapctl">${sub}${layers}</div>` + area + (key ? `<div class="card mapkey">${key}</div>` : "") + `<div class="mapwrap">${mapCanvas(label)}${mapCtl()}</div><p class="muted" id="lblhid" style="margin:4px 2px 0;font-size:13px"></p>` + friendNightsCard() + distChips(true) + (s.drawing ? "" : `<div class="chips"><button data-lb="area">🏅 Leaderboards for ${esc(lbAreaName())}</button></div>`) + when
-    + `<p class="muted" id="mapstatus">${mapStatusText()}</p><details class="maphelp"><summary>How to use the map</summary><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be. Your location isn’t stored. Positions are approximate, so don’t use this map for navigation.</p></details><p class="muted mapcredit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) and © Overture Maps Foundation</p>`
+    + `<p class="muted" id="mapstatus">${mapStatusText()}</p><details class="maphelp"><summary>How to use the map</summary><p class="muted">Drag to move, pinch or scroll to zoom, tap a pin to open it. ◎ centres the map on you and ⤢ shows all of Cyprus. Tap “Use my location” to put the blue “You” marker where you are, or drag it to plan where you’ll be: distances are measured from it. Your location stays on this device and isn’t sent to us. Positions are approximate, so don’t use this map for navigation.</p></details><p class="muted mapcredit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL) and © Overture Maps Foundation</p>`
     + taxiList + sorts + barList + (L.bars ? openPlansHtml() + addPromptHtml() : "");
 }
 app.addEventListener("click", e=>{
@@ -1123,6 +1168,7 @@ app.addEventListener("click", e=>{
   if(z && cv){
     if(z.dataset.zoom==="in") zoomBy(cv,1.6,cv._w/2,cv._h/2);
     else if(z.dataset.zoom==="out") zoomBy(cv,1/1.6,cv._w/2,cv._h/2);
+    else if(z.dataset.zoom==="me" && !s.youSet){ const l = app.querySelector('[data-locate=""]'); if(l) l.click(); } // we don't know where that is yet, so ask
     else if(z.dataset.zoom==="me"){ s.mv = {cx:wX(s.user.lng), cy:wY(s.user.lat), sc:Math.max(mapV(cv).sc, 0.4)}; redraw(); }
     else { s.mv = islandView(cv._w); redraw(); }
   } else if(m){ s.mapMode = m.dataset.mmode; s.drawing = false; s.custom = false; render(true); }
@@ -1139,9 +1185,6 @@ app.addEventListener("click", e=>{
     const nd = e.target.closest("[data-dist]").dataset.dist; s.distTouched = true;
     if(nd==="Custom"){ s.limit = 40; if(s.area){ s.dist = "Custom"; s.drawing = false; s.custom = false; render(true); } else startDraw(s.tab!=="map" || !!s.view); return; }
     s.dist = nd; s.limit = 40; s.mv = null; s.drawing = false; s.custom = false; // a drawn area is kept, so "Custom area" brings it back
-    if(s.youSet){} // the person placed the marker themselves: leave it where it is
-    else if(s.dist==="Paphos") s.user = {lng:32.4126, lat:34.7570};
-    else if(s.dist!=="All"){ const ks = vis().filter(k=>BPOS[k]).sort((a,b)=>BPOS[a][0]-BPOS[b][0]), c = ks[Math.floor(ks.length/2)]; if(c) s.user = {lng:BPOS[c][0], lat:BPOS[c][1]}; }
     render(true);
     if(s.view==="leaders"){ s.lb.data = null; render(true); }
   }
