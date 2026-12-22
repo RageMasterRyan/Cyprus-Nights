@@ -7,7 +7,7 @@
    first), then by kick-off: a match on at 6 bars comes above one on at 4 (the owner's rule).
    Points for watching (8 for an automatic stay, 4 for a check-in by hand) are given by the database every 15 minutes
    after a match ends (_sport_tick). The app only explains them. */
-let FIX = [], FIXMETA = {};
+let FIX = [], FIXMETA = {}, FIXOK = false; // FIXOK: the matches have arrived
 s.spt = {sport:"", when:"week", mine:false, teams:null, season:null};
 s.osp = {}; s.ofx = {}; s.osr = {}; // owner sports (cached), the owner's ticked matches, standing rules (cached)
 const SPORT_ICON = {football:"⚽", darts:"🎯", boxing:"🥊", mma:"🥊", rugby:"🏉", motorsport:"🏎️", basketball:"🏀", tennis:"🎾", golf:"⛳", cricket:"🏏", snooker:"🎱", other:"🏆"};
@@ -29,8 +29,8 @@ async function loadFixtures(){
   if(!sb) return;
   const from = new Date(Date.now() - 36*3600e3).toISOString(), to = new Date(Date.now() + 40*86400e3).toISOString();
   const {data, error} = await sb.from("fixtures").select(FIX_COLS).gte("kickoff", from).lte("kickoff", to).order("kickoff").limit(1000);
-  if(error){ console.error("fixtures failed", error); return; }
-  FIX = data;
+  if(error){ console.error("fixtures failed", error); return false; }
+  FIX = data; FIXOK = true;
   loadFixMeta();
   if(s.tab==="sports" || s.view==="fixture") render(true);
 }
@@ -87,7 +87,7 @@ function sportsView(){
     : `No ${P.sport ? (SPORT_NAME[P.sport] || "").toLowerCase() + " " : ""}matches listed for ${P.when==="today" ? "today" : P.when==="tomorrow" ? "tomorrow" : P.when==="week" ? "the next 7 days" : "the coming weeks"} yet. Try “Everything listed”.`;
   const body = groups.length ? `<p class="muted">${list.length} ${list.length===1 ? "match" : "matches"}. Leagues and matches showing at the most places ${where} come first. Times are Cyprus time.</p>`
     + groups.map((g, i)=>foldCard("sp:" + g.c, `${SPORT_ICON[g.xs[0].f.sport] || "🏆"} ${esc(g.c)} <span class="muted">· ${nTxt(g.xs.length, "match", "matches")}${g.n ? ` · ${nTxt(g.n, "showing", "showings")}` : ""}</span>`, i < 3, g.xs.slice(0, s.dlim["spl:" + g.c] || 8).map(fxRow).join("") + (g.xs.length > (s.dlim["spl:" + g.c] || 8) ? `<button data-dmore="spl:${esc(g.c)}" data-step="20">Show ${g.xs.length - (s.dlim["spl:" + g.c] || 8)} more</button>` : ""))).join("")
-    : `<div class="card"><p>${empty}</p></div>`;
+    : FIXOK ? `<div class="card"><p>${empty}</p></div>` : late("fix", loadFixtures, "the matches");
   return head() + `<div class="card"><h2 style="font-size:20px;margin:0">📺 Sports on TV</h2><p class="muted" style="margin:6px 0 0">Find where the match is on. Tap a match to see every place showing it, say you’re going, or add it to a night plan. Watching earns points and sports achievements.</p></div>`
     + seasonCard() + distChips(true) + filters + body;
 }
@@ -109,6 +109,7 @@ function seasonCard(){
 /* ----- A match page ----- */
 function fixtureView(id){
   const f = FIX.find(x=>x.id===id), back = `<button class="back" data-back>← Back</button>`;
+  if(!f && !FIXOK) return back + late("fix", loadFixtures, "the match");
   if(!f) return back + `<div class="card"><h2>This match isn’t listed any more</h2><p class="muted">It may have finished or been taken off.</p></div>`;
   if(s.acct && !s.spt.season) loadMySports();
   const m = FIXMETA[f.id] || {}, here = inDist(), past = fxEnd(f) < Date.now();
@@ -295,20 +296,48 @@ app.addEventListener("submit", async e=>{
   A.open = null; await Promise.all([loadFixtures(), reloadEvents()]); toolNote("Saved", "The fixture is updated."); render(true);
 });
 
-// Stay up to date (19 Dec 2026): phones can keep the app open in the background for days and keep running old code.
-// Each publish writes version.txt (see .github/workflows/pages.yml). When the app comes back after 20+ minutes away
-// and a newer version is live, it reloads quietly, unless something has been typed into a box (so no work is lost).
-let verNow = null, hiddenAt = 0;
+/* ===== An app left open stays up to date =====
+   Phones can keep the app open in the background for days, so two things are checked when it comes back, and once a minute:
+   1. A new night (it changes at 6am, see TODAY): the app's dates move on at once, and then it reloads to fetch the new shows and deals.
+   2. A new version: each publish writes version.txt (.github/workflows/pages.yml). Looked at after 20+ minutes away.
+   A reload is quiet and comes back to the same page. It never happens without a connection (the page itself isn't kept on the phone,
+   so it would leave an empty screen), while something is half done, or while a visit or a night is being recorded. */
+let verNow = null, hiddenAt = 0, usedAt = Date.now(), dayOld = false, verAsk = false, freshBusy = false;
 async function liveVersion(){
-  try { const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"}); return r.ok ? (await r.text()).trim() : null; } catch(err) { return null; }
+  const c = window.AbortController ? new AbortController() : null, t = setTimeout(()=>c && c.abort(), 5000);
+  try { const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store", signal:c ? c.signal : undefined}); return r.ok ? (await r.text()).trim() : null; } catch(err) { return null; } finally { clearTimeout(t); }
 }
 liveVersion().then(v => { verNow = v; });
-function typingSomething(){
-  return [...document.querySelectorAll("textarea, input[type=text], input:not([type])")].some(el => el.value && el.value.trim() && el.defaultValue !== el.value);
+// "Today" moves on, with everything that was still on the old night
+function dayMoveOn(){
+  const n = nightIso(); if(n===TODAY) return false;
+  const was = TODAY, mon = iso => Math.min(MAX, Math.max(MIN, monthIdx(iso))); TODAY = n;
+  if(!s.day || s.day < n) s.day = n;
+  if(s.mi===mon(was)) s.mi = mon(n);
+  Object.values(s.pc || {}).forEach(c=>{ if(c.day===was) c.day = n; if(c.mi===mon(was)) c.mi = mon(n); });
+  mapClock(); return true;
 }
-document.addEventListener("visibilitychange", async ()=>{
-  if(document.hidden){ hiddenAt = Date.now(); return; }
-  if(!hiddenAt || Date.now() - hiddenAt < 20*60000 || !verNow) return;
-  const v = await liveVersion();
-  if(v && v !== verNow && !typingSomething()) location.reload();
-});
+// Pages where someone may be halfway through something, anything typed, an open pop-up, or a visit or night being recorded
+const HALFWAY = ["login", "add", "addact", "plan", "myplan", "splan", "review", "find", "shoppick", "search"];
+function halfDone(){
+  return HALFWAY.includes(s.view) || !!s.pinning || !!s.drawing || !!s.rf || !!s.track || !!s.night || !!document.querySelector(".modal")
+    || [...document.querySelectorAll("textarea, input[type=text], input[type=search], input[type=email], input[type=url], input[type=tel], input:not([type])")].some(el => !el.readOnly && el.value.trim());
+}
+async function freshen(back){
+  if(document.hidden) return;
+  if(s.saved || DATA==="error") retryLists(); // a weak signal earlier: try for the newest lists (01_map_data.js)
+  if(DATA!=="ready") return;
+  if(back){ if(hiddenAt && Date.now() - hiddenAt >= 20*60000) verAsk = true; hiddenAt = 0; }
+  if(dayMoveOn()){ dayOld = true; render(true); }
+  // On the way back in the page can be swapped at once; later only when nobody has touched it for two minutes
+  if(!(dayOld || verAsk) || freshBusy || halfDone() || (!back && Date.now() - usedAt < 120000)) return;
+  freshBusy = true; const at = Date.now(), v = await liveVersion(); freshBusy = false;
+  if(!v) return; // no connection, or too slow: tried again in a minute
+  if(!dayOld && (!verNow || v===verNow)){ verAsk = false; if(!verNow) verNow = v; return; }
+  if(document.hidden || halfDone() || usedAt > at) return;
+  savePlace(window.scrollY); location.reload();
+}
+["pointerdown", "keydown", "wheel", "touchmove"].forEach(t=>document.addEventListener(t, ()=>{ usedAt = Date.now(); }, {passive:true, capture:true}));
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) hiddenAt = Date.now(); else freshen(true); });
+window.addEventListener("pageshow", e=>{ if(e.persisted) freshen(true); });
+setInterval(()=>freshen(false), 60000);

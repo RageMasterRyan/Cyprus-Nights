@@ -30,7 +30,7 @@ function endOf(e){
 }
 const evOver = e => { const en = endOf(e); return !!en && en <= Date.now(); };
 // "Tonight" runs until 6am, so at 2am it still means the shows from the evening before
-const nightOf = () => { const n = new Date(); return n.getHours()<6 ? addDays(isoOf(n), -1) : isoOf(n); };
+const nightOf = nightIso;
 const evPast = e => e.date < nightOf();
 const plain = x => unesc(String(x || ""));
 const siteUrl = q => location.origin + location.pathname + (q ? "?" + q : "");
@@ -105,7 +105,7 @@ async function loadGoingCounts(){
 }
 async function loadGoing(){
   if(!sb || !s.acct){ s.going = new Map(); return; }
-  const {data} = await sb.from("going").select("event_id,remind_at");
+  const {data, error} = await sb.from("going").select("event_id,remind_at"); if(error) return;
   s.going = new Map((data || []).map(g=>[g.event_id, g.remind_at]));
 }
 function goingBtn(e){
@@ -142,7 +142,7 @@ app.addEventListener("click", async e=>{
 s.favs = new Set();
 async function loadFavs(){
   if(!sb || !s.acct){ s.favs = new Set(); return; }
-  const {data} = await sb.from("favourites").select("kind,target_id");
+  const {data, error} = await sb.from("favourites").select("kind,target_id"); if(error) return;
   s.favs = new Set((data || []).map(f=>f.kind + ":" + f.target_id));
 }
 function favBtn(kind, id, name){
@@ -168,7 +168,7 @@ s.mycal = new Set(); // show ids you added
 s.mc = {mi:null, day:null};
 async function loadMyCal(){
   if(!sb || !s.acct){ s.mycal = new Set(); return; }
-  const {data} = await sb.from("my_calendar").select("event_id");
+  const {data, error} = await sb.from("my_calendar").select("event_id"); if(error) return;
   s.mycal = new Set((data || []).map(r=>r.event_id));
 }
 const inMyCal = e => s.mycal.has(e.id) || s.going.has(e.id);
@@ -409,7 +409,7 @@ const PLAN_MAX = 10, PLAN_DRAFT = "cn-plan-draft";
 s.plans = []; // your saved plans
 async function loadPlans(){
   if(!sb || !s.acct){ s.plans = []; return; }
-  const {data} = await sb.from("night_plans").select("id,name,plan_date,stops,taxi_id,updated_at,theme,visibility").order("plan_date", {ascending:false});
+  const {data, error} = await sb.from("night_plans").select("id,name,plan_date,stops,taxi_id,updated_at,theme,visibility").order("plan_date", {ascending:false}); if(error) return;
   s.plans = (data || []).map(r=>({id:r.id, name:r.name, date:r.plan_date, stops:(r.stops || []).map(x=>({bar:x.bar, ev:x.ev || null, time:x.time})), taxi:r.taxi_id || null, theme:PLAN_THEMES[r.theme] ? r.theme : null, vis:r.visibility || "invite"}));
 }
 // Who can see a plan without being sent the link (117)

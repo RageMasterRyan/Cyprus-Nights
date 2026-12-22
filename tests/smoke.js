@@ -242,7 +242,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     t = await text();
     must(/Old Haunt/.test(t) && /Secret revealed/.test(t) && JSON.parse(SENT.reveal_hidden).p_code==="old_haunt", "the secret wasn't revealed after paying");
     must(/December 2026 collections/.test(t) && /Island collection/.test(t) && /0 of 5 districts/.test(t) && /1 of 3/.test(t) && /Limassol · November 2026/.test(t), "the monthly collections card is missing or wrong");
-    await page.evaluate(()=>{ s.member = null; s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name:"NightHawk", data:{name:"NightHawk", earned:150, frame:"gold", badge:"trailblazer", badges:[], unlocked:{trailblazer:"2026-12-01", first_round:"2026-11-01"}, reps:{}, collectibles:[{month:"2026-11-01", scope:"all"}, {month:"2026-11-01", scope:"Paphos"}], regular_at:2, bars:9, since:"2026-10-01"}}; render(false); });
+    await page.evaluate(()=>{ s.member = null; s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.id = "NightHawk"; s.member = {name:"NightHawk", data:{name:"NightHawk", earned:150, frame:"gold", badge:"trailblazer", badges:[], unlocked:{trailblazer:"2026-12-01", first_round:"2026-11-01"}, reps:{}, collectibles:[{month:"2026-11-01", scope:"all"}, {month:"2026-11-01", scope:"Paphos"}], regular_at:2, bars:9, since:"2026-10-01"}}; render(false); });
     t = await text();
     must(/NightHawk/.test(t) && /Level 3: Familiar Face/.test(t) && /9 bars visited/.test(t) && /Regular at 2 bars/.test(t) && /choose whether anyone can see their journey/.test(t) && /First Round/.test(t), "the trophy page didn't show level, achievements and counts");
     await page.evaluate(()=>{ s.member.data = {hidden:true, name:"Shy"}; render(false); });
@@ -716,8 +716,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await signIn();
     const out = await page.evaluate(()=>{
       const d = {name:"Pal", earned:10, unlocked:{}, bars:0, badges:[]};
-      s.member = {name:"Pal", data:d, plans:[{id:"pl-1", name:"Friday crawl", date:addDays(nightOf(), 2), visibility:"friends", stops:3, first:"Test bar", going:2, in:false}]};
-      const page = memberView();
+      s.id = "Pal"; s.member = {name:"Pal", data:d, plans:[{id:"pl-1", name:"Friday crawl", date:addDays(nightOf(), 2), visibility:"friends", stops:3, first:"Test bar", going:2, in:false}]};
+      const page = memberView("Pal");
       s.joined = [{id:"pl-2", name:"Pal's night", plan_date:addDays(nightOf(), 1), stops:[], taxi_id:null, owner:"Pal", visibility:"friends"}];
       const mine = plansCard(); s.member = null; s.joined = [];
       return {page:/Plans coming up/.test(page) && /Friday crawl/.test(page) && /data-spopen="pl-1"/.test(page), mine:/Pal’s night|Pal's night/.test(mine) && /🤝 Joined/.test(mine) && /planned by Pal/.test(mine)};
@@ -1110,7 +1110,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       const p = s.perks[id] || (s.perks[id] = {count:0, deals:[]}); p.open = []; const a = dealsCard(id); p.open = [{id:"dd1", code:"AB12CD", used:null}]; const b = dealsCard(id); delete DEALS[id]; return [a, b]; }, id);
     must(/one-time code/.test(dc[0]) && /data-perk="dd1"/.test(dc[0]), "an everyday deal has no Get my one-time code button");
     must(/AB12CD/.test(dc[1]) && /works once/.test(dc[1]), "an everyday deal doesn't show the person's code");
-    await page.evaluate(()=>{ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name:"Someone", data:{name:"Someone", earned:10, bars:1, unlocked:{}, badges:[], reps:{}}, fs:{friend:false, sent:false, incoming:false, friends:0}}; render(false); });
+    await page.evaluate(()=>{ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.id = "Someone"; s.member = {name:"Someone", data:{name:"Someone", earned:10, bars:1, unlocked:{}, badges:[], reps:{}}, fs:{friend:false, sent:false, incoming:false, friends:0}}; render(false); });
     await page.click('[data-mfriend="add"]'); await page.waitForTimeout(300);
     must(SENT.friend_request && /Someone/.test(SENT.friend_request), "Add friend didn't send a friend request");
     must(/Friend request sent/.test(await text()), "Add friend on a trophy page didn't change to Friend request sent");
@@ -1246,7 +1246,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       setAcct({id:"00000000-0000-0000-0000-0000000000ad", name:"Me", owner:{}, aown:{}, town:{}}); s.acct.username = "MeMyself"; s.acct.onLb = true; s.beta = {required:true, ok:true};
       s.view = "acct"; s.stack = []; render(false); const btn = !!document.querySelector('[data-member="MeMyself"][data-mas]');
       const k = Object.keys(bars)[0];
-      s.view = "member"; s.member = {name:"MeMyself", data:{name:"MeMyself", me:true, earned:120, bars:1, unlocked:{}, badges:[]}, fs:{friends:2}, jr:{vis:"friends", me:true, stops:[{night:"2026-12-10", venue:k, name:bars[k].name}]}};
+      s.view = "member"; s.id = "MeMyself"; s.member = {name:"MeMyself", data:{name:"MeMyself", me:true, earned:120, bars:1, unlocked:{}, badges:[]}, fs:{friends:2}, jr:{vis:"friends", me:true, stops:[{night:"2026-12-10", venue:k, name:bars[k].name}]}};
       render(false); const out = {btn};
       const view = as=>{ document.querySelector(`[data-mas="${as}"]`).click(); return document.body.innerText; };
       const tf = view("friend"), ts = view("stranger"), tm = view("me");
@@ -1265,7 +1265,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       setAcct({id:"00000000-0000-0000-0000-0000000000ad", name:"Me", owner:{}, aown:{}, town:{}}); s.acct.username = "MeMyself"; s.acct.onLb = true; s.beta = {required:true, ok:true};
       const sc = {me:true, collect_vis:"public", points_vis:"friends", collect:{monthly:[{month:"2026-11-01", scope:"Paphos", at:"2026-11-20T20:00:00Z"}], limited:[{item:"founder", at:"2026-12-01T10:00:00Z"}], gifts:[{occasion:"birthday", year:2026, at:"2026-12-12T22:00:00Z"}]},
         points:{earned:120, by:[{reason:"visit", pts:80, n:40}, {reason:"review", pts:40, n:8}], recent:[{reason:"visit", pts:2, at:"2026-12-10T21:00:00Z"}]}};
-      s.view = "member"; s.member = {name:"MeMyself", data:{name:"MeMyself", me:true, earned:120, bars:1, unlocked:{}, badges:[]}, fs:{friends:2}, jr:{vis:"friends", me:true, stops:[]}, sc};
+      s.view = "member"; s.id = "MeMyself"; s.member = {name:"MeMyself", data:{name:"MeMyself", me:true, earned:120, bars:1, unlocked:{}, badges:[]}, fs:{friends:2}, jr:{vis:"friends", me:true, stops:[]}, sc};
       s.fold.mpoints = true; render(false);
       const out = {}, t = document.body.innerText;
       out.cards = /Collectibles · 3/.test(t) && /Beta Founder/.test(t) && /Birthday 2026/.test(t) && /Paphos · November 2026/.test(t) && /Points history · 120 earned/.test(t) && /Verified visits/.test(t) && /40 times/.test(t);
@@ -1907,6 +1907,63 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   await check("Admin is told when the daily show check stops before it finishes", async()=>{
     const t = await page.evaluate(()=>{ const was = s.adm.sched; s.adm.sched = {added:[], gone:[], acts:[], last:{started:"2026-12-22T05:37:00Z", finished:"2026-12-22T05:42:00Z", manual:false, report:{new:13, cut_short:true}}}; let h = ""; try{ h = adminSchedHtml(); }catch(e){ h = "ERROR " + e.message; } s.adm.sched = was; return h; });
     must(/stopped before it finished/.test(t), "nothing says the last check was cut short: " + t.slice(0, 200));
+  });
+  await check("The map: a first visit doesn't fetch the town maps, and zooming while it's being framed again doesn't break it", async()=>{
+    const got = []; page.on("response", r=>{ const m = r.url().match(/\/data\/(.+)$/); if(m) got.push(m[1]); });
+    await page.reload(); await page.waitForFunction(()=>typeof DATA!=="undefined" && DATA==="ready" && MAPD.state==="ready", null, {timeout:45000}); await page.waitForTimeout(300);
+    must(got.includes("ocean.json") && !got.some(f=>/paphos|limassol/.test(f)), "a first visit downloaded a town's streets or buildings: " + got.join(", "));
+    const r = await page.evaluate(()=>{ const cv = document.getElementById("mapcv"), was = s.mv;
+      const jobs = [()=>zoomBy(cv, 1.5, 100, 100), ()=>drawMap(), ()=>screenToWorld(cv, 50, 50), ()=>worldToScreen(cv, 0, 0)];
+      const bad = jobs.map(f=>{ s.mv = null; try{ f(); return s.mv ? "" : "no view"; }catch(e){ return e.message; } }).filter(Boolean); s.mv = was; drawMap(); return bad; });
+    must(!r.length, "the map broke while it was being framed: " + r.join(" | "));
+  });
+  await check("Weak signal: the lists saved on the phone show at once with a note, and the newest ones arrive by themselves", async()=>{
+    await fresh(); await page.waitForTimeout(500); // the copy is being saved
+    const n = await page.evaluate(()=>[BAR_KEYS.length, events.length].join()); let down = true;
+    await page.context().route("**/rest/v1/**", r=>down ? r.abort().catch(()=>{}) : r.fallback().catch(()=>{}));
+    const t0 = Date.now(); await page.goto(base + "?bar=" + H.TBAR.key); await page.waitForFunction(()=>DATA==="ready", null, {timeout:15000});
+    must(Date.now() - t0 < 9000, "it took " + (Date.now() - t0) + " ms to show the saved lists");
+    const r = await page.evaluate(()=>({n:[BAR_KEYS.length, events.length].join(), page:s.view + ":" + s.id, note:(document.querySelector(".ann") || {}).innerText || ""}));
+    must(r.n===n, `the saved lists aren't complete: ${r.n} instead of ${n}`); must(r.page==="bar:" + H.TBAR.key, "the bar's page didn't open from the saved lists");
+    must(/Weak signal\. Showing what your phone saved today at/.test(r.note), "nothing says the lists were saved earlier: " + r.note);
+    await until(()=>/Try again/.test((document.querySelector(".ann") || {}).innerText || ""), "there's no Try again button while the signal is weak");
+    await page.evaluate(()=>{ s.view = null; s.tab = "deals"; render(false); });
+    must(!/No deals listed/.test(await text()), "the Deals page says there are no deals when they just couldn't be loaded");
+    errors.length = 0; down = false; await tap("[data-savedre]");
+    await until(()=>!s.saved && !document.querySelector(".ann") && DEALSOK && FIXOK, "the newest lists weren't put in once the signal was back");
+    must(await page.evaluate(()=>[BAR_KEYS.length, events.length].join())===n, "places or shows were lost or doubled when the newest lists arrived");
+    errors.length = 0; await fresh(); // the refused requests above are expected
+  });
+  await check("A page that can't be loaded says so and offers Try again, and Back works between two members", async()=>{
+    await fresh(); await signIn(); let down = true;
+    await page.context().route("**/rpc/leaderboard*", r=>down ? r.abort().catch(()=>{}) : r.fallback());
+    await page.evaluate(()=>{ s.lb.data = null; openLeaders(); });
+    await until(()=>/leaderboard couldn’t be loaded/.test(document.body.innerText), "a failed leaderboard doesn't say so");
+    down = false; await tap("[data-late]"); await until(()=>!/couldn’t be loaded|Loading the leaderboard/.test(document.body.innerText), "Try again didn't load the leaderboard");
+    errors.length = 0;
+    await page.evaluate(()=>{ openMember("NightOwl"); }); await page.evaluate(()=>{ openMember("Pal"); }); await until(()=>s.member && s.member.name==="Pal", "the second member's page didn't open");
+    await page.click("[data-back]"); await until(()=>s.member && s.member.name==="NightOwl" && s.id==="NightOwl", "Back didn't return to the first member");
+    await page.evaluate(()=>{ s.view = null; s.stack = []; setAcct(null); render(false); });
+  });
+  await check("An app left open overnight moves on to the new day, and comes back to the same page", async()=>{
+    await fresh(); let version = null;
+    await page.context().route("**/version.txt*", r=>version ? r.fulfill({status:200, contentType:"text/plain", body:version}) : r.abort());
+    const seen = h=>page.evaluate(x=>{ Object.defineProperty(document, "hidden", {configurable:true, get:()=>x}); document.dispatchEvent(new Event("visibilitychange")); }, h);
+    const [day, next] = await page.evaluate(()=>[TODAY, addDays(TODAY, 1)]);
+    // 22:40 UTC is after midnight in Cyprus: still the same night
+    await page.clock.setSystemTime(new Date(day + "T22:40:00Z")); await seen(true); await seen(false); await page.waitForTimeout(1100);
+    must(await page.evaluate(()=>TODAY)===day, "the app's day changed at midnight instead of 6am");
+    const past = await page.evaluate(()=>{ const e = events.find(x=>x.date===TODAY && !x.fx); if(!e) return ""; s.view = "show"; s.id = e._k; render(false); const t = document.body.innerText; s.view = null; render(false); return /Past show/.test(t) ? e.title : ""; });
+    must(!past, "at 00:40 one of tonight's shows was called a past show: " + past);
+    // Next morning, no connection: the dates move, nothing reloads
+    await page.evaluate(()=>{ window.STILL = true; }); await seen(true); await page.clock.setSystemTime(new Date(next + "T06:30:00Z")); await seen(false); await page.waitForTimeout(400);
+    must(await page.evaluate(()=>window.STILL && TODAY + s.day + idxDate(s.hidx))===next + next + next, "the dates didn't move on to the new day");
+    // Connection back: it reloads by itself and comes back to the same page and district
+    await page.evaluate(k=>{ s.dist = "Paphos"; s.distTouched = true; s.stack = [{tab:"map", view:null, id:null}]; s.view = "bar"; s.id = k; render(false); }, H.TBAR.key);
+    version = "v1"; await seen(true); await seen(false);
+    await page.waitForFunction(()=>!window.STILL && typeof DATA!=="undefined" && DATA==="ready", null, {timeout:45000}).catch(()=>{ throw new Error("the app didn't fetch the new day's shows"); });
+    must(await page.evaluate(()=>[s.view, s.id, s.dist].join())===["bar", H.TBAR.key, "Paphos"].join(), "it didn't come back to the same page");
+    errors.length = 0; await fresh();
   });
 
   await browser.close(); srv.close();

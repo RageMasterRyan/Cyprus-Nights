@@ -203,15 +203,23 @@ async function loadPassport(celebrate){
     if(!sq.error && sq.data){ if(sq.data.complete && (!s.sq || !s.sq.complete) && ((s.mission && s.mission.locked) || (s.coll && s.coll.locked))) Promise.all([loadMission(), loadCollection()]).then(()=>render(true)); s.sq = sq.data; if(sq.data.new > 0 && !s.note) toolNote(sq.data.complete ? "Starter quest complete!" : "Starter quest", sq.data.complete ? `+${sq.data.new} points. You’ve done all five first steps. Welcome to Cyprus Nights!` : `+${sq.data.new} points for your first steps. Keep going: see the Starter quest in your Night Out Passport.`); }
   }
   const {data, error} = await sb.rpc("my_passport");
-  if(error || !data) return;
-  s.pp = data;
-  sb.rpc("my_stamp_book").then(({data:sbk})=>{ if(s.pp===data && Array.isArray(sbk)){ s.pp.book = sbk; render(true); } });
+  if(error || !data) return false;
+  s.pp = data; loadBook();
   // Celebrate unlocks this phone hasn't shown yet (only recent ones, so a new phone doesn't replay old wins)
   const key = "cn-ach-seen-" + s.acct.id, seen = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
   const fresh = Object.keys(data.unlocked || {}).filter(c=>ACH[c] && !seen.has(c) && Date.now() - Date.parse(data.unlocked[c]) < 7*864e5);
   Object.keys(data.unlocked || {}).forEach(c=>seen.add(c));
   localStorage.setItem(key, JSON.stringify([...seen]));
   if(celebrate !== false && fresh.length) s.achNew = fresh;
+}
+// The stamps come on their own, so the rest of the passport doesn't wait for them
+async function loadBook(){
+  const pp = s.pp; if(!sb || !pp) return;
+  pp.bookBusy = true;
+  const {data, error} = await sb.rpc("my_stamp_book");
+  pp.bookBusy = false; if(!error) pp.book = Array.isArray(data) ? data : [];
+  if(s.pp===pp) render(true);
+  return !error;
 }
 const levelOf = pts => levelCalc(pts, ACH_NAMES);
 // Badges people chose to show next to their name on reviews (only reviews posted with a name)
@@ -333,16 +341,20 @@ app.addEventListener("click", async e=>{
     render(true);
   }
 });
-// Per-bar extras: regulars (048) and bar challenges (049), fetched once per bar page visit
-s.regs = {}; s.chals = {}; s.perks = {}; s.xLoading = {};
+// Per-bar extras: Regulars (048), challenges (049) and Regulars' perks, fetched once per bar. If the database can't be reached
+// nothing is kept, so opening the page again, or the connection coming back, tries again (see late(), 03_account.js).
+s.regs = {}; s.chals = {}; s.perks = {};
+async function loadExtras(k){
+  const [a, c, pk] = await Promise.all([sb.rpc("bar_regulars", {p_venue:k}), sb.rpc("bar_challenges", {p_venue:k}), sb.rpc("bar_perks", {p_venue:k})]);
+  if([a, c, pk].some(r=>r.error && netErr(r.error))) return false;
+  const got = (r, empty) => (!r.error && r.data) || empty;
+  s.perks[k] = got(pk, {count:0, deals:[]}); s.regs[k] = got(a, {count:0, last_month:0, names:[]}); s.chals[k] = got(c, {running:[], past:[]});
+}
 function barExtras(k, force){
-  if(!sb || (!force && (s.xLoading[k] || (s.regs[k] && s.chals[k])))) return;
-  s.xLoading[k] = true;
-  Promise.all([sb.rpc("bar_regulars", {p_venue:k}), sb.rpc("bar_challenges", {p_venue:k}), sb.rpc("bar_perks", {p_venue:k})]).then(([a, c, pk])=>{
-    s.perks[k] = (pk && !pk.error && pk.data) || {count:0, deals:[]};
-    s.regs[k] = (a && !a.error && a.data) || {count:0, last_month:0, names:[]};
-    s.chals[k] = (c && !c.error && c.data) || {running:[], past:[]};
-    s.xLoading[k] = false;
+  const key = "x:" + k; if(!sb || (!force && (LATE[key] || (s.regs[k] && s.chals[k])))) return;
+  LATE[key] = "busy";
+  return (force ? loadExtras(k).catch(()=>false) : once(key, ()=>loadExtras(k))).then(ok=>{
+    if(ok===false && !s.chals[k]) LATE[key] = "failed"; else delete LATE[key];
     if((s.view==="bar" || s.view==="dash") && s.id===k) render(true);
   });
 }
@@ -457,7 +469,7 @@ app.addEventListener("click", async e=>{
   const on = b.dataset.showreg==="on"; b.disabled = true;
   const {error} = await sb.rpc("set_show_regular", {p_on:on});
   if(error){ toolNote("Not saved", "That couldn’t be saved. Please try again."); render(true); return; }
-  s.acct.showReg = on; if(s.id) barExtras(s.id, true);
+  s.acct.showReg = on; if(bars[s.id]) barExtras(s.id, true);
   toolNote(on ? "Your name will be listed" : "Your name won’t be listed", on ? "When you’re a Regular at a bar, your display name appears on its page. You can change this any time." : "Bars will only show how many Regulars they have, not your name.");
   render(true);
 });
@@ -497,7 +509,7 @@ function starterCard(){
 }
 function passportCard(){
   if(!s.acct) return "";
-  if(!s.pp) return `<div class="card"><h3>🏆 Night Out Passport</h3><p class="muted">Loading your achievements…</p></div>`;
+  if(!s.pp) return `<div class="card"><h3>🏆 Night Out Passport</h3>${late("pp", loadPassport, "your achievements")}</div>`;
   const sc = achScore(), un = Object.keys(s.pp.unlocked || {}).filter(c=>ACH[c] && !ACH[c].hidden).length, total = Object.keys(ACH).filter(c=>!ACH[c].hidden).length;
   const hidAll = Object.keys(ACH).filter(c=>ACH[c].hidden), hidFound = hidAll.filter(c=>s.pp.unlocked && s.pp.unlocked[c]).length;
   const st = s.pp.stamps || [], lvlPct = sc.next ? Math.round(100 * (sc.pts - sc.from) / (sc.next[0] - sc.from)) : 100;
@@ -532,7 +544,7 @@ function stampTile(x, own){
 }
 function stampBook(){
   const bk = s.pp.book;
-  if(!bk) return `<p class="muted">Loading your stamps…</p>`;
+  if(!bk) return s.pp.bookBusy ? `<p class="muted" role="status">Loading your stamps…</p>` : late("book", loadBook, "your stamps");
   const ver = bk.filter(x=>x.ok).length;
   return foldBox("stamps", false, `<h3 class="ach-sec">🗺️ Your stamps <span class="muted ach-cnt">${bk.length} · ${ver} verified</span></h3>`,
     bk.length ? `<p class="muted">You get a stamp each time you check in. Tap “Confirm” 15 minutes later and it gets the green ✓ Verified stamp. Removing a stamp only takes it off your journey: your points and achievements stay.</p><ul class="stp-grid">${bk.map(x=>stampTile(x, true)).join("")}</ul>`
@@ -582,7 +594,7 @@ const SHOP_ITEMS = STYLE_CAT.map(c=>["frame:" + c.f, c.label + " frame", c.fpric
 function shopView(){
   const back = `<button class="back" data-back>← Back</button>`;
   if(!s.acct) return back + `<div class="card"><p>Please sign in to use the points shop.</p></div>`;
-  if(!s.pp) return back + `<h1 style="font-size:26px">🛍 Points shop</h1><p class="muted">Loading your points…</p>`;
+  if(!s.pp) return back + `<h1 style="font-size:26px">🛍 Points shop</h1>${late("pp", loadPassport, "your points")}`;
   const pts = +s.pp.points || 0, me = esc(s.acct.username || "You"), wear = s.pp.frame, fz = +s.pp.freezes || 0;
   const buyBtn = (it, name, price, extra) => (price = priceOv(it, price), pts >= price) ? `<button data-shop="buy" data-v="${it}" data-p="${price}" data-n="${esc(name)}">Buy for ${price} points</button>` : `<button disabled aria-disabled="true">${price} points</button><span class="ach-m">${price - pts} more needed</span>`;
   const frRow = ([it, name, price])=>{ const f = it.slice(6), own = ownsItem(it);
@@ -609,7 +621,7 @@ function shopView(){
     return `<li class="shop-row"><span class="shop-pv"><span class="pt-sw pth-${k}" aria-hidden="true">${icon}</span></span><span class="shop-tx"><b>${name} theme</b><span class="ach-m">${d}</span></span><span class="shop-act">${own ? `<span class="tag">✓ Yours</span><span class="ach-m">Choose it on any of your plans</span>` : buyBtn(it, name + " plan theme", 25)}</span></li>`; }).join("");
   const nr = s.namedRevs, pinSel = s.pp.pinned_review || "";
   const pin = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">📌</span><span class="shop-tx"><b>Pin a review</b><span class="ach-m">Put your favourite review at the top of your trophy page. It stays where it is on the bar’s page, so ratings aren’t affected. Only reviews posted with your name can be pinned.</span>
-    ${ownsItem("pin") ? (!nr ? `<span class="ach-m">Loading your reviews…</span>` : !nr.length ? `<span class="ach-m">You haven’t posted a review with your name yet.</span>` : `<label for="pin-sel"><b>Pinned review</b></label><select id="pin-sel" data-pinrev><option value="">Nothing pinned</option>${nr.map(r=>`<option value="${r.id}"${r.id===pinSel ? " selected" : ""}>${esc(revTargetName(r))} · ${"★".repeat(r.rating || 0)}${r.body ? " · " + esc(r.body.slice(0, 50)) : ""}</option>`).join("")}</select>`) : ""}</span>
+    ${ownsItem("pin") ? (!nr ? late("named", loadNamedRevs, "your reviews") : !nr.length ? `<span class="ach-m">You haven’t posted a review with your name yet.</span>` : `<label for="pin-sel"><b>Pinned review</b></label><select id="pin-sel" data-pinrev><option value="">Nothing pinned</option>${nr.map(r=>`<option value="${r.id}"${r.id===pinSel ? " selected" : ""}>${esc(revTargetName(r))} · ${"★".repeat(r.rating || 0)}${r.body ? " · " + esc(r.body.slice(0, 50)) : ""}</option>`).join("")}</select>`) : ""}</span>
     <span class="shop-act">${ownsItem("pin") ? `<span class="tag">✓ Yours</span>` : buyBtn("pin", "review pinning", 40)}</span></li>`;
   const pick = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎯</span><span class="shop-tx"><b>Choose your mission</b><span class="ach-m">Instead of a random swap, see 3 bars that fit you and pick one. Use it on your weekly mission card in your passport: 15 points each time.</span></span><span class="shop-act"><button data-shop="passport">Open my passport</button></span></li>`;
   const limited = LIMITED.map(([it, icon, name, price, d, flag])=>{ const open = !!(APP_FLAGS[flag]);
@@ -646,7 +658,7 @@ const PLAN_THEMES = {beach:["Beach night","🏖️","Sand and sea colours"], xma
 const COVERS = {aegean:["Aegean",100,"Deep sea blues"], sunset:["Sunset",100,"Orange and pink, like a Paphos sunset"], midnight:["Midnight",100,"Dark sky and stars"], gold:["Gold",250,"Shining gold",10]};
 const actNm = id => { const a = acts.find(x=>x.id===id); return a ? a.name : "an act"; };
 const revTargetName = r => r.kind==="act" ? actNm(r.target) : (bars[r.target] ? bars[r.target].name : "a bar");
-async function loadNamedRevs(){ if(!sb || !s.acct) return; const {data} = await sb.rpc("my_named_reviews"); s.namedRevs = data || []; if(s.view==="shop") render(true); }
+async function loadNamedRevs(){ if(!sb || !s.acct) return; const {data, error} = await sb.rpc("my_named_reviews"); if(error) return false; s.namedRevs = data || []; if(s.view==="shop") render(true); }
 // Owners choose which shop: their own points, or one of their businesses' points
 function shopPickView(){
   const pts = s.pp ? +s.pp.points || 0 : null;
@@ -657,8 +669,7 @@ function shopPickView(){
 function openShop(){
   if(!s.acct){ goLogin(); return; }
   s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "shop"; render(false);
-  if(!s.pp) loadPassport(false).then(()=>{ if(s.view==="shop") render(true); });
-  if(ownsItem("pin") || !s.pp) loadNamedRevs();
+  if(s.namedRevs && ownsItem("pin")) loadNamedRevs(); // there may be new ones since last time
 }
 app.addEventListener("change", async e=>{
   const sel = e.target.closest("[data-pinrev]"); if(!sel || !s.acct || !s.pp) return;
@@ -891,29 +902,34 @@ const lbArea = () => {
   return base.filter(k=>bars[k] && !bars[k].test && bomBoardOf(k)===lbB());
 };
 const lbAreaName = () => s.dist==="Custom" ? `your drawn area (${(lbArea() || []).length} places)` : s.dist && s.dist!=="All" ? s.dist : "all of Cyprus";
+// Which board is on screen. Setting s.lb.data to null and redrawing loads the board for whatever is chosen now.
+const lbKey = () => { const lb = s.lb, m = lb.kind==="member"; return "lb:" + JSON.stringify([lb.kind, lb.vb, lb.period, lb.who, m ? "" : lb.metric[lb.kind], m ? "" : lbArea()]); };
 async function loadLeaders(){
-  if(!sb) return;
-  const lb = s.lb, key = JSON.stringify([lb.kind, lb.vb, lb.period, lb.who, lb.kind==="member" ? "" : lb.metric[lb.kind], lb.kind==="member" ? "" : lbArea()]); lb.key = key; lb.loading = true;
-  const done = (data) => { if(s.lb.key !== key) return; lb.loading = false; lb.data = data; render(true); };
-  if(lb.kind==="member" && lb.who==="friends"){
-    if(!s.acct){ done({rows:[], friends:true}); return; }
-    const {data, error} = await sb.rpc("friends_board", {p_period:lb.period});
-    done(error ? {err:true} : {friends:true, rows:(data || []).map(r=>({...r, badges:[], reps:{}}))}); return;
-  }
-  if(lb.kind==="member"){ const {data, error} = await sb.rpc("leaderboard", {p_period:lb.period}); done(error ? {err:true} : data); return; }
-  const {data, error} = await sb.rpc("biz_leaderboard", {p_kind:lb.kind, p_metric:lb.metric[lb.kind], p_period:lb.period, p_venues:lbArea()});
-  done(error ? {err:true} : data);
+  if(!sb) return false;
+  const lb = s.lb, key = lbKey(), pals = lb.kind==="member" && lb.who==="friends";
+  if(pals && !s.acct){ lb.data = {rows:[], friends:true}; return; }
+  const {data, error} = await (pals ? sb.rpc("friends_board", {p_period:lb.period}) : lb.kind==="member" ? sb.rpc("leaderboard", {p_period:lb.period})
+    : sb.rpc("biz_leaderboard", {p_kind:lb.kind, p_metric:lb.metric[lb.kind], p_period:lb.period, p_venues:lbArea()}));
+  if(lbKey()!==key) return; // another board was picked meanwhile
+  if(error) return false;
+  lb.data = pals ? {friends:true, rows:(data || []).map(r=>({...r, badges:[], reps:{}}))} : data || {rows:[]};
 }
-function openLeaders(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "leaders"; s.lb.data = null; render(false); loadLeaders(); }
+const lbLate = () => late(lbKey(), loadLeaders, "the leaderboard");
+function openLeaders(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "leaders"; s.lb.data = null; render(false); }
 // Public trophy page (049): level, frame, badges, achievements and collectibles; never which bars
 s.member = null;
-function openMember(name){
-  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name, data:null}; render(false);
-  sb.rpc("public_profile", {p_name:name}).then(({data, error})=>{ if(s.member && s.member.name===name){ s.member.data = error ? {err:true} : data; render(true); } });
-  sb.rpc("member_follow_state", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.fs = data || null; render(true); } });
-  sb.rpc("member_journey", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.jr = data || null; render(true); } });
-  loadShowcase(name);
-  sb.rpc("member_plans", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.plans = data || []; render(true); } });
+// The name is the page's id, so Back and a refresh return to the right member. The page loads itself (memberView).
+function openMember(name){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.id = name; s.member = {name, data:null}; render(false); }
+async function loadMember(m){
+  if(!sb) return false;
+  const name = m.name, put = (k, v) => { m[k] = v; if(s.member===m && m.data) render(true); };
+  sb.rpc("member_follow_state", {p_name:name}).then(({data})=>put("fs", data || null));
+  sb.rpc("member_journey", {p_name:name}).then(({data})=>put("jr", data || null));
+  sb.rpc("member_showcase", {p_name:name}).then(({data})=>put("sc", data || null));
+  sb.rpc("member_plans", {p_name:name}).then(({data})=>put("plans", data || []));
+  const {data, error} = await sb.rpc("public_profile", {p_name:name});
+  if(error && netErr(error)) return false;
+  m.data = error ? {err:true} : data;
 }
 // A member's journey: the bars they've checked in at, if they share it with you (117)
 const JVIS = {public:["🌍 Everyone", "anyone can see it"], friends:["🤝 Friends only", "only your friends can see it"], private:["🔒 Just me", "nobody else can see it"]};
@@ -967,9 +983,10 @@ function friendBtns(m, d){
   if(f.sent) return `<p>⏳ Friend request sent <button class="lnk muted" data-mfriend="cancel">Cancel request</button></p>`;
   return `<button class="cta" data-mfriend="add">👋 Add friend</button>`;
 }
-function memberView(){
-  const m = s.member, d = m && m.data, back = `<button class="back" data-back>← Back</button>`;
-  if(!d) return back + `<p class="muted">Loading ${esc(m ? m.name : "")}’s trophies…</p>`;
+function memberView(name){
+  if(!s.member || s.member.name!==name) s.member = {name, data:null};
+  const m = s.member, d = m.data, back = `<button class="back" data-back>← Back</button>`;
+  if(!d) return back + late("member:" + name, ()=>loadMember(m), "this member’s trophies");
   if(d.err || d.missing) return back + `<div class="card"><p>We couldn’t find that member.</p></div>`;
   if(d.hidden) return back + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p class="muted">${esc(d.name)} keeps their trophies private.</p></div>`;
   const as = d.me ? (m.as || "me") : null;
@@ -993,8 +1010,7 @@ function memberView(){
 }
 function bizLbRows(){
   const lb = s.lb, d = lb.data, kind = lb.kind, m = lb.metric[kind], medal = r => r===1 ? "🥇" : r===2 ? "🥈" : r===3 ? "🥉" : "#" + r;
-  if(!d) return `<p class="muted">Loading…</p>`;
-  if(d.err) return `<p class="muted">The leaderboard couldn’t be loaded. Please try again.</p>`;
+  if(!d) return lbLate();
   const rows = (d.rows || []).filter(r=>kind==="venue" ? bars[r.id] : acts.some(a=>a.id===r.id));
   if(!rows.length) return `<p class="muted">Nothing to rank ${lb.period==="month" ? "this month" : "yet"} for ${esc(lbAreaName())}.${m==="rating" ? " A rating needs at least 3 reviews." : ""}</p>`;
   // Points: all time shows points earned, this month points gained; the level always sits next to the name
@@ -1009,18 +1025,19 @@ const lbPts = (period, n, lv) => period==="all"
 function memberLbRows(){
   const lb = s.lb, d = lb.data, medal = r => r===1 ? "🥇" : r===2 ? "🥈" : r===3 ? "🥉" : "#" + r;
   const hidden = s.acct && s.acct.onLb === false;
-  const rows = !d ? `<p class="muted">Loading…</p>` : d.err ? `<p class="muted">The leaderboard couldn’t be loaded. Please try again.</p>` : d.friends && d.rows.length <= 1 ? `<p class="muted">You haven’t added any friends yet. Open someone’s trophy page and tap 👋 Add friend. Once they accept, they’ll show here, ranked by points this month.</p>` : !d.rows.length ? `<p class="muted">No one has earned points ${lb.period==="month" ? "this month" : ""} yet. Check in at a bar to be first!</p>` :
+  const rows = !d ? lbLate() : d.friends && d.rows.length <= 1 ? `<p class="muted">You haven’t added any friends yet. Open someone’s trophy page and tap 👋 Add friend. Once they accept, they’ll show here, ranked by points this month.</p>` : !d.rows.length ? `<p class="muted">No one has earned points ${lb.period==="month" ? "this month" : ""} yet. Check in at a bar to be first!</p>` :
     `<ol class="lb">${d.rows.map(r=>{ const a = r.badge && badgeInfo(r.badge), l = levelOf(r.earned);
       return `<li class="${r.me ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${founderTag(r.name)}${tagLn(r.name)}${r.me ? " <span class=\"tag\">you</span>" : ""}${r.banner && MEMBER_BANNERS[r.banner] ? " " + memberBanner(r.banner, r.reps, true) : ""}${extraBadges(r.badges, r.reps)}<span class="ach-m">${a ? a.icon + " " + a.name + repTxt(r.badge, r.reps, true) + " · " : ""}Level ${l.level}: ${l.title}</span></span><span class="lb-pt">${lbPts(lb.period, +r.points, l)}</span></li>`; }).join("")}</ol>`;
   const me = d && d.me && !d.rows.some(r=>r.me) ? `<p class="lb-mine">You’re <b>#${d.me.rank}</b>${lb.period==="all" ? ` with <b>${(+d.me.points).toLocaleString("en-GB")}</b> points earned (Level ${levelOf(d.me.points).level})` : ` with <b>${d.me.points}</b> points this month`}.</p>` : "";
   return {rows, me, hidden};
 }
 // Hall of Fame (090): earned, never bought. #1 on the island-wide points leaderboard in 3 separate months.
+async function loadHof(){ const {data, error} = await sb.rpc("hall_of_fame"); if(error) return false; s.hof = data || []; }
 function hofView(){
   const h = s.hof, mo = d => new Date(String(d).slice(0, 10) + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
   const ago = d => { if(!d) return "No check-ins yet"; const days = Math.floor((Date.now() - new Date(d)) / 864e5);
     return "Last checked in " + (days <= 0 ? "today" : days===1 ? "yesterday" : days < 30 ? days + " days ago" : "on " + new Date(d).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"})); };
-  const list = !h ? `<p class="muted">Loading…</p>` : h.err ? `<p class="muted">The Hall of Fame couldn’t be loaded. Please try again.</p>` : !h.length
+  const list = !h ? late("hof", loadHof, "the Hall of Fame") : !h.length
     ? `<p class="muted">Nobody is in the Hall of Fame yet. It takes finishing <b>#1 on the island-wide points leaderboard in 3 separate months</b>, so the first names will take a while. Could it be you?</p>`
     : `<ol class="lb">${h.map(r=>`<li><span class="lb-rk" aria-hidden="true">🏛</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${founderTag(r.name)}${tagLn(r.name)}<span class="ach-m">${r.entries > 1 ? `Entry ${r.entry} of ${r.entries}: in the Hall of Fame ${r.entries} times` : "Hall of Fame entry"} · got in ${mo(r.entered)}</span><span class="ach-m">#1 in ${r.wins} months · ${r.toward_next ? `${r.toward_next} of 3 wins towards the next entry` : "0 of 3 wins towards the next entry"} · ${ago(r.last_checkin)}</span></span></li>`).join("")}</ol>`;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏛 Hall of Fame</h1>
@@ -1055,21 +1072,20 @@ app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-lb]"); if(!b) return;
   const v = b.dataset.lb;
   if(v==="open"){ openLeaders(); return; }
-  if(v==="hof"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "hof"; s.hof = null; render(false);
-    const {data, error} = await sb.rpc("hall_of_fame"); s.hof = error ? {err:true} : (data || []); if(s.view==="hof") render(true); return; }
-  if(v==="month" || v==="all"){ s.lb.period = v; s.lb.data = null; render(true); loadLeaders(); return; }
-  if(v==="friendsTab" || v==="everyone"){ s.lb.who = v==="friendsTab" ? "friends" : "all"; s.lb.data = null; render(true); loadLeaders(); return; }
+  if(v==="hof"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "hof"; s.hof = null; render(false); return; }
+  if(v==="month" || v==="all"){ s.lb.period = v; s.lb.data = null; render(true); return; }
+  if(v==="friendsTab" || v==="everyone"){ s.lb.who = v==="friendsTab" ? "friends" : "all"; s.lb.data = null; render(true); return; }
   if(v==="friends"){ s.lb.kind = "member"; s.lb.who = "friends"; openLeaders(); return; }
   if(v==="area"){ s.lb.kind = "venue"; openLeaders(); return; }
   if((v==="hide" || v==="show") && s.acct){
     const on = v==="show", {error} = await sb.from("profiles").update({on_leaderboard:on}).eq("id", s.acct.id);
     if(error){ toolNote("Not saved", "That couldn’t be saved. Please try again."); return; }
-    s.acct.onLb = on; s.lb.data = null; render(true); loadLeaders();
+    s.acct.onLb = on; s.lb.data = null; render(true);
   }
 });
-app.addEventListener("click", e=>{ const b = e.target.closest("[data-lbvb]"); if(!b) return; s.lb.vb = b.dataset.lbvb; s.lb.data = null; render(true); loadLeaders(); });
-app.addEventListener("click", e=>{ const b = e.target.closest("[data-lbk]"); if(!b) return; s.lb.kind = b.dataset.lbk; s.lb.data = null; render(true); loadLeaders(); });
-app.addEventListener("change", e=>{ const t = e.target; if(!t.dataset || !("lbm" in t.dataset)) return; s.lb.metric[s.lb.kind] = t.value; s.lb.data = null; render(true); loadLeaders(); });
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-lbvb]"); if(!b) return; s.lb.vb = b.dataset.lbvb; s.lb.data = null; render(true); });
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-lbk]"); if(!b) return; s.lb.kind = b.dataset.lbk; s.lb.data = null; render(true); });
+app.addEventListener("change", e=>{ const t = e.target; if(!t.dataset || !("lbm" in t.dataset)) return; s.lb.metric[s.lb.kind] = t.value; s.lb.data = null; render(true); });
 const PLAN_VIS = {public:PVIS.public[0], friends:PVIS.friends[0], invite:PVIS.invite[0]};
 // Upcoming plans on a member's page: the server only returns the ones this viewer may see
 function memberPlansCard(m, d){

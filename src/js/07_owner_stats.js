@@ -548,7 +548,7 @@ let APP_LATEST = null, APP_MINE = null;
 async function checkAppVersion(){
   try{ const r = await fetch("/app/latest.json?t=" + Date.now(), {cache:"no-store"}); if(r.ok) APP_LATEST = await r.json(); }catch(err){}
   if(IN_APP){ try{ const A = window.Capacitor.Plugins.App; if(A && A.getInfo){ const i = await A.getInfo(); APP_MINE = parseInt(i.build, 10) || 1; } }catch(err){} }
-  render(true);
+  if(s.view==="getapp" || appUpdate()) render(true); // nothing else on screen depends on it
 }
 const appUpdate = () => IN_APP && APP_LATEST && APP_MINE && APP_MINE < APP_LATEST.versionCode;
 const supBtn = () => DONATE_URL ? `<button class="hbtn supbtn" data-support><span aria-hidden="true">🍺</span> Support us<span class="sr-only"> (opens Buy Me a Coffee)</span></button>` : "";

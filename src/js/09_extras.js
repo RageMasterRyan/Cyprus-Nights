@@ -142,7 +142,8 @@ async function fbImportAct(a, k){
 }
 function thanksCard(k){
   const x = s.thanks[k];
-  if(!x){ if(sb && !s.thanksLoading[k]){ s.thanksLoading[k] = true; sb.rpc("thanks_info", {p_venue:k}).then(({data})=>{ s.thanks[k] = data || {regulars:0}; s.thanksLoading[k] = false; render(true); }); } return ""; }
+  if(!x){ const key = "thanks:" + k, h = late(key, async ()=>{ const {data, error} = await sb.rpc("thanks_info", {p_venue:k}); if(error) return false; s.thanks[k] = data || {regulars:0}; }, "your Regulars");
+    return LATE[key]==="failed" ? `<div class="card"><h3>💛 Thank your Regulars</h3>${h}</div>` : ""; }
   const f = s.thanksForm[k] || (s.thanksForm[k] = {each:10, msg:"", err:"", busy:false}), n = +x.regulars || 0, bp = bizP("venue", k), bal = bp ? +bp.balance || 0 : null;
   const next = x.next && new Date(x.next) > new Date() ? new Date(x.next).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"short"}) : null;
   const body = !n ? `<p class="muted">You don’t have any Regulars yet. A Regular is someone with verified visits on 3 different nights, each within 30 days of the last, who keeps coming back at least once every 30 days. Once you have some, you can thank them here with bonus points.</p>`
@@ -183,8 +184,8 @@ app.addEventListener("click", async e=>{
 });
 function bizP(kind, id){
   const x = s.bizp[kind + ":" + id];
-  if(!x || (!x.loading && Date.now() - x.at > 120000)){ loadBizProfile(kind, id); return null; }
-  return x.d || null;
+  if(!x || (!x.loading && Date.now() - x.at > 120000)) loadBizProfile(kind, id);
+  return (x && x.d) || null;
 }
 // Public: banner ribbon, level and featured awards; every other award behind "All awards"
 function bizLevelCard(kind, id){
@@ -299,7 +300,7 @@ function bizTile(a, d){
 // Owner dashboard: level progress, how points are earned and the achievement grid with progress
 function bizAchCard(kind, id){
   const d = bizP(kind, id);
-  if(!d) return `<div class="card"><h3>🏅 Level and achievements</h3><p class="muted" role="status">Loading…</p></div>`;
+  if(!d){ const x = s.bizp[kind + ":" + id] || {}; return `<div class="card"><h3>🏅 Level and achievements</h3>${x.err && !x.loading ? `<p>This couldn’t be loaded. Please check your connection.</p><button data-bizre="${kind}|${esc(id)}">Try again</button>` : `<p class="muted" role="status">Loading…</p>`}</div>`; }
   const pts = +d.points || 0, lv = bizLevelOf(pts, kind), pct = lv.next ? Math.round(100 * (pts - lv.from) / (lv.next[0] - lv.from)) : 100;
   const won = Object.keys(d.unlocked || {}).filter(c=>BIZ_ACH_BY[c]).length, total = Object.keys(BIZ_ACH_BY).filter(c=>c[0]===(kind==="venue" ? "v" : "a")).length;
   return foldCard("dash:bizach:" + kind, `🏅 Level ${lv.level}: ${lv.title}`, false, `
@@ -491,13 +492,16 @@ if(IN_APP && window.Capacitor.Plugins){
   });
   if(P.StatusBar){ try{ P.StatusBar.setStyle({style:"DARK"}); P.StatusBar.setBackgroundColor({color:"#0B0A10"}); }catch(err){} }
 }
-/* ===== Offline message (website and app) ===== */
+/* ===== Offline message (website and app) =====
+   Sits above the bottom bar (it used to cover it, so you couldn't change page) and can be closed. Not shown when the top of the
+   page already says the lists come from the phone (savedNote, 01_map_data.js). */
+let offHid = false;
 function offlineBar(){
-  let el = document.getElementById("offbar");
-  if(navigator.onLine){ if(el) el.remove(); return; }
+  let el = document.getElementById("offbar"); if(navigator.onLine) offHid = false;
+  if(navigator.onLine || s.saved || DATA==="error" || offHid){ if(el) el.remove(); return; }
   if(el) return; el = document.createElement("div"); el.id = "offbar"; el.setAttribute("role", "status");
-  el.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;background:#2a1f3d;color:#fff;border:1px solid #F2A541;border-radius:14px;padding:10px 14px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)";
-  el.innerHTML = "📶 <b>You’re offline.</b> No signal here? Things you’ve already opened still show. Check-ins, reviews and points will work again once you’re back online.";
+  el.innerHTML = `<p>📶 <b>You’re offline.</b> What’s already loaded still works. Check-ins, reviews and points need a signal.</p><button class="ann-x" aria-label="Hide this message">✕</button>`;
+  el.querySelector("button").addEventListener("click", ()=>{ offHid = true; el.remove(); });
   document.body.appendChild(el);
 }
 addEventListener("online", offlineBar); addEventListener("offline", offlineBar); offlineBar();
@@ -542,7 +546,7 @@ function revEditable(r){ return !!(s.acct && r && r.uid===s.acct.id && r.ts && D
 function myVenueRev(k){ return s.acct ? reviews.filter(r=>r.kind==="venue" && r.key===k && revEditable(r)).sort((x,y)=>y.ts-x.ts)[0] : null; }
 async function loadFriendRevs(){
   if(!sb || !s.acct){ s.frRev = new Set(); return; }
-  const {data} = await sb.rpc("friend_review_ids");
+  const {data, error} = await sb.rpc("friend_review_ids"); if(error) return false;
   s.frRev = new Set((data || []).map(x=>typeof x==="string" ? x : x.friend_review_ids));
 }
 function allRevHtml(){
@@ -550,7 +554,7 @@ function allRevHtml(){
   const list = (isV ? vRev(a.key) : aRev(a.key)).slice().sort(newest), fr = a.who==="friends";
   let body;
   if(fr && !s.acct) body = `<p class="muted">Sign in to see reviews from your friends.</p>`;
-  else if(fr && !s.frRev) body = `<p class="muted">Loading your friends’ reviews…</p>`;
+  else if(fr && !s.frRev) body = late("frev", loadFriendRevs, "your friends’ reviews");
   else { const rows = fr ? list.filter(r=>s.frRev.has(r.id)) : list;
     body = rows.length ? `<p class="muted">${rows.length} ${rows.length===1 ? "review" : "reviews"}, newest first.</p>` + rows.map(reviewHtml).join("")
       : `<p class="muted">${fr ? "None of your friends have reviewed here yet. Add friends from their trophy page (tap a name on the leaderboard)." : "No reviews yet."}</p>`; }
@@ -584,7 +588,7 @@ document.addEventListener("click", async e=>{
   const ar = e.target.closest("[data-allrev]");
   if(ar){ const [kind, key] = ar.dataset.allrev.split("|"); s.allRev = {kind, key, who:"all"}; render(true); return; }
   const w = e.target.closest("[data-arwho]");
-  if(w && s.allRev){ s.allRev.who = w.dataset.arwho; if(s.allRev.who==="friends" && !s.frRev && s.acct){ render(true); await loadFriendRevs(); } render(true); return; }
+  if(w && s.allRev){ s.allRev.who = w.dataset.arwho; render(true); return; }
   if(e.target.closest("[data-arclose]")){ s.allRev = null; render(true); return; }
   const ed = e.target.closest("[data-revedit]");
   if(ed){ const r = reviews.find(x=>x.id===ed.dataset.revedit); if(!r || !revEditable(r)) return;
@@ -607,11 +611,10 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && (s.revEdit || s
 
 /* ===== Friends (107): requests must be accepted; friends can send each other plans ===== */
 s.friends = null;
-async function loadFriends(){ if(!sb || !s.acct){ s.friends = null; return; } const {data, error} = await sb.rpc("my_friends"); s.friends = error ? {friends:[], incoming:[], sent:[]} : data; render(true); }
+async function loadFriends(){ if(!sb || !s.acct){ s.friends = null; return; } const {data, error} = await sb.rpc("my_friends"); if(error) return false; s.friends = data || {friends:[], incoming:[], sent:[]}; render(true); }
 function friendsCard(){
   if(!s.acct) return "";
-  const f = s.friends; if(!f){ loadFriends(); s.friends = {loading:true}; }
-  if(!f || f.loading) return `<div class="card"><h3>🤝 Friends</h3><p class="muted">Loading…</p></div>`;
+  const f = s.friends; if(!f) return `<div class="card"><h3>🤝 Friends</h3>${late("friends", loadFriends, "your friends")}</div>`;
   const inc = f.incoming || [], fr = f.friends || [], sent = f.sent || [];
   const nm = x => `<button class="lnk" data-member="${esc(x.name)}">${nameFr(esc(x.name), x.frame, x.style)}</button>`;
   return `<div class="card"><h3>🤝 Friends${inc.length ? ` (${inc.length} new request${inc.length===1?"":"s"})` : ` (${fr.length})`}</h3>
@@ -631,7 +634,8 @@ app.addEventListener("click", async e=>{
   await loadFriends();
 });
 function planSendHtml(p){
-  const fr = s.friends && s.friends.friends; if(!s.friends){ loadFriends(); return ""; }
+  if(!s.friends){ const h = late("friends", loadFriends, "your friends"); return LATE.friends==="failed" ? h : ""; }
+  const fr = s.friends.friends;
   if(!fr || !fr.length) return `<p class="muted" style="margin-top:8px">Add friends on your account page to send them this plan straight to their notifications.</p>`;
   return `<div style="margin-top:10px"><label for="pf-sel"><b>Send to a friend</b></label><div class="row" style="gap:8px"><select id="pf-sel">${fr.map(x=>`<option>${esc(x.name)}</option>`).join("")}</select><button data-pfsend>📨 Send</button></div></div>`;
 }
@@ -951,11 +955,11 @@ setInterval(()=>{
 
 /* ===== Messages between friends (129): each one arrives as a notification; both keep the history ===== */
 s.chat = null; s.convos = null;
-async function loadConvos(){ if(!sb || !s.acct){ s.convos = []; return; } const {data, error} = await sb.rpc("my_conversations"); s.convos = error ? [] : (data || []); render(true); }
+async function loadConvos(){ if(!sb || !s.acct){ s.convos = []; return; } const {data, error} = await sb.rpc("my_conversations"); if(error) return false; s.convos = data || []; render(true); }
 function convoHtml(){
   if(!s.acct) return "";
-  if(!s.convos){ s.convos = "loading"; loadConvos(); }
-  const cv = Array.isArray(s.convos) ? s.convos : [];
+  if(!s.convos){ const h = late("convos", loadConvos, "your messages"); return LATE.convos==="failed" ? h : ""; }
+  const cv = s.convos;
   if(!cv.length) return "";
   const unread = cv.reduce((a, c)=>a + (+c.unread || 0), 0);
   return `<h4 class="fr-msgs-h">💬 Messages${unread ? ` <span class="tag">${unread} new</span>` : ""}</h4><ul class="fr-convos">${cv.map(c=>`<li><button class="fr-convo${c.unread ? " unread" : ""}" data-chat="${esc(c.name)}"><b>${esc(c.name)}</b>${c.unread ? ` <span class="tag">${c.unread} new</span>` : ""}<span class="muted">${c.me ? "You: " : ""}${esc(String(c.last || "").slice(0, 80))}</span><span class="muted fr-when">${chatWhen(c.t)}</span></button></li>`).join("")}</ul>`;
@@ -968,7 +972,7 @@ async function openChat(name){
   s.chat = {name, loading:true, msgs:[], draft:""}; render(true);
   const {data, error} = await sb.rpc("my_chat", {p_name:name});
   if(!s.chat || s.chat.name!==name) return;
-  if(error){ s.chat = {name, msgs:[], err: /no_such_member/.test(error.message) ? "We couldn’t find that member." : "Messages couldn’t be loaded. Please try again."}; }
+  if(error){ const gone = /no_such_member/.test(error.message); s.chat = {name, msgs:[], net:!gone, err: gone ? "We couldn’t find that member." : "Messages couldn’t be loaded. Please check your connection."}; }
   else s.chat = {name:data.name, friend:data.friend, msgs:data.msgs || [], draft:""};
   s.vnotes = (s.vnotes || []).filter(n=>!(n.kind==="friend_message" && n.member===s.chat.name));
   if(Array.isArray(s.convos)) s.convos.forEach(c=>{ if(c.name===s.chat.name) c.unread = 0; });
@@ -977,7 +981,7 @@ async function openChat(name){
 }
 function chatHtml(){
   const c = s.chat;
-  const log = c.loading ? `<p class="muted">Loading…</p>` : c.err ? `<p class="un-bad" role="alert">${c.err}</p>` : !c.msgs.length ? `<p class="muted">No messages yet. Say hello!</p>`
+  const log = c.loading ? `<p class="muted" role="status">Loading…</p>` : c.err ? `<p class="un-bad" role="alert">${c.err}</p>${c.net ? `<button data-chat="${esc(c.name)}">Try again</button>` : ""}` : !c.msgs.length ? `<p class="muted">No messages yet. Say hello!</p>`
     : c.msgs.map(m=>`<div class="chat-m${m.me ? " me" : ""}"><span class="sr-only">${m.me ? "You" : esc(c.name)}:</span><span class="chat-b">${esc(m.body)}</span><span class="chat-t">${chatWhen(m.t)}${m.me && m.seen ? " · Seen" : ""} · ${c.delAsk===m.id
       ? `<b>Delete for you?</b> <button class="lnk" data-chatdel="go" data-v="${m.id}">Yes, delete</button> <button class="lnk" data-chatdel="no">Keep</button>`
       : `<button class="lnk chat-del" data-chatdel="ask" data-v="${m.id}" aria-label="Delete this message from ${m.me ? "you" : esc(c.name)}">Delete</button>`}</span></div>`).join("");

@@ -136,7 +136,7 @@ app.addEventListener("click", async e=>{
 /* ===== Safety: daily check for points gained too fast, freeze / unfreeze / ban (migration 069) ===== */
 async function loadSched(){
   sb.rpc("admin_fb_posts").then(fp=>{ s.adm.fbp = fp && !fp.error ? fp.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); });
-  sb.rpc("admin_listing_places").then(lp=>{ s.adm.lp = lp && !lp.error ? lp.data || null : null; if(s.tab==="admin" && s.adm.sched) render(true); });
+  if(s.adm.lp) loadPlaces(); // the first time, the list loads itself when it's drawn
   sb.rpc("admin_cancel_checks").then(cc=>{ s.adm.cchk = cc && !cc.error ? cc.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); }); // separate, so the rest never waits for it
   const {data, error} = await sb.rpc("admin_schedule_review");
   s.adm.sched = error ? null : data; s.adm.schedErr = !!error; if(s.tab==="admin") render(true);
@@ -237,11 +237,12 @@ function lpCardHtml(x){
       <label for="lp-r-${id}">Why? (only admins see this)</label><input id="lp-r-${id}" data-lp-in="r" maxlength="300" placeholder="e.g. Town square, not a venue">
       <p class="muted">Its shows are skipped now and in every future check.</p><p><button data-lp="reject">Reject this place</button></p></details></div>`;
 }
+async function loadPlaces(){ const {data, error} = await sb.rpc("admin_listing_places"); if(error) return false; s.adm.lp = data || {}; if(s.tab==="admin" && s.adm.sched) render(true); }
 function lpHtml(){
   const L = s.adm.lp, op = s.adm.lpOpen || {};
   const head = `<h3 style="margin-top:16px">Places from public listings</h3>
     <p class="muted">Shows the app isn’t sure about are rejected automatically and kept on record. A place only comes here once it has been rejected 20 times. Your answer is remembered, so future shows there go straight in, or are skipped.</p>`;
-  if(!L) return head + `<p class="muted" role="status">Loading…</p>`;
+  if(!L) return head + late("places", loadPlaces, "the places");
   const rev = L.review || [], auto = L.auto || [], rej = L.rejected || [];
   return head + (rev.length ? rev.map(lpCardHtml).join("") : `<p class="muted">No places to review. 👍</p>`)
     + `<details class="card" data-lp-sec="auto"${op.auto ? " open" : ""}><summary><b>Rejected automatically</b> <span class="hl-n">${auto.length}</span></summary>
@@ -273,7 +274,7 @@ app.addEventListener("click", async e=>{
     if(act==="new"){ const {data:vr} = await sb.from("venues").select(VENUE_COLS).eq("id", data.venue).maybeSingle(); if(vr) addVenueRow(vr); }
     if(+data.added) await reloadEvents();
   }
-  const {data:lp} = await sb.rpc("admin_listing_places"); if(lp) s.adm.lp = lp; loadWaitCounts(); render(true);
+  await loadPlaces(); loadWaitCounts(); render(true);
 });
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-actq]"); if(!b || !isAdm()) return;
@@ -438,12 +439,12 @@ app.addEventListener("click", e=>{ if(e.target.closest("[data-search]")) openSea
 const searchBtn = () => `<button class="searchbtn" data-search><span aria-hidden="true">🔍</span> Search places, acts, shows and taxis</button>`;
 
 /* ===== Deals and happy hours: owners post short offers; followers hear about at most one a day per bar (deals, migration 025) ===== */
-const DEALS = {}; // venue id -> [deal]
+const DEALS = {}; let DEALSOK = false; // venue id -> [deal]; DEALSOK: the deals have arrived
 async function loadDeals(){
   if(!sb) return;
   const {data, error} = await sb.from("deals").select("id,venue_id,title,details,from_date,to_date,start_time,end_time,weekdays,source,source_url,source_label").gte("to_date", TODAY).order("from_date");
-  if(error) return;
-  for(const k in DEALS) delete DEALS[k];
+  if(error) return false;
+  for(const k in DEALS) delete DEALS[k]; DEALSOK = true;
   (data || []).forEach(d=>{ (DEALS[d.venue_id] = DEALS[d.venue_id] || []).push(d); });
   for(const k in DEALS) DEALS[k].sort((a,b)=>(a.source==='listing') - (b.source==='listing')); // the bar's own deals always come first
   render(true);
@@ -567,13 +568,14 @@ function dealsListView(){
     <span>${esc(bars[k].name)} <span class="muted">· ${esc(bars[k].area || "")}${BPOS[k] && s.user ? " · " + kmTxt(k) + " away" : ""}</span></span>
     <span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</button>`;
   const whenChips = `<div class="chips" role="group" aria-label="When">${chip("today","Today")}${chip("tomorrow","Tomorrow")}${chip("week","Next 7 days")}</div>`;
+  if(!DEALSOK && DATA==="ready") return head() + distChips(true) + whenChips + late("deals", loadDeals, "the deals");
   // Guests see how many deals there are, but not what they are: signing in is the hook.
   if(!s.acct){ const bn = new Set(list.map(x=>x[0])).size, on = list.filter(x=>dealNow(x[1])).length;
     return head() + distChips(true) + whenChips + `<div class="card" style="gap:8px"><h2><span aria-hidden="true">🔒</span> Sign in free to see the deals</h2>
     <p>${list.length ? `<b>${nTxt(list.length, "deal", "deals")}</b> at ${nTxt(bn, "place", "places")} here${on ? `, ${on} on right now` : ""}.` : "Bars post happy hours and offers here."}</p>
     <p class="muted">A Cyprus Nights account is free, always. Sign in to see every deal, get your one-time codes and hear about new deals near you.</p>
     <button class="cta" data-acct="open">Sign in free to see the deals</button></div>`; }
-  return head() + distChips(true) + `<div class="chips" role="group" aria-label="When">${chip("today","Today")}${chip("tomorrow","Tomorrow")}${chip("week","Next 7 days")}</div>`
+  return head() + distChips(true) + whenChips
     + `<p class="muted">${list.length ? `${nTxt(list.length, "deal", "deals")}, nearest to the blue “You” marker first.` : "No deals listed here for then yet."} Deals posted by the bar come with a one-time code on the bar’s page. Deals marked “From a published page” were found by Cyprus Nights on the bar’s own website or social pages: check with the bar before you go.</p>`
     + list.map(row).join("");
 }
@@ -582,20 +584,21 @@ app.addEventListener("click", e=>{ const b = e.target.closest("button[data-dlw]"
 /* ===== Plans with friends: the owner shares a link; friends open it, tap "I'm in", and hear about changes ===== */
 s.sp = null; // the shared plan being looked at: {id, k, state, d, busy, err}
 s.joined = [];
-async function loadJoined(){ if(!sb || !s.acct){ s.joined = []; return; } const {data} = await sb.rpc("my_joined_plans"); s.joined = data || []; }
+async function loadJoined(){ if(!sb || !s.acct){ s.joined = []; return; } const {data, error} = await sb.rpc("my_joined_plans"); if(!error) s.joined = data || []; }
 function openShared(id, k){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "splan"; s.id = id + "|" + (k || ""); s.sp = null; render(false); }
 async function loadShared(){
-  const [id, k] = s.id.split("|"); s.sp = {id, k, state:"loading"};
+  const [id, k] = s.id.split("|");
   const {data, error} = await sb.rpc("get_shared_plan", {p_id:id, p_token:k || null});
   if(s.view!=="splan" || !s.id.startsWith(id)) return;
+  if(error && netErr(error)) return false;
   s.sp = error ? {id, k, state:"gone"} : {id, k, state:"ready", d:data};
   if(!error) for(const st of (data.stops || [])) if(st.bar && !bars[st.bar]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", st.bar).maybeSingle(); if(v) addVenueRow(v); }
   render(true);
 }
 function sharedPlanView(){
   const back = `<button class="back" data-back>← Back</button>`;
-  if(!s.sp || s.sp.id!==s.id.split("|")[0]){ loadShared(); return back + `<p class="muted" role="status">Loading the plan…</p>`; }
-  const sp = s.sp; if(sp.state==="loading") return back + `<p class="muted" role="status">Loading the plan…</p>`;
+  if(!s.sp || s.sp.id!==s.id.split("|")[0]) return back + late("splan:" + s.id, loadShared, "the plan");
+  const sp = s.sp;
   if(sp.state==="gone") return back + `<div class="card"><h2>This plan isn’t available</h2><p class="muted">It may have been deleted, or its owner stopped sharing it. Ask them for a new link.</p></div>`;
   const d = sp.d, stops = (d.stops || []).filter(x=>bars[x.bar]), tx = d.taxi && taxis[d.taxi], night = nightOf();
   const evs = stops.map(x=>x.ev && events.find(e=>e.id===x.ev)).filter(e=>e && !evPast(e)), notGoing = evs.filter(e=>!s.going.has(e.id));
@@ -732,7 +735,7 @@ function regDashCard(id){
 }
 s.chf = {nights:3, reward:20, places:20, days:30, busy:false, err:""};
 function chalToolCard(id){
-  barExtras(id); const c = s.chals[id], f = s.chf; if(!c) return foldCard("dash:chal", "🏁 Challenges", false, `<p class="muted">Loading…</p>`);
+  barExtras(id); const c = s.chals[id], f = s.chf; if(!c) return foldCard("dash:chal", "🏁 Challenges", false, late("x:" + id, ()=>loadExtras(id), "your challenges"));
   const cost = f.reward * f.places, avail = c.available == null ? 0 : c.available, run = c.running || [];
   const opt = (k, lo, hi, step) => { let o = ""; for(let v = lo; v <= hi; v += step) o += `<option value="${v}"${+f[k]===v ? " selected" : ""}>${v}</option>`; return o; };
   const row = x => `<li><b>${x.nights} nights → +${x.reward} points</b> · ${x.done} of ${x.places} finished · ${x.active ? `ends ${shortDay(x.ends_at)} <button data-chal="end" data-id="${x.id}">End now</button>` : `ended ${shortDay(x.ended_at || x.ends_at)}`}</li>`;
@@ -1102,11 +1105,11 @@ app.addEventListener("click", async e=>{
   render(true);
 });
 render();
-loadData().then(loadReviews);
+openLists();
 
 // ---------- Bar of the Month: people who went vote with points; the winner is crowned on the 1st ----------
 s.bom = null;
-async function loadBom(){ if(!sb) return; const {data, error} = await sb.rpc("bom_standings"); if(!error && data){ s.bom = data; render(true); } }
+async function loadBom(){ if(!sb) return; const {data, error} = await sb.rpc("bom_standings"); if(error || !data) return false; s.bom = data; render(true); }
 const monthName = m => new Date(m + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
 const bomWins = k => ((s.bom && s.bom.winners) || []).filter(w=>w.v===k);
 const boyWins = k => ((s.bom && s.bom.year_winners) || []).filter(w=>w.v===k);
@@ -1150,14 +1153,14 @@ function boyCard(dist, b){
     ${ly ? `<p><b>${ly} winner:</b> ${last.filter(x=>x.y===ly).map(x=>`<button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>`).join(" and ")}</p>` : ""}
     ${top.length ? `<ol class="lb">${top.map(bomRow).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this year.</p>`}</div>`;
 }
-function openBom(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bom"; render(false); loadBom(); if(s.acct) loadPassport(false).then(()=>render(true)); }
+function openBom(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bom"; render(false); if(s.bom) loadBom(); if(s.acct && s.pp) loadPassport(false).then(()=>render(true)); } // the page loads what's missing itself
 function bomView(){
   const d = s.bom, month = d && d.month ? monthName(d.month) : "this month", dist = bomDist(), b = bomB(), T = BOMT[b];
   const top = ((d && d.top) || []).filter(x=>bars[x.v] && (x.d || bars[x.v].dist)===dist && xB(x)===b);
   const lw = bomLatest(dist, b), mine = (s.pp && s.pp.my_votes) || {}, left = bomLeft(dist, b);
   const can = bomVoteable().filter(k=>bars[k].dist===dist && bomBoardOf(k)===b).sort((a,c)=>bars[a].name.localeCompare(bars[c].name));
   const voteRows = !s.acct ? `<p class="muted">Sign in, then check in at places you go to. You can vote for any ${T.one} where you’ve had a verified visit this month.</p><button data-acct="open">Sign in</button>`
-    : !s.pp ? `<p class="muted">Loading…</p>`
+    : !s.pp ? late("pp", loadPassport, "your votes")
     : !can.length ? `<p class="muted">You can vote for ${esc(dist)} ${T.many} where you’ve had a verified visit (check in, then “Confirm”) this month. You haven’t had one in ${esc(dist)} yet this month.</p>`
     : `<p>You have <b>${left} of 3</b> free ${esc(dist)} ${b==="food" ? "restaurant " : ""}votes left this month. You’re level ${levelOf(+s.pp.earned || 0).level}, so each of your votes counts <b>×${fmtV(bomW())}</b>.</p>
        <ul class="shop">${can.map(k=>`<li class="shop-row"><span class="shop-tx"><b>${esc(bars[k].name)}</b><span class="ach-m">${esc(bars[k].area || "")}${mine[k] ? ` · your votes count as ${fmtV(mine[k])}` : ""}</span></span><span class="shop-act">${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote</button>` : ""}</span></li>`).join("")}</ul>
@@ -1167,7 +1170,7 @@ function bomView(){
     <p class="muted">Every month each district crowns its own Bar of the Month and its own Restaurant of the Month, voted for by people who actually went. Tavernas count as bars here. You get 3 free votes per district for each award every month, and they count for more as your level goes up (×1 at first, ×2 from level 10, ×3 from level 20). The place with the most votes wins, as long as at least ${BOM_MIN} different people voted for it. You can only vote for places where you’ve had a verified visit this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
     <div class="chips mini" role="group" aria-label="District">${DISTS.map(x=>`<button data-bomd="${x}" class="${x===dist?"on":""}" aria-pressed="${x===dist}">${x}${s.ldist && s.ldist.has(x) ? " ♥" : ""}</button>`).join("")}</div>
     ${lw.length ? `<div class="card"><h3>Last winner in ${esc(dist)}</h3>${lw.map(x=>`<button class="card" data-bar="${esc(x.v)}"><b>${esc(bars[x.v].name)}</b><br><span class="muted">${monthName(x.m)} · ${fmtV(x.n)} ${vWord(x.n)}</span></button>`).join("")}</div>` : ""}
-    <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map(bomRow).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
+    <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? late("bom", loadBom, "the votes") : top.length ? `<ol class="lb">${top.map(bomRow).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
     <div class="card"><h3>Your ${esc(dist)} votes</h3>${voteRows}</div>
     ${boyCard(dist, b)}`;
 }
@@ -1240,10 +1243,11 @@ const bizLevelOf = (pts, kind) => levelCalc(pts, BIZ_NAMES, LV_BASE[kind] || LV_
 s.bizp = {};
 async function loadBizProfile(kind, id){
   const key = kind + ":" + id; if(!sb) return;
-  s.bizp[key] = Object.assign(s.bizp[key] || {}, {loading:true, at:Date.now()});
+  const old = s.bizp[key] = Object.assign(s.bizp[key] || {}, {loading:true, at:Date.now()});
   const {data, error} = await sb.rpc("biz_profile", {p_kind:kind, p_target:id});
-  s.bizp[key] = {d: error ? null : data, at:Date.now()}; render(true);
+  s.bizp[key] = {d: error ? old.d : data, err:!!error, at:Date.now()}; render(true); // what was already shown stays if a refresh fails
 }
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-bizre]"); if(!b) return; const [kind, id] = b.dataset.bizre.split("|"); loadBizProfile(kind, id); render(true); });
 // Highlighted shows (087): bought with business points, shown with an outline in the Events list
 const HL = new Set();
 async function loadHighlights(){ if(!sb) return; const {data, error} = await sb.from("event_highlights").select("event_id"); if(error) return; HL.clear(); (data || []).forEach(r=>HL.add(r.event_id)); render(true); }

@@ -1,6 +1,6 @@
 // Shared set-up for tests/smoke.js and tests/walkthrough.js: a tiny web server for public/, the stand-in
 // answers for database writes, and openPage() which opens the app phone-sized with every write stubbed.
-const http = require("http"), fs = require("fs"), path = require("path");
+const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), crypto = require("crypto");
 const { chromium, devices } = require("playwright");
 
 const ROOT = path.join(__dirname, "..", "public");
@@ -62,7 +62,7 @@ const FAKE_RPC = {
   night_consent: true,
   night_start: {id:"n-test", started_at:new Date().toISOString(), stop_at:new Date(Date.now() + 5*3600e3).toISOString(), share:null, friends:[]},
   night_stop: true, night_delete: true, night_delete_all: 2, night_share_link: "tok-test-0123456789abcdefghij", night_share_friends: {friends:["Pal"]},
-  friend_nights: [], my_friends: {friends:[{name:"Pal"}]},
+  friend_nights: [], member_plans: [], my_friends: {friends:[{name:"Pal"}]},
   my_nights: [{id:"n-old", started_at:"2026-12-19T19:30:00Z", stop_at:"2026-12-20T04:00:00Z", ended_at:"2026-12-20T00:40:00Z", end_reason:"stopped", places:2}],
   night_detail: {started_at:"2026-12-19T19:30:00Z", stop_at:"2026-12-20T04:00:00Z", ended_at:"2026-12-20T00:40:00Z", end_reason:"stopped", n:3,
     route:{o:[3475750, 3241300, 1797895800], d:[[20, 15, 300], [35, -10, 300]]},
@@ -154,6 +154,16 @@ const TBAR = { key: "baracas" };
 // LAG=400 slows every real database answer down by about that many milliseconds, like GitHub's computers, which are far from the
 // database. A check that only passes here because answers are quick will fail with it: LAG=400 PART=1/4 node tests/smoke.js
 const LAG = +process.env.LAG || 0, late = ()=>LAG && new Promise(done=>setTimeout(done, LAG * (0.5 + Math.random())));
+// The four big public lists (places, acts, shows and taxis) are about 3 MB every time a page is opened. The first page reads them from
+// the real database; pages opened in the next 10 minutes get the same answers from a copy on this computer. That makes the checks
+// quicker, and stops them slowing the live site down for real people. FRESH=1 always reads the real lists.
+const LISTS = /\/rest\/v1\/(venues|acts|events|taxis)\?.*limit=1000/, LIST_DIR = path.join(os.tmpdir(), "cn-test-lists");
+const listFile = q => path.join(LIST_DIR, crypto.createHash("sha1").update(q.url()).digest("hex") + ".json");
+const listGet = q => { try{ const f = listFile(q); return !process.env.FRESH && Date.now() - fs.statSync(f).mtimeMs < 10*60e3 ? fs.readFileSync(f, "utf8") : null; }catch(e){ return null; } };
+async function listKeep(q){
+  try{ const r = await q.response(), f = listFile(q); if(!r || r.status() > 206 || listGet(q)) return;
+    const body = await r.text(); JSON.parse(body); fs.mkdirSync(LIST_DIR, {recursive:true}); fs.writeFileSync(f + "." + process.pid, body); fs.renameSync(f + "." + process.pid, f); }catch(e){} // the page may have been closed
+}
 async function openPage(browser, url, { welcome = false, errors = [] } = {}){
   const ctx = await browser.newContext({ ...devices["iPhone 13"], geolocation: { latitude: 34.7575, longitude: 32.4130 }, permissions: ["geolocation"] });
   if(!welcome) await ctx.addInitScript(()=>localStorage.setItem("cn-welcomed","1"));
@@ -169,7 +179,9 @@ async function openPage(browser, url, { welcome = false, errors = [] } = {}){
       blocked.push(fn); return r.fulfill({ status: 200, contentType: "application/json", body: "null" });
     }
     if(method !== "GET" && method !== "HEAD"){ blocked.push(method + " " + url.split("/rest/v1/")[1].split("?")[0]); return r.fulfill({ status: 204, body: "" }); }
-    await late(); return r.continue().catch(()=>{}); // (the page may have been closed while it waited)
+    await late();
+    const kept = method==="GET" && LISTS.test(url) ? listGet(r.request()) : null;
+    return (kept ? r.fulfill({ status: 200, contentType: "application/json", body: kept }) : r.continue()).catch(()=>{}); // (the page may have been closed while it waited)
   });
   const page = await ctx.newPage();
   // Every answer from the database redraws the page, so a check that starts while some are still on their way can lose a
@@ -177,6 +189,7 @@ async function openPage(browser, url, { welcome = false, errors = [] } = {}){
   const open = new Set();
   page.on("request", q=>{ if(q.url().includes("/rest/v1/")) open.add(q); });
   for(const done of ["requestfinished", "requestfailed"]) page.on(done, q=>open.delete(q));
+  page.on("requestfinished", q=>{ if(q.method()==="GET" && LISTS.test(q.url())) listKeep(q); });
   page.settle = async()=>{ const end = Date.now() + 10000; let quiet = 0; while(quiet < 3 && Date.now() < end){ await page.waitForTimeout(50); quiet = open.size ? 0 : quiet + 1; } };
   page.on("pageerror", e=>errors.push("Page error: " + e.message));
   page.on("console", m=>{ if(m.type()==="error" && !/Failed to load resource|favicon/.test(m.text())) errors.push("Console error: " + m.text()); });

@@ -33,13 +33,22 @@ async function loadMap(){
   drawMap();
   const m = document.getElementById("mapstatus"); if(m) m.textContent = mapStatusText();
 }
+const mapFile = async n => { const r = await fetch("data/"+n); if(!r.ok) throw new Error(n); return r.json(); };
 async function loadRegion(name){
-  const R = MAPD.reg[name] = {state:"loading", roads:{}};
+  const R = MAPD.reg[name] = {state:"loading", roads:{}, bn:0, bld:""};
   try{
-    const get = async n => { const r = await fetch("data/"+n); if(!r.ok) throw new Error(n); return r.json(); };
-    const [rp, bp] = await Promise.all(["roads_"+name+".json", "bld_"+name+".json"].map(get));
-    const pg = {}; rp.forEach(([c,a])=>{ (pg[c] = pg[c] || []).push(a); });
+    const pg = {}; (await mapFile("roads_"+name+".json")).forEach(([c,a])=>{ (pg[c] = pg[c] || []).push(a); });
     for(const c in pg) R.roads[c] = pathOf(pg[c]);
+    R.state = "ready";
+  }catch(err){ R.state = "error"; }
+  drawMap();
+}
+// The buildings are the biggest files, so they wait until you're close enough to see them (BLD_SC)
+const BLD_SC = 0.15;
+async function loadBuildings(R, name){
+  R.bld = "loading";
+  try{
+    const bp = await mapFile("bld_"+name+".json");
     let total = 0; bp.forEach(b=>{ total += b.length; });
     const pts = new Float32Array(total), st = new Uint32Array(bp.length+1), bb = new Float32Array(bp.length*4);
     let o = 0;
@@ -48,8 +57,8 @@ async function loadRegion(name){
       for(let i=0;i<b.length;i+=2){ x += b[i]; y += b[i+1]; const X = x*COSP, Y = -y; pts[o++] = X; pts[o++] = Y; if(X<x0) x0=X; if(X>x1) x1=X; if(Y<y0) y0=Y; if(Y>y1) y1=Y; }
       bb[k*4] = x0; bb[k*4+1] = y0; bb[k*4+2] = x1; bb[k*4+3] = y1;
     });
-    st[bp.length] = o; Object.assign(R, {bpts:pts, bstart:st, bbox:bb, bn:bp.length, state:"ready"});
-  }catch(err){ R.state = "error"; }
+    st[bp.length] = o; Object.assign(R, {bpts:pts, bstart:st, bbox:bb, bn:bp.length, bld:"ready"});
+  }catch(err){ R.bld = "error"; }
   drawMap();
 }
 const mapStatusText = () => MAPD.state==="ready" ? "Real streets and buildings are loaded. Zoom in to see them." : MAPD.state==="error" ? "The map files couldn’t be loaded, so only the pins are shown." : "Loading streets and buildings…";
@@ -254,7 +263,7 @@ function setEvents(rows){
     events.push({id:e.id, _k:e.id, oid:e.series_id || undefined, date:e.event_date, bar:e.venue_id, act: ids.length>1 ? ids : ids[0], title:esc(e.title), traw:e.time_text || "",
       time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, src:e.source || "", srcUrl:/^https?:\/\/\S+$/.test(e.source_url || "") ? e.source_url : "", desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : "", upd:esc(e.update_msg || ""), updAt:e.update_at || "", fx:e.fixture_id || null});
   });
-  const last = events.reduce((m,e)=>e.date>m ? e.date : m, TODAY);
+  const last = events.reduce((m,e)=>e.date>m ? e.date : m, nowIso());
   MAXI = Math.max(0, idxOf(last));
 }
 // The database hands back at most 1,000 rows per request, so long lists are read in pages
@@ -282,9 +291,14 @@ async function reloadEvents(){
 /* ===== Keeping the lists on the phone (dev note 28, migration 210) =====
    The bar, act, show and taxi lists are ~3 MB. Instead of downloading them on every open, the phone keeps a copy
    (IndexedDB) and asks catalog_changes(since) for just the rows that changed, were deleted or became hidden.
-   The copy is thrown away (full download) when: the column lists change (CAT_VER), a different person is signed in
-   (hidden places differ for owners and admins), it is older than 14 days, or the server says "full".
-   "since" is moved back 10 minutes to cover a change that was being saved while we last read. */
+   Everything is downloaded again when: the column lists change (CAT_VER), a different person is signed in
+   (hidden places differ for owners and admins), the copy is older than 14 days, or the server says "full".
+   "since" is moved back 10 minutes to cover a change that was being saved while we last read.
+
+   A weak signal (22 Dec 2026): if the newest lists haven't arrived after 3 seconds, the copy on the phone is shown, whatever
+   its age, with a line on every page saying when it was saved (savedNote). The newest lists are put in as soon as they arrive,
+   and the app keeps trying until they do. The copy is never thrown away because of the connection: before this, a bar with
+   no signal meant a 27-second wait, "Bars and shows didn't load" and an empty app the next time too. */
 const CAT_VER = "1|" + VENUE_COLS + "|" + ACT_COLS + "|" + EV_COLS + "|" + TAXI_COLS;
 const CAT_TABLES = ["venues", "acts", "events", "taxis"];
 function catDb(){
@@ -309,12 +323,21 @@ const CAT_ORDER = {
   events:(a, b)=>catCmp(a.event_date, b.event_date) || catCmp(a.id, b.id),
   taxis:(a, b)=>catCmp(a.name, b.name) || catCmp(a.id, b.id)
 };
-const catOut = c => Object.fromEntries(CAT_TABLES.map(t=>[t, {data:Object.values(c[t] || {}).sort(CAT_ORDER[t]), error:null}]));
-async function catalogRows(){
-  let uid = ""; try{ uid = (await sb.auth.getSession()).data.session?.user?.id || ""; }catch(e){}
-  const c = await catGet();
-  if(c && c.ver===CAT_VER && c.uid===uid && c.at && Date.now() - Date.parse(c.at) < 14 * 864e5){
+// pub: only what everyone may see (someone else's copy can hold places hidden from this person)
+const catOut = (c, pub) => Object.fromEntries(CAT_TABLES.map(t=>[t, {data:Object.values(c[t] || {}).filter(r=>!(pub && r.hidden)).sort(CAT_ORDER[t]), error:null}]));
+const after = (ms, v) => new Promise(ok=>setTimeout(()=>ok(v), ms));
+// Who is signed in. Renewing a sign-in needs a connection, so if that's slow the sign-in saved on the phone is read instead.
+async function catUid(){
+  const asked = sb.auth.getSession().then(r=>r.error ? null : r.data.session ? r.data.session.user.id : "", ()=>null);
+  const uid = await Promise.race([asked, after(3000, null)]);
+  if(uid!==null) return uid;
+  try{ return JSON.parse(localStorage.getItem("sb-" + new URL(SB_URL).hostname.split(".")[0] + "-auth-token")).user.id || ""; }catch(e){ return ""; }
+}
+// The newest lists: only the changes when there's a recent copy (c), otherwise everything. Fails if the database can't be reached.
+async function catNewest(uid, c){
+  if(c && c.uid===uid && Date.now() - Date.parse(c.at) < 14 * 864e5){
     const {data, error} = await sb.rpc("catalog_changes", {p_since:new Date(Date.parse(c.at) - 10 * 60e3).toISOString()});
+    if(error && netErr(error)) throw error;
     if(!error && data && data.now && !data.full){
       for(const t of CAT_TABLES){
         const m = c[t] || (c[t] = {});
@@ -325,50 +348,106 @@ async function catalogRows(){
       return catOut(c);
     }
   }
-  let t0 = null; try{ const r = await sb.rpc("catalog_changes", {p_since:null}); t0 = r.error ? null : (r.data || {}).now || null; }catch(e){}
-  const [venues, acts_, events_, taxis_] = await Promise.all([
+  const [t0, venues, acts, events, taxis] = await Promise.all([
+    sb.rpc("catalog_changes", {p_since:null}).then(r=>r.error ? null : (r.data || {}).now || null, ()=>null),
     allRows(()=>sb.from("venues").select(VENUE_COLS).order("seed").order("name").order("id")),
     allRows(()=>sb.from("acts").select(ACT_COLS).order("name").order("id")),
     allRows(()=>sb.from("events").select(EV_COLS).order("event_date").order("id")),
     allRows(()=>sb.from("taxis").select(TAXI_COLS).order("name").order("id"))
   ]);
-  const out = {venues, acts:acts_, events:events_, taxis:taxis_};
-  if(t0 && CAT_TABLES.every(t=>!out[t].error)){
+  const out = {venues, acts, events, taxis};
+  for(const r of [venues, acts, events]) if(r.error) throw r.error; // the rest of the app still works without taxis
+  if(t0 && !taxis.error){
     const v = {ver:CAT_VER, uid, at:t0};
     for(const t of CAT_TABLES) v[t] = Object.fromEntries(out[t].data.map(r=>[r.id, r]));
     catPut(v);
   }
   return out;
 }
+// The lists to show now. If they had to come from the phone, "saved" says from when, and "later" brings the newest ones.
+async function catalogRows(){
+  const [uid, got] = await Promise.all([catUid(), catGet()]), c = got && got.ver===CAT_VER && got.at && got.venues ? got : null;
+  const newest = catNewest(uid, c);
+  if(!c) return newest;
+  return await Promise.race([newest.catch(()=>null), after(navigator.onLine ? 3000 : 0, null)]) || Object.assign(catOut(c, c.uid!==uid), {saved:c.at, later:newest});
+}
+// Puts the lists in the app. Used again when newer ones arrive, so whatever was there is replaced. A row that can't be read is
+// skipped, so one bad row can never empty the whole app.
+function showLists(cr){
+  [...Object.values(bars), ...acts, ...Object.values(taxis)].forEach(x=>{ if(x.pic) delete PICS[x.name]; });
+  for(const o of [bars, taxis, BPOS, HRS, SHORT]) for(const k in o) delete o[k];
+  for(const l of [BAR_KEYS, TAXI_KEYS, acts]) l.length = 0;
+  const each = (t, put) => { if(cr[t].error) console.error(t + " failed", cr[t].error); else cr[t].data.forEach(r=>{ try{ put(r); }catch(err){ console.error("Skipped a row in " + t, r && r.id, err); } }); };
+  each("venues", addVenueRow);
+  each("acts", a=>{ acts.push(actEntry(a)); });
+  setEvents(cr.events.data);
+  each("taxis", addTaxiRow);
+}
+// Everything else that's public. The app works without these, so they arrive in the background.
+// fresh: ask again even if an earlier request is still waiting (it may be stuck)
+function loadRest(fresh){
+  const get = (key, load) => fresh ? load() : once(key, load);
+  loadFollowerCounts(); loadTaxiRecs(); loadGoingCounts(); get("deals", loadDeals); loadBom(); loadBizFlair(); loadHighlights();
+  loadClosures(); loadFounders(); loadAppFlags(); get("fix", loadFixtures);
+}
 async function loadData(){
-  if(!sb){ DATA = "error"; s.note = "venuesErr"; render(true); return; }
-  try{
-    const cr = await catalogRows();
-    const [vr, ar, er, tr] = [cr.venues, cr.acts, cr.events, cr.taxis];
-    for(const r of [vr, ar, er]) if(r.error) throw r.error;
-    vr.data.forEach(addVenueRow);
-    ar.data.forEach(a=>{ acts.push(actEntry(a)); });
-    setEvents(er.data);
-    if(tr.error) console.error("taxis failed", tr.error); else tr.data.forEach(addTaxiRow); // the rest of the app still works without taxis
-    loadFollowerCounts(); // numbers only; not needed for the rest of the page
-    loadTaxiRecs();
-    loadGoingCounts();
-    loadDeals();
-    loadBom();
-    loadBizFlair();
-    loadHighlights();
-    loadClosures();
-    loadFounders(); loadAppFlags(); loadFixtures();
-    DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
-    s.mv = null; // frame the map again now the bars are known (all districts by default)
-  }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; catClear(); } // a bad saved copy must not break every open
+  if(!sb){ DATA = "error"; render(true); return false; }
+  DATA = "loading"; let cr; s.slow = false;
+  const slow = setTimeout(()=>{ if(DATA==="loading"){ s.slow = true; render(true); } }, 8000);
+  try{ cr = await catalogRows(); }catch(err){ console.error("loading data failed", err); }
+  clearTimeout(slow);
+  if(cr) try{ showLists(cr); }catch(err){ console.error("the lists couldn't be shown", err); catClear(); cr = null; } // a bad saved copy must not break every open
+  if(!cr){ DATA = "error"; render(true); return false; } // savedNote offers "Try again"
+  loadRest();
+  DATA = "ready"; s.hNow = true; mapClock(); // the map opens on now
+  s.mv = null; // frame the map again now the bars are known (all districts by default)
+  s.saved = cr.saved ? {at:cr.saved, busy:true} : null;
+  if(cr.later){ newerLists(cr.later); offlineBar(); }
   render(true);
   if(!ptrRestore()) openDeepLink();
+  return true;
+}
+const openLists = () => loadData().then(ok=>{ if(ok) loadReviews(); });
+// The newest lists, arriving while the saved ones are on screen (again: an earlier try failed, so everything else is asked for again too).
+// Two tries can be on their way at once, because one that got stuck takes 20 seconds to give up: the first to arrive is used.
+let catTries = 0;
+async function newerLists(p, again){
+  let cr = null; catTries++;
+  try{ cr = await p; }catch(err){ console.error("the newest lists couldn't be loaded", err); }
+  catTries--;
+  if(!s.saved) return; // the other try got there first
+  if(cr){ showLists(cr); s.saved = null; offlineBar(); if(again){ loadRest(true); loadReviews(); if(s.acct) loadMine(); } } else if(!catTries) s.saved.busy = false;
+  render(true);
+}
+// Tried again from the button, when the phone is back online, when the app comes back on screen, and once a minute (12_sports.js)
+function retryLists(now){
+  if(DATA==="error"){ openLists(); render(true); return; }
+  if(!s.saved || catTries >= (now ? 2 : 1)) return;
+  newerLists(Promise.all([catUid(), catGet()]).then(([uid, c])=>catNewest(uid, c && c.ver===CAT_VER && c.at ? c : null)), true);
+}
+app.addEventListener("click", e=>{ if(!e.target.closest("[data-savedre]")) return; if(s.saved) s.saved.busy = true; retryLists(true); render(true); });
+addEventListener("online", ()=>{
+  retryLists(true);
+  if(MAPD.state==="error"){ MAPD.state = "idle"; loadMap(); } // the map's own files
+  for(const r in MAPD.reg) if(MAPD.reg[r].state==="error") delete MAPD.reg[r]; else if(MAPD.reg[r].bld==="error") MAPD.reg[r].bld = "";
+  drawMap();
+});
+const savedWhen = iso => { const d = new Date(iso), t = d.toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"}), day = isoOf(d);
+  return (day===isoOf(new Date()) ? "today" : day===isoOf(new Date(Date.now() - 864e5)) ? "yesterday" : "on " + d.toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"})) + " at " + t; };
+// At the top of every page (acctBar): what's on screen was saved earlier, or nothing could be loaded
+function savedNote(){
+  if(DATA==="error") return `<div class="ann" role="alert"><p>⚠️ <b>Places and shows couldn’t be loaded.</b> Please check your connection.<br><button class="lnk" data-savedre>Try again</button></p></div>`;
+  if(!s.saved) return "";
+  return `<div class="ann" role="status"><p>📶 <b>${navigator.onLine ? "Weak signal." : "You’re offline."}</b> Showing what your phone saved ${savedWhen(s.saved.at)}. ${s.saved.busy ? "Looking for the newest…" : `Ratings and deals may be missing. <button class="lnk" data-savedre>Try again</button>`}</p></div>`;
 }
 /* ===== Pull down to refresh =====
    At the very top of a page, dragging down and letting go reloads everything (new shows, opening hours and so on)
    and comes back to the same page. Not on the map itself, in pop-ups or while typing. */
 const PTR_GO = 90;
+// Remember the page someone is on, so a reload brings them back to it (y: how far down the page they were)
+function savePlace(y){
+  try{ sessionStorage.setItem("cn-ptr", JSON.stringify({tab:s.tab, view:s.view, id:s.id, stack:s.stack, manage:s.manage || null, dp:s.dp || "", dst:s.dst || "", stp:s.stp || null, dist:s.distTouched && s.dist!=="Custom" ? s.dist : null, y:y || 0})); }catch(e){}
+}
 function ptrRestore(){
   let p = null; try{ p = JSON.parse(sessionStorage.getItem("cn-ptr") || "null"); sessionStorage.removeItem("cn-ptr"); }catch(e){}
   if(!p || location.search) return false;
@@ -377,7 +456,8 @@ function ptrRestore(){
   s.tab = p.tab || "map"; s.view = p.view || null; s.id = p.id || null; s.stack = Array.isArray(p.stack) ? p.stack : [];
   // Owners stay on the same dashboard page (canManage is checked again when the page is drawn)
   if(p.manage && p.manage===s.view + ":" + s.id){ s.manage = p.manage; s.dp = p.dp || ""; s.dst = p.dst || ""; if(p.stp) s.stp = p.stp; }
-  render(false); return true;
+  if(p.dist==="All" || DISTS.includes(p.dist)){ s.dist = p.dist; s.distTouched = true; } // the district they had picked
+  render(false); if(p.y) window.scrollTo(0, p.y); return true;
 }
 (function ptrSetup(){
   const bar = document.createElement("div"); bar.id = "ptr"; bar.setAttribute("aria-live", "polite"); document.body.appendChild(bar);
@@ -397,8 +477,7 @@ function ptrRestore(){
     if(y0===null) return; y0 = null;
     if(dy < PTR_GO){ show("", 0); return; }
     show("Refreshing…", PTR_GO);
-    try{ sessionStorage.setItem("cn-ptr", JSON.stringify({tab:s.tab, view:s.view, id:s.id, stack:s.stack, manage:s.manage || null, dp:s.dp || "", dst:s.dst || "", stp:s.stp || null})); }catch(e){}
-    location.reload();
+    savePlace(); location.reload();
   });
 })();
 // Links such as ?bar=<id> (used by notifications) open that bar's page
@@ -410,7 +489,7 @@ function openDeepLink(){
   if(b && bars[b]){ s.stack = []; s.tab = "map"; s.view = "bar"; s.id = b; s.ptab = "schedule"; render(false);
     if(q.get("ci")==="1"){ s.ciHi = b; setTimeout(()=>{ s.ciHi = null; }, 8000);
       setTimeout(()=>{ const c = document.getElementById("cicard"); if(!c) return; c.scrollIntoView({block:"center"}); const btn = c.querySelector("button:not([disabled])"); if(btn) btn.focus({preventScroll:true}); }, 700); } }
-  else if(sh){ s.stack = []; s.tab = "map"; s.view = "show"; s.id = ev ? ev._k : sh; s.sd = {as:"", text:"", desc:null, err:""}; render(false); if(ev) loadComments(ev.id); } // a show that's gone says so
+  else if(sh){ s.stack = []; s.tab = "map"; s.view = "show"; s.id = ev ? ev._k : sh; s.sd = {as:"", text:"", desc:null, err:""}; render(false); } // a show that's gone says so
   else if(a && acts.some(x=>x.id===a)){ s.stack = []; s.tab = "map"; s.view = "act"; s.id = a; s.atab = "schedule"; render(false); }
   else if(tx && taxis[tx]){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
@@ -426,7 +505,7 @@ function openDeepLink(){
 }
 // ----- state -----
 const nowD = cyNow();
-Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", acts:[], err:""}, af:{dist:"Paphos", bar:"", newbar:"", more:[], kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:false}, kinds:Object.assign({bar:true, taverna:true, restaurant:false, cafe:false, event_venue:true}, (()=>{ try{ return JSON.parse(localStorage.getItem("cn-kinds")) || {}; }catch(e){ return {}; } })()), hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
+Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", acts:[], err:""}, af:{dist:"Paphos", bar:"", newbar:"", more:[], kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:false}, kinds:Object.assign({bar:true, taverna:true, restaurant:false, cafe:false, event_venue:true}, (()=>{ try{ return JSON.parse(localStorage.getItem("cn-kinds")) || {}; }catch(e){ return {}; } })()), hmode:"bars", hNow:true, hidx:Math.max(0, idxOf(nowIso())), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
 const inArea = k => s.dist!=="Custom" || !s.area || !!BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
 /* The blue "You" marker stays where the person last left it (dragged, or "Use my location"), even months later.
@@ -474,7 +553,6 @@ Object.assign(NOTES, {
   signinOff: ["That sign-in option isn’t switched on yet", "Sign-in needs one more setup step before it works. Please try again later."],
   ownCodeOk: ["You’re verified 🎉", "The owner tools are open for you now, just below. Welcome to Cyprus Nights."],
   claimErr: ["Your claim wasn’t saved", "Something went wrong while saving your claim. Please check your connection and try again."],
-  venuesErr: ["Bars and shows didn’t load", "We couldn’t reach the database, so bars, acts and shows can’t be shown right now. Please check your connection and reload the page."],
   signinErr: ["Sign-in didn’t work", "Something went wrong while connecting to Google. Please check your internet connection and try again."],
   locMapDenied: ["We couldn’t get your location", "Please allow location for this site in your browser settings and try again. You can also drag the blue marker to where you’ll be. Your location only moves the marker on this page and isn’t stored or sent anywhere."],
   locMapFail: ["We couldn’t get your location", "Your device didn’t give a position in time. Please try again, or drag the blue marker to where you’ll be."],
@@ -526,7 +604,11 @@ const kindBtnCss = (c, on) => on ? `background:${c}!important;border-color:${c};
 function startDraw(fromList){ s.custom = fromList; s.backTab = fromList ? s.tab : null; s.drawing = true; s.lasso = null; s.tab = "map"; s.mapMode = "heat"; s.hmode = "bars"; s.layers.bars = true; s.view = null; render(!fromList); }
 app.addEventListener("click", e=>{ if(e.target.closest("[data-redraw]")) startDraw(true); });
 const distChips = small => `<div class="chips${small ? " mini" : ""}" role="group" aria-label="District">${["All"].concat(DISTS,["Custom"]).map(d=>`<button data-dist="${d}" class="${s.dist===d?"on":""}" aria-pressed="${s.dist===d}">${d==="All"?(small ? "All" : "All districts"):d==="Custom"?(small ? "Draw an area" : "Custom area"):d}</button>`).join("")}</div>`;
+const islandView = W => ({cx:wX(33.35), cy:wY(35.05), sc:scMin(W)*1.3});
 const fitBars = (W,H) => {
+  // Before the places have loaded, show the whole island. Starting close up made every first visit download Paphos's streets
+  // and buildings (850 KB, a third of the visit) and then move away from them.
+  if(!BAR_KEYS.length) return islandView(W);
   const ks = vis().filter(k=>BPOS[k]);
   if(s.dist!=="Paphos" && ks.length>3){
     const xs = ks.map(k=>wX(BPOS[k][0])).sort((a,b)=>a-b), ys = ks.map(k=>wY(BPOS[k][1])).sort((a,b)=>a-b), q = (a,f)=>a[Math.floor((a.length-1)*f)];
@@ -537,7 +619,7 @@ const fitBars = (W,H) => {
   return fitCore(W,H);
 };
 const fitCore = (W,H) => {
-  // The main Paphos bars (not the bulk-imported listings); before anything loads, centre on Paphos town
+  // The main Paphos bars (not the bulk-imported listings)
   const pts = BAR_KEYS.filter(k=>BPOS[k] && bars[k].dist==="Paphos" && !bars[k].seed).map(k=>BPOS[k]), ps = pts.length ? pts : [[32.4297,34.7754]];
   const xs = ps.map(p=>wX(p[0])), ys = ps.map(p=>wY(p[1])), x0 = Math.min(...xs)-250, x1 = Math.max(...xs)+250, y0 = Math.min(...ys)-250, y1 = Math.max(...ys)+250;
   return {cx:(x0+x1)/2, cy:(y0+y1)/2, sc:Math.min(W/(x1-x0), H/(y1-y0))};
@@ -600,8 +682,8 @@ function glowSprite(K){
   x.fillStyle = g; x.beginPath(); x.arc(64,64,64,0,7); x.fill(); return K._spr = c;
 }
 function drawMap(){
-  const cv = document.getElementById("mapcv"); if(!cv || !s.mv) return;
-  clampView(s.mv, cv._w, cv._h);
+  const cv = document.getElementById("mapcv"); if(!cv || !cv._w) return;
+  clampView(mapV(cv), cv._w, cv._h);
   const ctx = cv.getContext("2d"), dpr = cv._dpr, W = cv._w, H = cv._h, v = s.mv, sc = v.sc, tx = W/2 - v.cx*sc, ty = H/2 - v.cy*sc;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle = MAPD.ocean ? "#12283A" : "#1B1924"; ctx.fillRect(0,0,W,H);
@@ -613,7 +695,7 @@ function drawMap(){
   if(MAPD.state==="ready"){
     // Town areas in view: fetch their close-up streets once zoomed in, and draw the ones that have arrived
     const near = sc>=0.01 ? Object.keys(REGIONS).filter(r=>{ const b = regBox(r); return !(b[2]<x0 || b[0]>x1 || b[3]<y0 || b[1]>y1); }) : [];
-    near.forEach(r=>{ if(!MAPD.reg[r]) loadRegion(r); });
+    near.forEach(r=>{ if(!MAPD.reg[r]) loadRegion(r); if(sc>=BLD_SC && !MAPD.reg[r].bld) loadBuildings(MAPD.reg[r], r); });
     const here = near.filter(r=>MAPD.reg[r].state==="ready").map(r=>MAPD.reg[r]);
     const covered = near.some(r=>{ const b = regBox(r); return MAPD.reg[r].state==="ready" && b[0]<=x0 && b[2]>=x1 && b[1]<=y0 && b[3]>=y1; });
     ROADORDER.forEach(c=>{
@@ -623,9 +705,9 @@ function drawMap(){
       here.forEach(R=>{ if(R.roads[c]) ctx.stroke(R.roads[c]); });
       if(isl && !covered) ctx.stroke(isl);
     });
-    if(sc>=0.15 && here.length){
+    if(sc>=BLD_SC && here.length){
       const bp = new Path2D();
-      here.forEach(R=>{ const b = R.bbox, st = R.bstart, pts = R.bpts;
+      here.filter(R=>R.bn).forEach(R=>{ const b = R.bbox, st = R.bstart, pts = R.bpts;
         for(let k=0;k<R.bn;k++){
           if(b[k*4+2]<x0 || b[k*4]>x1 || b[k*4+3]<y0 || b[k*4+1]>y1) continue;
           for(let i=st[k];i<st[k+1];i+=2){ if(i===st[k]) bp.moveTo(pts[i],pts[i+1]); else bp.lineTo(pts[i],pts[i+1]); }
@@ -784,10 +866,13 @@ function initMap(){
   drawMap();
   loadMap();
 }
-const screenToWorld = (cv,x,y) => { const r = cv.getBoundingClientRect(), v = s.mv; return [v.cx + (x-r.left-cv._w/2)/v.sc, v.cy + (y-r.top-cv._h/2)/v.sc]; };
-const worldToScreen = (cv,X,Y) => { const v = s.mv; return [(X-v.cx)*v.sc + cv._w/2, (Y-v.cy)*v.sc + cv._h/2]; };
+// The part of the map on screen. s.mv is empty for a moment whenever the map has to be framed again (the lists have just loaded, or
+// the district changed), and someone can be pinching or dragging in that moment, so nothing below may use s.mv without asking for it here.
+const mapV = cv => s.mv || (s.mv = fitBars(cv._w, cv._h));
+const screenToWorld = (cv,x,y) => { const r = cv.getBoundingClientRect(), v = mapV(cv); return [v.cx + (x-r.left-cv._w/2)/v.sc, v.cy + (y-r.top-cv._h/2)/v.sc]; };
+const worldToScreen = (cv,X,Y) => { const v = mapV(cv); return [(X-v.cx)*v.sc + cv._w/2, (Y-v.cy)*v.sc + cv._h/2]; };
 function zoomBy(cv, f, px, py){
-  const v = s.mv, nsc = Math.min(SCMAX, Math.max(scMin(cv._w), v.sc*f)), q = screenToWorld(cv, cv.getBoundingClientRect().left+px, cv.getBoundingClientRect().top+py);
+  const v = mapV(cv), nsc = Math.min(SCMAX, Math.max(scMin(cv._w), v.sc*f)), q = screenToWorld(cv, cv.getBoundingClientRect().left+px, cv.getBoundingClientRect().top+py);
   v.cx = q[0] - (px-cv._w/2)/nsc; v.cy = q[1] - (py-cv._h/2)/nsc; v.sc = nsc; redraw();
 }
 function openBar(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "bar"; s.id = k; s.ptab = "schedule"; render(false); }
@@ -810,7 +895,7 @@ function attachMap(cv){
     const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top, dx = x-p.x, dy = y-p.y;
     p.x = x; p.y = y; moved += Math.abs(dx)+Math.abs(dy);
     if(mode==="pinch" && ptrs.size===2){ const d = dist2(), a = [...ptrs.values()]; if(pinch) zoomBy(cv, d/pinch, (a[0].x+a[1].x)/2, (a[0].y+a[1].y)/2); pinch = d; }
-    else if(mode==="pan"){ s.mv.cx -= dx/s.mv.sc; s.mv.cy -= dy/s.mv.sc; redraw(); }
+    else if(mode==="pan"){ const v = mapV(cv); v.cx -= dx/v.sc; v.cy -= dy/v.sc; redraw(); }
     else if(mode==="user"){ const w = screenToWorld(cv,e.clientX,e.clientY); s.user = {lng:toLng(w[0]), lat:toLat(w[1])}; redraw(); }
     else if(mode==="lasso"){ s.lasso.push(screenToWorld(cv,e.clientX,e.clientY)); redraw(); }
   });
@@ -839,9 +924,16 @@ const fmtLong = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday
 const HRANGE = {day:["Day",1], week:["Week",7], month:["Month",30], custom:["Your dates",0]};
 const hRange = () => {
   const r = s.layers.taxis ? "day" : s.hrange || "month"; // with taxis on, the map is about one night at a set time
-  if(r==="custom"){ const a = s.hfrom || idxDate(s.hidx), b = s.hto || a; return a<=b ? [a,b] : [b,a]; }
-  return [idxDate(s.hidx), idxDate(s.hidx + HRANGE[r][1] - 1)];
+  const d = hDay();
+  if(r==="custom"){ const a = s.hfrom || d, b = s.hto || a; return a<=b ? [a,b] : [b,a]; }
+  return [d, addDays(d, HRANGE[r][1] - 1)];
 };
+// The first day the events map covers. Until someone picks a date it starts from the night we're in,
+// so after midnight last night's shows are still there. ("Open now" goes by the calendar date, s.hidx, because it has a time too.)
+const hShows = () => s.hmode==="shows" && s.layers.bars && !s.layers.taxis;
+const hDay = () => s.hNow ? TODAY : idxDate(s.hidx);
+// A day someone picked stays put; picking the day we're in keeps following the clock
+const hPick = i => { s.hidx = Math.min(MAXI, Math.max(0, i)); s.hNow = idxDate(s.hidx)===(hShows() ? TODAY : nowIso()); };
 // Shows between two dates, optionally at one place. Match showings live in the Sports tab, so they're left out.
 // The events list was walked once per place (2,700 places x 1,300 shows on every redraw of the events map),
 // so shows in a date range are grouped by place once and kept until the current piece of work ends.
@@ -877,10 +969,15 @@ async function loadBusy(force){
   busyAt = Date.now(); const {data, error} = await sb.rpc("busy_now");
   if(!error && data){ BUSY = data; if(s.tab==="map" && s.hmode==="busy") updateHeat(); }
 }
-// The open-now time follows the Cyprus clock while the page stays open, until someone moves the time slider or picks another day.
-setInterval(()=>{ if(s.htimeSet || document.hidden) return; const n = cyNow(), t = n.getHours()*2 + (n.getMinutes()>=30?1:0), today = Math.max(0, idxOf(isoOf(n)));
-  if(s.htime===t) return; const wasToday = s.hidx===Math.max(0, idxOf(TODAY)) || s.hidx===today - 1; if(!wasToday) return;
-  s.htime = t; s.hidx = Math.min(MAXI, today); if(s.tab==="map" && s.mapMode==="heat") render(true); }, 60000);
+// The map's date and time follow the Cyprus clock while the page stays open, until someone picks another day (s.hNow off)
+// or moves the time slider (s.htimeSet; a time chosen for today is dropped when the day changes).
+function mapClock(){
+  if(!s.hNow) return false;
+  const n = cyNow(), t = n.getHours()*2 + (n.getMinutes()>=30 ? 1 : 0), i = Math.min(MAXI, Math.max(0, idxOf(isoOf(n))));
+  if(i===s.hidx && (s.htimeSet || t===s.htime)) return false;
+  s.hidx = i; s.htime = t; s.htimeSet = false; return true;
+}
+setInterval(()=>{ if(!document.hidden && mapClock() && s.tab==="map" && !s.view && s.mapMode==="heat") render(true); }, 60000);
 if(BUSY_ON) setInterval(()=>{ if(s.tab==="map" && s.mapMode==="heat" && s.hmode==="busy" && !document.hidden) loadBusy(); }, 60000);
 function busyList(){
   const near = k => BPOS[k] ? kmTo(k) : 1e9, all = vis().filter(k=>BUSY[k]).sort((a,b)=>(BUSY[b] - BUSY[a]) || (near(a) - near(b)));
@@ -902,8 +999,7 @@ function lightsList(d,t){
   return `<p class="muted">${all.length} of ${total} ${w} open at ${hhmm(t)}, nearest first. The number in a light is the rating (★). Places without one aren’t reviewed yet and show an icon for the kind of place. ♪ means a show tonight.</p>` + all.slice(0,s.limit).map(([k,st])=>{ const r = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px"><span class="lt ${st==="unknown" ? "q" : st}">${r ? r.avg.toFixed(1) : "?"}</span><span><b>${bars[k].name}</b>${kindOf(k)!=="bar" ? ` <span class="muted">· ${KINDS[kindOf(k)].one}</span>` : ""}<br><span class="muted">${st==="open" ? "Open at "+hhmm(t) : st==="closed" ? "Closed at "+hhmm(t) : "Opening hours not published"} · ${r ? `rated ${r.avg.toFixed(1)} from ${r.n} review${r.n===1?"":"s"}` : "no reviews yet"}${BPOS[k] ? " · " + kmTxt(k) + " away" : ""}</span></span></button>`; }).join("") + moreBtn(all.length);
 }
 function updateHeat(){
-  const d = idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");
-  const rgOn = s.hmode==="shows" && s.layers.bars && !s.layers.taxis;
+  const rgOn = hShows(), d = rgOn ? hDay() : idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");
   if(dl && s.hmode==="busy"){ dl.textContent = "Busy now: the last 2 hours"; }
   else if(dl) dl.textContent = rgOn ? rangeTitle(hRange()) : fmtLong(d) + (s.hmode==="bars" || s.layers.taxis ? ", " + hhmm(s.htime) : "");
   const di = document.getElementById("hd"); if(di && di.value!==d) di.value = d;
@@ -1007,7 +1103,7 @@ function mapView(){
   const rangeSeg = rgOn ? `<div class="seg" role="group" aria-label="How many days to show">${Object.entries(HRANGE).map(([k,[lab]])=>`<button data-hrange="${k}" class="${hr===k?"on":""}" aria-pressed="${hr===k}">${lab}</button>`).join("")}</div>` : "";
   const datePick = rgOn && hr==="custom"
     ? `<p class="muted">Pick the dates you’re here, for example your holiday, to see where the most is going on.</p><div class="chips"><label class="muted" for="hf">From</label><input type="date" id="hf" data-hfrom value="${rg[0]}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><label class="muted" for="hto">To</label><input type="date" id="hto" data-hto value="${rg[1]}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"></div>`
-    : `<label class="muted" for="hd">${rgOn && stepN>1 ? "Starting" : "Date"}</label><div class="chips"><button data-hstep="${-stepN}" aria-label="Previous ${stepW}">‹</button><input type="date" id="hd" data-hdate value="${d}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><button data-hstep="${stepN}" aria-label="Next ${stepW}">›</button></div>`;
+    : `<label class="muted" for="hd">${rgOn && stepN>1 ? "Starting" : "Date"}</label><div class="chips"><button data-hstep="${-stepN}" aria-label="Previous ${stepW}">‹</button><input type="date" id="hd" data-hdate value="${rg[0]}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><button data-hstep="${stepN}" aria-label="Next ${stepW}">›</button></div>`;
   const when = heat && hbz && L.bars && !L.taxis ? `<div class="card"><h3 id="hdl">Busy now: the last 2 hours</h3><p class="muted">Pink glows show where people have checked in during the last 2 hours and haven’t left yet. ▲ means a few people, ▲▲ busy and ▲▲▲ packed. It only ever shows how busy a place is, never who is there. It updates every minute.</p><div class="chips"><button data-busyre>Refresh</button></div></div>`
     : heat ? `<div class="card"><h3 id="hdl">${rgOn ? rangeTitle(rg) : fmtLong(d) + (timed ? ", "+hhmm(s.htime) : "")}</h3>${L.bars && !hb && !hbz ? `<p class="muted" id="hsum">${heatSummary(rg)}</p>` : ""}
     ${rangeSeg}${datePick}
@@ -1027,16 +1123,16 @@ app.addEventListener("click", e=>{
   if(z && cv){
     if(z.dataset.zoom==="in") zoomBy(cv,1.6,cv._w/2,cv._h/2);
     else if(z.dataset.zoom==="out") zoomBy(cv,1/1.6,cv._w/2,cv._h/2);
-    else if(z.dataset.zoom==="me"){ s.mv = {cx:wX(s.user.lng), cy:wY(s.user.lat), sc:Math.max(s.mv.sc, 0.4)}; redraw(); }
-    else { s.mv = {cx:wX(33.35), cy:wY(35.05), sc:scMin(cv._w)*1.3}; redraw(); }
+    else if(z.dataset.zoom==="me"){ s.mv = {cx:wX(s.user.lng), cy:wY(s.user.lat), sc:Math.max(mapV(cv).sc, 0.4)}; redraw(); }
+    else { s.mv = islandView(cv._w); redraw(); }
   } else if(m){ s.mapMode = m.dataset.mmode; s.drawing = false; s.custom = false; render(true); }
   else if(e.target.closest("[data-pkind]")){ const x = e.target.closest("[data-pkind]").dataset.pkind; s.kinds[x] = s.kinds[x]===false; try{ localStorage.setItem("cn-kinds", JSON.stringify(s.kinds)); }catch(err){} s.layers.bars = Object.values(s.kinds).some(Boolean); if(!s.layers.bars){ s.drawing = false; s.custom = false; } render(true); }
   else if(e.target.closest("[data-layer]")){ const l = e.target.closest("[data-layer]").dataset.layer; s.layers[l] = !s.layers[l]; if(l==="bars" && !s.layers.bars){ s.drawing = false; s.custom = false; } render(true); }
   else if(e.target.closest("[data-busyre]")){ loadBusy(true); }
   else if(hm){ s.hmode = hm.dataset.hmode; render(true); if(s.hmode==="busy") loadBusy(true); }
   else if(e.target.closest("[data-hrange]")){ const r = e.target.closest("[data-hrange]").dataset.hrange; if(r==="custom" && (s.hrange||"month")!=="custom"){ const [a,b] = hRange(); s.hfrom = a; s.hto = b; } s.hrange = r; s.limit = 40; render(true); }
-  else if(st){ s.hidx = Math.min(MAXI, Math.max(0, s.hidx + +st.dataset.hstep)); render(true); }
-  else if(hn){ const n = cyNow(); s.htimeSet = false; s.hidx = Math.min(MAXI, Math.max(0, idxOf(isoOf(n)))); s.htime = n.getHours()*2 + (n.getMinutes()>=30?1:0); render(true); }
+  else if(st){ hPick((hShows() ? idxOf(hDay()) : s.hidx) + +st.dataset.hstep); render(true); }
+  else if(hn){ s.hNow = true; s.htimeSet = false; mapClock(); render(true); }
   else if(ar){ const a = ar.dataset.area; if(a==="redraw"){ startDraw(false); return; } if(a==="cancel"){ s.drawing = false; s.custom = false; } else if(a==="clear"){ s.area = null; s.drawing = false; s.custom = false; if(s.dist==="Custom") s.dist = "All"; } render(true); }
   else if(ms){ s.msort = ms.dataset.msort; render(true); }
   else if(e.target.closest("[data-dist]")){
@@ -1047,13 +1143,13 @@ app.addEventListener("click", e=>{
     else if(s.dist==="Paphos") s.user = {lng:32.4126, lat:34.7570};
     else if(s.dist!=="All"){ const ks = vis().filter(k=>BPOS[k]).sort((a,b)=>BPOS[a][0]-BPOS[b][0]), c = ks[Math.floor(ks.length/2)]; if(c) s.user = {lng:BPOS[c][0], lat:BPOS[c][1]}; }
     render(true);
-    if(s.view==="leaders"){ s.lb.data = null; render(true); loadLeaders(); }
+    if(s.view==="leaders"){ s.lb.data = null; render(true); }
   }
   else if(e.target.closest("[data-more]")){ s.limit += 40; render(true); }
 });
 app.addEventListener("input", e=>{
   const t = e.target; if(!t.dataset) return;
-  if("hdate" in t.dataset){ if(!t.value) return; const i = idxOf(t.value); s.hidx = Math.min(MAXI, Math.max(0, i)); render(true); }
+  if("hdate" in t.dataset){ if(!t.value) return; hPick(idxOf(t.value)); render(true); }
   else if("ht" in t.dataset){ s.htimeSet = true; s.htime = +t.value; updateHeat(); }
   else if("hfrom" in t.dataset || "hto" in t.dataset){ if(!t.value) return; s["hfrom" in t.dataset ? "hfrom" : "hto"] = t.value; s.limit = 40; updateHeat(); const h = document.getElementById("hdl"); if(h) h.textContent = rangeTitle(hRange()); }
   else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }

@@ -1,7 +1,17 @@
 /* ===== Sign-in (Supabase Auth, Google) ===== */
 // The publishable key is meant to be public: what it can read or change is limited by row-level security in the database.
 const SB_URL = "https://wisabofypanacfgxlcmf.supabase.co", SB_KEY = "sb_publishable_rnl0rl80fLXWqsY_6PmlfQ_7H6kMAmU";
-const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+// No lookup waits for ever: on a weak signal a phone can hang on to one for minutes, and the page would stay at "Loading…".
+// The database has 20 seconds to start answering and 90 to finish (the big lists are slow on 2G). Pictures, videos and the
+// web lookups run by our server functions can take longer, so those are left alone.
+function sbFetch(url, opt){
+  if(!window.AbortController || /\/(storage|functions)\/v1\//.test(String(url && url.url || url))) return fetch(url, opt);
+  const c = new AbortController(), stop = ()=>c.abort(), sig = opt && opt.signal;
+  let t = setTimeout(stop, 20000);
+  if(sig){ if(sig.aborted) stop(); else sig.addEventListener("abort", stop); }
+  return fetch(url, Object.assign({}, opt, {signal:c.signal})).then(r=>{ clearTimeout(t); t = setTimeout(stop, 90000); return r; }, err=>{ clearTimeout(t); throw err; });
+}
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {global:{fetch:sbFetch}}) : null;
 const pubName = a => a ? (a.username || "") : ""; // the public display name (migration 039); real names stay private
 function acctFrom(u){
   if(!u) return null;
@@ -225,7 +235,7 @@ function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "l
 // The header keeps Get home and the account in view; everything else lives in the Menu so pages start near the top
 const menuBtn = () => `<button class="hbtn menubtn${s.menuOpen ? " on" : ""}" data-hmenu aria-expanded="${!!s.menuOpen}" aria-controls="hmenu-panel"><span aria-hidden="true">${s.menuOpen ? "✕" : "☰"}</span> Menu</button>`;
 const menuPanel = () => s.menuOpen ? `<div id="hmenu-panel" class="hmenu-panel" role="region" aria-label="Menu">${lbBtn()}${s.acct ? shopBtn() : ""}${IN_APP ? "" : appBtn()}${rpBtn()}${supBtn()}</div>` : "";
-const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${menuBtn()}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn${s.acct.username && s.acct.username.length>8 ? " nm-long" : ""}" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm${s.acct.username && s.acct.username.length>12 ? " nm-s" : s.acct.username && s.acct.username.length>8 ? " nm-m" : ""}">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${admBtn()}${IN_APP ? appBtn() : ""}</div></div>` + menuPanel();
+const acctBar = () => s.view==="login" ? savedNote() : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${menuBtn()}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn${s.acct.username && s.acct.username.length>8 ? " nm-long" : ""}" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm${s.acct.username && s.acct.username.length>12 ? " nm-s" : s.acct.username && s.acct.username.length>8 ? " nm-m" : ""}">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${admBtn()}${IN_APP ? appBtn() : ""}</div></div>` + menuPanel() + savedNote();
 app.addEventListener("click", e=>{
   if(e.target.closest("[data-hmenu]")){ s.menuOpen = !s.menuOpen; render(true); return; }
 }, true);
@@ -253,7 +263,7 @@ async function loadFollowerCounts(){
 const fcText = key => { const n = FCOUNT[key] || 0; return n ? `<b>${n}</b> ${n===1 ? "follower" : "followers"}` : "No followers yet"; };
 async function loadFollows(){
   if(!sb || !s.acct){ s.follows = new Set(); return; }
-  const {data} = await sb.from("follows").select("kind,target_id");
+  const {data, error} = await sb.from("follows").select("kind,target_id"); if(error) return; // keep what's there: these lists are read again after a weak signal
   s.follows = new Set((data || []).map(f=>f.kind + ":" + f.target_id));
 }
 function followBtn(kind, id){
@@ -289,7 +299,8 @@ function acctFold(key, html, open){
 s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); s.pf = null; s.tfTouched = false;
 async function loadPrefs(){
   if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); return; }
-  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,like_districts,dislike_districts,username,on_leaderboard,show_regular,journey_vis,collect_vis,points_vis,find_hist").eq("id", s.acct.id).maybeSingle();
+  const {data, error} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,like_districts,dislike_districts,username,on_leaderboard,show_regular,journey_vis,collect_vis,points_vis,find_hist").eq("id", s.acct.id).maybeSingle();
+  if(error) return;
   if(data && s.acct){ s.acct.username = data.username || ""; s.acct.onLb = data.on_leaderboard !== false; s.acct.showReg = !!data.show_regular; s.acct.journeyVis = data.journey_vis || "friends"; s.acct.collectVis = data.collect_vis || "public"; s.acct.pointsVis = data.points_vis || "friends"; s.acct.findHist = data.find_hist || {}; s.acct.needUsername = !data.username; }
   loadDemo();
   s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
@@ -352,7 +363,7 @@ app.addEventListener("click", async e=>{
 function acctView(){
   const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
   const pend = Object.keys(a.owner).filter(k=>a.owner[k]==="pending").length + Object.keys(a.aown).filter(k=>a.aown[k]==="pending").length;
-  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${a.username ? thumbSpan(a.username, 72) : `<span class="thumb" style="width:72px;height:72px;font-size:36px;display:flex;align-items:center;justify-content:center" aria-hidden="true">🙂</span>`}<div><h1 style="font-size:24px">${a.username ? whoNm(a.username, {link:false}) : "Welcome!"}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p><p><button data-member="${esc(a.username)}" data-mas="stranger">👁 See how others see me</button></p>` : `<p class="muted">Pick a display name. It’s what others see on reviews and leaderboards, never your real name.</p><p><button class="cta" data-un="pick">Pick your display name</button></p>`}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider || "Google"}</p></div></div>
+  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${a.username ? thumbSpan(a.username, 72) : `<span class="thumb" style="width:72px;height:72px;font-size:36px;display:flex;align-items:center;justify-content:center" aria-hidden="true">🙂</span>`}<div><h1 style="font-size:24px">${a.username ? whoNm(a.username, {link:false}) : a.username==null && s.saved ? "Your account" : "Welcome!"}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p><p><button data-member="${esc(a.username)}" data-mas="stranger">👁 See how others see me</button></p>` : a.username==null && s.saved ? `<p class="muted">Your name and points will show once your signal is back.</p>` : `<p class="muted">Pick a display name. It’s what others see on reviews and leaderboards, never your real name.</p><p><button class="cta" data-un="pick">Pick your display name</button></p>`}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider || "Google"}</p></div></div>
   ${ntHtml("acct:"+a.id)}
   ${acctFold("passport", passportCard())}
   ${acctFold("cal", myCalCard(), true)}
@@ -554,6 +565,8 @@ function afterSignIn(){
   if(!linkResult(null)){ NOTES.ownerSaved = ["Signed in", s.acct && s.acct.username ? `You’re signed in as ${esc(s.acct.username)}.` : "You’re signed in."]; s.note = "ownerSaved"; }
   return true;
 }
+// Everything that belongs to the signed-in person
+const loadMine = () => Promise.all([markMine(), loadClaims(), loadVNotes(), loadMyRegs(), loadBeta(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), once("pp", loadPassport), loadMission(), loadCollection()]);
 if(sb) sb.auth.onAuthStateChange((ev, session) => {
   const u = session ? session.user : null;
   if(session && session.provider_token && (sessionStorage.getItem("cn-fbverify") || sessionStorage.getItem("cn-fbimport"))){ const tok = session.provider_token; setTimeout(()=>fbTokenBack(tok), 300); }
@@ -563,7 +576,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([welcomeAfterLogin(), markMine(), loadClaims(), loadVNotes(), loadMyRegs(), loadBeta(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush().then(()=>{ if(s.pushAsk==="wait") s.pushAsk = "show"; }), loadPassport(), loadMission(), loadCollection()]).then(()=>{ if(localStorage.getItem("cn-welcome-go")){ localStorage.removeItem("cn-welcome-go"); s.wantPassport = true; } if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
+    Promise.all([welcomeAfterLogin(), loadMine(), syncPush().then(()=>{ if(s.pushAsk==="wait") s.pushAsk = "show"; })]).then(()=>{ if(localStorage.getItem("cn-welcome-go")){ localStorage.removeItem("cn-welcome-go"); s.wantPassport = true; } if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -902,10 +915,28 @@ app.addEventListener("click", e=>{
   if(v==="give"){ const r = document.querySelector('.betabar [data-rp="site"]'); if(r) r.click(); }
 });
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><button class="lnk" data-wel="open" style="color:var(--accent-fg);font-weight:400;padding:0">How it works</button><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button><button class="lnk" data-rp="site" data-reason="suggestion" style="color:var(--accent-fg);font-weight:400;padding:0">Send feedback</button></p>${DONATE_URL ? `<p style="margin:10px 0 0">${pintBtn()}</p><p class="muted" style="margin:8px 0 0">Cyprus Nights is free and run by one person. A pint keeps it going; you get nothing in return but our thanks.</p>` : ""}</footer>`;
+/* ===== Pages that load their own list =====
+   late(key, load, what) is what such a page shows while it has no list yet. Drawing it starts the load, whether the page was just
+   opened, reopened after a refresh or reached with Back. If the load fails or takes too long, the page says so with a "Try again"
+   button instead of "Loading…" for ever, and tries again by itself when the connection comes back.
+   load() keeps what it fetched in s and answers false when it couldn't. once() shares a load that is already on its way. */
+const FLY = {}, LATE = {};
+const once = (key, load) => FLY[key] || (FLY[key] = Promise.resolve().then(load).catch(err=>{ console.error(key + " couldn't be loaded", err); return false; }).finally(()=>{ delete FLY[key]; }));
+function late(key, load, what){
+  if(LATE[key]==="loaded") LATE[key] = "failed"; // it answered, but there's still nothing to show: don't ask again and again
+  if(LATE[key]==="failed") return `<div role="alert"><p>⚠️ ${what[0].toUpperCase() + what.slice(1)} couldn’t be loaded. Please check your connection.</p><button data-late="${esc(key)}">Try again</button></div>`;
+  if(!LATE[key]){ LATE[key] = "busy"; once(key, load).then(ok=>{ LATE[key] = ok===false ? "failed" : "loaded"; render(true); if(LATE[key]==="loaded") delete LATE[key]; }); }
+  return `<p class="muted" role="status">Loading ${what}…</p>`;
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-late]"); if(b){ delete LATE[b.dataset.late]; render(true); } });
+window.addEventListener("online", ()=>{ const f = Object.keys(LATE).filter(k=>LATE[k]==="failed"); if(f.length){ f.forEach(k=>delete LATE[k]); render(true); } });
+// The database answers with a code when it says no; no code means it couldn't be reached
+const netErr = err => !(err && err.code);
 // Each page remembers its scroll position for Back; dashboard pages count as separate pages (dev note 26)
 const SCROLL_AT = {}; const pageKey = () => [s.tab, s.view || "", s.id || "", s.manage && s.manage===s.view + ":" + s.id ? "d/" + (s.dp || "") + "/" + (s.dst || "") : ""].join("|");
 function render(keep){
   if(!keep && pageKey._last) SCROLL_AT[pageKey._last] = scrollY; // remember where you were on the page you’re leaving, for Back
+  if(!keep) for(const k in LATE) if(LATE[k]==="failed") delete LATE[k]; // opening a page always tries again
   rpTrail();
   if(s.tab==="list") s.tab = s.ltab || "bars";
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
@@ -913,7 +944,7 @@ function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning); document.body.classList.toggle("hasbot", s.view!=="login" && !s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (s.view==="settings" ? settingsView() : s.view==="ptshelp" ? ptsHelpView() : s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml() + botNav();
+  app.innerHTML = acctBar() + (s.view==="settings" ? settingsView() : s.view==="ptshelp" ? ptsHelpView() : s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView(s.id) : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml() + botNav();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();

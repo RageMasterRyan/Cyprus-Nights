@@ -25,7 +25,7 @@ function cyParts(iso){
   const h = (+o.hour) % 24; return {date:`${o.year}-${o.month}-${o.day}`, h, hm:String(h).padStart(2, "0") + ":" + o.minute};
 }
 const dHm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
-const curNight = () => nowMin() < 360 ? isoPrev(nowIso()) : nowIso();
+const curNight = nightIso;
 const fmtDM = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
 const nightTxt = (d, night) => d===night ? "Tonight" : d===isoPrev(night) ? "Last night" : fmt(d);
 

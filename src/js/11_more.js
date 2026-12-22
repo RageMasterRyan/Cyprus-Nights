@@ -41,8 +41,6 @@ function showcaseCards(m, d){
     : foldCard("mpoints", `⭐ Points history <span class="muted">· ${(+sc.points.earned || 0).toLocaleString("en-GB")} earned</span>`, false, `${note(sc.points_vis, "points history")}${ptsHistoryHtml(sc.points, PTS_KIND, "mpts")}`);
   return col + pts;
 }
-function loadShowcase(name){ if(!sb) return;
-  sb.rpc("member_showcase", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.sc = data || null; render(true); } }); }
 
 // Account page: who sees your collectibles and your points history
 const VIS_WHAT = {collect:["🎟 Who sees your collectibles", "Monthly collections, limited items and birthday gifts on your trophy page.", "collectVis", "public"],

@@ -352,20 +352,21 @@ s.nl = null; s.nd = null; s.ndel = null; s.nadm = null;
 async function loadNights(){
   const adm = s.nadm;
   const {data, error} = adm ? await sb.rpc("admin_nights", {p_username:adm}) : await sb.rpc("my_nights");
-  s.nl = error ? {err:true} : {rows:data || [], adm}; render(true);
+  if(error) return false;
+  if(s.nadm===adm) s.nl = {rows:data || [], adm};
 }
 async function loadNight(id){
   const {data, error} = s.nadm ? await sb.rpc("admin_night", {p_track:id}) : await sb.rpc("night_detail", {p_track:id});
-  if(error){ s.nd = {err:true, id}; render(true); return; }
+  if(error && netErr(error)) return false;
+  if(error){ s.nd = {err:true, id}; return; }
   s.nd = {id, start:Date.parse(data.started_at), stop:Date.parse(data.stop_at), ended:data.ended_at ? Date.parse(data.ended_at) : 0, why:data.end_reason, stops:data.stops || [], pts:nightPts(data), n:data.n};
-  render(true);
 }
 const NIGHT_WHY = {stopped:"when you stopped it", stop_time:"at the stop time you chose", quiet:"because your phone stopped sending its location", server:"at the stop time", denied:"because location permission was turned off"};
 function nightsView(){
   if(!s.acct) return `<button class="back" data-back>← Back</button><div class="card"><p>Sign in to see your tracked nights.</p><button data-acct="open">Sign in</button></div>`;
-  if(!s.nl){ loadNights(); return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">🌙 ${s.nadm ? esc(s.nadm) + "’s tracked nights" : "Your tracked nights"}</h1><p class="muted">Loading…</p>`; }
+  if(!s.nl) return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">🌙 ${s.nadm ? esc(s.nadm) + "’s tracked nights" : "Your tracked nights"}</h1>${late("nights:" + (s.nadm || ""), loadNights, s.nadm ? "the tracked nights" : "your nights")}`;
   const L = s.nl;
-  const rows = L.err ? `<p class="un-bad">Your nights couldn’t be loaded. Please check your connection.</p>` : !L.rows.length ? `<p class="muted">${s.nadm ? "No tracked nights." : "No tracked nights yet. In the phone app, tap “🌙 Track my night” on the map when you go out."}</p>`
+  const rows = !L.rows.length ? `<p class="muted">${s.nadm ? "No tracked nights." : "No tracked nights yet. In the phone app, tap “🌙 Track my night” on the map when you go out."}</p>`
     : `<ul class="list">${L.rows.map(r=>{ const st = Date.parse(r.started_at), en = r.ended_at ? Date.parse(r.ended_at) : 0;
       return `<li><button class="card" data-nopen="${esc(r.id)}" style="text-align:left;width:100%"><b>${dayLong(st)}</b><span class="muted">${hm(st)} – ${en ? hm(en) : "now (still tracking)"}${r.places!=null ? ` · ${r.places} place${r.places===1 ? "" : "s"}` : ""}</span></button></li>`; }).join("")}</ul>`;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">🌙 ${s.nadm ? esc(s.nadm) + "’s tracked nights" : "Your tracked nights"}</h1>
@@ -393,8 +394,8 @@ function nightSvg(d){
 }
 function nightView(id){
   if(!s.acct) return nightsView();
-  if(!s.nd || s.nd.id!==id){ if(!s.nd || s.nd.id!==id){ s.nd = {id, loading:true}; loadNight(id); } return `<button class="back" data-back>← Back</button><p class="muted">Loading your night…</p>`; }
-  const d = s.nd; if(d.loading) return `<button class="back" data-back>← Back</button><p class="muted">Loading your night…</p>`;
+  if(!s.nd || s.nd.id!==id) return `<button class="back" data-back>← Back</button>${late("night:" + id, ()=>loadNight(id), "this night")}`;
+  const d = s.nd;
   if(d.err) return `<button class="back" data-back>← Back</button><div class="card"><p>This night couldn’t be found. It may have been deleted.</p></div>`;
   const live = !d.ended && s.night && s.night.id===d.id;
   const stops = d.stops.length ? `<ol class="list" style="padding-left:0;list-style:none">${d.stops.map((st, i)=>{

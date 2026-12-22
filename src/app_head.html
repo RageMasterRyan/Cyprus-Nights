@@ -50,7 +50,8 @@ button[disabled]{opacity:.55;cursor:default}
 .alog{list-style:none;padding:0;margin:0}.alog li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}.alog-day{margin:14px 0 4px;font-size:14px}.mem-res{list-style:none;padding:0}.mem-res li{padding:4px 0}
 .hl-sec summary{cursor:pointer}.hl-n{display:inline-block;min-width:22px;padding:0 7px;border-radius:11px;background:rgba(255,255,255,.12);text-align:center;font-size:13px}.hl-list li{padding:3px 0}
 .pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid currentColor;margin-left:6px;vertical-align:middle}
-.ann{position:relative;display:flex;gap:8px;align-items:flex-start;background:rgba(242,165,65,.14);border:1px solid var(--accent,#F2A541);border-radius:12px;padding:8px 10px;margin:6px 0 8px}.ann p{margin:0;flex:1}.ann a{color:var(--accent,#F2A541)}.ann-x{flex:none;min-width:36px;min-height:36px;border-radius:18px}
+.ann{position:relative;display:flex;gap:8px;align-items:flex-start;background:linear-gradient(rgba(242,165,65,.14),rgba(242,165,65,.14)),#0B0A10;border:1px solid var(--accent,#F2A541);border-radius:12px;padding:8px 10px;margin:6px 0 8px}.ann p{margin:0;flex:1}.ann a{color:var(--accent,#F2A541)}.ann-x{flex:none;min-width:36px;min-height:36px;border-radius:18px}
+#offbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:8px;align-items:flex-start;background:#2a1f3d;color:#fff;border:1px solid var(--accent,#F2A541);border-radius:14px;padding:8px 8px 8px 14px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)}#offbar p{flex:1;margin:4px 0}body.hasbot #offbar{bottom:calc(82px + env(safe-area-inset-bottom))}
 .seg button{flex:1;border:0;padding:0 4px;font-size:14px}.seg-wrap{flex-wrap:wrap;border-radius:18px}.seg-wrap button{flex:1 1 auto;padding:0 12px;min-height:40px}
 .on{background:var(--accent)!important;color:var(--on-accent)!important;font-weight:500}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -522,8 +523,17 @@ function showsHtml(id){
 const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 // The clock the app goes by is Cyprus time, wherever the phone is set (Muse, 21 Dec 2026: a browser on UK time
 // showed 16:30 at 18:40 in Cyprus). cyNow() is a Date whose hours and minutes are Cyprus wall-clock time.
-const cyNow = () => { try{ return new Date(new Date().toLocaleString("en-US", {timeZone:"Asia/Nicosia"})); }catch(e){ return new Date(); } };
-const TODAY = isoOf(cyNow());
+// Asking a browser for another time zone is slow and one redraw asks thousands of times, so each answer is kept for a second.
+let _cyAt = -1e15, _cyT = 0;
+const cyNow = () => {
+  const t = Date.now();
+  if(t < _cyAt || t - _cyAt >= 1000){ _cyAt = t; try{ _cyT = +new Date(new Date(t).toLocaleString("en-US", {timeZone:"Asia/Nicosia"})); }catch(e){ _cyT = t; } }
+  return new Date(_cyT);
+};
+// "Today" is the night we're in, which runs until 6am: at 2am it still means the evening before, everywhere in the app
+// (the database counts nights the same way). It moves on by itself when the app is left open: dayMoveOn() in 12_sports.js.
+const nightIso = () => { const n = cyNow(); if(n.getHours() < 6) n.setDate(n.getDate() - 1); return isoOf(n); };
+let TODAY = nightIso();
 const MIN = +LAUNCH.slice(0,4)*12 + (+LAUNCH.slice(5,7)-1), MAX = MIN + 13;
 let s = {tab:"map", view:null, id:null, checked:false, stack:[], day:TODAY, mi:Math.min(MAX, Math.max(MIN, +TODAY.slice(0,4)*12 + (+TODAY.slice(5,7)-1)))};
 function calView(inner, gridOnly){

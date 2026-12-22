@@ -1,5 +1,5 @@
 /* ===== Venue list, thumbnails, tabs ===== */
-function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${annHtml()}${inviteBannerHtml()}${pushAskHtml()}${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
+function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${annHtml()}${inviteBannerHtml()}${pushAskHtml()}${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…${s.slow ? " Your connection looks slow, so this can take a minute." : ""}</p>` : ""}</div>
   ${searchBtn()}<div class="seg" role="group" aria-label="Main sections"><button data-go="map" class="${s.tab==="map"?"on":""}" aria-pressed="${s.tab==="map"}">Map</button><button data-go="list" class="${LIST_TABS.includes(s.tab)?"on":""}" aria-pressed="${LIST_TABS.includes(s.tab)}">List</button></div>
   ${LIST_TABS.includes(s.tab) ? `<div class="seg seg-sub" role="group" aria-label="List">${[["bars","Bars"],["tonight","Events"],["deals","Deals"],["sports","Sports"],["acts","Acts"]].map(([k,l])=>`<button data-go="${k}" class="${s.tab===k?"on":""}" aria-pressed="${s.tab===k}">${l}</button>`).join("")}</div>` : ""}`; }
 const LIST_TABS = ["bars","tonight","deals","sports","acts"];
@@ -630,7 +630,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(
 s.rem = {}; // visit id -> when its reminder is due
 async function loadReminders(){
   if(!sb || !s.acct){ s.rem = {}; return; }
-  const {data} = await sb.rpc("my_reminders"); s.rem = {};
+  const {data, error} = await sb.rpc("my_reminders"); if(error) return; s.rem = {};
   (data || []).forEach(r=>{ s.rem[r.visit_id] = Date.parse(r.due_at); });
 }
 const b64ToU8 = x => { const s2 = (x + "===".slice((x.length+3)%4)).replace(/-/g,"+").replace(/_/g,"/"), raw = atob(s2); return Uint8Array.from(raw, c=>c.charCodeAt(0)); };
@@ -1127,7 +1127,8 @@ Object.assign(s, {sd:{as:"", text:"", desc:null}, cm:{}});
 async function loadComments(id){
   if(!sb || !id) return;
   const {data, error} = await sb.from("show_comments").select("id,user_id,as_kind,as_id,author_name,body,created_at").eq("event_id", id).order("created_at");
-  s.cm[id] = error ? [] : (data || []);
+  if(error) return false;
+  s.cm[id] = data || [];
   if(s.view==="show") render(true);
 }
 function mayPost(e){
@@ -1164,7 +1165,7 @@ function showView(key){
   if(sd.desc===null) sd.desc = unesc(e.desc);
   if(!can.some(c=>c.v===sd.as)) sd.as = can[0] ? can[0].v : "";
   const banner = evPic(e) ? `<div class="banner" style="background:url(${evPic(e)}) center/cover" role="img" aria-label="Picture for ${esc(unesc(e.title))}"></div>` : ""; // no picture (and no bar logo): show nothing rather than a big empty box
-  const notes = !cms ? `<p class="muted">Loading comments…</p>` : cms.length ? cms.map(n=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:4px"><span><b>${esc(n.author_name)}</b> <span class="tag">${n.as_kind==="venue" ? "Venue owner" : "Performer"}</span> <span class="muted">${cmWhen(n.created_at)}</span></span><span>${esc(n.body).replace(/\n/g,"<br>")}</span>${s.acct && n.user_id===s.acct.id ? `<button data-shw="del" data-v="${n.id}">Delete my comment</button>` : ""}</div>`).join("") : `<p class="muted">No comments yet.</p>`;
+  const notes = !cms && e.id ? late("cm:" + e.id, ()=>loadComments(e.id), "the comments") : cms && cms.length ? cms.map(n=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:4px"><span><b>${esc(n.author_name)}</b> <span class="tag">${n.as_kind==="venue" ? "Venue owner" : "Performer"}</span> <span class="muted">${cmWhen(n.created_at)}</span></span><span>${esc(n.body).replace(/\n/g,"<br>")}</span>${s.acct && n.user_id===s.acct.id ? `<button data-shw="del" data-v="${n.id}">Delete my comment</button>` : ""}</div>`).join("") : `<p class="muted">No comments yet.</p>`;
   const manage = can.length || isAdm() ? `<div class="card"><h3>Manage this show</h3>${!can.length ? ADMNOTE : ""}${e.date>=TODAY ? updSection(e) : ""}
     <label class="fl">Picture</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="file" accept="image/*" data-shpic aria-label="Choose a picture for this show">${e.pic ? `<button data-shw="rmpic">Remove picture</button>` : ""}</div><p class="muted">The picture is saved straight away and shown publicly for this date. Without one, the performer’s banner or profile picture is used, or else the bar’s.</p>
     <label class="fl" for="sh-desc">About this show</label><textarea id="sh-desc" data-shd="desc" rows="4" maxlength="600" placeholder="What can people expect?">${esc(sd.desc)}</textarea><button class="cta" data-shw="savedesc" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Save</button>
@@ -1200,7 +1201,7 @@ async function saveShow(ev, desc, pic){
 }
 app.addEventListener("click", async e=>{
   const t = e.target.closest("[data-show]");
-  if(t){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = t.dataset.show; s.sd = {as:"", text:"", desc:null, err:""}; const ev = events.find(x=>x._k===s.id); render(false); if(ev) loadComments(ev.id); return; }
+  if(t){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = t.dataset.show; s.sd = {as:"", text:"", desc:null, err:""}; const ev = events.find(x=>x._k===s.id); render(false); if(ev && s.cm[ev.id]) loadComments(ev.id); return; }
   const w = e.target.closest("[data-shw]"); if(!w || s.view!=="show") return;
   const ev = events.find(x=>x._k===s.id); if(!ev) return; const sd = s.sd, v = w.dataset.shw;
   if(sd.busy) return;

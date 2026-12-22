@@ -225,7 +225,8 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,member,created_at").eq("read", false).in("kind", ["gift","plan_bonus","sched_added","sched_removed","schedule_finds","safety_flag","health","cancel_check","account_notice","admin_message","achievement","streak","streak_frozen","bar_of_month","biz_achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","plan_invite","member_follow","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined","regular_perk","regular_thanks","perk_used","venue_closed","report_card","friend_message"]).order("created_at", {ascending:false});
+  const {data, error} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,member,created_at").eq("read", false).in("kind", ["gift","plan_bonus","sched_added","sched_removed","schedule_finds","safety_flag","health","cancel_check","account_notice","admin_message","achievement","streak","streak_frozen","bar_of_month","biz_achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","plan_invite","member_follow","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined","regular_perk","regular_thanks","perk_used","venue_closed","report_card","friend_message"]).order("created_at", {ascending:false});
+  if(error) return;
   s.vnotes = data || [];
   // Someone joined the plan you're looking at: re-read who's going straight away
   if(s.plan && s.plan.id && s.vnotes.some(n=>n.kind==="plan_joined" && n.plan_id===s.plan.id)) s.plan.shareAt = 0;
@@ -265,7 +266,7 @@ app.addEventListener("click", async e=>{
   }
   if(b.dataset.vn==="show"){
     const ev = events.find(x=>x._k===n.event_id);
-    if(ev){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = ev._k; s.sd = {as:"", text:"", desc:null, err:""}; render(false); loadComments(ev.id); return; }
+    if(ev){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = ev._k; s.sd = {as:"", text:"", desc:null, err:""}; render(false); if(s.cm[ev.id]) loadComments(ev.id); return; }
   }
   if(b.dataset.vn==="req"){
     // A bar's request goes to the act; an act's request goes to the bar
@@ -325,7 +326,7 @@ function admWaiting(k){
 const admWaitTotal = () => ["pending","claims","acts","disputes","reports","flags","safety","sched","muse","merge","health","errors","apphealth"].reduce((t, k)=>t + admWaiting(k), 0);
 async function loadAdminFlag(){
   if(!sb || !s.acct){ return; }
-  const {data} = await sb.rpc("is_admin");
+  const {data, error} = await sb.rpc("is_admin"); if(error || !s.acct) return;
   s.acct.admin = data===true;
   if(!s.acct.admin && s.tab==="admin") s.tab = "map";
   if(s.acct.admin) loadWaitCounts();
@@ -392,7 +393,7 @@ const savedInvite = () => { try{ return localStorage.getItem("cn-invite") || "";
 const betaNeeded = () => !!(s.acct && s.beta && s.beta.required && !s.beta.ok && s.view!=="login");
 async function loadBeta(){
   if(!sb || !s.acct){ s.beta = null; return; }
-  const {data} = await sb.rpc("beta_status"); s.beta = data || null;
+  const {data, error} = await sb.rpc("beta_status"); if(error) return; s.beta = data || null;
   if(betaNeeded()){ s.bc = s.bc || {val:savedInvite(), err:"", busy:false}; if(s.bc.val && !s.bc.tried){ s.bc.tried = true; await redeemBeta(); } }
   else if(s.beta && s.beta.ok){ try{ localStorage.removeItem("cn-invite"); }catch(e){} }
 }
@@ -891,18 +892,18 @@ app.addEventListener("click", async e=>{
 const FEATS = [["messages","💬 Messages between friends","Friends can send each other messages."], ["shop","🛍 Points shop","Members and businesses can buy things with points."],
   ["review_photos","📷 Review photos","Members who unlocked it can add photos to reviews."], ["leaderboards","🏅 Leaderboards","The Leaderboards button in the menu."]];
 const TEXTS = [["earn_member","How members earn points"], ["earn_venue","How bars earn points"], ["earn_act","How acts earn points"]];
-s.aset = {prices:null, q:"", which:"member", draft:{}, err:"", ach:"", achPts:"", texts:null};
+s.aset = {feats:{}, prices:null, q:"", which:"member", draft:{}, err:"", ach:"", achPts:"", texts:null};
 async function loadAdmSettings(){ const A = s.aset; await loadSettings();
   if(!A.prices){ const {data} = await sb.rpc("admin_price_list"); A.prices = data || {member:[], business:[]}; }
   A.texts = A.texts || Object.assign({}, SETTINGS.texts || {});
   if(s.tab==="admin") render(true); }
 async function admSaveSetting(key, value, note){
   const r = await admCall("admin_set_setting", {p_key:key, p_value:value});
-  if(!r.error){ SETTINGS[key] = value; applySettings(); toolNote("Saved", note || "The change is live for everyone. You can undo it from the activity log."); render(true); }
+  if(!r.error){ SETTINGS[key] = value; if(key==="features") s.aset.feats = {}; applySettings(); toolNote("Saved", note || "The change is live for everyone. You can undo it from the activity log."); render(true); }
 }
 function admSettingsHtml(){
   const A = s.aset, F = SETTINGS.features || {};
-  const feats = FEATS.map(([k, l, d])=>`<label class="adm-set-row"><input type="checkbox" data-aset-feat="${k}"${F[k]===false ? "" : " checked"}> <span><b>${l}</b><br><span class="muted">${d}</span></span></label>`).join("");
+  const feats = FEATS.map(([k, l, d])=>`<label class="adm-set-row"><input type="checkbox" data-aset-feat="${k}"${A.feats[k] ?? F[k]!==false ? " checked" : ""}> <span><b>${l}</b><br><span class="muted">${d}</span></span></label>`).join("");
   const which = A.which, ovKey = which==="member" ? "prices" : "biz_prices", ov = SETTINGS[ovKey] || {}, list = A.prices ? A.prices[which] || [] : null;
   const q = A.q.trim().toLowerCase(), shown = !list ? [] : list.filter(x=>!q || x.item.toLowerCase().includes(q)).slice(0, 40);
   const priceRows = !list ? `<p class="muted" role="status">Loading…</p>` : shown.map(x=>{ const cur = ov[x.item]; return `<div class="adm-set-row"><span style="flex:1;min-width:140px"><code>${esc(x.item)}</code> <span class="muted">built-in ${x.price}</span>${cur!=null ? ` <span class="tag">now ${cur}</span>` : ""}</span>
@@ -926,6 +927,7 @@ function admSettingsHtml(){
 }
 app.addEventListener("input", e=>{ const t = e.target, A = s.aset;
   if(t.dataset.asetIn){ A[t.dataset.asetIn] = t.value; if(t.dataset.asetIn==="q"){ render(true); const q = document.getElementById("aset-q"); if(q){ q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } return; }
+  if(t.dataset.asetFeat){ A.feats[t.dataset.asetFeat] = t.checked; return; } // kept until saved, so a redraw in between can't undo a tick
   if(t.dataset.asetPrice!=null){ A.draft[(A.which==="member" ? "prices" : "biz_prices") + ":" + t.dataset.asetPrice] = t.value; return; }
   if(t.dataset.asetText && A.texts){ A.texts[t.dataset.asetText] = t.value; } });
 app.addEventListener("click", e=>{

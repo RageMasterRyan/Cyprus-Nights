@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Only the app's own scripts may run (build.sh fills in the script's fingerprint). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vhM5rh1suU5lGbILDn+z+yO8wAsGAF0il9tl15WltsQ='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-HdQRqwZpQKlh9k2xQMdKQPGEGzbEAELPHehskybAGUM='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -50,7 +50,8 @@ button[disabled]{opacity:.55;cursor:default}
 .alog{list-style:none;padding:0;margin:0}.alog li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}.alog-day{margin:14px 0 4px;font-size:14px}.mem-res{list-style:none;padding:0}.mem-res li{padding:4px 0}
 .hl-sec summary{cursor:pointer}.hl-n{display:inline-block;min-width:22px;padding:0 7px;border-radius:11px;background:rgba(255,255,255,.12);text-align:center;font-size:13px}.hl-list li{padding:3px 0}
 .pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid currentColor;margin-left:6px;vertical-align:middle}
-.ann{position:relative;display:flex;gap:8px;align-items:flex-start;background:rgba(242,165,65,.14);border:1px solid var(--accent,#F2A541);border-radius:12px;padding:8px 10px;margin:6px 0 8px}.ann p{margin:0;flex:1}.ann a{color:var(--accent,#F2A541)}.ann-x{flex:none;min-width:36px;min-height:36px;border-radius:18px}
+.ann{position:relative;display:flex;gap:8px;align-items:flex-start;background:linear-gradient(rgba(242,165,65,.14),rgba(242,165,65,.14)),#0B0A10;border:1px solid var(--accent,#F2A541);border-radius:12px;padding:8px 10px;margin:6px 0 8px}.ann p{margin:0;flex:1}.ann a{color:var(--accent,#F2A541)}.ann-x{flex:none;min-width:36px;min-height:36px;border-radius:18px}
+#offbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:8px;align-items:flex-start;background:#2a1f3d;color:#fff;border:1px solid var(--accent,#F2A541);border-radius:14px;padding:8px 8px 8px 14px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)}#offbar p{flex:1;margin:4px 0}body.hasbot #offbar{bottom:calc(82px + env(safe-area-inset-bottom))}
 .seg button{flex:1;border:0;padding:0 4px;font-size:14px}.seg-wrap{flex-wrap:wrap;border-radius:18px}.seg-wrap button{flex:1 1 auto;padding:0 12px;min-height:40px}
 .on{background:var(--accent)!important;color:var(--on-accent)!important;font-weight:500}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -522,8 +523,17 @@ function showsHtml(id){
 const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 // The clock the app goes by is Cyprus time, wherever the phone is set (Muse, 21 Dec 2026: a browser on UK time
 // showed 16:30 at 18:40 in Cyprus). cyNow() is a Date whose hours and minutes are Cyprus wall-clock time.
-const cyNow = () => { try{ return new Date(new Date().toLocaleString("en-US", {timeZone:"Asia/Nicosia"})); }catch(e){ return new Date(); } };
-const TODAY = isoOf(cyNow());
+// Asking a browser for another time zone is slow and one redraw asks thousands of times, so each answer is kept for a second.
+let _cyAt = -1e15, _cyT = 0;
+const cyNow = () => {
+  const t = Date.now();
+  if(t < _cyAt || t - _cyAt >= 1000){ _cyAt = t; try{ _cyT = +new Date(new Date(t).toLocaleString("en-US", {timeZone:"Asia/Nicosia"})); }catch(e){ _cyT = t; } }
+  return new Date(_cyT);
+};
+// "Today" is the night we're in, which runs until 6am: at 2am it still means the evening before, everywhere in the app
+// (the database counts nights the same way). It moves on by itself when the app is left open: dayMoveOn() in 12_sports.js.
+const nightIso = () => { const n = cyNow(); if(n.getHours() < 6) n.setDate(n.getDate() - 1); return isoOf(n); };
+let TODAY = nightIso();
 const MIN = +LAUNCH.slice(0,4)*12 + (+LAUNCH.slice(5,7)-1), MAX = MIN + 13;
 let s = {tab:"map", view:null, id:null, checked:false, stack:[], day:TODAY, mi:Math.min(MAX, Math.max(MIN, +TODAY.slice(0,4)*12 + (+TODAY.slice(5,7)-1)))};
 function calView(inner, gridOnly){
@@ -701,13 +711,22 @@ async function loadMap(){
   drawMap();
   const m = document.getElementById("mapstatus"); if(m) m.textContent = mapStatusText();
 }
+const mapFile = async n => { const r = await fetch("data/"+n); if(!r.ok) throw new Error(n); return r.json(); };
 async function loadRegion(name){
-  const R = MAPD.reg[name] = {state:"loading", roads:{}};
+  const R = MAPD.reg[name] = {state:"loading", roads:{}, bn:0, bld:""};
   try{
-    const get = async n => { const r = await fetch("data/"+n); if(!r.ok) throw new Error(n); return r.json(); };
-    const [rp, bp] = await Promise.all(["roads_"+name+".json", "bld_"+name+".json"].map(get));
-    const pg = {}; rp.forEach(([c,a])=>{ (pg[c] = pg[c] || []).push(a); });
+    const pg = {}; (await mapFile("roads_"+name+".json")).forEach(([c,a])=>{ (pg[c] = pg[c] || []).push(a); });
     for(const c in pg) R.roads[c] = pathOf(pg[c]);
+    R.state = "ready";
+  }catch(err){ R.state = "error"; }
+  drawMap();
+}
+// The buildings are the biggest files, so they wait until you're close enough to see them (BLD_SC)
+const BLD_SC = 0.15;
+async function loadBuildings(R, name){
+  R.bld = "loading";
+  try{
+    const bp = await mapFile("bld_"+name+".json");
     let total = 0; bp.forEach(b=>{ total += b.length; });
     const pts = new Float32Array(total), st = new Uint32Array(bp.length+1), bb = new Float32Array(bp.length*4);
     let o = 0;
@@ -716,8 +735,8 @@ async function loadRegion(name){
       for(let i=0;i<b.length;i+=2){ x += b[i]; y += b[i+1]; const X = x*COSP, Y = -y; pts[o++] = X; pts[o++] = Y; if(X<x0) x0=X; if(X>x1) x1=X; if(Y<y0) y0=Y; if(Y>y1) y1=Y; }
       bb[k*4] = x0; bb[k*4+1] = y0; bb[k*4+2] = x1; bb[k*4+3] = y1;
     });
-    st[bp.length] = o; Object.assign(R, {bpts:pts, bstart:st, bbox:bb, bn:bp.length, state:"ready"});
-  }catch(err){ R.state = "error"; }
+    st[bp.length] = o; Object.assign(R, {bpts:pts, bstart:st, bbox:bb, bn:bp.length, bld:"ready"});
+  }catch(err){ R.bld = "error"; }
   drawMap();
 }
 const mapStatusText = () => MAPD.state==="ready" ? "Real streets and buildings are loaded. Zoom in to see them." : MAPD.state==="error" ? "The map files couldn’t be loaded, so only the pins are shown." : "Loading streets and buildings…";
@@ -922,7 +941,7 @@ function setEvents(rows){
     events.push({id:e.id, _k:e.id, oid:e.series_id || undefined, date:e.event_date, bar:e.venue_id, act: ids.length>1 ? ids : ids[0], title:esc(e.title), traw:e.time_text || "",
       time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, src:e.source || "", srcUrl:/^https?:\/\/\S+$/.test(e.source_url || "") ? e.source_url : "", desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : "", upd:esc(e.update_msg || ""), updAt:e.update_at || "", fx:e.fixture_id || null});
   });
-  const last = events.reduce((m,e)=>e.date>m ? e.date : m, TODAY);
+  const last = events.reduce((m,e)=>e.date>m ? e.date : m, nowIso());
   MAXI = Math.max(0, idxOf(last));
 }
 // The database hands back at most 1,000 rows per request, so long lists are read in pages
@@ -950,9 +969,14 @@ async function reloadEvents(){
 /* ===== Keeping the lists on the phone (dev note 28, migration 210) =====
    The bar, act, show and taxi lists are ~3 MB. Instead of downloading them on every open, the phone keeps a copy
    (IndexedDB) and asks catalog_changes(since) for just the rows that changed, were deleted or became hidden.
-   The copy is thrown away (full download) when: the column lists change (CAT_VER), a different person is signed in
-   (hidden places differ for owners and admins), it is older than 14 days, or the server says "full".
-   "since" is moved back 10 minutes to cover a change that was being saved while we last read. */
+   Everything is downloaded again when: the column lists change (CAT_VER), a different person is signed in
+   (hidden places differ for owners and admins), the copy is older than 14 days, or the server says "full".
+   "since" is moved back 10 minutes to cover a change that was being saved while we last read.
+
+   A weak signal (22 Dec 2026): if the newest lists haven't arrived after 3 seconds, the copy on the phone is shown, whatever
+   its age, with a line on every page saying when it was saved (savedNote). The newest lists are put in as soon as they arrive,
+   and the app keeps trying until they do. The copy is never thrown away because of the connection: before this, a bar with
+   no signal meant a 27-second wait, "Bars and shows didn't load" and an empty app the next time too. */
 const CAT_VER = "1|" + VENUE_COLS + "|" + ACT_COLS + "|" + EV_COLS + "|" + TAXI_COLS;
 const CAT_TABLES = ["venues", "acts", "events", "taxis"];
 function catDb(){
@@ -977,12 +1001,21 @@ const CAT_ORDER = {
   events:(a, b)=>catCmp(a.event_date, b.event_date) || catCmp(a.id, b.id),
   taxis:(a, b)=>catCmp(a.name, b.name) || catCmp(a.id, b.id)
 };
-const catOut = c => Object.fromEntries(CAT_TABLES.map(t=>[t, {data:Object.values(c[t] || {}).sort(CAT_ORDER[t]), error:null}]));
-async function catalogRows(){
-  let uid = ""; try{ uid = (await sb.auth.getSession()).data.session?.user?.id || ""; }catch(e){}
-  const c = await catGet();
-  if(c && c.ver===CAT_VER && c.uid===uid && c.at && Date.now() - Date.parse(c.at) < 14 * 864e5){
+// pub: only what everyone may see (someone else's copy can hold places hidden from this person)
+const catOut = (c, pub) => Object.fromEntries(CAT_TABLES.map(t=>[t, {data:Object.values(c[t] || {}).filter(r=>!(pub && r.hidden)).sort(CAT_ORDER[t]), error:null}]));
+const after = (ms, v) => new Promise(ok=>setTimeout(()=>ok(v), ms));
+// Who is signed in. Renewing a sign-in needs a connection, so if that's slow the sign-in saved on the phone is read instead.
+async function catUid(){
+  const asked = sb.auth.getSession().then(r=>r.error ? null : r.data.session ? r.data.session.user.id : "", ()=>null);
+  const uid = await Promise.race([asked, after(3000, null)]);
+  if(uid!==null) return uid;
+  try{ return JSON.parse(localStorage.getItem("sb-" + new URL(SB_URL).hostname.split(".")[0] + "-auth-token")).user.id || ""; }catch(e){ return ""; }
+}
+// The newest lists: only the changes when there's a recent copy (c), otherwise everything. Fails if the database can't be reached.
+async function catNewest(uid, c){
+  if(c && c.uid===uid && Date.now() - Date.parse(c.at) < 14 * 864e5){
     const {data, error} = await sb.rpc("catalog_changes", {p_since:new Date(Date.parse(c.at) - 10 * 60e3).toISOString()});
+    if(error && netErr(error)) throw error;
     if(!error && data && data.now && !data.full){
       for(const t of CAT_TABLES){
         const m = c[t] || (c[t] = {});
@@ -993,50 +1026,106 @@ async function catalogRows(){
       return catOut(c);
     }
   }
-  let t0 = null; try{ const r = await sb.rpc("catalog_changes", {p_since:null}); t0 = r.error ? null : (r.data || {}).now || null; }catch(e){}
-  const [venues, acts_, events_, taxis_] = await Promise.all([
+  const [t0, venues, acts, events, taxis] = await Promise.all([
+    sb.rpc("catalog_changes", {p_since:null}).then(r=>r.error ? null : (r.data || {}).now || null, ()=>null),
     allRows(()=>sb.from("venues").select(VENUE_COLS).order("seed").order("name").order("id")),
     allRows(()=>sb.from("acts").select(ACT_COLS).order("name").order("id")),
     allRows(()=>sb.from("events").select(EV_COLS).order("event_date").order("id")),
     allRows(()=>sb.from("taxis").select(TAXI_COLS).order("name").order("id"))
   ]);
-  const out = {venues, acts:acts_, events:events_, taxis:taxis_};
-  if(t0 && CAT_TABLES.every(t=>!out[t].error)){
+  const out = {venues, acts, events, taxis};
+  for(const r of [venues, acts, events]) if(r.error) throw r.error; // the rest of the app still works without taxis
+  if(t0 && !taxis.error){
     const v = {ver:CAT_VER, uid, at:t0};
     for(const t of CAT_TABLES) v[t] = Object.fromEntries(out[t].data.map(r=>[r.id, r]));
     catPut(v);
   }
   return out;
 }
+// The lists to show now. If they had to come from the phone, "saved" says from when, and "later" brings the newest ones.
+async function catalogRows(){
+  const [uid, got] = await Promise.all([catUid(), catGet()]), c = got && got.ver===CAT_VER && got.at && got.venues ? got : null;
+  const newest = catNewest(uid, c);
+  if(!c) return newest;
+  return await Promise.race([newest.catch(()=>null), after(navigator.onLine ? 3000 : 0, null)]) || Object.assign(catOut(c, c.uid!==uid), {saved:c.at, later:newest});
+}
+// Puts the lists in the app. Used again when newer ones arrive, so whatever was there is replaced. A row that can't be read is
+// skipped, so one bad row can never empty the whole app.
+function showLists(cr){
+  [...Object.values(bars), ...acts, ...Object.values(taxis)].forEach(x=>{ if(x.pic) delete PICS[x.name]; });
+  for(const o of [bars, taxis, BPOS, HRS, SHORT]) for(const k in o) delete o[k];
+  for(const l of [BAR_KEYS, TAXI_KEYS, acts]) l.length = 0;
+  const each = (t, put) => { if(cr[t].error) console.error(t + " failed", cr[t].error); else cr[t].data.forEach(r=>{ try{ put(r); }catch(err){ console.error("Skipped a row in " + t, r && r.id, err); } }); };
+  each("venues", addVenueRow);
+  each("acts", a=>{ acts.push(actEntry(a)); });
+  setEvents(cr.events.data);
+  each("taxis", addTaxiRow);
+}
+// Everything else that's public. The app works without these, so they arrive in the background.
+// fresh: ask again even if an earlier request is still waiting (it may be stuck)
+function loadRest(fresh){
+  const get = (key, load) => fresh ? load() : once(key, load);
+  loadFollowerCounts(); loadTaxiRecs(); loadGoingCounts(); get("deals", loadDeals); loadBom(); loadBizFlair(); loadHighlights();
+  loadClosures(); loadFounders(); loadAppFlags(); get("fix", loadFixtures);
+}
 async function loadData(){
-  if(!sb){ DATA = "error"; s.note = "venuesErr"; render(true); return; }
-  try{
-    const cr = await catalogRows();
-    const [vr, ar, er, tr] = [cr.venues, cr.acts, cr.events, cr.taxis];
-    for(const r of [vr, ar, er]) if(r.error) throw r.error;
-    vr.data.forEach(addVenueRow);
-    ar.data.forEach(a=>{ acts.push(actEntry(a)); });
-    setEvents(er.data);
-    if(tr.error) console.error("taxis failed", tr.error); else tr.data.forEach(addTaxiRow); // the rest of the app still works without taxis
-    loadFollowerCounts(); // numbers only; not needed for the rest of the page
-    loadTaxiRecs();
-    loadGoingCounts();
-    loadDeals();
-    loadBom();
-    loadBizFlair();
-    loadHighlights();
-    loadClosures();
-    loadFounders(); loadAppFlags(); loadFixtures();
-    DATA = "ready"; s.hidx = Math.min(MAXI, Math.max(0, idxOf(TODAY))); // the heat map opens on today
-    s.mv = null; // frame the map again now the bars are known (all districts by default)
-  }catch(err){ console.error("loading data failed", err); DATA = "error"; s.note = "venuesErr"; catClear(); } // a bad saved copy must not break every open
+  if(!sb){ DATA = "error"; render(true); return false; }
+  DATA = "loading"; let cr; s.slow = false;
+  const slow = setTimeout(()=>{ if(DATA==="loading"){ s.slow = true; render(true); } }, 8000);
+  try{ cr = await catalogRows(); }catch(err){ console.error("loading data failed", err); }
+  clearTimeout(slow);
+  if(cr) try{ showLists(cr); }catch(err){ console.error("the lists couldn't be shown", err); catClear(); cr = null; } // a bad saved copy must not break every open
+  if(!cr){ DATA = "error"; render(true); return false; } // savedNote offers "Try again"
+  loadRest();
+  DATA = "ready"; s.hNow = true; mapClock(); // the map opens on now
+  s.mv = null; // frame the map again now the bars are known (all districts by default)
+  s.saved = cr.saved ? {at:cr.saved, busy:true} : null;
+  if(cr.later){ newerLists(cr.later); offlineBar(); }
   render(true);
   if(!ptrRestore()) openDeepLink();
+  return true;
+}
+const openLists = () => loadData().then(ok=>{ if(ok) loadReviews(); });
+// The newest lists, arriving while the saved ones are on screen (again: an earlier try failed, so everything else is asked for again too).
+// Two tries can be on their way at once, because one that got stuck takes 20 seconds to give up: the first to arrive is used.
+let catTries = 0;
+async function newerLists(p, again){
+  let cr = null; catTries++;
+  try{ cr = await p; }catch(err){ console.error("the newest lists couldn't be loaded", err); }
+  catTries--;
+  if(!s.saved) return; // the other try got there first
+  if(cr){ showLists(cr); s.saved = null; offlineBar(); if(again){ loadRest(true); loadReviews(); if(s.acct) loadMine(); } } else if(!catTries) s.saved.busy = false;
+  render(true);
+}
+// Tried again from the button, when the phone is back online, when the app comes back on screen, and once a minute (12_sports.js)
+function retryLists(now){
+  if(DATA==="error"){ openLists(); render(true); return; }
+  if(!s.saved || catTries >= (now ? 2 : 1)) return;
+  newerLists(Promise.all([catUid(), catGet()]).then(([uid, c])=>catNewest(uid, c && c.ver===CAT_VER && c.at ? c : null)), true);
+}
+app.addEventListener("click", e=>{ if(!e.target.closest("[data-savedre]")) return; if(s.saved) s.saved.busy = true; retryLists(true); render(true); });
+addEventListener("online", ()=>{
+  retryLists(true);
+  if(MAPD.state==="error"){ MAPD.state = "idle"; loadMap(); } // the map's own files
+  for(const r in MAPD.reg) if(MAPD.reg[r].state==="error") delete MAPD.reg[r]; else if(MAPD.reg[r].bld==="error") MAPD.reg[r].bld = "";
+  drawMap();
+});
+const savedWhen = iso => { const d = new Date(iso), t = d.toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"}), day = isoOf(d);
+  return (day===isoOf(new Date()) ? "today" : day===isoOf(new Date(Date.now() - 864e5)) ? "yesterday" : "on " + d.toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"})) + " at " + t; };
+// At the top of every page (acctBar): what's on screen was saved earlier, or nothing could be loaded
+function savedNote(){
+  if(DATA==="error") return `<div class="ann" role="alert"><p>⚠️ <b>Places and shows couldn’t be loaded.</b> Please check your connection.<br><button class="lnk" data-savedre>Try again</button></p></div>`;
+  if(!s.saved) return "";
+  return `<div class="ann" role="status"><p>📶 <b>${navigator.onLine ? "Weak signal." : "You’re offline."}</b> Showing what your phone saved ${savedWhen(s.saved.at)}. ${s.saved.busy ? "Looking for the newest…" : `Ratings and deals may be missing. <button class="lnk" data-savedre>Try again</button>`}</p></div>`;
 }
 /* ===== Pull down to refresh =====
    At the very top of a page, dragging down and letting go reloads everything (new shows, opening hours and so on)
    and comes back to the same page. Not on the map itself, in pop-ups or while typing. */
 const PTR_GO = 90;
+// Remember the page someone is on, so a reload brings them back to it (y: how far down the page they were)
+function savePlace(y){
+  try{ sessionStorage.setItem("cn-ptr", JSON.stringify({tab:s.tab, view:s.view, id:s.id, stack:s.stack, manage:s.manage || null, dp:s.dp || "", dst:s.dst || "", stp:s.stp || null, dist:s.distTouched && s.dist!=="Custom" ? s.dist : null, y:y || 0})); }catch(e){}
+}
 function ptrRestore(){
   let p = null; try{ p = JSON.parse(sessionStorage.getItem("cn-ptr") || "null"); sessionStorage.removeItem("cn-ptr"); }catch(e){}
   if(!p || location.search) return false;
@@ -1045,7 +1134,8 @@ function ptrRestore(){
   s.tab = p.tab || "map"; s.view = p.view || null; s.id = p.id || null; s.stack = Array.isArray(p.stack) ? p.stack : [];
   // Owners stay on the same dashboard page (canManage is checked again when the page is drawn)
   if(p.manage && p.manage===s.view + ":" + s.id){ s.manage = p.manage; s.dp = p.dp || ""; s.dst = p.dst || ""; if(p.stp) s.stp = p.stp; }
-  render(false); return true;
+  if(p.dist==="All" || DISTS.includes(p.dist)){ s.dist = p.dist; s.distTouched = true; } // the district they had picked
+  render(false); if(p.y) window.scrollTo(0, p.y); return true;
 }
 (function ptrSetup(){
   const bar = document.createElement("div"); bar.id = "ptr"; bar.setAttribute("aria-live", "polite"); document.body.appendChild(bar);
@@ -1065,8 +1155,7 @@ function ptrRestore(){
     if(y0===null) return; y0 = null;
     if(dy < PTR_GO){ show("", 0); return; }
     show("Refreshing…", PTR_GO);
-    try{ sessionStorage.setItem("cn-ptr", JSON.stringify({tab:s.tab, view:s.view, id:s.id, stack:s.stack, manage:s.manage || null, dp:s.dp || "", dst:s.dst || "", stp:s.stp || null})); }catch(e){}
-    location.reload();
+    savePlace(); location.reload();
   });
 })();
 // Links such as ?bar=<id> (used by notifications) open that bar's page
@@ -1078,7 +1167,7 @@ function openDeepLink(){
   if(b && bars[b]){ s.stack = []; s.tab = "map"; s.view = "bar"; s.id = b; s.ptab = "schedule"; render(false);
     if(q.get("ci")==="1"){ s.ciHi = b; setTimeout(()=>{ s.ciHi = null; }, 8000);
       setTimeout(()=>{ const c = document.getElementById("cicard"); if(!c) return; c.scrollIntoView({block:"center"}); const btn = c.querySelector("button:not([disabled])"); if(btn) btn.focus({preventScroll:true}); }, 700); } }
-  else if(sh){ s.stack = []; s.tab = "map"; s.view = "show"; s.id = ev ? ev._k : sh; s.sd = {as:"", text:"", desc:null, err:""}; render(false); if(ev) loadComments(ev.id); } // a show that's gone says so
+  else if(sh){ s.stack = []; s.tab = "map"; s.view = "show"; s.id = ev ? ev._k : sh; s.sd = {as:"", text:"", desc:null, err:""}; render(false); } // a show that's gone says so
   else if(a && acts.some(x=>x.id===a)){ s.stack = []; s.tab = "map"; s.view = "act"; s.id = a; s.atab = "schedule"; render(false); }
   else if(tx && taxis[tx]){ s.stack = []; s.tab = "map"; s.view = "taxi"; s.id = tx; render(false); }
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
@@ -1094,7 +1183,7 @@ function openDeepLink(){
 }
 // ----- state -----
 const nowD = cyNow();
-Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", acts:[], err:""}, af:{dist:"Paphos", bar:"", newbar:"", more:[], kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:false}, kinds:Object.assign({bar:true, taverna:true, restaurant:false, cafe:false, event_venue:true}, (()=>{ try{ return JSON.parse(localStorage.getItem("cn-kinds")) || {}; }catch(e){ return {}; } })()), hmode:"bars", hidx:Math.max(0, idxOf(TODAY)), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
+Object.assign(s, {ot:{}, ed:null, notes:[], cx:null, owner:{}, aown:{}, town:{}, reqs:[], of:{kind:"weekly", day:"2", date:"", start:"", end:"", title:"", perf:"", perfSel:"", acts:[], err:""}, af:{dist:"Paphos", bar:"", newbar:"", more:[], kind:"weekly", day:"2", date:"", start:"", end:"", title:"", err:""}, dist:"All", limit:40, tab:"map", mapMode:"heat", layers:{bars:true, taxis:false}, kinds:Object.assign({bar:true, taverna:true, restaurant:false, cafe:false, event_venue:true}, (()=>{ try{ return JSON.parse(localStorage.getItem("cn-kinds")) || {}; }catch(e){ return {}; } })()), hmode:"bars", hNow:true, hidx:Math.max(0, idxOf(nowIso())), htime:nowD.getHours()*2 + (nowD.getMinutes()>=30?1:0), user:{lng:32.4126, lat:34.7570}, msort:"near", drawing:false, area:null, ci:{}, pc:{}, ptab:"schedule", rf:null, mv:null});
 const inPoly = (X,Y,poly) => { let c = false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a = poly[i], b = poly[j]; if((a[1]>Y)!==(b[1]>Y) && X < (b[0]-a[0])*(Y-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; };
 const inArea = k => s.dist!=="Custom" || !s.area || !!BPOS[k] && inPoly(wX(BPOS[k][0]), wY(BPOS[k][1]), s.area);
 /* The blue "You" marker stays where the person last left it (dragged, or "Use my location"), even months later.
@@ -1142,7 +1231,6 @@ Object.assign(NOTES, {
   signinOff: ["That sign-in option isn’t switched on yet", "Sign-in needs one more setup step before it works. Please try again later."],
   ownCodeOk: ["You’re verified 🎉", "The owner tools are open for you now, just below. Welcome to Cyprus Nights."],
   claimErr: ["Your claim wasn’t saved", "Something went wrong while saving your claim. Please check your connection and try again."],
-  venuesErr: ["Bars and shows didn’t load", "We couldn’t reach the database, so bars, acts and shows can’t be shown right now. Please check your connection and reload the page."],
   signinErr: ["Sign-in didn’t work", "Something went wrong while connecting to Google. Please check your internet connection and try again."],
   locMapDenied: ["We couldn’t get your location", "Please allow location for this site in your browser settings and try again. You can also drag the blue marker to where you’ll be. Your location only moves the marker on this page and isn’t stored or sent anywhere."],
   locMapFail: ["We couldn’t get your location", "Your device didn’t give a position in time. Please try again, or drag the blue marker to where you’ll be."],
@@ -1194,7 +1282,11 @@ const kindBtnCss = (c, on) => on ? `background:${c}!important;border-color:${c};
 function startDraw(fromList){ s.custom = fromList; s.backTab = fromList ? s.tab : null; s.drawing = true; s.lasso = null; s.tab = "map"; s.mapMode = "heat"; s.hmode = "bars"; s.layers.bars = true; s.view = null; render(!fromList); }
 app.addEventListener("click", e=>{ if(e.target.closest("[data-redraw]")) startDraw(true); });
 const distChips = small => `<div class="chips${small ? " mini" : ""}" role="group" aria-label="District">${["All"].concat(DISTS,["Custom"]).map(d=>`<button data-dist="${d}" class="${s.dist===d?"on":""}" aria-pressed="${s.dist===d}">${d==="All"?(small ? "All" : "All districts"):d==="Custom"?(small ? "Draw an area" : "Custom area"):d}</button>`).join("")}</div>`;
+const islandView = W => ({cx:wX(33.35), cy:wY(35.05), sc:scMin(W)*1.3});
 const fitBars = (W,H) => {
+  // Before the places have loaded, show the whole island. Starting close up made every first visit download Paphos's streets
+  // and buildings (850 KB, a third of the visit) and then move away from them.
+  if(!BAR_KEYS.length) return islandView(W);
   const ks = vis().filter(k=>BPOS[k]);
   if(s.dist!=="Paphos" && ks.length>3){
     const xs = ks.map(k=>wX(BPOS[k][0])).sort((a,b)=>a-b), ys = ks.map(k=>wY(BPOS[k][1])).sort((a,b)=>a-b), q = (a,f)=>a[Math.floor((a.length-1)*f)];
@@ -1205,7 +1297,7 @@ const fitBars = (W,H) => {
   return fitCore(W,H);
 };
 const fitCore = (W,H) => {
-  // The main Paphos bars (not the bulk-imported listings); before anything loads, centre on Paphos town
+  // The main Paphos bars (not the bulk-imported listings)
   const pts = BAR_KEYS.filter(k=>BPOS[k] && bars[k].dist==="Paphos" && !bars[k].seed).map(k=>BPOS[k]), ps = pts.length ? pts : [[32.4297,34.7754]];
   const xs = ps.map(p=>wX(p[0])), ys = ps.map(p=>wY(p[1])), x0 = Math.min(...xs)-250, x1 = Math.max(...xs)+250, y0 = Math.min(...ys)-250, y1 = Math.max(...ys)+250;
   return {cx:(x0+x1)/2, cy:(y0+y1)/2, sc:Math.min(W/(x1-x0), H/(y1-y0))};
@@ -1268,8 +1360,8 @@ function glowSprite(K){
   x.fillStyle = g; x.beginPath(); x.arc(64,64,64,0,7); x.fill(); return K._spr = c;
 }
 function drawMap(){
-  const cv = document.getElementById("mapcv"); if(!cv || !s.mv) return;
-  clampView(s.mv, cv._w, cv._h);
+  const cv = document.getElementById("mapcv"); if(!cv || !cv._w) return;
+  clampView(mapV(cv), cv._w, cv._h);
   const ctx = cv.getContext("2d"), dpr = cv._dpr, W = cv._w, H = cv._h, v = s.mv, sc = v.sc, tx = W/2 - v.cx*sc, ty = H/2 - v.cy*sc;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle = MAPD.ocean ? "#12283A" : "#1B1924"; ctx.fillRect(0,0,W,H);
@@ -1281,7 +1373,7 @@ function drawMap(){
   if(MAPD.state==="ready"){
     // Town areas in view: fetch their close-up streets once zoomed in, and draw the ones that have arrived
     const near = sc>=0.01 ? Object.keys(REGIONS).filter(r=>{ const b = regBox(r); return !(b[2]<x0 || b[0]>x1 || b[3]<y0 || b[1]>y1); }) : [];
-    near.forEach(r=>{ if(!MAPD.reg[r]) loadRegion(r); });
+    near.forEach(r=>{ if(!MAPD.reg[r]) loadRegion(r); if(sc>=BLD_SC && !MAPD.reg[r].bld) loadBuildings(MAPD.reg[r], r); });
     const here = near.filter(r=>MAPD.reg[r].state==="ready").map(r=>MAPD.reg[r]);
     const covered = near.some(r=>{ const b = regBox(r); return MAPD.reg[r].state==="ready" && b[0]<=x0 && b[2]>=x1 && b[1]<=y0 && b[3]>=y1; });
     ROADORDER.forEach(c=>{
@@ -1291,9 +1383,9 @@ function drawMap(){
       here.forEach(R=>{ if(R.roads[c]) ctx.stroke(R.roads[c]); });
       if(isl && !covered) ctx.stroke(isl);
     });
-    if(sc>=0.15 && here.length){
+    if(sc>=BLD_SC && here.length){
       const bp = new Path2D();
-      here.forEach(R=>{ const b = R.bbox, st = R.bstart, pts = R.bpts;
+      here.filter(R=>R.bn).forEach(R=>{ const b = R.bbox, st = R.bstart, pts = R.bpts;
         for(let k=0;k<R.bn;k++){
           if(b[k*4+2]<x0 || b[k*4]>x1 || b[k*4+3]<y0 || b[k*4+1]>y1) continue;
           for(let i=st[k];i<st[k+1];i+=2){ if(i===st[k]) bp.moveTo(pts[i],pts[i+1]); else bp.lineTo(pts[i],pts[i+1]); }
@@ -1452,10 +1544,13 @@ function initMap(){
   drawMap();
   loadMap();
 }
-const screenToWorld = (cv,x,y) => { const r = cv.getBoundingClientRect(), v = s.mv; return [v.cx + (x-r.left-cv._w/2)/v.sc, v.cy + (y-r.top-cv._h/2)/v.sc]; };
-const worldToScreen = (cv,X,Y) => { const v = s.mv; return [(X-v.cx)*v.sc + cv._w/2, (Y-v.cy)*v.sc + cv._h/2]; };
+// The part of the map on screen. s.mv is empty for a moment whenever the map has to be framed again (the lists have just loaded, or
+// the district changed), and someone can be pinching or dragging in that moment, so nothing below may use s.mv without asking for it here.
+const mapV = cv => s.mv || (s.mv = fitBars(cv._w, cv._h));
+const screenToWorld = (cv,x,y) => { const r = cv.getBoundingClientRect(), v = mapV(cv); return [v.cx + (x-r.left-cv._w/2)/v.sc, v.cy + (y-r.top-cv._h/2)/v.sc]; };
+const worldToScreen = (cv,X,Y) => { const v = mapV(cv); return [(X-v.cx)*v.sc + cv._w/2, (Y-v.cy)*v.sc + cv._h/2]; };
 function zoomBy(cv, f, px, py){
-  const v = s.mv, nsc = Math.min(SCMAX, Math.max(scMin(cv._w), v.sc*f)), q = screenToWorld(cv, cv.getBoundingClientRect().left+px, cv.getBoundingClientRect().top+py);
+  const v = mapV(cv), nsc = Math.min(SCMAX, Math.max(scMin(cv._w), v.sc*f)), q = screenToWorld(cv, cv.getBoundingClientRect().left+px, cv.getBoundingClientRect().top+py);
   v.cx = q[0] - (px-cv._w/2)/nsc; v.cy = q[1] - (py-cv._h/2)/nsc; v.sc = nsc; redraw();
 }
 function openBar(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "bar"; s.id = k; s.ptab = "schedule"; render(false); }
@@ -1478,7 +1573,7 @@ function attachMap(cv){
     const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top, dx = x-p.x, dy = y-p.y;
     p.x = x; p.y = y; moved += Math.abs(dx)+Math.abs(dy);
     if(mode==="pinch" && ptrs.size===2){ const d = dist2(), a = [...ptrs.values()]; if(pinch) zoomBy(cv, d/pinch, (a[0].x+a[1].x)/2, (a[0].y+a[1].y)/2); pinch = d; }
-    else if(mode==="pan"){ s.mv.cx -= dx/s.mv.sc; s.mv.cy -= dy/s.mv.sc; redraw(); }
+    else if(mode==="pan"){ const v = mapV(cv); v.cx -= dx/v.sc; v.cy -= dy/v.sc; redraw(); }
     else if(mode==="user"){ const w = screenToWorld(cv,e.clientX,e.clientY); s.user = {lng:toLng(w[0]), lat:toLat(w[1])}; redraw(); }
     else if(mode==="lasso"){ s.lasso.push(screenToWorld(cv,e.clientX,e.clientY)); redraw(); }
   });
@@ -1507,9 +1602,16 @@ const fmtLong = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday
 const HRANGE = {day:["Day",1], week:["Week",7], month:["Month",30], custom:["Your dates",0]};
 const hRange = () => {
   const r = s.layers.taxis ? "day" : s.hrange || "month"; // with taxis on, the map is about one night at a set time
-  if(r==="custom"){ const a = s.hfrom || idxDate(s.hidx), b = s.hto || a; return a<=b ? [a,b] : [b,a]; }
-  return [idxDate(s.hidx), idxDate(s.hidx + HRANGE[r][1] - 1)];
+  const d = hDay();
+  if(r==="custom"){ const a = s.hfrom || d, b = s.hto || a; return a<=b ? [a,b] : [b,a]; }
+  return [d, addDays(d, HRANGE[r][1] - 1)];
 };
+// The first day the events map covers. Until someone picks a date it starts from the night we're in,
+// so after midnight last night's shows are still there. ("Open now" goes by the calendar date, s.hidx, because it has a time too.)
+const hShows = () => s.hmode==="shows" && s.layers.bars && !s.layers.taxis;
+const hDay = () => s.hNow ? TODAY : idxDate(s.hidx);
+// A day someone picked stays put; picking the day we're in keeps following the clock
+const hPick = i => { s.hidx = Math.min(MAXI, Math.max(0, i)); s.hNow = idxDate(s.hidx)===(hShows() ? TODAY : nowIso()); };
 // Shows between two dates, optionally at one place. Match showings live in the Sports tab, so they're left out.
 // The events list was walked once per place (2,700 places x 1,300 shows on every redraw of the events map),
 // so shows in a date range are grouped by place once and kept until the current piece of work ends.
@@ -1545,10 +1647,15 @@ async function loadBusy(force){
   busyAt = Date.now(); const {data, error} = await sb.rpc("busy_now");
   if(!error && data){ BUSY = data; if(s.tab==="map" && s.hmode==="busy") updateHeat(); }
 }
-// The open-now time follows the Cyprus clock while the page stays open, until someone moves the time slider or picks another day.
-setInterval(()=>{ if(s.htimeSet || document.hidden) return; const n = cyNow(), t = n.getHours()*2 + (n.getMinutes()>=30?1:0), today = Math.max(0, idxOf(isoOf(n)));
-  if(s.htime===t) return; const wasToday = s.hidx===Math.max(0, idxOf(TODAY)) || s.hidx===today - 1; if(!wasToday) return;
-  s.htime = t; s.hidx = Math.min(MAXI, today); if(s.tab==="map" && s.mapMode==="heat") render(true); }, 60000);
+// The map's date and time follow the Cyprus clock while the page stays open, until someone picks another day (s.hNow off)
+// or moves the time slider (s.htimeSet; a time chosen for today is dropped when the day changes).
+function mapClock(){
+  if(!s.hNow) return false;
+  const n = cyNow(), t = n.getHours()*2 + (n.getMinutes()>=30 ? 1 : 0), i = Math.min(MAXI, Math.max(0, idxOf(isoOf(n))));
+  if(i===s.hidx && (s.htimeSet || t===s.htime)) return false;
+  s.hidx = i; s.htime = t; s.htimeSet = false; return true;
+}
+setInterval(()=>{ if(!document.hidden && mapClock() && s.tab==="map" && !s.view && s.mapMode==="heat") render(true); }, 60000);
 if(BUSY_ON) setInterval(()=>{ if(s.tab==="map" && s.mapMode==="heat" && s.hmode==="busy" && !document.hidden) loadBusy(); }, 60000);
 function busyList(){
   const near = k => BPOS[k] ? kmTo(k) : 1e9, all = vis().filter(k=>BUSY[k]).sort((a,b)=>(BUSY[b] - BUSY[a]) || (near(a) - near(b)));
@@ -1570,8 +1677,7 @@ function lightsList(d,t){
   return `<p class="muted">${all.length} of ${total} ${w} open at ${hhmm(t)}, nearest first. The number in a light is the rating (★). Places without one aren’t reviewed yet and show an icon for the kind of place. ♪ means a show tonight.</p>` + all.slice(0,s.limit).map(([k,st])=>{ const r = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px"><span class="lt ${st==="unknown" ? "q" : st}">${r ? r.avg.toFixed(1) : "?"}</span><span><b>${bars[k].name}</b>${kindOf(k)!=="bar" ? ` <span class="muted">· ${KINDS[kindOf(k)].one}</span>` : ""}<br><span class="muted">${st==="open" ? "Open at "+hhmm(t) : st==="closed" ? "Closed at "+hhmm(t) : "Opening hours not published"} · ${r ? `rated ${r.avg.toFixed(1)} from ${r.n} review${r.n===1?"":"s"}` : "no reviews yet"}${BPOS[k] ? " · " + kmTxt(k) + " away" : ""}</span></span></button>`; }).join("") + moreBtn(all.length);
 }
 function updateHeat(){
-  const d = idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");
-  const rgOn = s.hmode==="shows" && s.layers.bars && !s.layers.taxis;
+  const rgOn = hShows(), d = rgOn ? hDay() : idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");
   if(dl && s.hmode==="busy"){ dl.textContent = "Busy now: the last 2 hours"; }
   else if(dl) dl.textContent = rgOn ? rangeTitle(hRange()) : fmtLong(d) + (s.hmode==="bars" || s.layers.taxis ? ", " + hhmm(s.htime) : "");
   const di = document.getElementById("hd"); if(di && di.value!==d) di.value = d;
@@ -1675,7 +1781,7 @@ function mapView(){
   const rangeSeg = rgOn ? `<div class="seg" role="group" aria-label="How many days to show">${Object.entries(HRANGE).map(([k,[lab]])=>`<button data-hrange="${k}" class="${hr===k?"on":""}" aria-pressed="${hr===k}">${lab}</button>`).join("")}</div>` : "";
   const datePick = rgOn && hr==="custom"
     ? `<p class="muted">Pick the dates you’re here, for example your holiday, to see where the most is going on.</p><div class="chips"><label class="muted" for="hf">From</label><input type="date" id="hf" data-hfrom value="${rg[0]}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><label class="muted" for="hto">To</label><input type="date" id="hto" data-hto value="${rg[1]}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"></div>`
-    : `<label class="muted" for="hd">${rgOn && stepN>1 ? "Starting" : "Date"}</label><div class="chips"><button data-hstep="${-stepN}" aria-label="Previous ${stepW}">‹</button><input type="date" id="hd" data-hdate value="${d}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><button data-hstep="${stepN}" aria-label="Next ${stepW}">›</button></div>`;
+    : `<label class="muted" for="hd">${rgOn && stepN>1 ? "Starting" : "Date"}</label><div class="chips"><button data-hstep="${-stepN}" aria-label="Previous ${stepW}">‹</button><input type="date" id="hd" data-hdate value="${rg[0]}" min="${idxDate(0)}" max="${idxDate(MAXI)}" style="flex:1;min-width:0"><button data-hstep="${stepN}" aria-label="Next ${stepW}">›</button></div>`;
   const when = heat && hbz && L.bars && !L.taxis ? `<div class="card"><h3 id="hdl">Busy now: the last 2 hours</h3><p class="muted">Pink glows show where people have checked in during the last 2 hours and haven’t left yet. ▲ means a few people, ▲▲ busy and ▲▲▲ packed. It only ever shows how busy a place is, never who is there. It updates every minute.</p><div class="chips"><button data-busyre>Refresh</button></div></div>`
     : heat ? `<div class="card"><h3 id="hdl">${rgOn ? rangeTitle(rg) : fmtLong(d) + (timed ? ", "+hhmm(s.htime) : "")}</h3>${L.bars && !hb && !hbz ? `<p class="muted" id="hsum">${heatSummary(rg)}</p>` : ""}
     ${rangeSeg}${datePick}
@@ -1695,16 +1801,16 @@ app.addEventListener("click", e=>{
   if(z && cv){
     if(z.dataset.zoom==="in") zoomBy(cv,1.6,cv._w/2,cv._h/2);
     else if(z.dataset.zoom==="out") zoomBy(cv,1/1.6,cv._w/2,cv._h/2);
-    else if(z.dataset.zoom==="me"){ s.mv = {cx:wX(s.user.lng), cy:wY(s.user.lat), sc:Math.max(s.mv.sc, 0.4)}; redraw(); }
-    else { s.mv = {cx:wX(33.35), cy:wY(35.05), sc:scMin(cv._w)*1.3}; redraw(); }
+    else if(z.dataset.zoom==="me"){ s.mv = {cx:wX(s.user.lng), cy:wY(s.user.lat), sc:Math.max(mapV(cv).sc, 0.4)}; redraw(); }
+    else { s.mv = islandView(cv._w); redraw(); }
   } else if(m){ s.mapMode = m.dataset.mmode; s.drawing = false; s.custom = false; render(true); }
   else if(e.target.closest("[data-pkind]")){ const x = e.target.closest("[data-pkind]").dataset.pkind; s.kinds[x] = s.kinds[x]===false; try{ localStorage.setItem("cn-kinds", JSON.stringify(s.kinds)); }catch(err){} s.layers.bars = Object.values(s.kinds).some(Boolean); if(!s.layers.bars){ s.drawing = false; s.custom = false; } render(true); }
   else if(e.target.closest("[data-layer]")){ const l = e.target.closest("[data-layer]").dataset.layer; s.layers[l] = !s.layers[l]; if(l==="bars" && !s.layers.bars){ s.drawing = false; s.custom = false; } render(true); }
   else if(e.target.closest("[data-busyre]")){ loadBusy(true); }
   else if(hm){ s.hmode = hm.dataset.hmode; render(true); if(s.hmode==="busy") loadBusy(true); }
   else if(e.target.closest("[data-hrange]")){ const r = e.target.closest("[data-hrange]").dataset.hrange; if(r==="custom" && (s.hrange||"month")!=="custom"){ const [a,b] = hRange(); s.hfrom = a; s.hto = b; } s.hrange = r; s.limit = 40; render(true); }
-  else if(st){ s.hidx = Math.min(MAXI, Math.max(0, s.hidx + +st.dataset.hstep)); render(true); }
-  else if(hn){ const n = cyNow(); s.htimeSet = false; s.hidx = Math.min(MAXI, Math.max(0, idxOf(isoOf(n)))); s.htime = n.getHours()*2 + (n.getMinutes()>=30?1:0); render(true); }
+  else if(st){ hPick((hShows() ? idxOf(hDay()) : s.hidx) + +st.dataset.hstep); render(true); }
+  else if(hn){ s.hNow = true; s.htimeSet = false; mapClock(); render(true); }
   else if(ar){ const a = ar.dataset.area; if(a==="redraw"){ startDraw(false); return; } if(a==="cancel"){ s.drawing = false; s.custom = false; } else if(a==="clear"){ s.area = null; s.drawing = false; s.custom = false; if(s.dist==="Custom") s.dist = "All"; } render(true); }
   else if(ms){ s.msort = ms.dataset.msort; render(true); }
   else if(e.target.closest("[data-dist]")){
@@ -1715,19 +1821,19 @@ app.addEventListener("click", e=>{
     else if(s.dist==="Paphos") s.user = {lng:32.4126, lat:34.7570};
     else if(s.dist!=="All"){ const ks = vis().filter(k=>BPOS[k]).sort((a,b)=>BPOS[a][0]-BPOS[b][0]), c = ks[Math.floor(ks.length/2)]; if(c) s.user = {lng:BPOS[c][0], lat:BPOS[c][1]}; }
     render(true);
-    if(s.view==="leaders"){ s.lb.data = null; render(true); loadLeaders(); }
+    if(s.view==="leaders"){ s.lb.data = null; render(true); }
   }
   else if(e.target.closest("[data-more]")){ s.limit += 40; render(true); }
 });
 app.addEventListener("input", e=>{
   const t = e.target; if(!t.dataset) return;
-  if("hdate" in t.dataset){ if(!t.value) return; const i = idxOf(t.value); s.hidx = Math.min(MAXI, Math.max(0, i)); render(true); }
+  if("hdate" in t.dataset){ if(!t.value) return; hPick(idxOf(t.value)); render(true); }
   else if("ht" in t.dataset){ s.htimeSet = true; s.htime = +t.value; updateHeat(); }
   else if("hfrom" in t.dataset || "hto" in t.dataset){ if(!t.value) return; s["hfrom" in t.dataset ? "hfrom" : "hto"] = t.value; s.limit = 40; updateHeat(); const h = document.getElementById("hdl"); if(h) h.textContent = rangeTitle(hRange()); }
   else if("rtext" in t.dataset && s.rf){ s.rf.text = t.value; }
 });
 /* ===== Venue list, thumbnails, tabs ===== */
-function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${annHtml()}${inviteBannerHtml()}${pushAskHtml()}${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…</p>` : ""}</div>
+function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><h1 class="sr-only">Cyprus Nights</h1>${annHtml()}${inviteBannerHtml()}${pushAskHtml()}${vnotesHtml()}${DATA==="loading" ? `<p class="muted" role="status">Loading bars and shows…${s.slow ? " Your connection looks slow, so this can take a minute." : ""}</p>` : ""}</div>
   ${searchBtn()}<div class="seg" role="group" aria-label="Main sections"><button data-go="map" class="${s.tab==="map"?"on":""}" aria-pressed="${s.tab==="map"}">Map</button><button data-go="list" class="${LIST_TABS.includes(s.tab)?"on":""}" aria-pressed="${LIST_TABS.includes(s.tab)}">List</button></div>
   ${LIST_TABS.includes(s.tab) ? `<div class="seg seg-sub" role="group" aria-label="List">${[["bars","Bars"],["tonight","Events"],["deals","Deals"],["sports","Sports"],["acts","Acts"]].map(([k,l])=>`<button data-go="${k}" class="${s.tab===k?"on":""}" aria-pressed="${s.tab===k}">${l}</button>`).join("")}</div>` : ""}`; }
 const LIST_TABS = ["bars","tonight","deals","sports","acts"];
@@ -2358,7 +2464,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(
 s.rem = {}; // visit id -> when its reminder is due
 async function loadReminders(){
   if(!sb || !s.acct){ s.rem = {}; return; }
-  const {data} = await sb.rpc("my_reminders"); s.rem = {};
+  const {data, error} = await sb.rpc("my_reminders"); if(error) return; s.rem = {};
   (data || []).forEach(r=>{ s.rem[r.visit_id] = Date.parse(r.due_at); });
 }
 const b64ToU8 = x => { const s2 = (x + "===".slice((x.length+3)%4)).replace(/-/g,"+").replace(/_/g,"/"), raw = atob(s2); return Uint8Array.from(raw, c=>c.charCodeAt(0)); };
@@ -2855,7 +2961,8 @@ Object.assign(s, {sd:{as:"", text:"", desc:null}, cm:{}});
 async function loadComments(id){
   if(!sb || !id) return;
   const {data, error} = await sb.from("show_comments").select("id,user_id,as_kind,as_id,author_name,body,created_at").eq("event_id", id).order("created_at");
-  s.cm[id] = error ? [] : (data || []);
+  if(error) return false;
+  s.cm[id] = data || [];
   if(s.view==="show") render(true);
 }
 function mayPost(e){
@@ -2892,7 +2999,7 @@ function showView(key){
   if(sd.desc===null) sd.desc = unesc(e.desc);
   if(!can.some(c=>c.v===sd.as)) sd.as = can[0] ? can[0].v : "";
   const banner = evPic(e) ? `<div class="banner" style="background:url(${evPic(e)}) center/cover" role="img" aria-label="Picture for ${esc(unesc(e.title))}"></div>` : ""; // no picture (and no bar logo): show nothing rather than a big empty box
-  const notes = !cms ? `<p class="muted">Loading comments…</p>` : cms.length ? cms.map(n=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:4px"><span><b>${esc(n.author_name)}</b> <span class="tag">${n.as_kind==="venue" ? "Venue owner" : "Performer"}</span> <span class="muted">${cmWhen(n.created_at)}</span></span><span>${esc(n.body).replace(/\n/g,"<br>")}</span>${s.acct && n.user_id===s.acct.id ? `<button data-shw="del" data-v="${n.id}">Delete my comment</button>` : ""}</div>`).join("") : `<p class="muted">No comments yet.</p>`;
+  const notes = !cms && e.id ? late("cm:" + e.id, ()=>loadComments(e.id), "the comments") : cms && cms.length ? cms.map(n=>`<div class="row" style="flex-direction:column;align-items:stretch;gap:4px"><span><b>${esc(n.author_name)}</b> <span class="tag">${n.as_kind==="venue" ? "Venue owner" : "Performer"}</span> <span class="muted">${cmWhen(n.created_at)}</span></span><span>${esc(n.body).replace(/\n/g,"<br>")}</span>${s.acct && n.user_id===s.acct.id ? `<button data-shw="del" data-v="${n.id}">Delete my comment</button>` : ""}</div>`).join("") : `<p class="muted">No comments yet.</p>`;
   const manage = can.length || isAdm() ? `<div class="card"><h3>Manage this show</h3>${!can.length ? ADMNOTE : ""}${e.date>=TODAY ? updSection(e) : ""}
     <label class="fl">Picture</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="file" accept="image/*" data-shpic aria-label="Choose a picture for this show">${e.pic ? `<button data-shw="rmpic">Remove picture</button>` : ""}</div><p class="muted">The picture is saved straight away and shown publicly for this date. Without one, the performer’s banner or profile picture is used, or else the bar’s.</p>
     <label class="fl" for="sh-desc">About this show</label><textarea id="sh-desc" data-shd="desc" rows="4" maxlength="600" placeholder="What can people expect?">${esc(sd.desc)}</textarea><button class="cta" data-shw="savedesc" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Save</button>
@@ -2928,7 +3035,7 @@ async function saveShow(ev, desc, pic){
 }
 app.addEventListener("click", async e=>{
   const t = e.target.closest("[data-show]");
-  if(t){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = t.dataset.show; s.sd = {as:"", text:"", desc:null, err:""}; const ev = events.find(x=>x._k===s.id); render(false); if(ev) loadComments(ev.id); return; }
+  if(t){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = t.dataset.show; s.sd = {as:"", text:"", desc:null, err:""}; const ev = events.find(x=>x._k===s.id); render(false); if(ev && s.cm[ev.id]) loadComments(ev.id); return; }
   const w = e.target.closest("[data-shw]"); if(!w || s.view!=="show") return;
   const ev = events.find(x=>x._k===s.id); if(!ev) return; const sd = s.sd, v = w.dataset.shw;
   if(sd.busy) return;
@@ -2962,7 +3069,17 @@ app.addEventListener("change", e=>{
 /* ===== Sign-in (Supabase Auth, Google) ===== */
 // The publishable key is meant to be public: what it can read or change is limited by row-level security in the database.
 const SB_URL = "https://wisabofypanacfgxlcmf.supabase.co", SB_KEY = "sb_publishable_rnl0rl80fLXWqsY_6PmlfQ_7H6kMAmU";
-const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+// No lookup waits for ever: on a weak signal a phone can hang on to one for minutes, and the page would stay at "Loading…".
+// The database has 20 seconds to start answering and 90 to finish (the big lists are slow on 2G). Pictures, videos and the
+// web lookups run by our server functions can take longer, so those are left alone.
+function sbFetch(url, opt){
+  if(!window.AbortController || /\/(storage|functions)\/v1\//.test(String(url && url.url || url))) return fetch(url, opt);
+  const c = new AbortController(), stop = ()=>c.abort(), sig = opt && opt.signal;
+  let t = setTimeout(stop, 20000);
+  if(sig){ if(sig.aborted) stop(); else sig.addEventListener("abort", stop); }
+  return fetch(url, Object.assign({}, opt, {signal:c.signal})).then(r=>{ clearTimeout(t); t = setTimeout(stop, 90000); return r; }, err=>{ clearTimeout(t); throw err; });
+}
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {global:{fetch:sbFetch}}) : null;
 const pubName = a => a ? (a.username || "") : ""; // the public display name (migration 039); real names stay private
 function acctFrom(u){
   if(!u) return null;
@@ -3186,7 +3303,7 @@ function goLogin(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "l
 // The header keeps Get home and the account in view; everything else lives in the Menu so pages start near the top
 const menuBtn = () => `<button class="hbtn menubtn${s.menuOpen ? " on" : ""}" data-hmenu aria-expanded="${!!s.menuOpen}" aria-controls="hmenu-panel"><span aria-hidden="true">${s.menuOpen ? "✕" : "☰"}</span> Menu</button>`;
 const menuPanel = () => s.menuOpen ? `<div id="hmenu-panel" class="hmenu-panel" role="region" aria-label="Menu">${lbBtn()}${s.acct ? shopBtn() : ""}${IN_APP ? "" : appBtn()}${rpBtn()}${supBtn()}</div>` : "";
-const acctBar = () => s.view==="login" ? "" : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${menuBtn()}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn${s.acct.username && s.acct.username.length>8 ? " nm-long" : ""}" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm${s.acct.username && s.acct.username.length>12 ? " nm-s" : s.acct.username && s.acct.username.length>8 ? " nm-m" : ""}">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${admBtn()}${IN_APP ? appBtn() : ""}</div></div>` + menuPanel();
+const acctBar = () => s.view==="login" ? savedNote() : betaBar() + `<div class="hdr"><div class="hdr-col">${ghBtn()}${menuBtn()}</div><div class="hdr-col">${s.acct ? `<button class="hbtn acctbtn${s.acct.username && s.acct.username.length>8 ? " nm-long" : ""}" data-acct="acct" aria-label="Your account${s.acct.username ? ": " + esc(s.acct.username) : ""}">${thumbSpan(s.acct.username || "?",24)}<span class="acct-nm${s.acct.username && s.acct.username.length>12 ? " nm-s" : s.acct.username && s.acct.username.length>8 ? " nm-m" : ""}">${s.acct.username ? nameFr(esc(s.acct.username), s.pp && s.pp.frame, s.pp && s.pp.style) : "My account"}</span></button>` : `<button class="hbtn" data-acct="open">Sign in</button>`}${bizBtn()}${admBtn()}${IN_APP ? appBtn() : ""}</div></div>` + menuPanel() + savedNote();
 app.addEventListener("click", e=>{
   if(e.target.closest("[data-hmenu]")){ s.menuOpen = !s.menuOpen; render(true); return; }
 }, true);
@@ -3214,7 +3331,7 @@ async function loadFollowerCounts(){
 const fcText = key => { const n = FCOUNT[key] || 0; return n ? `<b>${n}</b> ${n===1 ? "follower" : "followers"}` : "No followers yet"; };
 async function loadFollows(){
   if(!sb || !s.acct){ s.follows = new Set(); return; }
-  const {data} = await sb.from("follows").select("kind,target_id");
+  const {data, error} = await sb.from("follows").select("kind,target_id"); if(error) return; // keep what's there: these lists are read again after a weak signal
   s.follows = new Set((data || []).map(f=>f.kind + ":" + f.target_id));
 }
 function followBtn(kind, id){
@@ -3250,7 +3367,8 @@ function acctFold(key, html, open){
 s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); s.pf = null; s.tfTouched = false;
 async function loadPrefs(){
   if(!sb || !s.acct){ s.prefs = new Set(); s.needs = new Set(); s.dislikes = new Set(); s.refuses = new Set(); s.ldist = new Set(); s.ddist = new Set(); return; }
-  const {data} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,like_districts,dislike_districts,username,on_leaderboard,show_regular,journey_vis,collect_vis,points_vis,find_hist").eq("id", s.acct.id).maybeSingle();
+  const {data, error} = await sb.from("profiles").select("prefs,needs,dislikes,refuses,like_districts,dislike_districts,username,on_leaderboard,show_regular,journey_vis,collect_vis,points_vis,find_hist").eq("id", s.acct.id).maybeSingle();
+  if(error) return;
   if(data && s.acct){ s.acct.username = data.username || ""; s.acct.onLb = data.on_leaderboard !== false; s.acct.showReg = !!data.show_regular; s.acct.journeyVis = data.journey_vis || "friends"; s.acct.collectVis = data.collect_vis || "public"; s.acct.pointsVis = data.points_vis || "friends"; s.acct.findHist = data.find_hist || {}; s.acct.needUsername = !data.username; }
   loadDemo();
   s.prefs = new Set((data && data.prefs) || []); s.needs = new Set((data && data.needs) || []);
@@ -3313,7 +3431,7 @@ app.addEventListener("click", async e=>{
 function acctView(){
   const a = s.acct; if(!a) return `<button class="back" data-back>← Back</button><div class="card"><p>You’re signed out.</p><button data-acct="open">Sign in</button></div>`;
   const pend = Object.keys(a.owner).filter(k=>a.owner[k]==="pending").length + Object.keys(a.aown).filter(k=>a.aown[k]==="pending").length;
-  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${a.username ? thumbSpan(a.username, 72) : `<span class="thumb" style="width:72px;height:72px;font-size:36px;display:flex;align-items:center;justify-content:center" aria-hidden="true">🙂</span>`}<div><h1 style="font-size:24px">${a.username ? whoNm(a.username, {link:false}) : "Welcome!"}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p><p><button data-member="${esc(a.username)}" data-mas="stranger">👁 See how others see me</button></p>` : `<p class="muted">Pick a display name. It’s what others see on reviews and leaderboards, never your real name.</p><p><button class="cta" data-un="pick">Pick your display name</button></p>`}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider || "Google"}</p></div></div>
+  return `<button class="back" data-back>← Back</button><div style="display:flex;gap:14px;align-items:center">${a.username ? thumbSpan(a.username, 72) : `<span class="thumb" style="width:72px;height:72px;font-size:36px;display:flex;align-items:center;justify-content:center" aria-hidden="true">🙂</span>`}<div><h1 style="font-size:24px">${a.username ? whoNm(a.username, {link:false}) : a.username==null && s.saved ? "Your account" : "Welcome!"}</h1>${a.username ? `<p class="muted">Your display name. <button class="lnk" data-un="change">Change it</button></p><p><button data-member="${esc(a.username)}" data-mas="stranger">👁 See how others see me</button></p>` : a.username==null && s.saved ? `<p class="muted">Your name and points will show once your signal is back.</p>` : `<p class="muted">Pick a display name. It’s what others see on reviews and leaderboards, never your real name.</p><p><button class="cta" data-un="pick">Pick your display name</button></p>`}<p class="muted">Signed in with ${PROVNAME[a.provider] || a.provider || "Google"}</p></div></div>
   ${ntHtml("acct:"+a.id)}
   ${acctFold("passport", passportCard())}
   ${acctFold("cal", myCalCard(), true)}
@@ -3515,6 +3633,8 @@ function afterSignIn(){
   if(!linkResult(null)){ NOTES.ownerSaved = ["Signed in", s.acct && s.acct.username ? `You’re signed in as ${esc(s.acct.username)}.` : "You’re signed in."]; s.note = "ownerSaved"; }
   return true;
 }
+// Everything that belongs to the signed-in person
+const loadMine = () => Promise.all([markMine(), loadClaims(), loadVNotes(), loadMyRegs(), loadBeta(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), once("pp", loadPassport), loadMission(), loadCollection()]);
 if(sb) sb.auth.onAuthStateChange((ev, session) => {
   const u = session ? session.user : null;
   if(session && session.provider_token && (sessionStorage.getItem("cn-fbverify") || sessionStorage.getItem("cn-fbimport"))){ const tok = session.provider_token; setTimeout(()=>fbTokenBack(tok), 300); }
@@ -3524,7 +3644,7 @@ if(sb) sb.auth.onAuthStateChange((ev, session) => {
     if(u) afterSignIn(); else if(s.view==="acct"){ s.view = null; s.stack = []; }
     if(!u && s.tab==="admin") s.tab = "map";
     render(false);
-    Promise.all([welcomeAfterLogin(), markMine(), loadClaims(), loadVNotes(), loadMyRegs(), loadBeta(), loadAdminFlag(), loadReqs(), loadFollows(), loadVisits(), loadReminders(), loadGoing(), loadFavs(), loadMyCal(), loadPlans(), loadJoined(), loadPrefs(), syncPush().then(()=>{ if(s.pushAsk==="wait") s.pushAsk = "show"; }), loadPassport(), loadMission(), loadCollection()]).then(()=>{ if(localStorage.getItem("cn-welcome-go")){ localStorage.removeItem("cn-welcome-go"); s.wantPassport = true; } if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
+    Promise.all([welcomeAfterLogin(), loadMine(), syncPush().then(()=>{ if(s.pushAsk==="wait") s.pushAsk = "show"; })]).then(()=>{ if(localStorage.getItem("cn-welcome-go")){ localStorage.removeItem("cn-welcome-go"); s.wantPassport = true; } if(s.wantPassport){ s.wantPassport = false; openPassport(); } render(true); });
   }, 0);
 });
 app.addEventListener("click", e=>{
@@ -3863,10 +3983,28 @@ app.addEventListener("click", e=>{
   if(v==="give"){ const r = document.querySelector('.betabar [data-rp="site"]'); if(r) r.click(); }
 });
 const SITEFOOT = `<footer style="margin-top:32px;padding-top:16px;border-top:1px solid var(--line)"><p class="muted" style="display:flex;gap:0 16px;flex-wrap:wrap;align-items:center"><button class="lnk" data-wel="open" style="color:var(--accent-fg);font-weight:400;padding:0">How it works</button><a href="privacy.html" style="color:var(--accent-fg)">Privacy policy</a><a href="terms.html" style="color:var(--accent-fg)">Terms of service</a><button class="lnk" data-rp="site" style="color:var(--accent-fg);font-weight:400;padding:0">Report a problem</button><button class="lnk" data-rp="site" data-reason="suggestion" style="color:var(--accent-fg);font-weight:400;padding:0">Send feedback</button></p>${DONATE_URL ? `<p style="margin:10px 0 0">${pintBtn()}</p><p class="muted" style="margin:8px 0 0">Cyprus Nights is free and run by one person. A pint keeps it going; you get nothing in return but our thanks.</p>` : ""}</footer>`;
+/* ===== Pages that load their own list =====
+   late(key, load, what) is what such a page shows while it has no list yet. Drawing it starts the load, whether the page was just
+   opened, reopened after a refresh or reached with Back. If the load fails or takes too long, the page says so with a "Try again"
+   button instead of "Loading…" for ever, and tries again by itself when the connection comes back.
+   load() keeps what it fetched in s and answers false when it couldn't. once() shares a load that is already on its way. */
+const FLY = {}, LATE = {};
+const once = (key, load) => FLY[key] || (FLY[key] = Promise.resolve().then(load).catch(err=>{ console.error(key + " couldn't be loaded", err); return false; }).finally(()=>{ delete FLY[key]; }));
+function late(key, load, what){
+  if(LATE[key]==="loaded") LATE[key] = "failed"; // it answered, but there's still nothing to show: don't ask again and again
+  if(LATE[key]==="failed") return `<div role="alert"><p>⚠️ ${what[0].toUpperCase() + what.slice(1)} couldn’t be loaded. Please check your connection.</p><button data-late="${esc(key)}">Try again</button></div>`;
+  if(!LATE[key]){ LATE[key] = "busy"; once(key, load).then(ok=>{ LATE[key] = ok===false ? "failed" : "loaded"; render(true); if(LATE[key]==="loaded") delete LATE[key]; }); }
+  return `<p class="muted" role="status">Loading ${what}…</p>`;
+}
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-late]"); if(b){ delete LATE[b.dataset.late]; render(true); } });
+window.addEventListener("online", ()=>{ const f = Object.keys(LATE).filter(k=>LATE[k]==="failed"); if(f.length){ f.forEach(k=>delete LATE[k]); render(true); } });
+// The database answers with a code when it says no; no code means it couldn't be reached
+const netErr = err => !(err && err.code);
 // Each page remembers its scroll position for Back; dashboard pages count as separate pages (dev note 26)
 const SCROLL_AT = {}; const pageKey = () => [s.tab, s.view || "", s.id || "", s.manage && s.manage===s.view + ":" + s.id ? "d/" + (s.dp || "") + "/" + (s.dst || "") : ""].join("|");
 function render(keep){
   if(!keep && pageKey._last) SCROLL_AT[pageKey._last] = scrollY; // remember where you were on the page you’re leaving, for Back
+  if(!keep) for(const k in LATE) if(LATE[k]==="failed") delete LATE[k]; // opening a page always tries again
   rpTrail();
   if(s.tab==="list") s.tab = s.ltab || "bars";
   if(LIST_TABS.includes(s.tab)) s.ltab = s.tab;
@@ -3874,7 +4012,7 @@ function render(keep){
   document.body.classList.toggle("inner", !!s.view || !!s.pinning); document.body.classList.toggle("hasbot", s.view!=="login" && !s.pinning);
   // Keep the box you're typing in (and the phone keyboard) through background refreshes
   const ae = document.activeElement, keepF = (keep || pageKey()===pageKey._last) && ae && ae.id && app.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) ? {id:ae.id, v:ae.value, a:ae.selectionStart, b:ae.selectionEnd} : null;
-  app.innerHTML = acctBar() + (s.view==="settings" ? settingsView() : s.view==="ptshelp" ? ptsHelpView() : s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView() : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml() + botNav();
+  app.innerHTML = acctBar() + (s.view==="settings" ? settingsView() : s.view==="ptshelp" ? ptsHelpView() : s.view==="review" ? reviewView() : s.view==="leaders" ? leadersView() : s.view==="getapp" ? getAppView() : s.view==="nights" ? nightsView() : s.view==="night" ? nightView(s.id) : s.view==="shoppick" ? shopPickView() : s.view==="hof" ? hofView() : s.view==="find" ? findView() : s.view==="fixture" ? fixtureView(s.id) : s.view==="shop" ? shopView() : s.view==="member" ? memberView(s.id) : s.view==="bom" ? bomView() : s.view==="add" ? addView() : s.view==="addact" ? addActView() : s.view==="bar" ? barView(s.id) : s.view==="act" ? actView(s.id) : s.view==="taxi" ? taxiView(s.id) : s.view==="show" ? showView(s.id) : s.view==="plan" ? planView() : s.view==="myplan" ? myPlanView() : s.view==="search" ? searchView() : s.view==="splan" ? sharedPlanView() : s.view==="login" ? loginView() : s.view==="acct" ? acctView() : s.view==="biz" ? bizPicker() : s.tab==="tonight" ? tonightView() : s.tab==="sports" ? sportsView() : s.tab==="deals" ? dealsListView() : s.tab==="bars" ? barsList() : s.tab==="cal" ? calView() : s.tab==="acts" ? actsList() : s.tab==="admin" && s.acct && s.acct.admin ? adminView() : mapView()) + SITEFOOT + rfHtml() + ghHtml() + rpHtml() + noteHtml() + ccHtml() + claimFormHtml() + vpopHtml() + kyHtml() + achHtml() + achShareHtml() + rcShareHtml() + fbHtml() + (s.mci ? mciHtml() : "") + (s.nm ? nightHtml() : "") + (s.dirAsk ? dirAskHtml() : "") + (s.revEdit ? revEditHtml() : s.allRev ? allRevHtml() : "") + (s.chat ? chatHtml() : "") + (s.bi ? biHtml() : "") + welcomeHtml() + betaHtml() + unHtml() + demoHtml() + botNav();
   if(!keep){ const back = s._back && SCROLL_AT[pageKey()]; window.scrollTo(0, back || 0); } s._back = false; pageKey._last = pageKey();
   if(keepF){ const el = document.getElementById(keepF.id); if(el){ if(el.value!==keepF.v && el.type!=="file") el.value = keepF.v; try{ el.focus({preventScroll:true}); if(keepF.a!=null && el.setSelectionRange) el.setSelectionRange(keepF.a, keepF.b); }catch(_){} } }
   if(s.tab==="map" && !s.view) initMap();
@@ -4118,7 +4256,8 @@ app.addEventListener("change", e=>{
 s.vnotes = [];
 async function loadVNotes(){
   if(!sb || !s.acct){ s.vnotes = []; return; }
-  const {data} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,member,created_at").eq("read", false).in("kind", ["gift","plan_bonus","sched_added","sched_removed","schedule_finds","safety_flag","health","cancel_check","account_notice","admin_message","achievement","streak","streak_frozen","bar_of_month","biz_achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","plan_invite","member_follow","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined","regular_perk","regular_thanks","perk_used","venue_closed","report_card","friend_message"]).order("created_at", {ascending:false});
+  const {data, error} = await sb.from("notifications").select("id,body,kind,venue_id,act_id,event_id,plan_id,member,created_at").eq("read", false).in("kind", ["gift","plan_bonus","sched_added","sched_removed","schedule_finds","safety_flag","health","cancel_check","account_notice","admin_message","achievement","streak","streak_frozen","bar_of_month","biz_achievement","show_update","review_reply","weekly_summary","new_report","deal_ended","new_deal","plan_joined","plan_updated","plan_deleted","plan_invite","member_follow","show_reminder","going_cancelled","new_show","new_follower","taxi_recommended","venue_added","claim_verified","claim_declined","booking_request","booking_reply","show_cancelled","act_added","act_added_own","act_declined","claim_removed","dispute_upheld","dispute_declined","regular_perk","regular_thanks","perk_used","venue_closed","report_card","friend_message"]).order("created_at", {ascending:false});
+  if(error) return;
   s.vnotes = data || [];
   // Someone joined the plan you're looking at: re-read who's going straight away
   if(s.plan && s.plan.id && s.vnotes.some(n=>n.kind==="plan_joined" && n.plan_id===s.plan.id)) s.plan.shareAt = 0;
@@ -4158,7 +4297,7 @@ app.addEventListener("click", async e=>{
   }
   if(b.dataset.vn==="show"){
     const ev = events.find(x=>x._k===n.event_id);
-    if(ev){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = ev._k; s.sd = {as:"", text:"", desc:null, err:""}; render(false); loadComments(ev.id); return; }
+    if(ev){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "show"; s.id = ev._k; s.sd = {as:"", text:"", desc:null, err:""}; render(false); if(s.cm[ev.id]) loadComments(ev.id); return; }
   }
   if(b.dataset.vn==="req"){
     // A bar's request goes to the act; an act's request goes to the bar
@@ -4218,7 +4357,7 @@ function admWaiting(k){
 const admWaitTotal = () => ["pending","claims","acts","disputes","reports","flags","safety","sched","muse","merge","health","errors","apphealth"].reduce((t, k)=>t + admWaiting(k), 0);
 async function loadAdminFlag(){
   if(!sb || !s.acct){ return; }
-  const {data} = await sb.rpc("is_admin");
+  const {data, error} = await sb.rpc("is_admin"); if(error || !s.acct) return;
   s.acct.admin = data===true;
   if(!s.acct.admin && s.tab==="admin") s.tab = "map";
   if(s.acct.admin) loadWaitCounts();
@@ -4285,7 +4424,7 @@ const savedInvite = () => { try{ return localStorage.getItem("cn-invite") || "";
 const betaNeeded = () => !!(s.acct && s.beta && s.beta.required && !s.beta.ok && s.view!=="login");
 async function loadBeta(){
   if(!sb || !s.acct){ s.beta = null; return; }
-  const {data} = await sb.rpc("beta_status"); s.beta = data || null;
+  const {data, error} = await sb.rpc("beta_status"); if(error) return; s.beta = data || null;
   if(betaNeeded()){ s.bc = s.bc || {val:savedInvite(), err:"", busy:false}; if(s.bc.val && !s.bc.tried){ s.bc.tried = true; await redeemBeta(); } }
   else if(s.beta && s.beta.ok){ try{ localStorage.removeItem("cn-invite"); }catch(e){} }
 }
@@ -4784,18 +4923,18 @@ app.addEventListener("click", async e=>{
 const FEATS = [["messages","💬 Messages between friends","Friends can send each other messages."], ["shop","🛍 Points shop","Members and businesses can buy things with points."],
   ["review_photos","📷 Review photos","Members who unlocked it can add photos to reviews."], ["leaderboards","🏅 Leaderboards","The Leaderboards button in the menu."]];
 const TEXTS = [["earn_member","How members earn points"], ["earn_venue","How bars earn points"], ["earn_act","How acts earn points"]];
-s.aset = {prices:null, q:"", which:"member", draft:{}, err:"", ach:"", achPts:"", texts:null};
+s.aset = {feats:{}, prices:null, q:"", which:"member", draft:{}, err:"", ach:"", achPts:"", texts:null};
 async function loadAdmSettings(){ const A = s.aset; await loadSettings();
   if(!A.prices){ const {data} = await sb.rpc("admin_price_list"); A.prices = data || {member:[], business:[]}; }
   A.texts = A.texts || Object.assign({}, SETTINGS.texts || {});
   if(s.tab==="admin") render(true); }
 async function admSaveSetting(key, value, note){
   const r = await admCall("admin_set_setting", {p_key:key, p_value:value});
-  if(!r.error){ SETTINGS[key] = value; applySettings(); toolNote("Saved", note || "The change is live for everyone. You can undo it from the activity log."); render(true); }
+  if(!r.error){ SETTINGS[key] = value; if(key==="features") s.aset.feats = {}; applySettings(); toolNote("Saved", note || "The change is live for everyone. You can undo it from the activity log."); render(true); }
 }
 function admSettingsHtml(){
   const A = s.aset, F = SETTINGS.features || {};
-  const feats = FEATS.map(([k, l, d])=>`<label class="adm-set-row"><input type="checkbox" data-aset-feat="${k}"${F[k]===false ? "" : " checked"}> <span><b>${l}</b><br><span class="muted">${d}</span></span></label>`).join("");
+  const feats = FEATS.map(([k, l, d])=>`<label class="adm-set-row"><input type="checkbox" data-aset-feat="${k}"${A.feats[k] ?? F[k]!==false ? " checked" : ""}> <span><b>${l}</b><br><span class="muted">${d}</span></span></label>`).join("");
   const which = A.which, ovKey = which==="member" ? "prices" : "biz_prices", ov = SETTINGS[ovKey] || {}, list = A.prices ? A.prices[which] || [] : null;
   const q = A.q.trim().toLowerCase(), shown = !list ? [] : list.filter(x=>!q || x.item.toLowerCase().includes(q)).slice(0, 40);
   const priceRows = !list ? `<p class="muted" role="status">Loading…</p>` : shown.map(x=>{ const cur = ov[x.item]; return `<div class="adm-set-row"><span style="flex:1;min-width:140px"><code>${esc(x.item)}</code> <span class="muted">built-in ${x.price}</span>${cur!=null ? ` <span class="tag">now ${cur}</span>` : ""}</span>
@@ -4819,6 +4958,7 @@ function admSettingsHtml(){
 }
 app.addEventListener("input", e=>{ const t = e.target, A = s.aset;
   if(t.dataset.asetIn){ A[t.dataset.asetIn] = t.value; if(t.dataset.asetIn==="q"){ render(true); const q = document.getElementById("aset-q"); if(q){ q.focus(); q.setSelectionRange(q.value.length, q.value.length); } } return; }
+  if(t.dataset.asetFeat){ A.feats[t.dataset.asetFeat] = t.checked; return; } // kept until saved, so a redraw in between can't undo a tick
   if(t.dataset.asetPrice!=null){ A.draft[(A.which==="member" ? "prices" : "biz_prices") + ":" + t.dataset.asetPrice] = t.value; return; }
   if(t.dataset.asetText && A.texts){ A.texts[t.dataset.asetText] = t.value; } });
 app.addEventListener("click", e=>{
@@ -5953,7 +6093,7 @@ function endOf(e){
 }
 const evOver = e => { const en = endOf(e); return !!en && en <= Date.now(); };
 // "Tonight" runs until 6am, so at 2am it still means the shows from the evening before
-const nightOf = () => { const n = new Date(); return n.getHours()<6 ? addDays(isoOf(n), -1) : isoOf(n); };
+const nightOf = nightIso;
 const evPast = e => e.date < nightOf();
 const plain = x => unesc(String(x || ""));
 const siteUrl = q => location.origin + location.pathname + (q ? "?" + q : "");
@@ -6028,7 +6168,7 @@ async function loadGoingCounts(){
 }
 async function loadGoing(){
   if(!sb || !s.acct){ s.going = new Map(); return; }
-  const {data} = await sb.from("going").select("event_id,remind_at");
+  const {data, error} = await sb.from("going").select("event_id,remind_at"); if(error) return;
   s.going = new Map((data || []).map(g=>[g.event_id, g.remind_at]));
 }
 function goingBtn(e){
@@ -6065,7 +6205,7 @@ app.addEventListener("click", async e=>{
 s.favs = new Set();
 async function loadFavs(){
   if(!sb || !s.acct){ s.favs = new Set(); return; }
-  const {data} = await sb.from("favourites").select("kind,target_id");
+  const {data, error} = await sb.from("favourites").select("kind,target_id"); if(error) return;
   s.favs = new Set((data || []).map(f=>f.kind + ":" + f.target_id));
 }
 function favBtn(kind, id, name){
@@ -6091,7 +6231,7 @@ s.mycal = new Set(); // show ids you added
 s.mc = {mi:null, day:null};
 async function loadMyCal(){
   if(!sb || !s.acct){ s.mycal = new Set(); return; }
-  const {data} = await sb.from("my_calendar").select("event_id");
+  const {data, error} = await sb.from("my_calendar").select("event_id"); if(error) return;
   s.mycal = new Set((data || []).map(r=>r.event_id));
 }
 const inMyCal = e => s.mycal.has(e.id) || s.going.has(e.id);
@@ -6332,7 +6472,7 @@ const PLAN_MAX = 10, PLAN_DRAFT = "cn-plan-draft";
 s.plans = []; // your saved plans
 async function loadPlans(){
   if(!sb || !s.acct){ s.plans = []; return; }
-  const {data} = await sb.from("night_plans").select("id,name,plan_date,stops,taxi_id,updated_at,theme,visibility").order("plan_date", {ascending:false});
+  const {data, error} = await sb.from("night_plans").select("id,name,plan_date,stops,taxi_id,updated_at,theme,visibility").order("plan_date", {ascending:false}); if(error) return;
   s.plans = (data || []).map(r=>({id:r.id, name:r.name, date:r.plan_date, stops:(r.stops || []).map(x=>({bar:x.bar, ev:x.ev || null, time:x.time})), taxi:r.taxi_id || null, theme:PLAN_THEMES[r.theme] ? r.theme : null, vis:r.visibility || "invite"}));
 }
 // Who can see a plan without being sent the link (117)
@@ -6869,15 +7009,23 @@ async function loadPassport(celebrate){
     if(!sq.error && sq.data){ if(sq.data.complete && (!s.sq || !s.sq.complete) && ((s.mission && s.mission.locked) || (s.coll && s.coll.locked))) Promise.all([loadMission(), loadCollection()]).then(()=>render(true)); s.sq = sq.data; if(sq.data.new > 0 && !s.note) toolNote(sq.data.complete ? "Starter quest complete!" : "Starter quest", sq.data.complete ? `+${sq.data.new} points. You’ve done all five first steps. Welcome to Cyprus Nights!` : `+${sq.data.new} points for your first steps. Keep going: see the Starter quest in your Night Out Passport.`); }
   }
   const {data, error} = await sb.rpc("my_passport");
-  if(error || !data) return;
-  s.pp = data;
-  sb.rpc("my_stamp_book").then(({data:sbk})=>{ if(s.pp===data && Array.isArray(sbk)){ s.pp.book = sbk; render(true); } });
+  if(error || !data) return false;
+  s.pp = data; loadBook();
   // Celebrate unlocks this phone hasn't shown yet (only recent ones, so a new phone doesn't replay old wins)
   const key = "cn-ach-seen-" + s.acct.id, seen = new Set(JSON.parse(localStorage.getItem(key) || "[]"));
   const fresh = Object.keys(data.unlocked || {}).filter(c=>ACH[c] && !seen.has(c) && Date.now() - Date.parse(data.unlocked[c]) < 7*864e5);
   Object.keys(data.unlocked || {}).forEach(c=>seen.add(c));
   localStorage.setItem(key, JSON.stringify([...seen]));
   if(celebrate !== false && fresh.length) s.achNew = fresh;
+}
+// The stamps come on their own, so the rest of the passport doesn't wait for them
+async function loadBook(){
+  const pp = s.pp; if(!sb || !pp) return;
+  pp.bookBusy = true;
+  const {data, error} = await sb.rpc("my_stamp_book");
+  pp.bookBusy = false; if(!error) pp.book = Array.isArray(data) ? data : [];
+  if(s.pp===pp) render(true);
+  return !error;
 }
 const levelOf = pts => levelCalc(pts, ACH_NAMES);
 // Badges people chose to show next to their name on reviews (only reviews posted with a name)
@@ -6999,16 +7147,20 @@ app.addEventListener("click", async e=>{
     render(true);
   }
 });
-// Per-bar extras: regulars (048) and bar challenges (049), fetched once per bar page visit
-s.regs = {}; s.chals = {}; s.perks = {}; s.xLoading = {};
+// Per-bar extras: Regulars (048), challenges (049) and Regulars' perks, fetched once per bar. If the database can't be reached
+// nothing is kept, so opening the page again, or the connection coming back, tries again (see late(), 03_account.js).
+s.regs = {}; s.chals = {}; s.perks = {};
+async function loadExtras(k){
+  const [a, c, pk] = await Promise.all([sb.rpc("bar_regulars", {p_venue:k}), sb.rpc("bar_challenges", {p_venue:k}), sb.rpc("bar_perks", {p_venue:k})]);
+  if([a, c, pk].some(r=>r.error && netErr(r.error))) return false;
+  const got = (r, empty) => (!r.error && r.data) || empty;
+  s.perks[k] = got(pk, {count:0, deals:[]}); s.regs[k] = got(a, {count:0, last_month:0, names:[]}); s.chals[k] = got(c, {running:[], past:[]});
+}
 function barExtras(k, force){
-  if(!sb || (!force && (s.xLoading[k] || (s.regs[k] && s.chals[k])))) return;
-  s.xLoading[k] = true;
-  Promise.all([sb.rpc("bar_regulars", {p_venue:k}), sb.rpc("bar_challenges", {p_venue:k}), sb.rpc("bar_perks", {p_venue:k})]).then(([a, c, pk])=>{
-    s.perks[k] = (pk && !pk.error && pk.data) || {count:0, deals:[]};
-    s.regs[k] = (a && !a.error && a.data) || {count:0, last_month:0, names:[]};
-    s.chals[k] = (c && !c.error && c.data) || {running:[], past:[]};
-    s.xLoading[k] = false;
+  const key = "x:" + k; if(!sb || (!force && (LATE[key] || (s.regs[k] && s.chals[k])))) return;
+  LATE[key] = "busy";
+  return (force ? loadExtras(k).catch(()=>false) : once(key, ()=>loadExtras(k))).then(ok=>{
+    if(ok===false && !s.chals[k]) LATE[key] = "failed"; else delete LATE[key];
     if((s.view==="bar" || s.view==="dash") && s.id===k) render(true);
   });
 }
@@ -7123,7 +7275,7 @@ app.addEventListener("click", async e=>{
   const on = b.dataset.showreg==="on"; b.disabled = true;
   const {error} = await sb.rpc("set_show_regular", {p_on:on});
   if(error){ toolNote("Not saved", "That couldn’t be saved. Please try again."); render(true); return; }
-  s.acct.showReg = on; if(s.id) barExtras(s.id, true);
+  s.acct.showReg = on; if(bars[s.id]) barExtras(s.id, true);
   toolNote(on ? "Your name will be listed" : "Your name won’t be listed", on ? "When you’re a Regular at a bar, your display name appears on its page. You can change this any time." : "Bars will only show how many Regulars they have, not your name.");
   render(true);
 });
@@ -7163,7 +7315,7 @@ function starterCard(){
 }
 function passportCard(){
   if(!s.acct) return "";
-  if(!s.pp) return `<div class="card"><h3>🏆 Night Out Passport</h3><p class="muted">Loading your achievements…</p></div>`;
+  if(!s.pp) return `<div class="card"><h3>🏆 Night Out Passport</h3>${late("pp", loadPassport, "your achievements")}</div>`;
   const sc = achScore(), un = Object.keys(s.pp.unlocked || {}).filter(c=>ACH[c] && !ACH[c].hidden).length, total = Object.keys(ACH).filter(c=>!ACH[c].hidden).length;
   const hidAll = Object.keys(ACH).filter(c=>ACH[c].hidden), hidFound = hidAll.filter(c=>s.pp.unlocked && s.pp.unlocked[c]).length;
   const st = s.pp.stamps || [], lvlPct = sc.next ? Math.round(100 * (sc.pts - sc.from) / (sc.next[0] - sc.from)) : 100;
@@ -7198,7 +7350,7 @@ function stampTile(x, own){
 }
 function stampBook(){
   const bk = s.pp.book;
-  if(!bk) return `<p class="muted">Loading your stamps…</p>`;
+  if(!bk) return s.pp.bookBusy ? `<p class="muted" role="status">Loading your stamps…</p>` : late("book", loadBook, "your stamps");
   const ver = bk.filter(x=>x.ok).length;
   return foldBox("stamps", false, `<h3 class="ach-sec">🗺️ Your stamps <span class="muted ach-cnt">${bk.length} · ${ver} verified</span></h3>`,
     bk.length ? `<p class="muted">You get a stamp each time you check in. Tap “Confirm” 15 minutes later and it gets the green ✓ Verified stamp. Removing a stamp only takes it off your journey: your points and achievements stay.</p><ul class="stp-grid">${bk.map(x=>stampTile(x, true)).join("")}</ul>`
@@ -7248,7 +7400,7 @@ const SHOP_ITEMS = STYLE_CAT.map(c=>["frame:" + c.f, c.label + " frame", c.fpric
 function shopView(){
   const back = `<button class="back" data-back>← Back</button>`;
   if(!s.acct) return back + `<div class="card"><p>Please sign in to use the points shop.</p></div>`;
-  if(!s.pp) return back + `<h1 style="font-size:26px">🛍 Points shop</h1><p class="muted">Loading your points…</p>`;
+  if(!s.pp) return back + `<h1 style="font-size:26px">🛍 Points shop</h1>${late("pp", loadPassport, "your points")}`;
   const pts = +s.pp.points || 0, me = esc(s.acct.username || "You"), wear = s.pp.frame, fz = +s.pp.freezes || 0;
   const buyBtn = (it, name, price, extra) => (price = priceOv(it, price), pts >= price) ? `<button data-shop="buy" data-v="${it}" data-p="${price}" data-n="${esc(name)}">Buy for ${price} points</button>` : `<button disabled aria-disabled="true">${price} points</button><span class="ach-m">${price - pts} more needed</span>`;
   const frRow = ([it, name, price])=>{ const f = it.slice(6), own = ownsItem(it);
@@ -7275,7 +7427,7 @@ function shopView(){
     return `<li class="shop-row"><span class="shop-pv"><span class="pt-sw pth-${k}" aria-hidden="true">${icon}</span></span><span class="shop-tx"><b>${name} theme</b><span class="ach-m">${d}</span></span><span class="shop-act">${own ? `<span class="tag">✓ Yours</span><span class="ach-m">Choose it on any of your plans</span>` : buyBtn(it, name + " plan theme", 25)}</span></li>`; }).join("");
   const nr = s.namedRevs, pinSel = s.pp.pinned_review || "";
   const pin = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">📌</span><span class="shop-tx"><b>Pin a review</b><span class="ach-m">Put your favourite review at the top of your trophy page. It stays where it is on the bar’s page, so ratings aren’t affected. Only reviews posted with your name can be pinned.</span>
-    ${ownsItem("pin") ? (!nr ? `<span class="ach-m">Loading your reviews…</span>` : !nr.length ? `<span class="ach-m">You haven’t posted a review with your name yet.</span>` : `<label for="pin-sel"><b>Pinned review</b></label><select id="pin-sel" data-pinrev><option value="">Nothing pinned</option>${nr.map(r=>`<option value="${r.id}"${r.id===pinSel ? " selected" : ""}>${esc(revTargetName(r))} · ${"★".repeat(r.rating || 0)}${r.body ? " · " + esc(r.body.slice(0, 50)) : ""}</option>`).join("")}</select>`) : ""}</span>
+    ${ownsItem("pin") ? (!nr ? late("named", loadNamedRevs, "your reviews") : !nr.length ? `<span class="ach-m">You haven’t posted a review with your name yet.</span>` : `<label for="pin-sel"><b>Pinned review</b></label><select id="pin-sel" data-pinrev><option value="">Nothing pinned</option>${nr.map(r=>`<option value="${r.id}"${r.id===pinSel ? " selected" : ""}>${esc(revTargetName(r))} · ${"★".repeat(r.rating || 0)}${r.body ? " · " + esc(r.body.slice(0, 50)) : ""}</option>`).join("")}</select>`) : ""}</span>
     <span class="shop-act">${ownsItem("pin") ? `<span class="tag">✓ Yours</span>` : buyBtn("pin", "review pinning", 40)}</span></li>`;
   const pick = `<li class="shop-row"><span class="shop-pv" aria-hidden="true">🎯</span><span class="shop-tx"><b>Choose your mission</b><span class="ach-m">Instead of a random swap, see 3 bars that fit you and pick one. Use it on your weekly mission card in your passport: 15 points each time.</span></span><span class="shop-act"><button data-shop="passport">Open my passport</button></span></li>`;
   const limited = LIMITED.map(([it, icon, name, price, d, flag])=>{ const open = !!(APP_FLAGS[flag]);
@@ -7312,7 +7464,7 @@ const PLAN_THEMES = {beach:["Beach night","🏖️","Sand and sea colours"], xma
 const COVERS = {aegean:["Aegean",100,"Deep sea blues"], sunset:["Sunset",100,"Orange and pink, like a Paphos sunset"], midnight:["Midnight",100,"Dark sky and stars"], gold:["Gold",250,"Shining gold",10]};
 const actNm = id => { const a = acts.find(x=>x.id===id); return a ? a.name : "an act"; };
 const revTargetName = r => r.kind==="act" ? actNm(r.target) : (bars[r.target] ? bars[r.target].name : "a bar");
-async function loadNamedRevs(){ if(!sb || !s.acct) return; const {data} = await sb.rpc("my_named_reviews"); s.namedRevs = data || []; if(s.view==="shop") render(true); }
+async function loadNamedRevs(){ if(!sb || !s.acct) return; const {data, error} = await sb.rpc("my_named_reviews"); if(error) return false; s.namedRevs = data || []; if(s.view==="shop") render(true); }
 // Owners choose which shop: their own points, or one of their businesses' points
 function shopPickView(){
   const pts = s.pp ? +s.pp.points || 0 : null;
@@ -7323,8 +7475,7 @@ function shopPickView(){
 function openShop(){
   if(!s.acct){ goLogin(); return; }
   s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "shop"; render(false);
-  if(!s.pp) loadPassport(false).then(()=>{ if(s.view==="shop") render(true); });
-  if(ownsItem("pin") || !s.pp) loadNamedRevs();
+  if(s.namedRevs && ownsItem("pin")) loadNamedRevs(); // there may be new ones since last time
 }
 app.addEventListener("change", async e=>{
   const sel = e.target.closest("[data-pinrev]"); if(!sel || !s.acct || !s.pp) return;
@@ -7557,29 +7708,34 @@ const lbArea = () => {
   return base.filter(k=>bars[k] && !bars[k].test && bomBoardOf(k)===lbB());
 };
 const lbAreaName = () => s.dist==="Custom" ? `your drawn area (${(lbArea() || []).length} places)` : s.dist && s.dist!=="All" ? s.dist : "all of Cyprus";
+// Which board is on screen. Setting s.lb.data to null and redrawing loads the board for whatever is chosen now.
+const lbKey = () => { const lb = s.lb, m = lb.kind==="member"; return "lb:" + JSON.stringify([lb.kind, lb.vb, lb.period, lb.who, m ? "" : lb.metric[lb.kind], m ? "" : lbArea()]); };
 async function loadLeaders(){
-  if(!sb) return;
-  const lb = s.lb, key = JSON.stringify([lb.kind, lb.vb, lb.period, lb.who, lb.kind==="member" ? "" : lb.metric[lb.kind], lb.kind==="member" ? "" : lbArea()]); lb.key = key; lb.loading = true;
-  const done = (data) => { if(s.lb.key !== key) return; lb.loading = false; lb.data = data; render(true); };
-  if(lb.kind==="member" && lb.who==="friends"){
-    if(!s.acct){ done({rows:[], friends:true}); return; }
-    const {data, error} = await sb.rpc("friends_board", {p_period:lb.period});
-    done(error ? {err:true} : {friends:true, rows:(data || []).map(r=>({...r, badges:[], reps:{}}))}); return;
-  }
-  if(lb.kind==="member"){ const {data, error} = await sb.rpc("leaderboard", {p_period:lb.period}); done(error ? {err:true} : data); return; }
-  const {data, error} = await sb.rpc("biz_leaderboard", {p_kind:lb.kind, p_metric:lb.metric[lb.kind], p_period:lb.period, p_venues:lbArea()});
-  done(error ? {err:true} : data);
+  if(!sb) return false;
+  const lb = s.lb, key = lbKey(), pals = lb.kind==="member" && lb.who==="friends";
+  if(pals && !s.acct){ lb.data = {rows:[], friends:true}; return; }
+  const {data, error} = await (pals ? sb.rpc("friends_board", {p_period:lb.period}) : lb.kind==="member" ? sb.rpc("leaderboard", {p_period:lb.period})
+    : sb.rpc("biz_leaderboard", {p_kind:lb.kind, p_metric:lb.metric[lb.kind], p_period:lb.period, p_venues:lbArea()}));
+  if(lbKey()!==key) return; // another board was picked meanwhile
+  if(error) return false;
+  lb.data = pals ? {friends:true, rows:(data || []).map(r=>({...r, badges:[], reps:{}}))} : data || {rows:[]};
 }
-function openLeaders(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "leaders"; s.lb.data = null; render(false); loadLeaders(); }
+const lbLate = () => late(lbKey(), loadLeaders, "the leaderboard");
+function openLeaders(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "leaders"; s.lb.data = null; render(false); }
 // Public trophy page (049): level, frame, badges, achievements and collectibles; never which bars
 s.member = null;
-function openMember(name){
-  s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.member = {name, data:null}; render(false);
-  sb.rpc("public_profile", {p_name:name}).then(({data, error})=>{ if(s.member && s.member.name===name){ s.member.data = error ? {err:true} : data; render(true); } });
-  sb.rpc("member_follow_state", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.fs = data || null; render(true); } });
-  sb.rpc("member_journey", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.jr = data || null; render(true); } });
-  loadShowcase(name);
-  sb.rpc("member_plans", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.plans = data || []; render(true); } });
+// The name is the page's id, so Back and a refresh return to the right member. The page loads itself (memberView).
+function openMember(name){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "member"; s.id = name; s.member = {name, data:null}; render(false); }
+async function loadMember(m){
+  if(!sb) return false;
+  const name = m.name, put = (k, v) => { m[k] = v; if(s.member===m && m.data) render(true); };
+  sb.rpc("member_follow_state", {p_name:name}).then(({data})=>put("fs", data || null));
+  sb.rpc("member_journey", {p_name:name}).then(({data})=>put("jr", data || null));
+  sb.rpc("member_showcase", {p_name:name}).then(({data})=>put("sc", data || null));
+  sb.rpc("member_plans", {p_name:name}).then(({data})=>put("plans", data || []));
+  const {data, error} = await sb.rpc("public_profile", {p_name:name});
+  if(error && netErr(error)) return false;
+  m.data = error ? {err:true} : data;
 }
 // A member's journey: the bars they've checked in at, if they share it with you (117)
 const JVIS = {public:["🌍 Everyone", "anyone can see it"], friends:["🤝 Friends only", "only your friends can see it"], private:["🔒 Just me", "nobody else can see it"]};
@@ -7633,9 +7789,10 @@ function friendBtns(m, d){
   if(f.sent) return `<p>⏳ Friend request sent <button class="lnk muted" data-mfriend="cancel">Cancel request</button></p>`;
   return `<button class="cta" data-mfriend="add">👋 Add friend</button>`;
 }
-function memberView(){
-  const m = s.member, d = m && m.data, back = `<button class="back" data-back>← Back</button>`;
-  if(!d) return back + `<p class="muted">Loading ${esc(m ? m.name : "")}’s trophies…</p>`;
+function memberView(name){
+  if(!s.member || s.member.name!==name) s.member = {name, data:null};
+  const m = s.member, d = m.data, back = `<button class="back" data-back>← Back</button>`;
+  if(!d) return back + late("member:" + name, ()=>loadMember(m), "this member’s trophies");
   if(d.err || d.missing) return back + `<div class="card"><p>We couldn’t find that member.</p></div>`;
   if(d.hidden) return back + `<div class="card"><h1 style="font-size:24px">${esc(d.name)}</h1><p class="muted">${esc(d.name)} keeps their trophies private.</p></div>`;
   const as = d.me ? (m.as || "me") : null;
@@ -7659,8 +7816,7 @@ function memberView(){
 }
 function bizLbRows(){
   const lb = s.lb, d = lb.data, kind = lb.kind, m = lb.metric[kind], medal = r => r===1 ? "🥇" : r===2 ? "🥈" : r===3 ? "🥉" : "#" + r;
-  if(!d) return `<p class="muted">Loading…</p>`;
-  if(d.err) return `<p class="muted">The leaderboard couldn’t be loaded. Please try again.</p>`;
+  if(!d) return lbLate();
   const rows = (d.rows || []).filter(r=>kind==="venue" ? bars[r.id] : acts.some(a=>a.id===r.id));
   if(!rows.length) return `<p class="muted">Nothing to rank ${lb.period==="month" ? "this month" : "yet"} for ${esc(lbAreaName())}.${m==="rating" ? " A rating needs at least 3 reviews." : ""}</p>`;
   // Points: all time shows points earned, this month points gained; the level always sits next to the name
@@ -7675,18 +7831,19 @@ const lbPts = (period, n, lv) => period==="all"
 function memberLbRows(){
   const lb = s.lb, d = lb.data, medal = r => r===1 ? "🥇" : r===2 ? "🥈" : r===3 ? "🥉" : "#" + r;
   const hidden = s.acct && s.acct.onLb === false;
-  const rows = !d ? `<p class="muted">Loading…</p>` : d.err ? `<p class="muted">The leaderboard couldn’t be loaded. Please try again.</p>` : d.friends && d.rows.length <= 1 ? `<p class="muted">You haven’t added any friends yet. Open someone’s trophy page and tap 👋 Add friend. Once they accept, they’ll show here, ranked by points this month.</p>` : !d.rows.length ? `<p class="muted">No one has earned points ${lb.period==="month" ? "this month" : ""} yet. Check in at a bar to be first!</p>` :
+  const rows = !d ? lbLate() : d.friends && d.rows.length <= 1 ? `<p class="muted">You haven’t added any friends yet. Open someone’s trophy page and tap 👋 Add friend. Once they accept, they’ll show here, ranked by points this month.</p>` : !d.rows.length ? `<p class="muted">No one has earned points ${lb.period==="month" ? "this month" : ""} yet. Check in at a bar to be first!</p>` :
     `<ol class="lb">${d.rows.map(r=>{ const a = r.badge && badgeInfo(r.badge), l = levelOf(r.earned);
       return `<li class="${r.me ? "lb-me" : ""}"><span class="lb-rk" aria-label="Rank ${r.rank}">${medal(r.rank)}</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${founderTag(r.name)}${tagLn(r.name)}${r.me ? " <span class=\"tag\">you</span>" : ""}${r.banner && MEMBER_BANNERS[r.banner] ? " " + memberBanner(r.banner, r.reps, true) : ""}${extraBadges(r.badges, r.reps)}<span class="ach-m">${a ? a.icon + " " + a.name + repTxt(r.badge, r.reps, true) + " · " : ""}Level ${l.level}: ${l.title}</span></span><span class="lb-pt">${lbPts(lb.period, +r.points, l)}</span></li>`; }).join("")}</ol>`;
   const me = d && d.me && !d.rows.some(r=>r.me) ? `<p class="lb-mine">You’re <b>#${d.me.rank}</b>${lb.period==="all" ? ` with <b>${(+d.me.points).toLocaleString("en-GB")}</b> points earned (Level ${levelOf(d.me.points).level})` : ` with <b>${d.me.points}</b> points this month`}.</p>` : "";
   return {rows, me, hidden};
 }
 // Hall of Fame (090): earned, never bought. #1 on the island-wide points leaderboard in 3 separate months.
+async function loadHof(){ const {data, error} = await sb.rpc("hall_of_fame"); if(error) return false; s.hof = data || []; }
 function hofView(){
   const h = s.hof, mo = d => new Date(String(d).slice(0, 10) + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
   const ago = d => { if(!d) return "No check-ins yet"; const days = Math.floor((Date.now() - new Date(d)) / 864e5);
     return "Last checked in " + (days <= 0 ? "today" : days===1 ? "yesterday" : days < 30 ? days + " days ago" : "on " + new Date(d).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric"})); };
-  const list = !h ? `<p class="muted">Loading…</p>` : h.err ? `<p class="muted">The Hall of Fame couldn’t be loaded. Please try again.</p>` : !h.length
+  const list = !h ? late("hof", loadHof, "the Hall of Fame") : !h.length
     ? `<p class="muted">Nobody is in the Hall of Fame yet. It takes finishing <b>#1 on the island-wide points leaderboard in 3 separate months</b>, so the first names will take a while. Could it be you?</p>`
     : `<ol class="lb">${h.map(r=>`<li><span class="lb-rk" aria-hidden="true">🏛</span><span class="lb-nm"><b><button class="lnk" data-member="${esc(r.name)}" aria-label="See ${esc(r.name)}’s trophies">${nameFr(esc(r.name), r.frame, r.style)}</button></b>${founderTag(r.name)}${tagLn(r.name)}<span class="ach-m">${r.entries > 1 ? `Entry ${r.entry} of ${r.entries}: in the Hall of Fame ${r.entries} times` : "Hall of Fame entry"} · got in ${mo(r.entered)}</span><span class="ach-m">#1 in ${r.wins} months · ${r.toward_next ? `${r.toward_next} of 3 wins towards the next entry` : "0 of 3 wins towards the next entry"} · ${ago(r.last_checkin)}</span></span></li>`).join("")}</ol>`;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:24px">🏛 Hall of Fame</h1>
@@ -7721,21 +7878,20 @@ app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-lb]"); if(!b) return;
   const v = b.dataset.lb;
   if(v==="open"){ openLeaders(); return; }
-  if(v==="hof"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "hof"; s.hof = null; render(false);
-    const {data, error} = await sb.rpc("hall_of_fame"); s.hof = error ? {err:true} : (data || []); if(s.view==="hof") render(true); return; }
-  if(v==="month" || v==="all"){ s.lb.period = v; s.lb.data = null; render(true); loadLeaders(); return; }
-  if(v==="friendsTab" || v==="everyone"){ s.lb.who = v==="friendsTab" ? "friends" : "all"; s.lb.data = null; render(true); loadLeaders(); return; }
+  if(v==="hof"){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "hof"; s.hof = null; render(false); return; }
+  if(v==="month" || v==="all"){ s.lb.period = v; s.lb.data = null; render(true); return; }
+  if(v==="friendsTab" || v==="everyone"){ s.lb.who = v==="friendsTab" ? "friends" : "all"; s.lb.data = null; render(true); return; }
   if(v==="friends"){ s.lb.kind = "member"; s.lb.who = "friends"; openLeaders(); return; }
   if(v==="area"){ s.lb.kind = "venue"; openLeaders(); return; }
   if((v==="hide" || v==="show") && s.acct){
     const on = v==="show", {error} = await sb.from("profiles").update({on_leaderboard:on}).eq("id", s.acct.id);
     if(error){ toolNote("Not saved", "That couldn’t be saved. Please try again."); return; }
-    s.acct.onLb = on; s.lb.data = null; render(true); loadLeaders();
+    s.acct.onLb = on; s.lb.data = null; render(true);
   }
 });
-app.addEventListener("click", e=>{ const b = e.target.closest("[data-lbvb]"); if(!b) return; s.lb.vb = b.dataset.lbvb; s.lb.data = null; render(true); loadLeaders(); });
-app.addEventListener("click", e=>{ const b = e.target.closest("[data-lbk]"); if(!b) return; s.lb.kind = b.dataset.lbk; s.lb.data = null; render(true); loadLeaders(); });
-app.addEventListener("change", e=>{ const t = e.target; if(!t.dataset || !("lbm" in t.dataset)) return; s.lb.metric[s.lb.kind] = t.value; s.lb.data = null; render(true); loadLeaders(); });
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-lbvb]"); if(!b) return; s.lb.vb = b.dataset.lbvb; s.lb.data = null; render(true); });
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-lbk]"); if(!b) return; s.lb.kind = b.dataset.lbk; s.lb.data = null; render(true); });
+app.addEventListener("change", e=>{ const t = e.target; if(!t.dataset || !("lbm" in t.dataset)) return; s.lb.metric[s.lb.kind] = t.value; s.lb.data = null; render(true); });
 const PLAN_VIS = {public:PVIS.public[0], friends:PVIS.friends[0], invite:PVIS.invite[0]};
 // Upcoming plans on a member's page: the server only returns the ones this viewer may see
 function memberPlansCard(m, d){
@@ -8342,7 +8498,7 @@ let APP_LATEST = null, APP_MINE = null;
 async function checkAppVersion(){
   try{ const r = await fetch("/app/latest.json?t=" + Date.now(), {cache:"no-store"}); if(r.ok) APP_LATEST = await r.json(); }catch(err){}
   if(IN_APP){ try{ const A = window.Capacitor.Plugins.App; if(A && A.getInfo){ const i = await A.getInfo(); APP_MINE = parseInt(i.build, 10) || 1; } }catch(err){} }
-  render(true);
+  if(s.view==="getapp" || appUpdate()) render(true); // nothing else on screen depends on it
 }
 const appUpdate = () => IN_APP && APP_LATEST && APP_MINE && APP_MINE < APP_LATEST.versionCode;
 const supBtn = () => DONATE_URL ? `<button class="hbtn supbtn" data-support><span aria-hidden="true">🍺</span> Support us<span class="sr-only"> (opens Buy Me a Coffee)</span></button>` : "";
@@ -8557,7 +8713,7 @@ app.addEventListener("click", async e=>{
 /* ===== Safety: daily check for points gained too fast, freeze / unfreeze / ban (migration 069) ===== */
 async function loadSched(){
   sb.rpc("admin_fb_posts").then(fp=>{ s.adm.fbp = fp && !fp.error ? fp.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); });
-  sb.rpc("admin_listing_places").then(lp=>{ s.adm.lp = lp && !lp.error ? lp.data || null : null; if(s.tab==="admin" && s.adm.sched) render(true); });
+  if(s.adm.lp) loadPlaces(); // the first time, the list loads itself when it's drawn
   sb.rpc("admin_cancel_checks").then(cc=>{ s.adm.cchk = cc && !cc.error ? cc.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); }); // separate, so the rest never waits for it
   const {data, error} = await sb.rpc("admin_schedule_review");
   s.adm.sched = error ? null : data; s.adm.schedErr = !!error; if(s.tab==="admin") render(true);
@@ -8658,11 +8814,12 @@ function lpCardHtml(x){
       <label for="lp-r-${id}">Why? (only admins see this)</label><input id="lp-r-${id}" data-lp-in="r" maxlength="300" placeholder="e.g. Town square, not a venue">
       <p class="muted">Its shows are skipped now and in every future check.</p><p><button data-lp="reject">Reject this place</button></p></details></div>`;
 }
+async function loadPlaces(){ const {data, error} = await sb.rpc("admin_listing_places"); if(error) return false; s.adm.lp = data || {}; if(s.tab==="admin" && s.adm.sched) render(true); }
 function lpHtml(){
   const L = s.adm.lp, op = s.adm.lpOpen || {};
   const head = `<h3 style="margin-top:16px">Places from public listings</h3>
     <p class="muted">Shows the app isn’t sure about are rejected automatically and kept on record. A place only comes here once it has been rejected 20 times. Your answer is remembered, so future shows there go straight in, or are skipped.</p>`;
-  if(!L) return head + `<p class="muted" role="status">Loading…</p>`;
+  if(!L) return head + late("places", loadPlaces, "the places");
   const rev = L.review || [], auto = L.auto || [], rej = L.rejected || [];
   return head + (rev.length ? rev.map(lpCardHtml).join("") : `<p class="muted">No places to review. 👍</p>`)
     + `<details class="card" data-lp-sec="auto"${op.auto ? " open" : ""}><summary><b>Rejected automatically</b> <span class="hl-n">${auto.length}</span></summary>
@@ -8694,7 +8851,7 @@ app.addEventListener("click", async e=>{
     if(act==="new"){ const {data:vr} = await sb.from("venues").select(VENUE_COLS).eq("id", data.venue).maybeSingle(); if(vr) addVenueRow(vr); }
     if(+data.added) await reloadEvents();
   }
-  const {data:lp} = await sb.rpc("admin_listing_places"); if(lp) s.adm.lp = lp; loadWaitCounts(); render(true);
+  await loadPlaces(); loadWaitCounts(); render(true);
 });
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-actq]"); if(!b || !isAdm()) return;
@@ -8859,12 +9016,12 @@ app.addEventListener("click", e=>{ if(e.target.closest("[data-search]")) openSea
 const searchBtn = () => `<button class="searchbtn" data-search><span aria-hidden="true">🔍</span> Search places, acts, shows and taxis</button>`;
 
 /* ===== Deals and happy hours: owners post short offers; followers hear about at most one a day per bar (deals, migration 025) ===== */
-const DEALS = {}; // venue id -> [deal]
+const DEALS = {}; let DEALSOK = false; // venue id -> [deal]; DEALSOK: the deals have arrived
 async function loadDeals(){
   if(!sb) return;
   const {data, error} = await sb.from("deals").select("id,venue_id,title,details,from_date,to_date,start_time,end_time,weekdays,source,source_url,source_label").gte("to_date", TODAY).order("from_date");
-  if(error) return;
-  for(const k in DEALS) delete DEALS[k];
+  if(error) return false;
+  for(const k in DEALS) delete DEALS[k]; DEALSOK = true;
   (data || []).forEach(d=>{ (DEALS[d.venue_id] = DEALS[d.venue_id] || []).push(d); });
   for(const k in DEALS) DEALS[k].sort((a,b)=>(a.source==='listing') - (b.source==='listing')); // the bar's own deals always come first
   render(true);
@@ -8988,13 +9145,14 @@ function dealsListView(){
     <span>${esc(bars[k].name)} <span class="muted">· ${esc(bars[k].area || "")}${BPOS[k] && s.user ? " · " + kmTxt(k) + " away" : ""}</span></span>
     <span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</button>`;
   const whenChips = `<div class="chips" role="group" aria-label="When">${chip("today","Today")}${chip("tomorrow","Tomorrow")}${chip("week","Next 7 days")}</div>`;
+  if(!DEALSOK && DATA==="ready") return head() + distChips(true) + whenChips + late("deals", loadDeals, "the deals");
   // Guests see how many deals there are, but not what they are: signing in is the hook.
   if(!s.acct){ const bn = new Set(list.map(x=>x[0])).size, on = list.filter(x=>dealNow(x[1])).length;
     return head() + distChips(true) + whenChips + `<div class="card" style="gap:8px"><h2><span aria-hidden="true">🔒</span> Sign in free to see the deals</h2>
     <p>${list.length ? `<b>${nTxt(list.length, "deal", "deals")}</b> at ${nTxt(bn, "place", "places")} here${on ? `, ${on} on right now` : ""}.` : "Bars post happy hours and offers here."}</p>
     <p class="muted">A Cyprus Nights account is free, always. Sign in to see every deal, get your one-time codes and hear about new deals near you.</p>
     <button class="cta" data-acct="open">Sign in free to see the deals</button></div>`; }
-  return head() + distChips(true) + `<div class="chips" role="group" aria-label="When">${chip("today","Today")}${chip("tomorrow","Tomorrow")}${chip("week","Next 7 days")}</div>`
+  return head() + distChips(true) + whenChips
     + `<p class="muted">${list.length ? `${nTxt(list.length, "deal", "deals")}, nearest to the blue “You” marker first.` : "No deals listed here for then yet."} Deals posted by the bar come with a one-time code on the bar’s page. Deals marked “From a published page” were found by Cyprus Nights on the bar’s own website or social pages: check with the bar before you go.</p>`
     + list.map(row).join("");
 }
@@ -9003,20 +9161,21 @@ app.addEventListener("click", e=>{ const b = e.target.closest("button[data-dlw]"
 /* ===== Plans with friends: the owner shares a link; friends open it, tap "I'm in", and hear about changes ===== */
 s.sp = null; // the shared plan being looked at: {id, k, state, d, busy, err}
 s.joined = [];
-async function loadJoined(){ if(!sb || !s.acct){ s.joined = []; return; } const {data} = await sb.rpc("my_joined_plans"); s.joined = data || []; }
+async function loadJoined(){ if(!sb || !s.acct){ s.joined = []; return; } const {data, error} = await sb.rpc("my_joined_plans"); if(!error) s.joined = data || []; }
 function openShared(id, k){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "splan"; s.id = id + "|" + (k || ""); s.sp = null; render(false); }
 async function loadShared(){
-  const [id, k] = s.id.split("|"); s.sp = {id, k, state:"loading"};
+  const [id, k] = s.id.split("|");
   const {data, error} = await sb.rpc("get_shared_plan", {p_id:id, p_token:k || null});
   if(s.view!=="splan" || !s.id.startsWith(id)) return;
+  if(error && netErr(error)) return false;
   s.sp = error ? {id, k, state:"gone"} : {id, k, state:"ready", d:data};
   if(!error) for(const st of (data.stops || [])) if(st.bar && !bars[st.bar]){ const {data:v} = await sb.from("venues").select(VENUE_COLS).eq("id", st.bar).maybeSingle(); if(v) addVenueRow(v); }
   render(true);
 }
 function sharedPlanView(){
   const back = `<button class="back" data-back>← Back</button>`;
-  if(!s.sp || s.sp.id!==s.id.split("|")[0]){ loadShared(); return back + `<p class="muted" role="status">Loading the plan…</p>`; }
-  const sp = s.sp; if(sp.state==="loading") return back + `<p class="muted" role="status">Loading the plan…</p>`;
+  if(!s.sp || s.sp.id!==s.id.split("|")[0]) return back + late("splan:" + s.id, loadShared, "the plan");
+  const sp = s.sp;
   if(sp.state==="gone") return back + `<div class="card"><h2>This plan isn’t available</h2><p class="muted">It may have been deleted, or its owner stopped sharing it. Ask them for a new link.</p></div>`;
   const d = sp.d, stops = (d.stops || []).filter(x=>bars[x.bar]), tx = d.taxi && taxis[d.taxi], night = nightOf();
   const evs = stops.map(x=>x.ev && events.find(e=>e.id===x.ev)).filter(e=>e && !evPast(e)), notGoing = evs.filter(e=>!s.going.has(e.id));
@@ -9153,7 +9312,7 @@ function regDashCard(id){
 }
 s.chf = {nights:3, reward:20, places:20, days:30, busy:false, err:""};
 function chalToolCard(id){
-  barExtras(id); const c = s.chals[id], f = s.chf; if(!c) return foldCard("dash:chal", "🏁 Challenges", false, `<p class="muted">Loading…</p>`);
+  barExtras(id); const c = s.chals[id], f = s.chf; if(!c) return foldCard("dash:chal", "🏁 Challenges", false, late("x:" + id, ()=>loadExtras(id), "your challenges"));
   const cost = f.reward * f.places, avail = c.available == null ? 0 : c.available, run = c.running || [];
   const opt = (k, lo, hi, step) => { let o = ""; for(let v = lo; v <= hi; v += step) o += `<option value="${v}"${+f[k]===v ? " selected" : ""}>${v}</option>`; return o; };
   const row = x => `<li><b>${x.nights} nights → +${x.reward} points</b> · ${x.done} of ${x.places} finished · ${x.active ? `ends ${shortDay(x.ends_at)} <button data-chal="end" data-id="${x.id}">End now</button>` : `ended ${shortDay(x.ended_at || x.ends_at)}`}</li>`;
@@ -9523,11 +9682,11 @@ app.addEventListener("click", async e=>{
   render(true);
 });
 render();
-loadData().then(loadReviews);
+openLists();
 
 // ---------- Bar of the Month: people who went vote with points; the winner is crowned on the 1st ----------
 s.bom = null;
-async function loadBom(){ if(!sb) return; const {data, error} = await sb.rpc("bom_standings"); if(!error && data){ s.bom = data; render(true); } }
+async function loadBom(){ if(!sb) return; const {data, error} = await sb.rpc("bom_standings"); if(error || !data) return false; s.bom = data; render(true); }
 const monthName = m => new Date(m + "T12:00").toLocaleDateString("en-GB", {month:"long", year:"numeric"});
 const bomWins = k => ((s.bom && s.bom.winners) || []).filter(w=>w.v===k);
 const boyWins = k => ((s.bom && s.bom.year_winners) || []).filter(w=>w.v===k);
@@ -9571,14 +9730,14 @@ function boyCard(dist, b){
     ${ly ? `<p><b>${ly} winner:</b> ${last.filter(x=>x.y===ly).map(x=>`<button class="lnk" data-bar="${esc(x.v)}">${esc(bars[x.v].name)}</button>`).join(" and ")}</p>` : ""}
     ${top.length ? `<ol class="lb">${top.map(bomRow).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this year.</p>`}</div>`;
 }
-function openBom(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bom"; render(false); loadBom(); if(s.acct) loadPassport(false).then(()=>render(true)); }
+function openBom(){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bom"; render(false); if(s.bom) loadBom(); if(s.acct && s.pp) loadPassport(false).then(()=>render(true)); } // the page loads what's missing itself
 function bomView(){
   const d = s.bom, month = d && d.month ? monthName(d.month) : "this month", dist = bomDist(), b = bomB(), T = BOMT[b];
   const top = ((d && d.top) || []).filter(x=>bars[x.v] && (x.d || bars[x.v].dist)===dist && xB(x)===b);
   const lw = bomLatest(dist, b), mine = (s.pp && s.pp.my_votes) || {}, left = bomLeft(dist, b);
   const can = bomVoteable().filter(k=>bars[k].dist===dist && bomBoardOf(k)===b).sort((a,c)=>bars[a].name.localeCompare(bars[c].name));
   const voteRows = !s.acct ? `<p class="muted">Sign in, then check in at places you go to. You can vote for any ${T.one} where you’ve had a verified visit this month.</p><button data-acct="open">Sign in</button>`
-    : !s.pp ? `<p class="muted">Loading…</p>`
+    : !s.pp ? late("pp", loadPassport, "your votes")
     : !can.length ? `<p class="muted">You can vote for ${esc(dist)} ${T.many} where you’ve had a verified visit (check in, then “Confirm”) this month. You haven’t had one in ${esc(dist)} yet this month.</p>`
     : `<p>You have <b>${left} of 3</b> free ${esc(dist)} ${b==="food" ? "restaurant " : ""}votes left this month. You’re level ${levelOf(+s.pp.earned || 0).level}, so each of your votes counts <b>×${fmtV(bomW())}</b>.</p>
        <ul class="shop">${can.map(k=>`<li class="shop-row"><span class="shop-tx"><b>${esc(bars[k].name)}</b><span class="ach-m">${esc(bars[k].area || "")}${mine[k] ? ` · your votes count as ${fmtV(mine[k])}` : ""}</span></span><span class="shop-act">${left > 0 ? `<button data-bom="vote" data-v="${esc(k)}">Vote</button>` : ""}</span></li>`).join("")}</ul>
@@ -9588,7 +9747,7 @@ function bomView(){
     <p class="muted">Every month each district crowns its own Bar of the Month and its own Restaurant of the Month, voted for by people who actually went. Tavernas count as bars here. You get 3 free votes per district for each award every month, and they count for more as your level goes up (×1 at first, ×2 from level 10, ×3 from level 20). The place with the most votes wins, as long as at least ${BOM_MIN} different people voted for it. You can only vote for places where you’ve had a verified visit this month, so the votes come from people who go there now. Winners are crowned on the 1st and show the award on their page. Votes are private: only the totals are shown.</p>
     <div class="chips mini" role="group" aria-label="District">${DISTS.map(x=>`<button data-bomd="${x}" class="${x===dist?"on":""}" aria-pressed="${x===dist}">${x}${s.ldist && s.ldist.has(x) ? " ♥" : ""}</button>`).join("")}</div>
     ${lw.length ? `<div class="card"><h3>Last winner in ${esc(dist)}</h3>${lw.map(x=>`<button class="card" data-bar="${esc(x.v)}"><b>${esc(bars[x.v].name)}</b><br><span class="muted">${monthName(x.m)} · ${fmtV(x.n)} ${vWord(x.n)}</span></button>`).join("")}</div>` : ""}
-    <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? `<p class="muted">Loading…</p>` : top.length ? `<ol class="lb">${top.map(bomRow).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
+    <div class="card"><h3>${esc(dist)} votes so far for ${month}</h3>${!d ? late("bom", loadBom, "the votes") : top.length ? `<ol class="lb">${top.map(bomRow).join("")}</ol>` : `<p class="muted">No votes in ${esc(dist)} yet this month. Be the first!</p>`}</div>
     <div class="card"><h3>Your ${esc(dist)} votes</h3>${voteRows}</div>
     ${boyCard(dist, b)}`;
 }
@@ -9661,10 +9820,11 @@ const bizLevelOf = (pts, kind) => levelCalc(pts, BIZ_NAMES, LV_BASE[kind] || LV_
 s.bizp = {};
 async function loadBizProfile(kind, id){
   const key = kind + ":" + id; if(!sb) return;
-  s.bizp[key] = Object.assign(s.bizp[key] || {}, {loading:true, at:Date.now()});
+  const old = s.bizp[key] = Object.assign(s.bizp[key] || {}, {loading:true, at:Date.now()});
   const {data, error} = await sb.rpc("biz_profile", {p_kind:kind, p_target:id});
-  s.bizp[key] = {d: error ? null : data, at:Date.now()}; render(true);
+  s.bizp[key] = {d: error ? old.d : data, err:!!error, at:Date.now()}; render(true); // what was already shown stays if a refresh fails
 }
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-bizre]"); if(!b) return; const [kind, id] = b.dataset.bizre.split("|"); loadBizProfile(kind, id); render(true); });
 // Highlighted shows (087): bought with business points, shown with an outline in the Events list
 const HL = new Set();
 async function loadHighlights(){ if(!sb) return; const {data, error} = await sb.from("event_highlights").select("event_id"); if(error) return; HL.clear(); (data || []).forEach(r=>HL.add(r.event_id)); render(true); }
@@ -9849,7 +10009,8 @@ async function fbImportAct(a, k){
 }
 function thanksCard(k){
   const x = s.thanks[k];
-  if(!x){ if(sb && !s.thanksLoading[k]){ s.thanksLoading[k] = true; sb.rpc("thanks_info", {p_venue:k}).then(({data})=>{ s.thanks[k] = data || {regulars:0}; s.thanksLoading[k] = false; render(true); }); } return ""; }
+  if(!x){ const key = "thanks:" + k, h = late(key, async ()=>{ const {data, error} = await sb.rpc("thanks_info", {p_venue:k}); if(error) return false; s.thanks[k] = data || {regulars:0}; }, "your Regulars");
+    return LATE[key]==="failed" ? `<div class="card"><h3>💛 Thank your Regulars</h3>${h}</div>` : ""; }
   const f = s.thanksForm[k] || (s.thanksForm[k] = {each:10, msg:"", err:"", busy:false}), n = +x.regulars || 0, bp = bizP("venue", k), bal = bp ? +bp.balance || 0 : null;
   const next = x.next && new Date(x.next) > new Date() ? new Date(x.next).toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"short"}) : null;
   const body = !n ? `<p class="muted">You don’t have any Regulars yet. A Regular is someone with verified visits on 3 different nights, each within 30 days of the last, who keeps coming back at least once every 30 days. Once you have some, you can thank them here with bonus points.</p>`
@@ -9890,8 +10051,8 @@ app.addEventListener("click", async e=>{
 });
 function bizP(kind, id){
   const x = s.bizp[kind + ":" + id];
-  if(!x || (!x.loading && Date.now() - x.at > 120000)){ loadBizProfile(kind, id); return null; }
-  return x.d || null;
+  if(!x || (!x.loading && Date.now() - x.at > 120000)) loadBizProfile(kind, id);
+  return (x && x.d) || null;
 }
 // Public: banner ribbon, level and featured awards; every other award behind "All awards"
 function bizLevelCard(kind, id){
@@ -10006,7 +10167,7 @@ function bizTile(a, d){
 // Owner dashboard: level progress, how points are earned and the achievement grid with progress
 function bizAchCard(kind, id){
   const d = bizP(kind, id);
-  if(!d) return `<div class="card"><h3>🏅 Level and achievements</h3><p class="muted" role="status">Loading…</p></div>`;
+  if(!d){ const x = s.bizp[kind + ":" + id] || {}; return `<div class="card"><h3>🏅 Level and achievements</h3>${x.err && !x.loading ? `<p>This couldn’t be loaded. Please check your connection.</p><button data-bizre="${kind}|${esc(id)}">Try again</button>` : `<p class="muted" role="status">Loading…</p>`}</div>`; }
   const pts = +d.points || 0, lv = bizLevelOf(pts, kind), pct = lv.next ? Math.round(100 * (pts - lv.from) / (lv.next[0] - lv.from)) : 100;
   const won = Object.keys(d.unlocked || {}).filter(c=>BIZ_ACH_BY[c]).length, total = Object.keys(BIZ_ACH_BY).filter(c=>c[0]===(kind==="venue" ? "v" : "a")).length;
   return foldCard("dash:bizach:" + kind, `🏅 Level ${lv.level}: ${lv.title}`, false, `
@@ -10198,13 +10359,16 @@ if(IN_APP && window.Capacitor.Plugins){
   });
   if(P.StatusBar){ try{ P.StatusBar.setStyle({style:"DARK"}); P.StatusBar.setBackgroundColor({color:"#0B0A10"}); }catch(err){} }
 }
-/* ===== Offline message (website and app) ===== */
+/* ===== Offline message (website and app) =====
+   Sits above the bottom bar (it used to cover it, so you couldn't change page) and can be closed. Not shown when the top of the
+   page already says the lists come from the phone (savedNote, 01_map_data.js). */
+let offHid = false;
 function offlineBar(){
-  let el = document.getElementById("offbar");
-  if(navigator.onLine){ if(el) el.remove(); return; }
+  let el = document.getElementById("offbar"); if(navigator.onLine) offHid = false;
+  if(navigator.onLine || s.saved || DATA==="error" || offHid){ if(el) el.remove(); return; }
   if(el) return; el = document.createElement("div"); el.id = "offbar"; el.setAttribute("role", "status");
-  el.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;background:#2a1f3d;color:#fff;border:1px solid #F2A541;border-radius:14px;padding:10px 14px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)";
-  el.innerHTML = "📶 <b>You’re offline.</b> No signal here? Things you’ve already opened still show. Check-ins, reviews and points will work again once you’re back online.";
+  el.innerHTML = `<p>📶 <b>You’re offline.</b> What’s already loaded still works. Check-ins, reviews and points need a signal.</p><button class="ann-x" aria-label="Hide this message">✕</button>`;
+  el.querySelector("button").addEventListener("click", ()=>{ offHid = true; el.remove(); });
   document.body.appendChild(el);
 }
 addEventListener("online", offlineBar); addEventListener("offline", offlineBar); offlineBar();
@@ -10249,7 +10413,7 @@ function revEditable(r){ return !!(s.acct && r && r.uid===s.acct.id && r.ts && D
 function myVenueRev(k){ return s.acct ? reviews.filter(r=>r.kind==="venue" && r.key===k && revEditable(r)).sort((x,y)=>y.ts-x.ts)[0] : null; }
 async function loadFriendRevs(){
   if(!sb || !s.acct){ s.frRev = new Set(); return; }
-  const {data} = await sb.rpc("friend_review_ids");
+  const {data, error} = await sb.rpc("friend_review_ids"); if(error) return false;
   s.frRev = new Set((data || []).map(x=>typeof x==="string" ? x : x.friend_review_ids));
 }
 function allRevHtml(){
@@ -10257,7 +10421,7 @@ function allRevHtml(){
   const list = (isV ? vRev(a.key) : aRev(a.key)).slice().sort(newest), fr = a.who==="friends";
   let body;
   if(fr && !s.acct) body = `<p class="muted">Sign in to see reviews from your friends.</p>`;
-  else if(fr && !s.frRev) body = `<p class="muted">Loading your friends’ reviews…</p>`;
+  else if(fr && !s.frRev) body = late("frev", loadFriendRevs, "your friends’ reviews");
   else { const rows = fr ? list.filter(r=>s.frRev.has(r.id)) : list;
     body = rows.length ? `<p class="muted">${rows.length} ${rows.length===1 ? "review" : "reviews"}, newest first.</p>` + rows.map(reviewHtml).join("")
       : `<p class="muted">${fr ? "None of your friends have reviewed here yet. Add friends from their trophy page (tap a name on the leaderboard)." : "No reviews yet."}</p>`; }
@@ -10291,7 +10455,7 @@ document.addEventListener("click", async e=>{
   const ar = e.target.closest("[data-allrev]");
   if(ar){ const [kind, key] = ar.dataset.allrev.split("|"); s.allRev = {kind, key, who:"all"}; render(true); return; }
   const w = e.target.closest("[data-arwho]");
-  if(w && s.allRev){ s.allRev.who = w.dataset.arwho; if(s.allRev.who==="friends" && !s.frRev && s.acct){ render(true); await loadFriendRevs(); } render(true); return; }
+  if(w && s.allRev){ s.allRev.who = w.dataset.arwho; render(true); return; }
   if(e.target.closest("[data-arclose]")){ s.allRev = null; render(true); return; }
   const ed = e.target.closest("[data-revedit]");
   if(ed){ const r = reviews.find(x=>x.id===ed.dataset.revedit); if(!r || !revEditable(r)) return;
@@ -10314,11 +10478,10 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape" && (s.revEdit || s
 
 /* ===== Friends (107): requests must be accepted; friends can send each other plans ===== */
 s.friends = null;
-async function loadFriends(){ if(!sb || !s.acct){ s.friends = null; return; } const {data, error} = await sb.rpc("my_friends"); s.friends = error ? {friends:[], incoming:[], sent:[]} : data; render(true); }
+async function loadFriends(){ if(!sb || !s.acct){ s.friends = null; return; } const {data, error} = await sb.rpc("my_friends"); if(error) return false; s.friends = data || {friends:[], incoming:[], sent:[]}; render(true); }
 function friendsCard(){
   if(!s.acct) return "";
-  const f = s.friends; if(!f){ loadFriends(); s.friends = {loading:true}; }
-  if(!f || f.loading) return `<div class="card"><h3>🤝 Friends</h3><p class="muted">Loading…</p></div>`;
+  const f = s.friends; if(!f) return `<div class="card"><h3>🤝 Friends</h3>${late("friends", loadFriends, "your friends")}</div>`;
   const inc = f.incoming || [], fr = f.friends || [], sent = f.sent || [];
   const nm = x => `<button class="lnk" data-member="${esc(x.name)}">${nameFr(esc(x.name), x.frame, x.style)}</button>`;
   return `<div class="card"><h3>🤝 Friends${inc.length ? ` (${inc.length} new request${inc.length===1?"":"s"})` : ` (${fr.length})`}</h3>
@@ -10338,7 +10501,8 @@ app.addEventListener("click", async e=>{
   await loadFriends();
 });
 function planSendHtml(p){
-  const fr = s.friends && s.friends.friends; if(!s.friends){ loadFriends(); return ""; }
+  if(!s.friends){ const h = late("friends", loadFriends, "your friends"); return LATE.friends==="failed" ? h : ""; }
+  const fr = s.friends.friends;
   if(!fr || !fr.length) return `<p class="muted" style="margin-top:8px">Add friends on your account page to send them this plan straight to their notifications.</p>`;
   return `<div style="margin-top:10px"><label for="pf-sel"><b>Send to a friend</b></label><div class="row" style="gap:8px"><select id="pf-sel">${fr.map(x=>`<option>${esc(x.name)}</option>`).join("")}</select><button data-pfsend>📨 Send</button></div></div>`;
 }
@@ -10658,11 +10822,11 @@ setInterval(()=>{
 
 /* ===== Messages between friends (129): each one arrives as a notification; both keep the history ===== */
 s.chat = null; s.convos = null;
-async function loadConvos(){ if(!sb || !s.acct){ s.convos = []; return; } const {data, error} = await sb.rpc("my_conversations"); s.convos = error ? [] : (data || []); render(true); }
+async function loadConvos(){ if(!sb || !s.acct){ s.convos = []; return; } const {data, error} = await sb.rpc("my_conversations"); if(error) return false; s.convos = data || []; render(true); }
 function convoHtml(){
   if(!s.acct) return "";
-  if(!s.convos){ s.convos = "loading"; loadConvos(); }
-  const cv = Array.isArray(s.convos) ? s.convos : [];
+  if(!s.convos){ const h = late("convos", loadConvos, "your messages"); return LATE.convos==="failed" ? h : ""; }
+  const cv = s.convos;
   if(!cv.length) return "";
   const unread = cv.reduce((a, c)=>a + (+c.unread || 0), 0);
   return `<h4 class="fr-msgs-h">💬 Messages${unread ? ` <span class="tag">${unread} new</span>` : ""}</h4><ul class="fr-convos">${cv.map(c=>`<li><button class="fr-convo${c.unread ? " unread" : ""}" data-chat="${esc(c.name)}"><b>${esc(c.name)}</b>${c.unread ? ` <span class="tag">${c.unread} new</span>` : ""}<span class="muted">${c.me ? "You: " : ""}${esc(String(c.last || "").slice(0, 80))}</span><span class="muted fr-when">${chatWhen(c.t)}</span></button></li>`).join("")}</ul>`;
@@ -10675,7 +10839,7 @@ async function openChat(name){
   s.chat = {name, loading:true, msgs:[], draft:""}; render(true);
   const {data, error} = await sb.rpc("my_chat", {p_name:name});
   if(!s.chat || s.chat.name!==name) return;
-  if(error){ s.chat = {name, msgs:[], err: /no_such_member/.test(error.message) ? "We couldn’t find that member." : "Messages couldn’t be loaded. Please try again."}; }
+  if(error){ const gone = /no_such_member/.test(error.message); s.chat = {name, msgs:[], net:!gone, err: gone ? "We couldn’t find that member." : "Messages couldn’t be loaded. Please check your connection."}; }
   else s.chat = {name:data.name, friend:data.friend, msgs:data.msgs || [], draft:""};
   s.vnotes = (s.vnotes || []).filter(n=>!(n.kind==="friend_message" && n.member===s.chat.name));
   if(Array.isArray(s.convos)) s.convos.forEach(c=>{ if(c.name===s.chat.name) c.unread = 0; });
@@ -10684,7 +10848,7 @@ async function openChat(name){
 }
 function chatHtml(){
   const c = s.chat;
-  const log = c.loading ? `<p class="muted">Loading…</p>` : c.err ? `<p class="un-bad" role="alert">${c.err}</p>` : !c.msgs.length ? `<p class="muted">No messages yet. Say hello!</p>`
+  const log = c.loading ? `<p class="muted" role="status">Loading…</p>` : c.err ? `<p class="un-bad" role="alert">${c.err}</p>${c.net ? `<button data-chat="${esc(c.name)}">Try again</button>` : ""}` : !c.msgs.length ? `<p class="muted">No messages yet. Say hello!</p>`
     : c.msgs.map(m=>`<div class="chat-m${m.me ? " me" : ""}"><span class="sr-only">${m.me ? "You" : esc(c.name)}:</span><span class="chat-b">${esc(m.body)}</span><span class="chat-t">${chatWhen(m.t)}${m.me && m.seen ? " · Seen" : ""} · ${c.delAsk===m.id
       ? `<b>Delete for you?</b> <button class="lnk" data-chatdel="go" data-v="${m.id}">Yes, delete</button> <button class="lnk" data-chatdel="no">Keep</button>`
       : `<button class="lnk chat-del" data-chatdel="ask" data-v="${m.id}" aria-label="Delete this message from ${m.me ? "you" : esc(c.name)}">Delete</button>`}</span></div>`).join("");
@@ -10947,7 +11111,7 @@ function cyParts(iso){
   const h = (+o.hour) % 24; return {date:`${o.year}-${o.month}-${o.day}`, h, hm:String(h).padStart(2, "0") + ":" + o.minute};
 }
 const dHm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
-const curNight = () => nowMin() < 360 ? isoPrev(nowIso()) : nowIso();
+const curNight = nightIso;
 const fmtDM = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
 const nightTxt = (d, night) => d===night ? "Tonight" : d===isoPrev(night) ? "Last night" : fmt(d);
 
@@ -11423,8 +11587,6 @@ function showcaseCards(m, d){
     : foldCard("mpoints", `⭐ Points history <span class="muted">· ${(+sc.points.earned || 0).toLocaleString("en-GB")} earned</span>`, false, `${note(sc.points_vis, "points history")}${ptsHistoryHtml(sc.points, PTS_KIND, "mpts")}`);
   return col + pts;
 }
-function loadShowcase(name){ if(!sb) return;
-  sb.rpc("member_showcase", {p_name:name}).then(({data})=>{ if(s.member && s.member.name===name){ s.member.sc = data || null; render(true); } }); }
 
 // Account page: who sees your collectibles and your points history
 const VIS_WHAT = {collect:["🎟 Who sees your collectibles", "Monthly collections, limited items and birthday gifts on your trophy page.", "collectVis", "public"],
@@ -11661,7 +11823,7 @@ app.addEventListener("click", async e=>{
    first), then by kick-off: a match on at 6 bars comes above one on at 4 (the owner's rule).
    Points for watching (8 for an automatic stay, 4 for a check-in by hand) are given by the database every 15 minutes
    after a match ends (_sport_tick). The app only explains them. */
-let FIX = [], FIXMETA = {};
+let FIX = [], FIXMETA = {}, FIXOK = false; // FIXOK: the matches have arrived
 s.spt = {sport:"", when:"week", mine:false, teams:null, season:null};
 s.osp = {}; s.ofx = {}; s.osr = {}; // owner sports (cached), the owner's ticked matches, standing rules (cached)
 const SPORT_ICON = {football:"⚽", darts:"🎯", boxing:"🥊", mma:"🥊", rugby:"🏉", motorsport:"🏎️", basketball:"🏀", tennis:"🎾", golf:"⛳", cricket:"🏏", snooker:"🎱", other:"🏆"};
@@ -11683,8 +11845,8 @@ async function loadFixtures(){
   if(!sb) return;
   const from = new Date(Date.now() - 36*3600e3).toISOString(), to = new Date(Date.now() + 40*86400e3).toISOString();
   const {data, error} = await sb.from("fixtures").select(FIX_COLS).gte("kickoff", from).lte("kickoff", to).order("kickoff").limit(1000);
-  if(error){ console.error("fixtures failed", error); return; }
-  FIX = data;
+  if(error){ console.error("fixtures failed", error); return false; }
+  FIX = data; FIXOK = true;
   loadFixMeta();
   if(s.tab==="sports" || s.view==="fixture") render(true);
 }
@@ -11741,7 +11903,7 @@ function sportsView(){
     : `No ${P.sport ? (SPORT_NAME[P.sport] || "").toLowerCase() + " " : ""}matches listed for ${P.when==="today" ? "today" : P.when==="tomorrow" ? "tomorrow" : P.when==="week" ? "the next 7 days" : "the coming weeks"} yet. Try “Everything listed”.`;
   const body = groups.length ? `<p class="muted">${list.length} ${list.length===1 ? "match" : "matches"}. Leagues and matches showing at the most places ${where} come first. Times are Cyprus time.</p>`
     + groups.map((g, i)=>foldCard("sp:" + g.c, `${SPORT_ICON[g.xs[0].f.sport] || "🏆"} ${esc(g.c)} <span class="muted">· ${nTxt(g.xs.length, "match", "matches")}${g.n ? ` · ${nTxt(g.n, "showing", "showings")}` : ""}</span>`, i < 3, g.xs.slice(0, s.dlim["spl:" + g.c] || 8).map(fxRow).join("") + (g.xs.length > (s.dlim["spl:" + g.c] || 8) ? `<button data-dmore="spl:${esc(g.c)}" data-step="20">Show ${g.xs.length - (s.dlim["spl:" + g.c] || 8)} more</button>` : ""))).join("")
-    : `<div class="card"><p>${empty}</p></div>`;
+    : FIXOK ? `<div class="card"><p>${empty}</p></div>` : late("fix", loadFixtures, "the matches");
   return head() + `<div class="card"><h2 style="font-size:20px;margin:0">📺 Sports on TV</h2><p class="muted" style="margin:6px 0 0">Find where the match is on. Tap a match to see every place showing it, say you’re going, or add it to a night plan. Watching earns points and sports achievements.</p></div>`
     + seasonCard() + distChips(true) + filters + body;
 }
@@ -11763,6 +11925,7 @@ function seasonCard(){
 /* ----- A match page ----- */
 function fixtureView(id){
   const f = FIX.find(x=>x.id===id), back = `<button class="back" data-back>← Back</button>`;
+  if(!f && !FIXOK) return back + late("fix", loadFixtures, "the match");
   if(!f) return back + `<div class="card"><h2>This match isn’t listed any more</h2><p class="muted">It may have finished or been taken off.</p></div>`;
   if(s.acct && !s.spt.season) loadMySports();
   const m = FIXMETA[f.id] || {}, here = inDist(), past = fxEnd(f) < Date.now();
@@ -11949,23 +12112,51 @@ app.addEventListener("submit", async e=>{
   A.open = null; await Promise.all([loadFixtures(), reloadEvents()]); toolNote("Saved", "The fixture is updated."); render(true);
 });
 
-// Stay up to date (19 Dec 2026): phones can keep the app open in the background for days and keep running old code.
-// Each publish writes version.txt (see .github/workflows/pages.yml). When the app comes back after 20+ minutes away
-// and a newer version is live, it reloads quietly, unless something has been typed into a box (so no work is lost).
-let verNow = null, hiddenAt = 0;
+/* ===== An app left open stays up to date =====
+   Phones can keep the app open in the background for days, so two things are checked when it comes back, and once a minute:
+   1. A new night (it changes at 6am, see TODAY): the app's dates move on at once, and then it reloads to fetch the new shows and deals.
+   2. A new version: each publish writes version.txt (.github/workflows/pages.yml). Looked at after 20+ minutes away.
+   A reload is quiet and comes back to the same page. It never happens without a connection (the page itself isn't kept on the phone,
+   so it would leave an empty screen), while something is half done, or while a visit or a night is being recorded. */
+let verNow = null, hiddenAt = 0, usedAt = Date.now(), dayOld = false, verAsk = false, freshBusy = false;
 async function liveVersion(){
-  try { const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store"}); return r.ok ? (await r.text()).trim() : null; } catch(err) { return null; }
+  const c = window.AbortController ? new AbortController() : null, t = setTimeout(()=>c && c.abort(), 5000);
+  try { const r = await fetch("version.txt?x=" + Date.now(), {cache:"no-store", signal:c ? c.signal : undefined}); return r.ok ? (await r.text()).trim() : null; } catch(err) { return null; } finally { clearTimeout(t); }
 }
 liveVersion().then(v => { verNow = v; });
-function typingSomething(){
-  return [...document.querySelectorAll("textarea, input[type=text], input:not([type])")].some(el => el.value && el.value.trim() && el.defaultValue !== el.value);
+// "Today" moves on, with everything that was still on the old night
+function dayMoveOn(){
+  const n = nightIso(); if(n===TODAY) return false;
+  const was = TODAY, mon = iso => Math.min(MAX, Math.max(MIN, monthIdx(iso))); TODAY = n;
+  if(!s.day || s.day < n) s.day = n;
+  if(s.mi===mon(was)) s.mi = mon(n);
+  Object.values(s.pc || {}).forEach(c=>{ if(c.day===was) c.day = n; if(c.mi===mon(was)) c.mi = mon(n); });
+  mapClock(); return true;
 }
-document.addEventListener("visibilitychange", async ()=>{
-  if(document.hidden){ hiddenAt = Date.now(); return; }
-  if(!hiddenAt || Date.now() - hiddenAt < 20*60000 || !verNow) return;
-  const v = await liveVersion();
-  if(v && v !== verNow && !typingSomething()) location.reload();
-});
+// Pages where someone may be halfway through something, anything typed, an open pop-up, or a visit or night being recorded
+const HALFWAY = ["login", "add", "addact", "plan", "myplan", "splan", "review", "find", "shoppick", "search"];
+function halfDone(){
+  return HALFWAY.includes(s.view) || !!s.pinning || !!s.drawing || !!s.rf || !!s.track || !!s.night || !!document.querySelector(".modal")
+    || [...document.querySelectorAll("textarea, input[type=text], input[type=search], input[type=email], input[type=url], input[type=tel], input:not([type])")].some(el => !el.readOnly && el.value.trim());
+}
+async function freshen(back){
+  if(document.hidden) return;
+  if(s.saved || DATA==="error") retryLists(); // a weak signal earlier: try for the newest lists (01_map_data.js)
+  if(DATA!=="ready") return;
+  if(back){ if(hiddenAt && Date.now() - hiddenAt >= 20*60000) verAsk = true; hiddenAt = 0; }
+  if(dayMoveOn()){ dayOld = true; render(true); }
+  // On the way back in the page can be swapped at once; later only when nobody has touched it for two minutes
+  if(!(dayOld || verAsk) || freshBusy || halfDone() || (!back && Date.now() - usedAt < 120000)) return;
+  freshBusy = true; const at = Date.now(), v = await liveVersion(); freshBusy = false;
+  if(!v) return; // no connection, or too slow: tried again in a minute
+  if(!dayOld && (!verNow || v===verNow)){ verAsk = false; if(!verNow) verNow = v; return; }
+  if(document.hidden || halfDone() || usedAt > at) return;
+  savePlace(window.scrollY); location.reload();
+}
+["pointerdown", "keydown", "wheel", "touchmove"].forEach(t=>document.addEventListener(t, ()=>{ usedAt = Date.now(); }, {passive:true, capture:true}));
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) hiddenAt = Date.now(); else freshen(true); });
+window.addEventListener("pageshow", e=>{ if(e.persisted) freshen(true); });
+setInterval(()=>freshen(false), 60000);
 /* ===== Track my night (dev note 27, migration 213, plan docs/plans/TRACK_MY_NIGHT.md; built 22 Dec 2026) =====
    Phone app only (needs the background-location plugin). "🌙 Track my night" on the map asks when to stop, then:
    * records the route: a point when the phone has moved NIGHT_MOVE_M metres or every NIGHT_IDLE_MS while still,
@@ -12320,20 +12511,21 @@ s.nl = null; s.nd = null; s.ndel = null; s.nadm = null;
 async function loadNights(){
   const adm = s.nadm;
   const {data, error} = adm ? await sb.rpc("admin_nights", {p_username:adm}) : await sb.rpc("my_nights");
-  s.nl = error ? {err:true} : {rows:data || [], adm}; render(true);
+  if(error) return false;
+  if(s.nadm===adm) s.nl = {rows:data || [], adm};
 }
 async function loadNight(id){
   const {data, error} = s.nadm ? await sb.rpc("admin_night", {p_track:id}) : await sb.rpc("night_detail", {p_track:id});
-  if(error){ s.nd = {err:true, id}; render(true); return; }
+  if(error && netErr(error)) return false;
+  if(error){ s.nd = {err:true, id}; return; }
   s.nd = {id, start:Date.parse(data.started_at), stop:Date.parse(data.stop_at), ended:data.ended_at ? Date.parse(data.ended_at) : 0, why:data.end_reason, stops:data.stops || [], pts:nightPts(data), n:data.n};
-  render(true);
 }
 const NIGHT_WHY = {stopped:"when you stopped it", stop_time:"at the stop time you chose", quiet:"because your phone stopped sending its location", server:"at the stop time", denied:"because location permission was turned off"};
 function nightsView(){
   if(!s.acct) return `<button class="back" data-back>← Back</button><div class="card"><p>Sign in to see your tracked nights.</p><button data-acct="open">Sign in</button></div>`;
-  if(!s.nl){ loadNights(); return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">🌙 ${s.nadm ? esc(s.nadm) + "’s tracked nights" : "Your tracked nights"}</h1><p class="muted">Loading…</p>`; }
+  if(!s.nl) return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">🌙 ${s.nadm ? esc(s.nadm) + "’s tracked nights" : "Your tracked nights"}</h1>${late("nights:" + (s.nadm || ""), loadNights, s.nadm ? "the tracked nights" : "your nights")}`;
   const L = s.nl;
-  const rows = L.err ? `<p class="un-bad">Your nights couldn’t be loaded. Please check your connection.</p>` : !L.rows.length ? `<p class="muted">${s.nadm ? "No tracked nights." : "No tracked nights yet. In the phone app, tap “🌙 Track my night” on the map when you go out."}</p>`
+  const rows = !L.rows.length ? `<p class="muted">${s.nadm ? "No tracked nights." : "No tracked nights yet. In the phone app, tap “🌙 Track my night” on the map when you go out."}</p>`
     : `<ul class="list">${L.rows.map(r=>{ const st = Date.parse(r.started_at), en = r.ended_at ? Date.parse(r.ended_at) : 0;
       return `<li><button class="card" data-nopen="${esc(r.id)}" style="text-align:left;width:100%"><b>${dayLong(st)}</b><span class="muted">${hm(st)} – ${en ? hm(en) : "now (still tracking)"}${r.places!=null ? ` · ${r.places} place${r.places===1 ? "" : "s"}` : ""}</span></button></li>`; }).join("")}</ul>`;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">🌙 ${s.nadm ? esc(s.nadm) + "’s tracked nights" : "Your tracked nights"}</h1>
@@ -12361,8 +12553,8 @@ function nightSvg(d){
 }
 function nightView(id){
   if(!s.acct) return nightsView();
-  if(!s.nd || s.nd.id!==id){ if(!s.nd || s.nd.id!==id){ s.nd = {id, loading:true}; loadNight(id); } return `<button class="back" data-back>← Back</button><p class="muted">Loading your night…</p>`; }
-  const d = s.nd; if(d.loading) return `<button class="back" data-back>← Back</button><p class="muted">Loading your night…</p>`;
+  if(!s.nd || s.nd.id!==id) return `<button class="back" data-back>← Back</button>${late("night:" + id, ()=>loadNight(id), "this night")}`;
+  const d = s.nd;
   if(d.err) return `<button class="back" data-back>← Back</button><div class="card"><p>This night couldn’t be found. It may have been deleted.</p></div>`;
   const live = !d.ended && s.night && s.night.id===d.id;
   const stops = d.stops.length ? `<ol class="list" style="padding-left:0;list-style:none">${d.stops.map((st, i)=>{
