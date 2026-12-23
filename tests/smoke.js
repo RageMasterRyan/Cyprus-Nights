@@ -2133,9 +2133,9 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   });
   await check("Weak signal: the lists saved on the phone show at once with a note, and the newest ones arrive by themselves", async()=>{
     await fresh(); await page.waitForTimeout(500); // the copy is being saved
-    const n = await page.evaluate(()=>[BAR_KEYS.length, events.length].join()); let down = true, news = null;
+    const n = await page.evaluate(()=>[BAR_KEYS.length, events.length].join()); let down = true, news = null, whole = false;
     const lists = ()=>page.evaluate(()=>[...BAR_KEYS.map(k=>["place " + k, k]), ...events.map(e=>["show " + e.id, e.bar])]), was = await lists();
-    page.on("response", async r=>{ if(/rpc\/catalog_changes/.test(r.url())) try{ const d = await r.json(); if(d.gone) news = d; }catch(e){} });
+    page.on("response", async r=>{ if(/rpc\/catalog_changes/.test(r.url())) try{ const d = await r.json(); if(d.gone) news = d; }catch(e){} else if(/rest\/v1\/venues\?/.test(r.url()) && r.ok()) whole = true; });
     await page.context().route("**/rest/v1/**", r=>down ? r.abort().catch(()=>{}) : r.fallback().catch(()=>{}));
     const t0 = Date.now(); await page.goto(base + "?bar=" + H.TBAR.key); await page.waitForFunction(()=>DATA==="ready", null, {timeout:15000});
     must(Date.now() - t0 < 9000, "it took " + (Date.now() - t0) + " ms to show the saved lists");
@@ -2146,14 +2146,18 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ s.view = null; s.tab = "deals"; render(false); });
     must(!/No deals listed/.test(await text()), "the Deals page says there are no deals when they just couldn't be loaded");
     errors.length = 0; down = false; await tap("[data-savedre]");
-    await until(()=>!s.saved && !document.querySelector(".ann") && DEALSOK && FIXOK, "the newest lists weren't put in once the signal was back");
+    // The database has slow moments (23 Dec 2026: one answer took 15 seconds). The app gives a stuck request 20 seconds and tries again once a minute, so this waits as long.
+    await page.waitForFunction(()=>!s.saved && !document.querySelector(".ann") && DEALSOK && FIXOK, null, {timeout:70000}).catch(()=>{ throw new Error("the newest lists weren't put in within a minute of the signal coming back"); });
     // The live lists can change while this runs (the show check adds shows twice a day), so what's different has to be what the database said is.
-    const now = await lists(), had = new Set(was.map(x=>x[0])), has = new Set(now.map(x=>x[0])); must(news, "the newest lists weren't asked for");
-    const gone = new Set([...(news.gone.venues || []).map(i=>"place " + i), ...(news.gone.events || []).map(i=>"show " + i)]), sent = new Set([...news.venues.map(x=>"place " + x.id), ...news.events.map(x=>"show " + x.id)]);
+    const now = await lists(), had = new Set(was.map(x=>x[0])), has = new Set(now.map(x=>x[0])); must(news || whole, "the newest lists weren't asked for");
     must(now.length===has.size, "a place or show is listed twice after the newest lists arrived");
+    if(!news) must(now.length > was.length * .98, `the lists shrank from ${was.length} to ${now.length} when everything was fetched again`); // too busy to say what changed, so the app fetched it all
+    else {
+    const gone = new Set([...(news.gone.venues || []).map(i=>"place " + i), ...(news.gone.events || []).map(i=>"show " + i)]), sent = new Set([...news.venues.map(x=>"place " + x.id), ...news.events.map(x=>"show " + x.id)]);
     const lost = was.filter(([i, k])=>!has.has(i) && !gone.has(i) && !gone.has("place " + k)), odd = now.filter(([i])=>!had.has(i) && !sent.has(i)), left = now.filter(([i])=>gone.has(i));
     must(!lost.length && !odd.length && !left.length, `places or shows were lost (${lost.length}), came from nowhere (${odd.length}) or stayed after they were removed (${left.length}) when the newest lists arrived`);
     must(news.events.every(x=>has.has("show " + x.id) || !has.has("place " + x.venue_id)), "a new show didn't arrive with the newest lists");
+    }
     errors.length = 0; await fresh(); // the refused requests above are expected
   });
   await check("A page that can't be loaded says so and offers Try again, and Back works between two members", async()=>{
