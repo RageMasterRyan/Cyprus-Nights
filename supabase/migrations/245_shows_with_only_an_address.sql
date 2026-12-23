@@ -1,4 +1,3 @@
--- NOT APPLIED YET (23 Dec 2026): Supabase asked the owner to confirm and nobody answered in time. Take this line out before applying it.
 -- 245: shows at places we list, turned down because the event site wrote only an address, another spelling or the wrong town
 --
 -- 1. _venue_for_listing(): when the site's own pin is on our place (within 100 m) and the name is the same, a wrong town in the
@@ -6,8 +5,9 @@
 -- 2. Three places get their real name: Faces Night Club, Prozak Kafeneio (the Common Room is its room next door) and the
 --    square in Polis Chrysochous. Dionysos in Coral Bay is one bar again: it had a second entry pinned at the harbour hotel.
 -- 3. Answers for the names and street addresses event sites use for places we list.
--- 4. The turned-down shows there: the ones we already have are marked as known, the missing ones are added. Every date and time
---    was read in the event's own text. Two start times put right (Maze 26 Dec, Patio 24 Dec).
+-- 4. The turned-down shows there: the ones we already have are marked as known, the 16 missing ones are added. Every date and
+--    time was read in the event's own text. Three start times put right (Maze 26 Dec, Patio 24 Dec, Neverland 24 Dec).
+-- 5. Two nights this morning's check listed again under another title are one show again.
 
 do $do$
 declare d text; n text;
@@ -23,7 +23,7 @@ end $do$;
 do $do$
 declare me uuid := (select id from public.profiles where username = 'CyprusNights');
         fixed text := 'public listings, corrected by the Cyprus Nights team 23 Dec 2026';
-        o record; got int; bad text;
+        o record; pair record; got int; bad text;
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', me, 'role', 'authenticated')::text, true);
 
@@ -44,8 +44,12 @@ begin
       links = '["https://www.dionysosbar.com/", "https://www.instagram.com/dionysoscocktailsportsbar"]',
       bio = 'Cocktail and sports bar in Coral Bay, with DJ nights and themed parties.'
     where id = 'dionysos-coral-bay';
+  update public.venues set lat = null, lng = null where id = 'dionysos';  -- its pin was a hotel at the harbour, never this bar: not kept as an old address
   perform public.admin_merge('venue', 'dionysos-coral-bay', 'dionysos');
-  delete from public.venue_old_locations where venue_id = 'dionysos-coral-bay';  -- the old pin was a hotel at the harbour, never this bar
+  insert into public.dup_checks (kind, a_id, b_id, score, reason, certain, status, src_pair, kept_id, dropped_label, decided_at)
+  values ('venue', 'dionysos', 'dionysos-coral-bay', 1, 'the same bar, checked by hand 23 Dec 2026', true, 'auto_merged', 'checked by hand', 'dionysos-coral-bay', 'Dionysos', now())
+  on conflict (kind, a_id, b_id) do update set status = 'auto_merged', certain = true, score = 1, reason = excluded.reason, src_pair = excluded.src_pair,
+    kept_id = excluded.kept_id, dropped_label = excluded.dropped_label, decided_at = now();
 
   ---------------------------------------------------------------- 3. What event sites call these places
   insert into public.listing_place_answers (place_norm, venue_id, label, decided_at)
@@ -92,7 +96,8 @@ begin
       (4022, 'sarah-jazz-club'), (3842, 'kapi'), (3803, 'kapi'), (3793, 'fusion4-lounge-bar'), (4042, 'v1067'), (4017, 'lofou-old-school'),
       (4053, 'kiklos-mousiki'), (3864, 'v329'), (3893, 'sentimiento'), (3894, 'sentimiento'), (3431, 'rock-city'), (3477, 'rock-city'),
       (3978, 'rock-city'), (3427, 'mouflon-coffee-co'), (3951, 'mouflon-coffee-co'), (3476, 'brasserie-au-bon-plaisir'),
-      (3737, 'dionysos-coral-bay'), (3917, 's-ip'), (3972, 'maze-venue'), (3967, 'stasikratous-street')) k(n, vid)
+      (3737, 'dionysos-coral-bay'), (3917, 's-ip'), (3972, 'maze-venue'), (3967, 'stasikratous-street'),
+      (3911, 'neverland-rock-bar'), (4096, 'mouflon-coffee-co')) k(n, vid)
    where f.status = 'rejected' and f.url = 'https://onradar.events/en/event/' || k.n;
   update public.listing_finds set status = 'duplicate', venue_id = 'plefsis-hall-old-port', decided_at = now()
    where status = 'rejected' and url = 'https://info.cy/events/limassol-jazz-syndicate-limassol-2026';
@@ -106,7 +111,6 @@ begin
       ('central-square', '2026-12-24', 'Scrooge – A Christmas Story', '12:00', 3387, null, null, null),
       ('v461', '2026-12-24', 'Greekllover Christmas party with DJ Grout', '18:00', 3590, null, 'DJ Grout', null),
       ('crowne-plaza-limassol', '2026-12-24', 'Christmas Eve dinner with live piano', '19:00–22:00', 3401, null, null, null),
-      ('neverland-rock-bar', '2026-12-24', 'Greek hip hop tribute night with DJ Charitos and Agrafos Vivlos', '22:00', 3911, null, null, null),
       ('faces-club', '2026-12-24', 'DJ Thanos Moraitis live from Athens', '22:00', 3907, null, null, null),
       ('sentimiento', '2026-12-26', 'SBKZ Christmas Latin Night', '16:40–20:00', 3542, null, null, null),
       ('antonakis-music-hall', '2026-12-26', 'Four Voices, One Era: classic Greek songs', '21:30', 3698, 'https://ticketmaster.cy/showEventInformation.html?idEvent=8820', null, 4032),
@@ -134,6 +138,23 @@ begin
   update public.events set time_text = '12:00–18:00', source_url = 'https://onradar.events/en/event/3394'
    where venue_id = 'patio-cocktail-bar' and event_date = '2026-12-24' and title = 'Loukas Yorkas Christmas Eve live' and time_text = 'Time to be confirmed';
   if not found then raise exception 'Patio show has changed'; end if;
+  -- This one the daily check found by itself on 23 Dec, from a listing that puts 20:00 on every bar night
+  update public.events set time_text = '22:00', source_url = 'https://onradar.events/en/event/3911'
+   where venue_id = 'neverland-rock-bar' and event_date = '2026-12-24' and time_text = '20:00' and title like 'Tribute to Greek Hip-Hop%';
+  if not found then raise exception 'Neverland show has changed'; end if;
+
+  ---------------------------------------------------------------- 5. Same club, same night, same start time: one show
+  for o in select * from (values
+      ('s-ip', '2026-12-24'::date, 'XMASS EVE with VSSLS%', 'Christmas Eve at S//IP'),
+      ('sarah-jazz-club', '2026-12-26', 'Boxing Day Jazz Night ft.%', 'Boxing Day Show ft%')) t(vid, day, keep_title, drop_title) loop
+    select k.id as keep, d.id as gone, d.title into pair from public.events k join public.events d on d.venue_id = k.venue_id and d.event_date = k.event_date
+      and d.time_text = k.time_text and d.title like o.drop_title and d.cancelled_at is null
+     where k.venue_id = o.vid and k.event_date = o.day and k.title like o.keep_title and k.cancelled_at is null;
+    if pair.keep is null then raise exception 'double has changed: %', o.vid; end if;
+    perform public._merge_events(pair.keep, pair.gone);
+    update public.dup_checks set status = 'auto_merged', certain = true, reason = 'the same night, checked by hand 23 Dec 2026', kept_id = pair.keep::text, dropped_label = pair.title, decided_at = now()
+     where kind = 'overlap' and status = 'pending' and pair.gone::text in (a_id, b_id);
+  end loop;
 
   -- Nothing may be left that the next daily check would list a second time
   select string_agg(f.event_date || ' ' || f.title || ' @ ' || f.place, '; ') into bad
