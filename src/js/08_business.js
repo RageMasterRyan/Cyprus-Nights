@@ -138,6 +138,7 @@ async function loadSched(){
   sb.rpc("admin_fb_posts").then(fp=>{ s.adm.fbp = fp && !fp.error ? fp.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); });
   if(s.adm.lp) loadPlaces(); // the first time, the list loads itself when it's drawn
   sb.rpc("admin_cancel_checks").then(cc=>{ s.adm.cchk = cc && !cc.error ? cc.data || [] : []; if(s.tab==="admin" && s.adm.sched) render(true); }); // separate, so the rest never waits for it
+  sb.rpc("admin_discovery_score").then(q=>{ s.adm.score = q && !q.error ? q.data : null; if(s.tab==="admin" && s.adm.sched) render(true); });
   const {data, error} = await sb.rpc("admin_schedule_review");
   s.adm.sched = error ? null : data; s.adm.schedErr = !!error; if(s.tab==="admin") render(true);
 }
@@ -145,6 +146,22 @@ const schedDay = x => new Date(x + "T12:00:00").toLocaleDateString("en-GB",{week
 // Bars an admin can add a listed show to. One shared suggestion list (a datalist) serves every item, instead of
 // a 2,700-option dropdown per item. Names in bars{} are already HTML-escaped, so labels are compared escaped.
 const lfBars = () => BAR_KEYS.filter(k=>bars[k] && !bars[k].test).map(k=>({id:k, label:bars[k].name + (bars[k].area ? " (" + bars[k].area + ")" : "")})).sort((x,y)=>x.label.localeCompare(y.label));
+/* The weekly score (migration 253): how many of the shows on other sites the app has, and which sources send copies. */
+function scoreHtml(q){
+  const now = q && (q.weeks || []).find(w=>w.week===q.week); if(!now || !now.listed) return "";
+  const pct = x => Math.round(100 * x.have / x.listed) + "%", num = (th, ...td) => `<tr><th scope="row">${th}</th>${td.map(x=>`<td>${x}</td>`).join("")}</tr>`;
+  const day = d => new Date(d + "T12:00:00").toLocaleDateString("en-GB",{day:"numeric", month:"short"});
+  const tbl = (cap, heads, rows) => `<div style="overflow-x:auto"><table class="ov-tb"><caption class="sr-only">${cap}</caption><thead><tr>${heads.map(h=>`<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  const old = q.weeks.filter(w=>w.week < q.week);
+  return `<div class="card"><h3>Weekly score</h3>
+    <p>The app has <b>${pct(now)}</b> of the shows that other event sites list for this week: ${now.have} of ${now.listed}.</p>
+    ${tbl("This week’s shows by website", ["Website", "Listed", "In the app"], now.sites.map(x=>num(esc(x.site), x.listed, `${x.have} (${pct(x)})`)))}
+    <p>Copies this week: ${+now.joined ? `the app joined ${now.joined} by itself` : "none joined"}, and it asked you about ${+now.asked || "none"}.</p>
+    <p class="muted">Most of the missing ones are at places that aren’t on the map. Muse looks into those every day, and once a place is added its shows come in by themselves.</p>
+    ${old.length ? `<details class="adm-fold"><summary>Earlier weeks (${old.length})</summary>${tbl("Earlier weeks", ["Week from", "Listed", "In the app", "Copies joined", "Questions"], old.map(w=>num(day(w.week), w.listed, w.listed ? `${w.have} (${pct(w)})` : "–", w.joined, w.asked)))}</details>` : ""}
+    ${(q.copies || []).length ? `<details class="adm-fold"><summary>Which sources send copies</summary><p class="muted">The last 8 weeks: how many shows each source gave us, and how many of those we already had from somewhere else.</p>${tbl("Copies by source", ["Source", "Shows", "Copies"], q.copies.map(x=>num(esc(x.site), x.shows, `${x.copies} (${Math.round(100 * x.copies / x.shows)}%)`)))}
+      ${+q.no_source ? `<p class="muted">${nTxt(+q.no_source, "older copy isn’t", "older copies aren’t")} in this table: the app didn’t note where they came from at the time.</p>` : ""}</details>` : ""}</div>`;
+}
 function adminSchedHtml(){
   const a = s.adm, d = a.sched;
   const intro = `<p class="muted">Every morning at about 07:40 (or when you tap Run the check now) the app reads:</p><ul class="muted">
@@ -171,7 +188,7 @@ function adminSchedHtml(){
   const last = `<div class="card"><h3>Last check</h3>${!L ? `<p class="muted">The check hasn’t run yet.</p>` : running ? `<p role="status">Checking the websites now. This takes about a minute…</p>`
       : `<p>${when(L.finished || L.started)} (${label(L)}): ${L.report ? added1(L.report.new) + "." : "it didn’t report back."}</p>`
         + (L.report && L.report.cut_short ? cut : "") + (R ? siteLines(R) : "") + (L.report ? again(L.report.again) + dupLine(L.report.duplicates) : "")}
-    ${(d.runs || []).length ? `<details><summary>Earlier checks (${d.runs.length})</summary>${d.runs.map(x=>`<details class="run-old"><summary>${when(x.finished || x.started)} (${label(x)}): ${x.report ? added1(x.report.new) : "it didn’t report back"}${x.report && x.report.cut_short ? ", stopped before it finished" : ""}</summary>${x.report ? (x.report.bars ? siteLines(x.report.bars) : "") + again(x.report.again) + dupLine(x.report.duplicates) : ""}</details>`).join("")}</details>` : ""}
+    ${(d.runs || []).length ? `<details class="adm-fold"><summary>Earlier checks (${d.runs.length})</summary>${d.runs.map(x=>`<details class="adm-fold"><summary>${when(x.finished || x.started)} (${label(x)}): ${x.report ? added1(x.report.new) : "it didn’t report back"}${x.report && x.report.cut_short ? ", stopped before it finished" : ""}</summary>${x.report ? (x.report.bars ? siteLines(x.report.bars) : "") + again(x.report.again) + dupLine(x.report.duplicates) : ""}</details>`).join("")}</details>` : ""}
     <div class="chips"><button class="cta" data-schedrun="1" ${running ? "disabled" : ""}>${running ? "Checking…" : "Run the check now"}</button></div></div>`;
   const realActs = acts.filter(x=>!x.test).slice().sort((x,y)=>x.name.localeCompare(y.name));
   const actCards = d.acts.length ? d.acts.map(q=>`<div class="card"><h3>${esc(q.name)}</h3>
@@ -200,7 +217,7 @@ function adminSchedHtml(){
       <button data-fbp="added" data-v="${esc(x.id)}">✓ I’ve added it</button><button data-fbp="dismissed" data-v="${esc(x.id)}">Not a show</button></div></div>`).join("")
       : `<p class="muted">Nothing waiting.</p>`);
   const lfHtml = lpHtml();
-  return intro + last + lfHtml + (FB_TOOLS ? fbHtml : "") + `<h3>Cancelled shows to check</h3><p class="muted">If our check added a show that was never real, mark it as our mistake and the cancellation won’t count towards anyone’s schedule reliability.</p>` + cchk + `<h3 style="margin-top:16px">Performer names to confirm</h3>` + actCards + `<h3 style="margin-top:16px">Gone from a website</h3>` + gone + `<h3 style="margin-top:16px">Added in the last two weeks</h3>` + added;
+  return intro + last + scoreHtml(a.score) + lfHtml + (FB_TOOLS ? fbHtml : "") + `<h3>Cancelled shows to check</h3><p class="muted">If our check added a show that was never real, mark it as our mistake and the cancellation won’t count towards anyone’s schedule reliability.</p>` + cchk + `<h3 style="margin-top:16px">Performer names to confirm</h3>` + actCards + `<h3 style="margin-top:16px">Gone from a website</h3>` + gone + `<h3 style="margin-top:16px">Added in the last two weeks</h3>` + added;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-schedrun]"); if(!b || !isAdm()) return;

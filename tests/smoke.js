@@ -475,6 +475,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const sc = await text();
     must(/MANIC MIKE/.test(sc) && /Is this Ms Debonairs/.test(sc) && /no longer on the bar’s website/.test(sc) && /Chris Andre/.test(sc) && /straight away/.test(sc)
       && !!(await page.$('[data-actq="new"]')) && !!(await page.$('[data-actq="notact"]')) && !!(await page.$('[data-actsel="q1"]')) && !!(await page.$('[data-sgone="cancel"]')), "the Schedule check tab is missing acts to confirm, gone shows or buttons");
+    must(/The app has 81% of the shows that other event sites list for this week: 180 of 222/.test(sc) && /154 \(82%\)/.test(sc) && /joined 9 by itself, and it asked you about 1/.test(sc), "the weekly score is missing or wrong");
+    must(/104 \(52%\)/.test(await page.evaluate(()=>[...document.querySelectorAll(".ov-tb")].map(t=>t.textContent).join(" "))) && await page.evaluate(()=>[...document.querySelectorAll(".card details")].some(d=>/14 \(10%\)/.test(d.textContent) && /68 older copies aren’t in this table/.test(d.textContent))), "the earlier weeks or the sources of copies are missing");
     must(/Last check/.test(sc) && /6 new events added/.test(sc) && /couldn’t be read/.test(sc) && !!(await page.$('[data-schedrun]')), "the Schedule check tab doesn't show the last run or the Run button");
     await page.click('[data-schedrun]'); await page.waitForTimeout(400);
     must(/Checking now/.test(await text()), "Run the check now didn't confirm");
