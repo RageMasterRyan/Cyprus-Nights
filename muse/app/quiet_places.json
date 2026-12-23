@@ -1,0 +1,251 @@
+{
+"made": "2026-12-23T21:29:42Z",
+"count": 17,
+"quiet_places": [
+{
+"venue_id": "new-division",
+"name": "New Division",
+"district": "Nicosia",
+"usually": [
+"dj",
+"live_music"
+],
+"last_show": "2026-12-20",
+"last_title": "Alternative Brains Rule takeover in Nicosia",
+"look_at": [
+"https://www.facebook.com/NewDivisionPub",
+"https://www.instagram.com/newdivisionpub"
+]
+},
+{
+"venue_id": "sto-dromo-bar",
+"name": "Sto Dromo Bar",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-17",
+"last_title": "PANTA KALA live (ΠΑΝΤΑ ΚΑΛΑ)",
+"look_at": [
+"https://www.facebook.com/589349364563256",
+"https://www.instagram.com/stodromobar"
+]
+},
+{
+"venue_id": "americanos-club",
+"name": "Americanos Club",
+"district": "Ayia Napa",
+"usually": [
+"dj",
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/158019157916926",
+"https://www.instagram.com/americanosclub_cy?igsh=MW0wNm41Y216dHNiaA%3D%3D",
+"https://www.instagram.com/explore/locations/158019157916926"
+]
+},
+{
+"venue_id": "boogies-karaoke-club",
+"name": "Boogies Karaoke Club",
+"district": "Paphos",
+"usually": [
+"karaoke"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/423554250988304",
+"https://www.instagram.com/boogieskaraokepaphos"
+]
+},
+{
+"venue_id": "captain-s-cabin",
+"name": "Captain's Cabin",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://fd-grouprestaurants.com/",
+"https://www.facebook.com/363151673700194",
+"https://www.instagram.com/explore/locations/363151673700194"
+]
+},
+{
+"venue_id": "clasico-all-day-bar",
+"name": "Clasico All Day Bar",
+"district": "Nicosia",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.clasicoallday.com/",
+"https://www.facebook.com/389171727805031",
+"https://www.instagram.com/clasico_alldaybar"
+]
+},
+{
+"venue_id": "costas-koloni-tavern",
+"name": "Costas Koloni Tavern",
+"district": "Paphos",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/127088247401079",
+"https://www.instagram.com/explore/locations/127088247401079"
+]
+},
+{
+"venue_id": "felix",
+"name": "Felix",
+"district": "Paphos",
+"usually": [
+"karaoke",
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/640798745997323",
+"https://www.instagram.com/explore/locations/640798745997323"
+]
+},
+{
+"venue_id": "kings-of-aphrodite-restaurant",
+"name": "Kings of Aphrodite Restaurant",
+"district": "Paphos",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/442425985803163",
+"https://www.instagram.com/explore/locations/442425985803163"
+]
+},
+{
+"venue_id": "megaro-restaurant",
+"name": "Megaro Restaurant",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/168740533460639",
+"https://www.facebook.com/megarotavern/",
+"https://www.instagram.com/explore/locations/168740533460639"
+]
+},
+{
+"venue_id": "mint-bar",
+"name": "Mint Bar",
+"district": "Nicosia",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/105931927621493",
+"https://www.hilton.com/en-gb/hotels/niclehi-hilton-nicosia/dining/",
+"https://www.instagram.com/mintbarnicosia"
+]
+},
+{
+"venue_id": "old-village-tavern",
+"name": "Old Village Tavern",
+"district": "Ayia Napa",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://oldvillagetavernagianapa.com/",
+"https://www.facebook.com/435606496840188",
+"https://www.instagram.com/explore/locations/435606496840188"
+]
+},
+{
+"venue_id": "shamrock",
+"name": "Shamrock",
+"district": "Paphos",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://facebook.com/322324374475470"
+]
+},
+{
+"venue_id": "the-cove",
+"name": "The Cove",
+"district": "Ayia Napa",
+"usually": [
+"quiz"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://facebook.com/239208716463499",
+"https://www.instagram.com/explore/locations/239208716463499"
+]
+},
+{
+"venue_id": "waves-cocktail-bar",
+"name": "Waves Cocktail Bar",
+"district": "Ayia Napa",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/wavescocktailbar/",
+"https://www.instagram.com/waves_cocktailbar"
+]
+},
+{
+"venue_id": "m-cnv-96a58cbf",
+"name": "Γευσηκλέους 62",
+"district": "Nicosia",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/916501011722425",
+"https://www.instagram.com/explore/locations/916501011722425"
+]
+},
+{
+"venue_id": "ibrahim-s-khan-paphos",
+"name": "Χάνι του Ιμπραήμ Πάφος / Ibrahim's Khan Paphos",
+"district": "Paphos",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/398888507587732"
+]
+}
+]
+}

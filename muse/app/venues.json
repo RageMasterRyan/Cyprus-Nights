@@ -1,6 +1,6 @@
 {
-"made": "2026-12-23T16:47:48Z",
-"count": 2656,
+"made": "2026-12-23T21:29:42Z",
+"count": 2653,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -3441,39 +3441,6 @@
 ],
 "tags": [
 "food"
-],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "apple-restaurant-ayia-napa",
-"muse_id": "CNV-8317F4B9",
-"name": "Apple restaurant Ayia napa",
-"kind": "restaurant",
-"district": "Ayia Napa",
-"area": "Ayia Napa",
-"lat": 34.98966,
-"lng": 33.9759,
-"hours": {
-"mon": "14:00-03:00",
-"tue": "14:00-03:00",
-"wed": "14:00-03:00",
-"thu": "14:00-03:00",
-"fri": "14:00-03:00",
-"sat": "14:00-03:00",
-"sun": "14:00-03:00"
-},
-"phone": "+35794064701",
-"website": "https://www.tripadvisor.com/1523682",
-"links": [
-"https://www.facebook.com/268110373057954",
-"https://www.instagram.com/blueberriesrestaurant"
-],
-"tags": [
-"cocktails",
-"food",
-"live_music",
-"sports"
 ],
 "owner_managed": false,
 "closed": null
@@ -12739,9 +12706,9 @@
 "name": "City of Dreams Mediterranean",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Limassol",
-"lat": 34.67444,
-"lng": 33.0427,
+"area": "Zakaki",
+"lat": 34.6471,
+"lng": 32.9939,
 "hours": null,
 "phone": "+35725088888",
 "website": "https://www.cityofdreamsmed.com.cy/",
@@ -15895,35 +15862,6 @@
 ],
 "tags": [
 "cocktails",
-"food"
-],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "cozy-cafe-lounge-bar",
-"muse_id": "CNV-05312EE0",
-"name": "Cozy Cafe - Lounge Bar",
-"kind": "cafe",
-"district": "Limassol",
-"area": "Limassol",
-"lat": 34.67284956,
-"lng": 33.04256732,
-"hours": {
-"mon": "11:00-00:00",
-"tue": "11:00-00:00",
-"wed": "11:00-00:00",
-"thu": "11:00-00:00",
-"fri": "11:00-00:00",
-"sat": "10:00-00:00",
-"sun": "10:00-00:00"
-},
-"phone": "+35725340811",
-"website": null,
-"links": [
-"https://www.facebook.com/462842647174824"
-],
-"tags": [
 "food"
 ],
 "owner_managed": false,
@@ -21255,23 +21193,6 @@
 "closed": null
 },
 {
-"venue_id": "filos-by-halepi",
-"muse_id": "NOPIN-filosbyhalepi-lim",
-"name": "Filos by Halepi",
-"kind": "event_venue",
-"district": "Limassol",
-"area": null,
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "finbarr-s",
 "muse_id": null,
 "name": "Finbarr's",
@@ -23978,23 +23899,6 @@
 "cocktails",
 "food"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "grand-ballroom",
-"muse_id": "NOPIN-grandballroom-lim",
-"name": "Grand Ballroom",
-"kind": "event_venue",
-"district": "Limassol",
-"area": null,
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -43498,7 +43402,7 @@
 {
 "venue_id": "notes-and-spirits",
 "muse_id": "CNV-F7BD49A3",
-"name": "Notes A̶N̶D̶ ̶S̶P̶I̶R̶I̶T̶S̶",
+"name": "Notes & Spirits",
 "kind": "bar",
 "district": "Nicosia",
 "area": "Trypiotis",
@@ -46535,6 +46439,23 @@
 "https://www.facebook.com/129684734271296",
 "https://www.instagram.com/varsanides"
 ],
+"tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "paphos-christmas-avenue",
+"muse_id": "NOPIN-paphoschristmasavenue-pap",
+"name": "Paphos Christmas Avenue",
+"kind": "event_venue",
+"district": "Paphos",
+"area": "Makariou III and Pafou Chrysanthou streets, Paphos old town",
+"lat": 34.7769,
+"lng": 32.4209,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
 "tags": [],
 "owner_managed": false,
 "closed": null
@@ -66325,7 +66246,7 @@
 {
 "venue_id": "thoc-theatre-evis-gavrilides-hall",
 "muse_id": "CNV-598F5DA0",
-"name": "THOC Theatre - Evis Gavrilides Hall",
+"name": "THOC Theatre",
 "kind": "event_venue",
 "district": "Nicosia",
 "area": "Grigori Afxentiou 9",
@@ -71116,18 +71037,18 @@
 {
 "venue_id": "v461",
 "muse_id": null,
-"name": "I JUEGO",
+"name": "Juego Cafe-Lounge Bar",
 "kind": "bar",
 "district": "Limassol",
-"area": "Old Port, Limassol, Limassol district",
+"area": "4 Agiou Andreou Street, Limassol",
 "lat": 34.673,
 "lng": 33.04246,
 "hours": {
-"mon": "10:00-00:00",
-"tue": "10:00-00:00",
-"wed": "10:00-00:00",
-"thu": "10:00-00:00",
-"fri": "10:00-00:00",
+"mon": "11:00-00:00",
+"tue": "11:00-00:00",
+"wed": "11:00-00:00",
+"thu": "11:00-00:00",
+"fri": "11:00-00:00",
 "sat": "10:00-00:00",
 "sun": "10:00-00:00"
 },
@@ -71136,7 +71057,9 @@
 "links": [
 "https://www.facebook.com/304024596468840"
 ],
-"tags": [],
+"tags": [
+"food"
+],
 "owner_managed": false,
 "closed": null
 },
