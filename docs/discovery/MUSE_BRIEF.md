@@ -140,6 +140,8 @@ Leave out any list you have nothing for. `skipped` is for the owner only, and th
 
 A `cancel` row needs only `action`, `app_event_id`, `source_url` and `checked`. A `change` row is the whole show as it is now.
 
+**Not shows, so leave them out:** children's holiday schools and camps, courses and regular classes, conferences, ceremonies and other events the public can't just go to. A family show, a fair or a market is fine.
+
 ### `showings`: a bar showing a match (one row per bar per match)
 | Field | |
 |---|---|

@@ -108,7 +108,7 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - **Report a problem** link on bar, act, taxi, show and food pages (`submit_report`; sign-in required, 10 a day, repeat reports reused). Admin → Reports tab (`admin_reports`, `resolve_report` fixed / dismissed). Reporters aren't notified.
 - **Deals**: owner tools "Deals" tab (`post_deal` / `end_deal`; up to 30 days, optional daily times, 5 at once). Shown on the bar page, in the Bars list ("Deal today") and as a "Deals" section on the Shows tab. Followers get notification kind `new_deal`, at most one per bar per 24 hours.
 - **Plans with friends**: in the planner, a saved plan can be shared (`share_plan` makes a token; link `?plan=<id>&k=<token>`). Friends open a read-only view and tap "I'm in" (`join_plan`); the owner is told (`plan_joined`), members hear about date / stop / taxi changes (`plan_updated`, at most one unread per plan) and deletion (`plan_deleted`). "Stop sharing" (`unshare_plan`) kills the link and removes members. Account page lists "Plans you've joined". Push links use `?myplan=<id>`.
-- **Search** button above the tabs: bars, upcoming shows, acts and taxis, matching every word, accents ignored.
+- **Search** button above the tabs: places, upcoming shows, acts and taxis, matching every word, accents ignored.
 - **Late-night food: REMOVED from the app (9 Dec 2026, owner's decision).** The `food` table and its 3 rows are still in the database, unused, in case it comes back. What it was: (table `food`, layer "Late food" on the map as diamond F markers, lit on the heat map when open; "Late-night food nearest to you" list; food pages; "Food open late nearby" in Get home; "Food on the way home" in the planner). Rule used: open past 1am on at least some nights, a working website of its own (not Facebook), a phone number, and a position from OpenStreetMap; hours from the website where it publishes them, otherwise from OpenStreetMap and labelled so. On 9 Dec 2026 only 3 places qualified (Knight's Pub Protaras, McDonald's Paralimni, McDonald's Yermasogia). Others were dropped: website dead or parked, hours on the site earlier than 1am, Facebook-only, closed for winter, or in the north. Add more only under the same rule.
 
 ## Test profiles (Dec 2026)
@@ -496,7 +496,7 @@ The owner asked for sport to be its own category, separate from Events, with own
 - Migration 173: an "Act in two places" item can be settled with "Same place: keep <venue>" (`admin_dup_decide(id, 'merge_venues', <show id to keep>)`). It merges the other show's venue into the kept one with `admin_merge` (shows, reviews, follows and the rest move), then re-runs `_dup_scan_shows` so the now-identical shows are merged or listed as usual.
 
 ## Hotels, "Open now" and removing listings (19 Dec 2026, migration 174)
-- **Hotels:** place type `hotel`, purple on the map, with its own map filter. The tag `hotel_bar` ("🏨 Hotel bar") marks a hotel that has a bar, or a bar inside a hotel. Such places show under both Bars and Hotels (`isHotelBar`, `kindOn` in `01_map_data.js`). 11 clear stand-alone hotels were moved from "Other venues" to hotels, and 2 hotel bars were tagged. Muse sends Type "Hotel" plus the feature "hotel bar" (`tools/muse_import.py`, `MUSE_BRIEF.md`).
+- **Hotels** had their own purple light and map filter for a day. Since migration 188 they are bars tagged `hotel_bar`: see "Hotels merged into Bars" below.
 - **Open now:** places with no published opening hours are left out of the "Open now" map view and its list (`hasHours`). They stay on the normal map, in lists and in events.
 - **Remove (admins):** every bar, place and act page has a folded "🛡 Admin: remove … from the map" box with an optional reason. Nothing is deleted: `admin_remove_profile` sets `hidden` and adds a row to `removed_profiles`. Admin → Listings → 🗑 Removed lists them (plus ones that were put back) with "Put it back" (`admin_restore_profile`). The `auto_no_hours` reason is reserved for automatic removals; none happen yet, by the owner's choice.
 - In the app, a hidden venue still loads for admins and its owner (so its page opens) but is left out of `BAR_KEYS`, so it's off the map, lists and search. Hidden acts are left out of the Acts list and search.
@@ -514,8 +514,8 @@ The owner asked for sport to be its own category, separate from Events, with own
 
 ### Listing shows: place matching that learns (migrations 177–179)
 - `_venue_for_listing(place, lat, lng, district)` compares bare names (`_place_core`: accents off, "night club"/"theater" spellings unified, bar/café/club/live/the… dropped, a town name only dropped at the end; stored as `venues.name_core` / `name_core_full`). One typo per ~7 letters is allowed (`_core_same`, fuzzystrmatch).
-- Sure (added straight away): the admin already answered for that place text (`listing_place_answers`); or the same bare name within 300m of the listing's pin; or, with no pin, the only place with that name in the listing's district, at least 5 letters, and not a generic square/church/beach/park/hall. Different district, a name matched only on the street part, or several places with that name → the admin is asked.
-- Admin → listings to confirm shows one card per place. "Yes, add" or "Add" to another place adds every waiting show from that place and remembers the answer; "Not a place we list" clears them and skips that place in future. `_listing_rematch()` reruns the waiting list after a rule change (18 Dec 2026: 77 added, 18 already listed, 83 left of 178).
+- Sure (added straight away): the team or an earlier check already answered for that name (`listing_place_answers`, also when a street or town follows it, migration 241); or the same bare name within 300 m of the listing's pin; or, with no pin, the only place with that name in the listing's district, at least 5 letters, and not a generic square/church/beach/park/hall. Anything else is turned down and kept, not asked about: see "Places from public listings" below.
+- The daily check looks at a turned-down show again once its place has a stored answer. After a rule change, `select _venue_for_listing(place, lat, lng, district)` over the turned-down shows tells which would be recognised now.
 
 ### Waiting numbers on Admin tabs (migration 180)
 - `admin_waiting_counts()` returns how much waits in each Admin tab (suggested bars, claims, new acts, disputes, reports, flagged check-ins, safety, schedule check incl. one per listing place and cancelled-show checks, merges, listing health, app errors), each by the same rule as its list. Loaded when an admin signs in, when Admin opens or a tab is switched, after the merge list loads, and every 3 minutes.
@@ -768,3 +768,35 @@ The review's "Fix next" list, numbered as there. Each has a check in `tests/smok
 **21. Muse's import** has its own small door into the database instead of the password: see "Automatic import" above.
 
 **Tests:** the big public lists are read once and reused for ten minutes (`FRESH=1` reads them again). `LAG=500` imitates a slow connection; run new checks with it before an upload, because GitHub's computers are far from the database.
+
+## Listings clean-up (22–23 Dec 2026, migrations 231–245)
+The owner approved putting the listings right in the live database and joining the certain doubles. What was done by hand is in the migrations; this is what stays true from now on.
+
+**What a place is called.** `kindWord(k)`, `kindLabel(k)` and `kindIcon(k)` (01_map_data.js) say what a place is: bar, hotel bar, winery (🍇), taverna, restaurant, café or venue. Use them everywhere instead of writing "bar". A list with several kinds says "places" (`placeWord`).
+- The tags `winery` and `hotel_bar` say what a place is, so only the team can change them (`set_tags` keeps them when an owner saves, 233). Wineries are still kind `bar`: they show under Bars.
+- A page never prints the raw `source` of a place or act: `srcTxt()` turns it into a sentence visitors understand ("These details come from public listings, checked 13 Dec 2026. The owner hasn’t confirmed them yet.").
+
+**Clean texts (231, 239).** The trigger `a_clean_texts` on venues, acts, taxis, events and deals puts every text right whoever writes it: real line breaks instead of the two characters `\n`, no broken or invisible characters, no "fancy" letters. A show title that repeats its own date loses it (`_title_without_date`), except in shows an owner or admin typed.
+- Working notes ("needs checking", "found on…") don't belong in `bio` or `descr`: visitors read those. Muse's brief says so too.
+- Names in Greek or Russian keep their letters when names are compared (`_sched_norm`, `_show_key`, `norm`/`core` in `tools/`). They used to become empty, so every Greek name counted as the same one.
+
+**Starts after midnight.** A start before 6am belongs to the evening before: a party from 00:30 on 1 January is stored with `event_date` 31 December and "00:30". The database (`_show_start`), the daily check, Muse's tools (`night(date, start)`) and the app all count it that way.
+- In the app: `timeTxt(t)` prints "00:30 (after midnight)", `evOrder` puts it last that evening, and `lateHint()` explains it in the add-a-show and edit-a-show forms.
+
+**The daily check knows which nights are real** (`supabase/functions/schedule-check/nights.js`; the rules are at the top of the file). onradar.events fills in every day between a start and an end. The text on the event's own page decides; without one, fairs and markets stay on every day, a party on 2 to 4 days in a row is one night, and more than 4 days in a row is left out. A night that's left out is remembered in `listing_finds` with status `skipped`, so it doesn't come back the next morning.
+- A site that answers with a robot check is reported as such (`GUARDED` in `budget.js`), not as "no shows today".
+- "A – B" in a title is looked up as a match as well as "A vs B" (238), so it lands in Sports.
+
+**Recognising the place (241, 245).** `_place_answer()` tries the whole text first, then the name in front of a street or town. A listing about another town doesn't match, unless the site's own pin is within 100 m of our place and the name is the same (245).
+- When an old name of a place is stored in `listing_place_answers`, first mark the turned-down shows we already have under another title as `duplicate`. The next check adds the rest.
+
+**Places that were listed twice.** Over 50 pairs became one each, all looked at by hand. Same phone, same building or same hotel is not enough, and branches of a chain are separate places.
+- `admin_merge` keeps everything from both (235): closing dates, sports settings, perks, saved names, old pins, and people going to either copy of a show. It also shows the kept place again if it was hidden (237).
+- "corrected by the Cyprus Nights team" in `source` keeps a later import from putting a mistake back.
+- `tools/muse_check.py` compares phone, website and social pages as well as the name, so most of these doubles would now be stopped before they get in.
+
+**Acts and places that were put away (242, 244).** An act hidden because it never had a show comes back by itself when one is found (trigger `events_act_back`); one that an admin removed stays away. Muse's import recognises both by name, and `not_same_as` in a Muse file is respected.
+- Don't link acts to shows by looking for act names inside titles with a script: "Old Play" sits inside "Coldplay". 243 was done by hand.
+- Known limit: a Muse show with several acts keeps only the first one (`muse_json_import.py`).
+
+**Typing in a box.** `render()` keeps what you're typing when the page redraws. Since 23 Dec 2026 it only does so if you've typed since the last redraw, so a box the app has just emptied (a chat message that was sent with Enter, a comment, a perk code) stays empty.

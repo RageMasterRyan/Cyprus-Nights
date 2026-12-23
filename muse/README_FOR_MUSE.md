@@ -41,6 +41,44 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 23 Dec 2026: the brief is updated, doubled places are joined, and places to add
+
+**1. Read sections 3, 4, 5, 7 and 8 of the brief again.** What's new:
+- **A night runs until 6am.** A start between 00:00 and 05:59 gets the date of the evening before. Five New Year's Eve parties stood on 1 January.
+- **Names, titles and descriptions go on the page word for word.** No notes to us in them, no address as a name, no date or place name in a title.
+- **Kinds:** grill houses and kebab shops are `restaurant`, snack bars and bakeries `cafe`, theatres and halls `event_venue`, and a winery is a `bar` with the new tag `winery`.
+- **`act_ids`:** if a title names an act, its ID belongs in the row. Una Pettiford, Tony H and Steve Welsh came without one.
+- **Only take details from a page that is surely this place.** "Red" had the Red Cross's phone number, and a club had the hours of a laser-tag centre.
+- **Duplicates:** the checker now asks about a new place with nearly the same name, the same phone or the same page as one on the map. If yours really is another place, answer with `not_same_as`.
+- **Children's holiday schools, camps and courses aren't shows.**
+
+**2. The places changed a lot, so always work from today's `venues.json`.** 57 places that were listed twice are one now, and about 70 have a better kind, district or name.
+- An ID from your own notes that isn't in the file any more was joined to another place: look it up by name and use that one.
+- Examples: `sllip-club` is `s-ip`, `club-teez` is `v747`, `dionysos` is `dionysos-coral-bay`.
+- Taken off because they don't belong: two places in the north and a company's head office. Don't send them again (your result would count them as `venues_kept_off`).
+- One event site, EventOr, sometimes writes the wrong town. Neverland Rock Bar and Kerasi Bar are in Nicosia only.
+- Savino's concerts are at `savino-live` in Larnaca, not at `savino-rock-bar`.
+
+**3. Places event sites use that aren't on our map.** Our script turned their shows down because the place was missing. Add them as `new_places` with a real pin, and hours if they're published.
+**Send their upcoming shows in the same file, this once also when they're on a site from section 2:** the script won't pick those up by itself.
+
+| Place | What we know |
+|---|---|
+| Taverna Mezostrati | Nicosia, phone 22 662727. Live music 28 and 29 Dec, 21:00 |
+| Mak 42 Community Center | Archbishop Makarios III Avenue 42, Nicosia. Open mic 25 Dec, 19:30 |
+| Folia (Φωλιά) | Agiou Andreou 228, Limassol. Christmas Eve party 24 Dec, 18:00. Not Folia Cafe in Nicosia |
+| PSI Foundation | Synergatismou 27, Limassol. Lia Haraki 27 Dec, 2 and 3 Jan, 20:00 |
+| Karanti Bar | Georgiou Griva Digeni 11, Dali, Nicosia district. Dimitris Bakoulis 16 Jan |
+| True Heart Cafe | Nicosia. Stand-up comedy |
+| AMANO Kitchen Bar, Yfantourgeio The Workplace, Artos House, Deadline Studio (The Capital Center), THOC theatre (Evis Gavrilides Hall) | Nicosia |
+| Gerrard's Kitchen Bar | Limassol |
+| Sotira Municipal Theatre | Sotira, Famagusta district |
+| Theatro Ena, Theatro Dentro, Choros O, WhereHaus 612 | Find the town first |
+
+**4. One to check:** event sites write "Fever Club, 28th October 4, Egkomi". Our PK Club (`pk-club`) is 5 m from there. If PK Club is now called Fever Club, send a `change` to its `name` in the health check, not a new place. If both exist, send Fever Club as a new place with `"not_same_as": "pk-club"`.
+
+➡️ Next action: read those five sections, then add the places in the table in your next daily file, the ones with a show in the next two weeks first. In the next weekly health check: the 9 closing times from the note below come first, then PK Club.
+
 ## 22 Dec 2026: opening hours were a day out in `venues.json`, and 9 closing times to re-check
 
 **What was wrong (our side, now fixed).** The app keeps a week from Sunday, and your files run from Monday. Some places were stored without converting, so `venues.json` showed 49 places' hours on the wrong day (The Meeting Bar was one). Your files were right. Keep sending hours exactly as you do now, Monday to Sunday: the import converts them.
