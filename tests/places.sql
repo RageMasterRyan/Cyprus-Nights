@@ -40,11 +40,20 @@ with t(place, lat, lng, town, want) as (values
   ('Filos by Halepi', 51.51138, -0.18323, 'limassol', null), ('Mousio Cafe Bar Resto, Vasa Koilaniou', null, null, 'limassol', null), ('Asmation', null, null, 'limassol', null),
   -- every municipal theatre has the same pin on one site
   ('Strovolos Municipal Theatre', 35.1726, 33.3554, 'nicosia', 'strovolos-municipal-theatre'), ('Sotira Municipal Theatre', 35.1726, 33.3554, 'nicosia', null),
-  ('Ypsonas Municipal Theatre, Limassol', null, null, 'Limassol', null), ('Dimotiko Theatro Sotiras', 35.0261, 33.95, null, null),
+  ('Ypsonas Municipal Theatre, Limassol', null, null, 'Limassol', null), ('Dimotiko Theatro Sotiras', 35.0261, 33.95, null, 'sotira-municipal-theatre'),
   -- a hotel or centre we have, around a place we don't
   ('Aura, City of Dreams Mediterranean', null, null, 'limassol', 'city-of-dreams-mediterranean'),
+  -- names a site uses for a place of ours, stored once by hand (listing_place_answers, migration 256)
+  ('Cyprus Theatre Organisation, Grigori Afxentiou 9 1096, Nicosia, Lefkosia 1096', 35.16816, 33.35533, null, 'thoc-theatre-evis-gavrilides-hall'),
+  ('THOC New Stage “Nikos Charalambous”, Nicosia', null, null, 'nicosia', 'thoc-theatre-evis-gavrilides-hall'), ('THOC Theatre — Evis Gavrilides Hall, Nicosia', null, null, 'nicosia', 'thoc-theatre-evis-gavrilides-hall'),
+  ('THOC Theatre', null, null, 'nicosia', 'thoc-theatre-evis-gavrilides-hall'), ('G. Lykourgos Municipal Theatre', null, null, 'Larnaca', 'georghios-lykourgos-municipal-theatre'),
+  ('Synergatismou 27, 3010 Limassol, Cyprus', 34.66275, 33.02586, 'limassol', 'psi-foundation'), ('Kanari 22, 3041 Limassol', 34.67632, 33.04277, null, 'maze-venue'),
+  ('Phinikoudes', 34.9140, 33.6378, 'larnaca', 'finikoudes-promenade'), ('Polis Square', 35.03503, 32.42392, 'paphos', 'central-square'),
+  ('Polis Town Square, 2CMF+PJP, Demetraki Papamiltiadous, Poli Chrysochou', 35.03434, 32.42406, null, 'central-square'), ('Kaouras Square, Agros, Kaouras Square', null, null, null, 'agros-village'),
+  ('Agros Christmas Village, Kaoura Square, Agros, Limassol 4860', 34.91774, 33.01809, null, 'agros-village'), ('City of Dreams (Grand Ballroom)', null, null, 'Limassol', 'city-of-dreams-mediterranean'),
+  ('Grand Ballroom, Hilton Nicosia', null, null, 'Nicosia', 'hilton-nicosia'), ('Grand Ballroom', null, null, 'Limassol', null), ('Kaouras Square', null, null, 'nicosia', 'agros-village'),
   -- villages, areas, streets and squares are no place by themselves
-  ('Alona', null, null, null, null), ('Mesa Geitonia, Limassol', 34.6983, 33.0433, null, null), ('Phinikoudes', 34.9140, 33.6378, 'larnaca', null),
+  ('Alona', null, null, null, null), ('Mesa Geitonia, Limassol', 34.6983, 33.0433, null, null), ('Finikoudes', 34.9140, 33.6378, 'larnaca', null),
   ('Platres Square', null, null, null, null), ('Central square, Pano Platres', null, null, null, null), ('Spyridakis Square, Makariou Avenue', null, null, 'nicosia', null),
   ('Salamiou village square', null, null, 'Paphos', 'salamiou-village-square'), ('Limassol, Nicosia', null, null, 'Limassol', null),
   -- another place or branch with nearly the same name

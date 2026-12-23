@@ -807,7 +807,7 @@ The owner approved putting the listings right in the live database and joining t
 
 **Typing in a box.** `render()` keeps what you're typing when the page redraws. Since 23 Dec 2026 it only does so if you've typed since the last redraw, so a box the app has just emptied (a chat message that was sent with Enter, a comment, a perk code) stays empty.
 
-## More shows, fewer copies (23 Dec 2026, migrations 248–255)
+## More shows, fewer copies (23 Dec 2026, migrations 248–256)
 The owner asked for as many shows as possible with every copy filtered out, and approved the parts below. The rules were made from the owner's own answers: of 70 pairs they had called the same show, 48 now settle by themselves and 19 still ask; none of the 15 pairs they had called different is joined.
 
 **One show or two? (248)** Everything goes through one function, `_show_match(place, date, show 1, show 2)`: the check for copies, a new listing, Muse's file and merging two places. Change a rule there and nowhere else, then run `tests/doubles.sql`. Its verdicts:
@@ -816,6 +816,7 @@ The owner asked for as many shows as possible with every copy filtered out, and 
 - **Same start time = one show** only where there is one stage (`_one_room`: bars, tavernas, restaurants, cafés and the small music venues). Theatres, hotels, malls, marinas, squares and villages have several things on at once, so there the names must match too. Two listings from the bar's own website are always two shows.
 - Names are compared by sound (`_sound`), so "Etismos", "Ethismos" and "ΕΘΙΣΜΟΣ" are one name in any alphabet. Words that say nothing ("live", "party", the place's own name) don't count (`_filler_words`, `_generic_words`).
 - A show with a Greek and an English name is one show when either title gives both: "A Pain in the Ass! (Μη σου τύχει)" and "Mi sou tychi: A comedy of errors" (255).
+- A year in a title doesn't count: "Agros Christmas Village 2026" and "Agros Christmas Village 2026–2027" are one title (256).
 - When a start time is missing, names that don't match always ask.
 - An answer from the owner about two names at a place counts for every other date there (`dup_checks.title_key`), so a weekly pair is asked about once.
 
@@ -825,6 +826,7 @@ The owner asked for as many shows as possible with every copy filtered out, and 
 
 **Which place is it? (250)** `_venue_for_listing` compares names word by word, by sound, and knows Greek and Russian spellings, towns, areas and kinds of place. A match is sure only when no second place could be meant and nothing speaks against it: not the town, not the site's own pin, not the kind of place. `tests/places.sql` holds real names with the right answer.
 - A title that names another town than the place ("… in Limassol", at a place in Nicosia) contradicts itself, so the show isn't added by itself (`_listing_town_ok`), unless the team has already said which place it is. The title can be the part that's wrong: "Legends Alive … in Limassol" was at Asmation in Nicosia (254). Read the organiser's page before taking such a show off.
+- Some sites have their own name for a place: "Cyprus Theatre Organisation" is THOC Theatre, "Phinikoudes" is Finikoudes Promenade. Such a name is stored once, with the place, in `listing_place_answers` (256 shows how), and wins over every rule. The town isn't looked at, so store only a name that exists once in Cyprus: not "Grand Ballroom", "Municipal Theatre" or "Makarios Avenue". Read the listing's own page first.
 - The stored names are generated columns (`venues.name_keys`, `name_fulls`). After changing `_sound`, `_place_word` or the word lists they must be made again: the command is at the top of 250.
 
 **Two checks a day (251).** The morning check is at 07:37. A lighter one at 16:33 (17:33 in summer, cron `schedule-check-later`) reads the bars' own websites and what's new on the listing sites, because 3 in 10 one-night listings first appear on the day.
