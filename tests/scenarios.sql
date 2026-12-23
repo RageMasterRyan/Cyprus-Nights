@@ -1,0 +1,159 @@
+-- What happens when shows come in: made-up places, acts and listings go through the real functions of a private copy, and each line that
+-- goes wrong prints FAIL. Run it with tools/localdb/fresh.sh. It writes, so it refuses to run anywhere but in that copy ("cn").
+\set ON_ERROR_STOP 1
+\set QUIET 1
+do $$ begin if current_database() <> 'cn' then raise exception 'only on a private copy: tools/localdb/fresh.sh'; end if; end $$;
+create or replace function pg_temp.ok(c boolean, what text) returns void language plpgsql as $$ begin if c is not true then raise warning 'FAIL %', what; else raise notice 'ok   %', what; end if; end $$;
+create or replace function pg_temp.asadmin() returns void language sql as $$ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}', false) $$;
+-- the test places and people
+set session_replication_role = replica;
+insert into public.venues (id, name, district, kind) values ('t-one', 'Test One Bar', 'Limassol', 'bar'), ('t-two', 'Test Two Bar', 'Limassol', 'bar'), ('t-hall', 'Test Municipal Theatre', 'Limassol', 'event_venue'), ('t-three', 'Test Three Bar', 'Limassol', 'bar'), ('t-dup', 'Test Three Pub', 'Limassol', 'bar'), ('t-marina', 'Test Marina', 'Limassol', 'event_venue');
+insert into public.acts (id, name) values ('t-act', 'Zed Blackwood'), ('t-act2', 'Mona Rivers');
+insert into auth.users (id) values ('00000000-0000-4000-8000-000000000002') on conflict do nothing;
+insert into public.profiles (id, username) values ('00000000-0000-4000-8000-000000000002', 'TestFan') on conflict do nothing;
+set session_replication_role = origin;
+do $$
+declare d date := (now() at time zone 'Asia/Nicosia')::date + 10; n int; r jsonb; e public.events; e2 public.events; c public.dup_checks; k uuid; xid uuid; i int;
+begin
+  perform pg_temp.asadmin();
+  -- 1. two listings, one night, one bar: other names, same start
+  n := public._sched_save('t-one', jsonb_build_array(jsonb_build_object('date', d, 'title', 'Live music', 'time', '21:00', 'url', 'https://a.example/1')), true, 'onradar.events');
+  perform pg_temp.ok(n = 1, 'listing 1 added');
+  n := public._sched_save('t-one', jsonb_build_array(jsonb_build_object('date', d, 'title', 'Zed Blackwood and friends', 'time', '21:00', 'url', 'https://b.example/1', 'acts', jsonb_build_array('Zed Blackwood'))), true, 'info.cy');
+  perform pg_temp.ok(n = 1, 'listing 2 added first (other name, same start)');
+  r := public._dup_scan_shows(false);
+  perform pg_temp.ok((select count(*) from public.events where venue_id='t-one' and event_date=d) = 1, 'then folded into one: ' || (r-'would')::text);
+  select * into e from public.events where venue_id='t-one' and event_date=d;
+  perform pg_temp.ok(e.title = 'Zed Blackwood and friends' and 't-act' = any(e.act_ids), 'the show got the name and the act: ' || e.title || ' ' || coalesce(e.act_ids::text,'-'));
+  select * into c from public.dup_checks where venue_id='t-one' and status='auto_merged';
+  perform pg_temp.ok(c.undo is not null and c.title_key is not null and c.reason='same place and same start time', 'logged with a way back: ' || coalesce(c.dropped_label,'?') || ' / ' || coalesce(c.reason,'?'));
+  -- a second morning: neither listing comes back
+  n := public._sched_save('t-one', jsonb_build_array(jsonb_build_object('date', d, 'title', 'Live music', 'time', '21:00', 'url', 'https://a.example/1')), true, 'onradar.events')
+     + public._sched_save('t-one', jsonb_build_array(jsonb_build_object('date', d, 'title', 'Zed Blackwood and friends', 'time', '21:00')), true, 'info.cy');
+  perform pg_temp.ok(n = 0, 'the next morning nothing new comes in');
+  -- undo
+  r := public.admin_dup_list('shows');
+  perform pg_temp.ok((select (j->>'undo')::boolean from jsonb_array_elements(r->'recent') j where (j->>'id')::bigint = c.id), 'the list offers Undo');
+  r := public.admin_dup_undo(c.id);
+  perform pg_temp.ok((select count(*) from public.events where venue_id='t-one' and event_date=d) = 2, 'undo: two shows again: ' || r::text);
+  perform pg_temp.ok((select string_agg(title || ':' || cardinality(act_ids), ', ' order by title) from public.events where venue_id='t-one' and event_date=d) = 'Live music:0, Zed Blackwood and friends:1', 'undo: each has its own name and act: ' || (select string_agg(title || ':' || cardinality(act_ids), ', ' order by title) from public.events where venue_id='t-one' and event_date=d));
+  r := public._dup_scan_shows(false);
+  perform pg_temp.ok((select count(*) from public.events where venue_id='t-one' and event_date=d) = 2, 'and the next check leaves them alone');
+  perform pg_temp.ok((select status from public.dup_checks where id=c.id) = 'not_dup', 'remembered as two shows');
+  begin r := public.admin_dup_undo(c.id); perform pg_temp.ok(false, 'undo twice must fail'); exception when others then perform pg_temp.ok(sqlerrm='cannot_undo', 'undo twice is refused: '||sqlerrm); end;
+
+  -- 2. the same show, spelled another way, with the time and link ours lacks
+  insert into public.events (venue_id, title, event_date, time_text, source, muse_id) values ('t-two', 'Etismos live', d, 'Time to be confirmed', 'a public listing (Facebook post)', 'CNE-T1') returning id into k;
+  n := public._sched_save('t-two', jsonb_build_array(jsonb_build_object('date', d, 'title', 'ΕΘΙΣΜΟΣ', 'time', '22:30', 'url', 'https://c.example/9', 'acts', jsonb_build_array('Mona Rivers'))), true, 'onradar.events');
+  select * into e from public.events where id = k;
+  perform pg_temp.ok(n = 0 and e.time_text = '22:30' and e.source_url = 'https://c.example/9' and 't-act2' = any(e.act_ids), 'missing time, link and act filled in: ' || e.time_text || ' ' || coalesce(e.source_url,'-') || ' ' || e.act_ids::text);
+  -- 3. cancelled, and a listing still has it
+  update public.events set cancelled_at = now() where id = k;
+  n := public._sched_save('t-two', jsonb_build_array(jsonb_build_object('date', d, 'title', 'Ethismos in Limassol', 'time', '22:30')), true, 'Cyprus.bz');
+  perform pg_temp.ok(n = 0, 'a cancelled show does not come back');
+  perform pg_temp.ok((select cancelled_at is not null from public.events where id=k), 'and stays cancelled');
+
+  -- 4. the bar's own website moves its show
+  n := public._sched_save('t-two', jsonb_build_array(jsonb_build_object('date', d+1, 'title', 'Quiz with Bob', 'time', '20:00'), jsonb_build_object('date', d+2, 'title', 'Open mic', 'time', '19:00')), false, 'venue website');
+  perform pg_temp.ok(n = 2, 'website: two shows in');
+  n := public._sched_save('t-two', jsonb_build_array(jsonb_build_object('date', d+1, 'title', 'Quiz with Bob', 'time', '21:30'), jsonb_build_object('date', d+2, 'title', 'Open mic', 'time', '19:00')), false, 'venue website');
+  select * into e from public.events where venue_id='t-two' and event_date=d+1;
+  perform pg_temp.ok(n = 0 and e.time_text='21:30' and (select count(*) from public.events where venue_id='t-two' and event_date=d+1)=1, 'website: new time, same show: ' || coalesce(e.update_msg,'-'));
+  n := public._sched_save('t-two', jsonb_build_array(jsonb_build_object('date', d+1, 'title', 'Quiz with Bob', 'time', '21:30'), jsonb_build_object('date', d+1, 'title', 'Quiz with Bob', 'time', '18:00'), jsonb_build_object('date', d+2, 'title', 'Open mic', 'time', '19:00')), false, 'venue website');
+  perform pg_temp.ok((select count(*) from public.events where venue_id='t-two' and event_date=d+1)=2, 'website: two sittings of one quiz stay two: +' || n);
+  n := public._sched_save('t-two', jsonb_build_array(jsonb_build_object('date', d+1, 'title', 'Quiz with Bob', 'time', '21:30'), jsonb_build_object('date', d+1, 'title', 'Quiz with Bob', 'time', '18:00'), jsonb_build_object('date', d+2, 'title', 'Open mic', 'time', '19:00')), false, 'venue website');
+  perform pg_temp.ok(n = 0 and (select count(*) from public.events where venue_id='t-two' and event_date=d+1)=2, 'website: and nothing changes the next day');
+
+  -- 5. a listing's copy meets the bar's own website: the website wins
+  n := public._sched_save('t-two', jsonb_build_array(jsonb_build_object('date', d+5, 'title', 'Mona Rivers in concert', 'time', '20:00', 'url', 'https://a.example/m')), true, 'onradar.events');
+  n := public._sched_save('t-two', jsonb_build_array(jsonb_build_object('date', d+5, 'title', 'Mona Rivers live', 'time', '20:30', 'url', 'https://bar.example/')), false, 'venue website');
+  perform pg_temp.ok(n = 1, 'website version added beside the listing');
+  r := public._dup_scan_shows(false);
+  select * into e from public.events where venue_id='t-two' and event_date=d+5;
+  perform pg_temp.ok((select count(*) from public.events where venue_id='t-two' and event_date=d+5)=1 and e.source='venue website' and e.time_text='20:30' and e.title='Mona Rivers live', 'one show, the website''s: ' || e.title || ' ' || e.time_text || ' ' || e.source);
+
+  -- 6. a theatre has several things on: ask, don't merge
+  insert into public.events (venue_id, title, event_date, time_text, source) values ('t-hall', 'Frost Nixon', d, '20:00', 'onradar.events'), ('t-hall', 'Peter Pan', d, '20:00', 'Cyprus.bz'), ('t-hall', 'Frost Nixon', d+7, '20:00', 'onradar.events'), ('t-hall', 'Peter Pan', d+7, '20:00', 'Cyprus.bz');
+  r := public._dup_scan_shows(false);
+  perform pg_temp.ok((select count(*) from public.events where venue_id='t-hall') = 4, 'theatre: nothing merged');
+  perform pg_temp.ok((select count(*) from public.dup_checks where venue_id='t-hall' and status='pending') = 1, 'theatre: one question for the two dates');
+  -- the answer counts for the other date
+  select * into c from public.dup_checks where venue_id='t-hall' and status='pending';
+  r := public.admin_dup_decide(c.id, 'merge', c.a_id);
+  perform pg_temp.ok((select count(*) from public.events where venue_id='t-hall') = 2, 'theatre: "same show" also settles the other date: ' || r::text);
+  -- and can be undone
+  r := public.admin_dup_undo(c.id);
+  perform pg_temp.ok((select count(*) from public.events where venue_id='t-hall') = 3, 'theatre: undone for that date');
+
+  -- 7. merged by hand from the show page, then undone; people going and calendars follow
+  insert into public.events (venue_id, title, event_date, time_text, source) values ('t-one', 'Alpha', d+3, '20:00', 'onradar.events') returning id into k;
+  insert into public.events (venue_id, title, event_date, time_text, source) values ('t-one', 'Omega', d+3, '23:00', 'onradar.events') returning id into xid;
+  insert into public.going (user_id, event_id) values ('00000000-0000-4000-8000-000000000002', xid);
+  r := public.admin_show_merge(k, xid);
+  perform pg_temp.ok((select count(*) from public.going where event_id = k) = 1, 'by hand: who was going moves along');
+  select * into c from public.dup_checks where kept_id = k::text and status='merged';
+  r := public.admin_dup_undo(c.id);
+  perform pg_temp.ok((select count(*) from public.events where id in (k,xid)) = 2, 'by hand: undone');
+  -- 8. an owner's or act's show: never touched by a listing
+  insert into public.events (venue_id, title, event_date, time_text, source, posted_by) values ('t-three', 'Our birthday party', d+4, '21:00', 'owner', '00000000-0000-4000-8000-000000000002') returning id into k;
+  n := public._sched_save('t-three', jsonb_build_array(jsonb_build_object('date', d+4, 'title', 'Zed Blackwood', 'time', '21:00', 'acts', jsonb_build_array('Zed Blackwood'), 'url', 'https://z.example/')), true, 'onradar.events');
+  r := public._dup_scan_shows(false);
+  select * into e from public.events where venue_id='t-three' and event_date=d+4;
+  perform pg_temp.ok((select count(*) from public.events where venue_id='t-three' and event_date=d+4)=1 and e.id = k and e.title='Our birthday party' and e.source_url is null, 'owner''s show wins and keeps its name: ' || e.title || ' acts ' || e.act_ids::text || ' link ' || coalesce(e.source_url,'-'));
+  -- 9. taken off by the team: a listing doesn't bring it back, and it isn't counted as new
+  insert into public.events (venue_id, title, event_date, time_text, source) values ('t-one', 'Lawyers dinner', d+6, '20:00', 'onradar.events') returning id into k;
+  perform public.admin_show_remove(k, 'other', 'not a night out');
+  n := public._sched_save('t-one', jsonb_build_array(jsonb_build_object('date', d+6, 'title', 'Lawyers dinner', 'time', '20:00')), true, 'onradar.events');
+  perform pg_temp.ok(n = 0 and not exists (select 1 from public.events where venue_id='t-one' and event_date=d+6 and cancelled_at is null), 'taken off by the team: stays off, counted as ' || n);
+
+  -- 10. Muse's file: doubles go straight away
+  insert into public.events (venue_id, title, event_date, time_text, source) values ('t-three', 'Zed Blackwood live', d+8, '21:00', 'onradar.events'), ('t-three', 'Live music', d+9, '20:00', 'onradar.events'), ('t-marina', 'Test Marina Santa Run', d+8, '16:00', 'onradar.events'), ('t-three', 'Mona Rivers', d+7, 'Time to be confirmed', 'Cyprus.bz');
+  r := public._muse_run(jsonb_build_object('run_id', 'test-daily-1', 'kind', 'daily', 'payload', jsonb_build_object('events', jsonb_build_array(
+     jsonb_build_object('muse_id', 'CNE-X1', 'venue_id', 't-three', 'date', d+8, 'title', 'Live music with Zed Blackwod', 'time', '21:30', 'source', 'Facebook post', 'source_url', 'https://fb.example/1'),
+     jsonb_build_object('muse_id', 'CNE-X2', 'venue_id', 't-three', 'date', d+9, 'title', 'Mona Rivers and band', 'time', '20:00', 'source', 'Facebook post', 'source_url', 'https://fb.example/2'),
+     jsonb_build_object('muse_id', 'CNE-X3', 'venue_id', 't-marina', 'date', d+8, 'title', 'Test Marina Christmas Market', 'time', 'Time to be confirmed', 'source', 'Facebook post', 'source_url', 'https://fb.example/3'),
+     jsonb_build_object('muse_id', 'CNE-X4', 'venue_id', 't-three', 'date', d+7, 'title', 'Mona Rivers acoustic', 'time', '19:00', 'source', 'Facebook post', 'source_url', 'https://fb.example/4')))));
+  perform pg_temp.ok((r->'imported'->>'events_matched')::int = 2 and (r->'imported'->>'events_added')::int = 2, 'Muse: two rows were shows we had, two new: ' || (r->'imported')::text);
+  perform pg_temp.ok((r->'duplicates'->>'merged')::int >= 1, 'Muse: the check for doubles ran: ' || (r->'duplicates')::text);
+  perform pg_temp.ok((select string_agg(title||' '||muse_id, ', ' order by title) from public.events where venue_id='t-three' and event_date in (d+8, d+9)) = 'Mona Rivers and band CNE-X2, Zed Blackwood live CNE-X1', 'Muse: one show each night: ' || (select string_agg(title||' '||coalesce(muse_id,'-'), ', ' order by title) from public.events where venue_id='t-three' and event_date in (d+8, d+9)));
+  perform pg_temp.ok((select count(*) from public.events where venue_id='t-marina' and event_date=d+8) = 2, 'Muse: market and run at the marina stay two');
+  select * into e from public.events where venue_id='t-three' and event_date=d+7;
+  perform pg_temp.ok(e.time_text='19:00' and e.source_url='https://fb.example/4' and e.title='Mona Rivers', 'Muse: the start time we lacked: ' || e.time_text);
+  perform pg_temp.ok((select label from public.admin_log where action='muse_import' order by at desc limit 1) like '%already had merged%', 'Muse: said in the log: ' || (select label from public.admin_log where action='muse_import' order by at desc limit 1));
+  -- 11. two places merged: their shows and the answers about them follow
+  insert into public.events (venue_id, title, event_date, time_text, source) values ('t-dup', 'Zed Blackwood', d+8, '21:00', 'info.cy'), ('t-dup', 'Something else', d+11, '21:00', 'info.cy');
+  insert into public.dup_checks (kind,a_id,b_id,status,venue_id,title_key,decided_by,decided_at) values ('show','x','y','not_dup','t-dup','a|b','00000000-0000-4000-8000-000000000001',now());
+  perform public.admin_merge('venue','t-three','t-dup');
+  perform pg_temp.ok((select count(*) from public.events where venue_id='t-three' and event_date=d+8)=1 and (select count(*) from public.events where venue_id='t-three' and event_date=d+11)=1, 'two places merged: the shared show is one');
+  perform pg_temp.ok((select venue_id from public.dup_checks where title_key='a|b')='t-three', 'and the answers moved along');
+exception when undefined_column or undefined_table then raise warning 'FAIL (setup) %', sqlerrm;
+end $$;
+
+-- places the app doesn't know: what Muse says about them (migration 252), and the shows that come back
+do $$
+declare d date := (now() at time zone 'Asia/Nicosia')::date; r jsonb; say text;
+begin
+  perform pg_temp.asadmin();
+  insert into public.listing_finds (source, ref, title, event_date, time_text, place, district, status)
+    select 'test', 'z' || g, 'Zelda Quartet ' || g, d + g, '21:00', 'Zelda''s Cellar', 'limassol', 'rejected' from generate_series(20, 21) g
+    union all select 'test', 'q' || g, 'Night ' || g, d + g, '', 'Quayside Yard', 'limassol', 'rejected' from generate_series(1, 21) g
+    union all select 'test', 'p' || g, 'Speed dating ' || g, d + g, '', 'Parking 85', 'limassol', 'rejected' from generate_series(1, 2) g;
+  perform pg_temp.ok((select count(*) from public.muse_missing_places() where place in ('zelda''s cellar', 'quayside yard', 'parking 85')) = 3, 'places: all three are on Muse''s list');
+  r := public._listing_answers('[{"keys": ["zelda''s cellar"], "venue_id": "t-two"}, {"keys": ["parking 85"], "reason": "A car park"}, {"keys": ["quayside yard"], "reason": "A boat yard"}]');
+  perform pg_temp.ok(r->>'linked' = '1' and r->>'said_no' = '2', 'places: one name linked, two times no: ' || r::text);
+  r := public._listing_retry(false);
+  perform pg_temp.ok((select count(*) from public.events where venue_id = 't-two' and title like 'Zelda Quartet%') = 2, 'places: its two shows come back: ' || r::text);
+  perform pg_temp.ok((select reason from public.listing_place_answers where place_norm = 'parking 85') like 'Muse: A car park%', 'places: a no is kept with its reason');
+  perform pg_temp.ok(not exists (select 1 from public.muse_missing_places() where place in ('zelda''s cellar', 'quayside yard', 'parking 85')), 'places: Muse isn''t asked again');
+  -- from twenty shows on, only the owner can say no
+  perform pg_temp.ok(not exists (select 1 from public.listing_place_answers where place_norm = 'quayside yard')
+    and exists (select 1 from jsonb_array_elements(public.admin_listing_places()->'review') x where x->>'key' = 'quayside yard' and x->>'muse' = 'A boat yard'), 'places: with twenty shows it waits for the owner, with Muse''s note');
+  perform public.admin_listing_place_decide('quayside yard', 'reject', p_reason => 'Not a venue');
+  r := public._listing_answers('[{"keys": ["quayside yard"], "venue_id": "t-two"}]');
+  perform pg_temp.ok(r->>'linked' = '0' and (select reason from public.listing_place_answers where place_norm = 'quayside yard') = 'Not a venue', 'places: the owner''s answer stands');
+  r := public.admin_discovery_score(8);
+  perform pg_temp.ok(jsonb_array_length(r->'weeks') > 0, 'weekly score: has this week');
+  perform set_config('request.jwt.claims', '{}', false);
+  begin r := public.admin_discovery_score(8); say := 'answered'; exception when others then say := sqlerrm; end;
+  perform pg_temp.ok(say = 'not_admin', 'weekly score: only for admins: ' || say);
+end $$;

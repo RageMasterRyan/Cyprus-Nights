@@ -470,6 +470,7 @@ The owner asked for sport to be its own category, separate from Events, with own
 - If the show itself waits for a confirmation, the other acts sit in `booking_requests.extra_acts` and are added (or asked) once it's confirmed.
 
 ## Duplicate checker, points once per night, top-ten awards (migration 168, 18 Dec 2026)
+*The rules for shows changed on 23 Dec 2026: see "More shows, fewer copies" at the end. Points, bars and acts work as written here.*
 - **Points once per night:** a bar or act gets "going", "attended" and "stayed" points once per person per night (ref `user:date`), so two copies of the same show can't pay twice.
 - **Duplicate shows:** `_dup_scan_shows()` looks at upcoming shows at the same bar on the same night. Certain copies (same title after tidying, or a shared act and start times within 15 minutes) are merged automatically: going lists, calendars, comments and points move to the copy that is kept (owner/act-posted first, then most going, then oldest). Possible copies wait in Admin → Merge duplicates. It runs at the end of every daily schedule check and from the admin button.
 - **Duplicate bars and acts:** `_dup_scan_places()` (admin button only). Bars must be within about 150 m to be compared; an exact same name within 60 m (same kind, or one is an event venue) is merged automatically, everything else waits for the admin.
@@ -479,6 +480,7 @@ The owner asked for sport to be its own category, separate from Events, with own
 - **District default:** if the visitor picked liked districts and hasn't touched the district filter, the map opens on their first one.
 
 ## Show conflict rules (migration 169, owner's rules, 18 Dec 2026)
+*Which copy wins and the two flags are still right. What counts as a copy changed on 23 Dec 2026: see "More shows, fewer copies" at the end.*
 - Likely copies of one show (same bar, same night, similar title or same act, starts within 45 minutes) are merged by `_dup_scan_shows` unless both copies come from sources only Muse checks (Facebook/Instagram, Cyprus Events Map, EventsHub, posters, Muse's other listings) or both were posted by owners/acts; those wait for the admin.
 - Which copy wins (`_show_src_rank`): owner/act-posted (0) > the venue's own website or calendar, including Minthis Resort's own page (1) > public listings the script reads: onradar, info.cy, Cyprus.bz (2), the listing with the most shows in the app first > Muse-only sources (3). Then most people going, then oldest.
 - "Candlelight: Queen" vs "Candlelight: ABBA" (shared heading, different endings, no shared act) are never treated as copies.
@@ -513,6 +515,7 @@ The owner asked for sport to be its own category, separate from Events, with own
 - v14 (18 Dec 2026): 105 places added, 29 linked to existing ones (5 duplicate placeholders folded in), 6 new shows, 83 shows moved to their right place, 1 cancelled. Places Muse deleted were not on our map.
 
 ### Listing shows: place matching that learns (migrations 177–179)
+*Names are compared by sound since migration 250: see "More shows, fewer copies" at the end.*
 - `_venue_for_listing(place, lat, lng, district)` compares bare names (`_place_core`: accents off, "night club"/"theater" spellings unified, bar/café/club/live/the… dropped, a town name only dropped at the end; stored as `venues.name_core` / `name_core_full`). One typo per ~7 letters is allowed (`_core_same`, fuzzystrmatch).
 - Sure (added straight away): the team or an earlier check already answered for that name (`listing_place_answers`, also when a street or town follows it, migration 241); or the same bare name within 300 m of the listing's pin; or, with no pin, the only place with that name in the listing's district, at least 5 letters, and not a generic square/church/beach/park/hall. Anything else is turned down and kept, not asked about: see "Places from public listings" below.
 - The daily check looks at a turned-down show again once its place has a stored answer. After a rule change, `select _venue_for_listing(place, lat, lng, district)` over the turned-down shows tells which would be recognised now.
@@ -803,3 +806,34 @@ The owner approved putting the listings right in the live database and joining t
 - Known limit: a Muse show with several acts keeps only the first one (`muse_json_import.py`).
 
 **Typing in a box.** `render()` keeps what you're typing when the page redraws. Since 23 Dec 2026 it only does so if you've typed since the last redraw, so a box the app has just emptied (a chat message that was sent with Enter, a comment, a perk code) stays empty.
+
+## More shows, fewer copies (23 Dec 2026, migrations 248–253)
+The owner asked for as many shows as possible with every copy filtered out, and approved the parts below. The rules were made from the owner's own answers: of 70 pairs they had called the same show, 48 now settle by themselves and 19 still ask; none of the 15 pairs they had called different is joined.
+
+**One show or two? (248)** Everything goes through one function, `_show_match(place, date, show 1, show 2)`: the check for copies, a new listing, Muse's file and merging two places. Change a rule there and nowhere else, then run `tests/doubles.sql`. Its verdicts:
+- `same`: the names are the same or describe the same night. `slot`: other names, but the same place and the same start time. Both are joined without asking.
+- `ask`: Admin → Merge duplicates. `apart` and `no`: two shows.
+- **Same start time = one show** only where there is one stage (`_one_room`: bars, tavernas, restaurants, cafés and the small music venues). Theatres, hotels, malls, marinas, squares and villages have several things on at once, so there the names must match too. Two listings from the bar's own website are always two shows.
+- Names are compared by sound (`_sound`), so "Etismos", "Ethismos" and "ΕΘΙΣΜΟΣ" are one name in any alphabet. Words that say nothing ("live", "party", the place's own name) don't count (`_filler_words`, `_generic_words`).
+- When a start time is missing, names that don't match always ask.
+- An answer from the owner about two names at a place counts for every other date there (`dup_checks.title_key`), so a weekly pair is asked about once.
+
+**Joining (249).** `_dup_fold` joins two shows and keeps what's needed to take it back. Admin → Merge duplicates → "Merged lately" has **Undo** for 30 days, as long as the show isn't over (`admin_dup_undo`); the app then remembers that they are two shows.
+- A listing that matches a show we have fills in what ours lacks: start time, link, acts (`_show_fill`). What an owner or act wrote is never changed. If a bar's own website moves a show, ours moves along.
+- The check runs after both daily checks, right after a Muse file, and when the owner lets a held Muse file in.
+
+**Which place is it? (250)** `_venue_for_listing` compares names word by word, by sound, and knows Greek and Russian spellings, towns, areas and kinds of place. A match is sure only when no second place could be meant and nothing speaks against it: not the town, not the site's own pin, not the kind of place. `tests/places.sql` holds real names with the right answer.
+- The stored names are generated columns (`venues.name_keys`, `name_fulls`). After changing `_sound`, `_place_word` or the word lists they must be made again: the command is at the top of 250.
+
+**Two checks a day (251).** The morning check is at 07:37. A lighter one at 16:33 (17:33 in summer, cron `schedule-check-later`) reads the bars' own websites and what's new on the listing sites, because 3 in 10 one-night listings first appear on the day.
+- `_listing_retry` (cron `listing-retry`, a few minutes after each check, and after a Muse file) looks again at upcoming shows that were turned down because we didn't know the place. Admin shows how many came back.
+- `_listing_skip` leaves out matches in stadiums and school halls, graduations and jokes for the year 2099. `_only_a_town` keeps names like "Larnaca" away from the owner's list.
+
+**Two more sites (`listings.js`).** Lima Events and LetsGo Cyprus. Both put a start and an end where they mean several nights, so the text decides which nights are real (`nights.js`), and a name like "Christmas Eve at …" only counts on that night. Tested in `tests/unit.mjs` without the network.
+- Check robots.txt **and the terms** before adding a site. The Pear and EventOr list more, but their terms ask people not to copy them, so they are left out unless the owner gets their permission. The full list is in `docs/discovery/source-split.md`.
+
+**Two lists for Muse (252).** The morning export writes them into `muse/app/`:
+- `missing_places.json`: places that listings name and we don't know. Muse adds the place, says which of ours it is, says no with a reason, or says it can't tell (`listing_places` in its file, applied by `_listing_answers`). An admin's answer always stands. From 20 turned-down shows on, only the owner can say no; Muse's finding is shown on the card.
+- `quiet_places.json`: about 20 places a day, each in its turn, that usually have music, karaoke, a DJ, a quiz or dancing and have nothing listed for two weeks.
+
+**Weekly score (253).** Admin → Schedule check: how many of the shows on other sites for this week are in the app, by site and for earlier weeks, and which sources send the most copies. It's counted when the page opens (`admin_discovery_score`); nothing extra is stored.

@@ -12,7 +12,7 @@ create table if not exists public.listing_place_looked (place_norm text primary 
 alter table public.listing_place_looked enable row level security;
 revoke all on table public.listing_place_looked from public, anon, authenticated;
 
--- The bars whose own websites the script reads every morning (supabase/functions/schedule-check/index.ts, BARS)
+-- The bars whose own websites the script reads every morning (supabase/functions/schedule-check/index.ts, SOURCES)
 create or replace function public._own_site_bars() returns text[] language sql immutable set search_path to '' as $f$ select array['meeting', 'v330', 'v201', 'v329', 'v1784'] $f$;
 
 create or replace function public.muse_missing_places() returns table (place text, name text, district text, lat double precision, lng double precision,

@@ -5,7 +5,7 @@
 | Who | When (Cyprus time) | What |
 |---|---|---|
 | The script (`supabase/functions/schedule-check`) | 07:37 | Five bars' own websites, calendar feeds, the listing sites below, fixtures from the official league sites |
-| The script again | 16:33 | The listing sites only: 3 in 10 one-night listings first appear on the day itself |
+| The script again | 16:33 (17:33 in summer) | The bars' own websites and what's new on the listing sites, no fixtures: 3 in 10 one-night listings first appear on the day itself |
 | Muse | its daily file | Facebook, Instagram, posters, sites that turn robots away, who shows which match, deals, and the two lists the app makes for it: `muse/app/quiet_places.json` and `muse/app/missing_places.json` |
 
 **Listing sites the script reads:** onradar.events, info.cy, Cyprus.bz, Minthis Resort, Lima Events and LetsGo Cyprus (events.letsgo.cy). Before adding one, check its robots file **and its terms**:
