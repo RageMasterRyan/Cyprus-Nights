@@ -12,6 +12,7 @@ turns those into separate items (see supabase/migrations/199_muse_auto_import.sq
 import json, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from muse_import import app_week, lines  # same "Mon–Sat 10am–2am" summary lines the workbook import makes
+from muse_check import night
 
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 DOW = {"sun": 0, "mon": 1, "tue": 2, "wed": 3, "thu": 4, "fri": 5, "sat": 6}
@@ -75,7 +76,7 @@ def build(f, res):
         if r.get("ticket_url"): bits.append(f"Tickets: {r['ticket_url']}")
         v = where(r["venue_id"])
         events.append({"muse_id": r["id"], "venue_id": v, "venue": v, "act": (r.get("act_ids") or [None])[0],
-                       "title": r["title"].strip()[:120], "date": r["date"],
+                       "title": r["title"].strip()[:120], "date": night(r["date"], r["start"]),
                        "time": r["start"] + ("–" + r["end"] if r.get("end") else ""),
                        "descr": " · ".join(bits), "source": (r.get("source_name") or r["source_kind"])[:80],
                        "source_url": r["source_url"]})

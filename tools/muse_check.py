@@ -16,13 +16,13 @@ Three levels of problem:
   NOTE    the row goes in, but something looks off and is worth fixing next time.
 The rules are written out in docs/discovery/MUSE_BRIEF.md; keep the two in step.
 """
-import datetime, json, math, re, sys, unicodedata, os
+import datetime, difflib, json, math, re, sys, unicodedata, os
 
 VERSION = 1
 DISTRICTS = {"Paphos", "Limassol", "Larnaca", "Nicosia", "Famagusta", "Ayia Napa"}
 KINDS = {"bar", "taverna", "restaurant", "cafe", "event_venue"}
 TAGS = {"cocktails", "craft_beer", "dancing", "dj", "food", "hotel_bar", "karaoke", "live_music",
-        "outdoor", "pool_darts", "quiz", "sea_view", "sports"}
+        "outdoor", "pool_darts", "quiz", "sea_view", "sports", "winery"}
 EVENT_TYPES = {"live_music", "dj", "quiz", "karaoke", "comedy", "dancing", "theatre", "games", "market", "other"}
 SPORTS = {"football", "darts", "boxing", "mma", "rugby", "motorsport", "basketball", "tennis", "golf",
           "cricket", "snooker", "other"}
@@ -46,16 +46,99 @@ def row_err(sec, i, rid, msg): out["rows"].append({"section": sec, "row": i, "id
 def note(sec, i, rid, msg): out["notes"].append({"section": sec, "row": i, "id": rid, "note": msg})
 
 
+def bare(s):
+    """Without accents: Páfos -> Pafos."""
+    return "".join(c for c in unicodedata.normalize("NFKD", str(s or "")) if not unicodedata.combining(c))
+
+
 def norm(s):
-    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
-    s = re.sub(r"[^a-z0-9]+", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
+    """Letters and numbers only, without accents. Greek letters stay: dropping them made every Greek-only name look the same."""
+    return re.sub(r"[\W_]+", " ", bare(s).casefold()).strip()
 
 
 def core(s):
-    """A name without the words that don't tell places or acts apart."""
-    return " ".join(w for w in norm(s).split() if w not in {"the", "bar", "pub", "dj", "band", "live", "and", "cafe",
-                                                            "restaurant", "taverna", "tavern", "lounge", "club"})
+    """A name without the words that don't tell places or acts apart. A name of nothing but such words ("The Club") stays whole."""
+    words = [w for w in norm(s).split() if w not in {"the", "bar", "pub", "dj", "band", "live", "and", "cafe",
+                                                     "restaurant", "taverna", "tavern", "lounge", "club"}]
+    return " ".join(words) or norm(s)
+
+
+# Visitors read names, titles and descriptions word for word, so notes to the team don't belong in them.
+JUNK = re.compile(r"\\n|\bmuse\b.{0,20}\b(list|check|discover)|\b(needs?|to be) (checking|checked|verif\w+)\b|\b(unverified|not verified|"
+                  r"not confirmed|could not (be )?(confirm\w*|verif\w*)|couldn.t (confirm|verify)|per (its|their|the) (facebook|instagram|website|google))\b", re.I)
+
+
+def night(date, start):
+    """The night a show belongs to. The app counts a start before 6am as part of the evening before (_show_start in the database),
+    and the brief asks for that evening's date. On 1 January only New Year's Eve can be meant, whatever date was sent."""
+    if start and start < "06:00" and date[5:] == "01-01": return f"{int(date[:4]) - 1}-12-31"
+    return date
+
+
+def same_name(a, b):
+    """"the same name" (also with other spaces or dots), "nearly the same name" (a letter or two different), or None."""
+    x, y = core(a), core(b)
+    if x.replace(" ", "") == y.replace(" ", ""): return "the same name"
+    x, y = x.replace(" ", ""), y.replace(" ", "")
+    if min(len(x), len(y)) >= 5 and difflib.SequenceMatcher(None, x, y).ratio() >= .85: return "nearly the same name"
+    return None
+
+
+def begins(a, b):
+    """One name is the start of the other: "Maze" and "Maze Venue"."""
+    x, y = core(a), core(b)
+    return min(len(x), len(y)) >= 4 and ((x + " ").startswith(y + " ") or (y + " ").startswith(x + " "))
+
+
+# A street address sent as a place's name: "11 Giannou Kranidioti Street, 4534 Limassol", "Coral Bay strip, Peyia, Cyprus".
+# "Avenue 51" and "36 Bay Street" are real names, so a street and a number alone aren't enough.
+ADDRESS = re.compile(r",\s*(cy-?)?\d{4}\b|,\s*cyprus$|"
+                     r"\b(street|str|avenue|ave|road)\b[^,]*\d[^,]*,|\d[^,]*\b(street|str|avenue|ave|road)\b[^,]*,", re.I)
+
+
+def contacts(v):
+    """A place's phone number and its own web addresses, written one way so two places can be compared."""
+    got = set()
+    d = re.sub(r"^(00)?357", "", re.sub(r"\D", "", str(v.get("phone") or "")))
+    if len(d) >= 8: got.add("phone:" + d[-8:])
+    links = v.get("links") or {}
+    for u in (list(links.values()) if isinstance(links, dict) else list(links)) + [v.get("website")]:
+        u, _, q = re.sub(r"^https?://((www|m|web|el-gr|en-gb)\.)?", "", str(u or "").strip().lower()).split("#")[0].partition("?")
+        n = re.search(r"(?:^|&)id=(\d+)", q)   # facebook.com/profile.php?id=...: the number is the page
+        if "." in u and (n or not u.startswith("facebook.com/profile.php")): got.add(u.rstrip("/") + ("?" + n.group(1) if n else ""))
+    return got
+
+
+def here_already(r, venues):
+    """Is this new place on the map already? Returns (sure, venue, why) for the likeliest one, or None.
+    Sure = the same name within 60 m. Anything else is a question for Muse, answered with the right venue_id or with not_same_as."""
+    not_it = r.get("not_same_as") or []
+    not_it = {not_it} if isinstance(not_it, str) else set(not_it)
+    mine = contacts(r); best = None
+    for v in venues:
+        if v["venue_id"] in not_it: continue
+        nm = same_name(v["name"], r["name"])
+        if v.get("lat") is None:   # on the map's lists without a pin: only the name and the district can tell
+            if not nm and begins(v["name"], r["name"]): nm = "nearly the same name"
+            if nm and v.get("district") == r["district"]: found = (3 if nm.startswith("the") else 5, 0, v, f"{nm}, and the app has no pin for it yet")
+            else: continue
+        else:
+            d = km(r["lat"], r["lng"], v["lat"], v["lng"]) * 1000
+            if d <= 60 and core(v["name"]) == core(r["name"]): return True, v, f"{int(d)} m away"
+            if d <= 150 and nm: found = (1, d, v, f"{nm}, {int(d)} m away")
+            elif d <= 60 and (norm(v["name"])[:6] == norm(r["name"])[:6] or begins(v["name"], r["name"])): found = (2, d, v, f"a name that starts the same, {int(d)} m away")
+            elif d <= 300 and mine & contacts(v):
+                found = (4, d, v, f"the same {'phone number' if any(x.startswith('phone:') for x in mine & contacts(v)) else 'web page'}, {int(d)} m away")
+            elif nm == "the same name" and v.get("district") == r["district"]: found = (6, d, v, f"{nm} in the same district, {d / 1000:.1f} km away")
+            else: continue
+        if best is None or found[:2] < best[:2]: best = found
+    return (False, best[2], best[3]) if best else None
+
+
+def readable(sec, i, rid, r, *fields):
+    for k in fields:
+        m = JUNK.search(str(r.get(k) or ""))
+        if m: note(sec, i, rid, f"{k}: visitors read this word for word, so leave out notes to us (\"{m.group(0)}\"), and use real line breaks instead of \\n")
 
 
 def km(a, b, c, d):
@@ -152,6 +235,8 @@ def check_daily(f, app):
         rid = r.get("id"); sec = "new_places"
         ok = need(sec, i, rid, r, "id", lambda x: isinstance(x, str) and re.match(NEW_ID["place"], x), "must be CNV- plus 8 capital hex characters, e.g. CNV-4EF9DB3F")
         ok &= need(sec, i, rid, r, "name", lambda x: isinstance(x, str) and 2 <= len(x.strip()) <= 80, "2 to 80 characters")
+        if ok and ADDRESS.search(bare(r["name"])):
+            row_err(sec, i, rid, "name: that's a street address. Find out what the place is called (it may be on the map already) and send its name"); ok = False
         ok &= need(sec, i, rid, r, "kind", lambda x: x in KINDS, f"one of {sorted(KINDS)}")
         ok &= need(sec, i, rid, r, "district", lambda x: x in DISTRICTS, f"one of {sorted(DISTRICTS)}")
         ok &= need(sec, i, rid, r, "lat", lambda x: in_cyprus(x, r.get("lng")), "lat and lng must be a real pin in Cyprus (decimal degrees)")
@@ -167,18 +252,18 @@ def check_daily(f, app):
                 row_err(sec, i, rid, f"links.{k}: unknown link name or not an https:// link"); ok = False
         if rid in V:
             row_err(sec, i, rid, f"this ID is already on the map as '{V[rid]['name']}'. Use venue_id, don't add it again"); ok = False
+        readable(sec, i, rid, r, "name", "area", "description")
         if ok:
-            for v in app["venues"]:
-                if v.get("lat") is None: continue
-                d = km(r["lat"], r["lng"], v["lat"], v["lng"]) * 1000
-                if d <= 150 and (core(v["name"]) == core(r["name"]) or (d <= 60 and norm(v["name"])[:6] == norm(r["name"])[:6])):
-                    if d <= 60 and core(v["name"]) == core(r["name"]):
-                        # Certain: same name, same spot. Rows that point at this new place go to the existing one.
-                        out["resolved"][rid] = v["venue_id"]
-                        note(sec, i, rid, f"already on the map as '{v['name']}' ({v['venue_id']}), {int(d)} m away: not added again, and rows using {rid} go to {v['venue_id']}. Use that venue_id next time")
-                    else:
-                        row_err(sec, i, rid, f"already on the map: '{v['name']}' ({v['venue_id']}), {int(d)} m away. Use that venue_id")
-                    ok = False; break
+            hit = here_already(r, app["venues"])
+            if hit:
+                sure, v, why = hit; ok = False
+                if sure:
+                    # Certain: same name, same spot. Rows that point at this new place go to the existing one.
+                    out["resolved"][rid] = v["venue_id"]
+                    note(sec, i, rid, f"already on the map as '{v['name']}' ({v['venue_id']}), {why}: not added again, and rows using {rid} go to {v['venue_id']}. Use that venue_id next time")
+                else:
+                    row_err(sec, i, rid, f"probably on the map already: '{v['name']}' ({v['venue_id']}) has {why}. Use that venue_id. If this really is another place "
+                                         f"(another branch, or another business in the same building), add not_same_as: \"{v['venue_id']}\" and say in description what it is")
         if ok:
             for j, o in list(newV.items()):
                 if km(r["lat"], r["lng"], o["lat"], o["lng"]) * 1000 <= 150 and core(o["name"]) == core(r["name"]):
@@ -193,10 +278,11 @@ def check_daily(f, app):
         ok = need(sec, i, rid, r, "id", lambda x: isinstance(x, str) and re.match(NEW_ID["act"], x), "must be CNA- plus 8 capital hex characters")
         ok &= need(sec, i, rid, r, "name", lambda x: isinstance(x, str) and 2 <= len(x.strip()) <= 80, "2 to 80 characters")
         ok &= need(sec, i, rid, r, "sources", lambda x: isinstance(x, list) and x and all(is_url(u) for u in x), "at least one https:// link")
-        if ok and core(r["name"]) in appA and not r.get("not_same_as"):
-            a = appA[core(r["name"])]
+        a = None if r.get("not_same_as") or not ok else appA.get(core(r["name"])) or next((x for x in app["acts"] if same_name(x["name"], r["name"])), None)
+        if a:
             row_err(sec, i, rid, f"an act called '{a['name']}' ({a['act_id']}) is already in the app. Use that ID, or if they're different performers add not_same_as: \"{a['act_id']}\" and a note saying how")
             ok = False
+        readable(sec, i, rid, r, "name", "type", "description")
         if ok: newA.add(rid)
 
     fixtures = f.get("fixtures", []); check_ids("fixtures", fixtures, "fixture")
@@ -269,10 +355,21 @@ def check_daily(f, app):
                 row_err(sec, i, rid, f"act '{a}' isn't in acts.json or new_acts"); ok = False
         if re.search(r"\bvs\.?\b|\bv\b", r.get("title") or "", re.I) and r.get("type") == "other":
             note(sec, i, rid, "looks like a match: sports showings go in the showings list, not events")
+        readable(sec, i, rid, r, "title")
         if not ok: continue
-        st = mins(r["start"]); t = norm(r["title"]); acts_ = set(r.get("act_ids") or [])
+        if r["start"] < "06:00" and r["date"][5:] != "12-31":
+            nx = datetime.date.fromisoformat(r["date"]) + datetime.timedelta(days=1)
+            note(sec, i, rid, f"starts at {r['start']}, after midnight. " + (
+                "New Year's Eve parties belong to 31 December, so it goes in on that night. Send that date next time" if r["date"][5:] == "01-01" else
+                f"The app counts that as the night of {r['date']}, so it says it starts on {nx}. If that's a day late, send it as a change with the date of the evening before"))
+        if act == "add" and not r.get("act_ids"):
+            who = next((x for x in app["acts"] if len(norm(x["name"]).replace(" ", "")) >= 5 and f" {norm(x['name'])} " in f" {norm(r['title'])} "), None)
+            if who:
+                note(sec, i, rid, f"the title names the act '{who['name']}' ({who['act_id']}) but act_ids is empty, so the show isn't on the act's page. "
+                                  "If it's them, send it as a change with act_ids")
+        st = mins(r["start"]); t = norm(r["title"]); acts_ = set(r.get("act_ids") or []); on = night(r["date"], r["start"])
         for (v, d, s, tt, aa, label) in taken:
-            if v != r["venue_id"] or d != r["date"]: continue
+            if v != r["venue_id"] or d != on: continue
             if act == "change" and label.endswith(r.get("app_event_id") or "\0"): continue
             near = s is not None and abs(s - st) <= 15
             far = s is not None and abs(s - st) > 45
@@ -286,7 +383,7 @@ def check_daily(f, app):
                     ok = False; break
             elif near and acts_ & aa:
                 pass
-        if ok: taken.append((r["venue_id"], r["date"], st, t, acts_, "row " + str(i)))
+        if ok: taken.append((r["venue_id"], on, st, t, acts_, "row " + str(i)))
         if r.get("price") not in (None, "Free") and not re.search(r"\d", str(r.get("price"))):
             note(sec, i, rid, "price: an amount like €10 or €5-10, Free, or null when unknown")
 
@@ -353,6 +450,7 @@ def check_daily(f, app):
         ok &= need(sec, i, rid, r, "checked", is_date, "YYYY-MM-DD")
         if (r.get("from") is None) != (r.get("until") is None) or (r.get("from") is not None and not (is_time(r["from"]) and is_time(r["until"]))):
             row_err(sec, i, rid, "from/until: both HH:MM, or both null for all day"); ok = False
+        readable(sec, i, rid, r, "title", "details")
         if r.get("details") is not None and len(str(r["details"])) > 300:
             row_err(sec, i, rid, "details: 300 characters at most"); ok = False
         if ok and act == "add":

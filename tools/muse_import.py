@@ -82,7 +82,12 @@ def lines(hs):
     return out
 
 KIND = {"taverna": "taverna", "kafeneio": "taverna", "restaurant": "restaurant", "late-night food": "restaurant",
-        "café": "cafe", "cafe": "cafe", "hotel": "hotel", "resort": "hotel", "hotel with bar": "hotel"}
+        "café": "cafe", "cafe": "cafe", "hotel": "hotel", "resort": "hotel", "hotel with bar": "hotel",
+        "grill": "restaurant", "grill house": "restaurant", "kebab": "restaurant", "souvlaki": "restaurant", "fast food": "restaurant", "pizzeria": "restaurant",
+        "bakery": "cafe", "snack bar": "cafe", "theatre": "event_venue", "theater": "event_venue", "hall": "event_venue", "event venue": "event_venue"}
+# A winery you can visit is a bar with the tag "winery" (migration 233). Any type that is in neither list still goes in as a bar,
+# but it's listed in "unreadable", so someone looks: 142 rows typed "other" once became bars without a word.
+BARS = {"", "bar", "pub", "club", "nightclub", "beach bar", "wine bar", "cocktail bar", "sports bar", "hotel bar", "lounge", "brewery", "winery", "irish pub", "karaoke bar"}
 TAG = {"food": "food", "cocktails": "cocktails", "sports on tv": "sports", "live music": "live_music",
        "outdoor seating": "outdoor", "garden": "outdoor", "terrace": "outdoor", "beachfront": "outdoor",
        "karaoke": "karaoke", "dj": "dj", "sea view": "sea_view", "sunset views": "sea_view", "darts": "pool_darts",
@@ -95,7 +100,11 @@ def url(u):
     u = (str(u) if u else "").strip()
     return u if re.match(r"^https://\S+\.\S+$", u) and u.rstrip("/") not in BLOCKED_LINKS else None
 
-def nrm(s): return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower())
+def nrm(s):
+    """Letters and numbers only. A name in Greek letters keeps them: without that, every Greek name was the same empty text."""
+    t = unicodedata.normalize("NFKD", str(s))
+    return re.sub(r"[^a-z0-9]", "", t.encode("ascii", "ignore").decode().lower()) or \
+        re.sub(r"[\W_]", "", "".join(c for c in t if not unicodedata.combining(c)).casefold())
 
 
 # ----- Sports fixtures ("Key fixtures" tab, migration 163) -----
@@ -215,13 +224,15 @@ def main(path, ppath=None, known_path=None):
         typ = str(col(r, "Type") or "").strip().lower()
         feats = [f.strip().lower() for f in str(r.get("Features") or "").split(",")]
         season = str(r.get("Season") or "")
+        if typ not in KIND and typ not in BARS: UNREAD.append({"id": mid, "name": r["Name"], "field": "type", "value": typ + " (went in as a bar)"})
+        tags = {TAG[f] for f in feats if f in TAG} | ({"winery"} if typ == "winery" else set())
         venues.append({
             "muse_id": mid, "name": str(r["Name"]).strip(), "area": (str(r.get("Area") or "").strip() or None),
             "district": dist, "lat": float(r["Latitude"]), "lng": float(r["Longitude"]),
             "phone": str(r["Phone"]).replace(" ", "") if r.get("Phone") else None, "website": web,
             "bio": r.get("Description") or None, "kind": KIND.get(typ, "bar"),
             "hours": app_week(hs) if known else None, "hours_lines": lines(hs) if known else [],
-            "links": links, "tags": sorted({TAG[f] for f in feats if f in TAG}),
+            "links": links, "tags": sorted(tags),
             "checked": str(r.get("Date checked") or "")[:10],
             "winter": "winter closed" in season.lower() or (p or {}).get("Operating status") == "Seasonal",
             "feed": url(r.get("Calendar feed"))})

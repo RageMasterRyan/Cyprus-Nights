@@ -23,6 +23,7 @@ If a file would change more than LIMITS below, nothing in it goes in: it waits w
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from muse_check import night
 from muse_json_import import build, day, DAYS
 from muse_import import app_week, lines
 
@@ -34,6 +35,13 @@ ADMIN_FIELDS = {"name": "Rename", "kind": "Change the type of", "location": "Mov
 
 
 def load(p): return json.load(open(p, encoding="utf-8"))
+
+
+def in_words(iso):
+    """2027-03-27 -> 27 March 2027 (the closing note is shown on the place's page)."""
+    import datetime
+    d = datetime.date.fromisoformat(iso)
+    return f"{d.day} {d:%B %Y}"
 
 
 def plan(path, res_path, out_path, app_dir="muse/app"):
@@ -70,7 +78,7 @@ def plan(path, res_path, out_path, app_dir="muse/app"):
             elif r["action"] == "change":
                 bits = [f"Price: {r['price']}"] if r.get("price") else []
                 if r.get("ticket_url"): bits.append(f"Tickets: {r['ticket_url']}")
-                s = {"venue_id": vid(r["venue_id"]), "title": r["title"].strip()[:120], "date": r["date"],
+                s = {"venue_id": vid(r["venue_id"]), "title": r["title"].strip()[:120], "date": night(r["date"], r["start"]),
                      "time": r["start"] + ("–" + r["end"] if r.get("end") else ""), "descr": " · ".join(bits),
                      "source": (r.get("source_name") or r.get("source_kind") or "")[:80], "source_url": r["source_url"]}
                 if r.get("act_ids"): s["act_ids"] = r["act_ids"]
@@ -137,7 +145,7 @@ def plan(path, res_path, out_path, app_dir="muse/app"):
                     from datetime import date, timedelta
                     until = (date.fromisoformat(rd) + timedelta(days=90)).isoformat()
                 note = ("Closed for the season" if st == "seasonal_closed" else "Closed for now") + \
-                       (f", reopening {r['reopens']}" if r.get("reopens") else " (no reopening date yet; check nearer the time)")
+                       (f", reopening {in_words(r['reopens'])}" if r.get("reopens") else " (no reopening date yet; check nearer the time)")
                 add("venue_close", f"Close {nm} until {until}", "auto" if c >= 75 else "hold",
                     None if c >= 75 else f"Muse is only {c}% sure", venue_id=v_id, **{"from": r.get("checked") or rd, "to": until, "note": note})
             elif st == "duplicate":
