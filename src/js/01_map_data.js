@@ -299,7 +299,7 @@ async function allRows(make){
       await new Promise(res=>setTimeout(res, wait));
       r = await make().range(i, i + 999);
     }
-    if(r.error) return {data:null, error:r.error};
+    if(r.error) return {data:null, error:Object.assign(r.error, {busy:srvBusy(r.error, r.status)})};
     const rows = r.data || []; out.push(...rows); if(rows.length < 1000) return {data:out, error:null};
   }
 }
@@ -323,7 +323,9 @@ async function reloadEvents(){
    A weak signal (22 Dec 2026): if the newest lists haven't arrived after 3 seconds, the copy on the phone is shown, whatever
    its age, with a line on every page saying when it was saved (savedNote). The newest lists are put in as soon as they arrive,
    and the app keeps trying until they do. The copy is never thrown away because of the connection: before this, a bar with
-   no signal meant a 27-second wait, "Bars and shows didn't load" and an empty app the next time too. */
+   no signal meant a 27-second wait, "Bars and shows didn't load" and an empty app the next time too.
+
+   A busy database (23 Dec 2026) is treated the same way: see catBusy. */
 const CAT_VER = "1|" + VENUE_COLS + "|" + ACT_COLS + "|" + EV_COLS + "|" + TAXI_COLS;
 const CAT_TABLES = ["venues", "acts", "events", "taxis"];
 function catDb(){
@@ -358,11 +360,18 @@ async function catUid(){
   if(uid!==null) return uid;
   try{ return JSON.parse(localStorage.getItem(SB_TOKEN)).user.id || ""; }catch(e){ return ""; }
 }
+// The database answered that it couldn't cope (its own time limit, too many at once), or something in front of it did
+const srvBusy = (err, status) => status >= 500 || !!(err && (err.busy || /^(57|53|08|PGRST00)/.test(err.code || "")));
+// How many times in a row it was too busy to say what changed. Downloading everything instead (3 MB) would keep it busy and would
+// most likely fail too, so the lists on screen stay and the app asks again. The third time everything is downloaded after all,
+// in case it's only this one question that can't be answered.
+let catBusy = 0;
 // The newest lists: only the changes when there's a recent copy (c), otherwise everything. Fails if the database can't be reached.
 async function catNewest(uid, c){
   if(c && c.uid===uid && Date.now() - Date.parse(c.at) < 14 * 864e5){
-    const {data, error} = await sb.rpc("catalog_changes", {p_since:new Date(Date.parse(c.at) - 10 * 60e3).toISOString()});
-    if(error && netErr(error)) throw error;
+    const {data, error, status} = await sb.rpc("catalog_changes", {p_since:new Date(Date.parse(c.at) - 10 * 60e3).toISOString()}), busy = !!error && srvBusy(error, status);
+    if(error && (netErr(error) || (busy && ++catBusy < 3))) throw Object.assign(error, {busy});
+    catBusy = 0;
     if(!error && data && data.now && !data.full){
       for(const t of CAT_TABLES){
         const m = c[t] || (c[t] = {});
@@ -417,9 +426,9 @@ function loadRest(fresh){
 }
 async function loadData(){
   if(!sb){ DATA = "error"; render(true); return false; }
-  DATA = "loading"; let cr; s.slow = false;
+  DATA = "loading"; let cr; s.slow = false; s.srvBusy = false;
   const slow = setTimeout(()=>{ if(DATA==="loading"){ s.slow = true; render(true); } }, 8000);
-  try{ cr = await catalogRows(); }catch(err){ console.error("loading data failed", err); }
+  try{ cr = await catalogRows(); }catch(err){ console.error("loading data failed", err); s.srvBusy = srvBusy(err); }
   clearTimeout(slow);
   if(cr) try{ showLists(cr); }catch(err){ console.error("the lists couldn't be shown", err); catClear(); cr = null; } // a bad saved copy must not break every open
   if(!cr){ DATA = "error"; render(true); return false; } // savedNote offers "Try again"
@@ -438,7 +447,7 @@ const openLists = () => loadData().then(ok=>{ if(ok) loadReviews(); });
 let catTries = 0;
 async function newerLists(p, again){
   let cr = null; catTries++;
-  try{ cr = await p; }catch(err){ console.error("the newest lists couldn't be loaded", err); }
+  try{ cr = await p; }catch(err){ console.error("the newest lists couldn't be loaded", err); s.srvBusy = srvBusy(err); }
   catTries--;
   if(!s.saved) return; // the other try got there first
   if(cr){ showLists(cr); s.saved = null; offlineBar(); if(again){ loadRest(true); loadReviews(); if(s.acct) loadMine(); } } else if(!catTries) s.saved.busy = false;
@@ -461,9 +470,10 @@ const savedWhen = iso => { const d = new Date(iso), t = d.toLocaleTimeString("en
   return (day===isoOf(new Date()) ? "today" : day===isoOf(new Date(Date.now() - 864e5)) ? "yesterday" : "on " + d.toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"long"})) + " at " + t; };
 // At the top of every page (acctBar): what's on screen was saved earlier, or nothing could be loaded
 function savedNote(){
-  if(DATA==="error") return `<div class="ann" role="alert"><p>⚠️ <b>Places and shows couldn’t be loaded.</b> Please check your connection.<br><button class="lnk" data-savedre>Try again</button></p></div>`;
+  const busy = s.srvBusy && navigator.onLine; // it's us, not their connection
+  if(DATA==="error") return `<div class="ann" role="alert"><p>⚠️ <b>Places and shows couldn’t be loaded.</b> ${busy ? "Cyprus Nights is very busy. We’ll try again in a minute." : "Please check your connection."}<br><button class="lnk" data-savedre>Try again</button></p></div>`;
   if(!s.saved) return "";
-  return `<div class="ann" role="status"><p>📶 <b>${navigator.onLine ? "Weak signal." : "You’re offline."}</b> Showing what your phone saved ${savedWhen(s.saved.at)}. ${s.saved.busy ? "Looking for the newest…" : `Ratings and deals may be missing. <button class="lnk" data-savedre>Try again</button>`}</p></div>`;
+  return `<div class="ann" role="status"><p>${busy ? "⏳" : "📶"} <b>${busy ? "Cyprus Nights is very busy." : navigator.onLine ? "Weak signal." : "You’re offline."}</b> Showing what your phone saved ${savedWhen(s.saved.at)}. ${s.saved.busy ? "Looking for the newest…" : `Ratings and deals may be missing. <button class="lnk" data-savedre>Try again</button>`}</p></div>`;
 }
 /* ===== Pull down to refresh =====
    At the very top of a page, dragging down and letting go reloads everything (new shows, opening hours and so on)

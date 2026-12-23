@@ -1,10 +1,13 @@
-# Every morning, writes what the app already has (venues, shows, deals, fixtures, acts) to muse/app/,
+# Before Muse's daily check (05:30 Cyprus time), writes what the app already has (venues, shows, deals, fixtures, acts) to muse/app/,
 # so Muse can check against it before sending anything. Reads only public data with the app's public key: no secrets.
 # Commits made here don't start the site deploy (GitHub never starts workflows from this token's pushes).
 name: Muse app files
 on:
   schedule:
-    - cron: "41 1 * * *"   # about 3:41am Cyprus time (winter)
+    # GitHub starts these hours late: 5 to 6.5 in December 2026, so the old 03:41 export ran at about 09:50, after Muse's check.
+    # Two starts, so one is done in time with no delay and with a long one. The daily lists are made for the next morning (migration 258).
+    - cron: "11 15 * * *"   # 17:11 Cyprus time in winter
+    - cron: "41 20 * * *"   # 22:41 Cyprus time in winter
   workflow_dispatch:
 permissions:
   contents: write

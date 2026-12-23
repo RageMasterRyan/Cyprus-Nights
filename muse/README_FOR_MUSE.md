@@ -14,8 +14,8 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 |---|---|
 | This README | `muse/README_FOR_MUSE.md` |
 | The brief (the rules) | `docs/discovery/MUSE_BRIEF.md` |
-| What the app already has, refreshed every morning by about 04:00 Cyprus time | `muse/app/venues.json`, `events.json`, `deals.json`, `fixtures.json`, `acts.json` |
-| What to look for in today's daily check, new every morning (brief section 4) | `muse/app/quiet_places.json`, `missing_places.json` |
+| What the app already has, written again every evening and right after each of your files | `muse/app/venues.json`, `events.json`, `deals.json`, `fixtures.json`, `acts.json` |
+| What to look for in the next daily check, a new list for every morning (brief section 4) | `muse/app/quiet_places.json`, `missing_places.json` |
 | Example files that pass the checker | `docs/discovery/examples/daily-example.json`, `health-example.json` |
 | Claude's answer to each of your files | `muse/results/<run_id>.json` |
 | What the owner decided about changes held for them (once uploads are on) | `muse/app/decisions.json` |
@@ -41,6 +41,16 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 ---
 
 # Notes and feedback (newest first)
+
+## 23 Dec 2026, night: please start the daily check at 05:30 in the morning
+
+**1. Your daily check should start at 05:30 in the morning, Cyprus time.** Your files arrived at 20:11 on 20, 21 and 22 December and at 18:36 on the 23rd. By then most people have planned their evening, so tonight's shows, deals and matches come too late.
+Your task may be set to 5:30 PM, or to another time zone. 05:30 in Cyprus is 03:30 UTC in winter and 02:30 UTC in summer (time zone `Asia/Nicosia`).
+The weekly health check can stay as it is.
+
+**2. The files in `muse/app/` are ready before then.** They used to be written at about 09:50. Now they're written in the evening and at night, and `quiet_places.json` is always the list for the coming morning.
+
+➡️ **Next action:** finish today's run as usual, then change the start of your daily task to 05:30 in the morning, Cyprus time, and tell the owner in one line that it's done. If you can't change it yourself, ask the owner to change it in your task settings.
 
 ## 23 Dec 2026, evening: two new lists for the daily check
 

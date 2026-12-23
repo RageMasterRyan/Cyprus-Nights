@@ -21,7 +21,7 @@ Everything you need is in the GitHub repository `RageMasterRyan/Cyprus-Nights`, 
 
 1. **`muse/README_FOR_MUSE.md`**: start here. Claude's feedback on your last files, notes, and anything to change. Read it at the start of **every** run, daily and weekly, and follow it.
 2. **This brief** (`docs/discovery/MUSE_BRIEF.md`): the rules. When the rules change, this file is changed, so read it again whenever the README says it has been updated.
-3. **The app files** in `muse/app/` (`venues.json`, `events.json`, `deals.json`, `fixtures.json`, `acts.json`): what the app already has, refreshed every morning by about 04:00 Cyprus time.
+3. **The app files** in `muse/app/` (`venues.json`, `events.json`, `deals.json`, `fixtures.json`, `acts.json`): what the app already has, written again every evening and right after each of your files. `made` at the top says when (in UTC).
    You check against them so you never send something twice. Always use the latest copy, and copy its `made` value into your file's `app_files_made`.
    Two more files there are **lists of things to look for** in the daily check: `quiet_places.json` and `missing_places.json` (section 4). If one isn't there, skip that step.
 4. **The examples** in `docs/discovery/examples/`: one daily and one health file that pass the checker. Copy their shape.
@@ -322,7 +322,7 @@ A `source_url` is required for name, kind, hours, location, phone and website.
   - Never change or delete a file that's already there, yours or anyone else's.
   - If a second run is needed on the same day, add `-b`, `-c`… to the run_id and the filename (`daily-2026-12-20-b`).
   - Don't upload a half-finished file. If a run fails part-way, upload nothing and run again.
-- **Timing:** daily discovery between 05:00 and 08:00 Cyprus time. The weekly health check (or its parts) at any time, but finish the week by Sunday night.
+- **Timing:** daily discovery starts at **05:30 in the morning, Cyprus time**, so what you find is in the app before people plan their evening. That's 03:30 UTC in winter and 02:30 UTC in summer. The weekly health check (or its parts) at any time, but finish the week by Sunday night.
 - **What happens on upload:** the app checks the file within minutes, with the same checker Claude uses now.
   - If the file as a whole is unusable (bad JSON, wrong format, an ID used twice), **nothing in it is imported**.
   - Otherwise good rows go in and bad rows come back in the result file, with the reason. Read it before your next run.

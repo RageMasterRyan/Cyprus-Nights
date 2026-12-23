@@ -2160,6 +2160,25 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     }
     errors.length = 0; await fresh(); // the refused requests above are expected
   });
+  await check("A busy database: the saved lists stay, the app says it's busy and asks again, and downloads everything only if that keeps failing", async()=>{
+    await fresh(); await page.waitForTimeout(500); // the copy is being saved
+    const n = await page.evaluate(()=>[BAR_KEYS.length, events.length].join()); let busy = true, asked = 0, whole = 0;
+    await page.context().route("**/rpc/catalog_changes*", r=>{ if(!JSON.parse(r.request().postData() || "{}").p_since) return r.fallback(); asked++;
+      return busy ? r.fulfill({status:500, contentType:"application/json", body:JSON.stringify({code:"57014", details:null, hint:null, message:"canceling statement due to statement timeout"})}) : r.fallback(); });
+    await page.context().route("**/rest/v1/venues?*", r=>{ whole++; return r.fallback(); });
+    const open = async()=>{ await page.goto(base); await page.waitForFunction(()=>DATA==="ready", null, {timeout:15000}); };
+    const says = ()=>until(()=>/Cyprus Nights is very busy\. Showing what your phone saved today at .*Try again/s.test((document.querySelector(".ann") || {}).innerText || ""), "nothing says that Cyprus Nights is busy and offers Try again");
+    await open(); await says();
+    must(await page.evaluate(()=>[BAR_KEYS.length, events.length].join())===n, "the saved lists aren't complete"); must(asked===1 && !whole, `one busy answer should leave it at that, but it asked ${asked} times and downloaded everything ${whole} times`);
+    await tap("[data-savedre]"); await until(()=>s.saved && s.saved.busy===false && !catTries, "the second try didn't finish"); must(asked===2 && !whole, "the second busy answer made it download everything");
+    busy = false; await tap("[data-savedre]"); await until(()=>!s.saved && !document.querySelector(".ann"), "the newest lists didn't arrive when it wasn't busy any more"); must(!whole, "it downloaded everything when it only needed the changes");
+    // Still busy a third time in a row: perhaps only that one question fails, so everything is downloaded after all
+    busy = true; asked = 0; await open(); await says(); await page.evaluate(()=>retryLists()); await until(()=>s.saved && !catTries, "the second try didn't finish"); must(!whole, "it gave up asking for the changes too soon");
+    await tap("[data-savedre]"); await until(()=>!s.saved && !document.querySelector(".ann"), "after three busy answers in a row the lists weren't downloaded in full"); must(asked===3 && whole >= 1, `three tries and one full download were expected, not ${asked} and ${whole}`);
+    must(await page.evaluate(()=>[BAR_KEYS.length > 1000, events.length > 300].join())==="true,true", "the lists aren't complete after downloading them in full");
+    must(await page.evaluate(()=>[srvBusy({message:"<html>Bad gateway"}, 502), srvBusy({code:"PGRST003"}, 504), srvBusy({code:"", message:"TypeError: Failed to fetch"}, 0), srvBusy({code:"42501"}, 403), srvBusy({code:"PGRST202"}, 404)].join())==="true,true,false,false,false", "a busy database, no connection and a plain no aren't told apart");
+    errors.length = 0; await fresh(); // the busy answers above are expected
+  });
   await check("A page that can't be loaded says so and offers Try again, and Back works between two members", async()=>{
     await fresh(); await signIn(); let down = true;
     await page.context().route("**/rpc/leaderboard*", r=>down ? r.abort().catch(()=>{}) : r.fallback());

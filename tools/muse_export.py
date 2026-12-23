@@ -8,7 +8,7 @@ Writes these files into the folder given (default muse/app):
   fixtures.json  every upcoming fixture the app knows
   acts.json      every act (performer) the app knows
   missing_places.json  places that event listings name and the app doesn't know, the likeliest first
-  quiet_places.json    today's share of the places that usually have live music, karaoke, a DJ, a quiz or
+  quiet_places.json    the next morning's share of the places that usually have live music, karaoke, a DJ, a quiz or
                        dancing and have nothing listed for the next two weeks
 
 Muse uses these to avoid sending what the app already has, and the health
@@ -27,7 +27,8 @@ DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]  # the order in Muse's 
 
 
 def get(table, query):
-    """Read every row (the server returns at most 1000 at a time)."""
+    """Read every row (the server returns at most 1000 at a time). End "order" with the id: rows that are equal otherwise come in any
+    order, so a page could repeat some and leave others out, and every export would look like a big change on GitHub."""
     rows, start = [], 0
     while True:
         req = urllib.request.Request(f"{URL}{table}?{query}&limit=1000&offset={start}",
@@ -132,7 +133,7 @@ def main():
 
     # Closures that are on now or coming up: Muse doesn't need to re-check a place we already know is shut until a date.
     closed = {}
-    for c in get("closures", f"select=target,from_date,to_date,note&kind=eq.venue&to_date=gte.{today}&order=from_date"):
+    for c in get("closures", f"select=target,from_date,to_date,note&kind=eq.venue&to_date=gte.{today}&order=from_date,id"):
         closed.setdefault(c["target"], {"from": c["from_date"], "until": c["to_date"], "note": c.get("note")})
 
     venues = []
@@ -153,7 +154,7 @@ def main():
         })
 
     events = []
-    for e in get("events", f"select=id,muse_id,venue_id,title,event_date,time_text,act_ids,fixture_id,source,source_url&event_date=gte.{today}&cancelled_at=is.null&order=event_date"):
+    for e in get("events", f"select=id,muse_id,venue_id,title,event_date,time_text,act_ids,fixture_id,source,source_url&event_date=gte.{today}&cancelled_at=is.null&order=event_date,id"):
         events.append({"app_event_id": e["id"], "muse_id": e.get("muse_id"), "venue_id": e["venue_id"],
                        "date": e["event_date"], "time": e.get("time_text"), "title": e["title"],
                        "act_ids": e.get("act_ids") or [], "fixture_id": e.get("fixture_id"),
@@ -171,7 +172,7 @@ def main():
                       "source_url": d.get("source_url")})
 
     fixtures = []
-    for f in get("fixtures", f"select=id,sport,competition,home,away,title,kickoff,time_tbc,status,source&kickoff=gte.{today}&order=kickoff"):
+    for f in get("fixtures", f"select=id,sport,competition,home,away,title,kickoff,time_tbc,status,source&kickoff=gte.{today}&order=kickoff,id"):
         fixtures.append({"fixture_id": f["id"], "sport": f.get("sport"), "competition": f["competition"],
                          "home": f.get("home"), "away": f.get("away"), "title": f.get("title"),
                          "kickoff_utc": f["kickoff"], "time_tbc": f.get("time_tbc"), "status": f.get("status"),
