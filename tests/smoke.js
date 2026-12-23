@@ -539,6 +539,14 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/Keep this one and fold the other into it\?/.test(await text()), "picking which duplicate to keep doesn't ask to confirm");
     await page.click('[data-dupd="merge"]'); await page.waitForTimeout(400);
     must(/"p_keep":"e1"/.test(SENT.admin_dup_decide || "") && /"p_action":"merge"/.test(SENT.admin_dup_decide || ""), "merging a duplicate isn't sent");
+    await page.evaluate(()=>{ s.note = null; render(true); });
+    const lately = await page.evaluate(()=>[...document.querySelectorAll("details")].find(d=>/Merged lately/.test(d.querySelector("summary").textContent)).textContent);
+    must(/Rembetiko night · 2 Jan · 21:00 into Live Greek music at The Meeting Bar/.test(lately) && /same place and start time/.test(lately) && /Two different shows at Rialto Theatre: Matinee and Evening show/.test(lately)
+      && await page.evaluate(()=>document.querySelectorAll("[data-dupundo]").length)===1, "Merged lately should say what was merged, where and why, with Undo only where that's possible: " + lately.slice(0, 600));
+    await page.evaluate(()=>{ [...document.querySelectorAll("details")].find(d=>/Merged lately/.test(d.querySelector("summary").textContent)).open = true; });
+    page.once("dialog", d=>d.accept()); await page.click('[data-dupundo="5"]'); await until(()=>/is its own show again at The Meeting Bar/.test(document.body.innerText), "undoing a merge doesn't confirm");
+    must(/"p_id":5/.test(SENT.admin_dup_undo || ""), "undoing a merge isn't sent: " + SENT.admin_dup_undo);
+    await page.evaluate(()=>{ s.note = null; render(true); });
     t = await tab("muse"); await page.waitForTimeout(300); t = await text();
     must(/Whole file waiting: daily-2026-12-21/.test(t) && /safety limit/.test(t) && /Let it all in/.test(t) && /Rename The Old Pub/.test(t) && /Held because: Name, type and pin/.test(t)
       && /Fold Mousio Bar into Mouseio Cafe/.test(t) && /Muse’s last files/.test(t), "Admin → Muse should list the held file and the held changes: " + t.slice(0, 600));
@@ -2087,6 +2095,14 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   await check("Admin is told when the daily show check stops before it finishes", async()=>{
     const t = await page.evaluate(()=>{ const was = s.adm.sched; s.adm.sched = {added:[], gone:[], acts:[], last:{started:"2026-12-22T05:37:00Z", finished:"2026-12-22T05:42:00Z", manual:false, report:{new:13, cut_short:true}}}; let h = ""; try{ h = adminSchedHtml(); }catch(e){ h = "ERROR " + e.message; } s.adm.sched = was; return h; });
     must(/stopped before it finished/.test(t), "nothing says the last check was cut short: " + t.slice(0, 200));
+    // two checks a day, the four before the last one, and the second look at shows that were turned down
+    const u = await page.evaluate(()=>{ const was = s.adm.sched, bars = {"Lima Events (listing)":{read:80, new:3, rejected:12, listing:true, note:"4 more new events to read in the next checks"}, "Bor Dello":{read:9, new:0}};
+      s.adm.sched = {added:[], gone:[], acts:[], last:{started:"2026-12-23T14:33:00Z", finished:"2026-12-23T14:34:00Z", manual:false, report:{new:3, mode:"later", bars, duplicates:{merged:1, waiting:2}, again:{new:2, had:1, said_no:0, places:["Pavilion Hall → The Pavilion"]}}},
+        runs:[{started:"2026-12-23T05:37:00Z", finished:"2026-12-23T05:38:00Z", manual:false, report:{new:14, bars}}, {started:"2026-12-22T09:00:00Z", finished:"2026-12-22T09:01:00Z", manual:true, report:{new:1, cut_short:true}}]};
+      let h = ""; try{ h = adminSchedHtml(); }catch(e){ h = "ERROR " + e.message; } s.adm.sched = was; const d = document.createElement("div"); d.innerHTML = h; return d.textContent.replace(/\s+/g, " "); });
+    must(/\(afternoon check\): 3 new events added\./.test(u) && /Lima Events \(listing\): 80 listed, 3 added, 12 rejected \(4 more new events to read/.test(u), "the last check should say it was the afternoon one, and what each site gave: " + u.slice(1500, 2600));
+    must(/looked again at shows it had rejected: 2 new events added, 1 we already had\./.test(u) && /Pavilion Hall → The Pavilion/.test(u) && /1 copy merged, 2 waiting for you/.test(u), "the second look or the merged copies are missing: " + u.slice(1500, 2900));
+    must(/Earlier checks \(2\)/.test(u) && /\(morning check\): 14 new events added/.test(u) && /\(run by an admin\): 1 new event added, stopped before it finished/.test(u), "the checks before the last one are missing: " + u.slice(1500, 3200));
   });
   await check("The map: a first visit doesn't fetch the town maps, and zooming while it's being framed again doesn't break it", async()=>{
     const got = []; page.on("response", r=>{ const m = r.url().match(/\/data\/(.+)$/); if(m) got.push(m[1]); });

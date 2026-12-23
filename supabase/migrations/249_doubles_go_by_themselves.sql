@@ -277,7 +277,8 @@ begin
             order by score desc limit 80) c),
     'recent', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'kind', c.kind, 'status', c.status, 'reason', c.reason, 'pair', c.src_pair, 'dropped', c.dropped_label,
         'was', c.undo->'keep'->>'title', 'kept', public._dup_side(c.kind, c.kept_id), 'at', c.decided_at, 'undo', c.undo is not null and (c.undo->'drop'->>'event_date')::date >= public.cy_night(),
-        'place', (select v.name from public.venues v where v.id = c.venue_id)) order by c.decided_at desc), '[]')
+        'place', (select v.name from public.venues v where v.id = c.venue_id),
+        'names', case when c.status = 'not_dup' then jsonb_build_array(public._dup_side(c.kind, c.a_id)->>'name', public._dup_side(c.kind, c.b_id)->>'name') end) order by c.decided_at desc), '[]')
       from (select * from public.dup_checks where status in ('merged', 'auto_merged', 'not_dup') and ((p_what = 'shows' and kind in ('show', 'overlap', 'act_clash')) or (p_what = 'places' and kind in ('venue', 'act')))
             order by decided_at desc limit 40) c),
     'stats', (select coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'pair', src_pair, 'merged', m, 'auto', au, 'not_dup', nd, 'waiting', w, 'weight', public._dup_weight(kind, src_pair))

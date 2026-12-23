@@ -147,23 +147,31 @@ const schedDay = x => new Date(x + "T12:00:00").toLocaleDateString("en-GB",{week
 const lfBars = () => BAR_KEYS.filter(k=>bars[k] && !bars[k].test).map(k=>({id:k, label:bars[k].name + (bars[k].area ? " (" + bars[k].area + ")" : "")})).sort((x,y)=>x.label.localeCompare(y.label));
 function adminSchedHtml(){
   const a = s.adm, d = a.sched;
-  const intro = `<p class="muted">Every morning (or when you tap Run the check now) the app reads:</p><ul class="muted">
+  const intro = `<p class="muted">Every morning at about 07:40 (or when you tap Run the check now) the app reads:</p><ul class="muted">
     <li><b>Bar websites</b>: The Meeting Bar, Du Soleil, Bor Dello, Moondog’s, Aura and any calendar feeds you’ve added. New shows go into the app straight away, and their pages say where the details came from. Owners and linked acts are told what was added. If a show it added disappears from the website, the bar’s owner is asked whether to cancel it (or you are, while the bar is unclaimed).</li>
     <li><b>Official fixture lists</b>: Premier League, Scottish Premiership, Cyprus First Division and Cup, Champions, Europa and Conference League. They are matched to Muse’s fixtures so nothing is listed twice, and kick-off times are kept up to date when they move for TV.</li>
-    <li><b>Public event listings</b>: onradar.events, info.cy, Cyprus.bz and Minthis Resort. A show at a bar the app is sure about goes straight on. Anything else is rejected and kept on record. When one place has been rejected 20 times it’s shown below for you to decide.</li></ul>
+    <li><b>Public event listings</b>: onradar.events, info.cy, Cyprus.bz, Lima Events, LetsGo Cyprus and Minthis Resort. A show at a place the app is sure about goes straight on. Anything else is rejected and kept on record, and looked at again after every check, in case the place is on the map by then. When one place has been rejected 20 times it’s shown below for you to decide.</li></ul>
+    <p class="muted">In the afternoon, at about 16:30 (17:30 in summer), it reads the bar websites and event listings once more, because many one-night shows are only listed on the day itself. Copies are merged after every check.</p>
     <p class="muted">Darts and boxing dates, Cyprus Events Map, EventsHub, SoldOut, Kind Events and Facebook stay with Muse: those sites can’t be read by a script, or ask not to be.</p>`;
   if(a.schedErr) return intro + `<p class="muted">This couldn’t be loaded. Please try again.</p>`;
   if(!d) return intro + `<p class="muted" role="status">Loading…</p>`;
   const L = d.last, R = L && L.report && L.report.bars;
   const when = x => new Date(x).toLocaleString("en-GB",{weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
   const running = a.schedRun || (L && !L.finished && Date.now() - new Date(L.started) < 180000);
-  const last = `<div class="card"><h3>Last check</h3>${!L ? `<p class="muted">The check hasn’t run yet.</p>` : running ? `<p role="status">Checking the websites now. This takes about a minute…</p>`
-      : `<p>${when(L.finished || L.started)}${L.manual ? " (run by an admin)" : " (daily)"}: ${L.report ? `${L.report.new} new event${L.report.new===1?"":"s"} added.` : "it didn’t report back."}</p>`
-        + (L.report && L.report.cut_short ? `<p><b>This check stopped before it finished</b>, so some websites may not have been read. The app did the last steps by itself (duplicates and messages). Tap Run the check now to read them all again.</p>` : "")
-        + (R ? `<ul>${Object.entries(R).map(([k,v])=>`<li>${esc(k)}: ${v.error ? `<b>couldn’t be read</b> (${esc(v.error)})`
+  const label = x => x.manual ? "run by an admin" : x.report && x.report.mode==="later" ? "afternoon check" : "morning check";
+  const added1 = n => `${nTxt(+n || 0, "new event", "new events")} added`;
+  const siteLines = R => `<ul>${Object.entries(R).map(([k,v])=>`<li>${esc(k)}: ${v.error ? `<b>couldn’t be read</b> (${esc(v.error)})`
             : v.fixtures ? `${v.read} upcoming, ${v.new} new${v.moved ? `, ${v.moved} kick-off time${v.moved===1?"":"s"} updated` : ""}`
-            : v.listing ? `${v.read} listed, ${v.new} added${v.waiting ? `, ${v.waiting} waiting for you` : ""}`
-            : `${v.read} listed, ${v.new} new`}${v.note ? ` <span class="muted">(${esc(v.note)})</span>` : ""}</li>`).join("")}</ul>` : "")}
+            : v.listing ? `${v.read} listed, ${v.new} added${v.waiting ? `, ${v.waiting} waiting for you` : ""}${v.rejected ? `, ${v.rejected} rejected` : ""}`
+            : `${v.read} listed, ${v.new} new`}${v.note ? ` <span class="muted">(${esc(v.note)})</span>` : ""}</li>`).join("")}</ul>`;
+  // The second look at shows it had turned down (_listing_retry) is added to the check's report a few minutes later.
+  const again = g => g && +g.new + +g.had > 0 ? `<p>Then it looked again at shows it had rejected: ${added1(g.new)}${+g.had ? `, ${+g.had} we already had` : ""}.</p>${(g.places || []).length ? `<ul class="muted">${g.places.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : ""}` : "";
+  const dupLine = u => u && !u.error ? `<p>${nTxt(+u.merged || 0, "copy", "copies")} merged${+u.waiting ? `, ${+u.waiting} waiting for you in <button class="lnk" data-adm-tab="merge">Merge duplicates</button>` : ""}.</p>` : "";
+  const cut = `<p><b>This check stopped before it finished</b>, so some websites may not have been read. The app did the last steps by itself (duplicates and messages). Tap Run the check now to read them all again.</p>`;
+  const last = `<div class="card"><h3>Last check</h3>${!L ? `<p class="muted">The check hasn’t run yet.</p>` : running ? `<p role="status">Checking the websites now. This takes about a minute…</p>`
+      : `<p>${when(L.finished || L.started)} (${label(L)}): ${L.report ? added1(L.report.new) + "." : "it didn’t report back."}</p>`
+        + (L.report && L.report.cut_short ? cut : "") + (R ? siteLines(R) : "") + (L.report ? again(L.report.again) + dupLine(L.report.duplicates) : "")}
+    ${(d.runs || []).length ? `<details><summary>Earlier checks (${d.runs.length})</summary>${d.runs.map(x=>`<details class="run-old"><summary>${when(x.finished || x.started)} (${label(x)}): ${x.report ? added1(x.report.new) : "it didn’t report back"}${x.report && x.report.cut_short ? ", stopped before it finished" : ""}</summary>${x.report ? (x.report.bars ? siteLines(x.report.bars) : "") + again(x.report.again) + dupLine(x.report.duplicates) : ""}</details>`).join("")}</details>` : ""}
     <div class="chips"><button class="cta" data-schedrun="1" ${running ? "disabled" : ""}>${running ? "Checking…" : "Run the check now"}</button></div></div>`;
   const realActs = acts.filter(x=>!x.test).slice().sort((x,y)=>x.name.localeCompare(y.name));
   const actCards = d.acts.length ? d.acts.map(q=>`<div class="card"><h3>${esc(q.name)}</h3>
