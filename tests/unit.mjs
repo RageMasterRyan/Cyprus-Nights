@@ -121,5 +121,32 @@ same("hours from Muse and back", JSON.parse(execFileSync("python3", ["-I", "-c",
   week: [null, [1080, 1560], null, [[720, 900], [1080, 1380]], [0, 1440], [600, 1320], [600, 1440]],
   lines: ["Mon 6pm–2am", "Tue closed", "Wed noon–3pm, 6pm–11pm", "Thu midnight–midnight", "Fri 10am–10pm", "Sat 10am–midnight", "Sun closed"], back: true });
 
+/* ----- Muse's file check: is a new place on the map already, and which night does a show belong to ----- */
+const py2 = `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(fileURLToPath(new URL("../tools/", import.meta.url)))})
+from muse_check import ADDRESS, JUNK, core, here_already, night
+from muse_import import nrm
+at = lambda metres: 34.7 + metres / 111320
+old = [dict(venue_id="maze", name="Maze Venue", district="Limassol", lat=at(0), lng=33.0, phone="+357 25 111222"),
+       dict(venue_id="swan", name="The Swan", district="Larnaca", lat=None, lng=None),
+       dict(venue_id="greek", name="Γουνί", district="Nicosia", lat=35.1, lng=33.3),
+       dict(venue_id="t42", name="Tea for Two", district="Paphos", lat=34.75, lng=32.4, links=["https://www.facebook.com/profile.php?id=1"])]
+def seen(name, district, lat, lng=33.0, **more):
+    hit = here_already(dict(name=name, district=district, lat=lat, lng=lng, **more), old)
+    return hit and [hit[0], hit[1]["venue_id"]]
+print(json.dumps({
+    "same spot": seen("The Maze Venue", "Limassol", at(20)), "nearly": seen("MAZE", "Limassol", at(40)), "next door": seen("Rooftop", "Limassol", at(40)),
+    "same phone": seen("Rooftop", "Limassol", at(40), phone="0035725111222"), "told apart": seen("MAZE", "Limassol", at(40), not_same_as="maze"),
+    "no pin": seen("Swan", "Larnaca", 34.9), "other town": seen("Swan", "Paphos", 34.75), "Greek": seen("Σπίτι", "Nicosia", 35.1, 33.3),
+    "another page": seen("Coffee", "Paphos", 34.7501, 32.4, links={"facebook": "https://facebook.com/profile.php?id=2"}),
+    "names": [core("The Club"), core("Ταβέρνα Γουνί") == core("Γουνί"), nrm("Γουνί") != nrm("Σπίτι"), nrm("Neo's Bar")],
+    "address": [bool(ADDRESS.search(x)) for x in ("11 Giannou Kranidioti Street, 4534 Limassol", "Coral Bay strip, Peyia, Cyprus", "Avenue 51", "36 Bay Street", "1900 Art Cafe Limassol")],
+    "notes to us": [bool(JUNK.search(x)) for x in ("Bar in Paphos\\\\nTo be checked", "Hours not confirmed", "Live music every Friday", "A museum with a list of wines")],
+    "night": [night("2027-01-01", "00:30"), night("2027-01-01", "21:00"), night("2026-12-31", "00:30"), night("2027-01-08", "01:00")]}))`;
+same("Muse's new places, names and nights", JSON.parse(execFileSync("python3", ["-I", "-c", py2], { encoding: "utf8" })), {
+  "same spot": [true, "maze"], nearly: [false, "maze"], "next door": null, "same phone": [false, "maze"], "told apart": null, "no pin": [false, "swan"], "other town": null, Greek: null, "another page": null,
+  names: ["the club", false, true, "neosbar"], address: [true, true, false, false, false], "notes to us": [true, true, false, false], night: ["2026-12-31", "2027-01-01", "2026-12-31", "2027-01-08"] });
+
 console.log(bad ? `${bad} of ${n} quick checks FAILED` : `All ${n} quick checks passed`);
 process.exit(bad ? 1 : 0);

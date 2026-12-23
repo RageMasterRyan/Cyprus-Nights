@@ -1,4 +1,4 @@
-# Brief for Muse: the two Cyprus Nights checks (version 2, updated 20 Dec 2026)
+# Brief for Muse: the two Cyprus Nights checks (version 2, updated 23 Dec 2026)
 
 Muse, this replaces the earlier brief and the single big sweep you have been doing.
 From now on there are **two separate checks**, each with its own file:
@@ -64,6 +64,10 @@ Do send a correction if you see one is wrong, for example a cancelled show that 
   - Anything already in the app is referred to by **the app's ID from the app files** (`venue_id`, `act_id`, `app_event_id`, `app_deal_id`, `fixture_id`), never by name.
   - Your older IDs (`CNV-…`, `CN-…`, `GEO-…`, `NOPIN-…`) still work wherever a `venue_id` is asked for, but the app's `venue_id` is preferred.
 - **Dates** `YYYY-MM-DD`. **Times** 24-hour `HH:MM`, always **Cyprus time** (convert kick-offs abroad).
+  - **A night runs until 6am.** A show that starts between midnight and 05:59 gets the date of **the evening before**: a party that opens at 00:30 on 1 January is `"date": "2026-12-31", "start": "00:30"`.
+    The app then shows it on New Year's Eve as "00:30 (after midnight)". With 1 January as its date, people would look for it a night late.
+- **Names, titles, descriptions and details are shown to visitors word for word.** No notes to us in them ("to be checked", "hours not confirmed", "per their Facebook", "Muse list"): leave the field out instead, or use `skipped`.
+  A new line in a text is a real line break in the JSON, never a visible `\n`.
 - **Links:** full `https://…` addresses.
 - **Districts:** `Paphos`, `Limassol`, `Larnaca`, `Nicosia`, `Famagusta`, `Ayia Napa`. Troodos counts as Limassol. North Cyprus isn't covered: leave it out.
 - **Every row has a source link and a `checked` date.** For shows and showings, say what kind of source it is in `source_kind`:
@@ -75,10 +79,13 @@ Do send a correction if you see one is wrong, for example a cancelled show that 
 - **Owner-managed places** (`owner_managed: true` in `venues.json`): the owner keeps these up to date. Report their status in the health check, but don't send changes or deals for them. They'd only go to the owner as suggestions.
 
 ### Place types, tags and opening hours (used in both files)
-- **`kind`:** `bar` (bars, pubs, clubs, beach bars, boats, hotel bars), `taverna` (tavernas, kafeneia), `restaurant`, `cafe`,
+- **`kind`:** `bar` (bars, pubs, clubs, beach bars, boats, hotel bars), `taverna` (tavernas, kafeneia),
+  `restaurant` (also grill houses, kebab and souvlaki shops, takeaways with tables), `cafe` (also bakeries and snack bars with tables),
   `event_venue` (theatres, halls, squares, resorts: places with shows that aren't somewhere you'd go for a drink).
-  A hotel whose bar the public can walk into is a `bar` with the tag `hotel_bar`.
-- **Tags**, only these words: `cocktails`, `craft_beer`, `dancing`, `dj`, `food`, `hotel_bar`, `karaoke`, `live_music`, `outdoor`, `pool_darts`, `quiz`, `sea_view`, `sports`.
+  - A hotel whose bar the public can walk into is a `bar` with the tag `hotel_bar`.
+  - A winery people can visit is a `bar` with the tag `winery`. The app calls it a winery.
+  - Not places to go out, so don't send them: shops and off-licences, company offices, factories, brands and products.
+- **Tags**, only these words: `cocktails`, `craft_beer`, `dancing`, `dj`, `food`, `hotel_bar`, `karaoke`, `live_music`, `outdoor`, `pool_darts`, `quiz`, `sea_view`, `sports`, `winery`.
 - **Hours** are an object with all seven days, `mon` to `sun`. Each day is one of:
   - `"18:00-02:00"`: one opening (closing after midnight is fine)
   - `"12:00-15:00, 18:00-23:00"`: split hours, up to 3 openings, in order, not overlapping
@@ -123,10 +130,10 @@ Leave out any list you have nothing for. `skipped` is for the owner only, and th
 | `action` | `add` a new show, `change` one the app has, `cancel` one the app has |
 | `app_event_id` | For `change` and `cancel`: the show's ID from `events.json` |
 | `venue_id` | From `venues.json`, or a `CNV-` ID from this file's `new_places` |
-| `date`, `start`, `end` | `start` required (HH:MM); `end` optional |
-| `title` | 3–120 characters. Several acts: "Mr. Gloss + DJ Samy" |
+| `date`, `start`, `end` | `start` required (HH:MM); `end` optional. After midnight: the date of the evening before (section 3) |
+| `title` | 3–120 characters. Several acts: "Mr. Gloss + DJ Samy". Leave the date, the time and the place's name out: the app shows those next to it |
 | `type` | `live_music`, `dj`, `quiz`, `karaoke`, `comedy`, `dancing`, `theatre`, `games`, `market`, `other` |
-| `act_ids` | Optional list, headline act first: from `acts.json` or this file's `new_acts` |
+| `act_ids` | The performers, headline act first: from `acts.json` or this file's `new_acts`. **If the title names an act, its ID belongs here**: without it the show isn't on the act's page |
 | `price` | `"€10"`, `"€5-10"`, `"Free"` only if the source says free; leave out if unknown |
 | `ticket_url` | Optional |
 | `source_url`, `source_kind`, `source_name`, `checked` | Required (`source_name` optional), e.g. "the bar's Facebook page" |
@@ -176,6 +183,11 @@ One row per offer. Only regular or running offers; one-night events are shows. A
 ### `new_places` and `new_acts` (only when a row above needs them)
 - **Place:** `id` (new `CNV-`), `name`, `kind`, `district`, `area`, `lat`, `lng` (required: a real pin), `hours` (optional, all 7 days),
   `phone`, `links` (`{"website", "facebook", "instagram", "x", "calendar_feed"}`), `tags`, `description`, `confidence` (75–100; don't send below 75), `sources`, `checked`.
+  - **Look for it in `venues.json` first**, by name (also spelled a little differently, in Greek, or shorter: "MAZE" and "Maze Venue"), phone number, website, and Facebook or Instagram page. Most "new" places are there already.
+  - `name` is what the place calls itself, never its address. If all you have is an address, find out who is there; if you can't, put the show in `skipped`.
+  - `lat`, `lng` must be the place itself, not the middle of the town, the street or the hotel area.
+  - The checker asks about anything that looks like a place on the map (section 7). If yours really is another place (another branch, or another business in the same building), add
+    `"not_same_as": "<that venue_id>"` (or a list of them) and say in `description` what it is.
 - **Act:** `id` (new `CNA-`), `name`, `type` (e.g. "Tribute band"), `description`, `links`, `sources`.
   If an act in `acts.json` has the same name but is a different performer (common with tributes), add `"not_same_as": "<that act_id>"` and say how they differ in `description`.
 
@@ -193,6 +205,9 @@ don't need a weekly row: send one only if something about them changed or they s
 - **Start with the cheapest signal that settles it:** the place's own site or a recent post (last 60 days) settles "open"; a closure notice or a map listing marked "permanently closed" settles "closed".
 - **Only look deeper** (hours, tags, pin) when that first look shows something changed, or the venue has no hours yet.
 - **Skip owner-managed places** beyond a status check.
+- **Only take details from a page that is surely this place:** the name matches **and** it's at the app's pin (or the address matches). One word in common isn't a match.
+  This went wrong before: "Red" got the Red Cross's phone number from 2 km away, a club the hours of a laser-tag centre 8 km away, and "Platia" those of a "Platia" 80 km away.
+  If you can't tell, leave the field out, or send `cannot_verify`.
 - **Show-only places that are really bars or restaurants:** `venues.json` has some places listed as `event_venue` whose names say they're a bar, pub, taverna, restaurant or café.
   When you meet one, send a `kind` change (with hours if you can find them), or `duplicate` if it's the same place as another venue. `muse/requests/` lists them.
 - **Skip places already marked closed:** `closed` in `venues.json` (`{"from", "until", "note"}`) means the app already shows the place as shut until `until`.
@@ -294,10 +309,16 @@ the same act with start times within 15 minutes; or start times within 15 minute
 
 **Deals:** same bar, same source link and same title. A changed offer keeps its title and link and is sent as `change`.
 
-**Places:** a new place within 150 m of one on the map with the same name (ignoring words like "bar", "pub", "the") is turned away; so is anything within 60 m whose name starts the same way.
-A renamed bar at the same spot is a health check `change` to `name`, not a new place. Branches of a chain in different towns are different places.
+**Places** (names are compared without words like "bar", "pub", "the", without accents, and in Greek letters too):
+- The same name within 60 m: it's that place. Your row isn't added, and shows that use it go to the place the app has. No action needed.
+- **The checker asks** (the row comes back) when a new place has nearly the same name within 150 m; a name that starts the same within 60 m; the same phone number, website or social page within 300 m;
+  the same name anywhere in the same district; or the same name as a place in that district the app has no pin for.
+  Use the `venue_id` it names, or answer with `not_same_as` (section 4) if it really is another place. Rows that came with it (its shows, deals) come back too: send them again with the right ID.
+- A renamed bar at the same spot is a health check `change` to `name`, not a new place. Branches of a chain are different places, also in the same town.
+- A place the team took off the map stays off. Sent again, it isn't added; your result counts it as `venues_kept_off` under `adds`. Leave it out from then on.
 
-**Acts:** the same name, ignoring "DJ", "The", "Band" and "Live", unless you mark `not_same_as`.
+**Acts:** the same or nearly the same name, ignoring "DJ", "The", "Band" and "Live", unless you mark `not_same_as`.
+An act that isn't in `acts.json` may still be one the app knows and has put away because it had no shows. Just send it in `new_acts`: the app recognises the name and brings its page back with the show.
 
 **Inside your own file:** an ID used twice makes the whole file unusable. The same show, showing or place twice under different IDs comes back as a duplicate.
 
@@ -312,4 +333,6 @@ A renamed bar at the same spot is a health check `change` to `name`, not a new p
 - [ ] Every row has a source link and a `checked` date; every new thing has a new random ID; nothing refers to the app by name
 - [ ] Times are 24-hour Cyprus time; dates are YYYY-MM-DD; unknown fields are left out, not guessed
 - [ ] Health check: one row per venue, changes only where different, confidence means "how sure the status is right"
-- [ ] For now: give the file to the owner. Upload nothing until the README says uploads are switched on
+- [ ] New places and acts looked up in `venues.json` and `acts.json` by name, phone and page; no address as a name; `not_same_as` where the checker would ask
+- [ ] Nothing in a name, title or description that a visitor shouldn't read; starts after midnight carry the date of the evening before
+- [ ] Upload it to the `muse-data` branch (section 6), then read `muse/results/<run_id>.json` and do its `next_action`

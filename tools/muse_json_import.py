@@ -51,6 +51,7 @@ def build(f, res):
     resolved = res.get("resolved", {})
     ok = lambda sec: [r for i, r in enumerate(f.get(sec, [])) if (sec, i) not in bad]
     where = lambda vid: resolved.get(vid, vid)
+    other = lambda r: {"not_same_as": r["not_same_as"]} if r.get("not_same_as") else {}  # the database compares names too (migration 244)
     skipped = []
 
     venues = []
@@ -63,10 +64,10 @@ def build(f, res):
                        "website": L.get("website"), "bio": r.get("description"), "kind": r["kind"],
                        "hours": app_week(hs) if hs else None, "hours_lines": lines(hs) if hs else [],
                        "links": [L[k] for k in ("facebook", "instagram", "x") if L.get(k)], "tags": sorted(r.get("tags") or []),
-                       "checked": r.get("checked"), "winter": False, "feed": L.get("calendar_feed")})
+                       "checked": r.get("checked"), "winter": False, "feed": L.get("calendar_feed"), **other(r)})
 
     acts = [{"muse_id": r["id"], "name": r["name"].strip(), "descr": r.get("type"), "bio": r.get("description"),
-             "links": list((r.get("links") or {}).values())} for r in ok("new_acts")]
+             "links": list((r.get("links") or {}).values()), **other(r)} for r in ok("new_acts")]
 
     events = []
     for r in ok("events"):
