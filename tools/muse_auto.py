@@ -18,7 +18,8 @@ What goes in by itself follows the table in docs/discovery/MUSE_BRIEF.md section
                       restaurant, café or taverna; renames, pin moves and other type changes wait for an admin
   open below 75       changes wait for an admin (the row still counts as checked)
   permanently_closed  90+ with evidence: off the map (kept in Admin → Removed); below 90: admin
-  seasonal/temporary  75+: closed until "reopens" (or 90 days, to be checked again); below 75: admin
+  seasonal/temporary  75+: closed until the day before "reopens" (or 90 days, to be checked again), but never on a night with
+                      a show (closed_days below); below 75, or when its shows contradict the closure: admin
   duplicate           merged only if the app's duplicate rule agrees (checked in the database); otherwise admin
   show change/cancel  applied unless the bar posted the show or the owner manages the place
 If a file would change more than LIMITS below, nothing in it goes in: it waits whole for an admin to let it in.
@@ -44,6 +45,25 @@ def in_words(iso):
     import datetime
     d = datetime.date.fromisoformat(iso)
     return f"{d.day} {d:%B %Y}"
+
+
+def days_on(iso, n):
+    import datetime
+    return (datetime.date.fromisoformat(iso) + datetime.timedelta(days=n)).isoformat()
+
+
+def closed_days(first, last, shows):
+    """The first and last day a place is closed, given the dates of the shows listed there: nobody is closed on a show night.
+    Shows in the first three weeks come before the closure (Castle Club was "closed for the winter" during its own holiday
+    parties, December 2026); a later show ends it the day before. None when that leaves less than two weeks: then the shows
+    and the closure contradict each other and a person has to look."""
+    inside = sorted({d for d in shows if first <= d <= last})
+    if not inside: return first, last
+    soon = [d for d in inside if d <= days_on(first, 21)]
+    later = [d for d in inside if d > days_on(first, 21)]
+    a = days_on(soon[-1], 1) if soon else first
+    b = days_on(later[0], -1) if later else last
+    return (a, b) if b >= days_on(a, 13) else None
 
 
 def plan(path, res_path, out_path, app_dir="muse/app"):
@@ -143,14 +163,19 @@ def plan(path, res_path, out_path, app_dir="muse/app"):
                     None if ok else f"Muse is {c}% sure it has closed for good (90 needed)", venue_id=v_id,
                     note=("Closed for good (Muse " + (r.get("checked") or rd) + "): " + " ".join(r.get("evidence") or [])[:200]))
             elif st in ("seasonal_closed", "temporarily_closed"):
-                until = r.get("reopens")
-                if not until:
-                    from datetime import date, timedelta
-                    until = (date.fromisoformat(rd) + timedelta(days=90)).isoformat()
+                first = r.get("checked") or rd
+                last = days_on(r["reopens"], -1) if r.get("reopens") else days_on(rd, 90)  # the last closed day, not the first open one
+                if last < first: continue  # it reopens today
+                # Matches don't count: the app lists them by itself from a bar's sports rule.
+                shows = [e["date"] for e in E.values() if e.get("venue_id") == v_id and not e.get("fixture_id")]
+                span = closed_days(first, last, shows)
+                a, b = span or (first, last)
                 note = ("Closed for the season" if st == "seasonal_closed" else "Closed for now") + \
-                       (f", reopening {in_words(r['reopens'])}" if r.get("reopens") else " (no reopening date yet; check nearer the time)")
-                add("venue_close", f"Close {nm} until {until}", "auto" if c >= 75 else "hold",
-                    None if c >= 75 else f"Muse is only {c}% sure", venue_id=v_id, **{"from": r.get("checked") or rd, "to": until, "note": note})
+                       ("" if b != last else f", reopening {in_words(r['reopens'])}" if r.get("reopens") else " (no reopening date yet; check nearer the time)")
+                here = sorted(d for d in shows if first <= d <= last)
+                why = f"Muse is only {c}% sure" if c < 75 else None if span else \
+                      f"It has {len(here)} show{'' if len(here) == 1 else 's'} listed in that time, the next on {in_words(here[0])}"
+                add("venue_close", f"Close {nm} from {in_words(a)} to {in_words(b)}", "hold" if why else "auto", why, venue_id=v_id, **{"from": a, "to": b, "note": note})
             elif st == "duplicate":
                 keep = vid(r["duplicate_of"])
                 add("venue_merge", f"Merge {nm} into {vname(keep)}", keep=keep, drop=v_id)

@@ -877,3 +877,10 @@ The Meeting Bar put its 2027 nights on its website in a second list, which the c
 - The followers' message was set for 10:03 on 24 December instead of the middle of the night, with a cron job that removes itself (`meeting-closed-message`).
 
 Tested by the story "a bar's website with its programme for the whole year" in `tests/scenarios.sql` and the programme checks in `tests/unit.mjs`.
+
+### Closed days that Muse reports (migration 262, `closed_days` in `tools/muse_auto.py`)
+- **Never on a night with a show.** The first import closed Castle Club "for the winter" from 17 December, with six parties listed there up to 1 January. A closure from Muse now starts after the shows listed in the next three weeks and ends before a later one. If that leaves less than two weeks, it waits in Admin → Muse with the reason ("It has 5 shows listed in that time…"). Matches don't count: a sports rule lists those by itself.
+- **`reopens` is the first open day**, so the last closed day is the one before. Four places had it a day late; the migration corrected them.
+- **Closed days set by hand win.** A closure with a `created_by` (the team, or the owner) is never changed by a file: the same days are skipped, other days wait for an admin.
+- Not built: a place that opens earlier than expected. An `open` row for a place that's marked closed doesn't end the closure yet.
+- Tests: "closed for the winter, but not on a show night" in `tests/unit.mjs`, and the last block of `tests/scenarios.sql`.

@@ -42,6 +42,19 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 24 Dec 2026, just after midnight: places that close for the winter but still have parties
+
+**1. A place isn't closed on a night with a show.** Castle Club was marked as closed for the winter from 17 December, while six parties were listed there from 24 December to 1 January.
+The app now sorts this out by itself: the closure starts after the shows listed in the next three weeks, and ends before a later one. If the shows and the closure can't both be right, the owner is asked.
+
+**2. `reopens` is the first day a place is open again.** The app used to count that day as closed. That's fixed, also for the four places it had wrong.
+
+**3. Closed days set by hand in the app stay as they are.** The Meeting Bar in Paphos is closed from 1 January to 13 February 2027, and that's already in the app, so leave it out.
+
+The new lines are in section 5 of the brief ("Doing it cheaply", the `reopens` field, and "What the app does with a health row").
+
+➡️ **Next action:** in today's weekly check, look in `events.json` before you mark a place as closed for the season, and give `reopens` as the first open day. There's nothing to send again.
+
 ## 23 Dec 2026, night: please start the daily check at 05:30 in the morning
 
 **1. Your daily check should start at 05:30 in the morning, Cyprus time.** Your files arrived at 20:11 on 20, 21 and 22 December and at 18:36 on the 23rd. By then most people have planned their evening, so tonight's shows, deals and matches come too late.

@@ -222,3 +222,19 @@ begin
   n := public._sched_save('t-prog', jsonb_build_array(jsonb_build_object('date', d + 65, 'title', 'Christmas party', 'time', '8pm')), true, 'onradar.events');
   perform pg_temp.ok(n = 1, 'closed for the winter according to Muse: its party comes in');
 end $$;
+
+-- closed days that Muse reports: what was set by hand in the app stays (migration 262)
+do $$
+declare d date := public.cy_today(); c uuid; r text; it jsonb := jsonb_build_object('kind', 'venue_close', 'venue_id', 't-one', 'note', 'From a file');
+begin
+  insert into public.closures (kind, target, from_date, to_date, note, created_by) values ('venue', 't-one', d + 10, d + 50, 'Set by hand', '00000000-0000-4000-8000-000000000001') returning id into c;
+  r := public._muse_apply_item(it || jsonb_build_object('from', d + 10, 'to', d + 50), false);
+  perform pg_temp.ok(r like 'skip: already marked%', 'closed by hand, the same days in the file: ' || r);
+  r := public._muse_apply_item(it || jsonb_build_object('from', d + 10, 'to', d + 80), false);
+  perform pg_temp.ok(r like 'hold: its closed days were set by hand%', 'closed by hand, other days in the file: ' || r);
+  r := public._muse_apply_item(it || jsonb_build_object('from', d + 2, 'to', d + 4), false);
+  perform pg_temp.ok(r like 'done%' and (select count(*) from public.closures where target = 't-one') = 2, 'closed by hand later on, a few days before that in the file: ' || r);
+  perform pg_temp.ok((select note || ' ' || (to_date - d) from public.closures where id = c) = 'Set by hand 50', 'closed by hand: stays as it was');
+  r := public._muse_apply_item(it || jsonb_build_object('from', d + 10, 'to', d + 80), true);
+  perform pg_temp.ok(r like 'done%' and (select to_date - d from public.closures where id = c) = 80, 'closed by hand, and an admin agrees with the file: ' || r);
+end $$;

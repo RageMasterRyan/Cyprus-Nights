@@ -247,6 +247,8 @@ don't need a weekly row: send one only if something about them changed or they s
   When you meet one, send a `kind` change (with hours if you can find them), or `duplicate` if it's the same place as another venue. `muse/requests/` lists them.
 - **Skip places already marked closed:** `closed` in `venues.json` (`{"from", "until", "note"}`) means the app already shows the place as shut until `until`.
   Don't send a row for it until 14 days before `until` (then check whether it really reopens), unless you see it has reopened early or closed for good. `coverage: "full"` doesn't need them.
+- **Closing for the season, but with a show still to come?** Look in `events.json` before you send `seasonal_closed`. A dated party there means the place is open that night.
+  Send `seasonal_closed` all the same if it closes after that: the app starts the closure after the last party. If the show is wrong and the place is shut that night, cancel the show in your next daily file.
 - **Order:** venues with shows or deals coming up, then venues with no hours, then the rest.
 - **You can split the week:** send `coverage: "part"` files on several days, as long as each venue is in exactly one file per week.
   A single file listing every venue is `coverage: "full"`.
@@ -273,7 +275,7 @@ don't need a weekly row: send one only if something about them changed or they s
 | `status` | `open`, `seasonal_closed`, `temporarily_closed`, `permanently_closed`, `duplicate`, `cannot_verify` |
 | `confidence` | 0–100: **how sure you are that the status is right** |
 | `evidence` | Links that show it (required, except for `cannot_verify`) |
-| `reopens` | For seasonal or temporary closures, if announced |
+| `reopens` | For seasonal or temporary closures, if announced: **the first day it is open again**, not the last closed day |
 | `duplicate_of` | For `duplicate`: the `venue_id` of the listing it repeats |
 | `changes` | Only fields you checked that are **different** from `venues.json`. Each is `{"value": …, "source_url": "…"}` |
 
@@ -303,7 +305,7 @@ A `source_url` is required for name, kind, hours, location, phone and website.
 | `open` below 75, or `cannot_verify` | Keeps it as it is; the admin is shown it. Three `cannot_verify` weeks in a row → the admin is asked whether to remove it |
 | `permanently_closed`, 90 or more, with evidence | Takes it off the map automatically. It's kept in the removed list, so it can be brought back and never comes back as "new" |
 | `permanently_closed` below 90 | Goes to the admin to decide |
-| `seasonal_closed` / `temporarily_closed`, 75 or more | Kept on the map, marked closed until `reopens` |
+| `seasonal_closed` / `temporarily_closed`, 75 or more | Kept on the map, marked closed up to the day before `reopens`. Never on a night with a show: the closure starts after the shows listed in the next three weeks, and ends before a later one. If that leaves less than two weeks, the admin decides. Closed days that the owner or the team set themselves stay as they are |
 | `duplicate` | Merged by itself only when the app's own duplicate rules (section 7) agree; otherwise the admin decides |
 | **Changes:** hours, phone, website, links, tags, calendar feed | Applied by themselves (not on owner-managed places) |
 | **Changes:** `kind` of a show-only place (`event_venue`) to `bar`, `restaurant`, `cafe` or `taverna`, 75 or more | Applied by itself (not on owner-managed places) |

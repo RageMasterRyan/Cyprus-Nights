@@ -254,5 +254,29 @@ same("places listings name: Muse's list and its answers", JSON.parse(execFileSyn
   answers: [[["karanti bar", "karanti bar, dali, georgiou griva digeni 11"], "CNV-1A2B3C4D"], [["fever club"], "pk"], [["𝓒𝓪𝓻𝓸𝓾𝓼𝓮𝓵 𝓑𝓪𝓻 - 𝖔𝖋𝖋𝖎𝖈𝖎𝖆𝖑", "carousel bar"], "It closed for good in 2024"], [["omodos square"], true], [["gone hall"], "Never existed"]],
   back: [[4, "the listing's pin is 38."], [5, "the listing says Paphos,"], [6, "answered twice in this f"], [7, "give one answer: \"venue_"]], notes: [8] });
 
+/* ----- a place that closes for the winter: never on a night with a show, and open again on the day it says ----- */
+const py4 = `
+import json, os, sys, tempfile
+sys.path.insert(0, ${JSON.stringify(fileURLToPath(new URL("../tools/", import.meta.url)))})
+import muse_auto as M
+here = tempfile.mkdtemp(); at = lambda n: os.path.join(here, n)
+def put(n, x): json.dump(x, open(at(n), "w")); return at(n)
+put("venues.json", dict(venues=[dict(venue_id=v, name=v) for v in ("club", "beach", "sports", "weekly", "quiet", "today", "unsure")]))
+put("fixtures.json", dict(fixtures=[]))
+show = lambda v, d, **k: dict(app_event_id=v + d, venue_id=v, date=d, **k)
+put("events.json", dict(events=[show("club", d) for d in ("2026-12-24", "2026-12-31", "2027-01-01", "2027-05-05")] + [show("beach", "2027-03-14"), show("sports", "2026-12-28", fixture_id="f1")]
+    + [show("weekly", d) for d in ("2026-12-28", "2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25")]))
+row = lambda v, st="seasonal_closed", c=80, back=None: dict(venue_id=v, status=st, confidence=c, reopens=back, checked="2026-12-24", evidence=["https://x.test"])
+f = put("health.json", dict(format="cyprus-nights-health", run_id="health-2026-12-24", run_date="2026-12-24", venues=[row("club", back="2027-04-01"), row("beach"), row("sports", back="2027-03-01"),
+    row("weekly"), row("quiet", "temporarily_closed", back="2027-01-05"), row("today", "temporarily_closed", back="2026-12-24"), row("unsure", c=60)]))
+p = M.plan(f, put("res.json", dict(usable=True, rows=[])), at("plan.json"), here)
+print(json.dumps({i["venue_id"]: [i["from"], i["to"], i["decision"], i["reason"], i["note"]] for i in p["items"]}))`;
+same("closed for the winter, but not on a show night", JSON.parse(execFileSync("python3", ["-I", "-c", py4], { encoding: "utf8" })), {
+  club: ["2027-01-02", "2027-03-31", "auto", null, "Closed for the season, reopening 1 April 2027"], beach: ["2026-12-24", "2027-03-13", "auto", null, "Closed for the season"],
+  sports: ["2026-12-24", "2027-02-28", "auto", null, "Closed for the season, reopening 1 March 2027"],
+  weekly: ["2026-12-24", "2027-03-24", "hold", "It has 5 shows listed in that time, the next on 28 December 2026", "Closed for the season (no reopening date yet; check nearer the time)"],
+  quiet: ["2026-12-24", "2027-01-04", "auto", null, "Closed for now, reopening 5 January 2027"],
+  unsure: ["2026-12-24", "2027-03-24", "hold", "Muse is only 60% sure", "Closed for the season (no reopening date yet; check nearer the time)"] });
+
 console.log(bad ? `${bad} of ${n} quick checks FAILED` : `All ${n} quick checks passed`);
 process.exit(bad ? 1 : 0);
