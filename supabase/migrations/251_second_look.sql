@@ -56,7 +56,7 @@ create or replace function public._listing_new(p_source text, p_refs text[]) ret
    where not exists (select 1 from public.listing_finds f where f.source = p_source and f.ref = u.ref)
 $f$;
 
-create or replace function public._listing_save(p_source text, p_items jsonb) returns jsonb language plpgsql security definer set search_path to '' as $f$
+create or replace function public._listing_save(p_source text, p_items jsonb) returns jsonb language plpgsql security definer set search_path to '' set statement_timeout to '60s' as $f$
 declare it jsonb; d date; m record; n_new int := 0; n_rej int := 0; today date := (now() at time zone 'Asia/Nicosia')::date;
         got int; st text; k text; seen jsonb := '{}'::jsonb; mv text; ms boolean; msc real; old text;
 begin
@@ -100,7 +100,7 @@ begin
 end $f$;
 
 -- Shows that were turned down and are still to come, looked at once more. p_scan: look for doubles afterwards when something came in.
-create or replace function public._listing_retry(p_scan boolean default true) returns jsonb language plpgsql security definer set search_path to '' as $f$
+create or replace function public._listing_retry(p_scan boolean default true) returns jsonb language plpgsql security definer set search_path to '' set statement_timeout to '100s' as $f$
 declare today date := (now() at time zone 'Asia/Nicosia')::date; p record; o record; m record; got int; n_new int := 0; n_had int := 0; n_no int := 0; at jsonb := '[]'; rep jsonb; rid bigint;
 begin
   update public.listing_finds set status = 'skipped', decided_at = now() where status = 'rejected' and (public._listing_skip(title, place) or public._pin_abroad(lat, lng));

@@ -121,7 +121,7 @@ begin
   return jsonb_build_object('drop', d.id, 'would', '[]'::jsonb);
 end $f$;
 
-create or replace function public._dup_scan_shows(p_dry boolean default false) returns jsonb language plpgsql security definer set search_path to '' as $f$
+create or replace function public._dup_scan_shows(p_dry boolean default false) returns jsonb language plpgsql security definer set search_path to '' set statement_timeout to '60s' as $f$
 declare r record; m record; k public.events; d public.events; snap jsonb; key text; knd text; today date := (now() at time zone 'Asia/Nicosia')::date;
         merged int := 0; flagged int := 0; checked int := 0; n_over int := 0; clashes int := 0; gone uuid[] := '{}'; would jsonb := '[]'; asked uuid[] := '{}';
         la uuid[] := '{}'; lb uuid[] := '{}'; ls real[] := '{}';
