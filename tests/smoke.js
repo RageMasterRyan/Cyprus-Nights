@@ -1615,32 +1615,29 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   });
 
   await check("Messages between friends: list, history, send and the notification", async()=>{
+    // Every step waits for what it should bring: the page redraws whenever a list arrives, so fixed waits miss now and then
+    const says = (re, msg)=>until(q=>new RegExp(q).test(document.body.innerText), msg, re);
     await page.evaluate(()=>{ setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}}); s.acct.username = "SmokeTester";
       s.friends = {friends:[{name:"Pal"}], incoming:[], sent:[]}; s.convos = null; s.view = "acct"; s.fold["acct:friends"] = true; render(false); });
-    await page.waitForTimeout(400);
-    let t = await text();
-    must(/💬 Message/.test(t) && /Messages/.test(t) && /1 new/.test(t) && /Out tonight\?/.test(t), "the friends card didn't show the message button and conversations");
-    await page.click('.fr-msg[data-chat="Pal"]'); await page.waitForTimeout(400);
-    t = await text();
-    must(/Out tonight\?/.test(t) && /Meeting Bar at 9/.test(t) && !!(await page.$("#chat-in")), "the chat didn't open with its history");
-    await page.fill("#chat-in", "See you there"); await page.click('[data-chatform] button[type="submit"]'); await page.waitForTimeout(400);
-    must(JSON.parse(SENT.send_friend_message).p_body==="See you there" && /See you there/.test(await text()) && await page.evaluate(()=>document.getElementById("chat-in").value===""), "sending a message didn't work");
-    await page.click('[data-chatdel="ask"][data-v="1"]'); await page.waitForTimeout(100);
-    must(/Delete for you\?/.test(await text()), "deleting a message didn't ask first");
-    await page.click('[data-chatdel="go"][data-v="1"]'); await page.waitForTimeout(300);
-    must(JSON.parse(SENT.delete_friend_message).p_id===1 && !/Out tonight\?/.test(await page.evaluate(()=>document.querySelector(".chat-log").innerText)), "a received message couldn't be deleted");
-    await page.click('[data-chatdel="askall"]'); await page.waitForTimeout(100);
-    await page.click('[data-chatdel="all"]'); await page.waitForTimeout(300);
-    must(JSON.parse(SENT.delete_friend_chat).p_name==="Pal" && /No messages yet/.test(await text()), "the whole chat couldn't be deleted");
-    await page.click('.chat-card [data-chatclose]:not([data-member])'); await page.waitForTimeout(200);
-    must(await page.evaluate(()=>!s.chat), "the chat didn't close");
+    await until(()=>{ const t = document.body.innerText; return /💬 Message/.test(t) && /Messages/.test(t) && /1 new/.test(t) && /Out tonight\?/.test(t); }, "the friends card didn't show the message button and conversations");
+    await tap('.fr-msg[data-chat="Pal"]');
+    await until(()=>{ const t = document.body.innerText; return /Out tonight\?/.test(t) && /Meeting Bar at 9/.test(t) && !!document.getElementById("chat-in"); }, "the chat didn't open with its history");
+    await page.fill("#chat-in", "See you there"); await page.press("#chat-in", "Enter"); // the box keeps the focus, and has to be empty afterwards
+    await until(()=>/See you there/.test(document.querySelector(".chat-log")?.innerText || "") && document.getElementById("chat-in").value==="", "sending a message didn't work");
+    must(JSON.parse(SENT.send_friend_message).p_body==="See you there", "the message sent isn't the one typed");
+    await tap('[data-chatdel="ask"][data-v="1"]'); await says("Delete for you\\?", "deleting a message didn't ask first");
+    await tap('[data-chatdel="go"][data-v="1"]');
+    await until(()=>!/Out tonight\?/.test(document.querySelector(".chat-log")?.innerText ?? "Out tonight?"), "a received message couldn't be deleted");
+    must(JSON.parse(SENT.delete_friend_message).p_id===1, "the wrong message was deleted");
+    await tap('[data-chatdel="askall"]'); await page.waitForSelector('[data-chatdel="all"]');
+    await tap('[data-chatdel="all"]'); await says("No messages yet", "the whole chat couldn't be deleted");
+    must(JSON.parse(SENT.delete_friend_chat).p_name==="Pal", "the wrong chat was deleted");
+    await tap('.chat-card [data-chatclose]:not([data-member])'); await until(()=>!s.chat, "the chat didn't close");
     await page.evaluate(()=>{ s.vnotes = [{id:"nm1", kind:"friend_message", member:"Pal", body:"💬 Pal: Out tonight?"}]; s.view = null; render(false); });
-    const rb = await page.$('[data-vn="chat"][data-id="nm1"]');
-    must(!!rb, "the message notification has no Read and reply button");
+    must(!!(await page.$('[data-vn="chat"][data-id="nm1"]')), "the message notification has no Read and reply button");
     await page.evaluate(()=>{ window.__from = sb.from; sb.from = ()=>({update:()=>({eq:async()=>({})})}); });
-    await rb.click(); await page.waitForTimeout(400);
+    await tap('[data-vn="chat"][data-id="nm1"]'); await until(()=>s.chat && s.chat.name==="Pal", "Read and reply didn't open the chat");
     await page.evaluate(()=>{ sb.from = window.__from; });
-    must(await page.evaluate(()=>s.chat && s.chat.name==="Pal"), "Read and reply didn't open the chat");
     await page.evaluate(()=>{ s.chat = null; s.vnotes = []; s.vpop = null; s.friends = null; s.convos = null; s.acct = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
