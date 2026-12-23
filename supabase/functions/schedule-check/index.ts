@@ -1,5 +1,7 @@
 // schedule-check: every morning (database timer) reads the published schedules of five bars, official league fixture lists
-// and public event listings (sources.js), and adds new events straight away (the show page links to where the details came from).
+// and public event listings (sources.js, listings.js), and adds new events straight away (the show page links to where the
+// details came from). {mode:"later"}, in the afternoon, is a lighter second look: three in ten one-night listings first appear
+// on the day itself. It reads the bars again, no fixtures, and on the big listings only the events that are new since the morning.
 // Performer names are linked to act profiles, or sent to Admin -> Schedule check when unclear; shows that vanish from a website are flagged.
 // Admins can also add calendar feeds (.ics or WordPress events) for other bars: {mode:"test"} reads one feed and shows a preview,
 // and every switched-on feed is read with the five bars. {mode:"sites"} checks that bars' websites still load.
@@ -11,6 +13,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { meetingAssetUrl, parseMeeting, parseTribe, parseWix, parseAura, parseIcs } from "./parsers.js";
 import { runClock, reader, pool, SITE_MS } from "./budget.js";
 import { parsePL, parseUefa, parseSpfl, spflClubs, parseCfa, cfaFixturesLink, onradarEvents, onradarItems, townsAt, ldEvents, infoCyLinks, placedOnly } from "./sources.js";
+import { limaUrls, limaEvent, letsgoUrls, letsgoEvent } from "./listings.js";
 import { unsure, realNights, eventText } from "./nights.js";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -65,54 +68,81 @@ const FIXTURES: { name: string; source: string; read: (get: Get) => Promise<any[
     } })),
 ];
 
-// Public event listings. Shows at a bar the app is sure about go straight on; likely matches wait in Admin.
+// Public event listings. Shows at a place the app is sure about go straight in; the rest are kept as turned down and looked at
+// again later (_listing_retry in the database).
 // Left out on purpose: cypruseventsmap.com (its robots.txt turns away all automated readers), eventshub.cy,
-// soldoutticketbox.com and kind.events (they refuse automated visits). Muse keeps covering those.
+// soldoutticketbox.com and kind.events (they refuse automated visits), thepearcyprus.com, eventor.com.cy and fienta.com (their
+// terms ask not to copy their listings). Muse keeps an eye on what those cover.
 // The slow ones have their own time limit (ms) and are read last. onradar.events: about 100 pages, for the events whose dates
-// in its list can't be trusted (nights.js). info.cy: 40 pages, one per event. Pages never read before come first, then the
-// ones read longest ago (_pages_order), so a slow day only delays pages we've already seen.
-type Listing = { name: string; source: string; ms?: number; read: (get: Get, stop: () => boolean, note: (t: string) => void) => Promise<any[]> };
+// in its list can't be trusted (nights.js).
+// fresh: the afternoon check, which only wants what's new. done: the event pages that were read (see readPages).
+type Look = { get: Get; stop: () => boolean; note: (t: string) => void; done: string[]; fresh: boolean };
+type Listing = { name: string; source: string; ms?: number; read: (x: Look) => Promise<any[]> };
 // Runs of over a month are markets and exhibitions, which stay in one place.
 const several = (e: any) => e.end && e.end > e.date && Date.parse(e.end) - Date.parse(e.date) < 32 * 864e5;
+// Sites with one page per event. Pages never read before come first (up to `most` a day), then the ones read longest ago
+// (_pages_order), to make up `again` pages: they can have new dates by now. The afternoon check only reads the never-read ones.
+const readPages = async (links: string[], most: number, again: number, parse: (html: string, url: string) => any[], { get, stop, note, done, fresh }: Look) => {
+  const [unread, order] = await Promise.all([sb.rpc("_pages_new", { p_urls: links }), sb.rpc("_pages_order", { p_urls: links })]);
+  const never: string[] = unread.data || links, all: string[] = order.data || links, left = never.length - most;
+  const list = never.slice(0, most), out: any[] = [], odd: string[] = [];
+  if (!fresh && list.length < again) list.push(...all.filter((u) => !list.includes(u)).slice(0, again - list.length));
+  let failed = 0;
+  await pool(list, 4, async (u: string) => {
+    let html: string;
+    try { html = await get(u); } catch { failed++; return; } // slow or broken: it goes to the front of the next check's queue
+    try { const items = parse(html, u); items.forEach((x) => { x.page = u; }); out.push(...items); done.push(u); } catch { odd.push(u); }
+  }, stop);
+  const read = done.length + odd.length;
+  // One strange page is that page's problem; when most are strange, the site has changed: said as an error, so App health sees it.
+  if (odd.length > 3 && odd.length > done.length) throw new Error("its event pages look different now, so they can't be read");
+  done.push(...odd);
+  if (failed > 3 && !read) throw new Error("its event pages didn't load");
+  if (read < list.length) note(`${read} of ${list.length} pages read, the rest next time`);
+  if (left > 0) note(`${left} more new events to read in the next checks`);
+  return out;
+};
 const LISTINGS: Listing[] = [
-  { name: "onradar.events", source: "the onradar.events listing", ms: 40000, read: async (get, stop, note) => {
-      const all = onradarEvents(JSON.parse(await get(`https://onradar.events/api/events?from=${today()}&to=${inDays(45)}`)));
+  { name: "onradar.events", source: "the onradar.events listing", ms: 40000, read: async ({ get, stop, note, fresh }) => {
+      let all = onradarEvents(JSON.parse(await get(`https://onradar.events/api/events?from=${today()}&to=${inDays(45)}`)));
+      if (fresh) { // events with no night seen before
+        const refs = (e: any): string[] => e.nights.map((n: any) => `onradar:${e.id}:${n.date}`);
+        const { data } = await sb.rpc("_listing_new", { p_source: "the onradar.events listing", p_refs: all.flatMap(refs) });
+        const unseen = new Set(data || []);
+        all = all.filter(e => refs(e).every(r => unseen.has(r)));
+      }
       const check = all.filter(e => townsAt(e.place).length < 2 && unsure(e, today())), out: any[] = all.filter(e => !check.includes(e)).flatMap(e => onradarItems(e));
       let read = 0, blank = 0;
       await pool(check, 4, async (e: any) => {
         try {
           const text = eventText(await get(e.url)), n = realNights(e, text);
           out.push(...onradarItems(e, n.on, n.off)); read++; if (!text) blank++;
-        } catch { /* tomorrow: without its text the nights would be a guess */ }
+        } catch { /* next time: without its text the nights would be a guess */ }
       }, stop);
-      if (read < check.length) note(`${check.length - read} of ${check.length} events left for tomorrow: their pages didn't load`);
+      if (read < check.length) note(`${check.length - read} of ${check.length} events left for the next check: their pages didn't load`);
       if (read > 9 && blank > read / 2) note("its event pages look different now, so the dates in their texts aren't read");
       return out;
     } },
-  { name: "Cyprus.bz", source: "the Cyprus.bz events listing", read: async (get, stop, note) => {
+  { name: "Cyprus.bz", source: "the Cyprus.bz events listing", read: async ({ get, stop, note }) => {
       // The front page gives an event that runs over several days one place. Its own page says if the nights are at different
-      // places (a tour), so those pages are read too. A page that doesn't load is left for tomorrow: a wrong place would stay.
+      // places (a tour), so those pages are read too. A page that doesn't load is left for the next check: a wrong place would stay.
       const all = ldEvents(await get("https://www.cyprus.bz/"), "https://www.cyprus.bz/"), runs = all.filter(several), out: any[] = all.filter(e => !several(e));
       let read = 0;
       await pool(runs, 4, async (e: any) => {
-        try { const nights = ldEvents(await get(e.url), e.url).filter(x => x.tour); out.push(...(nights.length ? nights : [e])); read++; } catch { /* tomorrow */ }
+        try { const nights = ldEvents(await get(e.url), e.url).filter(x => x.tour); out.push(...(nights.length ? nights : [e])); read++; } catch { /* next time */ }
       }, stop);
-      if (read < runs.length) note(`${runs.length - read} of ${runs.length} longer events left for tomorrow: their pages didn't load`);
+      if (read < runs.length) note(`${runs.length - read} of ${runs.length} longer events left for the next check: their pages didn't load`);
       return out;
     } },
-  { name: "Minthis Resort", source: "Minthis Resort’s events page", read: async (get) =>
+  { name: "Minthis Resort", source: "Minthis Resort’s events page", read: async ({ get }) =>
       ldEvents(await get("https://www.minthisresort.com/events-agenda/"), "https://www.minthisresort.com/events-agenda/")
         .map(e => ({ ...e, place: e.place && /minthis/i.test(e.place) ? e.place : `Minthis Resort${e.place ? ", " + e.place : ""}` })) },
-  { name: "info.cy", source: "the info.cy events listing", ms: 50000, read: async (get, stop, note) => {
-      const links: string[] = infoCyLinks(await get("https://info.cy/events")).slice(0, 80), out: any[] = [], done: string[] = [];
-      const { data: order } = await sb.rpc("_pages_order", { p_urls: links });
-      await pool(order || links, 4, async (u: string) => {
-        try { out.push(...ldEvents(await get(u), u)); done.push(u); } catch { /* slow or broken: it goes to the front of tomorrow's queue */ }
-      }, stop);
-      if (done.length) await sb.rpc("_pages_read", { p_urls: done });
-      if (done.length < links.length) note(`${done.length} of ${links.length} pages read, the rest tomorrow`);
-      return out;
-    } },
+  { name: "info.cy", source: "the info.cy events listing", ms: 50000, read: async (x) =>
+      readPages(infoCyLinks(await x.get("https://info.cy/events")).slice(0, 80), 80, 80, ldEvents, x) },
+  { name: "Lima Events", source: "the Lima Events listing", ms: 25000, read: async (x) =>
+      readPages(limaUrls(await x.get("https://lima.events/en")), 110, 40, limaEvent, x) },
+  { name: "LetsGo Cyprus", source: "the LetsGo Cyprus events listing", ms: 25000, read: async (x) =>
+      readPages(letsgoUrls(await x.get("https://events.letsgo.cy/sitemap.xml"), today(), inDays(119)), 110, 40, letsgoEvent, x) },
 ];
 
 const readFeed = async (f: { url: string; kind: string }, get: Get) =>
@@ -163,8 +193,8 @@ Deno.serve(async (req) => {
       return json({ ok: false });
     }
   }
-  // Reading order: the bars' own calendars, then listings and fixtures, and the slowest listing last.
-  const report: Record<string, unknown> = {}, clock = runClock();
+  // Reading order: the bars' own calendars, then listings and fixtures, and the slowest listings last.
+  const report: Record<string, unknown> = {}, clock = runClock(), fresh = body.mode === "later";
   let total = 0;
   const msg = (e: unknown) => String((e as Error)?.message || e).slice(0, 300);
   const bar = async (name: string, venue: string, read: (get: Get) => Promise<any[]>) => {
@@ -192,17 +222,21 @@ Deno.serve(async (req) => {
   const listing = async (l: Listing) => {
     const name = l.name + " (listing)";
     try {
-      const until = clock.until(l.ms || SITE_MS), notes: string[] = [];
-      const items = placedOnly(await l.read(getUntil(until), () => Date.now() >= until, (t) => notes.push(t)), (t: string) => notes.push(t));
+      const until = clock.until(l.ms || SITE_MS), notes: string[] = [], done: string[] = [], lost = new Set<string>(), note = (t: string) => { notes.push(t); };
+      const items = placedOnly(await l.read({ get: getUntil(until), stop: () => Date.now() >= until, note, done, fresh }), note);
       // Batches of 60: matching a new listing to a bar takes ~50 ms and the database stops any call after 8 s.
       // One big call for onradar's ~900 listings was undone every day; each batch now saves on its own.
       let nNew = 0, nRej = 0, failed = "";
       for (let i = 0; i < items.length; i += 60) {
-        if (clock.out()) { notes.push(`${items.length - i} left for tomorrow`); break; }
-        const { data, error } = await sb.rpc("_listing_save", { p_source: l.source, p_items: items.slice(i, i + 60) });
-        if (error) { failed = error.message; continue; }
+        const batch = items.slice(i, i + 60), left = (list: any[]) => list.forEach((x) => lost.add(x.page));
+        if (clock.out()) { notes.push(`${items.length - i} left for the next check`); left(items.slice(i)); break; }
+        const { data, error } = await sb.rpc("_listing_save", { p_source: l.source, p_items: batch });
+        if (error) { failed = error.message; left(batch); continue; }
         nNew += (data && data.new) || 0; nRej += (data && data.rejected) || 0;
       }
+      // A page only counts as read when its shows are saved. Otherwise it's first in line next time.
+      const saved = done.filter((u) => !lost.has(u));
+      if (saved.length) await sb.rpc("_pages_read", { p_urls: saved });
       total += nNew;
       report[name] = { read: items.length, new: nNew, rejected: nRej, listing: true, ...(notes.length ? { note: notes.join("; ") } : {}), ...(failed ? { error: failed.slice(0, 300) } : {}) };
     } catch (e) {
@@ -211,7 +245,7 @@ Deno.serve(async (req) => {
   };
   const slow = LISTINGS.filter(l => l.ms), quick = LISTINGS.filter(l => !l.ms);
   for (const l of quick) await listing(l);
-  for (const f of FIXTURES) {
+  for (const f of fresh ? [] : FIXTURES) {
     const name = f.name + " (fixtures)";
     try {
       const items = await f.read(getUntil(clock.until(SITE_MS)));
@@ -232,6 +266,6 @@ Deno.serve(async (req) => {
     dups = error ? { error: error.message } : data;
   } catch (e) { dups = { error: msg(e) }; }
   await sb.rpc("_sched_notify", { p_new: total });
-  await sb.rpc("_sched_finish", { p_report: { new: total, bars: report, duplicates: dups, seconds: Math.round((Date.now() - started) / 1000) } });
+  await sb.rpc("_sched_finish", { p_report: { new: total, ...(fresh ? { mode: "later" } : {}), bars: report, duplicates: dups, seconds: Math.round((Date.now() - started) / 1000) } });
   return json({ new: total, report });
 });

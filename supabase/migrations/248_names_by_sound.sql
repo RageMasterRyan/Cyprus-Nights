@@ -81,7 +81,7 @@ end $do$;
 create or replace function public._title_words(t text, p_place text default null) returns text[] language sql immutable parallel safe set search_path to '' as $f$
   select coalesce(array_agg(distinct w), '{}') from regexp_split_to_table(public._sound(t), ' ') w
    where length(w) >= 3 and w !~ '^\d+$' and w !~ '^\d+(st|d|rd|t|am|pm|h)$' and w <> all (public._generic_words())
-     and w <> all (regexp_split_to_array(public._sound(coalesce(p_place, '')), ' '))
+     and not array[w, w || 's', regexp_replace(w, 's$', '')] && regexp_split_to_array(public._sound(coalesce(p_place, '')), ' ')
 $f$;
 
 -- What kind of night a title describes, for titles that name nobody. "nie" is NYE and "hristma" is Christmas in the rough spelling.
@@ -91,14 +91,14 @@ create or replace function public._title_rest(t text, p_place text default null)
       from (select case when length(w) >= 4 then regexp_replace(w, 's$', '') else w end w
               from regexp_split_to_table(regexp_replace(public._sound(t), '\mnie\M', 'new iear eve', 'g'), ' ') w
              where length(w) >= 2 and w !~ '^\d+$' and w <> all (public._filler_words())
-               and w <> all (regexp_split_to_array(public._sound(coalesce(p_place, '')), ' '))) a) b
+               and not array[w, w || 's', regexp_replace(w, 's$', '')] && regexp_split_to_array(public._sound(coalesce(p_place, '')), ' ')) a) b
 $f$;
 
 -- How many words of the shorter list are also in the other one. Long words may differ by a letter or two.
 create or replace function public._words_shared(a text[], b text[]) returns int language sql immutable parallel safe set search_path to '' as $f$
   select count(*)::int from unnest(case when cardinality(a) <= cardinality(b) then a else b end) x
    where exists (select 1 from unnest(case when cardinality(a) <= cardinality(b) then b else a end) y
-     where x = y or (length(x) >= 5 and length(y) >= 5 and (starts_with(x, y) or starts_with(y, x)))
+     where x = y or (length(x) >= 4 and length(y) >= 4 and regexp_replace(x, 's$', '') = regexp_replace(y, 's$', '')) or (length(x) >= 5 and length(y) >= 5 and (starts_with(x, y) or starts_with(y, x)))
         or (length(x) >= 6 and length(y) >= 6 and extensions.levenshtein(left(x, 60), left(y, 60)) <= case when least(length(x), length(y)) >= 9 then 2 else 1 end))
 $f$;
 
@@ -113,6 +113,39 @@ create or replace function public._title_kinds(t text) returns text[] language s
     case when l ~ 'market|bazaar|\mfair\M|παζ[αά]ρι' then 'market' end,
     case when l ~ 'workshop|\mclass(es)?\M|lesson|painting|pilates|\myoga' then 'class' end], null)
   from (select lower(coalesce(t, '')) l) q
+$f$;
+
+-- Do two titles share a word that settles it, when they start together at a place with several rooms? An orchestra or choir can't be on
+-- twice at once, whatever else the titles say. A holiday or a kind of music counts when neither title names somebody else.
+do $do$
+declare g text[]; h text[];
+begin
+  select array_agg(distinct regexp_replace(s, '(?<=...)s$', '') order by regexp_replace(s, '(?<=...)s$', '')) into g from (select public._sound(x) s from regexp_split_to_table(
+    'orchestra symphony philharmonic philharmonia choir ballet χορωδία ορχήστρα συμφωνική φιλαρμονική μπαλέτο оркестр хор балет', '\s+') x) q;
+  select array_agg(distinct regexp_replace(s, '(?<=...)s$', '') order by regexp_replace(s, '(?<=...)s$', '')) into h from (select public._sound(x) s from regexp_split_to_table(
+    'christmas easter halloween valentines carnival epiphany boxing jazz rock blues soul funk metal techno trance disco rnb hip rap reggae latin salsa bachata kizomba swing opera classical laika rebetika rebetiko entehno entexno gala buffet', '\s+') x) q;
+  execute format($f$create or replace function public._title_together(t1 text, t2 text, p_place text, p_rel text) returns boolean language sql immutable parallel safe set search_path to '' as $b$
+    select exists (select 1 from unnest(public._title_rest(t1, p_place)) x where x = any (public._title_rest(t2, p_place)) and (x = any (%L::text[]) or (p_rel = 'none' and x = any (%L::text[])
+      and (public._title_kinds(t1) && public._title_kinds(t2) or cardinality(public._title_kinds(t1)) + cardinality(public._title_kinds(t2)) = 0))))
+  $b$ $f$, g, h);
+end $do$;
+
+-- The holidays a title names, and the one night of the year it's about: a place with one stage has one New Year's Eve party.
+create or replace function public._title_feasts(t text) returns text[] language sql immutable parallel safe set search_path to '' as $f$
+  select array_remove(array[
+    case when l ~ 'christmas|\mx-?mas|χριστο[υύ]γ|рождеств|\msanta\M' then 'christmas' end,
+    case when l ~ 'new ?year|\mnye\M|n\.y\.e|countdown|s[iy]l[vw]ester|πρωτοχρονι|нов(ый|ого) год|новогодн' then 'new year' end,
+    case when l ~ '\measter|π[αά]σχα|пасх' then 'easter' end,
+    case when l ~ 'hal+owe+n|χαλογου' then 'halloween' end,
+    case when l ~ 'valentine|βαλεντ[ίι]ν' then 'valentine' end,
+    case when l ~ 'carnival|καρναβ' then 'carnival' end], null)
+  from (select lower(coalesce(t, '')) l) q
+$f$;
+create or replace function public._one_night(t text, p_date date) returns text language sql immutable parallel safe set search_path to '' as $f$
+  select case when 'new year' = any (f) or (l ~ 'ρεβεγι' and extract(month from p_date) = 12 and extract(day from p_date) = 31) then 'new year'
+              when l ~ '(christmas|x-?mas+) eve|παραμον[ήη] χριστουγ|ρεβεγι' then 'christmas eve'
+              when 'halloween' = any (f) then 'halloween' when 'valentine' = any (f) then 'valentine' end
+    from (select lower(coalesce(t, '')) l, public._title_feasts(t) f) q
 $f$;
 
 create or replace function public._title_meals(t text) returns text[] language sql immutable parallel safe set search_path to '' as $f$
@@ -155,6 +188,10 @@ begin
     if cardinality(r1) = 0 or cardinality(r2) = 0 or public._words_shared(r1, r2) > 0 then return 'same'; end if;
   end if;
 
+  -- "Christmas at Hilton Nicosia" / "Christmas at Hilton Nicosia with a festive buffet and …"
+  if length(s1) >= 15 and length(s2) >= 15 and cardinality(regexp_split_to_array(case when length(s1) < length(s2) then s1 else s2 end, ' ')) >= 3
+     and (starts_with(s2, s1 || ' ') or starts_with(s1, s2 || ' ')) then return 'alike'; end if;
+
   w1 := public._title_words(t1, p_place); w2 := public._title_words(t2, p_place);
   if cardinality(w1) > 0 and cardinality(w2) > 0 then
     m := public._words_shared(w1, w2); lo := least(cardinality(w1), cardinality(w2));
@@ -179,9 +216,11 @@ alter table public.dup_checks add column if not exists venue_id text, add column
 comment on column public.dup_checks.title_key is 'the two show names, so an answer counts for every date at that place (_dup_key)';
 comment on column public.dup_checks.undo is 'what the merged show looked like, for "Undo" in Admin; emptied after 30 days';
 
+-- by their words, whatever the order: "Berlin meets Berlin beats" is "BERLIN BEATS AT BERLIN MEET"
 create or replace function public._dup_key(t1 text, t2 text) returns text language sql immutable parallel safe set search_path to '' as $f$
-  select least(a, b) || '|' || greatest(a, b) from (select coalesce(nullif(regexp_replace(n1, '\d', '', 'g'), ''), n1) a, coalesce(nullif(regexp_replace(n2, '\d', '', 'g'), ''), n2) b
-    from (select public._sched_norm(t1) n1, public._sched_norm(t2) n2) x) y
+  select least(a, b) || '|' || greatest(a, b) from (select max(k) filter (where n = 1) a, max(k) filter (where n = 2) b from (
+    select x.n, coalesce((select string_agg(distinct w, ' ' order by w) from (select case when length(w) >= 4 then regexp_replace(w, 's$', '') else w end w from regexp_split_to_table(public._sound(x.t), ' ') w where length(w) >= 3 and w !~ '^\d+$') q),
+                         public._sched_norm(x.t)) k from (values (1, t1), (2, t2)) x(n, t)) y) z
 $f$;
 
 -- answers given before today
@@ -207,17 +246,22 @@ create or replace function public._dup_weight(p_kind text, p_pair text) returns 
 
 create or replace function public._one_room(p_venue text) returns boolean language sql stable set search_path to '' as $f$
   select coalesce((select
-      case when v.kind = 'event_venue' then
-             v.name ~* '\m(live|venue|music house|warehouse|club|bar|lounge|pub|cellar|basement)\M'
-             and v.name !~* 'theat|θ[εέ]ατρο|\mhall\M|square|πλατε[ιί]α|\mpark|π[αά]ρκο|avenue|street|\mport\M|marina|village|χωρι[οό]|market|\mmall\M|cent(re|er)|κ[εέ]ντρο|museum|μουσε[ιί]ο|school|church|εκκλησ[ιί]α|stadium|palace|hotel|resort|casino|beach|garden|library|castle|fort|municipal|community|campus|gallery|arena|university|wellness|sport|golf|tennis|fitness|yoga'
+      (case when v.kind = 'event_venue' then
+             -- "Amaracus, Minthis Resort" is one spot in a resort
+             (v.n ~* '\m(live|venue|music house|warehouse|club|bar|lounge|pub|cellar|basement|restaurant|tavern|taverna|kitchen|bistro|caf[eé]|grill|curry)\M' or v.name ~* ',.*(hotel|resort)')
+             and v.n !~* 'theat|θ[εέ]ατρο|\mhall\M|square|πλατε[ιί]α|\mpark|π[αά]ρκο|avenue|street|\mport\M|marina|village|χωρι[οό]|market|\mmall\M|cent(re|er)|κ[εέ]ντρο|museum|μουσε[ιί]ο|school|church|εκκλησ[ιί]α|stadium|palace|hotel|resort|casino|beach|garden|library|castle|fort|municipal|community|campus|gallery|arena|university|wellness|sport|golf|tennis|fitness|yoga'
+           when v.n ~* '\m(bar|pub|inn|tavern|taverna|restaurant|kitchen|bistro|caf[eé]|lounge|grill)\M' then true
+           when v.kind <> 'bar' then v.n !~* 'hotel|resort|casino'
            -- "Kathikas Square Gin Bar" and "Captain's Bar, St. Raphael Resort" are one bar; "Annabelle Hotel" and "Joker Square" are not
-           else v.name ~* '\m(bar|pub|tavern|taverna|restaurant|kitchen|bistro|caf[eé]|lounge|grill)\M' or (not ('hotel_bar' = any (coalesce(v.tags, '{}')))
-             and v.name !~* 'hotel|resort|hilton|crowne|radisson|casino|\mmall\M|marina|village|\mspa\M|suites|apartments|theat|cultural|\msquare\M|parklane|four seasons') end
+           else v.n !~* 'hotel|resort|hilton|crowne|radisson|casino|\mmall\M|marina|village|\mspa\M|suites|apartments|theat|cultural|\msquare\M|parklane|four seasons' end
+      -- a theatre where the owner said "one show" twice about two listings for the same time, and never "two shows": it has one stage
+      or 2 <= (select count(*) filter (where c.status = 'merged' and c.reason ~ 'same (start )?time') - 9 * count(*) filter (where c.status = 'not_dup')
+                 from public.dup_checks c where c.venue_id = v.id and c.kind in ('show', 'overlap') and c.decided_by is not null)
       -- the owner once said that two shows with the same start here are both on: this place has room for two
       and not exists (select 1 from public.dup_checks c join public.events a on a.id::text = c.a_id join public.events b on b.id::text = c.b_id
                        where c.status = 'not_dup' and c.kind in ('show', 'overlap') and a.venue_id = v.id and b.venue_id = v.id and a.fixture_id is null and b.fixture_id is null
                          and public._show_start(a.event_date, a.time_text) = public._show_start(b.event_date, b.time_text))
-    from public.venues v where v.id = p_venue), false)
+    from (select w.*, split_part(w.name, ',', 1) n from public.venues w where w.id = p_venue) v), false)
 $f$;
 
 -- ---------------------------------------------------------------- one show or two?
@@ -230,7 +274,8 @@ create or replace function public._show_match(p_venue text, p_date date, t1 text
 language plpgsql stable set search_path to '' as $f$
 declare s1 timestamptz := public._show_start(p_date, tm1); s2 timestamptz := public._show_start(p_date, tm2); r1 int := public._show_src_rank(src1, post1); r2 int := public._show_src_rank(src2, post2);
         g1 text := public._src_group(src1); g2 text := public._src_group(src2); nm text; shared boolean := coalesce(acts1 && acts2, false); one boolean; own boolean; loose boolean; careful boolean;
-        la text; k1 text[]; k2 text[]; exact boolean := public._sched_norm(t1) = public._sched_norm(t2);
+        la text; k1 text[] := public._title_kinds(t1); k2 text[] := public._title_kinds(t2); f1 text[] := public._title_feasts(t1); f2 text[] := public._title_feasts(t2);
+        n1 text := public._one_night(t1, p_date); n2 text := public._one_night(t2, p_date); h1 int; h2 int; hotel boolean; mus text := 'concert|recital|orchestra|symphon|philharmon|\mchoirs?\M|συναυλ|ορχ[ήη]στρ|χορωδ|концерт|оркестр'; exact boolean := public._sched_norm(t1) = public._sched_norm(t2);
 begin
   score := 0;
   if s1 is not null and s2 is not null then gap := abs(extract(epoch from s1 - s2))::int / 60; end if;
@@ -238,12 +283,12 @@ begin
     if fx1 = fx2 then verdict := 'same'; why := 'the same match'; rel := 'same'; score := 1; else verdict := 'apart'; why := 'two matches'; rel := 'differ'; end if;
     return;
   end if;
-  select concat_ws(' ', v.name, v.area, v.district) into nm from public.venues v where v.id = p_venue;
+  select concat_ws(' ', v.name, v.area, v.district), v.name ~* 'hotel|resort|hilton|casino|marina|\mmall\M|\mport\M' or 'hotel_bar' = any (coalesce(v.tags, '{}')) into nm, hotel from public.venues v where v.id = p_venue;
   rel := public._title_rel(t1, t2, nm);
 
   la := public._dup_answer(p_venue, t1, t2);
   if la = 'not_dup' then verdict := 'apart'; why := 'you said these are two shows'; return; end if;
-  if la = 'merged' and (gap is null or gap <= 15) then verdict := 'same'; why := 'you said these are the same show'; score := 1; return; end if;
+  if la = 'merged' and (gap is null or gap <= 60) then verdict := 'same'; why := 'you said these are the same show'; score := 1; return; end if;
 
   -- a match on the screens and a show on the stage can go together
   if fx1 is not null or fx2 is not null or t1 ~* '^\s*showing\M' or t2 ~* '^\s*showing\M' then
@@ -265,23 +310,54 @@ begin
     return;
   end if;
 
+  careful := public._dup_weight('show', public._src_pair(src1, src2)) = -1;
+  if rel = 'other_part' then verdict := 'apart'; why := 'two shows of one series'; return; end if;
+
+  -- New Year's Eve, Christmas Eve, Halloween, Valentine's: two parties for that night on one stage are one party, unless they name
+  -- different people. On 31 December one title is enough ("New Year's Eve at Mason Bar" / "House and afro house after midnight").
+  h1 := extract(hour from s1 at time zone 'Asia/Nicosia'); h2 := extract(hour from s2 at time zone 'Asia/Nicosia');  -- null: start not known
+  if one and (g1 <> g2 or loose) and not own and rel <> 'differ' and coalesce(gap, 0) <= 240 and (t1 ~* 'after.?party') = (t2 ~* 'after.?party')
+     and coalesce(h1 >= 17 or h1 < 6, true) and coalesce(h2 >= 17 or h2 < 6, true)
+     and (n1 = n2 or (extract(month from p_date) = 12 and extract(day from p_date) = 31
+          and ((n1 = 'new year' and cardinality(f2) = 0 and coalesce(h2 >= 20 or h2 < 6, true)) or (n2 = 'new year' and cardinality(f1) = 0 and coalesce(h1 >= 20 or h1 < 6, true))))) then
+    verdict := case when careful then 'ask' else 'same' end; score := 0.75;
+    why := case coalesce(n1, n2) when 'new year' then 'one New Year''s Eve party' when 'christmas eve' then 'one Christmas Eve party' when 'halloween' then 'one Halloween party' else 'one Valentine''s night' end
+      || case when gap is null then ', start time missing on one' when gap <= 15 then ', same start time' else ', starts ' || gap || ' minutes apart' end;
+    return;
+  end if;
+
   if gap is null then
-    if one and (g1 <> g2 or loose) and not own and rel in ('alike', 'near') then
+    if not one and g1 <> g2 and not own and (rel in ('alike', 'near') or (t1 ~* '\mgala\M' and t2 ~* '\mgala\M')) then verdict := 'ask'; score := 0.6; why := 'similar title, start time missing on one';
+    elsif one and (g1 <> g2 or loose) and not own and rel in ('alike', 'near') then
       verdict := case when rel = 'alike' and g1 <> g2 then 'same' else 'ask' end; score := case when rel = 'alike' then 0.8 else 0.55 end; why := 'similar title, start time missing on one';
+    -- other names: usually still one evening at one bar, so the owner decides (not for a market, a film or something in the afternoon)
+    elsif one and (g1 <> g2 or loose) and not own and coalesce(h1 >= 17 or h1 < 6, true) and coalesce(h2 >= 17 or h2 < 6, true)
+          and (k1 = k2 or not (k1 || k2) && array['market', 'film', 'class', 'quiz', 'bingo']) then
+      verdict := 'ask'; score := 0.4; why := 'two listings for one night, start time missing on one';
     else verdict := 'no'; end if;
     return;
   end if;
 
-  careful := public._dup_weight('show', public._src_pair(src1, src2)) = -1;
-  if rel = 'alike' and gap <= 45 and (gap <= 15 or one) then
+  if rel = 'alike' and gap <= (case when g1 = g2 then 45 else 60 end) and (gap <= 15 or one) then
     verdict := case when (r1 = 0 and r2 = 0) or careful or (not one and r1 = 3 and r2 = 3) then 'ask' else 'same' end; score := 0.8;
     why := 'similar title' || case when gap <= 15 then ', same start time' else ', starts ' || gap || ' minutes apart' end; return;
   end if;
   if own then verdict := 'apart'; return; end if;  -- the bar's own programme, it knows what it has on
+  -- a hotel has one gala a night: "Gala Dinner with Live Music and Fireworks" 20:00 / "New Year's Eve Gala" 19:30
+  if not one and (g1 <> g2 or loose) and gap <= 45 and t1 ~* '\mgala\M' and t2 ~* '\mgala\M' then
+    verdict := case when careful or (r1 = 3 and r2 = 3) then 'ask' else 'same' end; score := 0.7;
+    why := 'one gala' || case when gap <= 15 then ', same start time' else ', starts ' || gap || ' minutes apart' end; return;
+  end if;
 
   if gap <= 15 then
-    k1 := public._title_kinds(t1); k2 := public._title_kinds(t2); score := 0.5;
-    if not one then verdict := 'ask'; why := 'two shows at this place at the same time';
+    score := 0.5;
+    -- Several rooms: the titles have to say it's the same thing (a Christmas concert, a Christmas market, one orchestra, the countdown on a
+    -- square). A hotel or a marina can have two parties on one holiday, so there a shared holiday isn't enough.
+    if not one and (g1 <> g2 or loose) and not (r1 = 3 and r2 = 3) and not careful and (case when hotel then (rel = 'near' and not f1 && f2) or public._title_together(t1, t2, nm, 'differ')
+         else rel = 'near' or public._title_together(t1, t2, nm, rel) or (f1 && f2 and (k1 && k2 or (t1 ~* mus and t2 ~* mus)))
+           or (n1 = n2 and (rel <> 'differ' or n1 = 'new year')) end) then
+      verdict := 'same'; score := 0.7; why := 'similar title, same start time';
+    elsif not one then verdict := 'ask'; why := 'two shows at this place at the same time';
     elsif cardinality(coalesce(acts1, '{}')) > 0 and cardinality(coalesce(acts2, '{}')) > 0 then verdict := 'ask'; why := 'same start time, but different acts';
     elsif cardinality(k1) > 0 and cardinality(k2) > 0 and not k1 && k2 then verdict := 'ask'; why := 'same start time, but different kinds of night';
     elsif careful then verdict := 'ask'; why := 'two shows at this place at the same time';
@@ -289,7 +365,6 @@ begin
     return;
   end if;
   if rel = 'near' and one and gap <= 45 then verdict := 'same'; score := 0.65; why := 'similar title, starts ' || gap || ' minutes apart'; return; end if;
-  if rel = 'other_part' then verdict := 'apart'; why := 'two shows of one series'; return; end if;
   if rel = 'differ' and g1 = g2 and not loose then verdict := 'apart'; why := 'one website lists both'; return; end if;
   if s1 < coalesce(public._show_end(p_date, tm2), s2 + interval '2 hours') and s2 < coalesce(public._show_end(p_date, tm1), s1 + interval '2 hours') then
     verdict := 'ask'; score := 0.3; why := 'two shows at this place at the same time'; return;
@@ -303,8 +378,8 @@ end $f$;
 -- ---------------------------------------------------------------- only the database itself uses these
 
 revoke all on function public._sound(text), public._filler_words(), public._generic_words(), public._first_names(), public._title_words(text, text), public._title_rest(text, text),
-  public._words_shared(text[], text[]), public._title_kinds(text), public._title_meals(text), public._title_rel(text, text, text), public._dup_key(text, text), public._dup_answer(text, text, text),
+  public._words_shared(text[], text[]), public._title_kinds(text), public._title_meals(text), public._title_feasts(text), public._one_night(text, date), public._title_together(text, text, text, text), public._title_rel(text, text, text), public._dup_key(text, text), public._dup_answer(text, text, text),
   public._one_room(text), public._show_match(text, date, text, text, text, uuid, uuid, text[], text, text, text, uuid, uuid, text[]) from public, anon, authenticated;
 grant execute on function public._sound(text), public._filler_words(), public._generic_words(), public._first_names(), public._title_words(text, text), public._title_rest(text, text),
-  public._words_shared(text[], text[]), public._title_kinds(text), public._title_meals(text), public._title_rel(text, text, text), public._dup_key(text, text), public._dup_answer(text, text, text),
+  public._words_shared(text[], text[]), public._title_kinds(text), public._title_meals(text), public._title_feasts(text), public._one_night(text, date), public._title_together(text, text, text, text), public._title_rel(text, text, text), public._dup_key(text, text), public._dup_answer(text, text, text),
   public._one_room(text), public._show_match(text, date, text, text, text, uuid, uuid, text[], text, text, text, uuid, uuid, text[]) to service_role;

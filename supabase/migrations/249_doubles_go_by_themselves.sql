@@ -99,9 +99,32 @@ end $do$;
 
 -- ---------------------------------------------------------------- the check itself
 
+-- Merges one pair the check is sure about and writes down what it did. The better source stays; between equals the one that lists the most.
+create or replace function public._dup_settle(p_a uuid, p_b uuid, p_how text, p_score real, p_why text, p_dry boolean) returns jsonb language plpgsql security definer set search_path to '' as $f$
+declare k public.events; d public.events; keep uuid; snap jsonb;
+begin
+  select e.id into keep from public.events e where e.id in (p_a, p_b)
+    order by public._show_src_rank(e.source, e.posted_by),
+             (select count(*) from public.events o where public._src_group(o.source) = public._src_group(e.source)) desc,
+             (select count(*) from public.going g where g.event_id = e.id) desc, e.created_at limit 1;
+  select * into k from public.events where id = keep; select * into d from public.events where id = case when keep = p_a then p_b else p_a end;
+  if p_dry then
+    return jsonb_build_object('drop', d.id, 'would', jsonb_build_array(jsonb_build_object('what', 'merge', 'venue', k.venue_id, 'date', k.event_date, 'keep', k.title || ' · ' || k.time_text, 'drop', d.title || ' · ' || d.time_text, 'why', p_why)));
+  end if;
+  snap := public._dup_fold(k.id, d.id, p_how);
+  insert into public.dup_checks (kind, a_id, b_id, score, reason, certain, status, src_a, src_b, src_pair, kept_id, dropped_label, decided_at, venue_id, title_key, undo)
+    values ('show', p_a::text, p_b::text, p_score, p_why, true, 'auto_merged', case when p_a = k.id then k.source else d.source end, case when p_b = k.id then k.source else d.source end,
+            public._src_pair(k.source, d.source), k.id::text, d.title || ' · ' || to_char(d.event_date, 'FMDD Mon') || ' · ' || coalesce(d.time_text, ''), now(), k.venue_id, public._dup_key(k.title, d.title), snap)
+    on conflict (kind, a_id, b_id) do update set status = 'auto_merged', reason = excluded.reason, kept_id = excluded.kept_id, dropped_label = excluded.dropped_label, decided_at = now(), certain = true,
+            venue_id = excluded.venue_id, title_key = excluded.title_key, undo = excluded.undo;
+  delete from public.dup_checks where kind = 'overlap' and a_id = p_a::text and b_id = p_b::text and status = 'pending';
+  return jsonb_build_object('drop', d.id, 'would', '[]'::jsonb);
+end $f$;
+
 create or replace function public._dup_scan_shows(p_dry boolean default false) returns jsonb language plpgsql security definer set search_path to '' as $f$
-declare r record; m record; k public.events; d public.events; other public.events; keep uuid; snap jsonb; key text; knd text; today date := (now() at time zone 'Asia/Nicosia')::date;
-        merged int := 0; flagged int := 0; checked int := 0; n_over int := 0; clashes int := 0; gone uuid[] := '{}'; would jsonb := '[]';
+declare r record; m record; k public.events; d public.events; snap jsonb; key text; knd text; today date := (now() at time zone 'Asia/Nicosia')::date;
+        merged int := 0; flagged int := 0; checked int := 0; n_over int := 0; clashes int := 0; gone uuid[] := '{}'; would jsonb := '[]'; asked uuid[] := '{}';
+        la uuid[] := '{}'; lb uuid[] := '{}'; ls real[] := '{}';
 begin
   if not p_dry then
     update public.dup_checks c set status = 'gone', decided_at = now() where c.kind in ('show', 'overlap', 'act_clash') and c.status = 'pending'
@@ -109,6 +132,8 @@ begin
         or not exists (select 1 from public.events e where e.id::text = c.b_id and e.cancelled_at is null));
     update public.dup_checks set undo = null where undo is not null and decided_at < now() - interval '30 days';
   end if;
+  -- First the pairs whose names match, then the ones that only start together. So "Boxing Day live music" at 14:00 goes to our Boxing Day
+  -- show at 15:00 and not to the jam session at 14:00.
   for r in select a.id aid, b.id bid
              from public.events a join public.events b on b.venue_id = a.venue_id and b.event_date = a.event_date and a.id < b.id
             where a.event_date >= today and a.cancelled_at is null and b.cancelled_at is null
@@ -117,31 +142,33 @@ begin
             order by a.event_date, a.created_at, a.id, b.id loop
     if r.aid = any(gone) or r.bid = any(gone) then continue; end if;
     select * into k from public.events where id = r.aid; select * into d from public.events where id = r.bid;
-    if k.id is null or d.id is null then continue; end if;
     checked := checked + 1;
+    select * into m from public._show_match(k.venue_id, k.event_date, k.title, k.time_text, k.source, k.posted_by, k.fixture_id, k.act_ids, d.title, d.time_text, d.source, d.posted_by, d.fixture_id, d.act_ids);
+    if m.verdict = 'same' then
+      snap := public._dup_settle(r.aid, r.bid, m.verdict, m.score, m.why, p_dry);
+      gone := gone || (snap->>'drop')::uuid; merged := merged + 1; would := would || (snap->'would');
+    elsif m.verdict in ('slot', 'ask') then la := la || r.aid; lb := lb || r.bid; ls := ls || m.score;
+    elsif not p_dry then delete from public.dup_checks where kind in ('show', 'overlap') and a_id = r.aid::text and b_id = r.bid::text and status = 'pending';
+    end if;
+  end loop;
+  for r in select u.aid, u.bid from unnest(la, lb, ls) with ordinality u(aid, bid, sc, n) order by u.sc desc, u.n loop
+    if r.aid = any(gone) or r.bid = any(gone) then continue; end if;
+    select * into k from public.events where id = r.aid; select * into d from public.events where id = r.bid;  -- as they are now, after the first round
     select * into m from public._show_match(k.venue_id, k.event_date, k.title, k.time_text, k.source, k.posted_by, k.fixture_id, k.act_ids, d.title, d.time_text, d.source, d.posted_by, d.fixture_id, d.act_ids);
     key := public._dup_key(k.title, d.title);
     if m.verdict in ('same', 'slot') then
-      select e.id into keep from public.events e where e.id in (r.aid, r.bid)
-        order by public._show_src_rank(e.source, e.posted_by),
-                 (select count(*) from public.events o where public._src_group(o.source) = public._src_group(e.source)) desc,
-                 (select count(*) from public.going g where g.event_id = e.id) desc, e.created_at limit 1;
-      if keep <> k.id then other := k; k := d; d := other; end if;  -- k stays, d goes
-      gone := gone || d.id; merged := merged + 1;
-      if p_dry then
-        would := would || jsonb_build_object('what', 'merge', 'venue', k.venue_id, 'date', k.event_date, 'keep', k.title || ' · ' || k.time_text, 'drop', d.title || ' · ' || d.time_text, 'why', m.why); continue;
-      end if;
-      snap := public._dup_fold(k.id, d.id, m.verdict);
-      insert into public.dup_checks (kind, a_id, b_id, score, reason, certain, status, src_a, src_b, src_pair, kept_id, dropped_label, decided_at, venue_id, title_key, undo)
-        values ('show', r.aid::text, r.bid::text, m.score, m.why, true, 'auto_merged', case when r.aid = k.id then k.source else d.source end, case when r.bid = k.id then k.source else d.source end,
-                public._src_pair(k.source, d.source), k.id::text, d.title || ' · ' || to_char(d.event_date, 'FMDD Mon') || ' · ' || coalesce(d.time_text, ''), now(), k.venue_id, key, snap)
-        on conflict (kind, a_id, b_id) do update set status = 'auto_merged', reason = excluded.reason, kept_id = excluded.kept_id, dropped_label = excluded.dropped_label, decided_at = now(), certain = true,
-                venue_id = excluded.venue_id, title_key = excluded.title_key, undo = excluded.undo;
-      delete from public.dup_checks where kind = 'overlap' and a_id = r.aid::text and b_id = r.bid::text and status = 'pending';
+      snap := public._dup_settle(r.aid, r.bid, m.verdict, m.score, m.why, p_dry);
+      gone := gone || (snap->>'drop')::uuid; merged := merged + 1; would := would || (snap->'would');
     elsif m.verdict = 'ask' then
       knd := case when m.rel in ('same', 'alike', 'near') then 'show' else 'overlap' end;
-      -- each pair of names at a place is asked about once, not once for every date
-      if exists (select 1 from public.dup_checks c where c.status = 'pending' and c.kind in ('show', 'overlap') and c.venue_id = k.venue_id and c.title_key = key and (c.a_id <> r.aid::text or c.b_id <> r.bid::text)) then continue; end if;
+      -- Each pair of names at a place is asked about once, not once for every date, and each show is in one question at a time:
+      -- three listings of one evening are one question, not three. If there's still something to ask after the answer, that comes next.
+      if exists (select 1 from public.dup_checks c where c.status = 'pending' and c.kind in ('show', 'overlap') and c.venue_id = k.venue_id and c.title_key = key and (c.a_id <> r.aid::text or c.b_id <> r.bid::text))
+         or array[r.aid, r.bid] && asked then
+        if not p_dry then delete from public.dup_checks where kind in ('show', 'overlap') and a_id = r.aid::text and b_id = r.bid::text and status = 'pending'; end if;
+        continue;
+      end if;
+      asked := asked || r.aid || r.bid;
       if knd = 'show' then flagged := flagged + 1; else n_over := n_over + 1; end if;
       if p_dry then
         would := would || jsonb_build_object('what', 'ask', 'venue', k.venue_id, 'date', k.event_date, 'keep', k.title || ' · ' || k.time_text, 'drop', d.title || ' · ' || d.time_text, 'why', m.why); continue;
@@ -363,6 +390,7 @@ begin
     for ev in select e.* from public.events e where e.venue_id = p_venue and e.source = 'venue website' and e.cancelled_at is null
         and exists (select 1 from public.schedule_finds sf where sf.event_id = e.id)
         and e.event_date between today and maxd
+        and (e.event_date > today or public._show_start(e.event_date, e.time_text) > now())  -- some sites drop a show once it has started
         and not exists (select 1 from public.schedule_gone g where g.event_id = e.id)
         and not exists (select 1 from jsonb_array_elements(p_items) i where i.value->>'date' = e.event_date::text and public._sched_same(e.title, i.value->>'title')) loop
       insert into public.schedule_gone (event_id, venue_id) values (ev.id, p_venue);
@@ -436,8 +464,8 @@ end $do$;
 
 -- ---------------------------------------------------------------- who may call what
 
-revoke all on function public._dup_fold(uuid, uuid, text), public._show_fill(uuid, text, text, jsonb), public.admin_dup_undo(bigint) from public, anon, authenticated;
-grant execute on function public._dup_fold(uuid, uuid, text), public._show_fill(uuid, text, text, jsonb), public.admin_dup_undo(bigint) to service_role;
+revoke all on function public._dup_fold(uuid, uuid, text), public._dup_settle(uuid, uuid, text, real, text, boolean), public._show_fill(uuid, text, text, jsonb), public.admin_dup_undo(bigint) from public, anon, authenticated;
+grant execute on function public._dup_fold(uuid, uuid, text), public._dup_settle(uuid, uuid, text, real, text, boolean), public._show_fill(uuid, text, text, jsonb), public.admin_dup_undo(bigint) to service_role;
 grant execute on function public.admin_dup_undo(bigint) to authenticated;
 
 -- ---------------------------------------------------------------- one wrong merge put right

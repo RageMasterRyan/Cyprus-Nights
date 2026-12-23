@@ -144,6 +144,9 @@ export function placedOnly(items, note = () => {}) {
 
 /* ---------- Event listings ---------- */
 const NIGHT_CATS = new Set(["music", "night", "stage", "fest", "social", "sport"]);
+// "APOEL – Anorthosis", "ENP vs AEP: Second Division": 39 of onradar's 49 sports entries are matches in a hall or stadium. Those
+// aren't nights out (the app's Sports tab lists who shows the big ones); quiz-like sports nights and tournaments stay.
+const MATCH = /^[^–:|!?]{2,45}\s(?:–|vs?\.?)\s[^–:|!?]{2,60}/i;
 // onradar.events publishes its listings at /api/events (allowed in its robots.txt). Its dates are a first guess: nights.js
 // works out which of them are real. An entry that starts when another one ends, on that night or the next day, is the end
 // of the same party (22:00 to 01:00, and 01:00), so it isn't a night (ends).
@@ -154,6 +157,7 @@ export function onradarEvents(json) {
   for (const r of e.rows) {
     const cats = r[ix.categories] || [], occ = (r[ix.occurrences] || []).filter(o => o && o[0]);
     if (r[ix.kids] || !cats.some(c => NIGHT_CATS.has(c)) || cats.includes("market")) continue;
+    if (cats.every(c => c === "sport") && MATCH.test(r[ix.title])) continue;
     const tail = (o) => o[1] && occ.some(p => p !== o && p[2] === o[1] && p[1] !== o[1] && [0, 864e5].includes(Date.parse(o[0]) - Date.parse(p[0])));
     const seen = new Set(), nights = occ.filter(o => !tail(o)).sort((a, b) => (a[0] + (a[1] || "")).localeCompare(b[0] + (b[1] || "")))
       .filter(o => !seen.has(o[0]) && seen.add(o[0])).map(o => ({ date: o[0], time: o[1] || "" }));

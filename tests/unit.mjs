@@ -58,7 +58,7 @@ for (const [place, towns] of [["Rialto Theatre, Limassol / Strovolos Municipal T
     ["23 December 2026 from 7:00 to 9:00 PM", "12-23 19:00"], ["23 December, 10 to 2 AM", "12-23 22:00"], ["23 December, 11–1 PM", "12-23 11:00"],
     ["Fever Club – 28th October 4, Egkomi", ""], ["tickets €18.12, 20 songs from 1980", ""], ["a table for 4 in December", ""], ["no dates here", ""]]) same(`dates in "${text}"`, list(text), want);
   same("two days in a row are one party when it's a party", list("25–26 December 2026", true), "12-25");
-  same("weekdays", [...datesIn("Live music every Wednesday and Saturday", near).every], [3, 6]);
+  same("weekdays", [...datesIn("Live music every Wednesday and Saturday", near).every.keys()], [3, 6]);
   // The nights of one event. days: December (31 and below) or January (32 is 1 January).
   const day = (n) => new Date(Date.UTC(2026, 11, n, 12)).toISOString().slice(0, 10), ev = (cats, days, o) => ({ title: "X", summary: "", cats: [cats], place: "A Hall", district: "limassol", nights: days.map((n) => ({ date: day(n), time: "20:00" })), ...o });
   const all = [22, 23, 24, 25, 26, 27, 28, 29, 30], row = (e, text) => { const r = realNights(e, text); return r.on.map((n) => n.date.slice(8) + (n.time === "20:00" ? "" : " " + n.time)).join(" ") + (r.off.length ? " | " + r.off.map((d) => d.slice(8)).join(" ") : ""); };
