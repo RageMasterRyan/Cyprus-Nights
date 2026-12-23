@@ -43,7 +43,7 @@ Read that answer and do its `next_action`. Claude still reads the results now an
 Every morning at about 07:40 Cyprus time a free script reads these, and the listing sites again at about 16:30. **Don't send shows or fixtures from them.**
 Do send a correction if you see one is wrong, for example a cancelled show that still appears.
 
-- **Shows from bars' own websites:** The Meeting Bar, Du Soleil, Moondog's, Bor Dello, Aura Cocktail & Hookah Lounge.
+- **Shows from bars' own websites:** The Meeting Bar (its programme for the whole year, so its 2027 dates too), Du Soleil, Moondog's, Bor Dello, Aura Cocktail & Hookah Lounge.
 - **Calendar feeds:** Kalua Lounge Bar, Love Boat Bar, Vrisi Bar Restaurant, plus any feed an admin adds (.ics, Google Calendar, Outlook, WordPress "The Events Calendar").
   **The most valuable thing you can find is a bar's calendar feed.** Send it (health check, `calendar_feed`) and that bar never needs checking by hand again.
 - **Public event listings:** onradar.events, info.cy, Cyprus.bz, Lima Events (lima.events), LetsGo Cyprus (events.letsgo.cy), Minthis Resort's events page.
