@@ -613,7 +613,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ s.adm.sub = "sched"; loadSched(); }); await page.waitForTimeout(700); await page.evaluate(()=>{ s.note = null; render(true); });
     let t = await text();
     must(/Places from public listings/.test(t) && /The Sunken Garden, Nicosia/.test(t) && /22 shows rejected/.test(t), "the place to review is missing: " + t.slice(0, 400));
-    must(/Rejected automatically/.test(t) && /Places you rejected/.test(t), "the rejected lists are missing");
+    must(/Rejected automatically/.test(t) && /Places you or Muse rejected/.test(t), "the rejected lists are missing");
+    must(/Muse looked into it: A public garden with a market once a year/.test(t), "what Muse found out about the place isn't shown");
     await page.evaluate(()=>document.querySelectorAll(".lp-card details").forEach(d=>d.open = true));
     await page.fill('.lp-card [data-lp-in="r"]', "Public garden, not a venue"); await page.click('.lp-card [data-lp="reject"]'); await page.waitForTimeout(400);
     must(/"p_action":"reject"/.test(SENT.admin_listing_place_decide || "") && /Public garden/.test(SENT.admin_listing_place_decide || ""), "rejecting a place isn't sent");

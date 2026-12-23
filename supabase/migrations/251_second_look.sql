@@ -101,7 +101,7 @@ end $f$;
 
 -- Shows that were turned down and are still to come, looked at once more. p_scan: look for doubles afterwards when something came in.
 create or replace function public._listing_retry(p_scan boolean default true) returns jsonb language plpgsql security definer set search_path to '' set statement_timeout to '100s' as $f$
-declare today date := (now() at time zone 'Asia/Nicosia')::date; p record; o record; m record; got int; n_new int := 0; n_had int := 0; n_no int := 0; at jsonb := '[]'; rep jsonb; rid bigint;
+declare today date := (now() at time zone 'Asia/Nicosia')::date; p record; o record; m record; got int; n_new int := 0; n_had int := 0; n_no int := 0; at jsonb := '[]'; rep jsonb; rid bigint; nm jsonb;
 begin
   update public.listing_finds set status = 'skipped', decided_at = now() where status = 'rejected' and (public._listing_skip(title, place) or public._pin_abroad(lat, lng));
   for p in select f.place, f.district, f.lat, f.lng, array_agg(f.id) ids from public.listing_finds f
@@ -113,7 +113,8 @@ begin
         update public.listing_finds set status = case when got > 0 then 'added' else 'duplicate' end, venue_id = m.venue, score = m.score, decided_at = now() where id = o.id;
         if got > 0 then n_new := n_new + got; else n_had := n_had + 1; end if;
       end loop;
-      at := at || to_jsonb(left(split_part(p.place, ',', 1), 60) || ' → ' || coalesce((select v.name from public.venues v where v.id = m.venue), m.venue));
+      nm := to_jsonb(left(split_part(p.place, ',', 1), 60) || ' → ' || coalesce((select v.name from public.venues v where v.id = m.venue), m.venue));
+      if not at @> nm then at := at || nm; end if;
     elsif public._place_said_no(p.place) then
       update public.listing_finds set status = 'dismissed', decided_at = now() where id = any (p.ids);
       n_no := n_no + cardinality(p.ids);

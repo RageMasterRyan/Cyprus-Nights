@@ -231,6 +231,7 @@ function lpCardHtml(x){
   return `<div class="card lp-card" data-k="${k}"><h4 style="margin:0">“${esc(x.place)}”</h4>
     <p class="muted">${nTxt(+x.n, "show", "shows")} rejected${+x.upcoming ? ` (${x.upcoming} still to come)` : ""} · ${esc((x.sources || []).map(y=>String(y).replace(/^the /, "")).join(", "))}${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">see a listing</a>` : ""}</p>
     ${(x.titles || []).length ? `<ul>${x.titles.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${x.muse ? `<p>🔎 Muse looked into it: ${esc(x.muse)}</p>` : ""}
     <details><summary><b>It’s a place we have</b></summary>
       ${x.hint && bars[x.hint] ? `<p>Closest match: <b>${bars[x.hint].name}</b> <span class="muted">(${bars[x.hint].area})</span></p><div class="chips"><button class="cta" data-lp="hint" data-v="${esc(x.hint)}">Yes, it’s ${bars[x.hint].name}</button></div>` : ""}
       <label for="lp-v-${id}">Type the place’s name and pick it from the list</label>
@@ -249,14 +250,14 @@ async function loadPlaces(){ const {data, error} = await sb.rpc("admin_listing_p
 function lpHtml(){
   const L = s.adm.lp, op = s.adm.lpOpen || {};
   const head = `<h3 style="margin-top:16px">Places from public listings</h3>
-    <p class="muted">Shows the app isn’t sure about are rejected automatically and kept on record. A place only comes here once it has been rejected 20 times. Your answer is remembered, so future shows there go straight in, or are skipped.</p>`;
+    <p class="muted">Shows the app isn’t sure about are rejected automatically and kept on record. Muse gets the list of places it doesn’t know every day and adds the real ones, and their shows then come back by themselves. A place only comes to you once it has been rejected 20 times. Your answer is remembered, so future shows there go straight in, or are skipped.</p>`;
   if(!L) return head + late("places", loadPlaces, "the places");
   const rev = L.review || [], auto = L.auto || [], rej = L.rejected || [];
   return head + (rev.length ? rev.map(lpCardHtml).join("") : `<p class="muted">No places to review. 👍</p>`)
     + `<details class="card" data-lp-sec="auto"${op.auto ? " open" : ""}><summary><b>Rejected automatically</b> <span class="hl-n">${auto.length}</span></summary>
        <p class="muted">Places with fewer than 20 rejected shows. Open one to decide early.</p>
        ${auto.length ? `<ul class="hl-list">${auto.map(x=>`<li>${esc(x.place)} <span class="muted">· ${nTxt(+x.n, "show", "shows")}</span> <button class="lnk" data-lp-open="${esc(x.key)}" aria-expanded="${!!op[x.key]}">${op[x.key] ? "Close" : "Decide"}</button>${op[x.key] ? lpCardHtml(x) : ""}</li>`).join("")}</ul>` : `<p class="muted">None.</p>`}</details>
-    <details class="card" data-lp-sec="rej"${op.rej ? " open" : ""}><summary><b>Places you rejected</b> <span class="hl-n">${rej.length}</span></summary>
+    <details class="card" data-lp-sec="rej"${op.rej ? " open" : ""}><summary><b>Places you or Muse rejected</b> <span class="hl-n">${rej.length}</span></summary>
        ${rej.length ? `<ul class="hl-list">${rej.map(x=>`<li><b>${esc(x.place)}</b> <span class="muted">· ${x.at ? admDay(String(x.at).slice(0, 10)) : ""} · ${nTxt(+x.n, "show", "shows")} skipped</span>${x.reason ? `<br><span class="muted">Reason: ${esc(x.reason)}</span>` : ""} <button class="lnk" data-lp="undo" data-k="${esc(x.key)}">Take back</button></li>`).join("")}</ul>` : `<p class="muted">None yet.</p>`}</details>`;
 }
 const LP_ERR = {need_reason:"Please type a short reason first.", need_name:"Please give the place a name.", bad_location:"Those numbers aren’t a spot in Cyprus. Paste the latitude and longitude from Google Maps, like 34.77681, 32.42451.", not_found:"That place couldn’t be found. Pick it from the suggestions as you type."};

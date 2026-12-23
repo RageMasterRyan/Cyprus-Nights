@@ -195,7 +195,19 @@ def load_app(folder):
         except Exception as e:
             file_err(f"Can't read the app's {n}.json in {folder} ({e}). Run tools/muse_export.py first.")
             app[n] = []
+    try:   # only a file with answers about missing places needs it
+        with open(os.path.join(folder, "missing_places.json"), encoding="utf-8") as fh: app["missing_places"] = json.load(fh)["missing_places"]
+    except Exception: app["missing_places"] = []
     return app
+
+
+def area_of(town):
+    """A listing's town or an app district as one word. Ayia Napa, Protaras and Paralimni are in Famagusta district."""
+    t = norm(town)
+    for k, words in {"paphos": "paphos pafos", "limassol": "limassol lemesos", "larnaca": "larnaca larnaka", "nicosia": "nicosia lefkosia",
+                     "famagusta": "famagusta ammochostos napa protaras paralimni"}.items():
+        if any(w in t.split() for w in words.split()): return k
+    return None
 
 
 def need(sec, i, rid, r, field, test, why):
@@ -460,7 +472,33 @@ def check_daily(f, app):
             else:
                 have[k] = rid
 
-    out["counts"] = {k: len(f.get(k, [])) for k in ("new_places", "new_acts", "fixtures", "events", "showings", "showing_rules", "deals")}
+    # What Muse found out about the places in missing_places.json
+    asked = {k: m for m in app.get("missing_places") or [] for k in [m["place"], *(m.get("also") or [])]}
+    told = {}
+    for i, r in enumerate(f.get("listing_places", [])):
+        sec = "listing_places"; pl = " ".join(str(r.get("place") or "").split()).lower()
+        if not 2 <= len(pl) <= 200:
+            row_err(sec, i, r.get("place"), "place: copy it from missing_places.json"); continue
+        m = asked.get(pl); keys = [m["place"], *(m.get("also") or [])] if m else [pl]
+        if keys[0] in told:
+            row_err(sec, i, pl, f"answered twice in this file (row {told[keys[0]]} too). One answer for each place"); continue
+        told[keys[0]] = i
+        vid, why, dunno = r.get("venue_id"), str(r.get("reason") or "").strip(), r.get("cannot_tell") is True
+        if vid and not (isinstance(vid, str) and venue_ok(sec, i, pl, vid)): continue
+        if not vid and not dunno and not 5 <= len(why) <= 200:
+            row_err(sec, i, pl, 'give one answer: "venue_id" (it is this place), "reason" (why it doesn\'t belong in the app, 5 to 200 characters) or "cannot_tell": true'); continue
+        if not m: note(sec, i, pl, "isn't on today's list of missing places (it may have an answer already, or its shows are over). The app uses your answer if it still can")
+        v = V.get(vid) or newV.get(vid) or V.get(out["resolved"].get(vid)) if vid else None
+        if m and v and r.get("pin_wrong") is not True:
+            d = km(m["lat"], m["lng"], v["lat"], v["lng"]) if m.get("lat") is not None and v.get("lat") is not None else None
+            a, b = area_of(m.get("town")) or area_of(m.get("name")), area_of(v.get("district"))
+            if (d is not None and d > 1.5) or (d is None and a and b and a != b):
+                row_err(sec, i, pl, (f"the listing's pin is {d:.1f} km from" if d is not None else f"the listing says {a.title()}, which isn't the district of")
+                        + f" '{v['name']}'. If it's another place, send the right one; if the listing itself is wrong, send this row again with \"pin_wrong\": true"); continue
+        out.setdefault("listing_places", []).append({"keys": keys, "venue_id": out["resolved"].get(vid, vid)} if vid else
+                                                    {"keys": keys, "cannot_tell": True, **({"reason": why[:200]} if why else {})} if dunno else {"keys": keys, "reason": why})
+
+    out["counts"] = {k: len(f.get(k, [])) for k in ("new_places", "new_acts", "fixtures", "events", "showings", "showing_rules", "deals", "listing_places")}
 
 
 def fix_muse_ids(f, app):
@@ -470,7 +508,7 @@ def fix_muse_ids(f, app):
     M = {v["muse_id"]: v["venue_id"] for v in app["venues"] if v.get("muse_id")}
     newV = {r.get("id") for r in f.get("new_places", [])}
     fixes = {}
-    for sec in ("events", "showings", "showing_rules", "deals", "venues"):
+    for sec in ("events", "showings", "showing_rules", "deals", "listing_places", "venues"):
         for r in f.get(sec, []):
             vid = r.get("venue_id")
             if isinstance(vid, str) and vid not in V and vid not in newV and vid in M:

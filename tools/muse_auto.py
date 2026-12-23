@@ -8,7 +8,9 @@
 The check result comes from tools/muse_check.py, the same checker used by hand. "plan" turns the rows it accepted into:
   * payload: adds that public._muse_upsert already handles (new places, acts, shows, deals, fixtures, showing rules);
   * items:   one change each, marked "auto" (goes in by itself) or "hold" (an admin decides in Admin → Muse);
-  * checks:  every health row's status, kept so "no sign of it three checks in a row" can be spotted.
+  * checks:  every health row's status, kept so "no sign of it three checks in a row" can be spotted;
+  * listing_places: what Muse found out about places that listings name and the app didn't know (migration 252). After any
+             file the database looks again at the shows it had turned down, and for shows it has twice.
 The database (supabase/migrations/199_muse_auto_import.sql) checks every auto item again before applying it.
 
 What goes in by itself follows the table in docs/discovery/MUSE_BRIEF.md section 5. In short:
@@ -69,6 +71,7 @@ def plan(path, res_path, out_path, app_dir="muse/app"):
 
     if p["kind"] == "daily":
         p["payload"], _ = build(f, res)
+        p["listing_places"] = res.get("listing_places", [])
         for i, r in enumerate(f.get("events", [])):
             if ("events", i) in bad or r.get("action") == "add": continue
             e = E.get(r.get("app_event_id"), {}); t = e.get("title") or r.get("title") or "a show"
@@ -194,6 +197,10 @@ def report(res_path, plan_path, reply_path, out_path):
                            "applied": [o for o in outs if str(o.get("outcome", "")).startswith("done:")],
                            "nothing_to_do": [o for o in outs if str(o.get("outcome", "")).startswith("skip:")],
                            "held_for_owner": held, "held_count": reply.get("held_for_admin", len(held))}
+        if reply.get("listing_places"): res["imported"]["listing_places"] = reply["listing_places"]
+        back, dup = reply.get("again") or {}, reply.get("duplicates") or {}
+        if back.get("new"): res["imported"]["shows_brought_back"] = {"new": back["new"], "places": back.get("places")}
+        if dup.get("merged"): res["imported"]["shows_merged_as_duplicates"] = dup["merged"]
         if res.get("rows"):
             nxt = "Fix the rows listed under rows (keep the same IDs) and send them again in your next run."
         elif held:

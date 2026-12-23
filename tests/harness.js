@@ -84,7 +84,7 @@ const FAKE_RPC = {
       {id:5, kind:"show", status:"auto_merged", reason:"same place and start time", pair:"onradar + Lima Events", dropped:"Rembetiko night · 2 Jan · 21:00", was:"Live Greek music", kept:{name:"Live Greek music"}, place:"The Meeting Bar", undo:true, at:"2026-12-23T05:40:00Z"},
       {id:4, kind:"show", status:"not_dup", reason:"different titles", pair:"onradar", names:["Matinee", "Evening show"], place:"Rialto Theatre", kept:null, at:"2026-12-22T05:40:00Z"}],
     stats:[{kind:"show", pair:"bar websites + onradar", merged:1, auto:0, not_dup:0, waiting:1, weight:0}]},
-  admin_listing_places: {review:[{key:"the sunken garden, nicosia", place:"The Sunken Garden, Nicosia", district:"nicosia", n:22, upcoming:5, lat:35.17, lng:33.36, hint:null, titles:["Holiday market · 20 Dec"], sources:["the onradar.events listing"], url:null}],
+  admin_listing_places: {review:[{key:"the sunken garden, nicosia", place:"The Sunken Garden, Nicosia", district:"nicosia", n:22, upcoming:5, lat:35.17, lng:33.36, hint:null, titles:["Holiday market · 20 Dec"], sources:["the onradar.events listing"], url:null, muse:"A public garden with a market once a year"}],
     auto:[{key:"maze, limassol", place:"MAZE, Limassol", n:1, upcoming:1, titles:["DJ night · 21 Dec"], sources:["the info.cy events listing"]}],
     rejected:[{key:"plateia, cyprus", place:"Plateia, Cyprus", reason:"Town square, not a venue", at:"2026-12-18T10:00:00Z", n:3}]},
   admin_listing_place_decide: {venue:"lst-abc", added:2},

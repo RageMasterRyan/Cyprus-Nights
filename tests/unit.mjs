@@ -148,5 +148,32 @@ same("Muse's new places, names and nights", JSON.parse(execFileSync("python3", [
   "same spot": [true, "maze"], nearly: [false, "maze"], "next door": null, "same phone": [false, "maze"], "told apart": null, "no pin": [false, "swan"], "other town": null, Greek: null, "another page": null,
   names: ["the club", false, true, "neosbar"], address: [true, true, false, false, false], "notes to us": [true, true, false, false], night: ["2026-12-31", "2027-01-01", "2026-12-31", "2027-01-08"] });
 
+/* ----- the places event listings name and the app doesn't know: Muse's list, and its answers (migration 252) ----- */
+const py3 = `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(fileURLToPath(new URL("../tools/", import.meta.url)))})
+from muse_export import missing_places
+import muse_check as C
+def row(name, town=None, lat=None, lng=None, n=1, maybe=None):
+    return dict(place=" ".join(name.lower().split()), name=name, district=town, lat=lat, lng=lng, shows=n, first_date="2027-01-02", last_date="2027-01-09", titles=["A night"], links=["https://x.test/1"], maybe=maybe)
+pk = dict(venue_id="pk", name="PK Club", district="Nicosia", lat=35.16, lng=33.32)
+kalo = dict(venue_id="kalo", name="Kalopanagiotis village", district="Nicosia", lat=34.99, lng=32.83)
+got = missing_places([row("Omodos Square", "limassol", n=5), row("11 Long Street, Paphos", "paphos", n=3), row("Karanti Bar", "nicosia", 35.02074, 33.41928, n=2),
+    row("Karanti Bar, Dali, Georgiou Griva Digeni 11"), row("Holy Cathedral of Virgin Mary", "limassol", n=9), row("Fever Club", "nicosia", 35.16003, 33.32),
+    row("𝓒𝓪𝓻𝓸𝓾𝓼𝓮𝓵 𝓑𝓪𝓻 - 𝖔𝖋𝖋𝖎𝖈𝖎𝖆𝖑", "limassol"), row("Carousel Bar", "limassol", maybe="pk"), row("Wonder Hall", "larnaca", 34.9, 33.6), row("Wonder Hall, Nicosia", "nicosia", 35.17, 33.36),
+    row("Christmas Village Kalopanayiotis", "nicosia", maybe="kalo")], [pk, kalo])
+app = dict(venues=[pk, kalo], acts=[], fixtures=[], events=[], deals=[], missing_places=got)
+C.check_daily(dict(run_date="2026-12-24", new_places=[dict(id="CNV-1A2B3C4D", name="Karanti Bar", kind="bar", district="Nicosia", lat=35.0207, lng=33.4193, confidence=85, sources=["https://x.test"], checked="2026-12-24")],
+    listing_places=[dict(place="Karanti Bar", venue_id="CNV-1A2B3C4D"), dict(place="fever club", venue_id="pk"), dict(place="carousel bar", reason="It closed for good in 2024"), dict(place="omodos square", cannot_tell=True),
+        dict(place="wonder hall", venue_id="pk"), dict(place="11 long street, paphos", venue_id="pk"), dict(place="11 long street, paphos", venue_id="pk"), dict(place="wonder hall, nicosia"), dict(place="gone hall", reason="Never existed")]), app)
+C.out["rows"] = [[r["row"], r["why"][:24]] for r in C.out["rows"]]
+print(json.dumps({"list": [[g["place"], len(g["also"]), g["shows"], g["only_an_address"], [o["venue_id"] for o in g["ours"]]] for g in got],
+    "answers": [[a["keys"], a.get("venue_id") or a.get("reason") or a.get("cannot_tell")] for a in C.out["listing_places"]], "back": C.out["rows"], "notes": [x["row"] for x in C.out["notes"]]}))`;
+same("places listings name: Muse's list and its answers", JSON.parse(execFileSync("python3", ["-I", "-c", py3], { encoding: "utf8" })), {
+  list: [["karanti bar", 1, 3, false, []], ["𝓒𝓪𝓻𝓸𝓾𝓼𝓮𝓵 𝓑𝓪𝓻 - 𝖔𝖋𝖋𝖎𝖈𝖎𝖆𝖑", 1, 2, false, []], ["fever club", 0, 1, false, ["pk"]], ["wonder hall", 0, 1, false, []], ["wonder hall, nicosia", 0, 1, false, []],
+    ["11 long street, paphos", 0, 3, true, []], ["omodos square", 0, 5, false, []], ["christmas village kalopanayiotis", 0, 1, false, ["kalo"]]],
+  answers: [[["karanti bar", "karanti bar, dali, georgiou griva digeni 11"], "CNV-1A2B3C4D"], [["fever club"], "pk"], [["𝓒𝓪𝓻𝓸𝓾𝓼𝓮𝓵 𝓑𝓪𝓻 - 𝖔𝖋𝖋𝖎𝖈𝖎𝖆𝖑", "carousel bar"], "It closed for good in 2024"], [["omodos square"], true], [["gone hall"], "Never existed"]],
+  back: [[4, "the listing's pin is 38."], [5, "the listing says Paphos,"], [6, "answered twice in this f"], [7, "give one answer: \"venue_"]], notes: [8] });
+
 console.log(bad ? `${bad} of ${n} quick checks FAILED` : `All ${n} quick checks passed`);
 process.exit(bad ? 1 : 0);
