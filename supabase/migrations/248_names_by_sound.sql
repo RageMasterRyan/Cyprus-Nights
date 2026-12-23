@@ -256,7 +256,7 @@ create or replace function public._one_room(p_venue text) returns boolean langua
            else v.n !~* 'hotel|resort|hilton|crowne|radisson|casino|\mmall\M|marina|village|\mspa\M|suites|apartments|theat|cultural|\msquare\M|parklane|four seasons' end
       -- a theatre where the owner said "one show" twice about two listings for the same time, and never "two shows": it has one stage
       or 2 <= (select count(*) filter (where c.status = 'merged' and c.reason ~ 'same (start )?time') - 9 * count(*) filter (where c.status = 'not_dup')
-                 from public.dup_checks c where c.venue_id = v.id and c.kind in ('show', 'overlap') and c.decided_by is not null)
+                 from public.dup_checks c where c.venue_id = v.id and c.kind in ('show', 'overlap') and c.decided_by is not null))
       -- the owner once said that two shows with the same start here are both on: this place has room for two
       and not exists (select 1 from public.dup_checks c join public.events a on a.id::text = c.a_id join public.events b on b.id::text = c.b_id
                        where c.status = 'not_dup' and c.kind in ('show', 'overlap') and a.venue_id = v.id and b.venue_id = v.id and a.fixture_id is null and b.fixture_id is null
