@@ -3,7 +3,7 @@ function head(){ return `<div class="logo-space" aria-hidden="true"></div><div><
   ${searchBtn()}<div class="seg" role="group" aria-label="Main sections"><button data-go="map" class="${s.tab==="map"?"on":""}" aria-pressed="${s.tab==="map"}">Map</button><button data-go="list" class="${LIST_TABS.includes(s.tab)?"on":""}" aria-pressed="${LIST_TABS.includes(s.tab)}">List</button></div>
   ${LIST_TABS.includes(s.tab) ? `<div class="seg seg-sub" role="group" aria-label="List">${[["bars","Bars"],["tonight","Events"],["deals","Deals"],["sports","Sports"],["acts","Acts"]].map(([k,l])=>`<button data-go="${k}" class="${s.tab===k?"on":""}" aria-pressed="${s.tab===k}">${l}</button>`).join("")}</div>` : ""}`; }
 const LIST_TABS = ["bars","tonight","deals","sports","acts"];
-const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? awayBit(k) : ""}</span><span class="tag">${bars[k].level}</span>${bizListFlair("venue", k)}${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
+const vCard = (k,extra) => `<button class="card${bgCls(bars[k].banner)}" data-bar="${k}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(bars[k].banner)}">${thumbSpan(bars[k].name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${bars[k].name}</h2><span class="tag">${winTag(k)}</span></span><span class="muted">${bars[k].area}${s.sort==="near" ? awayBit(k) : ""}</span><span class="muted">${kindLabel(k)}</span>${bizListFlair("venue", k)}${extra}<span class="muted">${hoursLine(k)}</span></span></button>`;
 function venueRows(){
   let keys = vis().filter(k=>isBar(k) && barOk(k));
   const needHid = needsOn() ? vis().filter(k=>!barHasNeeds(k)).length : 0;
@@ -22,15 +22,12 @@ function barsList(){
 function actsList(){
   const mode = s.asort==="soonest" ? "soonest" : "rating";
   const chips = [["rating","Verified and best rated"],["soonest","Starting soonest"]].map(c=>`<button data-asort="${c[0]}" class="${mode===c[0]?"on":""}">${c[1]}</button>`).join("");
-  const startMin = t => { const m = /(\d{1,2})(?::(\d{2}))?\s?(am|pm)/i.exec(t||""); if(!m) return 1440; let h = +m[1]%12; if(m[3].toLowerCase()==="pm") h += 12; return h*60 + (+m[2]||0); };
-  const key = e => e.date + " " + String(startMin(e.time)).padStart(4,"0");
-  const cmp = (x,y) => x<y ? -1 : x>y ? 1 : 0;
-  const nextEv = a => events.filter(e=>actsOf(e).includes(a.id) && e.date>=TODAY).sort((x,y)=>cmp(key(x),key(y)))[0];
+  const nextEv = a => events.filter(e=>actsOf(e).includes(a.id) && e.date>=TODAY).sort(evOrder)[0];
   const rows = acts.filter(a=>!a.removed).map(a=>({a, g:agg(aRev(a.id)), n:nextEv(a)}));
   // Default order: verified acts first; within each group, rated acts by rating (more reviews first on a tie), then the rest A to Z
   const byName = (x,y) => plain(x.a.name).localeCompare(plain(y.a.name), "en", {sensitivity:"base"});
   const byRating = (x,y) => (x.g ? 0 : 1) - (y.g ? 0 : 1) || (x.g && y.g ? (y.g.avg - x.g.avg) || (y.g.n - x.g.n) : 0) || byName(x,y);
-  rows.sort(mode==="soonest" ? (x,y)=>cmp(x.n?key(x.n):"9", y.n?key(y.n):"9") || byName(x,y) : (x,y)=>(isActClaimed(y.a.id) - isActClaimed(x.a.id)) || byRating(x,y));
+  rows.sort(mode==="soonest" ? (x,y)=>(x.n ? 0 : 1) - (y.n ? 0 : 1) || (x.n ? evOrder(x.n, y.n) : 0) || byName(x,y) : (x,y)=>(isActClaimed(y.a.id) - isActClaimed(x.a.id)) || byRating(x,y));
   return head() + `<div class="chips">${chips}</div>` + rows.map(({a,g,n})=>`<button class="card${bgCls(a.banner)}" data-act="${a.id}" style="flex-direction:row;gap:12px;align-items:flex-start${bgCss(a.banner)}">${thumbSpan(a.name,64)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 style="font-size:18px">${a.name}</h2><span class="tag">${g ? g.avg.toFixed(1)+" ("+g.n+")" : "no reviews"}</span></span>${isActClaimed(a.id) ? `<span class="tag">✓ Verified act</span>` : ""}${bizListFlair("act", a.id)}<span>${a.act}</span><span class="muted">${n ? "Next: "+fmt(n.date)+" · "+n.time+" · "+bars[n.bar].name : "No upcoming shows published"}</span></span></button>`).join("") + `<div class="card"><h3>Don’t see an act?</h3><p class="muted">Add a performer who isn’t listed yet. An admin checks every new act before it appears here.</p><button class="cta" data-addact>Add an act</button></div>`;
 }
 function refreshWin(){
@@ -128,11 +125,23 @@ const startOpts = sel => `<option value="">Select a time…</option>` + gridOpts
 const endOpts = sel => `<option value="" ${sel===""?"selected":""}>No end time</option><option value="late" ${sel==="late"?"selected":""}>Until late</option>` + gridOpts(15,1800,sel);
 const timeText = f => f.start==="" ? "" : f.end==="" ? tshort(+f.start) : f.end==="late" ? tshort(+f.start)+" till late" : tshort(+f.start)+"–"+tshort(+f.end);
 const unesc = x => String(x||"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&amp;/g,"&");
+// Under the start time in the show forms: a start after midnight belongs to the night of the chosen date, so it says which day that is.
+function lateHint(start, iso, wday){ // start = minutes ("30") or a time text; then the chosen date, or the weekday ("5")
+  const hm = start==="" || start==null ? null : /^\d+$/.test(start) ? [Math.floor(start/60), start%60] : startHM({traw:start});
+  if(!hm || hm[0]>=6) return "";
+  const at = pad2(hm[0]) + ":" + pad2(hm[1]);
+  if(iso) return `After midnight, so this starts on <b>${fmt(addDays(iso, 1))}</b> at ${at}. A day too late? Pick the date before.`;
+  if(wday!=null && wday!=="") return `After midnight, so this starts on <b>${dayName(String((+wday + 1) % 7))}</b> at ${at}. A day too late? Pick the day before.`;
+  return "After midnight counts as the night of the date you pick. For a New Year’s Eve party from 00:30, pick 31 December.";
+}
+const lateOf = f => !f ? "" : f.kind==="weekly" ? lateHint(f.start, "", f.day) : lateHint(f.start, f.date);
+const lateLine = (id, h) => `<p class="muted" id="${id}" aria-live="polite" style="margin:${h ? "6px" : 0} 0 0">${h}</p>`;
+const setLate = (el, h) => { if(el.innerHTML!==h){ el.innerHTML = h; el.style.marginTop = h ? "6px" : 0; } };
 function whenFields(f, p){
   const wk = f.kind==="weekly", at = p==="own" ? "of" : "af";
   return `<div class="chips"><button data-${p}="kind" data-v="weekly" class="${wk?"on":""}">Every week</button><button data-${p}="kind" data-v="once" class="${wk?"":"on"}">One date</button></div>
   ${wk ? `<label class="fl" for="${p}-day">Day</label><select id="${p}-day" data-${at}="day">${DAYS.map(d=>`<option value="${d[0]}" ${f.day===d[0]?"selected":""}>${d[1]}</option>`).join("")}</select>` : `<label class="fl" for="${p}-date">Date</label><input type="date" id="${p}-date" data-${at}="date" value="${f.date}" min="${TODAY}" max="${idxDate(MAXI)}">`}
-  <label class="fl" for="${p}-start">Start time</label><select id="${p}-start" data-${at}="start">${startOpts(f.start)}</select>
+  <div><label class="fl" for="${p}-start">Start time</label><select id="${p}-start" data-${at}="start">${startOpts(f.start)}</select>${lateLine("ev-late", lateOf(f))}</div>
   <label class="fl" for="${p}-end">End time (optional)</label><select id="${p}-end" data-${at}="end">${endOpts(f.end)}</select>`;
 }
 const titleField = (id, at, val, ph, hint) => `<label class="fl" for="${id}">Event title <span class="tag">shown to the public</span></label><input type="text" id="${id}" data-${at}="title" value="${esc(val)}" placeholder="${esc(ph)}" maxlength="80"><p class="muted">${hint}</p><p class="muted" id="ev-prev" aria-live="polite"></p>`;
@@ -161,7 +170,7 @@ async function loadReqs(){
   if(error){ console.error("requests failed", error); return; }
   s.reqs = (data || []).map(r=>{ const a = acts.find(x=>x.id===r.act_id);
     return {id:r.id, from:r.from_side, act:r.act_id, actName:a ? a.name : "An act", bar:r.venue_id || "", barName:r.venue_id && bars[r.venue_id] ? bars[r.venue_id].name : esc(r.venue_name_text || "A bar"),
-      kind:r.recurrence, day:String(r.weekday==null ? "" : r.weekday), date:r.event_date || "", time:esc(r.time_text), title:esc(r.title), status:r.status, auto:r.auto, join:!!r.join_series, more:(r.extra_acts || []).length}; });
+      kind:r.recurrence, day:String(r.weekday==null ? "" : r.weekday), date:r.event_date || "", time:esc(timeTxt(r.time_text)), title:esc(r.title), status:r.status, auto:r.auto, join:!!r.join_series, more:(r.extra_acts || []).length}; });
 }
 const toolNote = (t, x) => { NOTES.ownerSaved = [t, x]; s.note = "ownerSaved"; };
 
@@ -291,11 +300,12 @@ function hrsToArr(hrs){
 }
 const otState = key => s.ot[key] || (s.ot[key] = {open:false, tab:"req"});
 const prevHtml = () => {
-  if(s.view==="bar"){ const f = s.of, t = timeText(f), perf = f.perfSel==="__new" ? f.perf.trim() : ""; const title = f.title.trim(), names = f.acts.map(id=>(acts.find(x=>x.id===id) || {}).name).filter(Boolean); return title ? `Will be published as: <b>${esc(perf ? title+" with "+perf : title)}</b>${t ? " · "+t : ""}${names.length ? `<br>Performers: ${names.join(", ")}` : ""}` : "Enter the title above. This is the headline people will see."; }
-  if(s.view==="act"){ const f = s.af, t = timeText(f), a = acts.find(x=>x.id===s.id), title = f.title.trim() || a.act; return `Will be published as: <b>${esc(title)}</b>${t ? " · "+t : ""}`; }
+  if(s.view==="bar"){ const f = s.of, t = timeTxt(timeText(f)), perf = f.perfSel==="__new" ? f.perf.trim() : ""; const title = f.title.trim(), names = f.acts.map(id=>(acts.find(x=>x.id===id) || {}).name).filter(Boolean); return title ? `Will be published as: <b>${esc(perf ? title+" with "+perf : title)}</b>${t ? " · "+t : ""}${names.length ? `<br>Performers: ${names.join(", ")}` : ""}` : "Enter the title above. This is the headline people will see."; }
+  if(s.view==="act"){ const f = s.af, t = timeTxt(timeText(f)), a = acts.find(x=>x.id===s.id), title = f.title.trim() || a.act; return `Will be published as: <b>${esc(title)}</b>${t ? " · "+t : ""}`; }
   return "";
 };
-const updPrev = () => { const el = document.getElementById("ev-prev"); if(el) el.innerHTML = prevHtml(); };
+const updPrev = () => { const el = document.getElementById("ev-prev"), l = document.getElementById("ev-late"); if(el) el.innerHTML = prevHtml();
+  if(l) setLate(l, lateOf(s.view==="act" ? s.af : s.of)); };
 function toolsShell(key, id, label, count, tabs, body, leaveAttr){
   const o = otState(key);
   return `<div class="card" id="${id}"><button class="otb" data-ot="toggle" aria-expanded="${o.open}" style="display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px"><b>${label}</b><span>${count ? `<span class="tag">${count}</span> ` : ""}${o.open ? "▴" : "▾"}</span></button>
@@ -386,7 +396,7 @@ function getThereCard(k){
   const book = b.book ? `<a class="callbtn" href="${b.book}" target="_blank" rel="noopener" data-tap="book">💬 Book a table on WhatsApp<span class="sr-only"> (opens WhatsApp)</span></a>` : "";
   return dir || call || book ? `<div class="card"><h3>Get there</h3><div class="chips">${dir}${call}${book}</div></div>` : "";
 }
-const bioCard = b => b.bio ? `<div class="card"><h3>About</h3>${b.bio ? `<p>${b.bio.replace(/\n/g,"<br>")}</p>` : ""}</div>` : "";
+const aboutCard = k => { const b = bars[k], t = b.bio || b.about; return `<div class="card"><h3>About</h3><p>${t ? t.replace(/\n/g,"<br>") : `${kindOf(k)==="event_venue" ? "Venue for shows" : kindLabel(k)}${b.dist ? ` in the ${b.dist} district` : ""}. There’s no description yet.`}</p></div>`; };
 const actBio = a => a.bio ? `<div class="card"><h3>About</h3><p>${a.bio.replace(/\n/g,"<br>")}</p></div>` : "";
 // Shown instead of the claim box on profiles someone else has claimed and been verified for
 const verifiedBadge = title => `<p class="verified" title="${title}"><span aria-hidden="true">✓</span> <b>Verified</b><span class="sr-only">. ${title}.</span></p>`;
@@ -994,7 +1004,7 @@ function barView(k){
   barExtras(k);
   const b = bars[k], all = agg(vRev(k)), tab = s.ptab==="reviews" ? "reviews" : "schedule";
   return `<button class="back" data-back>← Back</button>${admRemoveCard("venue", k)}${manageCard("venue", k)}${missionBanner(k)}${b.test ? TESTNOTE : ""}${bannerTop(b.banner, b.name)}${closureNotice(k)}
-  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${bizNm("venue", k, b.name)}</h1>${bizTag("venue", k)}${kindOf(k)!=="bar" || isHotelBar(k) ? `<p class="muted" style="margin:2px 0">${isHotelBar(k) ? "🏨 Hotel bar" : KINDS[kindOf(k)].one}</p>` : ""}${b.noPin ? `<p class="muted" style="margin:2px 0">📍 Not on the map yet. We know shows happen here but haven’t pinned the exact spot.</p>` : ""}<p>${BPOS[k] ? `<button class="lnk muted" data-dirask="${esc(k)}" aria-label="${esc(b.area)}: get directions"><span aria-hidden="true">📍</span> ${b.area}</button>` : `<span class="muted">${b.area}</span>`}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> ${all ? `<button class="lnk muted" data-allrev="venue|${esc(k)}">from ${all.n}${all.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
+  <div style="display:flex;gap:14px;align-items:center">${thumbBtn(b.name,88)}<div><h1 style="font-size:26px">${bizNm("venue", k, b.name)}</h1>${bizTag("venue", k)}${kindWord(k)!=="bar" ? `<p class="muted" style="margin:2px 0">${isHotelBar(k) ? "🏨 Hotel bar" : isWinery(k) ? "🍇 Winery" : KINDS[kindOf(k)].one}</p>` : ""}${b.noPin ? `<p class="muted" style="margin:2px 0">📍 Not on the map yet. We know shows happen here but haven’t pinned the exact spot.</p>` : ""}<p>${BPOS[k] ? `<button class="lnk muted" data-dirask="${esc(k)}" aria-label="${esc(b.area)}: get directions"><span aria-hidden="true">📍</span> ${b.area}</button>` : `<span class="muted">${b.area}</span>`}</p><p><span class="tag" style="font-size:20px">${all ? all.avg.toFixed(1) : "–"}</span> ${all ? `<button class="lnk muted" data-allrev="venue|${esc(k)}">from ${all.n}${all.n===1 ? " review" : " reviews"} ›</button>` : `<span class="muted">no reviews yet</span>`}</p></div></div>
   ${profileActions("venue", k, b.name)}${tagsRow("venue", k)}
   ${bizLevelCard("venue", k)}
   ${dealsCard(k)}${perksCard(k)}
@@ -1002,13 +1012,13 @@ function barView(k){
   ${ciCard(k)}${tlogCard()}${nudgeCard(k)}${challengeCard(k)}${regularsCard(k)}
   ${canManage("venue", k) ? "" : ownerCard(k)}
   ${getThereCard(k)}
-  ${bioCard(b)}
+  ${aboutCard(k)}
   ${linksCard(b.links)}
   ${recTaxisCard(k)}
   ${nearTaxiCard(k)}
   <div class="seg"><button data-ptab="schedule" class="${tab==="schedule"?"on":""}">Schedule</button><button data-ptab="reviews" class="${tab==="reviews"?"on":""}">Reviews</button></div>
   ${tab==="schedule" ? pcalHtml("b:"+k) + hoursCard(b) + barSched(k) + barSportsCard(k) : profileRatings(k)}
-  <p class="muted">${b.level}. Source: ${b.source}${events.some(e=>e.bar===k && e.owner) ? ". Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>${reportHtml("venue", k, b.name)}${disputeHtml("venue", k)}${admMergeCard("venue", k)}`;
+  <p class="muted">${b.claimedBy ? "This page is looked after by its owner." : `These details come from ${srcTxt(b.source)}. The owner hasn’t confirmed them yet.`}${events.some(e=>e.bar===k && e.owner) ? " Shows marked “posted by the owner” or “posted by the act” come from verified profiles." : ""}</p>${reportHtml("venue", k, b.name)}${disputeHtml("venue", k)}${admMergeCard("venue", k)}`;
 }
 function actView(id){
   if(inDash("act", id)) return dashView("act", id);
@@ -1054,8 +1064,8 @@ function taxiView(k){
   ${x.bio ? `<div class="card"><h3>About</h3><p>${x.bio.replace(/\n/g,"<br>")}</p></div>` : ""}
   <div class="card"><h3>Opening hours</h3>${x.hours ? x.hours.map(l=>`<p>${l}</p>`).join("") : `<p class="muted">Not published. Phone to check they’re working.</p>`}${x.hoursNote ? `<p class="muted">${x.hoursNote}</p>` : ""}</div>
   ${linksCard(x.links)}
-  ${near.length ? `<div class="card"><h3>Bars within a short walk</h3>${near.map(([b,m])=>`<button class="lnk" data-bar="${b}" style="display:block">${bars[b].name}<span class="muted" style="font-weight:400"> · ${mTxt(m)}, ${walkTxt(m)}</span></button>`).join("")}</div>` : ""}
-  <p class="muted">${x.level}. Source: ${x.source}. Position is approximate. Not for navigation.</p>${reportHtml("taxi", k, x.name)}${disputeHtml("taxi", k)}`;
+  ${near.length ? `<div class="card"><h3>Places within a short walk</h3>${near.map(([b,m])=>`<button class="lnk" data-bar="${b}" style="display:block">${bars[b].name}<span class="muted" style="font-weight:400"> · ${mTxt(m)}, ${walkTxt(m)}</span></button>`).join("")}</div>` : ""}
+  <p class="muted">${x.claimedBy ? "This page is looked after by its owner." : `These details come from ${srcTxt(x.source)}.`} The position on the map is approximate, so don’t use it for navigation.</p>${reportHtml("taxi", k, x.name)}${disputeHtml("taxi", k)}`;
 }
 /* ===== Collapsible sections (native details/summary, open state kept between re-renders) ===== */
 s.fold = {};

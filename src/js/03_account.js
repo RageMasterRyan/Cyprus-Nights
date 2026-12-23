@@ -253,7 +253,7 @@ async function loadFollows(){
   s.follows = new Set((data || []).map(f=>f.kind + ":" + f.target_id));
 }
 function followBtn(kind, id){
-  const on = s.follows.has(kind + ":" + id), what = kind==="venue" ? "this bar" : "this act";
+  const on = s.follows.has(kind + ":" + id), what = "this " + (kind==="venue" ? kindWord(id) : "act");
   return `<p class="muted" style="margin:10px 0 0">${fcText(kind + ":" + id)}</p><div class="chips" style="margin:6px 0 10px"><button data-follow="${kind}" data-id="${esc(id)}" class="${on ? "on" : "cta"}" aria-pressed="${on}">${on ? "✓ Following" : "＋ Follow"}</button><span class="muted">${on ? `You’ll get a notification when ${what} adds a show. Tap to unfollow.` : `Get a notification when ${what} adds a show.`}</span></div>`;
 }
 function followingCard(){
@@ -261,7 +261,7 @@ function followingCard(){
     .filter(f=>f.kind==="venue" ? bars[f.id] : acts.some(a=>a.id===f.id))
     .map(f=>({...f, name: f.kind==="venue" ? bars[f.id].name : acts.find(a=>a.id===f.id).name}))
     .sort((a,b)=>a.name.localeCompare(b.name));
-  return `<div class="card"><h3>Following</h3>${list.length ? list.map(f=>`<div class="row" style="align-items:center;gap:10px"><button class="card" style="flex:1;margin:0" ${f.kind==="venue" ? `data-bar="${f.id}"` : `data-act="${f.id}"`}><b>${f.name}</b><br><span class="muted">${f.kind==="venue" ? "Bar · " + bars[f.id].area : "Act"}</span></button><button data-follow="${f.kind}" data-id="${esc(f.id)}" aria-pressed="true" aria-label="Unfollow ${esc(f.name)}" style="flex:none;height:auto;align-self:center">Unfollow</button></div>`).join("") : `<p class="muted">You’re not following anyone yet. Open a bar or an act and choose “Follow” to hear when they add a show.</p>`}</div>`;
+  return `<div class="card"><h3>Following</h3>${list.length ? list.map(f=>`<div class="row" style="align-items:center;gap:10px"><button class="card" style="flex:1;margin:0" ${f.kind==="venue" ? `data-bar="${f.id}"` : `data-act="${f.id}"`}><b>${f.name}</b><br><span class="muted">${f.kind==="venue" ? kindLabel(f.id) + " · " + bars[f.id].area : "Act"}</span></button><button data-follow="${f.kind}" data-id="${esc(f.id)}" aria-pressed="true" aria-label="Unfollow ${esc(f.name)}" style="flex:none;height:auto;align-self:center">Unfollow</button></div>`).join("") : `<p class="muted">You’re not following anyone yet. Open a bar or an act and choose “Follow” to hear when they add a show.</p>`}</div>`;
 }
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-follow]"); if(!b) return;

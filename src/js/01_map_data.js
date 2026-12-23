@@ -83,7 +83,6 @@ function openState(k, iso, min){
 const STATE_TXT = {open:"Open", closed:"Closed", unknown:"Opening hours not published"};
 /* ===== Bars, acts and shows: all loaded from the Supabase database ===== */
 const DISTS = ["Paphos","Limassol","Larnaca","Nicosia","Ayia Napa"];
-const TIERN = {S:"Own website scanned", 1:"Headline venue, unverified", 2:"Active venue, unverified", 3:"Listing only. Facebook and Instagram pages aren’t read until Meta approves access"};
 // Pictures are only shown from this project's public "pics" folder
 const PIC_BASE = "https://wisabofypanacfgxlcmf.supabase.co/storage/v1/object/public/pics/";
 // Pictures are either uploads in our storage, or a logo we imported from the bar's own website,
@@ -101,33 +100,38 @@ const LINK_SITES = [[/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "Facebook"], [/(^|
 // A link's label: the site's name for well-known sites, otherwise just the main address (e.g. themeetingbar.com)
 const linkLabel = u => { let h = ""; try{ h = new URL(u).hostname.toLowerCase(); }catch(err){ return "Website"; } const m = LINK_SITES.find(x=>x[0].test(h)); return m ? m[1] : h.replace(/^www\./, ""); };
 const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3><div class="chips links">${list.map(u=>`<a href="${esc(u)}" data-tap="link" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(u))}<span class="sr-only"> (opens in a new tab)</span></a>`).join("")}</div></div>` : "";
-const VENUE_COLS = "hidden,id,kind,name,area,district,lat,lng,phone,website,bio,tier,source,level,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
+const VENUE_COLS = "hidden,id,kind,name,area,district,lat,lng,phone,website,bio,source,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
 // Text from the database is escaped once here, so the screens can show it as it is.
-// A claimed venue's bio is the owner's own words and shows under "About"; otherwise it describes the listing.
+// bio = the owner's own words, once a place is claimed; about = the description we found for a place nobody has claimed yet.
+// Both show under "About" (aboutCard). A place with neither says what kind of place it is, never "Bar in …" for a restaurant.
 // bioDb is exactly what the database holds (not escaped: never print it without esc()), for the profile editor.
 function venueEntry(v){
-  const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc(v.bio || "");
-  return {test:!!v.test_only, evOnly:v.kind==="event_venue", kind:KINDS[v.kind] ? v.kind : "bar", tags:v.kind==="hotel" && !(v.tags || []).includes("hotel_bar") ? (v.tags || []).concat("hotel_bar") : (v.tags || []), name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, tier:v.tier, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
-    level: esc((lines.length && /hours not published/i.test(v.level || "")) ? "Opening hours published" : (v.level || (lines.length ? "Opening hours published" : "Opening hours not published"))), // older labels said "not published" before hours were found
-    source: esc(v.source || "Public listing"),
+  const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc((v.bio || "").trim());
+  return {test:!!v.test_only, evOnly:v.kind==="event_venue", kind:KINDS[v.kind] ? v.kind : "bar", tags:v.kind==="hotel" && !(v.tags || []).includes("hotel_bar") ? (v.tags || []).concat("hotel_bar") : (v.tags || []), name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
+    source: esc(v.source || ""), // as the database has it; people read srcTxt(source)
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
     bio: claimed ? bio : "", bioDb: v.bio || "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website]),
-    about: claimed ? "" : bio || (v.seed ? "Bar in " + v.district + ". Added from public listings and not yet confirmed by the venue. " + (TIERN[v.tier] ? TIERN[v.tier] + ". " : "") + "No entertainment schedule has been published in a form we can read yet." : "")};
+    about: claimed ? "" : bio};
 }
+// Where a listing's details come from, in words for visitors. The database keeps its own wording ("Muse discovery list (checked
+// 2026-12-14)", "own website, read 9 Dec 2026") because the import goes by it, and nobody outside the team knows what Muse is.
+const srcTxt = src => { const x = String(src || "").replace(/^Muse discovery list/i, "public listings").replace(/^own website/i, "its own website").replace(/^open map data/i, "open maps (OpenStreetMap)")
+    .replace(/\s*\(checked (\d{4}-\d\d-\d\d)\)/g, (m, d)=>", checked " + new Date(d + "T12:00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"})).replace(/[,;] read (?=\d)/g, ", checked ").replace(/\.$/, "");
+  return x || "public listings"; };
 // Kinds of place on the map. Bars are the core; tavernas, restaurants and cafés can be switched on and off.
 // Each kind has its own light colour and a word in every list, so the colour is never the only clue.
-const KINDS = {bar:{many:"Bars", one:"Bar", fill:"#FFE39A", glow:"255,200,80", ring:"#6D6682"},
-  taverna:{many:"Tavernas", one:"Taverna", fill:"#A9D3FF", glow:"110,175,255", ring:"#4F6E95"},
-  restaurant:{many:"Restaurants", one:"Restaurant", fill:"#FF7F6B", glow:"255,95,75", ring:"#9A4A40"},
-  cafe:{many:"Cafés", one:"Café", fill:"#FFFFFF", glow:"230,230,240", ring:"#8A8698"},
-  event_venue:{many:"Other venues", one:"Venue for shows (theatre, hall or similar)", fill:"#9FE3C8", glow:"110,215,170", ring:"#4E8270"}};
+const KINDS = {bar:{many:"Bars", one:"Bar", word:"bar", fill:"#FFE39A", glow:"255,200,80", ring:"#6D6682"},
+  taverna:{many:"Tavernas", one:"Taverna", word:"taverna", fill:"#A9D3FF", glow:"110,175,255", ring:"#4F6E95"},
+  restaurant:{many:"Restaurants", one:"Restaurant", word:"restaurant", fill:"#FF7F6B", glow:"255,95,75", ring:"#9A4A40"},
+  cafe:{many:"Cafés", one:"Café", word:"café", fill:"#FFFFFF", glow:"230,230,240", ring:"#8A8698"},
+  event_venue:{many:"Other venues", one:"Venue for shows (theatre, hall or similar)", word:"venue", fill:"#9FE3C8", glow:"110,215,170", ring:"#4E8270"}};
 // No Hotels tab (owner, 18 Dec 2026: too few markers, and they were all hotels with bars). Hotels are bars tagged
 // "hotel_bar" (migration 188 converts them in the database, and venueEntry below does the same for any old row).
 // Map markers (22 Dec 2026): unrated places show an icon for their kind instead of "?"; rated ones show "4.3★"; ♪ = show tonight
 const KIND_ICON = {bar:"🍺", taverna:"🫒", restaurant:"🍴", cafe:"☕", event_venue:"🎤"};
 function mkInner(ctx, k, X, Y, r, txtCol, big){
   if(r){ ctx.fillStyle = txtCol; ctx.font = (big ? "800 " : "700 ") + "10px Inter,system-ui,sans-serif"; ctx.fillText(r.avg.toFixed(1) + "★", X, Y+1); }
-  else { ctx.font = "12px system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; ctx.fillText(KIND_ICON[kindOf(k)] || "🍺", X, Y+1); }
+  else { ctx.font = "12px system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; ctx.fillText(kindIcon(k), X, Y+1); }
 }
 function mkShow(ctx, X, Y, rr){
   ctx.fillStyle = "#8E5BD6"; ctx.strokeStyle = "#0B0A10"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X+rr-2, Y-rr+2, 7, 0, 7); ctx.fill(); ctx.stroke();
@@ -136,6 +140,12 @@ function mkShow(ctx, X, Y, rr){
 const kindOf = k => (bars[k] && KINDS[bars[k].kind]) ? bars[k].kind : "bar";
 // A hotel bar is a bar tagged "hotel_bar"; its page says "🏨 Hotel bar".
 const isHotelBar = k => !!(bars[k] && (bars[k].tags || []).includes("hotel_bar"));
+// Wineries (tag "winery", 22 Dec 2026) count as bars everywhere too; pages, lists and the map just say what they are.
+const isWinery = k => !!(bars[k] && (bars[k].tags || []).includes("winery"));
+// One place's kind inside a sentence ("when this restaurant adds a show") and as a label ("Restaurant"): never call a café a bar.
+const kindWord = k => isHotelBar(k) ? "hotel bar" : isWinery(k) ? "winery" : KINDS[kindOf(k)].word;
+const kindLabel = k => { const w = kindWord(k); return w[0].toUpperCase() + w.slice(1); };
+const kindIcon = k => isWinery(k) ? "🍇" : KIND_ICON[kindOf(k)] || "🍺";
 const kindOn = k => { if(!bars[k]) return true; return (s.kinds || {})[kindOf(k)] !== false; };
 // "Open now" leaves out places that haven't published any opening hours (owner, 19 Dec 2026); they stay everywhere else.
 const hasHours = k => !!(HRS[k] && HRS[k].some(d=>dayRanges(d).length));
@@ -179,13 +189,13 @@ async function refreshAct(id){
   delete PICS[acts[i].name]; acts[i] = actEntry(a);
 }
 /* ===== Taxis (Transport tab): firms with their own website and phone number, at a taxi place on OpenStreetMap ===== */
-const TAXI_COLS = "id,name,area,district,lat,lng,phone,website,bio,hours,hours_lines,hours_note,level,links,pic_url,banner_url,source,claimed_by";
+const TAXI_COLS = "id,name,area,district,lat,lng,phone,website,bio,hours,hours_lines,hours_note,links,pic_url,banner_url,source,claimed_by";
 const taxis = {}, TAXI_KEYS = [];
 function taxiEntry(t){
   const lines = (t.hours_lines || []).filter(Boolean);
   return {name:esc(t.name), area:esc(t.area || (t.district ? t.district + " district" : "Cyprus")), dist:t.district, phone:esc(t.phone || ""), tel:(t.phone || "").replace(/[^+0-9]/g, ""), site:t.website || "",
-    bio:esc(t.bio || ""), hours: lines.length ? lines.map(esc) : null, hoursNote:esc(t.hours_note || ""), level:esc(t.level || (lines.length ? "Opening hours published" : "Opening hours not published")),
-    source:esc(t.source || "Public listing"), links:cleanLinks(t.links).length ? cleanLinks(t.links) : cleanLinks([t.website]), pic:picOk(t.pic_url) ? t.pic_url : "", banner:picOk(t.banner_url) ? t.banner_url : "", claimedBy:t.claimed_by};
+    bio:esc(t.bio || ""), hours: lines.length ? lines.map(esc) : null, hoursNote:esc(t.hours_note || ""),
+    source:esc(t.source || ""), links:cleanLinks(t.links).length ? cleanLinks(t.links) : cleanLinks([t.website]), pic:picOk(t.pic_url) ? t.pic_url : "", banner:picOk(t.banner_url) ? t.banner_url : "", claimedBy:t.claimed_by};
 }
 function addTaxiRow(t){
   const k = t.id; if(t.lat==null || t.lng==null || taxis[k]) return;
@@ -258,13 +268,20 @@ function openTaxi(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "t
 // Who posted a show, shown after its time
 const SRC_LABEL = {admin:"posted by Cyprus Nights", owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
 const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,source_url,series_id,descr,pic_url,update_msg,update_at,fixture_id";
+// A start between midnight and 6am belongs to the night of the listed date (the database's _show_start has the same rule), so
+// "00:30" on 31 December is the party after midnight. "31 Dec, 00:30" alone reads like the night before, so the time says it.
+function lateStart(t){ const hm = startHM({traw:t}); return !!hm && hm[0]<6; }
+function timeTxt(t){
+  if(!t || /midnight/i.test(t) || !lateStart(t)) return t || "";
+  const hm = startHM({traw:t}); return t + (hm[0]===0 && hm[1]===0 ? " (midnight)" : " (after midnight)");
+}
 function setEvents(rows){
   events.length = 0;
   rows.forEach(e=>{
     if(!bars[e.venue_id]) return;
     const ids = (e.act_ids || []).filter(id=>acts.some(a=>a.id===id)), lab = SRC_LABEL[e.source];
     events.push({id:e.id, _k:e.id, oid:e.series_id || undefined, date:e.event_date, bar:e.venue_id, act: ids.length>1 ? ids : ids[0], title:esc(e.title), traw:e.time_text || "",
-      time:esc(e.time_text || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, src:e.source || "", srcUrl:/^https?:\/\/\S+$/.test(e.source_url || "") ? e.source_url : "", desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : "", upd:esc(e.update_msg || ""), updAt:e.update_at || "", fx:e.fixture_id || null});
+      time:esc(timeTxt(e.time_text) || "Time not published") + (lab ? " · " + lab : ""), owner:!!lab, src:e.source || "", srcUrl:/^https?:\/\/\S+$/.test(e.source_url || "") ? e.source_url : "", desc:esc(e.descr || ""), pic:picOk(e.pic_url) ? e.pic_url : "", upd:esc(e.update_msg || ""), updAt:e.update_at || "", fx:e.fixture_id || null});
   });
   const last = events.reduce((m,e)=>e.date>m ? e.date : m, nowIso());
   MAXI = Math.max(0, idxOf(last));
@@ -1033,14 +1050,14 @@ function heatList(rg){
   const many = rg[0]!==rg[1], ks = vis().filter(k=>evInCount(rg,k)).sort((x,y)=>(!!bars[x].noPin - !!bars[y].noPin) || evInCount(rg,y) - evInCount(rg,x)); // places not on the map yet go last
   if(!ks.length) return `<div class="card"><p class="muted">No events published ${rangeWord(rg)}.</p></div>`;
   return ks.slice(0,s.limit).map(k=>{ const es = evIn(rg,k).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0), shown = es.slice(0,6);
-    return foldCard("hbar:" + k, `${esc(bars[k].name)} <span class="muted" style="font-weight:400">· ${es.length} event${es.length===1?"":"s"}${bars[k].noPin ? " · not on the map yet" : ""}</span>`, ks.length<=3, `<p class="evbar">🍻 Bar: <button class="lnk" data-bar="${k}">${esc(bars[k].name)}</button> <span class="muted">(opens the bar’s page)</span></p>${shown.map(e=>`<p class="${evCls(e).trim()}"${evBg(e)}><b>${many ? fmtShort(e.date)+", " : ""}${e.time}</b> · 🎟 Event: ${showLink(e)}</p>`).join("")}${es.length>shown.length ? `<p class="muted">and ${es.length-shown.length} more on the bar's page.</p>` : ""}<div class="chips"><button data-bar="${k}">Bar profile</button>${[...new Set(es.flatMap(actsOf))].slice(0,4).map(a=>{ const ac = acts.find(x=>x.id===a); return ac ? `<button data-act="${a}">${ac.name}</button>` : ""; }).join("")}</div>`); }).join("") + moreBtn(ks.length);
+    return foldCard("hbar:" + k, `${esc(bars[k].name)} <span class="muted" style="font-weight:400">· ${es.length} event${es.length===1?"":"s"}${bars[k].noPin ? " · not on the map yet" : ""}</span>`, ks.length<=3, `<p class="evbar"><span aria-hidden="true">${kindIcon(k)}</span> ${kindLabel(k)}: <button class="lnk" data-bar="${k}">${esc(bars[k].name)}</button> <span class="muted">(opens its page)</span></p>${shown.map(e=>`<p class="${evCls(e).trim()}"${evBg(e)}><b>${many ? fmtShort(e.date)+", " : ""}${e.time}</b> · 🎟 Event: ${showLink(e)}</p>`).join("")}${es.length>shown.length ? `<p class="muted">and ${es.length-shown.length} more on its page.</p>` : ""}<div class="chips"><button data-bar="${k}">${kindLabel(k)} profile</button>${[...new Set(es.flatMap(actsOf))].slice(0,4).map(a=>{ const ac = acts.find(x=>x.id===a); return ac ? `<button data-act="${a}">${ac.name}</button>` : ""; }).join("")}</div>`); }).join("") + moreBtn(ks.length);
 }
 function lightsList(d,t){
   // Only bars open at the chosen time, nearest first (closed ones and ones without hours are left out)
   const total = vis().filter(k=>isBar(k) && hasHours(k)).length, w = placeWord();
   const all = nearSort(vis().filter(k=>isBar(k) && openState(k,d,t*30)==="open")).map(k=>[k, "open"]);
   if(!all.length) return `<p class="muted">None of the ${total} ${w} here are open at ${hhmm(t)}. Try another time.</p>`;
-  return `<p class="muted">${all.length} of ${total} ${w} open at ${hhmm(t)}, ${s.youSet ? "nearest first" : NEAR_ELSE}.${nearBtn()} The number in a light is the rating (★). Places without one aren’t reviewed yet and show an icon for the kind of place. ♪ means a show tonight.</p>` + all.slice(0,s.limit).map(([k,st])=>{ const r = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px"><span class="lt ${st==="unknown" ? "q" : st}">${r ? r.avg.toFixed(1) : "?"}</span><span><b>${bars[k].name}</b>${kindOf(k)!=="bar" ? ` <span class="muted">· ${KINDS[kindOf(k)].one}</span>` : ""}<br><span class="muted">${st==="open" ? "Open at "+hhmm(t) : st==="closed" ? "Closed at "+hhmm(t) : "Opening hours not published"} · ${r ? `rated ${r.avg.toFixed(1)} from ${r.n} review${r.n===1?"":"s"}` : "no reviews yet"}${awayBit(k)}</span></span></button>`; }).join("") + moreBtn(all.length);
+  return `<p class="muted">${all.length} of ${total} ${w} open at ${hhmm(t)}, ${s.youSet ? "nearest first" : NEAR_ELSE}.${nearBtn()} The number in a light is the rating (★). Places without one aren’t reviewed yet and show an icon for the kind of place. ♪ means a show tonight.</p>` + all.slice(0,s.limit).map(([k,st])=>{ const r = agg(vRev(k)); return `<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px"><span class="lt ${st==="unknown" ? "q" : st}" aria-hidden="true">${r ? r.avg.toFixed(1) : kindIcon(k)}</span><span><b>${bars[k].name}</b>${kindWord(k)!=="bar" ? ` <span class="muted">· ${kindLabel(k)}</span>` : ""}<br><span class="muted">${st==="open" ? "Open at "+hhmm(t) : st==="closed" ? "Closed at "+hhmm(t) : "Opening hours not published"} · ${r ? `rated ${r.avg.toFixed(1)} from ${r.n} review${r.n===1?"":"s"}` : "no reviews yet"}${awayBit(k)}</span></span></button>`; }).join("") + moreBtn(all.length);
 }
 function updateHeat(){
   const rgOn = hShows(), d = rgOn ? hDay() : idxDate(s.hidx), dl = document.getElementById("hdl"), sm = document.getElementById("hsum"), l = document.getElementById("hlist"), tl = document.getElementById("htl");

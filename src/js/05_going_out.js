@@ -49,7 +49,7 @@ document.addEventListener("click", e=>{ if(e.target.matches && e.target.matches(
 const shareBtn = (kind, id, label) => `<button data-share="${kind}" data-id="${esc(id)}">↗ ${label || "Share"}</button>`;
 function shareData(kind, id){
   if(kind==="show"){ const e = events.find(x=>x._k===id); if(!e) return null; const b = bars[e.bar];
-    return [plain(e.title), `${plain(e.title)} at ${plain(b.name)}, ${fmtLong(e.date)} · ${plain(e.traw || "time not published")}`, siteUrl("show=" + encodeURIComponent(e.id))]; }
+    return [plain(e.title), `${plain(e.title)} at ${plain(b.name)}, ${fmtLong(e.date)} · ${plain(timeTxt(e.traw) || "time not published")}`, siteUrl("show=" + encodeURIComponent(e.id))]; }
   if(kind==="bar"){ const b = bars[id]; if(!b) return null; const n = events.filter(e=>e.bar===id && !evPast(e)).sort((x,y)=>x.date<y.date ? -1 : 1)[0];
     return [plain(b.name), `${plain(b.name)}, ${plain(b.area)}${n ? `. Next show: ${plain(n.title)}, ${fmt(n.date)}` : ""}`, siteUrl("bar=" + encodeURIComponent(id))]; }
   if(kind==="act"){ const a = acts.find(x=>x.id===id); if(!a) return null;
@@ -234,7 +234,7 @@ function favsCard(){
     .filter(f=>f.kind==="venue" ? bars[f.id] : acts.some(a=>a.id===f.id))
     .map(f=>({...f, name: f.kind==="venue" ? bars[f.id].name : acts.find(a=>a.id===f.id).name}))
     .sort((a,b)=>plain(a.name).localeCompare(plain(b.name)));
-  return `<div class="card"><h3>Favourites</h3>${list.length ? list.map(f=>`<button class="card" ${f.kind==="venue" ? `data-bar="${f.id}"` : `data-act="${f.id}"`}><b>♥ ${f.name}</b><br><span class="muted">${f.kind==="venue" ? "Bar · " + bars[f.id].area : "Act"}</span></button>`).join("") + `<p class="muted">Only you can see your favourites. On “Tonight”, choose “♥ Favourites” to see just their shows.</p>` : `<p class="muted">None yet. Tap “♡ Favourite” on a bar or act to keep it here. Only you can see your favourites.</p>`}</div>`;
+  return `<div class="card"><h3>Favourites</h3>${list.length ? list.map(f=>`<button class="card" ${f.kind==="venue" ? `data-bar="${f.id}"` : `data-act="${f.id}"`}><b>♥ ${f.name}</b><br><span class="muted">${f.kind==="venue" ? kindLabel(f.id) + " · " + bars[f.id].area : "Act"}</span></button>`).join("") + `<p class="muted">Only you can see your favourites. On “Tonight”, choose “♥ Favourites” to see just their shows.</p>` : `<p class="muted">None yet. Tap “♡ Favourite” on a bar or act to keep it here. Only you can see your favourites.</p>`}</div>`;
 }
 
 // ----- Tonight: what's on, soonest first, and which bars are open now -----
@@ -531,7 +531,7 @@ function stopHtml(p, st, i){
   const prev = p.stops[i-1], a = prev && barPos(prev.bar), c = barPos(st.bar);
   const leg = a && c && prev.bar!==st.bar ? `<p class="muted" style="margin:0 0 6px">↓ From ${bars[prev.bar].name}: ${legTxt(distM(a.lat, a.lng, c.lat, c.lng))}</p>` : "";
   const o = stopOpen(p, st), openTxt = o==="open" ? `Open at ${st.time} by its published hours` : o==="closed" ? `<b>Closed at ${st.time}</b> by its published hours. Pick another time or check with the bar.` : "Opening hours not published";
-  const showSel = shows.length ? `<label class="muted" for="ps-${i}">Show</label><select id="ps-${i}" data-pshow="${i}"><option value="">No particular show</option>${shows.map(x=>`<option value="${x.id}" ${x.id===st.ev ? "selected" : ""}>${esc(plain(x.title))}, ${esc(plain(x.traw || "time not published"))}</option>`).join("")}</select>`
+  const showSel = shows.length ? `<label class="muted" for="ps-${i}">Show</label><select id="ps-${i}" data-pshow="${i}"><option value="">No particular show</option>${shows.map(x=>`<option value="${x.id}" ${x.id===st.ev ? "selected" : ""}>${esc(plain(x.title))}, ${esc(plain(timeTxt(x.traw) || "time not published"))}</option>`).join("")}</select>`
     : st.ev && !e ? `<p class="muted">The show you picked isn’t scheduled any more.</p>` : `<p class="muted">No shows published here on this date.</p>`;
   return `${leg}<div class="card" style="gap:8px"><div style="display:flex;gap:10px;align-items:center"><span class="tag" style="font-size:18px">${i+1}</span><button class="lnk" data-bar="${st.bar}" style="flex:1;text-align:left"><b>${b.name}</b><br><span class="muted" style="font-weight:400">${b.area}</span></button></div>
     <div style="display:flex;gap:10px;align-items:center"><label class="muted" for="pt-${i}">Arrive at</label><input type="time" id="pt-${i}" data-ptime="${i}" value="${st.time}" style="flex:1;min-width:0"></div>

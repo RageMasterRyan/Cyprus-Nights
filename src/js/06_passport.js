@@ -375,7 +375,7 @@ function nudgeCard(k){
   const next = codes => codes.find(c=>!un[c] && pr[c]);
   if(!visited){
     const kd = isHotelBar(k) ? "bar" : kindOf(k), L = KIND_LADDER[kd];
-    lines.push(`New ${L.word} for you: <b>+3 bonus points</b> on your first verified visit.`);
+    lines.push(`New ${kindWord(k)} for you: <b>+3 bonus points</b> on your first verified visit.`);
     const c = next(L.codes); if(c) lines.push(`Counts towards <b>${ACH[c].name}</b>: ${pr[c][0]} of ${pr[c][1]} ${L.many} so far.`);
     if(isHotelBar(k)){ const h = next(KIND_LADDER.hotel.codes); if(h) lines.push(`Counts towards <b>${ACH[h].name}</b>: ${pr[h][0]} of ${pr[h][1]} hotel bars so far.`); }
   }
@@ -665,7 +665,7 @@ function shopPickView(){
   const pts = s.pp ? +s.pp.points || 0 : null;
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">🛍 Points shop</h1><p class="muted">Which points do you want to spend?</p>
     <button class="card" data-shop="mine" style="flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left"><span aria-hidden="true" style="font-size:28px">🙋</span><span><b>My points shop</b><br><span class="muted">Your own points${pts != null ? ` (${pts} to spend)` : ""}: name colours, frames, banners and more</span></span></button>
-    ${myBiz().filter(x=>x.kind!=="taxi").map(x=>`<button class="card" data-shop="biz" data-kind="${x.kind}" data-v="${esc(x.id)}" style="flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left">${thumbSpan(x.name)}<span><b>${esc(x.name)}: Business shop</b><br><span class="muted">${x.kind==="venue" ? "Bar" : "Act"} business points: badges, highlights${x.kind==="venue" ? ", deal slots" : ""} and more</span></span></button>`).join("")}`;
+    ${myBiz().filter(x=>x.kind!=="taxi").map(x=>`<button class="card" data-shop="biz" data-kind="${x.kind}" data-v="${esc(x.id)}" style="flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left">${thumbSpan(x.name)}<span><b>${esc(x.name)}: Business shop</b><br><span class="muted">${x.kind==="venue" ? kindLabel(x.id) : "Act"} business points: badges, highlights${x.kind==="venue" ? ", deal slots" : ""} and more</span></span></button>`).join("")}`;
 }
 function openShop(){
   if(!s.acct){ goLogin(); return; }

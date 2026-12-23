@@ -505,7 +505,7 @@ function whenOf(a){
 }
 function hoursLine(k){ return bars[k].hours ? bars[k].hours.join(" · ") : "Opening hours not published"; }
 function hoursCard(b){
-  return b.hours ? `<div class="card"><h3>Opening hours</h3>${b.hours.map(h=>`<p>${h}</p>`).join("")}<p class="muted">${b.hoursNote || "Latest hours posted on the venue’s own site."}</p></div>` : `<div class="card"><h3>Opening hours</h3><p class="muted">Not published on the venue’s own site. Venues that publish their hours are listed with them.</p></div>`;
+  return b.hours ? `<div class="card"><h3>Opening hours</h3>${b.hours.map(h=>`<p>${h}</p>`).join("")}<p class="muted">${b.hoursNote || "Hours can change, so check with them before a special trip."}</p></div>` : `<div class="card"><h3>Opening hours</h3><p class="muted">We don’t have their opening hours yet.</p></div>`;
 }
 function nextShow(k){
   const e = events.filter(x=>x.bar===k && x.date>=TODAY).sort((x,y)=>x.date<y.date?-1:1)[0];
@@ -515,9 +515,8 @@ function barSched(k){
   const b = bars[k], mine = events.filter(e=>e.bar===k && !e.fx).sort( // sports showings have their own list (barSportsCard), owner 21 Dec 2026
   (x,y)=>x.date<y.date?-1:1);
   const up = mine.filter(e=>e.date>=TODAY).slice(0,8), past = mine.filter(e=>e.date<TODAY).reverse().slice(0,8);
-  const about = b.about ? foldCard("b:"+k+":sched", "Schedule", true, `<p>${b.about}</p><p class="muted">Bars that publish their lineup as text get a full listing here, and show up first when people sort by schedule.</p>`) : "";
   const rows = l => l.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b><br>${showLink(e)}<br><span class="muted">${e.time}</span><span class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</span></span></div>`).join("");
-  return about + (up.length ? foldCard("b:"+k+":up", "Upcoming", true, rows(up)) : "") + (past.length ? foldCard("b:"+k+":past", "Past shows", false, `<p class="muted">How it went: no reviews yet.</p>${rows(past)}`) : "");
+  return foldCard("b:"+k+":up", "Upcoming", true, up.length ? rows(up) : `<p class="muted">No upcoming shows published yet.${canManage("venue", k) ? "" : s.follows.has("venue:"+k) ? " We’ll tell you when one is added." : ` Follow ${b.name} and we’ll tell you when one is added.`}</p>`) + (past.length ? foldCard("b:"+k+":past", "Past shows", false, `<p class="muted">How it went: no reviews yet.</p>${rows(past)}`) : "");
 }
 function showsHtml(id){
   const ev = events.filter(e=>actsOf(e).includes(id)).sort((x,y)=>x.date<y.date?-1:1);
@@ -552,7 +551,7 @@ function calView(inner, gridOnly){
   }
   const evs = evs0.filter(e=>e.date===s.day);
   const status = s.day<TODAY ? "Past show" : s.day===TODAY ? "Today" : "Upcoming";
-  const list = gridOnly ? "" : evs.length ? evs.map(e=>`<div class="card${evCls(e)}"${evBg(e)}><p class="tag">${status}</p><h3>${showLink(e)}</h3><p class="muted">${bars[e.bar].name} · ${e.time}</p>${s.day<TODAY?`<p class="muted">How it went: ${howItWent(e)}</p>`:""}<div class="chips"><button data-bar="${e.bar}">Bar profile</button>${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div><div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`).join("") : `<div class="card"><p class="muted">Nothing published for this day ${s.dist==="All" ? "yet" : s.dist==="Custom" ? "in your drawn area yet" : "in " + s.dist + " yet"}. Bars that publish ahead show up here.</p></div>`;
+  const list = gridOnly ? "" : evs.length ? evs.map(e=>`<div class="card${evCls(e)}"${evBg(e)}><p class="tag">${status}</p><h3>${showLink(e)}</h3><p class="muted">${bars[e.bar].name} · ${e.time}</p>${s.day<TODAY?`<p class="muted">How it went: ${howItWent(e)}</p>`:""}<div class="chips"><button data-bar="${e.bar}">${kindLabel(e.bar)} profile</button>${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div><div class="chips">${goingBtn(e)}${myCalBtn(e)}${shareBtn("show", e._k)}${calBtn(e)}</div></div>`).join("") : `<div class="card"><p class="muted">Nothing published for this day ${s.dist==="All" ? "yet" : s.dist==="Custom" ? "in your drawn area yet" : "in " + s.dist + " yet"}. Bars that publish ahead show up here.</p></div>`;
   const where = s.dist==="All" ? "all districts" : s.dist==="Custom" ? "your drawn area" : s.dist;
   return (inner ? "" : head()+distChips(true))+`<p class="muted">Showing shows at bars in ${where}.${s.dist==="Custom" ? ` <button class="lnk" data-redraw>Redraw area</button>` : ""}</p><div class="nav"><button data-month="-1" aria-label="Previous month" ${s.mi<=MIN?"disabled":""}>‹</button><h2>${first.toLocaleString("en-GB",{month:"long",year:"numeric"})}</h2><button data-month="1" aria-label="Next month" ${s.mi>=MAX?"disabled":""}>›</button></div><div class="grid"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>${cells}</div><p class="muted">The number on a day is how many shows are published. History starts at launch.</p>${list}`;
 }

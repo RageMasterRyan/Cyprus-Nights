@@ -137,7 +137,7 @@ function openFixture(id){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.vie
 
 /* ----- On a bar's page ----- */
 function barSportsCard(k){
-  const up = events.filter(e=>e.bar===k && e.fx && e.date>=nightOf()).sort((a, b)=>a.date<b.date ? -1 : a.date>b.date ? 1 : String(a.traw).localeCompare(String(b.traw)));
+  const up = events.filter(e=>e.bar===k && e.fx && e.date>=nightOf()).sort(evOrder);
   if(!up.length) return "";
   const f = e => FIX.find(x=>x.id===e.fx);
   return foldCard("bsp:" + k, `📺 Sports on TV here <span class="muted">· ${up.length}</span>`, true, up.slice(0, s.dlim["bsp:" + k] || 6).map(e=>{ const x = f(e);

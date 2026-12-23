@@ -209,7 +209,7 @@ function dTonight(kind, id){
   if(v){ const dl = dealsOn(id, night).filter(d=>!isListing(d));
     out += dl.length ? `<h4 class="drec-h">${dl.length===1 ? "Today’s deal" : "Today’s deals"}</h4>` + dl.map(d=>`<div class="row" style="align-items:center;gap:10px"><span style="flex:1"><b>${esc(d.title)}</b><br><span class="muted">${d.start_time ? esc(d.start_time + "–" + d.end_time) : "All day"}</span></span></div>`).join("")
       : `<p style="margin:10px 0 4px">No deal on today. Deals bring people in: members see them on the Deals list and your page.</p><button data-dp="deals">＋ Add a deal</button>`; }
-  const shows = events.filter(e=>e.date===night && !e.cancelled && bizMatch(kind, id)(e)).sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+  const shows = events.filter(e=>e.date===night && !e.cancelled && bizMatch(kind, id)(e)).sort(evOrder);
   out += shows.length ? `<h4 class="drec-h">${shows.length===1 ? "Tonight’s show" : "Tonight’s shows"}</h4>` + shows.map(e=>dShowRow(kind, id, e, night)).join("")
     : `<p style="margin:10px 0 4px">${v ? "Nothing on tonight." : "No gig tonight."}</p><button data-dp="shows" data-addopen>＋ Add a show</button>`;
   return out;

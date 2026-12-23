@@ -418,13 +418,13 @@ function searchResults(){
   const q = fold(s.srq).trim(); if(q.length<2) return `<p class="muted">Type at least 2 letters. You can search by name, town or area, or what’s on, like “karaoke” or “quiz”.</p>`;
   const words = q.split(/\s+/), hit = (...xs) => { const h = xs.map(fold).join(" "); return words.every(w=>h.includes(w)); };
   const start = xs => fold(xs).startsWith(q) ? 0 : 1; // names that start with what was typed come first when we don't know what's near
-  const bs = BAR_KEYS.filter(k=>hit(bars[k].name, bars[k].area, bars[k].dist, (bars[k].tags || []).map(t=>TAG_V[t]).join(" "))).sort((a,b)=>s.youSet ? kmTo(a)-kmTo(b) : start(bars[a].name)-start(bars[b].name) || AZ(bars[a].name, bars[b].name)).slice(0, 12);
+  const bs = BAR_KEYS.filter(k=>hit(bars[k].name, bars[k].area, bars[k].dist, kindLabel(k), (bars[k].tags || []).map(t=>TAG_V[t]).join(" "))).sort((a,b)=>s.youSet ? kmTo(a)-kmTo(b) : start(bars[a].name)-start(bars[b].name) || AZ(bars[a].name, bars[b].name)).slice(0, 12);
   const as = acts.filter(a=>!a.removed && hit(a.name, a.act, (a.tags || []).map(t=>TAG_A[t]).join(" "))).slice(0, 10);
   const evs = events.filter(e=>!evPast(e) && hit(e.title, bars[e.bar] ? bars[e.bar].name : "", bars[e.bar] ? bars[e.bar].area : "", actsOf(e).map(id=>(acts.find(a=>a.id===id) || {}).name).join(" "))).sort(evOrder).slice(0, 15);
   const ts = TAXI_KEYS.filter(k=>taxis[k] && hit(taxis[k].name, taxis[k].area, taxis[k].dist, "taxi")).slice(0, 8);
   const sec = (title, n, rows) => n ? `<h2 style="font-size:18px;margin-top:12px">${title} (${n})</h2>` + rows : "";
   const row = (attr, name, sub) => `<button class="card" ${attr} style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(name)}<span style="flex:1;min-width:0;text-align:left"><b>${name}</b><br><span class="muted">${sub}</span></span></button>`;
-  const out = sec("Bars", bs.length, bs.map(k=>row(`data-bar="${k}"`, bars[k].name, bars[k].area + (BPOS[k] ? awayBit(k) : ""))).join(""))
+  const out = sec("Places", bs.length, bs.map(k=>row(`data-bar="${k}"`, bars[k].name, kindLabel(k) + " · " + bars[k].area + (BPOS[k] ? awayBit(k) : ""))).join(""))
     + sec("Acts", as.length, as.map(a=>row(`data-act="${a.id}"`, a.name, a.act)).join(""))
     + sec("Shows coming up", evs.length, evs.map(e=>row(`data-show="${evKey(e)}"`, e.title, `${fmt(e.date)} · ${e.time} · ${bars[e.bar] ? bars[e.bar].name : ""}`)).join(""))
     + sec("Taxis", ts.length, ts.map(k=>row(`data-taxi="${k}"`, taxis[k].name, taxis[k].area)).join(""));
@@ -828,7 +828,7 @@ const updSection = e => `<h3 style="font-size:16px">Post an update</h3>${s.ui.up
 function bizPicker(){
   const list = myBiz();
   return `<button class="back" data-back>← Back</button><h1 style="font-size:26px">Management</h1><p class="muted">Choose which dashboard to open.</p>` +
-    list.map(b=>`<button class="card" data-biz="pick" data-kind="${b.kind}" data-v="${esc(b.id)}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(b.name)}<span><b>${b.name}</b><br><span class="muted">${b.kind==="venue" ? "Bar" : b.kind==="act" ? "Act" : "Taxi"}${bizReqs(b.kind, b.id).length ? " · " + nTxt(bizReqs(b.kind, b.id).length, "request", "requests") + " waiting" : ""}</span></span></button>`).join("") + addPromptHtml("Run another bar or act?");
+    list.map(b=>`<button class="card" data-biz="pick" data-kind="${b.kind}" data-v="${esc(b.id)}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(b.name)}<span><b>${b.name}</b><br><span class="muted">${b.kind==="venue" ? kindLabel(b.id) : b.kind==="act" ? "Act" : "Taxi"}${bizReqs(b.kind, b.id).length ? " · " + nTxt(bizReqs(b.kind, b.id).length, "request", "requests") + " waiting" : ""}</span></span></button>`).join("") + addPromptHtml("Run another bar or act?");
 }
 const bizKindHere = () => s.view==="bar" ? "venue" : s.view==="act" ? "act" : s.view==="taxi" ? "taxi" : null;
 app.addEventListener("input", e=>{ const t = e.target; if(t.dataset && "updt" in t.dataset && s.ui.upd) s.ui.upd.text = t.value; });
@@ -888,7 +888,7 @@ async function makeShareImg(){
       const day = e.date===TODAY ? "TONIGHT" : new Date(e.date + "T12:00:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric"}).toUpperCase();
       x.fillStyle = "#F2A541"; x.font = `700 38px ${FONT}`; x.fillText(day, L, y + 54);
       x.fillStyle = "#F4F1EA"; x.font = `700 42px ${FONT}`; x.fillText(wrapText(x, plain(e.title), R - L - 250, 1)[0], L + 250, y + 54);
-      const sub = [e.traw ? plain(e.traw) : "", st.kind==="act" ? plain(bars[e.bar].name) : ""].filter(Boolean).join(" · ");
+      const sub = [plain(timeTxt(e.traw)), st.kind==="act" ? plain(bars[e.bar].name) : ""].filter(Boolean).join(" · ");
       x.fillStyle = "#B8B2C4"; x.font = `400 34px ${FONT}`; if(sub) x.fillText(wrapText(x, sub, R - L - 250, 1)[0], L + 250, y + 102);
       y += rowH;
     }
@@ -990,13 +990,17 @@ function showTools(sr){
   if(cp && cp.oid===sr.oid) return copyBox(sr);
   return `<span class="chips"><button data-st="edit" data-v="${sr.oid}">Edit</button><button data-st="copy" data-v="${sr.oid}">Copy to more dates</button><button data-show="${sr.es[0]._k}">Picture and details</button></span>`;
 }
+const seLate = sr => { // the line under the start time (see lateHint): the picked date, or the weekday all the dates share
+  const se = s.ui.se, one = se.scope==="one" || sr.es.length===1, days = new Set(sr.es.map(e=>new Date(e.date + "T12:00:00").getDay()));
+  return lateHint(se.start==="" ? sr.es[0].traw : se.start, one ? se.date : "", !one && days.size===1 ? [...days][0] : "");
+};
 function editBox(sr){
   const se = s.ui.se, one = se.scope==="one" || sr.es.length===1;
   return `<div class="cxbox"><p><b>Edit “${sr.title}”</b></p>
   ${sr.es.length>1 ? `<div class="chips" role="group" aria-label="Which dates"><button data-st="scope" data-v="all" aria-pressed="${!one}" class="${one ? "" : "on"}">All ${sr.es.length} dates</button><button data-st="scope" data-v="one" aria-pressed="${one}" class="${one ? "on" : ""}">Only ${fmt(sr.es[0].date)}</button></div>` : ""}
   <label class="fl" for="se-title">Event title</label><input type="text" id="se-title" data-se="title" value="${esc(se.title)}" maxlength="80">
   ${one ? `<label class="fl" for="se-date">Date</label><input type="date" id="se-date" data-se="date" value="${se.date}" min="${TODAY}" max="${addDays(TODAY, 400)}">` : ""}
-  <label class="fl" for="se-start">Start time</label><select id="se-start" data-se="start"><option value="" ${se.start==="" ? "selected" : ""}>Keep: ${esc(sr.es[0].traw || "not published")}</option>${gridOpts(0,1425,se.start)}</select>
+  <div><label class="fl" for="se-start">Start time</label><select id="se-start" data-se="start"><option value="" ${se.start==="" ? "selected" : ""}>Keep: ${esc(sr.es[0].traw || "not published")}</option>${gridOpts(0,1425,se.start)}</select>${lateLine("se-late", seLate(sr))}</div>
   ${se.start!=="" ? `<label class="fl" for="se-end">End time (optional)</label><select id="se-end" data-se="end">${endOpts(se.end)}</select>` : ""}
   <p class="muted">Anyone going, or with the show in their calendar, gets a notification about the change.${sr.acts.length || s.view==="act" ? " So does the other side of the show." : ""}</p>
   ${se.err ? `<p role="alert" style="color:var(--accent)">${se.err}</p>` : ""}
@@ -1007,13 +1011,15 @@ function copyBox(sr){
   return `<div class="cxbox"><p><b>Copy “${sr.title}” to more dates</b></p><p class="muted">Same title, time${sr.acts.length ? ", act" : ""} and description. Followers get one notification for all the new dates.</p>
   <div class="chips"><button data-st="cpweeks" data-v="${sr.oid}">＋ The next 4 weeks, same day</button></div>
   <label class="fl" for="cp-date">Add a date</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="date" id="cp-date" data-cpd value="${cp.pick}" min="${TODAY}" max="${addDays(TODAY, 400)}"><button data-st="cpadd">Add</button></div>
+  ${lateStart(sr.es[0].traw) ? `<p class="muted">This show starts after midnight, so pick the date of the evening before.</p>` : ""}
   ${cp.dates.length ? `<div class="chips" aria-label="Dates to copy to">${cp.dates.map(d=>`<button data-st="cprm" data-v="${d}" aria-label="Remove ${fmt(d)}">${fmt(d)} ✕</button>`).join("")}</div>` : `<p class="muted">No dates picked yet.</p>`}
   ${cp.err ? `<p role="alert" style="color:var(--accent)">${cp.err}</p>` : ""}
   <span class="chips"><button class="cta" data-st="cpgo" data-v="${sr.oid}" ${cp.busy || !cp.dates.length ? "disabled" : ""}>${cp.busy ? "Copying…" : cp.dates.length ? `Copy to ${nTxt(cp.dates.length, "date", "dates")}` : "Copy"}</button><button data-st="close">Cancel</button></span></div>`;
 }
 const srByOid = oid => series(()=>true).find(x=>x.oid===oid);
 app.addEventListener("input", e=>{ const t = e.target; if(!t.dataset) return;
-  if("se" in t.dataset && s.ui.se){ s.ui.se[t.dataset.se] = t.value; if(t.dataset.se==="start") render(true); }
+  if("se" in t.dataset && s.ui.se){ s.ui.se[t.dataset.se] = t.value; if(t.dataset.se==="start") render(true);
+    if(t.dataset.se==="date"){ const l = document.getElementById("se-late"), sr = srByOid(s.ui.se.oid); if(l && sr) setLate(l, seLate(sr)); } } // no redraw: that would break off typing a date
   if("cpd" in t.dataset && s.ui.cp) s.ui.cp.pick = t.value;
 });
 app.addEventListener("click", async e=>{

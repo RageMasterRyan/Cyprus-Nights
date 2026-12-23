@@ -66,7 +66,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click('[data-layer="taxis"]'); must(!(await page.$("[data-hrange]")), "range buttons should hide with taxis on"); await page.click('[data-layer="taxis"]');
     await page.click('[data-hrange="month"]'); await page.waitForTimeout(150);
     const evl = await page.$('#hlist details[data-fold^="hbar:"]');
-    if(evl) must(/🍻 Bar:/.test(await evl.textContent()) && /🎟 Event:/.test(await evl.textContent()), "events list should label the bar link and the event link separately");
+    if(evl) must(/(Bar|Hotel bar|Winery|Taverna|Restaurant|Café|Venue):/.test(await evl.textContent()) && /🎟 Event:/.test(await evl.textContent()), "events list should label the place's link (with its kind) and the event link separately");
     await page.click('[data-hmode="bars"]');
   });
 
@@ -111,6 +111,67 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(await page.$("[data-follow]"), "no Follow button");
     must(/Nearest taxi/i.test(t), "no Nearest taxi section");
     must(await page.$('footer [data-rp="site"]'), "no Report a problem link in the footer");
+  });
+
+  await check("Every place is called what it is (a restaurant, a winery…), and no working notes show anywhere", async()=>{
+    await fresh();
+    const r = await page.evaluate(()=>{
+      setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}}); // the report form asks guests to sign in first
+      const find = f => BAR_KEYS.find(k=>!bars[k].claimedBy && !bars[k].test && f(k)), only = kd => find(k=>kindOf(k)===kd && kindWord(k)===KINDS[kd].word), out = [];
+      for(const [label, word, k] of [["Restaurant", "restaurant", only("restaurant")], ["Café", "café", only("cafe")], ["Taverna", "taverna", only("taverna")], ["Venue for shows", "venue", only("event_venue")], ["🏨 Hotel bar", "hotel bar", find(isHotelBar)], ["🍇 Winery", "winery", find(isWinery)]]){
+        if(!k){ out.push("there's no " + word + " to look at"); continue; }
+        s.view = "bar"; s.id = k; s.ptab = null; s.stack = []; render(false); const t = app.innerText, about = aboutCard(k), bit = [k, word].join(", ");
+        if(!t.includes(label)) out.push(bit + ": the page doesn't say " + label);
+        if(!t.includes("Report this " + word) || /Report this bar/.test(t)) out.push(bit + ": the report button doesn't say " + word);
+        if(!/These details come from [\p{L}\d]/u.test(t) || /Muse discovery/i.test(t)) out.push(bit + ": the page doesn't say plainly where its details come from");
+        if(!bars[k].about && !/There’s no description yet/.test(about)) out.push(bit + ": an empty description isn't said plainly");
+        document.querySelector('.rp-pbtn[data-kind="venue"]').click(); const f = document.querySelector('.modal[aria-labelledby="rp-h"]'); if(!f || !f.innerText.includes("The " + word + " doesn’t see who reported it")) out.push(bit + ": the report form doesn't call it a " + word); s.rp = null; render(true);
+      }
+      // Every place, act and show we list: no "\\n" printed as two characters, no notes to ourselves, and nothing but a bar called "Bar in …"
+      const junk = /\\n|Muse discovery/i;
+      const texts = [...BAR_KEYS.map(k=>[k, bars[k].name + " " + bars[k].about + bars[k].bio + " " + srcTxt(bars[k].source)]), ...TAXI_KEYS.map(k=>[k, taxis[k].name + " " + srcTxt(taxis[k].source)]), ...acts.map(a=>[a.id, [a.name, a.act, a.bio, a.slot].join(" ")]), ...events.map(e=>[e.id, e.title + " " + e.desc])];
+      const bad = texts.filter(([, t])=>junk.test(t)).map(x=>x[0]), called = BAR_KEYS.filter(k=>kindWord(k)!=="bar" && !isHotelBar(k) && /^Bar in /.test(bars[k].about));
+      if(bad.length) out.push(bad.length + " texts still hold working notes, e.g. " + bad.slice(0, 4).join(", "));
+      if(called.length) out.push(called.length + " places that aren't bars are described as “Bar in …”, e.g. " + called.slice(0, 4).join(", "));
+      setAcct(null); s.view = null; s.tab = "map"; render(false); return {out, n:texts.length, wineries:BAR_KEYS.filter(isWinery).length}; });
+    must(!r.out.length, r.out.join("; ")); must(r.n > 3000 && r.wineries > 10, "too little to check: " + JSON.stringify(r));
+    // Search knows the kinds too
+    await page.evaluate(()=>openSearch()); await page.fill("#sr-q", "winery"); await page.waitForTimeout(250);
+    must(await page.evaluate(()=>{ const c = [...document.querySelectorAll("#sr-res [data-bar]")]; return c.length > 5 && c.slice(0, 5).every(x=>/Winery ·/.test(x.innerText)); }), "searching for “winery” doesn't list the wineries as wineries");
+    // An owner isn't offered the two tags that say what kind of place it is; the team is
+    const chips = await page.evaluate(()=>{ const k = BAR_KEYS.find(isWinery), n = h => [...h.matchAll(/data-tg="(\w+)"/g)].map(x=>x[1]), was = s.acct; s.srq = ""; s.tg = null; const own = n(tagsTab("venue", k)); setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", isAdmin:true, owner:{}, aown:{}, town:{}}); s.tg = null; const adm = isAdm() ? n(tagsTab("venue", k)) : null; setAcct(was); s.tg = null; s.view = null; s.stack = []; render(false); return {own, adm}; });
+    must(chips.own.length > 10 && !chips.own.includes("winery") && !chips.own.includes("hotel_bar") && (!chips.adm || chips.adm.includes("winery")), "the tag list offers owners the wrong tags: " + JSON.stringify(chips));
+  });
+
+  await check("A start after midnight belongs to the night before: said next to the time, sorted last, and explained in the show forms", async()=>{
+    await fresh();
+    const r = await page.evaluate(()=>{
+      const out = {}, k = BAR_KEYS.find(x=>!bars[x].test && kindOf(x)==="bar"), a = acts.filter(x=>!x.test).slice(0, 2).map(x=>x.id), n = curNight(), keep = events.slice(), row = (id, t, act, title) => ({id, venue_id:k, act_ids:act ? [act] : [], title, event_date:n, time_text:t, source:"owner"});
+      out.said = ["00:30", "12:30am", "00:00", "5:59", "01:00–04:00"].map(timeTxt).join(" | "); out.plain = ["06:00", "21:00–01:00", "9pm", "1:30–3:30pm, tickets €35", "Midnight till late", "12am", "", null].map(timeTxt).join(" | ");
+      setEvents([row("t1", "00:30", a[0], "The late one"), row("t2", "21:00", a[1], "The early one")]);
+      out.list = events.filter(e=>e.bar===k).sort(evOrder).map(e=>e.id).join();
+      out.time = events.find(e=>e.id==="t1").time;
+      // "Starting soonest" on the Acts page used to read am/pm times only
+      s.view = null; s.tab = "acts"; s.asort = "soonest"; render(false); out.acts = [...document.querySelectorAll("[data-act]")].slice(0, 2).map(x=>x.dataset.act).join()===[a[1], a[0]].join();
+      s.asort = "rating";
+      setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{[k]:"verified"}, aown:{}, town:{}});
+      s.view = "bar"; s.id = k; s.stack = [{tab:"map", view:null, id:null}]; s.tour = null; localStorage.setItem("cn-tour:venue:" + k, "1"); render(false); openTool("");
+      const h = app.innerHTML; out.home = h.indexOf("The early one") > 0 && h.indexOf("The early one") < h.indexOf("The late one");
+      openTool("add"); const late = () => document.getElementById("ev-late").textContent, set = (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event("input", {bubbles:true})); };
+      Object.assign(s.of, {kind:"once", date:"2027-12-31", start:"", end:"", title:"New Year party"}); render(true); out.none = late();
+      set("own-start", "30"); out.once = late(); out.prev = document.getElementById("ev-prev").textContent; set("own-start", "1320"); out.gone = late();
+      Object.assign(s.of, {kind:"weekly", day:"6", start:"60"}); render(true); out.weekly = late();
+      Object.assign(s.of, {kind:"weekly", day:"5", start:"", end:"", title:""});
+      // The show editor: the line follows the date without redrawing the form, so typing a date isn't broken off
+      const sr = series(e=>e.bar===k).find(x=>x.es[0].id==="t1"); s.ui.se = {oid:sr.oid, title:"The late one", date:n, start:"", end:"", scope:"all", err:"", busy:false}; const box = document.createElement("div"); box.innerHTML = editBox(sr); app.appendChild(box);
+      const l = document.getElementById("se-late"); out.ed = l.textContent.includes(fmt(addDays(n, 1))); const d = document.getElementById("se-date"); d.value = addDays(n, 3); d.dispatchEvent(new Event("input", {bubbles:true}));
+      out.edDate = document.getElementById("se-date")===d && document.getElementById("se-late").textContent.includes(fmt(addDays(n, 4)));
+      s.ui.se = null; events.length = 0; keep.forEach(e=>events.push(e)); setAcct(null); s.owner = {}; s.manage = null; s.dp = ""; s.view = null; s.stack = []; s.tab = "map"; render(false); return out; });
+    must(r.said==="00:30 (after midnight) | 12:30am (after midnight) | 00:00 (midnight) | 5:59 (after midnight) | 01:00–04:00 (after midnight)", "a start after midnight isn't marked: " + r.said);
+    must(r.plain==="06:00 | 21:00–01:00 | 9pm | 1:30–3:30pm, tickets €35 | Midnight till late | 12am (midnight) |  | ", "an ordinary start was marked: " + r.plain);
+    must(r.list==="t2,t1" && /^00:30 \(after midnight\)/.test(r.time) && r.acts && r.home, "the after-midnight show isn't last, or not marked: " + JSON.stringify(r));
+    must(!r.none && !r.gone && /this starts on Sat 1 Jan at 00:30/.test(r.once) && /00:30 \(after midnight\)/.test(r.prev) && /this starts on Sunday at 01:00/.test(r.weekly), "the form doesn't say which day a start after midnight is: " + JSON.stringify(r));
+    must(r.ed && r.edDate, "the show editor's line doesn't follow the date: " + JSON.stringify(r));
   });
 
   await check("An act page, a taxi page and a show page open", async()=>{

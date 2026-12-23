@@ -401,7 +401,8 @@ app.addEventListener("click", async e=>{
 });
 /* ===== Tags: what a bar offers and what an act plays. Owners tick them; everyone can filter by them ===== */
 const TAG_V = {live_music:"🎸 Live music", dj:"🎧 DJ", karaoke:"🎤 Karaoke", quiz:"❓ Quiz night", sports:"⚽ Sports on TV", comedy:"😂 Comedy", dancing:"💃 Dancing",
-  sea_view:"🌊 Sea view", outdoor:"🌿 Outdoor seating", happy_hour:"🍹 Happy hour", cocktails:"🍸 Cocktails", craft_beer:"🍺 Craft beer", food:"🍽 Serves food", pool_darts:"🎱 Pool or darts", lgbtq:"🏳️‍🌈 LGBTQ+ friendly", wheelchair:"♿ Wheelchair access", hotel_bar:"🏨 Hotel bar"};
+  sea_view:"🌊 Sea view", outdoor:"🌿 Outdoor seating", happy_hour:"🍹 Happy hour", cocktails:"🍸 Cocktails", craft_beer:"🍺 Craft beer", food:"🍽 Serves food", pool_darts:"🎱 Pool or darts", lgbtq:"🏳️‍🌈 LGBTQ+ friendly", wheelchair:"♿ Wheelchair access", hotel_bar:"🏨 Hotel bar", winery:"🍇 Winery"};
+const TAG_TEAM = ["hotel_bar","winery"]; // these say what kind of place it is, so only the team sets them (set_tags keeps them as they were)
 const TAG_A = {rock:"Rock", pop:"Pop", party_covers:"Party covers", acoustic:"Acoustic", jazz_blues:"Jazz and blues", soul_funk:"Soul and funk", country:"Country", greek:"Greek music", latin:"Latin", electronic:"Electronic", tribute:"Tribute act", dj:"DJ", karaoke_host:"Karaoke host", quiz_host:"Quiz host", comedy:"Comedy"};
 // Filter groups: within a group any ticked tag matches; across groups all must match
 const TF_WHAT = ["live_music","dj","karaoke","quiz","sports","comedy","dancing"], TF_PLACE = ["sea_view","outdoor","happy_hour","cocktails","craft_beer","food","pool_darts","lgbtq","wheelchair"];
@@ -456,16 +457,16 @@ function tfHtml(where, compact){
 app.addEventListener("click", e=>{ const b = e.target.closest("[data-tf]"); if(!b) return; const t = b.dataset.tf; s.tfTouched = true;
   if(t==="__clear") s.tf.clear(); else if(s.tf.has(t)){ s.tf.delete(t); if(t==="live_music") TF_STYLE.forEach(x=>s.tf.delete(x)); } else s.tf.add(t);
   s.limit = 40; render(true); });
-const tagsRow = (kind, id) => { const x = kind==="venue" ? bars[id] : acts.find(a=>a.id===id), L = kind==="venue" ? TAG_V : TAG_A; const t = (x && x.tags || []).filter(z=>L[z]);
-  return t.length ? `<ul class="tagrow" aria-label="${kind==="venue" ? "What this bar offers" : "Music and style"}">${t.map(z=>`<li>${L[z]}</li>`).join("")}</ul>` : ""; };
+const tagsRow = (kind, id) => { const x = kind==="venue" ? bars[id] : acts.find(a=>a.id===id), L = kind==="venue" ? TAG_V : TAG_A; const t = (x && x.tags || []).filter(z=>L[z] && !TAG_TEAM.includes(z)); // the kind of place is already under the name
+  return t.length ? `<ul class="tagrow" aria-label="${kind==="venue" ? "What this place offers" : "Music and style"}">${t.map(z=>`<li>${L[z]}</li>`).join("")}</ul>` : ""; };
 // Owner tools tab
 s.tg = null; // {key, sel:Set, busy, err}
 function tagsTab(kind, id){
   const key = kind + ":" + id, x = kind==="venue" ? bars[id] : acts.find(a=>a.id===id), L = kind==="venue" ? TAG_V : TAG_A;
   if(!s.tg || s.tg.key!==key) s.tg = {key, sel:new Set(x.tags || []), busy:false, err:""};
   const g = s.tg, same = [...g.sel].sort().join()===[...(x.tags || [])].sort().join();
-  return `<p class="muted">${kind==="venue" ? "Tick what your bar offers. People filter the Bars and Events lists and the night planner by these." : "Tick your music and style. People looking for, say, live rock or a quiz will find your shows."}</p>
-    <div class="chips" role="group" aria-label="Tags">${Object.keys(L).map(t=>`<button data-tg="${t}" class="${g.sel.has(t) ? "on" : ""}" aria-pressed="${g.sel.has(t)}">${g.sel.has(t) ? "✓ " : ""}${L[t]}</button>`).join("")}</div>
+  return `<p class="muted">${kind==="venue" ? `Tick what your ${kindWord(id)} offers. People filter the Bars and Events lists and the night planner by these.` : "Tick your music and style. People looking for, say, live rock or a quiz will find your shows."}</p>
+    <div class="chips" role="group" aria-label="Tags">${Object.keys(L).filter(t=>isAdm() || !TAG_TEAM.includes(t)).map(t=>`<button data-tg="${t}" class="${g.sel.has(t) ? "on" : ""}" aria-pressed="${g.sel.has(t)}">${g.sel.has(t) ? "✓ " : ""}${L[t]}</button>`).join("")}</div>
     ${g.err ? `<p role="alert" style="color:var(--accent)">${g.err}</p>` : ""}<div class="chips" style="margin-top:8px"><button class="cta" data-tg="__save" ${g.busy || same ? "disabled" : ""}>${g.busy ? "Saving…" : same ? "Saved" : "Save tags"}</button></div>`;
 }
 app.addEventListener("click", async e=>{
@@ -584,7 +585,8 @@ app.addEventListener("click", e=>{ if(!e.target.closest("[data-home]")) return;
   s.stack = []; s.view = null; s.id = null; s.manage = null; s.dp = ""; s.dst = ""; s.pinning = null; s.tab = "map"; render(false); });
 const rpBtn = () => `<button class="hbtn rpbtn" data-rp="site"><span aria-hidden="true">⚑</span> Report a problem</button>`;
 s.rp = null; // {kind, id, name, reason, details, err, busy}
-const reportHtml = (kind, id, name) => `<div class="rp-prof" style="margin-top:${kind==="show" ? "16px" : "8px"}"><button class="rp-pbtn" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}"><span aria-hidden="true">⚑</span> Report this ${RP_WHAT[kind]}</button><span class="muted" style="font-size:13px">${kind==="member" ? "A rude name, unfair play, bothering people or anything else." : "Not open when listed, a deal not honoured, rude words or anything else."} Our team checks every report.</span></div>`;
+const rpWhat = (kind, id) => kind==="venue" && bars[id] ? kindWord(id) : RP_WHAT[kind];
+const reportHtml = (kind, id, name) => `<div class="rp-prof" style="margin-top:${kind==="show" ? "16px" : "8px"}"><button class="rp-pbtn" data-rp="open" data-kind="${kind}" data-id="${esc(id)}" data-name="${esc(plain(name || ""))}"><span aria-hidden="true">⚑</span> Report this ${rpWhat(kind, id)}</button><span class="muted" style="font-size:13px">${kind==="member" ? "A rude name, unfair play, bothering people or anything else." : "Not open when listed, a deal not honoured, rude words or anything else."} Our team checks every report.</span></div>`;
 function rpHtml(){
   const r = s.rp; if(!r) return "";
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rp-h"><div class="card" style="max-height:88vh;overflow:auto;max-width:480px">
@@ -592,7 +594,7 @@ function rpHtml(){
     ${r.done ? `<p role="status">${r.kind==="site" ? "Thanks. Your report has been sent to the Cyprus Nights team." : "Thanks. Your report has been sent to the Cyprus Nights team, who will check it and fix the listing if it’s wrong."}</p><button class="cta" data-rp="close" style="width:100%">Close</button>` : `
     <fieldset style="border:0;padding:0;margin:0"><legend class="fl">What’s wrong?</legend>${RP_KINDS[r.kind].map(x=>`<label class="row" style="gap:10px;align-items:center;cursor:pointer"><input type="radio" name="rp-reason" data-rpr value="${x}" ${r.reason===x ? "checked" : ""} style="width:22px;height:22px">${RP_REASONS[x]}</label>`).join("")}</fieldset>
     <label class="fl" for="rp-d">${r.kind==="site" ? "What happened? What did you expect?" : (RP_WHEN.includes(r.reason) ? "When was this, and what happened?" : "Tell us more") + (r.reason==="other" ? "" : " (optional)")}</label><textarea id="rp-d" data-rpd rows="${r.kind==="site" ? 7 : 5}" style="min-height:${r.kind==="site" ? 170 : 130}px;resize:vertical" maxlength="${r.kind==="site" ? 1000 : 500}" placeholder="${r.kind==="site" ? "For example: I tapped Going on a show and nothing happened" : r.kind==="show" ? "For example: the bar says it was moved to Friday" : "For example: they now close at 2am on Saturdays"}">${esc(r.details)}</textarea>
-    <p class="muted">${r.kind==="site" ? `Only the Cyprus Nights team sees reports. To help us find the problem, we also send the page you were on, the last few screens you opened, any errors the app hit, and your type of phone and browser, never your location.${s.acct ? " Your display name is included so we can ask you about it." : " You’re not signed in, so we can’t reply to you."}` : `Only the Cyprus Nights team sees reports, with your name so we can ask you about it. The ${RP_WHAT[r.kind]} doesn’t see who reported it.`}</p>
+    <p class="muted">${r.kind==="site" ? `Only the Cyprus Nights team sees reports. To help us find the problem, we also send the page you were on, the last few screens you opened, any errors the app hit, and your type of phone and browser, never your location.${s.acct ? " Your display name is included so we can ask you about it." : " You’re not signed in, so we can’t reply to you."}` : `Only the Cyprus Nights team sees reports, with your name so we can ask you about it. The ${rpWhat(r.kind, r.id)} doesn’t see who reported it.`}</p>
     ${r.kind==="site" && r.ctx ? `<details class="rp-what"><summary>See exactly what we’ll send</summary>${rpCtxHtml(r.ctx)}</details>` : ""}
     ${r.err ? `<p role="alert" style="color:var(--accent)">${r.err}</p>` : ""}<div class="chips"><button class="cta" data-rp="send" ${r.busy ? "disabled" : ""}>${r.busy ? "Sending…" : "Send report"}</button><button data-rp="close">Cancel</button></div>`}</div></div>`;
 }
