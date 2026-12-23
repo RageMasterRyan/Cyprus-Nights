@@ -268,6 +268,8 @@ $f$;
 
 --   same   one show                            slot   other name, same start time, one stage: one show
 --   ask    the owner decides                   apart  two shows, nothing to ask           no   nothing to say
+-- (an early draft was on the database from testing, with one answer column less; nothing used it)
+drop function if exists public._show_match(text, date, text, text, text, uuid, uuid, text[], text, text, text, uuid, uuid, text[]);
 create or replace function public._show_match(p_venue text, p_date date, t1 text, tm1 text, src1 text, post1 uuid, fx1 uuid, acts1 text[],
   t2 text, tm2 text, src2 text, post2 uuid, fx2 uuid, acts2 text[], out verdict text, out why text, out rel text, out gap int, out score real)
 language plpgsql stable set search_path to '' as $f$
