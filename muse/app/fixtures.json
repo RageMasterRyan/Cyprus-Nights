@@ -1,43 +1,7 @@
 {
-"made": "2026-12-22T18:11:42Z",
-"count": 463,
+"made": "2026-12-23T07:50:23Z",
+"count": 460,
 "fixtures": [
-{
-"fixture_id": "daf35c64-1eec-46c7-ab7b-fcb45f070c7b",
-"sport": "darts",
-"competition": "PDC World Darts Championship",
-"home": null,
-"away": null,
-"title": "PDC World Darts Championship – afternoon session",
-"kickoff_utc": "2026-12-22T12:30:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "Muse fixtures list"
-},
-{
-"fixture_id": "fbb41057-51ad-4240-a157-36c20b802848",
-"sport": "darts",
-"competition": "PDC World Darts Championship",
-"home": null,
-"away": null,
-"title": "PDC World Darts Championship – evening session",
-"kickoff_utc": "2026-12-22T19:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "Muse fixtures list"
-},
-{
-"fixture_id": "c83527e4-cdf5-4bd3-abe4-b8a187529c44",
-"sport": "basketball",
-"competition": "EuroLeague",
-"home": "Bayern Munich",
-"away": "Olympiacos",
-"title": "Bayern Munich vs Olympiacos",
-"kickoff_utc": "2026-12-22T20:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "Muse fixtures list"
-},
 {
 "fixture_id": "bcd79e96-530b-4209-a614-71b27102ad95",
 "sport": "darts",
@@ -5211,6 +5175,18 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "1d96709f-6694-4757-b26d-79b78a648494",
+"sport": "football",
+"competition": "Premier League",
+"home": "Leeds United",
+"away": "Bournemouth",
+"title": "Leeds United vs Bournemouth",
+"kickoff_utc": "2027-02-05T20:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
 "fixture_id": "196b84f2-a2ea-4f8f-97d6-0dd052793142",
 "sport": "rugby",
 "competition": "Six Nations",
@@ -5223,6 +5199,18 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "28aaa301-bbed-4c41-8273-d24babf3b9c2",
+"sport": "football",
+"competition": "Premier League",
+"home": "Ipswich Town",
+"away": "Tottenham Hotspur",
+"title": "Ipswich Town vs Tottenham Hotspur",
+"kickoff_utc": "2027-02-06T12:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
 "fixture_id": "a780f441-6b5c-4970-bd67-087d0d7e73aa",
 "sport": "rugby",
 "competition": "Six Nations",
@@ -5233,18 +5221,6 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
-},
-{
-"fixture_id": "4ee14068-a12e-4f06-85c5-b53f1caa1f52",
-"sport": "football",
-"competition": "Premier League",
-"home": "Arsenal",
-"away": "Liverpool",
-"title": "Arsenal vs Liverpool",
-"kickoff_utc": "2027-02-06T15:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "the Premier League’s official fixture list"
 },
 {
 "fixture_id": "39a1ba7c-0191-4e5b-aa20-6a84fa840429",
@@ -5265,66 +5241,6 @@
 "home": "Crystal Palace",
 "away": "Coventry City",
 "title": "Crystal Palace vs Coventry City",
-"kickoff_utc": "2027-02-06T15:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "the Premier League’s official fixture list"
-},
-{
-"fixture_id": "33e5f271-392a-4f24-b4cc-15c4d1667a35",
-"sport": "football",
-"competition": "Premier League",
-"home": "Everton",
-"away": "Newcastle United",
-"title": "Everton vs Newcastle United",
-"kickoff_utc": "2027-02-06T15:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "the Premier League’s official fixture list"
-},
-{
-"fixture_id": "e25b7874-7809-46af-988b-1b871da1f558",
-"sport": "football",
-"competition": "Premier League",
-"home": "Fulham",
-"away": "Manchester City",
-"title": "Fulham vs Manchester City",
-"kickoff_utc": "2027-02-06T15:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "the Premier League’s official fixture list"
-},
-{
-"fixture_id": "28aaa301-bbed-4c41-8273-d24babf3b9c2",
-"sport": "football",
-"competition": "Premier League",
-"home": "Ipswich Town",
-"away": "Tottenham Hotspur",
-"title": "Ipswich Town vs Tottenham Hotspur",
-"kickoff_utc": "2027-02-06T15:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "the Premier League’s official fixture list"
-},
-{
-"fixture_id": "1d96709f-6694-4757-b26d-79b78a648494",
-"sport": "football",
-"competition": "Premier League",
-"home": "Leeds United",
-"away": "Bournemouth",
-"title": "Leeds United vs Bournemouth",
-"kickoff_utc": "2027-02-06T15:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "the Premier League’s official fixture list"
-},
-{
-"fixture_id": "deabbdb7-200b-4719-aa8d-a166d5e9a161",
-"sport": "football",
-"competition": "Premier League",
-"home": "Manchester United",
-"away": "Chelsea",
-"title": "Manchester United vs Chelsea",
 "kickoff_utc": "2027-02-06T15:00:00+00:00",
 "time_tbc": false,
 "status": "scheduled",
@@ -5365,6 +5281,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
+},
+{
+"fixture_id": "deabbdb7-200b-4719-aa8d-a166d5e9a161",
+"sport": "football",
+"competition": "Premier League",
+"home": "Manchester United",
+"away": "Chelsea",
+"title": "Manchester United vs Chelsea",
+"kickoff_utc": "2027-02-06T17:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
 },
 {
 "fixture_id": "e7a6c57a-0a26-4ec6-861d-82965a9d3abc",
@@ -5413,6 +5341,42 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
+},
+{
+"fixture_id": "33e5f271-392a-4f24-b4cc-15c4d1667a35",
+"sport": "football",
+"competition": "Premier League",
+"home": "Everton",
+"away": "Newcastle United",
+"title": "Everton vs Newcastle United",
+"kickoff_utc": "2027-02-07T14:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "e25b7874-7809-46af-988b-1b871da1f558",
+"sport": "football",
+"competition": "Premier League",
+"home": "Fulham",
+"away": "Manchester City",
+"title": "Fulham vs Manchester City",
+"kickoff_utc": "2027-02-07T14:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "4ee14068-a12e-4f06-85c5-b53f1caa1f52",
+"sport": "football",
+"competition": "Premier League",
+"home": "Arsenal",
+"away": "Liverpool",
+"title": "Arsenal vs Liverpool",
+"kickoff_utc": "2027-02-07T16:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
 },
 {
 "fixture_id": "336707d9-44f3-425c-b9e5-4970b8f7c66d",

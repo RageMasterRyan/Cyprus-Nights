@@ -1,6 +1,6 @@
 {
-"made": "2026-12-22T18:11:42Z",
-"count": 2718,
+"made": "2026-12-23T07:50:23Z",
+"count": 2661,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -26,23 +26,6 @@
 "https://www.facebook.com/695903993600858",
 "https://www.instagram.com/explore/locations/695903993600858"
 ],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "11-giannou-kranidioti-street-4534-limass",
-"muse_id": "NOPIN-11giannoukranidiotistreet4534limassolcyp-nic",
-"name": "11 Giannou Kranidioti Street, 4534 Limassol, Cyprus",
-"kind": "event_venue",
-"district": "Nicosia",
-"area": "11 Giannou Kranidioti Street, 4534 Limassol, Cyprus",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
 "tags": [],
 "owner_managed": false,
 "closed": null
@@ -195,23 +178,6 @@
 "closed": null
 },
 {
-"venue_id": "25-timiou-stavrou",
-"muse_id": "GEO-25timioustavrou7700panolefkaracyprus-nic",
-"name": "25 Timiou Stavrou",
-"kind": "event_venue",
-"district": "Nicosia",
-"area": "Nicosia",
-"lat": 35.0013511,
-"lng": 33.4603752,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "29-cafe",
 "muse_id": "CNV-9234306D",
 "name": "29 Cafe",
@@ -277,7 +243,7 @@
 "name": "360 Nicosia",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "360 Nicosia",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -434,7 +400,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -857,36 +823,6 @@
 "closed": null
 },
 {
-"venue_id": "acrobat-bar",
-"muse_id": "CNV-98340A1A",
-"name": "Acrobat Bar",
-"kind": "bar",
-"district": "Nicosia",
-"area": "Agios Savvas",
-"lat": 35.17197,
-"lng": 33.36483,
-"hours": {
-"mon": "Closed",
-"tue": "12:00-02:00",
-"wed": "12:00-02:00",
-"thu": "12:00-02:00",
-"fri": "12:00-02:00",
-"sat": "12:00-02:00",
-"sun": "18:00-02:00"
-},
-"phone": "+905428521298",
-"website": "https://churchofcyprus.org.cy/9728",
-"links": [
-"https://www.facebook.com/109580237091804"
-],
-"tags": [
-"live_music",
-"outdoor"
-],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "acropolis-hill-restaurant",
 "muse_id": "CNV-FB8F9575",
 "name": "Acropolis Hill Restaurant",
@@ -1072,7 +1008,7 @@
 "name": "after:noon / hybrid / space, Perikleous 1",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "after:noon / hybrid / space, Perikleous 1",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -1087,7 +1023,7 @@
 "venue_id": "afterbite-larnaca-burgers-fried-chicken-",
 "muse_id": "CNV-1DF97DC5",
 "name": "Afterbite Larnaca | Burgers, Fried Chicken, Cocktails & More",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Larnaca",
 "area": "Larnaca",
 "lat": 34.91406,
@@ -1180,7 +1116,7 @@
 "name": "Agia Varvara village square, community hall and church hall",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Agia Varvara village square, community hall and church hall",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -1227,7 +1163,7 @@
 "name": "Agios Georgios Havouzas Church",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Agios Georgios Havouzas Church",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -1244,7 +1180,7 @@
 "name": "Agios Georgios Square",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Agios Georgios Square",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -1289,7 +1225,7 @@
 "name": "Agios Neophytos Church, Anthoupoli",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Agios Neophytos Church, Anthoupoli",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -1306,7 +1242,7 @@
 "name": "Agios Therapon Cultural Centre",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Agios Therapon Cultural Centre",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -1353,7 +1289,7 @@
 "name": "Agros village",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Agros village",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -2516,7 +2452,7 @@
 "name": "Aloupas",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Aloupas",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -2578,7 +2514,7 @@
 "name": "Amaracus, Minthis Resort",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Amaracus, Minthis Resort",
+"area": null,
 "lat": 34.82564,
 "lng": 32.4986,
 "hours": null,
@@ -2682,7 +2618,7 @@
 "name": "American Academy Sports Center",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "American Academy Sports Center",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -2784,7 +2720,7 @@
 "venue_id": "ammou-burger-bar",
 "muse_id": "CNV-F931529E",
 "name": "Ammou Burger Bar",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Larnaca",
 "area": "Oroklini",
 "lat": 34.98877,
@@ -2859,7 +2795,7 @@
 "venue_id": "ampelones-hall",
 "muse_id": "CNV-4AD4E0B7",
 "name": "Ampelones Hall",
-"kind": "bar",
+"kind": "event_venue",
 "district": "Paphos",
 "area": "Coral Bay",
 "lat": 34.865,
@@ -3147,23 +3083,6 @@
 "https://www.facebook.com/430877773786908",
 "https://www.instagram.com/explore/locations/430877773786908"
 ],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "angyras-34-limassol-limassol",
-"muse_id": "NOPIN-angyras34limassollimassol-nic",
-"name": "Angyras 34 Limassol , Limassol",
-"kind": "event_venue",
-"district": "Nicosia",
-"area": "Angyras 34 Limassol , Limassol",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
 "tags": [],
 "owner_managed": false,
 "closed": null
@@ -3535,7 +3454,7 @@
 "venue_id": "apple-restaurant-ayia-napa",
 "muse_id": "CNV-8317F4B9",
 "name": "Apple restaurant Ayia napa",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Ayia Napa",
 "area": "Ayia Napa",
 "lat": 34.98966,
@@ -3980,7 +3899,9 @@
 "https://www.facebook.com/187433821467366",
 "https://www.instagram.com/explore/locations/187433821467366"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -4203,7 +4124,7 @@
 "muse_id": "CNV-8E4CF874",
 "name": "Armenaki",
 "kind": "restaurant",
-"district": "Limassol",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.15439,
 "lng": 33.3728,
@@ -4698,6 +4619,23 @@
 "closed": null
 },
 {
+"venue_id": "athienou-theatre",
+"muse_id": null,
+"name": "Athienou Theatre",
+"kind": "event_venue",
+"district": "Larnaca",
+"area": "Athienou",
+"lat": null,
+"lng": null,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "athinaiki-gonia-doner-kebab",
 "muse_id": "CNV-56DB6E8A",
 "name": "Athinaiki Gonia Doner Kebab",
@@ -4733,7 +4671,7 @@
 "name": "Athinon 72",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Athinon 72",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -5118,7 +5056,9 @@
 "https://www.facebook.com/113454407461208",
 "https://www.instagram.com/explore/locations/113454407461208"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -5145,7 +5085,7 @@
 "name": "Ayia Napa Square",
 "kind": "event_venue",
 "district": "Ayia Napa",
-"area": "Ayia Napa Square",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -5505,29 +5445,12 @@
 "closed": null
 },
 {
-"venue_id": "bailemos-dance-school-nicosia",
-"muse_id": "NOPIN-bailemosdanceschoolnicosia-nic",
-"name": "Bailemos Dance School Nicosia",
-"kind": "event_venue",
-"district": "Nicosia",
-"area": "Bailemos Dance School Nicosia",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "bailentodos-danzacademy",
 "muse_id": "NOPIN-bailentodosdanzacademy-lim",
 "name": "BailenTodos DanzAcademy",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "BailenTodos DanzAcademy",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -5788,7 +5711,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -5901,7 +5824,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -6088,7 +6011,7 @@
 "name": "Barking Cats Radio Station",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Barking Cats Radio Station",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -6162,7 +6085,7 @@
 "venue_id": "base-events-venue",
 "muse_id": "CNV-A34FC4EA",
 "name": "BASE Events Venue",
-"kind": "bar",
+"kind": "event_venue",
 "district": "Paphos",
 "area": "Timi Community",
 "lat": 34.70713,
@@ -6313,7 +6236,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -6322,7 +6245,7 @@
 "name": "Be Lousou",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Be Lousou",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -6632,7 +6555,7 @@
 "name": "Beauty Secrets",
 "kind": "event_venue",
 "district": "Ayia Napa",
-"area": "Beauty Secrets",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -6872,10 +6795,9 @@
 "sun": "Closed"
 },
 "phone": "+35723831575",
-"website": "https://www.tripadvisor.com/5031307",
+"website": null,
 "links": [
-"https://m.facebook.com/bellsbarprotaras/",
-"https://www.instagram.com/waves_cocktailbar"
+"https://m.facebook.com/bellsbarprotaras/"
 ],
 "tags": [
 "cocktails",
@@ -7186,7 +7108,7 @@
 "name": "Biamo Café",
 "kind": "cafe",
 "district": "Larnaca",
-"area": "Biamo Café",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -7581,7 +7503,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -7707,7 +7629,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -8009,35 +7931,6 @@
 "closed": null
 },
 {
-"venue_id": "bono-bar-and-restaurant",
-"muse_id": "CNV-DECEB048",
-"name": "Bono Bar and Restaurant",
-"kind": "restaurant",
-"district": "Limassol",
-"area": "Limassol",
-"lat": 34.68108,
-"lng": 33.04463,
-"hours": {
-"mon": "08:00-23:00",
-"tue": "08:00-23:00",
-"wed": "08:00-23:00",
-"thu": "08:00-23:00",
-"fri": "08:00-23:00",
-"sat": "08:00-23:00",
-"sun": "Closed"
-},
-"phone": "+35725378800",
-"website": null,
-"links": [
-"https://www.facebook.com/218242728207198"
-],
-"tags": [
-"food"
-],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "boogies-karaoke-club",
 "muse_id": "CNV-8900FB95",
 "name": "Boogies Karaoke Club",
@@ -8194,7 +8087,7 @@
 "name": "Bottles Cava, Minthis Resort",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Bottles Cava, Minthis Resort",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -8331,7 +8224,7 @@
 "name": "Bozart Creative Space, Golgon 10",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Bozart Creative Space, Golgon 10",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -8745,7 +8638,7 @@
 "venue_id": "brod-artisanal-bakery-bar",
 "muse_id": null,
 "name": "Brod Artisanal Bakery Bar",
-"kind": "bar",
+"kind": "cafe",
 "district": "Limassol",
 "area": "Mesa Geitonia",
 "lat": 34.68588,
@@ -8795,7 +8688,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -9395,7 +9288,7 @@
 "venue_id": "cafe-glace-germasogeia",
 "muse_id": "CNV-EC700322",
 "name": "Cafe Glace Germasogeia",
-"kind": "bar",
+"kind": "cafe",
 "district": "Limassol",
 "area": "Limassol",
 "lat": 34.6967,
@@ -9972,7 +9865,7 @@
 "muse_id": "CNV-7E012AEB",
 "name": "Caffe Vero Armenias",
 "kind": "cafe",
-"district": "Limassol",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.15177834,
 "lng": 33.37324141,
@@ -10777,7 +10670,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -10786,7 +10679,7 @@
 "name": "Castle Club Boat Party",
 "kind": "event_venue",
 "district": "Ayia Napa",
-"area": "Castle Club Boat Party",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -11206,7 +11099,7 @@
 "name": "Central Square",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Central Square",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -11499,7 +11392,7 @@
 "name": "CHARISMA Wellness Club",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "CHARISMA Wellness Club",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -11516,7 +11409,7 @@
 "name": "Chateau Status Nomad",
 "kind": "restaurant",
 "district": "Nicosia",
-"area": "Karamanzade Mahallesi",
+"area": "Ledra Palace",
 "lat": 35.17705517,
 "lng": 33.35497295,
 "hours": {
@@ -11564,7 +11457,9 @@
 "https://www.facebook.com/448523165214112",
 "https://www.instagram.com/explore/locations/448523165214112"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -12517,7 +12412,7 @@
 "venue_id": "christiana-reception-halls",
 "muse_id": "CNV-C8EB355E",
 "name": "Christiana Reception Halls",
-"kind": "bar",
+"kind": "event_venue",
 "district": "Nicosia",
 "area": "Alampra",
 "lat": 34.99086,
@@ -12550,7 +12445,7 @@
 "name": "Christmas Strawberry Land",
 "kind": "event_venue",
 "district": "Ayia Napa",
-"area": "Christmas Strawberry Land",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -12565,7 +12460,7 @@
 "venue_id": "christos-grill-and-seafood",
 "muse_id": "CNV-609EA996",
 "name": "CHRISTOS Grill and Seafood",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Paphos",
 "area": "Paphos",
 "lat": 34.77794,
@@ -12677,7 +12572,8 @@
 ],
 "tags": [
 "food",
-"outdoor"
+"outdoor",
+"winery"
 ],
 "owner_managed": false,
 "closed": null
@@ -12942,7 +12838,7 @@
 "name": "CIRCLE (Ritz-Carlton Residences)",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "CIRCLE (Ritz-Carlton Residences)",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -13187,7 +13083,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -13309,7 +13205,7 @@
 "name": "Closed hall, Municipal/Elementary School",
 "kind": "event_venue",
 "district": "Ayia Napa",
-"area": "Closed hall, Municipal/Elementary School",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -13326,7 +13222,7 @@
 "name": "Club DEEP",
 "kind": "bar",
 "district": "Larnaca",
-"area": "Club DEEP",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": {
@@ -13375,7 +13271,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -13413,29 +13309,12 @@
 }
 },
 {
-"venue_id": "club-teez",
-"muse_id": "NOPIN-clubteez-nic",
-"name": "Club Teez",
-"kind": "bar",
-"district": "Nicosia",
-"area": "Club Teez",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "clubhouse-minthis-resort",
 "muse_id": "GEO-8FDAC283",
 "name": "Clubhouse, Minthis Resort",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Clubhouse, Minthis Resort",
+"area": null,
 "lat": 34.823011,
 "lng": 32.498304,
 "hours": null,
@@ -13578,7 +13457,7 @@
 "name": "Coctel Cocina Esperanza / Hasti Indian Restaurant, Piale Pasa 28",
 "kind": "restaurant",
 "district": "Larnaca",
-"area": "Coctel Cocina Esperanza / Hasti Indian Restaurant, Piale Pasa 28",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": {
@@ -15321,7 +15200,7 @@
 "venue_id": "colosseum-restaurant-paphos-weddings",
 "muse_id": "CNV-A3ED19E4",
 "name": "Colosseum Restaurant, Paphos - Weddings",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Paphos",
 "area": "Acropolis",
 "lat": 34.76589,
@@ -15354,7 +15233,7 @@
 "venue_id": "colours",
 "muse_id": "CNV-32221D1A",
 "name": "Colours",
-"kind": "bar",
+"kind": "cafe",
 "district": "Limassol",
 "area": "Kakopetria (Milos)",
 "lat": 34.99,
@@ -15584,7 +15463,7 @@
 "name": "Common Room, Prozak",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Common Room, Prozak",
+"area": null,
 "lat": 35.1678657,
 "lng": 33.3665488,
 "hours": null,
@@ -15677,7 +15556,9 @@
 "https://www.facebook.com/480131298862545",
 "https://www.instagram.com/explore/locations/480131298862545"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -15707,23 +15588,6 @@
 "tags": [
 "food"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "coral-bay-strip-peyia-cyprus-2",
-"muse_id": "NOPIN-coralbaystrippeyiacyprus-lim",
-"name": "Coral Bay strip, Peyia, Cyprus",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "Coral Bay strip, Peyia, Cyprus",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -15763,7 +15627,7 @@
 "sun": "12:00-23:00"
 },
 "phone": "+35726621052",
-"website": "https://andriacoralbay.com/",
+"website": null,
 "links": [
 "https://www.facebook.com/183868678302498"
 ],
@@ -15837,7 +15701,7 @@
 "venue_id": "cornaro-art-center-events",
 "muse_id": "CNV-AD3B79FF",
 "name": "Cornaro Art Center/Events",
-"kind": "bar",
+"kind": "event_venue",
 "district": "Limassol",
 "area": "Limassol",
 "lat": 34.67423,
@@ -15895,7 +15759,7 @@
 "muse_id": null,
 "name": "Corner Mill Cafe and Bar",
 "kind": "bar",
-"district": "Nicosia",
+"district": "Limassol",
 "area": "Kakopetria",
 "lat": 34.98933559,
 "lng": 32.901661,
@@ -16739,7 +16603,7 @@
 "name": "CVAR",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "CVAR",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -16756,7 +16620,7 @@
 "name": "CYENS Centre of Excellence",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "CYENS Centre of Excellence",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -17160,7 +17024,9 @@
 "https://www.facebook.com/120894198064159",
 "https://www.instagram.com/explore/locations/120894198064159"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -17197,10 +17063,10 @@
 {
 "venue_id": "dandelion-library-kitiou-avenue-25-1st-f",
 "muse_id": "NOPIN-dandelionlibrarykitiouavenue251stfloor-lar",
-"name": "Dandelion Library (Βιβλιοθήκη Δανδελίων), Kitiou Avenue 25, 1st floor",
+"name": "Dandelion Library (Βιβλιοθήκη Δανδελίων)",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Dandelion Library (Βιβλιοθήκη Δανδελίων), Kitiou Avenue 25, 1st floor",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -17411,35 +17277,6 @@
 "links": [
 "https://www.facebook.com/356492370877404",
 "https://www.instagram.com/explore/locations/356492370877404"
-],
-"tags": [
-"food"
-],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "de-irmenlik-ba-p-nar-restaurant",
-"muse_id": "CNV-67A61447",
-"name": "Değirmenlik Başpınar Restaurant",
-"kind": "bar",
-"district": "Nicosia",
-"area": "Lakatameia",
-"lat": 35.11687,
-"lng": 33.32083,
-"hours": {
-"mon": "11:00-23:00",
-"tue": "11:00-23:00",
-"wed": "11:00-23:00",
-"thu": "11:00-23:00",
-"fri": "11:00-23:00",
-"sat": "11:00-23:00",
-"sun": "11:00-23:00"
-},
-"phone": null,
-"website": null,
-"links": [
-"https://www.facebook.com/100264868130235"
 ],
 "tags": [
 "food"
@@ -18173,7 +18010,7 @@
 "sun": "10:00-19:00"
 },
 "phone": "+35724742078",
-"website": "https://equally-keen-dove.eu.pgsdemo.com/categories/food-and-dining/cy/03/larnaca/diner-on-air-2305455673e",
+"website": null,
 "links": [
 "https://www.facebook.com/220989547926889",
 "https://www.instagram.com/explore/locations/220989547926889"
@@ -18268,7 +18105,7 @@
 "name": "DJ Technology Museum, old town hall by Eleftheria Square",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "DJ Technology Museum, old town hall by Eleftheria Square",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -18392,7 +18229,7 @@
 "name": "Domes Sergiou Winery",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Domes Sergiou Winery",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -18878,7 +18715,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -19044,7 +18881,9 @@
 "https://www.facebook.com/483037465860294",
 "https://www.instagram.com/explore/locations/483037465860294"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -19572,7 +19411,7 @@
 "name": "Ella Music House",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Ella Music House",
+"area": null,
 "lat": 35.172426,
 "lng": 33.361657,
 "hours": null,
@@ -20441,23 +20280,6 @@
 "closed": null
 },
 {
-"venue_id": "ethers-rooftop-nyx-hotel",
-"muse_id": "NOPIN-ethersrooftopnyxhotel-lim",
-"name": "ETHERS Rooftop, NYX Hotel",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "ETHERS Rooftop, NYX Hotel",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "ethimo",
 "muse_id": "CNV-E39AC958",
 "name": "Ethimo",
@@ -20485,33 +20307,6 @@
 "food",
 "outdoor"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "ethos-vin-soir-e",
-"muse_id": "CNV-DF3DA5B3",
-"name": "Ethos Vin Soirée",
-"kind": "bar",
-"district": "Paphos",
-"area": "Yeroskipou",
-"lat": 34.76184,
-"lng": 32.44959,
-"hours": {
-"mon": "18:00-01:30",
-"tue": "18:00-01:30",
-"wed": "18:00-01:30",
-"thu": "18:00-01:30",
-"fri": "18:00-01:30",
-"sat": "18:00-01:30",
-"sun": "18:00-01:30"
-},
-"phone": "+35726933000",
-"website": null,
-"links": [
-"https://www.facebook.com/641306192395152"
-],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -20635,7 +20430,7 @@
 "name": "Ezousa Pool, Minthis Resort",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Ezousa Pool, Minthis Resort",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -20842,7 +20637,7 @@
 "venue_id": "famagusta-view-point-cafe",
 "muse_id": "CNV-5D666118",
 "name": "Famagusta View Point Cafe",
-"kind": "bar",
+"kind": "cafe",
 "district": "Ayia Napa",
 "area": "Deryneia",
 "lat": 35.06804,
@@ -21046,7 +20841,7 @@
 "closed": {
 "from": "2026-12-18",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -21156,6 +20951,25 @@
 "tags": [
 "food"
 ],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "faros-restaurant-latchi",
+"muse_id": null,
+"name": "Faros Restaurant",
+"kind": "restaurant",
+"district": "Paphos",
+"area": "Latchi",
+"lat": 35.0407263,
+"lng": 32.3941847,
+"hours": null,
+"phone": "+357 26 321304",
+"website": "https://www.faroslatchi.com/",
+"links": [
+"https://www.facebook.com/FarosLatchi/"
+],
+"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -21480,7 +21294,9 @@
 "https://www.facebook.com/226159594067154",
 "https://www.instagram.com/explore/locations/226159594067154"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -21490,7 +21306,7 @@
 "name": "Fikardou village",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Fikardou village",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -21567,7 +21383,7 @@
 "name": "Film Etc. Creative Space",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Film Etc. Creative Space",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -21584,7 +21400,7 @@
 "name": "Filos by Halepi",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Filos by Halepi",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -21680,7 +21496,7 @@
 "name": "Finikoudes Promenade",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Finikoudes Promenade",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -21958,7 +21774,7 @@
 "venue_id": "flea-theatre",
 "muse_id": "CNV-08E1A4D2",
 "name": "Flea Theatre",
-"kind": "bar",
+"kind": "event_venue",
 "district": "Nicosia",
 "area": "Sopaz",
 "lat": 35.18393,
@@ -22111,7 +21927,7 @@
 "muse_id": "CNV-29561C76",
 "name": "Folia Cafe",
 "kind": "cafe",
-"district": "Limassol",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.15434,
 "lng": 33.37461,
@@ -22618,7 +22434,7 @@
 "venue_id": "freedom-snack-bar",
 "muse_id": "CNV-316DEDCB",
 "name": "Freedom Snack Bar",
-"kind": "bar",
+"kind": "cafe",
 "district": "Larnaca",
 "area": "Aradippou",
 "lat": 34.94425,
@@ -22767,7 +22583,7 @@
 "closed": {
 "from": "2026-12-20",
 "until": "2027-03-01",
-"note": "Closed for the season, reopening 2027-03-01"
+"note": "Closed for the season, reopening 1 March 2027"
 }
 },
 {
@@ -22910,7 +22726,9 @@
 "https://www.facebook.com/107012842435216",
 "https://www.instagram.com/explore/locations/107012842435216"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -23216,7 +23034,7 @@
 "name": "Gazebo, Barleys Bar & Lounge, Rio Bravo Saloon, Aristos & Kiki, The Nags Head and Chesters Bar & Restaurant (tour stops)",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Gazebo, Barleys Bar & Lounge, Rio Bravo Saloon, Aristos & Kiki, The Nags Head and Chesters Bar & Restaurant (tour stops)",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -23354,7 +23172,7 @@
 "name": "Georghios Lykourgos Municipal Theatre",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Georghios Lykourgos Municipal Theatre",
+"area": null,
 "lat": 34.91607,
 "lng": 33.62654,
 "hours": null,
@@ -23423,23 +23241,6 @@
 "tags": [
 "food"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "georgiou-a-ave-89-4046-yermasoyia-cyprus",
-"muse_id": "NOPIN-georgiouaave894046yermasoyiacyprus-nic",
-"name": "Georgiou A' Ave 89, 4046 Yermasoyia, Cyprus",
-"kind": "event_venue",
-"district": "Nicosia",
-"area": "Georgiou A' Ave 89, 4046 Yermasoyia, Cyprus",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -23763,23 +23564,6 @@
 "closed": null
 },
 {
-"venue_id": "glasshouse",
-"muse_id": "NOPIN-glasshouse-ayi",
-"name": "GlassHouse",
-"kind": "event_venue",
-"district": "Ayia Napa",
-"area": "GlassHouse",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "glasshouse-lounge-restaurant",
 "muse_id": "CNV-61830538",
 "name": "Glasshouse Lounge Restaurant",
@@ -23897,7 +23681,7 @@
 "name": "GoEnglish, Pavlou Valdaseridi 24, Keve Court",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "GoEnglish, Pavlou Valdaseridi 24, Keve Court",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -23931,7 +23715,7 @@
 "name": "Gohan",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Gohan",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -24360,7 +24144,7 @@
 "name": "Grand Ballroom",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Grand Ballroom",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -24524,7 +24308,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -24768,7 +24552,7 @@
 "name": "Grigoris Afxentiou Square",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Grigoris Afxentiou Square",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -24813,7 +24597,7 @@
 "venue_id": "grill-garage",
 "muse_id": "CNV-913888E1",
 "name": "Grill Garage",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Paphos",
 "area": "Ekso Vrisi",
 "lat": 34.75622,
@@ -24842,7 +24626,7 @@
 "venue_id": "grill-lovers-kebab-house",
 "muse_id": "CNV-5A81EE07",
 "name": "Grill Lovers - Kebab House",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Larnaca",
 "area": "Livadia",
 "lat": 34.94944,
@@ -25603,7 +25387,7 @@
 "closed": {
 "from": "2026-12-20",
 "until": "2027-02-27",
-"note": "Closed for the season, reopening 2027-02-27"
+"note": "Closed for the season, reopening 27 February 2027"
 }
 },
 {
@@ -25661,7 +25445,9 @@
 "https://www.facebook.com/216068135466456",
 "https://www.instagram.com/explore/locations/216068135466456"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -25669,7 +25455,7 @@
 "venue_id": "hall",
 "muse_id": "CNV-92782AE0",
 "name": "Ζη.δη.πα Hall",
-"kind": "bar",
+"kind": "event_venue",
 "district": "Ayia Napa",
 "area": "Avgorou",
 "lat": 35.03002,
@@ -25692,7 +25478,7 @@
 "name": "Hall of the Holy Church of the Nativity of the Savior",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Hall of the Holy Church of the Nativity of the Savior",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -25709,7 +25495,7 @@
 "name": "Hammock Wellness",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Hammock Wellness",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -25723,29 +25509,12 @@
 {
 "venue_id": "hangar",
 "muse_id": "GEO-hangaretko-lim",
-"name": "Hangar",
+"name": "Hangar ETKO",
 "kind": "event_venue",
 "district": "Limassol",
 "area": "Limassol",
 "lat": 34.6612552,
 "lng": 33.0209488,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "hangar-etko",
-"muse_id": "NOPIN-hangaretko-lim",
-"name": "Hangar ETKO",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "Hangar ETKO",
-"lat": null,
-"lng": null,
 "hours": null,
 "phone": null,
 "website": null,
@@ -25991,37 +25760,6 @@
 "closed": null
 },
 {
-"venue_id": "harat-s-pub",
-"muse_id": "CNV-F114CA34",
-"name": "Harat's Pub",
-"kind": "bar",
-"district": "Limassol",
-"area": "Germasogeia (tourist area) (Vasileos Georgiou I)",
-"lat": 34.69645,
-"lng": 33.09118,
-"hours": {
-"mon": "12:00-00:00",
-"tue": "12:00-01:00",
-"wed": "12:00-01:00",
-"thu": "12:00-01:00",
-"fri": "12:00-02:00",
-"sat": "12:00-02:00",
-"sun": "12:00-00:00"
-},
-"phone": "+35725221300",
-"website": "https://limassol.harats.com/limassol/",
-"links": [
-"https://www.facebook.com/351925151330279",
-"https://www.instagram.com/explore/locations/351925151330279"
-],
-"tags": [
-"cocktails",
-"food"
-],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "hard-rock-cafe-ayia-napa",
 "muse_id": "CNV-8D99F50D",
 "name": "Hard Rock Cafe Ayia Napa",
@@ -26100,7 +25838,7 @@
 "sun": "Closed"
 },
 "phone": "+35725212560",
-"website": "https://www.athensvoice.gr/taste/515501_harrys-kitchen-pio-mikro-magazi-1tm-prosopsi-toy-kentroy-ftiahnei-tis-pio-spitikes",
+"website": null,
 "links": [
 "https://www.facebook.com/289308208617208"
 ],
@@ -26591,7 +26329,7 @@
 "name": "Holy Church of Apostle Andrew and All Russian Saints (Tamassos Metropolis)",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Holy Church of Apostle Andrew and All Russian Saints (Tamassos Metropolis)",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -26638,7 +26376,7 @@
 "name": "Holy Metropolis of Tamassos and Orinis (Bishop's Residence)",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Holy Metropolis of Tamassos and Orinis (Bishop's Residence)",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -26654,7 +26392,7 @@
 "muse_id": "CNV-116F1440",
 "name": "Holy Shot Express",
 "kind": "cafe",
-"district": "Limassol",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.14422591,
 "lng": 33.36381253,
@@ -26888,7 +26626,7 @@
 {
 "venue_id": "hunters-cafe",
 "muse_id": "CNV-81CF8B9D",
-"name": "Hunters Cafe",
+"name": "The Hunter Cafe Bar",
 "kind": "cafe",
 "district": "Paphos",
 "area": "Tremithousa",
@@ -27451,7 +27189,7 @@
 "venue_id": "il-socio-snack-bar",
 "muse_id": "CNV-511B9E57",
 "name": "Il Socio Snack Bar",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Limassol",
 "area": "Limassol",
 "lat": 34.68666,
@@ -27835,27 +27573,16 @@
 {
 "venue_id": "indigo",
 "muse_id": "CNV-3F60744E",
-"name": "indigo",
+"name": "Indigo",
 "kind": "bar",
 "district": "Nicosia",
 "area": "Aglandjia (Larnakos Avenue)",
 "lat": 35.15453,
 "lng": 33.40033,
-"hours": {
-"mon": "11:00-01:00",
-"tue": "11:00-01:00",
-"wed": "11:00-01:00",
-"thu": "11:00-01:00",
-"fri": "11:00-01:00",
-"sat": "11:00-01:00",
-"sun": "11:00-01:00"
-},
+"hours": null,
 "phone": null,
 "website": null,
-"links": [
-"https://www.facebook.com/103691904771904",
-"https://www.instagram.com/indigobarnicosia"
-],
+"links": [],
 "tags": [
 "cocktails",
 "outdoor"
@@ -27900,7 +27627,7 @@
 "name": "INQUIRY FUSE offices",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "INQUIRY FUSE offices",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -28061,7 +27788,7 @@
 "name": "Isaac Tavern",
 "kind": "taverna",
 "district": "Ayia Napa",
-"area": "Isaac Tavern",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": {
@@ -28764,7 +28491,7 @@
 "closed": {
 "from": "2026-12-20",
 "until": "2027-02-28",
-"note": "Closed for the season, reopening 2027-02-28"
+"note": "Closed for the season, reopening 28 February 2027"
 }
 },
 {
@@ -28916,7 +28643,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -29195,7 +28922,7 @@
 "name": "Joybow Coffee & Play",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Joybow Coffee & Play",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -29240,7 +28967,7 @@
 "name": "Jubilee Hotel Troodos",
 "kind": "bar",
 "district": "Limassol",
-"area": "Limassol",
+"area": "Troodos",
 "lat": 34.925364,
 "lng": 32.877182,
 "hours": null,
@@ -29494,23 +29221,6 @@
 "closed": null
 },
 {
-"venue_id": "k-vo-kavo-ayia-napa",
-"muse_id": "NOPIN-kavokavoayianapa-ayi",
-"name": "KĀVO (Kavo Ayia Napa)",
-"kind": "event_venue",
-"district": "Ayia Napa",
-"area": "KĀVO (Kavo Ayia Napa)",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "kafe-bariz",
 "muse_id": "CNV-A9C6DB85",
 "name": "Kafe Bariz",
@@ -29625,7 +29335,7 @@
 {
 "venue_id": "kafenest",
 "muse_id": "CNV-D42C02E7",
-"name": "Kafenest  Πλακοστρωτο",
+"name": "Kafenest Πλακόστρωτο",
 "kind": "taverna",
 "district": "Larnaca",
 "area": "Pano Lefkara",
@@ -29856,25 +29566,8 @@
 "muse_id": "NOPIN-kakopetria-nic",
 "name": "Kakopetria",
 "kind": "event_venue",
-"district": "Nicosia",
-"area": "Kakopetria",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "kakopetria-village",
-"muse_id": "NOPIN-kakopetriavillage-nic",
-"name": "Kakopetria village",
-"kind": "event_venue",
-"district": "Nicosia",
-"area": "Kakopetria village",
+"district": "Limassol",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -29997,7 +29690,9 @@
 "links": [
 "https://www.facebook.com/461171190569527"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -30105,7 +29800,7 @@
 "name": "Kaliva / Castle Club / Bar Igloo etc",
 "kind": "event_venue",
 "district": "Ayia Napa",
-"area": "Kaliva / Castle Club / Bar Igloo etc",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -30121,8 +29816,8 @@
 "muse_id": "NOPIN-kalopanagiotisvillage-nic",
 "name": "Kalopanagiotis village",
 "kind": "event_venue",
-"district": "Nicosia",
-"area": "Kalopanagiotis village",
+"district": "Limassol",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -30217,7 +29912,9 @@
 "https://www.facebook.com/213130932674323",
 "https://www.instagram.com/explore/locations/213130932674323"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -30423,7 +30120,7 @@
 "name": "KAPI",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "KAPI",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -30550,7 +30247,7 @@
 "name": "Karmiotissa primary school",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Karmiotissa primary school",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -31003,7 +30700,7 @@
 "muse_id": "CNV-AA270902",
 "name": "Kawacom's Ifigenias",
 "kind": "cafe",
-"district": "Limassol",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.15443714,
 "lng": 33.36913854,
@@ -31411,9 +31108,9 @@
 "name": "Κύκλος Μουσική Kiklos Mousiki",
 "kind": "bar",
 "district": "Limassol",
-"area": "Paramytha",
-"lat": 34.75246,
-"lng": 32.96489,
+"area": "Irinis 90, Limassol",
+"lat": 34.6740161,
+"lng": 33.0416465,
 "hours": null,
 "phone": "+35725107230",
 "website": "https://www.facebook.com/kyklosmoysiki",
@@ -31424,40 +31121,6 @@
 "tags": [
 "live_music"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "kiklos-music",
-"muse_id": "NOPIN-kiklosmusic-lim",
-"name": "Kiklos Music",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "Kiklos Music",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "kiklos-music-venue",
-"muse_id": "NOPIN-kiklosmusicvenue-lim",
-"name": "Kiklos Music Venue",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "Kiklos Music Venue",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -32174,8 +31837,8 @@
 "kind": "bar",
 "district": "Paphos",
 "area": "Peyia (Cap St Georges resort, Kafizis beach)",
-"lat": 35.05943652,
-"lng": 34.00899658,
+"lat": 34.894478,
+"lng": 32.323414,
 "hours": {
 "mon": "Closed",
 "tue": "Closed",
@@ -32188,8 +31851,7 @@
 "phone": "+35726000000",
 "website": "https://capstgeorges.com/dining/kohili-beach-restaurant-paphos",
 "links": [
-"https://www.facebook.com/2444008988957978",
-"https://www.instagram.com/kohili_beach_bar"
+"https://www.facebook.com/kohilibeachloungebar/"
 ],
 "tags": [
 "cocktails",
@@ -32202,7 +31864,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -32238,7 +31900,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -32415,7 +32077,9 @@
 "https://www.facebook.com/175106063055975",
 "https://www.instagram.com/explore/locations/175106063055975"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -32590,7 +32254,7 @@
 "name": "Korfi Community Park",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Korfi Community Park",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -32900,7 +32564,9 @@
 "https://www.facebook.com/171504723210929",
 "https://www.instagram.com/explore/locations/171504723210929"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -33098,25 +32764,6 @@
 "closed": null
 },
 {
-"venue_id": "kyklos-mousiki",
-"muse_id": "CN-49E4A70D",
-"name": "Kyklos Mousiki",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "Limassol",
-"lat": 34.67392,
-"lng": 33.04175,
-"hours": null,
-"phone": "+35725107230",
-"website": "https://www.facebook.com/kyklosmoysiki",
-"links": [
-"https://www.facebook.com/124706192662763"
-],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "kyparissos-restaurant",
 "muse_id": "CNV-31D53F88",
 "name": "Kyparissos Restaurant",
@@ -33177,23 +32824,6 @@
 "closed": null
 },
 {
-"venue_id": "kyperounta-christmas-village",
-"muse_id": "NOPIN-kyperountachristmasvillage-lim",
-"name": "Kyperounta Christmas village",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "Kyperounta Christmas village",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "kyperounta-village",
 "muse_id": "GEO-kyperountavillage-lim",
 "name": "Kyperounta village",
@@ -33234,7 +32864,9 @@
 "https://www.facebook.com/251944738255616",
 "https://www.instagram.com/explore/locations/251944738255616"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -33242,7 +32874,7 @@
 "venue_id": "kyrenia-beach-restaurant",
 "muse_id": "CNV-83A0A652",
 "name": "Kyrenia Beach Restaurant",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Limassol",
 "area": "Avdimou",
 "lat": 34.69502,
@@ -33457,7 +33089,7 @@
 "name": "La Casa Tapas Bar",
 "kind": "restaurant",
 "district": "Paphos",
-"area": "La Casa Tapas Bar",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": {
@@ -34047,7 +33679,7 @@
 "venue_id": "lady-s-mile-restaurant",
 "muse_id": "CNV-FD330266",
 "name": "Lady's Mile Restaurant",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Limassol",
 "area": "Akrotiri",
 "lat": 34.60204,
@@ -34079,7 +33711,7 @@
 "muse_id": "CNV-70E04187",
 "name": "Lala Cafe",
 "kind": "cafe",
-"district": "Limassol",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.1555,
 "lng": 33.37148,
@@ -34290,40 +33922,6 @@
 "closed": null
 },
 {
-"venue_id": "larnaca-municipal-theatre-g-lykourgos",
-"muse_id": "NOPIN-larnacamunicipaltheatreglykourgos-lar",
-"name": "Larnaca Municipal Theatre – G. Lykourgos",
-"kind": "event_venue",
-"district": "Larnaca",
-"area": "Larnaca Municipal Theatre – G. Lykourgos",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "larnaca-municipal-theatre-georgios-lykou",
-"muse_id": "NOPIN-larnacamunicipaltheatregeorgioslykourgou-lar",
-"name": "Larnaca Municipal Theatre, Georgios Lykourgou",
-"kind": "event_venue",
-"district": "Larnaca",
-"area": "Larnaca Municipal Theatre, Georgios Lykourgou",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "lasmari-beach-bar",
 "muse_id": "CNV-6E50F639",
 "name": "Lasmari Beach Bar",
@@ -34396,7 +33994,7 @@
 "name": "Latchi Breeze",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Latchi Breeze",
+"area": null,
 "lat": 35.041013,
 "lng": 32.392009,
 "hours": null,
@@ -34443,7 +34041,7 @@
 "name": "Latsia Municipal Theatre",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Latsia Municipal Theatre",
+"area": null,
 "lat": 35.107082,
 "lng": 33.378595,
 "hours": null,
@@ -34670,7 +34268,7 @@
 "name": "Le Spot & Le Bazaar at BeachRiders, Pervolia seafront",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Le Spot & Le Bazaar at BeachRiders, Pervolia seafront",
+"area": null,
 "lat": 34.818204,
 "lng": 33.596195,
 "hours": null,
@@ -34733,8 +34331,8 @@
 "muse_id": "NOPIN-lefkarahistoriccenter-lim",
 "name": "Lefkara Historic Center",
 "kind": "event_venue",
-"district": "Limassol",
-"area": "Lefkara Historic Center",
+"district": "Larnaca",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -35459,7 +35057,7 @@
 "name": "Limassol Diamond Hall",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Limassol Diamond Hall",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -35495,7 +35093,7 @@
 "name": "Limassol seafront",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Limassol seafront",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -35607,7 +35205,9 @@
 "https://www.facebook.com/137231917917",
 "https://www.instagram.com/explore/locations/137231917917"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -35615,7 +35215,7 @@
 "venue_id": "lion-heart-coffee-bar",
 "muse_id": "CNV-4987DB37",
 "name": "Lion Heart Coffee Bar",
-"kind": "bar",
+"kind": "cafe",
 "district": "Ayia Napa",
 "area": "Paralimni",
 "lat": 35.0441,
@@ -35663,7 +35263,9 @@
 "https://www.facebook.com/38890703869",
 "https://www.instagram.com/explore/locations/38890703869"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -35730,40 +35332,6 @@
 "closed": null
 },
 {
-"venue_id": "lithos-bar-grill-bingo",
-"muse_id": "CNV-FBCB1744",
-"name": "Lithos bar & grill Bingo",
-"kind": "bar",
-"district": "Larnaca",
-"area": "Oroklini",
-"lat": 34.98007,
-"lng": 33.65672,
-"hours": {
-"mon": "08:00-00:00",
-"tue": "08:00-00:00",
-"wed": "08:00-00:00",
-"thu": "08:00-00:00",
-"fri": "08:00-00:00",
-"sat": "08:00-00:00",
-"sun": "08:00-00:00"
-},
-"phone": "+35799445169",
-"website": "https://lithos.club/",
-"links": [
-"https://www.facebook.com/112574231782884",
-"https://www.instagram.com/lithosbarandgrill"
-],
-"tags": [
-"cocktails",
-"dj",
-"food",
-"live_music",
-"sea_view"
-],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "little-panda-chinese-and-sushi",
 "muse_id": "CNV-2D756944",
 "name": "Little Panda Chinese and Sushi",
@@ -35824,22 +35392,14 @@
 {
 "venue_id": "live",
 "muse_id": "CNV-D8730E7A",
-"name": "Τρ)ελληναδικο +Live",
+"name": "(Τρ)ελληνάδικο + Live",
 "kind": "bar",
 "district": "Larnaca",
 "area": "Larnaca",
 "lat": 34.91483,
 "lng": 33.63365,
-"hours": {
-"mon": "09:00-20:00",
-"tue": "09:00-20:00",
-"wed": "09:00-20:00",
-"thu": "09:00-20:00",
-"fri": "09:00-20:00",
-"sat": "09:00-20:00",
-"sun": "09:00-20:00"
-},
-"phone": "+35770088200",
+"hours": null,
+"phone": null,
 "website": null,
 "links": [
 "https://www.facebook.com/367499326675236"
@@ -35912,7 +35472,7 @@
 "muse_id": "CNV-C975540A",
 "name": "Loca Cafe",
 "kind": "cafe",
-"district": "Limassol",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.15189,
 "lng": 33.37496,
@@ -36116,24 +35676,7 @@
 "name": "Lofou old school",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Lofou old school",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "lofou-primary-school",
-"muse_id": "NOPIN-lofouprimaryschool-lim",
-"name": "Lofou Primary School",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "Lofou Primary School",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -36167,7 +35710,7 @@
 "name": "Lofou village lanes",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Lofou village lanes",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -36332,7 +35875,7 @@
 "venue_id": "loop-cafe",
 "muse_id": "CNV-FCB53A28",
 "name": "Loop Cafe",
-"kind": "bar",
+"kind": "cafe",
 "district": "Paphos",
 "area": "Yeroskipou",
 "lat": 34.76026,
@@ -36820,7 +36363,7 @@
 "name": "Lysiotis Hypermarket, MAS Karseras and Sklavenitis Germasogeia/Columbia (tour stops)",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Lysiotis Hypermarket, MAS Karseras and Sklavenitis Germasogeia/Columbia (tour stops)",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -36851,44 +36394,6 @@
 "closed": null
 },
 {
-"venue_id": "m-cn-4e6dcb26",
-"muse_id": "CN-4E6DCB26",
-"name": "Γουνί",
-"kind": "event_venue",
-"district": "Nicosia",
-"area": "Trypiotis",
-"lat": 35.16989,
-"lng": 33.35667,
-"hours": null,
-"phone": "+35799684642",
-"website": null,
-"links": [
-"https://www.facebook.com/973164786043482"
-],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "m-cn-da81357a",
-"muse_id": "CN-DA81357A",
-"name": "Γιωρκουην Γεωργιου",
-"kind": "event_venue",
-"district": "Larnaca",
-"area": "Kiti",
-"lat": 34.85889,
-"lng": 33.56873,
-"hours": null,
-"phone": null,
-"website": "https://www.allgaylong.com/",
-"links": [
-"https://www.facebook.com/102299765462138"
-],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "m-cn-ea66099a",
 "muse_id": "CN-EA66099A",
 "name": "Βασιλικόν",
@@ -36910,7 +36415,7 @@
 {
 "venue_id": "m-cnv-33898c37",
 "muse_id": "CNV-33898C37",
-"name": "ᑎᗩᑭᗩ ᐯIEᗯ",
+"name": "Napa View",
 "kind": "bar",
 "district": "Ayia Napa",
 "area": "Ayia Napa",
@@ -37096,7 +36601,7 @@
 "name": "60°",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "60°",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -37258,7 +36763,7 @@
 "name": "Madam (Mantam)",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Madam (Mantam)",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -37337,7 +36842,7 @@
 "name": "Maestro",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Maestro",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -37678,7 +37183,7 @@
 "name": "Makariou Avenue",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Makariou Avenue",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -37695,7 +37200,7 @@
 "name": "Makariou Street",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Makariou Street",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -37730,7 +37235,9 @@
 "https://www.facebook.com/717290745107541",
 "https://www.instagram.com/explore/locations/717290745107541"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -37758,7 +37265,9 @@
 "https://www.facebook.com/414930118529105",
 "https://www.instagram.com/explore/locations/414930118529105"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -38483,24 +37992,9 @@
 "https://www.facebook.com/112524431920896",
 "https://www.instagram.com/explore/locations/112524431920896"
 ],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "marathasa-wines-winery",
-"muse_id": "NOPIN-marathasawineswinery-nic",
-"name": "Marathasa Wines winery",
-"kind": "event_venue",
-"district": "Nicosia",
-"area": "Marathasa Wines winery",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -38881,23 +38375,6 @@
 "closed": null
 },
 {
-"venue_id": "markideio-municipal-theatre",
-"muse_id": "NOPIN-markideiomunicipaltheatre-pap",
-"name": "Markideio Municipal Theatre",
-"kind": "event_venue",
-"district": "Paphos",
-"area": "Paphos town",
-"lat": 34.77816,
-"lng": 32.42319,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "markideio-theatre",
 "muse_id": "GEO-B05E29A7",
 "name": "Markideio Municipal Theatre",
@@ -39131,7 +38608,7 @@
 "name": "MAS Mikropolis Hypermarket, Paliometocho; Alphamega Hypermarket, Engomi",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "MAS Mikropolis Hypermarket, Paliometocho; Alphamega Hypermarket, Engomi",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -39323,23 +38800,6 @@
 "closed": null
 },
 {
-"venue_id": "maze",
-"muse_id": "NOPIN-maze-lim",
-"name": "MAZE",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "MAZE",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "maze-coffee-shop",
 "muse_id": "CNV-5D70AF6E",
 "name": "MAZE coffee shop",
@@ -39373,7 +38833,7 @@
 "name": "Maze Venue",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Maze Venue",
+"area": null,
 "lat": 34.676261,
 "lng": 33.042701,
 "hours": null,
@@ -39420,7 +38880,7 @@
 "name": "McDonald's Meneou",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "McDonald's Meneou",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -39436,8 +38896,8 @@
 "muse_id": "NOPIN-medievalbridgekalopanagiotis-nic",
 "name": "Medieval bridge, Kalopanagiotis",
 "kind": "event_venue",
-"district": "Nicosia",
-"area": "Medieval bridge, Kalopanagiotis",
+"district": "Limassol",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -39850,7 +39310,9 @@
 "https://www.facebook.com/1661592197256221",
 "https://www.instagram.com/explore/locations/1661592197256221"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -40038,7 +39500,7 @@
 "name": "Metro Hypermarket, Strovolos; Alphamega Hypermarket, Lakatamia",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Metro Hypermarket, Strovolos; Alphamega Hypermarket, Lakatamia",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -40235,7 +39697,7 @@
 "name": "Mia Milia Community Council",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Mia Milia Community Council",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -40782,7 +40244,7 @@
 "name": "Misirlizade Cinema Hall",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Misirlizade Cinema Hall",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -40911,23 +40373,6 @@
 "closed": null
 },
 {
-"venue_id": "mojito",
-"muse_id": "NOPIN-mojito-ayi",
-"name": "Mojito",
-"kind": "event_venue",
-"district": "Ayia Napa",
-"area": "Mojito",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "mojito-restaurant",
 "muse_id": "CNV-0B6B510C",
 "name": "Mojito Restaurant",
@@ -41050,7 +40495,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -41090,7 +40535,7 @@
 "muse_id": "CNV-0488685B",
 "name": "Moma - Italian Gourmet Street Food",
 "kind": "restaurant",
-"district": "Limassol",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.14334893,
 "lng": 33.36611195,
@@ -41350,7 +40795,7 @@
 "name": "Monopati Estate",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Monopati Estate",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -41851,7 +41296,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -42066,7 +41511,7 @@
 "name": "Municipal Multipurpose Centre",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Municipal Multipurpose Centre",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -42238,15 +41683,15 @@
 "name": "Music Hall Limassol",
 "kind": "bar",
 "district": "Limassol",
-"area": "Yermasoyia",
+"area": "Germasogeia (Georgiou A’ 89A)",
 "lat": 34.69675,
 "lng": 33.09073,
 "hours": null,
 "phone": "+35796334495",
-"website": "https://www.youtube.com/@MusicHallLimassol",
+"website": "https://musichall.cy/",
 "links": [
 "https://www.facebook.com/376374912229648",
-"https://www.instagram.com/ravensmusichall_limassol"
+"https://www.instagram.com/music_hall_limassol"
 ],
 "tags": [
 "live_music"
@@ -42407,7 +41852,7 @@
 "name": "MyMall and Pizza Hut (Germasogeia)",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "MyMall and Pizza Hut (Germasogeia)",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -42559,7 +42004,7 @@
 "sun": "00:00-23:55"
 },
 "phone": null,
-"website": "https://abnb.me/jKnfZzJvU1",
+"website": null,
 "links": [
 "https://www.facebook.com/608553772985007",
 "https://www.instagram.com/explore/locations/608553772985007"
@@ -43072,7 +42517,7 @@
 "muse_id": "CNV-8BBF80AF",
 "name": "Nebia Espresso Boutique",
 "kind": "cafe",
-"district": "Limassol",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.14531404,
 "lng": 33.37386343,
@@ -43193,7 +42638,7 @@
 "name": "NeMe",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "NeMe",
+"area": null,
 "lat": 34.6761,
 "lng": 33.04161,
 "hours": null,
@@ -43562,7 +43007,9 @@
 "https://www.facebook.com/107247638572674",
 "https://www.instagram.com/explore/locations/107247638572674"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -43600,9 +43047,9 @@
 "venue_id": "nicosia-municipal-theatre",
 "muse_id": "CNV-E6ABDDBE",
 "name": "Nicosia Municipal Theatre",
-"kind": "bar",
+"kind": "event_venue",
 "district": "Nicosia",
-"area": "Karamanzade Mahallesi",
+"area": "Museum Street",
 "lat": 35.17259,
 "lng": 33.35526,
 "hours": null,
@@ -43651,7 +43098,7 @@
 "name": "Nikolas Theologou Park",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Nikolas Theologou Park",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -43742,7 +43189,7 @@
 "closed": {
 "from": "2026-12-20",
 "until": "2027-03-27",
-"note": "Closed for the season, reopening 2027-03-27"
+"note": "Closed for the season, reopening 27 March 2027"
 }
 },
 {
@@ -44249,6 +43696,25 @@
 "closed": null
 },
 {
+"venue_id": "notes-and-mezes",
+"muse_id": null,
+"name": "Notes & Mezes (Νότες και Μεζές)",
+"kind": "taverna",
+"district": "Larnaca",
+"area": "Pyla, Dhekelia road",
+"lat": 34.97924,
+"lng": 33.69258,
+"hours": null,
+"phone": "+357 99 030364",
+"website": null,
+"links": [
+"https://www.instagram.com/notes_kai_mezes/"
+],
+"tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "notes-and-spirits",
 "muse_id": "CNV-F7BD49A3",
 "name": "Notes A̶N̶D̶ ̶S̶P̶I̶R̶I̶T̶S̶",
@@ -44304,11 +43770,11 @@
 "venue_id": "nov-l-the-agora",
 "muse_id": "NOPIN-noveltheagora-lar",
 "name": "Novél (The Agora)",
-"kind": "event_venue",
+"kind": "restaurant",
 "district": "Larnaca",
-"area": "Novél (The Agora)",
-"lat": null,
-"lng": null,
+"area": "Pano Lefkara (25 Timiou Stavrou)",
+"lat": 34.8665334,
+"lng": 33.3067529,
 "hours": null,
 "phone": null,
 "website": null,
@@ -44392,7 +43858,8 @@
 "website": "https://nusabeachbar.com/",
 "links": [
 "https://www.facebook.com/100493528944762",
-"https://www.instagram.com/nusabeachbar"
+"https://www.instagram.com/nusabeachbar",
+"https://linktr.ee/nusabeachbar"
 ],
 "tags": [
 "cocktails",
@@ -45082,7 +44549,9 @@
 "https://www.facebook.com/110789931441559",
 "https://www.instagram.com/explore/locations/110789931441559"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -45152,7 +44621,7 @@
 "name": "Oi Myloi - The Mills, Panagias Skouriotissas 3",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Oi Myloi - The Mills, Panagias Skouriotissas 3",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -45305,7 +44774,7 @@
 "name": "Old Dog Club",
 "kind": "bar",
 "district": "Limassol",
-"area": "Old Dog Club",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -45381,8 +44850,8 @@
 {
 "venue_id": "old-town-bar",
 "muse_id": "CNV-15FD0B7D",
-"name": "Πλαγιως  old town bar",
-"kind": "bar",
+"name": "Πλαγίως Old Town Bar",
+"kind": "cafe",
 "district": "Paphos",
 "area": "Paphos",
 "lat": 34.77829,
@@ -45997,7 +45466,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -46035,7 +45504,7 @@
 "name": "Opus Events Venue",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Opus Events Venue",
+"area": null,
 "lat": 34.67484,
 "lng": 33.037892,
 "hours": null,
@@ -46170,7 +45639,7 @@
 "name": "Oroklini Municipality (basement)",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Oroklini Municipality (basement)",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -46242,7 +45711,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -46374,8 +45843,8 @@
 "kind": "bar",
 "district": "Paphos",
 "area": "Kato Paphos (Annabelle Hotel rooftop, 10 Poseidonos Ave)",
-"lat": 34.77682304,
-"lng": 32.42116959,
+"lat": 34.7552807,
+"lng": 32.4174452,
 "hours": {
 "mon": "Closed",
 "tue": "18:00-00:00",
@@ -46387,10 +45856,7 @@
 },
 "phone": "+35726885000",
 "website": "https://annabelle.com.cy/dine/ouranos-lounge-bar",
-"links": [
-"https://www.facebook.com/261423807048207",
-"https://www.instagram.com/benjamin_lounge"
-],
+"links": [],
 "tags": [
 "cocktails",
 "food",
@@ -46549,7 +46015,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -46755,9 +46221,9 @@
 "venue_id": "pallas-theater",
 "muse_id": "CNV-6BD00A8E",
 "name": "Pallas Theater",
-"kind": "bar",
+"kind": "event_venue",
 "district": "Nicosia",
-"area": "Karamanzade Mahallesi",
+"area": "Old town, Paphos Gate",
 "lat": 35.17323,
 "lng": 33.35734,
 "hours": {
@@ -47022,7 +46488,7 @@
 "name": "Panos Solomonidis Cultural Center",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Panos Solomonidis Cultural Center",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -47099,7 +46565,7 @@
 "name": "Pantheon Theatre",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Pantheon Theatre",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -47189,7 +46655,9 @@
 "links": [
 "https://www.facebook.com/113997566735300"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -47396,7 +46864,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -47494,7 +46962,7 @@
 "name": "Paramythoupoli",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Paramythoupoli",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -47569,9 +47037,9 @@
 "name": "Parklane Resort & Spa",
 "kind": "bar",
 "district": "Limassol",
-"area": "Parklane Resort & Spa",
-"lat": null,
-"lng": null,
+"area": "Pyrgos",
+"lat": 34.711606,
+"lng": 33.17335,
 "hours": null,
 "phone": "+35725862000",
 "website": "https://www.marriott.com/en-us/hotels/pfomd-parklane-a-luxury-collection-resort-and-spa-limassol/dining",
@@ -47618,7 +47086,7 @@
 "name": "PASCAL Private Kindergarten and Primary School Lefkosia",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "PASCAL Private Kindergarten and Primary School Lefkosia",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -47867,40 +47335,6 @@
 "closed": null
 },
 {
-"venue_id": "pattichio-municipal-theatre",
-"muse_id": "NOPIN-pattichiomunicipaltheatre-lim",
-"name": "Pattichio Municipal Theatre",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "Pattichio Municipal Theatre",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "pattichio-theatre",
-"muse_id": "NOPIN-pattichiotheatre-lim",
-"name": "Pattichio Theatre",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "Pattichio Theatre",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "pattihio-municipal-theatre",
 "muse_id": "GEO-pattihiomunicipaltheatre-lim",
 "name": "Pattihio Municipal Theatre",
@@ -47919,23 +47353,6 @@
 "sun": "Closed"
 },
 "phone": "+35725377277",
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "pattihio-theatre-area-venue-tbc-in-listi",
-"muse_id": "NOPIN-pattihiotheatreareavenuetbcinlisting-lim",
-"name": "Pattihio Theatre area (venue TBC in listing)",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "Pattihio Theatre area (venue TBC in listing)",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
 "website": null,
 "links": [],
 "tags": [],
@@ -48219,7 +47636,7 @@
 "name": "Pendeli Resort",
 "kind": "bar",
 "district": "Limassol",
-"area": "Limassol",
+"area": "Pano Platres",
 "lat": 34.8883304,
 "lng": 32.863368,
 "hours": null,
@@ -48563,6 +47980,23 @@
 "closed": null
 },
 {
+"venue_id": "petrides-farm-park",
+"muse_id": null,
+"name": "Petrides Farm Park",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Marki",
+"lat": 35.018757,
+"lng": 33.314771,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "petroktisto-fish-restaurant",
 "muse_id": "CNV-13498CAA",
 "name": "Petroktisto Fish Restaurant",
@@ -48596,7 +48030,7 @@
 "venue_id": "petros-cafe-snack-bar-saripolou-limassol",
 "muse_id": "CNV-46720DFD",
 "name": "Petros Cafe Snack Bar saripolou limassol",
-"kind": "bar",
+"kind": "cafe",
 "district": "Limassol",
 "area": "Limassol",
 "lat": 34.67526,
@@ -48683,36 +48117,6 @@
 "closed": null
 },
 {
-"venue_id": "phc-franchised-restaurants-public-ltd-me",
-"muse_id": "CNV-544C71B9",
-"name": "PHC Franchised Restaurants Public Ltd (Merkez Ofis)",
-"kind": "restaurant",
-"district": "Nicosia",
-"area": "Agios Georgios",
-"lat": 35.16615852,
-"lng": 33.32581642,
-"hours": {
-"mon": "09:00-17:00",
-"tue": "09:00-17:00",
-"wed": "09:00-17:00",
-"thu": "09:00-17:00",
-"fri": "09:00-17:00",
-"sat": "Closed",
-"sun": "Closed"
-},
-"phone": "+35722888000",
-"website": "https://www.linkedin.com/company/phc-franchised-restaurants-public-ltd",
-"links": [
-"https://www.facebook.com/779858508700628",
-"https://www.instagram.com/explore/locations/779858508700628"
-],
-"tags": [
-"food"
-],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "pheromone-bar",
 "muse_id": "CNV-C5EE2FEA",
 "name": "Pheromone Bar",
@@ -48776,7 +48180,7 @@
 "name": "Phil's Bar & Grill",
 "kind": "bar",
 "district": "Paphos",
-"area": "Paphos",
+"area": "Coral Bay",
 "lat": 34.8561269,
 "lng": 32.3784842,
 "hours": {
@@ -48788,10 +48192,14 @@
 "sat": "09:00-23:00",
 "sun": "09:00-23:00"
 },
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
+"phone": "+35726622632",
+"website": "https://phils.bar/",
+"links": [
+"https://www.facebook.com/119364319454410"
+],
+"tags": [
+"food"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -48817,35 +48225,6 @@
 "website": null,
 "links": [
 "https://www.facebook.com/527388107295960"
-],
-"tags": [
-"food"
-],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "phils-grill-and-bar",
-"muse_id": "CNV-2BDD00DD",
-"name": "Phils Grill and Bar",
-"kind": "restaurant",
-"district": "Paphos",
-"area": "Coral Bay",
-"lat": 34.85613,
-"lng": 32.37871,
-"hours": {
-"mon": "09:00-23:00",
-"tue": "09:00-23:00",
-"wed": "09:00-23:00",
-"thu": "09:00-23:00",
-"fri": "09:00-23:00",
-"sat": "09:00-23:00",
-"sun": "09:00-23:00"
-},
-"phone": "+35726622632",
-"website": "https://phils.bar/",
-"links": [
-"https://www.facebook.com/119364319454410"
 ],
 "tags": [
 "food"
@@ -48984,7 +48363,7 @@
 "name": "Phoenix Social Club Pafos",
 "kind": "bar",
 "district": "Paphos",
-"area": "Phoenix Social Club Pafos",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -49140,7 +48519,7 @@
 "name": "Picnic",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Picnic",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -49306,7 +48685,7 @@
 "name": "Pile Turk Sports Club",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Pile Turk Sports Club",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -49466,7 +48845,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -49860,7 +49239,7 @@
 "muse_id": "CNV-F2DC24DF",
 "name": "pizza mine aglatzia",
 "kind": "restaurant",
-"district": "Limassol",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.1490485,
 "lng": 33.39049943,
@@ -50237,7 +49616,7 @@
 "name": "Plateia, Minthis Resort",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Plateia, Minthis Resort",
+"area": null,
 "lat": 34.82564,
 "lng": 32.4986,
 "hours": null,
@@ -50251,23 +49630,23 @@
 {
 "venue_id": "platia-bar-restaurant",
 "muse_id": "CNV-E92CCC71",
-"name": "Platia Bar-Restaurant",
-"kind": "bar",
+"name": "Katoi Restaurant & Special Events",
+"kind": "restaurant",
 "district": "Limassol",
-"area": "Omodos",
+"area": "Omodos (Linou Street)",
 "lat": 34.84793,
 "lng": 32.80808,
 "hours": {
-"mon": "10:00-22:00",
-"tue": "10:00-22:00",
-"wed": "10:00-22:00",
-"thu": "10:00-22:00",
-"fri": "10:00-22:00",
-"sat": "10:00-22:00",
-"sun": "10:00-22:00"
+"mon": "Closed",
+"tue": "12:00-16:00",
+"wed": "12:00-16:00",
+"thu": "12:00-16:00",
+"fri": "12:00-16:00",
+"sat": "12:00-16:00",
+"sun": "12:00-16:00"
 },
-"phone": "+35799999900",
-"website": "https://www.tripadvisor.com/4777632",
+"phone": "+357 99 674444",
+"website": "https://www.omodosevents.com/",
 "links": [
 "https://www.facebook.com/1437886203166470",
 "https://www.instagram.com/katoi.omodos"
@@ -50587,7 +49966,7 @@
 "name": "Plefsis Hall, Old Port",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Plefsis Hall, Old Port",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -51122,23 +50501,6 @@
 "closed": null
 },
 {
-"venue_id": "poseidonos-avenue-52-p-fos-cyprus",
-"muse_id": "NOPIN-poseidonosavenue52pafoscyprus-lim",
-"name": "Poseidonos avenue 52, Páfos, Cyprus",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "Poseidonos avenue 52, Páfos, Cyprus",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "posh",
 "muse_id": "GEO-poshayiasfylaxeos59-lim",
 "name": "Posh",
@@ -51349,7 +50711,7 @@
 "venue_id": "prime-grill",
 "muse_id": "CNV-AFC83937",
 "name": "Prime Grill",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Limassol",
 "area": "Yermasoyia",
 "lat": 34.69659,
@@ -51378,7 +50740,7 @@
 "name": "Prince Luxury Events",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Prince Luxury Events",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -51604,7 +50966,7 @@
 "name": "Public Nicosia Mall",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Public Nicosia Mall",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -52193,7 +51555,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -52261,7 +51623,7 @@
 "name": "Raw Cultural Canteen",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Raw Cultural Canteen",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -52308,7 +51670,7 @@
 "name": "RBL Larnaca Branch",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "RBL Larnaca Branch",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -52357,16 +51719,8 @@
 "area": "Nicosia",
 "lat": 35.17446,
 "lng": 33.36458,
-"hours": {
-"mon": "08:30-15:30",
-"tue": "08:30-15:30",
-"wed": "08:30-15:30",
-"thu": "08:30-15:30",
-"fri": "08:30-15:30",
-"sat": "Closed",
-"sun": "Closed"
-},
-"phone": "+35722504400",
+"hours": null,
+"phone": null,
 "website": null,
 "links": [
 "https://www.facebook.com/339358856175082"
@@ -52681,7 +52035,7 @@
 "name": "Residence Venue",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Residence Venue",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -52866,7 +52220,9 @@
 "https://www.facebook.com/657740390914597",
 "https://www.instagram.com/explore/locations/657740390914597"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -52933,7 +52289,7 @@
 "venue_id": "rialto-theatre",
 "muse_id": "CNV-827B2EE1",
 "name": "Rialto Theatre",
-"kind": "bar",
+"kind": "event_venue",
 "district": "Limassol",
 "area": "Limassol",
 "lat": 34.67948,
@@ -53320,7 +52676,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -53329,7 +52685,7 @@
 "name": "River Park",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "River Park",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -53439,7 +52795,7 @@
 "name": "Riza All Day",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Riza All Day",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -53554,7 +52910,7 @@
 "sun": "11:00-01:00"
 },
 "phone": "+35723722446",
-"website": "https://www.facebook.com/share/1BBVuHPhMK/",
+"website": null,
 "links": [
 "https://www.facebook.com/robinsonsfoodbar/",
 "https://www.instagram.com/robinsonsfoodbar"
@@ -53633,7 +52989,7 @@
 "name": "Rock Star Climbing",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Rock Star Climbing",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -53680,7 +53036,7 @@
 "venue_id": "rodes-cafe-snack-bar",
 "muse_id": "CNV-2CD71625",
 "name": "Rodes Cafe Snack Bar",
-"kind": "bar",
+"kind": "cafe",
 "district": "Paphos",
 "area": "Paphos",
 "lat": 34.7762,
@@ -53949,7 +53305,7 @@
 "venue_id": "room-9-cafe-billiards",
 "muse_id": "CNV-1DD23DB9",
 "name": "Room 9 Cafe & Billiards",
-"kind": "bar",
+"kind": "cafe",
 "district": "Nicosia",
 "area": "Sopaz",
 "lat": 35.1811,
@@ -54173,7 +53529,7 @@
 "name": "Royal Hills",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Royal Hills",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -54354,23 +53710,6 @@
 "closed": null
 },
 {
-"venue_id": "s-ip-slip-nightclub",
-"muse_id": "NOPIN-sipslipnightclub-nic",
-"name": "S//IP Slip Nightclub",
-"kind": "event_venue",
-"district": "Nicosia",
-"area": "S//IP Slip Nightclub",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "sacramento-restaurant",
 "muse_id": "CNV-DC6BA05B",
 "name": "Sacramento Restaurant",
@@ -54405,7 +53744,7 @@
 "name": "Sacred Garden",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Sacred Garden",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -54483,7 +53822,7 @@
 "name": "Saffron Pissouri",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Saffron Pissouri",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -54931,7 +54270,7 @@
 "name": "San Telmo Bar",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "San Telmo Bar",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -55180,7 +54519,9 @@
 "https://www.facebook.com/565709856945897",
 "https://www.instagram.com/explore/locations/565709856945897"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -55418,23 +54759,6 @@
 "closed": null
 },
 {
-"venue_id": "sash",
-"muse_id": "NOPIN-sash-lim",
-"name": "SASH",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "SASH",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "sashiko-asian-fusion",
 "muse_id": "CNV-842BD7EA",
 "name": "Sashiko Asian Fusion",
@@ -55465,27 +54789,10 @@
 "closed": null
 },
 {
-"venue_id": "satiriko-theatre",
-"muse_id": "NOPIN-satirikotheatre-nic",
-"name": "Satiriko Theatre",
-"kind": "event_venue",
-"district": "Nicosia",
-"area": "Satiriko Theatre",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "satiriko-theatro",
 "muse_id": "CNV-26A75088",
-"name": "Satiriko Theatro",
-"kind": "bar",
+"name": "Satiriko Theatre",
+"kind": "event_venue",
 "district": "Nicosia",
 "area": "Panayia",
 "lat": 35.16466,
@@ -55506,9 +54813,9 @@
 "name": "Savino Live",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Savino Live",
-"lat": null,
-"lng": null,
+"area": "Watkins Street, Laiki Geitonia",
+"lat": 34.9120691,
+"lng": 33.637353,
 "hours": null,
 "phone": null,
 "website": null,
@@ -55613,7 +54920,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -55831,35 +55138,10 @@
 "name": "Seafronts island-wide (Larnaca main)",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Seafronts island-wide (Larnaca main)",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "seanatra-lounge-bar",
-"muse_id": "NOPIN-seanatraloungebar-lar",
-"name": "SeaNatra Lounge Bar",
-"kind": "restaurant",
-"district": "Larnaca",
-"area": "SeaNatra Lounge Bar",
-"lat": null,
-"lng": null,
-"hours": {
-"mon": "17:00-23:00",
-"tue": "17:00-23:00",
-"wed": "17:00-23:00",
-"thu": "17:00-23:00",
-"fri": "11:30-00:00",
-"sat": "11:30-00:00",
-"sun": "11:30-00:00"
-},
 "phone": null,
 "website": null,
 "links": [],
@@ -56197,7 +55479,7 @@
 "name": "Secret location (see event page)",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Secret location (see event page)",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -56268,7 +55550,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -56404,7 +55686,7 @@
 "venue_id": "sense-kissonerga",
 "muse_id": null,
 "name": "Sense by the Sea",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Paphos",
 "area": "Potima Bay, Kissonerga, Paphos",
 "lat": 34.8344754567464,
@@ -56460,7 +55742,7 @@
 "name": "Sentimiento",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Sentimiento",
+"area": null,
 "lat": 34.679389,
 "lng": 33.02573,
 "hours": null,
@@ -56654,7 +55936,7 @@
 "name": "Sesoula Kalamaki Traditional Souvlaki",
 "kind": "event_venue",
 "district": "Ayia Napa",
-"area": "Sesoula Kalamaki Traditional Souvlaki",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -56758,7 +56040,7 @@
 "name": "Seven Monkeys and Zena Palace",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Seven Monkeys and Zena Palace",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -57192,7 +56474,7 @@
 "venue_id": "shisha-palace-gima-cafe",
 "muse_id": "CNV-D70D4A0F",
 "name": "Shisha Palace Gima Cafe",
-"kind": "bar",
+"kind": "cafe",
 "district": "Larnaca",
 "area": "Larnaca",
 "lat": 34.92922,
@@ -57599,7 +56881,7 @@
 "venue_id": "sir-meat",
 "muse_id": "CNV-4FABA049",
 "name": "Sir meat",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Limassol",
 "area": "Ypsonas Municipality",
 "lat": 34.68207,
@@ -57700,23 +56982,6 @@
 "cocktails",
 "live_music"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "sllip-club",
-"muse_id": "NOPIN-sllipclub-nic",
-"name": "SLLIP club",
-"kind": "bar",
-"district": "Nicosia",
-"area": "SLLIP club",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -58036,7 +57301,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -58073,30 +57338,9 @@
 "closed": null
 },
 {
-"venue_id": "sonny-s-restaurant",
-"muse_id": "CNV-66321538",
-"name": "Sonny's Restaurant",
-"kind": "restaurant",
-"district": "Paphos",
-"area": "Kissonerga",
-"lat": 34.83144,
-"lng": 32.393,
-"hours": null,
-"phone": "+35796877248",
-"website": "https://www.facebook.com/profile.php?id=61574573647194",
-"links": [
-"https://www.facebook.com/690582644290743"
-],
-"tags": [
-"food"
-],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "sonnys-restaurant",
 "muse_id": "CNV-2617B019",
-"name": "Sonnys Restaurant",
+"name": "Sonny's Restaurant",
 "kind": "restaurant",
 "district": "Paphos",
 "area": "Tala",
@@ -58365,8 +57609,8 @@
 "venue_id": "souvlaki-sthn-pitta-mas",
 "muse_id": "CNV-DA17BBEB",
 "name": "Souvlaki Sthn Pitta Mas",
-"kind": "bar",
-"district": "Limassol",
+"kind": "restaurant",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.14869,
 "lng": 33.36474,
@@ -58546,7 +57790,7 @@
 "name": "Souvlakia Lampros",
 "kind": "restaurant",
 "district": "Nicosia",
-"area": "Karamanzade Mahallesi",
+"area": "Ayios Andreas",
 "lat": 35.17472721,
 "lng": 33.34781875,
 "hours": {
@@ -58964,7 +58208,7 @@
 "name": "Spilia restaurant larnaca",
 "kind": "restaurant",
 "district": "Larnaca",
-"area": "Spilia restaurant larnaca ",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -59071,7 +58315,7 @@
 "name": "Spyros Kyprianou Arena",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Spyros Kyprianou Arena",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -59085,26 +58329,26 @@
 {
 "venue_id": "square-pub",
 "muse_id": "CNV-2ABD7180",
-"name": "Square Pub",
+"name": "The Square Bar",
 "kind": "bar",
 "district": "Ayia Napa",
 "area": "Ayia Napa (Eleftherias)",
 "lat": 34.98972,
 "lng": 33.99993,
 "hours": {
-"mon": "18:30-02:30",
-"tue": "18:30-02:30",
-"wed": "18:30-02:30",
-"thu": "18:30-02:30",
-"fri": "18:30-03:30",
-"sat": "18:30-03:30",
-"sun": "18:30-02:30"
+"mon": "21:00-02:00",
+"tue": "21:00-02:00",
+"wed": "21:00-02:00",
+"thu": "21:00-02:00",
+"fri": "21:00-02:00",
+"sat": "21:00-02:00",
+"sun": "21:00-02:00"
 },
 "phone": "+35797798434",
-"website": null,
+"website": "https://squarebar-ayianapa.com/",
 "links": [
-"https://www.facebook.com/66610258153",
-"https://www.instagram.com/squarebarayianapa"
+"https://www.facebook.com/squarebarayianapa/",
+"https://www.instagram.com/squarebarayianapa/"
 ],
 "tags": [
 "cocktails",
@@ -59194,7 +58438,7 @@
 "name": "St George Park new church",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "St George Park new church",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -59239,7 +58483,7 @@
 "name": "St Michael Hospice Charity Shop (Polemi Village Shop)",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "St Michael Hospice Charity Shop (Polemi Village Shop)",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -59307,7 +58551,7 @@
 "venue_id": "stage-one-theatre-group-cyprus",
 "muse_id": "CNV-6762C552",
 "name": "Stage One Theatre Group - Cyprus",
-"kind": "bar",
+"kind": "event_venue",
 "district": "Paphos",
 "area": "Empa",
 "lat": 34.8081,
@@ -59475,35 +58719,10 @@
 "closed": null
 },
 {
-"venue_id": "start-caf",
-"muse_id": "NOPIN-startcafe-lar",
-"name": "StArt Café",
-"kind": "cafe",
-"district": "Larnaca",
-"area": "StArt Café",
-"lat": null,
-"lng": null,
-"hours": {
-"mon": "08:00-23:00",
-"tue": "08:00-23:00",
-"wed": "08:00-23:00",
-"thu": "08:00-23:00",
-"fri": "08:00-23:00",
-"sat": "08:00-23:00",
-"sun": "08:00-23:00"
-},
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "start-caf-larnaca",
 "muse_id": "CNV-C6EF057C",
 "name": "StArt Café Larnaca",
-"kind": "restaurant",
+"kind": "cafe",
 "district": "Larnaca",
 "area": "Larnaca",
 "lat": 34.91278052,
@@ -59535,7 +58754,7 @@
 "name": "Stasikratous Street",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Stasikratous Street",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -59550,7 +58769,7 @@
 "venue_id": "stathis-grillhouse",
 "muse_id": "CNV-31726E5D",
 "name": "Stathis grillhouse",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Limassol",
 "area": "Limassol",
 "lat": 34.67378,
@@ -59855,7 +59074,7 @@
 "name": "Steam & Spirits",
 "kind": "event_venue",
 "district": "Ayia Napa",
-"area": "Steam & Spirits",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -59960,7 +59179,7 @@
 "name": "Stelios Andreou Hypermarket Livadia; Papa Johns Oroklini; Papa Johns Dali",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Stelios Andreou Hypermarket Livadia; Papa Johns Oroklini; Papa Johns Dali",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -60100,7 +59319,9 @@
 "https://www.facebook.com/635503419872649",
 "https://www.instagram.com/explore/locations/635503419872649"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -60370,23 +59591,6 @@
 "live_music",
 "sea_view"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "stories-day-night",
-"muse_id": "NOPIN-storiesdaynight-lar",
-"name": "Stories day&night",
-"kind": "event_venue",
-"district": "Larnaca",
-"area": "Stories day&night",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -61109,7 +60313,7 @@
 "name": "Sunmoon Creative Space",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Sunmoon Creative Space",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -61538,7 +60742,7 @@
 "name": "Synergeio",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Synergeio",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -63031,7 +62235,7 @@
 "venue_id": "teal-gourmet-snack-bar",
 "muse_id": "CNV-0DAC1663",
 "name": "TEAL Gourmet Snack Bar",
-"kind": "bar",
+"kind": "cafe",
 "district": "Nicosia",
 "area": "Agios Antonios",
 "lat": 35.1605,
@@ -63298,7 +62502,7 @@
 "muse_id": "CNV-F61DD87F",
 "name": "Texas Smokehouse",
 "kind": "restaurant",
-"district": "Limassol",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.14406975,
 "lng": 33.37410137,
@@ -63552,7 +62756,7 @@
 "sat": "09:00-20:00",
 "sun": "09:00-20:00"
 },
-"phone": "+35799637320;+35799277899",
+"phone": "+357 99 637320",
 "website": "https://www.tripadvisor.com/Restaurant_Review-g190385-d7133743-Reviews-The_Bakers_Arms-Paralimni_Famagusta_District.html",
 "links": [
 "https://www.facebook.com/profile.php?id=61579907976182",
@@ -63571,7 +62775,7 @@
 "name": "The Bay Tree Bar Pissouri",
 "kind": "bar",
 "district": "Limassol",
-"area": "Limassol",
+"area": "Pissouri Bay",
 "lat": 34.6513539,
 "lng": 32.724357,
 "hours": {
@@ -63672,10 +62876,7 @@
 },
 "phone": "+35799872100",
 "website": "https://www.belfrycocktailbar.com",
-"links": [
-"https://www.facebook.com/236171256402648",
-"https://www.instagram.com/thebrewerylarnaca"
-],
+"links": [],
 "tags": [
 "cocktails",
 "food",
@@ -63804,31 +63005,6 @@
 "cocktails",
 "food"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "the-bowling-boutique-bar-grill",
-"muse_id": "NOPIN-thebowlingboutiquebargrill-nic",
-"name": "The Bowling Boutique Bar & Grill",
-"kind": "bar",
-"district": "Nicosia",
-"area": "The Bowling Boutique Bar & Grill",
-"lat": null,
-"lng": null,
-"hours": {
-"mon": "16:00-01:00",
-"tue": "16:00-01:00",
-"wed": "16:00-01:00",
-"thu": "16:00-01:00",
-"fri": "16:00-01:00",
-"sat": "11:00-01:00",
-"sun": "11:00-01:00"
-},
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -64425,7 +63601,7 @@
 "name": "The Duke Coffee Co",
 "kind": "cafe",
 "district": "Nicosia",
-"area": "Karamanzade Mahallesi",
+"area": "Ayios Andreas",
 "lat": 35.17290371,
 "lng": 33.35030244,
 "hours": {
@@ -64898,7 +64074,7 @@
 "name": "The GrandResort",
 "kind": "bar",
 "district": "Limassol",
-"area": "The GrandResort",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -65099,7 +64275,7 @@
 "name": "The Home Café",
 "kind": "cafe",
 "district": "Nicosia",
-"area": "Karamanzade Mahallesi",
+"area": "Ledra Palace, in the buffer zone",
 "lat": 35.1782189,
 "lng": 33.35543337,
 "hours": {
@@ -65180,23 +64356,6 @@
 "tags": [
 "food"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "the-hunter-cafe-bar",
-"muse_id": "NOPIN-thehuntercafebar-pap",
-"name": "The Hunter Cafe Bar",
-"kind": "cafe",
-"district": "Paphos",
-"area": "The Hunter Cafe Bar",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -65921,7 +65080,7 @@
 "name": "The One Limassol",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "The One Limassol",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -65938,7 +65097,7 @@
 "name": "The One Tower",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "The One Tower",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -66131,40 +65290,6 @@
 "tags": [
 "food"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "the-pig-whistle",
-"muse_id": "NOPIN-thepigwhistle-ayi",
-"name": "The Pig & Whistle",
-"kind": "event_venue",
-"district": "Ayia Napa",
-"area": "The Pig & Whistle",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "the-pig-whistle-kapparis",
-"muse_id": "NOPIN-thepigwhistlekapparis-ayi",
-"name": "The Pig & Whistle / Kapparis",
-"kind": "event_venue",
-"district": "Ayia Napa",
-"area": "The Pig & Whistle / Kapparis",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -66605,7 +65730,7 @@
 "name": "The Study at The Agora Hotel",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "The Study at The Agora Hotel",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -66622,7 +65747,7 @@
 "name": "The Swan",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "The Swan",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -66956,7 +66081,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -67050,41 +66175,12 @@
 "closed": null
 },
 {
-"venue_id": "thea-beach-bar",
-"muse_id": null,
-"name": "Thea Beach Bar",
-"kind": "bar",
-"district": "Paphos",
-"area": "Yeroskipou (Agapinoros, seafront)",
-"lat": 34.73542,
-"lng": 32.44741,
-"hours": {
-"mon": "09:00-22:00",
-"tue": "09:00-22:00",
-"wed": "09:00-22:00",
-"thu": "09:00-22:00",
-"fri": "09:00-22:00",
-"sat": "09:00-22:00",
-"sun": "09:30-22:00"
-},
-"phone": "+35796164646",
-"website": null,
-"links": [],
-"tags": [
-"cocktails",
-"outdoor",
-"sea_view"
-],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "thea-by-the-sea",
 "muse_id": "CNV-A188F905",
 "name": "Thea By The Sea",
 "kind": "bar",
 "district": "Paphos",
-"area": "Neapolis",
+"area": "Yeroskipou (Agapinoros, seafront)",
 "lat": 34.73543,
 "lng": 32.4475,
 "hours": {
@@ -67105,7 +66201,9 @@
 "tags": [
 "cocktails",
 "food",
-"live_music"
+"live_music",
+"outdoor",
+"sea_view"
 ],
 "owner_managed": false,
 "closed": null
@@ -67586,29 +66684,12 @@
 "closed": null
 },
 {
-"venue_id": "tipsy-o-turtle",
-"muse_id": "NOPIN-tipsyoturtle-ayi",
-"name": "Tipsy o'Turtle",
-"kind": "event_venue",
-"district": "Ayia Napa",
-"area": "Tipsy o'Turtle",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "tis-kakomoiras-kreatofageio",
 "muse_id": "NOPIN-tiskakomoiraskreatofageio-lim",
 "name": "Tis Kakomoiras Kreatofageio",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Tis Kakomoiras Kreatofageio",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -67771,7 +66852,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -68516,23 +67597,6 @@
 "closed": null
 },
 {
-"venue_id": "to-skali",
-"muse_id": "NOPIN-toskali-nic",
-"name": "To Skali",
-"kind": "event_venue",
-"district": "Nicosia",
-"area": "To Skali",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "to-souvlaki-mas",
 "muse_id": "CNV-DBF3F8D8",
 "name": "To Souvlaki Mas",
@@ -69100,7 +68164,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -69380,24 +68444,7 @@
 "name": "Tree Of Life Centre",
 "kind": "event_venue",
 "district": "Larnaca",
-"area": "Tree Of Life Centre",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "tree-of-life-centre-markou-drakou-9",
-"muse_id": "NOPIN-treeoflifecentremarkoudrakou9-lar",
-"name": "Tree of Life Centre, Markou Drakou 9",
-"kind": "event_venue",
-"district": "Larnaca",
-"area": "Tree of Life Centre, Markou Drakou 9",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -69676,7 +68723,9 @@
 "https://www.facebook.com/161930757180606",
 "https://www.instagram.com/explore/locations/161930757180606"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -69823,7 +68872,9 @@
 "https://www.facebook.com/205916929531693",
 "https://www.instagram.com/explore/locations/205916929531693"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -70169,23 +69220,6 @@
 "cocktails",
 "sports"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "tzar",
-"muse_id": "NOPIN-tzar-lim",
-"name": "TZAR",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "TZAR",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -70697,37 +69731,6 @@
 "closed": null
 },
 {
-"venue_id": "v132",
-"muse_id": null,
-"name": "Napa Castle",
-"kind": "bar",
-"district": "Ayia Napa",
-"area": "Ayia Napa, Famagusta district",
-"lat": 34.99028,
-"lng": 33.99948,
-"hours": {
-"mon": "23:00-05:00",
-"tue": "23:00-05:00",
-"wed": "23:00-05:00",
-"thu": "23:00-05:00",
-"fri": "23:00-05:00",
-"sat": "23:00-05:00",
-"sun": "23:00-05:00"
-},
-"phone": "+35797775550",
-"website": "https://www.tripadvisor.com/669370",
-"links": [
-"https://www.facebook.com/92795392854"
-],
-"tags": [
-"dancing",
-"dj",
-"outdoor"
-],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "v138",
 "muse_id": "CNV-DB999209",
 "name": "Temple Cafe/Bar",
@@ -71036,7 +70039,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -71061,35 +70064,6 @@
 "website": null,
 "links": [],
 "tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "v189",
-"muse_id": null,
-"name": "The Pirates",
-"kind": "bar",
-"district": "Ayia Napa",
-"area": "Ayia Napa, Famagusta district",
-"lat": 34.98974,
-"lng": 33.99752,
-"hours": {
-"mon": "24 hours",
-"tue": "24 hours",
-"wed": "24 hours",
-"thu": "24 hours",
-"fri": "24 hours",
-"sat": "24 hours",
-"sun": "24 hours"
-},
-"phone": "+35799970077",
-"website": "https://www.piratesinn.com.cy/",
-"links": [
-"https://www.facebook.com/424532640895272"
-],
-"tags": [
-"cocktails"
-],
 "owner_managed": false,
 "closed": null
 },
@@ -71559,11 +70533,12 @@
 "sat": "08:30-23:00",
 "sun": "Closed"
 },
-"phone": null,
+"phone": "+35725378800",
 "website": "https://bonorestaurant.com/",
 "links": [
 "https://bonorestaurant.com/",
-"https://www.instagram.com/bonobarandrestaurant/"
+"https://www.instagram.com/bonobarandrestaurant/",
+"https://www.facebook.com/218242728207198"
 ],
 "tags": [
 "food"
@@ -71575,7 +70550,7 @@
 "venue_id": "v293",
 "muse_id": "CNV-D87EE9FD",
 "name": "Ella Cuisine + Bar",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Larnaca",
 "area": "Meneou, Dromolaxia, Larnaca district",
 "lat": 34.87056,
@@ -71630,7 +70605,7 @@
 {
 "venue_id": "v301",
 "muse_id": null,
-"name": "Lithos",
+"name": "Lithos Bar & Grill",
 "kind": "bar",
 "district": "Larnaca",
 "area": "Oroklini, Larnaca district",
@@ -71649,10 +70624,14 @@
 "website": "https://lithos.club/",
 "links": [
 "https://lithos.club/",
-"https://www.facebook.com/162188787141640"
+"https://www.facebook.com/162188787141640",
+"https://www.instagram.com/lithosbarandgrill"
 ],
 "tags": [
-"food"
+"cocktails",
+"dj",
+"food",
+"live_music"
 ],
 "owner_managed": false,
 "closed": null
@@ -71786,33 +70765,6 @@
 "outdoor",
 "sea_view"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "v337",
-"muse_id": "CN-F709086D",
-"name": "Παλιά και Σήμερα",
-"kind": "bar",
-"district": "Limassol",
-"area": "Old Port, Limassol, Limassol district",
-"lat": 34.67248,
-"lng": 33.04316,
-"hours": {
-"mon": "16:00-02:00",
-"tue": "16:00-02:00",
-"wed": "16:00-02:00",
-"thu": "16:00-02:00",
-"fri": "16:00-02:00",
-"sat": "09:00-02:00",
-"sun": "09:00-02:00"
-},
-"phone": "+357 99 302564",
-"website": null,
-"links": [
-"https://www.facebook.com/1653197881561334"
-],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -72110,6 +71062,7 @@
 "https://www.facebook.com/351925151330279"
 ],
 "tags": [
+"cocktails",
 "food"
 ],
 "owner_managed": false,
@@ -72428,7 +71381,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -72495,29 +71448,18 @@
 "name": "Red Square",
 "kind": "bar",
 "district": "Ayia Napa",
-"area": "Ayia Napa, Famagusta district",
+"area": "Ayia Napa",
 "lat": 34.98943,
 "lng": 33.99791,
-"hours": {
-"mon": "21:00-02:00",
-"tue": "21:00-02:00",
-"wed": "21:00-02:00",
-"thu": "21:00-02:00",
-"fri": "21:00-02:00",
-"sat": "21:00-02:00",
-"sun": "21:00-02:00"
-},
-"phone": "+35797798434",
-"website": "https://squarebar-ayianapa.com/",
+"hours": null,
+"phone": "+357 23 721556",
+"website": null,
 "links": [
-"https://squarebar-ayianapa.com/",
-"https://www.facebook.com/squarebarayianapa/",
-"https://www.instagram.com/squarebarayianapa/"
+"https://www.facebook.com/redsquarenapa/"
 ],
 "tags": [
-"live_music",
-"dancing",
-"cocktails"
+"cocktails",
+"dancing"
 ],
 "owner_managed": false,
 "closed": null
@@ -72558,7 +71500,7 @@
 "venue_id": "v502",
 "muse_id": "GEO-pavilionhall-nic",
 "name": "Pavilion Hall",
-"kind": "bar",
+"kind": "event_venue",
 "district": "Nicosia",
 "area": "Άγιος Μάμας, Lakatameia, Nicosia district",
 "lat": 35.12801,
@@ -72648,34 +71590,6 @@
 "outdoor",
 "sea_view"
 ],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "v566",
-"muse_id": null,
-"name": "Nusa",
-"kind": "bar",
-"district": "Larnaca",
-"area": "Skala, Larnaca, Larnaca district",
-"lat": 34.89858,
-"lng": 33.63878,
-"hours": {
-"mon": "07:00-22:00",
-"tue": "07:00-22:00",
-"wed": "07:00-22:00",
-"thu": "07:00-22:00",
-"fri": "07:00-23:00",
-"sat": "07:00-23:00",
-"sun": "07:00-22:00"
-},
-"phone": "+35724646434",
-"website": null,
-"links": [
-"https://www.facebook.com/100493528944762",
-"https://linktr.ee/nusabeachbar"
-],
-"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -73110,7 +72024,7 @@
 {
 "venue_id": "v747",
 "muse_id": null,
-"name": "CLUB TEEZ - Nicosia's Prime RnB Venue",
+"name": "Club Teez",
 "kind": "bar",
 "district": "Nicosia",
 "area": "Trypiotis, Nicosia, Nicosia district",
@@ -73134,8 +72048,8 @@
 "https://www.tiktok.com/@clubteez"
 ],
 "tags": [
-"dj",
-"dancing"
+"dancing",
+"dj"
 ],
 "owner_managed": false,
 "closed": null
@@ -73174,7 +72088,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-25",
-"note": "Closed for the winter; reopens 26 March 2027 (Muse health check, 20 Dec)."
+"note": "Closed for the winter; reopens 26 March 2027."
 }
 },
 {
@@ -73498,7 +72412,9 @@
 "https://www.facebook.com/1070723889755911",
 "https://www.instagram.com/explore/locations/1070723889755911"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -73727,36 +72643,6 @@
 ],
 "tags": [
 "food"
-],
-"owner_managed": false,
-"closed": null
-},
-{
-"venue_id": "verano-lounge-bar",
-"muse_id": "CNV-B8D55E81",
-"name": "Verano Lounge Bar",
-"kind": "bar",
-"district": "Ayia Napa",
-"area": "Protaras",
-"lat": 35.01621,
-"lng": 34.0515,
-"hours": {
-"mon": "17:00-01:00",
-"tue": "17:00-01:00",
-"wed": "17:00-01:00",
-"thu": "17:00-01:00",
-"fri": "17:00-01:00",
-"sat": "17:00-01:00",
-"sun": "17:00-01:00"
-},
-"phone": "+35794086990",
-"website": "https://www.facebook.com/veranoloungebar/",
-"links": [
-"https://www.facebook.com/546637688810124",
-"https://www.instagram.com/verano.cocktail.bar"
-],
-"tags": [
-"cocktails"
 ],
 "owner_managed": false,
 "closed": null
@@ -74444,7 +73330,9 @@
 "https://www.facebook.com/1503953593203498",
 "https://www.instagram.com/explore/locations/1503953593203498"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -74620,7 +73508,9 @@
 "https://www.facebook.com/187346374660108",
 "https://www.instagram.com/explore/locations/187346374660108"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -74833,7 +73723,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -74876,7 +73766,7 @@
 "name": "Warehouse 49",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Warehouse 49",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -75187,7 +74077,7 @@
 "name": "White Lotus Crystal (venue wording as read from poster)",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "White Lotus Crystal (venue wording as read from poster)",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -75248,7 +74138,7 @@
 "name": "Wine and More Limassol",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Wine and More Limassol",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -75265,7 +74155,7 @@
 "name": "Wine and More Nicosia",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Wine and More Nicosia",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -75779,7 +74669,7 @@
 "name": "Xenion Amphitheatre",
 "kind": "event_venue",
 "district": "Ayia Napa",
-"area": "Xenion Amphitheatre",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -75853,7 +74743,7 @@
 "venue_id": "xouzouri",
 "muse_id": "CNV-5DDF4F00",
 "name": "Xouzouri",
-"kind": "bar",
+"kind": "taverna",
 "district": "Limassol",
 "area": "Limassol old town (Ζικ Ζακ)",
 "lat": 34.67321,
@@ -76154,7 +75044,7 @@
 "name": "Yfantoyrgio",
 "kind": "event_venue",
 "district": "Nicosia",
-"area": "Yfantoyrgio",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -76169,7 +75059,7 @@
 "venue_id": "yialos-beach",
 "muse_id": "CNV-FB1943F7",
 "name": "Yialos Beach",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Paphos",
 "area": "Neo Chorio (Λεωφόρος Ακάμαντος)",
 "lat": 35.04122,
@@ -76294,7 +75184,7 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
 },
 {
@@ -76411,7 +75301,9 @@
 "https://www.facebook.com/581527258626433",
 "https://www.instagram.com/explore/locations/581527258626433"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -76449,7 +75341,7 @@
 "venue_id": "yiota-s-kebab-and-grill-house",
 "muse_id": "CNV-FE9A1F95",
 "name": "Yiota’s Kebab and Grill House",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Limassol",
 "area": "Tserkez Tsiflik",
 "lat": 34.66651,
@@ -76511,7 +75403,7 @@
 "name": "Yoga Kala",
 "kind": "event_venue",
 "district": "Paphos",
-"area": "Yoga Kala",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -76814,7 +75706,9 @@
 "links": [
 "https://www.facebook.com/213635678646509"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -76871,29 +75765,12 @@
 "closed": null
 },
 {
-"venue_id": "zazza-music-theatre",
-"muse_id": "NOPIN-zazzamusictheatre-lim",
-"name": "ZAZZA Music Theatre",
-"kind": "event_venue",
-"district": "Limassol",
-"area": "ZAZZA Music Theatre",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
-},
-{
 "venue_id": "zebra-beer-garden",
 "muse_id": "NOPIN-zebrabeergarden-lim",
 "name": "Zebra Beer Garden",
 "kind": "event_venue",
 "district": "Limassol",
-"area": "Zebra Beer Garden",
+"area": null,
 "lat": null,
 "lng": null,
 "hours": null,
@@ -76909,7 +75786,7 @@
 "muse_id": "CNV-18DBAB7B",
 "name": "Zeen Lebanese Sweets",
 "kind": "restaurant",
-"district": "Limassol",
+"district": "Nicosia",
 "area": "Agios Dimitrios",
 "lat": 35.15178908,
 "lng": 33.37422704,
@@ -76938,7 +75815,7 @@
 "venue_id": "zembylas-fast-food-kato-paphos",
 "muse_id": "CNV-F0541BEC",
 "name": "ZEMBYLAS Fast Food (Kato Paphos)",
-"kind": "bar",
+"kind": "restaurant",
 "district": "Paphos",
 "area": "Ekso Vrisi",
 "lat": 34.75783,
@@ -77018,7 +75895,9 @@
 "https://www.facebook.com/1419402651672527",
 "https://www.instagram.com/explore/locations/1419402651672527"
 ],
-"tags": [],
+"tags": [
+"winery"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -77172,25 +76051,8 @@
 "closed": {
 "from": "2026-12-17",
 "until": "2027-03-31",
-"note": "Closed for the winter (Muse discovery list)."
+"note": "Closed for the winter."
 }
-},
-{
-"venue_id": "zonkey",
-"muse_id": "NOPIN-zonkey-nic",
-"name": "Zonkey",
-"kind": "event_venue",
-"district": "Nicosia",
-"area": "Zonkey",
-"lat": null,
-"lng": null,
-"hours": null,
-"phone": null,
-"website": null,
-"links": [],
-"tags": [],
-"owner_managed": false,
-"closed": null
 },
 {
 "venue_id": "zonkey-bar-nicosia",
