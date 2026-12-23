@@ -1,11 +1,11 @@
-# Brief for Muse: the two Cyprus Nights checks (version 2, updated 23 Dec 2026)
+# Brief for Muse: the two Cyprus Nights checks (version 3, 23 Dec 2026)
 
 Muse, this replaces the earlier brief and the single big sweep you have been doing.
 From now on there are **two separate checks**, each with its own file:
 
 | | **Daily discovery** | **Weekly health check** |
 |---|---|---|
-| What it finds | New and changed **shows, sports showings, fixtures and deals** (and any new place or act they need) | Whether every place already on the map is **still right**: open or closed, hours, pin, type, tags, links |
+| What it finds | New and changed **shows, sports showings, fixtures and deals**, and the **places we're missing** | Whether every place already on the map is **still right**: open or closed, hours, pin, type, tags, links |
 | How often | Every day | Every venue once a week (in one run or split over the week) |
 | Looks at | The next 60 days | The full venue list in `venues.json` |
 | File | `daily-YYYY-MM-DD.json` | `health-YYYY-MM-DD.json` |
@@ -23,6 +23,7 @@ Everything you need is in the GitHub repository `RageMasterRyan/Cyprus-Nights`, 
 2. **This brief** (`docs/discovery/MUSE_BRIEF.md`): the rules. When the rules change, this file is changed, so read it again whenever the README says it has been updated.
 3. **The app files** in `muse/app/` (`venues.json`, `events.json`, `deals.json`, `fixtures.json`, `acts.json`): what the app already has, refreshed every morning by about 04:00 Cyprus time.
    You check against them so you never send something twice. Always use the latest copy, and copy its `made` value into your file's `app_files_made`.
+   Two more files there are **lists of things to look for** in the daily check: `quiet_places.json` and `missing_places.json` (section 4). If one isn't there, skip that step.
 4. **The examples** in `docs/discovery/examples/`: one daily and one health file that pass the checker. Copy their shape.
 5. **Your last result file** in `muse/results/<run_id>.json`, when there is one: which of your rows went in, and which came back and why.
    Fix the rows that came back and resend them **with the same IDs**.
@@ -39,19 +40,23 @@ Read that answer and do its `next_action`. Claude still reads the results now an
 
 ## 2. What the app's own script already covers (don't spend effort here)
 
-Every morning, Cyprus time, a free script reads these. **Don't send shows or fixtures from them.**
+Every morning at about 07:40 Cyprus time a free script reads these, and the listing sites again at about 16:30. **Don't send shows or fixtures from them.**
 Do send a correction if you see one is wrong, for example a cancelled show that still appears.
 
 - **Shows from bars' own websites:** The Meeting Bar, Du Soleil, Moondog's, Bor Dello, Aura Cocktail & Hookah Lounge.
 - **Calendar feeds:** Kalua Lounge Bar, Love Boat Bar, Vrisi Bar Restaurant, plus any feed an admin adds (.ics, Google Calendar, Outlook, WordPress "The Events Calendar").
   **The most valuable thing you can find is a bar's calendar feed.** Send it (health check, `calendar_feed`) and that bar never needs checking by hand again.
-- **Public event listings:** onradar.events, info.cy, Cyprus.bz, Minthis Resort's events page.
+- **Public event listings:** onradar.events, info.cy, Cyprus.bz, Lima Events (lima.events), LetsGo Cyprus (events.letsgo.cy), Minthis Resort's events page.
+  A show it finds at a place we don't have is kept aside. It goes on by itself as soon as you tell us what the place is (`listing_places`, section 4), so **never send those shows yourself**.
 - **Fixtures, from the official league sites:** Premier League, Scottish Premiership, Scottish Cup, Scottish League Cup, Cyprus First Division, Cyprus Cup,
   UEFA Champions League, Europa League and Conference League. The checker turns away fixtures for these.
 - **Websites:** every bar's website is checked to see whether it still loads.
 
 **Still yours, because no script can do it:** Facebook and Instagram; cypruseventsmap.com, EventsHub, SoldOut Ticketbox and Kind Events
 (they turn robots away, and we respect that); posters and menu photos; every other sport and league; and above all **which bars are showing which match**.
+
+**The Pear (thepearcyprus.com) and EventOr (eventor.com.cy) ask people not to copy their listings.** Use them only as a hint that something is on.
+Then find it on the venue's, the performer's or the ticket seller's own page, take the details from there, and link that page.
 
 ---
 
@@ -104,10 +109,17 @@ Check what's already in `events.json`, `deals.json` and `fixtures.json` first, a
 **Priority order:**
 1. **Which bars are showing which match** (`showings`): your biggest job, because nothing else can do it.
 2. **Deals and happy hours** published by the bar itself (`deals`).
-3. **Shows from sources the script can't read** (`events`): Facebook, Instagram, posters, blocked listing sites.
-4. **Fixtures** for competitions not in section 2 (`fixtures`): darts, boxing, UFC/MMA, F1, MotoGP, rugby, tennis, golf, snooker, cricket, other football.
-5. **Changes and cancellations** to shows and deals the app already has.
-6. **New places and acts**, but only when a show, showing or deal needs them. Other new places wait for the health check (section 5).
+3. **Shows from sources the script can't read** (`events`): Facebook, Instagram, posters, blocked listing sites. **Start with the places in `quiet_places.json`** (below).
+4. **Places we're missing** (`listing_places`): the first 15 or so in `missing_places.json` (below). One answer often brings back several shows at once.
+5. **Fixtures** for competitions not in section 2 (`fixtures`): darts, boxing, UFC/MMA, F1, MotoGP, rugby, tennis, golf, snooker, cricket, other football.
+6. **Changes and cancellations** to shows and deals the app already has.
+7. **New places and acts**, but only when a show, showing, deal or `listing_places` row needs them. Other new places wait for the health check (section 5).
+
+### `quiet_places.json`: about 20 places to look at today
+These usually have live music, a DJ, karaoke, a quiz or dancing, but the app has **nothing there for the next two weeks**. The list is new every day, and each place comes round every 4 to 12 days, so you only need to do today's.
+- Open the pages in `look_at` and look for what's announced for the next two weeks. `usually` says what to expect, and `last_show` and `last_title` what we last knew.
+- Found something? Send it in `events`. Nothing announced? There's nothing to send.
+- **A weekly night** ("live music every Friday") counts when the place itself said so in the last 60 days, or its own page still says it now. Send one row for each date in the next 14 days. Never guess that an old night goes on.
 
 ### Top of the file
 ```json
@@ -120,7 +132,7 @@ Check what's already in `events.json`, `deals.json` and `fixtures.json` first, a
   "window": {"from": "2026-12-20", "to": "2027-02-17"},
   "summary": "One line for the owner: what's new, what changed, what was cancelled.",
   "new_places": [], "new_acts": [], "fixtures": [], "events": [], "showings": [], "showing_rules": [], "deals": [],
-  "skipped": []
+  "listing_places": [], "skipped": []
 }
 ```
 Leave out any list you have nothing for. `skipped` is for the owner only, and the script ignores it: things you found but couldn't send (no pin, no source), each as `{"what", "why", "source_url"}`.
@@ -183,6 +195,25 @@ A `cancel` row needs only `action`, `app_event_id`, `source_url` and `checked`. 
 | `source_url`, `source_kind`, `source_name`, `checked` | `source_kind` must be `venue_site` or `venue_social`. No reviews, blogs or deal sites |
 
 One row per offer. Only regular or running offers; one-night events are shows. A deal stays up for 90 days after each check, so re-confirm it about monthly (as a `change` with the same values and a new `checked` date).
+
+### `listing_places`: what the missing places are
+`missing_places.json` holds the places our script met on listing sites and didn't know, so their shows were turned down. The likeliest venues come first.
+Find out what each one is, and send **one row per place, with exactly one answer**:
+
+| Field | |
+|---|---|
+| `place` | Copied exactly from `place` in `missing_places.json` |
+| `venue_id` | **It's this place.** From `venues.json`, or the `CNV-` ID of a place you add in this file's `new_places` |
+| `reason` | **It doesn't belong in the app**, and why, in 5–200 characters ("A private house, hired for one party"). The owner can read it |
+| `cannot_tell` | `true` when you looked and couldn't find out. You won't be asked about it again for 30 days. You may add a `reason` |
+
+- **What helps you in the file:** `also` (other ways listings write the same place), `town`, `lat` and `lng` (the listing's pin, which can be wrong), `titles` and `links` (what's on there), and
+  `ours` (places on our map right at that pin, or with a name like it). Check `ours` first: it may simply be another name for one of them.
+- **It isn't on our map and people can go there:** add it in `new_places` with a real pin, and use that ID here. Theatres, halls and squares where shows are held are `event_venue`.
+- **`only_an_address: true`:** open the listing and find out who is at that address. If nobody is, give the `reason`.
+- **What happens then:** the app brings back the shows it turned down there straight away, and remembers your answer for every listing from now on. Your result shows it as `shows_brought_back`. **Don't send those shows yourself.**
+- **"The listing's pin is … km from …"** or another town, and the row comes back: that's probably not the same place. If you're sure it is and the listing is wrong, send the row again with `"pin_wrong": true`.
+- Places where 20 or more shows were turned down are waiting for the owner. You can still say which place it is, but only the owner can refuse it; your `reason` is shown to them.
 
 ### `new_places` and `new_acts` (only when a row above needs them)
 - **Place:** `id` (new `CNV-`), `name`, `kind`, `district`, `area`, `lat`, `lng` (required: a real pin), `hours` (optional, all 7 days),
@@ -305,7 +336,9 @@ A `source_url` is required for name, kind, hours, location, phone and website.
 
 **Shows:** same place, same date, and any of these: the same title after tidying (capitals, punctuation and spacing ignored);
 the same act with start times within 15 minutes; or start times within 15 minutes and one title containing the other.
-- **Not duplicates:** start times more than 45 minutes apart (a matinee and an evening show), or different titles at the same time ("Candlelight: Queen" and "Candlelight: ABBA").
+- **At a bar, café, restaurant or taverna, two listings with the same start time on one night are the same show**, whatever each one calls it ("Live Music" and "Aimee J"). Send it once, with the most telling title.
+- **Not duplicates:** start times more than 45 minutes apart (a matinee and an evening show), or, at a place with several rooms (a theatre, hall, hotel or mall), different titles at the same time ("Candlelight: Queen" and "Candlelight: ABBA").
+- The app joins copies by itself as soon as your file is in, and adds a time, link or act that ours was missing. Your result counts them as `shows_merged_as_duplicates`.
 - **The show is already in `events.json` and something changed?** Send it as `change` with its `app_event_id`, not as `add`.
 - The app also flags two shows at one place at the same time, and one act at two places at the same time. Double-check those before sending.
 
@@ -334,6 +367,7 @@ An act that isn't in `acts.json` may still be one the app knows and has put away
 - [ ] `format`, `version`, `run_id`, `run_date` and `app_files_made` filled in
 - [ ] Nothing that's already in the app files, unless it's a `change` or `cancel`
 - [ ] Nothing from the sources and competitions in section 2
+- [ ] Daily: looked at today's `quiet_places.json`, and answered the first 15 or so in `missing_places.json`
 - [ ] Every row has a source link and a `checked` date; every new thing has a new random ID; nothing refers to the app by name
 - [ ] Times are 24-hour Cyprus time; dates are YYYY-MM-DD; unknown fields are left out, not guessed
 - [ ] Health check: one row per venue, changes only where different, confidence means "how sure the status is right"

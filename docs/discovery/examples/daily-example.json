@@ -187,6 +187,21 @@
       "checked": "2026-12-20"
     }
   ],
+  "listing_places": [
+    {
+      "place": "harbour lights, kato paphos",
+      "venue_id": "CNV-1A2B3C4D"
+    },
+    {
+      "place": "the old mill, episkopi",
+      "reason": "A private house that was hired for one party"
+    },
+    {
+      "place": "cultural centre",
+      "cannot_tell": true,
+      "reason": "Three places in the district use this name"
+    }
+  ],
   "skipped": [
     {
       "what": "Christmas market at Kato Paphos square, 2026-12-23",

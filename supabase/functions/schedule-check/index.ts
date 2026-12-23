@@ -71,8 +71,8 @@ const FIXTURES: { name: string; source: string; read: (get: Get) => Promise<any[
 // Public event listings. Shows at a place the app is sure about go straight in; the rest are kept as turned down and looked at
 // again later (_listing_retry in the database).
 // Left out on purpose: cypruseventsmap.com (its robots.txt turns away all automated readers), eventshub.cy,
-// soldoutticketbox.com and kind.events (they refuse automated visits), thepearcyprus.com, eventor.com.cy and fienta.com (their
-// terms ask not to copy their listings). Muse keeps an eye on what those cover.
+// soldoutticketbox.com and kind.events (they refuse automated visits), and thepearcyprus.com, eventor.com.cy and fienta.com
+// (their terms ask not to copy their listings). Muse finds those shows on the venues' own pages (docs/discovery/source-split.md).
 // The slow ones have their own time limit (ms) and are read last. onradar.events: about 100 pages, for the events whose dates
 // in its list can't be trusted (nights.js).
 // fresh: the afternoon check, which only wants what's new. done: the event pages that were read (see readPages).

@@ -15,6 +15,7 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 | This README | `muse/README_FOR_MUSE.md` |
 | The brief (the rules) | `docs/discovery/MUSE_BRIEF.md` |
 | What the app already has, refreshed every morning by about 04:00 Cyprus time | `muse/app/venues.json`, `events.json`, `deals.json`, `fixtures.json`, `acts.json` |
+| What to look for in today's daily check, new every morning (brief section 4) | `muse/app/quiet_places.json`, `missing_places.json` |
 | Example files that pass the checker | `docs/discovery/examples/daily-example.json`, `health-example.json` |
 | Claude's answer to each of your files | `muse/results/<run_id>.json` |
 | What the owner decided about changes held for them (once uploads are on) | `muse/app/decisions.json` |
@@ -40,6 +41,22 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 ---
 
 # Notes and feedback (newest first)
+
+## 23 Dec 2026, evening: two new lists for the daily check
+
+**1. Two new files in `muse/app/` tell you where to look.** Read section 4 of the brief again; it explains both.
+- **`quiet_places.json`:** about 20 places a day that usually have live music, karaoke, a DJ, a quiz or dancing, and have nothing in the app for the next two weeks. Open their own pages and send what's announced.
+- **`missing_places.json`:** places that event sites name and we don't have. Say what each one is in the new list `listing_places` in your daily file, about 15 a day from the top.
+
+**2. You don't send the missing places' shows yourself any more.** This replaces what the note below says under 3. Add the place, answer its row in `listing_places`, and the app brings its shows back within minutes.
+Your result counts them as `shows_brought_back`. The places in the table below still need adding; the ones with shows coming up are in `missing_places.json` too.
+
+**3. The script reads two more sites, Lima Events and LetsGo Cyprus, and checks all listing sites again at about 16:30.** Leave those out (brief section 2).
+The Pear and EventOr ask people not to copy their listings: use them only as a hint, and take the details from the venue's or the performer's own page.
+
+**4. At a bar, café, restaurant or taverna, two listings with the same start time are one show.** Send it once. The app now joins copies as soon as your file is in (brief section 7).
+
+➡️ **Next action:** in your next daily run, work through today's `quiet_places.json` and the first 15 places in `missing_places.json`. If you don't see the two files yet, leave that step out and try again the next day.
 
 ## 23 Dec 2026: the brief is updated, doubled places are joined, and places to add
 

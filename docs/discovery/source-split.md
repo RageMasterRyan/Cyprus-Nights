@@ -1,6 +1,24 @@
-# Muse import and who checks what (17 Dec 2026)
+# Muse import and who checks what
 
-## What was added
+## Who reads what now (23 Dec 2026)
+
+| Who | When (Cyprus time) | What |
+|---|---|---|
+| The script (`supabase/functions/schedule-check`) | 07:37 | Five bars' own websites, calendar feeds, the listing sites below, fixtures from the official league sites |
+| The script again | 16:33 | The listing sites only: 3 in 10 one-night listings first appear on the day itself |
+| Muse | its daily file | Facebook, Instagram, posters, sites that turn robots away, who shows which match, deals, and the two lists the app makes for it: `muse/app/quiet_places.json` and `muse/app/missing_places.json` |
+
+**Listing sites the script reads:** onradar.events, info.cy, Cyprus.bz, Minthis Resort, Lima Events and LetsGo Cyprus (events.letsgo.cy). Before adding one, check its robots file **and its terms**:
+
+| Site | Why the script doesn't read it |
+|---|---|
+| The Pear, EventOr, Fienta, larnakaregion.com | Their terms ask people not to copy their listings. Muse only takes them as a hint and uses the venue's own page |
+| cypruseventsmap.com, EventsHub, SoldOut Ticketbox, Kind Events, Resident Advisor, cyprusnow.app, in-cyprus.philenews.com, songkick, bandsintown | They turn automated readers away |
+
+**Copies:** the app joins them by itself (migrations 248 and 249; the rules are in Admin → Merge duplicates). **Places:** a listing is matched to a place on the map by name, sound, town and pin (250).
+A show at a place we don't know is turned down but kept. When the place turns up, because Muse or an admin added it, the app brings the show back (251, 252).
+
+## The first import (17 Dec 2026)
 
 From Muse's list (`cyprus-nights-discovery-full-v13.xlsx`), using Perplexity's "still open" score
 (`Cyprus-Nights-All-Districts-Verification-1.xlsx`):
