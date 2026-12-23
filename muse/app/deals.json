@@ -1,6 +1,6 @@
 {
-"made": "2026-12-23T07:50:23Z",
-"count": 14,
+"made": "2026-12-23T16:36:51Z",
+"count": 16,
 "deals": [
 {
 "app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
@@ -38,6 +38,19 @@
 "runs_until": "2027-03-19",
 "posted_by": "listing",
 "source_url": "https://barleys-bar.com/"
+},
+{
+"app_deal_id": "189297c7-16e8-4b7f-8d4d-a59692bbd9ea",
+"venue_id": "borracho-pub",
+"title": "Thursday buffet",
+"days": [
+"thu"
+],
+"from": null,
+"until": null,
+"runs_until": "2027-03-23",
+"posted_by": "listing",
+"source_url": "https://www.facebook.com/people/Borracho-Pub-Larnaka/100063806830386/"
 },
 {
 "app_deal_id": "a8ce1666-c515-440d-8b7e-3c0f3714eb00",
@@ -83,6 +96,19 @@
 "runs_until": "2027-03-20",
 "posted_by": "listing",
 "source_url": "https://limassol.bwr-intl.com/"
+},
+{
+"app_deal_id": "0274a2ea-f879-4da4-bba3-4b059d0f768f",
+"venue_id": "monara",
+"title": "Tony's Sunday Carvery",
+"days": [
+"sun"
+],
+"from": "13:00",
+"until": "16:00",
+"runs_until": "2027-03-23",
+"posted_by": "listing",
+"source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02FVNKKtgs5mi917ry3qpRkGiLHUaGZTDxsLFqF4d6PpgmsS7DCwuUg1xX3rkaKk2Bl&id=61562725480353"
 },
 {
 "app_deal_id": "9bc4b214-bb94-42a3-b9ea-bec6425b8a6b",

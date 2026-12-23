@@ -1,0 +1,98 @@
+{
+ "run_id": "daily-2026-12-23",
+ "usable": true,
+ "file": [],
+ "rows": [
+  {
+   "section": "events",
+   "row": 25,
+   "id": "CNE-2BEDD68B",
+   "why": "venue_id 'lithos-bar-grill-bingo' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  },
+  {
+   "section": "events",
+   "row": 35,
+   "id": "CNE-B69B09A6",
+   "why": "duplicate of app event 6b642393-2602-46ad-a01a-6e254a278a6b ('alternative altitude with dj angie'). Send it as action change with that ID if something changed, otherwise leave it out"
+  },
+  {
+   "section": "events",
+   "row": 38,
+   "id": "CNE-732D7549",
+   "why": "venue_id 'lithos-bar-grill-bingo' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  },
+  {
+   "section": "events",
+   "row": 40,
+   "id": "CNE-64581C1A",
+   "why": "venue_id 'lithos-bar-grill-bingo' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  },
+  {
+   "section": "events",
+   "row": 44,
+   "id": "CNE-A06B7E9D",
+   "why": "venue_id 'lithos-bar-grill-bingo' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  }
+ ],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-23T07:50:23Z' but the app files here were made '2026-12-23T16:36:39Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 13,
+  "new_acts": 8,
+  "fixtures": 22,
+  "events": 61,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 2
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "fixtures": 22,
+   "acts_added": 5,
+   "deals_added": 2,
+   "rules_added": 0,
+   "events_added": 52,
+   "venues_added": 13,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 2,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Tony H live” at Monara Live Music & Sports Bar: now “Alex D Live”, 2026-12-23 20:30 at Monara Live Music & Sports Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:1",
+    "label": "Update “Christmas Eve live music” at The Rose Pub Cyprus: now “Alex Mancell Live”, 2026-12-24 20:00–23:00 at The Rose Pub Cyprus",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:2",
+    "label": "Update “Boxing Day live music” at The Rose Pub Cyprus: now “Layla Mancell Live”, 2026-12-26 20:00–23:00 at The Rose Pub Cyprus",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:3",
+    "label": "Update “Discoτεκ - Boxing Day” at Skylight: now “Discotek with DJ Coz Char”, 2026-12-26 21:30 at Skylight",
+    "outcome": "done: show updated"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0
+ },
+ "next_action": "Fix the rows listed under rows (keep the same IDs) and send them again in your next run."
+}

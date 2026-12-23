@@ -1,6 +1,6 @@
 {
-"made": "2026-12-23T07:50:23Z",
-"count": 78,
+"made": "2026-12-23T16:36:51Z",
+"count": 87,
 "acts": [
 {
 "act_id": "act-adjk",
@@ -17,6 +17,18 @@
 "links": [
 "https://www.facebook.com/profile.php?id=100063606038988"
 ]
+},
+{
+"act_id": "act-alex-d",
+"muse_id": "CNA-5E721B92",
+"name": "Alex D",
+"links": []
+},
+{
+"act_id": "act-alex-mancell",
+"muse_id": "CNA-C92809AC",
+"name": "Alex Mancell",
+"links": []
 },
 {
 "act_id": "act-andrez-p",
@@ -100,6 +112,12 @@
 "links": []
 },
 {
+"act_id": "act-dj-angie",
+"muse_id": "CNA-ED3FC263",
+"name": "DJ Angie",
+"links": []
+},
+{
 "act_id": "act-dj-chris-kotsimpos",
 "muse_id": null,
 "name": "Dj Chris Kotsimpos",
@@ -110,6 +128,21 @@
 "muse_id": "CNA-764E7C04",
 "name": "DJ Claudio",
 "links": []
+},
+{
+"act_id": "act-dj-coz-char",
+"muse_id": "CNA-8EEE7B06",
+"name": "DJ Coz Char",
+"links": []
+},
+{
+"act_id": "act-dj-grout",
+"muse_id": "CNA-F2570C85",
+"name": "DJ Grout",
+"links": [
+"https://www.facebook.com/DjGrout/",
+"https://www.instagram.com/djgrout/"
+]
 },
 {
 "act_id": "act-dj-isa-la-belle",
@@ -177,6 +210,12 @@
 "links": []
 },
 {
+"act_id": "act-dragan-pillas",
+"muse_id": "CNA-A9F2DB7B",
+"name": "Dragan & Pillas",
+"links": []
+},
+{
 "act_id": "act-dru-chapman-motown-dru-and-soul-convicti",
 "muse_id": "CNA-638F335B",
 "name": "Dru Chapman (Motown Dru) and Soul Convictions",
@@ -233,6 +272,12 @@
 ]
 },
 {
+"act_id": "act-layla-mancell",
+"muse_id": "CNA-B9CE081C",
+"name": "Layla Mancell",
+"links": []
+},
+{
 "act_id": "act-limassol-jazz-syndicate",
 "muse_id": "CNA-D751750E",
 "name": "Limassol Jazz Syndicate",
@@ -263,6 +308,12 @@
 "https://linktr.ee/MarangOfficial",
 "https://www.instagram.com/therealmarang/"
 ]
+},
+{
+"act_id": "act-mario",
+"muse_id": "CNA-5C93ACB2",
+"name": "Mario (Μαριώ)",
+"links": []
 },
 {
 "act_id": "act-marios-toumbas-trio",
@@ -403,6 +454,12 @@
 "links": [
 "https://www.instagram.com/decastillo_music/"
 ]
+},
+{
+"act_id": "act-the-checkmates",
+"muse_id": "CNA-E66C0F86",
+"name": "The Checkmates",
+"links": []
 },
 {
 "act_id": "act-the-rat-pack",
