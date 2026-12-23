@@ -1,5 +1,9 @@
 // Pure functions that turn each bar's published schedule into [{date, title, time, url, acts}].
-// Kept free of Deno APIs so they can be tested with Node.
+// Kept free of Deno APIs so they can be tested with Node. A start between midnight and 6am goes on the night before (nightOf).
+import { nightOf } from "./sources.js";
+
+const CY_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Nicosia", year: "numeric", month: "2-digit", day: "2-digit" });
+const CY_TIME = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Nicosia", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", hellip: "…" };
 export const clean = (s) => String(s ?? "")
   .replace(/<[^>]*>/g, " ")
@@ -43,7 +47,7 @@ export function parseTribe(json, fallbackUrl) {
     const sep = title.match(/\s*(?::|\s\|)\s+/);
     const after = sep ? title.slice(sep.index + sep[0].length) : title;
     const acts = sep || /\s\+\s/.test(after) || /^DJ\s/i.test(after.trim()) ? splitActs(after) : [];
-    out.push({ date: m[1], title, time: e.all_day ? "" : hm(m[2], m[3]), url: e.url || fallbackUrl, acts });
+    out.push({ date: e.all_day ? m[1] : nightOf(m[1], `${m[2]}:${m[3]}`), title, time: e.all_day ? "" : hm(m[2], m[3]), url: e.url || fallbackUrl, acts });
   }
   return out;
 }
@@ -60,7 +64,7 @@ export function parseWix(html, url) {
     const iso = starts[starts.length - 1][1];
     const d = new Date(iso);
     if (isNaN(d)) continue;
-    const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Nicosia", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+    const date = nightOf(CY_DATE.format(d), CY_TIME.format(d));
     const tf = [...before.matchAll(/"startTimeFormatted":"([^"]*)"/g)];
     let title;
     try { title = JSON.parse('"' + m[1] + '"'); } catch { title = m[1]; }
@@ -89,15 +93,13 @@ export function parseAura(html, url) {
     if (!s) continue;
     const what = a.home && a.away ? `${a.home} vs ${a.away}` : "";
     const title = [a.title, what].filter(Boolean).join(": ") || "Sports screening";
-    out.push({ date: s[1], title: "Live on screen: " + title, time: hm(s[2], s[3]), url, acts: [] });
+    out.push({ date: nightOf(s[1], `${s[2]}:${s[3]}`), title: "Live on screen: " + title, time: hm(s[2], s[3]), url, acts: [] });
   }
   return out;
 }
 
 // A calendar file (.ics: Google Calendar, Outlook, Apple, most booking sites). Repeating weekly or daily events
 // are expanded for the next 120 days. Times are shown in Cyprus time.
-const CY_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Nicosia", year: "numeric", month: "2-digit", day: "2-digit" });
-const CY_TIME = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Nicosia", hour: "2-digit", minute: "2-digit", hour12: false });
 const icsText = (s) => String(s || "").replace(/\\n/gi, " ").replace(/\\([,;\\])/g, "$1").trim();
 // Local wall-clock time in a named zone -> the real moment.
 function zoned(y, mo, d, h, mi, tz) {
@@ -149,7 +151,7 @@ export function parseIcs(text, fallbackUrl, now = new Date()) {
         const acts = sep || /\s\+\s/.test(after) || /^DJ\s/i.test(after.trim()) ? splitActs(after) : [];
         for (const t of times) {
           if (t < from || t > until) continue;
-          const date = start.allDay ? (times.length === 1 ? start.date : CY_DATE.format(t)) : CY_DATE.format(t);
+          const date = start.allDay ? (times.length === 1 ? start.date : CY_DATE.format(t)) : nightOf(CY_DATE.format(t), CY_TIME.format(t));
           const key = date + "|" + title.toLowerCase();
           if (seen.has(key)) continue;
           seen.add(key);

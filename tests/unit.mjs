@@ -2,8 +2,10 @@
 // and the opening-hours tools that swap files with Muse. Run: node tests/unit.mjs
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { cyWhen, ldEvents, parseOnradar, placedOnly, townsAt } from "../supabase/functions/schedule-check/sources.js";
-import { pool, reader, runClock, SLOW } from "../supabase/functions/schedule-check/budget.js";
+import { cyWhen, ldEvents, nightOf, onradarEvents, onradarItems, placedOnly, townsAt } from "../supabase/functions/schedule-check/sources.js";
+import { parseAura, parseIcs, parseTribe, parseWix } from "../supabase/functions/schedule-check/parsers.js";
+import { datesIn, eventText, realNights, unsure } from "../supabase/functions/schedule-check/nights.js";
+import { GUARDED, pool, reader, runClock, SLOW } from "../supabase/functions/schedule-check/budget.js";
 import { passOk } from "../supabase/functions/muse-import/pass.js";
 
 let bad = 0, n = 0;
@@ -18,7 +20,14 @@ for (const [v, date, time] of [
   same(`start time ${v}`, cyWhen(v), { date, time });
 for (const v of [null, "", "24/12/2026", "2026-13-45", "soon"]) same(`unreadable start ${v}`, cyWhen(v), null);
 const page = `<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Late show","startDate":"2026-12-24T22:30:00+00:00","location":{"@type":"Place","name":"A Bar"}}</script>`;
-same("an event page in UTC", ldEvents(page, "https://x.test/e").map((e) => [e.title, e.date, e.time]), [["Late show", "2026-12-25", "00:30"]]);
+same("an event page in UTC, after midnight: part of the night before", ldEvents(page, "https://x.test/e").map((e) => [e.title, e.date, e.time, e.ref]), [["Late show", "2026-12-24", "00:30", "https://x.test/e#2026-12-25"]]);
+/* ----- a start after midnight belongs to the night before: New Year's Eve parties from 00:30 were listed on 1 January's night ----- */
+same("which night", [["2027-01-01", "00:30"], ["2027-01-01", "05:59"], ["2027-01-01", "06:00"], ["2027-01-01", "00:00"], ["2027-01-01", "22:00"], ["2027-01-01", ""]].map(([d, t]) => nightOf(d, t)), ["2026-12-31", "2026-12-31", "2027-01-01", "2027-01-01", "2027-01-01", "2027-01-01"]);
+{ const at = (l) => l.map((e) => [e.date, e.time]), nye = [["2026-12-31", "12:30am"]];
+  same("a WordPress calendar", at(parseTribe({ events: [{ title: "NYE", start_date: "2027-01-01 00:30:00" }, { title: "Quiz", start_date: "2027-01-01 20:00:00" }, { title: "Closed", start_date: "2027-01-01 00:00:00", all_day: true }] }, "https://x.test")), [...nye, ["2027-01-01", "8pm"], ["2027-01-01", ""]]);
+  same("a Wix page", at(parseWix('{"startDate":"2026-12-31T22:30:00.000Z","startTimeFormatted":"12:30 AM","title":"NYE","description":""}', "https://x.test")), nye);
+  same("Aura's screenings", at(parseAura('<li class="ev-row" data-title="UFC" data-start="2027-01-31T03:00">', "https://x.test")), [["2027-01-30", "3am"]]);
+  same("a calendar file", at(parseIcs("BEGIN:VEVENT\nDTSTART:20261231T223000Z\nSUMMARY:NYE\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270101\nSUMMARY:Holiday\nEND:VEVENT", "https://x.test", new Date("2026-12-23T00:00:00Z"))), [...nye, ["2027-01-01", ""]]); }
 
 /* ----- touring shows: a night only goes in at the place the listing gives for it (22 Dec 2026: one orchestra, two cities at once) ----- */
 for (const [place, towns] of [["Rialto Theatre, Limassol / Strovolos Municipal Theatre, Nicosia", ["Limassol", "Nicosia"]], ["Lemesou Avenue 12, Nicosia", ["Nicosia"]],
@@ -31,10 +40,54 @@ for (const [place, towns] of [["Rialto Theatre, Limassol / Strovolos Municipal T
     [["Concert", "2026-12-22", "20:30", "A Hall", true], ["Concert", "2026-12-23", "20:30", "B Hall", true]]);
   same("several nights at one place aren't a tour", brief(ldEvents(ev({ location: spot("A Hall"), subEvent: [night(22, "A Hall"), night(23, "A Hall")] }), "https://x.test/c")).map((e) => [e[1], e[3], e[4]]),
     [["2026-12-22", "A Hall", false], ["2026-12-23", "A Hall", false]]);
-  const said = [], radar = parseOnradar({ events: { fields: ["id", "title", "categories", "occurrences", "venue", "district", "lat", "lng", "kids"], rows: [
+  const said = [], radar = onradarEvents({ events: { fields: ["id", "title", "categories", "occurrences", "venue", "district", "lat", "lng", "kids"], rows: [
     [1, "Concert", ["music"], [["2026-12-22", "20:30"], ["2026-12-23", "20:30"]], "Rialto Theatre, Limassol / Strovolos Municipal Theatre, Nicosia", null, null, null, 0],
-    [2, "Jazz", ["music"], [["2026-12-22", "21:00"]], "Rialto Theatre, Limassol", "limassol", null, null, 0]] } });
+    [2, "Jazz", ["music"], [["2026-12-22", "21:00"]], "Rialto Theatre, Limassol", "limassol", null, null, 0]] } }).flatMap((e) => onradarItems(e));
   same("a tour with no place per night is left out", [placedOnly(radar, (t) => said.push(t)).map((e) => e.title), said], [["Jazz"], ["1 touring show left out: the listing doesn't say which night is in which town"]]); }
+
+/* ----- which nights is an event really on? onradar.events fills in every day between a start and an end (nights.js) ----- */
+{ const near = "2026-12-22", list = (t, one) => { const r = datesIn(t, near, one); return r.said.map((x) => x.date.slice(5) + (x.how === "on" ? "" : " " + x.how) + (x.times.length ? " " + x.times.join("+") : "")).join(", "); };
+  for (const [text, want] of [
+    ["on Friday, December 25, 2026", "12-25"], ["Christmas on December 25th", "12-25"], ["Thursday, 24 December", "12-24"], ["31 Dec 2026 at 9pm", "12-31 21:00"], ["29/12/26 Graduation", "12-29"],
+    ["22 and 23 December 2026", "12-22, 12-23"], ["28, 29 and 30 December", "12-28, 12-29, 12-30"], ["Dates: 11 December 2026, 26 December 2026", "12-11, 12-26"],
+    ["18–20, 24–27 December 2026", "12-18, 12-19, 12-20, 12-24, 12-25, 12-26, 12-27"], ["from Friday 25 to Sunday 27 December 2026", "12-25, 12-26, 12-27"],
+    ["5-6, 12-13, 24-27 and 31 December 2026 and on 1-3 and 6 January 2027", "12-05, 12-06, 12-12, 12-13, 12-24, 12-25, 12-26, 12-27, 12-31, 01-01, 01-02, 01-03, 01-06"],
+    ["31 December 2026 – 3 January 2027", "12-31, 01-01, 01-02, 01-03"], ["from 11 December 2026 to 17 January 2027", ""],
+    ["Presale until 17 December", "12-17 until"], ["runs through to 21:00 on Friday 1 January 2027", "01-01 until"], ["doors open at 1AM on 1st January", "01-01 until"], ["from 00:30 on 1 January 2027", "01-01 until"], ["premieres on 23 December", "12-23 from"],
+    ["26 December at 20:00, 27 and 28 December at 21:30", "12-26 20:00, 12-27 21:30, 12-28 21:30"], ["Saturday, 26 December 2026 | 17:00", "12-26 17:00"], ["📅 Thursday, 31 December 2026\n\n🕘 From 9 PM till late", "12-31 21:00"],
+    ["23 December 2026 from 7:00 to 9:00 PM", "12-23 19:00"], ["23 December, 10 to 2 AM", "12-23 22:00"], ["23 December, 11–1 PM", "12-23 11:00"],
+    ["Fever Club – 28th October 4, Egkomi", ""], ["tickets €18.12, 20 songs from 1980", ""], ["a table for 4 in December", ""], ["no dates here", ""]]) same(`dates in "${text}"`, list(text), want);
+  same("two days in a row are one party when it's a party", list("25–26 December 2026", true), "12-25");
+  same("weekdays", [...datesIn("Live music every Wednesday and Saturday", near).every], [3, 6]);
+  // The nights of one event. days: December (31 and below) or January (32 is 1 January).
+  const day = (n) => new Date(Date.UTC(2026, 11, n, 12)).toISOString().slice(0, 10), ev = (cats, days, o) => ({ title: "X", summary: "", cats: [cats], place: "A Hall", district: "limassol", nights: days.map((n) => ({ date: day(n), time: "20:00" })), ...o });
+  const all = [22, 23, 24, 25, 26, 27, 28, 29, 30], row = (e, text) => { const r = realNights(e, text); return r.on.map((n) => n.date.slice(8) + (n.time === "20:00" ? "" : " " + n.time)).join(" ") + (r.off.length ? " | " + r.off.map((d) => d.slice(8)).join(" ") : ""); };
+  same("only the nights in the text", row(ev("music", all), "Live on Friday, December 25, 2026. Doors open at 21:30."), "25 | 22 23 24 26 27 28 29 30");
+  same("each night's own time", row(ev("music", [26, 27, 28]), "26 December at 20:00, 27 and 28 December at 21:30"), "26 27 21:30 28 21:30");
+  same("every Wednesday", row(ev("music", all), "Greek nights every Wednesday"), "23 30 | 22 24 25 26 27 28 29");
+  same("a party that ends after midnight", row(ev("night", [24, 25]), "DJs all night long"), "24 | 25");
+  same("three nights", row(ev("music", [24, 25, 26]), "Three unforgettable nights"), "24 25 26");
+  same("a play on some evenings", row(ev("stage", [27, 29]), "A comedy"), "27 29");
+  same("a long run without dates", row(ev("stage", all), "A comedy"), " | 22 23 24 25 26 27 28 29 30");
+  same("a fair is on every day", row(ev("fest", all), "Opens on 1 December"), "22 23 24 25 26 27 28 29 30");
+  same("a first night doesn't say the rest", row(ev("stage", [23, 24, 25, 26, 27, 28]), "Premiere: 23 December"), "23 | 24 25 26 27 28");
+  same("it was last night", [row(ev("night", [26]), "Friday, 25 December"), row(ev("night", [26]), "Saturday, 26 December"), row(ev("night", [26]), "A great party")], [" | 26", "26", "26"]);
+  const tour = "The Christmas tour.\n22 December | 20:30 — Rialto Theatre, Limassol\n23 December | 20:30 — Strovolos Municipal Theatre, Nicosia";
+  same("a tour's night in this town", [row(ev("music", [22, 23]), tour), row(ev("music", [22, 23], { district: "nicosia" }), tour)], ["22 20:30 | 23", "23 20:30 | 22"]);
+  const opens = "A comedy touring Cyprus. It opens in Nicosia on 27 November 2026 and ends in Paphos on 8 February 2027.";
+  same("one night of a tour: the text has another date for this town, or none", [row(ev("stage", [34], { district: "nicosia" }), opens), row(ev("stage", [34]), opens)], [" | 03", "03"]);
+  same("whose page to read", [ev("music", [24]), ev("music", [22]), ev("music", [24, 25]), ev("music", [24], { summary: "On tour across Cyprus" }), ev("music", [24], { nights: [{ date: "2026-12-24", time: "01:00" }] })].map((e) => unsure(e, near)), [false, true, true, true, true]);
+  // The end of a party is remembered as left out: the next day it would look like a new event.
+  // After midnight: the text says which night; without it, 1 January is New Year's Eve and any other date stays as it is.
+  const late = (n, text) => { const e = { ...ev("night", [n], {}), id: 8, ends: [] }; e.nights[0].time = "00:30"; const r = realNights(e, text); return onradarItems(e, r.on, r.off).map((x) => x.date.slice(5) + (x.skip ? " skip" : "")).join(" "); };
+  same("a party after midnight", [late(32, "Thursday 31 December 2026, doors opening at 00:30"), late(32, "from 00:30 on 1 January 2027"), late(32, "A great night"), late(27, "Saturday 26 December"), late(26, "Saturday 26 December, 00:30"), late(26, "")], ["12-31", "12-31", "12-31", "12-26", "12-26", "12-26"]);
+  const radar = onradarEvents({ events: { fields: ["id", "title", "categories", "occurrences", "venue", "district", "lat", "lng", "kids"], rows: [
+    [5, "NYE", ["night"], [["2026-12-31", "01:00"], ["2026-12-31", "22:00", "01:00"], ["2027-01-01", "01:00"]], "A Bar", "limassol", null, null, 0], [6, "Kids", ["night"], [["2026-12-31", "10:00"]], "", "", null, null, 1]] } });
+  const brief = (l) => l.map((x) => [x.ref, x.time, x.skip ? "skip" : x.sure ? "sure" : ""]);
+  same("a party and its end", brief(onradarItems(radar[0])), [["onradar:5:2026-12-31", "22:00", ""], ["onradar:5:2027-01-01", "", "skip"]]);
+  const n = realNights(ev("night", [24, 25]), "24 December"); same("what the database is told", brief(onradarItems({ ...ev("night", [24, 25]), id: 7, ends: [] }, n.on, n.off)), [["onradar:7:2026-12-24", "20:00", "sure"], ["onradar:7:2026-12-25", "", "skip"]]);
+  same("the text on a page", [eventText('<div class="d-text" lang="en"><p>Rock &amp; roll<br>on 24 December</p><p>21:00</p></div><div class="d-note">Source</div>'),
+    eventText('<script type="application/ld+json">{"@type":"MusicEvent","name":"A","description":"Short &#39;copy&#39;"}</script>'), eventText("<p>Something else</p>")], ["Rock & roll\non 24 December\n21:00", "Short 'copy'", ""]); }
 
 /* ----- Muse's import has no password: only GitHub's pass for our own import workflow opens its door ----- */
 { const pass = { repository_id: "1487756400", repository: "RageMasterRyan/Cyprus-Nights", event_name: "push", workflow_ref: "RageMasterRyan/Cyprus-Nights/.github/workflows/muse-import.yml@refs/heads/muse-data" };
@@ -51,6 +104,8 @@ for (const [place, towns] of [["Rialto Theatre, Limassol / Strovolos Municipal T
   const left = await pool(Array.from({ length: 40 }, (_, i) => i), 4, async () => { try { await get("https://slow.test"); } catch (e) { said.add(e.message); } }, () => Date.now() >= until);
   same("a slow website is given up on in time", [Date.now() - t0 < 1500, left > 30, [...said]], [true, true, [SLOW]]); }
 { let msg = ""; await reader(async () => ({ ok: false, status: 503 }), Date.now() + 5000)("https://x.test").catch((e) => { msg = e.message; }); same("an error page is reported", msg, "https://x.test answered 503"); }
+{ const says = async (body) => reader(async () => ({ ok: true, text: async () => body }), Date.now() + 5000)("https://x.test").then(() => "read", (e) => e.message);
+  same("a robot check isn't an empty page", [await says("<html><head><title>One moment, please...</title>"), await says("<title>Events</title> Just a moment of peace"), await says('{"title":"One moment"}')], [GUARDED, "read", "read"]); }
 
 /* ----- opening hours: the app stores the week Sunday first, Muse's files say mon to sun (migration 219) ----- */
 const py = `

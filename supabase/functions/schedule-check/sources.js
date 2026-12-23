@@ -35,6 +35,11 @@ export function cyWhen(v) {
   const iso = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - off * 60000).toISOString();
   return { date: cyDate(iso), time: blank(cyTime(iso)) };
 }
+// The night a show belongs to. The app counts a start before 6am as part of the night before, and websites give the calendar
+// date: a party from 00:30 on 1 January is New Year's Eve, 31 December (five of those were listed a day late until 23 Dec
+// 2026). Exactly midnight stays as written: on many sites it only means that no time was given. time: "HH:MM", 24-hour.
+export const early = (time) => time > "00:00" && time < "06:00";
+export const nightOf = (date, time) => early(time) ? new Date(Date.parse(date + "T12:00:00Z") - 864e5).toISOString().slice(0, 10) : date;
 const fx = (o) => ({ sport: "football", duration: 120, tbc: false, ...o, title: `${o.home} vs ${o.away}` });
 
 /* ---------- Premier League: the league's own fixtures feed (footballapi.pulselive.com, used by premierleague.com) ---------- */
@@ -124,7 +129,7 @@ export function parseCfa(html, competition, now = new Date()) {
 // Putting every night at the first place had the orchestra in two cities at once on 22 Dec 2026, so a night only goes in when
 // the listing says which place it's at. A town counts when it stands on its own ("..., Limassol"), not inside a street name
 // ("Lemesou Avenue 12, Nicosia").
-const TOWNS = { limassol: "Limassol", lemesos: "Limassol", "λεμεσος": "Limassol", nicosia: "Nicosia", lefkosia: "Nicosia", "λευκωσια": "Nicosia",
+export const TOWNS = { limassol: "Limassol", lemesos: "Limassol", "λεμεσος": "Limassol", nicosia: "Nicosia", lefkosia: "Nicosia", "λευκωσια": "Nicosia",
   larnaca: "Larnaca", larnaka: "Larnaca", "λαρνακα": "Larnaca", paphos: "Paphos", pafos: "Paphos", "παφος": "Paphos",
   "ayia napa": "Famagusta", "agia napa": "Famagusta", "αγια ναπα": "Famagusta", paralimni: "Famagusta", "παραλιμνι": "Famagusta",
   protaras: "Famagusta", "πρωταρας": "Famagusta", famagusta: "Famagusta", ammochostos: "Famagusta", "αμμοχωστος": "Famagusta" };
@@ -139,21 +144,32 @@ export function placedOnly(items, note = () => {}) {
 
 /* ---------- Event listings ---------- */
 const NIGHT_CATS = new Set(["music", "night", "stage", "fest", "social", "sport"]);
-// onradar.events publishes its listings at /api/events (allowed in its robots.txt).
-export function parseOnradar(json) {
+// onradar.events publishes its listings at /api/events (allowed in its robots.txt). Its dates are a first guess: nights.js
+// works out which of them are real. An entry that starts when another one ends, on that night or the next day, is the end
+// of the same party (22:00 to 01:00, and 01:00), so it isn't a night (ends).
+export function onradarEvents(json) {
   const e = json && json.events, f = e && e.fields;
   if (!f || !Array.isArray(e.rows)) return [];
   const ix = Object.fromEntries(f.map((k, i) => [k, i])), out = [];
   for (const r of e.rows) {
-    const cats = r[ix.categories] || [];
+    const cats = r[ix.categories] || [], occ = (r[ix.occurrences] || []).filter(o => o && o[0]);
     if (r[ix.kids] || !cats.some(c => NIGHT_CATS.has(c)) || cats.includes("market")) continue;
-    for (const o of r[ix.occurrences] || []) {
-      out.push({ ref: `onradar:${r[ix.id]}:${o[0]}`, title: r[ix.title], date: o[0], time: o[1] || "", place: r[ix.venue] || "",
-        district: r[ix.district] || "", lat: r[ix.lat], lng: r[ix.lng], url: `https://onradar.events/en/event/${r[ix.id]}`, cats });
-    }
+    const tail = (o) => o[1] && occ.some(p => p !== o && p[2] === o[1] && p[1] !== o[1] && [0, 864e5].includes(Date.parse(o[0]) - Date.parse(p[0])));
+    const seen = new Set(), nights = occ.filter(o => !tail(o)).sort((a, b) => (a[0] + (a[1] || "")).localeCompare(b[0] + (b[1] || "")))
+      .filter(o => !seen.has(o[0]) && seen.add(o[0])).map(o => ({ date: o[0], time: o[1] || "" }));
+    const ends = [...new Set(occ.map(o => o[0]))].filter(d => !seen.has(d));
+    if (nights.length) out.push({ id: r[ix.id], title: r[ix.title], summary: r[ix.summary] || "", cats, nights, ends, place: r[ix.venue] || "",
+      district: r[ix.district] || "", lat: r[ix.lat], lng: r[ix.lng], url: `https://onradar.events/en/event/${r[ix.id]}` });
   }
   return out;
 }
+// The nights of one event as listing items. off: dates that aren't real nights. They're saved too, as left out (skip): the
+// site drops days that have passed, so on the day after a party its last date would look like a new event on that day.
+// For a start after midnight the site gives sometimes the evening's date, sometimes the calendar date. The text can say which
+// (night); without that it's the date as given, except on 1 January, which can only be New Year's Eve.
+export const onradarItems = (ev, on = ev.nights, off = []) => [...on, ...[...off, ...ev.ends].map(date => ({ date, time: "", skip: true }))].map(({ date, time, night, sure, skip }) => ({
+  ref: `onradar:${ev.id}:${date}`, title: ev.title, date: night || (date.endsWith("-01-01") ? nightOf(date, time) : date), time, place: ev.place, district: ev.district, lat: ev.lat, lng: ev.lng, url: ev.url, cats: ev.cats,
+  ...(skip ? { skip } : sure ? { sure } : {}) }));
 // schema.org Event data that many sites put in their pages (cyprus.bz, info.cy, Minthis and many bar websites).
 export function ldEvents(html, pageUrl) {
   const out = [], at = (x) => ([].concat(x.location || [])[0] || {}).name;
@@ -166,10 +182,10 @@ export function ldEvents(html, pageUrl) {
       return nights.forEach(n => walk({ ...x, endDate: undefined, ...n, name: x.name, url: x.url, subEvent: undefined, tour: true }));
     if (ty.some(t => /Event$/.test(t)) && x.name && x.startDate) {
       const loc = [].concat(x.location || [])[0] || {}, addr = loc.address || {}, geo = loc.geo || {};
-      const when = cyWhen(x.startDate), date = when && when.date, tm = when ? when.time : "";
+      const when = cyWhen(x.startDate), day = when && when.date, tm = when ? when.time : "";
       if (when && !/Cancelled|Postponed/i.test(String(x.eventStatus || ""))) {
         // Multi-day runs (endDate) are listed once on their first upcoming day; weekly series are left for a person.
-        out.push({ ref: `${(x.url || pageUrl || "").replace(/[?#].*$/, "")}#${date}`, title: strip(x.name), date, time: tm,
+        out.push({ ref: `${(x.url || pageUrl || "").replace(/[?#].*$/, "")}#${day}`, title: strip(x.name), date: nightOf(day, tm), time: tm,
           place: strip([loc.name, typeof addr === "string" ? addr : [addr.streetAddress, addr.addressLocality].filter(Boolean).join(", ")].filter(Boolean).join(", ")),
           district: typeof addr === "object" ? strip(addr.addressRegion || addr.addressLocality || "") : "",
           lat: geo.latitude != null ? +geo.latitude : null, lng: geo.longitude != null ? +geo.longitude : null,

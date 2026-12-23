@@ -10,7 +10,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { meetingAssetUrl, parseMeeting, parseTribe, parseWix, parseAura, parseIcs } from "./parsers.js";
 import { runClock, reader, pool, SITE_MS } from "./budget.js";
-import { parsePL, parseUefa, parseSpfl, spflClubs, parseCfa, cfaFixturesLink, parseOnradar, ldEvents, infoCyLinks, placedOnly } from "./sources.js";
+import { parsePL, parseUefa, parseSpfl, spflClubs, parseCfa, cfaFixturesLink, onradarEvents, onradarItems, townsAt, ldEvents, infoCyLinks, placedOnly } from "./sources.js";
+import { unsure, realNights, eventText } from "./nights.js";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -67,14 +68,27 @@ const FIXTURES: { name: string; source: string; read: (get: Get) => Promise<any[
 // Public event listings. Shows at a bar the app is sure about go straight on; likely matches wait in Admin.
 // Left out on purpose: cypruseventsmap.com (its robots.txt turns away all automated readers), eventshub.cy,
 // soldoutticketbox.com and kind.events (they refuse automated visits). Muse keeps covering those.
-// info.cy is last because it's the slow one: 40 pages, one per event. Pages never read before come first, then the ones
-// read longest ago (_pages_order), so a slow day only delays pages we've already seen.
+// The slow ones have their own time limit (ms) and are read last. onradar.events: about 100 pages, for the events whose dates
+// in its list can't be trusted (nights.js). info.cy: 40 pages, one per event. Pages never read before come first, then the
+// ones read longest ago (_pages_order), so a slow day only delays pages we've already seen.
 type Listing = { name: string; source: string; ms?: number; read: (get: Get, stop: () => boolean, note: (t: string) => void) => Promise<any[]> };
 // Runs of over a month are markets and exhibitions, which stay in one place.
 const several = (e: any) => e.end && e.end > e.date && Date.parse(e.end) - Date.parse(e.date) < 32 * 864e5;
 const LISTINGS: Listing[] = [
-  { name: "onradar.events", source: "the onradar.events listing", read: async (get) =>
-      parseOnradar(JSON.parse(await get(`https://onradar.events/api/events?from=${today()}&to=${inDays(45)}`))) },
+  { name: "onradar.events", source: "the onradar.events listing", ms: 40000, read: async (get, stop, note) => {
+      const all = onradarEvents(JSON.parse(await get(`https://onradar.events/api/events?from=${today()}&to=${inDays(45)}`)));
+      const check = all.filter(e => townsAt(e.place).length < 2 && unsure(e, today())), out: any[] = all.filter(e => !check.includes(e)).flatMap(e => onradarItems(e));
+      let read = 0, blank = 0;
+      await pool(check, 4, async (e: any) => {
+        try {
+          const text = eventText(await get(e.url)), n = realNights(e, text);
+          out.push(...onradarItems(e, n.on, n.off)); read++; if (!text) blank++;
+        } catch { /* tomorrow: without its text the nights would be a guess */ }
+      }, stop);
+      if (read < check.length) note(`${check.length - read} of ${check.length} events left for tomorrow: their pages didn't load`);
+      if (read > 9 && blank > read / 2) note("its event pages look different now, so the dates in their texts aren't read");
+      return out;
+    } },
   { name: "Cyprus.bz", source: "the Cyprus.bz events listing", read: async (get, stop, note) => {
       // The front page gives an event that runs over several days one place. Its own page says if the nights are at different
       // places (a tour), so those pages are read too. A page that doesn't load is left for tomorrow: a wrong place would stay.

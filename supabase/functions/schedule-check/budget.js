@@ -5,7 +5,7 @@
 // So every website gets its own time limit, reading stops READ_MS after the start, and the rest of the time is
 // kept for the steps that must always run.
 export const READ_MS = 100000, SITE_MS = 25000, PAGE_MS = 15000;
-export const SLOW = "too slow to answer today";
+export const SLOW = "too slow to answer today", GUARDED = "showed a robot check instead of its page";
 
 // A clock for one run. until(ms): the moment a website must be done by (its own share, never past the reading limit).
 export function runClock(readMs = READ_MS, now = Date.now) {
@@ -21,7 +21,10 @@ export function reader(fetcher, until, now = Date.now) {
     try {
       r = await fetcher(url, { headers, signal: AbortSignal.timeout(left) });
       if (!r.ok) { try { await r.body?.cancel(); } catch { /* nothing to close */ } throw new Error(`${url} answered ${r.status}`); }
-      return await r.text();
+      const text = await r.text();
+      // "One moment, please..." and the like: without this, a guarded page looks like a page with no events on it.
+      if (/<title>\s*(?:one moment|just a moment|attention required|checking your browser)/i.test(text.slice(0, 5000))) throw new Error(GUARDED);
+      return text;
     } catch (e) {
       if (e && (e.name === "TimeoutError" || e.name === "AbortError")) throw new Error(SLOW);
       throw e;
