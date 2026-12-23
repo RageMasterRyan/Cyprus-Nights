@@ -847,7 +847,11 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     t = await modal(); must(/Who sees it/.test(t) && /Cyprus Nights team/.test(t) && /delete/.test(t) && /can’t be undone/.test(t), "the first-use screen should explain who sees it and deleting: " + t);
     await tap('[data-night="agree"]'); await page.waitForTimeout(300);
     t = await modal(); must(/Stop tracking at/.test(t) && /Start tracking/.test(t), "agreeing should ask for the stop time: " + t);
-    await tap('[data-nm-pick="06:00"]');
+    // Whatever the time of day, the time filled in first must be one that can be chosen (10 minutes to 18 hours ahead)
+    const wrong = await page.evaluate(()=>{ const out = []; for(let q = 0; q < 288; q++){ const now = new Date(2026, 11, 23, 0, q * 5).getTime(), t = nightFirst(now), at = nightAt(t, now); if(!at || at < now + 10*60e3 || at > now + 18*3600e3) out.push(hm(now) + " suggests " + t); } return out; });
+    must(!wrong.length, "the suggested stop time can't be chosen: " + wrong.slice(0, 5).join(", "));
+    must(await page.evaluate(()=>!!nightAt(document.getElementById("nm-time").value)), "the stop time filled in should be one that can be chosen");
+    if(await page.$("[data-nm-pick]")) await tap("[data-nm-pick]"); // the first choice there is now; which ones are offered depends on the time of day
     await tap('[data-night="start"]'); await page.waitForTimeout(500);
     must(/p_stop_at/.test(SENT.night_start || ""), "Start should send the stop time");
     t = await modal(); must(/Tracking your night/.test(t) && /Stop now/.test(t) && /Change the stop time/.test(t) && /private link/.test(t), "tracking should show change, stop and sharing: " + t);

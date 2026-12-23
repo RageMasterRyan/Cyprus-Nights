@@ -31,16 +31,21 @@ function nightBtn(){
   return `<button class="mbtn txt" data-night="open"><span aria-hidden="true">🌙</span> Track my night</button>`;
 }
 // The stop-time choices: the next 01:00 to 07:00, and any time typed in. Returns ms, or null if out of range.
-function nightAt(hhmm){
+function nightAt(hhmm, now = Date.now()){
   const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || ""); if(!m) return null;
-  const d = new Date(); d.setHours(+m[1], +m[2], 0, 0);
-  if(d.getTime() < Date.now() + 10*60e3) d.setDate(d.getDate() + 1);
-  return d.getTime() > Date.now() + 18*3600e3 ? null : d.getTime();
+  const d = new Date(now); d.setHours(+m[1], +m[2], 0, 0);
+  if(d.getTime() < now + 10*60e3) d.setDate(d.getDate() + 1);
+  return d.getTime() > now + 18*3600e3 ? null : d.getTime();
 }
 const NIGHT_TIMES = ["01:00", "02:00", "03:00", "04:00", "05:00", "06:00", "07:00"];
+// The time filled in first: 06:00. For someone starting in the morning that's more than 18 hours away, so then the latest choice there is.
+function nightFirst(now = Date.now()){
+  const opts = NIGHT_TIMES.filter(t=>nightAt(t, now));
+  return opts.includes("06:00") ? "06:00" : opts.pop() || hm(now + 8*3600e3);
+}
 function nightPicker(cur){
   const opts = NIGHT_TIMES.filter(t=>nightAt(t));
-  const sel = s.nm.pick || (cur ? hm(cur) : "06:00");
+  const sel = s.nm.pick || (cur ? hm(cur) : nightFirst());
   return `<fieldset class="chips" style="border:0;padding:0;margin:0"><legend class="muted" style="padding:0;margin-bottom:6px">Stop tracking at</legend>
     ${opts.map(t=>`<label class="chip"><input type="radio" name="nm-t" data-nm-pick="${t}"${sel===t ? " checked" : ""}> ${t}</label>`).join("")}</fieldset>
     <label class="fl" for="nm-time">Or choose a time</label><input type="time" id="nm-time" data-nm-time value="${esc(sel)}" style="max-width:160px">`;
@@ -251,7 +256,7 @@ app.addEventListener("change", e=>{
 app.addEventListener("click", async e=>{
   const t = e.target.closest("[data-night]"); if(!t) return;
   const a = t.dataset.night, n = s.night, m = s.nm;
-  const pickMs = () => { const v = (document.getElementById("nm-time") || {}).value || (m && m.pick) || "06:00"; return nightAt(v); };
+  const pickMs = () => { const v = (document.getElementById("nm-time") || {}).value || (m && m.pick) || nightFirst(); return nightAt(v); };
   if(a==="open"){
     if(!s.acct) s.nm = {step:"guest"};
     else if(!CAN_TRACK) s.nm = {step:"web"};
