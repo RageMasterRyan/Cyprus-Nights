@@ -26,7 +26,7 @@ If a file would change more than LIMITS below, nothing in it goes in: it waits w
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from muse_check import night
-from muse_json_import import build, day, DAYS
+from muse_json_import import build, day, source_label, DAYS
 from muse_import import app_week, lines
 
 # The safety limit: more than this many of one kind in one file and the whole file waits for an admin.
@@ -83,7 +83,7 @@ def plan(path, res_path, out_path, app_dir="muse/app"):
                 if r.get("ticket_url"): bits.append(f"Tickets: {r['ticket_url']}")
                 s = {"venue_id": vid(r["venue_id"]), "title": r["title"].strip()[:120], "date": night(r["date"], r["start"]),
                      "time": r["start"] + ("–" + r["end"] if r.get("end") else ""), "descr": " · ".join(bits),
-                     "source": (r.get("source_name") or r.get("source_kind") or "")[:80], "source_url": r["source_url"]}
+                     "source": source_label(r), "source_url": r["source_url"]}
                 if r.get("act_ids"): s["act_ids"] = r["act_ids"]
                 add("event_change", f"Update “{t}” at {vname(e.get('venue_id'))}: now “{s['title']}”, {s['date']} {s['time']} at {vname(s['venue_id'])}",
                     event_id=r["app_event_id"], set=s)
@@ -93,7 +93,7 @@ def plan(path, res_path, out_path, app_dir="muse/app"):
             what = fxr.get("title") or f"{fxr.get('home')} vs {fxr.get('away')}"
             add("showing_add" if r["action"] == "add" else "showing_cancel",
                 f"{vname(vid(r['venue_id']))} {'shows' if r['action'] == 'add' else 'no longer shows'} {what}",
-                venue_id=vid(r["venue_id"]), fixture=r["fixture_id"], source=(r.get("source_name") or r.get("source_kind") or "")[:80],
+                venue_id=vid(r["venue_id"]), fixture=r["fixture_id"], source=source_label(r),
                 source_url=r.get("source_url"))
         for i, r in enumerate(f.get("fixtures", [])):
             if ("fixtures", i) in bad or r.get("status", "scheduled") == "scheduled": continue

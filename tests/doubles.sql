@@ -1,4 +1,4 @@
--- Real pairs of listings, and what the rules for doubles (migrations 248 and 249) must say about them.
+-- Real pairs of listings, and what the rules for doubles (migrations 248, 249 and 255) must say about them.
 -- It only reads, so it can run anywhere: a private copy (tools/localdb) or the live database.
 -- No rows back = all good. Each row back is a pair that is judged wrongly.
 with
@@ -26,6 +26,8 @@ names(want, place, t1, t2) as (values
   ('same', '', 'Ellinomperdemata', 'Ellinoberdemata live'),
   ('same', '', 'Manolis Nephytou', 'Manolis Neophytou live'),
   ('same', '', 'The Rolling Clones', 'Rolling Clones - Stones tribute'),
+  ('same', 'Theatro Ena Nicosia', 'Mi sou tychi: A comedy of errors at Theatro Ena with a hitman and an unpredictable neighbour', 'A Pain in the Ass! (Μη σου τύχει)'),
+  ('same', 'Theatro Dentro Nicosia', 'Wild Seed (Άγριος Σπόρος)', 'Agrios Sporos'),
   ('alike', 'Maze Venue Limassol', 'Christmas Eve party', 'XMAS EVE night Party in Limassol'),
   ('alike', 'Hilton Nicosia', 'Christmas at Hilton Nicosia', 'Christmas at Hilton Nicosia with a festive buffet and Constantinos Christofurou'),
   ('alike', 'Monara Paphos', 'NYE Party', 'New Year''s Eve party'),

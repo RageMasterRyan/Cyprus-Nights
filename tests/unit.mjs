@@ -161,6 +161,20 @@ same("hours from Muse and back", JSON.parse(execFileSync("python3", ["-I", "-c",
   week: [null, [1080, 1560], null, [[720, 900], [1080, 1380]], [0, 1440], [600, 1320], [600, 1440]],
   lines: ["Mon 6pm–2am", "Tue closed", "Wed noon–3pm, 6pm–11pm", "Thu midnight–midnight", "Fri 10am–10pm", "Sat 10am–midnight", "Sun closed"], back: true });
 
+/* ----- "Details from …": without a site name in Muse's file, people read the site's own name, never "listing_site" ----- */
+const pySrc = `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(fileURLToPath(new URL("../tools/", import.meta.url)))})
+from muse_json_import import source_label
+print(json.dumps([source_label(r) for r in (
+    {"source_name": " Kids.cy ", "source_kind": "listing_site", "source_url": "https://kids.cy/a"},
+    {"source_kind": "listing_site", "source_url": "https://www.eventshub.cy/e/1"},
+    {"source_kind": "other", "source_url": "https://m.facebook.com/groups/1"},
+    {"source_kind": "venue_site", "source_url": "https://thoc.org.cy/x"},
+    {"source_name": None, "source_kind": "other"})]))`;
+same("Muse's source names", JSON.parse(execFileSync("python3", ["-I", "-c", pySrc], { encoding: "utf8" })),
+  ["Kids.cy", "eventshub.cy", "Facebook post", "venue's website", "another website"]);
+
 /* ----- Muse's file check: is a new place on the map already, and which night does a show belong to ----- */
 const py2 = `
 import json, sys

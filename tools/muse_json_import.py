@@ -9,13 +9,28 @@ and new places the checker found already on the map are pointed at the existing 
 Event changes and cancels, showings, deal ends and match status changes aren't in the payload: tools/muse_auto.py
 turns those into separate items (see supabase/migrations/199_muse_auto_import.sql). build() is shared with it.
 """
-import json, sys, os
+import json, sys, os, re
+from urllib.parse import urlsplit
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from muse_import import app_week, lines  # same "Mon–Sat 10am–2am" summary lines the workbook import makes
 from muse_check import night
 
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 DOW = {"sun": 0, "mon": 1, "tue": 2, "wed": 3, "thu": 4, "fri": 5, "sat": 6}
+
+
+KIND_NAME = {"venue_site": "venue's website", "venue_social": "venue's Facebook or Instagram page", "venue_feed": "venue's calendar",
+             "act_site": "act's website", "act_social": "act's Facebook or Instagram page", "poster": "poster", "league_site": "league's website"}
+
+
+def source_label(r):
+    """What people read as the source. Without a source_name it's the site's own name ("kids.cy"), never our word for the kind of source."""
+    if (r.get("source_name") or "").strip(): return r["source_name"].strip()[:80]
+    if r.get("source_kind") in KIND_NAME: return KIND_NAME[r["source_kind"]]
+    host = re.sub(r"^(www|m|en|web)\.", "", urlsplit(r.get("source_url") or "").hostname or "")
+    if re.search(r"(^|\.)(facebook|fb)\.com$", host): return "Facebook post"
+    if re.search(r"(^|\.)instagram\.com$", host): return "Instagram post"
+    return host[:80] or "another website"
 
 
 def m(t): return int(t[:2]) * 60 + int(t[3:])
@@ -79,7 +94,7 @@ def build(f, res):
         events.append({"muse_id": r["id"], "venue_id": v, "venue": v, "act": (r.get("act_ids") or [None])[0],
                        "title": r["title"].strip()[:120], "date": night(r["date"], r["start"]),
                        "time": r["start"] + ("–" + r["end"] if r.get("end") else ""),
-                       "descr": " · ".join(bits), "source": (r.get("source_name") or r["source_kind"])[:80],
+                       "descr": " · ".join(bits), "source": source_label(r),
                        "source_url": r["source_url"]})
 
     deals = []
