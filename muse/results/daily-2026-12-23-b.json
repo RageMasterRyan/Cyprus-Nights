@@ -1,0 +1,43 @@
+{
+ "run_id": "daily-2026-12-23-b",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-23T16:36:39Z' but the app files here were made '2026-12-23T16:47:33Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 0,
+  "new_acts": 0,
+  "fixtures": 0,
+  "events": 4,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 0
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "deals_added": 0,
+   "rules_added": 0,
+   "events_added": 4,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 0,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0
+ },
+ "next_action": "No action needed."
+}
