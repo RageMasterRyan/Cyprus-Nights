@@ -1,0 +1,79 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-23-b",
+ "run_date": "2026-12-23",
+ "app_files_made": "2026-12-23T16:36:39Z",
+ "window": {
+  "from": "2026-12-23",
+  "to": "2027-02-21"
+ },
+ "summary": "Fix rows sent back from daily-2026-12-23: Lithos Bar & Grill Oroklini Tuesday Quiz Night x4 resent with same IDs at v301 (lithos-bar-grill-bingo was joined into v301). Rock City DJ Angie duplicate left out - already in app.",
+ "new_places": [],
+ "new_acts": [],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-2BEDD68B",
+   "action": "add",
+   "venue_id": "v301",
+   "date": "2026-12-29",
+   "start": "19:30",
+   "title": "Quiz Night",
+   "type": "quiz",
+   "source_url": "https://www.facebook.com/lithosbarandgrill/posts/pfbid02n8SwP5nNuDsZsczGRCPX9GwA9fyVcsyb3dsuA1KD7EqxfDGDzXeRT4r83HcLek2Zl",
+   "source_kind": "venue_social",
+   "checked": "2026-12-23",
+   "source_name": "venue's Facebook page"
+  },
+  {
+   "id": "CNE-732D7549",
+   "action": "add",
+   "venue_id": "v301",
+   "date": "2027-01-05",
+   "start": "19:30",
+   "title": "Quiz Night",
+   "type": "quiz",
+   "source_url": "https://www.facebook.com/lithosbarandgrill/posts/pfbid02n8SwP5nNuDsZsczGRCPX9GwA9fyVcsyb3dsuA1KD7EqxfDGDzXeRT4r83HcLek2Zl",
+   "source_kind": "venue_social",
+   "checked": "2026-12-23",
+   "source_name": "venue's Facebook page"
+  },
+  {
+   "id": "CNE-64581C1A",
+   "action": "add",
+   "venue_id": "v301",
+   "date": "2027-01-12",
+   "start": "19:30",
+   "title": "Quiz Night",
+   "type": "quiz",
+   "source_url": "https://www.facebook.com/lithosbarandgrill/posts/pfbid02n8SwP5nNuDsZsczGRCPX9GwA9fyVcsyb3dsuA1KD7EqxfDGDzXeRT4r83HcLek2Zl",
+   "source_kind": "venue_social",
+   "checked": "2026-12-23",
+   "source_name": "venue's Facebook page"
+  },
+  {
+   "id": "CNE-A06B7E9D",
+   "action": "add",
+   "venue_id": "v301",
+   "date": "2027-01-19",
+   "start": "19:30",
+   "title": "Quiz Night",
+   "type": "quiz",
+   "source_url": "https://www.facebook.com/lithosbarandgrill/posts/pfbid02n8SwP5nNuDsZsczGRCPX9GwA9fyVcsyb3dsuA1KD7EqxfDGDzXeRT4r83HcLek2Zl",
+   "source_kind": "venue_social",
+   "checked": "2026-12-23",
+   "source_name": "venue's Facebook page"
+  }
+ ],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [],
+ "skipped": [
+  {
+   "what": "Alternative Altitude with DJ Angie, Rock City, 2 Jan (CNE-B69B09A6)",
+   "why": "Duplicate of app event 6b642393-2602-46ad-a01a-6e254a278a6b per result daily-2026-12-23; left out, nothing changed",
+   "source_url": "https://www.facebook.com/events/2188833568433485/"
+  }
+ ]
+}
