@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { cyWhen, ldEvents, nightOf, onradarEvents, onradarItems, placedOnly, townsAt } from "../supabase/functions/schedule-check/sources.js";
 import { parseAura, parseIcs, parseTribe, parseWix } from "../supabase/functions/schedule-check/parsers.js";
 import { datesIn, eventText, realNights, unsure } from "../supabase/functions/schedule-check/nights.js";
+import { letsgoEvent, letsgoUrls, limaEvent, limaUrls } from "../supabase/functions/schedule-check/listings.js";
 import { GUARDED, pool, reader, runClock, SLOW } from "../supabase/functions/schedule-check/budget.js";
 import { passOk } from "../supabase/functions/muse-import/pass.js";
 
@@ -88,6 +89,43 @@ for (const [place, towns] of [["Rialto Theatre, Limassol / Strovolos Municipal T
   const n = realNights(ev("night", [24, 25]), "24 December"); same("what the database is told", brief(onradarItems({ ...ev("night", [24, 25]), id: 7, ends: [] }, n.on, n.off)), [["onradar:7:2026-12-24", "20:00", "sure"], ["onradar:7:2026-12-25", "", "skip"]]);
   same("the text on a page", [eventText('<div class="d-text" lang="en"><p>Rock &amp; roll<br>on 24 December</p><p>21:00</p></div><div class="d-note">Source</div>'),
     eventText('<script type="application/ld+json">{"@type":"MusicEvent","name":"A","description":"Short &#39;copy&#39;"}</script>'), eventText("<p>Something else</p>")], ["Rock & roll\non 24 December\n21:00", "Short 'copy'", ""]); }
+
+/* ----- two more event sites: lima.events and events.letsgo.cy (listings.js) ----- */
+{ const chunk = (t) => `<script>self.__next_f.push([1,${JSON.stringify(t)}])</script>`, spot = (name, address, latitude, longitude) => ({ name, address, latitude, longitude });
+  const lima = (o, schedules, text) => limaEvent(chunk(`5:["$","div",null,{"event":${JSON.stringify({ id: 7, title: "A Band live", tags: [{ slug: "concert" }], description: text === undefined ? "" : text, schedules, ...o })}}]\n`));
+  const on = (start_date, end_date, place = spot("Rock City Bar", "Rock City Bar, Alkamenous 5, Nicosia", 35.1, 33.3), city_id = 2) => ({ start_date, end_date, place, city_id });
+  const brief = (l) => l.map((x) => [x.date.slice(5), x.time, x.place, x.district].filter(Boolean).join(" | ")), at = "Rock City Bar, Alkamenous 5, Nicosia";
+  same("Lima: every event page once", limaUrls('<a href="/en/events/12">A</a><a href="/en/events/12"><img></a><a href="/en/events/9">B</a><a href="/en/events">All</a>'), ["https://lima.events/en/events/12", "https://lima.events/en/events/9"]);
+  same("Lima: a night that ends after midnight is one night", brief(lima({}, [on("2026-12-26T22:00:00", "2026-12-27T04:00:00")])), [`12-26 | 22:00 | ${at}`]);
+  same("Lima: half past eight for a concert is the evening", [brief(lima({}, [on("2026-12-26T08:30:00")], "Doors at 8:30")), brief(lima({}, [on("2026-12-26T10:00:00")], "See you there"))], [[`12-26 | 20:30 | ${at}`], [`12-26 | ${at}`]]);
+  same("Lima: only the town, and the text says which bar", brief(lima({}, [on("2026-12-26T21:00:00", null, spot("Nicosia", "Nicosia", 35.17, 33.36))], "Live music\nVenue: Rock City Bar, Nicosia")), ["12-26 | 21:00 | Rock City Bar, Nicosia"]);
+  same("Lima: another party's place", brief(lima({}, [on("2026-12-26T21:00:00"), on("2026-12-26T21:00:00", null, spot("7seas", "7seas, Limassol", 34.67, 33.04), 1)], "Live at Rock City Bar")), [`12-26 | 21:00 | ${at}`]);
+  same("Lima: a matinee and an evening show are two", brief(lima({ tags: [{ slug: "theatre" }] }, [on("2026-12-26T17:00:00"), on("2026-12-26T20:30:00"), on("2026-12-26T21:00:00")])), [`12-26 | 17:00 | ${at}`, `12-26 | 20:30 | ${at}`]);
+  same("Lima: not a night out", [lima({ tags: [{ slug: "kids" }, { slug: "theatre" }] }, [on("2026-12-26T17:00:00")]), lima({ tags: [{ slug: "yoga" }] }, [on("2026-12-26T17:00:00")]), lima({}, [on("2026-12-26T21:00:00", null, spot("Nicosia", "Nicosia", 35.17, 33.36))])], [[], [], []]);
+  same("Lima: a long text stands further on in the page", brief(limaEvent(chunk(`5:["$","div",null,{"event":${JSON.stringify({ id: 7, title: "A Band", tags: [{ slug: "party" }], description: "$1a", schedules: [on("2026-12-24T21:00:00", "2026-12-31T21:00:00")] })}}]\n`) + chunk(`1a:T${"Every Saturday — é".length.toString(16)},Every Saturday`) + chunk(" — é rest"))), [`12-26 | 21:00 | ${at}`]);
+  let msg = ""; try { limaEvent("<html>new design</html>"); } catch (e) { msg = e.message; } same("Lima: a page that looks different is said", msg, "the event page looks different now");
+
+  const xml = ["creative-evening-2026-12-27-107", "old-2026-12-20-3", "far-2027-06-01-9", "nye-2026-12-26-5"].map((x) => `<url><loc>https://events.letsgo.cy/en/event/${x}</loc></url>`).join("") + "<loc>https://events.letsgo.cy/el/event/nye-2026-12-26-5</loc>";
+  same("LetsGo: the pages of the next weeks, soonest first", letsgoUrls(xml, "2026-12-23", "2027-02-20").map((u) => u.split("/").pop()), ["nye-2026-12-26-5", "creative-evening-2026-12-27-107"]);
+  const letsgo = (cat, o) => letsgoEvent(`<nav class="crumbs"><a href="/en/limassol/${cat}">x</a></nav><script type="application/ld+json">${JSON.stringify({ "@type": "Event", name: "A Night", startDate: "2026-12-26T22:00:00+02:00", location: { name: "Sugar Bar", address: { streetAddress: "Agiou Andreou 1", addressLocality: "Limassol" }, geo: { latitude: 34.67, longitude: 33.04 } }, ...o })}</script>`, "https://events.letsgo.cy/en/event/a-night-2026-12-26-5");
+  same("LetsGo: a party until 10 in the morning is one night", brief(letsgo("parties", { endDate: "2026-12-27T10:00:00+02:00" })), ["12-26 | 22:00 | Sugar Bar, Agiou Andreou 1 | Limassol"]);
+  same("LetsGo: a start after midnight belongs to the night before, when the text says it or on 1 January", [["2027-01-01"], ["2027-01-03"], ["2027-01-03", "Doors open at 00:30"]].map(([d, description]) => brief(letsgo("parties", { startDate: d + "T00:30:00+02:00", description }))[0].slice(0, 13)),
+    ["12-31 | 00:30", "01-03 | Sugar", "01-02 | 00:30"]);
+  same("LetsGo: a play on Fridays", brief(letsgo("theatre", { startDate: "2026-12-24T20:30:00+02:00", endDate: "2027-01-09T20:30:00+02:00", description: "Every Friday at 21:00" })).map((x) => x.slice(0, 13)), ["12-25 | 21:00", "01-01 | 21:00", "01-08 | 21:00"]);
+  same("LetsGo: a long run without dates counts on its first night", brief(letsgo("theatre", { endDate: "2027-01-20T22:00:00+02:00" })).length, 1);
+  same("LetsGo: dinner, cancelled, or only a town", [letsgo("food", {}), letsgo("concerts", { eventStatus: "https://schema.org/EventCancelled" }), letsgo("concerts", { location: { name: "Limassol" } })], [[], [], []]);
+  same("LetsGo: dinner with live music", letsgo("food", { description: "Christmas dinner with live music" }).length, 1); }
+/* ----- more ways a text says when something is on ----- */
+{ const near = "2026-12-22", list = (t) => { const r = datesIn(t, near); return r.said.map((x) => x.date.slice(5) + (x.how === "on" ? "" : " " + x.how) + (x.times.length ? " " + x.times.join("+") : "")).join(", ") + ([...r.every].length ? " every " + JSON.stringify([...r.every]) : ""); };
+  for (const [text, want] of [
+    ["There is no fair on 25 December", "12-25 not"], ["closed on 25 December, open on 26 December", "12-25 not, 12-26 from"], ["on until the evening of 31 December", "12-31 until"], ["into 1 January", "01-01 until"],
+    ["26 December: 17:00 & 20:30", "12-26 17:00+20:30"], ["every Saturday 8pm & Sunday 6pm", ' every [[6,"20:00"],[0,"18:00"]]'], ["every Saturday (except 26/12 & 2/1)", '12-26 not, 01-02 not every [[6,""]]'],
+    ["29 January, Xenion, Paralimni, 20:30", "01-29 20:30"]]) same(`dates in "${text}"`, list(text), want);
+  const day = (n) => new Date(Date.UTC(2026, 11, n, 12)).toISOString().slice(0, 10), row = (e, text) => realNights({ title: "X", summary: "", cats: ["stage"], place: "A Hall", district: "limassol", ...e, nights: e.days.map((n) => ({ date: day(n), time: "20:00" })) }, text).on.map((n) => n.date.slice(8)).join(" ");
+  same("two towns make it a tour", row({ days: [29, 30] }, "29 December, Limassol; 30 December, Paphos"), "29");
+  same("a site's own dates stay when the text only has the first", row({ days: [26, 27, 34], given: true }, "Premiere: 26 December"), "26 27 03");
+  const radar = (title, cats) => onradarEvents({ events: { fields: ["id", "title", "categories", "occurrences", "venue"], rows: [[1, title, cats, [["2026-12-26", "18:00"]], "A Hall"]] } }).length;
+  same("a match in a hall isn't a night out", [radar("APOEL – Anorthosis", ["sport"]), radar("ENP vs AEP: Second Division", ["sport"]), radar("Darts tournament", ["sport"]), radar("Santa vs Grinch", ["night"])], [0, 0, 1, 1]); }
 
 /* ----- Muse's import has no password: only GitHub's pass for our own import workflow opens its door ----- */
 { const pass = { repository_id: "1487756400", repository: "RageMasterRyan/Cyprus-Nights", event_name: "push", workflow_ref: "RageMasterRyan/Cyprus-Nights/.github/workflows/muse-import.yml@refs/heads/muse-data" };

@@ -36,8 +36,9 @@ function saysTime(about, time) {
 }
 // "08:30" for a play at half past eight in the evening, "10:00" for a DJ night: a concert, party or play doesn't start before 11 in
 // the morning unless the text says so ("8:30" alone doesn't: that's the evening). When the text can't settle it, the start isn't known.
-function realStart(time, cats, about) {
-  if (!time || time >= "11:00" || !cats.some((c) => c === "music" || c === "night" || c === "stage")) return time;
+// After midnight on 1 January it can only be a New Year's Eve party.
+function realStart(time, cats, about, date) {
+  if (!time || time >= "11:00" || !cats.some((c) => c === "music" || c === "night" || c === "stage") || (date.endsWith("-01-01") && time < "05:00")) return time;
   const day = time >= "05:00" && time < "10:00", says = saysTime(about, time), pm = String(+time.slice(0, 2) + 12) + time.slice(2);
   if (says && (!day || new RegExp(`${+time.slice(0, 2)}(?:[:.]\\d\\d)?\\s*a\\.?m|\\b(?:morning|breakfast|sunrise|dawn)\\b`, "i").test(about))) return time;
   return time >= "05:00" && (saysTime(about, pm) || says) ? pm : "";
@@ -78,7 +79,7 @@ export function limaEvent(html) {
   if (!cats.length || tags.some((t) => LIMA_NOT.has(t)) || /\byouth\b|\bmembers\b/i.test(title) || e.is_active === false) return [];
   const url = `https://lima.events/en/events/${e.id}`, venue = venueIn(title, about), only = startIn(about), out = [];
   const times = e.schedules.filter((x) => x && x.start_date && x.place).map((s) => {
-    const a = cyWhen(s.start_date), b = cyWhen(s.end_date), time = a && (realStart(a.time, cats, about) || only), name = text(s.place.name), town = townOnly(name);
+    const a = cyWhen(s.start_date), b = cyWhen(s.end_date), time = a && (realStart(a.time, cats, about, a.date) || only), name = text(s.place.name), town = townOnly(name);
     // Only "Limassol", with a pin in the middle of town, while the text says which bar it is.
     return a && { s: town ? { ...s, place: { address: name } } : s, a, b, time, town, name: !town ? name : venue && !townOnly(venue) ? venue : "", said: time && saysTime(about, time) ? 0 : 1 };
   }).filter((x) => x && x.name);
@@ -102,7 +103,7 @@ export function limaEvent(html) {
     const on = realNights({ ...base, district: town, given: true, nights: mine.filter((x) => !x.b || x.b.date <= x.a.date).map((x) => ({ date: x.a.date, time: x.time })) }, about).on, dates = new Set(on.map((n) => n.date));
     for (const x of mine) if (x.b && x.b.date > x.a.date) on.push(...nightsOf({ ...base, district: town }, x.a.date, x.b.date, x.time, about).filter((n) => !dates.has(n.date)));
     for (const { date, time: t } of on) {
-      const n = { date, time: realStart(t, cats, about) };
+      const n = { date, time: realStart(t, cats, about, date) };
       // Twice on one day: a matinee and an evening show are two, "doors 20:30" and "21:00" are one.
       const same = out.filter((x) => x.day === n.date);
       if (same.some((x) => !x.time || !n.time || Math.abs(mins(x.time) - mins(n.time)) < 90)) continue;
@@ -153,7 +154,7 @@ export function letsgoEvent(html, pageUrl) {
   if (!e || !cat) throw new Error("the event page looks different now");
   const title = text(e.name), about = text(e.description), kind = LETSGO_CATS[cat];
   if (!kind || (cat === "food" && !LIVELY.test(title + " " + about)) || /Cancelled|Postponed/i.test(String(e.eventStatus || ""))) return [];
-  const a = cyWhen(e.startDate), b = cyWhen(e.endDate), time = a && (realStart(a.time, [kind], about) || startIn(about)), loc = [].concat(e.location || [])[0] || {}, addr = loc.address || {}, geo = loc.geo || {};
+  const a = cyWhen(e.startDate), b = cyWhen(e.endDate), time = a && (realStart(a.time, [kind], about, a.date) || startIn(about)), loc = [].concat(e.location || [])[0] || {}, addr = loc.address || {}, geo = loc.geo || {};
   const name = text(loc.name), street = text(addr.streetAddress), town = text(addr.addressLocality);
   if (!a || !name || townOnly(name)) return [];
   const id = (pageUrl.match(/-(\d+)$/) || [])[1];
@@ -161,5 +162,5 @@ export function letsgoEvent(html, pageUrl) {
   const last = b && days(a.date, b.date) === 1 && b.time && (b.time <= "08:00" || (b.time < a.time && b.time <= "14:00")) ? a.date : b ? b.date : a.date;
   const base = { title, cats: [kind], place: street && street !== name ? `${name}, ${street}` : name, district: /^other/i.test(town) ? "" : town.replace(/\s*&.*$/, ""),
     lat: geo.latitude != null ? +geo.latitude : null, lng: geo.longitude != null ? +geo.longitude : null, url: pageUrl };
-  return nightsOf(base, a.date, last, time, about).map((n) => ({ ref: `letsgo:${id}:${n.date}`, ...base, time: realStart(n.time, [kind], about), day: n.date })).map(({ day, ...x }) => ({ ...x, date: nightOf(day, x.time) }));
+  return nightsOf(base, a.date, last, time, about).map((n) => ({ ref: `letsgo:${id}:${n.date}`, ...base, time: realStart(n.time, [kind], about, n.date), day: n.date })).map(({ day, ...x }) => ({ ...x, date: nightOf(day, x.time) }));
 }
