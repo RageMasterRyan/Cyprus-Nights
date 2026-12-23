@@ -160,7 +160,8 @@ export function realNights(ev, text) {
   // Dates in two towns make it a tour, whether it says so or not: "3 January, Larnaca; 5 January, Paphos".
   const spread = said.filter((x) => (x.how === "on" || x.how === "from") && x.towns.size === 1).map((x) => [x.date, [...x.towns][0]]);
   const all = ev.title + "\n" + (text || ""), tour = TOUR.test(all) || spread.some((a) => spread.some((b) => a[0] !== b[0] && a[1] !== b[1])), home = TOWNS[plain(ev.district).replace(/-/g, " ")];
-  const own = plain(ev.place).split(/[^\p{L}\d]+/u).filter((w) => w.length > 4 && !COMMON.has(w) && !TOWNS[w]);
+  // The place's own words, without a last "s": "Dimotiko Theatro Sotiras" is the "Sotira, Municipal Theatre" of the text.
+  const bare = (w) => w.replace(/s$/, ""), own = plain(ev.place).split(/[^\p{L}\d]+/u).filter((w) => w.length > 4 && ![w, bare(w)].some((x) => COMMON.has(x) || TOWNS[x])).map(bare);
   const here = (x) => (home && x.towns.has(home)) || own.some((w) => x.around.includes(w));
   const away = (x) => home && x.towns.size > 0 && !here(x);
   // On a tour, a date only counts when the text puts it here.

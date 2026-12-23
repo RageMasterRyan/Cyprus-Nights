@@ -69,6 +69,8 @@ function venueIn(title, about) {
   const line = about.split("\n").map((l) => l.match(/^[^\p{L}\d]*([^,|:]{3,60})(?:,[^,|:]{2,60})?,\s*([^,|:]{4,14}?)\s*$/u)).find((m) => m && TOWNS[plain(m[2]).trim()] && !townOnly(m[1]));
   return text((about.match(VENUE_LINE) || [])[1]) || (line ? text(line[1]) : "") || text((title.match(/\s(?:at|@)\s+([^–—|:]{4,50}?)(?:\s+in\s.*)?$/i) || [])[1]);
 }
+// Two pins less than half a kilometre apart
+const nextDoor = (p, q) => [p, q].every((x) => typeof x.latitude === "number" && typeof x.longitude === "number") && Math.hypot((p.latitude - q.latitude) * 111, (p.longitude - q.longitude) * 91) < 0.5;
 export function limaEvent(html) {
   const page = [...String(html).matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)].map((m) => { try { return JSON.parse(m[1]); } catch { return ""; } }).join("");
   const e = jsonAt(page, /"event":(?=\{"id":\d+,)/);
@@ -101,6 +103,8 @@ export function limaEvent(html) {
     const cut = places.length > 1 && title.match(/^(.{4,}?)\s+(?:at|@)\s+(.{3,})$/i), base = {
       title: cut && !named(name, cut[2]) && places.some((o) => named(o, cut[2])) ? cut[1] : title, cats, place, district: "", lat: p.latitude ?? null, lng: p.longitude ?? null, url };
     const on = realNights({ ...base, district: town, given: true, nights: mine.filter((x) => !x.b || x.b.date <= x.a.date).map((x) => ({ date: x.a.date, time: x.time })) }, about).on, dates = new Set(on.map((n) => n.date));
+    // A play on tour: the night the site puts somewhere else isn't one of the long run here (a café on the same square isn't somewhere else).
+    for (const x of times) if (x.name !== name && right(x) && !(x.b && x.b.date > x.a.date) && !nextDoor(x.s.place, p)) dates.add(x.a.date);
     for (const x of mine) if (x.b && x.b.date > x.a.date) on.push(...nightsOf({ ...base, district: town }, x.a.date, x.b.date, x.time, about).filter((n) => !dates.has(n.date)));
     for (const { date, time: t } of on) {
       const n = { date, time: realStart(t, cats, about, date) };
