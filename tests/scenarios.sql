@@ -167,3 +167,58 @@ begin
   begin r := public.admin_discovery_score(8); say := 'answered'; exception when others then say := sqlerrm; end;
   perform pg_temp.ok(say = 'not_admin', 'weekly score: only for admins: ' || say);
 end $$;
+
+-- a bar's website with its programme for the whole year, and days that are marked as closed (migration 259)
+do $$
+declare d date := (now() at time zone 'Asia/Nicosia')::date; n int; k uuid; fan uuid := '00000000-0000-4000-8000-000000000002'; boss uuid := '00000000-0000-4000-8000-000000000001'; c uuid;
+  quiz jsonb := (select jsonb_agg(jsonb_build_object('date', (now() at time zone 'Asia/Nicosia')::date + g, 'title', 'Quiz with Bob', 'time', '8pm', 'url', 'https://prog.example/quiz')) from unnest(array[3, 10, 17]) g);
+  zed jsonb := jsonb_build_array(jsonb_build_object('date', (now() at time zone 'Asia/Nicosia')::date + 4, 'title', 'Zed Blackwood', 'time', '9pm', 'url', 'https://prog.example/zed', 'acts', jsonb_build_array('Zed Blackwood')));
+begin
+  set local session_replication_role = replica;
+  insert into public.venues (id, name, district, kind) values ('t-prog', 'Test Programme Bar', 'Limassol', 'bar');
+  insert into public.follows (user_id, kind, target_id) values (fan, 'venue', 't-prog');
+  set local session_replication_role = origin;
+  perform set_config('request.jwt.claims', '{}', false);
+  n := public._sched_save('t-prog', quiz || zed);
+  perform pg_temp.ok(n = 4 and (select count(*) from public.notifications where user_id = fan and venue_id = 't-prog') = 2, 'programme: four nights in, one message for each name: ' || (select count(*) from public.notifications where user_id = fan and venue_id = 't-prog'));
+  n := public._sched_save('t-prog', quiz || zed || jsonb_build_array(quiz->0 || jsonb_build_object('date', d + 24)));
+  perform pg_temp.ok(n = 1 and (select count(*) from public.notifications where user_id = fan and venue_id = 't-prog') = 2, 'programme: one more quiz, no message');
+  perform pg_temp.ok((select bool_and(source_url like 'https://prog.example/%') from public.events where venue_id = 't-prog'), 'programme: each night links to its own page');
+  insert into public.events (venue_id, title, event_date, time_text, source) values ('t-prog', 'Something else', d + 5, '20:00', 'venue website');
+  perform pg_temp.ok((select count(*) from public.notifications where user_id = fan and venue_id = 't-prog') = 3, 'programme: shows added another way still tell followers');
+  delete from public.events where venue_id = 't-prog' and title = 'Something else';
+  -- ours before the check found it: no link, the home page, another site
+  insert into public.events (venue_id, title, event_date, time_text, source, source_url) values ('t-prog', 'Karaoke night', d + 6, 'from 8pm · regular weekly slot', 'venue website', null),
+    ('t-prog', 'Karaoke', d + 13, 'time not published', 'venue website', 'https://prog.example/'), ('t-prog', 'Karaoke night', d + 20, '20:00', 'venue website', 'https://other.example/e/77');
+  n := public._sched_save('t-prog', quiz || zed || (select jsonb_agg(jsonb_build_object('date', d + g, 'title', 'Karaoke', 'time', '8pm', 'url', 'https://prog.example/karaoke')) from unnest(array[6, 13, 20]) g));
+  perform pg_temp.ok(n = 0 and (select count(*) from public.events where venue_id = 't-prog' and title like 'Karaoke%' and source_url = 'https://prog.example/karaoke' and public._show_start(event_date, time_text) is not null) = 3, 'programme: older nights get the link and the time');
+  n := public._sched_save('t-prog', quiz || zed || jsonb_build_array(jsonb_build_object('date', d + 13, 'title', 'Karaoke', 'time', '8pm'), quiz->0 || jsonb_build_object('date', d + 24)));
+  perform pg_temp.ok((select string_agg((e.event_date - d)::text, ',' order by e.event_date) from public.schedule_gone g join public.events e on e.id = g.event_id where g.venue_id = 't-prog' and g.status = 'pending') = '6,20', 'programme: what the website drops is noticed, older nights too: '
+    || coalesce((select string_agg((e.event_date - d)::text, ',' order by e.event_date) from public.schedule_gone g join public.events e on e.id = g.event_id where g.venue_id = 't-prog' and g.status = 'pending'), 'none'));
+  -- a listing had a show first, under the same name: the website's time and link win, and it's watched
+  n := public._sched_save('t-prog', jsonb_build_array(jsonb_build_object('date', d + 30, 'title', 'Mona Rivers', 'time', '21:00', 'url', 'https://list.example/7')), true, 'onradar.events');
+  for n in 1..2 loop
+    perform public._sched_save('t-prog', quiz || zed || jsonb_build_array(jsonb_build_object('date', d + 13, 'title', 'Karaoke', 'time', '8pm'), jsonb_build_object('date', d + 30, 'title', 'Mona Rivers', 'time', '8:30pm', 'url', 'https://prog.example/mona')));
+    perform public._dup_scan_shows(false);
+    perform pg_temp.ok((select string_agg(concat_ws(' ', e.time_text, e.source, e.source_url, (select count(*) from public.schedule_finds f where f.event_id = e.id)), ', ') from public.events e where e.venue_id = 't-prog' and e.event_date = d + 30) = '8:30pm venue website https://prog.example/mona 1',
+      'programme: the website takes over a listing''s show, check ' || n || ': ' || coalesce((select string_agg(concat_ws(' ', e.time_text, e.source, e.source_url, (select count(*) from public.schedule_finds f where f.event_id = e.id)), ', ') from public.events e where e.venue_id = 't-prog' and e.event_date = d + 30), 'none'));
+  end loop;
+  -- closed by the team: nothing comes in, until it opens after all
+  insert into public.closures (kind, target, from_date, to_date, created_by) values ('venue', 't-prog', d + 40, d + 50, boss) returning id into c;
+  n := public._sched_save('t-prog', jsonb_build_array(jsonb_build_object('date', d + 45, 'title', 'Quiz with Bob', 'time', '8pm')), true, 'onradar.events') + public._sched_save('t-prog', jsonb_build_array(jsonb_build_object('date', d + 46, 'title', 'Quiz with Bob', 'time', '8pm')), true);
+  perform pg_temp.ok(n = 0 and not exists (select 1 from public.events where venue_id = 't-prog' and event_date between d + 40 and d + 50), 'closed: no shows from listings or the website');
+  for n in 1..2 loop
+    perform public._sched_save('t-prog', quiz || zed || (select jsonb_agg(jsonb_build_object('date', d + g, 'title', 'Quiz with Bob', 'time', '8pm')) from unnest(array[45, 46]) g));
+  end loop;
+  perform pg_temp.ok((select string_agg(body, ' / ') from public.notifications where user_id = boss and venue_id = 't-prog' and kind = 'schedule_finds') = 'Test Programme Bar’s website lists 2 shows on days marked as closed in the app: '
+    || to_char(d + 45, 'FMDy FMDD FMMon') || ', ' || to_char(d + 46, 'FMDy FMDD FMMon') || '. If it’s open after all, change its “🚪 Closed days” and the next check adds the shows.', 'closed: the team is told once that the website has shows then: '
+    || coalesce((select string_agg(body, ' / ') from public.notifications where user_id = boss and venue_id = 't-prog' and kind = 'schedule_finds'), 'no message'));
+  insert into public.events (venue_id, title, event_date, time_text, source, posted_by) values ('t-prog', 'Private view', d + 47, '20:00', 'owner', boss) returning id into k;
+  perform pg_temp.ok(k is not null, 'closed: the owner can still add one');
+  delete from public.closures where id = c;
+  n := public._sched_save('t-prog', jsonb_build_array(jsonb_build_object('date', d + 45, 'title', 'Quiz with Bob', 'time', '8pm')), true, 'onradar.events') + public._sched_save('t-prog', jsonb_build_array(jsonb_build_object('date', d + 46, 'title', 'Quiz with Bob', 'time', '8pm')), true);
+  perform pg_temp.ok(n = 2, 'closed: open after all, and both come in: ' || n);
+  insert into public.closures (kind, target, from_date, to_date) values ('venue', 't-prog', d + 60, d + 70);
+  n := public._sched_save('t-prog', jsonb_build_array(jsonb_build_object('date', d + 65, 'title', 'Christmas party', 'time', '8pm')), true, 'onradar.events');
+  perform pg_temp.ok(n = 1, 'closed for the winter according to Muse: its party comes in');
+end $$;

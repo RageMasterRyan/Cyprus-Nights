@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { cyWhen, ldEvents, nightOf, onradarEvents, onradarItems, placedOnly, townsAt } from "../supabase/functions/schedule-check/sources.js";
-import { parseAura, parseIcs, parseTribe, parseWix } from "../supabase/functions/schedule-check/parsers.js";
+import { literal, meetingAssetUrl, parseAura, parseIcs, parseMeeting, parseTribe, parseWix } from "../supabase/functions/schedule-check/parsers.js";
 import { datesIn, eventText, realNights, unsure } from "../supabase/functions/schedule-check/nights.js";
 import { letsgoEvent, letsgoUrls, limaEvent, limaUrls } from "../supabase/functions/schedule-check/listings.js";
 import { GUARDED, pool, reader, runClock, SLOW } from "../supabase/functions/schedule-check/budget.js";
@@ -136,6 +136,23 @@ for (const [place, towns] of [["Rialto Theatre, Limassol / Strovolos Municipal T
   same("a site's own dates stay when the text only has the first", row({ days: [26, 27, 34], given: true }, "Premiere: 26 December"), "26 27 03");
   const radar = (title, cats) => onradarEvents({ events: { fields: ["id", "title", "categories", "occurrences", "venue"], rows: [[1, title, cats, [["2026-12-26", "18:00"]], "A Hall"]] } }).length;
   same("a match in a hall isn't a night out", [radar("APOEL – Anorthosis", ["sport"]), radar("ENP vs AEP: Second Division", ["sport"]), radar("Darts tournament", ["sport"]), radar("Santa vs Grinch", ["night"])], [0, 0, 1, 1]); }
+
+/* ----- The Meeting Bar's programme: the days of one year with their details, the days of the next with only a name ----- */
+const programme = 'import{t as e}from"./x.js";var g=`/a.webp`,U=[{slug:`dj-wolf`,name:`DJ Wolf`,tagline:`It\\`s [loud]`,schedule:`Every Wednesday from 8pm`,calendarTitle:`DJ Wolf / Open Mike Night`,image:g},'
+  + '{slug:`the-show`,name:`Maverick – The Show`,calendarTitle:`The Show`,image:e(g,{a:1})},{slug:`karaoke`,name:`Karaoke`,schedule:`Regular nights from 8pm · Check the calendar`,calendarTitle:`Karaoke`},{slug:`ms-d`,name:`Ms D`,schedule:`Every Friday from 8pm`,calendarTitle:`Ms D Extravaganza`}],'
+  + 'G={"2026-11-05":[{title:`Speed Dating Night`,kind:`live`,ticketed:!0,startTime:`19:30`,poster:g,bookingContact:{name:`C`,phone:`99`},note:`7.30pm · book`}]},'
+  + 'K={"2026-12-20":{title:`Tom + Ann Lee`,kind:`live`,note:`Sunday Roast 1pm–5pm · €10`},"2026-12-21":{title:`Free Slot`,kind:`open`,note:`8pm`},"2026-12-24":{title:`Bottomless Brunch`,kind:`live`,note:`12.30pm–4.30pm`},"2026-12-25":{title:`Drag night`,kind:`live`,note:`Christmas Day`,entertainerTitle:`Ms D Extravaganza`}},'
+  + 'Ee={"2027-01-01":`CLOSED`,"2027-02-14":`The Show`,"2027-02-15":`Karaoke`,"2027-02-17":`DJ Wolf`,"2027-02-18":`Someone New`,"2027-02-19":`Free Slot`},'
+  + 'Me={"DJ Wolf":{title:`DJ Wolf`,kind:`karaoke`,note:`Request a banger`,entertainerTitle:`DJ Wolf / Open Mike Night`},Karaoke:{title:`Karaoke`,kind:`karaoke`}};export{K as n};';
+same("The Meeting Bar's programme", parseMeeting(programme, "https://bar.test/").map((x) => [x.date, x.title, x.time, x.acts.join("+"), x.url.slice(16)]), [
+  ["2026-11-05", "Speed Dating Night", "7:30pm", "", "/whats-on"], ["2026-12-20", "Tom + Ann Lee", "", "Tom+Ann Lee", "/whats-on"], ["2026-12-24", "Bottomless Brunch", "12:30pm", "", "/whats-on"],
+  ["2026-12-25", "Ms D Extravaganza", "8pm", "Ms D", "/entertainers/ms-d"], ["2027-02-14", "The Show", "", "Maverick – The Show", "/entertainers/the-show"], ["2027-02-15", "Karaoke", "8pm", "", "/entertainers/karaoke"],
+  ["2027-02-17", "DJ Wolf / Open Mike Night", "8pm", "DJ Wolf", "/entertainers/dj-wolf"], ["2027-02-18", "Someone New", "", "Someone New", "/whats-on"]]);
+const readable = (js) => { try { return parseMeeting(js, "https://bar.test/").length; } catch (e) { return e.message; } };
+same("a programme it can't read (all of) is an error, not an empty one", [readable("var a=1;"), readable('K={"2026-12-20":{title:`A`,kind:`live`},"2026-12-21":{title:`B'), readable('K={"2026-12-20":{title:`A`}},L={"2026-12-21":{title:`B`,]}')],
+  Array(3).fill("its schedule file looks different now, so it can't be read"));
+same("values written in JavaScript", literal('{a:1,b:[`x`,"y",-2.5],c:!1,d:v.w(2,`}`),e:`a`+b,"f-g":null,...h,i:`\\u00e9\\n`,j:{k:[]}},z')[0], { a: 1, b: ["x", "y", -2.5], c: false, d: null, e: null, "f-g": null, i: "é\n", j: { k: [] } });
+same("its file, from the home page", meetingAssetUrl('<link href="/assets/entertainment-schedule-Bg_C-3.js">', "https://bar.test/"), "https://bar.test/assets/entertainment-schedule-Bg_C-3.js");
 
 /* ----- Muse's import has no password: only GitHub's pass for our own import workflow opens its door ----- */
 { const pass = { repository_id: "1487756400", repository: "RageMasterRyan/Cyprus-Nights", event_name: "push", workflow_ref: "RageMasterRyan/Cyprus-Nights/.github/workflows/muse-import.yml@refs/heads/muse-data" };

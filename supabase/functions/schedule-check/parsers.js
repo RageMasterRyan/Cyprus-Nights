@@ -15,23 +15,103 @@ export const clean = (s) => String(s ?? "")
 export const splitActs = (s) => clean(s).split(/\s+(?:\+|\/)\s+/).map(x => x.trim()).filter(x => x.length >= 3);
 const hm = (h, m) => { h = +h; const ap = h >= 12 ? "pm" : "am"; const h12 = h % 12 || 12; return m && m !== "00" ? `${h12}:${m}${ap}` : `${h12}${ap}`; };
 
-// The Meeting Bar: a JavaScript file with one entry per day.
+// The Meeting Bar: a JavaScript file with its programme. It's read as data, never run. It holds, under names that change with
+// every version of the website:
+//   {"2026-12-23":{title,kind,note,entertainerTitle}}   the days of 2026
+//   {"2027-02-14":`Maverick Rewind`,…}                  the days of 2027, only a name (or CLOSED)
+//   {"DJ Wolf":{title,kind,note,…},…}                   what some of those names stand for
+//   {"2026-11-05":[{title,startTime,…}]}                extra events on a day
+//   [{slug,name,schedule:`Every Friday from 8pm`,calendarTitle}]   the performers, each with a page of their own
 export function meetingAssetUrl(homeHtml, base) {
   const m = homeHtml.match(/assets\/entertainment-schedule-[A-Za-z0-9_-]+\.js/);
   return m ? new URL("/" + m[0], base).href : null;
 }
+// One value written in JavaScript (text, number, list, object), starting at `i`: [value, where it ends]. Variables and sums become null.
+export function literal(js, i = 0) {
+  const gap = () => { while (/\s/.test(js[i] || "")) i++; };
+  const bad = () => { throw new Error("unexpected text at " + i); };
+  const text = () => {
+    const q = js[i++]; let out = "";
+    for (; js[i] !== q; i++) {
+      if (i >= js.length) bad();
+      if (js[i] !== "\\") { out += js[i]; continue; }
+      const c = js[++i], hex = c === "u" ? js.slice(i + 1).match(/^(?:\{([0-9a-f]+)\}|([0-9a-f]{4}))/i) : c === "x" ? js.slice(i + 1).match(/^([0-9a-f]{2})/i) : null;
+      if (hex) { out += String.fromCodePoint(parseInt(hex[1] || hex[2], 16)); i += hex[0].length; }
+      else out += { n: "\n", t: "\t", r: "", "\n": "" }[c] ?? c;
+    }
+    i++; return out;
+  };
+  const other = () => { // a variable, a number, !0, f(x): up to the comma or bracket that ends it
+    const from = i; let deep = 0;
+    for (; i < js.length; i++) {
+      const c = js[i];
+      if ("\"'`".includes(c)) { text(); i--; } else if ("([{".includes(c)) deep++;
+      else if (")]}".includes(c)) { if (!deep) break; deep--; } else if (!deep && (c === "," || c === ";")) break;
+    }
+    const w = js.slice(from, i).trim();
+    return w === "" ? bad() : w === "!0" || w === "true" ? true : w === "!1" || w === "false" ? false : /^-?[\d.]+$/.test(w) ? +w : null;
+  };
+  const value = () => {
+    gap();
+    let v;
+    if (js[i] === "{" || js[i] === "[") {
+      const list = js[i] === "[", end = list ? "]" : "}"; v = list ? [] : {}; i++;
+      for (;;) {
+        gap();
+        if (js[i] === end) { i++; break; }
+        if (js[i] === ",") { i++; continue; }
+        if (js.startsWith("...", i)) { i += 3; value(); continue; }
+        if (list) { v.push(value()); continue; }
+        const plain = js.slice(i, i + 80).match(/^[\w$]+/), key = "\"'`".includes(js[i]) ? text() : plain ? (i += plain[0].length, plain[0]) : bad();
+        gap();
+        if (js[i] === ":") { i++; v[key] = value(); } else if (js[i] === "," || js[i] === end) v[key] = null; else bad();
+      }
+    } else if ("\"'`".includes(js[i] || " ")) v = text();
+    else return other();
+    gap();
+    if (/[,;:)\]}]/.test(js[i] || ",")) return v;
+    other(); return null; // `a`+b, {…}.x: a sum, not plain data
+  };
+  const v = value();
+  return [v, i];
+}
+const clockIn = (s) => { const t = String(s || "").match(/\b(\d{1,2})(?:[:.](\d\d))?\s*(am|pm)\b/i); return t ? `${+t[1]}${t[2] && t[2] !== "00" ? ":" + t[2] : ""}${t[3].toLowerCase()}` : ""; };
+// "Karaoke" is a night, not someone who performs: the team isn't asked who it is.
+const NOT_ACT = /\b(karaoke|competition|open mi(?:c|ke)|quiz|bingo|brunch|speed dating|new year)/i;
 export function parseMeeting(js, url) {
+  const dated = /\{(?=["'`]\d{4}-\d\d-\d\d["'`]:)/g, maps = [];
+  let m, read = 0;
+  while ((m = dated.exec(js))) { let v; try { [v, dated.lastIndex] = literal(js, m.index); } catch { continue; } maps.push(v); read += Object.keys(v).length; }
+  const all = (js.match(/[{,]\s*["'`]\d{4}-\d\d-\d\d["'`]:/g) || []).length;
+  // Said as an error, so App health shows it. Half a programme would look as if the other half had been cancelled.
+  if (!all || read < all) throw new Error("its schedule file looks different now, so it can't be read");
+
+  const people = new Map();
+  for (const x of js.matchAll(/\[(?=\{slug:)/g)) { try { for (const p of literal(js, x.index)[0]) if (p && p.calendarTitle) people.set(p.calendarTitle, p); } catch { /* without the performers, shows have fewer start times */ } }
+  const about = (name) => {
+    const n = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    for (const x of js.matchAll(new RegExp(`[{,](?:["'\`]${n}["'\`]|${n}):(?=\\{)`, "g"))) { try { const [v] = literal(js, x.index + x[0].length); if (v && v.title) return v; } catch { /* the next one */ } }
+    return null;
+  };
   const out = [];
-  const re = /"(\d{4}-\d\d-\d\d)":\{([^{}]*)\}/g;
-  let m;
-  while ((m = re.exec(js))) {
-    const body = m[2];
-    const get = (k) => { const x = body.match(new RegExp(k + ":`([^`]*)`")); return x ? x[1] : ""; };
-    const kind = get("kind"), ent = get("entertainerTitle"), title = ent || get("title");
-    if (!title || kind === "open" || kind === "closed" || /^free slot$|^closed$/i.test(title.trim())) continue;
-    const t = get("note").match(/\b(\d{1,2})(?::(\d\d))?\s*(am|pm)\b/i);
-    const acts = ent ? splitActs(ent) : kind === "live" ? splitActs(title) : [];
-    out.push({ date: m[1], title: clean(title), time: t ? `${t[1]}${t[2] ? ":" + t[2] : ""}${t[3].toLowerCase()}` : "", url, acts });
+  const show = (date, x, extra) => {
+    const ent = x.entertainerTitle || "", title = clean(ent || x.title);
+    if (!title || x.kind === "open" || x.kind === "closed" || /^(free slot|closed)$/i.test(title)) return;
+    const who = people.get(ent || x.title), hour = String(x.startTime || "").match(/^(\d\d?):(\d\d)$/);
+    const parts = (s) => String(s || "").split("·").filter((t) => !/roast/i.test(t)).map(clockIn).find(Boolean); // on Sundays the note ends with the roast's hours
+    const names = who ? [clean(who.name)] : ent ? splitActs(ent) : x.kind === "live" && !extra ? splitActs(title) : [];
+    out.push({ date, title, time: (hour && hm(hour[1], hour[2])) || parts(x.note) || parts(who && who.schedule) || "",
+      url: new URL(who && who.slug ? "/entertainers/" + who.slug : "/whats-on", url).href, acts: names.filter((n) => n && !NOT_ACT.test(n)) });
+  };
+  for (const days of maps) {
+    // Days that only have a name: the programme if most of its names are known. (Another list by date could hold anything.)
+    const names = [...new Set(Object.values(days).filter((v) => typeof v === "string"))], known = new Map(names.map((n) => [n, about(n)]));
+    const programme = names.filter((n) => n === "CLOSED" || known.get(n) || people.has(n)).length * 2 >= names.length;
+    for (const [date, v] of Object.entries(days)) {
+      if (typeof v === "string") { if (programme) show(date, known.get(v) || { title: v, kind: "live" }); }
+      else if (Array.isArray(v)) v.forEach((x) => x && x.title && show(date, x, true));
+      else if (v && v.title) show(date, v);
+    }
   }
   return out;
 }
