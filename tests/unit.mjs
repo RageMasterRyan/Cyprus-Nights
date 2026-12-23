@@ -123,6 +123,8 @@ for (const [place, towns] of [["Rialto Theatre, Limassol / Strovolos Municipal T
     ["29 January, Xenion, Paralimni, 20:30", "01-29 20:30"]]) same(`dates in "${text}"`, list(text), want);
   const day = (n) => new Date(Date.UTC(2026, 11, n, 12)).toISOString().slice(0, 10), row = (e, text) => realNights({ title: "X", summary: "", cats: ["stage"], place: "A Hall", district: "limassol", ...e, nights: e.days.map((n) => ({ date: day(n), time: "20:00" })) }, text).on.map((n) => n.date.slice(8)).join(" ");
   same("two towns make it a tour", row({ days: [29, 30] }, "29 December, Limassol; 30 December, Paphos"), "29");
+  const eve = (title, days, cats = ["night"]) => row({ title, days, cats }, "Christmas Eve party. The entrance covers both the 24 and 25 December parties, and 31 December and 1 January 2027 too.");
+  same("a party named after a night is only on that night", [eve("XMASS EVE at S//IP", [24, 25]), eve("New Year\u2019s Eve with DJ X", [31, 32]), eve("Christmas Eve & NYE", [24, 25, 31]), eve("Christmas Day party", [24, 25]), eve("Christmas Eve market", [24, 25], ["fest"])], ["24", "31", "24 31", "24 25", "24 25"]);
   same("a site's own dates stay when the text only has the first", row({ days: [26, 27, 34], given: true }, "Premiere: 26 December"), "26 27 03");
   const radar = (title, cats) => onradarEvents({ events: { fields: ["id", "title", "categories", "occurrences", "venue"], rows: [[1, title, cats, [["2026-12-26", "18:00"]], "A Hall"]] } }).length;
   same("a match in a hall isn't a night out", [radar("APOEL – Anorthosis", ["sport"]), radar("ENP vs AEP: Second Division", ["sport"]), radar("Darts tournament", ["sport"]), radar("Santa vs Grinch", ["night"])], [0, 0, 1, 1]); }

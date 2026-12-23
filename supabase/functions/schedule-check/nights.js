@@ -141,6 +141,9 @@ const COUNT = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7 };
 const MANY = /\b(two|three|four|five|six|seven|[2-7])[\s-]+(?:(?!working\b)[\p{L}-]+\s+){0,3}?(?:nights?|days?|evenings?|parties|concerts?|performances?|shows?)\b(?!\s+(?:before|after|later|prior|ago|earlier|notice|in advance))/giu;
 const COMMON = new Set("theatre theater theatro municipal music restaurant street hall live venue village square centre center hotel club park cyprus house stage tavern".split(" "));
 const RUN = 4; // more days in a row than this, without written dates, isn't a list of nights
+// "Christmas Eve at ...", "NYE party": the name says which night it is, so a second day is only the end of the party.
+const EVES = [["-12-24", /\b(?:christmas|x-?mass?)[\s-]*eve\b|παραμον[ήη]\s+(?:των\s+)?χριστουγ[έε]ννων/iu], ["-12-31", /\bnew\s+year(?:['’]?s)?['’]?\s*eve\b|\bnye\b|παραμον[ήη]\s+(?:της\s+)?πρωτοχρονι[άα]ς/iu]];
+const eveOf = (title, days) => { const on = EVES.filter(([, re]) => re.test(title)).map(([d]) => d); return on.length && days.some((d) => on.includes(d.slice(4))) ? days.filter((d) => on.includes(d.slice(4))) : days; };
 
 // Is it worth reading the event's page? Only when the listing's own dates can be wrong: several days, a tour, a start after
 // midnight, or today (a party posted on the day itself is first seen the morning after, when only the day it ended on is left).
@@ -183,7 +186,7 @@ export function realNights(ev, text) {
     const row = rest.every((d, i) => !i || gap(rest[i - 1], d) === 1);
     on = !row || ev.given ? rest : rest.length > RUN ? [] : party ? rest.slice(0, 1) : rest;
   }
-  const keep = new Set(on), taken = new Set();
+  const keep = new Set(fair ? on : eveOf(ev.title, on)), taken = new Set();
   return {
     on: ev.nights.filter((n) => keep.has(n.date)).map((n) => {
       // The listing repeats one start time for every night; the text can have the right one for each (two on a day: "18:00 & 20:30").

@@ -126,8 +126,6 @@ begin
     if position('brought back' in d) = 0 then raise exception '_muse_run changed shape'; end if;
     execute d;
   end if;
-  -- a whole file let in by hand can take longer than the 8 seconds an ordinary click gets
-  alter function public.admin_muse_run_decide(text, boolean) set statement_timeout to '60s';
   -- the owner sees what Muse found out about a place that waits for them
   d := pg_get_functiondef('public.admin_listing_places()'::regprocedure);
   if position('listing_place_looked' in d) = 0 then
@@ -141,6 +139,24 @@ begin
     execute format('grant execute on function %s to service_role', f);
   end loop;
 end $do$;
+
+-- A whole file the owner lets in by hand now gets the search for shows we already had too, like every other file. That can take longer
+-- than the 8 seconds an ordinary click gets.
+create or replace function public.admin_muse_run_decide(p_run text, p_ok boolean) returns jsonb language plpgsql security definer set search_path to '' set statement_timeout to '60s' as $f$
+declare r public.muse_runs; rep jsonb; dup jsonb;
+begin
+  if not public.is_admin() then raise exception 'not_admin'; end if;
+  select * into r from public.muse_runs where run_id = p_run and status = 'held' for update;
+  if r.run_id is null then raise exception 'not_found'; end if;
+  if p_ok then
+    rep := public._muse_exec(r.plan, r.run_id);
+    begin dup := public._dup_scan_shows(false); exception when others then dup := jsonb_build_object('error', left(sqlerrm, 300)); end;
+    rep := rep || jsonb_build_object('duplicates', dup);
+  end if;
+  update public.muse_runs set status = case when p_ok then 'applied' else 'rejected' end, report = rep, decided_at = now(), decided_by = auth.uid() where run_id = p_run;
+  perform public._admin_log('admin_muse_run_decide', jsonb_build_object('run', p_run, 'ok', p_ok), (case when p_ok then 'Let in' else 'Turned down' end) || ' the whole Muse file ' || p_run);
+  return coalesce(rep, '{}'::jsonb);
+end $f$;
 
 revoke all on function public.muse_missing_places(), public.muse_quiet_places() from public;
 grant execute on function public.muse_missing_places(), public.muse_quiet_places() to anon, authenticated, service_role;
