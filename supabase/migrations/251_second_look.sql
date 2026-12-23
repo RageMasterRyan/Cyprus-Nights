@@ -7,6 +7,7 @@
 --   * League matches at a stadium, arena or school hall aren't nights out: they're remembered as skipped, not as turned down, so
 --     they never reach the owner.
 --   * A place that's only a town, village or area ("Larnaca", "Nicosia, Limassol") never comes to the owner to decide about.
+--   * A listing that contradicts itself ("… in Limassol", at a place in Nicosia) isn't added by itself (_listing_town_ok).
 
 create or replace function public._src_group(s text) returns text language sql immutable set search_path to '' as $f$
   select case
@@ -42,6 +43,15 @@ $f$;
 create or replace function public._only_a_town(p_place text) returns boolean language sql stable set search_path to '' as $f$
   select not exists (select 1 from regexp_split_to_table(coalesce(p_place, ''), '\s*[,;/&|]\s*|\s+(and|και)\s+') x(s), lateral public._sound(x.s) w(t)
                       where w.t <> '' and lower(btrim(x.s)) <> 'cy' and w.t <> all (public._place_areas()) and not public._place_words(x.s) <@ public._place_towns())
+$f$;
+
+-- "Legends Alive … in Limassol", at a place in Nicosia: the listing contradicts itself, and in about half of these the place is the wrong
+-- part. An answer about that place settles it (two sites keep putting Neverland Rock Bar in Limassol).
+create or replace function public._listing_town_ok(p_title text, p_place text, p_district text, p_venue text) returns boolean language sql stable set search_path to '' as $f$
+  select coalesce((select cardinality(t.tw) = 0 or public._district_norm(v.district) = any (t.tw) or coalesce((select a.venue from public._place_answer(p_place, p_district) a) = v.id, false)
+    from public.venues v cross join lateral (select array(select unnest(public._place_town_words(m[1]))
+      from regexp_matches(p_title, '(?:^|[\s:,–-])(?:in|at|στη|στην|στο|στον|σε)\s+(\S+(?:\s+\S+)?)', 'gi') m) tw) t
+   where v.id = p_venue), true)
 $f$;
 
 -- Pages never read before, in the order given (the second check reads only those).
@@ -85,6 +95,7 @@ begin
       seen := seen || jsonb_build_object(k, jsonb_build_object('v', mv, 's', ms, 'c', msc));
     end if;
     got := 0;
+    ms := ms and public._listing_town_ok(it->>'title', it->>'place', it->>'district', mv);
     if ms then
       got := public._sched_save(mv, jsonb_build_array(it), true, p_source);
       st := case when got > 0 then 'added' else 'duplicate' end; n_new := n_new + got;
@@ -101,20 +112,22 @@ end $f$;
 
 -- Shows that were turned down and are still to come, looked at once more. p_scan: look for doubles afterwards when something came in.
 create or replace function public._listing_retry(p_scan boolean default true) returns jsonb language plpgsql security definer set search_path to '' set statement_timeout to '100s' as $f$
-declare today date := (now() at time zone 'Asia/Nicosia')::date; p record; o record; m record; got int; n_new int := 0; n_had int := 0; n_no int := 0; at jsonb := '[]'; rep jsonb; rid bigint; nm jsonb;
+declare today date := (now() at time zone 'Asia/Nicosia')::date; p record; o record; m record; got int; was int; n_new int := 0; n_had int := 0; n_no int := 0; at jsonb := '[]'; rep jsonb; rid bigint; nm jsonb;
 begin
   update public.listing_finds set status = 'skipped', decided_at = now() where status = 'rejected' and (public._listing_skip(title, place) or public._pin_abroad(lat, lng));
   for p in select f.place, f.district, f.lat, f.lng, array_agg(f.id) ids from public.listing_finds f
             where f.status = 'rejected' and f.event_date >= today and btrim(coalesce(f.place, '')) <> '' group by 1, 2, 3, 4 loop
     m := public._venue_for_listing(p.place, p.lat, p.lng, p.district);
     if coalesce(m.sure, false) then
+      was := n_new + n_had;
       for o in select * from public.listing_finds f where f.id = any (p.ids) order by f.event_date, f.time_text nulls last loop
+        continue when not public._listing_town_ok(o.title, o.place, o.district, m.venue);
         got := public._sched_save(m.venue, jsonb_build_array(jsonb_build_object('date', o.event_date, 'title', o.title, 'time', o.time_text, 'url', o.url, 'acts', o.acts)), true, o.source);
         update public.listing_finds set status = case when got > 0 then 'added' else 'duplicate' end, venue_id = m.venue, score = m.score, decided_at = now() where id = o.id;
         if got > 0 then n_new := n_new + got; else n_had := n_had + 1; end if;
       end loop;
       nm := to_jsonb(left(split_part(p.place, ',', 1), 60) || ' → ' || coalesce((select v.name from public.venues v where v.id = m.venue), m.venue));
-      if not at @> nm then at := at || nm; end if;
+      if n_new + n_had > was and not at @> nm then at := at || nm; end if;
     elsif public._place_said_no(p.place) then
       update public.listing_finds set status = 'dismissed', decided_at = now() where id = any (p.ids);
       n_no := n_no + cardinality(p.ids);
@@ -181,7 +194,7 @@ begin
     execute d;
   end if;
 
-  for f in select p.oid::regprocedure::text from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('_src_group', '_show_src_rank', '_listing_skip', '_only_a_town', '_pages_new', '_listing_new', '_listing_save', '_listing_retry', '_kick_schedule_later') loop
+  for f in select p.oid::regprocedure::text from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('_src_group', '_show_src_rank', '_listing_skip', '_only_a_town', '_listing_town_ok', '_pages_new', '_listing_new', '_listing_save', '_listing_retry', '_kick_schedule_later') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;

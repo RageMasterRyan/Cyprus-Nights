@@ -131,7 +131,7 @@ end $$;
 
 -- places the app doesn't know: what Muse says about them (migration 252), and the shows that come back
 do $$
-declare d date := (now() at time zone 'Asia/Nicosia')::date; r jsonb; say text;
+declare d date := (now() at time zone 'Asia/Nicosia')::date; r jsonb; say text; n int;
 begin
   perform pg_temp.asadmin();
   insert into public.listing_finds (source, ref, title, event_date, time_text, place, district, status)
@@ -139,6 +139,16 @@ begin
     union all select 'test', 'q' || g, 'Night ' || g, d + g, '', 'Quayside Yard', 'limassol', 'rejected' from generate_series(1, 21) g
     union all select 'test', 'p' || g, 'Speed dating ' || g, d + g, '', 'Parking 85', 'limassol', 'rejected' from generate_series(1, 2) g;
   perform pg_temp.ok((select count(*) from public.muse_missing_places() where place in ('zelda''s cellar', 'quayside yard', 'parking 85')) = 3, 'places: all three are on Muse''s list');
+  -- a title that names another town than the place
+  n := (public._listing_save('the onradar.events listing', jsonb_build_array(jsonb_build_object('ref', 'x:town:1', 'title', 'Zed Blackwood Live in Nicosia', 'date', d + 20, 'time', '21:00', 'place', 'Test Two Bar', 'district', 'Limassol')))->>'new')::int;
+  perform pg_temp.ok(n = 0 and (select status from public.listing_finds where ref = 'x:town:1') = 'rejected', 'places: "in Nicosia" at a place in Limassol waits');
+  n := (public._listing_save('the onradar.events listing', jsonb_build_array(jsonb_build_object('ref', 'x:town:2', 'title', 'Made in Nicosia, live in Limassol', 'date', d + 21, 'time', '21:00', 'place', 'Test Two Bar', 'district', 'Limassol')))->>'new')::int;
+  perform pg_temp.ok(n = 1, 'places: two towns in a title, one of them ours');
+  r := public._listing_retry(false);
+  perform pg_temp.ok((select status from public.listing_finds where ref = 'x:town:1') = 'rejected' and not (r->'places')::text like '%Test Two Bar%', 'places: and the second look leaves it: ' || r::text);
+  insert into public.listing_place_answers (place_norm, venue_id, label) values (public._place_norm('Test Two Bar'), 't-two', 'Test Two Bar');
+  r := public._listing_retry(false);
+  perform pg_temp.ok((select status from public.listing_finds where ref = 'x:town:1') = 'added', 'places: an answer about the place settles it');
   r := public._listing_answers('[{"keys": ["zelda''s cellar"], "venue_id": "t-two"}, {"keys": ["parking 85"], "reason": "A car park"}, {"keys": ["quayside yard"], "reason": "A boat yard"}]');
   perform pg_temp.ok(r->>'linked' = '1' and r->>'said_no' = '2', 'places: one name linked, two times no: ' || r::text);
   r := public._listing_retry(false);

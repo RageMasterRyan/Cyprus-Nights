@@ -823,6 +823,7 @@ The owner asked for as many shows as possible with every copy filtered out, and 
 - The check runs after both daily checks, right after a Muse file, and when the owner lets a held Muse file in.
 
 **Which place is it? (250)** `_venue_for_listing` compares names word by word, by sound, and knows Greek and Russian spellings, towns, areas and kinds of place. A match is sure only when no second place could be meant and nothing speaks against it: not the town, not the site's own pin, not the kind of place. `tests/places.sql` holds real names with the right answer.
+- A title that names another town than the place ("… in Limassol", at a place in Nicosia) contradicts itself, so the show isn't added by itself (`_listing_town_ok`), unless the team has already said which place it is.
 - The stored names are generated columns (`venues.name_keys`, `name_fulls`). After changing `_sound`, `_place_word` or the word lists they must be made again: the command is at the top of 250.
 
 **Two checks a day (251).** The morning check is at 07:37. A lighter one at 16:33 (17:33 in summer, cron `schedule-check-later`) reads the bars' own websites and what's new on the listing sites, because 3 in 10 one-night listings first appear on the day.
