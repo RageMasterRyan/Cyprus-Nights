@@ -84,7 +84,9 @@ Do send a correction if you see one is wrong, for example a cancelled show that 
   `event_venue` (theatres, halls, squares, resorts: places with shows that aren't somewhere you'd go for a drink).
   - A hotel whose bar the public can walk into is a `bar` with the tag `hotel_bar`.
   - A winery people can visit is a `bar` with the tag `winery`. The app calls it a winery.
-  - Not places to go out, so don't send them: shops and off-licences, company offices, factories, brands and products.
+  - Not places to go out, so don't send them: shops and off-licences, kiosks, mobile catering, poker clubs, play areas and discos for children, company offices, factories, brands and products.
+  - One entry is one place. Don't send "Bar A / Bar B / Bar C etc", a tour's list of stops or a party that moves around as a place: send the show at each real place instead.
+  - The owner took 18 entries like these off the app on 23 December 2026. Don't send them again.
 - **Tags**, only these words: `cocktails`, `craft_beer`, `dancing`, `dj`, `food`, `hotel_bar`, `karaoke`, `live_music`, `outdoor`, `pool_darts`, `quiz`, `sea_view`, `sports`, `winery`.
 - **Hours** are an object with all seven days, `mon` to `sun`. Each day is one of:
   - `"18:00-02:00"`: one opening (closing after midnight is fine)

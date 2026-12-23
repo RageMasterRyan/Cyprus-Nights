@@ -770,7 +770,7 @@ The review's "Fix next" list, numbered as there. Each has a check in `tests/smok
 
 **Tests:** the big public lists are read once and reused for ten minutes (`FRESH=1` reads them again). `LAG=500` imitates a slow connection; run new checks with it before an upload, because GitHub's computers are far from the database.
 
-## Listings clean-up (22–23 Dec 2026, migrations 231–246)
+## Listings clean-up (22–23 Dec 2026, migrations 231–247)
 The owner approved putting the listings right in the live database and joining the certain doubles. What was done by hand is in the migrations; this is what stays true from now on.
 
 **What a place is called.** `kindWord(k)`, `kindLabel(k)` and `kindIcon(k)` (01_map_data.js) say what a place is: bar, hotel bar, winery (🍇), taverna, restaurant, café or venue. Use them everywhere instead of writing "bar". A list with several kinds says "places" (`placeWord`).
@@ -799,7 +799,7 @@ The owner approved putting the listings right in the live database and joining t
 **Acts and places that were put away (242, 244).** An act hidden because it never had a show comes back by itself when one is found (trigger `events_act_back`); one that an admin removed stays away. Muse's import recognises both by name, and `not_same_as` in a Muse file is respected.
 - Don't link acts to shows by looking for act names inside titles with a script: "Old Play" sits inside "Coldplay". 243 was done by hand.
 
-**What isn't a night out (246, the owner's decision).** Shops, off-licences, makers and suppliers, discos for children, and entries that hold several places don't belong in the app; neither do ceremonies and children's holiday schools under What's on. Muse's brief has the same rule. Remove them with the Admin functions (`admin_remove_profile`, `admin_show_remove` with the reason "other"), never with a delete: that way they can be put back and the checks don't add them again.
+**What isn't a night out (246, 247, the owner's decision).** Shops, off-licences, kiosks, makers and suppliers, mobile catering, poker clubs, discos and play areas for children, and entries that hold several places or are a party rather than a place don't belong in the app; neither do ceremonies and children's holiday schools under What's on. Muse's brief has the same rule. Remove them with the Admin functions (`admin_remove_profile`, `admin_show_remove` with the reason "other"), never with a delete: that way they can be put back and the checks don't add them again.
 - Known limit: a Muse show with several acts keeps only the first one (`muse_json_import.py`).
 
 **Typing in a box.** `render()` keeps what you're typing when the page redraws. Since 23 Dec 2026 it only does so if you've typed since the last redraw, so a box the app has just emptied (a chat message that was sent with Enter, a comment, a perk code) stays empty.
