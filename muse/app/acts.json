@@ -1,6 +1,6 @@
 {
-"made": "2026-12-23T21:29:42Z",
-"count": 87,
+"made": "2026-12-23T22:31:31Z",
+"count": 89,
 "acts": [
 {
 "act_id": "act-adjk",
@@ -301,6 +301,12 @@
 "links": []
 },
 {
+"act_id": "act-man-band-unleashed",
+"muse_id": null,
+"name": "Man Band Unleashed",
+"links": []
+},
+{
 "act_id": "act-marang",
 "muse_id": "CNA-578275C9",
 "name": "MARANG",
@@ -335,6 +341,12 @@
 "https://www.facebook.com/officialmattiasaviolo",
 "https://www.instagram.com/mattia_saviolo/"
 ]
+},
+{
+"act_id": "act-maverick",
+"muse_id": null,
+"name": "Maverick",
+"links": []
 },
 {
 "act_id": "act-mid-life-crisis",

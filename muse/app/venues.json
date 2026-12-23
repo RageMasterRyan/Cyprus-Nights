@@ -1,5 +1,5 @@
 {
-"made": "2026-12-23T21:29:42Z",
+"made": "2026-12-23T22:31:31Z",
 "count": 2653,
 "venues": [
 {
@@ -10591,7 +10591,7 @@
 ],
 "owner_managed": false,
 "closed": {
-"from": "2026-12-17",
+"from": "2027-01-02",
 "until": "2027-03-31",
 "note": "Closed for the winter."
 }
@@ -22363,7 +22363,7 @@
 "owner_managed": false,
 "closed": {
 "from": "2026-12-20",
-"until": "2027-03-01",
+"until": "2027-02-28",
 "note": "Closed for the season, reopening 1 March 2027"
 }
 },
@@ -25133,7 +25133,7 @@
 "owner_managed": false,
 "closed": {
 "from": "2026-12-20",
-"until": "2027-02-27",
+"until": "2027-02-26",
 "note": "Closed for the season, reopening 27 February 2027"
 }
 },
@@ -28209,7 +28209,7 @@
 "owner_managed": false,
 "closed": {
 "from": "2026-12-20",
-"until": "2027-02-28",
+"until": "2027-02-27",
 "note": "Closed for the season, reopening 28 February 2027"
 }
 },
@@ -38606,7 +38606,11 @@
 "food"
 ],
 "owner_managed": false,
-"closed": null
+"closed": {
+"from": "2027-01-01",
+"until": "2027-02-13",
+"note": "As announced on the bar’s website"
+}
 },
 {
 "venue_id": "meeting-place-cafe",
@@ -42873,7 +42877,7 @@
 "owner_managed": false,
 "closed": {
 "from": "2026-12-20",
-"until": "2027-03-27",
+"until": "2027-03-26",
 "note": "Closed for the season, reopening 27 March 2027"
 }
 },

@@ -1,7 +1,22 @@
 {
-"made": "2026-12-23T21:29:42Z",
-"count": 17,
+"made": "2026-12-23T22:31:31Z",
+"count": 18,
 "quiet_places": [
+{
+"venue_id": "peggy-s-garden-cafe-and-deli",
+"name": "Peggy's Garden Cafe and Deli",
+"district": "Paphos",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-23",
+"last_title": "Last Card Bingo of 2026",
+"look_at": [
+"https://www.facebook.com/1302265593153879",
+"https://www.facebook.com/peggyspeyia/",
+"https://www.instagram.com/explore/locations/1302265593153879"
+]
+},
 {
 "venue_id": "new-division",
 "name": "New Division",

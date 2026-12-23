@@ -1,6 +1,6 @@
 {
-"made": "2026-12-23T21:29:42Z",
-"count": 1640,
+"made": "2026-12-23T22:31:31Z",
+"count": 1683,
 "events": [
 {
 "app_event_id": "00252f9d-6480-420e-b5dd-ccfe5744af4b",
@@ -1065,7 +1065,7 @@
 "act_ids": [],
 "fixture_id": null,
 "source": "venue website",
-"source_url": null
+"source_url": "https://themeetingbar.com/entertainers/pool-competition"
 },
 {
 "app_event_id": "09e04113-a6b3-4bdb-a41e-e152e46d19c3",
@@ -1419,7 +1419,7 @@
 "act_ids": [],
 "fixture_id": null,
 "source": "venue website",
-"source_url": null
+"source_url": "https://bardusoleil.com/event/christmas-eve-nataly-dj-romi/"
 },
 {
 "app_event_id": "469554ce-e866-4109-a7b0-97c11b25db00",
@@ -2770,7 +2770,7 @@
 "act_ids": [],
 "fixture_id": null,
 "source": "venue website",
-"source_url": null
+"source_url": "https://bardusoleil.com/event/christmas-day-nataly-mr-gloss-manic-mike/"
 },
 {
 "app_event_id": "81e0c177-0439-45af-a416-47747e14e890",
@@ -2832,7 +2832,7 @@
 ],
 "fixture_id": null,
 "source": "venue website",
-"source_url": null
+"source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
 },
 {
 "app_event_id": "99f81b16-5231-47e5-b5ec-cb4533d664cc",
@@ -4601,18 +4601,6 @@
 "source_url": "https://cypruseventsmap.com/nightlife/"
 },
 {
-"app_event_id": "998574ff-a743-4232-8473-3e0b173fd96b",
-"muse_id": "CNE-BF66B3BD",
-"venue_id": "velissima",
-"date": "2026-12-26",
-"time": "21:30",
-"title": "Boxing Day live at Velissima",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Facebook page: Velissima)",
-"source_url": "https://www.facebook.com/velissimacy/posts/pfbid02SMk2oYLzhXxp9gnCtDakJi7GhHJzLtgeYJRDJXzxXNF8926aF4t5ibkQcmVcrPAcl"
-},
-{
 "app_event_id": "9990b6f3-1d03-4e09-81e7-d8bd1fa4ff5c",
 "muse_id": null,
 "venue_id": "aces-bar",
@@ -5037,6 +5025,18 @@
 "source_url": "https://musichall.cy"
 },
 {
+"app_event_id": "d1d73962-73ea-4387-9d8e-c2fe8d4bfbe3",
+"muse_id": "CNE-BF66B3BD",
+"venue_id": "velissima",
+"date": "2026-12-26",
+"time": "21:30",
+"title": "Makis Dimakis – live music at Velissima, Protaras",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/4945"
+},
+{
 "app_event_id": "d2a487d4-b14f-4a3b-8d3e-fd55f9b97cb4",
 "muse_id": null,
 "venue_id": "taps",
@@ -5184,7 +5184,7 @@
 "act_ids": [],
 "fixture_id": null,
 "source": "venue website",
-"source_url": null
+"source_url": "https://bardusoleil.com/event/boxing-day-nataly-dj-pervinca/"
 },
 {
 "app_event_id": "eed027af-a770-400a-ad5a-af13a49b3615",
@@ -5619,20 +5619,6 @@
 "fixture_id": null,
 "source": "a public listing (venue's website)",
 "source_url": "https://www.thoc.org.cy/en/events/littleredridinghood"
-},
-{
-"app_event_id": "47878de1-1f4a-4894-b8fb-04213ec0e4d7",
-"muse_id": null,
-"venue_id": "meeting",
-"date": "2026-12-27",
-"time": "from 8pm · last Sunday of the month",
-"title": "Freddy Morecurry, live on stage",
-"act_ids": [
-"freddy"
-],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
 },
 {
 "app_event_id": "4a337c77-fa0d-431a-969e-57f6370c6829",
@@ -7102,12 +7088,12 @@
 "muse_id": "CNE-E31F2B05",
 "venue_id": "meeting",
 "date": "2026-12-28",
-"time": "time not published",
+"time": "8pm",
 "title": "Karaoke",
 "act_ids": [],
 "fixture_id": null,
 "source": "venue website",
-"source_url": "https://themeetingbar.com/"
+"source_url": "https://themeetingbar.com/entertainers/karaoke"
 },
 {
 "app_event_id": "b561eb92-168c-4e21-84d2-c78c7c12d823",
@@ -8295,7 +8281,7 @@
 ],
 "fixture_id": null,
 "source": "venue website",
-"source_url": "https://themeetingbar.com/"
+"source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
 },
 {
 "app_event_id": "0883eaeb-8082-45bd-8c2b-3f7556f4011b",
@@ -8419,7 +8405,7 @@
 ],
 "fixture_id": null,
 "source": "venue website",
-"source_url": "https://cypruseventsmap.com/guides/paphos-nightlife/"
+"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
 },
 {
 "app_event_id": "1f3cc56e-5a98-45d9-b77b-399ac14df1da",
@@ -9669,7 +9655,7 @@
 "act_ids": [],
 "fixture_id": null,
 "source": "venue website",
-"source_url": null
+"source_url": "https://bardusoleil.com/event/new-years-eve-nataly-mr-gloss-dj-manic-mike/"
 },
 {
 "app_event_id": "35229e41-24b7-4517-b90f-e11e65c22aa7",
@@ -10348,7 +10334,7 @@
 "muse_id": "CNE-36B5ED64",
 "venue_id": "meeting",
 "date": "2026-12-31",
-"time": "8pm till late, ticket only",
+"time": "8pm till late, sold out",
 "title": "New Year’s Eve 2026: three live acts",
 "act_ids": [
 "cherry",
@@ -10357,7 +10343,7 @@
 ],
 "fixture_id": null,
 "source": "venue website",
-"source_url": "https://themeetingbar.com/"
+"source_url": "https://themeetingbar.com/entertainers/new-years-eve"
 },
 {
 "app_event_id": "b06136df-b6b4-4a87-910b-f6736f8ba124",
@@ -11456,20 +11442,6 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
-"app_event_id": "b1a3b905-3460-406f-a064-67ba1651471c",
-"muse_id": null,
-"venue_id": "meeting",
-"date": "2027-01-01",
-"time": "from 8pm · regular weekly slot",
-"title": "Ms Debonairs Drag Extravaganza",
-"act_ids": [
-"ms"
-],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
-},
-{
 "app_event_id": "b377e137-7a4b-4c7e-abe7-7db3a5fca24b",
 "muse_id": null,
 "venue_id": "taps",
@@ -11759,7 +11731,7 @@
 "act_ids": [],
 "fixture_id": null,
 "source": "venue website",
-"source_url": null
+"source_url": "https://bardusoleil.com/event/new-years-day/"
 },
 {
 "app_event_id": "e10c7990-410f-45c8-97c4-4b8f787da665",
@@ -12155,7 +12127,7 @@
 "act_ids": [],
 "fixture_id": null,
 "source": "venue website",
-"source_url": null
+"source_url": "https://bardusoleil.com/event/the-afterparty/"
 },
 {
 "app_event_id": "383f4163-2fdf-4fee-98e5-96e898cab6bc",
@@ -12666,20 +12638,6 @@
 "fixture_id": "b2f0e008-accf-46f9-9401-aa06381f14f5",
 "source": "the venue",
 "source_url": "https://barleys-bar.com/"
-},
-{
-"app_event_id": "87303c50-2912-4823-a6c4-0be781a72366",
-"muse_id": null,
-"venue_id": "meeting",
-"date": "2027-01-02",
-"time": "from 8pm · first Saturday of the month",
-"title": "Chris Andre, live music",
-"act_ids": [
-"chris"
-],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
 },
 {
 "app_event_id": "885d1ba9-f3c5-4777-a710-80b0d353164f",
@@ -14610,20 +14568,6 @@
 "source_url": "https://www.acesbarpaphos.com/"
 },
 {
-"app_event_id": "82f410f0-2cfd-4191-9fe6-46376293d6d5",
-"muse_id": null,
-"venue_id": "meeting",
-"date": "2027-01-05",
-"time": "from 8pm · regular weekly slot",
-"title": "The Crazy Cowboy, Country & Western show",
-"act_ids": [
-"cowboy"
-],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
-},
-{
 "app_event_id": "91bd1c00-d720-4eca-a43b-3e8341297dbf",
 "muse_id": null,
 "venue_id": "taps",
@@ -14988,20 +14932,6 @@
 "source_url": null
 },
 {
-"app_event_id": "295c8ef2-942f-4da4-ac15-8aa50673d9b6",
-"muse_id": null,
-"venue_id": "meeting",
-"date": "2027-01-06",
-"time": "from 8pm · regular weekly slot",
-"title": "DJ Wolf, open mike night",
-"act_ids": [
-"wolf"
-],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
-},
-{
 "app_event_id": "2b27fb19-2898-4ec1-be0c-0a4187dd5ae6",
 "muse_id": null,
 "venue_id": "isaac-tavern",
@@ -15226,18 +15156,6 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764398560382801/"
 },
 {
-"app_event_id": "cb0b733b-0492-478c-9061-0c7aa0c8b60f",
-"muse_id": null,
-"venue_id": "meeting",
-"date": "2027-01-07",
-"time": "from 7pm · regular weekly slot",
-"title": "Pool competition",
-"act_ids": [],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
-},
-{
 "app_event_id": "eebc8d2f-c21f-4adb-9b41-1da3cf2ed1ce",
 "muse_id": "CNE-AC8FA4CB",
 "venue_id": "opus-events-venue",
@@ -15260,20 +15178,6 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5797"
-},
-{
-"app_event_id": "25c8a533-e348-4e62-8fb7-d3313537dc0a",
-"muse_id": null,
-"venue_id": "meeting",
-"date": "2027-01-08",
-"time": "from 8pm · regular weekly slot",
-"title": "Ms Debonairs Drag Extravaganza",
-"act_ids": [
-"ms"
-],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
 },
 {
 "app_event_id": "25ee8891-2a0d-47fc-861e-2178133eb1ed",
@@ -15824,20 +15728,6 @@
 "source_url": null
 },
 {
-"app_event_id": "e08f73ee-dcc6-4889-a05f-ee498bf3bc24",
-"muse_id": null,
-"venue_id": "meeting",
-"date": "2027-01-12",
-"time": "from 8pm · regular weekly slot",
-"title": "The Crazy Cowboy, Country & Western show",
-"act_ids": [
-"cowboy"
-],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
-},
-{
 "app_event_id": "f752a2bb-4a96-4d30-a5ab-e458e0d07217",
 "muse_id": "CNE-5A6DA411",
 "venue_id": "pattihio-municipal-theatre",
@@ -15862,20 +15752,6 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group: Whats on in Paphos Cyprus)",
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3656244771198181/"
-},
-{
-"app_event_id": "3996bb63-909c-4673-bd98-e2fd3c746757",
-"muse_id": null,
-"venue_id": "meeting",
-"date": "2027-01-13",
-"time": "from 8pm · regular weekly slot",
-"title": "DJ Wolf, open mike night",
-"act_ids": [
-"wolf"
-],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
 },
 {
 "app_event_id": "433c2522-0ddb-41f4-9258-6c63c42cb403",
@@ -15977,18 +15853,6 @@
 ],
 "fixture_id": null,
 "source": "a public listing (LetsCulture.cy ; Cyprus Events Map)",
-"source_url": null
-},
-{
-"app_event_id": "26950673-1230-4847-bb25-ca47199a42c0",
-"muse_id": null,
-"venue_id": "meeting",
-"date": "2027-01-14",
-"time": "from 7pm · regular weekly slot",
-"title": "Pool competition",
-"act_ids": [],
-"fixture_id": null,
-"source": "venue website",
 "source_url": null
 },
 {
@@ -16206,20 +16070,6 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764216277067696/"
 },
 {
-"app_event_id": "eccf0a45-a729-4df4-a623-9bdb2b366ea3",
-"muse_id": null,
-"venue_id": "meeting",
-"date": "2027-01-15",
-"time": "from 8pm · regular weekly slot",
-"title": "Ms Debonairs Drag Extravaganza",
-"act_ids": [
-"ms"
-],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
-},
-{
 "app_event_id": "09ce675d-3d45-4d62-84e3-83b288272ee8",
 "muse_id": null,
 "venue_id": "rialto-theatre",
@@ -16254,20 +16104,6 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5264"
-},
-{
-"app_event_id": "3a395985-6f71-40fa-9d42-a8bab11cabcc",
-"muse_id": null,
-"venue_id": "meeting",
-"date": "2027-01-16",
-"time": "from 8pm · third Saturday of the month",
-"title": "Teddy Swims & Rag & Bone Man tribute",
-"act_ids": [
-"teddy"
-],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
 },
 {
 "app_event_id": "5b69c5f4-35e4-4ad6-b91f-5f51bcb6520a",
@@ -18970,6 +18806,20 @@
 "source_url": "https://lima.events/en/events/5797"
 },
 {
+"app_event_id": "589f2dd8-c6a5-4bd8-93f7-4eb909f96c8c",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-02-14",
+"time": "time not published",
+"title": "Maverick Rewind",
+"act_ids": [
+"act-maverick"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/maverick-rewind"
+},
+{
 "app_event_id": "77df3349-34ab-4cb9-92e3-e3d9185ffcf6",
 "muse_id": "CNE-07E8FEB9",
 "venue_id": "sotira-municipal-theatre",
@@ -19056,29 +18906,29 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
-"app_event_id": "d84d1cb4-719b-4684-99f3-e5bb4dba7271",
+"app_event_id": "bc4341b4-de30-423d-b098-626d0d2d59eb",
 "muse_id": "CNE-CFD76312",
 "venue_id": "meeting",
 "date": "2027-02-15",
-"time": "20:00",
-"title": "Karaoke Night",
+"time": "8pm",
+"title": "Karaoke",
 "act_ids": [],
 "fixture_id": null,
-"source": "a public listing (The Meeting Bar website - entertainer page confirmed 2027 dates)",
+"source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/karaoke"
 },
 {
-"app_event_id": "119a11ef-ff42-4c49-9677-b642490d6a42",
+"app_event_id": "58e50ae0-1d98-4128-9e0d-9461d4788245",
 "muse_id": "CNE-7E657360",
 "venue_id": "meeting",
 "date": "2027-02-16",
-"time": "20:00",
-"title": "The Crazy Cowboy: Country & Western show",
+"time": "8pm",
+"title": "The Crazy Cowboy",
 "act_ids": [
 "cowboy"
 ],
 "fixture_id": null,
-"source": "a public listing (The Meeting Bar website - entertainer page confirmed 2027 dates)",
+"source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
 },
 {
@@ -19094,6 +18944,20 @@
 "fixture_id": null,
 "source": "a public listing (Sapphire Bar & Diner website (weekly show nights))",
 "source_url": "https://www.sapphirerestobar.com/"
+},
+{
+"app_event_id": "1b063dbc-1c91-4a1c-9089-546c9b7bbda2",
+"muse_id": "CNE-52C58C35",
+"venue_id": "meeting",
+"date": "2027-02-17",
+"time": "8pm",
+"title": "DJ Wolf / Open Mike Night",
+"act_ids": [
+"wolf"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
 },
 {
 "app_event_id": "4938b5a0-8ecb-4ce6-8998-357d678e157c",
@@ -19124,32 +18988,6 @@
 "source_url": "https://cyprusnow.app/event/navidad-flamenca-2026-12-13"
 },
 {
-"app_event_id": "cb05d191-08c1-423f-a17e-7c03cb871ad4",
-"muse_id": "CNE-52C58C35",
-"venue_id": "meeting",
-"date": "2027-02-17",
-"time": "20:00",
-"title": "DJ Wolf: Request a banger / Open Mike Night",
-"act_ids": [
-"wolf"
-],
-"fixture_id": null,
-"source": "a public listing (The Meeting Bar website - entertainer page confirmed 2027 dates)",
-"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
-},
-{
-"app_event_id": "ac7f3955-7366-43ca-980a-a1bdc83ccfd5",
-"muse_id": "CNE-62285A06",
-"venue_id": "meeting",
-"date": "2027-02-18",
-"time": "19:00",
-"title": "Pool Competition",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (The Meeting Bar website - entertainer page confirmed 2027 dates)",
-"source_url": "https://themeetingbar.com/entertainers/pool-competition"
-},
-{
 "app_event_id": "e3d761df-f99b-433a-be1a-2b661ba57cf9",
 "muse_id": "CNE-F5AB818F",
 "venue_id": "sapphire",
@@ -19162,6 +19000,18 @@
 "fixture_id": null,
 "source": "a public listing (Sapphire Bar & Diner website; venue Facebook post 2026-11-05)",
 "source_url": "https://www.sapphirerestobar.com/"
+},
+{
+"app_event_id": "ff93704d-037b-42ad-ada0-7c5b8dd4c88d",
+"muse_id": "CNE-62285A06",
+"venue_id": "meeting",
+"date": "2027-02-18",
+"time": "7pm",
+"title": "Pool Competition",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/pool-competition"
 },
 {
 "app_event_id": "0e78f084-8b45-469b-8b22-270a54febb78",
@@ -19214,17 +19064,17 @@
 "source_url": "https://events.letsgo.cy/en/venue/music-hall-limassol"
 },
 {
-"app_event_id": "ce1f53d5-3583-4d9f-8c86-70c46cae80ab",
+"app_event_id": "78a8684c-fa14-471e-9722-cb54e291c86a",
 "muse_id": "CNE-55ED73EF",
 "venue_id": "meeting",
 "date": "2027-02-19",
-"time": "20:00",
+"time": "8pm",
 "title": "Ms Debonairs Drag Extravaganza",
 "act_ids": [
 "ms"
 ],
 "fixture_id": null,
-"source": "a public listing (The Meeting Bar website - entertainer page confirmed 2027 dates)",
+"source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
 },
 {
@@ -19240,17 +19090,17 @@
 "source_url": "https://www.cyprus.bz/events/february"
 },
 {
-"app_event_id": "0face4a7-1d14-42f2-b7a9-e8eefebc9a73",
+"app_event_id": "d0e6226d-50c9-4bc5-9465-4f309c55c68a",
 "muse_id": "CNE-BECC483C",
 "venue_id": "meeting",
 "date": "2027-02-20",
-"time": "20:00",
+"time": "8pm",
 "title": "Teddy Swims & Rag & Bone Man Tribute",
 "act_ids": [
 "teddy"
 ],
 "fixture_id": null,
-"source": "a public listing (The Meeting Bar website - entertainer page confirmed 2027 dates)",
+"source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/leon-romero"
 },
 {
@@ -19278,6 +19128,20 @@
 "fixture_id": null,
 "source": "a public listing (Cyproplan)",
 "source_url": "https://cyproplan.com/guide/concerts-in-cyprus-2027"
+},
+{
+"app_event_id": "49a0ddf3-d46c-482d-9832-7aee098685f0",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-02-21",
+"time": "time not published",
+"title": "Man Band Unleashed",
+"act_ids": [
+"act-man-band-unleashed"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/man-band-unleashed"
 },
 {
 "app_event_id": "a234577e-8638-4686-b3a7-0aa87954b8c9",
@@ -19318,6 +19182,18 @@
 "source_url": "https://cyproplan.com/guide/concerts-in-cyprus-2027"
 },
 {
+"app_event_id": "5263a441-c2ad-4bc9-86db-3d402058121d",
+"muse_id": "CNE-0A5A2436",
+"venue_id": "meeting",
+"date": "2027-02-22",
+"time": "8pm",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/karaoke"
+},
+{
 "app_event_id": "566d1acb-4d0f-462f-96df-5148feac13f1",
 "muse_id": "CNE-2B2326D9",
 "venue_id": "sapphire",
@@ -19332,29 +19208,17 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
-"app_event_id": "7afe46ef-35c1-4c96-ac07-96657fe95ca5",
-"muse_id": "CNE-0A5A2436",
-"venue_id": "meeting",
-"date": "2027-02-22",
-"time": "20:00",
-"title": "Karaoke Night",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (The Meeting Bar website - entertainer page confirmed 2027 dates)",
-"source_url": "https://themeetingbar.com/entertainers/karaoke"
-},
-{
-"app_event_id": "c8da3619-b4d1-429f-8e65-fa5a5f836084",
+"app_event_id": "72685ae3-6055-4768-8d2d-e5a068dfa6d7",
 "muse_id": "CNE-AF0BAA11",
 "venue_id": "meeting",
 "date": "2027-02-23",
-"time": "20:00",
-"title": "The Crazy Cowboy: Country & Western show",
+"time": "8pm",
+"title": "The Crazy Cowboy",
 "act_ids": [
 "cowboy"
 ],
 "fixture_id": null,
-"source": "a public listing (The Meeting Bar website - entertainer page confirmed 2027 dates)",
+"source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
 },
 {
@@ -19372,20 +19236,6 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
-"app_event_id": "0dfe8985-a205-4c04-9ba4-1002d6c94275",
-"muse_id": "CNE-037D3083",
-"venue_id": "meeting",
-"date": "2027-02-24",
-"time": "20:00",
-"title": "DJ Wolf: Request a banger / Open Mike Night",
-"act_ids": [
-"wolf"
-],
-"fixture_id": null,
-"source": "a public listing (The Meeting Bar website - entertainer page confirmed 2027 dates)",
-"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
-},
-{
 "app_event_id": "30ed14c6-5853-40e9-8128-61d96ff10664",
 "muse_id": "CNE-6752CF86",
 "venue_id": "sarah-jazz-club",
@@ -19398,6 +19248,20 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Now venue schedule; Outcy series listing (17 Feb date))",
 "source_url": "https://cyprusnow.app/event/navidad-flamenca-2026-12-13"
+},
+{
+"app_event_id": "83e6af62-9aa6-45a2-8398-8544ec553056",
+"muse_id": "CNE-037D3083",
+"venue_id": "meeting",
+"date": "2027-02-24",
+"time": "8pm",
+"title": "DJ Wolf / Open Mike Night",
+"act_ids": [
+"wolf"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
 },
 {
 "app_event_id": "cf86f946-8767-4aa1-9bc0-89517aaa2a48",
@@ -19426,15 +19290,15 @@
 "source_url": "https://cypruseventsmap.com/events/february/"
 },
 {
-"app_event_id": "4fcf2506-cd7a-439e-8a03-9e5c0d22ba87",
+"app_event_id": "3b9a5153-dff6-425e-b47a-1b13388fa561",
 "muse_id": "CNE-F5C9683B",
 "venue_id": "meeting",
 "date": "2027-02-25",
-"time": "19:00",
+"time": "7pm",
 "title": "Pool Competition",
 "act_ids": [],
 "fixture_id": null,
-"source": "a public listing (The Meeting Bar website - entertainer page confirmed 2027 dates)",
+"source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/pool-competition"
 },
 {
@@ -19464,17 +19328,17 @@
 "source_url": "https://cypruseventsmap.com/events/anorimoi-downtown-live/"
 },
 {
-"app_event_id": "8d54acbd-4761-45f9-8258-44bca277f10c",
+"app_event_id": "966d0fe2-f3ee-4d47-996a-a3ad526fb0e6",
 "muse_id": "CNE-40E61429",
 "venue_id": "meeting",
 "date": "2027-02-26",
-"time": "20:00",
+"time": "8pm",
 "title": "Ms Debonairs Drag Extravaganza",
 "act_ids": [
 "ms"
 ],
 "fixture_id": null,
-"source": "a public listing (The Meeting Bar website - entertainer page confirmed 2027 dates)",
+"source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
 },
 {
@@ -19529,7 +19393,7 @@
 ],
 "fixture_id": null,
 "source": "venue website",
-"source_url": null
+"source_url": "https://themeetingbar.com/entertainers/emma-siobhan"
 },
 {
 "app_event_id": "38c0c1a9-a101-4339-a33a-fb1df631b92d",
@@ -19546,18 +19410,70 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
-"app_event_id": "9d317d35-270a-48ec-a0a0-6b0b1f203813",
+"app_event_id": "e6059e90-be4e-40c2-906e-1ce4799b7af2",
 "muse_id": "CNE-DD9A703D",
 "venue_id": "meeting",
 "date": "2027-02-28",
-"time": "20:00",
-"title": "Freddy Morecurry live",
+"time": "8pm",
+"title": "Freddy Morecurry",
 "act_ids": [
 "freddy"
 ],
 "fixture_id": null,
-"source": "a public listing (The Meeting Bar website - entertainer page confirmed 2027 dates)",
+"source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/freddy-morecurry"
+},
+{
+"app_event_id": "73f860af-3fc6-438d-9ebf-9858f85d40a2",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-01",
+"time": "8pm",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/karaoke"
+},
+{
+"app_event_id": "785ea61f-e55a-4318-99cc-5f5b86c70fe0",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-02",
+"time": "8pm",
+"title": "The Crazy Cowboy",
+"act_ids": [
+"cowboy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
+},
+{
+"app_event_id": "3d07ad4f-c586-4a18-a12d-f6c01bcf436e",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-03",
+"time": "8pm",
+"title": "DJ Wolf / Open Mike Night",
+"act_ids": [
+"wolf"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
+},
+{
+"app_event_id": "047e0e3e-2f9b-408b-9252-1c80806cc8bf",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-04",
+"time": "7pm",
+"title": "Pool Competition",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/pool-competition"
 },
 {
 "app_event_id": "b92a7c1a-2031-4307-a9f4-2171e8cd6bd3",
@@ -19584,6 +19500,34 @@
 "source_url": "https://limassolcarnival.com/en"
 },
 {
+"app_event_id": "99807560-afeb-42e5-99bc-f020dec85b49",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-05",
+"time": "8pm",
+"title": "Ms Debonairs Drag Extravaganza",
+"act_ids": [
+"ms"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
+},
+{
+"app_event_id": "31ed49c4-daa3-4a07-bc0e-9db248a24297",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-06",
+"time": "8pm",
+"title": "Chris Andre",
+"act_ids": [
+"chris"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/chris-andre"
+},
+{
 "app_event_id": "bc1193f5-a180-4474-820c-247e5833d9e1",
 "muse_id": null,
 "venue_id": "nicosia-municipal-theatre",
@@ -19606,6 +19550,72 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map)",
 "source_url": "https://cypruseventsmap.com/events/march/"
+},
+{
+"app_event_id": "cda31375-0f21-4e17-97c4-7b2ca929b894",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-07",
+"time": "time not published",
+"title": "Man Band Unleashed",
+"act_ids": [
+"act-man-band-unleashed"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/man-band-unleashed"
+},
+{
+"app_event_id": "d40cafb4-1a23-4f17-95b1-6e0296cae3f1",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-08",
+"time": "8pm",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/karaoke"
+},
+{
+"app_event_id": "d5bcef82-c778-4783-a43b-9d0091e0069b",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-09",
+"time": "8pm",
+"title": "The Crazy Cowboy",
+"act_ids": [
+"cowboy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
+},
+{
+"app_event_id": "22033cd5-48e7-4d73-9104-9352cb7d9508",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-10",
+"time": "8pm",
+"title": "DJ Wolf / Open Mike Night",
+"act_ids": [
+"wolf"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
+},
+{
+"app_event_id": "135be6f6-2460-4e12-ad08-0fae0552eac0",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-11",
+"time": "7pm",
+"title": "Pool Competition",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/pool-competition"
 },
 {
 "app_event_id": "4300b27f-1080-4670-9c2c-aaaed63f9986",
@@ -19668,6 +19678,20 @@
 "source_url": "https://info.cy/events/god-of-carnage-paphos-2027"
 },
 {
+"app_event_id": "5a85a1a0-a828-4fad-af4e-def8614b6bad",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-12",
+"time": "8pm",
+"title": "Ms Debonairs Drag Extravaganza",
+"act_ids": [
+"ms"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
+},
+{
 "app_event_id": "72c9f073-2f21-4eee-8828-55228829048e",
 "muse_id": null,
 "venue_id": "deloubak-bar-n-bites",
@@ -19716,6 +19740,20 @@
 "source_url": "https://cypruseventsmap.com/events/march/"
 },
 {
+"app_event_id": "8512b00e-f179-4185-8074-e9897f9391da",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-13",
+"time": "time not published",
+"title": "The Greatest Showman",
+"act_ids": [
+"act-maverick"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/the-greatest-showman"
+},
+{
 "app_event_id": "6a612ad7-9f7d-411c-8ead-1a846e3ee617",
 "muse_id": "CNE-868F50AD",
 "venue_id": "the-warehouse",
@@ -19752,6 +19790,46 @@
 "source_url": "https://limassolcarnival.com/en/history/2027"
 },
 {
+"app_event_id": "8fb41637-9805-4696-b651-d2f91ce5c304",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-14",
+"time": "time not published",
+"title": "Boyband Night",
+"act_ids": [
+"act-maverick"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/boyband-night"
+},
+{
+"app_event_id": "f3b3db17-1ec8-439d-b0c0-b857b1ffa26b",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-15",
+"time": "8pm",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/karaoke"
+},
+{
+"app_event_id": "41878a3a-0e27-477e-aaed-fcd0bb4d3702",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-16",
+"time": "8pm",
+"title": "The Crazy Cowboy",
+"act_ids": [
+"cowboy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
+},
+{
 "app_event_id": "05608241-83d2-4751-8c23-19ee92960bce",
 "muse_id": "CNE-CBACB717",
 "venue_id": "nicosia-municipal-theatre",
@@ -19764,6 +19842,32 @@
 "fixture_id": null,
 "source": "the info.cy events listing",
 "source_url": "https://info.cy/events/dylan-moran-nicosia-2027"
+},
+{
+"app_event_id": "beb0c42d-304e-4376-ba33-1f8c82f834c1",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-17",
+"time": "8pm",
+"title": "DJ Wolf / Open Mike Night",
+"act_ids": [
+"wolf"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
+},
+{
+"app_event_id": "6229dcf8-ead0-4c2a-8d3b-187976ffdae8",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-18",
+"time": "7pm",
+"title": "Pool Competition",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/pool-competition"
 },
 {
 "app_event_id": "f2b91157-7f09-46a1-97db-1a7e1eb9b8bb",
@@ -19802,6 +19906,20 @@
 "source_url": "https://info.cy/events"
 },
 {
+"app_event_id": "b7ec219b-513a-40b8-a738-3677b9afa749",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-19",
+"time": "8pm",
+"title": "Ms Debonairs Drag Extravaganza",
+"act_ids": [
+"ms"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
+},
+{
 "app_event_id": "7cc4596b-0b2c-4e6e-9b33-614fc69f1bbe",
 "muse_id": "CNE-08F01EA1",
 "venue_id": "savino-live",
@@ -19812,6 +19930,34 @@
 "fixture_id": null,
 "source": "a public listing (rockcyprus.org)",
 "source_url": "https://rockcyprus.org/events/rock-event/2027-03-20_larnaca_severe-torture-and-vomitile-with-nekrah-and-ka-aper"
+},
+{
+"app_event_id": "fdb3539d-5932-4fc1-ba84-1d22211ccf53",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-20",
+"time": "8pm",
+"title": "Teddy Swims & Rag & Bone Man Tribute",
+"act_ids": [
+"teddy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/leon-romero"
+},
+{
+"app_event_id": "57079731-5b7e-4393-a8b7-66af9e8dc06c",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-21",
+"time": "time not published",
+"title": "Maverick Rewind",
+"act_ids": [
+"act-maverick"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/maverick-rewind"
 },
 {
 "app_event_id": "2f265d21-5522-4e80-82f3-fb7fcfa1d607",
@@ -19826,6 +19972,72 @@
 "source_url": "https://cypruseventsmap.com/events/march/"
 },
 {
+"app_event_id": "e9d1acf4-4910-429a-a435-8c35c66bcb82",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-22",
+"time": "8pm",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/karaoke"
+},
+{
+"app_event_id": "f3c942ea-0d0e-4cf9-ad9c-ca98729e2c69",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-23",
+"time": "8pm",
+"title": "The Crazy Cowboy",
+"act_ids": [
+"cowboy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
+},
+{
+"app_event_id": "29548ed5-dd8f-41a9-8211-4a7786cab1ab",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-24",
+"time": "8pm",
+"title": "DJ Wolf / Open Mike Night",
+"act_ids": [
+"wolf"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
+},
+{
+"app_event_id": "a5d3ecaf-73a5-4500-a820-7c3226de345a",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-25",
+"time": "7pm",
+"title": "Pool Competition",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/pool-competition"
+},
+{
+"app_event_id": "8760cbe1-328c-41a3-a54f-81b4e786b9ff",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-26",
+"time": "8pm",
+"title": "Ms Debonairs Drag Extravaganza",
+"act_ids": [
+"ms"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
+},
+{
 "app_event_id": "a04ea3db-2ef6-4ae2-afb1-0a096a0a9fd7",
 "muse_id": null,
 "venue_id": "meeting",
@@ -19837,7 +20049,47 @@
 ],
 "fixture_id": null,
 "source": "venue website",
-"source_url": null
+"source_url": "https://themeetingbar.com/entertainers/emma-siobhan"
+},
+{
+"app_event_id": "a561e0d2-a25e-4c9e-855a-af5d1b1e5613",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-28",
+"time": "8pm",
+"title": "Freddy Morecurry",
+"act_ids": [
+"freddy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/freddy-morecurry"
+},
+{
+"app_event_id": "220c7577-145f-462f-86b9-53dbe18c4517",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-29",
+"time": "8pm",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/karaoke"
+},
+{
+"app_event_id": "39e62261-1198-46de-ba10-2a8ba9d51a01",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-30",
+"time": "8pm",
+"title": "The Crazy Cowboy",
+"act_ids": [
+"cowboy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
 },
 {
 "app_event_id": "5ed88ba8-4c12-496b-8f3f-864be621cf68",
@@ -19852,6 +20104,46 @@
 "source_url": "https://www.bandsintown.com/c/limassol-cyprus"
 },
 {
+"app_event_id": "c639fe9c-ad1c-43db-bee4-227351d34a93",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-03-31",
+"time": "8pm",
+"title": "DJ Wolf / Open Mike Night",
+"act_ids": [
+"wolf"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
+},
+{
+"app_event_id": "9c2b3088-2e48-400f-bdb9-0c349f389e51",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-01",
+"time": "7pm",
+"title": "Pool Competition",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/pool-competition"
+},
+{
+"app_event_id": "1ab6c906-de13-40d3-851d-71dbf980ae85",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-02",
+"time": "8pm",
+"title": "Ms Debonairs Drag Extravaganza",
+"act_ids": [
+"ms"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
+},
+{
 "app_event_id": "6609b7ff-8096-4ffc-a6d9-c34252c599bc",
 "muse_id": null,
 "venue_id": "deloubak-bar-n-bites",
@@ -19864,6 +20156,100 @@
 "source_url": "https://events.letsgo.cy/en/event/berlin-meets-berlin-beats-2027-04-02-1338"
 },
 {
+"app_event_id": "84fc5b85-9ce1-41d9-83c4-88ca1adaca43",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-03",
+"time": "8pm",
+"title": "Chris Andre",
+"act_ids": [
+"chris"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/chris-andre"
+},
+{
+"app_event_id": "80a82909-3ec7-40ae-b7c8-d8d5357b668f",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-04",
+"time": "time not published",
+"title": "Maverick Rewind",
+"act_ids": [
+"act-maverick"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/maverick-rewind"
+},
+{
+"app_event_id": "b908cc67-84ec-4b09-be35-bb873faeabee",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-05",
+"time": "8pm",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/karaoke"
+},
+{
+"app_event_id": "cb5bd938-960f-4818-9a31-f1b5810eedfd",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-06",
+"time": "8pm",
+"title": "The Crazy Cowboy",
+"act_ids": [
+"cowboy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
+},
+{
+"app_event_id": "9154a3c2-c632-47b0-8fed-364143a7896c",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-07",
+"time": "8pm",
+"title": "DJ Wolf / Open Mike Night",
+"act_ids": [
+"wolf"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
+},
+{
+"app_event_id": "7570b5b3-ef9d-4f54-bb60-8f82f6de6494",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-08",
+"time": "7pm",
+"title": "Pool Competition",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/pool-competition"
+},
+{
+"app_event_id": "ab408ad8-3743-4be5-84c0-821c2e4d5a68",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-09",
+"time": "8pm",
+"title": "Ms Debonairs Drag Extravaganza",
+"act_ids": [
+"ms"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
+},
+{
 "app_event_id": "d3c9251c-1e38-48aa-99de-d47371ad85a7",
 "muse_id": null,
 "venue_id": "music-hall-limassol",
@@ -19874,6 +20260,194 @@
 "fixture_id": null,
 "source": "the LetsGo Cyprus events listing",
 "source_url": "https://events.letsgo.cy/en/event/stigmata-anniversary-tour-2027-04-09-709"
+},
+{
+"app_event_id": "ccd5b209-946c-4cbe-b285-3668049758d6",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-10",
+"time": "time not published",
+"title": "The Greatest Showman",
+"act_ids": [
+"act-maverick"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/the-greatest-showman"
+},
+{
+"app_event_id": "a3ebc3e8-92bb-447e-806d-f7defd4638d9",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-11",
+"time": "time not published",
+"title": "Boyband Night",
+"act_ids": [
+"act-maverick"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/boyband-night"
+},
+{
+"app_event_id": "2f306095-0873-43f2-a7a9-6997f83657fe",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-12",
+"time": "8pm",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/karaoke"
+},
+{
+"app_event_id": "8db2f8dc-ec65-4c14-95df-cad7e9f110ae",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-13",
+"time": "8pm",
+"title": "The Crazy Cowboy",
+"act_ids": [
+"cowboy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
+},
+{
+"app_event_id": "71ea6412-f417-407c-9038-44558260b911",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-14",
+"time": "8pm",
+"title": "DJ Wolf / Open Mike Night",
+"act_ids": [
+"wolf"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
+},
+{
+"app_event_id": "12c58466-fb8e-476b-8b8b-565dc8582b48",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-15",
+"time": "7pm",
+"title": "Pool Competition",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/pool-competition"
+},
+{
+"app_event_id": "a1f6bbaa-aa44-42f7-a95e-82733d7e9767",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-16",
+"time": "8pm",
+"title": "Ms Debonairs Drag Extravaganza",
+"act_ids": [
+"ms"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
+},
+{
+"app_event_id": "358463e1-613f-4942-805d-2ac41f2ae883",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-17",
+"time": "8pm",
+"title": "Teddy Swims & Rag & Bone Man Tribute",
+"act_ids": [
+"teddy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/leon-romero"
+},
+{
+"app_event_id": "e3d26685-cf07-4c5f-a957-35b35cd95f5b",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-18",
+"time": "time not published",
+"title": "Man Band Unleashed",
+"act_ids": [
+"act-man-band-unleashed"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/man-band-unleashed"
+},
+{
+"app_event_id": "d9b6e95b-cac0-4596-afd4-3e97ef0ee425",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-19",
+"time": "8pm",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/karaoke"
+},
+{
+"app_event_id": "3f426e32-fac9-40db-abde-e10e5a4018ae",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-20",
+"time": "8pm",
+"title": "The Crazy Cowboy",
+"act_ids": [
+"cowboy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
+},
+{
+"app_event_id": "7da742a3-76b7-470c-adea-febd2151b116",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-21",
+"time": "8pm",
+"title": "DJ Wolf / Open Mike Night",
+"act_ids": [
+"wolf"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/dj-wolf"
+},
+{
+"app_event_id": "6c55393b-be16-4c40-b4ab-e5a14506b91b",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-22",
+"time": "7pm",
+"title": "Pool Competition",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/pool-competition"
+},
+{
+"app_event_id": "0305bcde-deed-4803-b7e2-0c6c7bd6b836",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-23",
+"time": "8pm",
+"title": "Ms Debonairs Drag Extravaganza",
+"act_ids": [
+"ms"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
 },
 {
 "app_event_id": "9fc834c4-7fee-461e-8fda-fd13daec433b",
