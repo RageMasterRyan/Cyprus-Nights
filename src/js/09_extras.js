@@ -517,8 +517,9 @@ addEventListener("error", e=>reportError(e.message, e.error && e.error.stack));
 addEventListener("unhandledrejection", e=>{ const r = e.reason || {}; reportError(r.message || String(r), r.stack); });
 
 /* ===== Daily open count (migration 133): one tick per device per day, app or website, no personal details ===== */
+// Browsers driven by a program (our own checks of the live site, some robots) say so in navigator.webdriver: they aren't visitors.
 function logOpen(){
-  if(!sb) return; let dev, day = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}) + (s.acct ? "+" : "");
+  if(!sb || navigator.webdriver) return; let dev, day = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Nicosia"}) + (s.acct ? "+" : "");
   try{ dev = localStorage.getItem("cn-dev"); if(!dev){ dev = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("cn-dev", dev); }
     if(localStorage.getItem("cn-open")===day) return; localStorage.setItem("cn-open", day); }catch(_){ return; }
   sb.rpc("log_open", {p_device:dev, p_app:IN_APP}).then(()=>{}, ()=>{});

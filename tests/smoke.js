@@ -561,7 +561,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       && /Wrong day taken off at Castle Club: Zed live · Sun 3 Jan\. It’s on Sat,? 2 Jan\./.test(lately) && /On both days at Rialto Theatre: Cinderella, Sat,? 2 Jan and Sun,? 3 Jan/.test(lately)
       && await page.evaluate(()=>document.querySelectorAll("[data-dupundo]").length)===2, "Merged lately should say what was merged, where and why, with Undo only where that's possible: " + lately.slice(0, 600));
     await page.evaluate(()=>{ [...document.querySelectorAll("details")].find(d=>/Merged lately/.test(d.querySelector("summary").textContent)).open = true; });
-    page.once("dialog", d=>d.accept()); await page.click('[data-dupundo="5"]'); await until(()=>/is its own show again at The Meeting Bar/.test(document.body.innerText), "undoing a merge doesn't confirm");
+    page.once("dialog", d=>d.accept()); await tap('[data-dupundo="5"]'); await until(()=>/is its own show again at The Meeting Bar/.test(document.body.innerText), "undoing a merge doesn't confirm");
     must(/"p_id":5/.test(SENT.admin_dup_undo || ""), "undoing a merge isn't sent: " + SENT.admin_dup_undo);
     await page.evaluate(()=>{ s.note = null; render(true); });
     t = await tab("muse"); await page.waitForTimeout(300); t = await text();
@@ -1799,7 +1799,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     FAKE_RPC.admin_stats = { days:30, people:{members:40, named:38, new:12, beta_in:30, active_1:5, active_7:14, active_30:25, push:20},
       activity:{checkins:64, stays:40, auto_stays:12, reviews:9, messages:31, views:410}, business:{owners:6, owned_bars:4, owned_acts:2, claims_waiting:1, bars:106, acts:19, shows_ahead:113},
       points:{given:2150, spent:500, biz_given:900, biz_spent:120}, top_bars:[{name:"The Meeting Bar", district:"Paphos", n:22}, {name:"Baracas", district:"Paphos", n:9}],
-      districts:[{district:"Paphos", n:50}, {district:"Limassol", n:14}], hours:{"21":10, "22":30, "0":12}, devices:{app_7:6, web_7:20, today:4, since:"2026-12-12"},
+      districts:[{district:"Paphos", n:50}, {district:"Limassol", n:14}], hours:{"21":10, "22":30, "0":12}, devices:{app_7:6, web_7:20, today:4, week:26, new_7:17, ret_7:9, all_time:131, since:"2026-12-12"},
       beta:{codes:3, used:30}, health:{errors_7:2, reports_open:1, flags_open:0}, trend:tr };
     await fresh();
     await page.evaluate(()=>{ setAcct({id:"u-adm", name:"Admin Person", username:"AdminP", admin:true, owner:{}, aown:{}, town:{}}); s.acct.needUsername = false; s.demo = {age_band:"na", gender:"na", lives:"na"}; s.un = null; s.achNew = null; s.note = null; s.pushAsk = "off"; s.view = null; s.stack = []; s.tab = "admin"; s.adm.sub = "overview"; render(false); });
@@ -1808,11 +1808,17 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click('[data-adm-tab="stats"]'); await page.waitForTimeout(600); await calm();
     let t = await text();
     must(/40\s*members/.test(t) && /14\s*active this week/.test(t) && /63% of check-ins/.test(t) && /Check-ins, last 30 days: \d+ in all/.test(t) && /opened the Android app/.test(t) && /app errors/.test(t), "the stats page is missing numbers: " + t.slice(t.indexOf("People"), t.indexOf("People") + 600));
+    must(/26\s*last 7 days/.test(t) && /17\s*new\b/.test(t) && /9\s*returning/.test(t) && /131\s*in all/.test(t) && t.indexOf("👀 Visitors") < t.indexOf("👥 People"), "the visitors aren't at the top of the stats: " + t.slice(t.indexOf("Visitors") - 200, t.indexOf("Visitors") + 500));
+    if(process.env.SHOT) await (await page.$('details[data-fold="ast:visitors"]')).screenshot({path:process.env.SHOT});
     must(await page.evaluate(()=>document.querySelectorAll(".ast-fig svg[role=img]").length===3 && document.querySelectorAll(".ast-tbl").length===3), "the growth charts or their tables are missing");
     await page.evaluate(()=>{ document.querySelector('details[data-fold="ast:where"]').open = true; });
     must(/The Meeting Bar/.test(await text()) && /22:00/.test(await text()), "busiest bars or hours missing");
     await page.click('[data-ast="7"]'); await page.waitForTimeout(400);
     must(JSON.parse(SENT.admin_stats || "{}").p_days===7, "switching the period didn't reload the stats");
+    // a browser driven by a program isn't a visitor; anyone else is, once a day
+    const opens = auto => page.evaluate(auto=>{ Object.defineProperty(navigator, "webdriver", {value:auto, configurable:true}); localStorage.removeItem("cn-open");
+      const real = sb.rpc, sent = []; sb.rpc = fn=>{ sent.push(fn); return Promise.resolve({}); }; try{ logOpen(); logOpen(); }finally{ sb.rpc = real; } return sent.join(); }, auto);
+    must(await opens(true)==="" && await opens(false)==="log_open", "a test browser counts as a visitor, or a real one doesn't");
   });
 
   await check("Admin settings: feature switches, prices, achievement points, texts, downloads, undo and district messages", async()=>{
