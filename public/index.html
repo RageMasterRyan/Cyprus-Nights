@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Only the app's own scripts may run (build.sh fills in the script's fingerprint). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kGUpQpNQzq6UCQkyMadAR8vldAHGKpPgFBVEZ5GtUEs='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-vNsVc57LiqnT/Owpcxm8w4CzSHJU6bmBOjTcGw3V8/g='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -197,7 +197,14 @@ textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid va
 .shop-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .shop>.shop-row{content-visibility:auto;contain-intrinsic-size:auto 84px}
 .shop-all>.card>.card{margin:8px 0 0;padding:4px 12px;background:rgba(255,255,255,.04)}
-.shop-pv:has(.mk-pv,.ink-pv){min-width:62px}
+.shop-pv:has(.mk-pv,.ink-pv,.mk){min-width:66px;padding:12px 4px}
+.mk{display:inline-block;width:38px;height:38px;border-radius:50%;background:#14121A}
+.mk .fr{display:flex;position:relative;box-sizing:border-box;width:100%;height:100%;padding:0;border-width:3px;border-radius:50%;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.mk .fr>i{width:14px;height:14px;border-radius:50%}.fr-you{border-color:#4C9AFF}
+.mk .fr-chroma,.mk .fr-aurora{border-image:none;border:3px solid transparent;background:linear-gradient(#14121A,#14121A) padding-box,conic-gradient(from var(--bh),#FF5252,#FFD740,#69F0AE,#40C4FF,#E040FB,#FF5252) border-box;animation:bhspin 2.5s linear infinite}
+.mk .fr-aurora{background:linear-gradient(#14121A,#14121A) padding-box,conic-gradient(from var(--bh),#00E5A0,#00B8D4,#7C4DFF,#E040FB,#00E5A0) border-box;animation-duration:5s}
+#youlay{position:absolute;inset:0;overflow:hidden;border-radius:16px;pointer-events:none;z-index:1}#youlay .mk{position:absolute;left:0;top:0;will-change:transform}
+@media (prefers-reduced-motion:reduce){.mk .fr,.stp.fr{animation:none}}
 .mk-pv{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#14121A;border:3px solid #4C9AFF;font-size:24px}
 .bom-strip{display:flex;gap:10px;align-items:center;margin:0 0 10px}
 .bom-win{font-size:17px;margin:0}
@@ -398,16 +405,14 @@ div[style*="flex:1"]{min-width:0}
 .modal>.card:has(>.mx)>:is(h1,h2,h3):first-of-type,.modal>.card:has(>.mx)>.mx+*{padding-right:44px}
 .jr{list-style:none;padding:0;margin:0}.jr li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}.jr li:last-child{border-bottom:0}
 .stp-grid{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.stp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px;border:2px dashed rgba(242,165,65,.45);border-radius:14px;background:rgba(255,255,255,.03)}
+.stp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px;border-radius:14px}.stp:not(.fr){border:2px dashed rgba(242,165,65,.45);background:rgba(255,255,255,.03)}
 .stp-face{position:relative;width:84px;height:84px;border-radius:50%;overflow:hidden;background:#1d1830;display:flex;align-items:center;justify-content:center;border:3px solid rgba(242,165,65,.6);filter:sepia(.25)}
 .stp-face img{width:100%;height:100%;object-fit:cover}
-.stp-ini{font-size:2rem;font-weight:800;color:#F2A541}
+.stp-ini{font-size:2rem;font-weight:800}.stp-ini:not(.ns){color:#F2A541}
 .stp-ver{position:absolute;inset:auto -6px 30px -6px;transform:rotate(-18deg);background:rgba(22,140,72,.88);color:#fff;font-weight:900;font-size:.72rem;letter-spacing:.06em;padding:3px 0;border-top:2px solid #b6f5cf;border-bottom:2px solid #b6f5cf}
-.stp-ok{border-color:rgba(46,204,113,.6)}.stp-ok .stp-face{border-color:#2ecc71;filter:none}
-.ink-ocean{--ink:#4C9AFF}.ink-ruby{--ink:#FF5A6E}.ink-violet{--ink:#B57BFF}.ink-neon{--ink:#39FFB0}.ink-gold{--ink:#FFD35A}
-[class*="ink-"]>.stp,[class*="ink-"]>.stp .stp-face{border-color:var(--ink);filter:none}[class*="ink-"]>.stp .stp-ini{color:var(--ink)}
-.ink-neon>.stp .stp-face{box-shadow:0 0 12px var(--ink)}.ink-gold>.stp{border-style:solid;background:linear-gradient(135deg,rgba(255,211,90,.18),rgba(255,211,90,.03) 60%)}
-.stp-grid.ink-pv{display:inline-block;margin:0}.ink-pv .stp{padding:5px;display:inline-flex}.ink-pv .stp-face{width:44px;height:44px}.ink-pv .stp-ini{font-size:1rem}
+.stp-ok:not(.fr){border-color:rgba(46,204,113,.6)}.stp-ok:not(.fr) .stp-face{border-color:#2ecc71;filter:none}
+.stp.fr{position:relative}.stp.fr .stp-face{border-color:var(--ink);filter:none}.stp.fr-chroma{animation:nsflow 3s linear infinite}
+.stp-grid.ink-pv{display:inline-block;margin:0}.ink-pv .stp{padding:5px;display:inline-flex}.ink-pv .stp-face{width:44px;height:44px}.ink-pv .stp-ini{font-size:1.2rem}
 .stp-txt{display:flex;flex-direction:column;gap:2px;font-size:.85rem;align-items:center}
 .stp-kind{font-size:.78rem}.stp-del{font-size:.78rem;min-height:32px}
 .stp-ask{display:flex;flex-direction:column;gap:6px;font-size:.8rem;margin-top:4px}
@@ -1432,6 +1437,13 @@ function glowSprite(K){
   g.addColorStop(0,"rgba(255,255,255,.9)"); g.addColorStop(.4,"rgba(" + K.glow + ",.45)"); g.addColorStop(1,"rgba(" + K.glow + ",0)");
   x.fillStyle = g; x.beginPath(); x.arc(64,64,64,0,7); x.fill(); return K._spr = c;
 }
+// The member's own marker from the points shop. It's only rebuilt when the look changes, so its movement doesn't start over while the map is dragged.
+function youLayer(on, x, y){
+  const el = document.getElementById("youlay"); if(!el) return;
+  const m = on ? lookOn("mark") : null, p = on ? lookOn("pic") : null, key = on ? m + "/" + p : "";
+  if((el.dataset.k || "")!==key){ el.dataset.k = key; el.innerHTML = on ? markerHtml(m, p) : ""; }
+  if(on) el.firstElementChild.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+}
 function drawMap(){
   const cv = document.getElementById("mapcv"); if(!cv || !cv._w) return;
   clampView(mapV(cv), cv._w, cv._h);
@@ -1596,12 +1608,13 @@ function drawMap(){
   if(!s.pinning){ // The blue marker. Until someone has placed it, it's hollow and asks to be moved instead of claiming to be them.
     const X = wX(s.user.lng)*sc+tx, Y = wY(s.user.lat)*sc+ty, on = s.youSet, txt = on ? "You" : "Drag me to where you are";
     ctx.fillStyle = on ? "rgba(76,154,255,.25)" : "rgba(76,154,255,.15)"; ctx.beginPath(); ctx.arc(X,Y,20,0,7); ctx.fill();
-    const mk = on && MARKS[lookOn("mark")], lY = Y - (mk ? 25 : 20); // a marker bought in the points shop: a picture in a blue ring
-    ctx.fillStyle = on && !mk ? "#4C9AFF" : "#14121A"; ctx.strokeStyle = mk ? "#4C9AFF" : on ? "#fff" : "#8FC0FF"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X,Y,mk ? 15 : 9,0,7); ctx.fill(); ctx.stroke();
-    if(mk) ctx.drawImage(fxSprite(mk[1]), X-12, Y-12, 24, 24);
+    const mk = on && (lookOn("mark") || lookOn("pic")), lY = Y - (mk ? 26 : 20); // a marker from the points shop goes on top of the map (youLayer), so it can move
+    if(!mk){ ctx.fillStyle = on ? "#4C9AFF" : "#14121A"; ctx.strokeStyle = on ? "#fff" : "#8FC0FF"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X,Y,9,0,7); ctx.fill(); ctx.stroke(); }
+    youLayer(mk, X, Y);
     ctx.font = "700 11px Inter,system-ui,sans-serif"; const tw = ctx.measureText(txt).width/2 + 6, tX = X>-20 && X<W+20 ? Math.max(tw, Math.min(W-tw, X)) : X;
     ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(txt,tX,lY); ctx.fillStyle = "#cfe3ff"; ctx.fillText(txt,tX,lY);
   }
+  else youLayer(false);
   if(s.pinning){ // the pin's point is the exact centre of the map
     const X = W/2, Y = H/2;
     ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(X, Y, 7, 3, 0, 0, 7); ctx.fill();
@@ -1863,7 +1876,7 @@ const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" a
   <div class="mctl tl">${mapCiBtn()}${s.acct ? nightBtn() : ""}${nightMapCtl()}</div>
   <div class="mctl bl">${s.follow ? `<button class="mbtn txt" data-locate="stop" aria-pressed="true"><span aria-hidden="true">📍</span> Following you · Stop</button>` : `<button class="mbtn txt" data-locate><span aria-hidden="true">📍</span> Use my location</button>`}</div>
   <div class="mctl br"><button class="mbtn" data-zoom="me" aria-label="Centre on you" title="Centre on you"><span aria-hidden="true">◎</span></button><button class="mbtn" data-zoom="cyprus" aria-label="Show all of Cyprus" title="All of Cyprus"><span aria-hidden="true">⤢</span></button></div>`;
-const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>`;
+const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas><div id="youlay" aria-hidden="true"></div>`;
 const TAXI_KEY = when => !when ? `Green markers are taxi firms. Taxis aren’t rated by the public: each shows a 🚕, and the small number on it is how many bars recommend the firm. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Green markers are taxi firms: lit up when open ${when}, dark when closed, and a softer green when we don’t know their hours. Each shows a 🚕, and the small number on it is how many bars recommend the firm. Every taxi here has its own website and phone number. Never drink and drive.`;
 function mapView(){
   if(s.pinning) return (s.pinning==="venue" && s.vloc ? `<h1 style="font-size:24px">Move ${esc(bars[s.vloc.k] ? bars[s.vloc.k].name : "your venue")}’s pin</h1><p><b>This is where people check in.</b> <span class="muted">Move the map until the orange pin sits on your entrance, then tap “Set location”. Zoom in to see the streets and buildings.</span></p>` : `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>`)
@@ -7564,11 +7577,11 @@ function passportCard(){
 }
 // Stamp book: every check-in is a stamp with the bar's logo, date and time; a verified visit gets a green stamp on top (128)
 const stampWhen = t => new Date(t).toLocaleString("en-GB", {weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"});
-function stampTile(x, own){
+function stampTile(x, own, ink){
   const b = bars[x.v], nm = b ? b.name : "A bar no longer listed";
-  const logo = b && b.pic ? `<img src="${esc(b.pic)}" alt="" loading="lazy">` : `<span class="stp-ini" aria-hidden="true">${esc((nm.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase())}</span>`;
+  const logo = b && b.pic ? `<img src="${esc(b.pic)}" alt="" loading="lazy">` : `<span class="stp-ini${inkIni(ink)}" aria-hidden="true">${esc((nm.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase())}</span>`;
   const ask = own && s.stpAsk===x.id;
-  return `<li class="stp${x.ok ? " stp-ok" : ""}"><div class="stp-face">${logo}${x.ok ? `<span class="stp-ver" aria-hidden="true">✓ VERIFIED</span>` : ""}</div>
+  return `<li class="stp${x.ok ? " stp-ok" : ""}${inkCls(ink)}"${inkVar(ink)}><div class="stp-face">${logo}${x.ok ? `<span class="stp-ver" aria-hidden="true">✓ VERIFIED</span>` : ""}</div>
     <div class="stp-txt">${b ? `<button class="lnk" data-ach-bar="${esc(x.v)}">${esc(nm)}</button>` : esc(nm)}<span class="muted">${stampWhen(x.t)}</span><span class="stp-kind">${x.ok ? "✅ Verified visit" + (x.auto ? " (checked by the app)" : "") : "📍 Checked in"}</span>
     ${!own ? "" : ask ? `<span class="stp-ask" role="group" aria-label="Remove this stamp?"><span>Remove this stamp from your journey? It won’t be seen by anyone you let see your journey. Your points and achievements stay.</span><span class="chips"><button class="danger" data-stamp="go" data-v="${esc(x.id)}">Yes, remove it</button><button data-stamp="no">Keep it</button></span></span>` : `<button class="lnk stp-del" data-stamp="ask" data-v="${esc(x.id)}" aria-label="Remove the stamp for ${esc(nm)}, ${stampWhen(x.t)}">Remove stamp</button>`}</div></li>`;
 }
@@ -7577,7 +7590,7 @@ function stampBook(){
   if(!bk) return s.pp.bookBusy ? `<p class="muted" role="status">Loading your stamps…</p>` : late("book", loadBook, "your stamps");
   const ver = bk.filter(x=>x.ok).length;
   return foldBox("stamps", false, `<h3 class="ach-sec">🗺️ Your stamps <span class="muted ach-cnt">${bk.length} · ${ver} verified</span></h3>`,
-    bk.length ? `<p class="muted">You get a stamp each time you check in. Tap “Confirm” 15 minutes later and it gets the green ✓ Verified stamp. Removing a stamp only takes it off your journey: your points and achievements stay.</p><ul class="stp-grid${inkCls(lookOn("ink"))}">${bk.map(x=>stampTile(x, true)).join("")}</ul>`
+    bk.length ? `<p class="muted">You get a stamp each time you check in. Tap “Confirm” 15 minutes later and it gets the green ✓ Verified stamp. Removing a stamp only takes it off your journey: your points and achievements stay.</p><ul class="stp-grid">${bk.map(x=>stampTile(x, true, lookOn("ink"))).join("")}</ul>`
       : `<p class="muted">No stamps yet. Check in at a bar to get your first one, then tap “Confirm” 15 minutes later to make it a verified visit.</p>`, "stp-top");
 }
 app.addEventListener("click", async e=>{
@@ -7662,9 +7675,13 @@ function shopView(){
   const nmRows = byPrice.map(c=>nmRow([c.n, NAME_STYLES[c.n]])).join(""), frRows = byPrice.map(c=>frRow(["frame:" + c.f, FRAMES[c.f], c.fprice])).join("");
   const lookRow = (kind, k, [name, icon, price, d], pv, more) => { const it = kind + ":" + k;
     return `<li class="shop-row"><span class="shop-pv">${pv}</span><span class="shop-tx"><b>${name}</b><span class="ach-m">${d}</span></span><span class="shop-act">${more || ""}${ownsItem(it) ? (lookOn(kind)===k ? `<span class="tag">✓ Using</span><button data-shop="look" data-v="${it}" data-on="0">Turn it off</button>` : `<button data-shop="look" data-v="${it}" data-on="1">Use it</button>`) : buyBtn(it, name + " " + LOOK_WORD[kind], price)}</span></li>`; };
-  const marks = Object.entries(MARKS).map(([k, x])=>lookRow("mark", k, x, `<span class="mk-pv" aria-hidden="true">${x[1]}</span>`)).join("");
-  const booms = Object.entries(BOOMS).map(([k, x])=>lookRow("boom", k, x, `<span class="mk-pv" aria-hidden="true">${x[1]}</span>`, `<button data-shop="try" data-v="${k}">▶ Try it<span class="sr-only">: ${x[0]}</span></button>`)).join("");
-  const inks = Object.entries(INKS).map(([k, x])=>lookRow("ink", k, x, `<span class="stp-grid ink-${k} ink-pv" aria-hidden="true"><span class="stp"><span class="stp-face"><span class="stp-ini">CN</span></span></span></span>`)).join("");
+  // every theme that names and frames have, with the extras mixed in by price
+  const themed = (kind, extra, pv, more) => byPrice.map(c=>[c.n, [c.label, "", c.price, kind==="boom" ? BOOMS[c.n][3] : c.d.replace("circling your name", "circling around it") + motionTag(c.n)]])
+    .concat(Object.entries(extra)).sort((a, b)=>a[1][2] - b[1][2]).map(([k, x])=>lookRow(kind, k, x, pv(k), more && more(k, x[0]))).join("");
+  const marks = themed("mark", {}, k=>markerHtml(k, lookOn("pic"))), pics = Object.entries(MK_PICS).map(([k, x])=>lookRow("pic", k, x, markerHtml(lookOn("mark"), k))).join("");
+  const booms = themed("boom", Object.fromEntries(Object.entries(BOOMS).filter(([k])=>!STYLE_N[k])), k=>`<span class="mk-pv" style="border-color:${BOOMS[k][4][0]}" aria-hidden="true">${BOOMS[k][1]}</span>`,
+    (k, name)=>`<button data-shop="try" data-v="${k}">▶ Try it<span class="sr-only">: ${name}</span></button>`);
+  const inks = themed("ink", {}, k=>`<span class="stp-grid ink-pv" aria-hidden="true"><span class="stp${inkCls(k)}"${inkVar(k)}><span class="stp-face"><span class="stp-ini${inkIni(k)}">C</span></span></span></span>`);
   // One folded section per kind of item. The title says how many of them are already theirs.
   const mine = s.pp.owned || [], sec = (key, title, pre, body) => { const n = pre ? mine.filter(x=>x.startsWith(pre)).length : 0;
     return foldCard("shop:" + key, title + (n ? ` <span class="muted">· ${n} yours</span>` : ""), false, body); };
@@ -7673,9 +7690,9 @@ function shopView(){
     sec("names", "🎨 Name colours", "name:", say("Shows on your account button, the leaderboard, your trophy page and your reviews. Cheapest first.") + ul(nmRows)),
     sec("frames", "🖼️ Frames around your name", "frame:", say("Goes around your name wherever it shows, with any name colour. Cheapest first.") + ul(frRows)),
     sec("banners", "🎖️ Achievement banners", "ban:", say("Show off an achievement with a banner on your trophy page, on the leaderboard and on your reviews. One at a time; it shows how often you’ve earned it.") + ul(banners)),
-    sec("marks", "📍 Map markers", "mark:", say("Swap the blue dot that marks you on the map for something with more character. Only you see it.") + ul(marks)),
+    sec("marks", "📍 Map markers", "mark:", say("Change how the marker for you looks on the map. Pick a theme, a picture to go inside it, or both. Only you see it.") + `<h4 class="ach-g">Pictures</h4>` + ul(pics) + `<h4 class="ach-g">Themes</h4>` + ul(marks)),
     sec("booms", "🎉 Celebrations", "boom:", say("Change the confetti you get for verified visits, achievements and new levels. Try each one before you buy.") + ul(booms)),
-    sec("inks", "🗺️ Stamp styles", "ink:", say("A colour for the stamps in your passport. Anyone who can see your journey sees it too.") + ul(inks)),
+    sec("inks", "🗺️ Stamp styles", "ink:", say("Give the stamps in your passport a theme. Anyone who can see your journey sees it too.") + ul(inks)),
     sec("covers", "📘 Passport covers", "cover:", say("A design for the top of your Night Out Passport and your trophy page.") + ul(covers)),
     sec("themes", "🌙 Plan themes", "theme:", say("Dress up a night plan. Friends see the theme when they open your invite.") + ul(themes)),
     sec("limited", "🌱 Limited collectibles", "founder", say("One-time buys, only sold for a limited time. Once they’re gone, they’re gone.") + ul(limited))].join("");
@@ -7689,16 +7706,34 @@ function shopView(){
     <div class="shop-all">${foldCard("shop:cosmetics", "✨ Cosmetics", true, say("How you and your app look.") + cosmetics)}
     ${foldCard("shop:additions", "🔓 Account additions", true, say("Things your account can do.") + additions)}</div>`;
 }
-/* Looks (267): map markers, celebrations and stamp styles. [name, icon, price, description, confetti colours, picture thrown if not the icon]; prices match public._look_items().
-   s.pp.looks holds the ones in use ("mark:cat"), at most one of each kind. */
-const MARKS = {cocktail:["Cocktail","🍸",40,"Always up for one more"], disco:["Disco ball","🪩",40,"The party is wherever you are"], guitar:["Guitar","🎸",40,"For the live music crowd"], cat:["Street cat","🐈",60,"A true Cypriot local"],
+/* Looks (267): map markers with an optional picture inside, celebrations and stamp styles. Each comes in every theme of STYLE_CAT (keyed by its name colour, c.n)
+   at the price of the name colour; MK_PICS and the last five BOOMS are extras, with prices that match public._look_items().
+   s.pp.looks holds the ones in use ("mark:infinity", "pic:cat"), at most one of each kind. */
+const STYLE_N = Object.fromEntries(STYLE_CAT.map(c=>[c.n, c]));
+const MK_PICS = {cocktail:["Cocktail","🍸",40,"Always up for one more"], disco:["Disco ball","🪩",40,"The party is wherever you are"], guitar:["Guitar","🎸",40,"For the live music crowd"], cat:["Street cat","🐈",60,"A true Cypriot local"],
   rocket:["Rocket","🚀",60,"Straight to the next bar"], ufo:["UFO","🛸",120,"Not from around here"], crown:["Crown","👑",250,"Make way"]};
-const BOOMS = {hearts:["Hearts","💖",60,"Love all over the screen",["#FF5E8A","#FF9EBB","#FFFFFF","#E0245E"]], snow:["Snowfall","❄️",60,"Rare in Paphos",["#FFFFFF","#CFE8FF","#8FC0FF"]], notes:["Music notes","🎵",60,"Your own little concert",["#B57BFF","#4FD1C5","#FFD95A"]],
-  coins:["Coin shower","🪙",120,"Feels like a jackpot",["#F2A541","#FFD95A","#FFF1B8"]], fireworks:["Fireworks","🎆",250,"Bursts all over the sky",["#FF5E5E","#FFD95A","#6FE3FF","#B57BFF","#7CFF9E"],"✨"]};
-const INKS = {ocean:["Ocean","",50,"Aegean blue"], ruby:["Ruby","",50,"Deep red"], violet:["Violet","",50,"Late-night purple"], neon:["Neon","",120,"Glows in the dark"], gold:["Gold foil","",250,"Pressed in gold"]};
-const LOOK_WORD = {mark:"map marker", boom:"celebration", ink:"stamp style"};
+// [name, picture, price, description, colours, how it moves (fxConfetti), picture thrown if it isn't the first one]. The first colour is also the theme's main colour.
+const BOOMS = Object.assign(Object.fromEntries([
+  ["stone","🪨","Pebbles everywhere",["#A9A39B","#5D5A56","#E6E1DA"]], ["wood","🪵","Chips off an old log",["#A0683A","#6E4220","#B98050"]], ["seaglass","🐚","Washed up by the waves",["#9FF0DD","#7FD6C2","#FFFFFF"]],
+  ["bronze","🥉","Third place still counts",["#E0B45C","#8A6A1E","#F6DC8E"]], ["chalk","✏️","Chalk dust in the air",["#F4F4EE","#FFFFFF","#BFD8C8"],"fall"],
+  ["sunset","🌅","Paphos harbour colours",["#FF9A3C","#FF5E8A","#FFC46B"]], ["neon","⚡","Bright club lights",["#3EE6D0","#7CF8FF","#FF4FD8"]], ["candy","🍬","Sweets for everyone",["#FF8AD8","#7FD7FF","#FFFFFF"]],
+  ["silver","🥈","A shower of silver",["#E9EDF2","#AEB6C2","#FFFFFF"]], ["gold","🥇","Gold all round",["#F5C451","#FFE9A8","#C98E1B"]], ["pearl","🦪","Pearls raining down",["#FFF5F8","#DCE9FF","#EFE0FF"],"fall"], ["platinum","💿","Cool platinum discs",["#EEF2F6","#97A2AF","#FFFFFF"],"fall"],
+  ["amethyst","💜","Purple gems in every direction",["#C39BFF","#9966CC","#E8DAFF"]], ["sapphire","💙","Royal-blue gems in every direction",["#6F96FF","#0F52BA","#CFE0FF"]], ["emerald","💚","Green gems in every direction",["#4BE3A2","#009B77","#D2FFEA"]], ["ruby","❤️","Red gems in every direction",["#FF5C7A","#E0115F","#FFD0DA"]],
+  ["glow","🟣","Purple lights drifting up",["#D9BFFF","#B983FF","#F2A541"],"rise"], ["ocean","🌊","A wave rolls across the screen",["#00B4D8","#90E0EF","#0077B6"],"ribbon"], ["ember","🧡","Embers float up from below",["#FF9A5C","#FF5000","#FFD0A0"],"rise"],
+  ["fire","🔥","The whole screen catches fire",["#FF6D00","#FF3D00","#FFD54F"],"rise"], ["ice","🧊","Ice breaking overhead",["#BDF3FF","#80D8FF","#FFFFFF"],"fall"], ["leaves","🍃","Leaves blowing past",["#AED581","#7CB342","#C5E1A5"],"fall"],
+  ["lightning","⚡","Two bolts and a shower of sparks",["#FFF59D","#FFEB3B","#40C4FF"],"bolt"], ["sparkle","✨","Glittering gold dust",["#FFE082","#FFF8E1","#B8860B"],"fall"], ["diamond","💎","It’s raining diamonds",["#E1F5FE","#FFFFFF","#B3E5FC"],"fall"],
+  ["aurora","🌌","Northern lights across the sky",["#00E5A0","#00B8D4","#7C4DFF","#E040FB"],"ribbon","✨"], ["galaxy","🌟","Stars wheel around the middle",["#B388FF","#18FFFF","#FFFFFF","#7C4DFF"],"orbit"], ["arcane","🔮","Magic missiles circle, then fly out",["#B388FF","#18FFFF","#F3E5FF"],"orbit"],
+  ["phoenix","🔥","Falls as ash, then rises again",["#FF1744","#FF6D00","#FFD600"],"reborn"], ["celestial","☀️","The sun and moon circle in golden dust",["#FFE082","#FFFFFF","#CFD8DC"],"orbit"], ["dragon","🐉","A dragon flies past, breathing fire",["#2EE59D","#FF6D00","#FFD54F"],"dragon","🔥"],
+  ["chroma","🌈","Every colour at once, always changing",["#FF5252","#FFD740","#69F0AE","#40C4FF","#E040FB"],"orbit","✨"], ["infinity","🕳️","A black hole opens and swallows everything on the screen",["#FF9A3C","#FF3C8E","#7B2CFF","#FFF7E0"],"hole","⭐"]
+  ].map(([k, ic, d, cols, mode, th])=>[k, [STYLE_N[k].label, ic, STYLE_N[k].price, d, cols, mode, th]])), {
+  hearts:["Hearts","💖",60,"Love all over the screen",["#FF5E8A","#FF9EBB","#FFFFFF","#E0245E"]], snow:["Snowfall","❄️",60,"Rare in Paphos",["#FFFFFF","#CFE8FF","#8FC0FF"],"fall"], notes:["Music notes","🎵",60,"Your own little concert",["#B57BFF","#4FD1C5","#FFD95A"],"rise"],
+  coins:["Coin shower","🪙",120,"Feels like a jackpot",["#F2A541","#FFD95A","#FFF1B8"],"fall"], fireworks:["Fireworks","🎆",250,"Three bursts across the sky",["#FF5E5E","#FFD95A","#6FE3FF","#B57BFF","#7CFF9E"],"three","✨"]});
+const LOOK_WORD = {mark:"map marker", pic:"marker picture", boom:"celebration", ink:"stamp style"};
 const lookOn = kind => { const x = ((s.pp && s.pp.looks) || []).find(v=>v.startsWith(kind + ":")); return x ? x.slice(kind.length + 1) : null; };
-const inkCls = k => k && INKS[k] ? " ink-" + k : "";
+// The marker: the member's theme as a round frame, with their picture (or a dot in the theme's colour) inside
+const markerHtml = (k, pic) => `<span class="mk" aria-hidden="true"><span class="fr fr-${STYLE_N[k] ? STYLE_N[k].f : "you"}">${MK_PICS[pic] ? MK_PICS[pic][1] : k==="infinity" ? "" : `<i style="background:${STYLE_N[k] ? BOOMS[k][4][0] : "#4C9AFF"}"></i>`}</span></span>`;
+// Stamps wear the theme's frame, and the initial wears its name colour
+const inkCls = k => STYLE_N[k] ? " fr fr-" + STYLE_N[k].f : "", inkIni = k => STYLE_N[k] ? " ns ns-" + k : "", inkVar = k => STYLE_N[k] ? ` style="--ink:${BOOMS[k][4][0]}"` : "";
 // Limited collectibles (090): [item, icon, name, price, description, app flag that keeps it on sale]
 const LIMITED = [["founder","🌱","Beta Founder",150,"Show you were here from the start: a Beta Founder tag next to your name on reviews, the leaderboard and your trophy page.","beta"]];
 const APP_FLAGS = {};
@@ -7760,7 +7795,7 @@ app.addEventListener("click", async e=>{
     const {error} = await sb.rpc("buy_item", {p_item:b.dataset.v});
     if(error){ const k = Object.keys(SHOPERR).find(x=>(error.message || "").includes(x)); toolNote("Not bought", k ? SHOPERR[k] : "That couldn’t be bought. Please try again."); render(true); return; }
     await loadPassport(false); await loadReviewBadges(); if(b.dataset.v==="pin") loadNamedRevs(); if(b.dataset.v==="founder") await loadFounders();
-    toolNote("Bought!", b.dataset.v==="founder" ? "Welcome, Beta Founder! Your tag now shows next to your name." : b.dataset.v.startsWith("frame:") ? "Your new frame is on. You can change it any time in the points shop." : b.dataset.v.startsWith("ban:") ? "Your banner is up on your trophy page, the leaderboard and your named reviews." : b.dataset.v==="freeze" ? "Your streak freeze is ready. If you miss a weekend, it’s used automatically." : b.dataset.v.startsWith("name:") ? "Your new name colour is on. You can switch it off any time here." : b.dataset.v.startsWith("cover:") ? "Your new cover is on your passport and trophy page." : b.dataset.v.startsWith("mark:") ? "Your new marker is on the map." : b.dataset.v.startsWith("boom:") ? "You’ll see it at your next verified visit, achievement or level." : b.dataset.v.startsWith("ink:") ? "The stamps in your passport have their new colour." : b.dataset.v.startsWith("theme:") ? "Open any of your plans and choose the theme under “Theme”." : b.dataset.v==="pin" ? "Choose the review to pin just below." : b.dataset.v==="video" ? "You can now add a video of up to 20 seconds to each review you write." : b.dataset.v.startsWith("photos:") ? (b.dataset.v==="photos:4" ? "You can now add up to 4 photos to each review you write." : "You can now add a photo to each review you write.") : "Pick your extra badge under “Badge on your reviews”.");
+    toolNote("Bought!", b.dataset.v==="founder" ? "Welcome, Beta Founder! Your tag now shows next to your name." : b.dataset.v.startsWith("frame:") ? "Your new frame is on. You can change it any time in the points shop." : b.dataset.v.startsWith("ban:") ? "Your banner is up on your trophy page, the leaderboard and your named reviews." : b.dataset.v==="freeze" ? "Your streak freeze is ready. If you miss a weekend, it’s used automatically." : b.dataset.v.startsWith("name:") ? "Your new name colour is on. You can switch it off any time here." : b.dataset.v.startsWith("cover:") ? "Your new cover is on your passport and trophy page." : /^(mark|pic):/.test(b.dataset.v) ? "Your new marker is on the map." : b.dataset.v.startsWith("boom:") ? "You’ll see it at your next verified visit, achievement or level." : b.dataset.v.startsWith("ink:") ? "The stamps in your passport have their new colour." : b.dataset.v.startsWith("theme:") ? "Open any of your plans and choose the theme under “Theme”." : b.dataset.v==="pin" ? "Choose the review to pin just below." : b.dataset.v==="video" ? "You can now add a video of up to 20 seconds to each review you write." : b.dataset.v.startsWith("photos:") ? (b.dataset.v==="photos:4" ? "You can now add up to 4 photos to each review you write." : "You can now add a photo to each review you write.") : "Pick your extra badge under “Badge on your reviews”.");
     render(true); return;
   }
   if(b.dataset.shop==="banner"){
@@ -7996,7 +8031,7 @@ function journeyCard(m, d){
   const day = n => new Date(n + "T12:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short", year:"numeric"});
   return foldCard("mjourney", `🧭 Journey <span class="muted">· ${st.length} stamp${st.length===1?"":"s"}, ${st.filter(x=>x.ok).length} verified</span>`, true,
     `${j.me ? `<p class="muted">You share this with: <b>${JVIS[j.vis][0]}</b>. Change it on your account page.</p>` : ""}${!st.length ? `<p class="muted">No check-ins yet.</p>` :
-    `${nights.slice(0, 40).map(n=>`<h4 class="ach-g">${day(n)}</h4><ul class="stp-grid${inkCls(d.ink)}">${st.filter(x=>x.night===n).slice().reverse().map(x=>x.t ? stampTile({v:x.venue, t:x.t, ok:x.ok}, false) : `<li>${esc(x.name)}</li>`).join("")}</ul>`).join("")}${nights.length > 40 ? `<p class="muted">Showing the latest 40 nights.</p>` : ""}`}`);
+    `${nights.slice(0, 40).map(n=>`<h4 class="ach-g">${day(n)}</h4><ul class="stp-grid">${st.filter(x=>x.night===n).slice().reverse().map(x=>x.t ? stampTile({v:x.venue, t:x.t, ok:x.ok}, false, d.ink) : `<li>${esc(x.name)}</li>`).join("")}</ul>`).join("")}${nights.length > 40 ? `<p class="muted">Showing the latest 40 nights.</p>` : ""}`}`);
 }
 function journeyPrivacyCard(){
   const v = (s.acct && s.acct.journeyVis) || "friends";
@@ -10548,30 +10583,77 @@ function fxConfetti(theme, icons, count, look){
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.setAttribute("aria-hidden", "true");
   cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";
   document.body.appendChild(cv); const g = cv.getContext("2d"); g.scale(dpr, dpr);
-  const ics = bm ? [bm[5] || bm[1]] : (icons || []).filter(Boolean).slice(0, 3), maxIc = bm ? (FX_LOW ? 14 : 34) : FX_LOW ? 4 : 8;
-  const cols = bm ? bm[4] : FX_COLORS[theme] || FX_COLORS.gold, P = [], many = bm===BOOMS.fireworks ? [[.5,.34],[.2,.24],[.8,.22]] : [[.5,.38]];
+  const mode = bm ? bm[5] || "burst" : "burst", big = mode==="orbit" || mode==="hole" || mode==="dragon" || mode==="ribbon" || mode==="reborn";
+  const ics = bm ? [bm[6] || bm[1]] : (icons || []).filter(Boolean).slice(0, 3), maxIc = bm ? (FX_LOW ? 14 : 34) : FX_LOW ? 4 : 8;
+  const cols = bm ? bm[4] : FX_COLORS[theme] || FX_COLORS.gold, P = [], many = mode==="three" ? [[.5,.34],[.2,.24],[.8,.22]] : [[.5,.38]], R = Math.random;
+  const cx = W / 2, cy = H * 0.42, far = Math.min(W * 0.46, 260);
   let nIc = 0;
-  for(let i = 0; i < count; i++){ const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 9, ic = ics.length && nIc < maxIc && Math.random() < (bm ? 0.4 : 0.12), at = many[i % many.length];
+  for(let i = 0; i < count; i++){ const a = R() * Math.PI * 2, sp = 4 + R() * 9, ic = ics.length && nIc < maxIc && R() < (bm ? 0.4 : 0.12), at = many[i % many.length];
     if(ic) nIc++;
-    P.push({x:W * at[0] + (Math.random() - 0.5) * 40, y:H * at[1], vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 6, r:Math.random() * 6, vr:(Math.random() - 0.5) * 0.3,
-      w:6 + Math.random() * 6, h:4 + Math.random() * 5, c:cols[i % cols.length], round:Math.random() < 0.3, ic:ic ? fxSprite(ics[i % ics.length]) : null}); }
-  const t0 = performance.now(), life = FX_LOW ? 2000 : 2600;
+    const p = {x:W * at[0] + (R() - 0.5) * 40, y:H * at[1], vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 6, g:0.28, r:R() * 6, vr:(R() - 0.5) * 0.3,
+      w:6 + R() * 6, h:4 + R() * 5, c:cols[i % cols.length], round:R() < 0.3, ic:ic ? fxSprite(ics[i % ics.length]) : null, a, q:R(), n:i / count};
+    if(mode==="fall"){ p.x = R() * W; p.y = -20 - R() * H * 0.7; p.vx = (R() - 0.5) * 3; p.vy = 5 + R() * 5; p.g = 0.1; }
+    if(mode==="rise"){ p.x = R() * W; p.y = H + 20 + R() * H * 0.6; p.vx = (R() - 0.5) * 2; p.vy = -7 - R() * 7; p.g = -0.08; }
+    if(mode==="reborn"){ p.x = W * (0.08 + 0.84 * R()); p.y = H * (0.05 + 0.3 * R()); p.vx *= 0.25; p.vy *= 0.4; }
+    P.push(p); }
+  const t0 = performance.now(), life = (FX_LOW ? 2000 : 2600) * (big ? 1.45 : 1);
   const done = () => { cv.remove(); fxBusy = false; };
+  const pic = (sp, x, y, size) => g.drawImage(sp, x - size / 2, y - size / 2, size, size);
+  // Two short bolts, half a second apart: well under the three flashes a second that can harm people
+  const bolts = [0.03, 0.24].map(at=>{ const pts = []; let x = W * (0.25 + R() * 0.5); for(let y = 0; y < H * 0.62; y += 26){ pts.push([x, y]); x += (R() - 0.5) * 60; } return [at, pts]; });
   (function step(now){
-    const k = (now - t0) / life;
+    const k = Math.max(0, (now - t0) / life);
     if(k >= 1 || document.hidden || !cv.isConnected){ done(); return; }
     g.clearRect(0, 0, W, H);
-    g.globalAlpha = k < 0.7 ? 1 : (1 - k) / 0.3;
-    for(const p of P){ p.vy += 0.28; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-      if(p.y > H + 40) continue;
-      if(p.ic){ g.drawImage(p.ic, p.x - 14, p.y - 14, 28, 28); continue; }
+    const fade = k < 0.7 ? 1 : (1 - k) / 0.3; g.globalAlpha = fade;
+    const hole = mode==="hole" ? Math.min(1, k * 5) * (k > 0.86 ? Math.max(0, (0.97 - k) / 0.11) : 1) * Math.min(64, W * 0.16) : 0;
+    if(mode==="bolt") bolts.forEach(([at, pts])=>{ const d = (k - at) / 0.09; if(d < 0 || d > 1) return; g.globalAlpha = 1 - d; g.lineJoin = "round";
+      [["#40C4FF", 9], ["#FFFFFF", 3]].forEach(([c, w])=>{ g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], n)=>n ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }); g.globalAlpha = fade; });
+    if(mode==="ribbon") for(let row = 0; row < 3; row++){ // curtains of light (or waves) that sway across the screen
+      const y0 = H * (0.2 + row * 0.13), tall = 120, gr = g.createLinearGradient(0, y0 - 80, 0, y0 + tall), c = cols[row % cols.length], c2 = cols[(row + 1) % cols.length];
+      gr.addColorStop(0, c + "00"); gr.addColorStop(0.35, c + "CC"); gr.addColorStop(0.6, c2 + "88"); gr.addColorStop(1, c2 + "00");
+      g.globalAlpha = fade * Math.min(1, k * 6) * 0.6; g.fillStyle = gr; g.beginPath(); const wv = x => y0 + Math.sin(x / 70 + k * 9 + row * 2) * 34;
+      for(let x = -10; x <= W + 10; x += 14) x < 0 ? g.moveTo(x, wv(x) - 46) : g.lineTo(x, wv(x) - 46);
+      for(let x = W + 10; x >= -10; x -= 14) g.lineTo(x, wv(x + 40) + 60);
+      g.closePath(); g.fill(); g.globalAlpha = fade; }
+    for(const p of P){
+      if(mode==="ribbon"){ // glints that travel along the curtains
+        const row = Math.floor(p.q * 3), x = ((p.n + k * 0.25) % 1) * (W + 60) - 30, y = H * (0.2 + row * 0.13) + Math.sin(x / 70 + k * 9 + row * 2) * 34;
+        if(p.ic){ g.globalAlpha = fade * 0.9; pic(p.ic, x, y - 20, 24); continue; }
+        g.fillStyle = p.c; g.beginPath(); g.arc(x, y - 30 * p.q, 2, 0, 7); g.fill(); continue; }
+      if(mode==="orbit"){ // turning rings that grow, then fly outwards
+        const out = k > 0.72 ? (k - 0.72) * 3.2 : 0, rad = far * (0.25 + 0.75 * p.q) * Math.min(1, k * 4) * (1 + out * 2), an = p.a + k * (9 - p.q * 5), x = cx + Math.cos(an) * rad, y = cy + Math.sin(an) * rad * 0.62;
+        if(p.ic && !(bm===BOOMS.celestial)){ pic(p.ic, x, y, 24); continue; }
+        g.fillStyle = bm===BOOMS.chroma ? `hsl(${(p.n * 360 + k * 720) % 360},95%,65%)` : p.c; g.beginPath(); g.arc(x, y, 1.5 + p.w / 4, 0, 7); g.fill(); continue; }
+      if(mode==="hole"){ // everything spirals in, faster the closer it gets
+        const z = Math.min(1, Math.max(0, (k - p.q * 0.35) / 0.5)); if(z >= 1) continue;
+        const rad = Math.max(W, H) * 0.62 * Math.pow(1 - z, 1.6), an = p.a + z * z * 9, x = cx + Math.cos(an) * rad, y = cy + Math.sin(an) * rad;
+        if(p.ic){ pic(p.ic, x, y, 26 * (1 - z * 0.8)); continue; }
+        const b = an - 0.16 - z * 0.3, r2 = rad * 1.1; g.strokeStyle = p.c; g.lineWidth = 1 + 3 * (1 - z); g.beginPath(); g.moveTo(x, y); g.lineTo(cx + Math.cos(b) * r2, cy + Math.sin(b) * r2); g.stroke(); continue; }
+      if(mode==="dragon"){ // fire that falls away behind the dragon
+        const born = p.n * 0.75, d = k - born; if(d < 0) continue;
+        const x = fxDragonX(born, W) - 20 + (p.q - 0.5) * 60 * d * 4, y = fxDragonY(born, H) + d * d * H * 1.6 + p.vy * d * 12; g.globalAlpha = Math.max(0, 1 - d * 2.2);
+        if(p.ic){ pic(p.ic, x, y, 26); continue; } g.fillStyle = p.c; g.beginPath(); g.arc(x, y, p.w / 2, 0, 7); g.fill(); continue; }
+      if(mode==="reborn") p.g = k < 0.4 ? 0.28 : -0.1 - p.q * 0.3;
+      p.vy += p.g; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if(p.y > H + 40 && mode!=="rise" && mode!=="reborn") continue;
+      if(mode==="reborn" && p.y > H - 10) p.y = H - 10;
+      if(p.ic){ pic(p.ic, p.x, p.y, 28); continue; }
       g.fillStyle = p.c;
       if(p.round){ g.beginPath(); g.arc(p.x, p.y, p.w / 2, 0, Math.PI * 2); g.fill(); }
       else { const hh = p.h * Math.abs(Math.cos(p.r * 2)) + 1; g.fillRect(p.x - p.w/2, p.y - hh/2, p.w, hh); } }
+    g.globalAlpha = fade;
+    if(bm===BOOMS.celestial) [["☀️", 0], ["🌙", Math.PI]].forEach(([ic, o])=>pic(fxSprite(ic), cx + Math.cos(k * 8 + o) * far * 0.8, cy + Math.sin(k * 8 + o) * far * 0.5, 54));
+    if(mode==="dragon" && k < 0.8){ g.globalAlpha = 1; const x = fxDragonX(k, W); g.save(); g.translate(x, fxDragonY(k, H)); g.scale(-1, 1); g.drawImage(fxSprite("🐉"), -38, -38, 76, 76); g.restore(); }
+    if(hole > 0.5){ g.globalAlpha = 1; const gl = g.createRadialGradient(cx, cy, hole * 0.9, cx, cy, hole * 2.3); gl.addColorStop(0, "rgba(255,154,60,.95)"); gl.addColorStop(0.3, "rgba(255,60,142,.6)"); gl.addColorStop(0.65, "rgba(123,44,255,.3)"); gl.addColorStop(1, "rgba(123,44,255,0)");
+      g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, hole * 2.3, 0, 7); g.fill();
+      const ring = (a, b) => { g.strokeStyle = "#FFF7E0"; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, hole * 1.75, hole * 0.36, -0.3, a, b); g.stroke(); };
+      ring(Math.PI, Math.PI * 2); g.fillStyle = "#000"; g.beginPath(); g.arc(cx, cy, hole, 0, 7); g.fill(); ring(0, Math.PI); }
     requestAnimationFrame(step);
   })(t0);
   return true;
 }
+const fxDragonX = (k, W) => -60 + (W + 120) * k / 0.8, fxDragonY = (k, H) => H * 0.3 + Math.sin(k * 11) * H * 0.07;
 function fx(kind, opt){
   opt = opt || {};
   if(FX.sound && !document.hidden && FX_SOUND[kind]) try{ FX_SOUND[kind](opt.big); }catch(err){}

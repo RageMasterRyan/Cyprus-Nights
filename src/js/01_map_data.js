@@ -746,6 +746,13 @@ function glowSprite(K){
   g.addColorStop(0,"rgba(255,255,255,.9)"); g.addColorStop(.4,"rgba(" + K.glow + ",.45)"); g.addColorStop(1,"rgba(" + K.glow + ",0)");
   x.fillStyle = g; x.beginPath(); x.arc(64,64,64,0,7); x.fill(); return K._spr = c;
 }
+// The member's own marker from the points shop. It's only rebuilt when the look changes, so its movement doesn't start over while the map is dragged.
+function youLayer(on, x, y){
+  const el = document.getElementById("youlay"); if(!el) return;
+  const m = on ? lookOn("mark") : null, p = on ? lookOn("pic") : null, key = on ? m + "/" + p : "";
+  if((el.dataset.k || "")!==key){ el.dataset.k = key; el.innerHTML = on ? markerHtml(m, p) : ""; }
+  if(on) el.firstElementChild.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+}
 function drawMap(){
   const cv = document.getElementById("mapcv"); if(!cv || !cv._w) return;
   clampView(mapV(cv), cv._w, cv._h);
@@ -910,12 +917,13 @@ function drawMap(){
   if(!s.pinning){ // The blue marker. Until someone has placed it, it's hollow and asks to be moved instead of claiming to be them.
     const X = wX(s.user.lng)*sc+tx, Y = wY(s.user.lat)*sc+ty, on = s.youSet, txt = on ? "You" : "Drag me to where you are";
     ctx.fillStyle = on ? "rgba(76,154,255,.25)" : "rgba(76,154,255,.15)"; ctx.beginPath(); ctx.arc(X,Y,20,0,7); ctx.fill();
-    const mk = on && MARKS[lookOn("mark")], lY = Y - (mk ? 25 : 20); // a marker bought in the points shop: a picture in a blue ring
-    ctx.fillStyle = on && !mk ? "#4C9AFF" : "#14121A"; ctx.strokeStyle = mk ? "#4C9AFF" : on ? "#fff" : "#8FC0FF"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X,Y,mk ? 15 : 9,0,7); ctx.fill(); ctx.stroke();
-    if(mk) ctx.drawImage(fxSprite(mk[1]), X-12, Y-12, 24, 24);
+    const mk = on && (lookOn("mark") || lookOn("pic")), lY = Y - (mk ? 26 : 20); // a marker from the points shop goes on top of the map (youLayer), so it can move
+    if(!mk){ ctx.fillStyle = on ? "#4C9AFF" : "#14121A"; ctx.strokeStyle = on ? "#fff" : "#8FC0FF"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X,Y,9,0,7); ctx.fill(); ctx.stroke(); }
+    youLayer(mk, X, Y);
     ctx.font = "700 11px Inter,system-ui,sans-serif"; const tw = ctx.measureText(txt).width/2 + 6, tX = X>-20 && X<W+20 ? Math.max(tw, Math.min(W-tw, X)) : X;
     ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(txt,tX,lY); ctx.fillStyle = "#cfe3ff"; ctx.fillText(txt,tX,lY);
   }
+  else youLayer(false);
   if(s.pinning){ // the pin's point is the exact centre of the map
     const X = W/2, Y = H/2;
     ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(X, Y, 7, 3, 0, 0, 7); ctx.fill();
@@ -1177,7 +1185,7 @@ const mapCtl = () => `<div class="mctl tr"><button class="mbtn" data-zoom="in" a
   <div class="mctl tl">${mapCiBtn()}${s.acct ? nightBtn() : ""}${nightMapCtl()}</div>
   <div class="mctl bl">${s.follow ? `<button class="mbtn txt" data-locate="stop" aria-pressed="true"><span aria-hidden="true">📍</span> Following you · Stop</button>` : `<button class="mbtn txt" data-locate><span aria-hidden="true">📍</span> Use my location</button>`}</div>
   <div class="mctl br"><button class="mbtn" data-zoom="me" aria-label="Centre on you" title="Centre on you"><span aria-hidden="true">◎</span></button><button class="mbtn" data-zoom="cyprus" aria-label="Show all of Cyprus" title="All of Cyprus"><span aria-hidden="true">⤢</span></button></div>`;
-const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas>`;
+const mapCanvas = label => `<canvas id="mapcv" role="img" aria-label="${label}" style="display:block;width:100%;height:60vh;background:#1B1924;border-radius:16px;touch-action:none"></canvas><div id="youlay" aria-hidden="true"></div>`;
 const TAXI_KEY = when => !when ? `Green markers are taxi firms. Taxis aren’t rated by the public: each shows a 🚕, and the small number on it is how many bars recommend the firm. Switch to the heat map to see which ones are open. Every taxi here has its own website and phone number. Never drink and drive.` : `Green markers are taxi firms: lit up when open ${when}, dark when closed, and a softer green when we don’t know their hours. Each shows a 🚕, and the small number on it is how many bars recommend the firm. Every taxi here has its own website and phone number. Never drink and drive.`;
 function mapView(){
   if(s.pinning) return (s.pinning==="venue" && s.vloc ? `<h1 style="font-size:24px">Move ${esc(bars[s.vloc.k] ? bars[s.vloc.k].name : "your venue")}’s pin</h1><p><b>This is where people check in.</b> <span class="muted">Move the map until the orange pin sits on your entrance, then tap “Set location”. Zoom in to see the streets and buildings.</span></p>` : `<h1 style="font-size:24px">Place the pin</h1><p class="muted">Move the map until the pin points at the place’s entrance. Zoom in to see the streets and buildings.</p>`)

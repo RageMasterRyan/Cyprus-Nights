@@ -534,11 +534,11 @@ function passportCard(){
 }
 // Stamp book: every check-in is a stamp with the bar's logo, date and time; a verified visit gets a green stamp on top (128)
 const stampWhen = t => new Date(t).toLocaleString("en-GB", {weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", timeZone:"Asia/Nicosia"});
-function stampTile(x, own){
+function stampTile(x, own, ink){
   const b = bars[x.v], nm = b ? b.name : "A bar no longer listed";
-  const logo = b && b.pic ? `<img src="${esc(b.pic)}" alt="" loading="lazy">` : `<span class="stp-ini" aria-hidden="true">${esc((nm.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase())}</span>`;
+  const logo = b && b.pic ? `<img src="${esc(b.pic)}" alt="" loading="lazy">` : `<span class="stp-ini${inkIni(ink)}" aria-hidden="true">${esc((nm.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase())}</span>`;
   const ask = own && s.stpAsk===x.id;
-  return `<li class="stp${x.ok ? " stp-ok" : ""}"><div class="stp-face">${logo}${x.ok ? `<span class="stp-ver" aria-hidden="true">✓ VERIFIED</span>` : ""}</div>
+  return `<li class="stp${x.ok ? " stp-ok" : ""}${inkCls(ink)}"${inkVar(ink)}><div class="stp-face">${logo}${x.ok ? `<span class="stp-ver" aria-hidden="true">✓ VERIFIED</span>` : ""}</div>
     <div class="stp-txt">${b ? `<button class="lnk" data-ach-bar="${esc(x.v)}">${esc(nm)}</button>` : esc(nm)}<span class="muted">${stampWhen(x.t)}</span><span class="stp-kind">${x.ok ? "✅ Verified visit" + (x.auto ? " (checked by the app)" : "") : "📍 Checked in"}</span>
     ${!own ? "" : ask ? `<span class="stp-ask" role="group" aria-label="Remove this stamp?"><span>Remove this stamp from your journey? It won’t be seen by anyone you let see your journey. Your points and achievements stay.</span><span class="chips"><button class="danger" data-stamp="go" data-v="${esc(x.id)}">Yes, remove it</button><button data-stamp="no">Keep it</button></span></span>` : `<button class="lnk stp-del" data-stamp="ask" data-v="${esc(x.id)}" aria-label="Remove the stamp for ${esc(nm)}, ${stampWhen(x.t)}">Remove stamp</button>`}</div></li>`;
 }
@@ -547,7 +547,7 @@ function stampBook(){
   if(!bk) return s.pp.bookBusy ? `<p class="muted" role="status">Loading your stamps…</p>` : late("book", loadBook, "your stamps");
   const ver = bk.filter(x=>x.ok).length;
   return foldBox("stamps", false, `<h3 class="ach-sec">🗺️ Your stamps <span class="muted ach-cnt">${bk.length} · ${ver} verified</span></h3>`,
-    bk.length ? `<p class="muted">You get a stamp each time you check in. Tap “Confirm” 15 minutes later and it gets the green ✓ Verified stamp. Removing a stamp only takes it off your journey: your points and achievements stay.</p><ul class="stp-grid${inkCls(lookOn("ink"))}">${bk.map(x=>stampTile(x, true)).join("")}</ul>`
+    bk.length ? `<p class="muted">You get a stamp each time you check in. Tap “Confirm” 15 minutes later and it gets the green ✓ Verified stamp. Removing a stamp only takes it off your journey: your points and achievements stay.</p><ul class="stp-grid">${bk.map(x=>stampTile(x, true, lookOn("ink"))).join("")}</ul>`
       : `<p class="muted">No stamps yet. Check in at a bar to get your first one, then tap “Confirm” 15 minutes later to make it a verified visit.</p>`, "stp-top");
 }
 app.addEventListener("click", async e=>{
@@ -632,9 +632,13 @@ function shopView(){
   const nmRows = byPrice.map(c=>nmRow([c.n, NAME_STYLES[c.n]])).join(""), frRows = byPrice.map(c=>frRow(["frame:" + c.f, FRAMES[c.f], c.fprice])).join("");
   const lookRow = (kind, k, [name, icon, price, d], pv, more) => { const it = kind + ":" + k;
     return `<li class="shop-row"><span class="shop-pv">${pv}</span><span class="shop-tx"><b>${name}</b><span class="ach-m">${d}</span></span><span class="shop-act">${more || ""}${ownsItem(it) ? (lookOn(kind)===k ? `<span class="tag">✓ Using</span><button data-shop="look" data-v="${it}" data-on="0">Turn it off</button>` : `<button data-shop="look" data-v="${it}" data-on="1">Use it</button>`) : buyBtn(it, name + " " + LOOK_WORD[kind], price)}</span></li>`; };
-  const marks = Object.entries(MARKS).map(([k, x])=>lookRow("mark", k, x, `<span class="mk-pv" aria-hidden="true">${x[1]}</span>`)).join("");
-  const booms = Object.entries(BOOMS).map(([k, x])=>lookRow("boom", k, x, `<span class="mk-pv" aria-hidden="true">${x[1]}</span>`, `<button data-shop="try" data-v="${k}">▶ Try it<span class="sr-only">: ${x[0]}</span></button>`)).join("");
-  const inks = Object.entries(INKS).map(([k, x])=>lookRow("ink", k, x, `<span class="stp-grid ink-${k} ink-pv" aria-hidden="true"><span class="stp"><span class="stp-face"><span class="stp-ini">CN</span></span></span></span>`)).join("");
+  // every theme that names and frames have, with the extras mixed in by price
+  const themed = (kind, extra, pv, more) => byPrice.map(c=>[c.n, [c.label, "", c.price, kind==="boom" ? BOOMS[c.n][3] : c.d.replace("circling your name", "circling around it") + motionTag(c.n)]])
+    .concat(Object.entries(extra)).sort((a, b)=>a[1][2] - b[1][2]).map(([k, x])=>lookRow(kind, k, x, pv(k), more && more(k, x[0]))).join("");
+  const marks = themed("mark", {}, k=>markerHtml(k, lookOn("pic"))), pics = Object.entries(MK_PICS).map(([k, x])=>lookRow("pic", k, x, markerHtml(lookOn("mark"), k))).join("");
+  const booms = themed("boom", Object.fromEntries(Object.entries(BOOMS).filter(([k])=>!STYLE_N[k])), k=>`<span class="mk-pv" style="border-color:${BOOMS[k][4][0]}" aria-hidden="true">${BOOMS[k][1]}</span>`,
+    (k, name)=>`<button data-shop="try" data-v="${k}">▶ Try it<span class="sr-only">: ${name}</span></button>`);
+  const inks = themed("ink", {}, k=>`<span class="stp-grid ink-pv" aria-hidden="true"><span class="stp${inkCls(k)}"${inkVar(k)}><span class="stp-face"><span class="stp-ini${inkIni(k)}">C</span></span></span></span>`);
   // One folded section per kind of item. The title says how many of them are already theirs.
   const mine = s.pp.owned || [], sec = (key, title, pre, body) => { const n = pre ? mine.filter(x=>x.startsWith(pre)).length : 0;
     return foldCard("shop:" + key, title + (n ? ` <span class="muted">· ${n} yours</span>` : ""), false, body); };
@@ -643,9 +647,9 @@ function shopView(){
     sec("names", "🎨 Name colours", "name:", say("Shows on your account button, the leaderboard, your trophy page and your reviews. Cheapest first.") + ul(nmRows)),
     sec("frames", "🖼️ Frames around your name", "frame:", say("Goes around your name wherever it shows, with any name colour. Cheapest first.") + ul(frRows)),
     sec("banners", "🎖️ Achievement banners", "ban:", say("Show off an achievement with a banner on your trophy page, on the leaderboard and on your reviews. One at a time; it shows how often you’ve earned it.") + ul(banners)),
-    sec("marks", "📍 Map markers", "mark:", say("Swap the blue dot that marks you on the map for something with more character. Only you see it.") + ul(marks)),
+    sec("marks", "📍 Map markers", "mark:", say("Change how the marker for you looks on the map. Pick a theme, a picture to go inside it, or both. Only you see it.") + `<h4 class="ach-g">Pictures</h4>` + ul(pics) + `<h4 class="ach-g">Themes</h4>` + ul(marks)),
     sec("booms", "🎉 Celebrations", "boom:", say("Change the confetti you get for verified visits, achievements and new levels. Try each one before you buy.") + ul(booms)),
-    sec("inks", "🗺️ Stamp styles", "ink:", say("A colour for the stamps in your passport. Anyone who can see your journey sees it too.") + ul(inks)),
+    sec("inks", "🗺️ Stamp styles", "ink:", say("Give the stamps in your passport a theme. Anyone who can see your journey sees it too.") + ul(inks)),
     sec("covers", "📘 Passport covers", "cover:", say("A design for the top of your Night Out Passport and your trophy page.") + ul(covers)),
     sec("themes", "🌙 Plan themes", "theme:", say("Dress up a night plan. Friends see the theme when they open your invite.") + ul(themes)),
     sec("limited", "🌱 Limited collectibles", "founder", say("One-time buys, only sold for a limited time. Once they’re gone, they’re gone.") + ul(limited))].join("");
@@ -659,16 +663,34 @@ function shopView(){
     <div class="shop-all">${foldCard("shop:cosmetics", "✨ Cosmetics", true, say("How you and your app look.") + cosmetics)}
     ${foldCard("shop:additions", "🔓 Account additions", true, say("Things your account can do.") + additions)}</div>`;
 }
-/* Looks (267): map markers, celebrations and stamp styles. [name, icon, price, description, confetti colours, picture thrown if not the icon]; prices match public._look_items().
-   s.pp.looks holds the ones in use ("mark:cat"), at most one of each kind. */
-const MARKS = {cocktail:["Cocktail","🍸",40,"Always up for one more"], disco:["Disco ball","🪩",40,"The party is wherever you are"], guitar:["Guitar","🎸",40,"For the live music crowd"], cat:["Street cat","🐈",60,"A true Cypriot local"],
+/* Looks (267): map markers with an optional picture inside, celebrations and stamp styles. Each comes in every theme of STYLE_CAT (keyed by its name colour, c.n)
+   at the price of the name colour; MK_PICS and the last five BOOMS are extras, with prices that match public._look_items().
+   s.pp.looks holds the ones in use ("mark:infinity", "pic:cat"), at most one of each kind. */
+const STYLE_N = Object.fromEntries(STYLE_CAT.map(c=>[c.n, c]));
+const MK_PICS = {cocktail:["Cocktail","🍸",40,"Always up for one more"], disco:["Disco ball","🪩",40,"The party is wherever you are"], guitar:["Guitar","🎸",40,"For the live music crowd"], cat:["Street cat","🐈",60,"A true Cypriot local"],
   rocket:["Rocket","🚀",60,"Straight to the next bar"], ufo:["UFO","🛸",120,"Not from around here"], crown:["Crown","👑",250,"Make way"]};
-const BOOMS = {hearts:["Hearts","💖",60,"Love all over the screen",["#FF5E8A","#FF9EBB","#FFFFFF","#E0245E"]], snow:["Snowfall","❄️",60,"Rare in Paphos",["#FFFFFF","#CFE8FF","#8FC0FF"]], notes:["Music notes","🎵",60,"Your own little concert",["#B57BFF","#4FD1C5","#FFD95A"]],
-  coins:["Coin shower","🪙",120,"Feels like a jackpot",["#F2A541","#FFD95A","#FFF1B8"]], fireworks:["Fireworks","🎆",250,"Bursts all over the sky",["#FF5E5E","#FFD95A","#6FE3FF","#B57BFF","#7CFF9E"],"✨"]};
-const INKS = {ocean:["Ocean","",50,"Aegean blue"], ruby:["Ruby","",50,"Deep red"], violet:["Violet","",50,"Late-night purple"], neon:["Neon","",120,"Glows in the dark"], gold:["Gold foil","",250,"Pressed in gold"]};
-const LOOK_WORD = {mark:"map marker", boom:"celebration", ink:"stamp style"};
+// [name, picture, price, description, colours, how it moves (fxConfetti), picture thrown if it isn't the first one]. The first colour is also the theme's main colour.
+const BOOMS = Object.assign(Object.fromEntries([
+  ["stone","🪨","Pebbles everywhere",["#A9A39B","#5D5A56","#E6E1DA"]], ["wood","🪵","Chips off an old log",["#A0683A","#6E4220","#B98050"]], ["seaglass","🐚","Washed up by the waves",["#9FF0DD","#7FD6C2","#FFFFFF"]],
+  ["bronze","🥉","Third place still counts",["#E0B45C","#8A6A1E","#F6DC8E"]], ["chalk","✏️","Chalk dust in the air",["#F4F4EE","#FFFFFF","#BFD8C8"],"fall"],
+  ["sunset","🌅","Paphos harbour colours",["#FF9A3C","#FF5E8A","#FFC46B"]], ["neon","⚡","Bright club lights",["#3EE6D0","#7CF8FF","#FF4FD8"]], ["candy","🍬","Sweets for everyone",["#FF8AD8","#7FD7FF","#FFFFFF"]],
+  ["silver","🥈","A shower of silver",["#E9EDF2","#AEB6C2","#FFFFFF"]], ["gold","🥇","Gold all round",["#F5C451","#FFE9A8","#C98E1B"]], ["pearl","🦪","Pearls raining down",["#FFF5F8","#DCE9FF","#EFE0FF"],"fall"], ["platinum","💿","Cool platinum discs",["#EEF2F6","#97A2AF","#FFFFFF"],"fall"],
+  ["amethyst","💜","Purple gems in every direction",["#C39BFF","#9966CC","#E8DAFF"]], ["sapphire","💙","Royal-blue gems in every direction",["#6F96FF","#0F52BA","#CFE0FF"]], ["emerald","💚","Green gems in every direction",["#4BE3A2","#009B77","#D2FFEA"]], ["ruby","❤️","Red gems in every direction",["#FF5C7A","#E0115F","#FFD0DA"]],
+  ["glow","🟣","Purple lights drifting up",["#D9BFFF","#B983FF","#F2A541"],"rise"], ["ocean","🌊","A wave rolls across the screen",["#00B4D8","#90E0EF","#0077B6"],"ribbon"], ["ember","🧡","Embers float up from below",["#FF9A5C","#FF5000","#FFD0A0"],"rise"],
+  ["fire","🔥","The whole screen catches fire",["#FF6D00","#FF3D00","#FFD54F"],"rise"], ["ice","🧊","Ice breaking overhead",["#BDF3FF","#80D8FF","#FFFFFF"],"fall"], ["leaves","🍃","Leaves blowing past",["#AED581","#7CB342","#C5E1A5"],"fall"],
+  ["lightning","⚡","Two bolts and a shower of sparks",["#FFF59D","#FFEB3B","#40C4FF"],"bolt"], ["sparkle","✨","Glittering gold dust",["#FFE082","#FFF8E1","#B8860B"],"fall"], ["diamond","💎","It’s raining diamonds",["#E1F5FE","#FFFFFF","#B3E5FC"],"fall"],
+  ["aurora","🌌","Northern lights across the sky",["#00E5A0","#00B8D4","#7C4DFF","#E040FB"],"ribbon","✨"], ["galaxy","🌟","Stars wheel around the middle",["#B388FF","#18FFFF","#FFFFFF","#7C4DFF"],"orbit"], ["arcane","🔮","Magic missiles circle, then fly out",["#B388FF","#18FFFF","#F3E5FF"],"orbit"],
+  ["phoenix","🔥","Falls as ash, then rises again",["#FF1744","#FF6D00","#FFD600"],"reborn"], ["celestial","☀️","The sun and moon circle in golden dust",["#FFE082","#FFFFFF","#CFD8DC"],"orbit"], ["dragon","🐉","A dragon flies past, breathing fire",["#2EE59D","#FF6D00","#FFD54F"],"dragon","🔥"],
+  ["chroma","🌈","Every colour at once, always changing",["#FF5252","#FFD740","#69F0AE","#40C4FF","#E040FB"],"orbit","✨"], ["infinity","🕳️","A black hole opens and swallows everything on the screen",["#FF9A3C","#FF3C8E","#7B2CFF","#FFF7E0"],"hole","⭐"]
+  ].map(([k, ic, d, cols, mode, th])=>[k, [STYLE_N[k].label, ic, STYLE_N[k].price, d, cols, mode, th]])), {
+  hearts:["Hearts","💖",60,"Love all over the screen",["#FF5E8A","#FF9EBB","#FFFFFF","#E0245E"]], snow:["Snowfall","❄️",60,"Rare in Paphos",["#FFFFFF","#CFE8FF","#8FC0FF"],"fall"], notes:["Music notes","🎵",60,"Your own little concert",["#B57BFF","#4FD1C5","#FFD95A"],"rise"],
+  coins:["Coin shower","🪙",120,"Feels like a jackpot",["#F2A541","#FFD95A","#FFF1B8"],"fall"], fireworks:["Fireworks","🎆",250,"Three bursts across the sky",["#FF5E5E","#FFD95A","#6FE3FF","#B57BFF","#7CFF9E"],"three","✨"]});
+const LOOK_WORD = {mark:"map marker", pic:"marker picture", boom:"celebration", ink:"stamp style"};
 const lookOn = kind => { const x = ((s.pp && s.pp.looks) || []).find(v=>v.startsWith(kind + ":")); return x ? x.slice(kind.length + 1) : null; };
-const inkCls = k => k && INKS[k] ? " ink-" + k : "";
+// The marker: the member's theme as a round frame, with their picture (or a dot in the theme's colour) inside
+const markerHtml = (k, pic) => `<span class="mk" aria-hidden="true"><span class="fr fr-${STYLE_N[k] ? STYLE_N[k].f : "you"}">${MK_PICS[pic] ? MK_PICS[pic][1] : k==="infinity" ? "" : `<i style="background:${STYLE_N[k] ? BOOMS[k][4][0] : "#4C9AFF"}"></i>`}</span></span>`;
+// Stamps wear the theme's frame, and the initial wears its name colour
+const inkCls = k => STYLE_N[k] ? " fr fr-" + STYLE_N[k].f : "", inkIni = k => STYLE_N[k] ? " ns ns-" + k : "", inkVar = k => STYLE_N[k] ? ` style="--ink:${BOOMS[k][4][0]}"` : "";
 // Limited collectibles (090): [item, icon, name, price, description, app flag that keeps it on sale]
 const LIMITED = [["founder","🌱","Beta Founder",150,"Show you were here from the start: a Beta Founder tag next to your name on reviews, the leaderboard and your trophy page.","beta"]];
 const APP_FLAGS = {};
@@ -730,7 +752,7 @@ app.addEventListener("click", async e=>{
     const {error} = await sb.rpc("buy_item", {p_item:b.dataset.v});
     if(error){ const k = Object.keys(SHOPERR).find(x=>(error.message || "").includes(x)); toolNote("Not bought", k ? SHOPERR[k] : "That couldn’t be bought. Please try again."); render(true); return; }
     await loadPassport(false); await loadReviewBadges(); if(b.dataset.v==="pin") loadNamedRevs(); if(b.dataset.v==="founder") await loadFounders();
-    toolNote("Bought!", b.dataset.v==="founder" ? "Welcome, Beta Founder! Your tag now shows next to your name." : b.dataset.v.startsWith("frame:") ? "Your new frame is on. You can change it any time in the points shop." : b.dataset.v.startsWith("ban:") ? "Your banner is up on your trophy page, the leaderboard and your named reviews." : b.dataset.v==="freeze" ? "Your streak freeze is ready. If you miss a weekend, it’s used automatically." : b.dataset.v.startsWith("name:") ? "Your new name colour is on. You can switch it off any time here." : b.dataset.v.startsWith("cover:") ? "Your new cover is on your passport and trophy page." : b.dataset.v.startsWith("mark:") ? "Your new marker is on the map." : b.dataset.v.startsWith("boom:") ? "You’ll see it at your next verified visit, achievement or level." : b.dataset.v.startsWith("ink:") ? "The stamps in your passport have their new colour." : b.dataset.v.startsWith("theme:") ? "Open any of your plans and choose the theme under “Theme”." : b.dataset.v==="pin" ? "Choose the review to pin just below." : b.dataset.v==="video" ? "You can now add a video of up to 20 seconds to each review you write." : b.dataset.v.startsWith("photos:") ? (b.dataset.v==="photos:4" ? "You can now add up to 4 photos to each review you write." : "You can now add a photo to each review you write.") : "Pick your extra badge under “Badge on your reviews”.");
+    toolNote("Bought!", b.dataset.v==="founder" ? "Welcome, Beta Founder! Your tag now shows next to your name." : b.dataset.v.startsWith("frame:") ? "Your new frame is on. You can change it any time in the points shop." : b.dataset.v.startsWith("ban:") ? "Your banner is up on your trophy page, the leaderboard and your named reviews." : b.dataset.v==="freeze" ? "Your streak freeze is ready. If you miss a weekend, it’s used automatically." : b.dataset.v.startsWith("name:") ? "Your new name colour is on. You can switch it off any time here." : b.dataset.v.startsWith("cover:") ? "Your new cover is on your passport and trophy page." : /^(mark|pic):/.test(b.dataset.v) ? "Your new marker is on the map." : b.dataset.v.startsWith("boom:") ? "You’ll see it at your next verified visit, achievement or level." : b.dataset.v.startsWith("ink:") ? "The stamps in your passport have their new colour." : b.dataset.v.startsWith("theme:") ? "Open any of your plans and choose the theme under “Theme”." : b.dataset.v==="pin" ? "Choose the review to pin just below." : b.dataset.v==="video" ? "You can now add a video of up to 20 seconds to each review you write." : b.dataset.v.startsWith("photos:") ? (b.dataset.v==="photos:4" ? "You can now add up to 4 photos to each review you write." : "You can now add a photo to each review you write.") : "Pick your extra badge under “Badge on your reviews”.");
     render(true); return;
   }
   if(b.dataset.shop==="banner"){
@@ -966,7 +988,7 @@ function journeyCard(m, d){
   const day = n => new Date(n + "T12:00").toLocaleDateString("en-GB", {weekday:"short", day:"numeric", month:"short", year:"numeric"});
   return foldCard("mjourney", `🧭 Journey <span class="muted">· ${st.length} stamp${st.length===1?"":"s"}, ${st.filter(x=>x.ok).length} verified</span>`, true,
     `${j.me ? `<p class="muted">You share this with: <b>${JVIS[j.vis][0]}</b>. Change it on your account page.</p>` : ""}${!st.length ? `<p class="muted">No check-ins yet.</p>` :
-    `${nights.slice(0, 40).map(n=>`<h4 class="ach-g">${day(n)}</h4><ul class="stp-grid${inkCls(d.ink)}">${st.filter(x=>x.night===n).slice().reverse().map(x=>x.t ? stampTile({v:x.venue, t:x.t, ok:x.ok}, false) : `<li>${esc(x.name)}</li>`).join("")}</ul>`).join("")}${nights.length > 40 ? `<p class="muted">Showing the latest 40 nights.</p>` : ""}`}`);
+    `${nights.slice(0, 40).map(n=>`<h4 class="ach-g">${day(n)}</h4><ul class="stp-grid">${st.filter(x=>x.night===n).slice().reverse().map(x=>x.t ? stampTile({v:x.venue, t:x.t, ok:x.ok}, false, d.ink) : `<li>${esc(x.name)}</li>`).join("")}</ul>`).join("")}${nights.length > 40 ? `<p class="muted">Showing the latest 40 nights.</p>` : ""}`}`);
 }
 function journeyPrivacyCard(){
   const v = (s.acct && s.acct.journeyVis) || "friends";

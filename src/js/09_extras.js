@@ -378,30 +378,77 @@ function fxConfetti(theme, icons, count, look){
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.setAttribute("aria-hidden", "true");
   cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";
   document.body.appendChild(cv); const g = cv.getContext("2d"); g.scale(dpr, dpr);
-  const ics = bm ? [bm[5] || bm[1]] : (icons || []).filter(Boolean).slice(0, 3), maxIc = bm ? (FX_LOW ? 14 : 34) : FX_LOW ? 4 : 8;
-  const cols = bm ? bm[4] : FX_COLORS[theme] || FX_COLORS.gold, P = [], many = bm===BOOMS.fireworks ? [[.5,.34],[.2,.24],[.8,.22]] : [[.5,.38]];
+  const mode = bm ? bm[5] || "burst" : "burst", big = mode==="orbit" || mode==="hole" || mode==="dragon" || mode==="ribbon" || mode==="reborn";
+  const ics = bm ? [bm[6] || bm[1]] : (icons || []).filter(Boolean).slice(0, 3), maxIc = bm ? (FX_LOW ? 14 : 34) : FX_LOW ? 4 : 8;
+  const cols = bm ? bm[4] : FX_COLORS[theme] || FX_COLORS.gold, P = [], many = mode==="three" ? [[.5,.34],[.2,.24],[.8,.22]] : [[.5,.38]], R = Math.random;
+  const cx = W / 2, cy = H * 0.42, far = Math.min(W * 0.46, 260);
   let nIc = 0;
-  for(let i = 0; i < count; i++){ const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 9, ic = ics.length && nIc < maxIc && Math.random() < (bm ? 0.4 : 0.12), at = many[i % many.length];
+  for(let i = 0; i < count; i++){ const a = R() * Math.PI * 2, sp = 4 + R() * 9, ic = ics.length && nIc < maxIc && R() < (bm ? 0.4 : 0.12), at = many[i % many.length];
     if(ic) nIc++;
-    P.push({x:W * at[0] + (Math.random() - 0.5) * 40, y:H * at[1], vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 6, r:Math.random() * 6, vr:(Math.random() - 0.5) * 0.3,
-      w:6 + Math.random() * 6, h:4 + Math.random() * 5, c:cols[i % cols.length], round:Math.random() < 0.3, ic:ic ? fxSprite(ics[i % ics.length]) : null}); }
-  const t0 = performance.now(), life = FX_LOW ? 2000 : 2600;
+    const p = {x:W * at[0] + (R() - 0.5) * 40, y:H * at[1], vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 6, g:0.28, r:R() * 6, vr:(R() - 0.5) * 0.3,
+      w:6 + R() * 6, h:4 + R() * 5, c:cols[i % cols.length], round:R() < 0.3, ic:ic ? fxSprite(ics[i % ics.length]) : null, a, q:R(), n:i / count};
+    if(mode==="fall"){ p.x = R() * W; p.y = -20 - R() * H * 0.7; p.vx = (R() - 0.5) * 3; p.vy = 5 + R() * 5; p.g = 0.1; }
+    if(mode==="rise"){ p.x = R() * W; p.y = H + 20 + R() * H * 0.6; p.vx = (R() - 0.5) * 2; p.vy = -7 - R() * 7; p.g = -0.08; }
+    if(mode==="reborn"){ p.x = W * (0.08 + 0.84 * R()); p.y = H * (0.05 + 0.3 * R()); p.vx *= 0.25; p.vy *= 0.4; }
+    P.push(p); }
+  const t0 = performance.now(), life = (FX_LOW ? 2000 : 2600) * (big ? 1.45 : 1);
   const done = () => { cv.remove(); fxBusy = false; };
+  const pic = (sp, x, y, size) => g.drawImage(sp, x - size / 2, y - size / 2, size, size);
+  // Two short bolts, half a second apart: well under the three flashes a second that can harm people
+  const bolts = [0.03, 0.24].map(at=>{ const pts = []; let x = W * (0.25 + R() * 0.5); for(let y = 0; y < H * 0.62; y += 26){ pts.push([x, y]); x += (R() - 0.5) * 60; } return [at, pts]; });
   (function step(now){
-    const k = (now - t0) / life;
+    const k = Math.max(0, (now - t0) / life);
     if(k >= 1 || document.hidden || !cv.isConnected){ done(); return; }
     g.clearRect(0, 0, W, H);
-    g.globalAlpha = k < 0.7 ? 1 : (1 - k) / 0.3;
-    for(const p of P){ p.vy += 0.28; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-      if(p.y > H + 40) continue;
-      if(p.ic){ g.drawImage(p.ic, p.x - 14, p.y - 14, 28, 28); continue; }
+    const fade = k < 0.7 ? 1 : (1 - k) / 0.3; g.globalAlpha = fade;
+    const hole = mode==="hole" ? Math.min(1, k * 5) * (k > 0.86 ? Math.max(0, (0.97 - k) / 0.11) : 1) * Math.min(64, W * 0.16) : 0;
+    if(mode==="bolt") bolts.forEach(([at, pts])=>{ const d = (k - at) / 0.09; if(d < 0 || d > 1) return; g.globalAlpha = 1 - d; g.lineJoin = "round";
+      [["#40C4FF", 9], ["#FFFFFF", 3]].forEach(([c, w])=>{ g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], n)=>n ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }); g.globalAlpha = fade; });
+    if(mode==="ribbon") for(let row = 0; row < 3; row++){ // curtains of light (or waves) that sway across the screen
+      const y0 = H * (0.2 + row * 0.13), tall = 120, gr = g.createLinearGradient(0, y0 - 80, 0, y0 + tall), c = cols[row % cols.length], c2 = cols[(row + 1) % cols.length];
+      gr.addColorStop(0, c + "00"); gr.addColorStop(0.35, c + "CC"); gr.addColorStop(0.6, c2 + "88"); gr.addColorStop(1, c2 + "00");
+      g.globalAlpha = fade * Math.min(1, k * 6) * 0.6; g.fillStyle = gr; g.beginPath(); const wv = x => y0 + Math.sin(x / 70 + k * 9 + row * 2) * 34;
+      for(let x = -10; x <= W + 10; x += 14) x < 0 ? g.moveTo(x, wv(x) - 46) : g.lineTo(x, wv(x) - 46);
+      for(let x = W + 10; x >= -10; x -= 14) g.lineTo(x, wv(x + 40) + 60);
+      g.closePath(); g.fill(); g.globalAlpha = fade; }
+    for(const p of P){
+      if(mode==="ribbon"){ // glints that travel along the curtains
+        const row = Math.floor(p.q * 3), x = ((p.n + k * 0.25) % 1) * (W + 60) - 30, y = H * (0.2 + row * 0.13) + Math.sin(x / 70 + k * 9 + row * 2) * 34;
+        if(p.ic){ g.globalAlpha = fade * 0.9; pic(p.ic, x, y - 20, 24); continue; }
+        g.fillStyle = p.c; g.beginPath(); g.arc(x, y - 30 * p.q, 2, 0, 7); g.fill(); continue; }
+      if(mode==="orbit"){ // turning rings that grow, then fly outwards
+        const out = k > 0.72 ? (k - 0.72) * 3.2 : 0, rad = far * (0.25 + 0.75 * p.q) * Math.min(1, k * 4) * (1 + out * 2), an = p.a + k * (9 - p.q * 5), x = cx + Math.cos(an) * rad, y = cy + Math.sin(an) * rad * 0.62;
+        if(p.ic && !(bm===BOOMS.celestial)){ pic(p.ic, x, y, 24); continue; }
+        g.fillStyle = bm===BOOMS.chroma ? `hsl(${(p.n * 360 + k * 720) % 360},95%,65%)` : p.c; g.beginPath(); g.arc(x, y, 1.5 + p.w / 4, 0, 7); g.fill(); continue; }
+      if(mode==="hole"){ // everything spirals in, faster the closer it gets
+        const z = Math.min(1, Math.max(0, (k - p.q * 0.35) / 0.5)); if(z >= 1) continue;
+        const rad = Math.max(W, H) * 0.62 * Math.pow(1 - z, 1.6), an = p.a + z * z * 9, x = cx + Math.cos(an) * rad, y = cy + Math.sin(an) * rad;
+        if(p.ic){ pic(p.ic, x, y, 26 * (1 - z * 0.8)); continue; }
+        const b = an - 0.16 - z * 0.3, r2 = rad * 1.1; g.strokeStyle = p.c; g.lineWidth = 1 + 3 * (1 - z); g.beginPath(); g.moveTo(x, y); g.lineTo(cx + Math.cos(b) * r2, cy + Math.sin(b) * r2); g.stroke(); continue; }
+      if(mode==="dragon"){ // fire that falls away behind the dragon
+        const born = p.n * 0.75, d = k - born; if(d < 0) continue;
+        const x = fxDragonX(born, W) - 20 + (p.q - 0.5) * 60 * d * 4, y = fxDragonY(born, H) + d * d * H * 1.6 + p.vy * d * 12; g.globalAlpha = Math.max(0, 1 - d * 2.2);
+        if(p.ic){ pic(p.ic, x, y, 26); continue; } g.fillStyle = p.c; g.beginPath(); g.arc(x, y, p.w / 2, 0, 7); g.fill(); continue; }
+      if(mode==="reborn") p.g = k < 0.4 ? 0.28 : -0.1 - p.q * 0.3;
+      p.vy += p.g; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if(p.y > H + 40 && mode!=="rise" && mode!=="reborn") continue;
+      if(mode==="reborn" && p.y > H - 10) p.y = H - 10;
+      if(p.ic){ pic(p.ic, p.x, p.y, 28); continue; }
       g.fillStyle = p.c;
       if(p.round){ g.beginPath(); g.arc(p.x, p.y, p.w / 2, 0, Math.PI * 2); g.fill(); }
       else { const hh = p.h * Math.abs(Math.cos(p.r * 2)) + 1; g.fillRect(p.x - p.w/2, p.y - hh/2, p.w, hh); } }
+    g.globalAlpha = fade;
+    if(bm===BOOMS.celestial) [["☀️", 0], ["🌙", Math.PI]].forEach(([ic, o])=>pic(fxSprite(ic), cx + Math.cos(k * 8 + o) * far * 0.8, cy + Math.sin(k * 8 + o) * far * 0.5, 54));
+    if(mode==="dragon" && k < 0.8){ g.globalAlpha = 1; const x = fxDragonX(k, W); g.save(); g.translate(x, fxDragonY(k, H)); g.scale(-1, 1); g.drawImage(fxSprite("🐉"), -38, -38, 76, 76); g.restore(); }
+    if(hole > 0.5){ g.globalAlpha = 1; const gl = g.createRadialGradient(cx, cy, hole * 0.9, cx, cy, hole * 2.3); gl.addColorStop(0, "rgba(255,154,60,.95)"); gl.addColorStop(0.3, "rgba(255,60,142,.6)"); gl.addColorStop(0.65, "rgba(123,44,255,.3)"); gl.addColorStop(1, "rgba(123,44,255,0)");
+      g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, hole * 2.3, 0, 7); g.fill();
+      const ring = (a, b) => { g.strokeStyle = "#FFF7E0"; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, hole * 1.75, hole * 0.36, -0.3, a, b); g.stroke(); };
+      ring(Math.PI, Math.PI * 2); g.fillStyle = "#000"; g.beginPath(); g.arc(cx, cy, hole, 0, 7); g.fill(); ring(0, Math.PI); }
     requestAnimationFrame(step);
   })(t0);
   return true;
 }
+const fxDragonX = (k, W) => -60 + (W + 120) * k / 0.8, fxDragonY = (k, H) => H * 0.3 + Math.sin(k * 11) * H * 0.07;
 function fx(kind, opt){
   opt = opt || {};
   if(FX.sound && !document.hidden && FX_SOUND[kind]) try{ FX_SOUND[kind](opt.big); }catch(err){}

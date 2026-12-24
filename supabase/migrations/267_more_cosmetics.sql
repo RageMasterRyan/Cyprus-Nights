@@ -1,17 +1,18 @@
--- 267: three new kinds of cosmetics in the members' points shop.
+-- 267: new kinds of cosmetics in the members' points shop.
 --
 -- The owner wants the shop split by kind of item instead of by price, with more things to spend points on under Cosmetics:
---   mark:…  what the "You" marker on the map looks like (only the member sees it)
+--   mark:…  the theme of the "You" marker on the map, and pic:… the picture inside it (only the member sees them)
 --   boom:…  what the confetti looks like when something good happens (only the member sees it)
---   ink:…   the colour of the stamps in their journey (also seen by people who may see their journey)
+--   ink:…   the look of the stamps in their journey (also seen by people who may see their journey)
+-- Each comes in every theme that names and frames have, at the price of the name colour (taken from _style_catalog(), so they stay in step).
 -- What's in use is kept on the purchase itself (owned_items.worn), so nothing can be used that isn't owned, and a points reset, a fresh start or
 -- a ban clears it together with the purchase. worn may be null: purchases put back from an old ban don't have it.
 alter table public.owned_items add column if not exists worn boolean default false;
 
 create or replace function public._look_items() returns table(item text, price int) language sql immutable set search_path to '' as $$
-  values ('mark:cocktail', 40), ('mark:disco', 40), ('mark:guitar', 40), ('mark:cat', 60), ('mark:rocket', 60), ('mark:ufo', 120), ('mark:crown', 250),
-         ('boom:hearts', 60), ('boom:snow', 60), ('boom:notes', 60), ('boom:coins', 120), ('boom:fireworks', 250),
-         ('ink:ocean', 50), ('ink:ruby', 50), ('ink:violet', 50), ('ink:neon', 120), ('ink:gold', 250) $$;
+  select k || substr(c.item, 5), c.price from public._style_catalog() c, unnest(array['mark', 'boom', 'ink']) k where c.item like 'name:%'
+  union all values ('pic:cocktail', 40), ('pic:disco', 40), ('pic:guitar', 40), ('pic:cat', 60), ('pic:rocket', 60), ('pic:ufo', 120), ('pic:crown', 250),
+         ('boom:hearts', 60), ('boom:snow', 60), ('boom:notes', 60), ('boom:coins', 120), ('boom:fireworks', 250) $$;
 
 create or replace function public._wear_look(p_uid uuid, p_item text) returns void language sql security definer set search_path to '' as $$
   update public.owned_items set worn = (item = p_item) where user_id = p_uid and split_part(item, ':', 1) = split_part(p_item, ':', 1)
