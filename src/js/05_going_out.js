@@ -127,7 +127,7 @@ app.addEventListener("click", async e=>{
     const r = data && data.remind_at ? new Date(data.remind_at) : null;
     const when = r ? `at ${hm(r)}${isoOf(r)!==nightOf() ? " on " + dayTxt(r) : ""}` : "";
     const push = !PUSH_OK || (IOS && !STANDALONE) ? "" : notePerm()==="granted" ? " It will come to this phone too." : ` <button class="lnk" data-going-push>Get it on this phone too</button>`;
-    toolNote("You’re going!", r ? `We’ll remind you ${when}, an hour before it starts${startOf(ev || {}) ? "" : " (the start time isn’t clear, so we’ll remind you at 6pm)"}. If the show is cancelled, we’ll let you know.${push}` : `It starts soon, so there’s no reminder. Have a great night!`);
+    toolNote("You’re going!", r ? `We’ll remind you ${when}, an hour before it starts${startOf(ev || {}) ? "" : " (the start time isn’t clear, so we’ll remind you at 6pm)"}. If the show moves or is cancelled, we’ll let you know.${push}` : `It starts soon, so there’s no reminder. Have a great night!`);
   } else { s.going.delete(id); GOING[id] = Math.max(0, (GOING[id] || 0) - 1); }
   render(true);
 });

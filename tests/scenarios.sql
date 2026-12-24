@@ -377,3 +377,173 @@ begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated"}', false);
   begin perform public.admin_dup_decide(c.id, 'not_dup'); perform pg_temp.ok(false, 'only an admin answers'); exception when others then perform pg_temp.ok(sqlerrm = 'not_admin', 'only an admin answers: ' || sqlerrm); end;
 end $$;
+
+-- whoever saved a show hears of it when it moves, and the reminder moves along (migration 264)
+set session_replication_role = replica;
+insert into public.venues (id, name, district, kind) select 't-mv' || g, 'Move Test ' || g || ' Bar', 'Limassol', 'bar' from generate_series(1, 12) g;
+set session_replication_role = origin;
+create or replace function pg_temp.saved(ev uuid) returns void language sql as  -- one fan is going, the other has it in the calendar only
+  $$ insert into public.going (user_id, event_id, remind_at) select '00000000-0000-4000-8000-000000000002', e.id, coalesce(public._show_start(e.event_date, e.time_text) - interval '1 hour', (e.event_date + time '18:00') at time zone 'Asia/Nicosia') from public.events e where e.id = ev;
+     insert into public.my_calendar (user_id, event_id) values ('00000000-0000-4000-8000-000000000003', ev) $$;
+create or replace function pg_temp.said(ev uuid, fan int default 2) returns text language sql as  -- every message this fan had about this show
+  $$ select coalesce(string_agg(n.body, ' | ' order by n.created_at), 'nothing') from public.notifications n where n.event_id = ev and n.kind = 'show_update' and n.user_id = ('00000000-0000-4000-8000-00000000000' || fan)::uuid $$;
+create or replace function pg_temp.rings(ev uuid) returns text language sql as
+  $$ select coalesce((select coalesce(to_char(g.remind_at at time zone 'Asia/Nicosia', 'YYYY-MM-DD HH24:MI'), 'no reminder') from public.going g where g.event_id = ev and g.user_id = '00000000-0000-4000-8000-000000000002'), 'not going') $$;
+create or replace function pg_temp.dt(d date) returns text language sql as $$ select to_char(d, 'FMDay FMDD FMMonth') $$;
+do $$
+declare d date := public.cy_today() + 40; w text := 'venue website'; m text := 'a public listing (Some Map)'; o text := 'the onradar.events listing'; fan uuid := '00000000-0000-4000-8000-000000000002'; fan3 uuid := '00000000-0000-4000-8000-000000000003';
+        a uuid; b uuid; c uuid; f uuid; r text; j jsonb; e public.events; n int; night date := public.cy_night();
+begin
+  perform set_config('request.jwt.claims', '', false);
+  -- 1. Muse changes a show: another time, then another day, then another place, then only the words
+  a := pg_temp.show('t-mv1', d, 'Mona Rivers', '20:00', m); perform pg_temp.saved(a);
+  r := public._muse_apply_item(jsonb_build_object('kind', 'event_change', 'event_id', a, 'set', jsonb_build_object('time', '21:00')));
+  perform pg_temp.ok(r like 'done%' and pg_temp.said(a) = '“Mona Rivers” at Move Test 1 Bar on ' || pg_temp.dt(d) || ' now starts at 21:00, not 20:00. We’ll remind you an hour before.', 'Muse, another time: ' || pg_temp.said(a));
+  perform pg_temp.ok(pg_temp.said(a, 3) = '“Mona Rivers” at Move Test 1 Bar on ' || pg_temp.dt(d) || ' now starts at 21:00, not 20:00.', 'in the calendar only: told, no word about a reminder: ' || pg_temp.said(a, 3));
+  perform pg_temp.ok(pg_temp.rings(a) = d || ' 20:00', 'the reminder follows: ' || pg_temp.rings(a));
+  delete from public.notifications where event_id = a;
+  r := public._muse_apply_item(jsonb_build_object('kind', 'event_change', 'event_id', a, 'set', jsonb_build_object('date', d + 1)));
+  perform pg_temp.ok(pg_temp.said(a, 3) = '“Mona Rivers” at Move Test 1 Bar is now on ' || pg_temp.dt(d + 1) || ', not ' || pg_temp.dt(d) || '.' and pg_temp.rings(a) = (d + 1) || ' 20:00', 'Muse, another day: ' || pg_temp.said(a, 3) || ' ' || pg_temp.rings(a));
+  delete from public.notifications where event_id = a;
+  r := public._muse_apply_item(jsonb_build_object('kind', 'event_change', 'event_id', a, 'set', jsonb_build_object('date', d + 2, 'time', '19:30')));
+  perform pg_temp.ok(pg_temp.said(a) = '“Mona Rivers” at Move Test 1 Bar is now on ' || pg_temp.dt(d + 2) || ' at 19:30, not ' || pg_temp.dt(d + 1) || ' at 21:00. We’ll remind you an hour before.' and pg_temp.rings(a) = (d + 2) || ' 18:30', 'Muse, day and time: ' || pg_temp.said(a));
+  delete from public.notifications where event_id = a;
+  r := public._muse_apply_item(jsonb_build_object('kind', 'event_change', 'event_id', a, 'set', jsonb_build_object('venue_id', 't-mv2')));
+  perform pg_temp.ok(pg_temp.said(a, 3) = '“Mona Rivers” on ' || pg_temp.dt(d + 2) || ' is now at Move Test 2 Bar, not Move Test 1 Bar.', 'Muse, another place: ' || pg_temp.said(a, 3));
+  delete from public.notifications where event_id = a;
+  r := public._muse_apply_item(jsonb_build_object('kind', 'event_change', 'event_id', a, 'set', jsonb_build_object('venue_id', 't-mv1', 'date', d, 'time', '20:00')));
+  perform pg_temp.ok(pg_temp.said(a, 3) = '“Mona Rivers” is now at Move Test 1 Bar on ' || pg_temp.dt(d) || ' at 20:00, not at Move Test 2 Bar on ' || pg_temp.dt(d + 2) || ' at 19:30.', 'Muse, everything at once: ' || pg_temp.said(a, 3));
+  delete from public.notifications where event_id = a;
+  r := public._muse_apply_item(jsonb_build_object('kind', 'event_change', 'event_id', a, 'set', jsonb_build_object('title', 'Mona Rivers and band', 'time', '8pm', 'descr', 'Doors at seven.')));
+  perform pg_temp.ok(r like 'done%' and pg_temp.said(a) = 'nothing' and pg_temp.said(a, 3) = 'nothing', 'other words, same start: nobody is told: ' || pg_temp.said(a));
+
+  -- 2. a start that isn't published any more, and comes back: the last one known stays the reminder, and nothing is said twice
+  update public.events set time_text = 'time not published' where id = a;
+  perform pg_temp.ok(pg_temp.said(a) = 'nothing' and pg_temp.rings(a) = d || ' 19:00', 'the start disappears: no message, the reminder stays: ' || pg_temp.rings(a));
+  update public.events set time_text = '20:30' where id = a; update public.events set time_text = 'time not published' where id = a; update public.events set time_text = '20:30' where id = a;
+  perform pg_temp.ok(pg_temp.said(a, 3) = '“Mona Rivers and band” at Move Test 1 Bar on ' || pg_temp.dt(d) || ' starts at 20:30.' and pg_temp.rings(a) = d || ' 19:30', 'the start becomes known, twice: said once: ' || pg_temp.said(a, 3));
+  delete from public.notifications where event_id = a;
+  update public.events set event_date = d + 1, time_text = 'time not published' where id = a;
+  perform pg_temp.ok(pg_temp.said(a) = '“Mona Rivers and band” at Move Test 1 Bar is now on ' || pg_temp.dt(d + 1) || ', not ' || pg_temp.dt(d) || '. We’ll remind you at 6pm that day.' and pg_temp.rings(a) = (d + 1) || ' 18:00', 'another day, start unknown: ' || pg_temp.said(a));
+  delete from public.notifications where event_id = a;
+
+  -- 3. a quiet data fix, a cancelled show, a night that's over, a show nobody saved, a start after midnight
+  perform set_config('cn.quiet_shows', '1', true); update public.events set event_date = d, time_text = '22:00' where id = a; perform set_config('cn.quiet_shows', '', true);
+  perform pg_temp.ok(pg_temp.said(a) = 'nothing' and pg_temp.rings(a) = d || ' 21:00', 'a quiet data fix: nobody hears, the reminder follows: ' || pg_temp.rings(a));
+  update public.events set time_text = '00:30' where id = a;
+  perform pg_temp.ok(pg_temp.said(a, 3) like '% on ' || pg_temp.dt(d) || ' now starts at 00:30, not 22:00.' and pg_temp.rings(a) = d || ' 23:30', 'half past midnight belongs to the same night: ' || pg_temp.said(a, 3) || ' ' || pg_temp.rings(a));
+  delete from public.notifications where event_id = a;
+  update public.events set cancelled_at = now() where id = a; delete from public.notifications where event_id = a; update public.events set event_date = d + 3 where id = a;
+  perform pg_temp.ok(pg_temp.said(a) = 'nothing', 'cancelled already: nothing about a new day');
+  b := pg_temp.show('t-mv3', night - 3, 'Mona Rivers', '20:00', m); perform pg_temp.saved(b); update public.events set event_date = night - 2 where id = b;
+  perform pg_temp.ok(pg_temp.said(b) = 'nothing', 'both nights are over: nothing');
+  b := pg_temp.show('t-mv3', night + 1, 'Mona Rivers', '20:00', m); perform pg_temp.saved(b); update public.events set event_date = night - 1 where id = b;
+  perform pg_temp.ok(pg_temp.said(b) = '“Mona Rivers” at Move Test 3 Bar was on ' || pg_temp.dt(night - 1) || ', not ' || pg_temp.dt(night + 1) || '.' and pg_temp.rings(b) = 'no reminder', 'the right night has passed: ' || pg_temp.said(b));
+  b := pg_temp.show('t-mv3', d, 'Move Test 3 Bar: Mona Rivers', '20:00', m); perform pg_temp.saved(b); update public.events set time_text = '19:00' where id = b;
+  perform pg_temp.ok(pg_temp.said(b, 3) = '“Move Test 3 Bar: Mona Rivers” on ' || pg_temp.dt(d) || ' now starts at 19:00, not 20:00.', 'the place isn''t named twice: ' || pg_temp.said(b, 3));
+
+  -- 4. changed in the app by the team: one message each, in the words the app always used
+  delete from public.notifications where event_id = b;
+  perform pg_temp.asadmin(); n := public.edit_shows(array[b], 'Move Test 3 Bar: Mona Rivers', '18:00', d + 1);
+  perform pg_temp.ok(n = 1 and (select count(*) from public.notifications where event_id = b and kind = 'show_update' and user_id in (fan, fan3)) = 2 and pg_temp.said(b) like '%moved to ' || pg_temp.dt(d + 1) || ', time now 18:00.' and pg_temp.rings(b) = (d + 1) || ' 17:00', 'edited in the app: told once: ' || pg_temp.said(b));
+  perform pg_temp.ok(coalesce(current_setting('cn.quiet_shows', true), '') = '', 'and not kept quiet afterwards');
+
+  -- 5. two copies become one: whoever had only the copy that goes
+  a := pg_temp.show('t-mv4', d, 'Mona Rivers live', '21:00', w); b := pg_temp.show('t-mv4', d, 'An evening with Mona Rivers', '20:00', o); perform pg_temp.saved(b);
+  perform public.admin_show_merge(a, b);
+  perform pg_temp.ok(pg_temp.said(a) = '“An evening with Mona Rivers” at Move Test 4 Bar on ' || pg_temp.dt(d) || ' now starts at 21:00, not 20:00. We’ll remind you an hour before.' and pg_temp.rings(a) = d || ' 20:00', 'a copy with another start: ' || pg_temp.said(a));
+  a := pg_temp.show('t-mv5', d, 'Mona Rivers', '21:00', w); b := pg_temp.show('t-mv5', d, 'Mona Rivers', '9pm', o); perform pg_temp.saved(b); perform public.admin_show_merge(a, b);
+  perform pg_temp.ok(pg_temp.said(a) = 'nothing' and pg_temp.rings(a) = d || ' 20:00', 'a copy with the same start: nothing to tell');
+  a := pg_temp.show('t-mv5', d + 1, 'Mona Rivers', 'time not published', w); b := pg_temp.show('t-mv5', d + 1, 'Mona Rivers', '9pm', o);
+  insert into public.going (user_id, event_id, remind_at) values (fan, a, (d + 1 + time '18:00') at time zone 'Asia/Nicosia'), (fan3, b, (d + 1 + time '20:00') at time zone 'Asia/Nicosia'); perform public.admin_show_merge(a, b);
+  perform pg_temp.ok(pg_temp.said(a) like '% starts at 21:00. We’ll remind you an hour before.' and pg_temp.said(a, 3) = 'nothing' and pg_temp.rings(a) = (d + 1) || ' 20:00', 'the copy knew the start: news for one, not for the other: ' || pg_temp.said(a) || ' / ' || pg_temp.said(a, 3));
+  a := pg_temp.show('t-mv5', d + 2, 'Mona Rivers', '21:00', w); b := pg_temp.show('t-mv6', d + 2, 'Mona Rivers', '21:00', o); perform pg_temp.saved(b); perform public.admin_show_merge(a, b);
+  perform pg_temp.ok(pg_temp.said(a, 3) = '“Mona Rivers” on ' || pg_temp.dt(d + 2) || ' is now at Move Test 5 Bar, not Move Test 6 Bar.', 'the copy was at the wrong place: ' || pg_temp.said(a, 3));
+
+  -- 6. two listings of one place are merged: the shows haven't gone anywhere, one of them listed at both
+  a := pg_temp.show('t-mv7', d, 'Mona Rivers', '21:00', o); b := pg_temp.show('t-mv8', d, 'Mona Rivers', '21:00', w); c := pg_temp.show('t-mv8', d + 4, 'Zed Blackwood', '21:00', o);
+  perform pg_temp.saved(a); perform pg_temp.saved(c); j := public.admin_merge('venue', 't-mv7', 't-mv8');
+  select * into e from public.events where venue_id = 't-mv7' and event_date = d;
+  perform pg_temp.ok((select count(*) from public.events where venue_id = 't-mv7') = 2 and e.id = b and pg_temp.said(b) = 'nothing' and pg_temp.said(c) = 'nothing' and pg_temp.rings(b) = d || ' 20:00' and pg_temp.rings(c) = (d + 4) || ' 20:00',
+    'two listings of one place: nobody is told, the reminders stay: ' || pg_temp.said(b) || ' / ' || pg_temp.said(c));
+  perform pg_temp.ok((select new_id from public.moved_profiles where kind = 'venue' and old_id = 't-mv8') = 't-mv7' and not exists (select 1 from public.venues where id = 't-mv8'), 'and links to the old place still lead to the new one');
+
+  -- 7. a match: bars showing it follow the kick-off, a bar with its own time or its own website doesn't
+  insert into public.fixtures (sport, competition, home, away, title, kickoff) values ('football', 'Test League', 'Reds', 'Blues', 'Reds v Blues', (d + time '17:30') at time zone 'Asia/Nicosia') returning id into f;
+  insert into public.events (venue_id, event_date, title, time_text, source, fixture_id) values ('t-mv9', d, 'Showing: Reds v Blues', '17:30', 'the venue', f) returning id into a;
+  insert into public.events (venue_id, event_date, title, time_text, source, fixture_id) values ('t-mv10', d, 'Reds v Blues, quiz first', '16:00', 'owner', f) returning id into b;
+  insert into public.events (venue_id, event_date, title, time_text, source, fixture_id) values ('t-mv11', d, 'Reds v Blues', '17:30', w, f) returning id into c;
+  perform pg_temp.saved(a); perform pg_temp.saved(b); perform pg_temp.saved(c);
+  update public.fixtures set kickoff = (d + 1 + time '20:00') at time zone 'Asia/Nicosia' where id = f;
+  perform pg_temp.ok(pg_temp.said(a) = '“Reds v Blues” at Move Test 9 Bar is now on ' || pg_temp.dt(d + 1) || ' at 20:00, not ' || pg_temp.dt(d) || ' at 17:30. We’ll remind you an hour before.' and pg_temp.rings(a) = (d + 1) || ' 19:00'
+    and (select fixture_id from public.events where id = a) = f, 'a match moves: ' || pg_temp.said(a));
+  perform pg_temp.ok(pg_temp.said(b) = 'nothing' and pg_temp.said(c) = 'nothing' and (select time_text from public.events where id = b) = '16:00' and (select event_date from public.events where id = c) = d, 'a match moves: not where the bar has its own time or website');
+  delete from public.notifications where event_id = a;
+  update public.fixtures set time_tbc = true where id = f;
+  perform pg_temp.ok((select time_text from public.events where id = a) = 'Time to be confirmed' and pg_temp.said(a) = 'nothing' and pg_temp.rings(a) = (d + 1) || ' 19:00', 'kick-off to be confirmed: nothing to tell yet');
+  perform public.admin_fixture_save(jsonb_build_object('id', f, 'kickoff', ((d + 1 + time '00:30') at time zone 'Asia/Nicosia')::text, 'tbc', false));
+  perform pg_temp.ok(pg_temp.said(a) = '“Reds v Blues” at Move Test 9 Bar is now on ' || pg_temp.dt(d) || ' at 00:30, not ' || pg_temp.dt(d + 1) || '. We’ll remind you an hour before.' and pg_temp.rings(a) = d || ' 23:30', 'moved by hand in Admin, after midnight: told once: ' || pg_temp.said(a));
+  update public.fixtures set note = 'Neutral ground' where id = f;
+  perform pg_temp.ok(pg_temp.said(a) not like '% | %', 'a note on the match: nothing more');
+end $$;
+
+-- the bar's own website moves a show (migration 264)
+create or replace function pg_temp.site(v text, variadic items text[]) returns int language sql as  -- each item: 'days from today|title|time'
+  $$ select public._sched_save(v, (select jsonb_agg(jsonb_build_object('date', public.cy_today() + split_part(i, '|', 1)::int, 'title', split_part(i, '|', 2), 'time', nullif(split_part(i, '|', 3), ''), 'url', 'https://bar.example/shows')) from unnest(items) i)) $$;
+create or replace function pg_temp.list(v text) returns text language sql as
+  $$ select coalesce(string_agg((e.event_date - public.cy_today()) || ' ' || e.title || ' ' || e.time_text || case when e.cancelled_at is null then '' else ' cancelled' end, ', ' order by e.event_date, e.title), 'empty') from public.events e where e.venue_id = v $$;
+do $$
+declare t date := public.cy_today(); a uuid; b uuid; n int; r text;
+begin
+  perform set_config('request.jwt.claims', '', false);
+  insert into public.venues (id, name, district, kind) select 't-ws' || g, 'Site Test ' || g || ' Bar', 'Limassol', 'bar' from generate_series(1, 9) g;
+  -- another time
+  n := pg_temp.site('t-ws1', '10|Zed Blackwood|20:00', '30|New Year Party|21:00'); select id into a from public.events where venue_id = 't-ws1' and event_date = t + 10; perform pg_temp.saved(a);
+  n := pg_temp.site('t-ws1', '10|Zed Blackwood|21:30', '30|New Year Party|21:00');
+  perform pg_temp.ok(pg_temp.list('t-ws1') = '10 Zed Blackwood 21:30, 30 New Year Party 21:00' and pg_temp.said(a, 3) = '“Zed Blackwood” at Site Test 1 Bar on ' || pg_temp.dt(t + 10) || ' now starts at 21:30, not 20:00.' and pg_temp.rings(a) = (t + 10) || ' 20:30', 'website, another time: ' || pg_temp.said(a, 3));
+  -- another day, then back again; a listing that still has the old day stays out
+  delete from public.notifications where event_id = a;
+  n := pg_temp.site('t-ws1', '13|Zed Blackwood|21:30', '30|New Year Party|21:00');
+  perform pg_temp.ok(n = 0 and pg_temp.list('t-ws1') = '13 Zed Blackwood 21:30, 30 New Year Party 21:00' and pg_temp.said(a) = '“Zed Blackwood” at Site Test 1 Bar is now on ' || pg_temp.dt(t + 13) || ', not ' || pg_temp.dt(t + 10) || '. We’ll remind you an hour before.' and pg_temp.rings(a) = (t + 13) || ' 20:30',
+    'website, another day: moved, not listed twice: ' || pg_temp.list('t-ws1') || ' / ' || pg_temp.said(a));
+  perform pg_temp.ok((select update_msg from public.events where id = a) = 'Moved from ' || pg_temp.dt(t + 10) || ' to ' || pg_temp.dt(t + 13) || ', according to the place’s own website.' and not exists (select 1 from public.schedule_gone where event_id = a), 'website, another day: on the show page too, and no question in Admin');
+  n := public._sched_save('t-ws1', jsonb_build_array(jsonb_build_object('date', t + 10, 'title', 'Zed Blackwood', 'time', '21:30')), true, 'the onradar.events listing');
+  perform pg_temp.ok(pg_temp.list('t-ws1') = '13 Zed Blackwood 21:30, 30 New Year Party 21:00', 'an event site that still has the old day: ' || pg_temp.list('t-ws1'));
+  n := pg_temp.site('t-ws1', '13|Zed Blackwood|21:30', '30|New Year Party|21:00'); delete from public.notifications where event_id = a;
+  n := pg_temp.site('t-ws1', '10|Zed Blackwood|21:30', '30|New Year Party|21:00');
+  perform pg_temp.ok(pg_temp.list('t-ws1') = '10 Zed Blackwood 21:30, 30 New Year Party 21:00' and pg_temp.said(a, 3) like '%is now on ' || pg_temp.dt(t + 10) || ', not %', 'website, back to the first day: ' || pg_temp.list('t-ws1'));
+  -- both days on the website after all: the other one is a second night
+  n := pg_temp.site('t-ws1', '10|Zed Blackwood|21:30', '13|Zed Blackwood|21:30', '30|New Year Party|21:00');
+  perform pg_temp.ok(n = 1 and pg_temp.list('t-ws1') = '10 Zed Blackwood 21:30, 13 Zed Blackwood 21:30, 30 New Year Party 21:00', 'website, both days: two nights: ' || pg_temp.list('t-ws1'));
+  -- one of two nights comes off: that isn't a move
+  select id into b from public.events where venue_id = 't-ws1' and event_date = t + 13;
+  n := pg_temp.site('t-ws1', '10|Zed Blackwood|21:30', '30|New Year Party|21:00');
+  perform pg_temp.ok(pg_temp.list('t-ws1') like '10 Zed Blackwood 21:30, 13 Zed Blackwood 21:30,%' and exists (select 1 from public.schedule_gone where event_id = b and status = 'pending'), 'website, one of two nights is gone: a question in Admin, as before');
+
+  -- not moved: a general name, a whole number of weeks, today's show, past the end of the list, a partly read list, one the owner posted
+  n := pg_temp.site('t-ws2', '10|Live music|20:00', '40|New Year Party|21:00'); n := pg_temp.site('t-ws2', '13|Live music|20:00', '40|New Year Party|21:00');
+  perform pg_temp.ok(pg_temp.list('t-ws2') = '10 Live music 20:00, 13 Live music 20:00, 40 New Year Party 21:00', '"Live music" on another day is another night: ' || pg_temp.list('t-ws2'));
+  n := pg_temp.site('t-ws3', '10|Zed Blackwood|20:00', '40|New Year Party|21:00'); n := pg_temp.site('t-ws3', '17|Zed Blackwood|20:00', '40|New Year Party|21:00');
+  perform pg_temp.ok(pg_temp.list('t-ws3') = '10 Zed Blackwood 20:00, 17 Zed Blackwood 20:00, 40 New Year Party 21:00', 'a week later: could be every week: ' || pg_temp.list('t-ws3'));
+  n := pg_temp.site('t-ws4', '0|Zed Blackwood|23:59', '40|New Year Party|21:00'); n := pg_temp.site('t-ws4', '3|Zed Blackwood|20:00', '40|New Year Party|21:00');
+  perform pg_temp.ok(pg_temp.list('t-ws4') = '0 Zed Blackwood 23:59, 3 Zed Blackwood 20:00, 40 New Year Party 21:00', 'tonight''s show drops off the list once it starts: the next one is its own: ' || pg_temp.list('t-ws4'));
+  n := pg_temp.site('t-ws5', '20|Zed Blackwood|20:00'); n := pg_temp.site('t-ws5', '5|Zed Blackwood|20:00');
+  perform pg_temp.ok(pg_temp.list('t-ws5') = '5 Zed Blackwood 20:00, 20 Zed Blackwood 20:00', 'a list that ends before our show says nothing about it: ' || pg_temp.list('t-ws5'));
+  n := pg_temp.site('t-ws6', '10|Zed Blackwood|20:00', '40|New Year Party|21:00');
+  n := public._sched_save('t-ws6', jsonb_build_array(jsonb_build_object('date', t + 12, 'title', 'Zed Blackwood', 'time', '20:00'), jsonb_build_object('date', t + 40, 'title', 'New Year Party', 'time', '21:00')), true);
+  perform pg_temp.ok(pg_temp.list('t-ws6') = '10 Zed Blackwood 20:00, 12 Zed Blackwood 20:00, 40 New Year Party 21:00', 'a list that was only partly read: ' || pg_temp.list('t-ws6'));
+  n := pg_temp.site('t-ws7', '40|New Year Party|21:00'); insert into public.events (venue_id, event_date, title, time_text, source, posted_by) values ('t-ws7', t + 10, 'Zed Blackwood', '20:00', 'owner', '00000000-0000-4000-8000-000000000001');
+  n := pg_temp.site('t-ws7', '12|Zed Blackwood|20:00', '40|New Year Party|21:00');
+  perform pg_temp.ok(pg_temp.list('t-ws7') = '10 Zed Blackwood 20:00, 12 Zed Blackwood 20:00, 40 New Year Party 21:00', 'posted by its owner: stays where the owner put it: ' || pg_temp.list('t-ws7'));
+
+  -- the team took it off for the new day before: it isn't moved there
+  n := pg_temp.site('t-ws8', '10|Zed Blackwood|20:00', '12|Zed Blackwood|20:00', '40|New Year Party|21:00'); perform pg_temp.asadmin();
+  perform public.admin_show_remove((select id from public.events where venue_id = 't-ws8' and event_date = t + 12), 'other', 'wrong day'); perform set_config('request.jwt.claims', '', false);
+  n := pg_temp.site('t-ws8', '12|Zed Blackwood|20:00', '40|New Year Party|21:00');
+  perform pg_temp.ok(pg_temp.list('t-ws8') like '10 Zed Blackwood 20:00, 40 New%' or pg_temp.list('t-ws8') like '10 Zed Blackwood 20:00, 12 Zed Blackwood 20:00 cancelled, 40 New%', 'taken off for that day by the team: ' || pg_temp.list('t-ws8'));
+  -- an event site had the new day already: one show in the end, and whoever saved it hears once
+  n := pg_temp.site('t-ws9', '10|Zed Blackwood|20:00', '40|New Year Party|21:00'); select id into a from public.events where venue_id = 't-ws9' and event_date = t + 10; perform pg_temp.saved(a);
+  n := public._sched_save('t-ws9', jsonb_build_array(jsonb_build_object('date', t + 12, 'title', 'Zed Blackwood', 'time', '20:30')), true, 'the onradar.events listing');
+  n := pg_temp.site('t-ws9', '12|Zed Blackwood|20:00', '40|New Year Party|21:00'); perform public._dup_scan_shows(false);
+  perform pg_temp.ok(pg_temp.list('t-ws9') = '12 Zed Blackwood 20:00, 40 New Year Party 21:00' and pg_temp.said(a, 3) = '“Zed Blackwood” at Site Test 9 Bar is now on ' || pg_temp.dt(t + 12) || ', not ' || pg_temp.dt(t + 10) || '.', 'an event site had the new day already: ' || pg_temp.list('t-ws9') || ' / ' || pg_temp.said(a, 3));
+end $$;

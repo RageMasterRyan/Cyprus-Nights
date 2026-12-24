@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Only the app's own scripts may run (build.sh fills in the script's fingerprint). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-85tP6Xr7ByB2he5vSxUaZECX9qVWKyibITu/9Pi8Yp4='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-QOv7oPXz95p4IVy7NdsydRNkcNYX0FifWIyX9x1MUHY='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -6378,7 +6378,7 @@ app.addEventListener("click", async e=>{
     const r = data && data.remind_at ? new Date(data.remind_at) : null;
     const when = r ? `at ${hm(r)}${isoOf(r)!==nightOf() ? " on " + dayTxt(r) : ""}` : "";
     const push = !PUSH_OK || (IOS && !STANDALONE) ? "" : notePerm()==="granted" ? " It will come to this phone too." : ` <button class="lnk" data-going-push>Get it on this phone too</button>`;
-    toolNote("You’re going!", r ? `We’ll remind you ${when}, an hour before it starts${startOf(ev || {}) ? "" : " (the start time isn’t clear, so we’ll remind you at 6pm)"}. If the show is cancelled, we’ll let you know.${push}` : `It starts soon, so there’s no reminder. Have a great night!`);
+    toolNote("You’re going!", r ? `We’ll remind you ${when}, an hour before it starts${startOf(ev || {}) ? "" : " (the start time isn’t clear, so we’ll remind you at 6pm)"}. If the show moves or is cancelled, we’ll let you know.${push}` : `It starts soon, so there’s no reminder. Have a great night!`);
   } else { s.going.delete(id); GOING[id] = Math.max(0, (GOING[id] || 0) - 1); }
   render(true);
 });
