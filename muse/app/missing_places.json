@@ -1,184 +1,31 @@
 {
-"made": "2026-12-23T22:31:31Z",
-"count": 114,
+"made": "2026-12-24T08:16:18Z",
+"count": 100,
 "missing_places": [
 {
-"place": "alonia, palodia",
+"place": "choros o",
 "also": [],
-"name": "Alonia, Palodia",
-"town": "limassol",
-"lat": 34.74486,
-"lng": 33.00578,
-"shows": 10,
-"from": "2026-12-24",
-"to": "2027-01-02",
-"titles": [
-"Christmas Village in Palodia 2026"
-],
-"links": [
-"https://onradar.events/en/event/1749"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "stanislavskiy v otpuske, agiou andreou 211, lemesos 3040",
-"also": [],
-"name": "Stanislavskiy v otpuske, Agiou Andreou 211, Lemesos 3040",
+"name": "Choros O",
 "town": null,
-"lat": 34.67666,
-"lng": 33.047759,
+"lat": 35.130263,
+"lng": 33.370917,
 "shows": 14,
-"from": "2026-12-24",
-"to": "2026-12-30",
+"from": "2027-01-08",
+"to": "2027-02-28",
 "titles": [
-"Christmas and New Year performances at “Stanislavskiy v otpuske” theatre!"
+"Conversations with MAMÁ"
 ],
 "links": [
-"https://lima.events/en/events/4062"
+"https://lima.events/en/events/5917"
 ],
 "only_an_address": false,
 "ours": [
 {
-"venue_id": "sarajevo-dive-bar",
-"name": "Sarajevo Dive Bar",
-"why": "10 m from the listing's pin"
-},
-{
-"venue_id": "m-cnv-258d903f",
-"name": "Η Φωλιά του Κούκου",
-"why": "21 m from the listing's pin"
-},
-{
-"venue_id": "meze-taverna-restaurant",
-"name": "MEZE Taverna Restaurant",
-"why": "24 m from the listing's pin"
+"venue_id": "wagamama-mall-of-cyprus",
+"name": "wagamama mall of cyprus",
+"why": "8 m from the listing's pin"
 }
 ]
-},
-{
-"place": "the sunken garden, nicosia",
-"also": [],
-"name": "The Sunken Garden, Nicosia",
-"town": "nicosia",
-"lat": 34.69643,
-"lng": 33.09078,
-"shows": 8,
-"from": "2026-12-24",
-"to": "2026-12-31",
-"titles": [
-"Holiday Garden Market 2026 in Nicosia"
-],
-"links": [
-"https://onradar.events/en/event/2943"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "the-garden",
-"name": "The Garden",
-"why": "5 m from the listing's pin"
-},
-{
-"venue_id": "music-hall-limassol",
-"name": "Music Hall Limassol",
-"why": "35 m from the listing's pin"
-},
-{
-"venue_id": "v403",
-"name": "Harat's Irish Pub",
-"why": "36 m from the listing's pin"
-}
-]
-},
-{
-"place": "carousel patisserie restaurant",
-"also": [
-"𝓒𝓪𝓻𝓸𝓾𝓼𝓮𝓵 𝓟𝓪𝓽𝓲𝓼𝓼𝓮𝓻𝓲𝓮 𝓡𝓮𝓼𝓽𝓪𝓾𝓻𝓪𝓷𝓽 - 𝖔𝖋𝖋𝖎𝖈𝖎𝖆𝖑"
-],
-"name": "𝓒𝓪𝓻𝓸𝓾𝓼𝓮𝓵 𝓟𝓪𝓽𝓲𝓼𝓼𝓮𝓻𝓲𝓮 𝓡𝓮𝓼𝓽𝓪𝓾𝓻𝓪𝓷𝓽 - 𝖔𝖋𝖋𝖎𝖈𝖎𝖆𝖑",
-"town": "limassol",
-"lat": 34.683911,
-"lng": 33.030913,
-"shows": 6,
-"from": "2026-12-25",
-"to": "2026-12-25",
-"titles": [
-"VIP Christmas Dinner – An Event for Singles",
-"VIP Christmas Dinner – Singles Event",
-"After-Dinner Red XMAS - Singles Event"
-],
-"links": [
-"https://lima.events/en/events/5436",
-"https://onradar.events/en/event/3453",
-"https://onradar.events/en/event/3428"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "kappari",
-"also": [],
-"name": "Kappari",
-"town": "Ayia Napa",
-"lat": null,
-"lng": null,
-"shows": 4,
-"from": "2026-12-24",
-"to": "2026-12-27",
-"titles": [
-"Christmas Tale at Kappari, Protaras"
-],
-"links": [
-"https://events.letsgo.cy/en/event/christmas-tale-at-kappari-protaras-2026-12-24-2120"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "karanti bar",
-"also": [
-"karanti bar, georgiou griva digeni 11, dali, lefkosia 2540",
-"karanti bar, dali, georgiou griva digeni 11, dali 2540"
-],
-"name": "Karanti Bar, Georgiou Griva Digeni 11, Dali, Lefkosia 2540",
-"town": "nicosia",
-"lat": 35.02074,
-"lng": 33.41928,
-"shows": 4,
-"from": "2026-12-24",
-"to": "2027-01-16",
-"titles": [
-"Michalis Leventis: Tribute to Dimitris Mitropanos at Karanti Bar",
-"Myros Evangelidis & Rolandis Lazidis Live at Karanti Bar",
-"Myros Evangelidis & Rolandis Lazidis live at Karanti Bar"
-],
-"links": [
-"https://onradar.events/en/event/3909",
-"https://onradar.events/en/event/3932",
-"https://lima.events/en/events/5734"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "ktima hadjicosta",
-"also": [],
-"name": "Ktima Hadjicosta",
-"town": "nicosia",
-"lat": 35.06706,
-"lng": 32.91819,
-"shows": 4,
-"from": "2026-12-26",
-"to": "2027-01-03",
-"titles": [
-"Winter Wonderland at Kthma Hadjikosta 2026"
-],
-"links": [
-"https://onradar.events/en/event/1352"
-],
-"only_an_address": false,
-"ours": []
 },
 {
 "place": "aliathon resort conference centre, posidonos 3, yeroskipou, 8204",
@@ -202,179 +49,6 @@
 "ours": []
 },
 {
-"place": "papa johns",
-"also": [],
-"name": "Papa Johns",
-"town": "larnaca",
-"lat": 34.9178,
-"lng": 33.62098,
-"shows": 3,
-"from": "2026-12-25",
-"to": "2026-12-30",
-"titles": [
-"The Coca-Cola Christmas Truck in Nicosia"
-],
-"links": [
-"https://onradar.events/en/event/2691"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "asmation, dios 4, latsia, lefkosia 2234",
-"also": [
-"asmation, limassol"
-],
-"name": "Asmation, Dios 4, Latsia, Lefkosia 2234",
-"town": null,
-"lat": 35.091622,
-"lng": 33.379844,
-"shows": 2,
-"from": "2026-12-24",
-"to": "2026-12-24",
-"titles": [
-"Legends Alive Extra Date – Christmas concert in Limassol",
-"Legends Alive: Christmas Edition in Limassol"
-],
-"links": [
-"https://lima.events/en/events/5305",
-"https://lima.events/en/events/5190"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "asmation",
-"name": "Asmation",
-"why": "8 m from the listing's pin"
-},
-{
-"venue_id": "ta-souvlakia-tou-ppirillou",
-"name": "Ta Souvlakia tou Ppirillou",
-"why": "22 m from the listing's pin"
-}
-]
-},
-{
-"place": "the agora hotel",
-"also": [],
-"name": "The Agora Hotel",
-"town": null,
-"lat": null,
-"lng": null,
-"shows": 2,
-"from": "2026-12-24",
-"to": "2026-12-31",
-"titles": [
-"Christmas Dinner at The Agora Hotel",
-"New Year's Dinner and Party at The Agora Hotel"
-],
-"links": [
-"https://events.letsgo.cy/en/event/christmas-dinner-at-the-agora-hotel-2026-12-24-779",
-"https://events.letsgo.cy/en/event/new-years-dinner-and-party-at-the-agora-hotel-2026-12-31-1150"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "the-study-at-the-agora-hotel",
-"name": "The Study at The Agora Hotel",
-"why": "the closest name we have, but the app wasn't sure"
-}
-]
-},
-{
-"place": "o kaouras cafe-lounge bar, w299+494, agrou ave, agros, limassol 4860",
-"also": [],
-"name": "O Kaouras Cafe-lounge bar, W299+494, Agrou Ave, Agros, Limassol 4860",
-"town": null,
-"lat": 34.917738,
-"lng": 33.018459,
-"shows": 2,
-"from": "2026-12-25",
-"to": "2027-01-01",
-"titles": [
-"Agros Christmas Village 2026–2027"
-],
-"links": [
-"https://lima.events/en/events/5070"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "elia association, lythrodontas",
-"also": [],
-"name": "Elia Association, Lythrodontas",
-"town": "nicosia",
-"lat": 34.95069,
-"lng": 33.29492,
-"shows": 2,
-"from": "2026-12-26",
-"to": "2027-01-02",
-"titles": [
-"The Pezounia of Parasievkou"
-],
-"links": [
-"https://onradar.events/en/event/3696"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "kerazi flowers & weddings",
-"also": [
-"kerazi flowers & weddings, gladstonos 59, lemesos 3040"
-],
-"name": "Kerazi Flowers & Weddings, Gladstonos 59, Lemesos 3040",
-"town": "limassol",
-"lat": 34.68092,
-"lng": 33.04409,
-"shows": 2,
-"from": "2026-12-26",
-"to": "2026-12-26",
-"titles": [
-"Kinky Sessions Boxing Day in Limassol"
-],
-"links": [
-"https://onradar.events/en/event/3981",
-"https://lima.events/en/events/5748"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "papadopoulos, lycourgos & co llc",
-"also": [
-"papadopoulos, lycourgos & co llc, capital center, archiepiskopou makariou iii avenue 2-4-7th floor, lefkoşa 1065"
-],
-"name": "Papadopoulos, Lycourgos & Co LLC, Capital Center, Archiepiskopou Makariou III Avenue 2-4-7th Floor, Lefkoşa 1065",
-"town": "nicosia",
-"lat": 35.16843,
-"lng": 33.35892,
-"shows": 2,
-"from": "2026-12-26",
-"to": "2026-12-26",
-"titles": [
-"Pre-party"
-],
-"links": [
-"https://onradar.events/en/event/3974",
-"https://lima.events/en/events/4711"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "caprice",
-"name": "Caprice",
-"why": "30 m from the listing's pin"
-},
-{
-"venue_id": "makariou-avenue",
-"name": "Makariou Avenue",
-"why": "the closest name we have, but the app wasn't sure"
-}
-]
-},
-{
 "place": "syllogos elias lythrodontas",
 "also": [],
 "name": "SYLLOGOS ELIAS LYTHRODONTAS",
@@ -391,7 +65,13 @@
 "https://lima.events/en/events/4719"
 ],
 "only_an_address": false,
-"ours": []
+"ours": [
+{
+"venue_id": "elia-association",
+"name": "Elia Association",
+"why": "0 m from the listing's pin"
+}
+]
 },
 {
 "place": "paliо xydadiko, genethliou mitella 34",
@@ -2211,25 +1891,6 @@
 "why": "the closest name we have, but the app wasn't sure"
 }
 ]
-},
-{
-"place": "kapparis avenue, paralimni",
-"also": [],
-"name": "Kapparis Avenue, Paralimni",
-"town": "Paralimni",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2026-12-24",
-"to": "2026-12-24",
-"titles": [
-"Kapparis Christmas Fair 2026"
-],
-"links": [
-"https://cyprus.bz/event/414f/kapparis-christmas-fair-2026"
-],
-"only_an_address": false,
-"ours": []
 },
 {
 "place": "spyridaki square, λεωφόρος αρχιεπισκόπου μακαρίου ιιι 13, 1065 λευκωσία",

@@ -1,6 +1,6 @@
 {
-"made": "2026-12-23T22:31:31Z",
-"count": 89,
+"made": "2026-12-24T08:16:18Z",
+"count": 100,
 "acts": [
 {
 "act_id": "act-adjk",
@@ -67,6 +67,12 @@
 "links": []
 },
 {
+"act_id": "act-christos-televandos",
+"muse_id": "CNA-362D15AF",
+"name": "Christos Televandos",
+"links": []
+},
+{
 "act_id": "act-cute-but-loud",
 "muse_id": "CNA-CC00CC72",
 "name": "Cute But Loud",
@@ -109,6 +115,12 @@
 "act_id": "act-dj-a-chris",
 "muse_id": "CNA-140B6F46",
 "name": "DJ A. Chris",
+"links": []
+},
+{
+"act_id": "act-dj-andy-von-emmanuel",
+"muse_id": "CNA-25F062F8",
+"name": "DJ Andy von Emmanuel",
 "links": []
 },
 {
@@ -167,6 +179,12 @@
 ]
 },
 {
+"act_id": "act-dj-mike",
+"muse_id": "CNA-2C6D23A4",
+"name": "DJ Mike",
+"links": []
+},
+{
 "act_id": "act-dj-panicm",
 "muse_id": "CNA-2C08BE1D",
 "name": "DJ Panicm",
@@ -194,6 +212,12 @@
 "links": []
 },
 {
+"act_id": "act-dj-tasos-g",
+"muse_id": "CNA-D8CAC63E",
+"name": "DJ Tasos G",
+"links": []
+},
+{
 "act_id": "act-dj-tom-owen",
 "muse_id": "CNA-4FB2366F",
 "name": "DJ Tom Owen",
@@ -207,6 +231,12 @@
 "act_id": "act-dj-vasilis-koutonias",
 "muse_id": null,
 "name": "DJ Vasilis Koutonias",
+"links": []
+},
+{
+"act_id": "act-dora-tsikkou",
+"muse_id": "CNA-01A7CC67",
+"name": "Dora Tsikkou",
 "links": []
 },
 {
@@ -231,12 +261,24 @@
 "links": []
 },
 {
+"act_id": "act-elena-michaelidou",
+"muse_id": "CNA-A4C84EC4",
+"name": "Elena Michaelidou",
+"links": []
+},
+{
 "act_id": "act-erin-leigh",
 "muse_id": "CNA-714B3E72",
 "name": "Erin Leigh",
 "links": [
 "https://www.facebook.com/profile.php?id=61575565961713"
 ]
+},
+{
+"act_id": "act-evelina-kafkalia",
+"muse_id": "CNA-A4E5B82C",
+"name": "Evelina Kafkalia",
+"links": []
 },
 {
 "act_id": "act-evros-antoniou",
@@ -314,6 +356,12 @@
 "https://linktr.ee/MarangOfficial",
 "https://www.instagram.com/therealmarang/"
 ]
+},
+{
+"act_id": "act-maria-christodoulou",
+"muse_id": "CNA-66EBB396",
+"name": "Maria Christodoulou",
+"links": []
 },
 {
 "act_id": "act-mario",
@@ -397,6 +445,12 @@
 ]
 },
 {
+"act_id": "act-olli-halonen",
+"muse_id": "CNA-9453F0AF",
+"name": "Olli Halonen",
+"links": []
+},
+{
 "act_id": "act-penny-k",
 "muse_id": "CNA-3F800D3C",
 "name": "Penny K",
@@ -426,6 +480,18 @@
 "https://www.facebook.com/prospectus.band",
 "https://www.instagram.com/prospectuscy/"
 ]
+},
+{
+"act_id": "act-riyashi",
+"muse_id": "CNA-6C5DB263",
+"name": "Riyashi",
+"links": []
+},
+{
+"act_id": "act-russ-kandi",
+"muse_id": "CNA-B40D82AF",
+"name": "Russ Kandi",
+"links": []
 },
 {
 "act_id": "act-sam-robinson",

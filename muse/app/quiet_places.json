@@ -1,6 +1,6 @@
 {
-"made": "2026-12-23T22:31:31Z",
-"count": 18,
+"made": "2026-12-24T08:16:18Z",
+"count": 15,
 "quiet_places": [
 {
 "venue_id": "peggy-s-garden-cafe-and-deli",
@@ -33,20 +33,6 @@
 ]
 },
 {
-"venue_id": "sto-dromo-bar",
-"name": "Sto Dromo Bar",
-"district": "Limassol",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-17",
-"last_title": "PANTA KALA live (ΠΑΝΤΑ ΚΑΛΑ)",
-"look_at": [
-"https://www.facebook.com/589349364563256",
-"https://www.instagram.com/stodromobar"
-]
-},
-{
 "venue_id": "americanos-club",
 "name": "Americanos Club",
 "district": "Ayia Napa",
@@ -60,20 +46,6 @@
 "https://www.facebook.com/158019157916926",
 "https://www.instagram.com/americanosclub_cy?igsh=MW0wNm41Y216dHNiaA%3D%3D",
 "https://www.instagram.com/explore/locations/158019157916926"
-]
-},
-{
-"venue_id": "boogies-karaoke-club",
-"name": "Boogies Karaoke Club",
-"district": "Paphos",
-"usually": [
-"karaoke"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/423554250988304",
-"https://www.instagram.com/boogieskaraokepaphos"
 ]
 },
 {
@@ -162,21 +134,6 @@
 "https://www.facebook.com/168740533460639",
 "https://www.facebook.com/megarotavern/",
 "https://www.instagram.com/explore/locations/168740533460639"
-]
-},
-{
-"venue_id": "mint-bar",
-"name": "Mint Bar",
-"district": "Nicosia",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/105931927621493",
-"https://www.hilton.com/en-gb/hotels/niclehi-hilton-nicosia/dining/",
-"https://www.instagram.com/mintbarnicosia"
 ]
 },
 {

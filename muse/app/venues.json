@@ -1,6 +1,6 @@
 {
-"made": "2026-12-23T22:31:31Z",
-"count": 2653,
+"made": "2026-12-24T08:16:18Z",
+"count": 2666,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -2415,6 +2415,25 @@
 "closed": null
 },
 {
+"venue_id": "alonia-palodia",
+"muse_id": "CNV-7CCE6F20",
+"name": "Alonia, Palodia",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Palodia",
+"lat": 34.74486,
+"lng": 33.00578,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "alonia-tavern-livadia",
 "muse_id": "CNV-D09C2AEE",
 "name": "Alonia Tavern Livadia",
@@ -3245,6 +3264,26 @@
 "tags": [
 "food",
 "sports"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "antigo-mezedopoleio",
+"muse_id": "CNV-3CF80A50",
+"name": "Antigo Mezedopoleio",
+"kind": "restaurant",
+"district": "Paphos",
+"area": "Paphos old town",
+"lat": 34.779004,
+"lng": 32.420716,
+"hours": null,
+"phone": "+35726955025",
+"website": "http://www.antigomezedopolio.com/",
+"links": [],
+"tags": [
+"food",
+"live_music"
 ],
 "owner_managed": false,
 "closed": null
@@ -10350,6 +10389,34 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "carousel-patisserie-restaurant",
+"muse_id": "CNV-560CC27B",
+"name": "Carousel Patisserie Restaurant",
+"kind": "restaurant",
+"district": "Limassol",
+"area": "Limassol",
+"lat": 34.683911,
+"lng": 33.030913,
+"hours": {
+"mon": "09:00-01:00",
+"tue": "09:00-01:00",
+"wed": "09:00-01:00",
+"thu": "09:00-01:00",
+"fri": "09:00-01:00",
+"sat": "09:00-01:00",
+"sun": "09:00-01:00"
+},
+"phone": "+35799595806",
+"website": null,
+"links": [],
+"tags": [
+"food",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
@@ -19052,6 +19119,23 @@
 "tags": [
 "food"
 ],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "elia-association",
+"muse_id": "CNV-4ECA5B9C",
+"name": "Elia Association",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Lythrodontas",
+"lat": 34.95069,
+"lng": 33.29492,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -29834,6 +29918,27 @@
 "closed": null
 },
 {
+"venue_id": "kapparis-avenue",
+"muse_id": "CNV-7FBCB95B",
+"name": "Kapparis Avenue",
+"kind": "event_venue",
+"district": "Famagusta",
+"area": "Kapparis, Paralimni",
+"lat": 35.053991,
+"lng": 34.00992,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"food",
+"live_music",
+"outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "karamanis-bella-luna",
 "muse_id": "CNV-2F1CA1E6",
 "name": "Karamanis Bella Luna",
@@ -29859,6 +29964,25 @@
 ],
 "tags": [
 "food",
+"live_music"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "karanti-bar",
+"muse_id": "CNV-59410BAC",
+"name": "Karanti Bar",
+"kind": "bar",
+"district": "Nicosia",
+"area": "Dali",
+"lat": 35.02074,
+"lng": 33.41928,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
 "live_music"
 ],
 "owner_managed": false,
@@ -32238,6 +32362,29 @@
 ],
 "tags": [
 "winery"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "ktima-hadjicosta",
+"muse_id": "CNV-94391F74",
+"name": "Ktima Hadjicosta",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Evrychou",
+"lat": 35.06706,
+"lng": 32.91819,
+"hours": null,
+"phone": "+35799215261",
+"website": null,
+"links": [
+"https://www.instagram.com/ktima_hadjicosta"
+],
+"tags": [
+"food",
+"live_music",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
@@ -43619,6 +43766,25 @@
 "closed": null
 },
 {
+"venue_id": "o-kaouras-cafe-lounge-bar",
+"muse_id": "CNV-AF35FD8C",
+"name": "O Kaouras Cafe-lounge bar",
+"kind": "bar",
+"district": "Limassol",
+"area": "Agros",
+"lat": 34.917738,
+"lng": 33.018459,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "o-shin-restaurant",
 "muse_id": "CNV-41264F9F",
 "name": "O'Shin Restaurant",
@@ -46581,6 +46747,23 @@
 "tags": [
 "food"
 ],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "paradox-museum-limassol",
+"muse_id": "CNV-4DA44E14",
+"name": "Paradox Museum Limassol",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Limassol Marina",
+"lat": 34.670573,
+"lng": 33.040469,
+"hours": null,
+"phone": "+35725051758",
+"website": "https://www.paradoxmuseumlimassol.com/",
+"links": [],
+"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -55288,6 +55471,23 @@
 "closed": null
 },
 {
+"venue_id": "semeli-hotel",
+"muse_id": "CNV-06279967",
+"name": "Semeli Hotel",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Agioi Omologites",
+"lat": 35.158028,
+"lng": 33.370604,
+"hours": null,
+"phone": "+35722452121",
+"website": "https://www.semelihotel.com.cy",
+"links": [],
+"tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "seniman-coffee-shop",
 "muse_id": "CNV-46140048",
 "name": "SENIMAN Coffee Shop",
@@ -58333,6 +58533,23 @@
 "tags": [
 "food"
 ],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "stanislavskiy-v-otpuske-chamber-theatre",
+"muse_id": "CNV-9C551005",
+"name": "Stanislavskiy v otpuske Chamber Theatre",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Limassol",
+"lat": 34.67666,
+"lng": 33.047759,
+"hours": null,
+"phone": "+35797621303",
+"website": null,
+"links": [],
+"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -62415,6 +62632,28 @@
 "closed": null
 },
 {
+"venue_id": "the-agora-hotel",
+"muse_id": "CNV-242FF5B8",
+"name": "The Agora Hotel",
+"kind": "bar",
+"district": "Larnaca",
+"area": "Pano Lefkara",
+"lat": 34.866513,
+"lng": 33.306731,
+"hours": null,
+"phone": "+35724726000",
+"website": "https://www.theagorahotel.com/",
+"links": [],
+"tags": [
+"cocktails",
+"food",
+"hotel_bar",
+"live_music"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "the-amphitheater-bar-and-more",
 "muse_id": "CNV-B64EDFB2",
 "name": "The Amphitheater Bar and More",
@@ -65442,6 +65681,25 @@
 "website": null,
 "links": [],
 "tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "the-sunken-garden-the-landmark-nicosia",
+"muse_id": "CNV-8ABC949D",
+"name": "The Sunken Garden, The Landmark Nicosia",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Nicosia",
+"lat": 35.15776,
+"lng": 33.37195,
+"hours": null,
+"phone": "+35722377777",
+"website": "https://www.thelandmarknicosia.com",
+"links": [],
+"tags": [
+"outdoor"
+],
 "owner_managed": false,
 "closed": null
 },

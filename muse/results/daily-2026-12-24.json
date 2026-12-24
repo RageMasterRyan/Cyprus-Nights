@@ -1,0 +1,203 @@
+{
+ "run_id": "daily-2026-12-24",
+ "usable": true,
+ "file": [],
+ "rows": [
+  {
+   "section": "new_places",
+   "row": 7,
+   "id": "CNV-160B9A23",
+   "why": "probably on the map already: 'Aliathon Mexican Restaurant' (aliathon-mexican-restaurant) has the same phone number, 192 m away. Use that venue_id. If this really is another place (another branch, or another business in the same building), add not_same_as: \"aliathon-mexican-restaurant\" and say in description what it is"
+  },
+  {
+   "section": "listing_places",
+   "row": 7,
+   "id": "aliathon resort conference centre, posidonos 3, yeroskipou, 8204",
+   "why": "venue_id 'CNV-160B9A23' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  }
+ ],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-23T22:31:31Z' but the app files here were made '2026-12-24T08:15:48Z'. Muse should use the newest app files"
+  },
+  {
+   "section": "listing_places",
+   "row": 10,
+   "id": "the agora hotel",
+   "note": "isn't on today's list of missing places (it may have an answer already, or its shows are over). The app uses your answer if it still can"
+  }
+ ],
+ "counts": {
+  "new_places": 14,
+  "new_acts": 11,
+  "fixtures": 39,
+  "events": 31,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 1,
+  "listing_places": 15
+ },
+ "resolved": {},
+ "listing_places": [
+  {
+   "keys": [
+    "alonia, palodia"
+   ],
+   "venue_id": "CNV-7CCE6F20"
+  },
+  {
+   "keys": [
+    "stanislavskiy v otpuske, agiou andreou 211, lemesos 3040"
+   ],
+   "venue_id": "CNV-9C551005"
+  },
+  {
+   "keys": [
+    "the sunken garden, nicosia"
+   ],
+   "venue_id": "CNV-8ABC949D"
+  },
+  {
+   "keys": [
+    "carousel patisserie restaurant",
+    "𝓒𝓪𝓻𝓸𝓾𝓼𝓮𝓵 𝓟𝓪𝓽𝓲𝓼𝓼𝓮𝓻𝓲𝓮 𝓡𝓮𝓼𝓽𝓪𝓾𝓻𝓪𝓷𝓽 - 𝖔𝖋𝖋𝖎𝖈𝖎𝖆𝖑"
+   ],
+   "venue_id": "CNV-560CC27B"
+  },
+  {
+   "keys": [
+    "kappari"
+   ],
+   "venue_id": "CNV-7FBCB95B"
+  },
+  {
+   "keys": [
+    "karanti bar",
+    "karanti bar, georgiou griva digeni 11, dali, lefkosia 2540",
+    "karanti bar, dali, georgiou griva digeni 11, dali 2540"
+   ],
+   "venue_id": "CNV-59410BAC"
+  },
+  {
+   "keys": [
+    "ktima hadjicosta"
+   ],
+   "venue_id": "CNV-94391F74"
+  },
+  {
+   "keys": [
+    "papa johns"
+   ],
+   "reason": "A pizza takeaway branch used only as a Coca-Cola Christmas Truck tour stop, not a going-out venue."
+  },
+  {
+   "keys": [
+    "asmation, dios 4, latsia, lefkosia 2234",
+    "asmation, limassol"
+   ],
+   "venue_id": "asmation"
+  },
+  {
+   "keys": [
+    "the agora hotel"
+   ],
+   "venue_id": "CNV-242FF5B8"
+  },
+  {
+   "keys": [
+    "o kaouras cafe-lounge bar, w299+494, agrou ave, agros, limassol 4860"
+   ],
+   "venue_id": "CNV-AF35FD8C"
+  },
+  {
+   "keys": [
+    "elia association, lythrodontas"
+   ],
+   "venue_id": "CNV-4ECA5B9C"
+  },
+  {
+   "keys": [
+    "kerazi flowers & weddings",
+    "kerazi flowers & weddings, gladstonos 59, lemesos 3040"
+   ],
+   "reason": "A florist and wedding-flowers shop on Gladstonos Street, not a bar, restaurant or event venue."
+  },
+  {
+   "keys": [
+    "papadopoulos, lycourgos & co llc",
+    "papadopoulos, lycourgos & co llc, capital center, archiepiskopou makariou iii avenue 2-4-7th floor, lefkoşa 1065"
+   ],
+   "reason": "A law firm's office in Capital Center, Nicosia, not a place the public goes out to."
+  }
+ ],
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "fixtures": 39,
+   "acts_added": 11,
+   "deals_added": 1,
+   "rules_added": 0,
+   "events_added": 27,
+   "venues_added": 13,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 30,
+   "events_matched": 1,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “New Year's Eve at S//IP Club” at S//IP: now “New Year's Eve Party”, 2026-12-31 00:30 at S//IP",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:1",
+    "label": "Update “New Year's Eve 2026 - 3 live acts” at Monara Live Music & Sports Bar: now “New Year's Eve with Mid-Life Crisis”, 2026-12-31 19:00 at Monara Live Music & Sports Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:2",
+    "label": "Update “Candlelight: Coldplay vs. Ed Sheeran” at Pallas Theater: now “Candlelight: Coldplay vs. Ed Sheeran”, 2027-01-23 20:30 at Pallas Theater",
+    "outcome": "done: show updated"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "listing_places": {
+   "left": [
+    {
+     "why": "nothing to do: it has an answer already, or its shows are over",
+     "place": "the agora hotel"
+    }
+   ],
+   "linked": 10,
+   "said_no": 3,
+   "cannot_tell": 0
+  },
+  "shows_brought_back": {
+   "new": 50,
+   "places": [
+    "𝓒𝓪𝓻𝓸𝓾𝓼𝓮𝓵 𝓟𝓪𝓽𝓲𝓼𝓼𝓮𝓻𝓲𝓮 𝓡𝓮𝓼𝓽𝓪𝓾𝓻𝓪𝓷𝓽 - 𝖔𝖋𝖋𝖎𝖈𝖎𝖆𝖑 → Carousel Patisserie Restaurant",
+    "Elia Association → Elia Association",
+    "Karanti Bar → Karanti Bar",
+    "Alonia → Alonia, Palodia",
+    "Kapparis Avenue → Kapparis Avenue",
+    "Carousel Patisserie Restaurant → Carousel Patisserie Restaurant",
+    "Asmation → Asmation",
+    "Ktima Hadjicosta → Ktima Hadjicosta",
+    "Kappari → Kapparis Avenue",
+    "O Kaouras Cafe-lounge bar → O Kaouras Cafe-lounge bar",
+    "The Sunken Garden → The Sunken Garden, The Landmark Nicosia",
+    "Stanislavskiy v otpuske → Stanislavskiy v otpuske Chamber Theatre"
+   ]
+  }
+ },
+ "next_action": "Fix the rows listed under rows (keep the same IDs) and send them again in your next run."
+}
