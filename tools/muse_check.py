@@ -109,12 +109,13 @@ def contacts(v):
     return got
 
 
-def here_already(r, venues):
-    """Is this new place on the map already? Returns (sure, venue, why) for the likeliest one, or None.
-    Sure = the same name within 60 m. Anything else is a question for Muse, answered with the right venue_id or with not_same_as."""
+def look_alikes(r, venues):
+    """Is this new place on the map already? Every place it could be, likeliest first: [(sure, venue, why)].
+    Sure = the same name within 60 m, and then it's the only one. Anything else is a question for Muse, answered with the right venue_id or with not_same_as.
+    All of them at once: named one at a time, a hotel hall that shares its phone number with two restaurants came back twice."""
     not_it = r.get("not_same_as") or []
     not_it = {not_it} if isinstance(not_it, str) else set(not_it)
-    mine = contacts(r); best = None
+    mine = contacts(r); got = []
     for v in venues:
         if v["venue_id"] in not_it: continue
         nm = same_name(v["name"], r["name"])
@@ -124,15 +125,15 @@ def here_already(r, venues):
             else: continue
         else:
             d = km(r["lat"], r["lng"], v["lat"], v["lng"]) * 1000
-            if d <= 60 and core(v["name"]) == core(r["name"]): return True, v, f"{int(d)} m away"
+            if d <= 60 and core(v["name"]) == core(r["name"]): return [(True, v, f"{int(d)} m away")]
             if d <= 150 and nm: found = (1, d, v, f"{nm}, {int(d)} m away")
             elif d <= 60 and (norm(v["name"])[:6] == norm(r["name"])[:6] or begins(v["name"], r["name"])): found = (2, d, v, f"a name that starts the same, {int(d)} m away")
             elif d <= 300 and mine & contacts(v):
                 found = (4, d, v, f"the same {'phone number' if any(x.startswith('phone:') for x in mine & contacts(v)) else 'web page'}, {int(d)} m away")
             elif nm == "the same name" and v.get("district") == r["district"]: found = (6, d, v, f"{nm} in the same district, {d / 1000:.1f} km away")
             else: continue
-        if best is None or found[:2] < best[:2]: best = found
-    return (False, best[2], best[3]) if best else None
+        got.append(found)
+    return [(False, v, why) for _, _, v, why in sorted(got, key=lambda x: x[:2])]
 
 
 def readable(sec, i, rid, r, *fields):
@@ -266,16 +267,19 @@ def check_daily(f, app):
             row_err(sec, i, rid, f"this ID is already on the map as '{V[rid]['name']}'. Use venue_id, don't add it again"); ok = False
         readable(sec, i, rid, r, "name", "area", "description")
         if ok:
-            hit = here_already(r, app["venues"])
-            if hit:
-                sure, v, why = hit; ok = False
+            hits = look_alikes(r, app["venues"])
+            if hits:
+                sure, v, why = hits[0]; ok = False
                 if sure:
                     # Certain: same name, same spot. Rows that point at this new place go to the existing one.
                     out["resolved"][rid] = v["venue_id"]
                     note(sec, i, rid, f"already on the map as '{v['name']}' ({v['venue_id']}), {why}: not added again, and rows using {rid} go to {v['venue_id']}. Use that venue_id next time")
                 else:
-                    row_err(sec, i, rid, f"probably on the map already: '{v['name']}' ({v['venue_id']}) has {why}. Use that venue_id. If this really is another place "
-                                         f"(another branch, or another business in the same building), add not_same_as: \"{v['venue_id']}\" and say in description what it is")
+                    told = r.get("not_same_as") or []; told = [told] if isinstance(told, str) else list(told)
+                    every = json.dumps(told + [x["venue_id"] for _, x, _ in hits], ensure_ascii=False)
+                    row_err(sec, i, rid, "probably on the map already: " + "; ".join(f"'{x['name']}' ({x['venue_id']}) has {y}" for _, x, y in hits[:6])
+                                         + (f"; and {len(hits) - 6} more" if len(hits) > 6 else "") + f". If it's {'one of these' if len(hits) > 1 else 'this one'}, use that venue_id. If it really is another place "
+                                         f"(another branch, or another business in the same building), send it with \"not_same_as\": {every} (the whole list, as it stands here) and say in description what it is")
         if ok:
             for j, o in list(newV.items()):
                 if km(r["lat"], r["lng"], o["lat"], o["lng"]) * 1000 <= 150 and core(o["name"]) == core(r["name"]):

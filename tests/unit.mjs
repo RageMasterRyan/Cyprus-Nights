@@ -204,7 +204,8 @@ same("Muse's source names", JSON.parse(execFileSync("python3", ["-I", "-c", pySr
 const py2 = `
 import json, sys
 sys.path.insert(0, ${JSON.stringify(fileURLToPath(new URL("../tools/", import.meta.url)))})
-from muse_check import ADDRESS, JUNK, core, here_already, night
+from muse_check import ADDRESS, JUNK, core, look_alikes, night
+import muse_check as C
 from muse_import import nrm
 at = lambda metres: 34.7 + metres / 111320
 old = [dict(venue_id="maze", name="Maze Venue", district="Limassol", lat=at(0), lng=33.0, phone="+357 25 111222"),
@@ -212,19 +213,27 @@ old = [dict(venue_id="maze", name="Maze Venue", district="Limassol", lat=at(0), 
        dict(venue_id="greek", name="Γουνί", district="Nicosia", lat=35.1, lng=33.3),
        dict(venue_id="t42", name="Tea for Two", district="Paphos", lat=34.75, lng=32.4, links=["https://www.facebook.com/profile.php?id=1"])]
 def seen(name, district, lat, lng=33.0, **more):
-    hit = here_already(dict(name=name, district=district, lat=lat, lng=lng, **more), old)
-    return hit and [hit[0], hit[1]["venue_id"]]
+    hits = look_alikes(dict(name=name, district=district, lat=lat, lng=lng, **more), old)
+    return [hits[0][0], *[v["venue_id"] for _, v, _ in hits]] if hits else None
+# a hall in a resort where two restaurants have the same phone number: both are named at once, with the whole answer to send
+resort = [dict(venue_id=i, name=n, district="Paphos", lat=34.7437, lng=32.4312 + x, phone="+35726000000") for i, n, x in (("mex", "Mexican Restaurant", 0), ("horse", "The Wild Horse", -0.0002))]
+hall = dict(id="CNV-1A2B3C4D", name="Resort Conference Centre", kind="event_venue", district="Paphos", lat=34.7436, lng=32.4333, phone="+357 26 000000", confidence=90, sources=["https://x.test"], checked="2026-12-24")
+def asked(**more):
+    C.out["rows"].clear(); C.check_daily(dict(run_date="2026-12-24", new_places=[dict(hall, **more)]), dict(venues=resort, acts=[], fixtures=[], events=[], deals=[], missing_places=[]))
+    return [r["why"].split("not_same_as\\": ")[1].split(" (")[0] for r in C.out["rows"]]
 print(json.dumps({
     "same spot": seen("The Maze Venue", "Limassol", at(20)), "nearly": seen("MAZE", "Limassol", at(40)), "next door": seen("Rooftop", "Limassol", at(40)),
     "same phone": seen("Rooftop", "Limassol", at(40), phone="0035725111222"), "told apart": seen("MAZE", "Limassol", at(40), not_same_as="maze"),
     "no pin": seen("Swan", "Larnaca", 34.9), "other town": seen("Swan", "Paphos", 34.75), "Greek": seen("Σπίτι", "Nicosia", 35.1, 33.3),
     "another page": seen("Coffee", "Paphos", 34.7501, 32.4, links={"facebook": "https://facebook.com/profile.php?id=2"}),
+    "one phone, two places": [asked(), asked(not_same_as="mex"), asked(not_same_as=["mex", "horse"])],
     "names": [core("The Club"), core("Ταβέρνα Γουνί") == core("Γουνί"), nrm("Γουνί") != nrm("Σπίτι"), nrm("Neo's Bar")],
     "address": [bool(ADDRESS.search(x)) for x in ("11 Giannou Kranidioti Street, 4534 Limassol", "Coral Bay strip, Peyia, Cyprus", "Avenue 51", "36 Bay Street", "1900 Art Cafe Limassol")],
     "notes to us": [bool(JUNK.search(x)) for x in ("Bar in Paphos\\\\nTo be checked", "Hours not confirmed", "Live music every Friday", "A museum with a list of wines")],
     "night": [night("2027-01-01", "00:30"), night("2027-01-01", "21:00"), night("2026-12-31", "00:30"), night("2027-01-08", "01:00")]}))`;
 same("Muse's new places, names and nights", JSON.parse(execFileSync("python3", ["-I", "-c", py2], { encoding: "utf8" })), {
   "same spot": [true, "maze"], nearly: [false, "maze"], "next door": null, "same phone": [false, "maze"], "told apart": null, "no pin": [false, "swan"], "other town": null, Greek: null, "another page": null,
+  "one phone, two places": [['["mex", "horse"]'], ['["mex", "horse"]'], []],
   names: ["the club", false, true, "neosbar"], address: [true, true, false, false, false], "notes to us": [true, true, false, false], night: ["2026-12-31", "2027-01-01", "2026-12-31", "2027-01-08"] });
 
 /* ----- the places event listings name and the app doesn't know: Muse's list, and its answers (migration 252) ----- */

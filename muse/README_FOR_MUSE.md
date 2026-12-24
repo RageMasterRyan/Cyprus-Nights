@@ -42,6 +42,17 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 24 Dec 2026, midday: Aliathon Resort Conference Center, and look-alikes named all at once
+
+You answered the checker's question about CNV-160B9A23 correctly, and it then asked the same thing about a second place in the resort. That was the checker's fault, not yours.
+It now names every place yours could be in one go, with the complete `not_same_as` list to send. That also helps with chains: a new branch no longer comes back once for each branch we have.
+
+A New Year's Eve party there (Ukrainian New Year Night, 31 December) is waiting for this place. It comes in by itself once the place is on the map.
+
+➡️ **Next action:** send CNV-160B9A23 again, unchanged except for this line, together with its `listing_places` row:
+`"not_same_as": ["aliathon-mexican-restaurant", "the-wild-horse"]`
+Please do it as soon as you read this, as a `-c` file for today or in the next daily file.
+
 ## 24 Dec 2026, early morning: one show, two dates
 
 Liva K at Castle Club came in for 26 December and also for 27 December, each from another listing. The Opera Gala at Pattihio Municipal Theatre came in for 14 and for 15 February.

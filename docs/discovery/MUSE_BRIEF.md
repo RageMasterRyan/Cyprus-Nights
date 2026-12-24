@@ -222,7 +222,7 @@ Find out what each one is, and send **one row per place, with exactly one answer
   - `name` is what the place calls itself, never its address. If all you have is an address, find out who is there; if you can't, put the show in `skipped`.
   - `lat`, `lng` must be the place itself, not the middle of the town, the street or the hotel area.
   - The checker asks about anything that looks like a place on the map (section 7). If yours really is another place (another branch, or another business in the same building), add
-    `"not_same_as": "<that venue_id>"` (or a list of them) and say in `description` what it is.
+    `"not_same_as": ["<that venue_id>", …]` and say in `description` what it is. The checker names every place it could be and gives the complete list: send that list whole.
 - **Act:** `id` (new `CNA-`), `name`, `type` (e.g. "Tribute band"), `description`, `links`, `sources`.
   If an act in `acts.json` has the same name but is a different performer (common with tributes), add `"not_same_as": "<that act_id>"` and say how they differ in `description`.
 
@@ -356,7 +356,7 @@ the same act with start times within 15 minutes; or start times within 15 minute
 - The same name within 60 m: it's that place. Your row isn't added, and shows that use it go to the place the app has. No action needed.
 - **The checker asks** (the row comes back) when a new place has nearly the same name within 150 m; a name that starts the same within 60 m; the same phone number, website or social page within 300 m;
   the same name anywhere in the same district; or the same name as a place in that district the app has no pin for.
-  Use the `venue_id` it names, or answer with `not_same_as` (section 4) if it really is another place. Rows that came with it (its shows, deals) come back too: send them again with the right ID.
+  It names all of them at once. Use the `venue_id` of the one it is, or answer with the whole `not_same_as` list it gives (section 4) if it really is another place. Rows that came with it (its shows, deals) come back too: send them again with the right ID.
 - A renamed bar at the same spot is a health check `change` to `name`, not a new place. Branches of a chain are different places, also in the same town.
 - A place the team took off the map stays off. Sent again, it isn't added; your result counts it as `venues_kept_off` under `adds`. Leave it out from then on.
 
