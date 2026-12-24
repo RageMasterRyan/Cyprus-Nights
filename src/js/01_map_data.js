@@ -910,9 +910,11 @@ function drawMap(){
   if(!s.pinning){ // The blue marker. Until someone has placed it, it's hollow and asks to be moved instead of claiming to be them.
     const X = wX(s.user.lng)*sc+tx, Y = wY(s.user.lat)*sc+ty, on = s.youSet, txt = on ? "You" : "Drag me to where you are";
     ctx.fillStyle = on ? "rgba(76,154,255,.25)" : "rgba(76,154,255,.15)"; ctx.beginPath(); ctx.arc(X,Y,20,0,7); ctx.fill();
-    ctx.fillStyle = on ? "#4C9AFF" : "#14121A"; ctx.strokeStyle = on ? "#fff" : "#8FC0FF"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X,Y,9,0,7); ctx.fill(); ctx.stroke();
+    const mk = on && MARKS[lookOn("mark")], lY = Y - (mk ? 25 : 20); // a marker bought in the points shop: a picture in a blue ring
+    ctx.fillStyle = on && !mk ? "#4C9AFF" : "#14121A"; ctx.strokeStyle = mk ? "#4C9AFF" : on ? "#fff" : "#8FC0FF"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X,Y,mk ? 15 : 9,0,7); ctx.fill(); ctx.stroke();
+    if(mk) ctx.drawImage(fxSprite(mk[1]), X-12, Y-12, 24, 24);
     ctx.font = "700 11px Inter,system-ui,sans-serif"; const tw = ctx.measureText(txt).width/2 + 6, tX = X>-20 && X<W+20 ? Math.max(tw, Math.min(W-tw, X)) : X;
-    ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(txt,tX,Y-20); ctx.fillStyle = "#cfe3ff"; ctx.fillText(txt,tX,Y-20);
+    ctx.lineWidth = 3; ctx.strokeStyle = "#0B0A10"; ctx.strokeText(txt,tX,lY); ctx.fillStyle = "#cfe3ff"; ctx.fillText(txt,tX,lY);
   }
   if(s.pinning){ // the pin's point is the exact centre of the map
     const X = W/2, Y = H/2;

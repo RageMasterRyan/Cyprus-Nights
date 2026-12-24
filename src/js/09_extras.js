@@ -362,26 +362,28 @@ let fxBusy = false, fxLastBurst = 0;
 const fxSprites = {};
 function fxSprite(ic){
   if(fxSprites[ic]) return fxSprites[ic];
-  const c = document.createElement("canvas"); c.width = c.height = 32; const g = c.getContext("2d");
-  g.font = "24px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ic, 16, 17);
+  const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
+  g.font = "48px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ic, 32, 34);
   return fxSprites[ic] = c;
 }
-function fxConfetti(theme, icons, count){
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden) return;
+// look: a celebration from the points shop (BOOMS); left out, it's the one the member uses. Says false when the phone asks for less movement.
+function fxConfetti(theme, icons, count, look){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden) return false;
+  const bm = BOOMS[look || lookOn("boom")];
   const now0 = performance.now();
-  if(fxBusy || now0 - fxLastBurst < 1500) return;
+  if(fxBusy || now0 - fxLastBurst < 1500) return true;
   fxBusy = true; fxLastBurst = now0;
   count = Math.min(count, FX_LOW ? 50 : 110);
   const cv = document.createElement("canvas"), W = innerWidth, H = innerHeight, dpr = FX_LOW ? 1 : Math.min(1.5, devicePixelRatio || 1);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.setAttribute("aria-hidden", "true");
   cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";
   document.body.appendChild(cv); const g = cv.getContext("2d"); g.scale(dpr, dpr);
-  const ics = (icons || []).filter(Boolean).slice(0, 3), maxIc = FX_LOW ? 4 : 8;
-  const cols = FX_COLORS[theme] || FX_COLORS.gold, P = [];
+  const ics = bm ? [bm[5] || bm[1]] : (icons || []).filter(Boolean).slice(0, 3), maxIc = bm ? (FX_LOW ? 14 : 34) : FX_LOW ? 4 : 8;
+  const cols = bm ? bm[4] : FX_COLORS[theme] || FX_COLORS.gold, P = [], many = bm===BOOMS.fireworks ? [[.5,.34],[.2,.24],[.8,.22]] : [[.5,.38]];
   let nIc = 0;
-  for(let i = 0; i < count; i++){ const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 9, ic = ics.length && nIc < maxIc && Math.random() < 0.12;
+  for(let i = 0; i < count; i++){ const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 9, ic = ics.length && nIc < maxIc && Math.random() < (bm ? 0.4 : 0.12), at = many[i % many.length];
     if(ic) nIc++;
-    P.push({x:W/2 + (Math.random() - 0.5) * 40, y:H * 0.38, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 6, r:Math.random() * 6, vr:(Math.random() - 0.5) * 0.3,
+    P.push({x:W * at[0] + (Math.random() - 0.5) * 40, y:H * at[1], vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 6, r:Math.random() * 6, vr:(Math.random() - 0.5) * 0.3,
       w:6 + Math.random() * 6, h:4 + Math.random() * 5, c:cols[i % cols.length], round:Math.random() < 0.3, ic:ic ? fxSprite(ics[i % ics.length]) : null}); }
   const t0 = performance.now(), life = FX_LOW ? 2000 : 2600;
   const done = () => { cv.remove(); fxBusy = false; };
@@ -398,6 +400,7 @@ function fxConfetti(theme, icons, count){
       else { const hh = p.h * Math.abs(Math.cos(p.r * 2)) + 1; g.fillRect(p.x - p.w/2, p.y - hh/2, p.w, hh); } }
     requestAnimationFrame(step);
   })(t0);
+  return true;
 }
 function fx(kind, opt){
   opt = opt || {};
@@ -778,10 +781,10 @@ function bizLookHtml(kind, id, d, bal, buy){
       <span class="shop-act"><button class="cta" data-bshop="look" data-what="tagline" ${tProb ? "disabled" : ""}>Save tagline</button>${f.tl ? `<button data-bshop="look" data-what="tagline" data-v="">Remove it</button>` : ""}</span>` : ""}</span>
     <span class="shop-act">${has("tagline") ? `<span class="tag">✓ Yours</span>` : buy("tagline", "tagline", 3000)}</span></li></ul>`;
   const row = (it, label, price, pv, what, val, cur) => `<li class="shop-row"><span class="shop-pv">${pv}</span><span class="shop-tx"><b>${label}</b>${motionTag(val)}</span><span class="shop-act">${has(it) ? (cur===val ? `<span class="tag">✓ Using</span><button data-bshop="look" data-what="${what}" data-v="">Take it off</button>` : `<button data-bshop="look" data-what="${what}" data-v="${val}">Use it</button>`) : buy(it, label, price)}</span></li>`;
-  const tiers = STYLE_TIERS.map(([tk, title])=>{ const cs = STYLE_CAT.filter(c=>c.tier===tk);
-    return foldCard("dash:blook:" + tk, `${title} <span class="muted">· ${(Math.min(...cs.map(c=>c.price))*10).toLocaleString("en-GB")} to ${(Math.max(...cs.map(c=>c.fprice))*10).toLocaleString("en-GB")} points</span>`, false,
-      `<h4 class="ach-g">Name colours</h4><ul class="shop">${cs.map(c=>row("name:" + c.n, NAME_STYLES[c.n][0], c.price*10, nameSt(nm, c.n), "style", c.n, f.st)).join("")}</ul><h4 class="ach-g">Frames</h4><ul class="shop">${cs.map(c=>row("frame:" + c.f, FRAMES[c.f], c.fprice*10, nameFr(nm, c.f), "frame", c.f, f.fr)).join("")}</ul>`); }).join("");
-  return foldCard("dash:blook:tagline", "✍️ Tagline · 3,000 points", false, tag) + tiers;
+  const cs = STYLE_CAT.slice().sort((a, b)=>a.price - b.price), yours = pre => { const n = owned.filter(x=>x.startsWith(pre)).length; return n ? ` <span class="muted">· ${n} yours</span>` : ""; };
+  const looks = foldCard("dash:blook:names", "🎨 Name colours" + yours("name:"), false, `<ul class="shop">${cs.map(c=>row("name:" + c.n, NAME_STYLES[c.n][0], c.price*10, nameSt(nm, c.n), "style", c.n, f.st)).join("")}</ul>`)
+    + foldCard("dash:blook:frames", "🖼️ Frames around the name" + yours("frame:"), false, `<ul class="shop">${cs.map(c=>row("frame:" + c.f, FRAMES[c.f], c.fprice*10, nameFr(nm, c.f), "frame", c.f, f.fr)).join("")}</ul>`);
+  return foldCard("dash:blook:tagline", "✍️ Tagline · 3,000 points", false, tag) + looks;
 }
 document.addEventListener("input", e=>{ const el = e.target.closest("[data-btlin]"); if(!el) return; (s.btl = s.btl || {})[el.dataset.btlin] = el.value; const pos = el.selectionStart; render(true); const n = document.getElementById("btl-in"); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(_){} } });
 app.addEventListener("click", async e=>{
