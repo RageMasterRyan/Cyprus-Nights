@@ -1,6 +1,6 @@
 {
-"made": "2026-12-24T09:51:46Z",
-"count": 1728,
+"made": "2026-12-24T10:07:17Z",
+"count": 1732,
 "events": [
 {
 "app_event_id": "0006b12c-4178-4588-b519-ebf70e7c373f",
@@ -10217,6 +10217,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map — NYE parties)",
 "source_url": "https://cypruseventsmap.com/guides/best-new-years-eve-parties-cyprus/"
+},
+{
+"app_event_id": "923164a3-2345-49ae-9f29-ddb6b2c27011",
+"muse_id": null,
+"venue_id": "aliathon-resort-conference-center",
+"date": "2026-12-31",
+"time": "20:00",
+"title": "Aliathon Resort — Ukrainian New Year Night in Geroskipou",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/aliathon-resort-ukrainian-new-year-night-in-geroskipou-2026-12-31-1524"
 },
 {
 "app_event_id": "92f61a98-2e97-45c1-bbfc-74f8bc7275cc",
@@ -20693,6 +20705,18 @@
 "source_url": "https://events.letsgo.cy/en/event/berlin-meets-berlin-beats-2027-04-02-1338"
 },
 {
+"app_event_id": "ccddb729-6ae9-45b9-953a-9927ccd681f2",
+"muse_id": null,
+"venue_id": "aliathon-resort-conference-center",
+"date": "2027-04-02",
+"time": "17:00",
+"title": "Aphrodite Bachata Experience 2027 Festival",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/aphrodite-bachata-experience-2027-festival-2027-04-02-412"
+},
+{
 "app_event_id": "84fc5b85-9ce1-41d9-83c4-88ca1adaca43",
 "muse_id": null,
 "venue_id": "meeting",
@@ -20707,6 +20731,18 @@
 "source_url": "https://themeetingbar.com/entertainers/chris-andre"
 },
 {
+"app_event_id": "fabac697-4dec-4bcd-93a7-c83bf43233e4",
+"muse_id": null,
+"venue_id": "aliathon-resort-conference-center",
+"date": "2027-04-03",
+"time": "17:00",
+"title": "Aphrodite Bachata Experience 2027 Festival",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/aphrodite-bachata-experience-2027-festival-2027-04-02-412"
+},
+{
 "app_event_id": "80a82909-3ec7-40ae-b7c8-d8d5357b668f",
 "muse_id": null,
 "venue_id": "meeting",
@@ -20719,6 +20755,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/maverick-rewind"
+},
+{
+"app_event_id": "8dcc54c4-64d7-4a90-b88a-69e19bf962ee",
+"muse_id": null,
+"venue_id": "aliathon-resort-conference-center",
+"date": "2027-04-04",
+"time": "17:00",
+"title": "Aphrodite Bachata Experience 2027 Festival",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/aphrodite-bachata-experience-2027-festival-2027-04-02-412"
 },
 {
 "app_event_id": "b908cc67-84ec-4b09-be35-bb873faeabee",

@@ -1,6 +1,6 @@
 {
-"made": "2026-12-24T09:51:46Z",
-"count": 2666,
+"made": "2026-12-24T10:07:17Z",
+"count": 2667,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -2083,6 +2083,23 @@
 "tags": [
 "food"
 ],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "aliathon-resort-conference-center",
+"muse_id": "CNV-160B9A23",
+"name": "Aliathon Resort Conference Center",
+"kind": "event_venue",
+"district": "Paphos",
+"area": "Yeroskipou",
+"lat": 34.74357,
+"lng": 32.433329,
+"hours": null,
+"phone": "+35726964400",
+"website": "https://www.aliathonresort.com/conferences/",
+"links": [],
+"tags": [],
 "owner_managed": false,
 "closed": null
 },

@@ -1,6 +1,6 @@
 {
-"made": "2026-12-24T09:51:46Z",
-"count": 100,
+"made": "2026-12-24T10:07:17Z",
+"count": 99,
 "missing_places": [
 {
 "place": "choros o",
@@ -26,27 +26,6 @@
 "why": "8 m from the listing's pin"
 }
 ]
-},
-{
-"place": "aliathon resort conference centre, posidonos 3, yeroskipou, 8204",
-"also": [],
-"name": "Aliathon Resort Conference Centre, Posidonos 3, Yeroskipou, 8204",
-"town": "Paphos",
-"lat": null,
-"lng": null,
-"shows": 4,
-"from": "2026-12-31",
-"to": "2027-04-04",
-"titles": [
-"Aliathon Resort — Ukrainian New Year Night in Geroskipou",
-"Aphrodite Bachata Experience 2027 Festival"
-],
-"links": [
-"https://events.letsgo.cy/en/event/aliathon-resort-ukrainian-new-year-night-in-geroskipou-2026-12-31-1524",
-"https://events.letsgo.cy/en/event/aphrodite-bachata-experience-2027-festival-2027-04-02-412"
-],
-"only_an_address": false,
-"ours": []
 },
 {
 "place": "syllogos elias lythrodontas",
