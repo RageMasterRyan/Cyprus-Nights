@@ -1,0 +1,1612 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-24",
+ "run_date": "2026-12-24",
+ "app_files_made": "2026-12-23T22:31:31Z",
+ "window": {
+  "from": "2026-12-24",
+  "to": "2027-02-22"
+ },
+ "summary": "14 new places (11 missing-place answers incl. Karanti Bar pin verified, plus Antigo/Semeli/Paradox), 15 listing_places answered, 28 new shows, 3 changes, 0 showings/rules, 1 deal, 39 fixtures. Feed listing unavailable again - not checked. Posters 29 unreadable/26 read/3 Studio 54 shows.",
+ "new_places": [
+  {
+   "id": "CNV-7CCE6F20",
+   "name": "Alonia, Palodia",
+   "kind": "event_venue",
+   "district": "Limassol",
+   "area": "Palodia",
+   "lat": 34.74486,
+   "lng": 33.00578,
+   "description": "Open-air threshing floors in Palodia village, used for village festivals and the Christmas Village.",
+   "confidence": 85,
+   "sources": [
+    "https://www.limassoltourism.com/events/christmas-village-in-palodia-2026/",
+    "https://onradar.events/en/event/1749"
+   ],
+   "checked": "2026-12-24",
+   "tags": [
+    "outdoor"
+   ]
+  },
+  {
+   "id": "CNV-9C551005",
+   "name": "Stanislavskiy v otpuske Chamber Theatre",
+   "kind": "event_venue",
+   "district": "Limassol",
+   "area": "Limassol",
+   "lat": 34.67666,
+   "lng": 33.047759,
+   "description": "Chamber theatre at Agiou Andreou 211 in Limassol old town, staging Russian-language performances for adults and families.",
+   "confidence": 90,
+   "sources": [
+    "https://www.cyprus.bz/event/33c3/black-owl-house-theatre-2026",
+    "https://lima.events/en/events/4062"
+   ],
+   "checked": "2026-12-24",
+   "phone": "+357 97 621303",
+   "not_same_as": [
+    "sarajevo-dive-bar",
+    "m-cnv-258d903f",
+    "meze-taverna-restaurant"
+   ]
+  },
+  {
+   "id": "CNV-8ABC949D",
+   "name": "The Sunken Garden, The Landmark Nicosia",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Nicosia",
+   "lat": 35.15776,
+   "lng": 33.37195,
+   "description": "Sunken garden of The Landmark Nicosia hotel on Makarios Avenue, used for markets and festive events.",
+   "confidence": 90,
+   "sources": [
+    "https://eventshub.cy/en/event/the-landmark-christmas-tree-lighting-2026-12-05",
+    "https://mhvgroup.com/the-landmark-nicosia-welcomes-the-festive-season-with-the-most-glamorous-events-calendar/"
+   ],
+   "checked": "2026-12-24",
+   "tags": [
+    "outdoor"
+   ],
+   "phone": "+357 22 377777",
+   "links": {
+    "website": "https://www.thelandmarknicosia.com"
+   },
+   "not_same_as": [
+    "the-garden",
+    "music-hall-limassol",
+    "v403"
+   ]
+  },
+  {
+   "id": "CNV-560CC27B",
+   "name": "Carousel Patisserie Restaurant",
+   "kind": "restaurant",
+   "district": "Limassol",
+   "area": "Limassol",
+   "lat": 34.683911,
+   "lng": 33.030913,
+   "description": "Cafe, patisserie and restaurant on Makarios Avenue in Limassol, serving food and drinks with outdoor seating.",
+   "confidence": 90,
+   "sources": [
+    "https://www.tripadvisor.co.nz/Restaurant_Review-g190382-d24093837-Reviews-Carousel_Cafe_Patisserie_And_Restaurant-Limassol_City_Limassol.html",
+    "https://lima.events/en/events/5436"
+   ],
+   "checked": "2026-12-24",
+   "tags": [
+    "food",
+    "outdoor"
+   ],
+   "phone": "+357 99 595806",
+   "hours": {
+    "mon": "09:00-01:00",
+    "tue": "09:00-01:00",
+    "wed": "09:00-01:00",
+    "thu": "09:00-01:00",
+    "fri": "09:00-01:00",
+    "sat": "09:00-01:00",
+    "sun": "09:00-01:00"
+   }
+  },
+  {
+   "id": "CNV-7FBCB95B",
+   "name": "Kapparis Avenue",
+   "kind": "event_venue",
+   "district": "Famagusta",
+   "area": "Kapparis, Paralimni",
+   "lat": 35.053991,
+   "lng": 34.00992,
+   "description": "Open-air fair site on Kapparis Avenue in Kapparis, Paralimni, next to Just Italian, used for the Kapparis Christmas Fair.",
+   "confidence": 85,
+   "sources": [
+    "https://info.cy/n-858--kapparis-christmas-fair-returns-to-paralimni-for-three-festive-days",
+    "https://events.letsgo.cy/en/event/christmas-tale-at-kappari-protaras-2026-12-24-2120"
+   ],
+   "checked": "2026-12-24",
+   "tags": [
+    "outdoor",
+    "food",
+    "live_music"
+   ]
+  },
+  {
+   "id": "CNV-59410BAC",
+   "name": "Karanti Bar",
+   "kind": "bar",
+   "district": "Nicosia",
+   "area": "Dali",
+   "lat": 35.02074,
+   "lng": 33.41928,
+   "description": "Live-music bar in Dali village, hosting Greek and entechno live nights.",
+   "confidence": 90,
+   "sources": [
+    "https://eventshub.cy/en/event/dimitris-mpakoulis-live-2026-12-05?date=2026-12-05",
+    "https://onradar.events/en/event/3909"
+   ],
+   "checked": "2026-12-24",
+   "tags": [
+    "live_music"
+   ]
+  },
+  {
+   "id": "CNV-94391F74",
+   "name": "Ktima Hadjicosta",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Evrychou",
+   "lat": 35.06706,
+   "lng": 32.91819,
+   "description": "Outdoor estate and event venue with gardens in Evrychou village, home to the Winter Wonderland Christmas village.",
+   "confidence": 90,
+   "sources": [
+    "https://kind.events/venues/kthma-xatzhkwsta-1",
+    "https://www.hello.cy/kypros/to-winter-wonderland-sto-ktima-chatzikosta-epistrefei-2/"
+   ],
+   "checked": "2026-12-24",
+   "tags": [
+    "outdoor",
+    "food",
+    "live_music"
+   ],
+   "phone": "+357 99 215261",
+   "links": {
+    "instagram": "https://www.instagram.com/ktima_hadjicosta"
+   }
+  },
+  {
+   "id": "CNV-160B9A23",
+   "name": "Aliathon Resort Conference Center",
+   "kind": "event_venue",
+   "district": "Paphos",
+   "area": "Yeroskipou",
+   "lat": 34.74357,
+   "lng": 32.433329,
+   "description": "Conference and events centre at the Aliathon Resort in Yeroskipou, hosting festivals, parties and conferences.",
+   "confidence": 95,
+   "sources": [
+    "https://www.aliathonresort.com/conferences/",
+    "https://events.letsgo.cy/en/event/aliathon-resort-ukrainian-new-year-night-in-geroskipou-2026-12-31-1524"
+   ],
+   "checked": "2026-12-24",
+   "phone": "+357 26 964400",
+   "links": {
+    "website": "https://www.aliathonresort.com/conferences/"
+   }
+  },
+  {
+   "id": "CNV-242FF5B8",
+   "name": "The Agora Hotel",
+   "kind": "bar",
+   "district": "Larnaca",
+   "area": "Pano Lefkara",
+   "lat": 34.866513,
+   "lng": 33.306731,
+   "description": "Boutique hotel in Pano Lefkara's old marketplace with a cocktail bar and the Novél restaurant, open to non-residents for dinner and drinks.",
+   "confidence": 95,
+   "sources": [
+    "http://www.theagorahotel.com/",
+    "https://events.letsgo.cy/en/event/christmas-dinner-at-the-agora-hotel-2026-12-24-779"
+   ],
+   "checked": "2026-12-24",
+   "tags": [
+    "hotel_bar",
+    "cocktails",
+    "food",
+    "live_music"
+   ],
+   "phone": "+357 24 726000",
+   "links": {
+    "website": "https://www.theagorahotel.com/"
+   },
+   "not_same_as": [
+    "the-study-at-the-agora-hotel",
+    "nov-l-the-agora"
+   ]
+  },
+  {
+   "id": "CNV-AF35FD8C",
+   "name": "O Kaouras Cafe-lounge bar",
+   "kind": "bar",
+   "district": "Limassol",
+   "area": "Agros",
+   "lat": 34.917738,
+   "lng": 33.018459,
+   "description": "Cafe-lounge bar and restaurant in Agros village in the Troodos foothills, serving coffee, food and drinks.",
+   "confidence": 85,
+   "sources": [
+    "https://www.tripadvisor.in/ShowUserReviews-g1183328-d13964057-r639698878-Kaouras_Bar_And_Restaurant-Agros_Limassol.html",
+    "https://lima.events/en/events/5070"
+   ],
+   "checked": "2026-12-24",
+   "tags": [
+    "food"
+   ]
+  },
+  {
+   "id": "CNV-4ECA5B9C",
+   "name": "Elia Association",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Lythrodontas",
+   "lat": 34.95069,
+   "lng": 33.29492,
+   "description": "Village association hall in Lythrodontas, used for theatre and community events.",
+   "confidence": 80,
+   "sources": [
+    "https://palscyprus.com/events/the-pezounia-of-parasievkou/",
+    "https://onradar.events/en/event/3696"
+   ],
+   "checked": "2026-12-24"
+  },
+  {
+   "name": "Antigo Mezedopoleio",
+   "kind": "restaurant",
+   "district": "Paphos",
+   "area": "Paphos old town",
+   "lat": 34.779004,
+   "lng": 32.420716,
+   "phone": "+35726955025",
+   "links": {
+    "website": "http://www.antigomezedopolio.com/"
+   },
+   "tags": [
+    "live_music",
+    "food"
+   ],
+   "description": "Traditional meze restaurant in Paphos old town with live Greek music.",
+   "confidence": 85,
+   "sources": [
+    "https://facebook.com/groups/Nitbats/permalink/30357280943874711/",
+    "http://www.antigomezedopolio.com/"
+   ],
+   "checked": "2026-12-24",
+   "id": "CNV-3CF80A50"
+  },
+  {
+   "name": "Semeli Hotel",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Agioi Omologites",
+   "lat": 35.158028,
+   "lng": 33.370604,
+   "phone": "+35722452121",
+   "links": {
+    "website": "https://www.semelihotel.com.cy"
+   },
+   "description": "Hotel in Nicosia with conference and event rooms.",
+   "confidence": 90,
+   "sources": [
+    "https://www.facebook.com/events/1120383134340379/",
+    "https://www.semelihotel.com.cy"
+   ],
+   "checked": "2026-12-24",
+   "id": "CNV-06279967"
+  },
+  {
+   "name": "Paradox Museum Limassol",
+   "kind": "event_venue",
+   "district": "Limassol",
+   "area": "Limassol Marina",
+   "lat": 34.670573,
+   "lng": 33.040469,
+   "phone": "+35725051758",
+   "links": {
+    "website": "https://www.paradoxmuseumlimassol.com/"
+   },
+   "description": "Interactive museum of optical illusions at Limassol Marina.",
+   "confidence": 90,
+   "sources": [
+    "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26",
+    "https://www.paradoxmuseumlimassol.com/"
+   ],
+   "checked": "2026-12-24",
+   "id": "CNV-4DA44E14"
+  }
+ ],
+ "new_acts": [
+  {
+   "id": "CNA-362D15AF",
+   "name": "Christos Televandos",
+   "type": "Live act",
+   "sources": [
+    "https://facebook.com/groups/cyprusevents/permalink/29908941888740292/"
+   ]
+  },
+  {
+   "id": "CNA-B40D82AF",
+   "name": "Russ Kandi",
+   "type": "Live act",
+   "sources": [
+    "https://facebook.com/groups/Nitbats/permalink/30359084810360991/"
+   ]
+  },
+  {
+   "id": "CNA-25F062F8",
+   "name": "DJ Andy von Emmanuel",
+   "type": "Live act",
+   "sources": [
+    "https://facebook.com/groups/Nitbats/permalink/30357272480542224/"
+   ]
+  },
+  {
+   "id": "CNA-D8CAC63E",
+   "name": "DJ Tasos G",
+   "type": "Live act",
+   "sources": [
+    "https://facebook.com/groups/Nitbats/permalink/30357272480542224/"
+   ]
+  },
+  {
+   "id": "CNA-2C6D23A4",
+   "name": "DJ Mike",
+   "type": "Live act",
+   "sources": [
+    "https://facebook.com/groups/Nitbats/permalink/30357272480542224/"
+   ]
+  },
+  {
+   "id": "CNA-6C5DB263",
+   "name": "Riyashi",
+   "type": "Live act",
+   "sources": [
+    "https://www.instagram.com/reel/DhTkM_MIOB8/"
+   ]
+  },
+  {
+   "id": "CNA-66EBB396",
+   "name": "Maria Christodoulou",
+   "type": "Live act",
+   "sources": [
+    "https://www.instagram.com/p/DhShKSxopSF/"
+   ]
+  },
+  {
+   "id": "CNA-A4C84EC4",
+   "name": "Elena Michaelidou",
+   "type": "Live act",
+   "sources": [
+    "https://www.instagram.com/p/DhShKSxopSF/"
+   ]
+  },
+  {
+   "id": "CNA-A4E5B82C",
+   "name": "Evelina Kafkalia",
+   "type": "Live act",
+   "sources": [
+    "https://www.instagram.com/p/DhShKSxopSF/"
+   ]
+  },
+  {
+   "id": "CNA-9453F0AF",
+   "name": "Olli Halonen",
+   "type": "Live act",
+   "sources": [
+    "https://palscyprus.com/events/olli-halonen-live-in-nicosia/"
+   ]
+  },
+  {
+   "id": "CNA-01A7CC67",
+   "name": "Dora Tsikkou",
+   "type": "Live act",
+   "sources": [
+    "https://kind.events/events/greek-night-at-tzar-with-dora-tsikkou"
+   ]
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "CNF-BB816F3A",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/news/2026/december/23/sky-bet-league-two--boxing-day-stat-pack/",
+   "checked": "2026-12-24",
+   "home": "Barnet",
+   "away": "Colchester United",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-CF9AF95D",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/news/2026/december/23/sky-bet-league-two--boxing-day-stat-pack/",
+   "checked": "2026-12-24",
+   "home": "Bristol Rovers",
+   "away": "Walsall",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-8CEDBAAC",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/news/2026/december/23/sky-bet-league-two--boxing-day-stat-pack/",
+   "checked": "2026-12-24",
+   "home": "Cheltenham Town",
+   "away": "Port Vale",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-3270CCC4",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/news/2026/december/23/sky-bet-league-two--boxing-day-stat-pack/",
+   "checked": "2026-12-24",
+   "home": "Chesterfield",
+   "away": "Northampton Town",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-956D8B7B",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/news/2026/december/23/sky-bet-league-two--boxing-day-stat-pack/",
+   "checked": "2026-12-24",
+   "home": "Crawley Town",
+   "away": "Gillingham",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-DF3FE305",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/news/2026/december/23/sky-bet-league-two--boxing-day-stat-pack/",
+   "checked": "2026-12-24",
+   "home": "Exeter City",
+   "away": "Newport County",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-AECFCBEB",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/news/2026/december/23/sky-bet-league-two--boxing-day-stat-pack/",
+   "checked": "2026-12-24",
+   "home": "Fleetwood Town",
+   "away": "Crewe Alexandra",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-314A05D0",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/news/2026/december/23/sky-bet-league-two--boxing-day-stat-pack/",
+   "checked": "2026-12-24",
+   "home": "Oldham Athletic",
+   "away": "York City",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-73BEB6FB",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/news/2026/december/23/sky-bet-league-two--boxing-day-stat-pack/",
+   "checked": "2026-12-24",
+   "home": "Rotherham United",
+   "away": "Rochdale",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-7B282E86",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/news/2026/december/23/sky-bet-league-two--boxing-day-stat-pack/",
+   "checked": "2026-12-24",
+   "home": "Salford City",
+   "away": "Grimsby Town",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-0CBEAA42",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/news/2026/december/23/sky-bet-league-two--boxing-day-stat-pack/",
+   "checked": "2026-12-24",
+   "home": "Shrewsbury Town",
+   "away": "Swindon Town",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-829AD01F",
+   "sport": "football",
+   "competition": "EFL League Two",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://www.efl.com/news/2026/december/23/sky-bet-league-two--boxing-day-stat-pack/",
+   "checked": "2026-12-24",
+   "home": "Tranmere Rovers",
+   "away": "Accrington Stanley",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-71417303",
+   "sport": "football",
+   "competition": "Scottish Championship",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://spfl.co.uk/news/spfl-fixtures-for-202627",
+   "checked": "2026-12-24",
+   "home": "Dunfermline Athletic",
+   "away": "Raith Rovers",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-68992398",
+   "sport": "football",
+   "competition": "Scottish Championship",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://spfl.co.uk/news/spfl-fixtures-for-202627",
+   "checked": "2026-12-24",
+   "home": "Livingston",
+   "away": "Stenhousemuir",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-AE2A9704",
+   "sport": "football",
+   "competition": "Scottish Championship",
+   "date": "2026-12-26",
+   "status": "scheduled",
+   "source_url": "https://spfl.co.uk/news/spfl-fixtures-for-202627",
+   "checked": "2026-12-24",
+   "home": "Partick Thistle",
+   "away": "Queen's Park",
+   "start": "17:00"
+  },
+  {
+   "id": "CNF-D80C779B",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-10",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/kyren-wilson-draws-ronnie-osullivan-to-open-2027-masters-title-defence/",
+   "checked": "2026-12-24",
+   "home": "John Higgins",
+   "away": "Chang Bingyu",
+   "start": "21:00"
+  },
+  {
+   "id": "CNF-0935FB2F",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-11",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/kyren-wilson-draws-ronnie-osullivan-to-open-2027-masters-title-defence/",
+   "checked": "2026-12-24",
+   "home": "Judd Trump",
+   "away": "Mark Williams",
+   "start": "15:00"
+  },
+  {
+   "id": "CNF-A2D8EE33",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-11",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/kyren-wilson-draws-ronnie-osullivan-to-open-2027-masters-title-defence/",
+   "checked": "2026-12-24",
+   "home": "Zhao Xintong",
+   "away": "Xiao Guodong",
+   "start": "21:00"
+  },
+  {
+   "id": "CNF-A341F078",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-12",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/kyren-wilson-draws-ronnie-osullivan-to-open-2027-masters-title-defence/",
+   "checked": "2026-12-24",
+   "home": "Mark Selby",
+   "away": "Barry Hawkins",
+   "start": "15:00"
+  },
+  {
+   "id": "CNF-879FA5ED",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-12",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/kyren-wilson-draws-ronnie-osullivan-to-open-2027-masters-title-defence/",
+   "checked": "2026-12-24",
+   "home": "Neil Robertson",
+   "away": "Chris Wakelin",
+   "start": "21:00"
+  },
+  {
+   "id": "CNF-70E35943",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-13",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/kyren-wilson-draws-ronnie-osullivan-to-open-2027-masters-title-defence/",
+   "checked": "2026-12-24",
+   "home": "Shaun Murphy",
+   "away": "Mark Allen",
+   "start": "15:00"
+  },
+  {
+   "id": "CNF-32C50D25",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-13",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/kyren-wilson-draws-ronnie-osullivan-to-open-2027-masters-title-defence/",
+   "checked": "2026-12-24",
+   "home": "Kyren Wilson",
+   "away": "Ronnie O'Sullivan",
+   "start": "21:00"
+  },
+  {
+   "id": "CNF-0A19C501",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-14",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/tournaments/masters/",
+   "checked": "2026-12-24",
+   "title": "Masters quarter-final (afternoon session)",
+   "start": "15:00"
+  },
+  {
+   "id": "CNF-1057AC94",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-14",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/tournaments/masters/",
+   "checked": "2026-12-24",
+   "title": "Masters quarter-final (evening session)",
+   "start": "21:00"
+  },
+  {
+   "id": "CNF-9DC7F014",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-15",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/tournaments/masters/",
+   "checked": "2026-12-24",
+   "title": "Masters quarter-final (afternoon session)",
+   "start": "15:00"
+  },
+  {
+   "id": "CNF-51CCD366",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-15",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/tournaments/masters/",
+   "checked": "2026-12-24",
+   "title": "Masters quarter-final (evening session)",
+   "start": "21:00"
+  },
+  {
+   "id": "CNF-3F515D85",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/tournaments/masters/",
+   "checked": "2026-12-24",
+   "title": "Masters semi-final (afternoon session)",
+   "start": "15:00"
+  },
+  {
+   "id": "CNF-380111F9",
+   "sport": "snooker",
+   "competition": "Masters",
+   "date": "2027-01-16",
+   "status": "scheduled",
+   "source_url": "https://www.worldsnooker.com/tournaments/masters/",
+   "checked": "2026-12-24",
+   "title": "Masters semi-final (evening session)",
+   "start": "21:00"
+  },
+  {
+   "id": "CNF-D0B63623",
+   "sport": "tennis",
+   "competition": "Australian Open",
+   "date": "2027-01-17",
+   "status": "scheduled",
+   "source_url": "https://ausopen.com/whats-on",
+   "checked": "2026-12-24",
+   "title": "Australian Open - singles first round"
+  },
+  {
+   "id": "CNF-421227AF",
+   "sport": "tennis",
+   "competition": "Australian Open",
+   "date": "2027-01-18",
+   "status": "scheduled",
+   "source_url": "https://ausopen.com/whats-on",
+   "checked": "2026-12-24",
+   "title": "Australian Open - singles first round"
+  },
+  {
+   "id": "CNF-81F4E4E4",
+   "sport": "tennis",
+   "competition": "Australian Open",
+   "date": "2027-01-19",
+   "status": "scheduled",
+   "source_url": "https://ausopen.com/whats-on",
+   "checked": "2026-12-24",
+   "title": "Australian Open - singles first round"
+  },
+  {
+   "id": "CNF-0E27D43B",
+   "sport": "tennis",
+   "competition": "Australian Open",
+   "date": "2027-01-20",
+   "status": "scheduled",
+   "source_url": "https://ausopen.com/whats-on",
+   "checked": "2026-12-24",
+   "title": "Australian Open - singles second round"
+  },
+  {
+   "id": "CNF-DCE3F064",
+   "sport": "tennis",
+   "competition": "Australian Open",
+   "date": "2027-01-21",
+   "status": "scheduled",
+   "source_url": "https://ausopen.com/whats-on",
+   "checked": "2026-12-24",
+   "title": "Australian Open - singles second round"
+  },
+  {
+   "id": "CNF-E794A068",
+   "sport": "tennis",
+   "competition": "Australian Open",
+   "date": "2027-01-22",
+   "status": "scheduled",
+   "source_url": "https://ausopen.com/whats-on",
+   "checked": "2026-12-24",
+   "title": "Australian Open - singles third round"
+  },
+  {
+   "id": "CNF-453EA9BB",
+   "sport": "tennis",
+   "competition": "Australian Open",
+   "date": "2027-01-23",
+   "status": "scheduled",
+   "source_url": "https://ausopen.com/whats-on",
+   "checked": "2026-12-24",
+   "title": "Australian Open - singles third round"
+  },
+  {
+   "id": "CNF-E14EC146",
+   "sport": "tennis",
+   "competition": "Australian Open",
+   "date": "2027-01-24",
+   "status": "scheduled",
+   "source_url": "https://ausopen.com/whats-on",
+   "checked": "2026-12-24",
+   "title": "Australian Open - singles fourth round"
+  },
+  {
+   "id": "CNF-FBC0632B",
+   "sport": "tennis",
+   "competition": "Australian Open",
+   "date": "2027-01-25",
+   "status": "scheduled",
+   "source_url": "https://ausopen.com/whats-on",
+   "checked": "2026-12-24",
+   "title": "Australian Open - singles fourth round"
+  },
+  {
+   "id": "CNF-32BCD695",
+   "sport": "tennis",
+   "competition": "Australian Open",
+   "date": "2027-01-26",
+   "status": "scheduled",
+   "source_url": "https://ausopen.com/whats-on",
+   "checked": "2026-12-24",
+   "title": "Australian Open - quarter-finals"
+  },
+  {
+   "id": "CNF-4C279000",
+   "sport": "tennis",
+   "competition": "Australian Open",
+   "date": "2027-01-27",
+   "status": "scheduled",
+   "source_url": "https://ausopen.com/whats-on",
+   "checked": "2026-12-24",
+   "title": "Australian Open - quarter-finals"
+  }
+ ],
+ "events": [
+  {
+   "id": "CNE-A175AC26",
+   "action": "add",
+   "venue_id": "vino-cultura-daily",
+   "date": "2026-12-24",
+   "start": "14:00",
+   "title": "The Manhattan Sessions with Christos Televandos",
+   "type": "live_music",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29908941888740292/",
+   "source_kind": "other",
+   "checked": "2026-12-24",
+   "end": "16:00",
+   "act_ids": [
+    "CNA-362D15AF"
+   ],
+   "source_name": "Facebook group post"
+  },
+  {
+   "id": "CNE-D2587F6D",
+   "action": "add",
+   "venue_id": "queen-vic",
+   "date": "2026-12-24",
+   "start": "15:00",
+   "title": "Russ Kandi live",
+   "type": "live_music",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30359084810360991/",
+   "source_kind": "other",
+   "checked": "2026-12-24",
+   "act_ids": [
+    "CNA-B40D82AF"
+   ],
+   "source_name": "Facebook group post"
+  },
+  {
+   "id": "CNE-79D63FF1",
+   "action": "add",
+   "venue_id": "sto-dromo-bar",
+   "date": "2026-12-24",
+   "start": "21:00",
+   "title": "Riyashi",
+   "type": "dj",
+   "source_url": "https://www.instagram.com/reel/DhTkM_MIOB8/",
+   "source_kind": "act_social",
+   "checked": "2026-12-24",
+   "act_ids": [
+    "CNA-6C5DB263"
+   ]
+  },
+  {
+   "id": "CNE-92B669A3",
+   "action": "add",
+   "venue_id": "studio-54-retro-club",
+   "date": "2026-12-24",
+   "start": "22:30",
+   "title": "Christmas After Dark — DJ Andy von Emmanuel",
+   "type": "dj",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30357272480542224/",
+   "source_kind": "poster",
+   "checked": "2026-12-24",
+   "act_ids": [
+    "CNA-25F062F8"
+   ],
+   "source_name": "Facebook group poster"
+  },
+  {
+   "id": "CNE-2C4B18FB",
+   "action": "add",
+   "venue_id": "studio-54-retro-club",
+   "date": "2026-12-25",
+   "start": "22:30",
+   "title": "Christmas After Dark — DJ Tasos G",
+   "type": "dj",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30357272480542224/",
+   "source_kind": "poster",
+   "checked": "2026-12-24",
+   "act_ids": [
+    "CNA-D8CAC63E"
+   ],
+   "source_name": "Facebook group poster"
+  },
+  {
+   "id": "CNE-42A9F125",
+   "action": "add",
+   "venue_id": "CNV-560CC27B",
+   "date": "2026-12-25",
+   "start": "23:45",
+   "title": "XMAS Event for ALL (18+)",
+   "type": "dj",
+   "source_url": "https://www.facebook.com/events/1599584711933175/",
+   "source_kind": "other",
+   "checked": "2026-12-24",
+   "end": "02:45",
+   "price": "€10"
+  },
+  {
+   "id": "CNE-57F13CE6",
+   "action": "add",
+   "venue_id": "CNV-4DA44E14",
+   "date": "2026-12-26",
+   "start": "11:00",
+   "title": "Paddington Christmas Event",
+   "type": "other",
+   "source_url": "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "end": "17:00",
+   "price": "€13"
+  },
+  {
+   "id": "CNE-9FDEFA54",
+   "action": "add",
+   "venue_id": "studio-54-retro-club",
+   "date": "2026-12-26",
+   "start": "22:30",
+   "title": "Christmas After Dark — DJ Mike",
+   "type": "dj",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30357272480542224/",
+   "source_kind": "poster",
+   "checked": "2026-12-24",
+   "act_ids": [
+    "CNA-2C6D23A4"
+   ],
+   "source_name": "Facebook group poster"
+  },
+  {
+   "id": "CNE-B766C8D3",
+   "action": "add",
+   "venue_id": "CNV-4DA44E14",
+   "date": "2026-12-27",
+   "start": "11:00",
+   "title": "Paddington Christmas Event",
+   "type": "other",
+   "source_url": "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "end": "17:00",
+   "price": "€13"
+  },
+  {
+   "id": "CNE-F70D902B",
+   "action": "add",
+   "venue_id": "sto-dromo-bar",
+   "date": "2026-12-27",
+   "start": "21:00",
+   "title": "Maria Christodoulou + Elena Michaelidou + Evelina Kafkalia",
+   "type": "live_music",
+   "source_url": "https://www.instagram.com/p/DhShKSxopSF/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-24",
+   "price": "€8",
+   "act_ids": [
+    "CNA-66EBB396",
+    "CNA-A4C84EC4",
+    "CNA-A4E5B82C"
+   ],
+   "source_name": "venue's Instagram"
+  },
+  {
+   "id": "CNE-AEA6F439",
+   "action": "add",
+   "venue_id": "CNV-4DA44E14",
+   "date": "2026-12-28",
+   "start": "11:00",
+   "title": "Paddington Christmas Event",
+   "type": "other",
+   "source_url": "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "end": "17:00",
+   "price": "€13"
+  },
+  {
+   "id": "CNE-7CD1EB9A",
+   "action": "add",
+   "venue_id": "CNV-4DA44E14",
+   "date": "2026-12-29",
+   "start": "11:00",
+   "title": "Paddington Christmas Event",
+   "type": "other",
+   "source_url": "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "end": "17:00",
+   "price": "€13"
+  },
+  {
+   "id": "CNE-5CC5B77C",
+   "action": "add",
+   "venue_id": "CNV-4DA44E14",
+   "date": "2026-12-30",
+   "start": "11:00",
+   "title": "Paddington Christmas Event",
+   "type": "other",
+   "source_url": "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "end": "17:00",
+   "price": "€13"
+  },
+  {
+   "id": "CNE-5CBA3BA6",
+   "action": "add",
+   "venue_id": "mint-bar",
+   "date": "2026-12-30",
+   "start": "20:00",
+   "title": "Jazz Night",
+   "type": "live_music",
+   "source_url": "https://www.instagram.com/p/De9BfnHiBbA/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-24",
+   "end": "22:30",
+   "source_name": "venue's Instagram"
+  },
+  {
+   "id": "CNE-FAA88A40",
+   "action": "add",
+   "venue_id": "CNV-3CF80A50",
+   "date": "2026-12-30",
+   "start": "20:30",
+   "title": "Live Greek music",
+   "type": "live_music",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30357280943874711/",
+   "source_kind": "other",
+   "checked": "2026-12-24",
+   "source_name": "Facebook group post"
+  },
+  {
+   "id": "CNE-45002998",
+   "action": "change",
+   "venue_id": "s-ip",
+   "date": "2026-12-31",
+   "start": "00:30",
+   "title": "New Year's Eve Party",
+   "type": "dj",
+   "source_url": "https://www.facebook.com/events/1183614087396418/",
+   "source_kind": "other",
+   "checked": "2026-12-24",
+   "app_event_id": "6de0cffd-3f78-4fb1-9a6a-2ccee57e350f",
+   "price": "€25"
+  },
+  {
+   "id": "CNE-4BB46DD7",
+   "action": "change",
+   "venue_id": "monara",
+   "date": "2026-12-31",
+   "start": "19:00",
+   "title": "New Year's Eve with Mid-Life Crisis",
+   "type": "live_music",
+   "source_url": "https://www.facebook.com/events/1604558857868409/",
+   "source_kind": "other",
+   "checked": "2026-12-24",
+   "app_event_id": "92f61a98-2e97-45c1-bbfc-74f8bc7275cc",
+   "price": "€50",
+   "act_ids": [
+    "act-mid-life-crisis"
+   ]
+  },
+  {
+   "id": "CNE-3288452A",
+   "action": "add",
+   "venue_id": "boogies-karaoke-club",
+   "date": "2026-12-31",
+   "start": "21:00",
+   "title": "New Year's Eve Karaoke",
+   "type": "karaoke",
+   "source_url": "https://www.instagram.com/p/DhGRJrYAjAf/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-24",
+   "price": "Free",
+   "source_name": "venue's Instagram"
+  },
+  {
+   "id": "CNE-0149F1F3",
+   "action": "add",
+   "venue_id": "v1067",
+   "date": "2027-01-01",
+   "start": "22:00",
+   "title": "Greek Night with Dora Tsikkou",
+   "type": "live_music",
+   "source_url": "https://kind.events/events/greek-night-at-tzar-with-dora-tsikkou",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "act_ids": [
+    "CNA-01A7CC67"
+   ]
+  },
+  {
+   "id": "CNE-7E2300F6",
+   "action": "add",
+   "venue_id": "CNV-4DA44E14",
+   "date": "2027-01-02",
+   "start": "11:00",
+   "title": "Paddington Christmas Event",
+   "type": "other",
+   "source_url": "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "end": "17:00",
+   "price": "€13"
+  },
+  {
+   "id": "CNE-B346894F",
+   "action": "add",
+   "venue_id": "CNV-06279967",
+   "date": "2027-01-02",
+   "start": "21:00",
+   "title": "Semeli Milonga - The First Embrace of 2027",
+   "type": "dancing",
+   "source_url": "https://www.facebook.com/events/1120383134340379/",
+   "source_kind": "other",
+   "checked": "2026-12-24",
+   "end": "00:30",
+   "price": "€10"
+  },
+  {
+   "id": "CNE-38513726",
+   "action": "add",
+   "venue_id": "CNV-4DA44E14",
+   "date": "2027-01-03",
+   "start": "11:00",
+   "title": "Paddington Christmas Event",
+   "type": "other",
+   "source_url": "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "end": "17:00",
+   "price": "€13"
+  },
+  {
+   "id": "CNE-A23233F6",
+   "action": "add",
+   "venue_id": "CNV-4DA44E14",
+   "date": "2027-01-04",
+   "start": "11:00",
+   "title": "Paddington Christmas Event",
+   "type": "other",
+   "source_url": "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "end": "17:00",
+   "price": "€13"
+  },
+  {
+   "id": "CNE-AC0410E1",
+   "action": "add",
+   "venue_id": "CNV-4DA44E14",
+   "date": "2027-01-05",
+   "start": "11:00",
+   "title": "Paddington Christmas Event",
+   "type": "other",
+   "source_url": "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "end": "17:00",
+   "price": "€13"
+  },
+  {
+   "id": "CNE-A7E80C06",
+   "action": "add",
+   "venue_id": "CNV-4DA44E14",
+   "date": "2027-01-06",
+   "start": "11:00",
+   "title": "Paddington Christmas Event",
+   "type": "other",
+   "source_url": "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "end": "17:00",
+   "price": "€13"
+  },
+  {
+   "id": "CNE-90334F54",
+   "action": "add",
+   "venue_id": "mint-bar",
+   "date": "2027-01-06",
+   "start": "20:00",
+   "title": "Jazz Night",
+   "type": "live_music",
+   "source_url": "https://www.instagram.com/p/De9BfnHiBbA/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-24",
+   "end": "22:30",
+   "source_name": "venue's Instagram"
+  },
+  {
+   "id": "CNE-5E609F11",
+   "action": "add",
+   "venue_id": "georghios-lykourgos-municipal-theatre",
+   "date": "2027-01-15",
+   "start": "20:30",
+   "title": "A Night in Paradise - The Sequel (Mia Nyxta Ston Paradeiso)",
+   "type": "theatre",
+   "source_url": "https://eventshub.cy/en/event/mia-nychta-ston-paradeiso-i-synecheia-2026-12-18",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "price": "€18"
+  },
+  {
+   "id": "CNE-E21AB4C0",
+   "action": "add",
+   "venue_id": "georghios-lykourgos-municipal-theatre",
+   "date": "2027-01-16",
+   "start": "20:30",
+   "title": "A Night in Paradise - The Sequel (Mia Nyxta Ston Paradeiso)",
+   "type": "theatre",
+   "source_url": "https://eventshub.cy/en/event/mia-nychta-ston-paradeiso-i-synecheia-2026-12-18",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "price": "€18"
+  },
+  {
+   "id": "CNE-D6C631CB",
+   "action": "add",
+   "venue_id": "georghios-lykourgos-municipal-theatre",
+   "date": "2027-01-17",
+   "start": "20:30",
+   "title": "A Night in Paradise - The Sequel (Mia Nyxta Ston Paradeiso)",
+   "type": "theatre",
+   "source_url": "https://eventshub.cy/en/event/mia-nychta-ston-paradeiso-i-synecheia-2026-12-18",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "price": "€18"
+  },
+  {
+   "id": "CNE-1DAE6960",
+   "action": "change",
+   "venue_id": "pallas-theater",
+   "date": "2027-01-23",
+   "start": "20:30",
+   "title": "Candlelight: Coldplay vs. Ed Sheeran",
+   "type": "live_music",
+   "source_url": "https://eventshub.cy/en/event/candlelight-coldplay-vs-ed-sheeran-2026-12-27?date=2027-01-23",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "app_event_id": "fa02f655-0212-498c-9ede-f0b373ed8c69",
+   "price": "€20"
+  },
+  {
+   "id": "CNE-CBC54416",
+   "action": "add",
+   "venue_id": "downtown-live",
+   "date": "2027-01-29",
+   "start": "19:00",
+   "title": "Olli Halonen live",
+   "type": "live_music",
+   "source_url": "https://palscyprus.com/events/olli-halonen-live-in-nicosia/",
+   "source_kind": "listing_site",
+   "checked": "2026-12-24",
+   "price": "€30",
+   "act_ids": [
+    "CNA-9453F0AF"
+   ]
+  }
+ ],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [
+  {
+   "id": "CND-FC11EB02",
+   "action": "add",
+   "venue_id": "hard-rock-cafe-ayia-napa",
+   "title": "Happy hour",
+   "details": "€4.99 cocktails every day, 12:00-18:00. Terms apply.",
+   "days": "daily",
+   "source_url": "https://cafe.hardrock.com/ayia-napa/",
+   "source_kind": "venue_site",
+   "source_name": "venue's website",
+   "checked": "2026-12-24",
+   "from": "12:00",
+   "until": "18:00"
+  }
+ ],
+ "listing_places": [
+  {
+   "place": "alonia, palodia",
+   "venue_id": "CNV-7CCE6F20"
+  },
+  {
+   "place": "stanislavskiy v otpuske, agiou andreou 211, lemesos 3040",
+   "venue_id": "CNV-9C551005"
+  },
+  {
+   "place": "the sunken garden, nicosia",
+   "venue_id": "CNV-8ABC949D",
+   "pin_wrong": true
+  },
+  {
+   "place": "carousel patisserie restaurant",
+   "venue_id": "CNV-560CC27B"
+  },
+  {
+   "place": "kappari",
+   "venue_id": "CNV-7FBCB95B"
+  },
+  {
+   "place": "karanti bar",
+   "venue_id": "CNV-59410BAC"
+  },
+  {
+   "place": "ktima hadjicosta",
+   "venue_id": "CNV-94391F74"
+  },
+  {
+   "place": "aliathon resort conference centre, posidonos 3, yeroskipou, 8204",
+   "venue_id": "CNV-160B9A23"
+  },
+  {
+   "place": "papa johns",
+   "reason": "A pizza takeaway branch used only as a Coca-Cola Christmas Truck tour stop, not a going-out venue."
+  },
+  {
+   "place": "asmation, dios 4, latsia, lefkosia 2234",
+   "venue_id": "asmation"
+  },
+  {
+   "place": "the agora hotel",
+   "venue_id": "CNV-242FF5B8"
+  },
+  {
+   "place": "o kaouras cafe-lounge bar, w299+494, agrou ave, agros, limassol 4860",
+   "venue_id": "CNV-AF35FD8C"
+  },
+  {
+   "place": "elia association, lythrodontas",
+   "venue_id": "CNV-4ECA5B9C"
+  },
+  {
+   "place": "kerazi flowers & weddings",
+   "reason": "A florist and wedding-flowers shop on Gladstonos Street, not a bar, restaurant or event venue."
+  },
+  {
+   "place": "papadopoulos, lycourgos & co llc",
+   "reason": "A law firm's office in Capital Center, Nicosia, not a place the public goes out to."
+  }
+ ],
+ "skipped": [
+  {
+   "what": "Have Yourself a Swinging Christmas Night 2026-12-29 20:30 at v207",
+   "why": "Same venue/date/start already in events.json; not resent",
+   "source_url": "https://www.facebook.com/events/1022873364224603/"
+  },
+  {
+   "what": "Christmas Eve Dinner at Novél 24 Dec",
+   "why": "Already in events.json at nov-l-the-agora 19:00 same Facebook event",
+   "source_url": "https://www.facebook.com/events/1665326215269276/"
+  },
+  {
+   "what": "Borracho Pub showing rule *",
+   "why": "Wording 'all sports on a number of TVs' not explicit every live sport; not sent (same call 23 Dec)",
+   "source_url": "https://www.facebook.com/people/Borracho-Pub-Larnaka/100063806830386/"
+  },
+  {
+   "what": "Mint Bar Festive Afternoon Tea deal",
+   "why": "Seasonal offer with no end date stated; a deal row stays up 90 days, so not sent as a regular deal",
+   "source_url": "https://www.instagram.com/reel/Dg9tkJFRi_T/"
+  },
+  {
+   "what": "Don Carlo Christmas Dinner 25 Dec + NYE Dinner 31 Dec live music",
+   "why": "No start time on poster; venue don-carlo-italian-restaurant in app, no rows found - cannot send without start, flag for 16:30 run to check venue page",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29906831415618006/"
+  },
+  {
+   "what": "Les Amis New Year's Eve a la carte",
+   "why": "No start time, normal menu - not a show row",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3783377418484915/"
+  },
+  {
+   "what": "Marios Golf Park 24-26 Dec golf competition",
+   "why": "No start times; place not in venues list checked",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29905576145743533/"
+  },
+  {
+   "what": "Beethoven 200 Years Larnaca 21 Jan / Pallas 22 Jan",
+   "why": "Already in events.json (21 Jan 20:30 georghios-lykourgos-municipal-theatre; 22 Jan pallas-theater time not published - group post gives no Pallas time, not guessed)",
+   "source_url": "https://facebook.com/groups/427553545936894/permalink/1571256614899909/"
+  },
+  {
+   "what": "Latchi Breeze SO DRIVE 25 Dec 19:30",
+   "why": "Already in events.json at latchi-breeze",
+   "source_url": "https://facebook.com/groups/284040879091601/permalink/2414958022666532/"
+  },
+  {
+   "what": "Lofty's Christmas Eve 15:00 Una Pettiford",
+   "why": "Already in events.json lofty-s 15:00-18:00",
+   "source_url": "https://facebook.com/groups/askanythingpaphos/permalink/1945058083523183/"
+  },
+  {
+   "what": "Meeting Bar NYE sold out / Christmas hours",
+   "why": "Script-covered venue (brief section 2)",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30767769856146097/"
+  },
+  {
+   "what": "Cap St Georges Christmas Village",
+   "why": "Seasonal village programme; no single dated show row extracted, Cap Bohème rows already in app",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3783187455170578/"
+  },
+  {
+   "what": "Feed step",
+   "why": "Subagent loaded feed namespace, only feed.unit_create exposed, no feed.unit_list - Feed NOT checked, watermark not advanced (4th run)",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "New Division 24 Dec Marcos b2b SixOneSix",
+   "why": "No start time in caption or poster; start required, never guess",
+   "source_url": "https://www.instagram.com/p/DhQgB-2Ig-x/"
+  },
+  {
+   "what": "Costas Koloni live music from 30 Dec / possible NYE",
+   "why": "Venue said closed 23-29 Dec, normal timetable with live music from 30th, but no days/start time; NYE only Pear hint, no venue-own confirmation",
+   "source_url": "https://www.facebook.com/CostasKoloniTavernPaphos/posts/pfbid02KkkV921C2BNrmcpHQszqQrKzzQDVTCmvJDp8VUPDcUx2URNHay9MieJfoNzmdBANl"
+  },
+  {
+   "what": "Megaro live music Fri/Sat",
+   "why": "Page description only, no start time, no dated venue post in last 60 days found",
+   "source_url": "https://www.facebook.com/megarotavern/"
+  },
+  {
+   "what": "Peggy's Christmas Afternoon Tea €25pp",
+   "why": "Optional offer but 17 Dec caption says a week before we close; running/end unclear in window, not sent as deal",
+   "source_url": "https://www.facebook.com/peggyspeyia/posts/pfbid0cuDSwrQJU2QoUvUC9CWWbJ3PdPP4uhgYMXozFQmpG4YvUhT5RzWdyjgRDGisEWgMl"
+  },
+  {
+   "what": "Clasico Greek Cup/EuroLeague showings 23 Dec",
+   "why": "Past before window; bio live sports is generic, no competition rule",
+   "source_url": "https://www.instagram.com/p/DhPk1SRjxKr/"
+  },
+  {
+   "what": "The Cove Wed quiz / Sunday roast; Old Village live music; Felix karaoke; Kings live music",
+   "why": "Only old/third-party descriptions, conflicting or no times; not venue-stated in last 60 days / still stated now with time",
+   "source_url": "https://www.facebook.com/239208716463499"
+  },
+  {
+   "what": "Shamrock Christmas line-up post",
+   "why": "Author theshamrockbargc is not the Paphos venue; North Cyprus Shamrock also excluded",
+   "source_url": "https://www.facebook.com/theshamrockbargc/posts/pfbid02AHRWCN3iUqLQJkb9gJgGa2LWHLo4zSXo2BAZtCTXJhtDnUBECSc5WjDWkxmYKVPql"
+  },
+  {
+   "what": "Waves Cocktail Bar season",
+   "why": "Venue said 1 Nov season ended, see you in 2027",
+   "source_url": "https://www.instagram.com/p/DfMMvY4j-qT/"
+  },
+  {
+   "what": "Specific Boxing Day/darts showings beyond app coverage",
+   "why": "No venue-stated 24 Dec-7 Jan specific fixture post verified. Estadio Sportsbar Paphos last schedule 20 Dec (PDC), Juego Limassol week 51 to 20 Dec, Garrison schedule only 21/23 Dec, Bakers Arms/COZO/Black Brick only past dates. App already has 411 showings in window (taps 149, pitstop 149, nags-head/aces/barleys 35 each PL, garrison 7 Cyprus FD, monara 1 Boxing Day PL).",
+   "source_url": "https://www.facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3777887459033911/"
+  },
+  {
+   "what": "New Horizon GastroPub Paphos all-PL claim",
+   "why": "TripAdvisor description only, not venue_site/venue_social; fails showing_rule evidence rule.",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "Barleys 'all major sporting events' rule",
+   "why": "Venue site vague (PL/CL/F1/rugby), app already has 35 PL showings; no explicit all-matches wording.",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "Monara live sports wording",
+   "why": "'Live sports/10 screens/catch all the action' on specific days, not explicit every-live-sport rule; Boxing Day showing already in app.",
+   "source_url": "https://cypruseventsmap.com/events/boxing-day-live-music-and-sports/"
+  },
+  {
+   "what": "The Meeting Bar NYE sold out",
+   "why": "Script-covered venue (brief s2); sold-out note only, limited door tickets maybe EUR50, not a cancellation.",
+   "source_url": "https://www.facebook.com/TheMeetingBarPaphos/posts/pfbid02yFzqGzTK84tjsqcQw6vUM7bwb2HMviZxeq4Uv3S2DhKpddawGfvJzQn8JACymUqCl"
+  },
+  {
+   "what": "Saffron Pissouri Sunday Curry Buffet 27 Dec FB event",
+   "why": "Already a deal in deals.json (Sun 13:30-17:00); optional offer, not a show; no duplicate event row in events.json.",
+   "source_url": "https://www.facebook.com/events/1424378519882069/"
+  },
+  {
+   "what": "Catrinas Limassol Ladies Night Wednesdays",
+   "why": "Venue reel caption gives no offer/price/times; insufficient deal evidence.",
+   "source_url": "https://www.instagram.com/reel/DfUXkQVtUCe/"
+  },
+  {
+   "what": "Monara 12 Dec breakfast/happy hour",
+   "why": "One-day Saturday offers, not regular deals.",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "Old/review-only happy hours (Bliss Protaras, Sinners, Green Corner, English Rose, Evis, Saripolou, Vino Cultura, Two Pints, Tamala)",
+   "why": "Not venue-published current evidence; deals require venue_site/venue_social.",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "Opera Gala Pattihio extra 15 Feb row",
+   "why": "SoldOut snippet said 13-14 Feb only; app has 13/14/15 Feb. Flagged, not cancelled on snippet evidence.",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "Korolova 6 Feb duplicate rows hangar + etko-cyprus",
+   "why": "Same date/time, apparently same complex; possible duplicate, do not merge on inference.",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "Paradise Limassol extra 8 Feb Pattihio row",
+   "why": "EventsHub schedule 5-7 Feb; app has 5-8 Feb. Possible wrong extra date, flagged not cancelled.",
+   "source_url": "https://eventshub.cy/en/event/mia-nychta-ston-paradeiso-i-synecheia-2026-12-18"
+  },
+  {
+   "what": "Candlelight 27 Dec 18:00 extra row d46c1273",
+   "why": "EventsHub lists only 20:30 that day; possible duplicate/extra session, flagged.",
+   "source_url": "https://eventshub.cy/en/event/candlelight-coldplay-vs-ed-sheeran-2026-12-27?date=2027-01-23"
+  },
+  {
+   "what": "Australian Open SF/F app times 28-31 Jan 20:00 Cyprus",
+   "why": "Melbourne night sessions are morning Cyprus; stored 18:00Z looks wrong. Flagged, not duplicated/changed without organiser session times.",
+   "source_url": "https://ausopen.com/whats-on"
+  },
+  {
+   "what": "Masters final app row time",
+   "why": "App final 17 Jan 20:00 Cyprus; sessions 15:00/21:00 Cyprus. Flagged inconsistency.",
+   "source_url": "https://www.worldsnooker.com/tournaments/masters/"
+  },
+  {
+   "what": "Victor Patrascan 27 Jan Lefkosa / 31 Jan Famagusta",
+   "why": "North Cyprus, out of scope. Paphos 28/Limassol 29/Nicosia 30 Jan already in app.",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "A Cat in a Hat childrens theatre Jan dates",
+   "why": "kids.cy snippet only, no exact event page/venue IDs.",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "112 Facebook Events scanned",
+   "why": "Most already in events.json by URL/date-title-venue, or private/classes/seminars/runs/North Cyprus/fully booked. Already-covered examples: Honey I'm Home, A Thousand Hands, Alexia, Lords of the Sound x2, Engelbert, PIAF, Skryptonite, MALEVO, Anime Sympho, Luca Minnelli, Temor & Blynd, Savino Powerhouse, Big Baby Tape, Exploited, Elli Kokkinou, Giannis Parios, Deborah De Luca, Zero People, Balafas,",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "Script-covered sources",
+   "why": "Skipped per brief s2: Meeting Bar/Du Soleil/Moondog's/Bor Dello/Aura sites, Kalua/Love Boat/Vrisi feeds, onradar/info.cy/Cyprus.bz/Lima/LetsGo/Minthis, PL/Scottish Prem+cup/Cyprus FD+cup/UEFA fixtures. Pear/EventOr not copied.",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "Showings: specific matches 24 Dec-7 Jan",
+   "why": "No new venue-stated specific Boxing Day/darts showing verified beyond app coverage (411 showings already in app for window; PDC darts on Christmas break)",
+   "source_url": "https://cyprusnights.com/"
+  },
+  {
+   "what": "Poster step",
+   "why": "29 unreadable, 0 excluded, 26 thumbnails fetched/readable, 25 noise, 3 candidates (Studio 54, poster stored posters-out/posters/30357272480542224.jpg); 3 posts returned no thumbnail",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30357272480542224/"
+  },
+  {
+   "what": "Quiet places",
+   "why": "18 checked, 5 events found; Costas Koloni closed 23-29 Dec, Waves closed for season - health-check items",
+   "source_url": "https://cyprusnights.com/"
+  }
+ ]
+}
