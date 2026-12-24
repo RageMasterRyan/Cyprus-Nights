@@ -1,0 +1,48 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-24-b",
+ "run_date": "2026-12-24",
+ "app_files_made": "2026-12-24T08:15:48Z",
+ "window": {
+  "from": "2026-12-24",
+  "to": "2027-02-22"
+ },
+ "summary": "Fix from daily-2026-12-24 result: Aliathon Resort Conference Center resent same ID with not_same_as aliathon-mexican-restaurant, plus its listing_places answer.",
+ "new_places": [
+  {
+   "id": "CNV-160B9A23",
+   "name": "Aliathon Resort Conference Center",
+   "kind": "event_venue",
+   "district": "Paphos",
+   "area": "Yeroskipou",
+   "lat": 34.74357,
+   "lng": 32.433329,
+   "description": "Conference centre at Aliathon Resort, Yeroskipou, used for festivals and large events. Separate from the resort's Mexican restaurant.",
+   "confidence": 95,
+   "sources": [
+    "https://www.aliathonresort.com/conferences/",
+    "https://events.letsgo.cy/en/event/aliathon-resort-ukrainian-new-year-night-in-geroskipou-2026-12-31-1524"
+   ],
+   "checked": "2026-12-24",
+   "phone": "+357 26 964400",
+   "links": {
+    "website": "https://www.aliathonresort.com/conferences/"
+   },
+   "not_same_as": "aliathon-mexican-restaurant"
+  }
+ ],
+ "new_acts": [],
+ "fixtures": [],
+ "events": [],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [],
+ "listing_places": [
+  {
+   "place": "aliathon resort conference centre, posidonos 3, yeroskipou, 8204",
+   "venue_id": "CNV-160B9A23"
+  }
+ ],
+ "skipped": []
+}
