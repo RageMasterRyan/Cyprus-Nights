@@ -1,6 +1,6 @@
 {
-"made": "2026-12-24T10:07:17Z",
-"count": 100,
+"made": "2026-12-24T14:43:36Z",
+"count": 109,
 "acts": [
 {
 "act_id": "act-adjk",
@@ -28,6 +28,12 @@
 "act_id": "act-alex-mancell",
 "muse_id": "CNA-C92809AC",
 "name": "Alex Mancell",
+"links": []
+},
+{
+"act_id": "act-amy-winehouse-tribute",
+"muse_id": "CNA-9FF8D53C",
+"name": "Amy Winehouse Tribute",
 "links": []
 },
 {
@@ -64,6 +70,12 @@
 "act_id": "act-brown-sugar-band",
 "muse_id": "CNA-57C10C9F",
 "name": "Brown Sugar Band",
+"links": []
+},
+{
+"act_id": "act-christos-pastellidis",
+"muse_id": "CNA-87ED1B6C",
+"name": "Christos Pastellidis",
 "links": []
 },
 {
@@ -295,6 +307,18 @@
 "links": []
 },
 {
+"act_id": "act-giorgos-iliadis",
+"muse_id": "CNA-FC88F910",
+"name": "Giorgos Iliadis",
+"links": []
+},
+{
+"act_id": "act-giorgos-symeonidis",
+"muse_id": "CNA-1C8178A5",
+"name": "Giorgos Symeonidis",
+"links": []
+},
+{
 "act_id": "act-hey-jo",
 "muse_id": "CNA-B2A5B370",
 "name": "Hey Jo",
@@ -370,6 +394,12 @@
 "links": []
 },
 {
+"act_id": "act-marios-neofytou",
+"muse_id": "CNA-4CD50E0B",
+"name": "Marios Neofytou",
+"links": []
+},
+{
 "act_id": "act-marios-toumbas-trio",
 "muse_id": "CNA-3286B4D6",
 "name": "Marios Toumbas Trio",
@@ -379,6 +409,12 @@
 "act_id": "act-mariza-anastasiades",
 "muse_id": null,
 "name": "Mariza Anastasiades",
+"links": []
+},
+{
+"act_id": "act-mathame",
+"muse_id": "CNA-AD116BDC",
+"name": "Mathame",
 "links": []
 },
 {
@@ -420,6 +456,12 @@
 "https://www.facebook.com/monsieurdoumani",
 "https://www.instagram.com/monsieur.doumani/"
 ]
+},
+{
+"act_id": "act-neofytos-pastellidis",
+"muse_id": "CNA-F0B36B60",
+"name": "Neofytos Pastellidis",
+"links": []
 },
 {
 "act_id": "act-nikos-papagiannopoulos-and-maria-christo",
@@ -482,9 +524,21 @@
 ]
 },
 {
+"act_id": "act-rafaela-charalampous",
+"muse_id": "CNA-DD85C1B4",
+"name": "Rafaela Charalampous",
+"links": []
+},
+{
 "act_id": "act-riyashi",
 "muse_id": "CNA-6C5DB263",
 "name": "Riyashi",
+"links": []
+},
+{
+"act_id": "act-rud-stewart",
+"muse_id": "CNA-524DFD23",
+"name": "Rud Stewart",
 "links": []
 },
 {

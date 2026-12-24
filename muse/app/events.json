@@ -1,6 +1,6 @@
 {
-"made": "2026-12-24T10:07:17Z",
-"count": 1732,
+"made": "2026-12-24T14:43:36Z",
+"count": 1768,
 "events": [
 {
 "app_event_id": "0006b12c-4178-4588-b519-ebf70e7c373f",
@@ -205,6 +205,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map — Famagusta nightlife)",
 "source_url": "https://cypruseventsmap.com/famagusta/nightlife/"
+},
+{
+"app_event_id": "233d3343-a6f7-484a-b29e-0be0ef320f6c",
+"muse_id": "CNE-546AAEC4",
+"venue_id": "m-cnv-258d903f",
+"date": "2026-12-24",
+"time": "18:00",
+"title": "Night Falls at FOLIA || Christmas Eve Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/3968"
 },
 {
 "app_event_id": "24335c2d-2451-4b79-adfb-96f049fe7dbc",
@@ -725,6 +737,18 @@
 "source_url": "https://onradar.events/en/event/3560"
 },
 {
+"app_event_id": "80f45868-b09a-4aba-a194-cee6bf75c435",
+"muse_id": null,
+"venue_id": "leventis-municipal-museum-of-nicosia",
+"date": "2026-12-24",
+"time": "10:00",
+"title": "Messages on Metal: 136 Coins",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/41ff/messages-on-metal-136-coins-2026"
+},
+{
 "app_event_id": "831e891c-212f-4491-ac12-f7cfbb5d563b",
 "muse_id": "CNE-7373057C",
 "venue_id": "stasikratous-street",
@@ -763,18 +787,6 @@
 "fixture_id": null,
 "source": "a public listing (Love Akamas Community)",
 "source_url": "https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65"
-},
-{
-"app_event_id": "87143207-0924-4328-876d-6abb955c9e23",
-"muse_id": "CNE-546AAEC4",
-"venue_id": "m-cnv-258d903f",
-"date": "2026-12-24",
-"time": "18:00–00:00",
-"title": "Πέφτει η νύχτα στη Φωλιά - Xmas Eve Party",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (allevents.in)",
-"source_url": "https://allevents.in/limassol/%CE%A0%CE%95%CE%A6%CE%A4%CE%95%CE%99-%CE%97-%CE%9D%CE%A5%CE%A7%CE%A4%CE%91-%CE%A3%CE%A4%CE%97-%CE%A6%CE%A9%CE%9B%CE%99%CE%91-xmas-eve-party/200031193704456"
 },
 {
 "app_event_id": "871c6ac3-abf1-4b28-bac4-da59cf6dbe2a",
@@ -1029,14 +1041,16 @@
 "muse_id": "CNE-B3F63E69",
 "venue_id": "monara",
 "date": "2026-12-24",
-"time": "22:00",
-"title": "Christmas Eve party",
+"time": "19:00",
+"title": "Christmas Party: Amy Winehouse Tribute, Billy Ray and Rud Stewart",
 "act_ids": [
-"tony"
+"act-amy-winehouse-tribute",
+"act-billy-ray-cyprus-dave-roberts",
+"act-rud-stewart"
 ],
 "fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/3965"
+"source": "NB Music Cyprus Live Music Listings Paphos Facebook group poster",
+"source_url": "https://facebook.com/groups/Nitbats/permalink/30362699509999521/"
 },
 {
 "app_event_id": "c19a8936-1f61-46ca-9566-1069f41ddcae",
@@ -1319,6 +1333,18 @@
 "fixture_id": null,
 "source": "the LetsGo Cyprus events listing",
 "source_url": "https://events.letsgo.cy/en/event/christmas-eve-with-guitar-rider-at-harats-2026-12-24-1730"
+},
+{
+"app_event_id": "f518967b-c8cb-4ce8-81a7-366fad932dbf",
+"muse_id": null,
+"venue_id": "artio-the-vista-kitchen",
+"date": "2026-12-24",
+"time": "18:00",
+"title": "Darian Storm & Friends Live in Concert",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/darian-storm-friends-live-in-concert-2026-12-24-2077"
 },
 {
 "app_event_id": "f61075c4-876c-4f36-96c2-29bccb2c49fa",
@@ -1693,7 +1719,7 @@
 "venue_id": "ammos-beach-bar",
 "date": "2026-12-25",
 "time": "21:00",
-"title": "Christmas Day in Larnaca",
+"title": "Christmas at AMMOS: After the family table, the party continues at Mackenzie",
 "act_ids": [],
 "fixture_id": null,
 "source": "the onradar.events listing",
@@ -1824,6 +1850,18 @@
 "source_url": "https://onradar.events/en/event/1470"
 },
 {
+"app_event_id": "64794744-8766-4ad4-9e36-f6bc32519788",
+"muse_id": null,
+"venue_id": "paramythoupoli",
+"date": "2026-12-25",
+"time": "time not published",
+"title": "Paramythoupoli Christmas Funfair",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/paramythoupoli-christmas-funfair-2026-12-25-2471"
+},
+{
 "app_event_id": "64dfcb71-623c-4364-8299-2f67ad7b1b18",
 "muse_id": "CNE-EA2EA358",
 "venue_id": "clubhouse-minthis-resort",
@@ -1834,6 +1872,18 @@
 "fixture_id": null,
 "source": "Minthis Resort’s events page",
 "source_url": "https://www.minthisresort.com/events/christmas-day-lunch-at-the-clubhouse/"
+},
+{
+"app_event_id": "6870a3ac-0f60-4c55-845f-b6663c4c70b0",
+"muse_id": null,
+"venue_id": "cap-st-georges-hotel-resort",
+"date": "2026-12-25",
+"time": "13:00",
+"title": "Christmas Lunch at Kohili Restaurant",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/christmas-lunch-at-kohili-restaurant-2026-12-25-2096"
 },
 {
 "app_event_id": "69dca2d2-8213-4e22-8eaf-e6ca2ea0389a",
@@ -1882,6 +1932,20 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/3432"
+},
+{
+"app_event_id": "7237f260-89e6-46d0-9b2a-33bc1d39575d",
+"muse_id": "CNE-D4490461",
+"venue_id": "pine-view-boutique-hotel",
+"date": "2026-12-25",
+"time": "13:30–16:15",
+"title": "Christmas Lunch with Christos Televantos",
+"act_ids": [
+"act-christos-televandos"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Events Information Facebook group poster)",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29914700694831078/"
 },
 {
 "app_event_id": "729961ea-4b92-437c-82eb-ec117a793672",
@@ -5036,6 +5100,20 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "f77314a0-5f30-4c70-b53c-f0b4f283d92e",
+"muse_id": "CNE-7D7B2E24",
+"venue_id": "pagkratios-tavern",
+"date": "2026-12-26",
+"time": "21:00",
+"title": "Marios Neofytou, Christos Pastellidis & Neofytos Pastellidis",
+"act_ids": [
+"act-marios-neofytou"
+],
+"fixture_id": null,
+"source": "a public listing (the tavern's Instagram page)",
+"source_url": "https://www.instagram.com/p/DhP5Ucahi_Q/"
+},
+{
 "app_event_id": "f7ba0226-1b23-4098-9bcf-879484c08f98",
 "muse_id": null,
 "venue_id": "maze-venue",
@@ -5638,6 +5716,20 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/145"
+},
+{
+"app_event_id": "864058c0-ce5d-474c-a80e-b45b47e74b9c",
+"muse_id": "CNE-756B7CEA",
+"venue_id": "pagkratios-tavern",
+"date": "2026-12-27",
+"time": "21:00",
+"title": "Giorgos Symeonidis, Giorgos Iliadis & Rafaela Charalampous",
+"act_ids": [
+"act-giorgos-symeonidis"
+],
+"fixture_id": null,
+"source": "a public listing (the tavern's Instagram page)",
+"source_url": "https://www.instagram.com/p/DhP5Ucahi_Q/"
 },
 {
 "app_event_id": "89b8cd23-129c-4301-bba3-3fec0b63bdb5",
@@ -6732,13 +6824,13 @@
 "venue_id": "monara",
 "date": "2026-12-28",
 "time": "20:30",
-"title": "Westzone Live (Westlife vs Boyzone tribute)",
+"title": "Rud Stewart as Rock of Ages",
 "act_ids": [
-"tony"
+"act-rud-stewart"
 ],
 "fixture_id": null,
-"source": "a public listing (NB Music Cyprus Live Music Listings Paphos (Facebook group))",
-"source_url": "https://facebook.com/groups/Nitbats/permalink/30077766365159505/"
+"source": "the bar's Facebook event",
+"source_url": "https://www.facebook.com/events/1159412590269580/"
 },
 {
 "app_event_id": "681c5144-cb0f-4ebc-99fb-b490c5fc2855",
@@ -6883,6 +6975,30 @@
 "fixture_id": null,
 "source": "a public listing (Facebook post)",
 "source_url": "https://facebook.com/groups/Nitbats/permalink/30331677893101683/"
+},
+{
+"app_event_id": "9854d7ad-494c-41f9-98fe-e5f56e17a83c",
+"muse_id": null,
+"venue_id": "old-vinegar-factory",
+"date": "2026-12-28",
+"time": "20:00",
+"title": "«Struggles and Transformations of a Woman» (Limassol)",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/struggles-and-transformations-of-a-woman-limassol-2026-12-28-1620"
+},
+{
+"app_event_id": "9ad20320-714a-4901-a921-b7998c6bf5dd",
+"muse_id": null,
+"venue_id": "old-vinegar-factory",
+"date": "2026-12-28",
+"time": "20:00",
+"title": "Agones kai metamorfoseis mias gynaikas: A true story of rebellion against what keeps us captive",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/4101"
 },
 {
 "app_event_id": "9db7cc18-e72e-4169-b54f-0f7e2bf61993",
@@ -7369,6 +7485,30 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/288"
+},
+{
+"app_event_id": "38fd1089-470b-4271-8d99-5804a955f62a",
+"muse_id": null,
+"venue_id": "yfantourgeio-theworkplace",
+"date": "2026-12-29",
+"time": "20:00",
+"title": "Tales from the Cellar: Wine and jazz evening in Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/3872"
+},
+{
+"app_event_id": "3a837677-2d6d-4653-9bee-8efa26b18b13",
+"muse_id": null,
+"venue_id": "old-vinegar-factory",
+"date": "2026-12-29",
+"time": "20:00",
+"title": "«Struggles and Transformations of a Woman» (Limassol)",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/struggles-and-transformations-of-a-woman-limassol-2026-12-28-1620"
 },
 {
 "app_event_id": "40966d31-aaf0-4dad-aba4-b00616e212c7",
@@ -7921,6 +8061,18 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5264"
+},
+{
+"app_event_id": "be6e4237-0f8d-4f9d-88c1-79ab44814e97",
+"muse_id": null,
+"venue_id": "old-vinegar-factory",
+"date": "2026-12-29",
+"time": "20:00",
+"title": "Agones kai metamorfoseis mias gynaikas: A true story of rebellion against what keeps us captive",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/4101"
 },
 {
 "app_event_id": "c0355721-3c3b-4241-9a3a-d0ffdaff6aef",
@@ -9543,6 +9695,20 @@
 "source_url": "https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65"
 },
 {
+"app_event_id": "1c369975-6961-45a8-826d-822194a6f3a4",
+"muse_id": "CNE-0A594419",
+"venue_id": "pine-view-boutique-hotel",
+"date": "2026-12-31",
+"time": "22:30–01:00",
+"title": "New Year's Eve Dinner with Christos Televantos",
+"act_ids": [
+"act-christos-televandos"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Events Information Facebook group poster)",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29914700694831078/"
+},
+{
 "app_event_id": "1db6bdeb-c840-4fc9-ae95-58fb7b0f3efa",
 "muse_id": "CNE-D5A989A5",
 "venue_id": "clubhouse-minthis-resort",
@@ -10653,6 +10819,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/3876"
+},
+{
+"app_event_id": "dd042f31-4cd9-4a99-8f71-897e8c35ed74",
+"muse_id": null,
+"venue_id": "akrogiali",
+"date": "2026-12-31",
+"time": "15:15",
+"title": "New Year's Eve Sunset Run",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5577"
 },
 {
 "app_event_id": "dd11b723-e4e7-4eed-b6ba-2bdafe189f3a",
@@ -11825,6 +12003,20 @@
 "source_url": "https://www.cyprus.bz/events/january"
 },
 {
+"app_event_id": "e1b11bfd-bdca-441a-b6d0-c0d80fc9a8c7",
+"muse_id": "CNE-2101A648",
+"venue_id": "pagkratios-tavern",
+"date": "2027-01-01",
+"time": "21:00",
+"title": "Giorgos Symeonidis, Giorgos Iliadis & Rafaela Charalampous",
+"act_ids": [
+"act-giorgos-symeonidis"
+],
+"fixture_id": null,
+"source": "a public listing (the tavern's Instagram page)",
+"source_url": "https://www.instagram.com/p/Dg5bMROhZjF/"
+},
+{
 "app_event_id": "e5a74d97-6e91-4706-a2d8-3e7e899d08d7",
 "muse_id": null,
 "venue_id": "taps",
@@ -11907,6 +12099,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1147"
+},
+{
+"app_event_id": "f93aebf9-f591-4457-86ac-d0c888e6d2c3",
+"muse_id": null,
+"venue_id": "fever-club",
+"date": "2027-01-01",
+"time": "20:00",
+"title": "Calentura Nights 🥂 THE FIRST DANCE OF 2027 ✨",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/4063"
 },
 {
 "app_event_id": "f9845d7e-da2e-4451-9d4a-8e1e58c41f74",
@@ -12619,6 +12823,20 @@
 "fixture_id": "7862b0d9-78ab-45d1-8f04-be0914e97df1",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "6ffc213b-f8fd-41ff-906c-6327629bc8ae",
+"muse_id": "CNE-43C2C54C",
+"venue_id": "pagkratios-tavern",
+"date": "2027-01-02",
+"time": "21:00",
+"title": "Marios Neofytou, Christos Pastellidis & Neofytos Pastellidis",
+"act_ids": [
+"act-marios-neofytou"
+],
+"fixture_id": null,
+"source": "a public listing (the tavern's Instagram page)",
+"source_url": "https://www.instagram.com/p/Dg5bMROhZjF/"
 },
 {
 "app_event_id": "75906c3c-4be2-448a-b7fa-c1cdb15cd669",
@@ -15655,6 +15873,18 @@
 "source_url": "https://cypruseventsmap.com/events/january/"
 },
 {
+"app_event_id": "0b3e88f0-90e1-4cb7-b917-9e4f2ad144bb",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-01-08",
+"time": "20:30",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
+},
+{
 "app_event_id": "1fab2866-c800-4a69-872d-228d0d45931f",
 "muse_id": null,
 "venue_id": "theatro-ena",
@@ -16557,6 +16787,18 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764216277067696/"
 },
 {
+"app_event_id": "cf25f7da-316d-4b0e-8577-ee74082a8942",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-01-15",
+"time": "20:30",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
+},
+{
 "app_event_id": "f99b8ea4-2805-47e1-844e-9cc24d583b21",
 "muse_id": "CNE-5E609F11",
 "venue_id": "georghios-lykourgos-municipal-theatre",
@@ -16591,6 +16833,18 @@
 "fixture_id": null,
 "source": "a public listing (kind.events)",
 "source_url": "https://kind.events/events/arabic-lebanese-night-with-halima-santina"
+},
+{
+"app_event_id": "1192b046-bc5d-49aa-ac41-3fccbe3f26e0",
+"muse_id": null,
+"venue_id": "ypsonas-municipal-theatre",
+"date": "2027-01-16",
+"time": "19:30",
+"title": "Ladies' Night in Reverse: Comedy Show in Limassol",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/4765"
 },
 {
 "app_event_id": "332ac474-e8fc-4178-b9f7-897460c417f6",
@@ -16861,6 +17115,18 @@
 "source_url": "https://eventshub.cy/en/event/agrios-sporos-2027-01-16?date=2027-01-17"
 },
 {
+"app_event_id": "ad9efc2f-25c6-4256-b5ba-23437e9dcadb",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-01-17",
+"time": "19:00",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
+},
+{
 "app_event_id": "dad14247-7595-4e36-b350-12fff681ef04",
 "muse_id": "CNE-4B5901A4",
 "venue_id": "sapphire",
@@ -17085,6 +17351,18 @@
 "fixture_id": null,
 "source": "a public listing (Sapphire Bar & Diner (official website))",
 "source_url": "https://www.sapphirerestobar.com/"
+},
+{
+"app_event_id": "b778f9bb-cb35-4e55-a455-edb93c9d8fc1",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-01-20",
+"time": "20:30",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
 },
 {
 "app_event_id": "b7ae209d-7fa4-48c7-8672-7806170e459f",
@@ -17339,6 +17617,18 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
+"app_event_id": "d9c3848c-2a7a-4823-ac4d-cb8a7decf43d",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-01-22",
+"time": "20:30",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
+},
+{
 "app_event_id": "e4467146-fb85-4084-bd75-14e73de8b3ba",
 "muse_id": "CNE-F137F61D",
 "venue_id": "georghios-lykourgos-municipal-theatre",
@@ -17521,6 +17811,18 @@
 "fixture_id": null,
 "source": "eventshub.cy",
 "source_url": "https://eventshub.cy/en/event/candlelight-coldplay-vs-ed-sheeran-2026-12-27?date=2027-01-23"
+},
+{
+"app_event_id": "03733872-6940-449d-a5be-ffc66ba68864",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-01-24",
+"time": "19:00",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
 },
 {
 "app_event_id": "1ca8c84f-24e1-4f28-ae74-d6e49164fcb3",
@@ -17771,6 +18073,18 @@
 "fixture_id": null,
 "source": "a public listing (Stay Happening)",
 "source_url": "https://stayhappening.com/e/wednesday-live-music-at-isaac-tavern-E2IT03YLGGS"
+},
+{
+"app_event_id": "10df6322-d55e-47bb-a9e2-092c3a3af1fc",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-01-27",
+"time": "20:30",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
 },
 {
 "app_event_id": "3d8ff358-de70-4c98-bde1-3b8ddaa36ee0",
@@ -18025,6 +18339,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group: Whats on in Paphos Cyprus)",
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764216277067696/"
+},
+{
+"app_event_id": "b4091b7a-8c8a-457b-a0de-8a3c3b8b82ef",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-01-29",
+"time": "time not published",
+"title": "God of Carnage in Nicosia, 29 January – 20 February 2027",
+"act_ids": [],
+"fixture_id": null,
+"source": "the info.cy events listing",
+"source_url": "https://info.cy/events/god-of-carnage-nicosia-2027"
 },
 {
 "app_event_id": "b7f42be7-82a5-4164-82a7-18a0b00f0854",
@@ -18423,6 +18749,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map)",
 "source_url": "https://cypruseventsmap.com/events/february/"
+},
+{
+"app_event_id": "06289a2e-827b-491a-b2f2-9d05572146c2",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-02-03",
+"time": "20:30",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
 },
 {
 "app_event_id": "0e4ac02a-8cd4-4b1c-9746-909097c98f89",
@@ -18883,6 +19221,18 @@
 "source_url": "https://eventshub.cy/en/event/agrios-sporos-2027-01-16?date=2027-02-07"
 },
 {
+"app_event_id": "a036b302-e393-4499-8e1c-75532140656c",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-02-07",
+"time": "19:00",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
+},
+{
 "app_event_id": "b52c1854-2607-48e4-a70e-3321e5766f1b",
 "muse_id": "CNE-ED8CD2E4",
 "venue_id": "nicosia-municipal-theatre",
@@ -18971,6 +19321,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Now venue schedule; Outcy series listing (17 Feb date))",
 "source_url": "https://cyprusnow.app/event/navidad-flamenca-2026-12-13"
+},
+{
+"app_event_id": "588f7588-a623-4282-8884-70d91af47644",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-02-10",
+"time": "20:30",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
 },
 {
 "app_event_id": "8e00bb21-4959-47e1-b7c4-dacbb544e2e0",
@@ -19279,6 +19641,18 @@
 "source_url": "https://cypruseventsmap.com/events/february/"
 },
 {
+"app_event_id": "90d9178f-46e1-4544-8ca1-8544190811a4",
+"muse_id": null,
+"venue_id": "ypsonas-municipal-theatre",
+"date": "2027-02-13",
+"time": "20:00",
+"title": "8 Loving Women",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/8-loving-women-2027-02-13-2177"
+},
+{
 "app_event_id": "91662bea-9bc6-4082-a193-1b74c9923732",
 "muse_id": "CNE-55D1675A",
 "venue_id": "pallas-theater",
@@ -19509,6 +19883,18 @@
 "source_url": "https://themeetingbar.com/entertainers/dj-wolf"
 },
 {
+"app_event_id": "3e57cdb3-915f-457a-b2cb-f8afeda95f7e",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-02-17",
+"time": "20:30",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
+},
+{
 "app_event_id": "4938b5a0-8ecb-4ce6-8998-357d678e157c",
 "muse_id": "CNE-AF2AA954",
 "venue_id": "sapphire",
@@ -19627,6 +20013,20 @@
 "source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
 },
 {
+"app_event_id": "91dd78d0-f9cd-4bda-b26e-1de5e905a557",
+"muse_id": "CNE-DCA8C46C",
+"venue_id": "hangar",
+"date": "2027-02-19",
+"time": "19:00",
+"title": "Mathame",
+"act_ids": [
+"act-mathame"
+],
+"fixture_id": null,
+"source": "a public listing (Facebook event (Hangar, ETKO))",
+"source_url": "https://www.facebook.com/events/3226865427507138/"
+},
+{
 "app_event_id": "f06adc55-4ee0-4c55-96ac-16c1576c8d7b",
 "muse_id": "CNE-B99BD2E8",
 "venue_id": "deloubak-bar-n-bites",
@@ -19691,6 +20091,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/man-band-unleashed"
+},
+{
+"app_event_id": "4d5e3414-7d3b-462c-a4c4-8f10c9a7de36",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-02-21",
+"time": "19:00",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
 },
 {
 "app_event_id": "a234577e-8638-4686-b3a7-0aa87954b8c9",
@@ -19827,6 +20239,18 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
+"app_event_id": "f513f303-5165-4b3b-bf55-8710cc72c718",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-02-24",
+"time": "20:30",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
+},
+{
 "app_event_id": "37803610-1f33-4267-a938-40cc42842656",
 "muse_id": "CNE-CC43EE4E",
 "venue_id": "music-hall-limassol",
@@ -19943,6 +20367,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/emma-siobhan"
+},
+{
+"app_event_id": "3761b9bb-bd6b-4848-aa60-ee51f7faa87e",
+"muse_id": null,
+"venue_id": "choros-o",
+"date": "2027-02-28",
+"time": "19:00",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5917"
 },
 {
 "app_event_id": "38c0c1a9-a101-4339-a33a-fb1df631b92d",
@@ -20953,6 +21389,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/leon-romero"
+},
+{
+"app_event_id": "8b62f8d0-4f62-41b3-a0d2-e3685a82f5ab",
+"muse_id": null,
+"venue_id": "ypsonas-municipal-theatre",
+"date": "2027-04-17",
+"time": "17:00",
+"title": "EDWARD SCISSORHANDS",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5322"
 },
 {
 "app_event_id": "e3d26685-cf07-4c5f-a957-35b35cd95f5b",

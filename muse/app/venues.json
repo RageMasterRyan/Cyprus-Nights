@@ -1,6 +1,6 @@
 {
-"made": "2026-12-24T10:07:17Z",
-"count": 2667,
+"made": "2026-12-24T14:43:36Z",
+"count": 2677,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -1613,6 +1613,37 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "akrogiali",
+"muse_id": "CNV-6995E93F",
+"name": "Akrogiali",
+"kind": "taverna",
+"district": "Larnaca",
+"area": "Meneou",
+"lat": 34.851649,
+"lng": 33.625052,
+"hours": {
+"mon": "09:00-22:00",
+"tue": "09:00-22:00",
+"wed": "09:00-22:00",
+"thu": "09:00-22:00",
+"fri": "09:00-22:00",
+"sat": "09:00-22:00",
+"sun": "09:00-22:00"
+},
+"phone": "+35799634727",
+"website": null,
+"links": [
+"https://www.instagram.com/akrogialli_meneou"
+],
+"tags": [
+"food",
+"outdoor",
+"sea_view"
 ],
 "owner_managed": false,
 "closed": null
@@ -4373,6 +4404,26 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "artio-the-vista-kitchen",
+"muse_id": "CNV-B153AE53",
+"name": "ARTIO - The Vista Kitchen",
+"kind": "restaurant",
+"district": "Paphos",
+"area": "Mouttalos, Paphos",
+"lat": 34.781382,
+"lng": 32.415012,
+"hours": null,
+"phone": "+35799801900",
+"website": "https://cliffsocial.quiqi.net/",
+"links": [],
+"tags": [
+"food",
+"live_music"
 ],
 "owner_managed": false,
 "closed": null
@@ -10125,6 +10176,27 @@
 "closed": null
 },
 {
+"venue_id": "cap-st-georges-hotel-resort",
+"muse_id": "CNV-66D45B53",
+"name": "Cap St Georges Hotel & Resort",
+"kind": "event_venue",
+"district": "Paphos",
+"area": "Agios Georgios, Peyia",
+"lat": 34.895228,
+"lng": 32.325375,
+"hours": null,
+"phone": "+35726000000",
+"website": "https://www.capstgeorges.com/",
+"links": [],
+"tags": [
+"food",
+"outdoor",
+"sea_view"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "capodecina-pasta-bar",
 "muse_id": "CNV-19904B06",
 "name": "Capodecina pasta bar",
@@ -12042,6 +12114,23 @@
 "tags": [
 "food"
 ],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "choros-o",
+"muse_id": "CNV-8DA90225",
+"name": "Χώρος Ο (Choros O)",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Pallouriotissa",
+"lat": 35.177868,
+"lng": 33.391414,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -21074,6 +21163,34 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "fever-club",
+"muse_id": "CNV-80D31C70",
+"name": "Fever Club",
+"kind": "bar",
+"district": "Nicosia",
+"area": "Egkomi",
+"lat": 35.16519,
+"lng": 33.318806,
+"hours": {
+"mon": "Closed",
+"tue": "Closed",
+"wed": "Closed",
+"thu": "Closed",
+"fri": "21:30-03:30",
+"sat": "21:30-03:30",
+"sun": "Closed"
+},
+"phone": "+35770088122",
+"website": null,
+"links": [],
+"tags": [
+"dancing",
+"dj"
 ],
 "owner_managed": false,
 "closed": null
@@ -34629,6 +34746,31 @@
 "closed": null
 },
 {
+"venue_id": "leventis-municipal-museum-of-nicosia",
+"muse_id": "CNV-06899D6D",
+"name": "Leventis Municipal Museum of Nicosia",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Laiki Geitonia, Nicosia old town",
+"lat": 35.170494,
+"lng": 33.361843,
+"hours": {
+"mon": "Closed",
+"tue": "10:00-16:30",
+"wed": "10:00-16:30",
+"thu": "10:00-16:30",
+"fri": "10:00-16:30",
+"sat": "10:00-16:30",
+"sun": "10:00-16:30"
+},
+"phone": "+35722661475",
+"website": "https://leventismuseum.org.cy/venue-hire-and-private-events/",
+"links": [],
+"tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "lexeko-estate",
 "muse_id": "CNV-2F2F90CD",
 "name": "Lexeko Estate",
@@ -44809,6 +44951,23 @@
 "closed": null
 },
 {
+"venue_id": "old-vinegar-factory",
+"muse_id": "CNV-19C2B675",
+"name": "Παλιό Ξυδάδικο (Old Vinegar Factory)",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Limassol old town",
+"lat": 34.673409,
+"lng": 33.04355,
+"hours": null,
+"phone": "+35797879793",
+"website": "https://www.mitos.org.cy/copy-of-project-page-new-1",
+"links": [],
+"tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "old-zygi-seafood-restaurant",
 "muse_id": "CNV-616C89BF",
 "name": "Old Zygi Seafood Restaurant",
@@ -48609,6 +48768,29 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "pine-view-boutique-hotel",
+"muse_id": "CNV-318598E8",
+"name": "Pine View Boutique Hotel",
+"kind": "bar",
+"district": "Limassol",
+"area": "Saittas, Troodos",
+"lat": 34.87327812,
+"lng": 32.91881494,
+"hours": null,
+"phone": "+35797990009",
+"website": null,
+"links": [
+"https://www.facebook.com/pineviewboutiquehotel/"
+],
+"tags": [
+"food",
+"hotel_bar",
+"live_music"
 ],
 "owner_managed": false,
 "closed": null
@@ -75085,6 +75267,27 @@
 "closed": null
 },
 {
+"venue_id": "yfantourgeio-theworkplace",
+"muse_id": "CNV-EC6A3711",
+"name": "Yfantourgeio TheWorkplace",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Nicosia old town",
+"lat": 35.173435,
+"lng": 33.363768,
+"hours": null,
+"phone": "+35799409900",
+"website": null,
+"links": [
+"https://www.instagram.com/yfantourgeio_theworkplace"
+],
+"tags": [
+"live_music"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "yfantoyrgio",
 "muse_id": "NOPIN-yfantoyrgio-nic",
 "name": "Yfantoyrgio",
@@ -75487,6 +75690,23 @@
 "tags": [
 "food"
 ],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "ypsonas-municipal-theatre",
+"muse_id": "CNV-75503DC0",
+"name": "Ypsonas Municipal Theatre",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Ypsonas",
+"lat": 34.691253,
+"lng": 32.95546,
+"hours": null,
+"phone": "+35725395600",
+"website": "https://www.ipsonastheatre.com/",
+"links": [],
+"tags": [],
 "owner_managed": false,
 "closed": null
 },

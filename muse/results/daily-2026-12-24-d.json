@@ -1,0 +1,190 @@
+{
+ "run_id": "daily-2026-12-24-d",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-24T10:07:17Z' but the app files here were made '2026-12-24T14:43:13Z'. Muse should use the newest app files"
+  },
+  {
+   "section": "new_places",
+   "row": 8,
+   "id": "CNV-F7582388",
+   "note": "already on the map as 'Η Φωλιά του Κούκου' (m-cnv-258d903f), 0 m away: not added again, and rows using CNV-F7582388 go to m-cnv-258d903f. Use that venue_id next time"
+  }
+ ],
+ "counts": {
+  "new_places": 11,
+  "new_acts": 9,
+  "fixtures": 0,
+  "events": 9,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 1,
+  "listing_places": 15
+ },
+ "resolved": {
+  "CNV-F7582388": "m-cnv-258d903f"
+ },
+ "listing_places": [
+  {
+   "keys": [
+    "choros o"
+   ],
+   "venue_id": "CNV-8DA90225"
+  },
+  {
+   "keys": [
+    "syllogos elias lythrodontas"
+   ],
+   "venue_id": "elia-association"
+  },
+  {
+   "keys": [
+    "paliо xydadiko, genethliou mitella 34"
+   ],
+   "venue_id": "CNV-19C2B675"
+  },
+  {
+   "keys": [
+    "vinegar factory, m2fv+7cw, genethliou mitellla, lemesos 3036"
+   ],
+   "venue_id": "CNV-19C2B675"
+  },
+  {
+   "keys": [
+    "yfantourgeio theworkplace",
+    "yfantourgeio theworkplace, lefkonos 69, nicosia, lefkosia 1011"
+   ],
+   "venue_id": "CNV-EC6A3711"
+  },
+  {
+   "keys": [
+    "akrogiali",
+    "akrogiali, vj2g+j2v, e336, larnaka 6029"
+   ],
+   "venue_id": "CNV-6995E93F"
+  },
+  {
+   "keys": [
+    "fever club",
+    "fever club, 28 october, nicosia, cyprus"
+   ],
+   "venue_id": "CNV-80D31C70"
+  },
+  {
+   "keys": [
+    "ypsonas municipal theatre, mxr4+g54, ypsonas, limassol 4182"
+   ],
+   "venue_id": "CNV-75503DC0"
+  },
+  {
+   "keys": [
+    "artio (cliff socia)"
+   ],
+   "venue_id": "CNV-B153AE53"
+  },
+  {
+   "keys": [
+    "folia, agiou andreou 228, limassol, cyprus"
+   ],
+   "venue_id": "m-cnv-258d903f"
+  },
+  {
+   "keys": [
+    "leventis museum, nicosia"
+   ],
+   "venue_id": "CNV-06899D6D"
+  },
+  {
+   "keys": [
+    "mousio cafe bar resto, vasa koilaniou, limassol 4771"
+   ],
+   "venue_id": "mousio-cafe-bar-resto"
+  },
+  {
+   "keys": [
+    "φωλιά, agiou andreou 228, limassol"
+   ],
+   "venue_id": "m-cnv-258d903f"
+  },
+  {
+   "keys": [
+    "ammos makenzie beach, mackenzie, larnaca"
+   ],
+   "venue_id": "ammos-beach-bar"
+  },
+  {
+   "keys": [
+    "cap st georges hotel & resort"
+   ],
+   "venue_id": "CNV-66D45B53"
+  }
+ ],
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "acts_added": 9,
+   "deals_added": 1,
+   "rules_added": 0,
+   "events_added": 7,
+   "venues_added": 10,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 0,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Christmas Eve party” at Monara Live Music & Sports Bar: now “Christmas Party: Amy Winehouse Tribute, Billy Ray and Rud Stewart”, 2026-12-24 19:00 at Monara Live Music & Sports Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:1",
+    "label": "Update “Westzone Live (Westlife vs Boyzone tribute)” at Monara Live Music & Sports Bar: now “Rud Stewart as Rock of Ages”, 2026-12-28 20:30 at Monara Live Music & Sports Bar",
+    "outcome": "done: show updated"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "listing_places": {
+   "left": [],
+   "linked": 15,
+   "said_no": 0,
+   "cannot_tell": 0
+  },
+  "shows_brought_back": {
+   "new": 30,
+   "places": [
+    "Yfantourgeio TheWorkplace → Yfantourgeio TheWorkplace",
+    "Akrogiali → Akrogiali",
+    "Paliо Xydadiko → Παλιό Ξυδάδικο (Old Vinegar Factory)",
+    "Mousio Cafe Bar Resto → Mousio Cafe Bar Resto",
+    "Agiou Andreou 228 → Η Φωλιά του Κούκου",
+    "Folia → Η Φωλιά του Κούκου",
+    "Cap St Georges Hotel & Resort → Cap St Georges Hotel & Resort",
+    "Ypsonas Theatre → Ypsonas Municipal Theatre",
+    "Choros O → Χώρος Ο (Choros O)",
+    "Choros O (Χώρος Ο) → Χώρος Ο (Choros O)",
+    "Fever Club → Fever Club",
+    "Ypsonas Municipal Theatre → Ypsonas Municipal Theatre",
+    "Leventis Museum → Leventis Municipal Museum of Nicosia",
+    "Vinegar Factory → Παλιό Ξυδάδικο (Old Vinegar Factory)",
+    "ARTIO (Cliff Socia) → ARTIO - The Vista Kitchen",
+    "SYLLOGOS ELIAS LYTHRODONTAS → Elia Association",
+    "AMMOS Makenzie Beach → Ammos Beach Bar",
+    "Φωλιά → Η Φωλιά του Κούκου"
+   ]
+  },
+  "shows_merged_as_duplicates": 2
+ },
+ "next_action": "No action needed."
+}

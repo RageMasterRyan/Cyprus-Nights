@@ -1,6 +1,6 @@
 {
-"made": "2026-12-24T10:07:17Z",
-"count": 17,
+"made": "2026-12-24T14:43:36Z",
+"count": 18,
 "deals": [
 {
 "app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
@@ -120,6 +120,19 @@
 "runs_until": "2027-03-23",
 "posted_by": "listing",
 "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02FVNKKtgs5mi917ry3qpRkGiLHUaGZTDxsLFqF4d6PpgmsS7DCwuUg1xX3rkaKk2Bl&id=61562725480353"
+},
+{
+"app_deal_id": "3865dc3c-b972-4817-858e-d076fd1c0e20",
+"venue_id": "monara",
+"title": "Tony's Sunday Carvery",
+"days": [
+"sun"
+],
+"from": "13:00",
+"until": "16:00",
+"runs_until": "2027-03-24",
+"posted_by": "listing",
+"source_url": "https://www.facebook.com/events/1212086974845882/"
 },
 {
 "app_deal_id": "9bc4b214-bb94-42a3-b9ea-bec6425b8a6b",

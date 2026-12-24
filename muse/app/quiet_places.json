@@ -1,6 +1,6 @@
 {
-"made": "2026-12-24T10:07:17Z",
-"count": 16,
+"made": "2026-12-24T14:43:36Z",
+"count": 15,
 "quiet_places": [
 {
 "venue_id": "arco",
@@ -43,20 +43,6 @@
 "https://www.facebook.com/902485816560754",
 "https://www.facebook.com/kathikassquarecafeginbar/",
 "https://www.instagram.com/explore/locations/902485816560754"
-]
-},
-{
-"venue_id": "pagkratios-tavern",
-"name": "Pagkratios Tavern",
-"district": "Paphos",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-19",
-"last_title": "Live music at Pagkratios",
-"look_at": [
-"http://www.pagkratios.com/",
-"https://www.facebook.com/331463143584290"
 ]
 },
 {
