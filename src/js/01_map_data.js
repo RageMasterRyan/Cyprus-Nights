@@ -101,17 +101,35 @@ const LINK_SITES = [[/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "Facebook"], [/(^|
 const linkLabel = u => { let h = ""; try{ h = new URL(u).hostname.toLowerCase(); }catch(err){ return "Website"; } const m = LINK_SITES.find(x=>x[0].test(h)); return m ? m[1] : h.replace(/^www\./, ""); };
 const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3><div class="chips links">${list.map(u=>`<a href="${esc(u)}" data-tap="link" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(u))}<span class="sr-only"> (opens in a new tab)</span></a>`).join("")}</div></div>` : "";
 const VENUE_COLS = "hidden,id,kind,name,area,district,lat,lng,phone,website,bio,source,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
+// A first visit downloads the places without their descriptions (a third of that download), so the map fills sooner; loadBios brings
+// them straight after. Until a place's description is here its bioDb is null, which is not the same as "" (there isn't one).
+const VENUE_FIRST = VENUE_COLS.replace(",bio,", ",");
 // Text from the database is escaped once here, so the screens can show it as it is.
 // bio = the owner's own words, once a place is claimed; about = the description we found for a place nobody has claimed yet.
 // Both show under "About" (aboutCard). A place with neither says what kind of place it is, never "Bar in …" for a restaurant.
 // bioDb is exactly what the database holds (not escaped: never print it without esc()), for the profile editor.
 function venueEntry(v){
-  const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by, bio = esc((v.bio || "").trim());
+  const lines = (v.hours_lines || []).filter(Boolean), claimed = !!v.claimed_by;
   return {test:!!v.test_only, evOnly:v.kind==="event_venue", kind:KINDS[v.kind] ? v.kind : "bar", tags:v.kind==="hotel" && !(v.tags || []).includes("hotel_bar") ? (v.tags || []).concat("hotel_bar") : (v.tags || []), name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
     source: esc(v.source || ""), // as the database has it; people read srcTxt(source)
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
-    bio: claimed ? bio : "", bioDb: v.bio || "", phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website]),
-    about: claimed ? "" : bio};
+    ...bioEntry(v.bio, claimed), phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website])};
+}
+function bioEntry(bio, claimed){ const t = esc((bio || "").trim()); return {bio:claimed ? t : "", about:claimed ? "" : t, bioDb:bio===undefined ? null : bio || ""}; }
+const putBio = (k, bio) => { if(bars[k] && bars[k].bioDb===null) Object.assign(bars[k], bioEntry(bio, !!bars[k].claimedBy)); };
+// One place's description, for a page or form that's opened before all of them are here
+async function loadBio(k){
+  const {data, error} = await sb.from("venues").select("id,bio").eq("id", k).maybeSingle(); if(error) return false;
+  putBio(k, data ? data.bio : null);
+}
+// All of them, after the lists are on screen, and into the copy on the phone. If it fails, each page asks for its own (loadBio) and
+// the next open tries again. A place that isn't in the answer (hidden from this person) stays "not here yet".
+async function loadBios(){
+  const {data, error} = await allRows(()=>sb.from("venues").select("id,bio").order("seed").order("name").order("id"), 3); if(error) return false;
+  const all = new Map(data.map(r=>[r.id, r.bio])); all.forEach((bio, k)=>putBio(k, bio));
+  const c = await catGet(); if(!c || c.ver!==CAT_VER || !c.venues) return;
+  for(const r of Object.values(c.venues)) if(r.bio===undefined && all.has(r.id)) r.bio = all.get(r.id);
+  await catPut(c);
 }
 // Where a listing's details come from, in words for visitors. The database keeps its own wording ("Muse discovery list (checked
 // 2026-12-14)", "own website, read 9 Dec 2026") because the import goes by it, and nobody outside the team knows what Muse is.
@@ -390,7 +408,7 @@ async function catNewest(uid, c){
   }
   const [t0, venues, acts, events, taxis] = await Promise.all([
     sb.rpc("catalog_changes", {p_since:null}).then(r=>r.error ? null : (r.data || {}).now || null, ()=>null),
-    allRows(()=>sb.from("venues").select(VENUE_COLS).order("seed").order("name").order("id"), 3),
+    allRows(()=>sb.from("venues").select(VENUE_FIRST).order("seed").order("name").order("id"), 3),
     allRows(()=>sb.from("acts").select(ACT_COLS).order("name").order("id")),
     allRows(()=>sb.from("events").select(EV_COLS).order("event_date").order("id"), 3),
     allRows(()=>sb.from("taxis").select(TAXI_COLS).order("name").order("id"))
@@ -422,6 +440,7 @@ function showLists(cr){
   each("acts", a=>{ acts.push(actEntry(a)); });
   setEvents(cr.events.data);
   each("taxis", addTaxiRow);
+  if(Object.values(bars).some(b=>b.bioDb===null)) setTimeout(()=>once("bios", loadBios)); // after these are drawn
 }
 // Everything else that's public. The app works without these, so they arrive in the background.
 // fresh: ask again even if an earlier request is still waiting (it may be stuck)

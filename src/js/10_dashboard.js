@@ -163,7 +163,7 @@ function profCheck(kind, id){
   const items = [["pic", "A profile picture", !!x.pic, true],
     v || t ? ["hours", "Opening hours", !!HRS[id], true] : ["desc", "A one-line description", !!(x.act && String(x.act).trim()), false],
     v || t ? ["phone", "A phone number", !!(x.phone || x.tel), v || t] : null,
-    ["bio", "A bio (the “Bio” box below)", !!(x.bio && String(x.bio).trim()), false],
+    ["bio", "A bio (the “Bio” box below)", x.bioDb===null || !!(x.bio && String(x.bio).trim()), false],
     ["links", "A website or social link", !!(x.links && x.links.length), false],
     t ? null : ["tags", v ? "Tags (live music, sea view…)" : "Music style tags", !!(x.tags && x.tags.length), false],
     ["banner", "A banner picture", !!x.banner, false]].filter(Boolean);

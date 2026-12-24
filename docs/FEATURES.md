@@ -746,7 +746,7 @@ The review's "Fix next" list, numbered as there. Each has a check in `tests/smok
 
 **4. Speed.** Working out Cyprus time is slow in a browser, so those answers are kept (`remember(fn, max)`). Anything that runs once per show or per letter typed must not create a date formatter.
 
-**5. First visit** doesn't download a town's detailed streets until the map is zoomed in there. The places and the shows come in pages of 1,000, and the first three pages of each are asked for at the same time (`allRows(make, 3)`): bars on screen about 1 to 1.5 s sooner on a phone (24 Dec 2026). Raise the number when a list passes 3,000.
+**5. First visit** doesn't download a town's detailed streets until the map is zoomed in there. The places and the shows come in pages of 1,000, and the first three pages of each are asked for at the same time (`allRows(make, 3)`): bars on screen about 1 to 1.5 s sooner on a phone (24 Dec 2026). Raise the number when a list passes 3,000. The first download leaves out the places' descriptions (`VENUE_FIRST`); `loadBios` fetches them once the lists are on screen and adds them to the copy on the phone. Until then a place's `bioDb` is `null` (not `""`): its page and its profile form fetch their own (`bioLate`), and the form never opens without it, so saving can't wipe a description.
 
 **6. Deals past midnight (222).** `_deal_day(deal, time)` gives the night a deal belongs to, so a Friday 22:00–02:00 deal can be claimed and used at 1am on Saturday. The same goes for shows, plans and closures.
 

@@ -396,7 +396,8 @@ function getThereCard(k){
   const book = b.book ? `<a class="callbtn" href="${b.book}" target="_blank" rel="noopener" data-tap="book">💬 Book a table on WhatsApp<span class="sr-only"> (opens WhatsApp)</span></a>` : "";
   return dir || call || book ? `<div class="card"><h3>Get there</h3><div class="chips">${dir}${call}${book}</div></div>` : "";
 }
-const aboutCard = k => { const b = bars[k], t = b.bio || b.about; return `<div class="card"><h3>About</h3><p>${t ? t.replace(/\n/g,"<br>") : `${kindOf(k)==="event_venue" ? "Venue for shows" : kindLabel(k)}${b.dist ? ` in the ${b.dist} district` : ""}. There’s no description yet.`}</p></div>`; };
+const bioLate = k => late("bio:" + k, ()=>loadBio(k), "the description");
+const aboutCard = k => { const b = bars[k], t = b.bio || b.about; if(b.bioDb===null) return `<div class="card"><h3>About</h3>${bioLate(k)}</div>`; return `<div class="card"><h3>About</h3><p>${t ? t.replace(/\n/g,"<br>") : `${kindOf(k)==="event_venue" ? "Venue for shows" : kindLabel(k)}${b.dist ? ` in the ${b.dist} district` : ""}. There’s no description yet.`}</p></div>`; };
 const actBio = a => a.bio ? `<div class="card"><h3>About</h3><p>${a.bio.replace(/\n/g,"<br>")}</p></div>` : "";
 // Shown instead of the claim box on profiles someone else has claimed and been verified for
 const verifiedBadge = title => `<p class="verified" title="${title}"><span aria-hidden="true">✓</span> <b>Verified</b><span class="sr-only">. ${title}.</span></p>`;
@@ -427,6 +428,7 @@ function ownerCard(k, asList){
     body = `<p class="muted">Recommend taxi firms you trust to get your customers home. Taxis can’t be rated by the public, so each taxi shows how many bars recommend it, and your bar page lists the ones you recommend.</p>${adm ? `<p class="muted">Only the bar’s verified owner can recommend taxis, so these buttons are off for admins.</p>` : ""}`
       + ks.map(([x,m])=>`<div class="row" style="align-items:center;gap:10px"><button class="lnk" data-taxi="${x}" style="flex:1;min-width:0;text-align:left"><b>${taxis[x].name}</b><br><span class="muted" style="font-weight:400">${mTxt(m)} away${recN(x) ? " · " + recTxt(x) : ""}</span></button>${adm ? "" : recBtn(k, x)}</div>`).join("");
   }
+  else if(bars[k].bioDb===null) body = bioLate(k); // the form must hold the description before it opens
   else { if(!s.ed || s.ed.key!==key) startEdit(key,"bar",k); body = editForm(key,"bar"); }
   return body; };
   if(asList) return {badge, adm, list:tabs.map(x=>[x[0], x[1], ()=>bodyOf(x[0])])}; // bodies are built only when the dashboard shows them

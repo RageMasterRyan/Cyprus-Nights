@@ -114,6 +114,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
   });
 
   await check("Every place is called what it is (a restaurant, a winery…), and no working notes show anywhere", async()=>{
+    await until(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null), "the places' descriptions didn't arrive");
     await fresh();
     const r = await page.evaluate(()=>{
       setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Smoke test", owner:{}, aown:{}, town:{}}); // the report form asks guests to sign in first
@@ -1691,7 +1692,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await tap('.chat-card [data-chatclose]:not([data-member])'); await until(()=>!s.chat, "the chat didn't close");
     await page.evaluate(()=>{ s.vnotes = [{id:"nm1", kind:"friend_message", member:"Pal", body:"💬 Pal: Out tonight?"}]; s.view = null; render(false); });
     must(!!(await page.$('[data-vn="chat"][data-id="nm1"]')), "the message notification has no Read and reply button");
-    await page.evaluate(()=>{ window.__from = sb.from; sb.from = ()=>({update:()=>({eq:async()=>({})})}); });
+    await page.evaluate(()=>{ window.__from = sb.from; sb.from = n=>n==="notifications" ? {update:()=>({eq:async()=>({})})} : window.__from.call(sb, n); });
     await tap('[data-vn="chat"][data-id="nm1"]'); await until(()=>s.chat && s.chat.name==="Pal", "Read and reply didn't open the chat");
     await page.evaluate(()=>{ sb.from = window.__from; });
     await page.evaluate(()=>{ s.chat = null; s.vnotes = []; s.vpop = null; s.friends = null; s.convos = null; s.acct = null; s.view = null; s.stack = []; s.tab = "map"; render(false); });
@@ -2097,7 +2098,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       s.tab = "sports"; s.view = null; s.dist = "All"; s.spt.when = "all"; s.spt.sport = ""; render(false); out.shown = app.innerText.includes("Cup <i"); look("Sports tab");
       openFixture(f.id); look("match page"); s.view = "bar"; s.id = sh.bar; render(false); look("bar page");
       toolNote("Following " + esc(f.home), ""); s.view = "fixture"; s.id = f.id; setAcct({id:"00000000-0000-0000-0000-0000000000ad", name:"Me", owner:{}, aown:{}, town:{}}); s.spt.teams = new Set(); s.note = ""; render(false);
-      const real = sb.from; sb.from = ()=>({insert:async()=>({}), delete:()=>({eq:async()=>({})})}); await followTeam(f.home, true); look("Following message"); out.note = /Following A <i/.test(document.body.innerText); sb.from = real;
+      const real = sb.from; sb.from = n=>n==="fan_teams" ? {insert:async()=>({}), delete:()=>({eq:async()=>({})})} : real.call(sb, n); await followTeam(f.home, true); look("Following message"); out.note = /Following A <i/.test(document.body.innerText); sb.from = real;
       Object.assign(f, was); s.note = ""; setAcct(null); s.spt.teams = null; home(); return out; });
     must(!r.odd.length, "odd data stopped the app or was printed as page code: " + r.odd.join("; ")); must(r.good && r.shown && r.note, "good hours were dropped, or the match's names don't show: " + JSON.stringify(r));
   });
@@ -2121,7 +2122,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(r.wrong <= r.read / 100, `${r.wrong} of ${r.read} places open on the wrong day, such as ${r.eg.join(", ")}`); must(r.meeting, "The Meeting Bar's hours are on the wrong day");
   });
   await check("Saving a place's profile in Admin sends only what was changed, so nothing else can be wiped", async()=>{
-    await fresh();
+    await fresh(); await until(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null), "the places' descriptions didn't arrive");
     const r = await page.evaluate(async()=>{
       setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Test visitor", admin:true, owner:{}, aown:{}, town:{}});
       const k = BAR_KEYS.find(x=>!bars[x].claimedBy && bars[x].bioDb.length > 60 && HRS[x]), box = document.createElement("div");
@@ -2178,8 +2179,30 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     const some = await away(); must(Object.values(some).every(n=>n>0), "distances are missing after sharing a location: " + JSON.stringify(some));
     await page.context().clearPermissions(); await page.evaluate(()=>{ localStorage.removeItem("cn-you"); setAcct(null); }); await fresh();
   });
+  await check("Descriptions come after the map: the first download leaves them out, a page or form opened early gets its own, and the phone keeps them all", async()=>{
+    const ctx = page.context(), asked = []; let hold = true, one = 0; const waiting = [];
+    await page.evaluate(()=>new Promise(ok=>{ const r = indexedDB.open("cn-catalog", 1); r.onupgradeneeded = ()=>r.result.createObjectStore("c"); r.onsuccess = ()=>{ const t = r.result.transaction("c", "readwrite"); t.objectStore("c").clear(); t.oncomplete = ()=>{ r.result.close(); ok(); }; }; r.onerror = ok; }));
+    const watch = r=>{ const u = decodeURIComponent(r.request().url()); if(/select=id,bio&/.test(u)){ if(/limit=1000/.test(u) && hold){ waiting.push(r); return; } if(/id=eq/.test(u)) one++; } else asked.push(u); return r.fallback(); };
+    await ctx.route("**/rest/v1/venues?*", watch);
+    try{
+      await page.goto(base); await page.waitForFunction(()=>DATA==="ready", null, {timeout:20000});
+      must(asked.length >= 3 && asked.every(u=>!/[=,]bio,/.test(u)), "the first download still holds the descriptions");
+      must(await page.evaluate(()=>BAR_KEYS.length > 1000 && BAR_KEYS.every(k=>bars[k].bioDb===null)), "a missing description isn't told apart from an empty one");
+      const k = await page.evaluate(()=>{ const k = BAR_KEYS.find(x=>!bars[x].claimedBy && HRS[x]); s.view = "bar"; s.id = k; render(false); return k; });
+      must(!/There’s no description yet/.test(await text()), "a description that's still on its way is shown as missing");
+      await until(k=>bars[k].bioDb!==null && !/Loading the description/.test(app.textContent), "the open page didn't get its own description", k); must(one===1, `one description should be asked for once, not ${one} times`);
+      const f = await page.evaluate(()=>{ const k = BAR_KEYS.find(x=>bars[x].bioDb===null && HRS[x]); setAcct({id:"00000000-0000-0000-0000-0000000000aa", name:"Test visitor", admin:true, owner:{}, aown:{}, town:{}}); s.ed = null; return bioLate(k); });
+      must(/Loading the description/.test(f), "the profile form doesn't wait for the description");
+      hold = false; await Promise.all(waiting.splice(0).map(r=>r.fallback().catch(()=>{})));
+      await until(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null), "the descriptions didn't arrive after the lists");
+      await until(async()=>{ const c = await catGet(); return !!c && Object.values(c.venues).every(r=>r.bio!==undefined); }, "the phone didn't keep the descriptions");
+      const n = asked.length; await page.goto(base); await page.waitForFunction(()=>DATA==="ready", null, {timeout:20000});
+      must(await page.evaluate(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null) && BAR_KEYS.filter(k=>bars[k].bioDb.length > 40).length > 500) && asked.length===n, "the second open doesn't have the descriptions saved on the phone");
+    } finally { await ctx.unroute("**/rest/v1/venues?*", watch); await page.evaluate(()=>{ s.view = null; setAcct(null); }); }
+    await fresh();
+  });
   await check("Weak signal: the lists saved on the phone show at once with a note, and the newest ones arrive by themselves", async()=>{
-    await fresh(); await page.waitForTimeout(500); // the copy is being saved
+    await fresh(); await until(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null), "the places' descriptions didn't arrive"); await page.waitForTimeout(500); // the copy is being saved
     const n = await page.evaluate(()=>[BAR_KEYS.length, events.length].join()); let down = true, news = null, whole = false;
     const lists = ()=>page.evaluate(()=>[...BAR_KEYS.map(k=>["place " + k, k]), ...events.map(e=>["show " + e.id, e.bar])]), was = await lists();
     page.on("response", async r=>{ if(/rpc\/catalog_changes/.test(r.url())) try{ const d = await r.json(); if(d.gone) news = d; }catch(e){} else if(/rest\/v1\/venues\?/.test(r.url()) && r.ok()) whole = true; });
@@ -2208,7 +2231,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     errors.length = 0; await fresh(); // the refused requests above are expected
   });
   await check("A busy database: the saved lists stay, the app says it's busy and asks again, and downloads everything only if that keeps failing", async()=>{
-    await fresh(); await page.waitForTimeout(500); // the copy is being saved
+    await fresh(); await until(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null), "the places' descriptions didn't arrive"); await page.waitForTimeout(500); // the copy is being saved
     const n = await page.evaluate(()=>[BAR_KEYS.length, events.length].join()); let busy = true, asked = 0, whole = 0;
     await page.context().route("**/rpc/catalog_changes*", r=>{ if(!JSON.parse(r.request().postData() || "{}").p_since) return r.fallback(); asked++;
       return busy ? r.fulfill({status:500, contentType:"application/json", body:JSON.stringify({code:"57014", details:null, hint:null, message:"canceling statement due to statement timeout"})}) : r.fallback(); });
