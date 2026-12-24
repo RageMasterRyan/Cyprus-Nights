@@ -42,6 +42,11 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 25 Dec 2026: the same deal sent twice
+Monara's "Tony's Sunday Carvery" came in on 23 December from a Facebook post and again on 24 December from a Facebook event. It's one offer. The app now joins copies like this itself, and the **Deals** part of the brief's section on duplicates is clearer: check `deals.json` for the same offer at that bar, whatever link it came from.
+
+➡️ **Next action:** read the **Deals** paragraph again before your next daily check. Nothing needs to be sent again.
+
 ## 24 Dec 2026, midday: Aliathon Resort Conference Center, and look-alikes named all at once
 
 You answered the checker's question about CNV-160B9A23 correctly, and it then asked the same thing about a second place in the resort. That was the checker's fault, not yours.

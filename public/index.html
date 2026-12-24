@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Only the app's own scripts may run (build.sh fills in their fingerprints). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OcNZYVqNVY0/+tw2IBfJmktZmjBqI791dlu8+XJNVF4=' 'sha256-fFkBV8v8uRtfnaL3N1BjrbpbDQ3Q0WIxLKkGnPBzc7Q='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OcNZYVqNVY0/+tw2IBfJmktZmjBqI791dlu8+XJNVF4=' 'sha256-2MqW5KZSa/t2JQ4Rn5eTJaRbNeeNaVLsZAmZ1LoF9A4='; object-src 'none'; base-uri 'self'">
 <!-- src/early.js goes here: before the fonts, because a style sheet on its way would hold it up -->
 <script>/* Runs first, while the rest of the page is still on its way (build.sh puts it at the top of the page).
    On a first visit it starts downloading the ready-made copy of the lists (data/lists.json, made by tools/make_lists.mjs) straight away,
@@ -9476,7 +9476,7 @@ const dealsCard = k => { barExtras(k); const pub = dealsAt(k), regs = (((s.perks
     return `<div class="card"><h3>Deals</h3><p><span aria-hidden="true">🔒</span> <b>${esc(bars[k].name)} has ${nTxt(n, "deal", "deals")}</b>.</p><p class="muted">A Cyprus Nights account is free, always. Sign in to see ${n===1 ? "it" : "them"} and get your one-time code.</p><button class="cta" data-acct="open" style="align-self:flex-start">Sign in free to see ${n===1 ? "the deal" : "the deals"}</button></div>`; }
   return `<div class="card"><h3>Deals</h3>${pub.map(d=>dealRow(d).replace(/<\/div>$/, dealCode(k, d) + "</div>")).join("")}${regs.map(d=>regDealRow(k, d)).join("")}${pub.some(d=>!isListing(d)) ? `<p class="muted">Deals from the bar work once per person, with a one-time code (weekly deals: once each time they’re on). Get yours here and show it to the staff.</p>` : ""}</div>`; };
 s.dl = {title:"", details:"", from:"", to:"", timed:false, start:"18:00", end:"20:00", err:"", busy:false, weekly:false, days:[]};
-const DLERR = {bad_title:"Please give the deal a short title (3 to 80 characters).", bad_dates:"Please pick dates from today, starting within the next 60 days: up to 30 days for a one-off deal, or up to a year for a weekly one.", no_days:"Please pick at least one day of the week that falls between those dates.", bad_times:"Please give a start and end time that are different.", too_many:"You’ve used all your deal slots. End a deal first, or buy another slot in the Business shop on your dashboard."};
+const DLERR = {same_deal:"This deal is already on your page: same name, days and times. To change it, end the old one first.", bad_title:"Please give the deal a short title (3 to 80 characters).", bad_dates:"Please pick dates from today, starting within the next 60 days: up to 30 days for a one-off deal, or up to a year for a weekly one.", no_days:"Please pick at least one day of the week that falls between those dates.", bad_times:"Please give a start and end time that are different.", too_many:"You’ve used all your deal slots. End a deal first, or buy another slot in the Business shop on your dashboard."};
 function dealsTab(k){
   const f = s.dl; if(!f.from) f.from = TODAY; if(!f.to || f.to<f.from) f.to = f.weekly ? addDays(f.from, 365) : f.from;
   if(!f.weekly && f.to > addDays(f.from, 30)) f.to = f.from;

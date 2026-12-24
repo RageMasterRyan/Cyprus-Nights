@@ -1977,6 +1977,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(await tap('[data-dla="post"]'), "the deal form has no Post button"); await page.waitForTimeout(400);
     const sent = JSON.parse(SENT.post_deal || "{}");
     must(JSON.stringify(sent.p_weekdays)==="[4]" && sent.p_start==="13:00" && sent.p_end==="17:00" && sent.p_to > sent.p_from, "posting a Thursday happy hour didn't send the day and times: " + SENT.post_deal);
+    must(await page.evaluate(()=>/already on your page/.test(DLERR.same_deal || "")), "posting the same deal twice has no clear message");
     await page.evaluate(k=>{ delete DEALS[k]; s.tab = "map"; s.note = ""; render(false); }, k);
   });
   await check("Ratings: one person's several reviews of a place are averaged and count as one", async()=>{

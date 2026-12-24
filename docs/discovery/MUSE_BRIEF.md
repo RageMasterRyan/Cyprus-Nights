@@ -350,7 +350,7 @@ the same act with start times within 15 minutes; or start times within 15 minute
 
 **Showings:** one per bar per fixture. **Fixtures:** same competition, same teams (or title), same day. A moved kick-off or a postponement isn't a new fixture: send the same fixture again with **the same `CNF-` ID** and the new `start` or `status`.
 
-**Deals:** same bar, same source link and same title. A changed offer keeps its title and link and is sent as `change`.
+**Deals:** one row per offer at a bar, whatever page it was found on. The same offer often turns up twice, for instance as a Facebook post and as a Facebook event. Before you send `add`, look in `deals.json` for one at that bar with the same or nearly the same title, days and times. If it's there, send a `change` with its `app_deal_id` and the same title, or nothing if it was checked in the last month. The app also joins copies itself, but only when title, days and times fit. The same title at different times is two deals.
 
 **Places** (names are compared without words like "bar", "pub", "the", without accents, and in Greek letters too):
 - The same name within 60 m: it's that place. Your row isn't added, and shows that use it go to the place the app has. No action needed.
