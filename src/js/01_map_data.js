@@ -290,17 +290,23 @@ function setEvents(rows){
 // Reads every row, 1000 at a time. A page that fails is tried twice more (after 1.5 s, then 4 s): when the database is
 // briefly busy (a big import or update), a request can be stopped at its 8-second limit, and a short wait is usually
 // enough. Without this, one busy moment showed visitors the "couldn't load" message (seen 19 Dec 2026).
-async function allRows(make){
-  const out = [];
-  for(let i = 0; ; i += 1000){
+// first: how many pages to ask for at the same time, for lists known to be long (one after the other, the places alone took
+// 3 seconds on a phone, 24 Dec 2026). Guessing too low only means the rest follow one by one; too high costs one empty answer.
+async function allRows(make, first = 1){
+  const out = [], page = async i => {
     let r = await make().range(i, i + 999);
     for(const wait of [1500, 4000]){
       if(!r.error) break;
       await new Promise(res=>setTimeout(res, wait));
       r = await make().range(i, i + 999);
     }
-    if(r.error) return {data:null, error:Object.assign(r.error, {busy:srvBusy(r.error, r.status)})};
-    const rows = r.data || []; out.push(...rows); if(rows.length < 1000) return {data:out, error:null};
+    return r;
+  };
+  for(let i = 0, n = first; ; i += n * 1000, n = 1){
+    for(const r of await Promise.all(Array.from({length:n}, (_, k)=>page(i + k * 1000)))){
+      if(r.error) return {data:null, error:Object.assign(r.error, {busy:srvBusy(r.error, r.status)})};
+      const rows = r.data || []; out.push(...rows); if(rows.length < 1000) return {data:out, error:null};
+    }
   }
 }
 // Re-reads every act (after an admin adds, links or merges one)
@@ -384,9 +390,9 @@ async function catNewest(uid, c){
   }
   const [t0, venues, acts, events, taxis] = await Promise.all([
     sb.rpc("catalog_changes", {p_since:null}).then(r=>r.error ? null : (r.data || {}).now || null, ()=>null),
-    allRows(()=>sb.from("venues").select(VENUE_COLS).order("seed").order("name").order("id")),
+    allRows(()=>sb.from("venues").select(VENUE_COLS).order("seed").order("name").order("id"), 3),
     allRows(()=>sb.from("acts").select(ACT_COLS).order("name").order("id")),
-    allRows(()=>sb.from("events").select(EV_COLS).order("event_date").order("id")),
+    allRows(()=>sb.from("events").select(EV_COLS).order("event_date").order("id"), 3),
     allRows(()=>sb.from("taxis").select(TAXI_COLS).order("name").order("id"))
   ]);
   const out = {venues, acts, events, taxis};

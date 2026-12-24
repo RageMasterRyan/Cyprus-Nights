@@ -667,7 +667,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(/"p_drop":"e-spare"/.test(SENT.admin_show_merge || ""), "merging two shows isn't sent: " + SENT.admin_show_merge);
     await page.evaluate(()=>{ s.note = null; render(true); });
     if(!(await page.evaluate(()=>document.querySelector('[data-shm-sum="ropen"]').parentElement.open))) await page.click('[data-shm-sum="ropen"]');
-    await page.waitForTimeout(150); await page.click('[data-shm-why="other"]'); await page.waitForTimeout(150);
+    await page.waitForTimeout(150); await tap('[data-shm-why="other"]'); await page.waitForTimeout(150);
     must(/won’t count|Deleted and not counted/.test(await text()), "the remove reasons are missing");
     page.once("dialog", d=>d.accept()); await page.click('[data-shm="remove"]'); await page.waitForTimeout(400);
     must(/"p_why":"other"/.test(SENT.admin_show_remove || ""), "removing a show isn't sent: " + SENT.admin_show_remove);
