@@ -1135,6 +1135,15 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(await page.evaluate(id=>s.view==="bar" && s.id===id, id), "the bar link didn't open the bar page");
   });
 
+  await check("A link to the events list (?events, ?events=Paphos) opens it on tonight, in that district", async()=>{
+    const at = () => page.evaluate(()=>({tab:s.tab, view:s.view || null, dist:s.dist, today:s.day===nightOf(), search:location.search}));
+    for(const [q, d] of [["?events", null], ["?events=limassol", "Limassol"], ["?events=Ayia-Napa", "Ayia Napa"], ["?events=nowhere", null]]){
+      await fresh(base + q); const r = await at();
+      must(r.tab==="tonight" && !r.view && r.today && (!d || r.dist===d), q + " opened " + JSON.stringify(r));
+      must(r.search==="", q + " stays in the address, so a refresh would come back here from any page");
+    }
+  });
+
   await check("The test bar is labelled as a test profile", async()=>{
     const has = await page.evaluate(()=>!!bars["test-bar"]);
     if(!has) return; // removed one day: nothing to check

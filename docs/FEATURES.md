@@ -437,6 +437,9 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Admin → Records → Everyone's activity: tabs (all, check-ins, stays, follows, friends, reviews, going, shop, taps, reports), 24-hour counts, search by member. Rows older than 365 days are deleted nightly (cron `activity-log-trim`).
 - To log a new kind: attach `_act_trg` to the table (or call `_act(...)`), then add the kind to `EV_TAB_KINDS` and `evLine` in 11_more.js.
 
+## A link to the events list (24 Dec 2026)
+- `?events` opens What's on → Events for tonight. A district can follow: `?events=Paphos`, `limassol`, `larnaca`, `nicosia`, `ayia-napa` (capitals, spaces and dashes don't matter; an unknown one is ignored). For posts, QR codes and bios.
+
 ## Find my night (dev note 23, migration 161)
 - Page `s.view==="find"` (`findView` in 11_more.js), button at the top of What's on, deep link `?find`.
 - Steps: where, when, time, food, anything on, nice-to-haves, kind of place. Each answer filters `fnMatches()` live; "Any" clears a step. Food = restaurant/taverna/café kinds or the food tag. Show-only venues appear only on nights they have a show.

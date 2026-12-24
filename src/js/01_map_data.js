@@ -531,13 +531,18 @@ function openDeepLink(){
   else if(q.get("plan") || q.get("myplan")){ s.stack = []; s.tab = "map"; s.view = "splan"; s.id = (q.get("plan") || q.get("myplan")) + "|" + (q.get("k") || ""); s.sp = null; render(false); }
   if(q.has("leaders")){ s.stack = []; s.tab = "map"; openLeaders(); }
   if(q.has("find")){ s.stack = []; s.tab = "tonight"; openFind(); }
+  if(q.has("events")){ // ?events, or with a district: ?events=Paphos, ?events=ayia-napa
+    const low = t => t.toLowerCase().replace(/[^a-z]/g, ""), d = DISTS.find(x=>low(x)===low(q.get("events")));
+    s.stack = []; s.view = null; s.tab = "tonight"; s.ltab = "tonight"; s.day = nightOf(); s.limit = 40;
+    if(d){ s.dist = d; s.distTouched = true; s.mv = null; }
+    render(false); }
   if(q.has("sports")){ s.stack = []; s.view = null; s.tab = "sports"; s.ltab = "sports"; if(q.get("sports")) openFixture(q.get("sports")); else render(false); }
   if(q.get("member")){ s.stack = []; s.tab = "map"; openMember(q.get("member")); }
   if(q.get("chat")){ openChat(q.get("chat")); }
   if(q.has("passport")){ if(s.acct) openPassport(); else s.wantPassport = true; }
   if(q.get("admin")==="reports"){ if(isAdm()) openAdminReports(); else s.wantReports = true; }
   if(!s.view) s.vsrc = null;
-  if(["bar","show","act","taxi","plan","myplan","food","admin","src","passport","leaders","member"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
+  if(["bar","show","act","taxi","plan","myplan","food","admin","src","passport","leaders","member","events"].some(x=>q.has(x))) history.replaceState(null, "", location.pathname);
 }
 // ----- state -----
 const nowD = cyNow();

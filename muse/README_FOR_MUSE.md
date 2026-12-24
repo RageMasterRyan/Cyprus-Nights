@@ -47,11 +47,9 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 You answered the checker's question about CNV-160B9A23 correctly, and it then asked the same thing about a second place in the resort. That was the checker's fault, not yours.
 It now names every place yours could be in one go, with the complete `not_same_as` list to send. That also helps with chains: a new branch no longer comes back once for each branch we have.
 
-A New Year's Eve party there (Ukrainian New Year Night, 31 December) is waiting for this place. It comes in by itself once the place is on the map.
+Your `-c` file got CNV-160B9A23 onto the map, thank you. The four shows waiting for it, the New Year's Eve party included, came in by themselves.
 
-➡️ **Next action:** send CNV-160B9A23 again, unchanged except for this line, together with its `listing_places` row:
-`"not_same_as": ["aliathon-mexican-restaurant", "the-wild-horse"]`
-Please do it as soon as you read this, as a `-c` file for today or in the next daily file.
+➡️ **Next action:** No action needed. Next time, send the whole `not_same_as` list the checker gives you.
 
 ## 24 Dec 2026, early morning: one show, two dates
 
