@@ -241,7 +241,7 @@ end $$;
 
 -- the same show listed one day apart (migration 263): asked, never joined by itself
 set session_replication_role = replica;
-insert into public.venues (id, name, district, kind) select 't-nd' || g, 'Day Test ' || g || ' Bar', 'Limassol', 'bar' from generate_series(1, 14) g;
+insert into public.venues (id, name, district, kind) select 't-nd' || g, 'Day Test ' || g || ' Bar', 'Limassol', 'bar' from generate_series(1, 18) g;
 insert into auth.users (id) values ('00000000-0000-4000-8000-000000000003') on conflict do nothing;
 insert into public.profiles (id, username) values ('00000000-0000-4000-8000-000000000003', 'TestFan3') on conflict do nothing;
 set session_replication_role = origin;
@@ -546,4 +546,22 @@ begin
   n := public._sched_save('t-ws9', jsonb_build_array(jsonb_build_object('date', t + 12, 'title', 'Zed Blackwood', 'time', '20:30')), true, 'the onradar.events listing');
   n := pg_temp.site('t-ws9', '12|Zed Blackwood|20:00', '40|New Year Party|21:00'); perform public._dup_scan_shows(false);
   perform pg_temp.ok(pg_temp.list('t-ws9') = '12 Zed Blackwood 20:00, 40 New Year Party 21:00' and pg_temp.said(a, 3) = '“Zed Blackwood” at Site Test 9 Bar is now on ' || pg_temp.dt(t + 12) || ', not ' || pg_temp.dt(t + 10) || '.', 'an event site had the new day already: ' || pg_temp.list('t-ws9') || ' / ' || pg_temp.said(a, 3));
+end $$;
+
+-- three nights in a row, of which one site names only the first or the last (migration 265): a run, nothing to ask
+do $$
+declare d date := public.cy_today() + 60; l text := 'the LetsGo Cyprus events listing'; h text := 'a public listing (eventshub.cy)'; q text;
+begin
+  perform pg_temp.asadmin();
+  perform pg_temp.show('t-nd15', d, 'Comedy "A Night in Paradise"', '20:30', l), pg_temp.show('t-nd15', d + 1, 'A Night in Paradise - The Sequel (Mia Nyxta Ston Paradeiso)', '20:30', h), pg_temp.show('t-nd15', d + 2, 'A Night in Paradise - The Sequel (Mia Nyxta Ston Paradeiso)', '20:30', h);
+  perform pg_temp.show('t-nd16', d, 'Mona Rivers', '21:00', h), pg_temp.show('t-nd16', d + 1, 'Mona Rivers', '21:00', h), pg_temp.show('t-nd16', d + 2, 'Mona Rivers live', '21:00', l);
+  -- something else on the third night doesn't make it a run
+  perform pg_temp.show('t-nd17', d, 'Mona Rivers', '21:00', l), pg_temp.show('t-nd17', d + 1, 'Mona Rivers', '21:00', h), pg_temp.show('t-nd17', d + 2, 'Zed Blackwood', '21:00', h);
+  perform pg_temp.show('t-nd18', d, 'Mona Rivers', '21:00', l), pg_temp.show('t-nd18', d + 1, 'Mona Rivers', '21:00', h);
+  perform public._dup_scan_shows(false);
+  foreach q in array '{t-nd15,t-nd16}'::text[] loop perform pg_temp.ok(pg_temp.asked(q) = 'nothing', 'three nights in a row at ' || q || ': ' || pg_temp.asked(q)); end loop;
+  foreach q in array '{t-nd17,t-nd18}'::text[] loop perform pg_temp.ok(pg_temp.asked(q) like '1 source says%', 'not a run at ' || q || ', so it still asks: ' || pg_temp.asked(q)); end loop;
+  -- the third night comes in later: the question goes away by itself
+  perform pg_temp.show('t-nd18', d + 2, 'Mona Rivers', '21:00', h); perform public._dup_scan_shows(false);
+  perform pg_temp.ok(pg_temp.asked('t-nd18') = 'nothing' and (select status from public.dup_checks where kind = 'next_day' and venue_id = 't-nd18') = 'gone', 'a third night that comes in later takes the question away: ' || pg_temp.asked('t-nd18'));
 end $$;

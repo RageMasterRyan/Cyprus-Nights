@@ -807,7 +807,7 @@ The owner approved putting the listings right in the live database and joining t
 
 **Typing in a box.** `render()` keeps what you're typing when the page redraws. Since 23 Dec 2026 it only does so if you've typed since the last redraw, so a box the app has just emptied (a chat message that was sent with Enter, a comment, a perk code) stays empty.
 
-## More shows, fewer copies (23 Dec 2026, migrations 248–256, and 263)
+## More shows, fewer copies (23 Dec 2026, migrations 248–256, 263 and 265)
 The owner asked for as many shows as possible with every copy filtered out, and approved the parts below. The rules were made from the owner's own answers: of 70 pairs they had called the same show, 48 now settle by themselves and 19 still ask; none of the 15 pairs they had called different is joined.
 
 **One show or two? (248)** Everything goes through one function, `_show_match(place, date, show 1, show 2)`: the check for copies, a new listing, Muse's file and merging two places. Change a rule there and nowhere else, then run `tests/doubles.sql`. Its verdicts:
@@ -824,9 +824,10 @@ The owner asked for as many shows as possible with every copy filtered out, and 
 - A listing that matches a show we have fills in what ours lacks: start time, link, acts (`_show_fill`). What an owner or act wrote is never changed. If a bar's own website moves a show, ours moves along.
 - The check runs after both daily checks, right after a Muse file, and when the owner lets a held Muse file in.
 
-**The same show, a day apart (263, `_next_day_pairs`).** Two sites that disagree about the date make two shows: Liva K at Castle Club was listed for 26 and 27 December, the Opera Gala for 14 and 15 February, and both later dates were wrong. The check now compares each show with the next day too. It never joins these by itself: Admin → Merge duplicates asks "Same show, two dates", with who lists which day and a link to each page.
+**The same show, a day apart (263 and 265, `_next_day_pairs`).** Two sites that disagree about the date make two shows: Liva K at Castle Club was listed for 26 and 27 December, the Opera Gala for 14 and 15 February, and both later dates were wrong. The check now compares each show with the next day too. It never joins these by itself: Admin → Merge duplicates asks "Same show, two dates", with who lists which day and a link to each page.
 - It's a question only if the names match and say something (not just "Live music"), the start times are a day apart or one is missing, no site has the show on both days, and it isn't a run of shows. A weekly night can be a question when one site is a day off every week, one date at a time. At most 12 at once.
 - Titles that name different days ("Christmas Eve with …", "Christmas Day with …"), or a second concert, are two nights.
+- Three nights in a row, two of them on one site, are a run too (265): LetsGo Cyprus gives only the first night of "A Night in Paradise" in Larnaca (15 January 2027), eventshub.cy the 16th and 17th, and the theatre's own pages have them all. If the third night comes in later, the question goes away by itself.
 - **The answer (`_keep_right_day`)** takes the wrong day off and keeps it off (`removed_shows`), moves everyone who had saved it to the right day, sets their reminder again and sends them one message. Undo (30 days, as long as that day isn't over) brings the day back, with the people, and tells them. "It's on both days" is remembered for that show at that place.
 - Measured on 24 Dec 2026: of 23 pairs with matching names it asked about exactly the two wrong ones. Of 115 real one-night shows that got a made-up copy a day later, it asked about 113. A pair with really different names isn't found.
 - For the app the kind is `show` with `next: true`. In the database it's `next_day`, with the earlier day as `a_id`.
