@@ -343,6 +343,10 @@ the same act with start times within 15 minutes; or start times within 15 minute
 - The app joins copies by itself as soon as your file is in, and adds a time, link or act that ours was missing. Your result counts them as `shows_merged_as_duplicates`.
 - **The show is already in `events.json` and something changed?** Send it as `change` with its `app_event_id`, not as `add`.
 - The app also flags two shows at one place at the same time, and one act at two places at the same time. Double-check those before sending.
+- **One show, two dates.** When one site says Saturday and another says Sunday, it's nearly always one show with a wrong date, not two nights. Look on the place's or the performer's own page, or on the ticket page, and send only the right day.
+  If you can't find out, send the day that most sites give and leave the other one out. It's two nights only when one page lists both.
+  - Is it in `events.json` on the wrong day? Send a `change` with its `app_event_id` and the right date. Don't do that when its `source` is `venue website`: the place's own date wins.
+  - The app asks the owner about every pair that's left. A date the owner calls wrong stays off, so don't send it again.
 
 **Showings:** one per bar per fixture. **Fixtures:** same competition, same teams (or title), same day. A moved kick-off or a postponement isn't a new fixture: send the same fixture again with **the same `CNF-` ID** and the new `start` or `status`.
 

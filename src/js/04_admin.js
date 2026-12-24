@@ -1809,6 +1809,7 @@ app.addEventListener("click", e=>{
 // The rules for shows are in migration 248 (_show_match): names compared by sound, one stage = one show per start time.
 // Every decision is stored with the two names (so it counts for every date at that place) and with the two sources the
 // copies came from: sources that are nearly always different need a closer match. A merge of two shows can be undone.
+// The same show on two days in a row (migration 263) is always a question: `next` is true, and the answer is the right day, or both.
 s.dup = {what:"shows", data:null, loading:false, busy:false, confirm:null, err:null};
 function loadDups(){
   const d = s.dup; d.loading = true;
@@ -1820,6 +1821,18 @@ function loadDups(){
 }
 const DUP_KIND = {show:"Show", venue:"Bar", act:"Act", overlap:"Two shows at once", act_clash:"Act in two places"};
 const DUP_SHOWISH = k => k==="show" || k==="overlap" || k==="act_clash";
+// One of the two days: who lists it, with a link to each page, and the button that says it's the right one.
+function dupDayHtml(c, x, y){
+  if(!x) return `<div class="dup-side"><p class="muted">No longer listed.</p></div>`;
+  const conf = s.dup.confirm, sure = conf && conf.id===c.id && conf.keep===String(x.id), day = schedDay(x.date), off = y ? schedDay(y.date) : "the other day";
+  const from = (x.sites || []).map(w=>esc(w.name) + (/^https?:\/\//i.test(w.url || "") ? ` (${srcLink(w.url)})` : "")).join(", ");
+  const facts = [esc(x.time || ""), esc(x.where || ""), from ? "Listed by " + from : "", x.going ? nTxt(+x.going, "person going", "people going") : ""];
+  const ev = events.find(e=>e.id===x.id);
+  return `<div class="dup-side"><p><b>${day}</b><br>${esc(x.name)}</p><ul class="dup-facts">${facts.filter(Boolean).map(f=>`<li>${f}</li>`).join("")}</ul>
+    ${ev ? `<button data-show="${evKey(ev)}">Open this show<span class="sr-only"> on ${day}</span></button>` : ""}
+    ${sure ? `<p><b>Take ${off} off?</b> ${x.date < TODAY ? "Anyone who saved it gets a message, and it comes off their list." : `Anyone who saved it is moved to ${day} and gets a message.`}</p><div class="chips"><button class="cta" data-dupd="merge" data-id="${c.id}" data-keep="${esc(String(x.id))}"${s.dup.busy ? " disabled" : ""}>${s.dup.busy ? "Saving…" : `Yes, take ${off} off`}</button><button data-dupd="cancel">Cancel</button></div>`
+      : `<button data-dupd="pick" data-id="${c.id}" data-keep="${esc(String(x.id))}">It’s on ${day}</button>`}</div>`;
+}
 function dupSideHtml(c, x, label){
   if(!x) return `<div class="dup-side"><p class="muted">${label}: no longer listed.</p></div>`;
   const conf = s.dup.confirm, sure = conf && conf.id===c.id && conf.keep===String(x.id);
@@ -1839,6 +1852,9 @@ function dupSideHtml(c, x, label){
 function dupDoneHtml(r){
   const showish = DUP_SHOWISH(r.kind), place = r.place ? ` at ${esc(r.place)}` : "", names = (r.names || []).filter(Boolean);
   const when = `${r.pair ? esc(r.pair) + " · " : ""}${admDay(String(r.at).slice(0, 10))}`;
+  if(r.next && r.status==="not_dup") return `<li>On both days${place}: <b>${esc(names[0] || "?")}</b>${(r.days || []).length===2 ? `, ${r.days.map(schedDay).join(" and ")}` : ""} <span class="muted">· ${when}</span></li>`;
+  if(r.next) return `<li>Wrong day taken off${place}: <b>${esc(r.dropped || "?")}</b>.${r.kept ? ` It’s on ${schedDay(r.kept.date)}.` : ""} <span class="muted">· ${when}</span>${
+    r.undo ? ` <button class="lnk" data-dupundo="${r.id}"${s.dup.busy ? " disabled" : ""}>Undo<span class="sr-only">: ${esc(r.dropped || "this show")} is on that day too</span></button>` : ""}</li>`;
   if(r.status==="not_dup") return `<li>${showish && names.length===2 ? `Two different shows${place}: <b>${esc(names[0])}</b> and <b>${esc(names[1])}</b>`
     : `${r.kind==="act_clash" || r.kind==="overlap" ? "Marked fine" : "Not a duplicate"}: ${names.length===2 ? `<b>${esc(names[0])}</b> and <b>${esc(names[1])}</b>` : esc(r.reason || "")}`} <span class="muted">· ${when}</span></li>`;
   return `<li>${r.status==="auto_merged" ? "Merged automatically" : "Merged by an admin"}: <b>${esc(r.dropped || "?")}</b> into <b>${esc(r.was || (r.kept || {}).name || "?")}</b>${place} <span class="muted">· ${r.reason && r.status==="auto_merged" ? esc(r.reason) + " · " : ""}${when}</span>${
@@ -1847,12 +1863,13 @@ function dupDoneHtml(r){
 function adminDupHtml(){
   const d = s.dup, data = d.data || {}, w = data.waiting || [], rec = data.recent || [], st = data.stats || [];
   const isShows = d.what==="shows";
-  const weightTxt = n => n===1 ? "Nearly always copies" : n===-1 ? "Nearly always different" : "Mixed, or too early to say";
+  const weightTxt = (n, next) => n===1 ? (next ? "Nearly always a wrong date" : "Nearly always copies") : n===-1 ? (next ? "Nearly always on both days" : "Nearly always different") : "Mixed, or too early to say";
   return `<div class="card"><h3>Find duplicates</h3>
     <p class="muted">Clear copies are merged straight away and listed under “Merged lately”. Anything less certain waits here for you. For shows:</p>
     <ul class="muted"><li>A bar, café, restaurant or taverna has one stage, so two listings with the same start time there are one show, whatever they’re called. Theatres, hotels, malls and squares can have several things on at once, so there the names have to match too, or you’re asked.</li>
       <li>The bar’s own copy (from its owner, act or website) always wins. Between public listings, the one that has given us the most shows wins, and takes over details it was missing.</li>
       <li>You’re asked about two names at a place once. Your answer counts for every other date there.</li>
+      <li>When two sites give one show different dates, a day apart, you’re always asked which is right.</li>
       <li>The check runs by itself after every show check (morning and afternoon) and as soon as Muse’s file arrives. A merge can be undone for 30 days, as long as the show isn’t over.</li></ul>
     <div class="chips"><button class="cta" data-dups="shows"${d.busy ? " disabled" : ""}>Check for duplicate shows</button><button class="cta" data-dups="places"${d.busy ? " disabled" : ""}>Check for duplicate bars and acts</button></div>
     <div class="chips" role="group" aria-label="Which list to show"><button data-dupw="shows" class="${isShows ? "on" : ""}" aria-pressed="${isShows}">Shows</button><button data-dupw="places" class="${!isShows ? "on" : ""}" aria-pressed="${!isShows}">Bars and acts</button></div>
@@ -1860,16 +1877,16 @@ function adminDupHtml(){
     ${d.loading && !d.data ? `<p class="muted">Loading…</p>` : ""}
     <h4>Waiting for you (${w.length}${w.length===80 ? "+" : ""})</h4>
     ${!w.length ? `<p class="muted">Nothing waiting. Press a button above to check again.</p>` : w.map(c=>`<div class="card dup-card">
-      <p><b>${DUP_KIND[c.kind]}</b> · ${esc(c.reason || "")} <span class="muted">· ${esc(c.pair || "")}</span></p>
-      <div class="dup-pair">${dupSideHtml(c, c.a, "First")}${dupSideHtml(c, c.b, "Second")}</div>
-      <div class="chips"><button data-dupd="not_dup" data-id="${c.id}"${d.busy ? " disabled" : ""}>${c.kind==="show" ? "Not a duplicate" : c.kind==="overlap" ? "Both shows are on" : "Looks fine"}</button></div>
-      ${c.kind==="act_clash" ? `<p class="muted">Open each show to fix or cancel the wrong one. Press “Looks fine” if the act really does both (for example a short set at each). If both places are really one venue listed twice, press “Same place” on the one to keep: the venues are merged, their shows move together and copies are merged.</p>` : c.kind==="overlap" || c.kind==="show" ? `<p class="muted">If this is one show listed twice, keep the better one and the other is folded into it. Your answer counts for every date with these two names.</p>` : ""}</div>`).join("")}
+      <p><b>${c.next ? "Same show, two dates" : DUP_KIND[c.kind]}</b> · ${esc(c.reason || "")} <span class="muted">· ${esc(c.pair || "")}</span></p>
+      <div class="dup-pair">${c.next ? dupDayHtml(c, c.a, c.b) + dupDayHtml(c, c.b, c.a) : dupSideHtml(c, c.a, "First") + dupSideHtml(c, c.b, "Second")}</div>
+      <div class="chips"><button data-dupd="not_dup" data-id="${c.id}"${d.busy ? " disabled" : ""}>${c.next ? "It’s on both days" : c.kind==="show" ? "Not a duplicate" : c.kind==="overlap" ? "Both shows are on" : "Looks fine"}</button></div>
+      ${c.next ? `<p class="muted">Two sites give different dates for what looks like one show. Open a source or ask the place, then press the right day. The other day comes off and stays off, and you can undo that for 30 days.</p>` : c.kind==="act_clash" ? `<p class="muted">Open each show to fix or cancel the wrong one. Press “Looks fine” if the act really does both (for example a short set at each). If both places are really one venue listed twice, press “Same place” on the one to keep: the venues are merged, their shows move together and copies are merged.</p>` : c.kind==="overlap" || c.kind==="show" ? `<p class="muted">If this is one show listed twice, keep the better one and the other is folded into it. Your answer counts for every date with these two names.</p>` : ""}</div>`).join("")}
     <details class="adm-fold"><summary>Merged lately and marked “not a duplicate” (${rec.length})</summary>
       ${!rec.length ? `<p class="muted">Nothing yet.</p>` : `<ul>${rec.map(dupDoneHtml).join("")}</ul>`}</details>
     <details class="adm-fold"><summary>Where duplicates come from (${st.length})</summary>
       <p class="muted">Each row is a pair of sources two copies came from. After five decisions on a pair, the checker adjusts: when a pair is nearly always two different shows, you’re asked before those are merged.</p>
       ${!st.length ? `<p class="muted">Nothing yet.</p>` : `<div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Sources</th><th scope="col">Merged by you</th><th scope="col">Merged automatically</th><th scope="col">Not duplicates</th><th scope="col">Waiting</th><th scope="col">Checker</th></tr></thead>
-        <tbody>${st.map(x=>`<tr><th scope="row">${DUP_KIND[x.kind]}: ${esc(x.pair || "")}</th><td>${x.merged}</td><td>${x.auto}</td><td>${x.not_dup}</td><td>${x.waiting}</td><td>${weightTxt(x.weight)}</td></tr>`).join("")}</tbody></table></div>`}</details>
+        <tbody>${st.map(x=>`<tr><th scope="row">${x.next ? "Two dates" : DUP_KIND[x.kind]}: ${esc(x.pair || "")}</th><td>${x.merged}</td><td>${x.auto}</td><td>${x.not_dup}</td><td>${x.waiting}</td><td>${weightTxt(x.weight, x.next)}</td></tr>`).join("")}</tbody></table></div>`}</details>
   </div>`;
 }
 async function dupRefresh(places){
@@ -1891,19 +1908,19 @@ app.addEventListener("click", async e=>{
     const {data, error} = await sb.rpc("admin_dup_scan", {p_what:d.what});
     d.busy = false;
     if(error){ toolNote("The check didn’t finish", "Please try again in a moment."); render(true); return; }
-    toolNote("Check finished", `${nTxt(+data.merged, "copy was", "copies were")} merged. Found this time: ${nTxt(+data.flagged, "possible copy", "possible copies")}${data.overlaps!=null ? `, ${nTxt(+data.overlaps, "pair of shows at once", "pairs of shows at once")}, ${nTxt(+data.clashes, "act in two places", "acts in two places")}` : ""}. ${+data.waiting} waiting for you in total.`);
+    toolNote("Check finished", `${nTxt(+data.merged, "copy was", "copies were")} merged. Found this time: ${nTxt(+data.flagged, "possible copy", "possible copies")}${data.overlaps!=null ? `, ${nTxt(+data.overlaps, "pair of shows at once", "pairs of shows at once")}, ${nTxt(+data.clashes, "act in two places", "acts in two places")}` : ""}${data.next_day!=null ? `, ${nTxt(+data.next_day, "show with two dates", "shows with two dates")}` : ""}. ${+data.waiting} waiting for you in total.`);
     if(+data.merged) await dupRefresh(d.what==="places");
     loadDups(); render(true); return;
   }
   const un = e.target.closest("[data-dupundo]");
   if(un){
     const r = d.data && (d.data.recent || []).find(x=>x.id===+un.dataset.dupundo);
-    if(d.busy || !r || !confirm(`Is “${r.dropped}” a show of its own? It goes back into What’s on, and the app remembers that these are two different shows.`)) return;
+    if(d.busy || !r || !confirm(r.next ? `Put “${r.dropped}” back? The app remembers that it’s on both days, and anyone who was moved gets their own day back.` : `Is “${r.dropped}” a show of its own? It goes back into What’s on, and the app remembers that these are two different shows.`)) return;
     d.busy = true; render(true);
     const {data, error} = await sb.rpc("admin_dup_undo", {p_id:r.id});
     d.busy = false;
     if(error){ const k = Object.keys(DUP_ERR).find(x=>(error.message || "").includes(x)); toolNote("That didn’t work", k ? DUP_ERR[k] : "Please try again in a moment."); }
-    else { toolNote("Two shows again", `“${esc(data.title || r.dropped)}” is its own show again${data.venue ? ` at ${esc(data.venue)}` : ""}${data.date ? `, ${admDay(data.date)}` : ""}.`); await dupRefresh(false); }
+    else { toolNote(r.next ? "On both days" : "Two shows again", `“${esc(data.title || r.dropped)}” is ${r.next ? "back" : "its own show again"}${data.venue ? ` at ${esc(data.venue)}` : ""}${data.date ? `, ${admDay(data.date)}` : ""}.`); await dupRefresh(false); }
     loadDups(); render(true); return;
   }
   const b = e.target.closest("[data-dupd]"); if(!b) return;
@@ -1915,9 +1932,11 @@ app.addEventListener("click", async e=>{
   const {data, error} = await sb.rpc("admin_dup_decide", {p_id:+b.dataset.id, p_action:act==="merge" || act==="merge_venues" ? act : "not_dup", p_keep:act==="merge" || act==="merge_venues" ? b.dataset.keep : null});
   d.busy = false; d.confirm = null;
   if(error){ const k = Object.keys(DUP_ERR).find(x=>(error.message || "").includes(x)); toolNote("That didn’t work", k ? DUP_ERR[k] : "Please try again in a moment."); loadDups(); render(true); return; }
+  const was = d.data && (d.data.waiting || []).find(x=>x.id===+b.dataset.id);
   if(d.data) d.data.waiting = (d.data.waiting || []).filter(x=>x.id!==+b.dataset.id);
   if(act==="merge"){
     await dupRefresh(d.what==="places");
+    if(was && was.next) toolNote("Date corrected", +data.told ? `The other day is off, and ${nTxt(+data.told, "person who had saved it has", "people who had saved it have")} been told.` : "The other day is off. Nobody had saved it.");
     const more = +((data && data.scan) || {}).merged || 0; if(more) toolNote("Merged", `${nTxt(more, "more copy", "more copies")} on other dates merged too.`);
   }
   if(act==="merge_venues"){ await dupRefresh(true); const sc = (data && data.scan) || {}; toolNote("Venues merged", `${data && data.dropped ? esc(data.dropped) + " is now part of " + esc(data.venue || "the other venue") + "." : "The two venues are now one."} Its shows moved with it, and the show check ran again: ${nTxt(+sc.merged || 0, "copy", "copies")} merged.`); }

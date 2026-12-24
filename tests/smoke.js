@@ -532,7 +532,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     let t = await tab("activity");
     must(/Merged duplicate profiles · ZZ Drop merged into ZZ Keep/.test(t) && /Edited a bar · The Meeting Bar \(hours\)/.test(t), "the activity log is wrong");
     t = await tab("merge"); await page.waitForTimeout(300); t = await text();
-    must(/Waiting for you \(2\)/.test(t) && /Pub quiz night/.test(t) && /Check for duplicate shows/.test(t), "the duplicate checker list is missing");
+    must(/Waiting for you \(3\)/.test(t) && /Pub quiz night/.test(t) && /Check for duplicate shows/.test(t), "the duplicate checker list is missing");
     must(/Act in two places/.test(t) && /Looks fine/.test(t) && /Same place: keep The Meeting Bar/.test(t) && !(await page.$('[data-dupd="merge"][data-keep="e3"]')), "an act in two places should offer “Looks fine” and “Same place” (merge the venues), never a show merge");
     await page.click('[data-dupd="pick"][data-keep="e3"]'); await page.waitForTimeout(150);
     must(!!(await page.$('[data-dupd="merge_venues"][data-keep="e3"]')) && /Yes, merge the venues/.test(await text()), "“Same place” should ask to confirm merging the venues");
@@ -542,9 +542,24 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.click('[data-dupd="merge"]'); await page.waitForTimeout(400);
     must(/"p_keep":"e1"/.test(SENT.admin_dup_decide || "") && /"p_action":"merge"/.test(SENT.admin_dup_decide || ""), "merging a duplicate isn't sent");
     await page.evaluate(()=>{ s.note = null; render(true); });
+    // the same show listed on two days: each day with its sources, and pressing the right one takes the other off
+    t = await text();
+    must(/Same show, two dates · 2 sources say Sat 9 Jan, 1 says Sun 10 Jan/.test(t) && /Listed by info\.cy \(source\), onradar\.events \(source\)/.test(t) && /Listed by Some <b>Map(?! \()/.test(t) && !(await page.$('a[href^="javascript"]')) && /1 person going/.test(t),
+      "two dates for one show: the card should give each day with its sources, linked only when that's a web address: " + t.slice(t.indexOf("Same show, two dates"), t.indexOf("Same show, two dates") + 500));
+    await tap('[data-dupd="pick"][data-keep="e5"]');
+    await until(()=>/Take Sun,? 10 Jan off\? Anyone who saved it is moved to Sat,? 9 Jan and gets a message/.test(document.body.innerText), "picking the right day doesn't say what happens to the other one");
+    await tap('[data-dupd="merge"][data-keep="e5"]');
+    await until(()=>/The other day is off, and 1 person who had saved it has been told/.test(document.body.innerText), "correcting a date isn't confirmed");
+    must(/"p_id":9/.test(SENT.admin_dup_decide || "") && /"p_action":"merge"/.test(SENT.admin_dup_decide) && /"p_keep":"e5"/.test(SENT.admin_dup_decide), "the right day isn't sent: " + SENT.admin_dup_decide);
+    await page.evaluate(()=>{ s.note = null; render(true); });
+    await until(()=>!!document.querySelector('[data-dupd="not_dup"][data-id="9"]'), "the list isn't loaded again after an answer");
+    await tap('[data-dupd="not_dup"][data-id="9"]');
+    for(let i = 0; i < 40 && !/"p_action":"not_dup"/.test(SENT.admin_dup_decide || ""); i++) await page.waitForTimeout(100);
+    must(/"p_id":9/.test(SENT.admin_dup_decide || "") && /"p_action":"not_dup"/.test(SENT.admin_dup_decide), "“It’s on both days” isn't sent: " + SENT.admin_dup_decide);
     const lately = await page.evaluate(()=>[...document.querySelectorAll("details")].find(d=>/Merged lately/.test(d.querySelector("summary").textContent)).textContent);
     must(/Rembetiko night · 2 Jan · 21:00 into Live Greek music at The Meeting Bar/.test(lately) && /same place and start time/.test(lately) && /Two different shows at Rialto Theatre: Matinee and Evening show/.test(lately)
-      && await page.evaluate(()=>document.querySelectorAll("[data-dupundo]").length)===1, "Merged lately should say what was merged, where and why, with Undo only where that's possible: " + lately.slice(0, 600));
+      && /Wrong day taken off at Castle Club: Zed live · Sun 3 Jan\. It’s on Sat,? 2 Jan\./.test(lately) && /On both days at Rialto Theatre: Cinderella, Sat,? 2 Jan and Sun,? 3 Jan/.test(lately)
+      && await page.evaluate(()=>document.querySelectorAll("[data-dupundo]").length)===2, "Merged lately should say what was merged, where and why, with Undo only where that's possible: " + lately.slice(0, 600));
     await page.evaluate(()=>{ [...document.querySelectorAll("details")].find(d=>/Merged lately/.test(d.querySelector("summary").textContent)).open = true; });
     page.once("dialog", d=>d.accept()); await page.click('[data-dupundo="5"]'); await until(()=>/is its own show again at The Meeting Bar/.test(document.body.innerText), "undoing a merge doesn't confirm");
     must(/"p_id":5/.test(SENT.admin_dup_undo || ""), "undoing a merge isn't sent: " + SENT.admin_dup_undo);

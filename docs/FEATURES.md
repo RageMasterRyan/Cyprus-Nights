@@ -807,7 +807,7 @@ The owner approved putting the listings right in the live database and joining t
 
 **Typing in a box.** `render()` keeps what you're typing when the page redraws. Since 23 Dec 2026 it only does so if you've typed since the last redraw, so a box the app has just emptied (a chat message that was sent with Enter, a comment, a perk code) stays empty.
 
-## More shows, fewer copies (23 Dec 2026, migrations 248–256)
+## More shows, fewer copies (23 Dec 2026, migrations 248–256, and 263)
 The owner asked for as many shows as possible with every copy filtered out, and approved the parts below. The rules were made from the owner's own answers: of 70 pairs they had called the same show, 48 now settle by themselves and 19 still ask; none of the 15 pairs they had called different is joined.
 
 **One show or two? (248)** Everything goes through one function, `_show_match(place, date, show 1, show 2)`: the check for copies, a new listing, Muse's file and merging two places. Change a rule there and nowhere else, then run `tests/doubles.sql`. Its verdicts:
@@ -823,6 +823,14 @@ The owner asked for as many shows as possible with every copy filtered out, and 
 **Joining (249).** `_dup_fold` joins two shows and keeps what's needed to take it back. Admin → Merge duplicates → "Merged lately" has **Undo** for 30 days, as long as the show isn't over (`admin_dup_undo`); the app then remembers that they are two shows.
 - A listing that matches a show we have fills in what ours lacks: start time, link, acts (`_show_fill`). What an owner or act wrote is never changed. If a bar's own website moves a show, ours moves along.
 - The check runs after both daily checks, right after a Muse file, and when the owner lets a held Muse file in.
+
+**The same show, a day apart (263, `_next_day_pairs`).** Two sites that disagree about the date make two shows: Liva K at Castle Club was listed for 26 and 27 December, the Opera Gala for 14 and 15 February, and both later dates were wrong. The check now compares each show with the next day too. It never joins these by itself: Admin → Merge duplicates asks "Same show, two dates", with who lists which day and a link to each page.
+- It's a question only if the names match and say something (not just "Live music"), the start times are a day apart or one is missing, no site has the show on both days, and it isn't a run of shows. A weekly night can be a question when one site is a day off every week, one date at a time. At most 12 at once.
+- Titles that name different days ("Christmas Eve with …", "Christmas Day with …"), or a second concert, are two nights.
+- **The answer (`_keep_right_day`)** takes the wrong day off and keeps it off (`removed_shows`), moves everyone who had saved it to the right day, sets their reminder again and sends them one message. Undo (30 days, as long as that day isn't over) brings the day back, with the people, and tells them. "It's on both days" is remembered for that show at that place.
+- Measured on 24 Dec 2026: of 23 pairs with matching names it asked about exactly the two wrong ones. Of 115 real one-night shows that got a made-up copy a day later, it asked about 113. A pair with really different names isn't found.
+- For the app the kind is `show` with `next: true`. In the database it's `next_day`, with the earlier day as `a_id`.
+- Tests: "the same show listed one day apart" in `tests/scenarios.sql`.
 
 **Which place is it? (250)** `_venue_for_listing` compares names word by word, by sound, and knows Greek and Russian spellings, towns, areas and kinds of place. A match is sure only when no second place could be meant and nothing speaks against it: not the town, not the site's own pin, not the kind of place. `tests/places.sql` holds real names with the right answer.
 - A title that names another town than the place ("… in Limassol", at a place in Nicosia) contradicts itself, so the show isn't added by itself (`_listing_town_ok`), unless the team has already said which place it is. The title can be the part that's wrong: "Legends Alive … in Limassol" was at Asmation in Nicosia (254). Read the organiser's page before taking such a show off.

@@ -238,3 +238,142 @@ begin
   r := public._muse_apply_item(it || jsonb_build_object('from', d + 10, 'to', d + 80), true);
   perform pg_temp.ok(r like 'done%' and (select to_date - d from public.closures where id = c) = 80, 'closed by hand, and an admin agrees with the file: ' || r);
 end $$;
+
+-- the same show listed one day apart (migration 263): asked, never joined by itself
+set session_replication_role = replica;
+insert into public.venues (id, name, district, kind) select 't-nd' || g, 'Day Test ' || g || ' Bar', 'Limassol', 'bar' from generate_series(1, 14) g;
+insert into auth.users (id) values ('00000000-0000-4000-8000-000000000003') on conflict do nothing;
+insert into public.profiles (id, username) values ('00000000-0000-4000-8000-000000000003', 'TestFan3') on conflict do nothing;
+set session_replication_role = origin;
+create or replace function pg_temp.show(v text, d date, t text, h text, src text, u text default null, mid text default null) returns uuid language sql as
+  $$ insert into public.events (venue_id, event_date, title, time_text, source, source_url, muse_id) values (v, d, t, h, src, u, mid) returning id $$;
+create or replace function pg_temp.asked(v text) returns text language sql as
+  $$ select coalesce(string_agg(c.reason, ' / ' order by a.event_date), 'nothing') from public.dup_checks c join public.events a on a.id::text = c.a_id where c.kind = 'next_day' and c.status = 'pending' and c.venue_id = v $$;
+do $$
+declare d date := public.cy_today() + 60; o text := 'the onradar.events listing'; i text := 'the info.cy events listing'; m text := 'a public listing (Some Map)'; fan uuid := '00000000-0000-4000-8000-000000000002'; fan3 uuid := '00000000-0000-4000-8000-000000000003';
+        a uuid; b uuid; c public.dup_checks; r jsonb; j jsonb; e public.events; n int; g int; s text; night date := public.cy_night();
+begin
+  perform pg_temp.asadmin();
+  -- 1. two sites say one day, a third the day after
+  a := pg_temp.show('t-nd1', d, 'Zed Blackwood in Limassol', '22:00', o, 'https://on.example/1');
+  b := pg_temp.show('t-nd1', d + 1, 'Zed Blackwood at Day Test 1', '22:00', m, 'https://map.example/1', 'CNE-ND1');
+  update public.events set descr = 'Doors at nine on ' || to_char(d + 1, 'FMDay') || '.' where id = b;
+  insert into public.listing_finds (source, ref, title, event_date, venue_id, url, status) values (i, 'nd:1', 'Zed Blackwood live', d, 't-nd1', 'https://info.example/1', 'duplicate');
+  -- 2. one site has both nights, whatever another says; 3. the names say two nights; 4. no name in it; 5. other start times
+  perform pg_temp.show('t-nd2', d, 'Mona Rivers', '21:00', o), pg_temp.show('t-nd2', d + 1, 'Mona Rivers', '21:00', i);
+  insert into public.listing_finds (source, ref, title, event_date, venue_id, status) values (o, 'nd:2', 'Mona Rivers live in Limassol', d + 1, 't-nd2', 'duplicate');
+  perform pg_temp.show('t-nd3', d, 'Christmas Eve with Zed Blackwood', '21:00', o), pg_temp.show('t-nd3', d + 1, 'Christmas Day with Zed Blackwood', '21:00', i);
+  perform pg_temp.show('t-nd3', d + 9, 'Mona Rivers', '21:00', o), pg_temp.show('t-nd3', d + 10, 'Mona Rivers, second concert', '21:00', i);
+  perform pg_temp.show('t-nd4', d, 'Live music', '21:00', o), pg_temp.show('t-nd4', d + 1, 'Live music night', '21:00', i);
+  perform pg_temp.show('t-nd4', d + 9, 'Karaoke', '21:00', o), pg_temp.show('t-nd4', d + 10, 'Karaoke', '21:00', i);
+  perform pg_temp.show('t-nd5', d, 'Mona Rivers', '16:00', o), pg_temp.show('t-nd5', d + 1, 'Mona Rivers', '20:00', i);
+  -- 6. "Sunday 00:00" for Saturday's party; 7. no time on one of them
+  perform pg_temp.show('t-nd6', d, 'Zed Blackwood', '22:00', o), pg_temp.show('t-nd6', d + 1, 'Zed Blackwood', '00:00', i);
+  perform pg_temp.show('t-nd7', d, 'Opera Gala Celebrate The Love', '20:30', o), pg_temp.show('t-nd7', d + 1, 'Opera Gala: Celebrate the Love', 'time not published', m);
+  -- 8. a weekly night, and one site a day off for one week; 9. a run of shows in one week
+  for g in 0..3 loop perform pg_temp.show('t-nd8', d + 7 * g, 'Salsa with Mona Rivers', '21:00', o); end loop;
+  perform pg_temp.show('t-nd8', d + 8, 'Salsa with Mona Rivers', '21:00', i), pg_temp.show('t-nd8', d + 15, 'Salsa with Mona Rivers', '21:00', i);
+  for g in 0..3 loop perform pg_temp.show('t-nd9', d + g, 'Mona Rivers: The Musical', '20:30', o); end loop;
+  perform pg_temp.show('t-nd9', d + 4, 'Mona Rivers: The Musical', '20:30', i);
+  -- 10. the bar's own website says one of the days; 11. the text gives both
+  perform pg_temp.show('t-nd10', d, 'Mona Rivers', '9pm', 'venue website'), pg_temp.show('t-nd10', d + 1, 'Mona Rivers', '21:00', i);
+  perform pg_temp.show('t-nd11', d, 'Mona Rivers', '21:00', o), pg_temp.show('t-nd11', d + 1, 'Mona Rivers', '21:00', i);
+  update public.events set descr = 'Live on ' || extract(day from d)::int || ' & ' || extract(day from d + 1)::int || ' of the month.' where venue_id = 't-nd11' and event_date = d;
+  g := (select count(*) from public.events where venue_id like 't-nd%');
+  r := public._dup_scan_shows(true);
+  s := (select string_agg(q->>'venue', ',' order by substr(q->>'venue', 5)::int) from jsonb_array_elements(r->'would') q where q->>'what' = 'ask day' and q->>'venue' like 't-nd%');
+  perform pg_temp.ok(s = 't-nd1,t-nd6,t-nd7,t-nd8,t-nd10' and not exists (select 1 from public.dup_checks where kind = 'next_day' and venue_id like 't-nd%'), 'a day apart: a trial run says what it would ask and writes nothing: ' || coalesce(s, 'nothing'));
+  r := public._dup_scan_shows(false);
+  n := (select count(*) from public.dup_checks where kind = 'next_day' and status = 'pending' and venue_id like 't-nd%');
+  perform pg_temp.ok(n = 5 and (r->>'next_day')::int >= 5 and (r->>'waiting')::int >= (r->>'next_day')::int, 'a day apart: five questions: ' || n || ' ' || (r - 'would')::text);
+  perform pg_temp.ok(pg_temp.asked('t-nd1') = '2 sources say ' || to_char(d, 'Dy FMDD Mon') || ', 1 says ' || to_char(d + 1, 'Dy FMDD Mon'), 'a day apart 1: ' || pg_temp.asked('t-nd1'));
+  foreach s in array '{t-nd2,t-nd3,t-nd4,t-nd5,t-nd9,t-nd11}'::text[] loop perform pg_temp.ok(pg_temp.asked(s) = 'nothing', 'a day apart, two real nights at ' || s || ': ' || pg_temp.asked(s)); end loop;
+  perform pg_temp.ok(pg_temp.asked('t-nd6') like '1 source says%', 'a day apart 6, midnight: ' || pg_temp.asked('t-nd6'));
+  perform pg_temp.ok(pg_temp.asked('t-nd7') like '1 source says%', 'a day apart 7, no time: ' || pg_temp.asked('t-nd7'));
+  perform pg_temp.ok(pg_temp.asked('t-nd8') = '1 source says ' || to_char(d + 7, 'Dy FMDD Mon') || ', 1 says ' || to_char(d + 8, 'Dy FMDD Mon') || '. Its other dates: 3 ' || to_char(d, 'FMDay') || 's and 1 ' || to_char(d + 1, 'FMDay'), 'a day apart 8, a weekly night, one date at a time: ' || pg_temp.asked('t-nd8'));
+  perform pg_temp.ok(pg_temp.asked('t-nd10') = 'The place’s own website says ' || to_char(d, 'Dy FMDD Mon'), 'a day apart 10: ' || pg_temp.asked('t-nd10'));
+  perform pg_temp.ok((select count(*) from public.events where venue_id like 't-nd%') = g, 'a day apart: nothing is joined by itself');
+
+  -- what Admin sees
+  select * into c from public.dup_checks where kind = 'next_day' and venue_id = 't-nd1';
+  select q into j from jsonb_array_elements(public.admin_dup_list('shows')->'waiting') q where (q->>'id')::bigint = c.id;
+  perform pg_temp.ok(j->>'kind' = 'show' and (j->>'next')::boolean and (j->'a'->>'date')::date = d and (j->'b'->>'date')::date = d + 1, 'a day apart: the earlier day comes first in Admin');
+  perform pg_temp.ok((select string_agg(x->>'name' || ' ' || (x->>'url'), ', ' order by x->>'name') from jsonb_array_elements(j->'a'->'sites') x) = 'info.cy https://info.example/1, onradar.events https://on.example/1' and j->'b'->'sites'->0->>'name' = 'Some Map',
+    'a day apart: with the sites for each day: ' || (j->'a'->'sites')::text);
+
+  -- the answer: the first day is right. One fan was going on the wrong day, another had it in the calendar and was going on the right day too
+  insert into public.going (user_id, event_id, remind_at) values (fan, b, public._show_start(d + 1, '22:00') - interval '1 hour'), (fan3, a, public._show_start(d, '22:00') - interval '1 hour');
+  insert into public.my_calendar (user_id, event_id) values (fan3, b) on conflict do nothing;
+  r := public.admin_dup_decide(c.id, 'merge', a::text);
+  select * into e from public.events where id = a;
+  perform pg_temp.ok((r->>'told')::int = 2 and not exists (select 1 from public.events where id = b), 'right day: the other day is off, two people told: ' || r::text);
+  perform pg_temp.ok(e.source_url = 'https://on.example/1' and e.muse_id is null and e.descr is null and e.event_date = d, 'right day: keeps its own link, and not the other one''s Muse ID or text: ' || concat_ws(' ', e.source_url, e.muse_id, e.descr));
+  perform pg_temp.ok((select remind_at from public.going where user_id = fan and event_id = a) = public._show_start(d, '22:00') - interval '1 hour', 'right day: whoever was going is moved, reminder too');
+  s := (select string_agg(distinct body, ' | ') from public.notifications where event_id = a and kind = 'show_update');
+  perform pg_temp.ok(s = 'Date corrected: “Zed Blackwood in Limassol” at Day Test 1 Bar is on ' || to_char(d, 'FMDay FMDD FMMonth') || ', not ' || to_char(d + 1, 'FMDay FMDD FMMonth') || '. We’ve moved it on your list.', 'right day, the message: ' || coalesce(s, 'none'));
+  perform pg_temp.ok((select label from public.admin_log order by at desc, id desc limit 1) = 'Date corrected: Zed Blackwood at Day Test 1 at Day Test 1 Bar is on ' || to_char(d, 'Dy FMDD Mon') || ', not ' || to_char(d + 1, 'Dy FMDD Mon'), 'right day, the activity log: ' || (select label from public.admin_log order by at desc, id desc limit 1));
+  select q into j from jsonb_array_elements(public.admin_dup_list('shows')->'recent') q where (q->>'id')::bigint = c.id;
+  perform pg_temp.ok((j->>'next')::boolean and (j->>'undo')::boolean and j->>'dropped' like 'Zed Blackwood at Day Test 1 · %', 'right day: under Merged lately, with Undo: ' || (j->>'dropped'));
+  n := public._sched_save('t-nd1', jsonb_build_array(jsonb_build_object('date', d + 1, 'title', 'Zed Blackwood at Day Test 1', 'time', '22:00')), true, 'Cyprus.bz');
+  insert into public.events (venue_id, event_date, title, time_text, source, muse_id) values ('t-nd1', d + 1, 'Zed Blackwood', '22:00', m, 'CNE-ND1');
+  perform pg_temp.ok(n = 0 and not exists (select 1 from public.events where venue_id = 't-nd1' and event_date = d + 1), 'right day: the wrong one stays out, from a listing and from Muse');
+  r := public._dup_scan_shows(false);
+  perform pg_temp.ok(pg_temp.asked('t-nd1') = 'nothing', 'right day: not asked again');
+  -- undone: it was on both days after all
+  r := public.admin_dup_undo(c.id);
+  perform pg_temp.ok((select string_agg(title || ' ' || (event_date - d), ', ' order by event_date) from public.events where venue_id = 't-nd1') = 'Zed Blackwood in Limassol 0, Zed Blackwood at Day Test 1 1', 'undone: both days are back');
+  perform pg_temp.ok((select remind_at from public.going where user_id = fan and event_id = b) = public._show_start(d + 1, '22:00') - interval '1 hour' and not exists (select 1 from public.going where user_id = fan and event_id = a)
+    and exists (select 1 from public.my_calendar where user_id = fan3 and event_id = b) and exists (select 1 from public.going where user_id = fan3 and event_id = a), 'undone: everyone has their own day again');
+  s := (select string_agg(p.username || ': ' || n1.body, ' | ' order by p.username) from public.notifications n1 join public.profiles p on p.id = n1.user_id where n1.event_id = b and n1.kind = 'show_update');
+  perform pg_temp.ok(s like 'TestFan: “Zed Blackwood at Day Test 1” at Day Test 1 Bar is on % after all. We’ve put that day back on your list. | TestFan3: %', 'undone, the message: ' || coalesce(s, 'none'));
+  r := public._dup_scan_shows(false);
+  perform pg_temp.ok(pg_temp.asked('t-nd1') = 'nothing' and (select status || ' ' || (a_id = a::text) from public.dup_checks where id = c.id) = 'not_dup true', 'undone: remembered as two nights');
+
+  -- "It's on both days": not asked again, on other dates neither
+  select * into c from public.dup_checks where kind = 'next_day' and venue_id = 't-nd7';
+  r := public.admin_dup_decide(c.id, 'not_dup');
+  perform pg_temp.show('t-nd7', d + 20, 'Opera Gala Celebrate The Love', '20:30', o), pg_temp.show('t-nd7', d + 21, 'Opera Gala: Celebrate the Love', '20:30', m);
+  r := public._dup_scan_shows(false);
+  perform pg_temp.ok(pg_temp.asked('t-nd7') = 'nothing' and (select count(*) from public.events where venue_id = 't-nd7') = 4, 'both days: all stay, and it isn''t asked again');
+  select q into j from jsonb_array_elements(public.admin_dup_list('shows')->'recent') q where (q->>'id')::bigint = c.id;
+  perform pg_temp.ok(j->'days' = jsonb_build_array(d, d + 1) and (j->>'next')::boolean and j->>'status' = 'not_dup', 'both days: under Merged lately, with the two days: ' || (j->'days')::text);
+  -- the later day is the right one
+  select * into c from public.dup_checks where kind = 'next_day' and venue_id = 't-nd6';
+  r := public.admin_dup_decide(c.id, 'merge', c.b_id);
+  perform pg_temp.ok((select string_agg((event_date - d)::text, ',') from public.events where venue_id = 't-nd6') = '1' and (r->>'told')::int = 0, 'the later day is right: ' || r::text);
+  -- a weekly night: the next week's date comes up once this one is answered
+  select * into c from public.dup_checks where kind = 'next_day' and venue_id = 't-nd8';
+  r := public.admin_dup_decide(c.id, 'merge', c.a_id); r := public._dup_scan_shows(false);
+  perform pg_temp.ok(pg_temp.asked('t-nd8') = '1 source says ' || to_char(d + 14, 'Dy FMDD Mon') || ', 1 says ' || to_char(d + 15, 'Dy FMDD Mon') || '. Its other dates are ' || to_char(d, 'FMDay') || 's', 'a weekly night: then the week after: ' || pg_temp.asked('t-nd8'));
+  -- cancelled or taken off: the question goes, and comes back with the show
+  update public.events set cancelled_at = now() where venue_id = 't-nd10' and event_date = d + 1; r := public._dup_scan_shows(false);
+  perform pg_temp.ok(pg_temp.asked('t-nd10') = 'nothing' and (select status from public.dup_checks where kind = 'next_day' and venue_id = 't-nd10') = 'gone', 'one of them cancelled: no question');
+  update public.events set cancelled_at = null where venue_id = 't-nd10' and event_date = d + 1; r := public._dup_scan_shows(false);
+  perform pg_temp.ok(pg_temp.asked('t-nd10') like 'The place%', 'on again: asked again');
+
+  -- the right day was yesterday: nobody is put down for it afterwards
+  a := pg_temp.show('t-nd12', night - 1, 'Mona Rivers', '21:00', o); b := pg_temp.show('t-nd12', night, 'Mona Rivers', '21:00', i);
+  insert into public.going (user_id, event_id) values (fan, b);
+  r := public._dup_scan_shows(false);
+  select * into c from public.dup_checks where kind = 'next_day' and venue_id = 't-nd12' and status = 'pending';
+  r := public.admin_dup_decide(c.id, 'merge', a::text);
+  s := (select body from public.notifications where event_id = a and kind = 'show_update' and user_id = fan);
+  perform pg_temp.ok(not exists (select 1 from public.going where user_id = fan and event_id in (a, b)) and s like 'Date corrected: “Mona Rivers” at Day Test 12 Bar was on %. We’ve taken it off your list.', 'the right day has passed: ' || coalesce(s, 'no message'));
+
+  -- a show that's in another question waits for that answer first
+  perform pg_temp.show('t-nd13', d, 'Zed Blackwood', '21:00', o), pg_temp.show('t-nd13', d, 'Mona Rivers', '21:30', i), pg_temp.show('t-nd13', d + 1, 'Zed Blackwood', '21:00', m);
+  r := public._dup_scan_shows(false);
+  select * into c from public.dup_checks where venue_id = 't-nd13' and status = 'pending';
+  perform pg_temp.ok(c.kind = 'overlap' and pg_temp.asked('t-nd13') = 'nothing', 'two questions about one show: one at a time, first ' || coalesce(c.kind, 'none'));
+  r := public.admin_dup_decide(c.id, 'not_dup'); r := public._dup_scan_shows(false);
+  perform pg_temp.ok(pg_temp.asked('t-nd13') like '1 source says%', 'then the date');
+
+  -- two sites that nearly always had two real nights: only asked when something else speaks for one of the days
+  insert into public.dup_checks (kind, a_id, b_id, status, src_pair, decided_at, decided_by) select 'next_day', 'x' || q, 'y' || q, 'not_dup', public._src_pair(o, m), now(), '00000000-0000-4000-8000-000000000001' from generate_series(1, 5) q;
+  perform pg_temp.show('t-nd14', d, 'Mona Rivers', '21:00', o), pg_temp.show('t-nd14', d + 1, 'Mona Rivers', '21:00', m); r := public._dup_scan_shows(false);
+  perform pg_temp.ok(pg_temp.asked('t-nd14') = 'nothing', 'learned: these two sites usually have two real nights: ' || pg_temp.asked('t-nd14'));
+  insert into public.listing_finds (source, ref, title, event_date, venue_id, status) values (i, 'nd:14', 'Mona Rivers', d + 1, 't-nd14', 'duplicate'); r := public._dup_scan_shows(false);
+  perform pg_temp.ok(pg_temp.asked('t-nd14') = '1 source says ' || to_char(d, 'Dy FMDD Mon') || ', 2 say ' || to_char(d + 1, 'Dy FMDD Mon'), 'learned: but a third site makes it a question: ' || pg_temp.asked('t-nd14'));
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated"}', false);
+  begin perform public.admin_dup_decide(c.id, 'not_dup'); perform pg_temp.ok(false, 'only an admin answers'); exception when others then perform pg_temp.ok(sqlerrm = 'not_admin', 'only an admin answers: ' || sqlerrm); end;
+end $$;

@@ -42,6 +42,15 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 24 Dec 2026, early morning: one show, two dates
+
+Liva K at Castle Club came in for 26 December and also for 27 December, each from another listing. The Opera Gala at Pattihio Municipal Theatre came in for 14 and for 15 February.
+Each is one show, and the later date was wrong. Both wrong dates have been taken off.
+
+The app now asks the owner whenever two sites list the same show a day apart. Every date you check first saves the owner a question. The new lines are in section 7 of the brief ("One show, two dates").
+
+➡️ **Next action:** before you send a show, look in `events.json` for the same show at that place a day earlier or later. If you find one, check which day is right on the place's or performer's own page, and send only that. There's nothing to send again.
+
 ## 24 Dec 2026, just after midnight: places that close for the winter but still have parties
 
 **1. A place isn't closed on a night with a show.** Castle Club was marked as closed for the winter from 17 December, while six parties were listed there from 24 December to 1 January.
