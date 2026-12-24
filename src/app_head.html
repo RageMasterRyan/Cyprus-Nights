@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Only the app's own scripts may run (build.sh fills in the script's fingerprint). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' '__SCRIPT_SHA256__'; object-src 'none'; base-uri 'self'">
+<!-- Only the app's own scripts may run (build.sh fills in their fingerprints). Code hidden in a review, a name or a listing does nothing. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' '__EARLY_SHA256__' '__SCRIPT_SHA256__'; object-src 'none'; base-uri 'self'">
+<!-- src/early.js goes here: before the fonts, because a style sheet on its way would hold it up -->
+__EARLY__
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">

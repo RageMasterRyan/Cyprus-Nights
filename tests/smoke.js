@@ -2201,6 +2201,32 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     } finally { await ctx.unroute("**/rest/v1/venues?*", watch); await page.evaluate(()=>{ s.view = null; setAcct(null); }); }
     await fresh();
   });
+  await check("A first visit asks for the lists while the app is still loading, once each; a returning or signed-in phone doesn't", async()=>{
+    // A new visitor in a window of their own: [the lists asked for before the app's own script ran, all the lists asked for, the places in the app]
+    const visit = async(url, before)=>{
+      const p = await H.openPage(browser, base, {welcome:true}), c = p.context(), all = [];
+      try{
+        await p.waitForFunction(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null), null, {timeout:15000}); await p.waitForTimeout(300); // nothing is being saved any more
+        await p.evaluate(()=>new Promise(ok=>{ localStorage.clear(); const r = indexedDB.open("cn-catalog", 1); r.onsuccess = ()=>{ const t = r.result.transaction("c", "readwrite"); t.objectStore("c").clear(); t.oncomplete = ()=>{ r.result.close(); ok(); }; }; }));
+        if(before) await c.addInitScript(before);
+        await c.route("**/rest/v1/**", r=>{ const u = r.request().url(); if(/\/(venues|acts|events|taxis)\?.*limit=1000/.test(u) && r.request().method()==="GET" && !/select=id%2Cbio/.test(u)) all.push(u); return r.fallback(); });
+        await p.goto(url); await p.waitForFunction(()=>DATA==="ready", null, {timeout:25000});
+        return {all, dup:all.length - new Set(all).size, n:await p.evaluate(()=>[BAR_KEYS.length, events.length, acts.length, TAXI_KEYS.length]), left:await p.evaluate(()=>EARLY.size), early:await p.evaluate(()=>window.__asked || 0), page:p, c};
+      }catch(e){ await c.close(); throw e; } };
+    const count = ()=>{ const f = window.fetch; window.__asked = 0; window.fetch = function(u){ if(!document.querySelector("#app") && /rest\/v1/.test(String(u))) window.__asked++; return f.apply(this, arguments); }; };
+    const a = await visit(base, count);
+    try{
+      must(a.early===9, `9 early questions were expected, not ${a.early}`); must(a.left===0, a.left + " early answers weren't used, so those lists were downloaded twice");
+      must(a.all.length===8 && !a.dup, `the lists were asked for ${a.all.length} times (${a.dup} twice)`); must(a.n[0] > 1000 && a.n[1] > 300 && a.n[2] && a.n[3], "the lists aren't complete: " + a.n);
+      await a.page.waitForFunction(()=>localStorage.getItem("cn-cat")===CAT_VER, null, {timeout:10000}).catch(()=>{ throw new Error("the phone doesn't remember that it has a copy"); });
+      const was = a.all.length; await a.page.goto(base); await a.page.waitForFunction(()=>DATA==="ready", null, {timeout:25000});
+      must(await a.page.evaluate(()=>window.__asked)===0 && a.all.length===was, "a phone that already has the lists downloads them again");
+    } finally { await a.c.close(); }
+    // Early answers that fail are asked for again, and somebody signing in gets lists of their own
+    const b = await visit(base, ()=>{ const f = window.fetch; window.fetch = function(u){ if(!document.querySelector("#app") && /rest\/v1/.test(String(u))) return Promise.resolve(new Response("busy", {status:503})); return f.apply(this, arguments); }; });
+    try{ must(b.n[0] > 1000 && b.n[1] > 300, "failed early answers left the lists incomplete: " + b.n); } finally { await b.c.close(); }
+    must(await page.evaluate(()=>{ const u = "https://x/y"; const t = h=>{ EARLY.set(u, Promise.resolve(new Response("[]"))); return !!earlyAnswer(u, {headers:h}); }; const r = [t({Authorization:"Bearer " + SB_KEY}), t({Authorization:"Bearer someone"})].join(); EARLY.clear(); return r; })==="true,false", "a signed-in person can be given the lists for guests");
+  });
   await check("Weak signal: the lists saved on the phone show at once with a note, and the newest ones arrive by themselves", async()=>{
     await fresh(); await until(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null), "the places' descriptions didn't arrive"); await page.waitForTimeout(500); // the copy is being saved
     const n = await page.evaluate(()=>[BAR_KEYS.length, events.length].join()); let down = true, news = null, whole = false;

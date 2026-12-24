@@ -2,8 +2,39 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Only the app's own scripts may run (build.sh fills in the script's fingerprint). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OAZAvJ6gZe16A4SzvX2foMAm9YuuqpTZSKU15Y1AgCU='; object-src 'none'; base-uri 'self'">
+<!-- Only the app's own scripts may run (build.sh fills in their fingerprints). Code hidden in a review, a name or a listing does nothing. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-6Rm31DkLlZbZ+bxtVJzjjuPrwgkK2Cx5CzTU050Z0go=' 'sha256-I24bNh1n3WrROxs03S3LNmXYZJc2LZ8FzDG/zgN82Dc='; object-src 'none'; base-uri 'self'">
+<!-- src/early.js goes here: before the fonts, because a style sheet on its way would hold it up -->
+<script>/* Runs first, while the rest of the page is still on its way (build.sh puts it at the top of the page).
+   On a first visit it asks for the big public lists straight away, instead of after the whole app has arrived and started. The app
+   then asks as usual, and sbFetch hands it these answers (03_account.js). It only guesses: whatever isn't here, failed or doesn't
+   fit is simply asked for again, so nothing can go missing because of it.
+   It stays out of the way when the phone already has a copy of the lists (cn-cat, written by catPut), and when someone is signed
+   in or just signing in (they may see hidden places, so their lists are different). Also on a slow connection, as far as the phone
+   says so (iPhones don't): there the lists would hold up the app itself, and its screen came 3 seconds later (24 Dec 2026).
+   These settings are here, and not with the app, because both need them and this comes first. */
+const SB_URL = "https://wisabofypanacfgxlcmf.supabase.co", SB_KEY = "sb_publishable_rnl0rl80fLXWqsY_6PmlfQ_7H6kMAmU";
+const SB_TOKEN = "sb-" + new URL(SB_URL).hostname.split(".")[0] + "-auth-token"; // where supabase-js keeps the sign-in on this device
+const VENUE_COLS = "hidden,id,kind,name,area,district,lat,lng,phone,website,bio,source,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
+// A first visit downloads the places without their descriptions (a third of that download), so the map fills sooner; loadBios brings
+// them straight after. Until a place's description is here its bioDb is null, which is not the same as "" (there isn't one).
+const VENUE_FIRST = VENUE_COLS.replace(",bio,", ",");
+const ACT_COLS = "hidden,id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by,tags,test_only";
+const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,source_url,series_id,descr,pic_url,update_msg,update_at,fixture_id";
+const TAXI_COLS = "id,name,area,district,lat,lng,phone,website,bio,hours,hours_lines,hours_note,links,pic_url,banner_url,source,claimed_by";
+const CAT_VER = "1|" + VENUE_COLS + "|" + ACT_COLS + "|" + EV_COLS + "|" + TAXI_COLS;
+const EARLY = new Map(); // address -> the answer on its way
+try{
+  const saved = localStorage.getItem("cn-cat"), net = navigator.connection || {}, slow = net.saveData || /2g|3g/.test(net.effectiveType || "") || net.downlink < 3, first = saved===null ? !localStorage.getItem("cn-welcomed") : saved!==CAT_VER;
+  if(first && !slow && window.fetch && !localStorage.getItem(SB_TOKEN) && !/access_token=|[?&]code=/.test(location.href)){
+    const ask = (path, opt) => { const u = SB_URL + "/rest/v1/" + path, p = fetch(u, Object.assign({headers:{apikey:SB_KEY, Authorization:"Bearer " + SB_KEY}}, opt)); p.catch(()=>{}); EARLY.set(u, p); };
+    const list = (table, cols, order, pages) => { for(let i = 0; i < pages; i++) ask(table + "?" + new URLSearchParams({select:cols, order:order.map(c=>c + ".asc").join(","), offset:i * 1000, limit:1000})); };
+    ask("rpc/catalog_changes", {method:"POST", body:'{"p_since":null}', headers:{apikey:SB_KEY, Authorization:"Bearer " + SB_KEY, "Content-Type":"application/json"}}); // the time, before the lists
+    list("venues", VENUE_FIRST, ["seed", "name", "id"], 3); list("events", EV_COLS, ["event_date", "id"], 3);
+    list("acts", ACT_COLS, ["name", "id"], 1); list("taxis", TAXI_COLS, ["name", "id"], 1);
+  }
+}catch(e){}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cyprus Nights</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -791,10 +822,6 @@ const LINK_SITES = [[/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "Facebook"], [/(^|
 // A link's label: the site's name for well-known sites, otherwise just the main address (e.g. themeetingbar.com)
 const linkLabel = u => { let h = ""; try{ h = new URL(u).hostname.toLowerCase(); }catch(err){ return "Website"; } const m = LINK_SITES.find(x=>x[0].test(h)); return m ? m[1] : h.replace(/^www\./, ""); };
 const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3><div class="chips links">${list.map(u=>`<a href="${esc(u)}" data-tap="link" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(u))}<span class="sr-only"> (opens in a new tab)</span></a>`).join("")}</div></div>` : "";
-const VENUE_COLS = "hidden,id,kind,name,area,district,lat,lng,phone,website,bio,source,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
-// A first visit downloads the places without their descriptions (a third of that download), so the map fills sooner; loadBios brings
-// them straight after. Until a place's description is here its bioDb is null, which is not the same as "" (there isn't one).
-const VENUE_FIRST = VENUE_COLS.replace(",bio,", ",");
 // Text from the database is escaped once here, so the screens can show it as it is.
 // bio = the owner's own words, once a place is claimed; about = the description we found for a place nobody has claimed yet.
 // Both show under "About" (aboutCard). A place with neither says what kind of place it is, never "Bar in …" for a restaurant.
@@ -886,7 +913,6 @@ let DATA = "loading"; // loading, ready or error
 const ACT_CLAIMED = {};
 // Map labels: drop trailing descriptions such as "Live Music & Sports Bar" so pins stay readable
 const shortName = n => { const m = n.match(/^(.{3,}?)\s+(Live Music|Sports Bar|Irish Bar|Bar &|Bar and|Lounge)(?=\s|$)/), x = m ? m[1] : n; return x.length>22 ? x.slice(0,21)+"…" : x; }; // drawn on the map canvas, so not escaped
-const ACT_COLS = "hidden,id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by,tags,test_only";
 function actEntry(a){
   if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by; else delete ACT_CLAIMED[a.id];
   const x = {id:a.id, test:!!a.test_only, tags:a.tags || [], name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, removed:!!a.hidden, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : "", links:cleanLinks(a.links)};
@@ -898,7 +924,6 @@ async function refreshAct(id){
   delete PICS[acts[i].name]; acts[i] = actEntry(a);
 }
 /* ===== Taxis (Transport tab): firms with their own website and phone number, at a taxi place on OpenStreetMap ===== */
-const TAXI_COLS = "id,name,area,district,lat,lng,phone,website,bio,hours,hours_lines,hours_note,links,pic_url,banner_url,source,claimed_by";
 const taxis = {}, TAXI_KEYS = [];
 function taxiEntry(t){
   const lines = (t.hours_lines || []).filter(Boolean);
@@ -976,7 +1001,6 @@ const nearTaxiCard = k => { const n = nearTaxi(k); if(!n) return ""; return `<di
 function openTaxi(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "taxi"; s.id = k; render(false); }
 // Who posted a show, shown after its time
 const SRC_LABEL = {admin:"posted by Cyprus Nights", owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
-const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,source_url,series_id,descr,pic_url,update_msg,update_at,fixture_id";
 // A start between midnight and 6am belongs to the night of the listed date (the database's _show_start has the same rule), so
 // "00:30" on 31 December is the party after midnight. "31 Dec, 00:30" alone reads like the night before, so the time says it.
 function lateStart(t){ const hm = startHM({traw:t}); return !!hm && hm[0]<6; }
@@ -1041,7 +1065,6 @@ async function reloadEvents(){
    no signal meant a 27-second wait, "Bars and shows didn't load" and an empty app the next time too.
 
    A busy database (23 Dec 2026) is treated the same way: see catBusy. */
-const CAT_VER = "1|" + VENUE_COLS + "|" + ACT_COLS + "|" + EV_COLS + "|" + TAXI_COLS;
 const CAT_TABLES = ["venues", "acts", "events", "taxis"];
 function catDb(){
   return new Promise((ok, no)=>{
@@ -1055,7 +1078,7 @@ async function catGet(){
   try{ const db = await catDb(); return await new Promise(ok=>{ const q = db.transaction("c").objectStore("c").get("all"); q.onsuccess = ()=>ok(q.result || null); q.onerror = ()=>ok(null); }); }catch(e){ return null; }
 }
 async function catPut(v){
-  try{ const db = await catDb(); db.transaction("c", "readwrite").objectStore("c").put(v, "all"); }catch(e){}
+  try{ const db = await catDb(); db.transaction("c", "readwrite").objectStore("c").put(v, "all"); localStorage.setItem("cn-cat", v ? CAT_VER : ""); }catch(e){} // cn-cat: see src/early.js
 }
 function catClear(){ catPut(null); }
 const catCmp = (a, b) => a==null ? (b==null ? 0 : 1) : b==null ? -1 : a < b ? -1 : a > b ? 1 : 0;
@@ -3205,12 +3228,21 @@ app.addEventListener("change", e=>{
 });
 
 /* ===== Sign-in (Supabase Auth, Google) ===== */
-// The publishable key is meant to be public: what it can read or change is limited by row-level security in the database.
-const SB_URL = "https://wisabofypanacfgxlcmf.supabase.co", SB_KEY = "sb_publishable_rnl0rl80fLXWqsY_6PmlfQ_7H6kMAmU";
+// The database's address and publishable key are in src/early.js. That key is meant to be public: what it can read or change is
+// limited by row-level security in the database.
 // No lookup waits for ever: on a weak signal a phone can hang on to one for minutes, and the page would stay at "Loading…".
 // The database has 20 seconds to start answering and 90 to finish (the big lists are slow on 2G). Pictures, videos and the
 // web lookups run by our server functions can take longer, so those are left alone.
+// An answer that src/early.js already asked for, once. Only for someone who isn't signed in; anything but a good answer is asked for again.
+function earlyAnswer(url, opt){
+  const p = EARLY.get(url); if(!p) return null; EARLY.delete(url);
+  const who = new Headers(opt && opt.headers).get("Authorization");
+  if((who && who!=="Bearer " + SB_KEY) || (opt && opt.body && opt.body!=='{"p_since":null}')) return null;
+  return p.then(r=>r.ok ? r : null, ()=>null);
+}
 function sbFetch(url, opt){
+  const early = EARLY.size && earlyAnswer(String(url && url.url || url), opt);
+  if(early) return Promise.race([early, after(20000, null)]).then(r=>r || sbFetch(url, opt)); // stuck for 20 seconds: ask again
   if(!window.AbortController || /\/(storage|functions)\/v1\//.test(String(url && url.url || url))) return fetch(url, opt);
   const c = new AbortController(), stop = ()=>c.abort(), sig = opt && opt.signal;
   let t = setTimeout(stop, 20000);
@@ -3218,7 +3250,6 @@ function sbFetch(url, opt){
   return fetch(url, Object.assign({}, opt, {signal:c.signal})).then(r=>{ clearTimeout(t); t = setTimeout(stop, 90000); return r; }, err=>{ clearTimeout(t); throw err; });
 }
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {global:{fetch:sbFetch}}) : null;
-const SB_TOKEN = "sb-" + new URL(SB_URL).hostname.split(".")[0] + "-auth-token"; // where supabase-js keeps the sign-in on this device
 const pubName = a => a ? (a.username || "") : ""; // the public display name (migration 039); real names stay private
 function acctFrom(u){
   if(!u) return null;

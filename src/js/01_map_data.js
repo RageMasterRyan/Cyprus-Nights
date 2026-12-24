@@ -100,10 +100,6 @@ const LINK_SITES = [[/(^|\.)(facebook\.com|fb\.com|fb\.me)$/, "Facebook"], [/(^|
 // A link's label: the site's name for well-known sites, otherwise just the main address (e.g. themeetingbar.com)
 const linkLabel = u => { let h = ""; try{ h = new URL(u).hostname.toLowerCase(); }catch(err){ return "Website"; } const m = LINK_SITES.find(x=>x[0].test(h)); return m ? m[1] : h.replace(/^www\./, ""); };
 const linksCard = list => list && list.length ? `<div class="card"><h3>Links</h3><div class="chips links">${list.map(u=>`<a href="${esc(u)}" data-tap="link" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(u))}<span class="sr-only"> (opens in a new tab)</span></a>`).join("")}</div></div>` : "";
-const VENUE_COLS = "hidden,id,kind,name,area,district,lat,lng,phone,website,bio,source,hours,hours_lines,hours_note,booking_url,pic_url,banner_url,links,seed,claimed_by,tags,test_only";
-// A first visit downloads the places without their descriptions (a third of that download), so the map fills sooner; loadBios brings
-// them straight after. Until a place's description is here its bioDb is null, which is not the same as "" (there isn't one).
-const VENUE_FIRST = VENUE_COLS.replace(",bio,", ",");
 // Text from the database is escaped once here, so the screens can show it as it is.
 // bio = the owner's own words, once a place is claimed; about = the description we found for a place nobody has claimed yet.
 // Both show under "About" (aboutCard). A place with neither says what kind of place it is, never "Bar in …" for a restaurant.
@@ -195,7 +191,6 @@ let DATA = "loading"; // loading, ready or error
 const ACT_CLAIMED = {};
 // Map labels: drop trailing descriptions such as "Live Music & Sports Bar" so pins stay readable
 const shortName = n => { const m = n.match(/^(.{3,}?)\s+(Live Music|Sports Bar|Irish Bar|Bar &|Bar and|Lounge)(?=\s|$)/), x = m ? m[1] : n; return x.length>22 ? x.slice(0,21)+"…" : x; }; // drawn on the map canvas, so not escaped
-const ACT_COLS = "hidden,id,name,descr,bio,slot,home_venue,pic_url,banner_url,links,claimed_by,tags,test_only";
 function actEntry(a){
   if(a.claimed_by) ACT_CLAIMED[a.id] = a.claimed_by; else delete ACT_CLAIMED[a.id];
   const x = {id:a.id, test:!!a.test_only, tags:a.tags || [], name:esc(a.name), act:esc(a.descr || ""), bio:esc(a.bio || ""), slot:esc(a.slot || ""), bar:a.home_venue, removed:!!a.hidden, pic:picOk(a.pic_url) ? a.pic_url : "", banner:picOk(a.banner_url) ? a.banner_url : "", links:cleanLinks(a.links)};
@@ -207,7 +202,6 @@ async function refreshAct(id){
   delete PICS[acts[i].name]; acts[i] = actEntry(a);
 }
 /* ===== Taxis (Transport tab): firms with their own website and phone number, at a taxi place on OpenStreetMap ===== */
-const TAXI_COLS = "id,name,area,district,lat,lng,phone,website,bio,hours,hours_lines,hours_note,links,pic_url,banner_url,source,claimed_by";
 const taxis = {}, TAXI_KEYS = [];
 function taxiEntry(t){
   const lines = (t.hours_lines || []).filter(Boolean);
@@ -285,7 +279,6 @@ const nearTaxiCard = k => { const n = nearTaxi(k); if(!n) return ""; return `<di
 function openTaxi(k){ s.stack.push({tab:s.tab,view:s.view,id:s.id}); s.view = "taxi"; s.id = k; render(false); }
 // Who posted a show, shown after its time
 const SRC_LABEL = {admin:"posted by Cyprus Nights", owner:"posted by the owner", act:"posted by the act", act_confirmed:"posted by the act, confirmed by the owner", bar_confirmed:"posted by the bar, confirmed by the act"};
-const EV_COLS = "id,venue_id,act_ids,title,event_date,time_text,source,source_url,series_id,descr,pic_url,update_msg,update_at,fixture_id";
 // A start between midnight and 6am belongs to the night of the listed date (the database's _show_start has the same rule), so
 // "00:30" on 31 December is the party after midnight. "31 Dec, 00:30" alone reads like the night before, so the time says it.
 function lateStart(t){ const hm = startHM({traw:t}); return !!hm && hm[0]<6; }
@@ -350,7 +343,6 @@ async function reloadEvents(){
    no signal meant a 27-second wait, "Bars and shows didn't load" and an empty app the next time too.
 
    A busy database (23 Dec 2026) is treated the same way: see catBusy. */
-const CAT_VER = "1|" + VENUE_COLS + "|" + ACT_COLS + "|" + EV_COLS + "|" + TAXI_COLS;
 const CAT_TABLES = ["venues", "acts", "events", "taxis"];
 function catDb(){
   return new Promise((ok, no)=>{
@@ -364,7 +356,7 @@ async function catGet(){
   try{ const db = await catDb(); return await new Promise(ok=>{ const q = db.transaction("c").objectStore("c").get("all"); q.onsuccess = ()=>ok(q.result || null); q.onerror = ()=>ok(null); }); }catch(e){ return null; }
 }
 async function catPut(v){
-  try{ const db = await catDb(); db.transaction("c", "readwrite").objectStore("c").put(v, "all"); }catch(e){}
+  try{ const db = await catDb(); db.transaction("c", "readwrite").objectStore("c").put(v, "all"); localStorage.setItem("cn-cat", v ? CAT_VER : ""); }catch(e){} // cn-cat: see src/early.js
 }
 function catClear(){ catPut(null); }
 const catCmp = (a, b) => a==null ? (b==null ? 0 : 1) : b==null ? -1 : a < b ? -1 : a > b ? 1 : 0;

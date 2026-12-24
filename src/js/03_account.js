@@ -1,10 +1,19 @@
 /* ===== Sign-in (Supabase Auth, Google) ===== */
-// The publishable key is meant to be public: what it can read or change is limited by row-level security in the database.
-const SB_URL = "https://wisabofypanacfgxlcmf.supabase.co", SB_KEY = "sb_publishable_rnl0rl80fLXWqsY_6PmlfQ_7H6kMAmU";
+// The database's address and publishable key are in src/early.js. That key is meant to be public: what it can read or change is
+// limited by row-level security in the database.
 // No lookup waits for ever: on a weak signal a phone can hang on to one for minutes, and the page would stay at "Loading…".
 // The database has 20 seconds to start answering and 90 to finish (the big lists are slow on 2G). Pictures, videos and the
 // web lookups run by our server functions can take longer, so those are left alone.
+// An answer that src/early.js already asked for, once. Only for someone who isn't signed in; anything but a good answer is asked for again.
+function earlyAnswer(url, opt){
+  const p = EARLY.get(url); if(!p) return null; EARLY.delete(url);
+  const who = new Headers(opt && opt.headers).get("Authorization");
+  if((who && who!=="Bearer " + SB_KEY) || (opt && opt.body && opt.body!=='{"p_since":null}')) return null;
+  return p.then(r=>r.ok ? r : null, ()=>null);
+}
 function sbFetch(url, opt){
+  const early = EARLY.size && earlyAnswer(String(url && url.url || url), opt);
+  if(early) return Promise.race([early, after(20000, null)]).then(r=>r || sbFetch(url, opt)); // stuck for 20 seconds: ask again
   if(!window.AbortController || /\/(storage|functions)\/v1\//.test(String(url && url.url || url))) return fetch(url, opt);
   const c = new AbortController(), stop = ()=>c.abort(), sig = opt && opt.signal;
   let t = setTimeout(stop, 20000);
@@ -12,7 +21,6 @@ function sbFetch(url, opt){
   return fetch(url, Object.assign({}, opt, {signal:c.signal})).then(r=>{ clearTimeout(t); t = setTimeout(stop, 90000); return r; }, err=>{ clearTimeout(t); throw err; });
 }
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {global:{fetch:sbFetch}}) : null;
-const SB_TOKEN = "sb-" + new URL(SB_URL).hostname.split(".")[0] + "-auth-token"; // where supabase-js keeps the sign-in on this device
 const pubName = a => a ? (a.username || "") : ""; // the public display name (migration 039); real names stay private
 function acctFrom(u){
   if(!u) return null;

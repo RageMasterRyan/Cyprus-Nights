@@ -3,7 +3,7 @@
 Read `HANDOFF.md` first. It lists the product decisions the owner has already made; do not reopen them.
 
 ## Working rules
-- The app's source is `src/app_head.html` plus `src/js/NN_*.js` (one script split by theme, joined in number order). Edit `src/`, never `public/index.html` or `public/night.html` (they are generated; the second one comes from `src/night.html`). Run `./build.sh` and fix any syntax error before testing.
+- The app's source is `src/app_head.html` plus `src/early.js` (runs first) plus `src/js/NN_*.js` (one script split by theme, joined in number order). Edit `src/`, never `public/index.html` or `public/night.html` (they are generated; the second one comes from `src/night.html`). Run `./build.sh` and fix any syntax error before testing.
 - Keep it accessible: real buttons and labels, visible focus, no information carried by colour alone.
 - All user-facing text is plain, friendly English. Cypriot place names keep their usual spelling.
 - Anything described as test data must stay labelled as test data in the UI until the real backend replaces it.
