@@ -178,6 +178,8 @@ async function listKeep(q){
 async function openPage(browser, url, { welcome = false, errors = [] } = {}){
   const ctx = await browser.newContext({ ...devices["iPhone 13"], geolocation: { latitude: 34.7575, longitude: 32.4130 }, permissions: ["geolocation"] });
   if(!welcome) await ctx.addInitScript(()=>localStorage.setItem("cn-welcomed","1"));
+  // The ready-made lists (tools/make_lists.mjs) are only made at an upload, so the checks behave as if there are none; the check about them brings its own
+  await ctx.route(/\/data\/(lists|bios)\.json/, r=>r.fulfill({ status: 404, body: "" }));
   await ctx.route("**/rest/v1/**", async r=>{
     const url = r.request().url(), method = r.request().method();
     if(url.includes("/rpc/")){
@@ -235,4 +237,4 @@ const helpers = page => ({
 });
 const must = (ok, msg)=>{ if(!ok) throw new Error(msg); };
 
-module.exports = { TBAR, serve, chromium, devices, READ_RPC, FAKE_RPC, SENT, blocked, THIS_MONTH_DAY, openPage, helpers, must, ROOT };
+module.exports = { TBAR, serve, chromium, devices, READ_RPC, FAKE_RPC, SENT, blocked, THIS_MONTH_DAY, openPage, listGet, helpers, must, ROOT };

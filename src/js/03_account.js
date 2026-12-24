@@ -4,16 +4,7 @@
 // No lookup waits for ever: on a weak signal a phone can hang on to one for minutes, and the page would stay at "Loading…".
 // The database has 20 seconds to start answering and 90 to finish (the big lists are slow on 2G). Pictures, videos and the
 // web lookups run by our server functions can take longer, so those are left alone.
-// An answer that src/early.js already asked for, once. Only for someone who isn't signed in; anything but a good answer is asked for again.
-function earlyAnswer(url, opt){
-  const p = EARLY.get(url); if(!p) return null; EARLY.delete(url);
-  const who = new Headers(opt && opt.headers).get("Authorization");
-  if((who && who!=="Bearer " + SB_KEY) || (opt && opt.body && opt.body!=='{"p_since":null}')) return null;
-  return p.then(r=>r.ok ? r : null, ()=>null);
-}
 function sbFetch(url, opt){
-  const early = EARLY.size && earlyAnswer(String(url && url.url || url), opt);
-  if(early) return Promise.race([early, after(20000, null)]).then(r=>r || sbFetch(url, opt)); // stuck for 20 seconds: ask again
   if(!window.AbortController || /\/(storage|functions)\/v1\//.test(String(url && url.url || url))) return fetch(url, opt);
   const c = new AbortController(), stop = ()=>c.abort(), sig = opt && opt.signal;
   let t = setTimeout(stop, 20000);

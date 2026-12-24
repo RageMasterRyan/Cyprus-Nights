@@ -10,3 +10,6 @@ __pycache__/
 keystore.properties
 !public/app/cyprus-nights.apk
 tests/out/
+# The ready-made lists, made at every upload (tools/make_lists.mjs)
+public/data/lists.json
+public/data/bios.json

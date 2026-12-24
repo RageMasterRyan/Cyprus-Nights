@@ -121,8 +121,13 @@ async function loadBio(k){
 // All of them, after the lists are on screen, and into the copy on the phone. If it fails, each page asks for its own (loadBio) and
 // the next open tries again. A place that isn't in the answer (hidden from this person) stays "not here yet".
 async function loadBios(){
-  const {data, error} = await allRows(()=>sb.from("venues").select("id,bio").order("seed").order("name").order("id"), 3); if(error) return false;
-  const all = new Map(data.map(r=>[r.id, r.bio])); all.forEach((bio, k)=>putBio(k, bio));
+  // The website's copy may only fill in lists that came from there: it can be hours old, and what changed since came with its description
+  const f = readyAt ? await readyFile("bios.json") : null; let all = f && f.bios && Date.parse(f.at) >= readyAt ? new Map(Object.entries(f.bios)) : null; readyAt = 0;
+  if(!all){
+    const {data, error} = await allRows(()=>sb.from("venues").select("id,bio").order("seed").order("name").order("id"), 3); if(error) return false;
+    all = new Map(data.map(r=>[r.id, r.bio]));
+  }
+  all.forEach((bio, k)=>putBio(k, bio));
   const c = await catGet(); if(!c || c.ver!==CAT_VER || !c.venues) return;
   for(const r of Object.values(c.venues)) if(r.bio===undefined && all.has(r.id)) r.bio = all.get(r.id);
   await catPut(c);
@@ -394,10 +399,11 @@ async function catNewest(uid, c){
         for(const r of (data[t] || [])) m[r.id] = r;
         for(const id of ((data.gone || {})[t] || [])) delete m[id];
       }
-      c.at = data.now; catPut(c);
+      c.at = data.now; delete c.site; catPut(c);
       return catOut(c);
     }
   }
+  readyAt = 0;
   const [t0, venues, acts, events, taxis] = await Promise.all([
     sb.rpc("catalog_changes", {p_since:null}).then(r=>r.error ? null : (r.data || {}).now || null, ()=>null),
     allRows(()=>sb.from("venues").select(VENUE_FIRST).order("seed").order("name").order("id"), 3),
@@ -414,12 +420,34 @@ async function catNewest(uid, c){
   }
   return out;
 }
+// The ready-made copy of the public lists on the website (tools/make_lists.mjs: at every upload and twice a day), in the same shape as
+// the copy on the phone. A first visit starts from it and asks the database only for what changed since, so it's quicker, and many new
+// visitors at once hardly touch the database. null: there isn't a usable one, so everything comes from the database.
+let readyAt = 0; // when the copy in use was made, while its descriptions are still to come
+async function readyFile(name, early){
+  const get = async()=>{ const r = await (early || fetch("data/" + name)); return r.ok ? r.json() : null; };
+  return Promise.race([get().catch(()=>null), after(60000, null)]);
+}
+async function readyLists(){
+  const early = EARLY; EARLY = null;
+  const f = await readyFile("lists.json", early);
+  if(!f || f.ver!==CAT_VER || !(Date.now() - Date.parse(f.at) < 14 * 864e5)) return null;
+  try{
+    const c = {ver:f.ver, uid:"", at:f.at, site:true};
+    for(const t of CAT_TABLES){ const k = Object.keys(f[t]); c[t] = Object.fromEntries(f[t].id.map((id, i)=>[id, Object.fromEntries(k.map(x=>[x, f[t][x][i]]))])); }
+    readyAt = Date.parse(f.at); catPut(c); return c; // saved now, so a busy database is only ever asked for what changed
+  }catch(e){ console.error("the ready-made lists can't be read", e); return null; }
+}
 // The lists to show now. If they had to come from the phone, "saved" says from when, and "later" brings the newest ones.
 async function catalogRows(){
-  const [uid, got] = await Promise.all([catUid(), catGet()]), c = got && got.ver===CAT_VER && got.at && got.venues ? got : null;
+  const [uid, got] = await Promise.all([catUid(), catGet()]); let c = got && got.ver===CAT_VER && got.at && got.venues ? got : null;
+  if(!c && uid==="") c = await readyLists();
   const newest = catNewest(uid, c);
   if(!c) return newest;
-  return await Promise.race([newest.catch(()=>null), after(navigator.onLine ? 3000 : 0, null)]) || Object.assign(catOut(c, c.uid!==uid), {saved:c.at, later:newest});
+  // The website's copy is only hours old, so it's shown at once and what changed slips in a moment later (no note unless that takes
+  // over 3 seconds). A link to a page waits for the changes: it may be for something added since.
+  if(c.site && !location.search){ const at = c.at; setTimeout(()=>{ if(s.saved && s.saved.quiet){ s.saved.quiet = false; render(true); } }, 3000); return Object.assign(catOut(c), {saved:at, site:true, quiet:true, later:newest}); }
+  return await Promise.race([newest.catch(()=>null), after(navigator.onLine ? 3000 : 0, null)]) || Object.assign(catOut(c, c.uid!==uid), {saved:c.at, site:!!c.site, later:newest});
 }
 // Puts the lists in the app. Used again when newer ones arrive, so whatever was there is replaced. A row that can't be read is
 // skipped, so one bad row can never empty the whole app.
@@ -452,7 +480,7 @@ async function loadData(){
   loadRest();
   DATA = "ready"; s.hNow = true; mapClock(); // the map opens on now
   s.mv = null; // frame the map again now the bars are known (all districts by default)
-  s.saved = cr.saved ? {at:cr.saved, busy:true} : null;
+  s.saved = cr.saved ? {at:cr.saved, site:cr.site, quiet:cr.quiet, busy:true} : null;
   if(cr.later){ newerLists(cr.later); offlineBar(); }
   render(true);
   if(!ptrRestore()) openDeepLink();
@@ -467,7 +495,7 @@ async function newerLists(p, again){
   try{ cr = await p; }catch(err){ console.error("the newest lists couldn't be loaded", err); s.srvBusy = srvBusy(err); }
   catTries--;
   if(!s.saved) return; // the other try got there first
-  if(cr){ showLists(cr); s.saved = null; offlineBar(); if(again){ loadRest(true); loadReviews(); if(s.acct) loadMine(); } } else if(!catTries) s.saved.busy = false;
+  if(cr){ showLists(cr); s.saved = null; offlineBar(); if(again){ loadRest(true); loadReviews(); if(s.acct) loadMine(); } } else if(!catTries) s.saved.busy = s.saved.quiet = false;
   render(true);
 }
 // Tried again from the button, when the phone is back online, when the app comes back on screen, and once a minute (12_sports.js)
@@ -489,8 +517,8 @@ const savedWhen = iso => { const d = new Date(iso), t = d.toLocaleTimeString("en
 function savedNote(){
   const busy = s.srvBusy && navigator.onLine; // it's us, not their connection
   if(DATA==="error") return `<div class="ann" role="alert"><p>⚠️ <b>Places and shows couldn’t be loaded.</b> ${busy ? "Cyprus Nights is very busy. We’ll try again in a minute." : "Please check your connection."}<br><button class="lnk" data-savedre>Try again</button></p></div>`;
-  if(!s.saved) return "";
-  return `<div class="ann" role="status"><p>${busy ? "⏳" : "📶"} <b>${busy ? "Cyprus Nights is very busy." : navigator.onLine ? "Weak signal." : "You’re offline."}</b> Showing what your phone saved ${savedWhen(s.saved.at)}. ${s.saved.busy ? "Looking for the newest…" : `Ratings and deals may be missing. <button class="lnk" data-savedre>Try again</button>`}</p></div>`;
+  if(!s.saved || s.saved.quiet) return "";
+  return `<div class="ann" role="status"><p>${busy ? "⏳" : "📶"} <b>${busy ? "Cyprus Nights is very busy." : navigator.onLine ? "Weak signal." : "You’re offline."}</b> ${s.saved.site ? "Showing the bars and shows as they were" : "Showing what your phone saved"} ${savedWhen(s.saved.at)}. ${s.saved.busy ? "Looking for the newest…" : `Ratings and deals may be missing. <button class="lnk" data-savedre>Try again</button>`}</p></div>`;
 }
 /* ===== Pull down to refresh =====
    At the very top of a page, dragging down and letting go reloads everything (new shows, opening hours and so on)

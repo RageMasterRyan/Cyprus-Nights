@@ -2201,31 +2201,35 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     } finally { await ctx.unroute("**/rest/v1/venues?*", watch); await page.evaluate(()=>{ s.view = null; setAcct(null); }); }
     await fresh();
   });
-  await check("A first visit asks for the lists while the app is still loading, once each; a returning or signed-in phone doesn't", async()=>{
-    // A new visitor in a window of their own: [the lists asked for before the app's own script ran, all the lists asked for, the places in the app]
-    const visit = async(url, before)=>{
-      const p = await H.openPage(browser, base, {welcome:true}), c = p.context(), all = [];
+  await check("A first visit starts from the website's ready-made lists and asks the database only for what changed; without them everything still comes", async()=>{
+    await fresh(); await until(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null), "the places' descriptions didn't arrive"); await until(async()=>{ const c = await catGet(); return !!c && Object.values(c.venues).every(r=>r.bio!==undefined); }, "the phone didn't keep the lists");
+    // The two files as make_lists.mjs writes them, from the lists on this page: made an hour ago, when one place was still listed under another name
+    const files = await page.evaluate(async()=>{ const c = await catGet(), col = rows=>Object.fromEntries(Object.keys(rows[0]).map(k=>[k, rows.map(r=>r[k])])), at = new Date(Date.now() - 36e5).toISOString(), v = Object.values(c.venues), old = v.find(r=>r.kind==="bar" && r.bio && !r.claimed_by);
+      return {old, lists:{ver:CAT_VER, at, venues:col(v.map(r=>{ const {bio, ...x} = r; return r===old ? {...x, name:"Old name"} : x; })), acts:col(Object.values(c.acts)), events:col(Object.values(c.events)), taxis:col(Object.values(c.taxis))}, bios:{at, bios:Object.fromEntries(v.map(r=>[r.id, r===old ? "Old words" : r.bio]))}}; });
+    const full = await page.evaluate(()=>[BAR_KEYS.length, events.length, acts.length, TAXI_KEYS.length].join()), none = {venues:[], acts:[], events:[], taxis:[], gone:{}};
+    const visit = async(lists, o = {})=>{
+      const c = await browser.newContext(), p = await c.newPage(), got = {db:0, since:[], file:0, first:false};
+      if(!o.known) await c.addInitScript(()=>{ const f = window.fetch; window.fetch = function(u){ if(/lists\.json/.test(String(u)) && !document.querySelector("#app")) window.__early = true; return f.apply(this, arguments); }; });
+      if(o.known) await c.addInitScript(()=>localStorage.setItem("cn-welcomed", "1"));
+      await c.route("**/rest/v1/**", async r=>{ const q = r.request(), u = q.url(); if(q.method()==="GET" && /\/(venues|acts|events|taxis)\?.*limit=1000/.test(u)){ got.db++; const kept = H.listGet(q); return kept ? r.fulfill({status:200, contentType:"application/json", body:kept}) : r.fallback(); }
+        if(/catalog_changes/.test(u)){ const t = JSON.parse(q.postData() || "{}").p_since; if(t){ got.since.push(t); return o.busy ? r.fulfill({status:500, contentType:"application/json", body:'{"code":"57014","message":"timeout"}'}) : r.fulfill({json:{...none, now:new Date().toISOString(), venues:[files.old]}}); } }
+        return q.method()==="GET" || /catalog_changes/.test(u) ? r.fallback() : r.fulfill({status:200, contentType:"application/json", body:"null"}); });
+      await c.route("**/data/lists.json", r=>{ got.file++; return lists ? r.fulfill({json:lists}) : r.fulfill({status:404, body:""}); }); await c.route("**/data/bios.json", r=>lists ? r.fulfill({json:files.bios}) : r.fulfill({status:404, body:""}));
       try{
-        await p.waitForFunction(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null), null, {timeout:15000}); await p.waitForTimeout(300); // nothing is being saved any more
-        await p.evaluate(()=>new Promise(ok=>{ localStorage.clear(); const r = indexedDB.open("cn-catalog", 1); r.onsuccess = ()=>{ const t = r.result.transaction("c", "readwrite"); t.objectStore("c").clear(); t.oncomplete = ()=>{ r.result.close(); ok(); }; }; }));
-        if(before) await c.addInitScript(before);
-        await c.route("**/rest/v1/**", r=>{ const u = r.request().url(); if(/\/(venues|acts|events|taxis)\?.*limit=1000/.test(u) && r.request().method()==="GET" && !/select=id%2Cbio/.test(u)) all.push(u); return r.fallback(); });
-        await p.goto(url); await p.waitForFunction(()=>DATA==="ready", null, {timeout:25000});
-        return {all, dup:all.length - new Set(all).size, n:await p.evaluate(()=>[BAR_KEYS.length, events.length, acts.length, TAXI_KEYS.length]), left:await p.evaluate(()=>EARLY.size), early:await p.evaluate(()=>window.__asked || 0), page:p, c};
-      }catch(e){ await c.close(); throw e; } };
-    const count = ()=>{ const f = window.fetch; window.__asked = 0; window.fetch = function(u){ if(!document.querySelector("#app") && /rest\/v1/.test(String(u))) window.__asked++; return f.apply(this, arguments); }; };
-    const a = await visit(base, count);
-    try{
-      must(a.early===9, `9 early questions were expected, not ${a.early}`); must(a.left===0, a.left + " early answers weren't used, so those lists were downloaded twice");
-      must(a.all.length===8 && !a.dup, `the lists were asked for ${a.all.length} times (${a.dup} twice)`); must(a.n[0] > 1000 && a.n[1] > 300 && a.n[2] && a.n[3], "the lists aren't complete: " + a.n);
-      await a.page.waitForFunction(()=>localStorage.getItem("cn-cat")===CAT_VER, null, {timeout:10000}).catch(()=>{ throw new Error("the phone doesn't remember that it has a copy"); });
-      const was = a.all.length; await a.page.goto(base); await a.page.waitForFunction(()=>DATA==="ready", null, {timeout:25000});
-      must(await a.page.evaluate(()=>window.__asked)===0 && a.all.length===was, "a phone that already has the lists downloads them again");
-    } finally { await a.c.close(); }
-    // Early answers that fail are asked for again, and somebody signing in gets lists of their own
-    const b = await visit(base, ()=>{ const f = window.fetch; window.fetch = function(u){ if(!document.querySelector("#app") && /rest\/v1/.test(String(u))) return Promise.resolve(new Response("busy", {status:503})); return f.apply(this, arguments); }; });
-    try{ must(b.n[0] > 1000 && b.n[1] > 300, "failed early answers left the lists incomplete: " + b.n); } finally { await b.c.close(); }
-    must(await page.evaluate(()=>{ const u = "https://x/y"; const t = h=>{ EARLY.set(u, Promise.resolve(new Response("[]"))); return !!earlyAnswer(u, {headers:h}); }; const r = [t({Authorization:"Bearer " + SB_KEY}), t({Authorization:"Bearer someone"})].join(); EARLY.clear(); return r; })==="true,false", "a signed-in person can be given the lists for guests");
+        await p.goto(base); await p.waitForFunction(()=>DATA==="ready" && BAR_KEYS.every(k=>bars[k].bioDb!==null), null, {timeout:30000});
+        const early = await p.evaluate(()=>(document.querySelector(".ann") || {}).innerText || "");
+        await p.waitForFunction(busy=>busy ? s.saved && /as they were/.test(app.innerText) && !s.saved.busy : !s.saved, !!o.busy, {timeout:15000}); got.flash = early;
+        return Object.assign(got, await p.evaluate(id=>({n:[BAR_KEYS.length, events.length, acts.length, TAXI_KEYS.length].join(), early:!!window.__early, name:bars[id].name, about:bars[id].about, note:(document.querySelector(".ann") || {}).innerText || ""}), files.old.id));
+      } finally { await c.close(); } };
+    const [a, b, k, w, busy] = await Promise.all([visit(files.lists), visit(null), visit(files.lists, {known:true}), visit({...files.lists, ver:"older"}), visit(files.lists, {busy:true})]);
+    must(a.n===full, `the ready-made lists aren't complete: ${a.n} instead of ${full}`); must(a.db===0 && a.since.length===1, `the lists were still read from the database ${a.db} times, and the changes were asked for ${a.since.length} times`);
+    must(Date.parse(a.since[0]) < Date.parse(files.lists.at) && a.file===1 && a.early, "the file should be asked for once, before the app itself, and the changes from just before it was made: " + JSON.stringify([a.since, a.file, a.early]));
+    must(a.name!=="Old name" && a.about && a.about!=="Old words", "something that changed since the file was made still shows as it was");
+    must(!/Weak signal|very busy/.test(a.flash), "a first visit flashes a warning while the changes are on their way: " + a.flash);
+    must(b.db >= 8 && b.n.split(",").every(x=>+x > 0), "without the file the lists don't come from the database: " + b.n); must(w.db >= 8 && w.n===b.n, "a file made for another version of the app was used");
+    must(k.n===full && k.db===0 && k.file===1, "someone who has been here before but has no copy left doesn't get the ready-made lists");
+    must(busy.n===full && busy.db===0 && /very busy.*as they were today|very busy.*as they were yesterday/s.test(busy.note), "when the database is busy a new visitor doesn't see the ready-made lists with a note: " + busy.note);
+    await fresh();
   });
   await check("Weak signal: the lists saved on the phone show at once with a note, and the newest ones arrive by themselves", async()=>{
     await fresh(); await until(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null), "the places' descriptions didn't arrive"); await page.waitForTimeout(500); // the copy is being saved

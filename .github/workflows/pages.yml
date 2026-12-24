@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Refreshes the ready-made lists (tools/make_lists.mjs) after the two daily show checks: about 8:20 and 17:20 Cyprus time in winter
+  schedule:
+    - cron: "20 6 * * *"
+    - cron: "20 15 * * *"
 permissions:
   contents: read
   pages: write
@@ -32,7 +36,8 @@ jobs:
           git diff --name-only "$LIVE" HEAD > changed.txt
           echo "Changed since the live version ($LIVE):"; cat changed.txt
           SAFE='^(public/logos/[^/]+\.(webp|png|jpe?g|svg)|public/[^/]+\.(webp|png|jpe?g|svg|ico)|public/(privacy|terms|testers)\.html|[^/]+\.md|docs/.*|archive/.*|muse/.*)$'
-          if [ -s changed.txt ] && ! grep -Evq "$SAFE" changed.txt; then echo "full=false" >> "$GITHUB_OUTPUT"; echo "Only pictures or plain-text pages changed: skipping the checks."; else echo "full=true" >> "$GITHUB_OUTPUT"; fi
+          if [ ! -s changed.txt ] && [ "$GITHUB_EVENT_NAME" = schedule ]; then echo "full=false" >> "$GITHUB_OUTPUT"; echo "The live version is up to date: only the ready-made lists are refreshed."
+          elif [ -s changed.txt ] && ! grep -Evq "$SAFE" changed.txt; then echo "full=false" >> "$GITHUB_OUTPUT"; echo "Only pictures or plain-text pages changed: skipping the checks."; else echo "full=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v4
         if: steps.scope.outputs.full == 'true'
         with:
@@ -66,6 +71,10 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Stamp the version, so open copies of the app can tell a newer one is live
         run: echo "${{ github.sha }}" > public/version.txt
+      - name: Make the ready-made lists that first visits start from
+        run: node tools/make_lists.mjs
+        timeout-minutes: 6
+        continue-on-error: true # the app downloads the lists itself when they're missing
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
