@@ -1471,8 +1471,11 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
         s.view = null; s.stack = []; s.tab = "sports"; render(false); out.season = /Your season/.test(document.body.innerText);
         // Find my night: Sports on TV → Which match? → only bars showing it
         const d = sh.date, when = d===nightOf() ? "tonight" : d===addDays(nightOf(), 1) ? "tomorrow" : d===addDays(nightOf(), 2) ? "day2" : null;
-        if(when){ openFind(); s.fn.a = {when, what:"sports"}; render(true); const opt = document.querySelector(`[data-fn="match:${sh.fx}"]`); out.fnStep = !!opt;
-          if(opt){ opt.click(); out.fnNarrow = fnMatches(s.fn.a).length > 0 && fnMatches(s.fn.a).every(k=>events.some(e=>e.bar===k && e.fx===sh.fx)); } }
+        // (it offers the 12 shown at the most places, and on Boxing Day 47 are on, so any one match needn't be there)
+        if(when){ openFind(); s.fn.a = {when, what:"sports"}; render(true); const opts = [...document.querySelectorAll('[data-fn^="match:"]')], fx = opts.length && opts[0].dataset.fn.slice(6);
+          const on = {}; events.forEach(e=>{ if(e.fx && e.date===d && bars[e.bar]) on[e.fx] = (on[e.fx] || 0) + 1; });
+          out.fnStep = opts.length===Math.min(12, Object.keys(on).length) && on[fx]===Math.max(...Object.values(on));
+          if(fx){ opts[0].click(); out.fnNarrow = fnMatches(s.fn.a).length > 0 && fnMatches(s.fn.a).every(k=>events.some(e=>e.bar===k && e.fx===fx)); } }
         else out.fnStep = out.fnNarrow = "skipped";
       }
       // the owner's Sports area
