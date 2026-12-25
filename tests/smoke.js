@@ -2202,6 +2202,16 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     } finally { await ctx.unroute("**/rest/v1/venues?*", watch); await page.evaluate(()=>{ s.view = null; setAcct(null); }); }
     await fresh();
   });
+  await check("Descriptions aren't lost when newer lists arrive while they're being saved, and are asked for again after a failure", async()=>{
+    await fresh(); await until(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null), "the places' descriptions didn't arrive");
+    const left = await page.evaluate(async()=>{ const get = catGet, gone = ()=>BAR_KEYS.forEach(k=>{ bars[k].bioDb = null; }), n = ()=>BAR_KEYS.filter(k=>bars[k].bioDb===null).length;
+      let go; const hold = new Promise(ok=>{ go = ok; }); catGet = async()=>{ await hold; return get(); };
+      try{ gone(); wantBios(); for(let i = 0; i < 200 && n(); i++) await after(50); if(n()) return "never came"; gone(); wantBios(); await after(50); go(); await (FLY.bios || 0); await after(50); return n(); } finally { go(); catGet = get; } });
+    must(left===0, "descriptions missing after newer lists arrived: " + left);
+    const again = await page.evaluate(async()=>{ const load = loadBios; let n = 0; loadBios = async()=>{ n++; return false; }; try{ bars[BAR_KEYS[0]].bioDb = null; wantBios(0, 20); await after(600); return n; } finally { loadBios = load; await load(); } });
+    must(again===4, "after a failure the descriptions should be asked for three more times, not " + (again - 1));
+    await fresh();
+  });
   await check("A first visit starts from the website's ready-made lists and asks the database only for what changed; without them everything still comes", async()=>{
     await fresh(); await until(()=>BAR_KEYS.every(k=>bars[k].bioDb!==null), "the places' descriptions didn't arrive"); await until(async()=>{ const c = await catGet(); return !!c && Object.values(c.venues).every(r=>r.bio!==undefined); }, "the phone didn't keep the lists");
     // The two files as make_lists.mjs writes them, from the lists on this page: made an hour ago, when one place was still listed under another name
@@ -2217,7 +2227,8 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
         return q.method()==="GET" || /catalog_changes/.test(u) ? r.fallback() : r.fulfill({status:200, contentType:"application/json", body:"null"}); });
       await c.route("**/data/lists.json", r=>{ got.file++; return lists ? r.fulfill({json:lists}) : r.fulfill({status:404, body:""}); }); await c.route("**/data/bios.json", r=>lists ? r.fulfill({json:files.bios}) : r.fulfill({status:404, body:""}));
       try{
-        await p.goto(base); await p.waitForFunction(()=>DATA==="ready" && BAR_KEYS.every(k=>bars[k].bioDb!==null), null, {timeout:30000});
+        await p.goto(base); await p.waitForFunction(()=>DATA==="ready" && BAR_KEYS.every(k=>bars[k].bioDb!==null), null, {timeout:30000}).catch(async e=>{
+          throw new Error((!lists ? "without the file" : lists!==files.lists ? "a file for another version" : o.busy ? "busy database" : o.known ? "been here before" : "first visit") + " got stuck: " + JSON.stringify([await p.evaluate(()=>[DATA, BAR_KEYS.length, BAR_KEYS.filter(k=>bars[k].bioDb===null).length, s.saved]).catch(x=>x.message), got])); });
         const early = await p.evaluate(()=>(document.querySelector(".ann") || {}).innerText || "");
         await p.waitForFunction(busy=>busy ? s.saved && /as they were/.test(app.innerText) && !s.saved.busy : !s.saved, !!o.busy, {timeout:15000}); got.flash = early;
         return Object.assign(got, await p.evaluate(id=>({n:[BAR_KEYS.length, events.length, acts.length, TAXI_KEYS.length].join(), early:!!window.__early, name:bars[id].name, about:bars[id].about, note:(document.querySelector(".ann") || {}).innerText || ""}), files.old.id));

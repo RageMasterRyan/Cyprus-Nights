@@ -120,6 +120,9 @@ async function loadBio(k){
 }
 // All of them, after the lists are on screen, and into the copy on the phone. If it fails, each page asks for its own (loadBio) and
 // the next open tries again. A place that isn't in the answer (hidden from this person) stays "not here yet".
+function wantBios(n = 0, wait = 20000){ // after a failure: three more times, a bit later each time
+  if(BAR_KEYS.some(k=>bars[k].bioDb===null)) once("bios", ()=>loadBios()).then(r=>{ if(r===false && n < 3) setTimeout(()=>wantBios(n + 1, wait), wait * (n + 1)); });
+}
 async function loadBios(){
   // The website's copy may only fill in lists that came from there: it can be hours old, and what changed since came with its description
   const f = readyAt ? await readyFile("bios.json") : null; let all = f && f.bios && Date.parse(f.at) >= readyAt ? new Map(Object.entries(f.bios)) : null; readyAt = 0;
@@ -128,9 +131,12 @@ async function loadBios(){
     all = new Map(data.map(r=>[r.id, r.bio]));
   }
   all.forEach((bio, k)=>putBio(k, bio));
-  const c = await catGet(); if(!c || c.ver!==CAT_VER || !c.venues) return;
+  const c = await catGet();
+  // Newer lists may have replaced these places meanwhile, and wantBios got this same download as its answer: they need them too
+  const again = ()=>all.forEach((bio, k)=>{ if(bars[k] && bars[k].bioDb===null) putBio(k, bio); });
+  again(); if(!c || c.ver!==CAT_VER || !c.venues) return;
   for(const r of Object.values(c.venues)) if(r.bio===undefined && all.has(r.id)) r.bio = all.get(r.id);
-  await catPut(c);
+  await catPut(c); again();
 }
 // Where a listing's details come from, in words for visitors. The database keeps its own wording ("Muse discovery list (checked
 // 2026-12-14)", "own website, read 9 Dec 2026") because the import goes by it, and nobody outside the team knows what Muse is.
@@ -460,7 +466,7 @@ function showLists(cr){
   each("acts", a=>{ acts.push(actEntry(a)); });
   setEvents(cr.events.data);
   each("taxis", addTaxiRow);
-  if(Object.values(bars).some(b=>b.bioDb===null)) setTimeout(()=>once("bios", loadBios)); // after these are drawn
+  if(Object.values(bars).some(b=>b.bioDb===null)) setTimeout(wantBios); // after these are drawn
 }
 // Everything else that's public. The app works without these, so they arrive in the background.
 // fresh: ask again even if an earlier request is still waiting (it may be stuck)
