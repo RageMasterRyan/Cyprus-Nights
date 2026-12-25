@@ -1,6 +1,6 @@
 {
-"made": "2026-12-25T00:43:44Z",
-"count": 2677,
+"made": "2026-12-25T03:41:35Z",
+"count": 2683,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -937,6 +937,33 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "adams-beach-hotel",
+"muse_id": "CNV-848E1AE9",
+"name": "Adams Beach Hotel",
+"kind": "bar",
+"district": "Ayia Napa",
+"area": "Nissi Bay",
+"lat": 34.988545,
+"lng": 33.966776,
+"hours": null,
+"phone": "+35723840000",
+"website": "https://www.adams.com.cy/",
+"links": [
+"https://www.instagram.com/adamsbeachhotel"
+],
+"tags": [
+"dj",
+"food",
+"hotel_bar",
+"live_music",
+"outdoor",
+"sea_view",
+"sports"
 ],
 "owner_managed": false,
 "closed": null
@@ -2820,6 +2847,28 @@
 "website": null,
 "links": [],
 "tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "amore",
+"muse_id": "CNV-77656396",
+"name": "Amore",
+"kind": "restaurant",
+"district": "Nicosia",
+"area": "Stasikratous, city centre",
+"lat": 35.16546,
+"lng": 33.362084,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [
+"https://www.instagram.com/amore.nicosia"
+],
+"tags": [
+"cocktails",
+"food"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -19532,6 +19581,28 @@
 "closed": null
 },
 {
+"venue_id": "en-techno-kafeneio",
+"muse_id": "CNV-6458494E",
+"name": "En Techno Kafeneio",
+"kind": "taverna",
+"district": "Larnaca",
+"area": "Larnaca centre",
+"lat": 34.925046,
+"lng": 33.61506,
+"hours": null,
+"phone": "+35797614904",
+"website": null,
+"links": [
+"https://www.facebook.com/entexnokafeneio"
+],
+"tags": [
+"food",
+"live_music"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "enalia",
 "muse_id": "CNV-C4F2DC6A",
 "name": "Enalia",
@@ -32524,6 +32595,25 @@
 "closed": null
 },
 {
+"venue_id": "ktirion-53",
+"muse_id": "CNV-99F8EB92",
+"name": "Ktirion 53",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Old town",
+"lat": 35.176635,
+"lng": 33.37111,
+"hours": null,
+"phone": "+35770001384",
+"website": null,
+"links": [
+"https://www.instagram.com/ktirion_53"
+],
+"tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "kube-coffee",
 "muse_id": "CNV-18F01315",
 "name": "Kube Coffee",
@@ -38617,6 +38707,23 @@
 "tags": [
 "food"
 ],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "maskarini-theatre",
+"muse_id": "CNV-D8E94979",
+"name": "Maskarini Theatre",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Latsia",
+"lat": 35.118988,
+"lng": 33.378567,
+"hours": null,
+"phone": "+35799485083",
+"website": "https://www.maskarini.info/",
+"links": [],
+"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -50995,6 +51102,27 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "psematismenos-cultural-center",
+"muse_id": "CNV-98D6B1AD",
+"name": "Psematismenos Cultural Center",
+"kind": "event_venue",
+"district": "Larnaca",
+"area": "Psematismenos",
+"lat": 34.765431,
+"lng": 33.345513,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"food",
+"live_music",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null

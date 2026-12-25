@@ -1,0 +1,202 @@
+{
+ "run_id": "daily-2026-12-25",
+ "usable": true,
+ "file": [],
+ "rows": [
+  {
+   "section": "new_places",
+   "row": 0,
+   "id": "CNV-A3BB2AAD",
+   "why": "probably on the map already: 'The Grill Room' (the-grill-room) has the same phone number, 45 m away. If it's this one, use that venue_id. If it really is another place (another branch, or another business in the same building), send it with \"not_same_as\": [\"the-grill-room\"] (the whole list, as it stands here) and say in description what it is"
+  },
+  {
+   "section": "new_places",
+   "row": 7,
+   "id": "CNV-012BD7E8",
+   "why": "probably on the map already: 'akakiko Nicosia Mall' (akakiko-nicosia-mall) has the same phone number, 0 m away. If it's this one, use that venue_id. If it really is another place (another branch, or another business in the same building), send it with \"not_same_as\": [\"akakiko-nicosia-mall\"] (the whole list, as it stands here) and say in description what it is"
+  },
+  {
+   "section": "listing_places",
+   "row": 0,
+   "id": "amathus beach hotel limassol, limassol",
+   "why": "venue_id 'CNV-A3BB2AAD' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  },
+  {
+   "section": "listing_places",
+   "row": 10,
+   "id": "nicosia mall",
+   "why": "venue_id 'CNV-012BD7E8' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  }
+ ],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-25T00:43:44Z' but the app files here were made '2026-12-25T03:41:14Z'. Muse should use the newest app files"
+  },
+  {
+   "section": "new_places",
+   "row": 4,
+   "id": "CNV-563C60C2",
+   "note": "already on the map as 'Sotira Municipal Theatre' (sotira-municipal-theatre), 0 m away: not added again, and rows using CNV-563C60C2 go to sotira-municipal-theatre. Use that venue_id next time"
+  }
+ ],
+ "counts": {
+  "new_places": 9,
+  "new_acts": 5,
+  "fixtures": 0,
+  "events": 13,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 0,
+  "listing_places": 15
+ },
+ "resolved": {
+  "CNV-563C60C2": "sotira-municipal-theatre"
+ },
+ "listing_places": [
+  {
+   "keys": [
+    "en techno kafeneio"
+   ],
+   "venue_id": "CNV-6458494E"
+  },
+  {
+   "keys": [
+    "ktima camelot"
+   ],
+   "venue_id": "ktima-camelot"
+  },
+  {
+   "keys": [
+    "maskarini theatre"
+   ],
+   "venue_id": "CNV-D8E94979"
+  },
+  {
+   "keys": [
+    "psematismenos cultural center"
+   ],
+   "venue_id": "CNV-98D6B1AD"
+  },
+  {
+   "keys": [
+    "sotira municipal theatre"
+   ],
+   "venue_id": "sotira-municipal-theatre"
+  },
+  {
+   "keys": [
+    "the agora hotel - small luxury hotel of the world - adults only (14+), larnaca"
+   ],
+   "venue_id": "the-agora-hotel"
+  },
+  {
+   "keys": [
+    "theater maskarini, athalassis 4, latsia, lefkosia 2221"
+   ],
+   "venue_id": "CNV-D8E94979"
+  },
+  {
+   "keys": [
+    "amore, stasikratous 37, nicosia, lefkosia 1065, cyprus"
+   ],
+   "venue_id": "CNV-77656396"
+  },
+  {
+   "keys": [
+    "ktirion 53"
+   ],
+   "venue_id": "CNV-99F8EB92"
+  },
+  {
+   "keys": [
+    "ping pong xp"
+   ],
+   "reason": "A dedicated table-tennis club running tournaments, not a bar, restaurant or nightlife venue"
+  },
+  {
+   "keys": [
+    "stavrovoúni"
+   ],
+   "reason": "A mountain and monastery hiking area above Pyrga; the listing is a hike meeting point, not a venue"
+  },
+  {
+   "keys": [
+    "frankof limassol"
+   ],
+   "cannot_tell": true,
+   "reason": "Only trace is a listing-site venue page for hired/private events; no website, social page or other source identifies what it is"
+  },
+  {
+   "keys": [
+    "adams beach hotel, socrates ballroom"
+   ],
+   "venue_id": "CNV-848E1AE9"
+  }
+ ],
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "acts_added": 5,
+   "deals_added": 0,
+   "rules_added": 0,
+   "events_added": 9,
+   "venues_added": 6,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 9,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Swing into Old Athens: The Christmas Edition” at The Tudor Inn: now “Have Yourself a Swinging Christmas Night”, 2026-12-29 20:30 at The Tudor Inn",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:1",
+    "label": "Update “Boxing Day Live Music & Sports” at Monara Live Music & Sports Bar: now “Boxing Day Live Music & Sports: Tony H, Billy Ray Cyprus, Oasis Tribute, Sting Tribute, Rud Stewart”, 2026-12-26 15:00 a",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:2",
+    "label": "Update “Music RNB Festival Cyprus” at Tzar Night Club: now “R&B Night with DJ Pettisn and DJ Sina”, 2026-12-26 22:00–04:00 at Tzar Night Club",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:3",
+    "label": "Update “Live Music Session” at Stories Cocktail & Wine Bar: now “Live Music Session”, 2027-01-15 21:01 at Stories Cocktail & Wine Bar",
+    "outcome": "done: show updated"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "listing_places": {
+   "left": [],
+   "linked": 10,
+   "said_no": 2,
+   "cannot_tell": 1
+  },
+  "shows_brought_back": {
+   "new": 8,
+   "places": [
+    "Maskarini Theatre → Maskarini Theatre",
+    "The Agora Hotel - Small Luxury Hotel of the World - Adults O → The Agora Hotel",
+    "Ktirion 53 → Ktirion 53",
+    "Psematismenos Cultural Center → Psematismenos Cultural Center",
+    "Theater Maskarini → Maskarini Theatre",
+    "Amore → Amore",
+    "En Techno Kafeneio → En Techno Kafeneio",
+    "Adams Beach Hotel → Adams Beach Hotel",
+    "Sotira Municipal Theatre → Sotira Municipal Theatre",
+    "Ktima Camelot → Ktima Camelot"
+   ]
+  }
+ },
+ "next_action": "Fix the rows listed under rows (keep the same IDs) and send them again in your next run."
+}

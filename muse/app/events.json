@@ -1,6 +1,6 @@
 {
-"made": "2026-12-25T00:43:44Z",
-"count": 1655,
+"made": "2026-12-25T03:41:35Z",
+"count": 1681,
 "events": [
 {
 "app_event_id": "001854a8-78aa-4a37-861b-781d96c8d107",
@@ -919,6 +919,18 @@
 "source_url": "https://www.facebook.com/events/2933782713657786/"
 },
 {
+"app_event_id": "cbd2d605-19e0-42e1-b435-fd6abce326a2",
+"muse_id": null,
+"venue_id": "en-techno-kafeneio",
+"date": "2026-12-25",
+"time": "22:00",
+"title": "Christmas Live at En Techno: Myros & Orthodoxos Evangelidis in Larnaca",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/3913"
+},
+{
 "app_event_id": "cd4281c5-28ab-4675-bf17-19a4a5e9fa67",
 "muse_id": "CNE-86AA2CC2",
 "venue_id": "noc-nightclub",
@@ -993,6 +1005,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map)",
 "source_url": "https://cypruseventsmap.com/guides/live-music-nicosia/"
+},
+{
+"app_event_id": "e46e0b6e-2423-448e-8709-dd4a07dbd28f",
+"muse_id": "CNE-A9DEADBC",
+"venue_id": "planeta-karaoke-club",
+"date": "2026-12-25",
+"time": "21:00",
+"title": "Christmas and New Year Karaoke and DJ Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Planeta Club poster shared in Whats on in Paphos Cyprus)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/"
 },
 {
 "app_event_id": "e4971a36-c55a-4270-a1ed-f2eeff643fbb",
@@ -1487,6 +1511,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "28d6d3d3-b9d7-4164-abb9-495010019c4f",
+"muse_id": null,
+"venue_id": "psematismenos-cultural-center",
+"date": "2026-12-26",
+"time": "16:00",
+"title": "Christmas Village of Love in Psematismenos 2026",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/3693"
+},
+{
 "app_event_id": "28faf20c-4aba-4b6c-ac07-096e6e8b19b2",
 "muse_id": null,
 "venue_id": "taps",
@@ -1528,13 +1564,17 @@
 "venue_id": "monara",
 "date": "2026-12-26",
 "time": "15:00",
-"title": "Boxing Day Live Music & Sports",
+"title": "Boxing Day Live Music & Sports: Tony H, Billy Ray Cyprus, Oasis Tribute, Sting Tribute, Rud Stewart",
 "act_ids": [
-"tony"
+"tony",
+"act-billy-ray-cyprus-dave-roberts",
+"act-rud-stewart",
+"act-oasis-tribute",
+"act-sting-tribute"
 ],
 "fixture_id": null,
-"source": "a public listing (Facebook Events (public) | Cyprus Events Map (venue page) + Cyprus Eve)",
-"source_url": "https://lima.events/en/events/4902"
+"source": "the bar's Facebook event",
+"source_url": "https://www.facebook.com/events/1936582460656093/"
 },
 {
 "app_event_id": "2d02e075-1ea2-449b-b2c5-b290d21bb376",
@@ -1971,6 +2011,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "5499a8b5-d1dd-4d72-9d01-f29c03392534",
+"muse_id": "CNE-C513B1A5",
+"venue_id": "nov-l-the-agora",
+"date": "2026-12-26",
+"time": "12:00–17:00",
+"title": "Boxing Day English Roast",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (the venue's Facebook event)",
+"source_url": "https://www.facebook.com/events/1810763916646322/"
+},
+{
 "app_event_id": "54f35e73-937d-4887-ad8d-910289cb2a52",
 "muse_id": null,
 "venue_id": "taps",
@@ -2153,6 +2205,18 @@
 "source_url": "https://facebook.com/groups/702783823706960/permalink/2099747950677200/"
 },
 {
+"app_event_id": "5ff984d6-203c-4673-abcb-8ac10554fdd8",
+"muse_id": null,
+"venue_id": "sotira-municipal-theatre",
+"date": "2026-12-26",
+"time": "10:30",
+"title": "Grinchmas: Children's Christmas Theatre Show Across Cyprus",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/1908"
+},
+{
 "app_event_id": "615c5149-0f82-4ac3-82ca-48db811ed79b",
 "muse_id": null,
 "venue_id": "nags-head-pub",
@@ -2181,12 +2245,15 @@
 "muse_id": "CNE-0222FA64",
 "venue_id": "v1067",
 "date": "2026-12-26",
-"time": "22:00",
-"title": "Music RNB Festival Cyprus",
-"act_ids": [],
+"time": "22:00–04:00",
+"title": "R&B Night with DJ Pettisn and DJ Sina",
+"act_ids": [
+"act-dj-pettisn",
+"act-dj-sina"
+],
 "fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/music-rnb-festival-cyprus-2026-12-25-2306"
+"source": "the club's Facebook event (TZAR, Kolonakiou 29 Limassol)",
+"source_url": "https://www.facebook.com/events/1712246653742811/"
 },
 {
 "app_event_id": "6242548c-3919-4da8-ae50-9a1426153c77",
@@ -3191,6 +3258,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "c9a3f22e-5e77-4182-b0e2-d536609545ad",
+"muse_id": null,
+"venue_id": "maskarini-theatre",
+"date": "2026-12-26",
+"time": "17:00",
+"title": "Christmas Fairy Tales",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/3712"
+},
+{
 "app_event_id": "c9de75f4-9208-4fac-858f-b1444645a344",
 "muse_id": null,
 "venue_id": "taps",
@@ -3365,6 +3444,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "e005a591-3f8c-4770-8a82-9a134400140f",
+"muse_id": "CNE-F043B596",
+"venue_id": "planeta-karaoke-club",
+"date": "2026-12-26",
+"time": "21:00",
+"title": "Christmas and New Year Karaoke and DJ Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Planeta Club poster shared in Whats on in Paphos Cyprus)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/"
+},
+{
 "app_event_id": "e011edaf-83d9-4c8e-8592-8fb9441199be",
 "muse_id": null,
 "venue_id": "barleys-bar-and-lounge",
@@ -3387,6 +3478,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1352"
+},
+{
+"app_event_id": "e36d6e9e-4615-4240-ae7f-35c772fef2fd",
+"muse_id": null,
+"venue_id": "the-agora-hotel",
+"date": "2026-12-26",
+"time": "19:30",
+"title": "Jazz Dinner in Lefkara",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/jazz-dinner-in-lefkara-2026-12-26-2474"
 },
 {
 "app_event_id": "e4c17e9f-b266-4dd8-8c1c-dfd5053a98a4",
@@ -4352,6 +4455,18 @@
 "source_url": "https://onradar.events/en/event/3694"
 },
 {
+"app_event_id": "89e8c038-4155-4d0f-878e-5300d0eece54",
+"muse_id": null,
+"venue_id": "ktirion-53",
+"date": "2026-12-27",
+"time": "18:00",
+"title": "Sketching Sundays Exhibition – 1 year together",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/3945"
+},
+{
 "app_event_id": "9005447d-f8cb-436a-ad9d-1f629446fd0b",
 "muse_id": null,
 "venue_id": "taps",
@@ -4872,6 +4987,18 @@
 "source_url": null
 },
 {
+"app_event_id": "d47cc2f0-0cec-4a5f-8294-044f24576587",
+"muse_id": null,
+"venue_id": "amore",
+"date": "2026-12-27",
+"time": "11:00",
+"title": "The Christmas Table",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/the-christmas-table-2026-12-27-2278"
+},
+{
 "app_event_id": "d6867ae0-fa1a-4bbf-8635-4f6921b177d6",
 "muse_id": null,
 "venue_id": "aces-bar",
@@ -5136,6 +5263,18 @@
 "fixture_id": null,
 "source": "a public listing (Tala Community News)",
 "source_url": "https://talanews.blogspot.com/2026/12/whats-on-7-december-6-january.html"
+},
+{
+"app_event_id": "f1132e43-9228-4391-a62e-f41bf92e0438",
+"muse_id": "CNE-B563276D",
+"venue_id": "planeta-karaoke-club",
+"date": "2026-12-27",
+"time": "21:00",
+"title": "Christmas and New Year Karaoke and DJ Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Planeta Club poster shared in Whats on in Paphos Cyprus)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/"
 },
 {
 "app_event_id": "f29bc4c4-603a-4483-b697-36e3d9e40c43",
@@ -5862,6 +6001,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "11dc6748-9d5a-476b-9ea9-581f6fb4be10",
+"muse_id": "CNE-CDA4DF27",
+"venue_id": "planeta-karaoke-club",
+"date": "2026-12-29",
+"time": "21:00",
+"title": "Christmas and New Year Karaoke and DJ Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Planeta Club poster shared in Whats on in Paphos Cyprus)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/"
+},
+{
 "app_event_id": "1303b6f4-d0a0-4df5-b4a4-8d96c0de1f73",
 "muse_id": null,
 "venue_id": "taps",
@@ -6277,11 +6428,13 @@
 "venue_id": "v207",
 "date": "2026-12-29",
 "time": "20:30",
-"title": "Swing into Old Athens: The Christmas Edition",
-"act_ids": [],
+"title": "Have Yourself a Swinging Christmas Night",
+"act_ids": [
+"act-alice-ayvazian-iakovos-parpas-and-loukas"
+],
 "fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/swing-into-old-athens-the-christmas-edition-2026-12-29-1794"
+"source": "the venue's Facebook event",
+"source_url": "https://www.facebook.com/events/1022873364224603/"
 },
 {
 "app_event_id": "6056ad9d-3655-4880-b0b2-977e49fe9473",
@@ -6962,6 +7115,18 @@
 "fixture_id": null,
 "source": "a public listing (Raffi Gh + Cyprus Events Map — Savino Live; place corrected by the Cyprus Nights team 22 Dec 2026)",
 "source_url": null
+},
+{
+"app_event_id": "08fe46ab-7bb4-47c8-9e66-48ef67c4b65d",
+"muse_id": "CNE-30B039C0",
+"venue_id": "planeta-karaoke-club",
+"date": "2026-12-30",
+"time": "21:00",
+"title": "Christmas and New Year Karaoke and DJ Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Planeta Club poster shared in Whats on in Paphos Cyprus)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/"
 },
 {
 "app_event_id": "09493e18-9539-4fd3-8a69-feaf571522f4",
@@ -9194,6 +9359,18 @@
 "source_url": null
 },
 {
+"app_event_id": "b4a408ce-0098-4301-8e85-5971fc753105",
+"muse_id": "CNE-4A5D4507",
+"venue_id": "alki-sports-bar",
+"date": "2026-12-31",
+"time": "20:00",
+"title": "New Year's Eve Party with Live Music and Meat Meze",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (ALKI Sport-Grill BAR poster shared in Oroklini group)",
+"source_url": "https://facebook.com/groups/65527416566/permalink/10163072301656567/"
+},
+{
 "app_event_id": "b60d602b-aec2-45d1-89e7-57597d4efdcf",
 "muse_id": null,
 "venue_id": "nammos-limassol",
@@ -9460,6 +9637,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group post)",
 "source_url": "https://facebook.com/groups/cyprusevents/permalink/29905375615763586/"
+},
+{
+"app_event_id": "df7c70b4-ec20-430c-bd6b-7e3edf2427f6",
+"muse_id": null,
+"venue_id": "adams-beach-hotel",
+"date": "2026-12-31",
+"time": "20:00",
+"title": "New Year's Gala Dinner at Adams Beach",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/new-years-gala-dinner-at-adams-beach-2026-12-31-2479"
 },
 {
 "app_event_id": "e132d16c-40f0-4042-8151-790737f2cb57",
@@ -10300,6 +10489,18 @@
 "fixture_id": "018ff11c-9596-42fc-9f2d-d3f99490a098",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "b66df722-53a4-452b-9fc7-f56413bf5d54",
+"muse_id": "CNE-5935551F",
+"venue_id": "planeta-karaoke-club",
+"date": "2027-01-01",
+"time": "21:00",
+"title": "Christmas and New Year Karaoke and DJ Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Planeta Club poster shared in Whats on in Paphos Cyprus)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/"
 },
 {
 "app_event_id": "b6c4d6e2-b5d2-4e6b-91d2-bb4335c28656",
@@ -11744,6 +11945,18 @@
 "fixture_id": "5a83520a-5e7b-46a4-90ba-fb7f9a2d923a",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "a6a901f2-4515-40d7-9d62-2ef503919788",
+"muse_id": "CNE-E7B6F00D",
+"venue_id": "planeta-karaoke-club",
+"date": "2027-01-02",
+"time": "21:00",
+"title": "Christmas and New Year Karaoke and DJ Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Planeta Club poster shared in Whats on in Paphos Cyprus)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/"
 },
 {
 "app_event_id": "a825b0f6-044f-46f8-8c93-c7969c320d77",
@@ -14402,6 +14615,18 @@
 "source_url": "https://cyprusnow.app/event/exploited-2027-01-19"
 },
 {
+"app_event_id": "13418170-de52-4672-afee-75b0e51b3d83",
+"muse_id": null,
+"venue_id": "aces-bar",
+"date": "2027-01-07",
+"time": "22:00",
+"title": "Showing: Manchester United vs Newcastle United",
+"act_ids": [],
+"fixture_id": "91098c6a-b342-4fa5-b916-30fd2c2e550f",
+"source": "the venue",
+"source_url": "https://www.acesbarpaphos.com/"
+},
+{
 "app_event_id": "5c64667e-ca99-43b6-a8aa-4e3a2376c419",
 "muse_id": "CNE-453E3249",
 "venue_id": "sapphire",
@@ -14414,6 +14639,66 @@
 "fixture_id": null,
 "source": "a public listing (Sapphire Bar & Diner website; venue Facebook post 2026-11-05)",
 "source_url": "https://www.sapphirerestobar.com/"
+},
+{
+"app_event_id": "64d5ca3d-5249-4f5b-a5ce-3b69d58c2fe9",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-07",
+"time": "22:00",
+"title": "Showing: Manchester United vs Newcastle United",
+"act_ids": [],
+"fixture_id": "91098c6a-b342-4fa5-b916-30fd2c2e550f",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "683aae1f-b514-4dda-a0f8-0002b29cc564",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-07",
+"time": "21:45",
+"title": "Showing: Real Madrid vs Olympiacos",
+"act_ids": [],
+"fixture_id": "b69f58d8-8dc4-4eee-b4ba-757a655f0d70",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "6e06b6c6-2c72-4281-b0ba-c5f5f9ddb261",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-07",
+"time": "21:05",
+"title": "Showing: Maccabi Rapyd Tel Aviv vs Panathinaikos",
+"act_ids": [],
+"fixture_id": "e293fe34-4bf3-4a52-be0e-23d74e363402",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "7393d465-3f27-40dd-993c-45219b8722bd",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-07",
+"time": "21:05",
+"title": "Showing: Maccabi Rapyd Tel Aviv vs Panathinaikos",
+"act_ids": [],
+"fixture_id": "e293fe34-4bf3-4a52-be0e-23d74e363402",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "962efae3-4894-4623-8e1b-4a80e9993664",
+"muse_id": null,
+"venue_id": "nags-head-pub",
+"date": "2027-01-07",
+"time": "22:00",
+"title": "Showing: Manchester United vs Newcastle United",
+"act_ids": [],
+"fixture_id": "91098c6a-b342-4fa5-b916-30fd2c2e550f",
+"source": "the venue",
+"source_url": "https://nagscy.com/"
 },
 {
 "app_event_id": "97972062-f343-4318-ab8c-29e2fec2a343",
@@ -14442,6 +14727,18 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764233733732617/"
 },
 {
+"app_event_id": "b385074b-3a64-4b57-bba0-f4725ff5d868",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-07",
+"time": "22:00",
+"title": "Showing: Manchester United vs Newcastle United",
+"act_ids": [],
+"fixture_id": "91098c6a-b342-4fa5-b916-30fd2c2e550f",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "b6eb3448-8737-440a-a6ee-8e475bceb16f",
 "muse_id": null,
 "venue_id": "v591",
@@ -14464,6 +14761,30 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group: Whats on in Paphos Cyprus)",
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764398560382801/"
+},
+{
+"app_event_id": "c07b3d38-cb0a-412a-9668-01e1fe46903b",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-07",
+"time": "21:45",
+"title": "Showing: Real Madrid vs Olympiacos",
+"act_ids": [],
+"fixture_id": "b69f58d8-8dc4-4eee-b4ba-757a655f0d70",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "c7fe488f-ff6d-4fe4-986e-96719efc6f6e",
+"muse_id": null,
+"venue_id": "barleys-bar-and-lounge",
+"date": "2027-01-07",
+"time": "22:00",
+"title": "Showing: Manchester United vs Newcastle United",
+"act_ids": [],
+"fixture_id": "91098c6a-b342-4fa5-b916-30fd2c2e550f",
+"source": "the venue",
+"source_url": "https://barleys-bar.com/"
 },
 {
 "app_event_id": "eebc8d2f-c21f-4adb-9b41-1da3cf2ed1ce",
@@ -15308,12 +15629,12 @@
 "muse_id": null,
 "venue_id": "stories-cocktail-wine-bar",
 "date": "2027-01-15",
-"time": "time not published",
+"time": "21:01",
 "title": "Live Music Session",
 "act_ids": [],
 "fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/live-music-session-2027-01-15-1901"
+"source": "Facebook event",
+"source_url": "https://www.facebook.com/events/1647294750216651/"
 },
 {
 "app_event_id": "5ed86f2b-2000-4ed5-a906-3c8744fbe629",

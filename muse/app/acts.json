@@ -1,6 +1,6 @@
 {
-"made": "2026-12-25T00:43:44Z",
-"count": 109,
+"made": "2026-12-25T03:41:35Z",
+"count": 114,
 "acts": [
 {
 "act_id": "act-adjk",
@@ -28,6 +28,12 @@
 "act_id": "act-alex-mancell",
 "muse_id": "CNA-C92809AC",
 "name": "Alex Mancell",
+"links": []
+},
+{
+"act_id": "act-alice-ayvazian-iakovos-parpas-and-loukas",
+"muse_id": "CNA-769E87B9",
+"name": "Alice Ayvazian, Iakovos Parpas and Loukas Louka",
 "links": []
 },
 {
@@ -209,6 +215,12 @@
 "links": []
 },
 {
+"act_id": "act-dj-pettisn",
+"muse_id": "CNA-7F8D89AF",
+"name": "DJ Pettisn",
+"links": []
+},
+{
 "act_id": "act-dj-raffi-g",
 "muse_id": "CNA-E4173018",
 "name": "DJ Raffi G",
@@ -221,6 +233,12 @@
 "act_id": "act-dj-saro",
 "muse_id": "CNA-DDC886B2",
 "name": "DJ Saro",
+"links": []
+},
+{
+"act_id": "act-dj-sina",
+"muse_id": "CNA-3291707B",
+"name": "DJ Sina",
 "links": []
 },
 {
@@ -479,6 +497,12 @@
 ]
 },
 {
+"act_id": "act-oasis-tribute",
+"muse_id": "CNA-DCE54D68",
+"name": "Oasis Tribute",
+"links": []
+},
+{
 "act_id": "act-old-play",
 "muse_id": "CNA-E9960C79",
 "name": "Old Play",
@@ -578,6 +602,12 @@
 "https://www.facebook.com/profile.php?id=61586436255613",
 "https://www.instagram.com/stickyfingerscyprus/"
 ]
+},
+{
+"act_id": "act-sting-tribute",
+"muse_id": "CNA-81B82BAB",
+"name": "Sting Tribute",
+"links": []
 },
 {
 "act_id": "act-teodoro-decastillo",
