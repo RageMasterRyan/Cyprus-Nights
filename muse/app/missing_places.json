@@ -1,313 +1,99 @@
 {
-"made": "2026-12-25T03:58:06Z",
-"count": 67,
+"made": "2026-12-25T14:35:51Z",
+"count": 56,
 "missing_places": [
 {
-"place": "athina lounge (amathus beach hotel)",
+"place": "egomio performing arts centre, neas egkomis 8, egkomi lefkosias, lefkosia 2409",
 "also": [],
-"name": "Athina Lounge (Amathus Beach Hotel)",
-"town": "Limassol",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
+"name": "Egomio Performing Arts Centre, Neas Egkomis 8, Egkomi Lefkosias, Lefkosia 2409",
+"town": null,
+"lat": 35.167121,
+"lng": 33.326934,
+"shows": 2,
+"from": "2027-01-08",
+"to": "2027-01-09",
 "titles": [
-"New Year at Athina Lounge: live music and dancing"
+"The Path Is Made by Walking: Dance Performance in Nicosia"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/new-year-at-athina-lounge-live-music-and-dancing-2026-12-31-1530"
+"https://lima.events/en/events/5966"
 ],
 "only_an_address": false,
 "ours": []
 },
 {
-"place": "demetra ballroom (amathus beach hotel)",
+"place": "cavo, 41, 3036,, saripolou, lemesos 3036",
 "also": [],
-"name": "Demetra Ballroom (Amathus Beach Hotel)",
-"town": "Limassol",
-"lat": null,
-"lng": null,
+"name": "Cavo, 41, 3036,, Saripolou, Lemesos 3036",
+"town": null,
+"lat": 34.674673,
+"lng": 33.043622,
 "shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
+"from": "2026-12-25",
+"to": "2026-12-25",
 "titles": [
-"Festive buffet at Demetra Ballroom with live music"
+"AMNESIA Christmas Edition – party at Kavo, Ayia Napa"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/festive-buffet-at-demetra-ballroom-with-live-music-2026-12-31-1531"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "four seasons ballroom",
-"also": [],
-"name": "Four Seasons Ballroom",
-"town": "Limassol",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"Gala buffet and acrobatic show at Four Seasons Ballroom"
-],
-"links": [
-"https://events.letsgo.cy/en/event/gala-buffet-and-acrobatic-show-at-four-seasons-ballroom-2026-12-31-1534"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "golden bay beach hotel",
-"also": [],
-"name": "Golden Bay Beach Hotel",
-"town": "larnaca",
-"lat": 34.97824,
-"lng": 33.69236,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"Ballroom dance show and New Year dinner at Golden Bay"
-],
-"links": [
-"https://onradar.events/en/event/3809"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "golden bay hotel",
-"also": [],
-"name": "Golden Bay Hotel",
-"town": "Larnaca",
-"lat": 34.977541,
-"lng": 33.691752,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"Golden Bay — Gala Dinner with Ballroom Dancing"
-],
-"links": [
-"https://events.letsgo.cy/en/event/golden-bay-gala-dinner-with-ballroom-dancing-2026-12-31-1519"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "kapı, tanzimat sokak 190, 99100 lefkoşa",
-"also": [],
-"name": "Kapı, Tanzimat Sokak 190, 99100 Lefkoşa",
-"town": "Nicosia",
-"lat": 35.181285,
-"lng": 33.361748,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"Technoport NYE Celebration"
-],
-"links": [
-"https://events.letsgo.cy/en/event/technoport-nye-celebration-2026-12-31-1789"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "mayfair hotel",
-"also": [],
-"name": "Mayfair Hotel",
-"town": "Paphos",
-"lat": 34.765984,
-"lng": 32.417609,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"Mayfair — Gala Buffet and Masquerade Show"
-],
-"links": [
-"https://events.letsgo.cy/en/event/mayfair-gala-buffet-and-masquerade-show-2026-12-31-1521"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "mayfair hotel & gardens",
-"also": [],
-"name": "Mayfair Hotel & Gardens",
-"town": "paphos",
-"lat": 34.76551,
-"lng": 32.41783,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"Masquerade stage show and fire performance at Mayfair"
-],
-"links": [
-"https://onradar.events/en/event/3807"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "misirlizade sineması",
-"also": [],
-"name": "Misirlizade Sineması",
-"town": "nicosia",
-"lat": 35.17465,
-"lng": 33.36388,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"FAMUSIC Presents: New Year's Eve Misirlizade Cinema Hall"
-],
-"links": [
-"https://onradar.events/en/event/3837"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "onar (nyx hotel)",
-"also": [],
-"name": "ONAR (NYX Hotel)",
-"town": "Limassol",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"Family buffet and live music at ONAR"
-],
-"links": [
-"https://events.letsgo.cy/en/event/family-buffet-and-live-music-at-onar-2026-12-31-1529"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "st george's beach",
-"also": [],
-"name": "St George's Beach",
-"town": "Paphos",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"St. George Beach — Dinner and Midnight Countdown by the Sea"
-],
-"links": [
-"https://events.letsgo.cy/en/event/st-george-beach-dinner-and-midnight-countdown-by-the-sea-2026-12-31-1522"
+"https://lima.events/en/events/5308"
 ],
 "only_an_address": false,
 "ours": [
 {
-"venue_id": "st-george-gardens",
-"name": "St George Gardens",
-"why": "the closest name we have, but the app wasn't sure"
+"venue_id": "ravens-music-hall",
+"name": "Ravens Music Hall",
+"why": "31 m from the listing's pin"
+},
+{
+"venue_id": "chaplins",
+"name": "Chaplins",
+"why": "32 m from the listing's pin"
 }
 ]
 },
 {
-"place": "sumosan, the landmark, nicosia",
+"place": "the one club limassol, 5 amathus avenue, limassol",
 "also": [],
-"name": "Sumosan, The Landmark, Nicosia",
-"town": "Nicosia",
-"lat": 35.159146,
-"lng": 33.372153,
+"name": "The One Club Limassol, 5 Amathus Avenue, Limassol",
+"town": "Limassol",
+"lat": 34.712726,
+"lng": 33.156664,
 "shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
+"from": "2026-12-29",
+"to": "2026-12-29",
 "titles": [
-"Sumosan: Japanese New Year with Saxophone"
+"BRISA Latin Nights: One Last Dance of 2026"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/sumosan-japanese-new-year-with-saxophone-2026-12-31-1541"
+"https://events.letsgo.cy/en/event/brisa-latin-nights-one-last-dance-of-2026-2026-12-29-2488"
 ],
 "only_an_address": false,
-"ours": []
+"ours": [
+{
+"venue_id": "plussea",
+"name": "PlusSea",
+"why": "2 m from the listing's pin"
+}
+]
 },
 {
-"place": "the braai lodge, poseidonos avenue 52, 8042 paphos",
+"place": "the landmark nicosia, autograph collection",
 "also": [],
-"name": "The Braai Lodge, Poseidonos Avenue 52, 8042 Paphos",
-"town": "Paphos",
+"name": "The Landmark Nicosia, Autograph Collection",
+"town": "Nicosia",
 "lat": null,
 "lng": null,
 "shows": 1,
 "from": "2026-12-31",
 "to": "2026-12-31",
 "titles": [
-"New Year's Eve Party"
+"New Year's Gala Dinner with Konstantinos Komodromos"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/new-years-eve-party-2026-12-31-1269"
+"https://events.letsgo.cy/en/event/new-years-gala-dinner-with-konstantinos-komodromos-2026-12-31-2485"
 ],
 "only_an_address": false,
 "ours": []
-},
-{
-"place": "the landmark",
-"also": [],
-"name": "The Landmark",
-"town": "Nicosia",
-"lat": 35.159146,
-"lng": 33.372153,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"The Landmark: Gala Dinner in the Grand Ballroom"
-],
-"links": [
-"https://events.letsgo.cy/en/event/the-landmark-gala-dinner-in-the-grand-ballroom-2026-12-31-1540"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "savino live",
-"also": [],
-"name": "Savino Live",
-"town": "nicosia",
-"lat": 34.91208,
-"lng": 33.63751,
-"shows": 1,
-"from": "2027-01-01",
-"to": "2027-01-01",
-"titles": [
-"PROSPECTUS Live in Nicosia"
-],
-"links": [
-"https://onradar.events/en/event/3942"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "savino-live",
-"name": "Savino Live",
-"why": "14 m from the listing's pin"
-},
-{
-"venue_id": "savino-rock-bar",
-"name": "Savino Rock Bar",
-"why": "19 m from the listing's pin"
-},
-{
-"venue_id": "stone-age-cafe-bar",
-"name": "Stone Age Cafe Bar",
-"why": "20 m from the listing's pin"
-}
-]
 },
 {
 "place": "i kimolia, leontiou, pafos 8010",
@@ -612,7 +398,7 @@
 "town": "paphos",
 "lat": 34.74992,
 "lng": 32.46602,
-"shows": 4,
+"shows": 5,
 "from": "2026-12-25",
 "to": "2026-12-31",
 "titles": [

@@ -1,6 +1,6 @@
 {
-"made": "2026-12-25T03:58:06Z",
-"count": 2685,
+"made": "2026-12-25T14:35:51Z",
+"count": 2695,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -17617,6 +17617,26 @@
 "closed": null
 },
 {
+"venue_id": "demetra-ballroom",
+"muse_id": "CNV-5701EEE5",
+"name": "Demetra Ballroom",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Agios Tychonas",
+"lat": 34.709521,
+"lng": 33.133141,
+"hours": null,
+"phone": "+35725832000",
+"website": "https://www.amathuslimassol.com/",
+"links": [],
+"tags": [
+"food",
+"live_music"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "demokritos-tavern",
 "muse_id": "CNV-077F2B9D",
 "name": "Demokritos Tavern",
@@ -22380,6 +22400,26 @@
 "closed": null
 },
 {
+"venue_id": "four-seasons-ballroom",
+"muse_id": "CNV-9A6D3D3D",
+"name": "Four Seasons Ballroom",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Agios Tychonas",
+"lat": 34.70938,
+"lng": 33.128118,
+"hours": null,
+"phone": "+35725858000",
+"website": "https://www.fourseasons.com.cy/",
+"links": [],
+"tags": [
+"food",
+"live_music"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "foyer-wine-cocktail-bar",
 "muse_id": "CNV-3884CA59",
 "name": "FoYeR - Wine & Cocktail Bar",
@@ -23864,6 +23904,30 @@
 "closed": null
 },
 {
+"venue_id": "golden-bay-beach-hotel",
+"muse_id": "CNV-B4187239",
+"name": "Golden Bay Beach Hotel",
+"kind": "bar",
+"district": "Larnaca",
+"area": "Pyla, Dhekelia Road",
+"lat": 34.977484,
+"lng": 33.692032,
+"hours": null,
+"phone": "+35724645444",
+"website": "https://goldenbay.com.cy/",
+"links": [],
+"tags": [
+"cocktails",
+"food",
+"hotel_bar",
+"live_music",
+"outdoor",
+"sea_view"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "golden-bonsai-sushi",
 "muse_id": "CNV-148D2D76",
 "name": "Golden Bonsai Sushi",
@@ -24214,6 +24278,26 @@
 "tags": [
 "cocktails",
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "grand-ballroom-the-landmark-nicosia",
+"muse_id": "CNV-53926128",
+"name": "Grand Ballroom, The Landmark Nicosia",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Makarios Avenue",
+"lat": 35.159146,
+"lng": 33.372153,
+"hours": null,
+"phone": "+35722377777",
+"website": "https://www.thelandmarknicosia.com",
+"links": [],
+"tags": [
+"food",
+"live_music"
 ],
 "owner_managed": false,
 "closed": null
@@ -27274,6 +27358,28 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "il-vesuvio",
+"muse_id": "CNV-B12F76A1",
+"name": "Il Vesuvio",
+"kind": "restaurant",
+"district": "Paphos",
+"area": "Mandria",
+"lat": 34.71516,
+"lng": 32.53268,
+"hours": null,
+"phone": "+35796579144",
+"website": null,
+"links": [
+"https://www.instagram.com/ilvesuvio.mandria"
+],
+"tags": [
+"food",
+"live_music"
 ],
 "owner_managed": false,
 "closed": null
@@ -38905,6 +39011,29 @@
 "closed": null
 },
 {
+"venue_id": "mayfair-hotel-gardens",
+"muse_id": "CNV-D9B7B075",
+"name": "Mayfair Hotel & Gardens",
+"kind": "bar",
+"district": "Paphos",
+"area": "Kato Paphos",
+"lat": 34.765518,
+"lng": 32.417621,
+"hours": null,
+"phone": "+35726948000",
+"website": "https://mayfairhotelgardens.com/",
+"links": [],
+"tags": [
+"cocktails",
+"food",
+"hotel_bar",
+"live_music",
+"outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "maze-coffee-shop",
 "muse_id": "CNV-5D70AF6E",
 "name": "MAZE coffee shop",
@@ -45474,6 +45603,25 @@
 ],
 "tags": [
 "cocktails",
+"food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "onar-mediterranean-bistro",
+"muse_id": "CNV-D10EB150",
+"name": "ONAR Mediterranean Bistro",
+"kind": "restaurant",
+"district": "Limassol",
+"area": "Limassol old town",
+"lat": 34.674967,
+"lng": 33.046915,
+"hours": null,
+"phone": "+35725371111",
+"website": "https://www.nyx-hotels-cyprus.com/nyx-limassol",
+"links": [],
+"tags": [
 "food"
 ],
 "owner_managed": false,
@@ -58683,6 +58831,30 @@
 "closed": null
 },
 {
+"venue_id": "st-george-beach-hotel-spa-resort",
+"muse_id": "CNV-53ECDDFF",
+"name": "St. George Beach Hotel & Spa Resort",
+"kind": "bar",
+"district": "Paphos",
+"area": "Chlorakas",
+"lat": 34.803737,
+"lng": 32.395534,
+"hours": null,
+"phone": "+35726845000",
+"website": "http://www.stgeorge-hotel.com/",
+"links": [],
+"tags": [
+"cocktails",
+"food",
+"hotel_bar",
+"live_music",
+"outdoor",
+"sea_view"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "st-george-gardens",
 "muse_id": "CNV-903962E9",
 "name": "St George Gardens",
@@ -60536,6 +60708,37 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "sumosan-nicosia",
+"muse_id": "CNV-C4753FAC",
+"name": "Sumosan Nicosia",
+"kind": "restaurant",
+"district": "Nicosia",
+"area": "Makarios Avenue",
+"lat": 35.159146,
+"lng": 33.372153,
+"hours": {
+"mon": "Closed",
+"tue": "18:30-23:15",
+"wed": "18:30-23:15",
+"thu": "18:30-23:15",
+"fri": "18:30-23:15",
+"sat": "18:30-23:15",
+"sun": "18:30-23:15"
+},
+"phone": "+35722653500",
+"website": "https://sumosan.com/locations/nicosia/",
+"links": [
+"https://www.instagram.com/sumosan.cyprus"
+],
+"tags": [
+"cocktails",
+"food",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
@@ -67010,6 +67213,26 @@
 "https://www.instagram.com/explore/locations/233483333357958"
 ],
 "tags": [
+"outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "timios-stavros-square-omodos",
+"muse_id": "CNV-96C1C45F",
+"name": "Timios Stavros Square, Omodos",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Omodos",
+"lat": 34.84779,
+"lng": 32.80815,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"live_music",
 "outdoor"
 ],
 "owner_managed": false,

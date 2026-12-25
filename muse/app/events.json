@@ -1,6 +1,6 @@
 {
-"made": "2026-12-25T03:58:06Z",
-"count": 1684,
+"made": "2026-12-25T14:35:51Z",
+"count": 1727,
 "events": [
 {
 "app_event_id": "001854a8-78aa-4a37-861b-781d96c8d107",
@@ -73,6 +73,18 @@
 "fixture_id": null,
 "source": "a public listing (onradar.events)",
 "source_url": "https://onradar.events/en/nicosia/2026-12-25"
+},
+{
+"app_event_id": "0cf22d88-1aac-40ac-8620-02f02294e336",
+"muse_id": null,
+"venue_id": "7seas",
+"date": "2026-12-25",
+"time": "22:00",
+"title": "Christmas After Dark: Christmas Edition Party in Limassol",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/3e74/christmas-after-dark-christmas-edition-party-in-limassol-2026"
 },
 {
 "app_event_id": "1c7d114a-e833-46f2-ba99-698948decea1",
@@ -699,6 +711,18 @@
 "source_url": "https://onradar.events/en/event/2943"
 },
 {
+"app_event_id": "94ea4536-1827-4162-a02c-cfc00bc6058b",
+"muse_id": null,
+"venue_id": "savino-rock-bar",
+"date": "2026-12-25",
+"time": "20:00",
+"title": "MARGARIS And The Band at Ravens Music Hall (25/12)",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5679"
+},
+{
 "app_event_id": "99f81b16-5231-47e5-b5ec-cb4533d664cc",
 "muse_id": null,
 "venue_id": "ktima-camelot",
@@ -845,6 +869,18 @@
 "source_url": "https://lima.events/en/events/5525"
 },
 {
+"app_event_id": "b3ee1a6f-9635-4e12-90fd-7fb30f56db58",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2026-12-25",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
+},
+{
 "app_event_id": "b6481125-4bc0-4f18-a11e-ffbbec39bc29",
 "muse_id": null,
 "venue_id": "minthis-spa",
@@ -881,6 +917,18 @@
 "fixture_id": null,
 "source": "Minthis Resort’s events page",
 "source_url": "https://www.minthisresort.com/events/christmas-day-dinner-at-amaracus/"
+},
+{
+"app_event_id": "c328f1ec-85a0-4459-a482-f969a5f60468",
+"muse_id": null,
+"venue_id": "the-agora-hotel",
+"date": "2026-12-25",
+"time": "19:30",
+"title": "Christmas Day dinner with live piano",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/3ea8/christmas-day-dinner-with-live-piano-2026"
 },
 {
 "app_event_id": "c7d352b4-176f-44ea-8291-399ade4c64b1",
@@ -979,6 +1027,18 @@
 "fixture_id": null,
 "source": "a public listing (lima.events (venue Facebook event))",
 "source_url": "https://lima.events/en/events/3841"
+},
+{
+"app_event_id": "d9efe3ef-824b-412f-b3dd-33e3beaf0856",
+"muse_id": null,
+"venue_id": "notes-live-cyprus",
+"date": "2026-12-25",
+"time": "21:00",
+"title": "Giorgos Giannias - Giorgos Papadopoulos at Notes Live",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5954"
 },
 {
 "app_event_id": "da27b634-1b4c-4a7e-b70b-7d85aa5277a3",
@@ -1127,6 +1187,18 @@
 "fixture_id": "842b97ac-e629-48c2-b6e4-64d16b19076a",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "048bac97-ef43-481d-a4a3-1f0e8bed7190",
+"muse_id": null,
+"venue_id": "savino-rock-bar",
+"date": "2026-12-26",
+"time": "22:00",
+"title": "Speak In Whispers - KA'APER at Savino Live",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/2402"
 },
 {
 "app_event_id": "052585f5-7193-4b5f-b8a7-a95a11a108b0",
@@ -1841,6 +1913,20 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "3feb6205-b03f-4455-bea9-a1c3bd98e5a1",
+"muse_id": "CNE-5193BA2E",
+"venue_id": "timios-stavros-square-omodos",
+"date": "2026-12-26",
+"time": "16:00",
+"title": "Fonitiki Kamerata Alexandrou live",
+"act_ids": [
+"act-fonitiki-kamerata-alexandrou"
+],
+"fixture_id": null,
+"source": "a public listing (Mój Cypr Facebook group post (Omodos Christmas programme))",
+"source_url": "https://facebook.com/groups/mojcypr/permalink/3219836041686161/"
+},
+{
 "app_event_id": "40597d25-ab60-46d6-8329-468d2ed2c86d",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -1985,6 +2071,18 @@
 "fixture_id": "1cb4a14d-57f7-482e-ae80-fad146332dcb",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "4e876d41-55b6-4f8f-8bd5-fea5bbb3a6b1",
+"muse_id": "CNE-794B4668",
+"venue_id": "notes-live-cyprus",
+"date": "2026-12-26",
+"time": "21:00",
+"title": "Giorgos Giannias - Giorgos Papadopoulos at Notes Live",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5954"
 },
 {
 "app_event_id": "5255f0b9-addd-4fe6-97b6-39e022c305c7",
@@ -2534,16 +2632,30 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "73b3f479-8d13-482d-9454-ebb22f52162c",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2026-12-26",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
+},
+{
 "app_event_id": "75fa5abe-a7a0-45d0-8ba1-eda5463fae42",
 "muse_id": "CNE-2150195F",
 "venue_id": "sarah-jazz-club",
 "date": "2026-12-26",
 "time": "21:30",
 "title": "Boxing Day Jazz Night ft. Marios Charalambous & Jazz Bros",
-"act_ids": [],
+"act_ids": [
+"act-marios-charalambous-jazz-bros"
+],
 "fixture_id": null,
-"source": "a public listing (Facebook event)",
-"source_url": "https://www.facebook.com/events/1192532203258502/"
+"source": "the venue's Facebook group post",
+"source_url": "https://www.facebook.com/groups/349206565898050/permalink/2411935459625140/"
 },
 {
 "app_event_id": "76772328-4cfc-4ecb-98d9-20b23995a378",
@@ -3504,18 +3616,6 @@
 "source_url": "https://events.letsgo.cy/en/event/jazz-dinner-in-lefkara-2026-12-26-2474"
 },
 {
-"app_event_id": "e4c17e9f-b266-4dd8-8c1c-dfd5053a98a4",
-"muse_id": "CNE-794B4668",
-"venue_id": "notes-live-cyprus",
-"date": "2026-12-26",
-"time": "21:00",
-"title": "Elli Kokkinou & Konstantinos Christoforou Live",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (kind.events)",
-"source_url": "https://kind.events/events/greek-music-icons-elli-kokkinou-and-konstantinos-christoforou-live"
-},
-{
 "app_event_id": "e5b0f3cc-34c1-4754-a49a-b88772d5d5df",
 "muse_id": null,
 "venue_id": "taps",
@@ -4014,6 +4114,20 @@
 "source_url": "https://talanews.blogspot.com/2026/12/whats-on-7-december-6-january.html"
 },
 {
+"app_event_id": "2103136c-3721-474c-937f-d8da7071e4d3",
+"muse_id": "CNE-E3A8CA58",
+"venue_id": "timios-stavros-square-omodos",
+"date": "2026-12-27",
+"time": "17:00",
+"title": "Panagiota Frangou live",
+"act_ids": [
+"act-panagiota-frangou"
+],
+"fixture_id": null,
+"source": "a public listing (Mój Cypr Facebook group post (Omodos Christmas programme))",
+"source_url": "https://facebook.com/groups/mojcypr/permalink/3219836041686161/"
+},
+{
 "app_event_id": "277133b9-d384-4e9a-b6f8-306d5e03f9fd",
 "muse_id": "CNE-16D2A8A3",
 "venue_id": "wherehaus-612",
@@ -4318,6 +4432,20 @@
 "source_url": "https://onradar.events/en/event/1147"
 },
 {
+"app_event_id": "702eb65e-ebdd-4e53-b8dc-691a45566bdf",
+"muse_id": "CNE-4D56B832",
+"venue_id": "timios-stavros-square-omodos",
+"date": "2026-12-27",
+"time": "15:00",
+"title": "Mantolinata Alexandrou live",
+"act_ids": [
+"act-mantolinata-alexandrou"
+],
+"fixture_id": null,
+"source": "a public listing (Mój Cypr Facebook group post (Omodos Christmas programme))",
+"source_url": "https://facebook.com/groups/mojcypr/permalink/3219836041686161/"
+},
+{
 "app_event_id": "77e778c4-1ef3-47fa-a725-89213a21e3de",
 "muse_id": "CNE-A49432FE",
 "venue_id": "lexeko-estate",
@@ -4597,6 +4725,18 @@
 "fixture_id": null,
 "source": "a public listing (onradar.events)",
 "source_url": "https://onradar.events/en/event/3027"
+},
+{
+"app_event_id": "9a1e965e-5082-417b-9c2d-00066a5fef0d",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2026-12-27",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
 },
 {
 "app_event_id": "9b07ecbb-2688-4523-ada4-3b0b70fc9774",
@@ -5697,6 +5837,18 @@
 "source_url": "https://facebook.com/groups/809367013774088/permalink/1967687637942014/"
 },
 {
+"app_event_id": "899468ec-bbbb-47bf-87fe-212c0909379a",
+"muse_id": null,
+"venue_id": "neverland-rock-bar",
+"date": "2026-12-28",
+"time": "time not published",
+"title": "Τζόνι Μπι (Μεθυσμένα Ξωτικά) DJ set at Neverland Rock Bar",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/tzoni-mpi-methysmena-xotika-dj-set-at-neverland-rock-bar-2026-12-28-2493"
+},
+{
 "app_event_id": "8c6fe2f5-9663-42f6-b7bf-9a97f58905c1",
 "muse_id": null,
 "venue_id": "taps",
@@ -5963,6 +6115,30 @@
 "fixture_id": null,
 "source": "a public listing (Facebook post (social search))",
 "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid022neHtnLbwAGCcfRqx5WpUgNpr3ArZ2QFVbCbT4jHnBP7R2ovb2iggbAPKGXLgzQNl&id=61578463027289"
+},
+{
+"app_event_id": "f9442553-96c7-48c8-83ed-86baa3f4d266",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2026-12-28",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
+},
+{
+"app_event_id": "0295d0dd-3e0e-4c54-82dc-2965234d2e64",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2026-12-29",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
 },
 {
 "app_event_id": "0318c27a-20cc-4546-8182-f81974f0f359",
@@ -7991,6 +8167,18 @@
 "source_url": "https://nagscy.com/"
 },
 {
+"app_event_id": "ae5038f9-9fbe-4067-8717-288f49efedf4",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2026-12-30",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
+},
+{
 "app_event_id": "af8b8984-1079-4644-8b6c-db9c6be89eee",
 "muse_id": null,
 "venue_id": "karanti-bar",
@@ -8403,6 +8591,18 @@
 "source_url": "https://www.facebook.com/pantelis.aeroporos/posts/pfbid0TWUNuXwriqnEukUoPy7WSdRRQfw1EufdhY6LnDKRcEUYdWHYQnPxvhhafUYtY1yxl"
 },
 {
+"app_event_id": "0686fc4a-7b4f-4ecd-8d6d-d1d79fc09905",
+"muse_id": null,
+"venue_id": "four-seasons-ballroom",
+"date": "2026-12-31",
+"time": "time not published",
+"title": "Gala buffet and acrobatic show at Four Seasons Ballroom",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/gala-buffet-and-acrobatic-show-at-four-seasons-ballroom-2026-12-31-1534"
+},
+{
 "app_event_id": "07bf2756-9651-49e7-8638-d7efc7f0c190",
 "muse_id": null,
 "venue_id": "marina-breeze-lounge-bar",
@@ -8413,6 +8613,18 @@
 "fixture_id": null,
 "source": "the LetsGo Cyprus events listing",
 "source_url": "https://events.letsgo.cy/en/event/new-years-eve-at-marina-breeze-2026-12-31-171"
+},
+{
+"app_event_id": "08eaaa57-6d06-4cb3-ab6f-3a0a173ea9e1",
+"muse_id": null,
+"venue_id": "st-george-beach-hotel-spa-resort",
+"date": "2026-12-31",
+"time": "20:00",
+"title": "St. George Beach — Dinner and Midnight Countdown by the Sea",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/st-george-beach-dinner-and-midnight-countdown-by-the-sea-2026-12-31-1522"
 },
 {
 "app_event_id": "0c0ffeb0-7ef9-4abf-82a3-643b123ace50",
@@ -8711,6 +8923,18 @@
 "source_url": "https://www.facebook.com/events/1847985979789306/"
 },
 {
+"app_event_id": "3d5db84d-5fdb-424b-bac9-15c9d931609d",
+"muse_id": null,
+"venue_id": "onar-mediterranean-bistro",
+"date": "2026-12-31",
+"time": "time not published",
+"title": "Family buffet and live music at ONAR",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/family-buffet-and-live-music-at-onar-2026-12-31-1529"
+},
+{
 "app_event_id": "3f38586b-f3d1-4ba1-8120-888f9d33010d",
 "muse_id": "CNE-EC42CEC2",
 "venue_id": "mouflon-coffee-co",
@@ -8945,6 +9169,18 @@
 "source_url": "https://onradar.events/en/event/834"
 },
 {
+"app_event_id": "5f932b3c-b77a-4b02-a45b-ee94f9ecdac9",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2026-12-31",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
+},
+{
 "app_event_id": "61d7d8eb-7d39-4597-a575-913d7f8f036e",
 "muse_id": "CNE-4A01E9BD",
 "venue_id": "notes-live-cyprus",
@@ -9081,6 +9317,18 @@
 "source_url": "https://www.breezegroup.com.cy/bordello"
 },
 {
+"app_event_id": "72d9699b-e423-4600-86ac-9e281384ec7d",
+"muse_id": null,
+"venue_id": "golden-bay-beach-hotel",
+"date": "2026-12-31",
+"time": "20:00",
+"title": "Golden Bay — Gala Dinner with Ballroom Dancing",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/golden-bay-gala-dinner-with-ballroom-dancing-2026-12-31-1519"
+},
+{
 "app_event_id": "74e0f801-b48f-4cc3-a3b7-0eaf4532de9e",
 "muse_id": "CNE-744E044E",
 "venue_id": "ceti-locale",
@@ -9093,6 +9341,30 @@
 "source_url": "https://onradar.events/en/event/3812"
 },
 {
+"app_event_id": "75ceb058-731e-4a91-8d81-42f74944a21c",
+"muse_id": null,
+"venue_id": "demetra-ballroom",
+"date": "2026-12-31",
+"time": "time not published",
+"title": "Festive buffet at Demetra Ballroom with live music",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/festive-buffet-at-demetra-ballroom-with-live-music-2026-12-31-1531"
+},
+{
+"app_event_id": "76585e9a-f830-41ae-abf7-4a631332db0e",
+"muse_id": null,
+"venue_id": "sumosan-nicosia",
+"date": "2026-12-31",
+"time": "time not published",
+"title": "Sumosan: Japanese New Year with Saxophone",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/sumosan-japanese-new-year-with-saxophone-2026-12-31-1541"
+},
+{
 "app_event_id": "7780309f-d936-45c8-8951-df392a074095",
 "muse_id": null,
 "venue_id": "minthis-spa",
@@ -9103,6 +9375,18 @@
 "fixture_id": null,
 "source": "Minthis Resort’s events page",
 "source_url": "https://www.minthisresort.com/events/countdown-to-calm-stretch-mobility/"
+},
+{
+"app_event_id": "78a80f64-1d72-4d5e-b89d-eefc0a58b36c",
+"muse_id": null,
+"venue_id": "mayfair-hotel-gardens",
+"date": "2026-12-31",
+"time": "19:00",
+"title": "Masquerade stage show and fire performance at Mayfair",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/3807"
 },
 {
 "app_event_id": "79e63e77-9b2a-4bc9-8fe7-a97e0034e7d8",
@@ -9179,6 +9463,18 @@
 "source_url": "https://events.letsgo.cy/en/event/new-years-eve-dinner-and-party-at-columbia-beach-2026-12-31-2080"
 },
 {
+"app_event_id": "869e2599-c80b-4359-be37-fb21e41247e8",
+"muse_id": null,
+"venue_id": "grand-ballroom-the-landmark-nicosia",
+"date": "2026-12-31",
+"time": "time not published",
+"title": "The Landmark: Gala Dinner in the Grand Ballroom",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/the-landmark-gala-dinner-in-the-grand-ballroom-2026-12-31-1540"
+},
+{
 "app_event_id": "88851bdc-04f7-4508-b65d-2975c493c1b9",
 "muse_id": "CNE-F3F25267",
 "venue_id": "castle-club",
@@ -9215,6 +9511,18 @@
 "fixture_id": null,
 "source": "Facebook post",
 "source_url": "https://www.facebook.com/events/1604558857868409/"
+},
+{
+"app_event_id": "9677fede-9c06-4b8c-936e-1c96e4f41dad",
+"muse_id": null,
+"venue_id": "the-lodge",
+"date": "2026-12-31",
+"time": "21:00",
+"title": "New Year's Eve Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/new-years-eve-party-2026-12-31-1269"
 },
 {
 "app_event_id": "976e1926-4726-4509-9d73-b8e1a311860b",
@@ -10323,6 +10631,18 @@
 "source_url": "https://events.letsgo.cy/en/event/new-years-brunch-at-lanes-2027-01-01-1718"
 },
 {
+"app_event_id": "7e22aa2e-5d42-42d4-ad20-eefd5ce03e9c",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2027-01-01",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
+},
+{
 "app_event_id": "840ace80-4919-42e3-86d2-d6ede6996394",
 "muse_id": null,
 "venue_id": "taps",
@@ -10525,6 +10845,18 @@
 "fixture_id": "018ff11c-9596-42fc-9f2d-d3f99490a098",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "b4d8ab4e-6bf5-432c-bd98-13229cd7ebf6",
+"muse_id": null,
+"venue_id": "notes-live-cyprus",
+"date": "2027-01-01",
+"time": "21:00",
+"title": "Giorgos Giannias - Giorgos Papadopoulos at Notes Live",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5954"
 },
 {
 "app_event_id": "b66df722-53a4-452b-9fc7-f56413bf5d54",
@@ -10919,6 +11251,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "f6f100a7-6ee5-4477-ab78-0f021771a876",
+"muse_id": null,
+"venue_id": "savino-live",
+"date": "2027-01-01",
+"time": "22:00",
+"title": "PROSPECTUS Live in Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/3942"
+},
+{
 "app_event_id": "f7c804d7-2ba3-472d-81ff-e7d975178658",
 "muse_id": null,
 "venue_id": "7seas",
@@ -11097,6 +11441,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook Events (public); place corrected by the Cyprus Nights team 22 Dec 2026)",
 "source_url": "https://www.facebook.com/events/1756122278785421/"
+},
+{
+"app_event_id": "13292557-80a5-4c47-8805-fae081e93686",
+"muse_id": null,
+"venue_id": "notes-live-cyprus",
+"date": "2027-01-02",
+"time": "21:00",
+"title": "Giorgos Giannias - Giorgos Papadopoulos at Notes Live",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5954"
 },
 {
 "app_event_id": "135e2fd1-d32c-49f9-89a4-fa45f1dae287",
@@ -11765,6 +12121,18 @@
 "fixture_id": "e62838ec-c56e-4635-ab36-b77836fcf870",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "7d537f9c-c6c8-473a-aa93-4e5b7b10aabe",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2027-01-02",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
 },
 {
 "app_event_id": "7db5ce9c-5748-4f2b-940d-7b9c8433a96f",
@@ -12581,6 +12949,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1913"
+},
+{
+"app_event_id": "220ad51d-892d-4979-8ae6-d9eb34c3f6be",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2027-01-03",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
 },
 {
 "app_event_id": "2527772b-9a48-434d-abc8-da5a5cb670b2",
@@ -13441,6 +13821,18 @@
 "source_url": "https://www.cyprus.bz/events/january"
 },
 {
+"app_event_id": "5e37152b-964e-4e8f-a85d-c8f3b0b3546d",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2027-01-04",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
+},
+{
 "app_event_id": "6255fc7a-5333-44eb-b7ba-9241c32ee730",
 "muse_id": "CNE-A23233F6",
 "venue_id": "paradox-museum-limassol",
@@ -13827,6 +14219,18 @@
 "source_url": "https://www.acesbarpaphos.com/"
 },
 {
+"app_event_id": "852e1703-898c-4ae5-b3a5-89823854a3df",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2027-01-05",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
+},
+{
 "app_event_id": "91bd1c00-d720-4eca-a43b-3e8341297dbf",
 "muse_id": null,
 "venue_id": "taps",
@@ -13849,6 +14253,18 @@
 "fixture_id": "70486e17-7a8f-40e0-bfc4-ac7bfc4d9993",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "94f8b67b-a7d6-4406-a615-8b4420785be2",
+"muse_id": null,
+"venue_id": "kerasi-bar-nicosia",
+"date": "2027-01-05",
+"time": "21:00",
+"title": "Roua Mat: Last Dance in Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5961"
 },
 {
 "app_event_id": "98b4c4b0-ebc0-45a2-a738-b2b4add3a7af",
@@ -14411,6 +14827,18 @@
 "source_url": "https://www.instagram.com/p/De9BfnHiBbA/"
 },
 {
+"app_event_id": "550fc3ae-0a4d-455b-b9ca-df9cb7765c60",
+"muse_id": null,
+"venue_id": "kakopetria",
+"date": "2027-01-06",
+"time": "time not published",
+"title": "Kakopetria Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
+},
+{
 "app_event_id": "576ffbf5-281b-43ef-b83d-09115a771350",
 "muse_id": null,
 "venue_id": "nags-head-pub",
@@ -14847,6 +15275,18 @@
 "source_url": "https://lima.events/en/events/5917"
 },
 {
+"app_event_id": "0ccb1dd3-8182-489d-90fa-bd1eef5a219f",
+"muse_id": null,
+"venue_id": "pantheon-theatre",
+"date": "2027-01-08",
+"time": "20:00",
+"title": "Iphigenia in Splott in Lefkosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5965"
+},
+{
 "app_event_id": "1fab2866-c800-4a69-872d-228d0d45931f",
 "muse_id": null,
 "venue_id": "theatro-ena",
@@ -15009,6 +15449,20 @@
 "source_url": "https://www.instagram.com/reel/Dg5ZhRGCvyf/"
 },
 {
+"app_event_id": "495f66b9-391b-4874-a1b4-ba90e0c3ff97",
+"muse_id": "CNE-57C7A35F",
+"venue_id": "il-vesuvio",
+"date": "2027-01-09",
+"time": "20:00",
+"title": "Ben Mills – Greatest Hits Across the Decades",
+"act_ids": [
+"ben"
+],
+"fixture_id": null,
+"source": "a public listing (the restaurant's Instagram page)",
+"source_url": "https://www.instagram.com/p/DhVat89jShX/"
+},
+{
 "app_event_id": "578ba388-14c1-44c0-91fe-931410c724d7",
 "muse_id": "CNE-60F00029",
 "venue_id": "sentimiento",
@@ -15031,6 +15485,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map — Famagusta nightlife)",
 "source_url": "https://cypruseventsmap.com/famagusta/nightlife/"
+},
+{
+"app_event_id": "84ff1a7e-225c-4e0b-b542-dc076ede1934",
+"muse_id": null,
+"venue_id": "pantheon-theatre",
+"date": "2027-01-09",
+"time": "20:00",
+"title": "Iphigenia in Splott in Lefkosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5965"
 },
 {
 "app_event_id": "8d8c58fa-4fb3-4eaf-bafa-c4bc4bd22277",
@@ -15191,6 +15657,18 @@
 "fixture_id": null,
 "source": "the LetsGo Cyprus events listing",
 "source_url": "https://events.letsgo.cy/en/event/luca-minnelli-with-orchestra-2027-01-10-1803"
+},
+{
+"app_event_id": "5c15bd1f-ee6b-4d92-a2fb-94c023431b14",
+"muse_id": null,
+"venue_id": "pantheon-theatre",
+"date": "2027-01-10",
+"time": "20:00",
+"title": "Iphigenia in Splott in Lefkosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5965"
 },
 {
 "app_event_id": "669a58f4-5365-4ca3-bbee-03b0dbc10748",
@@ -15357,6 +15835,18 @@
 "source_url": "https://lima.events/en/events/5692"
 },
 {
+"app_event_id": "1a173cd7-f2df-4f45-97c1-98dc5f7c0d32",
+"muse_id": null,
+"venue_id": "pantheon-theatre",
+"date": "2027-01-12",
+"time": "20:00",
+"title": "Iphigenia in Splott in Lefkosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5965"
+},
+{
 "app_event_id": "352f8530-f064-4748-831e-9efc4ec79217",
 "muse_id": "CNE-64581C1A",
 "venue_id": "v301",
@@ -15445,6 +15935,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": null
+},
+{
+"app_event_id": "53284be5-7ebf-4e8f-b202-2a6143d2dc6d",
+"muse_id": null,
+"venue_id": "pantheon-theatre",
+"date": "2027-01-13",
+"time": "20:00",
+"title": "Iphigenia in Splott in Lefkosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5965"
 },
 {
 "app_event_id": "585a0488-f1e1-4385-9f57-7b0ee50231aa",
@@ -16821,6 +17323,18 @@
 "fixture_id": null,
 "source": "a public listing (Music Hall Limassol (official) / CyprusNow)",
 "source_url": "https://musichall.cy"
+},
+{
+"app_event_id": "672f1461-ba98-4dd5-bf6f-e9bef34e0629",
+"muse_id": null,
+"venue_id": "meraki-market-caf",
+"date": "2027-01-24",
+"time": "11:00",
+"title": "The Fashion Social",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5953"
 },
 {
 "app_event_id": "714fcb11-b22f-4bd9-9239-7d3c7ad11bef",
@@ -20445,6 +20959,18 @@
 "source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
 },
 {
+"app_event_id": "eda0164e-41b2-49f2-8b2f-d3fc424b4843",
+"muse_id": null,
+"venue_id": "deloubak-bar-n-bites",
+"date": "2027-04-23",
+"time": "20:00",
+"title": "Berlin meets Berlin beats",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/berlin-meets-berlin-beats-2027-04-23-1339"
+},
+{
 "app_event_id": "9fc834c4-7fee-461e-8fda-fd13daec433b",
 "muse_id": null,
 "venue_id": "meeting",
@@ -20456,7 +20982,7 @@
 ],
 "fixture_id": null,
 "source": "venue website",
-"source_url": null
+"source_url": "https://themeetingbar.com/entertainers/emma-siobhan"
 },
 {
 "app_event_id": "4ce73fcc-1252-4830-8008-8da82d98630c",

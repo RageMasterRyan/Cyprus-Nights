@@ -1,6 +1,6 @@
 {
-"made": "2026-12-25T03:58:06Z",
-"count": 114,
+"made": "2026-12-25T14:35:51Z",
+"count": 118,
 "acts": [
 {
 "act_id": "act-adjk",
@@ -319,6 +319,12 @@
 ]
 },
 {
+"act_id": "act-fonitiki-kamerata-alexandrou",
+"muse_id": "CNA-39684BAA",
+"name": "Fonitiki Kamerata Alexandrou",
+"links": []
+},
+{
 "act_id": "act-gennady-khazanov",
 "muse_id": null,
 "name": "Gennady Khazanov",
@@ -391,6 +397,12 @@
 "links": []
 },
 {
+"act_id": "act-mantolinata-alexandrou",
+"muse_id": "CNA-E1F03C58",
+"name": "Mantolinata Alexandrou",
+"links": []
+},
+{
 "act_id": "act-marang",
 "muse_id": "CNA-578275C9",
 "name": "MARANG",
@@ -409,6 +421,12 @@
 "act_id": "act-mario",
 "muse_id": "CNA-5C93ACB2",
 "name": "Mario (Μαριώ)",
+"links": []
+},
+{
+"act_id": "act-marios-charalambous-jazz-bros",
+"muse_id": "CNA-4B50F845",
+"name": "Marios Charalambous & Jazz Bros",
 "links": []
 },
 {
@@ -514,6 +532,12 @@
 "act_id": "act-olli-halonen",
 "muse_id": "CNA-9453F0AF",
 "name": "Olli Halonen",
+"links": []
+},
+{
+"act_id": "act-panagiota-frangou",
+"muse_id": "CNA-B7FE0198",
+"name": "Panagiota Frangou",
 "links": []
 },
 {

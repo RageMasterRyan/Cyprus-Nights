@@ -1,0 +1,168 @@
+{
+ "run_id": "daily-2026-12-25-c",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-25T03:58:06Z' but the app files here were made '2026-12-25T14:35:33Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 10,
+  "new_acts": 4,
+  "fixtures": 0,
+  "events": 5,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 0,
+  "listing_places": 15
+ },
+ "resolved": {},
+ "listing_places": [
+  {
+   "keys": [
+    "athina lounge (amathus beach hotel)"
+   ],
+   "venue_id": "amathus-beach-hotel-limassol"
+  },
+  {
+   "keys": [
+    "demetra ballroom (amathus beach hotel)"
+   ],
+   "venue_id": "CNV-5701EEE5"
+  },
+  {
+   "keys": [
+    "four seasons ballroom"
+   ],
+   "venue_id": "CNV-9A6D3D3D"
+  },
+  {
+   "keys": [
+    "golden bay beach hotel"
+   ],
+   "venue_id": "CNV-B4187239"
+  },
+  {
+   "keys": [
+    "golden bay hotel"
+   ],
+   "venue_id": "CNV-B4187239"
+  },
+  {
+   "keys": [
+    "kapı, tanzimat sokak 190, 99100 lefkoşa"
+   ],
+   "reason": "Address in Lefkosa on the north side of Nicosia; North Cyprus is outside Cyprus Nights coverage"
+  },
+  {
+   "keys": [
+    "mayfair hotel"
+   ],
+   "venue_id": "CNV-D9B7B075"
+  },
+  {
+   "keys": [
+    "mayfair hotel & gardens"
+   ],
+   "venue_id": "CNV-D9B7B075"
+  },
+  {
+   "keys": [
+    "misirlizade sineması"
+   ],
+   "reason": "Historic cinema hall in the walled city on the north side of Nicosia; North Cyprus is outside Cyprus Nights coverage"
+  },
+  {
+   "keys": [
+    "onar (nyx hotel)"
+   ],
+   "venue_id": "CNV-D10EB150"
+  },
+  {
+   "keys": [
+    "st george's beach"
+   ],
+   "venue_id": "CNV-53ECDDFF"
+  },
+  {
+   "keys": [
+    "sumosan, the landmark, nicosia"
+   ],
+   "venue_id": "CNV-C4753FAC"
+  },
+  {
+   "keys": [
+    "the braai lodge, poseidonos avenue 52, 8042 paphos"
+   ],
+   "venue_id": "the-lodge"
+  },
+  {
+   "keys": [
+    "the landmark"
+   ],
+   "venue_id": "CNV-53926128"
+  },
+  {
+   "keys": [
+    "savino live"
+   ],
+   "venue_id": "savino-live"
+  }
+ ],
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "acts_added": 4,
+   "deals_added": 0,
+   "rules_added": 0,
+   "events_added": 4,
+   "venues_added": 10,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 0,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Boxing Day Jazz Night ft. Marios Charalambous & Jazz Bros” at Sarah's Jazz Club: now “Boxing Day Jazz Night ft. Marios Charalambous & Jazz Bros”, 2026-12-26 21:30 at Sarah's Jazz Club",
+    "outcome": "done: show updated"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "listing_places": {
+   "left": [],
+   "linked": 13,
+   "said_no": 2,
+   "cannot_tell": 0
+  },
+  "shows_brought_back": {
+   "new": 10,
+   "places": [
+    "Mayfair Hotel & Gardens → Mayfair Hotel & Gardens",
+    "Golden Bay Hotel → Golden Bay Beach Hotel",
+    "Sumosan → Sumosan Nicosia",
+    "Savino Live → Savino Live",
+    "Four Seasons Ballroom → Four Seasons Ballroom",
+    "The Braai Lodge → The Lodge",
+    "The Landmark → Grand Ballroom, The Landmark Nicosia",
+    "Golden Bay Beach Hotel → Golden Bay Beach Hotel",
+    "ONAR (NYX Hotel) → ONAR Mediterranean Bistro",
+    "Demetra Ballroom (Amathus Beach Hotel) → Demetra Ballroom",
+    "Athina Lounge (Amathus Beach Hotel) → Amathus Beach Hotel Limassol",
+    "Mayfair Hotel → Mayfair Hotel & Gardens",
+    "St George's Beach → St. George Beach Hotel & Spa Resort"
+   ]
+  }
+ },
+ "next_action": "No action needed."
+}
