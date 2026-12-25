@@ -1,7 +1,21 @@
 {
-"made": "2026-12-24T20:38:00Z",
-"count": 15,
+"made": "2026-12-25T00:43:44Z",
+"count": 16,
 "quiet_places": [
+{
+"venue_id": "brewery-bar",
+"name": "Brewery bar",
+"district": "Paphos",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-24",
+"last_title": "Sticky Fingers live",
+"look_at": [
+"https://facebook.com/363355180409255",
+"https://www.instagram.com/explore/locations/363355180409255"
+]
+},
 {
 "venue_id": "arco",
 "name": "arco",

@@ -1,6 +1,6 @@
 {
-"made": "2026-12-24T20:38:00Z",
-"count": 18,
+"made": "2026-12-25T00:43:44Z",
+"count": 17,
 "deals": [
 {
 "app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
@@ -107,19 +107,6 @@
 "runs_until": "2027-03-24",
 "posted_by": "listing",
 "source_url": "https://cafe.hardrock.com/ayia-napa/"
-},
-{
-"app_deal_id": "0274a2ea-f879-4da4-bba3-4b059d0f768f",
-"venue_id": "monara",
-"title": "Tony's Sunday Carvery",
-"days": [
-"sun"
-],
-"from": "13:00",
-"until": "16:00",
-"runs_until": "2027-03-23",
-"posted_by": "listing",
-"source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02FVNKKtgs5mi917ry3qpRkGiLHUaGZTDxsLFqF4d6PpgmsS7DCwuUg1xX3rkaKk2Bl&id=61562725480353"
 },
 {
 "app_deal_id": "3865dc3c-b972-4817-858e-d076fd1c0e20",
