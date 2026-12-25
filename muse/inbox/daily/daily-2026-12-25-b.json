@@ -1,0 +1,91 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-25-b",
+ "run_date": "2026-12-25",
+ "app_files_made": "2026-12-25T03:41:14Z",
+ "window": {
+  "from": "2026-12-25",
+  "to": "2027-02-23"
+ },
+ "summary": "Fix rows from daily-2026-12-25: Amathus Beach Hotel and Nicosia Mall are separate places from the restaurant sharing their phone/pin, with not_same_as answers.",
+ "new_places": [
+  {
+   "id": "CNV-A3BB2AAD",
+   "name": "Amathus Beach Hotel Limassol",
+   "kind": "bar",
+   "district": "Limassol",
+   "area": "Agios Tychonas",
+   "lat": 34.709521,
+   "lng": 33.133141,
+   "tags": [
+    "cocktails",
+    "food",
+    "hotel_bar",
+    "live_music",
+    "outdoor",
+    "sea_view"
+   ],
+   "description": "Beach hotel on the Limassol coast with a public bar and live piano at festive afternoon tea. The Grill Room is its restaurant.",
+   "confidence": 90,
+   "sources": [
+    "https://www.amathuslimassol.com/dining-bars/",
+    "https://events.letsgo.cy/en/event/festive-afternoon-tea-for-two-with-live-piano-2026-12-25-2473"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 25 832000",
+   "links": {
+    "website": "https://www.amathuslimassol.com/",
+    "facebook": "https://www.facebook.com/amathuslimassol",
+    "instagram": "https://www.instagram.com/amathuslimassol/"
+   },
+   "not_same_as": [
+    "the-grill-room"
+   ]
+  },
+  {
+   "id": "CNV-012BD7E8",
+   "name": "Nicosia Mall",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Lakatamia",
+   "lat": 35.134616,
+   "lng": 33.2792,
+   "tags": [
+    "food"
+   ],
+   "description": "Shopping mall in Lakatamia, Nicosia, hosting free live concerts and seasonal events. Akakiko is a restaurant inside it.",
+   "confidence": 95,
+   "sources": [
+    "http://www.nicosiamall.com/",
+    "https://events.letsgo.cy/en/event/akilas-xmas-live-party-2026-12-27-2021"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 77 770710",
+   "links": {
+    "website": "http://www.nicosiamall.com/"
+   },
+   "not_same_as": [
+    "akakiko-nicosia-mall"
+   ]
+  }
+ ],
+ "new_acts": [],
+ "fixtures": [],
+ "events": [],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [],
+ "listing_places": [
+  {
+   "place": "amathus beach hotel limassol, limassol",
+   "venue_id": "CNV-A3BB2AAD",
+   "pin_wrong": true
+  },
+  {
+   "place": "nicosia mall",
+   "venue_id": "CNV-012BD7E8"
+  }
+ ],
+ "skipped": []
+}
