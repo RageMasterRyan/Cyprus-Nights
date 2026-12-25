@@ -1,0 +1,639 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-25-c",
+ "run_date": "2026-12-25",
+ "app_files_made": "2026-12-25T03:58:06Z",
+ "window": {
+  "from": "2026-12-25",
+  "to": "2027-02-23"
+ },
+ "summary": "10 new places, 15 listing_places answered, 4 new shows, 1 show changes, 0 showings/rules, 0 deals, 0 fixtures. Feed leads 5 in file, 1 verified new, 3 already known, 1 skipped. Posters 35 unreadable, 3 excluded, 27 read, 0 candidates. Quiet places 16 checked, 0 sendable shows.",
+ "new_places": [
+  {
+   "id": "CNV-96C1C45F",
+   "name": "Timios Stavros Square, Omodos",
+   "kind": "event_venue",
+   "district": "Limassol",
+   "area": "Omodos",
+   "lat": 34.84779,
+   "lng": 32.80815,
+   "tags": [
+    "live_music",
+    "outdoor"
+   ],
+   "description": "Village square in Omodos, next to Gerolemo Vini Bar and Katoi Restaurant, used for community Christmas programme events.",
+   "confidence": 80,
+   "sources": [
+    "https://facebook.com/groups/mojcypr/permalink/3219836041686161/"
+   ],
+   "checked": "2026-12-25",
+   "not_same_as": [
+    "gerolemo-vini-bar",
+    "platia-bar-restaurant"
+   ]
+  },
+  {
+   "id": "CNV-B12F76A1",
+   "name": "Il Vesuvio",
+   "kind": "restaurant",
+   "district": "Paphos",
+   "area": "Mandria",
+   "lat": 34.71516,
+   "lng": 32.53268,
+   "phone": "+35796579144",
+   "links": {
+    "instagram": "https://www.instagram.com/ilvesuvio.mandria"
+   },
+   "tags": [
+    "food",
+    "live_music"
+   ],
+   "confidence": 85,
+   "description": "Italian restaurant and pizzeria in Mandria Square with regular live music nights.",
+   "sources": [
+    "https://www.instagram.com/p/DhVat89jShX/",
+    "https://www.tripadvisor.ie/Restaurant_Review-g1904142-d25214778-Reviews-IL_Vesuvio-Mandria_Paphos_District.html"
+   ],
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNV-5701EEE5",
+   "name": "Demetra Ballroom",
+   "kind": "event_venue",
+   "district": "Limassol",
+   "area": "Agios Tychonas",
+   "lat": 34.709521,
+   "lng": 33.133141,
+   "tags": [
+    "food",
+    "live_music"
+   ],
+   "description": "Ballroom inside the Amathus Beach Hotel in Agios Tychonas, used for gala buffet dinners with live music and festive celebrations.",
+   "confidence": 95,
+   "sources": [
+    "https://www.amathuslimassol.com/wp-content/uploads/2026/10/amathus-festive-program-2026-27.pdf",
+    "https://events.letsgo.cy/en/event/festive-buffet-at-demetra-ballroom-with-live-music-2026-12-31-1531"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 25 832000",
+   "links": {
+    "website": "https://www.amathuslimassol.com/"
+   },
+   "not_same_as": [
+    "amathus-beach-hotel-limassol",
+    "the-grill-room"
+   ]
+  },
+  {
+   "id": "CNV-9A6D3D3D",
+   "name": "Four Seasons Ballroom",
+   "kind": "event_venue",
+   "district": "Limassol",
+   "area": "Agios Tychonas",
+   "lat": 34.70938,
+   "lng": 33.128118,
+   "tags": [
+    "food",
+    "live_music"
+   ],
+   "description": "Ballroom inside the Four Seasons Hotel in Agios Tychonas, used for gala dinners and large celebrations with live entertainment.",
+   "confidence": 95,
+   "sources": [
+    "https://www.fourseasons.com.cy/",
+    "https://events.letsgo.cy/en/event/gala-buffet-and-acrobatic-show-at-four-seasons-ballroom-2026-12-31-1534"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 25 858000",
+   "links": {
+    "website": "https://www.fourseasons.com.cy/"
+   },
+   "not_same_as": [
+    "vista-bar",
+    "seasons-oriental",
+    "tropical-restaurant",
+    "colors-cafe"
+   ]
+  },
+  {
+   "id": "CNV-B4187239",
+   "name": "Golden Bay Beach Hotel",
+   "kind": "bar",
+   "district": "Larnaca",
+   "area": "Pyla, Dhekelia Road",
+   "lat": 34.977484,
+   "lng": 33.692032,
+   "tags": [
+    "cocktails",
+    "food",
+    "hotel_bar",
+    "live_music",
+    "outdoor",
+    "sea_view"
+   ],
+   "description": "Beachfront hotel on Dhekelia Road in Pyla with a cocktail bar, Shakespeare's Pub and restaurants, hosting gala dinners with ballroom dancing.",
+   "confidence": 90,
+   "sources": [
+    "https://goldenbay.com.cy/",
+    "https://events.letsgo.cy/en/event/golden-bay-gala-dinner-with-ballroom-dancing-2026-12-31-1519"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 24 645444",
+   "links": {
+    "website": "https://goldenbay.com.cy/"
+   }
+  },
+  {
+   "id": "CNV-D9B7B075",
+   "name": "Mayfair Hotel & Gardens",
+   "kind": "bar",
+   "district": "Paphos",
+   "area": "Kato Paphos",
+   "lat": 34.765518,
+   "lng": 32.417621,
+   "tags": [
+    "cocktails",
+    "food",
+    "hotel_bar",
+    "live_music",
+    "outdoor"
+   ],
+   "description": "Hotel complex on Paris Street in Kato Paphos with the Dolphin and Lobby bars and Alexander Restaurant, hosting gala buffet and masquerade shows.",
+   "confidence": 90,
+   "sources": [
+    "https://mayfairhotelgardens.com/",
+    "https://events.letsgo.cy/en/event/mayfair-gala-buffet-and-masquerade-show-2026-12-31-1521"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 26 948000",
+   "links": {
+    "website": "https://mayfairhotelgardens.com/"
+   }
+  },
+  {
+   "id": "CNV-D10EB150",
+   "name": "ONAR Mediterranean Bistro",
+   "kind": "restaurant",
+   "district": "Limassol",
+   "area": "Limassol old town",
+   "lat": 34.674967,
+   "lng": 33.046915,
+   "tags": [
+    "food"
+   ],
+   "description": "All-day Mediterranean bistro on the ground floor of NYX Hotel Limassol, serving buffet and a la carte dining with live music at festive events. A different place from Onar in Larnaca and from Ethers rooftop bar in the same hotel.",
+   "confidence": 95,
+   "sources": [
+    "https://www.nyx-hotels-cyprus.com/nyx-limassol",
+    "https://events.letsgo.cy/en/event/family-buffet-and-live-music-at-onar-2026-12-31-1529"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 25 371111",
+   "links": {
+    "website": "https://www.nyx-hotels-cyprus.com/nyx-limassol"
+   },
+   "not_same_as": [
+    "v1138",
+    "onar-larnaca"
+   ]
+  },
+  {
+   "id": "CNV-53ECDDFF",
+   "name": "St. George Beach Hotel & Spa Resort",
+   "kind": "bar",
+   "district": "Paphos",
+   "area": "Chlorakas",
+   "lat": 34.803737,
+   "lng": 32.395534,
+   "tags": [
+    "cocktails",
+    "food",
+    "hotel_bar",
+    "live_music",
+    "outdoor",
+    "sea_view"
+   ],
+   "description": "Adults-only beachfront hotel in Chlorakas with lounge and piano bars and restaurants, hosting gala buffets with live music. A different place from Cap St Georges in Peyia and from its Sunset Beach Bar.",
+   "confidence": 90,
+   "sources": [
+    "http://www.stgeorge-hotel.com/",
+    "https://events.letsgo.cy/en/event/st-george-beach-dinner-and-midnight-countdown-by-the-sea-2026-12-31-1522"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 26 845000",
+   "links": {
+    "website": "http://www.stgeorge-hotel.com/"
+   },
+   "not_same_as": [
+    "sunset-beach-bar",
+    "cap-st-georges-hotel-resort",
+    "the-club-cap-st-georges-hotel-resort"
+   ]
+  },
+  {
+   "id": "CNV-C4753FAC",
+   "name": "Sumosan Nicosia",
+   "kind": "restaurant",
+   "district": "Nicosia",
+   "area": "Makarios Avenue",
+   "lat": 35.159146,
+   "lng": 33.372153,
+   "tags": [
+    "cocktails",
+    "food",
+    "outdoor"
+   ],
+   "description": "Contemporary Japanese restaurant on the ground floor of The Landmark Nicosia, with a bar and outdoor dining space, open Tuesday to Sunday evenings.",
+   "confidence": 95,
+   "sources": [
+    "https://sumosan.com/locations/nicosia/",
+    "https://events.letsgo.cy/en/event/sumosan-japanese-new-year-with-saxophone-2026-12-31-1541"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 22 653500",
+   "links": {
+    "website": "https://sumosan.com/locations/nicosia/",
+    "instagram": "https://www.instagram.com/sumosan.cyprus"
+   },
+   "hours": {
+    "mon": "Closed",
+    "tue": "18:30-23:15",
+    "wed": "18:30-23:15",
+    "thu": "18:30-23:15",
+    "fri": "18:30-23:15",
+    "sat": "18:30-23:15",
+    "sun": "18:30-23:15"
+   },
+   "not_same_as": [
+    "the-sunken-garden-the-landmark-nicosia",
+    "flavors-at-the-landmark-indo-thai-restau"
+   ]
+  },
+  {
+   "id": "CNV-53926128",
+   "name": "Grand Ballroom, The Landmark Nicosia",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Makarios Avenue",
+   "lat": 35.159146,
+   "lng": 33.372153,
+   "tags": [
+    "food",
+    "live_music"
+   ],
+   "description": "Grand Ballroom inside The Landmark Nicosia hotel on Makarios Avenue, used for gala dinners and large celebrations. A different space from The Sunken Garden and from Sumosan restaurant in the same hotel.",
+   "confidence": 95,
+   "sources": [
+    "https://www.marriott.com/en-us/hotels/lcanl-the-landmark-nicosia-autograph-collection/events/",
+    "https://events.letsgo.cy/en/event/the-landmark-gala-dinner-in-the-grand-ballroom-2026-12-31-1540"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 22 377777",
+   "links": {
+    "website": "https://www.thelandmarknicosia.com"
+   },
+   "not_same_as": [
+    "the-sunken-garden-the-landmark-nicosia",
+    "flavors-at-the-landmark-indo-thai-restau"
+   ]
+  }
+ ],
+ "new_acts": [
+  {
+   "id": "CNA-39684BAA",
+   "name": "Fonitiki Kamerata Alexandrou",
+   "type": "Live act",
+   "description": "Performer in the Omodos Christmas programme.",
+   "links": {},
+   "sources": [
+    "https://facebook.com/groups/mojcypr/permalink/3219836041686161/"
+   ]
+  },
+  {
+   "id": "CNA-E1F03C58",
+   "name": "Mantolinata Alexandrou",
+   "type": "Live act",
+   "description": "Performer in the Omodos Christmas programme.",
+   "links": {},
+   "sources": [
+    "https://facebook.com/groups/mojcypr/permalink/3219836041686161/"
+   ]
+  },
+  {
+   "id": "CNA-B7FE0198",
+   "name": "Panagiota Frangou",
+   "type": "Singer",
+   "description": "Performer in the Omodos Christmas programme.",
+   "links": {},
+   "sources": [
+    "https://facebook.com/groups/mojcypr/permalink/3219836041686161/"
+   ]
+  },
+  {
+   "id": "CNA-4B50F845",
+   "name": "Marios Charalambous & Jazz Bros",
+   "type": "Jazz band",
+   "description": "Jazz act performing at Sarah's Jazz Club.",
+   "sources": [
+    "https://www.facebook.com/groups/349206565898050/permalink/2411935459625140/"
+   ]
+  }
+ ],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-5193BA2E",
+   "action": "add",
+   "venue_id": "CNV-96C1C45F",
+   "date": "2026-12-26",
+   "start": "16:00",
+   "title": "Fonitiki Kamerata Alexandrou live",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-39684BAA"
+   ],
+   "source_url": "https://facebook.com/groups/mojcypr/permalink/3219836041686161/",
+   "source_kind": "other",
+   "source_name": "Mój Cypr Facebook group post (Omodos Christmas programme)",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-4D56B832",
+   "action": "add",
+   "venue_id": "CNV-96C1C45F",
+   "date": "2026-12-27",
+   "start": "15:00",
+   "title": "Mantolinata Alexandrou live",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-E1F03C58"
+   ],
+   "source_url": "https://facebook.com/groups/mojcypr/permalink/3219836041686161/",
+   "source_kind": "other",
+   "source_name": "Mój Cypr Facebook group post (Omodos Christmas programme)",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-E3A8CA58",
+   "action": "add",
+   "venue_id": "CNV-96C1C45F",
+   "date": "2026-12-27",
+   "start": "17:00",
+   "title": "Panagiota Frangou live",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-B7FE0198"
+   ],
+   "source_url": "https://facebook.com/groups/mojcypr/permalink/3219836041686161/",
+   "source_kind": "other",
+   "source_name": "Mój Cypr Facebook group post (Omodos Christmas programme)",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-57C7A35F",
+   "action": "add",
+   "venue_id": "CNV-B12F76A1",
+   "date": "2027-01-09",
+   "start": "20:00",
+   "title": "Ben Mills – Greatest Hits Across the Decades",
+   "type": "live_music",
+   "act_ids": [
+    "ben"
+   ],
+   "source_url": "https://www.instagram.com/p/DhVat89jShX/",
+   "source_kind": "venue_social",
+   "source_name": "the restaurant's Instagram page",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-DDD56F3D",
+   "action": "change",
+   "app_event_id": "75fa5abe-a7a0-45d0-8ba1-eda5463fae42",
+   "venue_id": "sarah-jazz-club",
+   "date": "2026-12-26",
+   "start": "21:30",
+   "title": "Boxing Day Jazz Night ft. Marios Charalambous & Jazz Bros",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-4B50F845"
+   ],
+   "price": "€13-15",
+   "source_url": "https://www.facebook.com/groups/349206565898050/permalink/2411935459625140/",
+   "source_kind": "venue_social",
+   "source_name": "the venue's Facebook group post",
+   "checked": "2026-12-25"
+  }
+ ],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [],
+ "listing_places": [
+  {
+   "place": "athina lounge (amathus beach hotel)",
+   "venue_id": "amathus-beach-hotel-limassol"
+  },
+  {
+   "place": "demetra ballroom (amathus beach hotel)",
+   "venue_id": "CNV-5701EEE5"
+  },
+  {
+   "place": "four seasons ballroom",
+   "venue_id": "CNV-9A6D3D3D"
+  },
+  {
+   "place": "golden bay beach hotel",
+   "venue_id": "CNV-B4187239"
+  },
+  {
+   "place": "golden bay hotel",
+   "venue_id": "CNV-B4187239"
+  },
+  {
+   "place": "kapı, tanzimat sokak 190, 99100 lefkoşa",
+   "reason": "Address in Lefkosa on the north side of Nicosia; North Cyprus is outside Cyprus Nights coverage"
+  },
+  {
+   "place": "mayfair hotel",
+   "venue_id": "CNV-D9B7B075"
+  },
+  {
+   "place": "mayfair hotel & gardens",
+   "venue_id": "CNV-D9B7B075"
+  },
+  {
+   "place": "misirlizade sineması",
+   "reason": "Historic cinema hall in the walled city on the north side of Nicosia; North Cyprus is outside Cyprus Nights coverage"
+  },
+  {
+   "place": "onar (nyx hotel)",
+   "venue_id": "CNV-D10EB150"
+  },
+  {
+   "place": "st george's beach",
+   "venue_id": "CNV-53ECDDFF"
+  },
+  {
+   "place": "sumosan, the landmark, nicosia",
+   "venue_id": "CNV-C4753FAC"
+  },
+  {
+   "place": "the braai lodge, poseidonos avenue 52, 8042 paphos",
+   "venue_id": "the-lodge"
+  },
+  {
+   "place": "the landmark",
+   "venue_id": "CNV-53926128"
+  },
+  {
+   "place": "savino live",
+   "venue_id": "savino-live"
+  }
+ ],
+ "skipped": [
+  {
+   "what": "Rock opera 1984, Pattihio Theatre, 9-10 Feb 2027 19:30",
+   "why": "Already in events.json both dates at pattihio-municipal-theatre",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3785479444941379/"
+  },
+  {
+   "what": "Christmas lunch with Gore Melian, Brasserie Au Bon Plaisir, 25 Dec; Paris-Brest/Opera 26-27 Dec",
+   "why": "Lunch already in events.json 25 Dec 12:30-16:00; pastry is a one-off menu item, not a regular bar-published deal",
+   "source_url": "https://facebook.com/groups/expatscyprus/permalink/2194137317903434/"
+  },
+  {
+   "what": "Alchemists / Rasa Sastra festival pass Christmas sale, Tamassos Dam",
+   "why": "Sale post gives no festival date or start time; cannot send show without guessing",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3509518099220457/"
+  },
+  {
+   "what": "Omodos Christmas programme 25 Dec items and 26 Dec 13:30 Santa visit",
+   "why": "25 Dec items already started/passed by afternoon run; Santa visit is a family programme item with no named act, left out",
+   "source_url": "https://facebook.com/groups/mojcypr/permalink/3219836041686161/"
+  },
+  {
+   "what": "Alexander's Pub Paphos open Christmas Day 11:00-15:00 (OCR, 3 groups)",
+   "why": "Opening-hours/status only, no show, showing or deal",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29926032313697916/"
+  },
+  {
+   "what": "The Meeting Bar posters (3 groups)",
+   "why": "Excluded: script-covered venue (brief section 2)",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3785715488251108/"
+  },
+  {
+   "what": "Stavros Costa Tsiakkouris 31.12.26 NYE video poster x7 groups, tagged Royal Hills",
+   "why": "Video first frame shows date only, no time/act; Royal Hills New Year's Eve 31 Dec 21:00 already in events.json, so already known - not guessed from frame",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29923864137248067/"
+  },
+  {
+   "what": "Vasos Kolonas violinist in cafe video x3 groups",
+   "why": "Video first frame has no venue, date or time details; flagged, not guessed",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29924833447151136/"
+  },
+  {
+   "what": "Paphos Love poster x2 groups",
+   "why": "Thumbnail download failed HTTP 403; poster unreadable this run",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3785485741607416/"
+  },
+  {
+   "what": "Auswandern Ruhestand Zypern poster",
+   "why": "Thumbnail download failed HTTP 403; poster unreadable this run",
+   "source_url": "https://facebook.com/groups/deutschezyperngruppenetzwerkveranstaltungen/permalink/2407853173344961/"
+  },
+  {
+   "what": "Michail Gavriil poster x2 groups",
+   "why": "social.search returned no thumbnail_url; poster unreadable this run",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3509168912588709/"
+  },
+  {
+   "what": "Mimosante Restaurant & Bar Lapta Christmas greeting x2",
+   "why": "North Cyprus (Lapta) out of scope; greeting only",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29926394076995073/"
+  },
+  {
+   "what": "Lefkara Christmas trip 27 Dec and Paphos tours 28/30 Dec",
+   "why": "Guided day tours with multiple stops, not a show at a venue",
+   "source_url": "https://facebook.com/groups/65527416566/permalink/10163075634531567/"
+  },
+  {
+   "what": "Larnaka start 2 Jan 2027 (Polish players post)",
+   "why": "No venue, time or event type stated",
+   "source_url": "https://facebook.com/groups/mojcypr/permalink/3219972328339199/"
+  },
+  {
+   "what": "Remaining group posts (Christmas greetings, shops, cleaning, weather, news, questions) and remaining posters (greetings/photos)",
+   "why": "No new/changed show, bar-stated showing, bar-published deal, fixture or cancellation in window",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29924848423816305/"
+  },
+  {
+   "what": "Thalassaki Limassol reopening (Feed lead)",
+   "why": "Health-type closure/reopening lead, not a show/deal: historic Limassol cafe under renovation, reopening first ten days of February 2027, no exact date. Venue not in venues.json (no Thalassaki match), so no daily row; flag for health check / missing place with February reopening.",
+   "source_url": "https://english-politis-frontend-5ck.pages.dev/news/cy-news/1088776/thalassaki-to-reopen-in-february-after-renovation"
+  },
+  {
+   "what": "Rat Pack tribute, Coral Star Peyia, 28 Dec 18:00-22:00 (Feed lead)",
+   "why": "Already in app: coral-star 2026-12-28 18:00-22:00 'The Rat Pack swing tribute' act-the-rat-pack. Market-cyprus adds €25 show / €40 with buffet; not sent as change as source is a listing, not venue/organiser, and range mixes show-only vs buffet.",
+   "source_url": "https://market-cyprus.com/navid.62.nwsid.1250.pg.1/peyia-swing-tribute.htm"
+  },
+  {
+   "what": "Pagkratios Tavern live music 26 + 27 Dec (Feed lead)",
+   "why": "Already in app both nights 21:00 from same Instagram source: 26 Dec Marios Neofytou etc., 27 Dec Giorgos Symeonidis etc. Verified on tavern Instagram poster; nothing new.",
+   "source_url": "https://www.instagram.com/p/DhP5Ucahi_Q/"
+  },
+  {
+   "what": "Sarah's Jazz Club 27 Dec Styliannie Pitsillou Quartet start time",
+   "why": "Time discrepancy flagged, not changed: Facebook event starts 20:30, app has 21:30 from group post. Boxing Day pattern at same venue is doors 20:00 / show 21:30, so 20:30 may be doors; no venue text settling show start.",
+   "source_url": "https://www.facebook.com/events/2117092588991874/"
+  },
+  {
+   "what": "Monara Boxing Day / Christmas week",
+   "why": "No new change since morning run: latest Monara venue posts found are 24 Dec (Christmas Eve party, Rud Stewart 28 Dec, breakfast) and 25 Dec 02:10 Christmas Eve recap; no cancellation or lineup change. Morning Boxing Day lineup change already in app. Sunday Carvery deal already in deals.json, not duplicated.",
+   "source_url": "https://www.facebook.com/events/1936582460656093/"
+  },
+  {
+   "what": "Showings / showing_rules / deals / fixtures",
+   "why": "0 new: Facebook Events sweep + social search found no new bar-stated specific showing (Boxing Day football posts found were non-Cyprus bars), no new bar-published regular deal (deals.json 17 checked, incl. Monara carvery), no non-section-2 fixture encountered with organiser source. Not padded.",
+   "source_url": "https://www.facebook.com/events/1936582460656093/"
+  },
+  {
+   "what": "The Meeting Bar NYE, 31 Dec",
+   "why": "Script-covered venue (section 2, venue website programme): status only, app already has NYE 31 Dec sold out; show not resent.",
+   "source_url": "https://themeetingbar.com/"
+  },
+  {
+   "what": "Nicosia Christmas Market, Eleftheria Square, 27 Dec 11:00-20:00",
+   "why": "Already covered: app has Nicosia Celebrates Christmas city programme at Eleftheria Square 27 Dec 11:00; Handmade in Cyprus market is part of same square programme, not sent as duplicate.",
+   "source_url": "https://www.facebook.com/events/3011657142519274/"
+  },
+  {
+   "what": "Edesma Cyprus Taverna live music every Friday and Saturday (26 Dec, 1-2, 8-9 Jan in next 14 days; 25 Dec today)",
+   "why": "Venue website still states weekly live music with souvla but gives no start time, act or price; start is required and must not be guessed",
+   "source_url": "https://edesma.com.cy/"
+  },
+  {
+   "what": "Oineas New Year's Eve live music 2026-12-31 evening",
+   "why": "Venue Instagram/Facebook reel (15 Dec) gives date and evening only, no start time; start required, never guessed",
+   "source_url": "https://www.instagram.com/reel/Dg9f2sKJX-D/"
+  },
+  {
+   "what": "Kathikas Christmas Wine Celebration 2026-12-26 16:00-22:00",
+   "why": "Already in events.json at kathikas-village (CNE-37535FA8); not resent at kathikas-square-gin-bar",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29894394770195004/"
+  },
+  {
+   "what": "The Square Bar Ayia Napa website: live music every night, all major sport on 8 screens",
+   "why": "No dates or start times, and Ayia Napa season closure reported in morning run makes the evergreen claim unsafe to send as dated rows or a showing rule",
+   "source_url": "https://squarebar-ayianapa.com/"
+  },
+  {
+   "what": "The Braai Lodge New Year's Eve Party listing at Poseidonos 52",
+   "why": "Answered as existing the-lodge (same address/phone site); note conflict: Lodge reported closed to 6 Jan 2027 on 24 Dec, NYE booking phones in listing differ - parent/Ryan to confirm reopening before show publishes",
+   "source_url": "https://events.letsgo.cy/en/event/new-years-eve-party-2026-12-31-1269"
+  },
+  {
+   "what": "Misirlizade Cinema Hall existing venue row misirlizade-cinema-hall (no pin)",
+   "why": "Answered reason (North Cyprus) rather than linking that row, so its north-side show is not brought back; existing row may itself need removal by owner/Claude",
+   "source_url": "https://onradar.events/en/event/3837"
+  }
+ ]
+}
