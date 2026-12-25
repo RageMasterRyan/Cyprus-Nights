@@ -1,0 +1,694 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-25",
+ "run_date": "2026-12-25",
+ "app_files_made": "2026-12-25T00:43:44Z",
+ "window": {
+  "from": "2026-12-25",
+  "to": "2027-02-23"
+ },
+ "summary": "9 new places, 15 listing_places answered, 9 new shows, 4 show changes, 0 showings/rules, 0 deals, 0 fixtures. Feed leads: no unprocessed batch. Posters 22 unreadable/15 read/0 candidates. Quiet places 16 checked, 0 sendable shows.",
+ "new_places": [
+  {
+   "id": "CNV-A3BB2AAD",
+   "name": "Amathus Beach Hotel Limassol",
+   "kind": "bar",
+   "district": "Limassol",
+   "area": "Agios Tychonas",
+   "lat": 34.709521,
+   "lng": 33.133141,
+   "tags": [
+    "cocktails",
+    "food",
+    "hotel_bar",
+    "live_music",
+    "outdoor",
+    "sea_view"
+   ],
+   "description": "Beachfront hotel in Agios Tychonas; its Athina Lounge & Terrace is a cocktail and lobby bar with a sea-view terrace, light menu and live music after sunset.",
+   "confidence": 90,
+   "sources": [
+    "https://www.amathuslimassol.com/dining-bars/",
+    "https://events.letsgo.cy/en/event/festive-afternoon-tea-for-two-with-live-piano-2026-12-25-2473"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 25 832000",
+   "links": {
+    "website": "https://www.amathuslimassol.com/",
+    "facebook": "https://www.facebook.com/amathuslimassol",
+    "instagram": "https://www.instagram.com/amathuslimassol/"
+   }
+  },
+  {
+   "id": "CNV-6458494E",
+   "name": "En Techno Kafeneio",
+   "kind": "taverna",
+   "district": "Larnaca",
+   "area": "Larnaca centre",
+   "lat": 34.925046,
+   "lng": 33.61506,
+   "tags": [
+    "food",
+    "live_music"
+   ],
+   "description": "Kafeneio-style taverna on Ermeias Street in central Larnaca, known for meze and live Greek music nights.",
+   "confidence": 95,
+   "sources": [
+    "https://www.facebook.com/entexnokafeneio",
+    "https://onradar.events/en/event/3913"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 97 614904",
+   "links": {
+    "facebook": "https://www.facebook.com/entexnokafeneio"
+   }
+  },
+  {
+   "id": "CNV-D8E94979",
+   "name": "Maskarini Theatre",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Latsia",
+   "lat": 35.118988,
+   "lng": 33.378567,
+   "tags": [],
+   "description": "Small performance theatre at Athalassis 4 in Latsia, hosting Greek-language productions and children's shows.",
+   "confidence": 95,
+   "sources": [
+    "https://www.maskarini.info/",
+    "https://lima.events/en/events/5464",
+    "https://onradar.events/en/event/3712"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 99 485083",
+   "links": {
+    "website": "https://www.maskarini.info/"
+   }
+  },
+  {
+   "id": "CNV-98D6B1AD",
+   "name": "Psematismenos Cultural Center",
+   "kind": "event_venue",
+   "district": "Larnaca",
+   "area": "Psematismenos",
+   "lat": 34.765431,
+   "lng": 33.345513,
+   "tags": [
+    "food",
+    "live_music",
+    "outdoor"
+   ],
+   "description": "Village cultural centre in Psematismenos used for festivals and community events, including the Christmas Village of Love.",
+   "confidence": 85,
+   "sources": [
+    "https://psemca.art/en/news/festivals-and-local-traditions",
+    "https://onradar.events/en/event/3693"
+   ],
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNV-563C60C2",
+   "name": "Sotira Municipal Theatre",
+   "kind": "event_venue",
+   "district": "Famagusta",
+   "area": "Sotira",
+   "lat": 35.026122,
+   "lng": 33.953791,
+   "tags": [],
+   "description": "Municipal theatre at 22 Makariou III Avenue in Sotira, hosting touring theatre productions and concerts.",
+   "confidence": 90,
+   "sources": [
+    "http://www.sotira.org.cy/",
+    "https://onradar.events/en/event/1908"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 23 824444",
+   "links": {
+    "website": "http://www.sotira.org.cy/"
+   },
+   "not_same_as": [
+    "nicosia-municipal-theatre"
+   ]
+  },
+  {
+   "id": "CNV-77656396",
+   "name": "Amore",
+   "kind": "restaurant",
+   "district": "Nicosia",
+   "area": "Stasikratous, city centre",
+   "lat": 35.16546,
+   "lng": 33.362084,
+   "tags": [
+    "cocktails",
+    "food"
+   ],
+   "description": "All-day restaurant on Stasikratous Street in central Nicosia, from brunch and coffee through to evening drinks and dinner.",
+   "confidence": 80,
+   "sources": [
+    "https://www.foodiesearchcy.com/?city=Nicosia&type=Video&cuisine=brunch",
+    "https://events.letsgo.cy/en/event/the-christmas-table-2026-12-27-2278"
+   ],
+   "checked": "2026-12-25",
+   "links": {
+    "instagram": "https://www.instagram.com/amore.nicosia"
+   },
+   "not_same_as": [
+    "tamada-georgian-restaurant"
+   ]
+  },
+  {
+   "id": "CNV-99F8EB92",
+   "name": "Ktirion 53",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Old town",
+   "lat": 35.176635,
+   "lng": 33.37111,
+   "tags": [],
+   "description": "Independent cultural hub in a restored old-town building at Athinas 25-27, hosting exhibitions, theatre, music and talks.",
+   "confidence": 95,
+   "sources": [
+    "https://omnia.cy/blog/ktirion-53/news",
+    "https://onradar.events/en/event/3945"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 70 001384",
+   "links": {
+    "instagram": "https://www.instagram.com/ktirion_53"
+   }
+  },
+  {
+   "id": "CNV-012BD7E8",
+   "name": "Nicosia Mall",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Lakatamia",
+   "lat": 35.134616,
+   "lng": 33.2792,
+   "tags": [
+    "food"
+   ],
+   "description": "Large shopping mall in Lakatamia with a food court, cinema and space used for live festive performances.",
+   "confidence": 95,
+   "sources": [
+    "http://www.nicosiamall.com/",
+    "https://events.letsgo.cy/en/event/akilas-xmas-live-party-2026-12-27-2021"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 77 770710",
+   "links": {
+    "website": "http://www.nicosiamall.com/"
+   }
+  },
+  {
+   "id": "CNV-848E1AE9",
+   "name": "Adams Beach Hotel",
+   "kind": "bar",
+   "district": "Ayia Napa",
+   "area": "Nissi Bay",
+   "lat": 34.988545,
+   "lng": 33.966776,
+   "tags": [
+    "dj",
+    "food",
+    "hotel_bar",
+    "live_music",
+    "outdoor",
+    "sea_view",
+    "sports"
+   ],
+   "description": "Beachfront resort on Nissi Avenue with hotel bars including a piano bar and sports pub, plus the Socrates Ballroom for gala dinners and parties.",
+   "confidence": 90,
+   "sources": [
+    "https://www.adams.com.cy/",
+    "https://events.letsgo.cy/en/event/new-years-gala-dinner-at-adams-beach-2026-12-31-2479"
+   ],
+   "checked": "2026-12-25",
+   "phone": "+357 23 840000",
+   "links": {
+    "website": "https://www.adams.com.cy/",
+    "instagram": "https://www.instagram.com/adamsbeachhotel"
+   }
+  }
+ ],
+ "new_acts": [
+  {
+   "id": "CNA-769E87B9",
+   "name": "Alice Ayvazian, Iakovos Parpas and Loukas Louka",
+   "type": "Jazz trio",
+   "description": "Vocals, saxophone and piano trio playing swing and jazz classics.",
+   "sources": [
+    "https://www.facebook.com/events/1022873364224603/"
+   ]
+  },
+  {
+   "id": "CNA-7F8D89AF",
+   "name": "DJ Pettisn",
+   "type": "DJ",
+   "sources": [
+    "https://www.facebook.com/events/1712246653742811/"
+   ]
+  },
+  {
+   "id": "CNA-3291707B",
+   "name": "DJ Sina",
+   "type": "DJ",
+   "sources": [
+    "https://www.facebook.com/events/1712246653742811/"
+   ]
+  },
+  {
+   "id": "CNA-DCE54D68",
+   "name": "Oasis Tribute",
+   "type": "Oasis tribute act",
+   "sources": [
+    "https://www.facebook.com/events/1936582460656093/"
+   ]
+  },
+  {
+   "id": "CNA-81B82BAB",
+   "name": "Sting Tribute",
+   "type": "Sting tribute act",
+   "sources": [
+    "https://www.facebook.com/events/1936582460656093/"
+   ]
+  }
+ ],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-A9DEADBC",
+   "action": "add",
+   "venue_id": "planeta-karaoke-club",
+   "date": "2026-12-25",
+   "start": "21:00",
+   "title": "Christmas and New Year Karaoke and DJ Party",
+   "type": "karaoke",
+   "act_ids": [],
+   "price": "Free",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/",
+   "source_kind": "poster",
+   "source_name": "Planeta Club poster shared in Whats on in Paphos Cyprus",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-F043B596",
+   "action": "add",
+   "venue_id": "planeta-karaoke-club",
+   "date": "2026-12-26",
+   "start": "21:00",
+   "title": "Christmas and New Year Karaoke and DJ Party",
+   "type": "karaoke",
+   "act_ids": [],
+   "price": "Free",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/",
+   "source_kind": "poster",
+   "source_name": "Planeta Club poster shared in Whats on in Paphos Cyprus",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-B563276D",
+   "action": "add",
+   "venue_id": "planeta-karaoke-club",
+   "date": "2026-12-27",
+   "start": "21:00",
+   "title": "Christmas and New Year Karaoke and DJ Party",
+   "type": "karaoke",
+   "act_ids": [],
+   "price": "Free",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/",
+   "source_kind": "poster",
+   "source_name": "Planeta Club poster shared in Whats on in Paphos Cyprus",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-CDA4DF27",
+   "action": "add",
+   "venue_id": "planeta-karaoke-club",
+   "date": "2026-12-29",
+   "start": "21:00",
+   "title": "Christmas and New Year Karaoke and DJ Party",
+   "type": "karaoke",
+   "act_ids": [],
+   "price": "Free",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/",
+   "source_kind": "poster",
+   "source_name": "Planeta Club poster shared in Whats on in Paphos Cyprus",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-30B039C0",
+   "action": "add",
+   "venue_id": "planeta-karaoke-club",
+   "date": "2026-12-30",
+   "start": "21:00",
+   "title": "Christmas and New Year Karaoke and DJ Party",
+   "type": "karaoke",
+   "act_ids": [],
+   "price": "Free",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/",
+   "source_kind": "poster",
+   "source_name": "Planeta Club poster shared in Whats on in Paphos Cyprus",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-5935551F",
+   "action": "add",
+   "venue_id": "planeta-karaoke-club",
+   "date": "2027-01-01",
+   "start": "21:00",
+   "title": "Christmas and New Year Karaoke and DJ Party",
+   "type": "karaoke",
+   "act_ids": [],
+   "price": "Free",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/",
+   "source_kind": "poster",
+   "source_name": "Planeta Club poster shared in Whats on in Paphos Cyprus",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-E7B6F00D",
+   "action": "add",
+   "venue_id": "planeta-karaoke-club",
+   "date": "2027-01-02",
+   "start": "21:00",
+   "title": "Christmas and New Year Karaoke and DJ Party",
+   "type": "karaoke",
+   "act_ids": [],
+   "price": "Free",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/",
+   "source_kind": "poster",
+   "source_name": "Planeta Club poster shared in Whats on in Paphos Cyprus",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-4A5D4507",
+   "action": "add",
+   "venue_id": "alki-sports-bar",
+   "date": "2026-12-31",
+   "start": "20:00",
+   "title": "New Year's Eve Party with Live Music and Meat Meze",
+   "type": "live_music",
+   "act_ids": [],
+   "price": "€40",
+   "source_url": "https://facebook.com/groups/65527416566/permalink/10163072301656567/",
+   "source_kind": "poster",
+   "source_name": "ALKI Sport-Grill BAR poster shared in Oroklini group",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-C513B1A5",
+   "action": "add",
+   "venue_id": "nov-l-the-agora",
+   "date": "2026-12-26",
+   "start": "12:00",
+   "end": "17:00",
+   "title": "Boxing Day English Roast",
+   "type": "other",
+   "act_ids": [],
+   "price": "€70",
+   "source_url": "https://www.facebook.com/events/1810763916646322/",
+   "source_kind": "venue_social",
+   "source_name": "the venue's Facebook event",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-FC2CC5D5",
+   "action": "change",
+   "venue_id": "v207",
+   "date": "2026-12-29",
+   "start": "20:30",
+   "title": "Have Yourself a Swinging Christmas Night",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-769E87B9"
+   ],
+   "price": "€8",
+   "source_url": "https://www.facebook.com/events/1022873364224603/",
+   "source_kind": "venue_social",
+   "source_name": "the venue's Facebook event",
+   "checked": "2026-12-25",
+   "app_event_id": "5cebc93f-d8f3-473f-95d9-bb3e80a2d904"
+  },
+  {
+   "id": "CNE-0407246A",
+   "action": "change",
+   "app_event_id": "2a0ab7e7-6620-4ef7-9a5b-8da13cc1deac",
+   "venue_id": "monara",
+   "date": "2026-12-26",
+   "start": "15:00",
+   "title": "Boxing Day Live Music & Sports: Tony H, Billy Ray Cyprus, Oasis Tribute, Sting Tribute, Rud Stewart",
+   "type": "live_music",
+   "act_ids": [
+    "tony",
+    "act-billy-ray-cyprus-dave-roberts",
+    "act-rud-stewart",
+    "CNA-DCE54D68",
+    "CNA-81B82BAB"
+   ],
+   "price": "Free",
+   "source_url": "https://www.facebook.com/events/1936582460656093/",
+   "source_kind": "venue_social",
+   "source_name": "the bar's Facebook event",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-B4D42885",
+   "action": "change",
+   "app_event_id": "623d75f6-df73-43e6-a291-aec07dad13d8",
+   "venue_id": "v1067",
+   "date": "2026-12-26",
+   "start": "22:00",
+   "end": "04:00",
+   "title": "R&B Night with DJ Pettisn and DJ Sina",
+   "type": "dj",
+   "act_ids": [
+    "CNA-7F8D89AF",
+    "CNA-3291707B"
+   ],
+   "source_url": "https://www.facebook.com/events/1712246653742811/",
+   "source_kind": "venue_social",
+   "source_name": "the club's Facebook event (TZAR, Kolonakiou 29 Limassol)",
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "CNE-A36D39C0",
+   "action": "change",
+   "app_event_id": "53f86fa2-439b-4258-a254-3fe9d4a5a54f",
+   "venue_id": "stories-cocktail-wine-bar",
+   "date": "2027-01-15",
+   "start": "21:01",
+   "title": "Live Music Session",
+   "type": "live_music",
+   "act_ids": [],
+   "source_url": "https://www.facebook.com/events/1647294750216651/",
+   "source_kind": "other",
+   "source_name": "Facebook event",
+   "checked": "2026-12-25"
+  }
+ ],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [],
+ "listing_places": [
+  {
+   "place": "amathus beach hotel limassol, limassol",
+   "venue_id": "CNV-A3BB2AAD",
+   "pin_wrong": true
+  },
+  {
+   "place": "en techno kafeneio",
+   "venue_id": "CNV-6458494E"
+  },
+  {
+   "place": "ktima camelot",
+   "venue_id": "ktima-camelot",
+   "pin_wrong": true
+  },
+  {
+   "place": "maskarini theatre",
+   "venue_id": "CNV-D8E94979",
+   "pin_wrong": true
+  },
+  {
+   "place": "psematismenos cultural center",
+   "venue_id": "CNV-98D6B1AD"
+  },
+  {
+   "place": "sotira municipal theatre",
+   "venue_id": "CNV-563C60C2",
+   "pin_wrong": true
+  },
+  {
+   "place": "the agora hotel - small luxury hotel of the world - adults only (14+), larnaca",
+   "venue_id": "the-agora-hotel",
+   "pin_wrong": true
+  },
+  {
+   "place": "theater maskarini, athalassis 4, latsia, lefkosia 2221",
+   "venue_id": "CNV-D8E94979"
+  },
+  {
+   "place": "amore, stasikratous 37, nicosia, lefkosia 1065, cyprus",
+   "venue_id": "CNV-77656396"
+  },
+  {
+   "place": "ktirion 53",
+   "venue_id": "CNV-99F8EB92"
+  },
+  {
+   "place": "nicosia mall",
+   "venue_id": "CNV-012BD7E8"
+  },
+  {
+   "place": "ping pong xp",
+   "reason": "A dedicated table-tennis club running tournaments, not a bar, restaurant or nightlife venue"
+  },
+  {
+   "place": "stavrovoúni",
+   "reason": "A mountain and monastery hiking area above Pyrga; the listing is a hike meeting point, not a venue"
+  },
+  {
+   "place": "frankof limassol",
+   "cannot_tell": true,
+   "reason": "Only trace is a listing-site venue page for hired/private events; no website, social page or other source identifies what it is"
+  },
+  {
+   "place": "adams beach hotel, socrates ballroom",
+   "venue_id": "CNV-848E1AE9"
+  }
+ ],
+ "skipped": [
+  {
+   "what": "Already in app, not resent: ACW Absolution II Satiriko 27 Dec 17:00; Brasserie Au Bon Plaisir Gore Melian Christmas lunch 25 Dec + Paris-Brest/Opera 26-27 Dec; Plato's Jazz Jam Sundays 27 Dec 20:00; Monara Christmas Day carvery/live music 25 Dec",
+   "why": "Deduped vs events.json made 2026-12-25T00:43:44Z (1655 events), incl same venue+date+start and ±1 day checks.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29921156224185525/"
+  },
+  {
+   "what": "Ben Mills live Il Vesuvio Mandria 9 Jan 20:00; Christmas Bingo Snack Bar Steni 28 Dec 19:00; Heilan Coo Bonkers Bingo 29 Dec + 1 Jan 16:00; Cyherbia Saturday 10% offer",
+   "why": "Overlap-window posts already flagged in daily-2026-12-24-d candidates-groups.json skipped (no verified venue_id/pin; Ben Mills also conflicts Sapphire Saturdays 20:30 incl 9 Jan; Cyherbia deal evidence not venue_site/venue_social). Not resent.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784447851711205/"
+  },
+  {
+   "what": "Poster step: 15 fetched/read (11 distinct images) - Samana BIO Garden open/delivery 25 Dec, Custom Tees/Kombat Shop/Bakehouse retail+greetings, Engin Sah Akatou trail (North, no date), cat/sea/Santa/greeting video frames",
+   "why": "No dated show/deal/showing candidate. 1 queued no thumbnail (Christos Christou), 6 fetch 403 of which 4 duplicates of fetched images; unique unread: The Illusionist Christian Everett and Butschers Bakehouse Paphos posters.",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3508499549322312/"
+  },
+  {
+   "what": "Cyproplan 25-27 Dec roundup; CY TANGO PASSION gala milonga tag; North Cyprus trekking 31 Dec; bakery prize draw 24 Dec; Paul cafe Neo Mall opening",
+   "why": "Listing roundup with no specific new show details / no date+venue / North Cyprus / past / no event.",
+   "source_url": "https://facebook.com/groups/427553545936894/permalink/1572241718134732/"
+  },
+  {
+   "what": "Showings/showing_rules Boxing Day-weekend",
+   "why": "0 new bar-stated specific showings: app already has 463 showings incl. all 7 Premier League Boxing Day fixtures at Nags Head/Taps/Pitstop etc. Nags Head 'Festive Fixtures' IG post (21 Dec) caption is generic ('Boxing Day stacked with Premier League'); Monara Boxing Day sports wording generic, already in app. No new venue_site/venue_social all-games rule found.",
+   "source_url": "https://www.instagram.com/p/DhNkdAxivPJ/"
+  },
+  {
+   "what": "Deals",
+   "why": "0 new bar-published regular offers found. Borracho happy hour 12:00-16:00 + Thursday buffet already in deals.json. No other venue_site/venue_social regular offer verified this run.",
+   "source_url": "https://www.facebook.com/people/Borracho-Pub-Larnaka/100063806830386/"
+  },
+  {
+   "what": "Fixtures",
+   "why": "0 added, not padded: fixtures.json already covers PDC darts to final 3 Jan, Masters snooker, Six Nations Feb, UFC/boxing Jan-Feb, NFL playoffs + Super Bowl LXI 14 Feb, Australian Open. Premier League beyond 7 Feb is section-2 script-covered.",
+   "source_url": "https://www.sixnationsrugby.com/en/m6n/fixtures"
+  },
+  {
+   "what": "Paris-Brest & Opera tasting, Brasserie Au Bon Plaisir, 26-27 Dec",
+   "why": "should be a deal / reclassify: optional patisserie tasting lunch+dinner, not a show; app event row 26 Dec 19:00 (70135c2d) also has wrong time (FB event 12:30 start, runs 26-27 Dec). Not duplicated as show; no regular-deal row (2-day one-off).",
+   "source_url": "https://www.facebook.com/events/1740780790951135/"
+  },
+  {
+   "what": "Monara Sunday Carvery event row 27 Dec 13:00 (CNE-68634D0C)",
+   "why": "should be a deal - already flagged in prior runs, deal row Tony's Sunday Carvery already in deals.json; not duplicated.",
+   "source_url": "https://www.facebook.com/events/1212086974845882/"
+  },
+  {
+   "what": "GRINCHMAS at TZAR, 25 Dec 22:00",
+   "why": "Listing snippet only (cyprusnow, from €15); app already has 'Music RNB Festival Cyprus' same venue/date/time from onradar - same slot conflict, no venue-own source found to settle title. Flagged, not added/changed.",
+   "source_url": "https://cyprusnow.app/event/grinchmas-at-tzar-night-club-2026-12-25"
+  },
+  {
+   "what": "Women's Brunching XMAS Edition, Carousel, 25 Dec 11:30",
+   "why": "Secret location, 10 ticketed seats, curated singles brunch - not a public walk-in show at a named venue.",
+   "source_url": "https://www.facebook.com/events/4743792419274065/"
+  },
+  {
+   "what": "Misteriosa Tango Milonga, The Dance Central Strovolos, 26 Dec 21:00 €12 incl drink",
+   "why": "Dance-school social; venue not in events.json and no verified pin obtained - skipped rather than guessing a place.",
+   "source_url": "https://www.facebook.com/events/1212831207972119/"
+  },
+  {
+   "what": "New Year's Eve party, Poseidonos Avenue 52 Paphos, 31 Dec 19:30",
+   "why": "Venue unnamed in FB event (address only, shisha/food) - no venue_id/pin verified.",
+   "source_url": "https://www.facebook.com/events/1692208465765029/"
+  },
+  {
+   "what": "Nepali Party, Pheromone Bar Ayia Napa, 25 Dec",
+   "why": "Venue IG reel with no caption; start time/price not readable from caption - flagged, not guessed. Venue not in events.json.",
+   "source_url": "https://www.instagram.com/reel/DhVr0MFodWu/"
+  },
+  {
+   "what": "Cancellations",
+   "why": "None found. Monara latest Christmas-week schedule (20 Dec post) matches app 25-27 Dec with no omissions; FB Events/cypruseventsmap/SoldOut/Kind/EventsHub finds were otherwise already in app (Engelbert, Lords of the Sound, Skryptonite, Malevo, Temor, Xefou, Exploited, Alexia, Parios etc).",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid02fK7kdqMYWnKqWq3HaHqhyva26qtzSbLrGYR4uF6r8FEmLWGcag6diqymg5Cv3mesl/"
+  },
+  {
+   "what": "Edesma Cyprus Taverna live music every Friday and Saturday (25-26 Dec, 1-2, 8 Jan in window)",
+   "why": "Venue website still states weekly live music with souvla but gives no start time, act or price; start is required and must not be guessed. Christmas/New Year opening also unconfirmed",
+   "source_url": "https://edesma.com.cy/"
+  },
+  {
+   "what": "Oineas New Year's Eve live music, Giannis Theotokis with Giorgos Asartzis, 2026-12-31 evening",
+   "why": "Venue Instagram post (14 Dec) gives date and 'evening' but no start time; start required, never guessed",
+   "source_url": "https://www.instagram.com/reel/Dg9f2sKJX-D/"
+  },
+  {
+   "what": "Oineas Saturday live music, Marios Melekkis with Christos Charalambous (26 Dec, 2 Jan)",
+   "why": "Venue post 8 Dec says every Saturday night but no start time; cannot send rows without start",
+   "source_url": "https://www.instagram.com/reel/DgrxU8PFfHV/"
+  },
+  {
+   "what": "Kathikas Christmas Wine Celebration 2026-12-26 16:00-22:00",
+   "why": "Already in events.json at kathikas-village (same date/time/title); bar promoted it but venue is the village square, not the gin bar - not duplicated",
+   "source_url": "https://facebook.com/100039450199086/posts/pfbid0vqfVH2ABSXKX75yS5siw7nqA1osaYcb8AN5dkbZ9x2uHQ5yZenVVgfXYGo15iJSgl/"
+  },
+  {
+   "what": "Havana Beach Bar (Dhekelia) closed for winter",
+   "why": "Venue Instagram bio says CLOSED FOR WINTER, last post 8 Nov 2026, no reopening date found; health-type flag, no shows sent. A same-name December reel is Medulin, Croatia",
+   "source_url": "https://www.instagram.com/havana_beach_bar_dhekelia"
+  },
+  {
+   "what": "Palm Beach (Governor's Beach) season closed",
+   "why": "Venue post 7 Sep 2026 was season-closing party 13 Sep, nothing since, no reopening date; old Aug/Sep DJ nights not counted",
+   "source_url": "https://www.instagram.com/p/Dc_BJQSoix-/"
+  },
+  {
+   "what": "Station Pub Pernera season closed",
+   "why": "End-of-season party 29 Oct 2026 and 'Sorry WE'RE CLOSED' post 1 Nov, no reopening date; old karaoke claims not counted",
+   "source_url": "https://www.instagram.com/p/DfNeYQONi4M/"
+  },
+  {
+   "what": "The Square Bar Ayia Napa season closed",
+   "why": "Venue posts 31 Oct-1 Nov 2026 say final night/season ended, see you next year, no reopening date; stale website nightly-music/sports claims not counted as showing rule",
+   "source_url": "https://www.instagram.com/p/DfKucopDAA4/"
+  },
+  {
+   "what": "The Melting Pot Concept fortnightly film Wednesdays",
+   "why": "Venue post 25 Nov 2026 says every second Wednesday but no time or next screening date; cannot date into window",
+   "source_url": "https://www.instagram.com/reel/DgK_UGrIkgF/"
+  },
+  {
+   "what": "Kings Restaurant hours conflict (health flag)",
+   "why": "Venue post 3 Dec 2026 says winter hours daily 10:00-18:00; kings.com.cy lists 10:00-22:00 Tue-Sun. No shows announced; flag for health check",
+   "source_url": "https://www.kings.com.cy"
+  },
+  {
+   "what": "Adams Beach Hotel seasonal opening",
+   "why": "One listing says property closes Nov-Mar yet 31 Dec gala is on sale; added as hotel bar/ballroom, verify year-round opening in health check",
+   "source_url": "https://events.letsgo.cy/en/event/new-years-gala-dinner-at-adams-beach-2026-12-31-2479"
+  }
+ ]
+}
