@@ -1,6 +1,6 @@
 {
-"made": "2026-12-25T03:41:35Z",
-"count": 1681,
+"made": "2026-12-25T03:58:06Z",
+"count": 1684,
 "events": [
 {
 "app_event_id": "001854a8-78aa-4a37-861b-781d96c8d107",
@@ -477,6 +477,18 @@
 "fixture_id": null,
 "source": "Minthis Resort’s events page",
 "source_url": "https://www.minthisresort.com/events/christmas-day-lunch-at-the-clubhouse/"
+},
+{
+"app_event_id": "64ef88b0-dcd7-4116-87bc-1fae08108b99",
+"muse_id": null,
+"venue_id": "amathus-beach-hotel-limassol",
+"date": "2026-12-25",
+"time": "16:00",
+"title": "Festive Afternoon Tea for Two with Live Piano",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/festive-afternoon-tea-for-two-with-live-piano-2026-12-25-2473"
 },
 {
 "app_event_id": "6870a3ac-0f60-4c55-845f-b6663c4c70b0",
@@ -4220,6 +4232,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook post)",
 "source_url": "https://facebook.com/groups/Nitbats/permalink/30328908763378596/"
+},
+{
+"app_event_id": "582e03b4-ff88-460f-8bee-af3005ef0173",
+"muse_id": null,
+"venue_id": "nicosia-mall",
+"date": "2026-12-27",
+"time": "17:00",
+"title": "Akilas: Xmas Live Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/akilas-xmas-live-party-2026-12-27-2021"
 },
 {
 "app_event_id": "5ad11b4e-076f-4c25-a2f0-3fd9c7a8bc17",
@@ -8993,6 +9017,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus.BZ; corrected by the Cyprus Nights team 23 Dec 2026)",
 "source_url": "https://www.cyprus.bz/events/january"
+},
+{
+"app_event_id": "6cc7e00b-acff-47a6-b306-96b505e74a3e",
+"muse_id": null,
+"venue_id": "amathus-beach-hotel-limassol",
+"date": "2026-12-31",
+"time": "23:00",
+"title": "Live band and late-night dancing at Athina Lounge",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/3815"
 },
 {
 "app_event_id": "6d5bbe53-a962-421e-91f2-97fa3689a42d",

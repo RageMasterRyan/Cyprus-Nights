@@ -1,6 +1,6 @@
 {
-"made": "2026-12-25T03:41:35Z",
-"count": 2683,
+"made": "2026-12-25T03:58:06Z",
+"count": 2685,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -2695,6 +2695,33 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "amathus-beach-hotel-limassol",
+"muse_id": "CNV-A3BB2AAD",
+"name": "Amathus Beach Hotel Limassol",
+"kind": "bar",
+"district": "Limassol",
+"area": "Agios Tychonas",
+"lat": 34.709521,
+"lng": 33.133141,
+"hours": null,
+"phone": "+35725832000",
+"website": "https://www.amathuslimassol.com/",
+"links": [
+"https://www.facebook.com/amathuslimassol",
+"https://www.instagram.com/amathuslimassol/"
+],
+"tags": [
+"cocktails",
+"food",
+"hotel_bar",
+"live_music",
+"outdoor",
+"sea_view"
 ],
 "owner_managed": false,
 "closed": null
@@ -43139,6 +43166,25 @@
 "https://www.facebook.com/174218802614",
 "https://www.instagram.com/explore/locations/174218802614"
 ],
+"tags": [
+"food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "nicosia-mall",
+"muse_id": "CNV-012BD7E8",
+"name": "Nicosia Mall",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Lakatamia",
+"lat": 35.134616,
+"lng": 33.2792,
+"hours": null,
+"phone": "+35777770710",
+"website": "http://www.nicosiamall.com/",
+"links": [],
 "tags": [
 "food"
 ],

@@ -1,64 +1,7 @@
 {
-"made": "2026-12-25T03:41:35Z",
-"count": 70,
+"made": "2026-12-25T03:58:06Z",
+"count": 67,
 "missing_places": [
-{
-"place": "amathus beach hotel limassol, limassol",
-"also": [],
-"name": "Amathus Beach Hotel Limassol, Limassol",
-"town": "Limassol",
-"lat": 34.68529,
-"lng": 33.033266,
-"shows": 1,
-"from": "2026-12-25",
-"to": "2026-12-25",
-"titles": [
-"Festive Afternoon Tea for Two with Live Piano"
-],
-"links": [
-"https://events.letsgo.cy/en/event/festive-afternoon-tea-for-two-with-live-piano-2026-12-25-2473"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "nicosia mall",
-"also": [],
-"name": "Nicosia Mall",
-"town": "Nicosia",
-"lat": 35.134109,
-"lng": 33.278616,
-"shows": 1,
-"from": "2026-12-27",
-"to": "2026-12-27",
-"titles": [
-"Akilas: Xmas Live Party"
-],
-"links": [
-"https://events.letsgo.cy/en/event/akilas-xmas-live-party-2026-12-27-2021"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "amathus beach hotel",
-"also": [],
-"name": "Amathus Beach Hotel",
-"town": "limassol",
-"lat": 34.70946,
-"lng": 33.13315,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"Live band and late-night dancing at Athina Lounge"
-],
-"links": [
-"https://onradar.events/en/event/3815"
-],
-"only_an_address": false,
-"ours": []
-},
 {
 "place": "athina lounge (amathus beach hotel)",
 "also": [],
