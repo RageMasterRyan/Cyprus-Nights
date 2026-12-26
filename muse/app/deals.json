@@ -1,6 +1,6 @@
 {
-"made": "2026-12-26T00:33:24Z",
-"count": 17,
+"made": "2026-12-26T10:22:22Z",
+"count": 19,
 "deals": [
 {
 "app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
@@ -98,6 +98,21 @@
 "source_url": "https://limassol.bwr-intl.com/"
 },
 {
+"app_deal_id": "bdb1039f-7435-4ad6-ad68-b73c134a641d",
+"venue_id": "frankie-s-social",
+"title": "After-work drinks 15% off",
+"days": [
+"wed",
+"thu",
+"fri"
+],
+"from": "17:00",
+"until": "19:30",
+"runs_until": "2027-03-26",
+"posted_by": "listing",
+"source_url": "https://www.instagram.com/p/DgxKEa3JzXS/"
+},
+{
 "app_deal_id": "a4a48900-5ccd-491b-8a5f-87917a13fac6",
 "venue_id": "hard-rock-cafe-ayia-napa",
 "title": "Happy hour",
@@ -107,6 +122,19 @@
 "runs_until": "2027-03-24",
 "posted_by": "listing",
 "source_url": "https://cafe.hardrock.com/ayia-napa/"
+},
+{
+"app_deal_id": "359e76fc-e5f7-4e34-bcaa-f716413fceea",
+"venue_id": "loco-bongo-dance-bar",
+"title": "Wednesday Ladies Night",
+"days": [
+"wed"
+],
+"from": null,
+"until": null,
+"runs_until": "2027-03-26",
+"posted_by": "listing",
+"source_url": "https://www.instagram.com/p/DgCcbIVNs_F/"
 },
 {
 "app_deal_id": "3865dc3c-b972-4817-858e-d076fd1c0e20",

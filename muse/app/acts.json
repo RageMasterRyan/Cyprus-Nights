@@ -1,6 +1,6 @@
 {
-"made": "2026-12-26T00:33:24Z",
-"count": 118,
+"made": "2026-12-26T10:22:22Z",
+"count": 124,
 "acts": [
 {
 "act_id": "act-adjk",
@@ -136,6 +136,12 @@
 "links": []
 },
 {
+"act_id": "act-dj-adonis",
+"muse_id": "CNA-A39127D3",
+"name": "DJ Adonis",
+"links": []
+},
+{
 "act_id": "act-dj-andy-von-emmanuel",
 "muse_id": "CNA-25F062F8",
 "name": "DJ Andy von Emmanuel",
@@ -163,6 +169,12 @@
 "act_id": "act-dj-coz-char",
 "muse_id": "CNA-8EEE7B06",
 "name": "DJ Coz Char",
+"links": []
+},
+{
+"act_id": "act-dj-elmeco",
+"muse_id": "CNA-6C2F3146",
+"name": "DJ Elmeco",
 "links": []
 },
 {
@@ -294,6 +306,12 @@
 "act_id": "act-elena-michaelidou",
 "muse_id": "CNA-A4C84EC4",
 "name": "Elena Michaelidou",
+"links": []
+},
+{
+"act_id": "act-em-organ-quartet",
+"muse_id": "CNA-C854A80F",
+"name": "EM Organ Quartet",
 "links": []
 },
 {
@@ -500,6 +518,12 @@
 "links": []
 },
 {
+"act_id": "act-nikolas-savvidis",
+"muse_id": "CNA-1B049C92",
+"name": "Nikolas Savvidis",
+"links": []
+},
+{
 "act_id": "act-nikos-papagiannopoulos-and-maria-christo",
 "muse_id": "CNA-4721B126",
 "name": "Nikos Papagiannopoulos and Maria Christodoulou",
@@ -634,6 +658,12 @@
 "links": []
 },
 {
+"act_id": "act-styliannie-pitsillou-quartet",
+"muse_id": "CNA-D72666B4",
+"name": "Styliannie Pitsillou Quartet",
+"links": []
+},
+{
 "act_id": "act-teodoro-decastillo",
 "muse_id": "CNA-E6E18205",
 "name": "Teodoro DeCastillo",
@@ -667,6 +697,12 @@
 "act_id": "act-toutes-enei-andrea-mavrou-anna-chrysanth",
 "muse_id": "CNA-F6A53BEF",
 "name": "Toutes Enei (Andrea Mavrou, Anna Chrysanthou & Noaina)",
+"links": []
+},
+{
+"act_id": "act-tzoulia-petrou",
+"muse_id": "CNA-A6D60404",
+"name": "Tzoulia Petrou",
 "links": []
 },
 {

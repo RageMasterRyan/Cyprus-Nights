@@ -1,0 +1,178 @@
+{
+ "run_id": "daily-2026-12-26",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-26T00:33:24Z' but the app files here were made '2026-12-26T10:22:01Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 6,
+  "new_acts": 6,
+  "fixtures": 0,
+  "events": 12,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 2,
+  "listing_places": 15
+ },
+ "resolved": {},
+ "listing_places": [
+  {
+   "keys": [
+    "egomio performing arts centre, neas egkomis 8, egkomi lefkosias, lefkosia 2409"
+   ],
+   "venue_id": "CNV-AC740C18"
+  },
+  {
+   "keys": [
+    "the one club limassol, 5 amathus avenue, limassol"
+   ],
+   "venue_id": "plussea"
+  },
+  {
+   "keys": [
+    "the landmark nicosia, autograph collection"
+   ],
+   "venue_id": "grand-ballroom-the-landmark-nicosia"
+  },
+  {
+   "keys": [
+    "i kimolia, leontiou, pafos 8010"
+   ],
+   "venue_id": "CNV-97C75A5E"
+  },
+  {
+   "keys": [
+    "theatro versus - theatre ena, dimitri mitropoulou, lemesos 3036"
+   ],
+   "venue_id": "CNV-E1A87C8D"
+  },
+  {
+   "keys": [
+    "theatre piccolo, 29 diagoras street, 1097 nicosia, cyprus"
+   ],
+   "venue_id": "pantheon-theatre"
+  },
+  {
+   "keys": [
+    "beon by inex, beon active office by inex, 8046, paphos district"
+   ],
+   "reason": "A company business centre / active office, not a public place to go out"
+  },
+  {
+   "keys": [
+    "art-podval (арт-подвал), limassol"
+   ],
+   "venue_id": "CNV-36024BB9"
+  },
+  {
+   "keys": [
+    "theatre lexi"
+   ],
+   "cannot_tell": true,
+   "reason": "Theatre Lexi is a touring theatre company; the listing names no actual venue or town for this production"
+  },
+  {
+   "keys": [
+    "prasinos kampos"
+   ],
+   "venue_id": "CNV-6EFFB4C0"
+  },
+  {
+   "keys": [
+    "strovolos hall, strovolos, nicosia"
+   ],
+   "reason": "A road-race start point at Strovolos municipal hall, not a place people go out to"
+  },
+  {
+   "keys": [
+    "tgi fridays, central nicosia, 12 diagorou street"
+   ],
+   "venue_id": "tgi-fridays-diagorou"
+  },
+  {
+   "keys": [
+    "ormidia futsal, viotechniki, ormideia, akrotiri and dhekelia 7530, united kingdom"
+   ],
+   "cannot_tell": true,
+   "reason": "Event is at Ormideia Community Stadium, but no reliable pin for the stadium was found; the listing pin is a futsal/industrial site"
+  },
+  {
+   "keys": [
+    "aliathon resort, aphrodite hall, geroskipou, paphos"
+   ],
+   "venue_id": "aliathon-resort-conference-center"
+  },
+  {
+   "keys": [
+    "amara, 95 amathus avenue, b1, agios tychonas, lemesos 4533"
+   ],
+   "venue_id": "CNV-3FFFC203"
+  }
+ ],
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "acts_added": 6,
+   "deals_added": 2,
+   "rules_added": 0,
+   "events_added": 9,
+   "venues_added": 6,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 0,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Live Jazz Night with the Styliannie Pitsillou Quartet” at Sarah's Jazz Club: now “Live Jazz Night with the Styliannie Pitsillou Quartet”, 2026-12-27 20:30 at Sarah's Jazz Club",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:1",
+    "label": "Update “Future Night(GE) x Dusty Munky” at Dusty Munky: now “Future Night (GE)”, 2026-12-26 20:00 at Dusty Munky",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:2",
+    "label": "Update “NYE UNION” at Dusty Munky: now “NYE UNION”, 2026-12-31 23:45–05:00 at Dusty Munky",
+    "outcome": "done: show updated"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "listing_places": {
+   "left": [],
+   "linked": 11,
+   "said_no": 2,
+   "cannot_tell": 2
+  },
+  "shows_brought_back": {
+   "new": 10,
+   "places": [
+    "The One Club Limassol → PlusSea",
+    "The Landmark Nicosia → Grand Ballroom, The Landmark Nicosia",
+    "Amara → AMARA",
+    "Egomio Performing Arts Centre → Egomio Performing Arts Centre",
+    "TGI Fridays → TGI Fridays Diagorou",
+    "i Kimolia → i Kimolia",
+    "Theatro Versus - Theatre ENA → Theatro Versus",
+    "Art-podval (Арт-подвал) → Art-Podval",
+    "Aliathon Resort → Aliathon Resort Conference Center",
+    "Theatre Piccolo → Pantheon Theatre",
+    "Prasinos Kampos → Prasinos Kampos"
+   ]
+  }
+ },
+ "next_action": "No action needed."
+}

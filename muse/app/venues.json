@@ -1,6 +1,6 @@
 {
-"made": "2026-12-26T00:33:24Z",
-"count": 2695,
+"made": "2026-12-26T10:22:22Z",
+"count": 2701,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -2626,6 +2626,29 @@
 "closed": null
 },
 {
+"venue_id": "amara",
+"muse_id": "CNV-3FFFC203",
+"name": "AMARA",
+"kind": "bar",
+"district": "Limassol",
+"area": "Agios Tychonas",
+"lat": 34.713747,
+"lng": 33.155419,
+"hours": null,
+"phone": "+35725442222",
+"website": "https://www.amarahotel.com/bars/",
+"links": [],
+"tags": [
+"cocktails",
+"food",
+"hotel_bar",
+"outdoor",
+"sea_view"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "amaracus-minthis-resort",
 "muse_id": "GEO-3FE1B9BF",
 "name": "Amaracus, Minthis Resort",
@@ -4360,6 +4383,25 @@
 "tags": [
 "food"
 ],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "art-podval",
+"muse_id": "CNV-36024BB9",
+"name": "Art-Podval",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "28th October Avenue",
+"lat": 34.688252,
+"lng": 33.067891,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [
+"https://www.instagram.com/art.podval.cy"
+],
+"tags": [],
 "owner_managed": false,
 "closed": null
 },
@@ -18898,6 +18940,25 @@
 "closed": null
 },
 {
+"venue_id": "egomio-performing-arts-centre",
+"muse_id": "CNV-AC740C18",
+"name": "Egomio Performing Arts Centre",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Engomi",
+"lat": 35.167065,
+"lng": 33.326931,
+"hours": null,
+"phone": "+35722781104",
+"website": "https://www.egomio.eu/",
+"links": [],
+"tags": [
+"live_music"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "egophobiamcc-clubhouse",
 "muse_id": "CNV-1B9A62AE",
 "name": "Egophobiamcc Clubhouse",
@@ -26855,6 +26916,25 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "i-kimolia",
+"muse_id": "CNV-97C75A5E",
+"name": "i Kimolia",
+"kind": "bar",
+"district": "Paphos",
+"area": "Paphos old town",
+"lat": 34.77983,
+"lng": 32.420884,
+"hours": null,
+"phone": "+35770071000",
+"website": null,
+"links": [],
+"tags": [
+"live_music"
 ],
 "owner_managed": false,
 "closed": null
@@ -50976,6 +51056,28 @@
 "closed": null
 },
 {
+"venue_id": "prasinos-kampos",
+"muse_id": "CNV-6EFFB4C0",
+"name": "Prasinos Kampos",
+"kind": "restaurant",
+"district": "Limassol",
+"area": "Kampos",
+"lat": 35.040349,
+"lng": 32.732965,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [
+"https://www.facebook.com/prasinoskamposrestaurant"
+],
+"tags": [
+"food",
+"outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "preserve-all-day-bar",
 "muse_id": "CNV-4AB2A8C6",
 "name": "Preserve ALL DAY BAR",
@@ -66777,6 +66879,23 @@
 "hours": null,
 "phone": "+35722348203",
 "website": "http://www.theatroena.com.cy/",
+"links": [],
+"tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "theatro-versus",
+"muse_id": "CNV-E1A87C8D",
+"name": "Theatro Versus",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Limassol old town",
+"lat": 34.672631,
+"lng": 33.042858,
+"hours": null,
+"phone": "+35799395970",
+"website": "https://www.theatroversus.com/",
 "links": [],
 "tags": [],
 "owner_managed": false,

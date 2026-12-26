@@ -1,82 +1,137 @@
 {
-"made": "2026-12-26T00:33:24Z",
-"count": 22,
+"made": "2026-12-26T10:22:22Z",
+"count": 23,
 "quiet_places": [
 {
-"venue_id": "nags-head-pub",
-"name": "Nags Head Pub",
-"district": "Limassol",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-25",
-"last_title": "Christmas Day with No Rules live",
-"look_at": [
-"https://nagscy.com/",
-"https://www.facebook.com/437410006294103",
-"https://www.instagram.com/nagslimassol"
-]
-},
-{
-"venue_id": "m-cnv-258d903f",
-"name": "Η Φωλιά του Κούκου",
-"district": "Limassol",
+"venue_id": "artio-the-vista-kitchen",
+"name": "ARTIO - The Vista Kitchen",
+"district": "Paphos",
 "usually": [
 "live_music"
 ],
 "last_show": "2026-12-24",
-"last_title": "Night Falls at FOLIA || Christmas Eve Party",
+"last_title": "Darian Storm & Friends Live in Concert",
 "look_at": [
-"https://www.facebook.com/hfwliatoukoukou228",
-"https://www.instagram.com/hfwliatoukoukou"
+"https://cliffsocial.quiqi.net/"
 ]
 },
 {
-"venue_id": "common-room-prozak",
-"name": "Prozak Kafeneio",
+"venue_id": "asmation",
+"name": "Asmation",
 "district": "Nicosia",
 "usually": [
 "live_music"
 ],
-"last_show": "2026-12-23",
-"last_title": "Panagiotis Loizou live",
+"last_show": "2026-12-24",
+"last_title": "Legends Alive: Christmas Edition (extra date)",
 "look_at": [
-"https://www.facebook.com/prozak.kafeneio"
+"https://www.facebook.com/277715295675792",
+"https://www.instagram.com/asmationeventsandmore"
 ]
 },
 {
-"venue_id": "rimini",
-"name": "Rimini",
+"venue_id": "inamo-asian-philosophy",
+"name": "INAMO Asian Philosophy",
+"district": "Ayia Napa",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-24",
+"last_title": "Back in Time in Protaras",
+"look_at": [
+"https://inamoasian.cy/",
+"https://www.facebook.com/103739931983694"
+]
+},
+{
+"venue_id": "joker-square-ayia-napa",
+"name": "Joker Square Ayia Napa",
+"district": "Ayia Napa",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-20",
+"last_title": "Santa's Magical Workshop",
+"look_at": [
+"https://www.facebook.com/268110373057954",
+"https://www.instagram.com/joker_square_ayianapa"
+]
+},
+{
+"venue_id": "pambis-diner",
+"name": "Pambis Diner",
 "district": "Paphos",
 "usually": [
 "live_music"
 ],
-"last_show": "2026-12-22",
-"last_title": "Christmas Festive Afternoon (in aid of AIRS Foundation)",
+"last_show": "2026-12-20",
+"last_title": "Geoff Rey live",
 "look_at": [
-"https://riminirestobar.market-cyprus.com/",
-"https://www.facebook.com/600340913170231",
-"https://www.instagram.com/explore/locations/600340913170231"
+"https://pambisdiner.market-cyprus.com/",
+"https://www.facebook.com/128043572397",
+"https://www.instagram.com/explore/locations/128043572397"
 ]
 },
 {
-"venue_id": "pitstop",
-"name": "Pit Stop Pub",
-"district": "Paphos",
+"venue_id": "v743",
+"name": "Studio Taps Bar",
+"district": "Nicosia",
 "usually": [
 "karaoke",
 "live_music"
 ],
-"last_show": "2026-12-21",
-"last_title": "Bingo Night every Monday followed by fun pub quiz (weekly)",
+"last_show": "2026-12-20",
+"last_title": "Christmas market at Studio Taps Bar",
 "look_at": [
-"https://www.facebook.com/1395231850691218",
-"https://www.pitstoppub.net/"
+"https://www.facebook.com/101080931704227",
+"https://www.studiotapsbar.com/"
 ]
 },
 {
-"venue_id": "aces-bar",
-"name": "Aces Bar",
+"venue_id": "river-park-tavern-restaurant",
+"name": "RIVER PARK Tavern - Restaurant",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-19",
+"last_title": "Amathounta Municipality Christmas Event – Enter the Magic of Christmas",
+"look_at": [
+"https://m.facebook.com/riverparktavern/",
+"https://www.facebook.com/1201067143316344",
+"https://www.instagram.com/explore/locations/1201067143316344"
+]
+},
+{
+"venue_id": "1725-cafe-bar",
+"name": "1725 Cafe Bar",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/576555438865997",
+"https://www.instagram.com/1725cafebar"
+]
+},
+{
+"venue_id": "avalon-live",
+"name": "Avalon Live",
+"district": "Larnaca",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.instagram.com/avalon_live_bar"
+]
+},
+{
+"venue_id": "avantage",
+"name": "Avantage",
 "district": "Paphos",
 "usually": [
 "live_music"
@@ -84,28 +139,28 @@
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.facebook.com/619137024874418",
-"https://www.instagram.com/acessportscocktailbar"
+"https://www.facebook.com/106293878684795",
+"https://www.instagram.com/explore/locations/106293878684795"
 ]
 },
 {
-"venue_id": "anoi-pub",
-"name": "Anoi Pub",
-"district": "Paphos",
+"venue_id": "bar-club-tropicana",
+"name": "Bar-Club Tropicana",
+"district": "Ayia Napa",
 "usually": [
 "live_music"
 ],
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.aphroditehills.com/bar-restaurants/anoi-pub/",
-"https://www.facebook.com/103545978730462",
-"https://www.instagram.com/explore/locations/103545978730462"
+"https://clubiceayianapa.com/",
+"https://www.facebook.com/305368889324400",
+"https://www.instagram.com/explore/locations/305368889324400"
 ]
 },
 {
-"venue_id": "carwash-disco",
-"name": "CarWash Disco",
+"venue_id": "black-white",
+"name": "Black & White",
 "district": "Ayia Napa",
 "usually": [
 "dancing",
@@ -114,29 +169,13 @@
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://carwashdiscoayianapa.com/",
-"https://www.facebook.com/247963482013516",
-"https://www.instagram.com/explore/locations/247963482013516"
+"https://www.facebook.com/116377815039630",
+"https://www.instagram.com/explore/locations/116377815039630"
 ]
 },
 {
-"venue_id": "hani-garden-bar",
-"name": "Hani Garden Bar",
-"district": "Nicosia",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://instagram.com/neo.leoforio",
-"https://www.facebook.com/736622676207529",
-"https://www.instagram.com/explore/locations/736622676207529"
-]
-},
-{
-"venue_id": "king-s-road",
-"name": "King's Road",
+"venue_id": "hazeli-bar-and-grill",
+"name": "Hazeli Bar and GRILL",
 "district": "Paphos",
 "usually": [
 "live_music"
@@ -144,58 +183,42 @@
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.facebook.com/The-Kings-Road-Cafe-Pub-Sports-Bar-243758109627512/"
+"https://hazeli.market-cyprus.com/",
+"https://www.facebook.com/100517147991056",
+"https://www.instagram.com/theflyingpigcy"
 ]
 },
 {
-"venue_id": "kyperia-tavern-and-bar",
-"name": "Kyperia Tavern and Bar",
+"venue_id": "industry-bar-and-food",
+"name": "Industry bar and food",
 "district": "Limassol",
 "usually": [
-"live_music"
+"dj"
 ],
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.facebook.com/1031369483543719",
-"https://www.facebook.com/kyperiabar/",
-"https://www.instagram.com/explore/locations/1031369483543719"
+"https://www.facebook.com/224494064345488",
+"https://www.instagram.com/industrybarcy"
 ]
 },
 {
-"venue_id": "loco-bongo-dance-bar",
-"name": "Loco Bongo Dance Bar",
+"venue_id": "island-bar-sunrise-pearl",
+"name": "Island Bar Sunrise Pearl",
 "district": "Ayia Napa",
 "usually": [
-"dancing",
-"karaoke"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/LocoBongoAyiaNapa",
-"https://www.instagram.com/locobongoayianapa"
-]
-},
-{
-"venue_id": "lola-bar",
-"name": "Lola Bar",
-"district": "Nicosia",
-"usually": [
-"dj",
 "live_music"
 ],
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.facebook.com/Lola-Bar-263161633884773/",
-"https://www.instagram.com/lolabar.nic/?hl=el"
+"https://www.facebook.com/327904434512742"
 ]
 },
 {
-"venue_id": "mom-s-place",
-"name": "Mom's Place",
-"district": "Limassol",
+"venue_id": "king-s-sword",
+"name": "King's Sword",
+"district": "Ayia Napa",
 "usually": [
 "dancing",
 "karaoke",
@@ -204,100 +227,13 @@
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://britishforcescyprus.info/aki/stn-ents/",
-"https://www.facebook.com/848829255133421"
+"https://www.facebook.com/186483368069452",
+"https://www.instagram.com/explore/locations/186483368069452"
 ]
 },
 {
-"venue_id": "myme-pool-bar",
-"name": "MyMe Pool Bar",
-"district": "Ayia Napa",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/559400430600646",
-"https://www.instagram.com/myme_poolbar"
-]
-},
-{
-"venue_id": "noir-tapas-and-bar",
-"name": "Noir Tapas and Bar",
-"district": "Paphos",
-"usually": [
-"dj",
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/608840122583716",
-"https://www.facebook.com/NoirCyprus",
-"https://www.instagram.com/noirtapasbar"
-]
-},
-{
-"venue_id": "railway-inn-pub",
-"name": "Railway Inn Pub",
-"district": "Paphos",
-"usually": [
-"live_music",
-"quiz"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/therailwayinnpaphos"
-]
-},
-{
-"venue_id": "rockafellas-pub",
-"name": "Rockafellas Pub",
-"district": "Ayia Napa",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://melinihotelsuites.com/taste-experiences/rockafellas-pub/",
-"https://www.facebook.com/162682600426176",
-"https://www.instagram.com/explore/locations/162682600426176"
-]
-},
-{
-"venue_id": "thema-bar-theatre",
-"name": "Thema Bar Theatre",
-"district": "Limassol",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/511898865833799"
-]
-},
-{
-"venue_id": "toga-toga-strip-club",
-"name": "Toga Toga Strip Club",
-"district": "Ayia Napa",
-"usually": [
-"dancing"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://togatogastripclub.com/home",
-"https://www.facebook.com/togatoganapa/",
-"https://www.instagram.com/togatogaexperience"
-]
-},
-{
-"venue_id": "verochinos-wine-bar",
-"name": "Verochinos Wine Bar",
+"venue_id": "mpoukia-kai-goulia",
+"name": "Mpoukia Kai Goulia",
 "district": "Larnaca",
 "usually": [
 "live_music"
@@ -305,12 +241,13 @@
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.facebook.com/150771211727831"
+"https://www.facebook.com/pages/Mboukia-kai-Goulia/693913987374629",
+"https://www.instagram.com/mpoukiakaigoulia"
 ]
 },
 {
-"venue_id": "wanaxbar",
-"name": "Wanaxbar",
+"venue_id": "nefeli-music-tavern",
+"name": "Nefeli Music Tavern",
 "district": "Limassol",
 "usually": [
 "live_music"
@@ -318,8 +255,79 @@
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://instagram.com/wanaxbar",
-"https://www.facebook.com/122999265189113"
+"https://www.facebook.com/320024861444968"
+]
+},
+{
+"venue_id": "noma-latchi",
+"name": "Noma Latchi",
+"district": "Paphos",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://nomalatchi.com/",
+"https://www.facebook.com/104204995861905",
+"https://www.instagram.com/explore/locations/104204995861905"
+]
+},
+{
+"venue_id": "o-fyris",
+"name": "O Fyris",
+"district": "Paphos",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/1829930027314736",
+"https://www.instagram.com/explore/locations/1829930027314736"
+]
+},
+{
+"venue_id": "stou-kir-yianni",
+"name": "Stou Kir Yianni",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/357225114318399",
+"https://www.instagram.com/explore/locations/357225114318399",
+"https://www.stoukiryianni.com/uk/category/stou-kir-yianni-restaurant"
+]
+},
+{
+"venue_id": "to-steki-tis-pareas",
+"name": "To steki tis pareas",
+"district": "Larnaca",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/225305770982069",
+"https://www.instagram.com/explore/locations/225305770982069"
+]
+},
+{
+"venue_id": "the-golden-plate",
+"name": "Το χρυσό πιάτο ( The golden plate)",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/110301471460351",
+"https://www.instagram.com/explore/locations/110301471460351"
 ]
 }
 ]

@@ -1,340 +1,73 @@
 {
-"made": "2026-12-26T00:33:24Z",
-"count": 52,
+"made": "2026-12-26T10:22:22Z",
+"count": 40,
 "missing_places": [
 {
-"place": "egomio performing arts centre, neas egkomis 8, egkomi lefkosias, lefkosia 2409",
+"place": "politistiko kentro, psematismenos, cyprus",
 "also": [],
-"name": "Egomio Performing Arts Centre, Neas Egkomis 8, Egkomi Lefkosias, Lefkosia 2409",
-"town": null,
-"lat": 35.167121,
-"lng": 33.326934,
-"shows": 2,
-"from": "2027-01-08",
-"to": "2027-01-09",
+"name": "Politistiko Kentro, Psematismenos, Cyprus",
+"town": "Cyprus",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-26",
+"to": "2026-12-26",
 "titles": [
-"The Path Is Made by Walking: Dance Performance in Nicosia"
+"Christmas Village of Love in Psematismenos 2026"
 ],
 "links": [
-"https://lima.events/en/events/5966"
+"https://cyprus.bz/event/3e75/christmas-village-of-love-in-psematismenos-2026"
 ],
 "only_an_address": false,
 "ours": []
 },
 {
-"place": "the one club limassol, 5 amathus avenue, limassol",
+"place": "the one tower: luxury oceanfront 3br with panoramic sea views, limassol 3101, cyprus",
 "also": [],
-"name": "The One Club Limassol, 5 Amathus Avenue, Limassol",
-"town": "Limassol",
-"lat": 34.712726,
-"lng": 33.156664,
+"name": "The One Tower: Luxury Oceanfront 3BR with Panoramic Sea Views, Limassol 3101, Cyprus",
+"town": null,
+"lat": 34.68914,
+"lng": 33.061008,
 "shows": 1,
 "from": "2026-12-29",
 "to": "2026-12-29",
 "titles": [
-"BRISA Latin Nights: One Last Dance of 2026"
+"BRISA Latin Nights | One Last Dance of 2026"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/brisa-latin-nights-one-last-dance-of-2026-2026-12-29-2488"
+"https://lima.events/en/events/5985"
 ],
 "only_an_address": false,
 "ours": [
 {
-"venue_id": "plussea",
-"name": "PlusSea",
-"why": "2 m from the listing's pin"
-}
-]
-},
-{
-"place": "the landmark nicosia, autograph collection",
-"also": [],
-"name": "The Landmark Nicosia, Autograph Collection",
-"town": "Nicosia",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"New Year's Gala Dinner with Konstantinos Komodromos"
-],
-"links": [
-"https://events.letsgo.cy/en/event/new-years-gala-dinner-with-konstantinos-komodromos-2026-12-31-2485"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "i kimolia, leontiou, pafos 8010",
-"also": [],
-"name": "i Kimolia, Leontiou, Pafos 8010",
-"town": null,
-"lat": 34.779775,
-"lng": 32.420829,
-"shows": 1,
-"from": "2027-01-02",
-"to": "2027-01-02",
-"titles": [
-"Anev Oron in Paphos"
-],
-"links": [
-"https://lima.events/en/events/5731"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "theatro versus - theatre ena, dimitri mitropoulou, lemesos 3036",
-"also": [],
-"name": "Theatro Versus - Theatre ENA, Dimitri Mitropoulou, Lemesos 3036",
-"town": null,
-"lat": 34.672716,
-"lng": 33.042782,
-"shows": 1,
-"from": "2027-01-09",
-"to": "2027-01-09",
-"titles": [
-"Night (09/01)"
-],
-"links": [
-"https://lima.events/en/events/4084"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "foyer-wine-cocktail-bar",
-"name": "FoYeR - Wine & Cocktail Bar",
-"why": "18 m from the listing's pin"
-},
-{
-"venue_id": "jam-limassol",
-"name": "Jam Limassol",
-"why": "19 m from the listing's pin"
-},
-{
-"venue_id": "aristoteleion-mezedopoleion",
-"name": "Aristoteleion Mezedopoleion",
-"why": "33 m from the listing's pin"
-}
-]
-},
-{
-"place": "theatre piccolo, 29 diagoras street, 1097 nicosia, cyprus",
-"also": [],
-"name": "Theatre Piccolo, 29 Diagoras Street, 1097 Nicosia, Cyprus",
-"town": "Nicosia",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2027-01-10",
-"to": "2027-01-10",
-"titles": [
-"ΜΙΑ ΚΥΠΡΟΣ ΠΑΡΑΜΥΘΚΙΑ"
-],
-"links": [
-"https://events.letsgo.cy/en/event/mia-kypros-paramythkia-2027-01-10-2340"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "beon by inex, beon active office by inex, 8046, paphos district",
-"also": [],
-"name": "Beon by INEX, Beon active office by INEX, 8046, Paphos district",
-"town": null,
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2027-01-14",
-"to": "2027-01-14",
-"titles": [
-"Pavel Talankin in Paphos, 14 January 2027 — film screening and talk"
-],
-"links": [
-"https://info.cy/events/talankin-paphos-2027"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "art-podval (арт-подвал), limassol",
-"also": [],
-"name": "Art-podval (Арт-подвал), Limassol",
-"town": null,
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2027-01-16",
-"to": "2027-01-16",
-"titles": [
-"Pink Floyd: Beyond the Wall of Reality — an evening about the band in Limassol, 16 January 2027"
-],
-"links": [
-"https://info.cy/events/pink-floyd-evening-limassol-2027"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "theatre lexi",
-"also": [],
-"name": "Theatre Lexi",
-"town": null,
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2027-01-16",
-"to": "2027-01-16",
-"titles": [
-"«Madam Marianna» theatre production"
-],
-"links": [
-"https://events.letsgo.cy/en/event/madam-marianna-theatre-production-2027-01-16-1757"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "prasinos kampos",
-"also": [],
-"name": "Prasinos Kampos",
-"town": "nicosia",
-"lat": 35.04029,
-"lng": 32.73285,
-"shows": 1,
-"from": "2027-01-17",
-"to": "2027-01-17",
-"titles": [
-"Kambos Mountain Race 2027"
-],
-"links": [
-"https://onradar.events/en/event/4052"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "strovolos hall, strovolos, nicosia",
-"also": [],
-"name": "Strovolos Hall, Strovolos, Nicosia",
-"town": null,
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2027-02-21",
-"to": "2027-02-21",
-"titles": [
-"Grand Prix road race in Strovolos, 21 February 2027"
-],
-"links": [
-"https://info.cy/events/grand-prix-strovolos-2027"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "strovolos-municipal-theatre",
-"name": "Strovolos Municipal Theatre",
+"venue_id": "the-one-tower",
+"name": "The One Tower",
 "why": "the closest name we have, but the app wasn't sure"
 }
 ]
 },
 {
-"place": "tgi fridays, central nicosia, 12 diagorou street",
+"place": "cybc - cyprus broadcasting corporation, rik, aglantzia, lefkosia 2120",
 "also": [],
-"name": "TGI Fridays, central Nicosia, 12 Diagorou Street",
+"name": "CyBC - Cyprus Broadcasting Corporation, RIK, Aglantzia, Lefkosia 2120",
 "town": null,
-"lat": null,
-"lng": null,
+"lat": 35.146872,
+"lng": 33.382977,
 "shows": 1,
-"from": "2027-03-19",
-"to": "2027-03-19",
+"from": "2027-01-22",
+"to": "2027-01-22",
 "titles": [
-"Yorkos Kyriakou: Cyprus Man in Nicosia, 19 March 2027"
+"Presentation of the collection 'Kinito Tarantoula' in Nicosia"
 ],
 "links": [
-"https://info.cy/events/yorkos-kyriakou-cyprus-man-nicosia-2027"
+"https://lima.events/en/events/5995"
 ],
 "only_an_address": false,
 "ours": [
 {
-"venue_id": "tgi-fridays",
-"name": "TGI Fridays",
+"venue_id": "skali-aglantzia",
+"name": "Skali Aglantzia",
 "why": "the closest name we have, but the app wasn't sure"
-}
-]
-},
-{
-"place": "ormidia futsal, viotechniki, ormideia, akrotiri and dhekelia 7530, united kingdom",
-"also": [],
-"name": "Ormidia Futsal, Viotechniki, Ormideia, Akrotiri and Dhekelia 7530, United Kingdom",
-"town": null,
-"lat": 34.992872,
-"lng": 33.763273,
-"shows": 1,
-"from": "2027-03-21",
-"to": "2027-03-21",
-"titles": [
-"Cyprus Games: Challenge Arena in Larnaca 2027"
-],
-"links": [
-"https://lima.events/en/events/5789"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "aliathon resort, aphrodite hall, geroskipou, paphos",
-"also": [],
-"name": "Aliathon Resort, Aphrodite Hall, Geroskipou, Paphos",
-"town": null,
-"lat": 34.743164,
-"lng": 32.432134,
-"shows": 1,
-"from": "2027-04-02",
-"to": "2027-04-02",
-"titles": [
-"Aphrodite Bachata Experience, 2–4 April 2027"
-],
-"links": [
-"https://info.cy/events/aphrodite-bachata-experience-2027"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "aliathon-mexican-restaurant",
-"name": "Aliathon Mexican Restaurant",
-"why": "the closest name we have, but the app wasn't sure"
-}
-]
-},
-{
-"place": "amara, 95 amathus avenue, b1, agios tychonas, lemesos 4533",
-"also": [],
-"name": "Amara, 95 Amathus Avenue, B1, Agios Tychonas, Lemesos 4533",
-"town": null,
-"lat": 34.713747,
-"lng": 33.155419,
-"shows": 1,
-"from": "2027-04-17",
-"to": "2027-04-17",
-"titles": [
-"Global Fashion Week Cyprus 2027 in Limassol"
-],
-"links": [
-"https://lima.events/en/events/3976"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "matsuhisa-limassol",
-"name": "Matsuhisa Limassol",
-"why": "31 m from the listing's pin"
-},
-{
-"venue_id": "ristorante-locatelli",
-"name": "Ristorante Locatelli",
-"why": "33 m from the listing's pin"
 }
 ]
 },
@@ -383,6 +116,33 @@
 ],
 "only_an_address": true,
 "ours": []
+},
+{
+"place": "perikleous 10, nicosia",
+"also": [],
+"name": "Perikleous 10, Nicosia",
+"town": null,
+"lat": 35.17356,
+"lng": 33.360654,
+"shows": 2,
+"from": "2026-12-26",
+"to": "2026-12-26",
+"titles": [
+"CHRISTMAS STREET PARTY in Nicosia",
+"XMAS STREET PARTY in Nicosia"
+],
+"links": [
+"https://cyprus.bz/event/3e79/xmas-street-party-in-nicosia-2026",
+"https://lima.events/en/events/4484"
+],
+"only_an_address": true,
+"ours": [
+{
+"venue_id": "yalla-collective-space-caf",
+"name": "YALLA Collective Space & Café",
+"why": "9 m from the listing's pin"
+}
+]
 },
 {
 "place": "12 aphroditis street, paphos",
@@ -446,31 +206,6 @@
 ],
 "only_an_address": true,
 "ours": []
-},
-{
-"place": "perikleous 10, nicosia",
-"also": [],
-"name": "Perikleous 10, Nicosia",
-"town": null,
-"lat": 35.17356,
-"lng": 33.360654,
-"shows": 1,
-"from": "2026-12-26",
-"to": "2026-12-26",
-"titles": [
-"CHRISTMAS STREET PARTY in Nicosia"
-],
-"links": [
-"https://lima.events/en/events/4484"
-],
-"only_an_address": true,
-"ours": [
-{
-"venue_id": "yalla-collective-space-caf",
-"name": "YALLA Collective Space & Café",
-"why": "9 m from the listing's pin"
-}
-]
 },
 {
 "place": "strovolou 104, 2325",
@@ -646,6 +381,28 @@
 "ours": []
 },
 {
+"place": "palaiometocho community park",
+"also": [
+"palaiometocho community park, nicosia"
+],
+"name": "Palaiometocho Community Park, Nicosia",
+"town": "nicosia",
+"lat": 35.12721,
+"lng": 33.19163,
+"shows": 3,
+"from": "2026-12-26",
+"to": "2026-12-27",
+"titles": [
+"Christmas Village at Palaiometocho 2026"
+],
+"links": [
+"https://onradar.events/en/event/4010",
+"https://cyprus.bz/event/41cc/christmas-village-at-palaiometocho-2026"
+],
+"only_an_address": false,
+"ours": []
+},
+{
 "place": "kapparis avenue, kapparis avenue, next to just italian",
 "also": [],
 "name": "Kapparis Avenue, Kapparis Avenue, next to Just Italian",
@@ -663,6 +420,34 @@
 ],
 "only_an_address": false,
 "ours": []
+},
+{
+"place": "lefkara christmas village",
+"also": [
+"lefkara christmas village, larnaca"
+],
+"name": "Lefkara Christmas Village, Larnaca",
+"town": "larnaca",
+"lat": 34.93979,
+"lng": 32.97621,
+"shows": 2,
+"from": "2026-12-26",
+"to": "2026-12-26",
+"titles": [
+"Christmas drone lights above Lefkara"
+],
+"links": [
+"https://onradar.events/en/event/3706",
+"https://cyprus.bz/event/3fd7/christmas-drone-lights-above-lefkara-2026"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "stou-singer",
+"name": "Stou Singer",
+"why": "21 m from the listing's pin"
+}
+]
 },
 {
 "place": "omodos square",
@@ -698,25 +483,6 @@
 "why": "31 m from the listing's pin"
 }
 ]
-},
-{
-"place": "palaiometocho community park",
-"also": [],
-"name": "Palaiometocho Community Park",
-"town": "nicosia",
-"lat": 35.12721,
-"lng": 33.19163,
-"shows": 2,
-"from": "2026-12-26",
-"to": "2026-12-27",
-"titles": [
-"Christmas Village at Palaiometocho 2026"
-],
-"links": [
-"https://onradar.events/en/event/4010"
-],
-"only_an_address": false,
-"ours": []
 },
 {
 "place": "palaiometocho park",
@@ -820,31 +586,6 @@
 ],
 "only_an_address": false,
 "ours": []
-},
-{
-"place": "lefkara christmas village",
-"also": [],
-"name": "Lefkara Christmas village",
-"town": "larnaca",
-"lat": 34.93979,
-"lng": 32.97621,
-"shows": 1,
-"from": "2026-12-26",
-"to": "2026-12-26",
-"titles": [
-"Christmas drone lights above Lefkara"
-],
-"links": [
-"https://onradar.events/en/event/3706"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "stou-singer",
-"name": "Stou Singer",
-"why": "21 m from the listing's pin"
-}
-]
 },
 {
 "place": "platres square",

@@ -1,6 +1,6 @@
 {
-"made": "2026-12-26T00:33:24Z",
-"count": 1631,
+"made": "2026-12-26T10:22:22Z",
+"count": 1678,
 "events": [
 {
 "app_event_id": "0375a357-611c-4f92-a438-c0f192a1b618",
@@ -909,6 +909,18 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5954"
+},
+{
+"app_event_id": "51496b22-9639-4ef5-a630-b0fe5921dd30",
+"muse_id": "CNE-029B3130",
+"venue_id": "nov-l-the-agora",
+"date": "2026-12-26",
+"time": "19:30",
+"title": "Jazz dinners in Lefkara",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/420c/jazz-dinners-in-lefkara-2026"
 },
 {
 "app_event_id": "5255f0b9-addd-4fe6-97b6-39e022c305c7",
@@ -1992,6 +2004,18 @@
 "source_url": "https://facebook.com/groups/Nitbats/permalink/30346967448239394/"
 },
 {
+"app_event_id": "b2600be3-bd6b-43df-b59d-4d0a2a2e4bcd",
+"muse_id": null,
+"venue_id": "petrides-farm-park",
+"date": "2026-12-26",
+"time": "10:00",
+"title": "Feel the Christmas Magic at Petrides Farm Park",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/411c/feel-the-christmas-magic-at-petrides-farm-park-2026"
+},
+{
 "app_event_id": "b280ebb2-9f20-4fff-9be1-a8eee63d3c2f",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -2164,12 +2188,12 @@
 "muse_id": "CNE-A87688B2",
 "venue_id": "dusty-munky",
 "date": "2026-12-26",
-"time": "22:00",
-"title": "Future Night(GE) x Dusty Munky",
+"time": "20:00",
+"title": "Future Night (GE)",
 "act_ids": [],
 "fixture_id": null,
-"source": "a public listing (Cyprus Events Map)",
-"source_url": "https://cypruseventsmap.com/nightlife/"
+"source": "the Facebook event for Dusty Munky",
+"source_url": "https://www.facebook.com/events/2925735034450188/"
 },
 {
 "app_event_id": "c6ab1a8e-294d-4f2a-9ced-4dfd69a22c83",
@@ -2514,18 +2538,6 @@
 "fixture_id": "a2a230a0-cecb-4a2e-b0f2-b1cd00e2b787",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
-},
-{
-"app_event_id": "ea694e4c-5872-49c1-871e-a4edaeecd31c",
-"muse_id": "CNE-029B3130",
-"venue_id": "nov-l-the-agora",
-"date": "2026-12-26",
-"time": "19:30–22:30",
-"title": "Jazz Quartet",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Facebook Events (public))",
-"source_url": "https://www.facebook.com/events/1306075921610526/"
 },
 {
 "app_event_id": "ebe27b5a-5e73-43d7-b01e-bfe787737a08",
@@ -3050,6 +3062,20 @@
 "source_url": "https://onradar.events/en/event/834"
 },
 {
+"app_event_id": "3d18fee8-d72c-4ea0-8c1f-67f87a8fcafa",
+"muse_id": "CNE-073F9CAF",
+"venue_id": "sousami",
+"date": "2026-12-27",
+"time": "19:00",
+"title": "Live Sunday with EM Organ Quartet",
+"act_ids": [
+"act-em-organ-quartet"
+],
+"fixture_id": null,
+"source": "a public listing (the bar's Instagram)",
+"source_url": "https://www.instagram.com/p/DhNsXb3NU8d/"
+},
+{
 "app_event_id": "3f611190-090f-44c5-9f2a-0e33cc76f5d3",
 "muse_id": null,
 "venue_id": "pallas-theater",
@@ -3226,12 +3252,14 @@
 "muse_id": "CNE-F4720552",
 "venue_id": "sarah-jazz-club",
 "date": "2026-12-27",
-"time": "21:30",
+"time": "20:30",
 "title": "Live Jazz Night with the Styliannie Pitsillou Quartet",
-"act_ids": [],
+"act_ids": [
+"act-styliannie-pitsillou-quartet"
+],
 "fixture_id": null,
-"source": "Facebook group post",
-"source_url": "https://facebook.com/groups/139691159955942/permalink/2272909376634099/"
+"source": "the club's Facebook event",
+"source_url": "https://www.facebook.com/events/2117092588991874/"
 },
 {
 "app_event_id": "6af1044f-ede1-4820-9768-0b229b56eb2e",
@@ -3503,6 +3531,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/2373"
+},
+{
+"app_event_id": "92c8e317-54ba-432d-b353-0ce2b024473d",
+"muse_id": "CNE-54BB4E8A",
+"venue_id": "the-sheep-traditional-cafe-bar",
+"date": "2026-12-27",
+"time": "14:30",
+"title": "Sunday Live Music with Mezedakia",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (NB Music Cyprus Live Music Listings Paphos group poster)",
+"source_url": "https://facebook.com/groups/Nitbats/permalink/30381786054757533/"
 },
 {
 "app_event_id": "990739ee-3b53-47ed-a77d-df815ee53248",
@@ -3855,6 +3895,20 @@
 "source_url": "https://eventshub.cy/en/event/akoma-pefto-enas-mousikos-monologos-schedon-vasismenos-se-exoloklirou-pragmatika-gegonota-2026-12-06"
 },
 {
+"app_event_id": "be68f743-6c05-452f-b6e5-a4507522ce58",
+"muse_id": "CNE-5290D5A2",
+"venue_id": "lola-bar",
+"date": "2026-12-27",
+"time": "20:30",
+"title": "Voice & Piano Live Night with Tzoulia Petrou and Nikolas Savvidis",
+"act_ids": [
+"act-tzoulia-petrou"
+],
+"fixture_id": null,
+"source": "a public listing (the bar's Instagram page)",
+"source_url": "https://www.instagram.com/reel/Dg-aVQ6I775/"
+},
+{
 "app_event_id": "bee6671d-5076-4b29-b546-982ebca32d7b",
 "muse_id": "CNE-AB46A8CB",
 "venue_id": "willow-kitchen-bar-metoxi-cultural-centr",
@@ -3915,6 +3969,20 @@
 "fixture_id": null,
 "source": "a public listing (eventshub.cy)",
 "source_url": "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26"
+},
+{
+"app_event_id": "c83399fa-7329-46c3-aedc-ed02061c46e6",
+"muse_id": "CNE-DC5CFCD2",
+"venue_id": "ayia-napa-marina",
+"date": "2026-12-27",
+"time": "16:00–17:00",
+"title": "Christos Televandos live",
+"act_ids": [
+"act-christos-televandos"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Events Information group poster)",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29928625290105285/"
 },
 {
 "app_event_id": "c97526cf-9d3c-4c67-9765-d4291cfd9341",
@@ -4493,6 +4561,18 @@
 "source_url": "https://onradar.events/en/event/1311"
 },
 {
+"app_event_id": "31cd1ae6-1a0c-43d7-8ee5-458f11a2fbe6",
+"muse_id": "CNE-4D55747E",
+"venue_id": "pitstop",
+"date": "2026-12-28",
+"time": "20:00",
+"title": "Bingo Night and Fun Pub Quiz",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (the venue's Instagram page)",
+"source_url": "https://www.instagram.com/p/DhNfE75q5GB/"
+},
+{
 "app_event_id": "409752eb-d13b-457d-a830-f6ca0617b00d",
 "muse_id": "CNE-EB0FF982",
 "venue_id": "mall-of-cyprus",
@@ -4667,7 +4747,7 @@
 "muse_id": null,
 "venue_id": "neverland-rock-bar",
 "date": "2026-12-28",
-"time": "time not published",
+"time": "20:00",
 "title": "Τζόνι Μπι (Μεθυσμένα Ξωτικά) DJ set at Neverland Rock Bar",
 "act_ids": [],
 "fixture_id": null,
@@ -5001,6 +5081,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1311"
+},
+{
+"app_event_id": "0ba041d2-c0e3-4733-a185-8ca65aef03b4",
+"muse_id": null,
+"venue_id": "plussea",
+"date": "2026-12-29",
+"time": "21:00",
+"title": "BRISA Latin Nights: One Last Dance of 2026",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/brisa-latin-nights-one-last-dance-of-2026-2026-12-29-2488"
 },
 {
 "app_event_id": "0faaac69-0458-41e3-b6cf-0495783942db",
@@ -6179,6 +6271,20 @@
 "source_url": "https://www.acesbarpaphos.com/"
 },
 {
+"app_event_id": "12165b22-c528-4c2c-a2ec-74a8a8ece63e",
+"muse_id": "CNE-743B4037",
+"venue_id": "sober-rock-bar",
+"date": "2026-12-30",
+"time": "21:30–01:45",
+"title": "NuMetal and 90's Metal Bash with DJ Adonis",
+"act_ids": [
+"act-dj-adonis"
+],
+"fixture_id": null,
+"source": "a public listing (the bar's Facebook event)",
+"source_url": "https://www.facebook.com/events/1952573026113953/"
+},
+{
 "app_event_id": "12a0ae73-58cf-4771-b327-2166930f1e22",
 "muse_id": "CNE-C02BB871",
 "venue_id": "megaro-xylofagou",
@@ -6189,6 +6295,18 @@
 "fixture_id": null,
 "source": "a public listing (EventsHub)",
 "source_url": "https://eventshub.cy/en/event/elpis-xylofagou-christmas-party-2026-12-30"
+},
+{
+"app_event_id": "13f92138-8903-44a1-b990-03502b16477c",
+"muse_id": null,
+"venue_id": "central-night-club",
+"date": "2026-12-30",
+"time": "00:30",
+"title": "New Year 2027 at Central Night Club",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5762"
 },
 {
 "app_event_id": "15a8000a-69a3-490a-8cba-e6cccfdbc06c",
@@ -6299,6 +6417,18 @@
 "fixture_id": "964f6e70-d288-4733-b6ff-5e183b0ab9ab",
 "source": "the venue",
 "source_url": "https://barleys-bar.com/"
+},
+{
+"app_event_id": "21a12d6c-339b-40a9-8d51-ab2f6e446803",
+"muse_id": null,
+"venue_id": "v747",
+"date": "2026-12-30",
+"time": "01:00",
+"title": "New Year's Eve Cirque at Club Teez in Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5764"
 },
 {
 "app_event_id": "223fd288-5804-41b7-80e9-28b2af16d044",
@@ -6543,6 +6673,18 @@
 "fixture_id": "7ff6f90a-ebdb-4742-9f7f-1119abc96230",
 "source": "the venue",
 "source_url": "https://barleys-bar.com/"
+},
+{
+"app_event_id": "48069f32-964c-45f5-bbfd-fbbfaeb5b297",
+"muse_id": null,
+"venue_id": "dstrkt",
+"date": "2026-12-30",
+"time": "00:30",
+"title": "DSTRKT New Year's Eve 2027 in Larnaca",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5763"
 },
 {
 "app_event_id": "481c83d4-56e5-41a7-8471-27236358bc06",
@@ -7017,6 +7159,18 @@
 "source_url": "https://onradar.events/en/event/3932"
 },
 {
+"app_event_id": "b1063c8a-2020-4b96-a55e-1003d8836946",
+"muse_id": null,
+"venue_id": "residence-venue",
+"date": "2026-12-30",
+"time": "00:01",
+"title": "New Year's Eve 2027 at Residence by Occhio",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5539"
+},
+{
 "app_event_id": "b82f5b7d-c072-4b17-9256-cd95d757c2e1",
 "muse_id": null,
 "venue_id": "the-sunken-garden-the-landmark-nicosia",
@@ -7077,6 +7231,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": null
+},
+{
+"app_event_id": "c335aa0a-5d48-4510-8171-51b974a03e3c",
+"muse_id": null,
+"venue_id": "klampaki-night-club",
+"date": "2026-12-30",
+"time": "01:00",
+"title": "New Year Eve 2027 at Klampaki Night Club",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5201"
 },
 {
 "app_event_id": "c424a805-5bc0-4535-a56d-83e49149fc6c",
@@ -7237,6 +7403,18 @@
 "source_url": "https://onradar.events/en/event/1467"
 },
 {
+"app_event_id": "e284edc4-1c02-4733-b2b8-dd550265dc60",
+"muse_id": null,
+"venue_id": "notes-live-cyprus",
+"date": "2026-12-30",
+"time": "00:30",
+"title": "New Year's Eve Party at Notes Live Limassol",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5540"
+},
+{
 "app_event_id": "e495630c-1f5c-4f62-ae4b-f539cccad913",
 "muse_id": null,
 "venue_id": "taps",
@@ -7343,6 +7521,30 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1311"
+},
+{
+"app_event_id": "eebe3127-ef29-4de3-b144-b933c27879a0",
+"muse_id": null,
+"venue_id": "mason-bar",
+"date": "2026-12-30",
+"time": "01:00",
+"title": "New Year's Eve with ADJK & JOSS @MASON",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/4861"
+},
+{
+"app_event_id": "f4694e81-4ea4-4728-925e-689ca8ba0496",
+"muse_id": null,
+"venue_id": "v747",
+"date": "2026-12-30",
+"time": "22:30",
+"title": "Femininomenon: The 2026 Finale in Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5957"
 },
 {
 "app_event_id": "f514554c-76fe-428c-a749-42509511dfa0",
@@ -7611,6 +7813,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1749"
+},
+{
+"app_event_id": "2aa7f6b8-eb62-45e6-a828-280924823fa7",
+"muse_id": null,
+"venue_id": "grand-ballroom-the-landmark-nicosia",
+"date": "2026-12-31",
+"time": "21:00",
+"title": "New Year's Gala Dinner with Konstantinos Komodromos",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/new-years-gala-dinner-with-konstantinos-komodromos-2026-12-31-2485"
 },
 {
 "app_event_id": "2b2d54f4-bcf8-406a-ab7c-1a32845d8f78",
@@ -7975,12 +8189,12 @@
 "muse_id": "CNE-51864048",
 "venue_id": "dusty-munky",
 "date": "2026-12-31",
-"time": "23:59",
+"time": "23:45–05:00",
 "title": "NYE UNION",
 "act_ids": [],
 "fixture_id": null,
-"source": "a public listing (Cyprus Events Map)",
-"source_url": "https://cypruseventsmap.com/guides/best-new-years-eve-parties-cyprus/"
+"source": "the Facebook event for Dusty Munky",
+"source_url": "https://www.facebook.com/events/1376102944528712/"
 },
 {
 "app_event_id": "5d1afb91-56f5-4a54-a641-30f21ef2a6f5",
@@ -8067,6 +8281,20 @@
 "fixture_id": null,
 "source": "a public listing (kids.cy)",
 "source_url": "https://kids.cy/en/events/christmas-at-the-square-of-wishes-tsada-2026-12-05"
+},
+{
+"app_event_id": "67c1f58b-3403-4f3a-8119-30bda0e22824",
+"muse_id": "CNE-7727A974",
+"venue_id": "noir-tapas-and-bar",
+"date": "2026-12-31",
+"time": "13:00",
+"title": "Xhmeromata Street Party with DJ Elmeco",
+"act_ids": [
+"act-dj-elmeco"
+],
+"fixture_id": null,
+"source": "a public listing (organiser Xhmeromata Instagram post tagging the bar; bar's Instagram bio also li)",
+"source_url": "https://www.instagram.com/p/DhAy8Pyov7e/"
 },
 {
 "app_event_id": "6901e6d3-36c2-497d-914a-5b311ba08b38",
@@ -10997,6 +11225,18 @@
 "source_url": "https://cypruseventsmap.com/famagusta/nightlife/"
 },
 {
+"app_event_id": "84c2ebc9-a143-495e-af65-b6f963066d09",
+"muse_id": null,
+"venue_id": "i-kimolia",
+"date": "2027-01-02",
+"time": "22:00",
+"title": "Anev Oron in Paphos",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5731"
+},
+{
 "app_event_id": "864711b4-b8ef-4238-a0fd-2f039d0cae43",
 "muse_id": null,
 "venue_id": "taps",
@@ -12031,6 +12271,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "5a1fec8f-017e-4087-a579-a5e4a5ec2649",
+"muse_id": "CNE-9F5C2EA6",
+"venue_id": "the-sheep-traditional-cafe-bar",
+"date": "2027-01-03",
+"time": "14:30",
+"title": "Sunday Live Music with Mezedakia",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (NB Music Cyprus Live Music Listings Paphos group poster)",
+"source_url": "https://facebook.com/groups/Nitbats/permalink/30381786054757533/"
+},
+{
 "app_event_id": "5ab59c7d-75cf-4e26-aab3-b16104450c1e",
 "muse_id": null,
 "venue_id": "taps",
@@ -12557,6 +12809,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1467"
+},
+{
+"app_event_id": "1fcf3469-5e23-4a2b-96df-7b3b1c83c9c8",
+"muse_id": "CNE-1F3ADF38",
+"venue_id": "pitstop",
+"date": "2027-01-04",
+"time": "20:00",
+"title": "Bingo Night and Fun Pub Quiz",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (the venue's Instagram page)",
+"source_url": "https://www.instagram.com/p/DhNfE75q5GB/"
 },
 {
 "app_event_id": "2a80776a-8d09-406d-b7ad-afe5e22ba768",
@@ -14089,6 +14353,18 @@
 "source_url": "https://cypruseventsmap.com/events/january/"
 },
 {
+"app_event_id": "00dbc62a-b83d-41d2-827f-906f7fa47ee6",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-08",
+"time": "21:30",
+"title": "Showing: Southampton vs Millwall",
+"act_ids": [],
+"fixture_id": "d21d3894-0f56-4255-a0bb-3a285d9a2ef0",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "0b3e88f0-90e1-4cb7-b917-9e4f2ad144bb",
 "muse_id": null,
 "venue_id": "choros-o",
@@ -14099,6 +14375,18 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5917"
+},
+{
+"app_event_id": "0c495ce3-6d7f-4498-a517-831fe1eca6f0",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-08",
+"time": "21:45",
+"title": "Showing: Bradford City vs Arsenal",
+"act_ids": [],
+"fixture_id": "65518477-774e-4e6c-be74-604ed516da79",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "0ccb1dd3-8182-489d-90fa-bd1eef5a219f",
@@ -14113,6 +14401,30 @@
 "source_url": "https://lima.events/en/events/5965"
 },
 {
+"app_event_id": "112ae1e3-2e0f-4270-82bb-c1efe914f827",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-08",
+"time": "21:30",
+"title": "Showing: Wolverhampton Wanderers vs Everton",
+"act_ids": [],
+"fixture_id": "a07ed6d8-788c-4238-87c9-9b9afbc7691e",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "1d6d9744-4854-4e46-bb55-3c0782504a44",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-08",
+"time": "22:00",
+"title": "Showing: Glasgow Warriors vs Leicester Tigers",
+"act_ids": [],
+"fixture_id": "cd3a0137-426b-402b-9270-f260b239be7b",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "1fab2866-c800-4a69-872d-228d0d45931f",
 "muse_id": null,
 "venue_id": "theatro-ena",
@@ -14125,6 +14437,18 @@
 "source_url": "https://lima.events/en/events/5797"
 },
 {
+"app_event_id": "2336aff4-a67c-4eb2-b345-5c7f02893b36",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-08",
+"time": "21:45",
+"title": "Showing: Bradford City vs Arsenal",
+"act_ids": [],
+"fixture_id": "65518477-774e-4e6c-be74-604ed516da79",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "25ee8891-2a0d-47fc-861e-2178133eb1ed",
 "muse_id": "CNE-4F000689",
 "venue_id": "downtown-live",
@@ -14135,6 +14459,18 @@
 "fixture_id": null,
 "source": "a public listing (Kind Events — DownTown Live)",
 "source_url": "https://kind.events/venues/downtown-live"
+},
+{
+"app_event_id": "2f8d6261-2a83-47d0-934b-5d7b2a1172e3",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-08",
+"time": "21:30",
+"title": "Showing: Borussia Dortmund vs FSV Mainz 05",
+"act_ids": [],
+"fixture_id": "21d44071-9754-4547-b59b-79301f1bcb31",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "3b6f79f5-9904-43fb-87b6-c6dfb3bcfe65",
@@ -14191,6 +14527,18 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764216277067696/"
 },
 {
+"app_event_id": "5ab9c8ff-8626-428c-b5cc-c792ccd7b17a",
+"muse_id": null,
+"venue_id": "the-garrison-bar-grill",
+"date": "2027-01-08",
+"time": "19:00",
+"title": "Showing: Anorthosis vs Nea Salamis",
+"act_ids": [],
+"fixture_id": "af25f9ba-e34f-4b04-9c4b-3df00ca8d433",
+"source": "the venue",
+"source_url": "https://www.thegarrisoncy.com/lets-watch-football-together"
+},
+{
 "app_event_id": "5bbe7c10-daf1-45dc-9d53-c62096e568c0",
 "muse_id": "CNE-75B02B63",
 "venue_id": "zazza-music-theater",
@@ -14201,6 +14549,42 @@
 "fixture_id": null,
 "source": "a public listing (kind.events)",
 "source_url": "https://kind.events/events/live-nights-at-zazza-music-theater"
+},
+{
+"app_event_id": "6ead6411-48d0-437e-ae99-840c7804b3f5",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-08",
+"time": "21:30",
+"title": "Showing: Leicester City vs Wigan Athletic",
+"act_ids": [],
+"fixture_id": "dc0dbced-940a-4df8-a91f-08894dc95c30",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "70bcc00f-1d23-4557-950c-f68b70123096",
+"muse_id": null,
+"venue_id": "the-garrison-bar-grill",
+"date": "2027-01-08",
+"time": "19:00",
+"title": "Showing: AEL Limassol vs Pafos FC",
+"act_ids": [],
+"fixture_id": "10c523c7-009e-4734-a25a-39625370e87a",
+"source": "the venue",
+"source_url": "https://www.thegarrisoncy.com/lets-watch-football-together"
+},
+{
+"app_event_id": "7754e132-0a7d-4893-8f50-bfbfa9c45f1b",
+"muse_id": null,
+"venue_id": "egomio-performing-arts-centre",
+"date": "2027-01-08",
+"time": "20:30",
+"title": "The Path Is Made by Walking: Dance Performance in Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5966"
 },
 {
 "app_event_id": "7b9dfd5b-d13c-4497-be6a-d2747bbbd0bb",
@@ -14215,6 +14599,18 @@
 "source_url": "https://cypruseventsmap.com/events/january/"
 },
 {
+"app_event_id": "7fba26a9-786f-4bbf-8e5a-520c3b4f7b34",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-08",
+"time": "21:30",
+"title": "Showing: Leicester City vs Wigan Athletic",
+"act_ids": [],
+"fixture_id": "dc0dbced-940a-4df8-a91f-08894dc95c30",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "8d023df7-c82b-4be7-8c4a-55fa65166ba1",
 "muse_id": "CNE-DF55BC58",
 "venue_id": "the-grandresort",
@@ -14225,6 +14621,42 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map)",
 "source_url": "https://cypruseventsmap.com/events/january/"
+},
+{
+"app_event_id": "97777772-095f-4cc7-baa8-8887e0f451a5",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-08",
+"time": "19:00",
+"title": "Showing: AEL Limassol vs Pafos FC",
+"act_ids": [],
+"fixture_id": "10c523c7-009e-4734-a25a-39625370e87a",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "98767d4c-5555-423b-bba2-fe263d65bf42",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-08",
+"time": "21:30",
+"title": "Showing: Southampton vs Millwall",
+"act_ids": [],
+"fixture_id": "d21d3894-0f56-4255-a0bb-3a285d9a2ef0",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "b4fde32c-cbd4-4c79-b10a-02df48c9cfd4",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-08",
+"time": "21:30",
+"title": "Showing: Borussia Dortmund vs FSV Mainz 05",
+"act_ids": [],
+"fixture_id": "21d44071-9754-4547-b59b-79301f1bcb31",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
 "app_event_id": "be1ae8db-4617-48ee-a07a-569feb0624c5",
@@ -14251,6 +14683,54 @@
 "source_url": "https://cypruseventsmap.com/events/january/"
 },
 {
+"app_event_id": "d21b959e-9f0b-4a45-9c44-1f241370554b",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-08",
+"time": "19:00",
+"title": "Showing: Anorthosis vs Nea Salamis",
+"act_ids": [],
+"fixture_id": "af25f9ba-e34f-4b04-9c4b-3df00ca8d433",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "d33632da-e62f-4d14-928a-ae950b91fbdc",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-08",
+"time": "22:00",
+"title": "Showing: Glasgow Warriors vs Leicester Tigers",
+"act_ids": [],
+"fixture_id": "cd3a0137-426b-402b-9270-f260b239be7b",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "e6aed7a0-2137-4e83-924e-790e5eed6ad0",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-08",
+"time": "21:30",
+"title": "Showing: Wolverhampton Wanderers vs Everton",
+"act_ids": [],
+"fixture_id": "a07ed6d8-788c-4238-87c9-9b9afbc7691e",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "ec2273fd-bb63-4d83-844c-4b2b3a86805b",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-08",
+"time": "19:00",
+"title": "Showing: Anorthosis vs Nea Salamis",
+"act_ids": [],
+"fixture_id": "af25f9ba-e34f-4b04-9c4b-3df00ca8d433",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "f1f01694-781f-4c01-beeb-5b25c67cd1d6",
 "muse_id": "CNE-1868C3F6",
 "venue_id": "monara",
@@ -14261,6 +14741,18 @@
 "fixture_id": null,
 "source": "a public listing (Monara Live Music & Sports Bar Paphos)",
 "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0267WwCAMWPQwfD8N2FdgPsT5WbfSCWsN4rkTCc8kh5T6QGvz6W4R8XSbq8ZyzpKtJl&id=61562725480353"
+},
+{
+"app_event_id": "ffc75878-c74e-4740-9d04-466f24fd5f29",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-08",
+"time": "19:00",
+"title": "Showing: AEL Limassol vs Pafos FC",
+"act_ids": [],
+"fixture_id": "10c523c7-009e-4734-a25a-39625370e87a",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "1cc821e6-cb27-4ee6-98ef-ec1fdf86e4fc",
@@ -14351,6 +14843,18 @@
 "source_url": "https://lima.events/en/events/5424"
 },
 {
+"app_event_id": "acc6a806-5747-40c5-8d2f-c512aeee88c7",
+"muse_id": null,
+"venue_id": "egomio-performing-arts-centre",
+"date": "2027-01-09",
+"time": "20:30",
+"title": "The Path Is Made by Walking: Dance Performance in Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5966"
+},
+{
 "app_event_id": "af009114-fbf3-4342-87a2-0926e99e47de",
 "muse_id": null,
 "venue_id": "thoc-theatre-evis-gavrilides-hall",
@@ -14437,6 +14941,18 @@
 "source_url": "https://cypruseventsmap.com/guides/paphos-nightlife/"
 },
 {
+"app_event_id": "fc88cda5-e199-40bd-a4f7-f4185acae63e",
+"muse_id": null,
+"venue_id": "theatro-versus",
+"date": "2027-01-09",
+"time": "20:30",
+"title": "Night (09/01)",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/4084"
+},
+{
 "app_event_id": "042f818f-d38d-43d9-a4dc-c5f08c4c4671",
 "muse_id": "CNE-F1F78A00",
 "venue_id": "asmation",
@@ -14471,6 +14987,18 @@
 "fixture_id": null,
 "source": "Minthis Resort’s events page",
 "source_url": "https://www.minthisresort.com/events/champagnetasting1/var/ri-1.l-L1"
+},
+{
+"app_event_id": "4a846de3-9615-4f8a-9c0a-f6883917bdc5",
+"muse_id": null,
+"venue_id": "pantheon-theatre",
+"date": "2027-01-10",
+"time": "time not published",
+"title": "ΜΙΑ ΚΥΠΡΟΣ ΠΑΡΑΜΥΘΚΙΑ",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/mia-kypros-paramythkia-2027-01-10-2340"
 },
 {
 "app_event_id": "4f7f49ad-a9e8-4fb3-b912-7f1ada9f4adf",
@@ -15137,6 +15665,18 @@
 "source_url": "https://lima.events/en/events/4765"
 },
 {
+"app_event_id": "240d8237-8dd1-4577-b564-8cc5e1fd06cc",
+"muse_id": null,
+"venue_id": "art-podval",
+"date": "2027-01-16",
+"time": "19:00",
+"title": "Pink Floyd: Beyond the Wall of Reality — an evening about the band in Limassol, 16 January 2027",
+"act_ids": [],
+"fixture_id": null,
+"source": "the info.cy events listing",
+"source_url": "https://info.cy/events/pink-floyd-evening-limassol-2027"
+},
+{
 "app_event_id": "332ac474-e8fc-4178-b9f7-897460c417f6",
 "muse_id": null,
 "venue_id": "thoc-theatre-evis-gavrilides-hall",
@@ -15355,6 +15895,18 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5264"
+},
+{
+"app_event_id": "79590160-a88e-47b8-bbb1-52a42fb41449",
+"muse_id": null,
+"venue_id": "prasinos-kampos",
+"date": "2027-01-17",
+"time": "07:00",
+"title": "Kambos Mountain Race 2027",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/4052"
 },
 {
 "app_event_id": "909e0f9f-9e87-436d-b6fb-e851b6217b48",
@@ -19693,6 +20245,18 @@
 "source_url": "https://themeetingbar.com/entertainers/leon-romero"
 },
 {
+"app_event_id": "40e3fe05-cf51-4cfb-bb4c-cd90d97acb54",
+"muse_id": null,
+"venue_id": "amara",
+"date": "2027-04-17",
+"time": "16:00",
+"title": "Global Fashion Week Cyprus 2027 in Limassol",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/3976"
+},
+{
 "app_event_id": "8b62f8d0-4f62-41b3-a0d2-e3685a82f5ab",
 "muse_id": null,
 "venue_id": "ypsonas-municipal-theatre",
@@ -19809,6 +20373,20 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/emma-siobhan"
+},
+{
+"app_event_id": "c7bfaf35-46c4-41c2-b450-bd175a2ad668",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-25",
+"time": "8pm",
+"title": "Freddy Morecurry",
+"act_ids": [
+"freddy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/freddy-morecurry"
 },
 {
 "app_event_id": "4ce73fcc-1252-4830-8008-8da82d98630c",
