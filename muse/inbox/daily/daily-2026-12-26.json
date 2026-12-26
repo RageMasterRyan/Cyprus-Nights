@@ -1,0 +1,670 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-26",
+ "run_date": "2026-12-26",
+ "app_files_made": "2026-12-26T00:33:24Z",
+ "window": {
+  "from": "2026-12-26",
+  "to": "2027-02-24"
+ },
+ "summary": "6 new places, 15 listing_places answered, 9 new shows, 3 show changes, 0 showings/rules, 2 deals, 0 fixtures. Feed leads: no unprocessed batch in file. Posters 17 unreadable, 0 excluded, 15 read, 1 candidate. Quiet places 22 checked, 5 sendable rows.",
+ "new_places": [
+  {
+   "id": "CNV-AC740C18",
+   "name": "Egomio Performing Arts Centre",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Engomi",
+   "lat": 35.167065,
+   "lng": 33.326931,
+   "phone": "+35722781104",
+   "links": {
+    "website": "https://www.egomio.eu/"
+   },
+   "tags": [
+    "live_music"
+   ],
+   "description": "Performing arts centre in Engomi hosting dance, theatre, concerts, screenings and exhibitions.",
+   "confidence": 95,
+   "sources": [
+    "http://www.egomio.eu/",
+    "https://www.goethe.de/ins/cy/en/ver.cfm?event_id=25054614"
+   ],
+   "checked": "2026-12-26",
+   "not_same_as": [
+    "picoteos-cafe-bar",
+    "the-bowling-boutique"
+   ]
+  },
+  {
+   "id": "CNV-97C75A5E",
+   "name": "i Kimolia",
+   "kind": "bar",
+   "district": "Paphos",
+   "area": "Paphos old town",
+   "lat": 34.77983,
+   "lng": 32.420884,
+   "phone": "+35770071000",
+   "tags": [
+    "live_music"
+   ],
+   "description": "Bar-cafe in Paphos old town hosting live music nights.",
+   "confidence": 90,
+   "sources": [
+    "https://palscyprus.com/events/aneu-oron-in-paphos/",
+    "https://lima.events/en/events/5731"
+   ],
+   "checked": "2026-12-26",
+   "not_same_as": [
+    "deloubak-bar-n-bites",
+    "pagkratios-tavern"
+   ]
+  },
+  {
+   "id": "CNV-E1A87C8D",
+   "name": "Theatro Versus",
+   "kind": "event_venue",
+   "district": "Limassol",
+   "area": "Limassol old town",
+   "lat": 34.672631,
+   "lng": 33.042858,
+   "phone": "+35799395970",
+   "links": {
+    "website": "https://www.theatroversus.com/"
+   },
+   "tags": [],
+   "description": "Theatre in central Limassol, also billed as Theatre ENA, staging plays, comedy and dance. Not Theatro Ena in Nicosia.",
+   "confidence": 95,
+   "sources": [
+    "http://www.theatroversus.com/",
+    "https://eventshub.cy/en/event/i-nychta-2026-12-30?date=2027-01-09"
+   ],
+   "checked": "2026-12-26",
+   "not_same_as": [
+    "foyer-wine-cocktail-bar",
+    "jam-limassol",
+    "aristoteleion-mezedopoleion",
+    "theatro-ena"
+   ]
+  },
+  {
+   "id": "CNV-36024BB9",
+   "name": "Art-Podval",
+   "kind": "event_venue",
+   "district": "Limassol",
+   "area": "28th October Avenue",
+   "lat": 34.688252,
+   "lng": 33.067891,
+   "links": {
+    "instagram": "https://www.instagram.com/art.podval.cy"
+   },
+   "tags": [],
+   "description": "Art studio on 28th October Avenue in Limassol hosting exhibitions and cultural evenings.",
+   "confidence": 85,
+   "sources": [
+    "https://www.instagram.com/art.podval.cy",
+    "https://info.cy/events/pink-floyd-evening-limassol-2027"
+   ],
+   "checked": "2026-12-26",
+   "not_same_as": [
+    "layalina-lounge-restaurant",
+    "trata",
+    "gypsy-s-western-saloon",
+    "la-brezza"
+   ]
+  },
+  {
+   "id": "CNV-6EFFB4C0",
+   "name": "Prasinos Kampos",
+   "kind": "restaurant",
+   "district": "Limassol",
+   "area": "Kampos",
+   "lat": 35.040349,
+   "lng": 32.732965,
+   "links": {
+    "facebook": "https://www.facebook.com/prasinoskamposrestaurant"
+   },
+   "tags": [
+    "food",
+    "outdoor"
+   ],
+   "description": "Village restaurant in Kampos tis Tsakistras in the Troodos mountains.",
+   "confidence": 90,
+   "sources": [
+    "https://www.facebook.com/prasinoskamposrestaurant",
+    "https://www.feelaliveoutdoors.com/the-loggers-trail/"
+   ],
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNV-3FFFC203",
+   "name": "AMARA",
+   "kind": "bar",
+   "district": "Limassol",
+   "area": "Agios Tychonas",
+   "lat": 34.713747,
+   "lng": 33.155419,
+   "phone": "+35725442222",
+   "links": {
+    "website": "https://www.amarahotel.com/bars/"
+   },
+   "tags": [
+    "hotel_bar",
+    "cocktails",
+    "food",
+    "sea_view",
+    "outdoor"
+   ],
+   "description": "Seafront hotel in Agios Tychonas with public bars and restaurants, including a rooftop bar, and event spaces.",
+   "confidence": 95,
+   "sources": [
+    "https://www.amarahotel.com/bars/",
+    "https://eventshub.cy/en/event/global-fashion-week-cyprus-2027-04-17"
+   ],
+   "checked": "2026-12-26",
+   "not_same_as": [
+    "matsuhisa-limassol",
+    "ristorante-locatelli",
+    "plussea"
+   ]
+  }
+ ],
+ "new_acts": [
+  {
+   "id": "CNA-A39127D3",
+   "name": "DJ Adonis",
+   "type": "DJ",
+   "sources": [
+    "https://www.facebook.com/events/1952573026113953/"
+   ]
+  },
+  {
+   "id": "CNA-D72666B4",
+   "name": "Styliannie Pitsillou Quartet",
+   "type": "Jazz quartet",
+   "sources": [
+    "https://www.facebook.com/events/2117092588991874/"
+   ]
+  },
+  {
+   "id": "CNA-C854A80F",
+   "name": "EM Organ Quartet",
+   "type": "Jazz quartet",
+   "sources": [
+    "https://www.instagram.com/p/DhNsXb3NU8d/"
+   ]
+  },
+  {
+   "id": "CNA-A6D60404",
+   "name": "Tzoulia Petrou",
+   "type": "Vocalist",
+   "sources": [
+    "https://www.instagram.com/reel/Dg-aVQ6I775/"
+   ]
+  },
+  {
+   "id": "CNA-1B049C92",
+   "name": "Nikolas Savvidis",
+   "type": "Pianist and vocalist",
+   "sources": [
+    "https://www.instagram.com/reel/Dg-aVQ6I775/"
+   ]
+  },
+  {
+   "id": "CNA-6C2F3146",
+   "name": "DJ Elmeco",
+   "type": "DJ",
+   "sources": [
+    "https://www.instagram.com/p/DhAy8Pyov7e/"
+   ]
+  }
+ ],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-54BB4E8A",
+   "action": "add",
+   "venue_id": "the-sheep-traditional-cafe-bar",
+   "date": "2026-12-27",
+   "start": "14:30",
+   "title": "Sunday Live Music with Mezedakia",
+   "type": "live_music",
+   "act_ids": [],
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30381786054757533/",
+   "source_kind": "poster",
+   "source_name": "NB Music Cyprus Live Music Listings Paphos group poster",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-9F5C2EA6",
+   "action": "add",
+   "venue_id": "the-sheep-traditional-cafe-bar",
+   "date": "2027-01-03",
+   "start": "14:30",
+   "title": "Sunday Live Music with Mezedakia",
+   "type": "live_music",
+   "act_ids": [],
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30381786054757533/",
+   "source_kind": "poster",
+   "source_name": "NB Music Cyprus Live Music Listings Paphos group poster",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-DC5CFCD2",
+   "action": "add",
+   "venue_id": "ayia-napa-marina",
+   "date": "2026-12-27",
+   "start": "16:00",
+   "end": "17:00",
+   "title": "Christos Televandos live",
+   "type": "live_music",
+   "act_ids": [
+    "act-christos-televandos"
+   ],
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29928625290105285/",
+   "source_kind": "poster",
+   "source_name": "Cyprus Events Information group poster",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-743B4037",
+   "action": "add",
+   "venue_id": "sober-rock-bar",
+   "date": "2026-12-30",
+   "start": "21:30",
+   "end": "01:45",
+   "title": "NuMetal and 90's Metal Bash with DJ Adonis",
+   "type": "dj",
+   "act_ids": [
+    "CNA-A39127D3"
+   ],
+   "source_url": "https://www.facebook.com/events/1952573026113953/",
+   "source_kind": "venue_social",
+   "source_name": "the bar's Facebook event",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-073F9CAF",
+   "action": "add",
+   "venue_id": "sousami",
+   "date": "2026-12-27",
+   "start": "19:00",
+   "title": "Live Sunday with EM Organ Quartet",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-C854A80F"
+   ],
+   "price": "€7",
+   "source_url": "https://www.instagram.com/p/DhNsXb3NU8d/",
+   "source_kind": "venue_social",
+   "source_name": "the bar's Instagram",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-CB94813A",
+   "action": "change",
+   "app_event_id": "6a5ce06d-e725-417a-9918-725dcf63c74c",
+   "venue_id": "sarah-jazz-club",
+   "date": "2026-12-27",
+   "start": "20:30",
+   "title": "Live Jazz Night with the Styliannie Pitsillou Quartet",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-D72666B4"
+   ],
+   "price": "€13-15",
+   "ticket_url": "https://www.more.com/cy-en/tickets/music/styliannie-pitsillou-quartet-live-jazz-night/",
+   "source_url": "https://www.facebook.com/events/2117092588991874/",
+   "source_kind": "venue_social",
+   "source_name": "the club's Facebook event",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-5A2428C3",
+   "action": "change",
+   "app_event_id": "c663db03-25c7-4ad6-a094-5b8df52b50ee",
+   "venue_id": "dusty-munky",
+   "date": "2026-12-26",
+   "start": "20:00",
+   "title": "Future Night (GE)",
+   "type": "dj",
+   "act_ids": [],
+   "price": "€15-25",
+   "source_url": "https://www.facebook.com/events/2925735034450188/",
+   "source_kind": "venue_social",
+   "source_name": "the Facebook event for Dusty Munky",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-EAD47D38",
+   "action": "change",
+   "app_event_id": "5c7c5561-19f3-4fc0-9818-f8e8e9f6ea65",
+   "venue_id": "dusty-munky",
+   "date": "2026-12-31",
+   "start": "23:45",
+   "end": "05:00",
+   "title": "NYE UNION",
+   "type": "dj",
+   "act_ids": [],
+   "source_url": "https://www.facebook.com/events/1376102944528712/",
+   "source_kind": "venue_social",
+   "source_name": "the Facebook event for Dusty Munky",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-4D55747E",
+   "action": "add",
+   "venue_id": "pitstop",
+   "date": "2026-12-28",
+   "start": "20:00",
+   "title": "Bingo Night and Fun Pub Quiz",
+   "type": "games",
+   "act_ids": [],
+   "source_url": "https://www.instagram.com/p/DhNfE75q5GB/",
+   "source_kind": "venue_social",
+   "source_name": "the venue's Instagram page",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-1F3ADF38",
+   "action": "add",
+   "venue_id": "pitstop",
+   "date": "2027-01-04",
+   "start": "20:00",
+   "title": "Bingo Night and Fun Pub Quiz",
+   "type": "games",
+   "act_ids": [],
+   "source_url": "https://www.instagram.com/p/DhNfE75q5GB/",
+   "source_kind": "venue_social",
+   "source_name": "the venue's Instagram page",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-5290D5A2",
+   "action": "add",
+   "venue_id": "lola-bar",
+   "date": "2026-12-27",
+   "start": "20:30",
+   "title": "Voice & Piano Live Night with Tzoulia Petrou and Nikolas Savvidis",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-A6D60404",
+    "CNA-1B049C92"
+   ],
+   "price": "€10",
+   "source_url": "https://www.instagram.com/reel/Dg-aVQ6I775/",
+   "source_kind": "venue_social",
+   "source_name": "the bar's Instagram page",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-7727A974",
+   "action": "add",
+   "venue_id": "noir-tapas-and-bar",
+   "date": "2026-12-31",
+   "start": "13:00",
+   "title": "Xhmeromata Street Party with DJ Elmeco",
+   "type": "dj",
+   "act_ids": [
+    "CNA-6C2F3146"
+   ],
+   "source_url": "https://www.instagram.com/p/DhAy8Pyov7e/",
+   "source_kind": "other",
+   "source_name": "organiser Xhmeromata Instagram post tagging the bar; bar's Instagram bio also lists 31/12 Street Party",
+   "checked": "2026-12-26"
+  }
+ ],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [
+  {
+   "id": "CND-B967C60F",
+   "action": "add",
+   "venue_id": "frankie-s-social",
+   "title": "After-work drinks 15% off",
+   "details": "15% off drinks with a DJ on the decks, Wednesday to Friday after work.",
+   "days": [
+    "wed",
+    "thu",
+    "fri"
+   ],
+   "from": "17:00",
+   "until": "19:30",
+   "source_url": "https://www.instagram.com/p/DgxKEa3JzXS/",
+   "source_kind": "venue_social",
+   "source_name": "the bar's Instagram",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CND-9FBF738E",
+   "action": "add",
+   "venue_id": "loco-bongo-dance-bar",
+   "title": "Wednesday Ladies Night",
+   "details": "Free drinks for women on Wednesdays",
+   "days": [
+    "wed"
+   ],
+   "source_url": "https://www.instagram.com/p/DgCcbIVNs_F/",
+   "source_kind": "venue_social",
+   "source_name": "the bar's Instagram page",
+   "checked": "2026-12-26"
+  }
+ ],
+ "listing_places": [
+  {
+   "place": "egomio performing arts centre, neas egkomis 8, egkomi lefkosias, lefkosia 2409",
+   "venue_id": "CNV-AC740C18"
+  },
+  {
+   "place": "the one club limassol, 5 amathus avenue, limassol",
+   "venue_id": "plussea"
+  },
+  {
+   "place": "the landmark nicosia, autograph collection",
+   "venue_id": "grand-ballroom-the-landmark-nicosia"
+  },
+  {
+   "place": "i kimolia, leontiou, pafos 8010",
+   "venue_id": "CNV-97C75A5E"
+  },
+  {
+   "place": "theatro versus - theatre ena, dimitri mitropoulou, lemesos 3036",
+   "venue_id": "CNV-E1A87C8D"
+  },
+  {
+   "place": "theatre piccolo, 29 diagoras street, 1097 nicosia, cyprus",
+   "venue_id": "pantheon-theatre"
+  },
+  {
+   "place": "beon by inex, beon active office by inex, 8046, paphos district",
+   "reason": "A company business centre / active office, not a public place to go out"
+  },
+  {
+   "place": "art-podval (арт-подвал), limassol",
+   "venue_id": "CNV-36024BB9"
+  },
+  {
+   "place": "theatre lexi",
+   "cannot_tell": true,
+   "reason": "Theatre Lexi is a touring theatre company; the listing names no actual venue or town for this production"
+  },
+  {
+   "place": "prasinos kampos",
+   "venue_id": "CNV-6EFFB4C0"
+  },
+  {
+   "place": "strovolos hall, strovolos, nicosia",
+   "reason": "A road-race start point at Strovolos municipal hall, not a place people go out to"
+  },
+  {
+   "place": "tgi fridays, central nicosia, 12 diagorou street",
+   "venue_id": "tgi-fridays-diagorou"
+  },
+  {
+   "place": "ormidia futsal, viotechniki, ormideia, akrotiri and dhekelia 7530, united kingdom",
+   "cannot_tell": true,
+   "reason": "Event is at Ormideia Community Stadium, but no reliable pin for the stadium was found; the listing pin is a futsal/industrial site"
+  },
+  {
+   "place": "aliathon resort, aphrodite hall, geroskipou, paphos",
+   "venue_id": "aliathon-resort-conference-center"
+  },
+  {
+   "place": "amara, 95 amathus avenue, b1, agios tychonas, lemesos 4533",
+   "venue_id": "CNV-3FFFC203"
+  }
+ ],
+ "skipped": [
+  {
+   "what": "The Local Pub Chloraka Boxing Day get-together 26 Dec",
+   "why": "Poster gives food specials and festive music but no start time; cannot send without start",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3786567051499285/"
+  },
+  {
+   "what": "Duende Cocktail and More Larnaca holiday DJ nights (26 Dec, 1-2 Jan)",
+   "why": "Holiday-hours poster names DJs but no start times found on venue page search; cannot send without start",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29929437090024105/"
+  },
+  {
+   "what": "A Very Merry Mozart Christmas, Pattihio 30 Dec 20:30",
+   "why": "Already in events.json at pattihio-municipal-theatre 2026-12-30 20:30",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510068485832085/"
+  },
+  {
+   "what": "North Cyprus Sunday hike 27 Dec",
+   "why": "North Cyprus, outside coverage",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29928813233419824/"
+  },
+  {
+   "what": "Sports showings / showing_rules Boxing Day weekend",
+   "why": "0 new venue-stated specific showings: app already has 116 showings 26 Dec (all 7 Premier League fixtures at Nags Head/Aces/Barleys plus TAPS/Pit Stop rule rows, Monara generic row) and 31 on 27 Dec. Nags Head IG 21 Dec is generic ('Boxing Day stacked with Premier League, plus the big Olympiacos clash midweek') - no specific Olympiacos fixture that week in fixtures.json to attach. New Horizon 'all Premier League live' found only on TripAdvisor (directory/review, not venue_site/venue_social) so no rule sent.",
+   "source_url": "https://www.instagram.com/p/DhNkdAxivPJ/"
+  },
+  {
+   "what": "Fixtures (non-section-2)",
+   "why": "0 added, not padded: fixtures.json already has PDC darts sessions 27 Dec-3 Jan final, UFC Dallas/Las Vegas/336/Sydney/Cleveland/337 to 20 Feb, boxing Jan-Feb, Masters/German/Welsh snooker, Australian Open, Six Nations Feb, Super Bowl LXI 14 Feb. Next UFC 27 Feb is outside the 60-day window to 24 Feb.",
+   "source_url": "https://mmajunkie.usatoday.com/story/sports/ufc/2026/11/15/ufc-early-2027-schedule-revealed-calendar/92795975007/"
+  },
+  {
+   "what": "Monara Boxing Day / Sunday schedule and cancellations",
+   "why": "No change or cancellation: Monara Christmas-week schedule post (20 Dec) matches app - Boxing Day live from 15:00 free entry (expanded lineup already in app), Sunday 27 carvery 13:00 + live 14:00/20:30. 28 Dec Rud Stewart already in app, not resent. Sunday Carvery event row CNE-68634D0C still should be a deal - Tony's Sunday Carvery deal already in deals.json, not duplicated. Schedule names Monday Irish folk 'Micky Stockburn' - not sent (known correct name is Micky Gallagher).",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid0bHX3A29yqq8v2Ua1DDyiNv1UfE6LBbQim4QSFuwU9ZBHMubeneUt4S5XaWDtWA1sl/"
+  },
+  {
+   "what": "Paris-Brest & Opera tasting, Brasserie Au Bon Plaisir, 26-27 Dec",
+   "why": "should be a deal / reclassify: optional patisserie tasting, not a show; app event rows 26 Dec 19:00 and 27 Dec 12:30, FB event starts 12:30. Not duplicated; 2-day one-off, no regular deal row.",
+   "source_url": "https://www.facebook.com/events/1740780790951135/"
+  },
+  {
+   "what": "MAZE x Delirium Chamber presents Caravel, 26 Dec",
+   "why": "Already in app 21:00 from onradar (script-covered); FB event start 09:00-16:00 conflicts and looks like a placeholder/timezone error, description gives no time. No change sent on a doubtful time.",
+   "source_url": "https://www.facebook.com/events/1852820035792783/"
+  },
+  {
+   "what": "Calentura Nights, Fever Club, 1 Jan",
+   "why": "Already in app 20:00 from onradar at fever-club; FB event also starts 20:00 though text says 9PM till late (workshop first). Internal conflict, no change sent.",
+   "source_url": "https://www.facebook.com/events/1814494572959406/"
+  },
+  {
+   "what": "Victor Patrascan stand-up, Famagusta, 31 Jan 19:00",
+   "why": "FB event gives no venue/location; Famagusta town is north side and no south-side venue verified. North Cyprus out / no pin, skipped. Paphos 28, Limassol 29, Nicosia 30 Jan already in app.",
+   "source_url": "https://www.facebook.com/events/1135015252830511/"
+  },
+  {
+   "what": "Opera Gala, Pattihio, 13 and 14 Feb",
+   "why": "App has the show on BOTH 13 and 14 Feb 19:00; FB event confirms 14 Feb only. Possible one-show-two-dates duplicate pair for Ryan/Claude - not resent or changed without venue/ticket page settling 13 Feb.",
+   "source_url": "https://www.facebook.com/events/1697041265135449/"
+  },
+  {
+   "what": "New Year's Eve at The Meeting Bar, 31 Dec",
+   "why": "Script-covered venue (own website programme, brief section 2); app already has it 20:00 sold out, FB event 19:00 not sent.",
+   "source_url": "https://www.facebook.com/events/1099870182502440/"
+  },
+  {
+   "what": "Saffron Pissouri Sunday Curry Buffet / Tony Carvery FB events 27 Dec",
+   "why": "Optional offers already in deals.json (Saffron Sunday Curry Buffet, Tony's Sunday Carvery); not sent as shows or duplicate deals.",
+   "source_url": "https://www.facebook.com/events/1424378519882069/"
+  },
+  {
+   "what": "Nags Head Pub New Year's Eve 2026-12-31 (fully booked, venue Instagram 2026-12-24)",
+   "why": "No start time or entertainment type/act stated in caption or on nagscy.com; start is required and must not be guessed. Fully booked also limits usefulness.",
+   "source_url": "https://www.instagram.com/p/DhVQoitCvqq/"
+  },
+  {
+   "what": "Η Φωλιά του Κούκου festive events poster (venue Instagram 2026-11-30) and stories 2026-12-25",
+   "why": "Captions give no dates/times; poster/story image text not returned by instagram-cli (no media URL in output), Facebook timeline 403. Cannot extract a dated show without guessing.",
+   "source_url": "https://www.instagram.com/p/DgXI9aAFhzo/"
+  },
+  {
+   "what": "Prozak Kafeneio Intercultural Open Mic Night 2027-01-16 19:00",
+   "why": "Outside the 14-day window (2026-12-26 to 2027-01-09) for this quiet-places check; also found via listing-type sources, not venue page. Note for a later run.",
+   "source_url": "https://cyprusnow.app/event/intercultural-open-mic-night-in-nicosia-2027-01-16"
+  },
+  {
+   "what": "CarWash Disco daily disco / resident DJs, site says every day 01:30-sunshine, no entrance fee",
+   "why": "Venue opening pattern, not a dated announced show; winter opening conflicts (Dec 2026 guide says weekends only) and venue Instagram reels 2026-12-24 have no captions/dates. No rows sent rather than guessing 14 nights.",
+   "source_url": "https://carwashdiscoayianapa.com/"
+  },
+  {
+   "what": "Pit Stop Pub happy hour all day/night daily 10:00-02:00 (venue Instagram 2026-12-18/19)",
+   "why": "Already in deals.json (app_deal_id b7c86ef0-9682-469d-82f3-c300de67dbe2, runs_until 2027-03-19, i.e. checked within the last month); same offer, no change row needed.",
+   "source_url": "https://www.instagram.com/p/DhId68wKSZN/"
+  },
+  {
+   "what": "Showing rules for nags-head-pub / pitstop / aces-bar (all live sport claims)",
+   "why": "App already generating showings for all three in window (40 / 172 / 40 rows, source 'the venue'), so a rule appears already in effect; brief says resend only if it changes. Nags site still says show all live sports.",
+   "source_url": "https://nagscy.com/"
+  },
+  {
+   "what": "Showing rule for king-s-road / rimini / anoi-pub (all sports claims)",
+   "why": "Only third-party descriptions found (Tripadvisor/directories); no venue_site/venue_social page text verifiable (Facebook 403) stating every match of a competition or every live sport.",
+   "source_url": "https://www.facebook.com/The-Kings-Road-Cafe-Pub-Sports-Bar-243758109627512/"
+  },
+  {
+   "what": "Loco Bongo New Year's Eve party 2026-12-31, free entrance, optional packages, buffet 21:00-00:00",
+   "why": "No start time stated in caption, poster or linked NYE page (buffet 21:00 is not stated as party start); start is required, not guessed. Venue bio says open daily 19:00-03:00 if parent wants opening-time convention.",
+   "source_url": "https://www.instagram.com/p/DhS5Rzet1nI/"
+  },
+  {
+   "what": "Lola Bar Retro Night with DJ Maria N, 2026-12-26",
+   "why": "No start time in caption or poster; start required, not guessed.",
+   "source_url": "https://www.instagram.com/p/DhBOlkRoXZX/"
+  },
+  {
+   "what": "Lola Bar Funky Night (funk/soul/disco) with DJ Fuzz, 2027-01-02",
+   "why": "No start time in caption or poster; start required, not guessed.",
+   "source_url": "https://www.instagram.com/p/DhIYxSdIz5M/"
+  },
+  {
+   "what": "Lola Bar DJ Michael K (Greek & English mainstream), 2027-01-05",
+   "why": "No start time in caption or poster; start required, not guessed.",
+   "source_url": "https://www.instagram.com/p/DhInAkJoj_P/"
+  },
+  {
+   "what": "Mom's Place line dancing, karaoke and quiz nights three nights a week, Tue-Sat 18:00-23:00",
+   "why": "Station page does not say which nights or start times, so no weekly rows can be dated; Facebook page inaccessible (403).",
+   "source_url": "https://britishforcescyprus.info/aki/stn-ents/"
+  },
+  {
+   "what": "Rockafellas live entertainment every night finishing about 00:30; live sport (F1, Premiership football, rugby, MotoGP, darts, tennis)",
+   "why": "Venue site gives no start time or act names (details on street boards daily) and sport wording is a selection, not all matches of a competition, so no event rows or showing_rule. Tripadvisor description says nightly 21:30-00:30 but is undated/not venue page and winter opening unconfirmed.",
+   "source_url": "https://melinihotelsuites.com/taste-experiences/rockafellas-pub/"
+  },
+  {
+   "what": "Railway Inn live singer Wednesday afternoons and fun quiz Thursdays 20:00 (Tripadvisor description)",
+   "why": "Only source found is undated Tripadvisor description, not venue's own page/post within 60 days; Facebook page inaccessible (profile not found/403 route), so weekly rows not sent.",
+   "source_url": "https://www.tripadvisor.co.uk/Restaurant_Review-g1906050-d3268052-Reviews-The_Railway_Inn-Chloraka_Paphos_District.html"
+  },
+  {
+   "what": "MyMe Pool Bar Sunday DJ sessions (Sep 2026 review + venue reply)",
+   "why": "Summer-season evidence only; no venue announcement in last 60 days (latest IG post 2026-11-02, no event), so no weekly rows.",
+   "source_url": "https://www.instagram.com/myme_poolbar"
+  },
+  {
+   "what": "PlusSea renamed/relaunched as The One Limassol (The One Club)",
+   "why": "Listing mapped to plussea per brief sec7 renamed-place rule; a health-check name change to The One Limassol still needs sending/confirming",
+   "source_url": "https://eventshub.cy/en/event/luna-morada-exclusive-sessions-2026-12-25"
+  }
+ ]
+}
