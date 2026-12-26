@@ -1,6 +1,6 @@
 {
-"made": "2026-12-26T10:22:22Z",
-"count": 2701,
+"made": "2026-12-26T19:10:17Z",
+"count": 2707,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -1198,6 +1198,25 @@
 "website": null,
 "links": [],
 "tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "agios-georgios-park",
+"muse_id": "CNV-717DF001",
+"name": "Agios Georgios Park",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Lakatamia",
+"lat": 35.111668,
+"lng": 33.298643,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"outdoor"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -29498,6 +29517,28 @@
 "closed": null
 },
 {
+"venue_id": "kafeneio-ermis",
+"muse_id": "CNV-4C50380F",
+"name": "Kafeneio Ermis",
+"kind": "taverna",
+"district": "Larnaca",
+"area": "Aradippou",
+"lat": 34.952554,
+"lng": 33.591287,
+"hours": null,
+"phone": "+35724534257",
+"website": null,
+"links": [
+"https://www.facebook.com/kafenioermis"
+],
+"tags": [
+"food",
+"outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "kafeneio-to-adiexodo",
 "muse_id": "CNV-3792748C",
 "name": "Kafeneio To Adiexodo",
@@ -37452,6 +37493,25 @@
 "closed": null
 },
 {
+"venue_id": "makarios-avenue",
+"muse_id": "CNV-05FF8829",
+"name": "Makarios Avenue",
+"kind": "event_venue",
+"district": "Paphos",
+"area": "Makarios Avenue & P. Chrysanthou Street",
+"lat": 34.771583,
+"lng": 32.431961,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "makariou-avenue",
 "muse_id": "NOPIN-makariouavenue-nic",
 "name": "Makariou Avenue",
@@ -38585,6 +38645,26 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "marios-golf-park",
+"muse_id": "CNV-D4BEA320",
+"name": "Marios Golf Park",
+"kind": "event_venue",
+"district": "Paphos",
+"area": "Chlorakas",
+"lat": 34.809806,
+"lng": 32.396323,
+"hours": null,
+"phone": "+35799265152",
+"website": "https://www.mariosgolf.com/",
+"links": [],
+"tags": [
+"outdoor",
+"sports"
 ],
 "owner_managed": false,
 "closed": null
@@ -52913,6 +52993,23 @@
 "closed": null
 },
 {
+"venue_id": "rik-theatre",
+"muse_id": "CNV-2D7F6291",
+"name": "RIK Theatre",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Aglantzia",
+"lat": 35.146872,
+"lng": 33.382977,
+"hours": null,
+"phone": null,
+"website": "https://www.rik.cy/",
+"links": [],
+"tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "rikano-cafe",
 "muse_id": "CNV-9D337BFF",
 "name": "Rikano cafe",
@@ -66115,7 +66212,8 @@
 "website": "https://www.tripadvisor.com/1852515",
 "links": [],
 "tags": [
-"food"
+"food",
+"sports"
 ],
 "owner_managed": false,
 "closed": null
@@ -76807,6 +76905,25 @@
 "until": "2027-03-31",
 "note": "Closed for the winter."
 }
+},
+{
+"venue_id": "zinonos-kitieos-square",
+"muse_id": "CNV-689008DB",
+"name": "Zinonos Kitieos Square",
+"kind": "event_venue",
+"district": "Larnaca",
+"area": "Livadia",
+"lat": 34.91736,
+"lng": 33.63784,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"outdoor"
+],
+"owner_managed": false,
+"closed": null
 },
 {
 "venue_id": "zonkey-bar-nicosia",

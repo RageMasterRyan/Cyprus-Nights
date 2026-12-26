@@ -1,0 +1,338 @@
+{
+ "run_id": "daily-2026-12-26-b",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-26T10:22:22Z' but the app files here were made '2026-12-26T19:09:58Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 6,
+  "new_acts": 3,
+  "fixtures": 0,
+  "events": 9,
+  "showings": 30,
+  "showing_rules": 0,
+  "deals": 0,
+  "listing_places": 15
+ },
+ "resolved": {},
+ "listing_places": [
+  {
+   "keys": [
+    "politistiko kentro, psematismenos, cyprus"
+   ],
+   "venue_id": "psematismenos-cultural-center"
+  },
+  {
+   "keys": [
+    "the one tower: luxury oceanfront 3br with panoramic sea views, limassol 3101, cyprus"
+   ],
+   "venue_id": "the-one-tower"
+  },
+  {
+   "keys": [
+    "cybc - cyprus broadcasting corporation, rik, aglantzia, lefkosia 2120"
+   ],
+   "venue_id": "CNV-2D7F6291"
+  },
+  {
+   "keys": [
+    "olympiados 1, lympia"
+   ],
+   "cannot_tell": true,
+   "reason": "Only a basement address at Olympiados 1, Lympia; no named venue or verifiable pin found."
+  },
+  {
+   "keys": [
+    "13 konstandias street, paphos, cyprus",
+    "13 konstandias street, paphos"
+   ],
+   "venue_id": "meeting"
+  },
+  {
+   "keys": [
+    "perikleous 10, nicosia"
+   ],
+   "venue_id": "barking-cats-radio-station"
+  },
+  {
+   "keys": [
+    "12 aphroditis street, paphos",
+    "12 aphroditis street, paphos, cyprus"
+   ],
+   "venue_id": "nola"
+  },
+  {
+   "keys": [
+    "georgiou ttoulou 7, aradippou, cyprus"
+   ],
+   "venue_id": "CNV-4C50380F"
+  },
+  {
+   "keys": [
+    "chlorakas avenue 158, 8020 chlorakas"
+   ],
+   "venue_id": "CNV-D4BEA320"
+  },
+  {
+   "keys": [
+    "strovolou 104, 2325"
+   ],
+   "venue_id": "charisma-wellness-club"
+  },
+  {
+   "keys": [
+    "poseidonos avenue 52, paphos"
+   ],
+   "venue_id": "fusion4-lounge-bar"
+  },
+  {
+   "keys": [
+    "29 diagoras street, 1097 nicosia"
+   ],
+   "venue_id": "pantheon-theatre"
+  },
+  {
+   "keys": [
+    "agios georgios park"
+   ],
+   "venue_id": "CNV-717DF001"
+  },
+  {
+   "keys": [
+    "makarios avenue & p. chrysanthou street, makarios avenue, paphos"
+   ],
+   "venue_id": "CNV-05FF8829"
+  },
+  {
+   "keys": [
+    "zinonos kitiéos square, livadia",
+    "zinonos kitieos square, zinonos kitieos square, livadia"
+   ],
+   "venue_id": "CNV-689008DB"
+  }
+ ],
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "acts_added": 2,
+   "deals_added": 0,
+   "rules_added": 0,
+   "events_added": 6,
+   "venues_added": 6,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 53,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Live Sunday with EM Organ Quartet” at Sousami: now “Live Sunday with EM Organ Quartet + Acidfox”, 2026-12-27 19:00 at Sousami",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_cancel:1",
+    "label": "Cancel “DSTRKT New Year's Eve 2027 in Larnaca” (2026-12-30) at DSTRKT",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_change:2",
+    "label": "Update “Femininomenon: The 2026 Finale in Nicosia” at Club Teez: now “Femininomenon: The 2026 Finale”, 2026-12-30 22:30 at Club Teez",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "showing_add:3",
+    "label": "The Rose Pub Cyprus shows Aston Villa vs Leeds United",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:4",
+    "label": "The Rose Pub Cyprus shows Everton vs Sunderland",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:5",
+    "label": "The Rose Pub Cyprus shows Fulham vs Brighton",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:6",
+    "label": "The Rose Pub Cyprus shows Tottenham Hotspur vs Bournemouth",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:7",
+    "label": "The Rose Pub Cyprus shows Ipswich Town vs Brentford",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:8",
+    "label": "The Rose Pub Cyprus shows Hull City vs Liverpool",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:9",
+    "label": "The Rose Pub Cyprus shows Newcastle United vs Manchester City",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:10",
+    "label": "Alexander's shows Aston Villa vs Leeds United",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:11",
+    "label": "Alexander's shows Sheffield United vs Middlesbrough",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:12",
+    "label": "Alexander's shows Bolton Wanderers vs Burnley",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:13",
+    "label": "Alexander's shows Everton vs Sunderland",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:14",
+    "label": "Alexander's shows Tottenham Hotspur vs Bournemouth",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:15",
+    "label": "Alexander's shows Blackburn Rovers vs Birmingham City",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:16",
+    "label": "Alexander's shows West Ham United vs Norwich City",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:17",
+    "label": "Alexander's shows Charlton Athletic vs Southampton",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:18",
+    "label": "Alexander's shows Wolverhampton Wanderers vs Swansea City",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:19",
+    "label": "Alexander's shows Hull City vs Liverpool",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:20",
+    "label": "Alexander's shows Kilmarnock vs Rangers",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:21",
+    "label": "Alexander's shows Newcastle United vs Manchester City",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:22",
+    "label": "Monara Live Music & Sports Bar shows Everton vs Sunderland",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:23",
+    "label": "Monara Live Music & Sports Bar shows Fulham vs Brighton",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:24",
+    "label": "Monara Live Music & Sports Bar shows Ipswich Town vs Brentford",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:25",
+    "label": "Monara Live Music & Sports Bar shows Tottenham Hotspur vs Bournemouth",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:26",
+    "label": "Monara Live Music & Sports Bar shows Hull City vs Liverpool",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:27",
+    "label": "Monara Live Music & Sports Bar shows Newcastle United vs Manchester City",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:28",
+    "label": "Monara Live Music & Sports Bar shows Kilmarnock vs Rangers",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:29",
+    "label": "Monara Live Music & Sports Bar shows Sheffield United vs Middlesbrough",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:30",
+    "label": "Monara Live Music & Sports Bar shows Bolton Wanderers vs Burnley",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:31",
+    "label": "Monara Live Music & Sports Bar shows Bristol Bears vs Newcastle Red Bulls",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:32",
+    "label": "Monara Live Music & Sports Bar shows Sale Sharks vs Gloucester",
+    "outcome": "done: showing added"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "listing_places": {
+   "left": [
+    {
+     "why": "thanks: the app reads that bar's own website, so its shows are in already",
+     "place": "13 konstandias street, paphos, cyprus"
+    }
+   ],
+   "linked": 13,
+   "said_no": 0,
+   "cannot_tell": 2
+  },
+  "shows_brought_back": {
+   "new": 22,
+   "places": [
+    "Strovolou 104 → CHARISMA Wellness Club",
+    "Chlorakas Avenue 158 → Marios Golf Park",
+    "Agios Georgios Park → Agios Georgios Park",
+    "Georgiou Ttoulou 7 → Kafeneio Ermis",
+    "12 Aphroditis Street → NOLA",
+    "Perikleous 10 → Barking Cats Radio Station",
+    "Zinonos Kitiéos Square → Zinonos Kitieos Square",
+    "29 Diagoras Street → Pantheon Theatre",
+    "Zinonos Kitieos Square → Zinonos Kitieos Square",
+    "The One Tower: Luxury Oceanfront 3BR with Panoramic Sea View → The One Tower",
+    "Poseidonos avenue 52 → Fusion4 Lounge&Bar",
+    "CyBC - Cyprus Broadcasting Corporation → RIK Theatre",
+    "Politistiko Kentro → Psematismenos Cultural Center",
+    "Makarios Avenue & P. Chrysanthou Street → Makarios Avenue"
+   ]
+  }
+ },
+ "next_action": "No action needed."
+}

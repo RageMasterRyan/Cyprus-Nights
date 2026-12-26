@@ -1,7 +1,13 @@
 {
-"made": "2026-12-26T10:22:22Z",
-"count": 124,
+"made": "2026-12-26T19:10:17Z",
+"count": 127,
 "acts": [
+{
+"act_id": "act-acidfox",
+"muse_id": "CNA-68E7B6C2",
+"name": "Acidfox",
+"links": []
+},
 {
 "act_id": "act-adjk",
 "muse_id": "CNA-FFA0D61C",
@@ -349,6 +355,12 @@
 "links": []
 },
 {
+"act_id": "act-geoff-ray",
+"muse_id": "CNA-31AEC928",
+"name": "Geoff Ray",
+"links": []
+},
+{
 "act_id": "act-giorgos-iliadis",
 "muse_id": "CNA-FC88F910",
 "name": "Giorgos Iliadis",
@@ -378,6 +390,12 @@
 "https://www.facebook.com/TheMusicManCyprus",
 "https://www.instagram.com/musicmankaraokecyprus/"
 ]
+},
+{
+"act_id": "act-kaela-santosh",
+"muse_id": "CNA-3AA112D9",
+"name": "Kaela Santosh",
+"links": []
 },
 {
 "act_id": "act-layla-mancell",
