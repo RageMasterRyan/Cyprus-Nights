@@ -1,0 +1,814 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-26-b",
+ "run_date": "2026-12-26",
+ "app_files_made": "2026-12-26T10:22:22Z",
+ "window": {
+  "from": "2026-12-26",
+  "to": "2027-02-24"
+ },
+ "summary": "6 new places, 15 listing_places answered, 6 new shows, 2 show changes, 1 cancellation, 30 showings, 0 showing rules, 0 deals, 0 fixtures. Feed leads 5: 0 verified new, 4 already known, 1 skipped. Posters 12 unreadable, 0 excluded, 9 read, 1 candidate already known. Quiet places 23 checked.",
+ "new_places": [
+  {
+   "id": "CNV-2D7F6291",
+   "name": "RIK Theatre",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Aglantzia",
+   "lat": 35.146872,
+   "lng": 33.382977,
+   "links": {
+    "website": "https://www.rik.cy/"
+   },
+   "tags": [],
+   "description": "Theatre at the Cyprus Broadcasting Corporation (RIK) in Aglantzia.",
+   "confidence": 85,
+   "sources": [
+    "https://lima.events/en/events/5995",
+    "https://www.rik.cy/"
+   ],
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNV-4C50380F",
+   "name": "Kafeneio Ermis",
+   "kind": "taverna",
+   "district": "Larnaca",
+   "area": "Aradippou",
+   "lat": 34.952554,
+   "lng": 33.591287,
+   "phone": "+35724534257",
+   "links": {
+    "facebook": "https://www.facebook.com/kafenioermis"
+   },
+   "tags": [
+    "food",
+    "outdoor"
+   ],
+   "description": "Καφενείο Ερμής, kafeneio-meze-ouzeri with roof garden at Georgiou Ttoulou 7, Aradippou.",
+   "confidence": 90,
+   "sources": [
+    "https://lima.events/en/events/5853",
+    "https://www.facebook.com/kafenioermis"
+   ],
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNV-D4BEA320",
+   "name": "Marios Golf Park",
+   "kind": "event_venue",
+   "district": "Paphos",
+   "area": "Chlorakas",
+   "lat": 34.809806,
+   "lng": 32.396323,
+   "phone": "+35799265152",
+   "links": {
+    "website": "https://www.mariosgolf.com/"
+   },
+   "tags": [
+    "outdoor",
+    "sports"
+   ],
+   "description": "Golf park at Chlorakas Avenue 158, Chlorakas.",
+   "confidence": 90,
+   "sources": [
+    "https://onradar.events/en/event/4058",
+    "https://www.mariosgolf.com/"
+   ],
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNV-717DF001",
+   "name": "Agios Georgios Park",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Lakatamia",
+   "lat": 35.111668,
+   "lng": 33.298643,
+   "tags": [
+    "outdoor"
+   ],
+   "description": "Park beside Lakatamia Municipal Amphitheatre, used for Christmas Village events.",
+   "confidence": 85,
+   "sources": [
+    "https://onradar.events/en/event/1742"
+   ],
+   "not_same_as": [
+    "agios-georgios-square"
+   ],
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNV-05FF8829",
+   "name": "Makarios Avenue",
+   "kind": "event_venue",
+   "district": "Paphos",
+   "area": "Makarios Avenue & P. Chrysanthou Street",
+   "lat": 34.771583,
+   "lng": 32.431961,
+   "tags": [
+    "outdoor"
+   ],
+   "description": "Paphos street event space at Makarios Avenue and P. Chrysanthou Street, distinct from Makariou Street in Nicosia.",
+   "confidence": 88,
+   "sources": [
+    "https://events.letsgo.cy/en/event/paphos-christmas-streets-2026-12-24-2452"
+   ],
+   "not_same_as": [
+    "makariou-street"
+   ],
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNV-689008DB",
+   "name": "Zinonos Kitieos Square",
+   "kind": "event_venue",
+   "district": "Larnaca",
+   "area": "Livadia",
+   "lat": 34.91736,
+   "lng": 33.63784,
+   "tags": [
+    "outdoor"
+   ],
+   "description": "Village square in Livadia used for community events.",
+   "confidence": 90,
+   "sources": [
+    "https://onradar.events/en/event/3699",
+    "https://events.letsgo.cy/en/event/coca-cola-christmas-truck-in-livadia-2026-12-29-2081"
+   ],
+   "checked": "2026-12-26"
+  }
+ ],
+ "new_acts": [
+  {
+   "id": "CNA-68E7B6C2",
+   "name": "Acidfox",
+   "type": "DJ",
+   "sources": [
+    "https://cyprusnow.app/event/sousami-live-sunday-2026-12-27"
+   ]
+  },
+  {
+   "id": "CNA-3AA112D9",
+   "name": "Kaela Santosh",
+   "type": "Singer",
+   "sources": [
+    "https://www.facebook.com/groups/paphoslocaldealseventsandentertainment/permalink/10166424243672018/"
+   ]
+  },
+  {
+   "id": "CNA-31AEC928",
+   "name": "Geoff Ray",
+   "type": "Singer",
+   "sources": [
+    "https://www.instagram.com/p/Df4iS8ijIN4/"
+   ]
+  }
+ ],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-298F5364",
+   "action": "add",
+   "venue_id": "queen-vic",
+   "date": "2026-12-27",
+   "start": "15:00",
+   "end": "18:00",
+   "title": "Aimee J Live",
+   "type": "live_music",
+   "act_ids": [
+    "act-aimee-j"
+   ],
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3786993361456654/",
+   "source_kind": "act_social",
+   "source_name": "Aimee J post in Whats on in Paphos Cyprus",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-7776D8CA",
+   "action": "add",
+   "venue_id": "v591",
+   "date": "2026-12-31",
+   "start": "19:30",
+   "title": "New Year's Eve Masquerade with Buffet Dinner and Live Entertainment",
+   "type": "live_music",
+   "act_ids": [],
+   "price": "€30",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510519809120286/",
+   "source_kind": "venue_social",
+   "source_name": "The Cork N Bottle poster in Cyprus Events",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-1D24175D",
+   "action": "add",
+   "venue_id": "steam-spirits",
+   "date": "2026-12-30",
+   "start": "20:00",
+   "title": "End Of Year Party",
+   "type": "dj",
+   "act_ids": [],
+   "price": "Free",
+   "source_url": "https://www.facebook.com/events/2262231824696387/",
+   "source_kind": "venue_social",
+   "source_name": "the venue's Facebook event",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-073F9CAF",
+   "action": "change",
+   "app_event_id": "3d18fee8-d72c-4ea0-8c1f-67f87a8fcafa",
+   "venue_id": "sousami",
+   "date": "2026-12-27",
+   "start": "19:00",
+   "title": "Live Sunday with EM Organ Quartet + Acidfox",
+   "type": "live_music",
+   "act_ids": [
+    "act-em-organ-quartet",
+    "CNA-68E7B6C2"
+   ],
+   "price": "€7",
+   "source_url": "https://cyprusnow.app/event/sousami-live-sunday-2026-12-27",
+   "source_kind": "listing_site",
+   "source_name": "Cyprus Now listing of the bar's Instagram poster",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-1BA8967A",
+   "action": "cancel",
+   "app_event_id": "48069f32-964c-45f5-bbfd-fbbfaeb5b297",
+   "source_url": "https://cyprusnow.app/event/dstrkt-new-year-s-eve-2027-in-larnaca-2026-12-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-7480AEA9",
+   "action": "change",
+   "app_event_id": "f4694e81-4ea4-4728-925e-689ca8ba0496",
+   "venue_id": "v747",
+   "date": "2026-12-30",
+   "start": "22:30",
+   "title": "Femininomenon: The 2026 Finale",
+   "type": "dj",
+   "act_ids": [],
+   "price": "€10-15",
+   "source_url": "https://cyprusnow.app/event/femininomenon-the-2026-finale-in-nicosia-2026-12-30",
+   "source_kind": "listing_site",
+   "source_name": "Cyprus Now listing",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-EBA95E23",
+   "action": "add",
+   "venue_id": "pambis-diner",
+   "date": "2027-01-01",
+   "start": "19:30",
+   "title": "Kaela Santosh live",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-3AA112D9"
+   ],
+   "source_url": "https://www.facebook.com/groups/paphoslocaldealseventsandentertainment/permalink/10166424243672018/",
+   "source_kind": "venue_social",
+   "source_name": "Pambis Diner post",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-D9451A95",
+   "action": "add",
+   "venue_id": "pambis-diner",
+   "date": "2027-01-08",
+   "start": "19:30",
+   "title": "Kaela Santosh live",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-3AA112D9"
+   ],
+   "source_url": "https://www.facebook.com/groups/paphoslocaldealseventsandentertainment/permalink/10166424243672018/",
+   "source_kind": "venue_social",
+   "source_name": "Pambis Diner post",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-3F884C4F",
+   "action": "add",
+   "venue_id": "pambis-diner",
+   "date": "2026-12-31",
+   "start": "20:30",
+   "title": "Geoff Ray live",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-31AEC928"
+   ],
+   "price": "€75",
+   "source_url": "https://www.instagram.com/p/Df4iS8ijIN4/",
+   "source_kind": "venue_social",
+   "source_name": "Pambis Diner Instagram",
+   "checked": "2026-12-26"
+  }
+ ],
+ "showings": [
+  {
+   "id": "CNE-6F565D8F",
+   "action": "add",
+   "venue_id": "the-rose-pub-cyprus",
+   "fixture_id": "f3143574-97c4-4323-878e-e9efb9a1899f",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30800045062918576/",
+   "source_kind": "venue_social",
+   "source_name": "The Rose Pub Cyprus post in Whats on Cyprus",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-10A0661E",
+   "action": "add",
+   "venue_id": "the-rose-pub-cyprus",
+   "fixture_id": "40b9eccf-6fb8-4c5d-b0fd-b69591fa6f17",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30800045062918576/",
+   "source_kind": "venue_social",
+   "source_name": "The Rose Pub Cyprus post in Whats on Cyprus",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-D5C186C0",
+   "action": "add",
+   "venue_id": "the-rose-pub-cyprus",
+   "fixture_id": "512d200d-64b5-4f27-9220-0fd4b8375bbd",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30800045062918576/",
+   "source_kind": "venue_social",
+   "source_name": "The Rose Pub Cyprus post in Whats on Cyprus",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-7A04A7DD",
+   "action": "add",
+   "venue_id": "the-rose-pub-cyprus",
+   "fixture_id": "616011c0-c6d0-4e36-ada4-51b88d321c76",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30800045062918576/",
+   "source_kind": "venue_social",
+   "source_name": "The Rose Pub Cyprus post in Whats on Cyprus",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-ACFC1099",
+   "action": "add",
+   "venue_id": "the-rose-pub-cyprus",
+   "fixture_id": "9b8262c1-c95d-4d82-b31e-b499d3609460",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30800045062918576/",
+   "source_kind": "venue_social",
+   "source_name": "The Rose Pub Cyprus post in Whats on Cyprus",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-B74AB53E",
+   "action": "add",
+   "venue_id": "the-rose-pub-cyprus",
+   "fixture_id": "7383152c-1b61-4ab2-855b-9264be0510ac",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30800045062918576/",
+   "source_kind": "venue_social",
+   "source_name": "The Rose Pub Cyprus post in Whats on Cyprus",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-CA415A66",
+   "action": "add",
+   "venue_id": "the-rose-pub-cyprus",
+   "fixture_id": "7e5f3eb1-2cd5-4be6-b866-07034eb559c0",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30800045062918576/",
+   "source_kind": "venue_social",
+   "source_name": "The Rose Pub Cyprus post in Whats on Cyprus",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-DDE5352A",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "f3143574-97c4-4323-878e-e9efb9a1899f",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936217462679401/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub Boxing Day poster in Cyprus Events Information",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-D36F44F3",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "d0bf8750-9422-4d8f-974a-7fba0ef72a81",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936217462679401/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub Boxing Day poster in Cyprus Events Information",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-5851985E",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "ff7d3db9-0ff8-4e42-92c9-c4ea72022568",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936217462679401/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub Boxing Day poster in Cyprus Events Information",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-685F26B4",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "40b9eccf-6fb8-4c5d-b0fd-b69591fa6f17",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936217462679401/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub Boxing Day poster in Cyprus Events Information",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-6FCFC24F",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "616011c0-c6d0-4e36-ada4-51b88d321c76",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936217462679401/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub Boxing Day poster in Cyprus Events Information",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-23BE35E1",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "f3a33efe-4ccf-4ce8-8e97-ed3ac01b0659",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936217462679401/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub Boxing Day poster in Cyprus Events Information",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-19B5801E",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "665fecc5-dbe8-4a2f-8729-d8c4e25029c6",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936217462679401/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub Boxing Day poster in Cyprus Events Information",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-7722159E",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "ffb90fc4-e013-415f-9fd3-6c772479c424",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936217462679401/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub Boxing Day poster in Cyprus Events Information",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-C2CD81CF",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "d0ba06d9-4fe5-4944-b4d6-25eaf463729b",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936217462679401/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub Boxing Day poster in Cyprus Events Information",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-92F6B6B8",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "7383152c-1b61-4ab2-855b-9264be0510ac",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936217462679401/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub Boxing Day poster in Cyprus Events Information",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-81A014B2",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "922482dc-60df-40c5-b614-f0f1428377cc",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936217462679401/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub Boxing Day poster in Cyprus Events Information",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-3CA10DAF",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "7e5f3eb1-2cd5-4be6-b866-07034eb559c0",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936217462679401/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub Boxing Day poster in Cyprus Events Information",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-12F61914",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "40b9eccf-6fb8-4c5d-b0fd-b69591fa6f17",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/",
+   "source_kind": "venue_social",
+   "source_name": "Monara Live Music & Sports Bar poster in Cyprus Events",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-004DACE5",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "512d200d-64b5-4f27-9220-0fd4b8375bbd",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/",
+   "source_kind": "venue_social",
+   "source_name": "Monara Live Music & Sports Bar poster in Cyprus Events",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-9DC2C235",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "9b8262c1-c95d-4d82-b31e-b499d3609460",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/",
+   "source_kind": "venue_social",
+   "source_name": "Monara Live Music & Sports Bar poster in Cyprus Events",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-932D168A",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "616011c0-c6d0-4e36-ada4-51b88d321c76",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/",
+   "source_kind": "venue_social",
+   "source_name": "Monara Live Music & Sports Bar poster in Cyprus Events",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-6D18028E",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "7383152c-1b61-4ab2-855b-9264be0510ac",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/",
+   "source_kind": "venue_social",
+   "source_name": "Monara Live Music & Sports Bar poster in Cyprus Events",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-652BBCA4",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "7e5f3eb1-2cd5-4be6-b866-07034eb559c0",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/",
+   "source_kind": "venue_social",
+   "source_name": "Monara Live Music & Sports Bar poster in Cyprus Events",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-0F0BBFD1",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "922482dc-60df-40c5-b614-f0f1428377cc",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/",
+   "source_kind": "venue_social",
+   "source_name": "Monara Live Music & Sports Bar poster in Cyprus Events",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-86CF570A",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "d0bf8750-9422-4d8f-974a-7fba0ef72a81",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/",
+   "source_kind": "venue_social",
+   "source_name": "Monara Live Music & Sports Bar poster in Cyprus Events",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-90EE71F6",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "ff7d3db9-0ff8-4e42-92c9-c4ea72022568",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/",
+   "source_kind": "venue_social",
+   "source_name": "Monara Live Music & Sports Bar poster in Cyprus Events",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-7139D1F6",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "96f3a53e-d954-4e36-8bdd-507f8305dce8",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/",
+   "source_kind": "venue_social",
+   "source_name": "Monara Live Music & Sports Bar poster in Cyprus Events",
+   "checked": "2026-12-26"
+  },
+  {
+   "id": "CNE-E3999F99",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "1c378377-ee4d-40e3-8c42-c8af3d75b099",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/",
+   "source_kind": "venue_social",
+   "source_name": "Monara Live Music & Sports Bar poster in Cyprus Events",
+   "checked": "2026-12-26"
+  }
+ ],
+ "showing_rules": [],
+ "deals": [],
+ "listing_places": [
+  {
+   "place": "politistiko kentro, psematismenos, cyprus",
+   "venue_id": "psematismenos-cultural-center"
+  },
+  {
+   "place": "the one tower: luxury oceanfront 3br with panoramic sea views, limassol 3101, cyprus",
+   "venue_id": "the-one-tower"
+  },
+  {
+   "place": "cybc - cyprus broadcasting corporation, rik, aglantzia, lefkosia 2120",
+   "venue_id": "CNV-2D7F6291"
+  },
+  {
+   "place": "olympiados 1, lympia",
+   "cannot_tell": true,
+   "reason": "Only a basement address at Olympiados 1, Lympia; no named venue or verifiable pin found."
+  },
+  {
+   "place": "13 konstandias street, paphos, cyprus",
+   "venue_id": "meeting",
+   "pin_wrong": true
+  },
+  {
+   "place": "perikleous 10, nicosia",
+   "venue_id": "barking-cats-radio-station"
+  },
+  {
+   "place": "12 aphroditis street, paphos",
+   "venue_id": "nola"
+  },
+  {
+   "place": "georgiou ttoulou 7, aradippou, cyprus",
+   "venue_id": "CNV-4C50380F",
+   "pin_wrong": true
+  },
+  {
+   "place": "chlorakas avenue 158, 8020 chlorakas",
+   "venue_id": "CNV-D4BEA320",
+   "pin_wrong": true
+  },
+  {
+   "place": "strovolou 104, 2325",
+   "venue_id": "charisma-wellness-club"
+  },
+  {
+   "place": "poseidonos avenue 52, paphos",
+   "venue_id": "fusion4-lounge-bar"
+  },
+  {
+   "place": "29 diagoras street, 1097 nicosia",
+   "venue_id": "pantheon-theatre"
+  },
+  {
+   "place": "agios georgios park",
+   "venue_id": "CNV-717DF001",
+   "pin_wrong": true
+  },
+  {
+   "place": "makarios avenue & p. chrysanthou street, makarios avenue, paphos",
+   "venue_id": "CNV-05FF8829"
+  },
+  {
+   "place": "zinonos kitiéos square, livadia",
+   "venue_id": "CNV-689008DB"
+  }
+ ],
+ "skipped": [
+  {
+   "what": "Monara Sunday Carvery event 2026-12-27 13:00 (app CNE-68634D0C) + Tony's Sunday Carvery deal already in deals.json",
+   "why": "should be a deal: optional carvery offer, already flagged/sent previously; not duplicated",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/"
+  },
+  {
+   "what": "Nautical Club New Year's Day Lunch 2027-01-01 12:30 €35/€18 live music (poster)",
+   "why": "already in events.json same venue/date/start (CNE-F658860E); poster stored posters-out/posters/29936439625990518.jpg",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936439625990518/"
+  },
+  {
+   "what": "Lofty's Steve Welsh Boxing Day 15:00-18:00; Rose Pub Layla Mancell 20:00-23:00; Monara five acts from 15:00; Sarah's Marios Charalampous 26 Dec 21:30 and Styliannie Pitsillou Quartet 27 Dec 20:30; Nautical DJ Chico Latin party 27 Dec 21:00; Latchi Breeze NYE Sticky Fingers; Il Vesuvio Ben Mills 9 Jan 20:00",
+   "why": "all already in events.json same venue/date/start",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30799345766321839/"
+  },
+  {
+   "what": "Il Vesuvio (Mandria) grand reopening weekend: karaoke with David Fri 8 Jan, Sunday roast Sun 10 Jan; closed until 6 Jan",
+   "why": "no start time (karaoke) / no time or price (roast, optional offer) on poster; cannot send without guessing. Ben Mills Sat 9 Jan already in app. Closure/reopening is health-type info",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30799310589658690/"
+  },
+  {
+   "what": "Neos sports bar Sam Robinson Boxing Day live music",
+   "why": "no start time in caption/OCR or video first frame (Happy Boxing Day Neos sport club)",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3786974298125227/"
+  },
+  {
+   "what": "Pit Stop Pub Boxing Day football/darts + happy hour all day 10:00-02:00 daily",
+   "why": "showings already in app for that day (venue site) and happy-hour deal already in deals.json (pitstop, daily 10:00-02:00)",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30799667782956304/"
+  },
+  {
+   "what": "New Horizon Tottenham vs Bournemouth 17:00 Boxing Day",
+   "why": "post is by supporters club naming host bar, not bar advertising it; showing evidence rule not met",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30799085376347878/"
+  },
+  {
+   "what": "Monara poster cricket South Africa v England / horse racing Boxing Day",
+   "why": "OCR garbled, no such fixture in fixtures.json for 26 Dec (SA v England test is 3 Jan there); not guessing a fixture",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510649009107366/"
+  },
+  {
+   "what": "Marios Golf Park Christmas Golf Tournament final day 26 Dec, last tee 15:00, €5",
+   "why": "no venue in venues.json, no start time (last tee only), same-day",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29936109402690207/"
+  },
+  {
+   "what": "Outdoor fitness event Rise Hotel Larnaca 10 Jan 10:30 free; Speaking Club mini-golf 9 Jan 15:00",
+   "why": "Rise Hotel not in venues.json and meeting point only, no pin verified; mini-golf has no venue named",
+   "source_url": "https://facebook.com/groups/388394364012449/permalink/1153389934179551/"
+  },
+  {
+   "what": "Costas Family Bar special menu 26-27 Dec, closed 28 Dec-1 Jan",
+   "why": "venue not matched in venues.json (Costas Corner/Koloni are different), no prices/details, two-day menu not a regular deal; closure is health-type",
+   "source_url": "https://facebook.com/groups/askanythingpaphos/permalink/1947780169917641/"
+  },
+  {
+   "what": "Steam & Spirits Christmas Party 23 Dec; Lodge Bar Catalkoy NYE; North Cyprus trek 31 Dec",
+   "why": "past date / North Cyprus not covered",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30800195572903525/"
+  },
+  {
+   "what": "Poster queue non-events: Robert Doomlord party video (no venue/date), Albert gardening, cat, dog, rental interior, black video frame",
+   "why": "video first frames / photos with no event details, flagged not guessed",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3510780329094234/"
+  },
+  {
+   "what": "Poster queue no thumbnail: Marina Charalambous (i love oroklini), Andrea Etherington (Ask Coral Bay); Serenwa Travels thumbnail 403",
+   "why": "social.search returned empty thumbnail_url for first two; fetch 403 for Serenwa; remain unreadable",
+   "source_url": "https://facebook.com/groups/126769450370051/permalink/980417021671952/"
+  },
+  {
+   "what": "Feed: Limassol Christmas Avenue, Cathedral of Panagia Pantanassa, 28-29 Dec 10:00-19:00",
+   "why": "Skipped, likely wrong month: Limassol Tourism (organiser listing) has the 8th Annual Christmas Street Festival at Church of Panagia Pantanassis Katholiki on 28-29 NOVEMBER 2026 10:00-19:00 free; kids.cy/expatify also November, December date only in aggregators (onradar script-covered, cyprus.bz script-covered, limassolheritage citing All About Limassol). One festival, two months - do not send December rows; no cathedral venue in venues.json either. If script brings it back via missing_places, December dates need organiser confirmation.",
+   "source_url": "https://www.limassoltourism.com/events/8th-annual-christmas-street-festival/"
+  },
+  {
+   "what": "Feed: Monara Boxing Day 26 Dec from 12:00 (palscyprus)",
+   "why": "Already known, no change: app has Monara 26 Dec Afternoon Jam 14:00, Boxing Day Live Music & Sports main row 15:00, PL showing row 14:30. Venue's own FB event starts 14:00; palscyprus 12:00-14:00 listing start does not beat venue copy (open from 10am for breakfast). Morning schedule check already matched app, no cancellation.",
+   "source_url": "https://palscyprus.com/events/boxing-day-live-music-sports/"
+  },
+  {
+   "what": "Latin Beach Party - Winter Edition, Nissi Beach, 2 Jan 13:00-18:00 free, DJ Mystery",
+   "why": "New FB event not in app, but venue is just 'Nissi Beach' with no named bar; app has Nissi Beach Resort / Nissi Bay Beach Bar (v183) / Taverna Nissi nearby and guessing which hosts it would misplace it. Skipped for Ryan/Claude rather than inventing a beach place/pin.",
+   "source_url": "https://www.facebook.com/events/2223923571536240/"
+  },
+  {
+   "what": "Monthly Gathering Roll Call 9 Jan; Midnight Groove Afrobeats x Amapiano 3 Feb; Christmas Golf Tournament 24 Dec",
+   "why": "New vs morning FB discover but unusable: first two give no venue/location (gathering reads private farewell), golf date already past.",
+   "source_url": "https://www.facebook.com/events/3474720139366568/"
+  },
+  {
+   "what": "Sports showings / showing_rules, Boxing Day weekend",
+   "why": "0 new: app already has 116 showings 26 Dec, 31 on 27 Dec, 47 on 29 Dec (rule-generated Barleys/Nags Head/Aces/TAPS/Pit Stop rows cover PL etc.). Afternoon web/FB searches found no new bar-stated specific fixture; Barleys own site 'broadcast all major sporting events from Premier League...' but its PL showings already in app (rule already active, do not resend); New Horizon all-PL claim still TripAdvisor-only, not venue_site/venue_social.",
+   "source_url": "https://barleys-bar.com/"
+  },
+  {
+   "what": "Deals",
+   "why": "0 new venue-published: search surfaced only known Barleys offers (happy hour/Burger Friday already in deals.json), Meeting Bar bottomless brunch past 19 Dec + script-covered venue, Evis Pub happy hour review-only (TripAdvisor, not venue-published). Frankie's Social deal from morning already in deals.json.",
+   "source_url": "https://www.findglocal.com/CY/Limassol/940788095953924/Barleys-Bar-%26-Lounge"
+  },
+  {
+   "what": "Fixtures (non-section-2)",
+   "why": "0 added, not padded: fixtures.json already covers PDC darts to 3 Jan final, UFC/boxing Jan-Feb, snooker Masters/German/Welsh, Australian Open, Six Nations, Super Bowl 14 Feb within 60-day window to 24 Feb 2027 (morning check, unchanged this afternoon).",
+   "source_url": "https://mmajunkie.usatoday.com/story/sports/ufc/2026/11/15/ufc-early-2027-schedule-revealed-calendar/92795975007/"
+  },
+  {
+   "what": "Industry bar and food DJ nights 26 Dec DJ Delor, 31 Dec & 1 Jan DJ Romi, 2 Jan Pettis N",
+   "why": "Venue Instagram posts 2026-12-18 announce dates/acts but no start times in captions; no Industry-specific time found, not guessed.",
+   "source_url": "https://www.instagram.com/p/DhGFjJutzOJ/"
+  },
+  {
+   "what": "Mpoukia Kai Goulia weekly live music Thu/Fri/Sat evenings and Sun lunchtime",
+   "why": "Venue bio/posts announce weekly live music but no explicit music start time; opening hours not used as music start.",
+   "source_url": "https://www.instagram.com/mpoukiakaigoulia"
+  },
+  {
+   "what": "Asmation New Year's Eve 31 Dec",
+   "why": "Announced with open bar/reservations but no start time found; Facebook timeline route 403, Instagram dormant since 2024.",
+   "source_url": "https://cyprusnow.app/event/new-year-s-eve-celebration-at-asmation-2026-12-30"
+  },
+  {
+   "what": "Pambis Diner Mon/Wed/Sun live music",
+   "why": "Bio says live music Mon/Wed/Fri/Sun but no times/acts found for Mon/Wed/Sun; only Friday Kaela Santosh rows sent.",
+   "source_url": "https://www.instagram.com/explore/locations/128043572397"
+  },
+  {
+   "what": "Hazeli Bar and GRILL look_at Instagram",
+   "why": "look_at Instagram theflyingpigcy is Flying Pig Sports Bar & Grill, a mismatch; no Hazeli dated announcement found (health-type link fix).",
+   "source_url": "https://www.instagram.com/theflyingpigcy"
+  }
+ ]
+}
