@@ -1,7 +1,22 @@
 {
-"made": "2026-12-25T20:32:19Z",
-"count": 21,
+"made": "2026-12-26T00:33:24Z",
+"count": 22,
 "quiet_places": [
+{
+"venue_id": "nags-head-pub",
+"name": "Nags Head Pub",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-25",
+"last_title": "Christmas Day with No Rules live",
+"look_at": [
+"https://nagscy.com/",
+"https://www.facebook.com/437410006294103",
+"https://www.instagram.com/nagslimassol"
+]
+},
 {
 "venue_id": "m-cnv-258d903f",
 "name": "Η Φωλιά του Κούκου",
