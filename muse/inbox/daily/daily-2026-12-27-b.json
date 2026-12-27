@@ -1,0 +1,478 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-27-b",
+ "run_date": "2026-12-27",
+ "app_files_made": "2026-12-27T00:00:18Z",
+ "window": {
+  "from": "2026-12-27",
+  "to": "2027-02-25"
+ },
+ "summary": "5 new places, 8 listing_places answered (missing 16-23; first 15 in pending morning file), 3 new shows, 2 show changes, 0 cancellations, 5 showings (Alexander's today), 0 showing rules, 1 deal, 0 fixtures. Feed leads 2: 1 verified new (Jelsomino NYE), 1 already known (Lexeko). Posters 25 unreadable, 0 excluded, 19 read, 1 candidate flagged (no venue/time). Quiet places checked in morning run.",
+ "new_places": [
+  {
+   "id": "CNV-759F6D09",
+   "name": "Lefkara Municipality Conference Center",
+   "kind": "event_venue",
+   "district": "Larnaca",
+   "area": "Pano Lefkara",
+   "lat": 34.869253,
+   "lng": 33.305612,
+   "phone": "+35724342422",
+   "tags": [
+    "live_music",
+    "outdoor"
+   ],
+   "description": "Municipality conference centre on Andrea Papandreou in Pano Lefkara, used for community events.",
+   "confidence": 80,
+   "sources": [
+    "https://onradar.events/en/event/4117",
+    "https://www.lefkara.org.cy/"
+   ],
+   "not_same_as": [
+    "lefkara-historic-center"
+   ],
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "CNV-75FD9A64",
+   "name": "Statos–Agios Fotios Village Square",
+   "kind": "event_venue",
+   "district": "Paphos",
+   "area": "Statos-Agios Fotios",
+   "lat": 34.88423,
+   "lng": 32.62019,
+   "tags": [
+    "live_music",
+    "outdoor"
+   ],
+   "description": "Village square of Statos-Agios Fotios in the Paphos hills, home of its official Christmas Village.",
+   "confidence": 82,
+   "sources": [
+    "https://onradar.events/en/event/3986",
+    "https://kids.cy/en/events/paphos?period=month&per=50"
+   ],
+   "not_same_as": [
+    "makkas-winery"
+   ],
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "CNV-8976214C",
+   "name": "Old GSP Square",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Nicosia",
+   "lat": 35.167918,
+   "lng": 33.355959,
+   "tags": [
+    "live_music",
+    "outdoor"
+   ],
+   "description": "Park and events square on Grigori Afxentiou in Nicosia, on the site of the old GSP stadium.",
+   "confidence": 92,
+   "sources": [
+    "https://info.cy/events/nicosia-marathon-2027",
+    "https://www.cyprus.bz/venue/old-gsp-square",
+    "https://nicosiamarathon.com/faq/"
+   ],
+   "not_same_as": [
+    "gsp-stadium"
+   ],
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "CNV-E9ECF229",
+   "name": "Castle Square",
+   "kind": "event_venue",
+   "district": "Paphos",
+   "area": "Kato Paphos",
+   "lat": 34.753632,
+   "lng": 32.406953,
+   "tags": [
+    "live_music",
+    "outdoor",
+    "sea_view"
+   ],
+   "description": "Harbour square in front of Paphos Castle in Kato Paphos, used for races, festivals and open-air opera.",
+   "confidence": 90,
+   "sources": [
+    "https://info.cy/events/tui-cyprus-marathon-2027",
+    "https://whatsincyprus.com/blog/paphos-castle"
+   ],
+   "not_same_as": [
+    "castle-club",
+    "sail-at-castle"
+   ],
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "CNV-E433A21E",
+   "name": "Molos Park",
+   "kind": "event_venue",
+   "district": "Limassol",
+   "area": "Limassol seafront",
+   "lat": 34.676583,
+   "lng": 33.049791,
+   "tags": [
+    "live_music",
+    "outdoor",
+    "sea_view"
+   ],
+   "description": "Limassol's seafront park and promenade east of the Old Port; the Limassol Marathon starts and finishes at its western end.",
+   "confidence": 85,
+   "sources": [
+    "https://info.cy/events/limassol-marathon-2027",
+    "https://en.wikipedia.org/wiki/Limassol_Molos"
+   ],
+   "not_same_as": [
+    "caffe-nero-blue-molos"
+   ],
+   "checked": "2026-12-27"
+  }
+ ],
+ "new_acts": [
+  {
+   "id": "CNA-09F69BE8",
+   "name": "DJ Paul",
+   "type": "DJ",
+   "description": "Karaoke DJ at Queen Vic, Paphos.",
+   "sources": [
+    "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788450377977619/"
+   ]
+  },
+  {
+   "id": "CNA-F317B68C",
+   "name": "DJ Laboon",
+   "type": "DJ",
+   "sources": [
+    "https://facebook.com/groups/nicosiaexpats/permalink/4460173800793728/"
+   ]
+  },
+  {
+   "id": "CNA-5682D92B",
+   "name": "Papa Champs",
+   "type": "DJ",
+   "sources": [
+    "https://facebook.com/groups/nicosiaexpats/permalink/4460173800793728/"
+   ]
+  }
+ ],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-CBFB25CB",
+   "action": "add",
+   "venue_id": "queen-vic",
+   "date": "2026-12-28",
+   "start": "16:00",
+   "end": "19:00",
+   "title": "Karaoke with DJ Paul",
+   "type": "karaoke",
+   "act_ids": [
+    "CNA-09F69BE8"
+   ],
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788450377977619/",
+   "source_kind": "act_social",
+   "source_name": "DJ Paul poster in Whats on in Paphos Cyprus",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "CNE-D8F2CBD6",
+   "action": "add",
+   "venue_id": "new-division",
+   "date": "2027-01-02",
+   "start": "21:00",
+   "title": "DJ Laboon + Papa Champs",
+   "type": "dj",
+   "act_ids": [
+    "CNA-F317B68C",
+    "CNA-5682D92B"
+   ],
+   "price": "Free",
+   "source_url": "https://facebook.com/groups/nicosiaexpats/permalink/4460173800793728/",
+   "source_kind": "other",
+   "source_name": "Nicosia Expats group listing with poster",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "CNE-7317665A",
+   "action": "change",
+   "app_event_id": "e5b830f8-281c-4443-9d9c-c7fc153ed7a6",
+   "venue_id": "chalkies",
+   "date": "2026-12-31",
+   "start": "20:00",
+   "title": "New Year's Eve Party with DJ Danny Dubbz",
+   "type": "dj",
+   "act_ids": [
+    "danny"
+   ],
+   "price": "Free",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788488827973774/",
+   "source_kind": "venue_social",
+   "source_name": "Chalkies bar poster in Whats on in Paphos Cyprus",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "CNE-F6D25309",
+   "action": "change",
+   "app_event_id": "1e5ee877-3573-49c6-97b3-a2e9f0a41df0",
+   "venue_id": "monara",
+   "date": "2026-12-30",
+   "start": "20:30",
+   "title": "Alex D Live: Rock, Blues & Reggae",
+   "type": "live_music",
+   "act_ids": [
+    "act-alex-d"
+   ],
+   "source_url": "https://www.facebook.com/events/1494588888770062/",
+   "source_kind": "venue_social",
+   "source_name": "Monara Facebook event",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "CNE-8A525AA5",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2026-12-31",
+   "start": "20:00",
+   "title": "New Year's Eve Karaoke",
+   "type": "karaoke",
+   "price": "€250",
+   "source_url": "https://jelsomino.eu/",
+   "source_kind": "venue_site",
+   "source_name": "Jelsomino's own website",
+   "checked": "2026-12-27"
+  }
+ ],
+ "showings": [
+  {
+   "id": "CNE-8B6E609B",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "f89ad6b2-c89a-4716-90f3-86f52ee1d0c2",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788519474637376/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub poster in Whats on in Paphos Cyprus",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "CNE-DCA46368",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "e81b0112-6094-4381-ba9b-2c13dae056a3",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788519474637376/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub poster in Whats on in Paphos Cyprus",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "CNE-2BD859C4",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "d25ee161-d09d-4201-b4be-7f824a34f6fc",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788519474637376/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub poster in Whats on in Paphos Cyprus",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "CNE-3DB0AA07",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "55f64256-7d0b-4962-ac00-9b55d7c42ea3",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788519474637376/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub poster in Whats on in Paphos Cyprus",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "CNE-C1C8F1EF",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "91efd099-9f00-418d-90ee-93883fed92f3",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788519474637376/",
+   "source_kind": "other",
+   "source_name": "Alexander's Pub poster in Whats on in Paphos Cyprus",
+   "checked": "2026-12-27"
+  }
+ ],
+ "showing_rules": [],
+ "deals": [
+  {
+   "id": "CND-82C93516",
+   "action": "add",
+   "venue_id": "v221",
+   "title": "Sunday Brunch Buffet",
+   "details": "Sunday roast brunch buffet 12:00-16:00: main course €10.95, 2 courses €14.95, 3 courses €17.95.",
+   "days": [
+    "sun"
+   ],
+   "from": "12:00",
+   "until": "16:00",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788426957979961/",
+   "source_kind": "venue_social",
+   "source_name": "Neos Sports Bar poster in Whats on in Paphos Cyprus",
+   "checked": "2026-12-27"
+  }
+ ],
+ "listing_places": [
+  {
+   "place": "lefkara municipality",
+   "venue_id": "CNV-759F6D09",
+   "pin_wrong": true
+  },
+  {
+   "place": "coral bay dreams, coral bay ave, 8560 peyia, cyprus",
+   "venue_id": "dionysos-coral-bay",
+   "pin_wrong": true
+  },
+  {
+   "place": "statos–agios fotios christmas village",
+   "venue_id": "CNV-75FD9A64"
+  },
+  {
+   "place": "upper village road",
+   "reason": "A procession route on the upper village road in Kalopanayiotis, not a named venue people go to."
+  },
+  {
+   "place": "old gsp square, nicosia",
+   "venue_id": "CNV-8976214C"
+  },
+  {
+   "place": "central square of arakapas",
+   "cannot_tell": true,
+   "reason": "Central Square is the Mandarin Festival site, but no verifiable pin for the square itself was found."
+  },
+  {
+   "place": "castle square, kato paphos",
+   "venue_id": "CNV-E9ECF229"
+  },
+  {
+   "place": "western end of molos park, limassol",
+   "venue_id": "CNV-E433A21E"
+  }
+ ],
+ "skipped": [
+  {
+   "what": "Polemi Christmas Celebration, Metochi Cultural Centre, Sun 27 Dec 15:00, PiCCoLo Theatre 'Lost Christmas'",
+   "why": "POSSIBLE CANCELLATION, unconfirmed: poster OCR contains 'CELLED'/'CANG' fragments suggesting a CANCELLED stamp; organiser Polemi Community Council (who cancelled, if so). Not added. App has willow-kitchen-bar-metoxi-cultural-centr 27 Dec Christmas village games/Bingo time TBC - may be same celebration, needs parent poster-read/weather check before any cancel row",
+   "source_url": "https://facebook.com/groups/809367013774088/permalink/1997650998279011/"
+  },
+  {
+   "what": "Monara Sun 27 Dec: Dave Roberts live from 15:00, Tony's Carvery 13:00-17:00, Scottish/PL football + World Championship Darts (generic)",
+   "why": "SAME-AFTERNOON OVERLAP: app monara 27 Dec 14:00 Afternoon Jam/Open Mic + 13:00 Sunday Carvery event row + 20:30 evening live; Dave Roberts 15:00 likely within jam, not added as separate show. Carvery today to 17:00 vs deal/app 13:00-16:00 is a one-day extension, deal not changed. should-be-a-deal already known: Tony's Sunday Carvery in deals.json. Generic sport, no specific fixture named, no showing/rule sent",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/1948894566472868/"
+  },
+  {
+   "what": "Plato's Jazz Jam Sundays Sun 27 Dec, live around 21:00, kitchen 20:00-22:00, entrance €8",
+   "why": "already in app plato-s 27 Dec 20:00 Jazz Jam Sundays (venue FB event source); poster kitchen 20:00 explains app start, live ~21:00. No change sent; price €8/acts Costas Challoumas/Dimitris Miaris/Marios Spyrou not in app row if parent wants a change",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29949036911397456/"
+  },
+  {
+   "what": "Sarah's Jazz Club Styliannie Pitsillou Quartet Sun 27 Dec doors 19:00 live 21:30 €13-15; Marios Toumbas Trio Wed 30 Dec doors 20:00 live 21:00 €13-15",
+   "why": "already in app both dates (27 Dec 20:30, 30 Dec 21:00). 27 Dec start conflicts: app club FB event 20:30 vs venue poster live 21:30 - venue sources disagree, no change sent, flag for Ryan/Claude",
+   "source_url": "https://facebook.com/groups/349206565898050/permalink/2415476385937714/"
+  },
+  {
+   "what": "The Rose Pub So Drive Sun 27 Dec 20:00-23:00",
+   "why": "already in app the-rose-pub-cyprus 27 Dec 20:00 SO DRIVE",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30810848655171550/"
+  },
+  {
+   "what": "ACW Absolution II Satiriko Sun 27 Dec 17:00; WhereHaus Christmas Witch Sun 27 Dec 16:30; Brasserie Au Bon Plaisir Paris-Brest/Opera 27 Dec",
+   "why": "already in app (satiriko 17:00; wherehaus-612 11:00+16:30; brasserie already flagged in morning file skipped)",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29947068678260946/"
+  },
+  {
+   "what": "Pit Stop Sun 27 Dec PL Coventry-Chelsea/ManU-Forest/Palace-Arsenal + happy hour all day 10:00-02:00 daily",
+   "why": "already known: app pitstop showings for all three fixtures 27 Dec; Happy hour all day/night deal already in deals.json daily 10:00-02:00",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3512059262299674/"
+  },
+  {
+   "what": "Nicosia Expats listings: Rock City DJ Angie 2 Jan 21:00 free; Downtown Live Minus One & Fuse 6 Jan 21:00 €20; Lost+Found DJ Spycy 2 Jan 21:00; Bailemos Valentine Latin 13 Feb 21:30 €20",
+   "why": "already in app same venue/date/start (rock-city, downtown-live, lost-found-drinkery, bailemos-dance-school checked +/-1d)",
+   "source_url": "https://facebook.com/groups/nicosiaexpats/permalink/4460185967459178/"
+  },
+  {
+   "what": "Chicory turns 1, Menandrou Nicosia, Tue 29 Dec 17:00 DJ Gre",
+   "why": "no-time is fine but venue Chicory not in venues.json and no real pin available in post; new_place not invented. Parent may resolve pin (confidence>=75) then add",
+   "source_url": "https://facebook.com/groups/nicosiaexpats/permalink/4459981664146275/"
+  },
+  {
+   "what": "Neos Sports Bar live gig with Marina Sun 27 Dec",
+   "why": "no start time in post/poster (not guessed); brunch buffet sent as deal instead",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788426957979961/"
+  },
+  {
+   "what": "Monara Westzone + Billy Ray Cyprus Tue 29 Dec 20:30 free",
+   "why": "already in morning pending file daily-2026-12-27 (monara 29 Dec 20:30), not resent",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30395198863416252/"
+  },
+  {
+   "what": "South East Asian Night cafe double seating 17:00/19:00; Authentic Indian Street Food tonight live 19:30; 1st Ceremony cacao New Year; mini-golf Larnaca 9 Jan €20/€10",
+   "why": "no date and/or no named venue in post text (not guessed); cacao ceremony is a wellness ceremony, mini-golf exact location/time only after registration",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30809145902008492/"
+  },
+  {
+   "what": "North Cyprus trekking 31 Dec + Jan flamingo walk; Kykko Open bowling 20-28 Feb; CVAR Ottoman lecture 13 Jan; crochet workshop 12 Jan; Insight Seminar 22-24 Jan; Slimming World from 2 Jan",
+   "why": "North Cyprus out of coverage; bowling tournament/lecture/workshop/seminar/classes are not bar shows per brief",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29948859491415198/"
+  },
+  {
+   "what": "Crystal Shop 20% off online to 28 Dec; shops/mechanics/property/cars/weather/news posts (bulk of scan)",
+   "why": "not venues/shows/deals (shop online sale, services, ads); cross-posted duplicates across groups counted once",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30809975991925483/"
+  },
+  {
+   "what": "SPORTS SHOWINGS 27-28 Dec + NY: 0 new",
+   "why": "No Cyprus bar found stating a specific 27/28 Dec or NY fixture beyond showings already in events.json (Pit Stop, TAPS, Nags Head, Aces etc. already carry today's PL/darts/rugby). Monara/Alexander's/Rose Pub checked via social search (Monara posts are live-music/carvery, Rose Pub live music 27+31 Dec already in app, no match posts); facebook-cli timeline fetch for Monara/Alexander's page IDs returned 403 Profile Not Accessible, so page timelines could not be read directly. Social-search hits All Stars Sports Bar (Purbeck, UK), Barbacoa (Gran Canaria) and Tropicana Rooms (poster-only, venue not identified as Cyprus/app venue) rejected as non-Cyprus/unverified. No showing_rules evidence (no bar stating all matches of a competition).",
+   "source_url": "https://www.facebook.com/355282847674521"
+  },
+  {
+   "what": "STEVE's Fun Quiz for Local Charities, 30 Dec 19:30, Agiou Georgiou 8 Mazotos",
+   "why": "FB event gives address only, no venue name; prize 'donated by Rowena's' suggests Rowena's Sports Bar Mazotos but that is inference, not stated - venue not confirmed, not guessed.",
+   "source_url": "https://www.facebook.com/events/1201095799045918/"
+  },
+  {
+   "what": "Latin Beach Party - Winter Edition, 2 Jan 13:00-18:00, Nissi Beach, DJ Mystery, free",
+   "why": "Venue stated only as Nissi Beach; no app venue for the beach and host bar (e.g. Nissi Bay Beach Bar) not stated - no venue_id/pin to send without guessing.",
+   "source_url": "https://www.facebook.com/events/2223923571536240/"
+  },
+  {
+   "what": "Midnight Groove - Afrobeats x Amapiano Night, 3 Feb 16:15",
+   "why": "FB event has no location/venue in search or description.",
+   "source_url": "https://www.facebook.com/events/2270741023843869/"
+  },
+  {
+   "what": "New Year's Eve at The Meeting Bar, 31 Dec",
+   "why": "Script-covered venue website (brief s2) - not sent.",
+   "source_url": "https://www.facebook.com/events/1099870182502440/"
+  },
+  {
+   "what": "Sunday Curry Buffet, Saffron Pissouri (FB event 27 Dec)",
+   "why": "Optional offer = deal, already in deals.json (Sunday Curry Buffet, saffron-pissouri); also already an event row source. Not duplicated.",
+   "source_url": "https://www.facebook.com/events/1424378519882069/"
+  },
+  {
+   "what": "Tony's Carvery Monara 27 Dec / New Year's Day",
+   "why": "Optional roast offer = deal, already in deals.json (Tony's Sunday Carvery, monara); NY Day row already in events.json.",
+   "source_url": "https://www.facebook.com/events/1212086974845882/"
+  },
+  {
+   "what": "Lexeko Winter Fest, Lexeko Estate Lythrodontas, Sun 27 Dec 12:00-20:00 (Feed lead)",
+   "why": "Already in events.json today at lexeko-estate 12:00-20:00 (app_event_id 77e778c4-1ef3-47fa-a725-89213a21e3de); market-cyprus confirms date/time/venue, adult €12 advance / €15 gate, child €5. No resend per task; price split not sent as change for a today event.",
+   "source_url": "https://market-cyprus.com/navid.62.nwsid.1230.pg.1/lexeko-winter-fest.htm"
+  },
+  {
+   "what": "9 January mini-golf party 'Welcome 2027!' (poster frame, Yana Sinayeva in Cyprus Events group)",
+   "why": "Poster-read: frame gives date/title only, no venue or start time; not guessed. Stored poster posters-out/posters/3512210705617863.jpg in run folder.",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3512210705617863/"
+  },
+  {
+   "what": "Monara Wed 30 Dec 20:30 Irish Folk Night vs Alex D Live",
+   "why": "Sent as change to Alex D from Monara's own Facebook event (same slot, one stage); if Irish Folk Night also runs that night, Ryan to revert/split.",
+   "source_url": "https://www.facebook.com/events/1494588888770062/"
+  }
+ ]
+}
