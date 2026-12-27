@@ -1,6 +1,6 @@
 {
-"made": "2026-12-26T19:24:20Z",
-"count": 26,
+"made": "2026-12-27T00:00:18Z",
+"count": 23,
 "missing_places": [
 {
 "place": "arsinoe business center",
@@ -28,179 +28,14 @@
 "town": null,
 "lat": null,
 "lng": null,
-"shows": 3,
-"from": "2026-12-26",
+"shows": 2,
+"from": "2026-12-27",
 "to": "2026-12-28",
 "titles": [
 "Christmas Village in Platres"
 ],
 "links": [
 "https://events.letsgo.cy/en/event/christmas-village-in-platres-2026-12-26-2119"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "palaiometocho community park",
-"also": [
-"palaiometocho community park, nicosia"
-],
-"name": "Palaiometocho Community Park, Nicosia",
-"town": "nicosia",
-"lat": 35.12721,
-"lng": 33.19163,
-"shows": 3,
-"from": "2026-12-26",
-"to": "2026-12-27",
-"titles": [
-"Christmas Village at Palaiometocho 2026"
-],
-"links": [
-"https://onradar.events/en/event/4010",
-"https://cyprus.bz/event/41cc/christmas-village-at-palaiometocho-2026"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "kapparis avenue, kapparis avenue, next to just italian",
-"also": [],
-"name": "Kapparis Avenue, Kapparis Avenue, next to Just Italian",
-"town": "Ayia Napa",
-"lat": null,
-"lng": null,
-"shows": 2,
-"from": "2026-12-26",
-"to": "2026-12-27",
-"titles": [
-"Kapparis Christmas Fair"
-],
-"links": [
-"https://events.letsgo.cy/en/event/kapparis-christmas-fair-2026-12-24-2074"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "lefkara christmas village",
-"also": [
-"lefkara christmas village, larnaca"
-],
-"name": "Lefkara Christmas Village, Larnaca",
-"town": "larnaca",
-"lat": 34.93979,
-"lng": 32.97621,
-"shows": 2,
-"from": "2026-12-26",
-"to": "2026-12-26",
-"titles": [
-"Christmas drone lights above Lefkara"
-],
-"links": [
-"https://onradar.events/en/event/3706",
-"https://cyprus.bz/event/3fd7/christmas-drone-lights-above-lefkara-2026"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "stou-singer",
-"name": "Stou Singer",
-"why": "21 m from the listing's pin"
-}
-]
-},
-{
-"place": "omodos square",
-"also": [],
-"name": "Omodos Square",
-"town": "limassol",
-"lat": 34.84797,
-"lng": 32.80788,
-"shows": 2,
-"from": "2026-12-26",
-"to": "2026-12-27",
-"titles": [
-"Christmas Events in Omodos 2026"
-],
-"links": [
-"https://onradar.events/en/event/3702"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "themelio-tavern-caf",
-"name": "Themelio Tavern Café",
-"why": "13 m from the listing's pin"
-},
-{
-"venue_id": "platia-bar-restaurant",
-"name": "Katoi Restaurant & Special Events",
-"why": "18 m from the listing's pin"
-},
-{
-"venue_id": "gerolemo-vini-bar",
-"name": "Gerolemo Vini Bar",
-"why": "31 m from the listing's pin"
-}
-]
-},
-{
-"place": "palaiometocho park",
-"also": [],
-"name": "Palaiometocho Park",
-"town": "Nicosia",
-"lat": null,
-"lng": null,
-"shows": 2,
-"from": "2026-12-26",
-"to": "2026-12-27",
-"titles": [
-"Christmas Village in Palaiometocho"
-],
-"links": [
-"https://events.letsgo.cy/en/event/christmas-village-in-palaiometocho-2026-12-26-2121"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "panagia village square",
-"also": [],
-"name": "Panagia Village Square",
-"town": "Paphos",
-"lat": null,
-"lng": null,
-"shows": 2,
-"from": "2026-12-26",
-"to": "2026-12-27",
-"titles": [
-"Christmas Village in Panagia"
-],
-"links": [
-"https://events.letsgo.cy/en/event/christmas-village-in-panagia-2026-12-23-2229"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "santa lefkara christmas village",
-"also": [
-"santa lefkara christmas village, santa lefkara christmas village, lefkara"
-],
-"name": "SanTa Lefkara Christmas Village, SanTa Lefkara Christmas Village, Lefkara",
-"town": "Larnaca",
-"lat": null,
-"lng": null,
-"shows": 2,
-"from": "2026-12-26",
-"to": "2026-12-26",
-"titles": [
-"Drone light show in Lefkara",
-"Christmas Programme in Pano Lefkara"
-],
-"links": [
-"https://events.letsgo.cy/en/event/drone-light-show-in-lefkara-2026-12-26-320",
-"https://events.letsgo.cy/en/event/christmas-programme-in-pano-lefkara-2026-12-26-2399"
 ],
 "only_an_address": false,
 "ours": []
@@ -248,25 +83,6 @@
 "ours": []
 },
 {
-"place": "platres square",
-"also": [],
-"name": "Platres Square",
-"town": "limassol",
-"lat": 34.889,
-"lng": 32.864,
-"shows": 1,
-"from": "2026-12-26",
-"to": "2026-12-26",
-"titles": [
-"A wonderful Christmas village will be set up in Platres"
-],
-"links": [
-"https://onradar.events/en/event/3979"
-],
-"only_an_address": false,
-"ours": []
-},
-{
 "place": "christodoulidis square",
 "also": [],
 "name": "Christodoulidis Square",
@@ -281,6 +97,25 @@
 ],
 "links": [
 "https://events.letsgo.cy/en/event/fire-rhythm-magic-at-kalopanayiotis-christmas-village-2026-12-27-2282"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "kapparis avenue, kapparis avenue, next to just italian",
+"also": [],
+"name": "Kapparis Avenue, Kapparis Avenue, next to Just Italian",
+"town": "Ayia Napa",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-27",
+"to": "2026-12-27",
+"titles": [
+"Kapparis Christmas Fair"
+],
+"links": [
+"https://events.letsgo.cy/en/event/kapparis-christmas-fair-2026-12-24-2074"
 ],
 "only_an_address": false,
 "ours": []
@@ -388,6 +223,98 @@
 "why": "the closest name we have, but the app wasn't sure"
 }
 ]
+},
+{
+"place": "omodos square",
+"also": [],
+"name": "Omodos Square",
+"town": "limassol",
+"lat": 34.84797,
+"lng": 32.80788,
+"shows": 1,
+"from": "2026-12-27",
+"to": "2026-12-27",
+"titles": [
+"Christmas Events in Omodos 2026"
+],
+"links": [
+"https://onradar.events/en/event/3702"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "themelio-tavern-caf",
+"name": "Themelio Tavern Café",
+"why": "13 m from the listing's pin"
+},
+{
+"venue_id": "platia-bar-restaurant",
+"name": "Katoi Restaurant & Special Events",
+"why": "18 m from the listing's pin"
+},
+{
+"venue_id": "gerolemo-vini-bar",
+"name": "Gerolemo Vini Bar",
+"why": "31 m from the listing's pin"
+}
+]
+},
+{
+"place": "palaiometocho community park",
+"also": [],
+"name": "Palaiometocho Community Park",
+"town": "nicosia",
+"lat": 35.12721,
+"lng": 33.19163,
+"shows": 1,
+"from": "2026-12-27",
+"to": "2026-12-27",
+"titles": [
+"Christmas Village at Palaiometocho 2026"
+],
+"links": [
+"https://onradar.events/en/event/4010"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "palaiometocho park",
+"also": [],
+"name": "Palaiometocho Park",
+"town": "Nicosia",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-27",
+"to": "2026-12-27",
+"titles": [
+"Christmas Village in Palaiometocho"
+],
+"links": [
+"https://events.letsgo.cy/en/event/christmas-village-in-palaiometocho-2026-12-26-2121"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "panagia village square",
+"also": [],
+"name": "Panagia Village Square",
+"town": "Paphos",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-27",
+"to": "2026-12-27",
+"titles": [
+"Christmas Village in Panagia"
+],
+"links": [
+"https://events.letsgo.cy/en/event/christmas-village-in-panagia-2026-12-23-2229"
+],
+"only_an_address": false,
+"ours": []
 },
 {
 "place": "apostolos loukas square",

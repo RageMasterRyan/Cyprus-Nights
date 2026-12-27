@@ -1,7 +1,77 @@
 {
-"made": "2026-12-26T19:24:20Z",
-"count": 22,
+"made": "2026-12-27T00:00:18Z",
+"count": 27,
 "quiet_places": [
+{
+"venue_id": "v370",
+"name": "Koursaros Rock Bar",
+"district": "Ayia Napa",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-26",
+"last_title": "MARGARIS and the band",
+"look_at": [
+"https://www.facebook.com/472728989406786"
+]
+},
+{
+"venue_id": "the-agora-hotel",
+"name": "The Agora Hotel",
+"district": "Larnaca",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-26",
+"last_title": "Jazz Dinner in Lefkara",
+"look_at": [
+"https://www.theagorahotel.com/"
+]
+},
+{
+"venue_id": "the-lounge-bar",
+"name": "The Lounge Bar",
+"district": "Ayia Napa",
+"usually": [
+"karaoke",
+"live_music",
+"quiz"
+],
+"last_show": "2026-12-26",
+"last_title": "Singo Bingo Saturdays 16:00 (500 jackpot play-your-cards-right) + karaoke 19:00 (weekly)",
+"look_at": [
+"https://www.facebook.com/loungebarpernera/",
+"https://www.instagram.com/explore/locations/852431221437082"
+]
+},
+{
+"venue_id": "vinylio-wine-etc",
+"name": "Vinylio Wine Etc",
+"district": "Limassol",
+"usually": [
+"dj",
+"live_music"
+],
+"last_show": "2026-12-26",
+"last_title": "XMAS JAZZ SPECIAL CONCERT",
+"look_at": [
+"https://www.facebook.com/vinylio.limassol/",
+"https://www.instagram.com/explore/locations/251090058918323"
+]
+},
+{
+"venue_id": "antonakis-music-hall",
+"name": "Κοσμικό Κέντρον Αντωνάκη - Antonakis Music Hall",
+"district": "Nicosia",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-26",
+"last_title": "Four Voices, One Era: classic Greek songs",
+"look_at": [
+"https://www.facebook.com/1158842187616378"
+]
+},
 {
 "venue_id": "artio-the-vista-kitchen",
 "name": "ARTIO - The Vista Kitchen",
