@@ -1,0 +1,2986 @@
+{
+ "format": "cyprus-nights-health",
+ "version": 1,
+ "run_id": "health-2026-12-27-b",
+ "run_date": "2026-12-27",
+ "app_files_made": "2026-12-27T00:00:18Z",
+ "coverage": "part",
+ "summary": "Part 2 of 2: 208 venues checked (189 open, 5 closed for now, 0 possibly closed for good, 14 could not verify); 102 with changes. Priority venues first (shows/deals, no hours, noon-closing rechecks, PK/Fever); rest of the week still to check.",
+ "venues": [
+  {
+   "venue_id": "shakespeares-pub",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://cypruseventsmap.com/events/s-v-e-t-oliver-koletzki/"
+   ]
+  },
+  {
+   "venue_id": "skylight",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/1502793843422433/permalink/3079297615772040/"
+   ]
+  },
+  {
+   "venue_id": "sober-rock-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/events/1952573026113953/"
+   ]
+  },
+  {
+   "venue_id": "sousami",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://cyprusnow.app/event/sousami-live-sunday-2026-12-27"
+   ]
+  },
+  {
+   "venue_id": "stavris-kitchen-the-kitchen-is-closed-da",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://lima.events/en/events/5867"
+   ]
+  },
+  {
+   "venue_id": "sto-dromo-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.instagram.com/p/DhShKSxopSF/"
+   ]
+  },
+  {
+   "venue_id": "stories-cocktail-wine-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/Storiesdayandnight/posts/pfbid02aCP8F57GJbxUYACBvZF2jXePb4AFVJAHpso7bGDegA3yaNewYSPVNgiDR73JRadEl"
+   ]
+  },
+  {
+   "venue_id": "sumosan-nicosia",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://events.letsgo.cy/en/event/sumosan-japanese-new-year-with-saxophone-2026-12-31-1541"
+   ]
+  },
+  {
+   "venue_id": "taps",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 93,
+   "evidence": [
+    "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+   ]
+  },
+  {
+   "venue_id": "tavola-rustica-enoteca",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3873"
+   ]
+  },
+  {
+   "venue_id": "technopolis-20",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://facebook.com/groups/Nitbats/permalink/30331652649770874/"
+   ]
+  },
+  {
+   "venue_id": "tgi-fridays",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://info.cy/events"
+   ]
+  },
+  {
+   "venue_id": "the-frog-and-toad",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3778805925608731/"
+   ]
+  },
+  {
+   "venue_id": "the-garrison-bar-grill",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 93,
+   "evidence": [
+    "https://www.thegarrisoncy.com/lets-watch-football-together"
+   ]
+  },
+  {
+   "venue_id": "the-local-chloraka",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/TheLocalChlorakas/posts/pfbid0YF8gcbdLhFLniutFTgS9fwcFniWCvVDgzXWRUMdfrsiHL5wK8nU5VgJP5BtBmwvWl"
+   ]
+  },
+  {
+   "venue_id": "the-only-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/1502793843422433/permalink/3067700323598436/"
+   ]
+  },
+  {
+   "venue_id": "the-rose-pub-cyprus",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://eventshub.cy/en/event/so-drive-live-at-the-rose-pub-2026-12-27"
+   ]
+  },
+  {
+   "venue_id": "the-steam",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://events.letsgo.cy/en/event/christmas-piano-lunch-at-the-steam-2026-12-27-2356"
+   ]
+  },
+  {
+   "venue_id": "treladiko-the-reboot",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.cyprus.bz/event/4134/tribute-to-notis-sfakianakis-at-treladiko-2026"
+   ]
+  },
+  {
+   "venue_id": "v1067",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/events/1561225935537819/"
+   ]
+  },
+  {
+   "venue_id": "v1138",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3811"
+   ]
+  },
+  {
+   "venue_id": "v204",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/tipsyturtlecyprus/posts/pfbid02XXx4pEd4ksUTB28qg3dJRmjuEYuy7pDaSX2gLzPJH58uHTn8ikyWKfK3aUcdK7acl"
+   ]
+  },
+  {
+   "venue_id": "v207",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 93,
+   "evidence": [
+    "https://www.facebook.com/events/1022873364224603/"
+   ]
+  },
+  {
+   "venue_id": "v301",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/lithosbarandgrill/posts/pfbid02n8SwP5nNuDsZsczGRCPX9GwA9fyVcsyb3dsuA1KD7EqxfDGDzXeRT4r83HcLek2Zl"
+   ]
+  },
+  {
+   "venue_id": "v329",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 93,
+   "evidence": [
+    "https://www.breezegroup.com.cy/bordello"
+   ]
+  },
+  {
+   "venue_id": "v330",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 93,
+   "evidence": [
+    "https://bardusoleil.com/event/new-years-eve-nataly-mr-gloss-dj-manic-mike/"
+   ]
+  },
+  {
+   "venue_id": "v596",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/719918351451722"
+   ]
+  },
+  {
+   "venue_id": "v717",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3925"
+   ]
+  },
+  {
+   "venue_id": "v743",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://www.studiotapsbar.com/copy-2-of-menu"
+   ]
+  },
+  {
+   "venue_id": "v747",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://lima.events/en/events/5764"
+   ]
+  },
+  {
+   "venue_id": "v787",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/evros.antoniou.39/posts/pfbid0ZShfCdxBRZbBuxpqXTQawZDa712sdmnfLLVbSYoCfuSdHwhqEZ9UU2AGRfBMmVXpl"
+   ]
+  },
+  {
+   "venue_id": "vino-cultura-daily",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://vinoculturawinebar.com/experiences/"
+   ]
+  },
+  {
+   "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/695903993600858"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "08:00-20:00",
+      "tue": "08:00-20:00",
+      "wed": "08:00-20:00",
+      "thu": "08:00-20:00",
+      "fri": "08:00-20:00",
+      "sat": "08:00-20:00",
+      "sun": "08:00-20:00"
+     },
+     "source_url": "https://www.facebook.com/695903993600858"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/eleven.elevencoffee"
+     ],
+     "source_url": "https://www.facebook.com/695903993600858"
+    }
+   }
+  },
+  {
+   "venue_id": "146",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/104524125209618"
+   ]
+  },
+  {
+   "venue_id": "16-skalopatia",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/470525106344868"
+   ]
+  },
+  {
+   "venue_id": "1725-cafe-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/576555438865997"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/1725troodos/"
+     ],
+     "source_url": "https://www.facebook.com/576555438865997"
+    }
+   }
+  },
+  {
+   "venue_id": "1957-sports-bar-cafe",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/102584085676862"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/1957sportsbar_cafe"
+     ],
+     "source_url": "https://www.facebook.com/102584085676862"
+    },
+    "add_tags": {
+     "value": [
+      "sports"
+     ],
+     "source_url": "https://www.facebook.com/102584085676862"
+    }
+   }
+  },
+  {
+   "venue_id": "29-cafe",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/111597174509276"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/29_cafe__"
+     ],
+     "source_url": "https://www.facebook.com/111597174509276"
+    }
+   }
+  },
+  {
+   "venue_id": "36-bay-street",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/925374780823402"
+   ]
+  },
+  {
+   "venue_id": "361-coffee-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/103437614458786"
+   ]
+  },
+  {
+   "venue_id": "365-coffee-shop",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "40-feet-coffee",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/159090798234324"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/40feetcoffee"
+     ],
+     "source_url": "https://www.facebook.com/159090798234324"
+    }
+   }
+  },
+  {
+   "venue_id": "4grill",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/850441171709604"
+   ]
+  },
+  {
+   "venue_id": "51-coffee-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/1403929369880198"
+   ]
+  },
+  {
+   "venue_id": "7-kleidia",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/434742866616749"
+   ]
+  },
+  {
+   "venue_id": "7-stars-pizza",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/1454799491488444"
+   ]
+  },
+  {
+   "venue_id": "a-and-s-coffee-room",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/105112468435384"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "08:00-16:00",
+      "tue": "08:00-16:00",
+      "wed": "08:00-16:00",
+      "thu": "08:00-16:00",
+      "fri": "08:00-16:00",
+      "sat": "Closed",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/105112468435384"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/a.s._coffeeroom"
+     ],
+     "source_url": "https://www.facebook.com/105112468435384"
+    }
+   }
+  },
+  {
+   "venue_id": "a-k-mavris-chicken-lodge",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/295131334544253"
+   ]
+  },
+  {
+   "venue_id": "a-kxoffee-project",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/443910402351069"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/akxoffeeproject"
+     ],
+     "source_url": "https://www.facebook.com/443910402351069"
+    }
+   }
+  },
+  {
+   "venue_id": "a-m-el-paradiso-kitchen-and-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/108439261801985"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/elparadisocy"
+     ],
+     "source_url": "https://www.facebook.com/108439261801985"
+    }
+   }
+  },
+  {
+   "venue_id": "abacus-restaurant-and-lounge-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/746941745346779"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.abacuslounge.com/",
+     "source_url": "https://www.facebook.com/746941745346779"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/abacusrestobar"
+     ],
+     "source_url": "https://www.facebook.com/746941745346779"
+    }
+   }
+  },
+  {
+   "venue_id": "acane",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "acropolis-hill-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/562479023852338"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "11:00-23:00",
+      "tue": "Closed",
+      "wed": "11:00-23:00",
+      "thu": "11:00-23:00",
+      "fri": "11:00-23:00",
+      "sat": "11:00-00:00",
+      "sun": "10:00-23:00"
+     },
+     "source_url": "https://www.facebook.com/562479023852338"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/acropolishill_kapedes"
+     ],
+     "source_url": "https://www.facebook.com/562479023852338"
+    }
+   }
+  },
+  {
+   "venue_id": "acropolis-restaurant",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "adamos-fish-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/726631367695950"
+   ]
+  },
+  {
+   "venue_id": "adouloti-keryneia",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/692685431188368"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://adoulotikerinia.com.cy/",
+     "source_url": "https://www.facebook.com/692685431188368"
+    }
+   }
+  },
+  {
+   "venue_id": "ael-lakatamias",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/578447215524081"
+   ]
+  },
+  {
+   "venue_id": "afterbite-larnaca-burgers-fried-chicken-",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/104951451363390"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "16:00-22:30",
+      "tue": "16:00-22:30",
+      "wed": "12:00-22:30",
+      "thu": "12:00-22:30",
+      "fri": "13:00-22:30",
+      "sat": "12:00-23:00",
+      "sun": "12:00-22:30"
+     },
+     "source_url": "https://www.facebook.com/104951451363390"
+    }
+   }
+  },
+  {
+   "venue_id": "afxentis-fish-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/877156365763777"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/afxentisfishrestaurant"
+     ],
+     "source_url": "https://www.facebook.com/877156365763777"
+    }
+   }
+  },
+  {
+   "venue_id": "agapinor-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/472872389452405"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.agapinorrestaurant.com/",
+     "source_url": "https://www.facebook.com/472872389452405"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/agapinorrestaurant"
+     ],
+     "source_url": "https://www.facebook.com/472872389452405"
+    }
+   }
+  },
+  {
+   "venue_id": "agios-georgios-alamanou-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/227036484162082"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.agiosgeorgiosalamanou.com/",
+     "source_url": "https://www.facebook.com/227036484162082"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/alamanouagiosgeorgios"
+     ],
+     "source_url": "https://www.facebook.com/227036484162082"
+    }
+   }
+  },
+  {
+   "venue_id": "agios-konstantinos-cafe",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/634918059960699"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/agioskonstantinoscafe"
+     ],
+     "source_url": "https://www.facebook.com/634918059960699"
+    }
+   }
+  },
+  {
+   "venue_id": "agistri-seafood-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/101102972762983"
+   ]
+  },
+  {
+   "venue_id": "agrotikon",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "agrovino-wine-shop-and-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/214159532335574"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://agrovinowine.weebly.com/",
+     "source_url": "https://www.facebook.com/214159532335574"
+    },
+    "add_tags": {
+     "value": [
+      "food",
+      "winery"
+     ],
+     "source_url": "https://www.facebook.com/214159532335574"
+    }
+   }
+  },
+  {
+   "venue_id": "ahinos-mediterranean-and-sushi",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/106153795397725"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/ahinos.mediterranean"
+     ],
+     "source_url": "https://www.facebook.com/106153795397725"
+    }
+   }
+  },
+  {
+   "venue_id": "aigaion-house",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/330910437759522"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/aigaionhouse"
+     ],
+     "source_url": "https://www.facebook.com/330910437759522"
+    }
+   }
+  },
+  {
+   "venue_id": "aj-s-gourmet-kitchen-by-alex",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/379680435226587"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/ajs_gourmet_kitchen_by_alex_"
+     ],
+     "source_url": "https://www.facebook.com/379680435226587"
+    }
+   }
+  },
+  {
+   "venue_id": "akakiko",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "akakiko-nicosia-mall",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.facebook.com/373073146609517"
+   ]
+  },
+  {
+   "venue_id": "akakiko-polis",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/115447083584920"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/akakikocy"
+     ],
+     "source_url": "https://www.facebook.com/115447083584920"
+    }
+   }
+  },
+  {
+   "venue_id": "akis-coffee-shop",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/288134318029018"
+   ]
+  },
+  {
+   "venue_id": "akora-all-day",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/228613110331351"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/akora.cy"
+     ],
+     "source_url": "https://www.facebook.com/228613110331351"
+    }
+   }
+  },
+  {
+   "venue_id": "akroyiali-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/581713645195546"
+   ]
+  },
+  {
+   "venue_id": "al-homse-arabic-food",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/Al-Homse-Arabic-Food-102298534518901"
+   ]
+  },
+  {
+   "venue_id": "al-ritrovo-italian-restaurant",
+   "checked": "2026-12-27",
+   "status": "temporarily_closed",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/141356512556858"
+   ]
+  },
+  {
+   "venue_id": "alasia",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/290300984453017"
+   ]
+  },
+  {
+   "venue_id": "alati-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "http://alatibarrestaurant.com/"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://alatibarrestaurant.com/",
+     "source_url": "http://alatibarrestaurant.com/"
+    }
+   }
+  },
+  {
+   "venue_id": "alchemies",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/414467112031507"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://facebook.com/alchemieslarnaca/"
+     ],
+     "source_url": "https://www.facebook.com/414467112031507"
+    },
+    "location": {
+     "value": {
+      "lat": 34.91438757,
+      "lng": 33.63465774
+     },
+     "source_url": "https://www.facebook.com/414467112031507"
+    }
+   }
+  },
+  {
+   "venue_id": "aldente",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/108845348303431"
+   ]
+  },
+  {
+   "venue_id": "aldente-cucina-italiana",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/414428358571679"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/aldentelarnaca"
+     ],
+     "source_url": "https://www.facebook.com/414428358571679"
+    }
+   }
+  },
+  {
+   "venue_id": "alea-allday-lifestyle",
+   "checked": "2026-12-27",
+   "status": "temporarily_closed",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/272174116201925"
+   ]
+  },
+  {
+   "venue_id": "aleppo-food-and-sweets",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/322035554331584"
+   ]
+  },
+  {
+   "venue_id": "alexander",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/195470973831463"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/195470973831463"
+     ],
+     "source_url": "https://www.facebook.com/195470973831463"
+    }
+   }
+  },
+  {
+   "venue_id": "alexandra-s-cuisine-and-coffee",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/113350884972660"
+   ]
+  },
+  {
+   "venue_id": "alfie-t-s",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "aliathon-mexican-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/996112137089858"
+   ]
+  },
+  {
+   "venue_id": "aliceland",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/155731627825518"
+   ]
+  },
+  {
+   "venue_id": "alkion-family-restaurant",
+   "checked": "2026-12-27",
+   "status": "temporarily_closed",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/930692703624532"
+   ]
+  },
+  {
+   "venue_id": "all-about-sandwich-and-more",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/572010866308812"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "http://www.facebook.com/allaboutsandwichandmore/",
+      "https://www.instagram.com/allaboutsandwichandmore"
+     ],
+     "source_url": "https://www.facebook.com/572010866308812"
+    }
+   }
+  },
+  {
+   "venue_id": "all-around-grill",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/100770119233212"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/all_around_grill"
+     ],
+     "source_url": "https://www.facebook.com/100770119233212"
+    }
+   }
+  },
+  {
+   "venue_id": "all-sports-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/130100837573008"
+   ]
+  },
+  {
+   "venue_id": "allegro-kiosk",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/105183591668949"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/allegro.cafe_kiosk"
+     ],
+     "source_url": "https://www.facebook.com/105183591668949"
+    }
+   }
+  },
+  {
+   "venue_id": "alley",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/214844650522564"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.alleylimassol.com/",
+     "source_url": "https://www.facebook.com/214844650522564"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/alleylimassol"
+     ],
+     "source_url": "https://www.facebook.com/214844650522564"
+    }
+   }
+  },
+  {
+   "venue_id": "alliance-net-cafe",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/752249394819707"
+   ]
+  },
+  {
+   "venue_id": "almar-seafood-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/1282674498504831"
+   ],
+   "changes": {
+    "website": {
+     "value": "https://almarseafoodbar.com/",
+     "source_url": "https://www.facebook.com/1282674498504831"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/almarseafoodbar"
+     ],
+     "source_url": "https://www.facebook.com/1282674498504831"
+    },
+    "add_tags": {
+     "value": [
+      "cocktails"
+     ],
+     "source_url": "https://www.facebook.com/1282674498504831"
+    }
+   }
+  },
+  {
+   "venue_id": "aloha-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/100706889342437"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/100706889342437"
+     ],
+     "source_url": "https://www.facebook.com/100706889342437"
+    }
+   }
+  },
+  {
+   "venue_id": "alonia-tavern-livadia",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/146935925480621"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/aloniatavern"
+     ],
+     "source_url": "https://www.facebook.com/146935925480621"
+    }
+   }
+  },
+  {
+   "venue_id": "aman-coffee-drive-thru",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/351776871672962"
+   ]
+  },
+  {
+   "venue_id": "amarilino-coffee-and-more",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/102150335047354"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "07:00-19:00",
+      "tue": "07:00-19:00",
+      "wed": "07:00-19:00",
+      "thu": "07:00-19:00",
+      "fri": "07:00-19:00",
+      "sat": "07:00-19:00",
+      "sun": "08:00-18:00"
+     },
+     "source_url": "https://www.facebook.com/102150335047354"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/amarilinocoffeenmore"
+     ],
+     "source_url": "https://www.facebook.com/102150335047354"
+    }
+   }
+  },
+  {
+   "venue_id": "amathos-restaurant-and-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/1641848696042589"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "outdoor"
+     ],
+     "source_url": "https://www.facebook.com/1641848696042589"
+    }
+   }
+  },
+  {
+   "venue_id": "ambelothea-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/138058322888287"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "http://www.facebook.com/Ambelothea-Tavern-138058322888287"
+     ],
+     "source_url": "https://www.facebook.com/138058322888287"
+    }
+   }
+  },
+  {
+   "venue_id": "americanos-club",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/158019157916926"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "dancing"
+     ],
+     "source_url": "https://www.facebook.com/158019157916926"
+    }
+   }
+  },
+  {
+   "venue_id": "amigos-cafe-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/amigoscafeepiskopi/"
+   ]
+  },
+  {
+   "venue_id": "ammos-beach-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/337438102989779"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "09:00-02:00",
+      "tue": "10:00-01:00",
+      "wed": "10:00-01:00",
+      "thu": "10:00-01:00",
+      "fri": "10:00-02:00",
+      "sat": "10:00-03:00",
+      "sun": "10:00-00:00"
+     },
+     "source_url": "https://www.facebook.com/337438102989779"
+    },
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/337438102989779"
+     ],
+     "source_url": "https://www.facebook.com/337438102989779"
+    },
+    "add_tags": {
+     "value": [
+      "cocktails",
+      "outdoor",
+      "sea_view"
+     ],
+     "source_url": "https://www.facebook.com/337438102989779"
+    },
+    "location": {
+     "value": {
+      "lat": 34.88831878,
+      "lng": 33.63650013
+     },
+     "source_url": "https://www.facebook.com/337438102989779"
+    }
+   }
+  },
+  {
+   "venue_id": "ampeli-coffee-bar-sports-askas",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/683199101533242"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/ampeli_askas"
+     ],
+     "source_url": "https://www.facebook.com/683199101533242"
+    },
+    "add_tags": {
+     "value": [
+      "food",
+      "sports"
+     ],
+     "source_url": "https://www.facebook.com/683199101533242"
+    }
+   }
+  },
+  {
+   "venue_id": "ampeli-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/554113054766301"
+   ]
+  },
+  {
+   "venue_id": "anagyris-park-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.anagyris.eu/"
+   ]
+  },
+  {
+   "venue_id": "andria-steak-and-grill-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/1417040251882434"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/andriasteakhouse"
+     ],
+     "source_url": "https://www.facebook.com/1417040251882434"
+    }
+   }
+  },
+  {
+   "venue_id": "andros-snacks-est1989",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "andy-s-place-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/1446924078922856"
+   ]
+  },
+  {
+   "venue_id": "anemi-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "http://www.maisonanemi.com/"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.maisonanemi.com/",
+     "source_url": "http://www.maisonanemi.com/"
+    }
+   }
+  },
+  {
+   "venue_id": "angel-s-cup",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/430877773786908"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "07:30-16:00",
+      "tue": "07:30-16:00",
+      "wed": "07:30-16:00",
+      "thu": "07:30-16:00",
+      "fri": "07:30-16:00",
+      "sat": "07:30-16:00",
+      "sun": "09:00-17:00"
+     },
+     "source_url": "https://www.facebook.com/430877773786908"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/angelscupcoffeeshop"
+     ],
+     "source_url": "https://www.facebook.com/430877773786908"
+    }
+   }
+  },
+  {
+   "venue_id": "anita-gelato-limassol",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.anita-gelato.com/our-locations/limassol-saripolou-square/"
+   ]
+  },
+  {
+   "venue_id": "anjeloose-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/848130628636113"
+   ]
+  },
+  {
+   "venue_id": "anoi-pub",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/103545978730462"
+   ],
+   "changes": {
+    "phone": {
+     "value": "+35726829480",
+     "source_url": "https://www.facebook.com/103545978730462"
+    }
+   }
+  },
+  {
+   "venue_id": "anonymous-pub",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "antonis-live-sports-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 69,
+   "evidence": [
+    "https://www.facebook.com/pg/Antonis-Live-Sports-Bar-1168693953317967/"
+   ],
+   "changes": {
+    "location": {
+     "value": {
+      "lat": 34.83656063,
+      "lng": 32.43106082
+     },
+     "source_url": "https://www.facebook.com/pg/Antonis-Live-Sports-Bar-1168693953317967/"
+    }
+   }
+  },
+  {
+   "venue_id": "aplostra-restaurant-beach-bar",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "apna-punjab-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/947505998718583"
+   ]
+  },
+  {
+   "venue_id": "apo-to-vorra",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/114639716755616"
+   ]
+  },
+  {
+   "venue_id": "apollo-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/303518013597692"
+   ]
+  },
+  {
+   "venue_id": "apron-cooking-stories",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/108417092043267"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "cocktails"
+     ],
+     "source_url": "https://www.facebook.com/108417092043267"
+    }
+   }
+  },
+  {
+   "venue_id": "apsiou-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/274560185980012"
+   ]
+  },
+  {
+   "venue_id": "aqua-club-in-pambos-napa-rocks",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/227627807248402"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "dancing"
+     ],
+     "source_url": "https://www.facebook.com/227627807248402"
+    }
+   }
+  },
+  {
+   "venue_id": "aqua-food-and-sea",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/251600578518470"
+   ]
+  },
+  {
+   "venue_id": "arabica-chloraka",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/108960105563197"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/arabicacoffeechloraka"
+     ],
+     "source_url": "https://www.facebook.com/108960105563197"
+    }
+   }
+  },
+  {
+   "venue_id": "arabica-coffee-house",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/102913134420734"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "07:00-22:15",
+      "tue": "07:00-22:15",
+      "wed": "07:00-22:15",
+      "thu": "07:00-22:15",
+      "fri": "07:00-22:15",
+      "sat": "07:00-22:30",
+      "sun": "07:30-22:15"
+     },
+     "source_url": "https://www.facebook.com/102913134420734"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/arabicacoffeehousestrovolos"
+     ],
+     "source_url": "https://www.facebook.com/102913134420734"
+    }
+   }
+  },
+  {
+   "venue_id": "arapis-coral-bay",
+   "checked": "2026-12-27",
+   "status": "temporarily_closed",
+   "confidence": 68,
+   "evidence": [
+    "https://www.facebook.com/924865234292673"
+   ]
+  },
+  {
+   "venue_id": "archangelos-cafe",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/111212534391477"
+   ]
+  },
+  {
+   "venue_id": "arco",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/832802593260011"
+   ]
+  },
+  {
+   "venue_id": "argo",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/713426565753881"
+   ],
+   "changes": {
+    "website": {
+     "value": "https://argorestaurantcy.com/",
+     "source_url": "https://www.facebook.com/713426565753881"
+    }
+   }
+  },
+  {
+   "venue_id": "argos-burger",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/152409835396036"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "11:30-22:00",
+      "tue": "Closed",
+      "wed": "11:30-22:00",
+      "thu": "11:30-22:00",
+      "fri": "11:30-00:30",
+      "sat": "11:30-22:30",
+      "sun": "11:30-22:00"
+     },
+     "source_url": "https://www.facebook.com/152409835396036"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/argosburger"
+     ],
+     "source_url": "https://www.facebook.com/152409835396036"
+    }
+   }
+  },
+  {
+   "venue_id": "argyrides-vasa-winery",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/187433821467366"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/argyrideswinery"
+     ],
+     "source_url": "https://www.facebook.com/187433821467366"
+    }
+   }
+  },
+  {
+   "venue_id": "aristo-s-place-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/279356765495502"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "18:00-22:00",
+      "tue": "18:00-22:00",
+      "wed": "18:00-22:00",
+      "thu": "18:00-22:00",
+      "fri": "18:00-22:00",
+      "sat": "18:00-22:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/279356765495502"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/aristostavern"
+     ],
+     "source_url": "https://www.facebook.com/279356765495502"
+    }
+   }
+  },
+  {
+   "venue_id": "aristoklis-traditional-brunch",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/544142306036215"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "09:00-20:00",
+      "tue": "09:00-20:00",
+      "wed": "09:00-20:00",
+      "thu": "09:00-20:00",
+      "fri": "09:00-20:00",
+      "sat": "09:00-20:00",
+      "sun": "09:00-15:00"
+     },
+     "source_url": "https://www.facebook.com/544142306036215"
+    }
+   }
+  },
+  {
+   "venue_id": "aristos-kiki-kebab-house",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/212009005489590"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/aristoskikisouvlaki"
+     ],
+     "source_url": "https://www.facebook.com/212009005489590"
+    }
+   }
+  },
+  {
+   "venue_id": "aristoteleion-mezedopoleion",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/227771114093659"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/aristoteleion_mezedopoleio"
+     ],
+     "source_url": "https://www.facebook.com/227771114093659"
+    }
+   }
+  },
+  {
+   "venue_id": "armadillo-tex-mex",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/230403113483463"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "17:30-23:30",
+      "tue": "17:30-23:30",
+      "wed": "17:30-23:30",
+      "thu": "17:30-23:30",
+      "fri": "17:30-01:30",
+      "sat": "12:00-01:30",
+      "sun": "12:00-23:30"
+     },
+     "source_url": "https://www.facebook.com/230403113483463"
+    }
+   }
+  },
+  {
+   "venue_id": "armenaki",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "aroma-agoras-coffee-shop",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/1545536839046089"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/aromaagoras"
+     ],
+     "source_url": "https://www.facebook.com/1545536839046089"
+    }
+   }
+  },
+  {
+   "venue_id": "arsinoe-fish-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/164193763672351"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.arsinoe-fishtavern.com/",
+     "source_url": "https://www.facebook.com/164193763672351"
+    }
+   }
+  },
+  {
+   "venue_id": "arsos-restaurant-snack-cafe",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/388844154576640"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "09:00-23:30",
+      "tue": "09:00-23:30",
+      "wed": "09:00-23:30",
+      "thu": "09:00-23:30",
+      "fri": "09:00-23:30",
+      "sat": "09:00-23:30",
+      "sun": "09:00-00:00"
+     },
+     "source_url": "https://www.facebook.com/388844154576640"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/arsosrestaurantsnackcafe"
+     ],
+     "source_url": "https://www.facebook.com/388844154576640"
+    }
+   }
+  },
+  {
+   "venue_id": "art-cafe-1900",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/1377588922461805"
+   ]
+  },
+  {
+   "venue_id": "artemis-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/14122575521"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/artemisrestaurantpissouri"
+     ],
+     "source_url": "https://www.facebook.com/14122575521"
+    }
+   }
+  },
+  {
+   "venue_id": "artigiano",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/952958564768472"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "08:00-00:00",
+      "wed": "08:00-00:00",
+      "thu": "08:00-00:00",
+      "fri": "08:00-00:00",
+      "sat": "08:00-00:00",
+      "sun": "08:00-00:00"
+     },
+     "source_url": "https://www.facebook.com/952958564768472"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/artigianocy"
+     ],
+     "source_url": "https://www.facebook.com/952958564768472"
+    }
+   }
+  },
+  {
+   "venue_id": "artima-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/558590657346540"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.carobmill-restaurants.com/",
+     "source_url": "https://www.facebook.com/558590657346540"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/artimarestaurant"
+     ],
+     "source_url": "https://www.facebook.com/558590657346540"
+    }
+   }
+  },
+  {
+   "venue_id": "artio-symposium",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/876413872224731"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://elinntraditionalsuites.com/",
+     "source_url": "https://www.facebook.com/876413872224731"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/artiosymposium"
+     ],
+     "source_url": "https://www.facebook.com/876413872224731"
+    }
+   }
+  },
+  {
+   "venue_id": "artion-cafe-resto",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/107960131161215"
+   ]
+  },
+  {
+   "venue_id": "arturo-s-fried-chicken",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/114148334937420"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/arturos.friedchicken.ayianapa"
+     ],
+     "source_url": "https://www.facebook.com/114148334937420"
+    }
+   }
+  },
+  {
+   "venue_id": "aruba-bar",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "asian-street-food",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/100972861640097"
+   ]
+  },
+  {
+   "venue_id": "asian-wox",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/100247436129072"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "12:00-22:30",
+      "tue": "12:00-22:30",
+      "wed": "12:00-22:30",
+      "thu": "12:00-22:30",
+      "fri": "12:00-22:30",
+      "sat": "12:00-22:30",
+      "sun": "14:00-22:30"
+     },
+     "source_url": "https://www.facebook.com/100247436129072"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/asian.wox"
+     ],
+     "source_url": "https://www.facebook.com/100247436129072"
+    }
+   }
+  },
+  {
+   "venue_id": "astry",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/128295437030358"
+   ]
+  },
+  {
+   "venue_id": "asylum-rock-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/2059007207515386"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "pool_darts"
+     ],
+     "source_url": "https://www.facebook.com/2059007207515386"
+    }
+   }
+  },
+  {
+   "venue_id": "athinaiki-gonia-doner-kebab",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/380458502459507"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/athinaikigonia"
+     ],
+     "source_url": "https://www.facebook.com/380458502459507"
+    }
+   }
+  },
+  {
+   "venue_id": "ativo-coffee-and-healthy-spot",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/101505924732690"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/ativo_healthyspot"
+     ],
+     "source_url": "https://www.facebook.com/101505924732690"
+    }
+   }
+  },
+  {
+   "venue_id": "atrion-garden-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/127988564505915"
+   ]
+  },
+  {
+   "venue_id": "avalon-live",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/509897982436711"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/509897982436711"
+     ],
+     "source_url": "https://www.facebook.com/509897982436711"
+    }
+   }
+  },
+  {
+   "venue_id": "avantage",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/106293878684795"
+   ]
+  },
+  {
+   "venue_id": "avenue-51",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "avo-armenian-food",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/318221291578789"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/avosarmenianfood"
+     ],
+     "source_url": "https://www.facebook.com/318221291578789"
+    }
+   }
+  },
+  {
+   "venue_id": "avra-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/254093261617796"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/avratavernayianapa"
+     ],
+     "source_url": "https://www.facebook.com/254093261617796"
+    }
+   }
+  },
+  {
+   "venue_id": "aya-cooks",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://ayacooks.cy/"
+   ]
+  },
+  {
+   "venue_id": "ayia-anna-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/358911244170095"
+   ]
+  },
+  {
+   "venue_id": "ayia-mavri-winery",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/113454407461208"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.ayiamavri.com/",
+     "source_url": "https://www.facebook.com/113454407461208"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/ayiamavriwinery"
+     ],
+     "source_url": "https://www.facebook.com/113454407461208"
+    }
+   }
+  },
+  {
+   "venue_id": "ayianapitika-cyprus-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/111999051870824"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/ayianapitika"
+     ],
+     "source_url": "https://www.facebook.com/111999051870824"
+    }
+   }
+  },
+  {
+   "venue_id": "ayios-epifanios-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/1430841500507421"
+   ]
+  },
+  {
+   "venue_id": "azure-azure",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/1466485043657367"
+   ]
+  },
+  {
+   "venue_id": "bacaras-lounge",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/1728745280737418"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "09:00-18:30",
+      "tue": "09:00-18:30",
+      "wed": "09:00-18:30",
+      "thu": "09:00-18:30",
+      "fri": "09:00-18:30",
+      "sat": "09:00-18:30",
+      "sun": "09:00-18:30"
+     },
+     "source_url": "https://www.facebook.com/1728745280737418"
+    }
+   }
+  },
+  {
+   "venue_id": "bacchus-restaurant-cafe",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/310310385762607"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.bacchusrestaurantpaphos.com/",
+     "source_url": "https://www.facebook.com/310310385762607"
+    }
+   }
+  },
+  {
+   "venue_id": "back-street-asian-noodles",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/1021607228028224"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/backstreet.noodles"
+     ],
+     "source_url": "https://www.facebook.com/1021607228028224"
+    }
+   }
+  },
+  {
+   "venue_id": "bagel-me",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "bakery-kafeneio-healthy-foodbar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/1351620601519030"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/bakerykafeneio"
+     ],
+     "source_url": "https://www.facebook.com/1351620601519030"
+    }
+   }
+  },
+  {
+   "venue_id": "balcony",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/117969138795174"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "live_music"
+     ],
+     "source_url": "https://www.facebook.com/117969138795174"
+    }
+   }
+  },
+  {
+   "venue_id": "balkanika-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/1749943491939300"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "12:00-22:00",
+      "wed": "12:00-22:00",
+      "thu": "12:00-22:00",
+      "fri": "12:00-22:00",
+      "sat": "12:00-22:00",
+      "sun": "12:00-22:00"
+     },
+     "source_url": "https://www.facebook.com/1749943491939300"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/balkanika.restaurant.paphos"
+     ],
+     "source_url": "https://www.facebook.com/1749943491939300"
+    }
+   }
+  },
+  {
+   "venue_id": "balti-house-tandoori",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/296648963726296"
+   ]
+  },
+  {
+   "venue_id": "bambos-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/365441150232147"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://bambosrestaurant.com/",
+     "source_url": "https://www.facebook.com/365441150232147"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/bambos_restaurant"
+     ],
+     "source_url": "https://www.facebook.com/365441150232147"
+    }
+   }
+  },
+  {
+   "venue_id": "banana-tree-coffee",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/661964300573238"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/banana_tree_coffee"
+     ],
+     "source_url": "https://www.facebook.com/661964300573238"
+    }
+   }
+  },
+  {
+   "venue_id": "beachcomber",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/850045735010012"
+   ]
+  },
+  {
+   "venue_id": "beeroom",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/105330975279536"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/beeroomcraftpub"
+     ],
+     "source_url": "https://www.facebook.com/105330975279536"
+    }
+   }
+  },
+  {
+   "venue_id": "blazing-saddles",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/465588436834442"
+   ]
+  },
+  {
+   "venue_id": "blooms",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/445653592309798"
+   ]
+  },
+  {
+   "venue_id": "blossom-cafe",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/111043158197068"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/blossomcafe_cy"
+     ],
+     "source_url": "https://www.facebook.com/111043158197068"
+    }
+   }
+  },
+  {
+   "venue_id": "blue-island-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/217049664996274"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/blueislandrestaurant"
+     ],
+     "source_url": "https://www.facebook.com/217049664996274"
+    }
+   }
+  },
+  {
+   "venue_id": "blue-lantern-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 68,
+   "evidence": [
+    "https://www.facebook.com/profile.php?id=100053814676420"
+   ],
+   "changes": {
+    "phone": {
+     "value": "+35799656222",
+     "source_url": "https://www.facebook.com/profile.php?id=100053814676420"
+    },
+    "add_links": {
+     "value": [
+      "https://www.tripadvisor.com/3241221"
+     ],
+     "source_url": "https://www.facebook.com/profile.php?id=100053814676420"
+    }
+   }
+  },
+  {
+   "venue_id": "blue-spice-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/1430720983878090"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.bluespicerestaurant.com/",
+     "source_url": "https://www.facebook.com/1430720983878090"
+    },
+    "add_links": {
+     "value": [
+      "https://www.tripadvisor.com/2470917",
+      "https://www.instagram.com/bluespice_cyprus"
+     ],
+     "source_url": "https://www.facebook.com/1430720983878090"
+    }
+   }
+  },
+  {
+   "venue_id": "blueberries-restaurant-ayia-napa",
+   "checked": "2026-12-27",
+   "status": "temporarily_closed",
+   "confidence": 67,
+   "evidence": [
+    "https://www.facebook.com/179291382103330"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.blueberriesrestaurant.com/",
+     "source_url": "https://www.facebook.com/179291382103330"
+    },
+    "add_links": {
+     "value": [
+      "https://www.tripadvisor.com/1523682",
+      "https://www.instagram.com/blueberriesrestaurant"
+     ],
+     "source_url": "https://www.facebook.com/179291382103330"
+    }
+   }
+  },
+  {
+   "venue_id": "bo-kitchen",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/684321834759203"
+   ]
+  },
+  {
+   "venue_id": "bodega-cantina-mexicana",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/107222121942030"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/bodegacantinamexicana"
+     ],
+     "source_url": "https://www.facebook.com/107222121942030"
+    }
+   }
+  },
+  {
+   "venue_id": "bonanza-salon",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 68,
+   "evidence": [
+    "https://www.facebook.com/200104350011463"
+   ],
+   "changes": {
+    "phone": {
+     "value": "+35722522989",
+     "source_url": "https://www.facebook.com/200104350011463"
+    },
+    "website": {
+     "value": "http://www.bonanzacy.com/",
+     "source_url": "https://www.facebook.com/200104350011463"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/bonanza_cy"
+     ],
+     "source_url": "https://www.facebook.com/200104350011463"
+    }
+   }
+  },
+  {
+   "venue_id": "booms-karaoke-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/167445706681283"
+   ]
+  },
+  {
+   "venue_id": "bootleggers",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/312661948776984"
+   ]
+  },
+  {
+   "venue_id": "bottega-amaro",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/1152217114912899"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.tripadvisor.com/13385152",
+      "https://www.instagram.com/bottega.amaro"
+     ],
+     "source_url": "https://www.facebook.com/1152217114912899"
+    }
+   }
+  },
+  {
+   "venue_id": "boulevard-bistro-wine-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/463877987005538"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.tripadvisor.com/4722600"
+     ],
+     "source_url": "https://www.facebook.com/463877987005538"
+    }
+   }
+  },
+  {
+   "venue_id": "boutique-geuseon",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/348701375275409"
+   ]
+  },
+  {
+   "venue_id": "boutique-patisserie",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/663551730393790"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/boutique_patisserie"
+     ],
+     "source_url": "https://www.facebook.com/663551730393790"
+    }
+   }
+  },
+  {
+   "venue_id": "bowler-s-pub",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/130600467016497"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "food"
+     ],
+     "source_url": "https://www.facebook.com/130600467016497"
+    }
+   }
+  },
+  {
+   "venue_id": "braseiro",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/1788190204800457"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.sunrise.com.cy",
+     "source_url": "https://www.facebook.com/1788190204800457"
+    },
+    "add_links": {
+     "value": [
+      "https://www.tripadvisor.com/12615717"
+     ],
+     "source_url": "https://www.facebook.com/1788190204800457"
+    }
+   }
+  },
+  {
+   "venue_id": "bread-and-spread",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/482977724905985"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.breadandspreadlarnaca.com/",
+     "source_url": "https://www.facebook.com/482977724905985"
+    },
+    "add_links": {
+     "value": [
+      "https://www.tripadvisor.com/30513924",
+      "https://www.instagram.com/breadandspreadlarnaca"
+     ],
+     "source_url": "https://www.facebook.com/482977724905985"
+    },
+    "add_tags": {
+     "value": [
+      "outdoor"
+     ],
+     "source_url": "https://www.facebook.com/482977724905985"
+    }
+   }
+  },
+  {
+   "venue_id": "break-coffee",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/106470105332837"
+   ],
+   "changes": {
+    "website": {
+     "value": "https://locus.cards/coffeebreak",
+     "source_url": "https://www.facebook.com/106470105332837"
+    }
+   }
+  },
+  {
+   "venue_id": "brew-lab",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/172058486328351"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.brewlab.com.cy",
+     "source_url": "https://www.facebook.com/172058486328351"
+    },
+    "add_links": {
+     "value": [
+      "https://www.tripadvisor.com/5565471"
+     ],
+     "source_url": "https://www.facebook.com/172058486328351"
+    }
+   }
+  },
+  {
+   "venue_id": "brew-story",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/1630040450655935"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "06:30-17:30",
+      "tue": "06:30-17:30",
+      "wed": "06:30-17:30",
+      "thu": "06:30-17:30",
+      "fri": "06:30-17:30",
+      "sat": "08:00-14:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/1630040450655935"
+    }
+   }
+  },
+  {
+   "venue_id": "brew-your-mind-limassol",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/100676894766320"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "07:00-17:00",
+      "tue": "07:00-17:00",
+      "wed": "07:00-17:00",
+      "thu": "07:00-17:00",
+      "fri": "07:00-17:00",
+      "sat": "08:00-15:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/100676894766320"
+    },
+    "add_links": {
+     "value": [
+      "https://www.tripadvisor.com/28095155",
+      "https://www.instagram.com/brewyourmind_limassol"
+     ],
+     "source_url": "https://www.facebook.com/100676894766320"
+    }
+   }
+  },
+  {
+   "venue_id": "brewery-bar",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "brewfellas",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/369521585768"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.tripadvisor.com/5040728"
+     ],
+     "source_url": "https://www.facebook.com/369521585768"
+    }
+   }
+  },
+  {
+   "venue_id": "bridgerton-garden-concierge",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/101033677994707"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.tripadvisor.com/33256486"
+     ],
+     "source_url": "https://www.facebook.com/101033677994707"
+    },
+    "add_tags": {
+     "value": [
+      "cocktails"
+     ],
+     "source_url": "https://www.facebook.com/101033677994707"
+    }
+   }
+  },
+  {
+   "venue_id": "britannia-music-hall",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/237718006713984"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "live_music"
+     ],
+     "source_url": "https://www.facebook.com/237718006713984"
+    }
+   }
+  }
+ ]
+}

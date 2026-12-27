@@ -1,0 +1,3221 @@
+{
+ "format": "cyprus-nights-health",
+ "version": 1,
+ "run_id": "health-2026-12-27",
+ "run_date": "2026-12-27",
+ "app_files_made": "2026-12-27T00:00:18Z",
+ "coverage": "part",
+ "summary": "Part 1 of 2: 209 venues checked (180 open, 11 closed for now, 1 possibly closed for good, 17 could not verify); 80 with changes. Priority venues first (shows/deals, no hours, noon-closing rechecks, PK/Fever); rest of the week still to check.",
+ "venues": [
+  {
+   "venue_id": "king-s-resort-pool-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.facebook.com/1039020806199804"
+   ]
+  },
+  {
+   "venue_id": "arena-billiards-club",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.facebook.com/1517977414917659"
+   ],
+   "changes": {
+    "location": {
+     "value": {
+      "lat": 34.681611,
+      "lng": 32.950851
+     },
+     "source_url": "https://www.instagram.com/explore/locations/1517977414917659"
+    }
+   }
+  },
+  {
+   "venue_id": "7-linoi",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 80,
+   "evidence": [
+    "http://7-linoi.com/"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://7-linoi.com/",
+     "source_url": "http://7-linoi.com/"
+    }
+   }
+  },
+  {
+   "venue_id": "soutsos-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.facebook.com/109970278054313"
+   ]
+  },
+  {
+   "venue_id": "teukros-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 80,
+   "evidence": [
+    "https://teukrostavern.com/home"
+   ]
+  },
+  {
+   "venue_id": "anatolia-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.facebook.com/746177712444926"
+   ]
+  },
+  {
+   "venue_id": "stoa-aristotelous",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.facebook.com/953831444674963"
+   ]
+  },
+  {
+   "venue_id": "tremithos-cafe",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.instagram.com/tremithos2020/?hl=en"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "09:00-12:30, 16:30-23:30",
+      "tue": "09:00-12:30, 16:30-23:30",
+      "wed": "09:00-00:30",
+      "thu": "09:00-12:30, 16:30-23:30",
+      "fri": "09:00-12:30, 16:30-23:30",
+      "sat": "09:00-12:30, 16:30-23:30",
+      "sun": "09:00-12:30, 16:30-23:30"
+     },
+     "source_url": "https://www.instagram.com/tremithos2020/?hl=en"
+    }
+   }
+  },
+  {
+   "venue_id": "vivid-kitchen-and-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.facebook.com/100204055248407"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://www.vivid.com.cy/",
+     "source_url": "https://www.facebook.com/100204055248407"
+    }
+   }
+  },
+  {
+   "venue_id": "pk-club",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "fever-club",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://palscyprus.com/events/calentura-nights-%f0%9f%a5%82-the-first-dance-of-2027-%e2%9c%a8/"
+   ]
+  },
+  {
+   "venue_id": "stephanie-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 65,
+   "evidence": [
+    "https://www.instagram.com/explore/locations/255760194449069"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "19:00-22:00",
+      "wed": "19:00-22:00",
+      "thu": "19:00-22:00",
+      "fri": "19:00-22:00",
+      "sat": "19:00-22:00",
+      "sun": "13:00-15:00"
+     },
+     "source_url": "https://www.instagram.com/explore/locations/255760194449069"
+    }
+   }
+  },
+  {
+   "venue_id": "jimmy-s-killer-prawns-paphos",
+   "checked": "2026-12-27",
+   "status": "temporarily_closed",
+   "confidence": 95,
+   "evidence": [
+    "https://www.instagram.com/reel/DhTe9ycMbYX/"
+   ],
+   "reopens": "2027-01-12"
+  },
+  {
+   "venue_id": "the-lodge",
+   "checked": "2026-12-27",
+   "status": "temporarily_closed",
+   "confidence": 95,
+   "evidence": [
+    "https://thelodge.eu/christmas-paphos/"
+   ],
+   "reopens": "2027-01-06",
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "17:00-23:00",
+      "wed": "17:00-23:00",
+      "thu": "17:00-23:00",
+      "fri": "17:00-23:00",
+      "sat": "17:00-23:00",
+      "sun": "13:00-23:00"
+     },
+     "source_url": "https://thelodge.eu/menu/"
+    }
+   }
+  },
+  {
+   "venue_id": "50-s-resto-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/107019274587458"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "21:00-03:00",
+      "thu": "Closed",
+      "fri": "Closed",
+      "sat": "21:00-03:00",
+      "sun": "20:00-03:00"
+     },
+     "source_url": "https://www.facebook.com/107019274587458"
+    }
+   }
+  },
+  {
+   "venue_id": "7seas",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/56237102138"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "23:00-02:00",
+      "sat": "Closed",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/56237102138"
+    },
+    "website": {
+     "value": "https://7seas.cy/",
+     "source_url": "https://www.facebook.com/56237102138"
+    },
+    "add_tags": {
+     "value": [
+      "dancing"
+     ],
+     "source_url": "https://www.facebook.com/56237102138"
+    }
+   }
+  },
+  {
+   "venue_id": "96-beer-dome-snack-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://beerdome96.taplink.ws/"
+   ],
+   "changes": {
+    "phone": {
+     "value": "+35797818298",
+     "source_url": "https://beerdome96.taplink.ws/"
+    },
+    "website": {
+     "value": "https://beerdome96.taplink.ws/",
+     "source_url": "https://beerdome96.taplink.ws/"
+    },
+    "add_tags": {
+     "value": [
+      "craft_beer",
+      "food"
+     ],
+     "source_url": "https://beerdome96.taplink.ws/"
+    }
+   }
+  },
+  {
+   "venue_id": "adams-beach-hotel",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 90,
+   "evidence": [
+    "https://www.adams.com.cy/"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/10150089453470268"
+     ],
+     "source_url": "https://www.adams.com.cy/"
+    }
+   }
+  },
+  {
+   "venue_id": "albatros-pub-cafe",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://meta.ai?place_id=1686167545476269"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "07:00-15:00, 19:00-22:00",
+      "tue": "07:00-15:00, 19:00-22:00",
+      "wed": "07:00-15:00, 19:00-22:00",
+      "thu": "07:00-15:00, 19:00-22:00",
+      "fri": "07:00-15:00, 19:00-22:00",
+      "sat": "07:00-15:00, 19:00-22:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://meta.ai?place_id=1686167545476269"
+    }
+   }
+  },
+  {
+   "venue_id": "amano-kitchen-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://amanonicosia.com/"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "18:00-01:00",
+      "tue": "18:00-01:00",
+      "wed": "18:00-01:00",
+      "thu": "18:00-01:00",
+      "fri": "18:00-02:00",
+      "sat": "18:30-02:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.tripadvisor.co.uk/Restaurant_Review-g190383-d26698120-Reviews-Amano_Kitchen_Bar-Nicosia_Nicosia_District.html"
+    },
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/622456507897702"
+     ],
+     "source_url": "https://amanonicosia.com/"
+    }
+   }
+  },
+  {
+   "venue_id": "amara",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 88,
+   "evidence": [
+    "https://www.amarahotel.com/api/media/file/amara-festive-brochure-2026-inside-digital.pdf"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "live_music"
+     ],
+     "source_url": "https://www.amarahotel.com/api/media/file/amara-festive-brochure-2026-inside-digital.pdf"
+    }
+   }
+  },
+  {
+   "venue_id": "amathus-beach-hotel-limassol",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 86,
+   "evidence": [
+    "https://www.amathuslimassol.com/"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "09:00-01:00",
+      "tue": "09:00-01:00",
+      "wed": "09:00-01:00",
+      "thu": "09:00-01:00",
+      "fri": "09:00-01:00",
+      "sat": "09:00-01:00",
+      "sun": "09:00-01:00"
+     },
+     "source_url": "https://www.bookcyprus.com/hotel/amathus-beach-hotel"
+    }
+   }
+  },
+  {
+   "venue_id": "ammou-burger-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 77,
+   "evidence": [
+    "https://1001rss.com/article/4380882-burger-bar-a-smash-hit-in-larnaca"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "18:00-22:00",
+      "thu": "18:00-22:00",
+      "fri": "18:00-22:00",
+      "sat": "18:00-22:00",
+      "sun": "18:00-22:00"
+     },
+     "source_url": "https://1001rss.com/article/4380882-burger-bar-a-smash-hit-in-larnaca"
+    },
+    "phone": {
+     "value": "+35795082475",
+     "source_url": "https://1001rss.com/article/4380882-burger-bar-a-smash-hit-in-larnaca"
+    },
+    "add_tags": {
+     "value": [
+      "food"
+     ],
+     "source_url": "https://1001rss.com/article/4380882-burger-bar-a-smash-hit-in-larnaca"
+    }
+   }
+  },
+  {
+   "venue_id": "amore",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.instagram.com/amore.nicosia"
+   ]
+  },
+  {
+   "venue_id": "annabelle-hotel",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 90,
+   "evidence": [
+    "https://www.annabelle.com.cy/festive-calendar"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "09:00-01:00",
+      "tue": "09:00-01:00",
+      "wed": "09:00-01:00",
+      "thu": "09:00-01:00",
+      "fri": "09:00-01:00",
+      "sat": "09:00-01:00",
+      "sun": "09:00-01:00"
+     },
+     "source_url": "https://www.annabelle.com.cy/dine"
+    },
+    "phone": {
+     "value": "+35726885000",
+     "source_url": "https://www.annabelle.com.cy/dine"
+    },
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/111464112269945"
+     ],
+     "source_url": "https://www.annabelle.com.cy/"
+    },
+    "add_tags": {
+     "value": [
+      "cocktails",
+      "food",
+      "live_music",
+      "sea_view"
+     ],
+     "source_url": "https://www.annabelle.com.cy/festive-calendar"
+    }
+   }
+  },
+  {
+   "venue_id": "antigo-mezedopoleio",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/144936376129453"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "16:00-23:00",
+      "tue": "16:00-23:00",
+      "wed": "16:00-23:00",
+      "thu": "16:00-23:00",
+      "fri": "16:00-23:00",
+      "sat": "16:00-23:00",
+      "sun": "12:00-23:00"
+     },
+     "source_url": "https://www.facebook.com/144936376129453"
+    },
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/144936376129453",
+      "https://www.instagram.com/antigomezedopolio"
+     ],
+     "source_url": "http://www.antigomezedopolio.com/"
+    }
+   }
+  },
+  {
+   "venue_id": "antipina-dinner-live-party",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/1429189554024984"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "20:00-02:00",
+      "sat": "20:00-02:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/1429189554024984"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/antipeinalive"
+     ],
+     "source_url": "https://www.facebook.com/AntipeinaLive"
+    },
+    "add_tags": {
+     "value": [
+      "live_music"
+     ],
+     "source_url": "https://www.facebook.com/1429189554024984"
+    }
+   }
+  },
+  {
+   "venue_id": "antonakis-music-hall",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 89,
+   "evidence": [
+    "https://www.facebook.com/1158842187616378"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "18:00-01:00",
+      "tue": "18:00-01:00",
+      "wed": "18:00-01:30",
+      "thu": "18:00-01:00",
+      "fri": "18:00-02:00",
+      "sat": "18:00-02:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.instagram.com/explore/locations/251216188415171"
+    },
+    "add_tags": {
+     "value": [
+      "dancing",
+      "quiz"
+     ],
+     "source_url": "https://www.facebook.com/1158842187616378"
+    }
+   }
+  },
+  {
+   "venue_id": "areso-bar-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/111122656985473"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "20:00-01:00",
+      "sat": "20:00-01:00",
+      "sun": "20:00-01:00"
+     },
+     "source_url": "https://www.facebook.com/111122656985473"
+    }
+   }
+  },
+  {
+   "venue_id": "artio-the-vista-kitchen",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://cliffsocial.quiqi.net/"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "15:00-22:00",
+      "wed": "15:00-22:00",
+      "thu": "15:00-22:00",
+      "fri": "15:00-22:00",
+      "sat": "11:30-21:30",
+      "sun": "11:30-21:30"
+     },
+     "source_url": "https://cliffsocial.quiqi.net/"
+    }
+   }
+  },
+  {
+   "venue_id": "asmation",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/277715295675792"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "11:30-05:00",
+      "sat": "11:30-05:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/277715295675792"
+    },
+    "add_tags": {
+     "value": [
+      "dancing"
+     ],
+     "source_url": "https://www.facebook.com/277715295675792"
+    }
+   }
+  },
+  {
+   "venue_id": "attikon-multicultural-space",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 88,
+   "evidence": [
+    "https://agoracy.news/en/event/greatest-showman-open-air-screening-attikon-paphos-2026/"
+   ],
+   "changes": {
+    "website": {
+     "value": "https://pafos.org.cy/en/erga-ipodomis/attikon/",
+     "source_url": "https://pafos.org.cy/en/erga-ipodomis/attikon/"
+    },
+    "add_tags": {
+     "value": [
+      "live_music",
+      "outdoor"
+     ],
+     "source_url": "https://agoracy.news/en/event/greatest-showman-open-air-screening-attikon-paphos-2026/"
+    }
+   }
+  },
+  {
+   "venue_id": "avlidas-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "http://www.avlidahotel.com/"
+   ],
+   "changes": {
+    "phone": {
+     "value": "+35726946000",
+     "source_url": "http://www.avlidahotel.com/"
+    },
+    "website": {
+     "value": "http://www.avlidahotel.com/",
+     "source_url": "http://www.avlidahotel.com/"
+    },
+    "add_tags": {
+     "value": [
+      "cocktails",
+      "hotel_bar",
+      "karaoke",
+      "pool_darts"
+     ],
+     "source_url": "http://www.avlidahotel.com/"
+    }
+   }
+  },
+  {
+   "venue_id": "bacan-resto-bar-ayia-napa",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://jobs.letsgo.cy/en/v/head-chef-melpo-antia-hotels-ltd"
+   ]
+  },
+  {
+   "venue_id": "berlin-meets",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 90,
+   "evidence": [
+    "https://berlinmeets.com/en"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "12:00-22:00",
+      "tue": "Closed",
+      "wed": "12:00-22:00",
+      "thu": "Closed",
+      "fri": "12:00-22:00",
+      "sat": "12:00-22:00",
+      "sun": "12:00-22:00"
+     },
+     "source_url": "https://berlinmeets.com/en"
+    },
+    "add_tags": {
+     "value": [
+      "outdoor"
+     ],
+     "source_url": "https://berlinmeets.com/en"
+    }
+   }
+  },
+  {
+   "venue_id": "biamo-caf",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "breeze-lounge-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.tripadvisor.ie/Restaurant_Review-g776028-d12875675-Reviews-Breeze_Lounge_Bar-Peyia_Paphos_District.html"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "08:30-23:45",
+      "tue": "08:30-23:45",
+      "wed": "08:30-23:45",
+      "thu": "08:30-23:45",
+      "fri": "08:30-23:45",
+      "sat": "08:30-23:45",
+      "sun": "08:30-23:45"
+     },
+     "source_url": "https://www.tripadvisor.ie/Restaurant_Review-g776028-d12875675-Reviews-Breeze_Lounge_Bar-Peyia_Paphos_District.html"
+    },
+    "phone": {
+     "value": "+35726955922",
+     "source_url": "https://www.tripadvisor.ie/Restaurant_Review-g776028-d12875675-Reviews-Breeze_Lounge_Bar-Peyia_Paphos_District.html"
+    },
+    "add_tags": {
+     "value": [
+      "cocktails",
+      "food",
+      "pool_darts"
+     ],
+     "source_url": "https://www.tripadvisor.ie/Restaurant_Review-g776028-d12875675-Reviews-Breeze_Lounge_Bar-Peyia_Paphos_District.html"
+    }
+   }
+  },
+  {
+   "venue_id": "brod-artisanal-bakery-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/408884615651101"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "07:30-16:00",
+      "tue": "07:30-16:00",
+      "wed": "07:30-16:00",
+      "thu": "07:30-16:00",
+      "fri": "07:30-16:00",
+      "sat": "08:30-16:00",
+      "sun": "08:30-16:00"
+     },
+     "source_url": "https://www.foodyas.com/CY/Limassol/408884615651101/Brod-Artisanal-Bakery-Bar"
+    },
+    "website": {
+     "value": "https://brodartisan.com/",
+     "source_url": "https://www.foodyas.com/CY/Limassol/408884615651101/Brod-Artisanal-Bakery-Bar"
+    },
+    "add_tags": {
+     "value": [
+      "food"
+     ],
+     "source_url": "https://www.facebook.com/408884615651101"
+    }
+   }
+  },
+  {
+   "venue_id": "carina-sports-bar",
+   "checked": "2026-12-27",
+   "status": "seasonal_closed",
+   "confidence": 66,
+   "evidence": [
+    "https://www.facebook.com/share/1BBVuHPhMK/"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/carinasportsbar_rest"
+     ],
+     "source_url": "https://www.facebook.com/268284906726"
+    },
+    "add_tags": {
+     "value": [
+      "food",
+      "outdoor",
+      "sports"
+     ],
+     "source_url": "https://www.facebook.com/268284906726"
+    }
+   }
+  },
+  {
+   "venue_id": "cavo-zoe-seaside-hotel",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 91,
+   "evidence": [
+    "https://www.cavozoe.com/media/yvgbuxie/26-27-xmas-nye-brochure.pdf"
+   ],
+   "changes": {
+    "phone": {
+     "value": "+35723730500",
+     "source_url": "https://www.cavozoe.com/"
+    },
+    "website": {
+     "value": "https://www.cavozoe.com/",
+     "source_url": "https://www.cavozoe.com/"
+    },
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/102760665574713",
+      "https://www.instagram.com/cavozoe.seasidehotel"
+     ],
+     "source_url": "https://www.cavozoe.com/"
+    },
+    "add_tags": {
+     "value": [
+      "food",
+      "live_music",
+      "sea_view"
+     ],
+     "source_url": "https://www.cavozoe.com/media/yvgbuxie/26-27-xmas-nye-brochure.pdf"
+    }
+   }
+  },
+  {
+   "venue_id": "central-night-club",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.facebook.com/269585000205123"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "23:30-04:00",
+      "sat": "23:30-04:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://centralclub.cy/"
+    },
+    "add_tags": {
+     "value": [
+      "dancing"
+     ],
+     "source_url": "https://centralclub.cy/"
+    }
+   }
+  },
+  {
+   "venue_id": "cigar-lounge-wines-spirits",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "http://www.cigarspirits.com.cy/"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "10:30-20:00",
+      "tue": "10:30-20:00",
+      "wed": "10:30-20:00",
+      "thu": "10:30-20:00",
+      "fri": "10:30-20:00",
+      "sat": "10:30-20:00",
+      "sun": "Closed"
+     },
+     "source_url": "http://www.cigarspirits.com.cy/"
+    }
+   }
+  },
+  {
+   "venue_id": "common-room-prozak",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://prozak.wtf/"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "16:00-23:00",
+      "tue": "16:00-23:00",
+      "wed": "16:00-23:00",
+      "thu": "16:00-23:00",
+      "fri": "16:00-23:00",
+      "sat": "16:00-23:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://prozak.wtf/"
+    },
+    "phone": {
+     "value": "+35722104244",
+     "source_url": "https://prozak.wtf/"
+    },
+    "website": {
+     "value": "https://prozak.wtf/",
+     "source_url": "https://prozak.wtf/"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/ok.prozak"
+     ],
+     "source_url": "https://prozak.wtf/"
+    }
+   }
+  },
+  {
+   "venue_id": "corner-mill-cafe-and-bar",
+   "checked": "2026-12-27",
+   "status": "temporarily_closed",
+   "confidence": 62,
+   "evidence": [
+    "https://www.facebook.com/Corner-Mill-Cafe-and-Bar-101479004909046/"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/corner_mill_cafe_bar"
+     ],
+     "source_url": "https://www.facebook.com/Corner-Mill-Cafe-and-Bar-101479004909046/"
+    },
+    "add_tags": {
+     "value": [
+      "cocktails",
+      "outdoor"
+     ],
+     "source_url": "https://www.facebook.com/Corner-Mill-Cafe-and-Bar-101479004909046/"
+    }
+   }
+  },
+  {
+   "venue_id": "diamonds-show-bar",
+   "checked": "2026-12-27",
+   "status": "seasonal_closed",
+   "confidence": 68,
+   "evidence": [
+    "https://diamondsshowbar.com/"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "18:30-02:00",
+      "wed": "18:30-02:00",
+      "thu": "18:30-02:00",
+      "fri": "18:30-02:00",
+      "sat": "18:30-02:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.bars10.com/CY/Protaras/107258359020991/Diamonds-Showbar-Protaras"
+    },
+    "add_tags": {
+     "value": [
+      "dancing",
+      "karaoke"
+     ],
+     "source_url": "https://diamondsshowbar.com/"
+    }
+   }
+  },
+  {
+   "venue_id": "dionysos-coral-bay",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.dionysosbar.com/"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "08:00-02:00",
+      "sat": "08:00-02:00",
+      "sun": "08:00-02:00"
+     },
+     "source_url": "https://www.dionysosbar.com/"
+    },
+    "add_tags": {
+     "value": [
+      "food"
+     ],
+     "source_url": "https://www.dionysosbar.com/"
+    }
+   }
+  },
+  {
+   "venue_id": "dolly-snack-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 69,
+   "evidence": [
+    "https://kyperoundavillage.com/dolly-snack-bar/"
+   ]
+  },
+  {
+   "venue_id": "dracula-club",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://eventshub.cy/en/event/zizzi-live-2026-12-12"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "dancing",
+      "dj",
+      "live_music"
+     ],
+     "source_url": "https://eventshub.cy/en/event/zizzi-live-2026-12-12"
+    }
+   }
+  },
+  {
+   "venue_id": "dusty-munky",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://konnektion.com/limassol/events/dusty-munky-bar-limassol-2026-12-26-future-night-ge-x-dusty-munky"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "20:00-00:00",
+      "fri": "20:00-02:00",
+      "sat": "20:00-02:30",
+      "sun": "Closed"
+     },
+     "source_url": "http://www.instagram.com/dustymunky_"
+    },
+    "add_links": {
+     "value": [
+      "http://www.instagram.com/dustymunky_"
+     ],
+     "source_url": "https://www.facebook.com/117178686805391"
+    },
+    "add_tags": {
+     "value": [
+      "dancing"
+     ],
+     "source_url": "https://konnektion.com/limassol/events/dusty-munky-bar-limassol-2026-12-26-future-night-ge-x-dusty-munky"
+    }
+   }
+  },
+  {
+   "venue_id": "echo-venue-concept",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "en-techno-kafeneio",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 90,
+   "evidence": [
+    "https://www.facebook.com/entexnokafeneio"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "20:00-01:00",
+      "thu": "Closed",
+      "fri": "21:00-01:30",
+      "sat": "21:00-01:30",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/entexnokafeneio"
+    }
+   }
+  },
+  {
+   "venue_id": "etko-cyprus",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://cyprusnow.app/event/xmas-festival-in-limassol-2026-12-26"
+   ]
+  },
+  {
+   "venue_id": "faces-club",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 90,
+   "evidence": [
+    "https://eventshub.cy/en/event/faces-club-opening-christos-santikai-2026-12-18"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "dancing",
+      "dj"
+     ],
+     "source_url": "https://eventshub.cy/en/event/faces-club-opening-christos-santikai-2026-12-18"
+    }
+   }
+  },
+  {
+   "venue_id": "farm-house-aradippou",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 82,
+   "evidence": [
+    "https://facebook.com/groups/388394364012449/permalink/1126821833503028/"
+   ]
+  },
+  {
+   "venue_id": "faros-restaurant-latchi",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.facebook.com/FarosLatchi/"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "10:00-02:00",
+      "tue": "10:00-02:00",
+      "wed": "10:00-02:00",
+      "thu": "10:00-02:00",
+      "fri": "10:00-02:00",
+      "sat": "10:00-02:00",
+      "sun": "10:00-02:00"
+     },
+     "source_url": "https://www.tripadvisor.co.uk/Restaurant_Review-g190380-d2437620-Reviews-or270-Faros_Bar_And_Restaurant-Latchi_Polis_Paphos_District.html"
+    },
+    "add_tags": {
+     "value": [
+      "food",
+      "outdoor"
+     ],
+     "source_url": "https://www.tripadvisor.co.uk/Restaurant_Review-g190380-d2437620-Reviews-or270-Faros_Bar_And_Restaurant-Latchi_Polis_Paphos_District.html"
+    }
+   }
+  },
+  {
+   "venue_id": "felix",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.facebook.com/640798745997323"
+   ]
+  },
+  {
+   "venue_id": "finbarr-s",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "giraffe-experience",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/106413211646131"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "21:00-02:00",
+      "sat": "21:00-02:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/106413211646131"
+    }
+   }
+  },
+  {
+   "venue_id": "golden-bay-beach-hotel",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://goldenbay.com.cy/"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/374238119670018"
+     ],
+     "source_url": "https://www.facebook.com/374238119670018"
+    }
+   }
+  },
+  {
+   "venue_id": "i-kimolia",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 88,
+   "evidence": [
+    "https://palscyprus.com/events/aneu-oron-in-paphos/"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "16:00-01:00",
+      "tue": "16:00-01:00",
+      "wed": "16:00-01:00",
+      "thu": "16:00-01:00",
+      "fri": "16:00-02:00",
+      "sat": "16:00-02:00",
+      "sun": "16:00-01:00"
+     },
+     "source_url": "https://palscyprus.com/events/aneu-oron-in-paphos/"
+    }
+   }
+  },
+  {
+   "venue_id": "il-vesuvio",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.instagram.com/ilvesuvio.mandria"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "outdoor"
+     ],
+     "source_url": "https://www.tripadvisor.ie/Restaurant_Review-g1904142-d25214778-Reviews-IL_Vesuvio-Mandria_Paphos_District.html"
+    }
+   }
+  },
+  {
+   "venue_id": "iliada-beach-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://iliadabeachhotel.com/"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "hotel_bar"
+     ],
+     "source_url": "https://iliadabeachhotel.com/"
+    }
+   }
+  },
+  {
+   "venue_id": "indigo",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "jubilee-hotel-troodos",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.jubileehotel.com/"
+   ],
+   "changes": {
+    "phone": {
+     "value": "+35725420107",
+     "source_url": "https://www.jubileehotel.com/"
+    },
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/714425915357615",
+      "https://www.instagram.com/jubileehoteltroodos"
+     ],
+     "source_url": "https://www.facebook.com/714425915357615"
+    },
+    "add_tags": {
+     "value": [
+      "pool_darts"
+     ],
+     "source_url": "https://mycyprustravel.com/great-places-to-enjoy-the-wintery-landscape-in-troodos/"
+    }
+   }
+  },
+  {
+   "venue_id": "kafeneio-ermis",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/kafenioermis"
+   ]
+  },
+  {
+   "venue_id": "kanella-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 86,
+   "evidence": [
+    "https://www.facebook.com/401821869998861"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "18:00-02:00",
+      "wed": "18:00-02:00",
+      "thu": "18:00-02:00",
+      "fri": "18:00-02:00",
+      "sat": "18:00-02:00",
+      "sun": "18:00-02:00"
+     },
+     "source_url": "https://www.menullis.com/en/menu/kanella.bar"
+    },
+    "add_tags": {
+     "value": [
+      "food",
+      "live_music",
+      "dj"
+     ],
+     "source_url": "https://www.cyprus.bz/event/41b2/new-years-party-at-kanella-bar-limassol-2027"
+    }
+   }
+  },
+  {
+   "venue_id": "karanti-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 88,
+   "evidence": [
+    "https://eventshub.cy/en/event/dimitris-mpakoulis-live-2026-12-05?date=2026-12-05"
+   ]
+  },
+  {
+   "venue_id": "karaoke-club-sinatra",
+   "checked": "2026-12-27",
+   "status": "temporarily_closed",
+   "confidence": 68,
+   "evidence": [
+    "https://www.instagram.com/sinatra.karaoke"
+   ],
+   "changes": {
+    "phone": {
+     "value": "+35799989530",
+     "source_url": "https://www.instagram.com/sinatra.karaoke"
+    },
+    "add_links": {
+     "value": [
+      "https://www.instagram.com/sinatra.karaoke"
+     ],
+     "source_url": "https://www.instagram.com/sinatra.karaoke"
+    }
+   }
+  },
+  {
+   "venue_id": "kiklos-mousiki",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/kyklosmoysiki"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "21:30-02:30",
+      "sat": "23:00-03:30",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/kyklosmoysiki"
+    }
+   }
+  },
+  {
+   "venue_id": "klampaki-night-club",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 89,
+   "evidence": [
+    "https://eventshub.cy/en/event/klampaki-nonstop-christmas-edition-2026-12-25"
+   ]
+  },
+  {
+   "venue_id": "larnaca-bar-association",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "live",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "loft-club",
+   "checked": "2026-12-27",
+   "status": "temporarily_closed",
+   "confidence": 68,
+   "evidence": [
+    "https://www.facebook.com/1490995481188045"
+   ],
+   "changes": {
+    "website": {
+     "value": "http://loftclub.co/",
+     "source_url": "https://www.facebook.com/1490995481188045"
+    }
+   }
+  },
+  {
+   "venue_id": "lost-found-drinkery",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/373807316075032"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "18:00-00:30",
+      "tue": "18:00-00:30",
+      "wed": "18:00-00:30",
+      "thu": "18:00-00:30",
+      "fri": "18:00-01:30",
+      "sat": "19:00-01:30",
+      "sun": "19:00-00:00"
+     },
+     "source_url": "https://www.facebook.com/373807316075032"
+    }
+   }
+  },
+  {
+   "venue_id": "m-cnv-258d903f",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/hfwliatoukoukou228"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "19:00-00:00",
+      "tue": "19:00-00:00",
+      "wed": "19:00-00:00",
+      "thu": "19:00-00:00",
+      "fri": "19:00-00:00",
+      "sat": "19:00-01:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/hfwliatoukoukou228"
+    }
+   }
+  },
+  {
+   "venue_id": "mayfair-hotel-gardens",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://mayfairhotelgardens.com/all-inclusive-paphos/"
+   ],
+   "changes": {
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/1594030287477941",
+      "https://www.instagram.com/mayfairhotelgardens"
+     ],
+     "source_url": "https://www.facebook.com/1594030287477941"
+    }
+   }
+  },
+  {
+   "venue_id": "mezostrati-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/250440598396812"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "19:00-01:00",
+      "wed": "19:00-01:00",
+      "thu": "19:00-01:00",
+      "fri": "19:00-01:00",
+      "sat": "19:00-01:00",
+      "sun": "12:00-18:00"
+     },
+     "source_url": "https://www.facebook.com/250440598396812"
+    },
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/250440598396812",
+      "https://www.instagram.com/mezostrati_official"
+     ],
+     "source_url": "https://www.facebook.com/250440598396812"
+    }
+   }
+  },
+  {
+   "venue_id": "mint-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 82,
+   "evidence": [
+    "https://www.instagram.com/mintbarnicosia/"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "08:30-01:00",
+      "tue": "08:30-01:00",
+      "wed": "08:30-01:00",
+      "thu": "08:30-01:00",
+      "fri": "08:30-01:00",
+      "sat": "08:30-01:00",
+      "sun": "08:30-01:00"
+     },
+     "source_url": "https://www.instagram.com/mintbarnicosia/"
+    }
+   }
+  },
+  {
+   "venue_id": "minthis-resort",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.minthisresort.com/"
+   ],
+   "changes": {
+    "phone": {
+     "value": "+35726842000",
+     "source_url": "https://www.minthisresort.com/"
+    },
+    "website": {
+     "value": "https://www.minthisresort.com/",
+     "source_url": "https://www.minthisresort.com/"
+    },
+    "add_links": {
+     "value": [
+      "https://www.facebook.com/448607915237657",
+      "https://www.instagram.com/minthisresort"
+     ],
+     "source_url": "https://www.facebook.com/448607915237657"
+    },
+    "add_tags": {
+     "value": [
+      "food",
+      "cocktails"
+     ],
+     "source_url": "https://www.minthisresort.com/resort/plateia/"
+    }
+   }
+  },
+  {
+   "venue_id": "monte-caputo",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 87,
+   "evidence": [
+    "https://montecaputo.com.cy/"
+   ],
+   "changes": {
+    "website": {
+     "value": "https://montecaputo.com.cy/",
+     "source_url": "https://montecaputo.com.cy/"
+    }
+   }
+  },
+  {
+   "venue_id": "moyses-the-expedition",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://www.facebook.com/1535263790045558"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "live_music",
+      "food",
+      "dancing"
+     ],
+     "source_url": "https://www.myguidecyprus.com/restaurants/moyses-live---greek-tavern"
+    }
+   }
+  },
+  {
+   "venue_id": "music-hall-limassol",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://musichall.cy/"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "19:00-00:00",
+      "thu": "19:00-00:00",
+      "fri": "19:00-01:00",
+      "sat": "19:00-01:00",
+      "sun": "19:00-00:00"
+     },
+     "source_url": "https://musichall.cy/"
+    },
+    "add_tags": {
+     "value": [
+      "food",
+      "karaoke"
+     ],
+     "source_url": "https://cyprusnow.app/venue/music-hall-limassol"
+    }
+   }
+  },
+  {
+   "venue_id": "noc-nightclub",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.facebook.com/444520555402912"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "00:00-04:30",
+      "sat": "00:00-04:30",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/444520555402912"
+    },
+    "add_tags": {
+     "value": [
+      "dancing"
+     ],
+     "source_url": "https://www.facebook.com/444520555402912"
+    }
+   }
+  },
+  {
+   "venue_id": "notes-and-mezes",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 82,
+   "evidence": [
+    "https://facebook.com/groups/126769450370051/permalink/971232179257103/"
+   ]
+  },
+  {
+   "venue_id": "notes-live-cyprus",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/281545865036215"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "Closed",
+      "sat": "23:30-04:30",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.facebook.com/281545865036215"
+    }
+   }
+  },
+  {
+   "venue_id": "nov-l-the-agora",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 88,
+   "evidence": [
+    "https://www.theagorahotel.com/novel-and-the-bar"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "08:00-22:00",
+      "tue": "08:00-22:00",
+      "wed": "08:00-22:00",
+      "thu": "08:00-22:00",
+      "fri": "08:00-22:30",
+      "sat": "08:00-22:30",
+      "sun": "08:00-22:00"
+     },
+     "source_url": "https://www.theagorahotel.com/novel-and-the-bar"
+    },
+    "phone": {
+     "value": "+35724422240",
+     "source_url": "https://www.theagorahotel.com/novel-and-the-bar"
+    },
+    "website": {
+     "value": "https://www.theagorahotel.com/novel-and-the-bar",
+     "source_url": "https://www.theagorahotel.com/novel-and-the-bar"
+    },
+    "add_tags": {
+     "value": [
+      "food",
+      "cocktails",
+      "live_music",
+      "hotel_bar"
+     ],
+     "source_url": "https://www.theagorahotel.com/novel-and-the-bar"
+    }
+   }
+  },
+  {
+   "venue_id": "nox-by-the-sea",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.instagram.com/nox_bythesea_official"
+   ]
+  },
+  {
+   "venue_id": "o-kaouras-cafe-lounge-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.tripadvisor.in/ShowUserReviews-g1183328-d13964057-r639698878-Kaouras_Bar_And_Restaurant-Agros_Limassol.html"
+   ]
+  },
+  {
+   "venue_id": "oinokoros-bar",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "old-dog-club",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "onar-mediterranean-bistro",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 71,
+   "evidence": [
+    "https://www.nyx-hotels-cyprus.com/nyx-limassol"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "07:00-10:30,11:30-22:00",
+      "tue": "07:00-10:30,11:30-22:00",
+      "wed": "07:00-10:30,11:30-22:00",
+      "thu": "07:00-10:30,11:30-22:00",
+      "fri": "07:00-10:30,11:30-22:00",
+      "sat": "07:00-11:00,11:30-22:00",
+      "sun": "07:00-11:00,11:30-22:00"
+     },
+     "source_url": "https://www.cyprushotelassociation.org/nyx-4-star-hotel-limassol"
+    },
+    "add_tags": {
+     "value": [
+      "hotel_bar"
+     ],
+     "source_url": "https://www.cyprushotelassociation.org/nyx-4-star-hotel-limassol"
+    }
+   }
+  },
+  {
+   "venue_id": "palio-cinema",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/639474949248921"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "Closed",
+      "sat": "13:00-17:00",
+      "sun": "13:00-17:00"
+     },
+     "source_url": "http://paliocinema.cy/"
+    },
+    "add_tags": {
+     "value": [
+      "food"
+     ],
+     "source_url": "http://paliocinema.cy/"
+    }
+   }
+  },
+  {
+   "venue_id": "parklane-resort-spa",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 91,
+   "evidence": [
+    "https://www.marriott.com/en-us/hotels/pfomd-parklane-a-luxury-collection-resort-and-spa-limassol/experiences/holidays/"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "cocktails",
+      "food",
+      "sea_view"
+     ],
+     "source_url": "https://www.marriott.com/en-us/hotels/pfomd-parklane-a-luxury-collection-resort-and-spa-limassol/dining"
+    }
+   }
+  },
+  {
+   "venue_id": "pendeli-resort",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 82,
+   "evidence": [
+    "https://www.pendeliresort.com/the-hotel"
+   ],
+   "changes": {
+    "website": {
+     "value": "https://www.pendeliresort.com/the-hotel",
+     "source_url": "https://www.pendeliresort.com/the-hotel"
+    },
+    "add_tags": {
+     "value": [
+      "cocktails"
+     ],
+     "source_url": "https://www.pendeliresort.com/the-hotel"
+    }
+   }
+  },
+  {
+   "venue_id": "periyiali-beach-bar-restaurant",
+   "checked": "2026-12-27",
+   "status": "seasonal_closed",
+   "confidence": 72,
+   "evidence": [
+    "https://www.facebook.com/periyialibeachbarresto/"
+   ]
+  },
+  {
+   "venue_id": "phoenix-social-club-pafos",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 88,
+   "evidence": [
+    "https://palscyprus.com/events/christmas-day-lunch-at-the-phoenix-club/"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "14:00-16:00, 18:30-22:00",
+      "tue": "09:30-12:00, 18:00-20:00",
+      "wed": "12:00-13:00, 18:30-22:30",
+      "thu": "13:30-16:30, 18:30-22:00",
+      "fri": "12:00-16:00",
+      "sat": "18:30-23:00",
+      "sun": "Closed"
+     },
+     "source_url": "http://www.phoenixpaphos.com/"
+    },
+    "phone": {
+     "value": "+35726272524",
+     "source_url": "http://www.phoenixpaphos.com/"
+    },
+    "website": {
+     "value": "http://www.phoenixpaphos.com/",
+     "source_url": "http://www.phoenixpaphos.com/"
+    },
+    "add_tags": {
+     "value": [
+      "food",
+      "live_music"
+     ],
+     "source_url": "https://palscyprus.com/events/christmas-day-lunch-at-the-phoenix-club/"
+    }
+   }
+  },
+  {
+   "venue_id": "pianobar",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "pine-view-boutique-hotel",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 89,
+   "evidence": [
+    "https://cyprusnow.app/event/new-year-s-eve-dinner-with-christos-televandos-at-pine-view-2026-12-31"
+   ]
+  },
+  {
+   "venue_id": "pissouri-square-snack-bar",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "plussea",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.instagram.com/plussea"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "09:00-19:00",
+      "thu": "09:00-19:00",
+      "fri": "09:00-19:00",
+      "sat": "09:00-19:00",
+      "sun": "09:00-19:00"
+     },
+     "source_url": "https://www.instagram.com/plussea"
+    }
+   }
+  },
+  {
+   "venue_id": "poolside-bar-hadjios-valley",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "poseidonia-beach-hotel",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.poseidonia-beachhotel.com/overview"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "09:00-00:00",
+      "tue": "09:00-00:00",
+      "wed": "09:00-00:00",
+      "thu": "09:00-00:00",
+      "fri": "09:00-00:00",
+      "sat": "09:00-00:00",
+      "sun": "09:00-00:00"
+     },
+     "source_url": "https://www.cyprushotelassociation.org/poseidonia-4-star-hotel-limassol"
+    },
+    "phone": {
+     "value": "+35725321000",
+     "source_url": "https://www.facebook.com/230146387148079"
+    },
+    "website": {
+     "value": "https://www.poseidonia-beachhotel.com/",
+     "source_url": "https://www.poseidonia-beachhotel.com/overview"
+    },
+    "add_tags": {
+     "value": [
+      "cocktails",
+      "food",
+      "karaoke",
+      "live_music",
+      "sea_view"
+     ],
+     "source_url": "https://www.cyprushotelassociation.org/poseidonia-4-star-hotel-limassol"
+    }
+   }
+  },
+  {
+   "venue_id": "prasinos-kampos",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/prasinoskamposrestaurant"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "09:00-22:00",
+      "tue": "09:00-22:00",
+      "wed": "09:00-22:00",
+      "thu": "09:00-22:00",
+      "fri": "09:00-22:00",
+      "sat": "09:00-22:00",
+      "sun": "09:00-22:00"
+     },
+     "source_url": "https://www.facebook.com/prasinoskamposrestaurant"
+    },
+    "phone": {
+     "value": "+35799612368",
+     "source_url": "https://www.facebook.com/prasinoskamposrestaurant"
+    }
+   }
+  },
+  {
+   "venue_id": "radisson-beach-resort",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/392622604164446"
+   ],
+   "changes": {
+    "phone": {
+     "value": "+35724721110",
+     "source_url": "https://www.facebook.com/392622604164446"
+    },
+    "add_tags": {
+     "value": [
+      "cocktails",
+      "food",
+      "sea_view"
+     ],
+     "source_url": "https://www.facebook.com/392622604164446"
+    }
+   }
+  },
+  {
+   "venue_id": "radisson-blu-hotel",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "https://www.TripAdvisor.ca/Restaurant_Review-g190379-d15264297-Reviews-Dolce_Cafe_Radisson_Blu_Hotel_Larnaca-Larnaca_Larnaka_District.html"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "08:00-00:00",
+      "tue": "08:00-00:00",
+      "wed": "08:00-00:00",
+      "thu": "08:00-00:00",
+      "fri": "08:00-00:00",
+      "sat": "08:00-00:00",
+      "sun": "08:00-00:00"
+     },
+     "source_url": "https://www.TripAdvisor.ca/Restaurant_Review-g190379-d15264297-Reviews-Dolce_Cafe_Radisson_Blu_Hotel_Larnaca-Larnaca_Larnaka_District.html"
+    },
+    "phone": {
+     "value": "+35724505800",
+     "source_url": "https://www.facebook.com/326018407967958"
+    },
+    "add_tags": {
+     "value": [
+      "cocktails",
+      "food",
+      "sea_view"
+     ],
+     "source_url": "https://www.olympicholidays.com/destinations/cyprus/larnaca/radisson-blu-hotel-larnaca/"
+    }
+   }
+  },
+  {
+   "venue_id": "red",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "rooster-s-tail-speakeasy-bar-grill-the-y",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 82,
+   "evidence": [
+    "https://www.glotels.com/CY/Larnaca/876069002448460/Harry%27s-Inn-Guesthouse"
+   ]
+  },
+  {
+   "venue_id": "rowena-s-sports-bar-karaoke",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "s-ip",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 92,
+   "evidence": [
+    "https://outcy.com/main-party"
+   ]
+  },
+  {
+   "venue_id": "sailors-rest-lounge-bar-restaurant",
+   "checked": "2026-12-27",
+   "status": "permanently_closed",
+   "confidence": 68,
+   "evidence": [
+    "https://www.straphael.com/en/dining/sailors-rest-lounge-bar-restaurant"
+   ]
+  },
+  {
+   "venue_id": "santa-maria-beach-bar",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "spilia-restaurant-larnaca",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 82,
+   "evidence": [
+    "https://letsgo.cy/en/blog/larnaca-weekend-guide-1920-december-events-2026-12-19"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "food",
+      "live_music"
+     ],
+     "source_url": "https://letsgo.cy/en/blog/larnaca-weekend-guide-1920-december-events-2026-12-19"
+    }
+   }
+  },
+  {
+   "venue_id": "st-george-beach-hotel-spa-resort",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 72,
+   "evidence": [
+    "http://www.stgeorge-hotel.com/"
+   ]
+  },
+  {
+   "venue_id": "stage-live",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 67,
+   "evidence": [
+    "https://www.facebook.com/362144690618186"
+   ]
+  },
+  {
+   "venue_id": "stavrodromi-grill-and-bar",
+   "checked": "2026-12-27",
+   "status": "temporarily_closed",
+   "confidence": 68,
+   "evidence": [
+    "https://www.instagram.com/stavrodromi.grillbar"
+   ]
+  },
+  {
+   "venue_id": "studio-54-retro-club",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 88,
+   "evidence": [
+    "https://eventshub.cy/en/event/awyno-2027-pre-event-at-studio54-2026-12-19"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "22:30-05:00",
+      "sat": "22:30-05:00",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.instagram.com/studio54_retroclub"
+    }
+   }
+  },
+  {
+   "venue_id": "the-agora-hotel",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.mrandmrssmith.com/luxury-hotels/the-agora-hotel"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "07:00-00:00",
+      "tue": "07:00-00:00",
+      "wed": "07:00-00:00",
+      "thu": "07:00-00:00",
+      "fri": "07:00-00:00",
+      "sat": "07:00-00:00",
+      "sun": "07:00-00:00"
+     },
+     "source_url": "https://www.mrandmrssmith.com/luxury-hotels/the-agora-hotel"
+    },
+    "add_tags": {
+     "value": [
+      "outdoor"
+     ],
+     "source_url": "https://www.theagorahotel.com/the-notebook-michelin-guide-agora"
+    }
+   }
+  },
+  {
+   "venue_id": "the-club-cap-st-georges-hotel-resort",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 90,
+   "evidence": [
+    "https://www.capstgeorges.com/cap-boheme-supper-club-show-party-at-cap-st-georges-hotel-amp-resort/"
+   ]
+  },
+  {
+   "venue_id": "the-grandresort",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 74,
+   "evidence": [
+    "https://www.leonardo-hotels.com/limassol/the-grandresort-leonardo-limited-edition/restaurants"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "10:00-00:00",
+      "tue": "10:00-00:00",
+      "wed": "10:00-00:00",
+      "thu": "10:00-00:00",
+      "fri": "10:00-00:00",
+      "sat": "10:00-00:00",
+      "sun": "10:00-00:00"
+     },
+     "source_url": "https://www.leonardo-hotels.com/limassol/the-grandresort-leonardo-limited-edition/restaurants"
+    },
+    "phone": {
+     "value": "+35725634333",
+     "source_url": "https://www.facebook.com/141930712528107"
+    },
+    "website": {
+     "value": "https://www.grandresort.com.cy/dining",
+     "source_url": "https://www.grandresort.com.cy/dining"
+    },
+    "add_tags": {
+     "value": [
+      "cocktails",
+      "food",
+      "sea_view"
+     ],
+     "source_url": "https://www.leonardo-hotels.com/limassol/the-grandresort-leonardo-limited-edition/restaurants"
+    }
+   }
+  },
+  {
+   "venue_id": "the-old-house-bar-grill",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 88,
+   "evidence": [
+    "https://newscyprus.eu/en/news/jazz-rock-blues-and-pop-performances-to-enjoy-in-cyprus-in-coming-days"
+   ],
+   "changes": {
+    "add_tags": {
+     "value": [
+      "cocktails",
+      "food",
+      "live_music"
+     ],
+     "source_url": "https://www.instagram.com/theoldhousebarandgrill"
+    }
+   }
+  },
+  {
+   "venue_id": "the-sheep-traditional-cafe-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 73,
+   "evidence": [
+    "https://www.facebook.com/profile.php?id=61574184914319"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "18:00-23:00",
+      "tue": "18:00-23:00",
+      "wed": "18:00-23:00",
+      "thu": "18:00-23:00",
+      "fri": "18:00-23:00",
+      "sat": "18:00-23:00",
+      "sun": "18:00-23:00"
+     },
+     "source_url": "https://www.facebook.com/profile.php?id=61574184914319"
+    },
+    "phone": {
+     "value": "+35796450050",
+     "source_url": "https://www.facebook.com/profile.php?id=61574184914319"
+    }
+   }
+  },
+  {
+   "venue_id": "true-heart-cafe",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 86,
+   "evidence": [
+    "https://cyprus.veloreai.com/article/christmas-special-standup-in-nicosia-afbaa2.html"
+   ]
+  },
+  {
+   "venue_id": "twilight-bar-kapparis",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 66,
+   "evidence": [
+    "https://evendo.com/locations/cyprus/famagusta-district/bar/twilight-bar-kapparis"
+   ]
+  },
+  {
+   "venue_id": "v49",
+   "checked": "2026-12-27",
+   "status": "seasonal_closed",
+   "confidence": 72,
+   "evidence": [
+    "https://www.thediscreetgentleman.com/countries/cyprus/ayia-napa/nissi-avenue/the-red-square-bar"
+   ]
+  },
+  {
+   "venue_id": "vala-beach-club",
+   "checked": "2026-12-27",
+   "status": "seasonal_closed",
+   "confidence": 78,
+   "evidence": [
+    "https://www.olympicholidays.com/destinations/cyprus/ayia-napa/adams-beach-hotel/"
+   ]
+  },
+  {
+   "venue_id": "velissima",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 90,
+   "evidence": [
+    "https://market-cyprus.com/navid.62.nwsid.1281.pg.1/makis-dimakis-limassol.htm"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "Closed",
+      "tue": "Closed",
+      "wed": "Closed",
+      "thu": "Closed",
+      "fri": "22:30-04:30",
+      "sat": "22:30-04:30",
+      "sun": "Closed"
+     },
+     "source_url": "https://www.instagram.com/velissima_cy"
+    },
+    "add_tags": {
+     "value": [
+      "dancing",
+      "food",
+      "live_music"
+     ],
+     "source_url": "https://www.instagram.com/velissima_cy"
+    }
+   }
+  },
+  {
+   "venue_id": "willow-kitchen-bar-metoxi-cultural-centr",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://eventshub.cy/en/event/makers-showcase-a-handmade-christmas-market-in-polemi-2026-12-13"
+   ],
+   "changes": {
+    "hours": {
+     "value": {
+      "mon": "10:00-23:30",
+      "tue": "10:00-23:30",
+      "wed": "Closed",
+      "thu": "10:00-23:30",
+      "fri": "10:00-23:30",
+      "sat": "10:00-23:30",
+      "sun": "Closed"
+     },
+     "source_url": "https://meta.ai?place_id=530764166687095"
+    },
+    "phone": {
+     "value": "+35799573912",
+     "source_url": "https://meta.ai?place_id=530764166687095"
+    },
+    "add_tags": {
+     "value": [
+      "food"
+     ],
+     "source_url": "https://eventshub.cy/en/event/makers-showcase-a-handmade-christmas-market-in-polemi-2026-12-13"
+    }
+   }
+  },
+  {
+   "venue_id": "zazza-music-theater",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 82,
+   "evidence": [
+    "https://kind.events/events/live-nights-at-zazza-music-theater"
+   ]
+  },
+  {
+   "venue_id": "5-eucalyptus",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3871"
+   ]
+  },
+  {
+   "venue_id": "aces-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 93,
+   "evidence": [
+    "https://www.acesbarpaphos.com/"
+   ]
+  },
+  {
+   "venue_id": "acropolis-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764216277067696/"
+   ]
+  },
+  {
+   "venue_id": "akrogiali",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://lima.events/en/events/5577"
+   ]
+  },
+  {
+   "venue_id": "alexander-s",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/cyprusevents/permalink/29905375615763586/"
+   ]
+  },
+  {
+   "venue_id": "alki-sports-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://facebook.com/groups/65527416566/permalink/10163072301656567/"
+   ]
+  },
+  {
+   "venue_id": "anesi-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/241420847531"
+   ]
+  },
+  {
+   "venue_id": "ayia-triada-beach",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3857"
+   ]
+  },
+  {
+   "venue_id": "azura-limassol",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://events.letsgo.cy/en/event/a-new-years-eve-with-azura-2026-12-31-2355"
+   ]
+  },
+  {
+   "venue_id": "bar-m",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.minthisresort.com/events/apres-m-at-bar-m-with-dj-sets/var/ri-2.l-L1"
+   ]
+  },
+  {
+   "venue_id": "barleys-bar-and-lounge",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 93,
+   "evidence": [
+    "https://barleys-bar.com/"
+   ]
+  },
+  {
+   "venue_id": "bege-restaurant-fine-dining-restaurant-l",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 78,
+   "evidence": [
+    "https://limassolcarnival.com/en/history/2027"
+   ]
+  },
+  {
+   "venue_id": "black-brick",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://eventshub.cy/en/event/zacharias-zannettou-den-dechomaste-epistrofes-2027-2027-01-08?date=2027-02-05"
+   ]
+  },
+  {
+   "venue_id": "boogies-karaoke-club",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.instagram.com/p/DhGRJrYAjAf/"
+   ]
+  },
+  {
+   "venue_id": "borracho-pub",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://www.facebook.com/people/Borracho-Pub-Larnaka/100063806830386/"
+   ]
+  },
+  {
+   "venue_id": "brasserie-au-bon-plaisir",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/nicosiaexpats/permalink/4437073673103741/"
+   ]
+  },
+  {
+   "venue_id": "buffalo-wings-and-rings",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://limassol.bwr-intl.com/happy-hour/"
+   ]
+  },
+  {
+   "venue_id": "by-the-bridge",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/nicosiaexpats/permalink/4442050982606010/"
+   ]
+  },
+  {
+   "venue_id": "cafe-mercedes",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3935"
+   ]
+  },
+  {
+   "venue_id": "ceti-locale",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3812"
+   ]
+  },
+  {
+   "venue_id": "chalkies",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://facebook.com/662539200475816"
+   ]
+  },
+  {
+   "venue_id": "club-deep",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "coctel-cocina-esperanza-hasti-indian-res",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/1502793843422433/permalink/3064719060563229/"
+   ]
+  },
+  {
+   "venue_id": "colosseum-restaurant-paphos-weddings",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://lima.events/en/events/3842"
+   ]
+  },
+  {
+   "venue_id": "columbia-beach-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3495"
+   ]
+  },
+  {
+   "venue_id": "deloubak-bar-n-bites",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/1509803345954115"
+   ]
+  },
+  {
+   "venue_id": "downtown-live",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/353993664695082"
+   ]
+  },
+  {
+   "venue_id": "dstrkt",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3938"
+   ]
+  },
+  {
+   "venue_id": "elysia-breeze",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/447311276044079"
+   ]
+  },
+  {
+   "venue_id": "frankie-s-social",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/1516956258558477"
+   ]
+  },
+  {
+   "venue_id": "fusion4-lounge-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/askanythingpaphos/permalink/1925975012098157/"
+   ]
+  },
+  {
+   "venue_id": "glasshouse-lounge-restaurant",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3827"
+   ]
+  },
+  {
+   "venue_id": "groovy-garden",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/Nitbats/permalink/30353169450952527/"
+   ]
+  },
+  {
+   "venue_id": "hard-rock-cafe-ayia-napa",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://cafe.hardrock.com/ayia-napa/"
+   ]
+  },
+  {
+   "venue_id": "isaac-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://stayhappening.com/e/wednesday-live-music-at-isaac-tavern-E2IT03YLGGS"
+   ]
+  },
+  {
+   "venue_id": "jk-one-resto-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/4091"
+   ]
+  },
+  {
+   "venue_id": "kavo-ayia-napa",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://cypruseventsmap.com/famagusta/nightlife/"
+   ]
+  },
+  {
+   "venue_id": "kerasi-bar-nicosia",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3717"
+   ]
+  },
+  {
+   "venue_id": "kesh",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/104176031340208"
+   ]
+  },
+  {
+   "venue_id": "la-casa-brunch-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/Nitbats/permalink/30171452662457541/"
+   ]
+  },
+  {
+   "venue_id": "leptos-kamares-club",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/1564731117142753"
+   ]
+  },
+  {
+   "venue_id": "lexeko-estate",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://facebook.com/groups/cyprusevents/permalink/29885189927782155/"
+   ]
+  },
+  {
+   "venue_id": "liza-s-place-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/1453406211628434"
+   ]
+  },
+  {
+   "venue_id": "loco-bongo-dance-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://www.instagram.com/p/DgCcbIVNs_F/"
+   ]
+  },
+  {
+   "venue_id": "lofty-s",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/permalink.php?story_fbid=pfbid02A6VcedRLh3U6FLMGSL5XoZhfxrKvcWrH56BKJXQRheRgLrZYDkdJt6CZcQB8zyTpl&id=61557272352701"
+   ]
+  },
+  {
+   "venue_id": "lola-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.instagram.com/reel/Dg-aVQ6I775/"
+   ]
+  },
+  {
+   "venue_id": "lush-beach-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3937"
+   ]
+  },
+  {
+   "venue_id": "magic-oak",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/Nitbats/permalink/30283913407878132/"
+   ]
+  },
+  {
+   "venue_id": "marathasa-wines",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://cyprusfaq.com/en/south/entertainment/oteli-kipra-s-novogodnei-programmoi/"
+   ]
+  },
+  {
+   "venue_id": "marina-breeze-lounge-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://events.letsgo.cy/en/event/new-years-eve-at-marina-breeze-2026-12-31-171"
+   ]
+  },
+  {
+   "venue_id": "martika-s-kitchen",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/115783106476208"
+   ]
+  },
+  {
+   "venue_id": "mason-bar",
+   "checked": "2026-12-27",
+   "status": "cannot_verify",
+   "confidence": 0,
+   "evidence": []
+  },
+  {
+   "venue_id": "meraki-market-caf",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://lima.events/en/events/5953"
+   ]
+  },
+  {
+   "venue_id": "monara",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3752681678221156/"
+   ]
+  },
+  {
+   "venue_id": "mouflon-coffee-co",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/events/2086569985392732/"
+   ]
+  },
+  {
+   "venue_id": "mousio-cafe-bar-resto",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3751"
+   ]
+  },
+  {
+   "venue_id": "my-mamma-mia-italian-corner",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 84,
+   "evidence": [
+    "https://www.facebook.com/reel/1183859957332430/"
+   ]
+  },
+  {
+   "venue_id": "nags-head-pub",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 93,
+   "evidence": [
+    "https://nagscy.com/"
+   ]
+  },
+  {
+   "venue_id": "nammos-limassol",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3813"
+   ]
+  },
+  {
+   "venue_id": "nautical-club-larnaca",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://facebook.com/groups/312706018901697/permalink/3503817383123862/"
+   ]
+  },
+  {
+   "venue_id": "neverland-rock-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://events.letsgo.cy/en/event/tzoni-mpi-methysmena-xotika-dj-set-at-neverland-rock-bar-2026-12-28-2493"
+   ]
+  },
+  {
+   "venue_id": "noir-tapas-and-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.instagram.com/p/DhAy8Pyov7e/"
+   ]
+  },
+  {
+   "venue_id": "nola",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/events/1688674052628895/"
+   ]
+  },
+  {
+   "venue_id": "notes-and-spirits",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/1511283592489906"
+   ]
+  },
+  {
+   "venue_id": "pagkratios-tavern",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.instagram.com/p/DhP5Ucahi_Q/"
+   ]
+  },
+  {
+   "venue_id": "palaia-pineza-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3834"
+   ]
+  },
+  {
+   "venue_id": "palia-ilektriki",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/events/1135074052484577/"
+   ]
+  },
+  {
+   "venue_id": "pambis-diner",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.instagram.com/p/Df4iS8ijIN4/"
+   ]
+  },
+  {
+   "venue_id": "patio-cocktail-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3709"
+   ]
+  },
+  {
+   "venue_id": "pig-n-whistle",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/pignwhistlekapparis/posts/pfbid033hj1zaqRHY8AAjwPoQdxdYqfmLRoMU8zi2z4RCbdEcJBV6L8fh6q8NcM5Xz5UBHVl"
+   ]
+  },
+  {
+   "venue_id": "pitstop",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 93,
+   "evidence": [
+    "https://pitstoppub.net/"
+   ]
+  },
+  {
+   "venue_id": "planeta-karaoke-club",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/"
+   ]
+  },
+  {
+   "venue_id": "plato-s",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/events/1214645474248837/"
+   ]
+  },
+  {
+   "venue_id": "queen-vic",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3786993361456654/"
+   ]
+  },
+  {
+   "venue_id": "ravens-music-hall",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 70,
+   "evidence": [
+    "https://www.facebook.com/Ravens.limassol/"
+   ]
+  },
+  {
+   "venue_id": "rock-city",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/events/1040687355092892/"
+   ]
+  },
+  {
+   "venue_id": "roe-and-bone",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://onradar.events/en/event/3829"
+   ]
+  },
+  {
+   "venue_id": "sarah-jazz-club",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/events/2117092588991874/"
+   ]
+  },
+  {
+   "venue_id": "savino-rock-bar",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://lima.events/en/events/5755"
+   ]
+  },
+  {
+   "venue_id": "sense-by-the-beach",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 76,
+   "evidence": [
+    "https://facebook.com/groups/846372232045921/permalink/30752879364301813/"
+   ]
+  },
+  {
+   "venue_id": "sesoula-kalamaki",
+   "checked": "2026-12-27",
+   "status": "open",
+   "confidence": 85,
+   "evidence": [
+    "https://www.facebook.com/pantelis.aeroporos/posts/pfbid0TWUNuXwriqnEukUoPy7WSdRRQfw1EufdhY6LnDKRcEUYdWHYQnPxvhhafUYtY1yxl"
+   ]
+  }
+ ]
+}
