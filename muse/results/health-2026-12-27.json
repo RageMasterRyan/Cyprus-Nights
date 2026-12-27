@@ -1,0 +1,471 @@
+{
+ "run_id": "health-2026-12-27",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-27T00:00:18Z' but the app files here were made '2026-12-27T21:07:38Z'. Muse should use the newest app files"
+  },
+  {
+   "section": "venues",
+   "row": 111,
+   "id": "spilia-restaurant-larnaca",
+   "note": "evidence https://letsgo.cy/en/blog/larnaca-weekend-guide-1920-december-events-2026-12-19 looks like a general guide or blog. It doesn't show the place is open now; use the place's own page or a dated post"
+  }
+ ],
+ "counts": {
+  "venues": 209,
+  "with_changes": 80,
+  "by_status": {
+   "open": 180,
+   "cannot_verify": 17,
+   "temporarily_closed": 6,
+   "seasonal_closed": 5,
+   "permanently_closed": 1
+  }
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": null,
+  "applied": [
+   {
+    "key": "venue_set:1",
+    "label": "7 LINOI: website http://7-linoi.com/",
+    "outcome": "done: website"
+   },
+   {
+    "key": "venue_set:2",
+    "label": "Tremithos Cafe: hours Mon–Tue 9am–12:30pm, 4:30pm–11:30pm, Wed 9am–12:30am, Thu–Sun 9am–12:30pm, 4:30pm–11:30pm",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:4",
+    "label": "Stephanie Restaurant: hours Mon closed, Tue–Sat 7pm–10pm, Sun 1pm–3pm",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_close:5",
+    "label": "Close Jimmy's Killer Prawns Paphos from 27 December 2026 to 11 January 2027",
+    "outcome": "done: closed until 2027-01-11"
+   },
+   {
+    "key": "venue_set:7",
+    "label": "50's Resto-Bar: hours Mon–Tue closed, Wed 9pm–3am, Thu–Fri closed, Sat 9pm–3am, Sun 8pm–3am",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:10",
+    "label": "Adams Beach Hotel: add links ['https://www.facebook.com/10150089453470268']",
+    "outcome": "done: add_links"
+   },
+   {
+    "key": "venue_set:11",
+    "label": "Albatros Pub & Cafe: hours Mon–Sat 7am–3pm, 7pm–10pm, Sun closed",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:12",
+    "label": "AMANO Kitchen Bar: hours Mon–Thu 6pm–1am, Fri 6pm–2am, Sat 6:30pm–2am, Sun closed; add links ['https://www.facebook.com/622456507897702']",
+    "outcome": "done: hours, add_links"
+   },
+   {
+    "key": "venue_set:13",
+    "label": "AMARA: add tags ['live_music']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:14",
+    "label": "Amathus Beach Hotel Limassol: hours Daily 9am–1am",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:15",
+    "label": "Ammou Burger Bar: hours Mon–Tue closed, Wed–Sun 6pm–10pm; phone +35795082475; add tags ['food']",
+    "outcome": "done: hours, phone, add_tags"
+   },
+   {
+    "key": "venue_set:16",
+    "label": "Annabelle Hotel: hours Daily 9am–1am; phone +35726885000; add links ['https://www.facebook.com/111464112269945']; add tags ['cocktails', 'food', 'live_music', 'sea_view']",
+    "outcome": "done: hours, phone, add_tags, add_links"
+   },
+   {
+    "key": "venue_set:19",
+    "label": "Κοσμικό Κέντρον Αντωνάκη - Antonakis Music Hall: hours Mon–Tue 6pm–1am, Wed 6pm–1:30am, Thu 6pm–1am, Fri–Sat 6pm–2am, Sun closed; add tags ['dancing', 'quiz']",
+    "outcome": "done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:20",
+    "label": "Areso Bar Restaurant: hours Mon–Thu closed, Fri–Sun 8pm–1am",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:21",
+    "label": "ARTIO - The Vista Kitchen: hours Mon closed, Tue–Fri 3pm–10pm, Sat–Sun 11:30am–9:30pm",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:22",
+    "label": "Asmation: hours Mon–Thu closed, Fri–Sat 11:30am–5am, Sun closed; add tags ['dancing']",
+    "outcome": "done: settled by what the owner taught it: learned done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:23",
+    "label": "Attikon Multicultural Space: website https://pafos.org.cy/en/erga-ipodomis/attikon/; add tags ['live_music', 'outdoor']",
+    "outcome": "done: website, add_tags"
+   },
+   {
+    "key": "venue_set:25",
+    "label": "Berlin.meets: hours Mon noon–10pm, Tue closed, Wed noon–10pm, Thu closed, Fri–Sun noon–10pm; add tags ['outdoor']",
+    "outcome": "done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:26",
+    "label": "Breeze Lounge Bar: hours Daily 8:30am–11:45pm; phone +35726955922; add tags ['cocktails', 'food', 'pool_darts']",
+    "outcome": "done: settled by what the owner taught it: learned done: hours, phone, add_tags"
+   },
+   {
+    "key": "venue_set:29",
+    "label": "Cavo Zoe Seaside Hotel: phone +35723730500; website https://www.cavozoe.com/; add links ['https://www.facebook.com/102760665574713', 'https://www.instagram.com/cavozoe.seasidehotel']; add tags ['food'",
+    "outcome": "done: phone, website, add_tags, add_links"
+   },
+   {
+    "key": "venue_set:30",
+    "label": "Central Night Club: hours Mon–Thu closed, Fri–Sat 11:30pm–4am, Sun closed; add tags ['dancing']",
+    "outcome": "done: settled by what the owner taught it: learned done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:31",
+    "label": "Cigar Lounge Wines & Spirits: hours Mon–Sat 10:30am–8pm, Sun closed",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:35",
+    "label": "Dionysos Cocktail Sports Bar: hours Mon–Thu closed, Fri–Sun 8am–2am; add tags ['food']",
+    "outcome": "done: settled by what the owner taught it: learned done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:36",
+    "label": "Dracula Club: add tags ['dancing', 'dj', 'live_music']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:37",
+    "label": "Dusty Munky: hours Mon–Wed closed, Thu 8pm–midnight, Fri 8pm–2am, Sat 8pm–2:30am, Sun closed; add links ['http://www.instagram.com/dustymunky_']; add tags ['dancing']",
+    "outcome": "done: hours, add_tags, add_links"
+   },
+   {
+    "key": "venue_set:38",
+    "label": "En Techno Kafeneio: hours Mon–Tue closed, Wed 8pm–1am, Thu closed, Fri–Sat 9pm–1:30am, Sun closed",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:39",
+    "label": "Faces Night Club: add tags ['dancing', 'dj']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:40",
+    "label": "Faros Restaurant: hours Daily 10am–2am; add tags ['food', 'outdoor']",
+    "outcome": "done: settled by what the owner taught it: learned done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:41",
+    "label": "Giraffe Experience: hours Mon–Thu closed, Fri–Sat 9pm–2am, Sun closed",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:43",
+    "label": "i Kimolia: hours Mon–Thu 4pm–1am, Fri–Sat 4pm–2am, Sun 4pm–1am",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:44",
+    "label": "Il Vesuvio: add tags ['outdoor']",
+    "outcome": "done: settled by what the owner taught it: learned done: add_tags"
+   },
+   {
+    "key": "venue_set:45",
+    "label": "Iliada Beach Bar: add tags ['hotel_bar']",
+    "outcome": "done: settled by what the owner taught it: learned done: add_tags"
+   },
+   {
+    "key": "venue_set:47",
+    "label": "Kanella Bar: hours Mon closed, Tue–Sun 6pm–2am; add tags ['food', 'live_music', 'dj']",
+    "outcome": "done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:49",
+    "label": "Κύκλος Μουσική Kiklos Mousiki: hours Mon–Thu closed, Fri 9:30pm–2:30am, Sat 11pm–3:30am, Sun closed",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:51",
+    "label": "Lost + Found Drinkery: hours Mon–Thu 6pm–12:30am, Fri 6pm–1:30am, Sat 7pm–1:30am, Sun 7pm–midnight",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:52",
+    "label": "Η Φωλιά του Κούκου: hours Mon–Fri 7pm–midnight, Sat 7pm–1am, Sun closed",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:55",
+    "label": "Mint Bar: hours Daily 8:30am–1am",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:57",
+    "label": "Monte Caputo: website https://montecaputo.com.cy/",
+    "outcome": "done: website"
+   },
+   {
+    "key": "venue_set:58",
+    "label": "Moyses The Expedition: add tags ['live_music', 'food', 'dancing']",
+    "outcome": "done: settled by what the owner taught it: learned done: add_tags"
+   },
+   {
+    "key": "venue_set:59",
+    "label": "Music Hall Limassol: hours Mon–Tue closed, Wed–Thu 7pm–midnight, Fri–Sat 7pm–1am, Sun 7pm–midnight; add tags ['food', 'karaoke']",
+    "outcome": "done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:60",
+    "label": "Noc Nightclub: hours Mon–Thu closed, Fri–Sat midnight–4:30am, Sun closed; add tags ['dancing']",
+    "outcome": "done: settled by what the owner taught it: learned done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:61",
+    "label": "Notes Live Cyprus: hours Mon–Fri closed, Sat 11:30pm–4:30am, Sun closed",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:62",
+    "label": "Novél (The Agora): hours Mon–Thu 8am–10pm, Fri–Sat 8am–10:30pm, Sun 8am–10pm; phone +35724422240; website https://www.theagorahotel.com/novel-and-the-bar; add tags ['food', 'cocktails', 'live_music', ",
+    "outcome": "done: hours, phone, website, add_tags"
+   },
+   {
+    "key": "venue_set:63",
+    "label": "ONAR Mediterranean Bistro: hours Mon–Fri 7am–10:30am, 11:30am–10pm, Sat–Sun 7am–11am, 11:30am–10pm; add tags ['hotel_bar']",
+    "outcome": "done: settled by what the owner taught it: learned done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:64",
+    "label": "Palio Cinema: hours Mon–Fri closed, Sat–Sun 1pm–5pm; add tags ['food']",
+    "outcome": "done: settled by what the owner taught it: learned done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:65",
+    "label": "Parklane Resort & Spa: add tags ['cocktails', 'food', 'sea_view']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:66",
+    "label": "Pendeli Resort: website https://www.pendeliresort.com/the-hotel; add tags ['cocktails']",
+    "outcome": "done: website, add_tags"
+   },
+   {
+    "key": "venue_set:68",
+    "label": "Phoenix Social Club Pafos: hours Mon 2pm–4pm, 6:30pm–10pm, Tue 9:30am–noon, 6pm–8pm, Wed noon–1pm, 6:30pm–10:30pm, Thu 1:30pm–4:30pm, 6:30pm–10pm, Fri noon–4pm, Sat 6:30pm–11pm, Sun closed; phone +357",
+    "outcome": "done: hours, phone, website, add_tags"
+   },
+   {
+    "key": "venue_set:69",
+    "label": "PlusSea: hours Mon–Tue closed, Wed–Sun 9am–7pm",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:71",
+    "label": "Prasinos Kampos: hours Daily 9am–10pm; phone +35799612368",
+    "outcome": "done: settled by what the owner taught it: learned done: hours, phone"
+   },
+   {
+    "key": "venue_set:72",
+    "label": "Radisson Beach Resort: phone +35724721110; add tags ['cocktails', 'food', 'sea_view']",
+    "outcome": "done: settled by what the owner taught it: learned done: phone, add_tags"
+   },
+   {
+    "key": "venue_set:73",
+    "label": "Radisson Blu Hotel: hours Daily 8am–midnight; phone +35724505800; add tags ['cocktails', 'food', 'sea_view']",
+    "outcome": "done: settled by what the owner taught it: learned done: hours, phone, add_tags"
+   },
+   {
+    "key": "venue_set:75",
+    "label": "Spilia restaurant larnaca: add tags ['food', 'live_music']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:77",
+    "label": "Studio 54 Retro Club: hours Mon–Thu closed, Fri–Sat 10:30pm–5am, Sun closed",
+    "outcome": "done: hours"
+   },
+   {
+    "key": "venue_set:78",
+    "label": "The Agora Hotel: hours Daily 7am–midnight; add tags ['outdoor']",
+    "outcome": "done: settled by what the owner taught it: learned done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:80",
+    "label": "The Old House Bar & Grill: add tags ['cocktails', 'food', 'live_music']",
+    "outcome": "done: add_tags"
+   },
+   {
+    "key": "venue_set:81",
+    "label": "The Sheep Traditional Cafe-Bar: hours Daily 6pm–11pm; phone +35796450050",
+    "outcome": "done: settled by what the owner taught it: learned done: hours, phone"
+   },
+   {
+    "key": "venue_close:83",
+    "label": "Close Vala Beach Club from 27 December 2026 to 27 March 2027",
+    "outcome": "done: closed until 2027-03-27"
+   },
+   {
+    "key": "venue_set:84",
+    "label": "Velissima: hours Mon–Thu closed, Fri–Sat 10:30pm–4:30am, Sun closed; add tags ['dancing', 'food', 'live_music']",
+    "outcome": "done: hours, add_tags"
+   },
+   {
+    "key": "venue_set:85",
+    "label": "Willow Kitchen & Bar (Metoxi Cultural Centre): hours Mon–Tue 10am–11:30pm, Wed closed, Thu–Sat 10am–11:30pm, Sun closed; phone +35799573912; add tags ['food']",
+    "outcome": "done: hours, phone, add_tags"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [
+   {
+    "key": "venue_set:0",
+    "label": "Move the pin for Arena Billiards Club",
+    "outcome": "hold: Name, type and pin changes are checked by a person (and Muse is only 65% sure)"
+   },
+   {
+    "key": "venue_set:3",
+    "label": "Vivid Kitchen and Bar: website http://www.vivid.com.cy/",
+    "outcome": "hold: Muse is only 65% sure the place is open"
+   },
+   {
+    "key": "venue_close:6",
+    "label": "Close The Lodge from 27 December 2026 to 5 January 2027",
+    "outcome": "hold: It has 1 show listed in that time, the next on 31 December 2026"
+   },
+   {
+    "key": "venue_set:8",
+    "label": "7seas: website https://7seas.cy/",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:9",
+    "label": "96 Beer Dome Snack Bar: website https://beerdome96.taplink.ws/",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:17",
+    "label": "Antigo Mezedopoleio: add links ['https://www.facebook.com/144936376129453', 'https://www.instagram.com/antigomezedopolio']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:18",
+    "label": "AntiPina Dinner & Live Party: add links ['https://www.instagram.com/antipeinalive']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:24",
+    "label": "Avlida‘s bar: website http://www.avlidahotel.com/",
+    "outcome": "hold: Muse is only 70% sure the place is open"
+   },
+   {
+    "key": "venue_set:27",
+    "label": "Brod Artisanal Bakery Bar: website https://brodartisan.com/",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_close:28",
+    "label": "Close Carina sports bar from 27 December 2026 to 27 March 2027",
+    "outcome": "hold: Muse is only 66% sure"
+   },
+   {
+    "key": "venue_set:32",
+    "label": "Prozak Kafeneio: website https://prozak.wtf/; add links ['https://www.instagram.com/ok.prozak']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_close:33",
+    "label": "Close Corner Mill Cafe and Bar from 27 December 2026 to 27 March 2027",
+    "outcome": "hold: Muse is only 62% sure"
+   },
+   {
+    "key": "venue_close:34",
+    "label": "Close Diamonds Show Bar from 1 January 2027 to 27 March 2027",
+    "outcome": "hold: Muse is only 68% sure"
+   },
+   {
+    "key": "venue_set:42",
+    "label": "Golden Bay Beach Hotel: add links ['https://www.facebook.com/374238119670018']",
+    "outcome": "hold: Muse is only 72% sure the place is open"
+   },
+   {
+    "key": "venue_set:46",
+    "label": "Jubilee Hotel Troodos: add links ['https://www.facebook.com/714425915357615', 'https://www.instagram.com/jubileehoteltroodos']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_close:48",
+    "label": "Close Karaoke Club Sinatra from 27 December 2026 to 27 March 2027",
+    "outcome": "hold: Muse is only 68% sure"
+   },
+   {
+    "key": "venue_close:50",
+    "label": "Close Loft Club from 27 December 2026 to 27 March 2027",
+    "outcome": "hold: Muse is only 68% sure"
+   },
+   {
+    "key": "venue_set:53",
+    "label": "Mayfair Hotel & Gardens: add links ['https://www.facebook.com/1594030287477941', 'https://www.instagram.com/mayfairhotelgardens']",
+    "outcome": "hold: Muse is only 72% sure the place is open"
+   },
+   {
+    "key": "venue_set:54",
+    "label": "Mezostrati Tavern: add links ['https://www.facebook.com/250440598396812', 'https://www.instagram.com/mezostrati_official']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:56",
+    "label": "Minthis Resort: website https://www.minthisresort.com/; add links ['https://www.facebook.com/448607915237657', 'https://www.instagram.com/minthisresort']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_close:67",
+    "label": "Close Periyiali Beach Bar & Restaurant from 27 December 2026 to 27 March 2027",
+    "outcome": "hold: Muse is only 72% sure"
+   },
+   {
+    "key": "venue_set:70",
+    "label": "Poseidonia Beach Hotel: website https://www.poseidonia-beachhotel.com/",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_remove:74",
+    "label": "Take Sailor’s Rest Lounge Bar Restaurant off the map: closed for good",
+    "outcome": "hold: Muse is 68% sure it has closed for good (90 needed)"
+   },
+   {
+    "key": "venue_close:76",
+    "label": "Close Stavrodromi Grill and Bar from 27 December 2026 to 27 March 2027",
+    "outcome": "hold: Muse is only 68% sure"
+   },
+   {
+    "key": "venue_set:79",
+    "label": "The GrandResort: website https://www.grandresort.com.cy/dining",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_close:82",
+    "label": "Close Red Square from 27 December 2026 to 27 March 2027",
+    "outcome": "hold: Muse is only 72% sure"
+   }
+  ],
+  "held_count": 26
+ },
+ "next_action": "Nothing to fix. Some changes are waiting for the owner; their decisions appear in muse/app/decisions.json."
+}

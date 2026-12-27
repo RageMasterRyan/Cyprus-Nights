@@ -1,0 +1,579 @@
+{
+ "run_id": "health-2026-12-27-b",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-27T00:00:18Z' but the app files here were made '2026-12-27T21:07:38Z'. Muse should use the newest app files"
+  },
+  {
+   "section": "venues",
+   "row": 11,
+   "id": "tgi-fridays",
+   "note": "evidence https://info.cy/events is a whole listing page, not this place's own event or page. Link the event itself (or the place's page), so a person can check it"
+  }
+ ],
+ "counts": {
+  "venues": 208,
+  "with_changes": 102,
+  "by_status": {
+   "open": 189,
+   "cannot_verify": 14,
+   "temporarily_closed": 5
+  }
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": null,
+  "applied": [
+   {
+    "key": "venue_set:11",
+    "label": "Afterbite Larnaca | Burgers, Fried Chicken, Cocktails & More: hours Mon–Tue 4pm–10:30pm, Wed–Thu noon–10:30pm, Fri 1pm–10:30pm, Sat noon–11pm, Sun noon–10:30pm",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:38",
+    "label": "Amathos Restaurant and Bar: add tags ['outdoor']",
+    "outcome": "done: settled by what the owner taught it: learned done: add_tags"
+   },
+   {
+    "key": "venue_set:40",
+    "label": "Americanos Club: add tags ['dancing']",
+    "outcome": "done: settled by what the owner taught it: learned done: add_tags"
+   },
+   {
+    "key": "venue_set:47",
+    "label": "Anoi Pub: phone +35726829480",
+    "outcome": "done: settled by what the owner taught it: learned done: phone"
+   },
+   {
+    "key": "venue_set:49",
+    "label": "Apron Cooking Stories: add tags ['cocktails']",
+    "outcome": "done: settled by what the owner taught it: learned done: add_tags"
+   },
+   {
+    "key": "venue_set:50",
+    "label": "Aqua Club in Pambos Napa Rocks: add tags ['dancing']",
+    "outcome": "done: settled by what the owner taught it: learned done: add_tags"
+   },
+   {
+    "key": "venue_set:58",
+    "label": "Aristoklis Traditional Brunch: hours Mon–Sat 9am–8pm, Sun 9am–3pm",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:61",
+    "label": "Armadillo Tex Mex: hours Mon–Thu 5:30pm–11:30pm, Fri 5:30pm–1:30am, Sat noon–1:30am, Sun noon–11:30pm",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:71",
+    "label": "Asylum Rock Bar: add tags ['pool_darts']",
+    "outcome": "done: settled by what the owner taught it: learned done: add_tags"
+   },
+   {
+    "key": "venue_set:79",
+    "label": "Bacaras Lounge: hours Daily 9am–6:30pm",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:83",
+    "label": "Balcony: add tags ['live_music']",
+    "outcome": "done: settled by what the owner taught it: learned done: add_tags"
+   },
+   {
+    "key": "venue_set:98",
+    "label": "Bowler's Pub: add tags ['food']",
+    "outcome": "done: settled by what the owner taught it: learned done: add_tags"
+   },
+   {
+    "key": "venue_set:103",
+    "label": "Brew Story: hours Mon–Fri 6:30am–5:30pm, Sat 8am–2pm, Sun closed",
+    "outcome": "done: settled by what the owner taught it: learned done: hours"
+   },
+   {
+    "key": "venue_set:107",
+    "label": "Britannia Music Hall: add tags ['live_music']",
+    "outcome": "done: settled by what the owner taught it: learned done: add_tags"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [
+   {
+    "key": "venue_set:0",
+    "label": "11:11 Coffee - Eleven Eleven Coffee Shop - Coral Bay: add links ['https://www.instagram.com/eleven.elevencoffee']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:1",
+    "label": "1725 Cafe Bar: add links ['https://www.facebook.com/1725troodos/']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:2",
+    "label": "1957 Sports Bar & Cafe: add links ['https://www.instagram.com/1957sportsbar_cafe']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:3",
+    "label": "29 Cafe: add links ['https://www.instagram.com/29_cafe__']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:4",
+    "label": "40 Feet Coffee: add links ['https://www.instagram.com/40feetcoffee']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:5",
+    "label": "A and S Coffee Room: add links ['https://www.instagram.com/a.s._coffeeroom']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:6",
+    "label": "A Kxoffee Project: add links ['https://www.instagram.com/akxoffeeproject']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:7",
+    "label": "A&M El Paradiso Kitchen and Bar: add links ['https://www.facebook.com/elparadisocy']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:8",
+    "label": "Abacus Restaurant and Lounge Bar: website http://www.abacuslounge.com/; add links ['https://www.instagram.com/abacusrestobar']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:9",
+    "label": "Acropolis Hill Restaurant: add links ['https://www.instagram.com/acropolishill_kapedes']",
+    "outcome": "hold: Muse is only 72% sure the place is open"
+   },
+   {
+    "key": "venue_set:10",
+    "label": "Adouloti Keryneia: website http://adoulotikerinia.com.cy/",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:12",
+    "label": "Afxentis Fish Restaurant: add links ['https://www.instagram.com/afxentisfishrestaurant']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:13",
+    "label": "Agapinor Restaurant: website http://www.agapinorrestaurant.com/; add links ['https://www.instagram.com/agapinorrestaurant']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:14",
+    "label": "Agios Georgios Alamanou Restaurant: website http://www.agiosgeorgiosalamanou.com/; add links ['https://www.instagram.com/alamanouagiosgeorgios']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:15",
+    "label": "Agios Konstantinos Cafe: add links ['https://www.instagram.com/agioskonstantinoscafe']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:16",
+    "label": "Agrovino Wine Shop and Bar: website http://agrovinowine.weebly.com/",
+    "outcome": "hold: Muse is only 71% sure the place is open"
+   },
+   {
+    "key": "venue_set:17",
+    "label": "Ahinos Mediterranean and Sushi: add links ['https://www.instagram.com/ahinos.mediterranean']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:18",
+    "label": "Aigaion House: add links ['https://www.instagram.com/aigaionhouse']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:19",
+    "label": "AJ’s Gourmet Kitchen by Alex: add links ['https://www.instagram.com/ajs_gourmet_kitchen_by_alex_']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:20",
+    "label": "Akakiko Polis: add links ['https://www.instagram.com/akakikocy']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:21",
+    "label": "AKORA all day: add links ['https://www.instagram.com/akora.cy']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_close:22",
+    "label": "Close Al Ritrovo Italian Restaurant from 27 December 2026 to 27 March 2027",
+    "outcome": "hold: Muse is only 70% sure"
+   },
+   {
+    "key": "venue_set:23",
+    "label": "ALATI Restaurant: website http://alatibarrestaurant.com/",
+    "outcome": "hold: Muse is only 72% sure the place is open"
+   },
+   {
+    "key": "venue_set:24",
+    "label": "Alchemies: add links ['https://facebook.com/alchemieslarnaca/']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:25",
+    "label": "Move the pin for Alchemies",
+    "outcome": "hold: Name, type and pin changes are checked by a person (and Muse is only 73% sure)"
+   },
+   {
+    "key": "venue_set:26",
+    "label": "Aldente Cucina Italiana: add links ['https://www.instagram.com/aldentelarnaca']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_close:27",
+    "label": "Close Alea Allday Lifestyle from 27 December 2026 to 27 March 2027",
+    "outcome": "hold: Muse is only 70% sure"
+   },
+   {
+    "key": "venue_set:28",
+    "label": "Alexander: add links ['https://www.facebook.com/195470973831463']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_close:29",
+    "label": "Close Alkion Family Restaurant from 27 December 2026 to 27 March 2027",
+    "outcome": "hold: Muse is only 70% sure"
+   },
+   {
+    "key": "venue_set:30",
+    "label": "All About Sandwich and More: add links ['http://www.facebook.com/allaboutsandwichandmore/', 'https://www.instagram.com/allaboutsandwichandmore']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:31",
+    "label": "all around grill: add links ['https://www.instagram.com/all_around_grill']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:32",
+    "label": "Allegro Kiosk: add links ['https://www.instagram.com/allegro.cafe_kiosk']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:33",
+    "label": "Alley: website http://www.alleylimassol.com/; add links ['https://www.instagram.com/alleylimassol']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:34",
+    "label": "ALMAR Seafood Bar: website https://almarseafoodbar.com/; add links ['https://www.instagram.com/almarseafoodbar']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:35",
+    "label": "Aloha Bar: add links ['https://www.facebook.com/100706889342437']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:36",
+    "label": "Alonia Tavern Livadia: add links ['https://www.instagram.com/aloniatavern']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:37",
+    "label": "Amarilino Coffee and More: add links ['https://www.instagram.com/amarilinocoffeenmore']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:39",
+    "label": "Ambelothea Tavern: add links ['http://www.facebook.com/Ambelothea-Tavern-138058322888287']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:41",
+    "label": "Ammos Beach Bar: add links ['https://www.facebook.com/337438102989779']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:42",
+    "label": "Move the pin for Ammos Beach Bar",
+    "outcome": "hold: Name, type and pin changes are checked by a person (and Muse is only 73% sure)"
+   },
+   {
+    "key": "venue_set:43",
+    "label": "Ampeli Coffee Bar Sports Askas: add links ['https://www.instagram.com/ampeli_askas']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:44",
+    "label": "Andria Steak and Grill Restaurant: add links ['https://www.instagram.com/andriasteakhouse']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:45",
+    "label": "Anemi Restaurant: website http://www.maisonanemi.com/",
+    "outcome": "hold: Muse is only 71% sure the place is open"
+   },
+   {
+    "key": "venue_set:46",
+    "label": "Angel's Cup: add links ['https://www.instagram.com/angelscupcoffeeshop']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:48",
+    "label": "Move the pin for Antonis Live Sports Bar",
+    "outcome": "hold: Name, type and pin changes are checked by a person (and Muse is only 69% sure)"
+   },
+   {
+    "key": "venue_set:51",
+    "label": "Arabica Chloraka: add links ['https://www.instagram.com/arabicacoffeechloraka']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:52",
+    "label": "Arabica Coffee House: add links ['https://www.instagram.com/arabicacoffeehousestrovolos']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_close:53",
+    "label": "Close Arapis Coral Bay from 27 December 2026 to 27 March 2027",
+    "outcome": "hold: Muse is only 68% sure"
+   },
+   {
+    "key": "venue_set:54",
+    "label": "Argo: website https://argorestaurantcy.com/",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:55",
+    "label": "Argos Burger: add links ['https://www.instagram.com/argosburger']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:56",
+    "label": "Argyrides Vasa Winery: add links ['https://www.instagram.com/argyrideswinery']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:57",
+    "label": "Aristo's Place Tavern: add links ['https://www.instagram.com/aristostavern']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:59",
+    "label": "Aristos & Kiki Kebab House: add links ['https://www.instagram.com/aristoskikisouvlaki']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:60",
+    "label": "Aristoteleion Mezedopoleion: add links ['https://www.instagram.com/aristoteleion_mezedopoleio']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:62",
+    "label": "Aroma Agoras Coffee Shop: add links ['https://www.instagram.com/aromaagoras']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:63",
+    "label": "Arsinoe Fish Tavern: website http://www.arsinoe-fishtavern.com/",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:64",
+    "label": "Arsos Restaurant Snack Cafe: add links ['https://www.instagram.com/arsosrestaurantsnackcafe']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:65",
+    "label": "Artemis Restaurant: add links ['https://www.instagram.com/artemisrestaurantpissouri']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:66",
+    "label": "Artigiano: add links ['https://www.instagram.com/artigianocy']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:67",
+    "label": "Artima Restaurant: website http://www.carobmill-restaurants.com/; add links ['https://www.instagram.com/artimarestaurant']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:68",
+    "label": "ARTIO Symposium: website http://elinntraditionalsuites.com/; add links ['https://www.instagram.com/artiosymposium']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:69",
+    "label": "Arturo's Fried Chicken: add links ['https://www.instagram.com/arturos.friedchicken.ayianapa']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:70",
+    "label": "Asian Wox: add links ['https://www.instagram.com/asian.wox']",
+    "outcome": "hold: Muse is only 72% sure the place is open"
+   },
+   {
+    "key": "venue_set:72",
+    "label": "Athinaiki Gonia Doner Kebab: add links ['https://www.instagram.com/athinaikigonia']",
+    "outcome": "hold: Muse is only 71% sure the place is open"
+   },
+   {
+    "key": "venue_set:73",
+    "label": "Ativo Coffee and Healthy Spot: add links ['https://www.instagram.com/ativo_healthyspot']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:74",
+    "label": "Avalon Live: add links ['https://www.facebook.com/509897982436711']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:75",
+    "label": "Avo Armenian Food: add links ['https://www.instagram.com/avosarmenianfood']",
+    "outcome": "hold: Muse is only 71% sure the place is open"
+   },
+   {
+    "key": "venue_set:76",
+    "label": "Avra Tavern: add links ['https://www.instagram.com/avratavernayianapa']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:77",
+    "label": "Ayia Mavri winery: website http://www.ayiamavri.com/; add links ['https://www.instagram.com/ayiamavriwinery']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:78",
+    "label": "Ayianapitika Cyprus Tavern: add links ['https://www.instagram.com/ayianapitika']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:80",
+    "label": "Bacchus Restaurant Cafe: website http://www.bacchusrestaurantpaphos.com/",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:81",
+    "label": "Back Street Asian Noodles: add links ['https://www.instagram.com/backstreet.noodles']",
+    "outcome": "hold: Muse is only 72% sure the place is open"
+   },
+   {
+    "key": "venue_set:82",
+    "label": "Bakery Kafeneio Healthy Foodbar: add links ['https://www.instagram.com/bakerykafeneio']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:84",
+    "label": "Balkanika Restaurant: add links ['https://www.instagram.com/balkanika.restaurant.paphos']",
+    "outcome": "hold: Muse is only 71% sure the place is open"
+   },
+   {
+    "key": "venue_set:85",
+    "label": "Bambos Restaurant: website http://bambosrestaurant.com/; add links ['https://www.instagram.com/bambos_restaurant']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:86",
+    "label": "Banana Tree Coffee: add links ['https://www.instagram.com/banana_tree_coffee']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:87",
+    "label": "Beeroom: add links ['https://www.instagram.com/beeroomcraftpub']",
+    "outcome": "hold: Muse is only 70% sure the place is open"
+   },
+   {
+    "key": "venue_set:88",
+    "label": "Blossom Cafe: add links ['https://www.instagram.com/blossomcafe_cy']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:89",
+    "label": "Blue Island Restaurant: add links ['https://www.instagram.com/blueislandrestaurant']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:90",
+    "label": "Blue Lantern Restaurant: add links ['https://www.tripadvisor.com/3241221']",
+    "outcome": "hold: Muse is only 68% sure the place is open"
+   },
+   {
+    "key": "venue_set:91",
+    "label": "Blue Spice Restaurant: website http://www.bluespicerestaurant.com/; add links ['https://www.tripadvisor.com/2470917', 'https://www.instagram.com/bluespice_cyprus']",
+    "outcome": "hold: Muse is only 72% sure the place is open"
+   },
+   {
+    "key": "venue_close:92",
+    "label": "Close Blueberries restaurant Ayia Napa from 27 December 2026 to 27 March 2027",
+    "outcome": "hold: Muse is only 67% sure"
+   },
+   {
+    "key": "venue_set:93",
+    "label": "Bodega Cantina Mexicana: add links ['https://www.instagram.com/bodegacantinamexicana']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:94",
+    "label": "Bonanza Salon: website http://www.bonanzacy.com/; add links ['https://www.instagram.com/bonanza_cy']",
+    "outcome": "hold: Muse is only 68% sure the place is open"
+   },
+   {
+    "key": "venue_set:95",
+    "label": "Bottega Amaro: add links ['https://www.tripadvisor.com/13385152', 'https://www.instagram.com/bottega.amaro']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:96",
+    "label": "Boulevard Bistro Wine Bar: add links ['https://www.tripadvisor.com/4722600']",
+    "outcome": "hold: Muse is only 73% sure the place is open"
+   },
+   {
+    "key": "venue_set:97",
+    "label": "Boutique Patisserie: add links ['https://www.instagram.com/boutique_patisserie']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:99",
+    "label": "Braseiro: website http://www.sunrise.com.cy; add links ['https://www.tripadvisor.com/12615717']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:100",
+    "label": "Bread and Spread: website http://www.breadandspreadlarnaca.com/; add links ['https://www.tripadvisor.com/30513924', 'https://www.instagram.com/breadandspreadlarnaca']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:101",
+    "label": "Break Coffee: website https://locus.cards/coffeebreak",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:102",
+    "label": "Brew Lab: website http://www.brewlab.com.cy; add links ['https://www.tripadvisor.com/5565471']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   },
+   {
+    "key": "venue_set:104",
+    "label": "Brew Your Mind Limassol: add links ['https://www.tripadvisor.com/28095155', 'https://www.instagram.com/brewyourmind_limassol']",
+    "outcome": "hold: Muse is only 72% sure the place is open"
+   },
+   {
+    "key": "venue_set:105",
+    "label": "Brewfellas: add links ['https://www.tripadvisor.com/5040728']",
+    "outcome": "hold: Muse is only 72% sure the place is open"
+   },
+   {
+    "key": "venue_set:106",
+    "label": "Bridgerton Garden Concierge: add links ['https://www.tripadvisor.com/33256486']",
+    "outcome": "hold: Muse is only 74% sure the place is open"
+   }
+  ],
+  "held_count": 94
+ },
+ "next_action": "Nothing to fix. Some changes are waiting for the owner; their decisions appear in muse/app/decisions.json."
+}

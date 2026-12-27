@@ -1,7 +1,777 @@
 {
- "made": "2026-12-26T19:10:25+00:00",
+ "made": "2026-12-27T21:08:11+00:00",
  "what": "What the owner decided about changes held for them in the last 30 days",
  "decisions": [
+  {
+   "kind": "venue_set",
+   "label": "Stephanie Restaurant: hours Mon closed, Tue–Sat 7pm–10pm, Sun 1pm–3pm",
+   "run_id": "health-2026-12-27",
+   "target": "stephanie-restaurant",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 65% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Tremithos Cafe: hours Mon–Tue 9am–12:30pm, 4:30pm–11:30pm, Wed 9am–12:30am, Thu–Sun 9am–12:30pm, 4:30pm–11:30pm",
+   "run_id": "health-2026-12-27",
+   "target": "tremithos-cafe",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 65% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Iliada Beach Bar: add tags ['hotel_bar']",
+   "run_id": "health-2026-12-27",
+   "target": "iliada-beach-bar",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 70% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Il Vesuvio: add tags ['outdoor']",
+   "run_id": "health-2026-12-27",
+   "target": "il-vesuvio",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Radisson Blu Hotel: hours Daily 8am–midnight; phone +35724505800; add tags ['cocktails', 'food', 'sea_view']",
+   "run_id": "health-2026-12-27",
+   "target": "radisson-blu-hotel",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; phone: you approved 6 of 6 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Radisson Beach Resort: phone +35724721110; add tags ['cocktails', 'food', 'sea_view']",
+   "run_id": "health-2026-12-27",
+   "target": "radisson-beach-resort",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: phone: you approved 6 of 6 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 70% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Prasinos Kampos: hours Daily 9am–10pm; phone +35799612368",
+   "run_id": "health-2026-12-27",
+   "target": "prasinos-kampos",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; phone: you approved 6 of 6 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Poseidonia Beach Hotel: hours Daily 9am–midnight; phone +35725321000; add tags ['cocktails', 'food', 'karaoke', 'live_music', 'sea_view']",
+   "run_id": "health-2026-12-27",
+   "target": "poseidonia-beach-hotel",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; phone: you approved 6 of 6 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "PlusSea: hours Mon–Tue closed, Wed–Sun 9am–7pm",
+   "run_id": "health-2026-12-27",
+   "target": "plussea",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "The Sheep Traditional Cafe-Bar: hours Daily 6pm–11pm; phone +35796450050",
+   "run_id": "health-2026-12-27",
+   "target": "the-sheep-traditional-cafe-bar",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; phone: you approved 6 of 6 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "The GrandResort: hours Daily 10am–midnight; phone +35725634333; add tags ['cocktails', 'food', 'sea_view']",
+   "run_id": "health-2026-12-27",
+   "target": "the-grandresort",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; phone: you approved 6 of 6 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "The Agora Hotel: hours Daily 7am–midnight; add tags ['outdoor']",
+   "run_id": "health-2026-12-27",
+   "target": "the-agora-hotel",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Palio Cinema: hours Mon–Fri closed, Sat–Sun 1pm–5pm; add tags ['food']",
+   "run_id": "health-2026-12-27",
+   "target": "palio-cinema",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 70% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "ONAR Mediterranean Bistro: hours Mon–Fri 7am–10:30am, 11:30am–10pm, Sat–Sun 7am–11am, 11:30am–10pm; add tags ['hotel_bar']",
+   "run_id": "health-2026-12-27",
+   "target": "onar-mediterranean-bistro",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 71% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Notes Live Cyprus: hours Mon–Fri closed, Sat 11:30pm–4:30am, Sun closed",
+   "run_id": "health-2026-12-27",
+   "target": "notes-live-cyprus",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 70% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Noc Nightclub: hours Mon–Thu closed, Fri–Sat midnight–4:30am, Sun closed; add tags ['dancing']",
+   "run_id": "health-2026-12-27",
+   "target": "noc-nightclub",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 71% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Moyses The Expedition: add tags ['live_music', 'food', 'dancing']",
+   "run_id": "health-2026-12-27",
+   "target": "moyses-the-expedition",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 66% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Minthis Resort: phone +35726842000; add tags ['food', 'cockta",
+   "run_id": "health-2026-12-27",
+   "target": "minthis-resort",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: phone: you approved 6 of 6 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Mezostrati Tavern: hours Mon closed, Tue–Sat 7pm–1am, Sun noon–6pm",
+   "run_id": "health-2026-12-27",
+   "target": "mezostrati-tavern",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Η Φωλιά του Κούκου: hours Mon–Fri 7pm–midnight, Sat 7pm–1am, Sun closed",
+   "run_id": "health-2026-12-27",
+   "target": "m-cnv-258d903f",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Lost + Found Drinkery: hours Mon–Thu 6pm–12:30am, Fri 6pm–1:30am, Sat 7pm–1:30am, Sun 7pm–midnight",
+   "run_id": "health-2026-12-27",
+   "target": "lost-found-drinkery",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Κύκλος Μουσική Kiklos Mousiki: hours Mon–Thu closed, Fri 9:30pm–2:30am, Sat 11pm–3:30am, Sun closed",
+   "run_id": "health-2026-12-27",
+   "target": "kiklos-mousiki",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 71% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Jubilee Hotel Troodos: phone +35725420107; add tags ['pool_darts']",
+   "run_id": "health-2026-12-27",
+   "target": "jubilee-hotel-troodos",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: phone: you approved 6 of 6 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Giraffe Experience: hours Mon–Thu closed, Fri–Sat 9pm–2am, Sun closed",
+   "run_id": "health-2026-12-27",
+   "target": "giraffe-experience",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 70% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Faros Restaurant: hours Daily 10am–2am; add tags ['food', 'outdoor']",
+   "run_id": "health-2026-12-27",
+   "target": "faros-restaurant-latchi",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 67% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Dionysos Cocktail Sports Bar: hours Mon–Thu closed, Fri–Sun 8am–2am; add tags ['food']",
+   "run_id": "health-2026-12-27",
+   "target": "dionysos-coral-bay",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Prozak Kafeneio: hours Mon–Sat 4pm–11pm, Sun closed; phone +35722104244",
+   "run_id": "health-2026-12-27",
+   "target": "common-room-prozak",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; phone: you approved 6 of 6 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Cigar Lounge Wines & Spirits: hours Mon–Sat 10:30am–8pm, Sun closed",
+   "run_id": "health-2026-12-27",
+   "target": "cigar-lounge-wines-spirits",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Central Night Club: hours Mon–Thu closed, Fri–Sat 11:30pm–4am, Sun closed; add tags ['dancing']",
+   "run_id": "health-2026-12-27",
+   "target": "central-night-club",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Brod Artisanal Bakery Bar: hours Mon–Fri 7:30am–4pm, Sat–Sun 8:30am–4pm; add tags ['food']",
+   "run_id": "health-2026-12-27",
+   "target": "brod-artisanal-bakery-bar",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Breeze Lounge Bar: hours Daily 8:30am–11:45pm; phone +35726955922; add tags ['cocktails', 'food', 'pool_darts']",
+   "run_id": "health-2026-12-27",
+   "target": "breeze-lounge-bar",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; phone: you approved 6 of 6 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 70% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Avlida‘s bar: phone +35726946000; add tags ['cocktails', 'hotel_bar', 'karaoke', 'pool_darts']",
+   "run_id": "health-2026-12-27",
+   "target": "avlidas-bar",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: phone: you approved 6 of 6 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 70% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Asmation: hours Mon–Thu closed, Fri–Sat 11:30am–5am, Sun closed; add tags ['dancing']",
+   "run_id": "health-2026-12-27",
+   "target": "asmation",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "ARTIO - The Vista Kitchen: hours Mon closed, Tue–Fri 3pm–10pm, Sat–Sun 11:30am–9:30pm",
+   "run_id": "health-2026-12-27",
+   "target": "artio-the-vista-kitchen",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 71% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Areso Bar Restaurant: hours Mon–Thu closed, Fri–Sun 8pm–1am",
+   "run_id": "health-2026-12-27",
+   "target": "areso-bar-restaurant",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 70% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "AntiPina Dinner & Live Party: hours Mon–Thu closed, Fri–Sat 8pm–2am, Sun closed; add tags ['live_music']",
+   "run_id": "health-2026-12-27",
+   "target": "antipina-dinner-live-party",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Antigo Mezedopoleio: hours Mon–Sat 4pm–11pm, Sun noon–11pm",
+   "run_id": "health-2026-12-27",
+   "target": "antigo-mezedopoleio",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Albatros Pub & Cafe: hours Mon–Sat 7am–3pm, 7pm–10pm, Sun closed",
+   "run_id": "health-2026-12-27",
+   "target": "albatros-pub-cafe",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 71% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "96 Beer Dome Snack Bar: phone +35797818298; add tags ['craft_beer', 'food']",
+   "run_id": "health-2026-12-27",
+   "target": "96-beer-dome-snack-bar",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: phone: you approved 6 of 6 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "7seas: hours Mon–Thu closed, Fri 11pm–2am, Sat–Sun closed; add tags ['dancing']",
+   "run_id": "health-2026-12-27",
+   "target": "7seas",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "50's Resto-Bar: hours Mon–Tue closed, Wed 9pm–3am, Thu–Fri closed, Sat 9pm–3am, Sun 8pm–3am",
+   "run_id": "health-2026-12-27",
+   "target": "50-s-resto-bar",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Balcony: add tags ['live_music']",
+   "run_id": "health-2026-12-27-b",
+   "target": "balcony",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "11:11 Coffee - Eleven Eleven Coffee Shop - Coral Bay: hours Daily 8am–8pm",
+   "run_id": "health-2026-12-27-b",
+   "target": "11-11-coffee-eleven-eleven-coffee-shop-c",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "1957 Sports Bar & Cafe: add tags ['sports']",
+   "run_id": "health-2026-12-27-b",
+   "target": "1957-sports-bar-cafe",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "A and S Coffee Room: hours Mon–Fri 8am–4pm, Sat–Sun closed",
+   "run_id": "health-2026-12-27-b",
+   "target": "a-and-s-coffee-room",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Afterbite Larnaca | Burgers, Fried Chicken, Cocktails & More: hours Mon–Tue 4pm–10:30pm, Wed–Thu noon–10:30pm, Fri 1pm–10:30pm, Sat noon–11pm, Sun noon–10:30pm",
+   "run_id": "health-2026-12-27-b",
+   "target": "afterbite-larnaca-burgers-fried-chicken-",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Agrovino Wine Shop and Bar: add tags ['food', 'winery']",
+   "run_id": "health-2026-12-27-b",
+   "target": "agrovino-wine-shop-and-bar",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 71% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "ALMAR Seafood Bar: add tags ['cocktails']",
+   "run_id": "health-2026-12-27-b",
+   "target": "almar-seafood-bar",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Amarilino Coffee and More: hours Mon–Sat 7am–7pm, Sun 8am–6pm",
+   "run_id": "health-2026-12-27-b",
+   "target": "amarilino-coffee-and-more",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Amathos Restaurant and Bar: add tags ['outdoor']",
+   "run_id": "health-2026-12-27-b",
+   "target": "amathos-restaurant-and-bar",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Americanos Club: add tags ['dancing']",
+   "run_id": "health-2026-12-27-b",
+   "target": "americanos-club",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Ammos Beach Bar: hours Mon 9am–2am, Tue–Thu 10am–1am, Fri 10am–2am, Sat 10am–3am, Sun 10am–midnight; add tags ['cocktails', 'outdoor', 'sea_view",
+   "run_id": "health-2026-12-27-b",
+   "target": "ammos-beach-bar",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this; add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Ampeli Coffee Bar Sports Askas: add tags ['food', 'sports']",
+   "run_id": "health-2026-12-27-b",
+   "target": "ampeli-coffee-bar-sports-askas",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Angel's Cup: hours Mon–Sat 7:30am–4pm, Sun 9am–5pm",
+   "run_id": "health-2026-12-27-b",
+   "target": "angel-s-cup",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Anoi Pub: phone +35726829480",
+   "run_id": "health-2026-12-27-b",
+   "target": "anoi-pub",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: phone: you approved 6 of 6 like this",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Apron Cooking Stories: add tags ['cocktails']",
+   "run_id": "health-2026-12-27-b",
+   "target": "apron-cooking-stories",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Aqua Club in Pambos Napa Rocks: add tags ['dancing']",
+   "run_id": "health-2026-12-27-b",
+   "target": "aqua-club-in-pambos-napa-rocks",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Arabica Coffee House: hours Mon–Fri 7am–10:15pm, Sat 7am–10:30pm, Sun 7:30am–10:15pm",
+   "run_id": "health-2026-12-27-b",
+   "target": "arabica-coffee-house",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Argos Burger: hours Mon 11:30am–10pm, Tue closed, Wed–Thu 11:30am–10pm, Fri 11:30am–12:30am, Sat 11:30am–10:30pm, Sun 11:30am–10pm",
+   "run_id": "health-2026-12-27-b",
+   "target": "argos-burger",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Aristo's Place Tavern: hours Mon–Sat 6pm–10pm, Sun closed",
+   "run_id": "health-2026-12-27-b",
+   "target": "aristo-s-place-tavern",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Aristoklis Traditional Brunch: hours Mon–Sat 9am–8pm, Sun 9am–3pm",
+   "run_id": "health-2026-12-27-b",
+   "target": "aristoklis-traditional-brunch",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Armadillo Tex Mex: hours Mon–Thu 5:30pm–11:30pm, Fri 5:30pm–1:30am, Sat noon–1:30am, Sun noon–11:30pm",
+   "run_id": "health-2026-12-27-b",
+   "target": "armadillo-tex-mex",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Arsos Restaurant Snack Cafe: hours Mon–Sat 9am–11:30pm, Sun 9am–midnight",
+   "run_id": "health-2026-12-27-b",
+   "target": "arsos-restaurant-snack-cafe",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Artigiano: hours Mon closed, Tue–Sun 8am–midnight",
+   "run_id": "health-2026-12-27-b",
+   "target": "artigiano",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 73% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Asian Wox: hours Mon–Sat noon–10:30pm, Sun 2pm–10:30pm",
+   "run_id": "health-2026-12-27-b",
+   "target": "asian-wox",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Asylum Rock Bar: add tags ['pool_darts']",
+   "run_id": "health-2026-12-27-b",
+   "target": "asylum-rock-bar",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Bacaras Lounge: hours Daily 9am–6:30pm",
+   "run_id": "health-2026-12-27-b",
+   "target": "bacaras-lounge",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 71% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Acropolis Hill Restaurant: hours Mon 11am–11pm, Tue closed, Wed–Fri 11am–11pm, Sat 11am–midnight, Sun 10am–11pm",
+   "run_id": "health-2026-12-27-b",
+   "target": "acropolis-hill-restaurant",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Balkanika Restaurant: hours Mon closed, Tue–Sun noon–10pm",
+   "run_id": "health-2026-12-27-b",
+   "target": "balkanika-restaurant",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 71% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Blue Lantern Restaurant: phone +35799656222",
+   "run_id": "health-2026-12-27-b",
+   "target": "blue-lantern-restaurant",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: phone: you approved 6 of 6 like this",
+   "held_because": "Muse is only 68% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Bonanza Salon: phone +35722522989",
+   "run_id": "health-2026-12-27-b",
+   "target": "bonanza-salon",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: phone: you approved 6 of 6 like this",
+   "held_because": "Muse is only 68% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Bowler's Pub: add tags ['food']",
+   "run_id": "health-2026-12-27-b",
+   "target": "bowler-s-pub",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Bread and Spread: add tags ['outdoor']",
+   "run_id": "health-2026-12-27-b",
+   "target": "bread-and-spread",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Brew Story: hours Mon–Fri 6:30am–5:30pm, Sat 8am–2pm, Sun closed",
+   "run_id": "health-2026-12-27-b",
+   "target": "brew-story",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Brew Your Mind Limassol: hours Mon–Fri 7am–5pm, Sat 8am–3pm, Sun closed",
+   "run_id": "health-2026-12-27-b",
+   "target": "brew-your-mind-limassol",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: hours: you approved 16 of 16 like this",
+   "held_because": "Muse is only 72% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Bridgerton Garden Concierge: add tags ['cocktails']",
+   "run_id": "health-2026-12-27-b",
+   "target": "bridgerton-garden-concierge",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
+   "label": "Britannia Music Hall: add tags ['live_music']",
+   "run_id": "health-2026-12-27-b",
+   "target": "britannia-music-hall",
+   "decided": "2026-12-27",
+   "decision": "approved",
+   "admin_note": "Learned: add tags: you approved 14 of 14 like this",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
   {
    "kind": "venue_remove",
    "label": "Take Drifters Bar & Grill off the map: closed for good",
@@ -394,6 +1164,16 @@
   },
   {
    "kind": "venue_set",
+   "label": "Dolly Snack Bar: add tags ['food']",
+   "run_id": "health-2026-12-20-f",
+   "target": "dolly-snack-bar",
+   "decided": "2026-12-20",
+   "decision": "approved",
+   "admin_note": "Owner approved the tags",
+   "held_because": "Muse is only 74% sure the place is open"
+  },
+  {
+   "kind": "venue_set",
    "label": "Sailor’s Rest Lounge Bar Restaurant: add tags ['hotel_bar']",
    "run_id": "health-2026-12-20-f",
    "target": "sailors-rest-lounge-bar-restaurant",
@@ -411,16 +1191,6 @@
    "decision": "approved",
    "admin_note": "Owner approved the tags",
    "held_because": "Muse is only 60% sure the place is open"
-  },
-  {
-   "kind": "venue_set",
-   "label": "Dolly Snack Bar: add tags ['food']",
-   "run_id": "health-2026-12-20-f",
-   "target": "dolly-snack-bar",
-   "decided": "2026-12-20",
-   "decision": "approved",
-   "admin_note": "Owner approved the tags",
-   "held_because": "Muse is only 74% sure the place is open"
   },
   {
    "kind": "venue_set",
