@@ -1,6 +1,6 @@
 {
-"made": "2026-12-27T00:00:18Z",
-"count": 1526,
+"made": "2026-12-27T19:42:22Z",
+"count": 1556,
 "events": [
 {
 "app_event_id": "0272155a-c97e-46b3-8bb9-768d7c966076",
@@ -1043,6 +1043,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1742"
+},
+{
+"app_event_id": "b408e8fd-25a0-4c8f-8d53-a1e20217c7ac",
+"muse_id": null,
+"venue_id": "georghios-lykourgos-municipal-theatre",
+"date": "2026-12-27",
+"time": "16:00",
+"title": "Children's Theatre Performance \"Stachtopouta\"",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/3f2a/childrens-theatre-performance-stachtopouta-2026"
 },
 {
 "app_event_id": "b74447f6-7a20-4f9d-9c4e-cf42bf192a5a",
@@ -2883,6 +2895,18 @@
 "fixture_id": "5562b99a-b611-45b1-919b-cc7a434de800",
 "source": "the venue",
 "source_url": "https://www.acesbarpaphos.com/"
+},
+{
+"app_event_id": "7694bdf0-912a-4925-87b4-691777bcbacc",
+"muse_id": null,
+"venue_id": "v502",
+"date": "2026-12-29",
+"time": "22:00",
+"title": "Giannis Ploutarchos comes to Cyprus for the holidays for a big concert",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5064"
 },
 {
 "app_event_id": "79b71703-9c88-4d86-9142-7fe99c5f3a1d",
@@ -4745,6 +4769,18 @@
 "source_url": "https://facebook.com/groups/Nitbats/permalink/30251682401101233/"
 },
 {
+"app_event_id": "d7600873-7f7f-4f66-917b-4218a106bb84",
+"muse_id": null,
+"venue_id": "downtown-live",
+"date": "2026-12-30",
+"time": "21:00",
+"title": "Nightstalker return to Cyprus for an evening of authentic rock",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5929"
+},
+{
 "app_event_id": "de4e36a9-efe6-4f26-9952-bca30b49e274",
 "muse_id": null,
 "venue_id": "agros-village",
@@ -5477,6 +5513,18 @@
 "fixture_id": null,
 "source": "the info.cy events listing",
 "source_url": "https://info.cy/events/nye-royal-hills-paphos-2026"
+},
+{
+"app_event_id": "49bbd340-e209-4aa1-ab6e-56bd29bb0eff",
+"muse_id": null,
+"venue_id": "diamonds-night-club",
+"date": "2026-12-31",
+"time": "19:00",
+"title": "New Year's Eve at Diamonds Showbar: cabaret and countdown in Ayia Napa",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/3573"
 },
 {
 "app_event_id": "4a6ffdc1-36c4-4794-96ec-d2f157e6419f",
@@ -7065,6 +7113,18 @@
 "source_url": "https://onradar.events/en/event/834"
 },
 {
+"app_event_id": "760219c8-0c93-4327-bbbb-6203e996a774",
+"muse_id": null,
+"venue_id": "ktima-camelot",
+"date": "2027-01-01",
+"time": "21:00",
+"title": "Oblivion Protocol: NYE 24-Hour Festival in Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/4515"
+},
+{
 "app_event_id": "76e099a2-881c-4b2f-aaf1-e68b4591f372",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -7879,6 +7939,18 @@
 "source_url": "https://nagscy.com/"
 },
 {
+"app_event_id": "074bccca-41ed-458c-a90b-1bce356abb7c",
+"muse_id": null,
+"venue_id": "warehouse-49-2",
+"date": "2027-01-02",
+"time": "23:00",
+"title": "LEOPARDSTOWN CHRISTMAS FESTIVAL LIVE STREAM TV CHANNEL",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6001"
+},
+{
 "app_event_id": "07d3d180-6690-418c-badd-9d7df74229be",
 "muse_id": null,
 "venue_id": "agios-georgios-park",
@@ -7961,6 +8033,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1749"
+},
+{
+"app_event_id": "15158120-8ed0-4f1f-aaf7-3030edcc93b8",
+"muse_id": null,
+"venue_id": "7seas",
+"date": "2027-01-02",
+"time": "22:00",
+"title": "KAPSOUREMATA New Year's fiesta",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5580"
 },
 {
 "app_event_id": "172189b5-c201-49c5-9681-91718df19cd2",
@@ -10341,18 +10425,6 @@
 "source_url": "https://www.minthisresort.com/events/apres-m-at-bar-m/var/ri-6.l-L1"
 },
 {
-"app_event_id": "41de68a9-05d0-4c1a-ae08-77097968c4e6",
-"muse_id": "CNE-D822E6D4",
-"venue_id": "technopolis-20",
-"date": "2027-01-04",
-"time": "20:00",
-"title": "Dialoghi d'Opera – Maria Christina Tsiakourma, Katerina Vassiliadou, Maria Avraam",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Facebook post)",
-"source_url": "https://facebook.com/groups/Nitbats/permalink/30331652649770874/"
-},
-{
 "app_event_id": "45afc333-3779-4ebf-95d9-1af9cc79eece",
 "muse_id": null,
 "venue_id": "paramythoupoli",
@@ -10435,6 +10507,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/4079"
+},
+{
+"app_event_id": "bb2277bc-5776-43bc-b2a3-8b4fe7ee0ed3",
+"muse_id": "CNE-D822E6D4",
+"venue_id": "technopolis-20",
+"date": "2027-01-04",
+"time": "20:00",
+"title": "Dialoghi d'Opera: A musical conversation through opera",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/dialoghi-dopera-a-musical-conversation-through-opera-2027-01-04-2513"
 },
 {
 "app_event_id": "c51a6270-6496-4f2f-b06f-0228ea6d989c",
@@ -11551,6 +11635,18 @@
 "source_url": "https://thepearcyprus.com/guides/christmas-villages-cyprus-2026/"
 },
 {
+"app_event_id": "c8e4a8ae-89bf-421c-83de-da1cb1463461",
+"muse_id": null,
+"venue_id": "palaia-pineza-bar",
+"date": "2027-01-06",
+"time": "21:00",
+"title": "SYNTHES LOCAL",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/synthes-local-2027-01-06-2516"
+},
+{
 "app_event_id": "d4cacaaa-e5b0-430f-86b3-86a411d11bd9",
 "muse_id": "CNE-1913D009",
 "venue_id": "columbia-beach-bar",
@@ -12307,6 +12403,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "0f3ccddc-3a68-41ed-bef0-823251f80620",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-09",
+"time": "22:00",
+"title": "Showing: Real Madrid vs Levante",
+"act_ids": [],
+"fixture_id": "a3523376-c1ef-46b9-9855-4c29760a4756",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "12020d57-302d-4709-b96f-60e4ea2ae1bf",
 "muse_id": null,
 "venue_id": "taps",
@@ -12343,6 +12451,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "14f4d7c1-c530-40cc-ab7f-04dd579869a4",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-09",
+"time": "19:30",
+"title": "Showing: Dundee United vs Rangers",
+"act_ids": [],
+"fixture_id": "8d9a6b25-e29b-41d4-bed6-950df5d0db83",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "16b22f7e-1231-4dc7-85bd-457fdb350913",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -12355,6 +12475,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "1c981712-72f7-4b1e-985b-7fccb765cd14",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-09",
+"time": "22:00",
+"title": "Showing: Exeter City vs Manchester City",
+"act_ids": [],
+"fixture_id": "b8277257-da4f-4f19-9dc7-3cc2d50496e6",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "1cc821e6-cb27-4ee6-98ef-ec1fdf86e4fc",
 "muse_id": "CNE-EE653CAA",
 "venue_id": "v1067",
@@ -12365,6 +12497,18 @@
 "fixture_id": null,
 "source": "a public listing (Social search (Instagram promo))",
 "source_url": "https://www.instagram.com/reel/Dg5ZhRGCvyf/"
+},
+{
+"app_event_id": "1d32aaff-b07c-4128-a7ea-4790f9cbdcf1",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-09",
+"time": "17:00",
+"title": "Showing: Hibernian vs Motherwell",
+"act_ids": [],
+"fixture_id": "f71097f7-f03f-44b9-a5f5-7f8057ba45c0",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "23c43e5f-ba89-4125-b5db-12f59ebd1791",
@@ -12391,6 +12535,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "27f90c60-72dd-4fbc-961b-acf31eb00499",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-09",
+"time": "22:00",
+"title": "Showing: Connacht vs Stade Toulousain",
+"act_ids": [],
+"fixture_id": "9116fe68-e84a-4829-89e1-3e9f8d795fb9",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "29d5b075-aa44-4e66-bd7b-c10c0dbd270f",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -12401,6 +12557,18 @@
 "fixture_id": "35944dbc-697f-48ca-ab6e-d73669e5e34d",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "2f6b74dd-3579-4391-b8ef-deea456f7825",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-09",
+"time": "17:00",
+"title": "Showing: Aberdeen vs Heart of Midlothian",
+"act_ids": [],
+"fixture_id": "adad5227-3562-49ff-b328-399c8e669b3a",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
 "app_event_id": "316bf001-96e0-41f1-a16f-d43bd9bf1715",
@@ -12449,6 +12617,18 @@
 "fixture_id": "f2685c88-a8fd-4e34-bebd-c356c1622a3f",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "3cbd7837-6c0a-4cf2-9432-f33f6e91f6b1",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-09",
+"time": "22:00",
+"title": "Showing: Real Madrid vs Levante",
+"act_ids": [],
+"fixture_id": "a3523376-c1ef-46b9-9855-4c29760a4756",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "3e4d74e8-f603-4d9c-abd2-92a4f38d4a13",
@@ -12547,6 +12727,18 @@
 "fixture_id": "5c13a31b-4748-49c5-a1e0-e1847fa049a3",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "524d6149-80c5-4398-bd87-18da1fbe3e77",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-09",
+"time": "17:00",
+"title": "Showing: Celtic vs Dundee",
+"act_ids": [],
+"fixture_id": "c9648741-5c94-4c76-9fa6-76b8b42e8c6b",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
 "app_event_id": "53d2bd78-eb98-4588-a0bb-1d104b594ee0",
@@ -12693,6 +12885,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "7335c94b-e188-4ba1-82eb-2c5cc56e2879",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-09",
+"time": "22:00",
+"title": "Showing: Exeter City vs Manchester City",
+"act_ids": [],
+"fixture_id": "b8277257-da4f-4f19-9dc7-3cc2d50496e6",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "73925e59-a631-443b-aca4-39f7c02f87ae",
 "muse_id": null,
 "venue_id": "taps",
@@ -12701,6 +12905,18 @@
 "title": "Showing: Montpellier vs Northampton Saints",
 "act_ids": [],
 "fixture_id": "614e6659-088b-4179-97b7-3c30898da663",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "7ee13fb8-f7a8-4c6e-b7ed-8e4de795c0ea",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-09",
+"time": "17:00",
+"title": "Showing: Kilmarnock vs St. Mirren",
+"act_ids": [],
+"fixture_id": "80d5eba6-885b-4992-8b04-187250be4756",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
@@ -12727,6 +12943,18 @@
 "fixture_id": "e125d86f-58c7-4553-a3a2-bfb36f7e6acb",
 "source": "the venue",
 "source_url": "https://www.thegarrisoncy.com/lets-watch-football-together"
+},
+{
+"app_event_id": "8d494f0e-8d8f-455a-8eb1-04fcf31b0936",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-09",
+"time": "17:00",
+"title": "Showing: Aberdeen vs Heart of Midlothian",
+"act_ids": [],
+"fixture_id": "adad5227-3562-49ff-b328-399c8e669b3a",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "8d8c58fa-4fb3-4eaf-bafa-c4bc4bd22277",
@@ -12767,6 +12995,18 @@
 "source_url": "https://lima.events/en/events/5424"
 },
 {
+"app_event_id": "98ed2db6-8837-4ec9-867c-132069a49524",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-09",
+"time": "17:00",
+"title": "Showing: St. Johnstone vs Falkirk",
+"act_ids": [],
+"fixture_id": "41b982dd-596c-453b-bff7-10f7297e8d93",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "998e7e6c-fb33-4d85-bbf7-94edf58d71ec",
 "muse_id": null,
 "venue_id": "taps",
@@ -12787,6 +13027,18 @@
 "title": "Showing: Nottingham Forest vs Liverpool",
 "act_ids": [],
 "fixture_id": "a1c6b975-9e0f-44fa-9037-ebf3b807153c",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "9a35e610-7804-427f-b074-c4678ca1624d",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-09",
+"time": "17:00",
+"title": "Showing: Kilmarnock vs St. Mirren",
+"act_ids": [],
+"fixture_id": "80d5eba6-885b-4992-8b04-187250be4756",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
 },
@@ -12823,6 +13075,18 @@
 "title": "Showing: Karmiotissa vs Aris Limassol",
 "act_ids": [],
 "fixture_id": "1c3f92ae-e73a-4e23-a44a-e9f45cef040c",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "a904bff6-ab59-4e9e-8dfc-266e3ca18a82",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-09",
+"time": "22:00",
+"title": "Showing: Connacht vs Stade Toulousain",
+"act_ids": [],
+"fixture_id": "9116fe68-e84a-4829-89e1-3e9f8d795fb9",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
 },
@@ -12875,6 +13139,30 @@
 "source_url": "https://lima.events/en/events/5264"
 },
 {
+"app_event_id": "af65e497-30d0-40a0-9955-58c475923279",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-09",
+"time": "17:00",
+"title": "Showing: Celtic vs Dundee",
+"act_ids": [],
+"fixture_id": "c9648741-5c94-4c76-9fa6-76b8b42e8c6b",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "b4bf7f59-bb89-4b6e-b9b7-61fecb81127c",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-09",
+"time": "22:00",
+"title": "Showing: Stade Francais vs Cardiff Rugby",
+"act_ids": [],
+"fixture_id": "7892b92d-8683-43ee-8c73-bd552575c8df",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "b9760640-4079-402a-bf1d-5dfad97e097f",
 "muse_id": null,
 "venue_id": "flea-theatre",
@@ -12885,6 +13173,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/2385"
+},
+{
+"app_event_id": "bc7ca130-12b6-43a4-8456-c84db539a23e",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-09",
+"time": "17:00",
+"title": "Showing: St. Johnstone vs Falkirk",
+"act_ids": [],
+"fixture_id": "41b982dd-596c-453b-bff7-10f7297e8d93",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "c073e3c3-1596-454e-b02e-d207acdec18c",
@@ -12943,6 +13243,18 @@
 "title": "Showing: Atlético Madrid vs Racing Santander",
 "act_ids": [],
 "fixture_id": "7c6b61d6-4ea1-4aab-bf8f-d0dc04ad2ef0",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "cb7ae13b-a888-4483-8ca8-66ea318eda95",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-09",
+"time": "19:30",
+"title": "Showing: Dundee United vs Rangers",
+"act_ids": [],
+"fixture_id": "8d9a6b25-e29b-41d4-bed6-950df5d0db83",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
 },
@@ -13033,6 +13345,30 @@
 "source_url": null
 },
 {
+"app_event_id": "eada8a3d-b79f-4fa3-ab7d-9492a91a5ca2",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-09",
+"time": "22:00",
+"title": "Showing: Stade Francais vs Cardiff Rugby",
+"act_ids": [],
+"fixture_id": "7892b92d-8683-43ee-8c73-bd552575c8df",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "ed2a5622-b001-4bbb-95e4-da0551d3505f",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-09",
+"time": "17:00",
+"title": "Showing: Hibernian vs Motherwell",
+"act_ids": [],
+"fixture_id": "f71097f7-f03f-44b9-a5f5-7f8057ba45c0",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "f332a690-a79a-44c4-ad07-aa08664c8c0e",
 "muse_id": "CNE-6A7A89F6",
 "venue_id": "groovy-garden",
@@ -13043,6 +13379,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map — Paphos nightlife)",
 "source_url": "https://cypruseventsmap.com/guides/paphos-nightlife/"
+},
+{
+"app_event_id": "f5bd3307-c01f-40b6-a507-5a03c3e0c846",
+"muse_id": null,
+"venue_id": "v221",
+"date": "2027-01-09",
+"time": "11:00",
+"title": "Monthly Gathering Roll Call",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6000"
 },
 {
 "app_event_id": "fc88cda5-e199-40bd-a4f7-f4185acae63e",
@@ -18527,6 +18875,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/freddy-morecurry"
+},
+{
+"app_event_id": "2aee06d3-b87d-48be-9948-fb1f237bfe89",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-26",
+"time": "8pm",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/karaoke"
 },
 {
 "app_event_id": "4ce73fcc-1252-4830-8008-8da82d98630c",
