@@ -1,6 +1,6 @@
 {
-"made": "2026-12-27T21:08:03Z",
-"count": 2707,
+"made": "2026-12-27T22:03:36Z",
+"count": 2712,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -11073,6 +11073,27 @@
 "until": "2027-03-31",
 "note": "Closed for the winter."
 }
+},
+{
+"venue_id": "castle-square",
+"muse_id": "CNV-E9ECF229",
+"name": "Castle Square",
+"kind": "event_venue",
+"district": "Paphos",
+"area": "Kato Paphos",
+"lat": 34.753632,
+"lng": 32.406953,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"live_music",
+"outdoor",
+"sea_view"
+],
+"owner_managed": false,
+"closed": null
 },
 {
 "venue_id": "catrinas-cyprus",
@@ -34944,6 +34965,26 @@
 "closed": null
 },
 {
+"venue_id": "lefkara-municipality-conference-center",
+"muse_id": "CNV-759F6D09",
+"name": "Lefkara Municipality Conference Center",
+"kind": "event_venue",
+"district": "Larnaca",
+"area": "Pano Lefkara",
+"lat": 34.869253,
+"lng": 33.305612,
+"hours": null,
+"phone": "+35724342422",
+"website": null,
+"links": [],
+"tags": [
+"live_music",
+"outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "lefkara-pavilion",
 "muse_id": "CNV-8FCB04A4",
 "name": "Lefkara Pavilion",
@@ -41159,6 +41200,27 @@
 "closed": null
 },
 {
+"venue_id": "molos-park",
+"muse_id": "CNV-E433A21E",
+"name": "Molos Park",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Limassol seafront",
+"lat": 34.676583,
+"lng": 33.049791,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"live_music",
+"outdoor",
+"sea_view"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "molos-restaurant",
 "muse_id": "CNV-46A75C32",
 "name": "Molos Restaurant",
@@ -45620,6 +45682,26 @@
 "website": null,
 "links": [],
 "tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "old-gsp-square",
+"muse_id": "CNV-8976214C",
+"name": "Old GSP Square",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Nicosia",
+"lat": 35.167918,
+"lng": 33.355959,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"live_music",
+"outdoor"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -59977,6 +60059,26 @@
 "food",
 "karaoke",
 "live_music"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "statos-agios-fotios-village-square",
+"muse_id": "CNV-75FD9A64",
+"name": "Statos–Agios Fotios Village Square",
+"kind": "event_venue",
+"district": "Paphos",
+"area": "Statos-Agios Fotios",
+"lat": 34.88423,
+"lng": 32.62019,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"live_music",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null

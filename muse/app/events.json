@@ -1,6 +1,6 @@
 {
-"made": "2026-12-27T21:08:03Z",
-"count": 1556,
+"made": "2026-12-27T22:03:36Z",
+"count": 1610,
 "events": [
 {
 "app_event_id": "0272155a-c97e-46b3-8bb9-768d7c966076",
@@ -75,6 +75,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "0fd563b8-ebd8-4fb6-b280-b74ff459d334",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-27",
+"time": "21:00",
+"title": "Showing: Crystal Palace vs Arsenal",
+"act_ids": [],
+"fixture_id": "55f64256-7d0b-4962-ac00-9b55d7c42ea3",
+"source": "Alexander's Pub poster in Whats on in Paphos Cyprus",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788519474637376/"
+},
+{
 "app_event_id": "1062357b-ab2d-49a2-8ecc-29b9073ed66f",
 "muse_id": null,
 "venue_id": "taps",
@@ -85,6 +97,18 @@
 "fixture_id": "bef3c168-bce5-4a24-9364-3cc4499b165f",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "1c9dc84c-60c3-43f4-b54b-76896153dd38",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-27",
+"time": "18:30",
+"title": "Showing: Manchester United vs Nottingham Forest",
+"act_ids": [],
+"fixture_id": "d25ee161-d09d-4201-b4be-7f824a34f6fc",
+"source": "Alexander's Pub poster in Whats on in Paphos Cyprus",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788519474637376/"
 },
 {
 "app_event_id": "1dfb67ba-3524-4bf9-bd57-63a90bdee193",
@@ -741,6 +765,18 @@
 "fixture_id": null,
 "source": "a public listing (NB Music Cyprus Live Music Listings Paphos group poster)",
 "source_url": "https://facebook.com/groups/Nitbats/permalink/30381786054757533/"
+},
+{
+"app_event_id": "98edf524-aa46-40b8-acf3-a73fc8ba55ca",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-27",
+"time": "14:00",
+"title": "Showing: Hearts vs Hibernian",
+"act_ids": [],
+"fixture_id": "f89ad6b2-c89a-4716-90f3-86f52ee1d0c2",
+"source": "Alexander's Pub poster in Whats on in Paphos Cyprus",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788519474637376/"
 },
 {
 "app_event_id": "990739ee-3b53-47ed-a77d-df815ee53248",
@@ -1471,6 +1507,30 @@
 "source_url": "https://onradar.events/en/event/1467"
 },
 {
+"app_event_id": "e7374464-8e4f-426c-b403-840fb5b0b089",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-27",
+"time": "14:30",
+"title": "Showing: PDC World Darts Championship – afternoon session",
+"act_ids": [],
+"fixture_id": "91efd099-9f00-418d-90ee-93883fed92f3",
+"source": "Alexander's Pub poster in Whats on in Paphos Cyprus",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788519474637376/"
+},
+{
+"app_event_id": "e8aed1ce-249d-4eb7-8096-369a24c7c70d",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-27",
+"time": "16:00",
+"title": "Showing: Coventry City vs Chelsea",
+"act_ids": [],
+"fixture_id": "e81b0112-6094-4381-ba9b-2c13dae056a3",
+"source": "Alexander's Pub poster in Whats on in Paphos Cyprus",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788519474637376/"
+},
+{
 "app_event_id": "ea311db5-b861-46ae-8dbf-a093aa39f38b",
 "muse_id": "CNE-ECDB7621",
 "venue_id": "by-the-bridge",
@@ -1951,6 +2011,20 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/4062"
+},
+{
+"app_event_id": "747aa545-2c2c-49dd-b1b3-0ce55d5c7c1d",
+"muse_id": "CNE-CBFB25CB",
+"venue_id": "queen-vic",
+"date": "2026-12-28",
+"time": "16:00–19:00",
+"title": "Karaoke with DJ Paul",
+"act_ids": [
+"act-dj-paul"
+],
+"fixture_id": null,
+"source": "a public listing (DJ Paul poster in Whats on in Paphos Cyprus)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788450377977619/"
 },
 {
 "app_event_id": "7bad69aa-38ed-4ee0-8150-b3ad573b06d4",
@@ -3715,12 +3789,14 @@
 "muse_id": null,
 "venue_id": "monara",
 "date": "2026-12-30",
-"time": "8:30pm",
-"title": "Irish Folk Night",
-"act_ids": [],
+"time": "20:30",
+"title": "Alex D Live: Rock, Blues & Reggae",
+"act_ids": [
+"act-alex-d"
+],
 "fixture_id": null,
-"source": "a public listing (Monara weekly schedule)",
-"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3769751316514192/"
+"source": "Monara Facebook event",
+"source_url": "https://www.facebook.com/events/1494588888770062/"
 },
 {
 "app_event_id": "1f0d2820-4553-4830-b1b8-371b23e35fb6",
@@ -4499,6 +4575,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/834"
+},
+{
+"app_event_id": "abbb8be2-90d6-44e9-9193-cd52924d1816",
+"muse_id": null,
+"venue_id": "lefkara-municipality-conference-center",
+"date": "2026-12-30",
+"time": "17:00",
+"title": "♠️ Bridge in Lefkara | Cards, Coffee & Good Company",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/4117"
 },
 {
 "app_event_id": "acef6e11-b8e6-46db-b510-3cf4c34e863d",
@@ -6531,12 +6619,14 @@
 "muse_id": "CNE-10085595",
 "venue_id": "chalkies",
 "date": "2026-12-31",
-"time": "19:00",
-"title": "New Years Eve at Chalkies!",
-"act_ids": [],
+"time": "20:00",
+"title": "New Year's Eve Party with DJ Danny Dubbz",
+"act_ids": [
+"danny"
+],
 "fixture_id": null,
-"source": "a public listing (Cyprus Events Map)",
-"source_url": "https://cypruseventsmap.com/guides/best-new-years-eve-parties-cyprus/"
+"source": "Chalkies bar poster in Whats on in Paphos Cyprus",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788488827973774/"
 },
 {
 "app_event_id": "eaf0479a-b209-4838-af32-cc1fef807161",
@@ -6573,6 +6663,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook Events (public); place corrected by the Cyprus Nights team 22 Dec 2026)",
 "source_url": "https://www.facebook.com/events/1555960396579552/"
+},
+{
+"app_event_id": "f94447af-da5a-49c3-806a-8bed8f443cfa",
+"muse_id": "CNE-8A525AA5",
+"venue_id": "v1181",
+"date": "2026-12-31",
+"time": "20:00",
+"title": "New Year's Eve Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino's own website)",
+"source_url": "https://jelsomino.eu/"
 },
 {
 "app_event_id": "fa999a05-ebb8-465e-9daf-f1414574c36b",
@@ -8203,6 +8305,20 @@
 "source_url": "https://www.facebook.com/events/2555956178232548/"
 },
 {
+"app_event_id": "366cd623-0d2c-484d-a71a-5c8f0a452c15",
+"muse_id": "CNE-D8F2CBD6",
+"venue_id": "new-division",
+"date": "2027-01-02",
+"time": "21:00",
+"title": "DJ Laboon + Papa Champs",
+"act_ids": [
+"act-dj-laboon"
+],
+"fixture_id": null,
+"source": "a public listing (Nicosia Expats group listing with poster)",
+"source_url": "https://facebook.com/groups/nicosiaexpats/permalink/4460173800793728/"
+},
+{
 "app_event_id": "36a58bb2-b9e5-4582-8e59-c372ca7c04b6",
 "muse_id": null,
 "venue_id": "v330",
@@ -8689,6 +8805,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": null
+},
+{
+"app_event_id": "7861bb3e-c0e1-44c9-a7f8-d86a368c1ef3",
+"muse_id": null,
+"venue_id": "statos-agios-fotios-village-square",
+"date": "2027-01-02",
+"time": "14:00",
+"title": "A Christmas drone show above Statos–Agios Fotios",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/3986"
 },
 {
 "app_event_id": "787a262b-96ec-41e6-a63d-ff6f697a3284",
@@ -13441,6 +13569,30 @@
 "source_url": "https://lima.events/en/events/5797"
 },
 {
+"app_event_id": "0516d074-1603-4426-a5fd-af8587b53016",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "21:45",
+"title": "Showing: Inter vs Juventus",
+"act_ids": [],
+"fixture_id": "c1592aa0-6621-49c6-981d-d1aa92148e83",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "08cedc00-78a4-4b8d-a62e-85bf83ae8900",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "16:30",
+"title": "Showing: Norwich City vs Derby County",
+"act_ids": [],
+"fixture_id": "e83e5089-cd0b-49eb-8aca-3469138510a1",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "127d6467-4fe8-4954-9165-bc4c5465a984",
 "muse_id": null,
 "venue_id": "bottles-cava-minthis-resort",
@@ -13451,6 +13603,126 @@
 "fixture_id": null,
 "source": "Minthis Resort’s events page",
 "source_url": "https://www.minthisresort.com/events/champagnetasting1/var/ri-1.l-L1"
+},
+{
+"app_event_id": "14b226f1-f63d-4923-b117-17ef280721ad",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "17:00",
+"title": "Showing: Asteras Tripolis vs Panathinaikos",
+"act_ids": [],
+"fixture_id": "4699f510-ad8d-4abc-9b85-9a1a3b336e49",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "25b20653-64a1-4e4c-8eb7-597160332dd3",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "19:30",
+"title": "Showing: Aris vs PAOK",
+"act_ids": [],
+"fixture_id": "ddc43dde-d9f6-4bed-9fd8-8e77daa9394f",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "2b2fa5e0-fb36-444f-a50d-6f9ae762105b",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "16:00",
+"title": "Showing: Olympiakos Nicosia vs Omonia Aradippou",
+"act_ids": [],
+"fixture_id": "debb62cc-beff-471c-b6a7-4d901abc7e47",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "2eb2d9a8-8e6f-409b-85df-057fa74e9c9f",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "19:30",
+"title": "Showing: Sale Sharks vs Clermont Auvergne",
+"act_ids": [],
+"fixture_id": "1a4c1877-35d3-4cb5-9a48-05961ae5bd64",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "30e4421f-1466-4584-8c2b-374ef6f08621",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "14:00",
+"title": "Showing: Coventry City vs Barrow",
+"act_ids": [],
+"fixture_id": "043efa01-7a7a-4a67-b2aa-4c50918b2888",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "343d2bb5-2811-4d0a-add2-8dbd8890698d",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "15:00",
+"title": "Showing: Masters first round: Wu Yize v Ali Carter",
+"act_ids": [],
+"fixture_id": "329d823a-10f3-422b-8074-aa1199389fcb",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "3bf4ca6c-e4f4-4995-a1a3-f2664281cce4",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "15:00",
+"title": "Showing: Racing 92 vs Bristol Bears",
+"act_ids": [],
+"fixture_id": "c6375d7a-2969-449f-a025-10be65308ded",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "3db6213d-e5b2-4175-bc12-288e69be57b7",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "19:00",
+"title": "Showing: Krasava ENY vs Omonia Nicosia",
+"act_ids": [],
+"fixture_id": "8852a5b6-2b3b-4ca3-81a7-35de7bba2bca",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "443789b3-9bf6-4ad6-9aa8-ed39083f6cbc",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "16:30",
+"title": "Showing: Brentford vs Hull City",
+"act_ids": [],
+"fixture_id": "453db42d-46a8-4842-a5f9-836f84fdb498",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "45de49bf-a27b-4feb-ab78-336a6ad10571",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "22:00",
+"title": "Showing: Osasuna vs FC Barcelona",
+"act_ids": [],
+"fixture_id": "3dfeea4f-4064-4e77-983a-8d9b98af6cc0",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
 "app_event_id": "4a846de3-9615-4f8a-9c0a-f6883917bdc5",
@@ -13477,6 +13749,30 @@
 "source_url": "https://events.letsgo.cy/en/event/luca-minnelli-with-orchestra-2027-01-10-1803"
 },
 {
+"app_event_id": "517f0306-c70a-42e3-9f86-4c54bbfc36ff",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "21:00",
+"title": "Showing: John Higgins vs Chang Bingyu",
+"act_ids": [],
+"fixture_id": "65bcff05-7371-4f9a-9d2b-49cf9851650d",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "51d3ee20-9a95-4e4e-8039-01e24c019e10",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "15:30",
+"title": "Showing: Mansfield Town vs Tottenham Hotspur",
+"act_ids": [],
+"fixture_id": "69ac21de-eae0-4f8a-91cc-308c07d1997f",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "5c15bd1f-ee6b-4d92-a2fb-94c023431b14",
 "muse_id": null,
 "venue_id": "pantheon-theatre",
@@ -13487,6 +13783,18 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5965"
+},
+{
+"app_event_id": "6266779d-e0f8-43b2-b5d3-75f5b1dad948",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "17:15",
+"title": "Showing: Saracens vs Lions",
+"act_ids": [],
+"fixture_id": "45e88143-5c1c-4d86-b8d7-091215c9f822",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
 "app_event_id": "669a58f4-5365-4ca3-bbee-03b0dbc10748",
@@ -13503,6 +13811,30 @@
 "source_url": null
 },
 {
+"app_event_id": "67a4839e-f3bb-46fc-96a3-a927627c34d9",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "16:30",
+"title": "Showing: Preston North End vs West Ham United",
+"act_ids": [],
+"fixture_id": "fcbf7e0a-1fa9-4fb0-a0a7-1195a4d3550b",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "67f2dcb7-25da-4686-8078-5603bcc09222",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "16:30",
+"title": "Showing: Brentford vs Hull City",
+"act_ids": [],
+"fixture_id": "453db42d-46a8-4842-a5f9-836f84fdb498",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "6862388c-e182-4d7f-a75e-504c0eb0cba3",
 "muse_id": "CNE-25AA35DD",
 "venue_id": "pantheon-theatre",
@@ -13513,6 +13845,54 @@
 "fixture_id": null,
 "source": "a public listing (Facebook post)",
 "source_url": "https://www.facebook.com/events/911136848687885/"
+},
+{
+"app_event_id": "6e07a9f5-319b-49e8-9d1b-17d2ebeed99c",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "19:00",
+"title": "Showing: Krasava ENY vs Omonia Nicosia",
+"act_ids": [],
+"fixture_id": "8852a5b6-2b3b-4ca3-81a7-35de7bba2bca",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "70d25359-2514-47c1-a615-2ce9a2c201ce",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "16:30",
+"title": "Showing: Preston North End vs West Ham United",
+"act_ids": [],
+"fixture_id": "fcbf7e0a-1fa9-4fb0-a0a7-1195a4d3550b",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "7272b74e-1113-49de-94e9-fe99fd5ac965",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "17:15",
+"title": "Showing: Union Bordeaux Bègles vs Munster",
+"act_ids": [],
+"fixture_id": "da80c808-10fb-49f4-862e-4d93bcae0b1c",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "77a6f06e-f49f-473c-a047-0608dacc2459",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "18:30",
+"title": "Showing: Chelsea vs Manchester United",
+"act_ids": [],
+"fixture_id": "014f36cd-46b2-4b8a-ba43-77fb7c80aac3",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
 "app_event_id": "7bb6fea2-5957-4861-919a-ae26897723ab",
@@ -13539,6 +13919,18 @@
 "source_url": "https://lima.events/en/events/4025"
 },
 {
+"app_event_id": "86c79286-8dfc-444b-93ff-4163acc03236",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "17:15",
+"title": "Showing: Saracens vs Lions",
+"act_ids": [],
+"fixture_id": "45e88143-5c1c-4d86-b8d7-091215c9f822",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "894e2c0b-a095-43fb-be70-e682395fb083",
 "muse_id": "CNE-CA6BB88E",
 "venue_id": "savino-live",
@@ -13563,6 +13955,42 @@
 "source_url": "https://www.facebook.com/events/1718215753281007/"
 },
 {
+"app_event_id": "8e21f4f7-e727-4756-a604-d709f046a9b4",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "15:00",
+"title": "Showing: Racing 92 vs Bristol Bears",
+"act_ids": [],
+"fixture_id": "c6375d7a-2969-449f-a025-10be65308ded",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "8fae2187-36da-4da6-ade2-b9b20b5bf3c9",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "18:30",
+"title": "Showing: Hamburger SV vs Bayer 04 Leverkusen",
+"act_ids": [],
+"fixture_id": "feba2fe1-5852-4393-b954-86880cdafc9e",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "97cac867-427c-4206-b8ac-386d8387bb3c",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "18:30",
+"title": "Showing: Chelsea vs Manchester United",
+"act_ids": [],
+"fixture_id": "014f36cd-46b2-4b8a-ba43-77fb7c80aac3",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "993015f3-0824-42f1-b375-6e84773d9b33",
 "muse_id": "CNE-E31221CA",
 "venue_id": "jubilee-hotel-troodos",
@@ -13575,6 +14003,90 @@
 "source_url": "https://www.cyprus.bz/event/413a/wine-steak-vol1-guided-wine-steak-dinner-in-troodos-2027"
 },
 {
+"app_event_id": "99b6ee4e-c10c-4409-b789-727d3aa7bb00",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "16:30",
+"title": "Showing: Norwich City vs Derby County",
+"act_ids": [],
+"fixture_id": "e83e5089-cd0b-49eb-8aca-3469138510a1",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "9ca70dad-daa6-4d7b-8c94-5fa0819d1ef6",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "16:00",
+"title": "Showing: Olympiakos Nicosia vs Omonia Aradippou",
+"act_ids": [],
+"fixture_id": "debb62cc-beff-471c-b6a7-4d901abc7e47",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "a26035fb-7f06-4782-997a-fdf77751d0a6",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "21:45",
+"title": "Showing: Inter vs Juventus",
+"act_ids": [],
+"fixture_id": "c1592aa0-6621-49c6-981d-d1aa92148e83",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "a2cf7387-7d24-493b-ad32-55051cb4fa45",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "19:30",
+"title": "Showing: Aris vs PAOK",
+"act_ids": [],
+"fixture_id": "ddc43dde-d9f6-4bed-9fd8-8e77daa9394f",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "ad0060ff-493e-4434-8059-e0d824d5e4ea",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "22:00",
+"title": "Showing: Osasuna vs FC Barcelona",
+"act_ids": [],
+"fixture_id": "3dfeea4f-4064-4e77-983a-8d9b98af6cc0",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "aeacd020-69a6-4ff2-9fce-a20d4bde014d",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "15:00",
+"title": "Showing: Masters first round: Wu Yize v Ali Carter",
+"act_ids": [],
+"fixture_id": "329d823a-10f3-422b-8074-aa1199389fcb",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "b148b896-5aef-424a-a85e-854cdfa8ace9",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "17:15",
+"title": "Showing: Union Bordeaux Bègles vs Munster",
+"act_ids": [],
+"fixture_id": "da80c808-10fb-49f4-862e-4d93bcae0b1c",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "c02b27be-5b3d-46c7-868e-1147ccc64cba",
 "muse_id": "CNE-1D58CD91",
 "venue_id": "monte-caputo",
@@ -13585,6 +14097,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus.BZ)",
 "source_url": "https://www.cyprus.bz/events/january"
+},
+{
+"app_event_id": "cc0857e6-cb97-4ae3-b701-366f4f568093",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "17:00",
+"title": "Showing: Asteras Tripolis vs Panathinaikos",
+"act_ids": [],
+"fixture_id": "4699f510-ad8d-4abc-9b85-9a1a3b336e49",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
 "app_event_id": "d1cc1b35-4ce3-4c46-8111-308c8e2aadec",
@@ -13601,6 +14125,54 @@
 "source_url": "https://www.breezegroup.com.cy/bordello"
 },
 {
+"app_event_id": "d3629ce1-4d36-44d4-8526-d68b8fa91e17",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "19:30",
+"title": "Showing: Sale Sharks vs Clermont Auvergne",
+"act_ids": [],
+"fixture_id": "1a4c1877-35d3-4cb5-9a48-05961ae5bd64",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "dbf7d15b-a004-4f2c-af6d-d50b05b23ae4",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "18:30",
+"title": "Showing: Hamburger SV vs Bayer 04 Leverkusen",
+"act_ids": [],
+"fixture_id": "feba2fe1-5852-4393-b954-86880cdafc9e",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "e60f7b11-352b-445e-866e-13e131aab4f6",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "16:30",
+"title": "Showing: West Bromwich Albion vs Stoke City",
+"act_ids": [],
+"fixture_id": "49747445-814d-491d-9a85-ecfc62e50e2b",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "ef32e08d-a4e3-40e2-9066-fd465b6d096f",
+"muse_id": null,
+"venue_id": "the-garrison-bar-grill",
+"date": "2027-01-10",
+"time": "19:00",
+"title": "Showing: Krasava ENY vs Omonia Nicosia",
+"act_ids": [],
+"fixture_id": "8852a5b6-2b3b-4ca3-81a7-35de7bba2bca",
+"source": "the venue",
+"source_url": "https://www.thegarrisoncy.com/lets-watch-football-together"
+},
+{
 "app_event_id": "f3b8c115-ecc1-4be2-9760-d6894a4ae5e5",
 "muse_id": null,
 "venue_id": "thoc-theatre-evis-gavrilides-hall",
@@ -13611,6 +14183,54 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5264"
+},
+{
+"app_event_id": "f69fd9fd-2452-45c3-8e47-1772db692686",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "16:30",
+"title": "Showing: West Bromwich Albion vs Stoke City",
+"act_ids": [],
+"fixture_id": "49747445-814d-491d-9a85-ecfc62e50e2b",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "f85136e5-c86b-4ffc-8457-7594fe824584",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-10",
+"time": "15:30",
+"title": "Showing: Mansfield Town vs Tottenham Hotspur",
+"act_ids": [],
+"fixture_id": "69ac21de-eae0-4f8a-91cc-308c07d1997f",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "faa39993-fe5f-4a26-97f5-3a8bfb2a112f",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "21:00",
+"title": "Showing: John Higgins vs Chang Bingyu",
+"act_ids": [],
+"fixture_id": "65bcff05-7371-4f9a-9d2b-49cf9851650d",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "fb048274-39a0-4150-aa2c-c108fa263e11",
+"muse_id": null,
+"venue_id": "the-garrison-bar-grill",
+"date": "2027-01-10",
+"time": "16:00",
+"title": "Showing: Olympiakos Nicosia vs Omonia Aradippou",
+"act_ids": [],
+"fixture_id": "debb62cc-beff-471c-b6a7-4d901abc7e47",
+"source": "the venue",
+"source_url": "https://www.thegarrisoncy.com/lets-watch-football-together"
 },
 {
 "app_event_id": "0629a5d5-b0cb-41a2-a3f5-732a804913a1",
@@ -15311,6 +15931,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus.BZ)",
 "source_url": "https://www.cyprus.bz/event/3576/mia-nyxta-ston-paradeiso-2027"
+},
+{
+"app_event_id": "fbcef0f0-7392-4ecd-a9fd-9146c94d42ab",
+"muse_id": null,
+"venue_id": "old-gsp-square",
+"date": "2027-01-24",
+"time": "time not published",
+"title": "Nicosia Marathon, 24 January 2027",
+"act_ids": [],
+"fixture_id": null,
+"source": "the info.cy events listing",
+"source_url": "https://info.cy/events/nicosia-marathon-2027"
 },
 {
 "app_event_id": "0b791be7-fae5-4f94-8105-48d5ac342dc0",
@@ -17697,6 +18329,18 @@
 "source_url": "https://info.cy/events/parfenov-nabokov-limassol-2027"
 },
 {
+"app_event_id": "b25a5190-3f65-4288-b29a-8a8fd75f561e",
+"muse_id": null,
+"venue_id": "castle-square",
+"date": "2027-02-27",
+"time": "time not published",
+"title": "TUI Cyprus Marathon in Paphos, 27–28 February 2027",
+"act_ids": [],
+"fixture_id": null,
+"source": "the info.cy events listing",
+"source_url": "https://info.cy/events/tui-cyprus-marathon-2027"
+},
+{
 "app_event_id": "c58864f5-2a96-49e5-8dbc-5c00bbb32bc7",
 "muse_id": "CNE-0BF25452",
 "venue_id": "meeting",
@@ -18507,6 +19151,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/chris-andre"
+},
+{
+"app_event_id": "b5084088-7832-42e3-8f38-53af119689fc",
+"muse_id": null,
+"venue_id": "molos-park",
+"date": "2027-04-03",
+"time": "time not published",
+"title": "Limassol Marathon, 3–4 April 2027",
+"act_ids": [],
+"fixture_id": null,
+"source": "the info.cy events listing",
+"source_url": "https://info.cy/events/limassol-marathon-2027"
 },
 {
 "app_event_id": "fabac697-4dec-4bcd-93a7-c83bf43233e4",

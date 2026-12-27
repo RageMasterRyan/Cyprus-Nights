@@ -1,6 +1,6 @@
 {
-"made": "2026-12-27T21:08:03Z",
-"count": 127,
+"made": "2026-12-27T22:03:36Z",
+"count": 130,
 "acts": [
 {
 "act_id": "act-acidfox",
@@ -207,6 +207,12 @@
 ]
 },
 {
+"act_id": "act-dj-laboon",
+"muse_id": "CNA-F317B68C",
+"name": "DJ Laboon",
+"links": []
+},
+{
 "act_id": "act-dj-marios-vouniotis",
 "muse_id": "CNA-8C164D56",
 "name": "DJ Marios Vouniotis",
@@ -230,6 +236,12 @@
 "act_id": "act-dj-paris-skordakis",
 "muse_id": null,
 "name": "DJ Paris Skordakis",
+"links": []
+},
+{
+"act_id": "act-dj-paul",
+"muse_id": "CNA-09F69BE8",
+"name": "DJ Paul",
 "links": []
 },
 {
@@ -580,6 +592,12 @@
 "act_id": "act-panagiota-frangou",
 "muse_id": "CNA-B7FE0198",
 "name": "Panagiota Frangou",
+"links": []
+},
+{
+"act_id": "act-papa-champs",
+"muse_id": "CNA-5682D92B",
+"name": "Papa Champs",
 "links": []
 },
 {

@@ -1,6 +1,6 @@
 {
-"made": "2026-12-27T21:08:03Z",
-"count": 19,
+"made": "2026-12-27T22:03:36Z",
+"count": 20,
 "deals": [
 {
 "app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
@@ -226,6 +226,19 @@
 "runs_until": "2027-03-19",
 "posted_by": "listing",
 "source_url": "https://facebook.com/groups/hntsntips/permalink/29625145733817253/"
+},
+{
+"app_deal_id": "22b2069e-60a9-4814-bd80-a5929e28eb5b",
+"venue_id": "v221",
+"title": "Sunday Brunch Buffet",
+"days": [
+"sun"
+],
+"from": "12:00",
+"until": "16:00",
+"runs_until": "2027-03-27",
+"posted_by": "listing",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788426957979961/"
 },
 {
 "app_deal_id": "5fcffa0b-e718-4aba-9429-d14893fd5b00",

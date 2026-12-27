@@ -1,0 +1,150 @@
+{
+ "run_id": "daily-2026-12-27-b",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-27T00:00:18Z' but the app files here were made '2026-12-27T22:03:08Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 5,
+  "new_acts": 3,
+  "fixtures": 0,
+  "events": 5,
+  "showings": 5,
+  "showing_rules": 0,
+  "deals": 1,
+  "listing_places": 8
+ },
+ "resolved": {},
+ "listing_places": [
+  {
+   "keys": [
+    "lefkara municipality"
+   ],
+   "venue_id": "CNV-759F6D09"
+  },
+  {
+   "keys": [
+    "coral bay dreams, coral bay ave, 8560 peyia, cyprus"
+   ],
+   "venue_id": "dionysos-coral-bay"
+  },
+  {
+   "keys": [
+    "statos–agios fotios christmas village"
+   ],
+   "venue_id": "CNV-75FD9A64"
+  },
+  {
+   "keys": [
+    "upper village road"
+   ],
+   "reason": "A procession route on the upper village road in Kalopanayiotis, not a named venue people go to."
+  },
+  {
+   "keys": [
+    "old gsp square, nicosia"
+   ],
+   "venue_id": "CNV-8976214C"
+  },
+  {
+   "keys": [
+    "central square of arakapas"
+   ],
+   "cannot_tell": true,
+   "reason": "Central Square is the Mandarin Festival site, but no verifiable pin for the square itself was found."
+  },
+  {
+   "keys": [
+    "castle square, kato paphos"
+   ],
+   "venue_id": "CNV-E9ECF229"
+  },
+  {
+   "keys": [
+    "western end of molos park, limassol"
+   ],
+   "venue_id": "CNV-E433A21E"
+  }
+ ],
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "acts_added": 3,
+   "deals_added": 1,
+   "rules_added": 0,
+   "events_added": 3,
+   "venues_added": 5,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 41,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “New Years Eve at Chalkies!” at Chalkies: now “New Year's Eve Party with DJ Danny Dubbz”, 2026-12-31 20:00 at Chalkies",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:1",
+    "label": "Update “Irish Folk Night” at Monara Live Music & Sports Bar: now “Alex D Live: Rock, Blues & Reggae”, 2026-12-30 20:30 at Monara Live Music & Sports Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "showing_add:2",
+    "label": "Alexander's shows Hearts vs Hibernian",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:3",
+    "label": "Alexander's shows Coventry City vs Chelsea",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:4",
+    "label": "Alexander's shows Manchester United vs Nottingham Forest",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:5",
+    "label": "Alexander's shows Crystal Palace vs Arsenal",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:6",
+    "label": "Alexander's shows PDC World Darts Championship – afternoon session",
+    "outcome": "done: showing added"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "listing_places": {
+   "left": [],
+   "linked": 6,
+   "said_no": 1,
+   "cannot_tell": 1
+  },
+  "shows_brought_back": {
+   "new": 5,
+   "places": [
+    "Statos–Agios Fotios Christmas Village → Statos–Agios Fotios Village Square",
+    "Castle Square → Castle Square",
+    "Lefkara Municipality → Lefkara Municipality Conference Center",
+    "Old GSP Square → Old GSP Square",
+    "Western end of Molos Park → Molos Park",
+    "Coral Bay Dreams → Dionysos Cocktail Sports Bar"
+   ]
+  }
+ },
+ "next_action": "No action needed."
+}

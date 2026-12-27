@@ -1,7 +1,63 @@
 {
-"made": "2026-12-27T21:08:03Z",
-"count": 17,
+"made": "2026-12-27T22:03:36Z",
+"count": 19,
 "quiet_places": [
+{
+"venue_id": "antipina-dinner-live-party",
+"name": "AntiPina Dinner & Live Party",
+"district": "Nicosia",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-27",
+"last_title": "Sunday Reunion 80s & 90s Xmas Party",
+"look_at": [
+"https://www.facebook.com/1429189554024984",
+"https://www.facebook.com/AntipeinaLive"
+]
+},
+{
+"venue_id": "kesh",
+"name": "Kesh",
+"district": "Limassol",
+"usually": [
+"dancing",
+"dj"
+],
+"last_show": "2026-12-27",
+"last_title": "Kosta Kritikos - Angie at Kesh",
+"look_at": [
+"https://www.facebook.com/104176031340208",
+"https://www.instagram.com/kesh_limassol/"
+]
+},
+{
+"venue_id": "lexeko-estate",
+"name": "Lexeko Estate",
+"district": "Nicosia",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-27",
+"last_title": "Lexeko Winter Fest",
+"look_at": [
+"https://www.facebook.com/523884117982068"
+]
+},
+{
+"venue_id": "sto-dromo-bar",
+"name": "Sto Dromo Bar",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-27",
+"last_title": "Maria Christodoulou + Elena Michaelidou + Evelina Kafkalia",
+"look_at": [
+"https://www.facebook.com/589349364563256",
+"https://www.instagram.com/stodromobar"
+]
+},
 {
 "venue_id": "hunters-cafe",
 "name": "The Hunter Cafe Bar",
@@ -76,21 +132,6 @@
 ]
 },
 {
-"venue_id": "new-division",
-"name": "New Division",
-"district": "Nicosia",
-"usually": [
-"dj",
-"live_music"
-],
-"last_show": "2026-12-20",
-"last_title": "Alternative Brains Rule takeover in Nicosia",
-"look_at": [
-"https://www.facebook.com/NewDivisionPub",
-"https://www.instagram.com/newdivisionpub"
-]
-},
-{
 "venue_id": "celar-27",
 "name": "Celar 27",
 "district": "Nicosia",
@@ -132,22 +173,6 @@
 "https://www.facebook.com/GhettoCocktailBar/",
 "https://www.ghettococktailbar.com/",
 "https://www.instagram.com/ghettococktailbar/"
-]
-},
-{
-"venue_id": "v1181",
-"name": "Jelsomino",
-"district": "Limassol",
-"usually": [
-"karaoke"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://jelsomino.eu/",
-"https://www.facebook.com/jelsomino.limassol",
-"https://www.instagram.com/jelsomino.limassol/",
-"https://www.tiktok.com/@jelsomino.limassol"
 ]
 },
 {
