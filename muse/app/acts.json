@@ -1,6 +1,6 @@
 {
-"made": "2026-12-28T00:15:02Z",
-"count": 130,
+"made": "2026-12-28T10:00:55Z",
+"count": 163,
 "acts": [
 {
 "act_id": "act-acidfox",
@@ -25,6 +25,12 @@
 ]
 },
 {
+"act_id": "act-aimili-charalampous",
+"muse_id": "CNA-E773A2FB",
+"name": "Aimili Charalampous",
+"links": []
+},
+{
 "act_id": "act-alex-d",
 "muse_id": "CNA-5E721B92",
 "name": "Alex D",
@@ -34,6 +40,12 @@
 "act_id": "act-alex-mancell",
 "muse_id": "CNA-C92809AC",
 "name": "Alex Mancell",
+"links": []
+},
+{
+"act_id": "act-alex-montana",
+"muse_id": "CNA-A010AF1C",
+"name": "Alex Montana",
 "links": []
 },
 {
@@ -65,6 +77,14 @@
 "muse_id": "CNA-ECB5B897",
 "name": "Anna (quiz host, The Local Pub)",
 "links": []
+},
+{
+"act_id": "act-antony-k",
+"muse_id": "CNA-E88181A9",
+"name": "Antony K",
+"links": [
+"https://www.instagram.com/antony_.k/"
+]
 },
 {
 "act_id": "act-berlin-beats-djs",
@@ -178,6 +198,12 @@
 "links": []
 },
 {
+"act_id": "act-dj-deleasis",
+"muse_id": "CNA-70B68A22",
+"name": "DJ Deleasis",
+"links": []
+},
+{
 "act_id": "act-dj-elmeco",
 "muse_id": "CNA-6C2F3146",
 "name": "DJ Elmeco",
@@ -260,6 +286,12 @@
 ]
 },
 {
+"act_id": "act-dj-romi",
+"muse_id": "CNA-545B49FA",
+"name": "DJ Romi",
+"links": []
+},
+{
 "act_id": "act-dj-saro",
 "muse_id": "CNA-DDC886B2",
 "name": "DJ Saro",
@@ -291,6 +323,12 @@
 "act_id": "act-dj-vasilis-koutonias",
 "muse_id": null,
 "name": "DJ Vasilis Koutonias",
+"links": []
+},
+{
+"act_id": "act-doody",
+"muse_id": "CNA-C4DCB6DE",
+"name": "Doody",
 "links": []
 },
 {
@@ -373,6 +411,12 @@
 "links": []
 },
 {
+"act_id": "act-giorgos-efthymiadis",
+"muse_id": "CNA-69F40BBD",
+"name": "Giorgos Efthymiadis",
+"links": []
+},
+{
 "act_id": "act-giorgos-iliadis",
 "muse_id": "CNA-FC88F910",
 "name": "Giorgos Iliadis",
@@ -404,15 +448,41 @@
 ]
 },
 {
+"act_id": "act-joanna",
+"muse_id": "CNA-C42FF5DB",
+"name": "Joanna",
+"links": []
+},
+{
 "act_id": "act-kaela-santosh",
 "muse_id": "CNA-3AA112D9",
 "name": "Kaela Santosh",
 "links": []
 },
 {
+"act_id": "act-konstantinos-christoforou",
+"muse_id": "CNA-3735EAEA",
+"name": "Konstantinos Christoforou",
+"links": []
+},
+{
+"act_id": "act-kosta-kritikos",
+"muse_id": "CNA-95C21CE4",
+"name": "Kosta Kritikos",
+"links": [
+"https://www.instagram.com/kosta_kritikos/"
+]
+},
+{
 "act_id": "act-layla-mancell",
 "muse_id": "CNA-B9CE081C",
 "name": "Layla Mancell",
+"links": []
+},
+{
+"act_id": "act-leonidas-balavas",
+"muse_id": "CNA-9D660588",
+"name": "Leonidas Balavas",
 "links": []
 },
 {
@@ -422,6 +492,12 @@
 "links": [
 "https://www.instagram.com/p/DgpWbiNoC__/"
 ]
+},
+{
+"act_id": "act-lords-of-the-sound",
+"muse_id": "CNA-68995EE1",
+"name": "Lords of the Sound",
+"links": []
 },
 {
 "act_id": "act-loukas-yorkas",
@@ -436,6 +512,60 @@
 "act_id": "act-lps",
 "muse_id": "CNA-35439D3E",
 "name": "LPS",
+"links": []
+},
+{
+"act_id": "act-m-cna-09be54e8",
+"muse_id": "CNA-09BE54E8",
+"name": "Πεττής, Γιώρκος και Άντρος",
+"links": []
+},
+{
+"act_id": "act-m-cna-1ea798ef",
+"muse_id": "CNA-1EA798EF",
+"name": "Χρίστος Θεοδούλου",
+"links": []
+},
+{
+"act_id": "act-m-cna-427499b6",
+"muse_id": "CNA-427499B6",
+"name": "Τόμυς Τρίττης",
+"links": []
+},
+{
+"act_id": "act-m-cna-46505081",
+"muse_id": "CNA-46505081",
+"name": "Χριστάκης Αναστασίου",
+"links": []
+},
+{
+"act_id": "act-m-cna-61bbe282",
+"muse_id": "CNA-61BBE282",
+"name": "Παντελής Θεοδούλου",
+"links": []
+},
+{
+"act_id": "act-m-cna-bf7619f6",
+"muse_id": "CNA-BF7619F6",
+"name": "Πανίκος Πέτρου",
+"links": []
+},
+{
+"act_id": "act-m-cna-caadce5a",
+"muse_id": "CNA-CAADCE5A",
+"name": "Θωμάς και Χρίστος",
+"links": []
+},
+{
+"act_id": "act-m-cna-ec2a1a79",
+"muse_id": "CNA-EC2A1A79",
+"name": "Ραφαήλ Πέτρου",
+"links": []
+},
+{
+"act_id": "act-maldiva",
+"muse_id": "CNA-90C84C70",
+"name": "Maldiva",
 "links": []
 },
 {
@@ -460,9 +590,21 @@
 ]
 },
 {
+"act_id": "act-margaris-and-the-band",
+"muse_id": "CNA-990B5819",
+"name": "Margaris and the Band",
+"links": []
+},
+{
 "act_id": "act-maria-christodoulou",
 "muse_id": "CNA-66EBB396",
 "name": "Maria Christodoulou",
+"links": []
+},
+{
+"act_id": "act-maria-theotou",
+"muse_id": "CNA-57C5D63E",
+"name": "Maria Theotou",
 "links": []
 },
 {
@@ -542,6 +684,18 @@
 ]
 },
 {
+"act_id": "act-morris",
+"muse_id": "CNA-A1E1CE53",
+"name": "Morris",
+"links": []
+},
+{
+"act_id": "act-mr-cause",
+"muse_id": "CNA-F9F02E8E",
+"name": "Mr Cause",
+"links": []
+},
+{
 "act_id": "act-neofytos-pastellidis",
 "muse_id": "CNA-F0B36B60",
 "name": "Neofytos Pastellidis",
@@ -551,6 +705,12 @@
 "act_id": "act-nikolas-savvidis",
 "muse_id": "CNA-1B049C92",
 "name": "Nikolas Savvidis",
+"links": []
+},
+{
+"act_id": "act-nikos-nikolaou",
+"muse_id": "CNA-3C35B1E5",
+"name": "Nikos Nikolaou",
 "links": []
 },
 {
@@ -644,6 +804,22 @@
 "links": []
 },
 {
+"act_id": "act-rodhan",
+"muse_id": "CNA-54C66225",
+"name": "Rodhan",
+"links": [
+"https://www.instagram.com/iamrodhan/"
+]
+},
+{
+"act_id": "act-rokoshka",
+"muse_id": "CNA-2EBDA226",
+"name": "Rokoshka",
+"links": [
+"https://www.instagram.com/rokoshkadj/"
+]
+},
+{
 "act_id": "act-rud-stewart",
 "muse_id": "CNA-524DFD23",
 "name": "Rud Stewart",
@@ -669,6 +845,18 @@
 "https://www.facebook.com/stavroskonstantinouofficial/posts/pfbid0ZF1P71mBTbVSrdRZX1p5A3jLD9AuU5LS5ATb2eJcvxrvAkqRAEYhpDuf1dgoFnRCl",
 "https://www.instagram.com/stavroskonstantinouofficial/"
 ]
+},
+{
+"act_id": "act-stelios-matsis",
+"muse_id": "CNA-EE6DAE0B",
+"name": "Stelios Matsis",
+"links": []
+},
+{
+"act_id": "act-stelios-patrikios",
+"muse_id": "CNA-2214BB7E",
+"name": "Stelios Patrikios",
+"links": []
 },
 {
 "act_id": "act-steve-welsh",
@@ -751,9 +939,29 @@
 ]
 },
 {
+"act_id": "act-vikosh-v",
+"muse_id": "CNA-297E1489",
+"name": "Vikosh V",
+"links": [
+"https://www.instagram.com/vikosh.v/"
+]
+},
+{
+"act_id": "act-westzone",
+"muse_id": "CNA-A902CA36",
+"name": "Westzone",
+"links": []
+},
+{
 "act_id": "act-whitemouse-duo",
 "muse_id": "CNA-0FA512FF",
 "name": "Whitemouse Duo",
+"links": []
+},
+{
+"act_id": "act-william-scott-quartet",
+"muse_id": "CNA-4343D1F0",
+"name": "William Scott Quartet",
 "links": []
 },
 {

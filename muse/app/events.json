@@ -1,6 +1,6 @@
 {
-"made": "2026-12-28T00:15:02Z",
-"count": 1470,
+"made": "2026-12-28T10:00:55Z",
+"count": 1507,
 "events": [
 {
 "app_event_id": "020d8444-00d1-4c3f-a250-0e94135049f2",
@@ -175,6 +175,32 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group: Nicosia Expats)",
 "source_url": "https://facebook.com/groups/nicosiaexpats/permalink/4423349601142815/"
+},
+{
+"app_event_id": "40e71f25-2f1a-49cc-b5c9-3ad033082018",
+"muse_id": null,
+"venue_id": "glafkos-clerides-square",
+"date": "2026-12-28",
+"time": "time not published",
+"title": "Christmas Village in Platres",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/christmas-village-in-platres-2026-12-26-2119"
+},
+{
+"app_event_id": "471de18c-3694-43c5-9c9b-9e4c6b1045e3",
+"muse_id": "CNE-3262174A",
+"venue_id": "dionysos-coral-bay",
+"date": "2026-12-28",
+"time": "15:00",
+"title": "Aimee J Live",
+"act_ids": [
+"act-aimee-j"
+],
+"fixture_id": null,
+"source": "a public listing (Aimee J post in Whats on in Paphos Cyprus)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3787458994743424/"
 },
 {
 "app_event_id": "4bacd181-eea0-400b-badd-c77fcaa3e977",
@@ -503,6 +529,18 @@
 "fixture_id": "523625b4-5156-4459-bf58-11195fee19e6",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "b64b9aed-a470-4abb-98b9-614d3845d87d",
+"muse_id": null,
+"venue_id": "lofou-old-school",
+"date": "2026-12-28",
+"time": "11:00",
+"title": "Making traditional Cypriot pitta in Lofou",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/41d9/making-traditional-cypriot-pitta-in-lofou-2026"
 },
 {
 "app_event_id": "b920bbca-924c-42e2-b841-b70bc1a6220a",
@@ -1665,6 +1703,18 @@
 "source_url": "https://lima.events/en/events/4101"
 },
 {
+"app_event_id": "bec39d07-7fcc-40aa-a5a6-be12d343da9d",
+"muse_id": "CNE-A2E3D81D",
+"venue_id": "monara",
+"date": "2026-12-29",
+"time": "20:30",
+"title": "Westzone vs Billy Ray Cyprus",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6008"
+},
+{
 "app_event_id": "c0355721-3c3b-4241-9a3a-d0ffdaff6aef",
 "muse_id": "CNE-36A2F70C",
 "venue_id": "sapphire",
@@ -2310,13 +2360,13 @@
 "venue_id": "sarah-jazz-club",
 "date": "2026-12-30",
 "time": "21:00–23:30",
-"title": "The Marios Toumbas Jazz Trio Live at Sarah's Jazz Club",
+"title": "Marios Toumbas Trio",
 "act_ids": [
 "act-marios-toumbas-trio"
 ],
 "fixture_id": null,
-"source": "a public listing (Cyprus Now / Cyprus.BZ)",
-"source_url": "https://cyprusnow.app/event/navidad-flamenca-2026-12-13"
+"source": "Sarah's Jazz Club post in Nicosia Live Music Lovers",
+"source_url": "https://facebook.com/groups/139691159955942/permalink/2278115889446781/"
 },
 {
 "app_event_id": "3d0a4fdb-003a-4860-87e2-9553454b168b",
@@ -2391,6 +2441,18 @@
 "source_url": "https://barleys-bar.com/"
 },
 {
+"app_event_id": "46a51f14-220e-4deb-a747-3169827bc65a",
+"muse_id": null,
+"venue_id": "panagia-square-deryneia",
+"date": "2026-12-30",
+"time": "18:30",
+"title": "Fire Show Extravaganza in Deryneia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/3750"
+},
+{
 "app_event_id": "481c83d4-56e5-41a7-8471-27236358bc06",
 "muse_id": null,
 "venue_id": "aces-bar",
@@ -2449,6 +2511,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook post (social search))",
 "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid022neHtnLbwAGCcfRqx5WpUgNpr3ArZ2QFVbCbT4jHnBP7R2ovb2iggbAPKGXLgzQNl&id=61578463027289"
+},
+{
+"app_event_id": "4e9141e0-bfa6-4658-94ea-d1900f61a565",
+"muse_id": null,
+"venue_id": "apostolos-loukas-square",
+"date": "2026-12-30",
+"time": "18:30",
+"title": "Soup Fest in Aradippou",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/soup-fest-in-aradippou-2026-12-30-649"
 },
 {
 "app_event_id": "52a69b9c-75a6-45e5-8f6c-d2c76e490a5d",
@@ -2799,6 +2873,20 @@
 "fixture_id": "964f6e70-d288-4733-b6ff-5e183b0ab9ab",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "8f8f9e1e-2335-4855-ae61-e0f2cbb33b66",
+"muse_id": "CNE-7252CBBB",
+"venue_id": "celar-27",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "New Year's Pre-Eve: Stelios Patrikios + Stelios Matsis + Nikos Nikolaou",
+"act_ids": [
+"act-stelios-patrikios"
+],
+"fixture_id": null,
+"source": "a public listing (the bar's Instagram page)",
+"source_url": "https://www.instagram.com/p/DhXYauhiknG/"
 },
 {
 "app_event_id": "91ef6ce1-df66-43e0-b169-6d2bfef1c969",
@@ -3395,6 +3483,20 @@
 "source_url": "https://events.letsgo.cy/en/event/gala-buffet-and-acrobatic-show-at-four-seasons-ballroom-2026-12-31-1534"
 },
 {
+"app_event_id": "073cda0f-96fc-49b1-ae99-baa56227e3d7",
+"muse_id": "CNE-00D193C6",
+"venue_id": "ammos-beach-bar",
+"date": "2026-12-31",
+"time": "21:00",
+"title": "New Year's Eve Party with DJ Deleasis",
+"act_ids": [
+"act-dj-deleasis"
+],
+"fixture_id": null,
+"source": "a public listing (EventsHub listing organised by Ammos Beach Bar)",
+"source_url": "https://eventshub.cy/en/event/new-years-eve-party-with-dj-deleasis-2026-12-31"
+},
+{
 "app_event_id": "07bf2756-9651-49e7-8638-d7efc7f0c190",
 "muse_id": null,
 "venue_id": "marina-breeze-lounge-bar",
@@ -3460,11 +3562,13 @@
 "venue_id": "fusion4-lounge-bar",
 "date": "2026-12-31",
 "time": "19:30",
-"title": "New Year's Eve at Fusion4 Lounge",
-"act_ids": [],
+"title": "New Year's Eve Party with Joanna",
+"act_ids": [
+"act-joanna"
+],
 "fixture_id": null,
-"source": "a public listing (Facebook group: Ask Anything Paphos)",
-"source_url": "https://facebook.com/groups/askanythingpaphos/permalink/1925975012098157/"
+"source": "Joanna - The Performer post in Cyprus Events",
+"source_url": "https://facebook.com/groups/312706018901697/permalink/3512769388895328/"
 },
 {
 "app_event_id": "17f88000-249a-4ace-b1eb-285968ac1941",
@@ -3673,6 +3777,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://bardusoleil.com/event/new-years-eve-nataly-mr-gloss-dj-manic-mike/"
+},
+{
+"app_event_id": "34eba95d-d250-4fa7-a488-d36f5a356665",
+"muse_id": "CNE-CA3F341E",
+"venue_id": "king-s-sword",
+"date": "2026-12-31",
+"time": "20:00",
+"title": "New Year's Eve party with bingo, quiz, karaoke and DJ",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (The King's Sword Instagram)",
+"source_url": "https://www.instagram.com/p/DhBh777NMeu/"
 },
 {
 "app_event_id": "35229e41-24b7-4517-b90f-e11e65c22aa7",
@@ -3961,6 +4077,20 @@
 "source_url": "https://onradar.events/en/event/3495"
 },
 {
+"app_event_id": "59099ce9-44f2-453d-804f-1eefca66bf12",
+"muse_id": "CNE-28C10C8E",
+"venue_id": "kesh",
+"date": "2026-12-31",
+"time": "23:59",
+"title": "NYE Marathon: Kosta Kritikos + Vikosh V + Antony K + Rodhan + Rokoshka",
+"act_ids": [
+"act-kosta-kritikos"
+],
+"fixture_id": null,
+"source": "a public listing (Limassol Agora ticket page)",
+"source_url": "https://www.limassolagora.com/event-details/nye-marathon-at-kesh"
+},
+{
 "app_event_id": "5922d3d4-387f-4c9f-9987-374700efe279",
 "muse_id": "CNE-268E0BFA",
 "venue_id": "hilton-nicosia",
@@ -4109,6 +4239,20 @@
 "source_url": "https://www.instagram.com/p/DhAy8Pyov7e/"
 },
 {
+"app_event_id": "68d16176-9e1c-40a2-a760-1b08472e0518",
+"muse_id": "CNE-4403EA23",
+"venue_id": "rumours-bar",
+"date": "2026-12-31",
+"time": "22:00",
+"title": "New Year's Eve: Alex Montana + Mr Cause",
+"act_ids": [
+"act-alex-montana"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Now listing)",
+"source_url": "https://cyprusnow.app/event/new-year-s-eve-2026-12-30"
+},
+{
 "app_event_id": "6901e6d3-36c2-497d-914a-5b311ba08b38",
 "muse_id": "CNE-1266B071",
 "venue_id": "zebra-beer-garden",
@@ -4119,6 +4263,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus.BZ; corrected by the Cyprus Nights team 23 Dec 2026)",
 "source_url": "https://www.cyprus.bz/events/january"
+},
+{
+"app_event_id": "6bc08d24-c41f-42c2-a316-98b19b096f23",
+"muse_id": "CNE-08ABF573",
+"venue_id": "the-agora-hotel",
+"date": "2026-12-31",
+"time": "19:00",
+"title": "New Year's Eve Dinner & Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (The Agora Hotel Instagram)",
+"source_url": "https://www.instagram.com/p/DgXzuj_CHJI/"
 },
 {
 "app_event_id": "6cc7e00b-acff-47a6-b306-96b505e74a3e",
@@ -4353,6 +4509,18 @@
 "source_url": "https://cypruseventsmap.com/guides/best-new-years-eve-parties-cyprus/"
 },
 {
+"app_event_id": "8caf8dec-f9f1-447c-bbb4-207dfa824dff",
+"muse_id": "CNE-692C7EA2",
+"venue_id": "v221",
+"date": "2026-12-31",
+"time": "22:00",
+"title": "New Year's Eve Rooftop Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (NB Music Cyprus Live Music Listings Paphos post)",
+"source_url": "https://facebook.com/groups/Nitbats/permalink/30398409789761826/"
+},
+{
 "app_event_id": "8e81050c-5d88-459e-9375-3a40e33954cb",
 "muse_id": "CNE-3F884C4F",
 "venue_id": "pambis-diner",
@@ -4471,12 +4639,14 @@
 "muse_id": "CNE-2ECD2B93",
 "venue_id": "magic-oak",
 "date": "2026-12-31",
-"time": "Time to be confirmed",
-"title": "New Year's Eve Party with Maurice",
-"act_ids": [],
+"time": "20:00",
+"title": "New Year's Eve Party with Morris",
+"act_ids": [
+"act-morris"
+],
 "fixture_id": null,
-"source": "a public listing (Facebook group: NB Music Cyprus Live Music Listings Paphos (poster))",
-"source_url": "https://facebook.com/groups/Nitbats/permalink/30283913407878132/"
+"source": "Magic Oak post in polis latchi where why how",
+"source_url": "https://facebook.com/groups/284040879091601/permalink/2419776105518057/"
 },
 {
 "app_event_id": "a50646a5-df6c-48ff-9835-330eee1a8af1",
@@ -4503,6 +4673,32 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/4761"
+},
+{
+"app_event_id": "a7580674-d75c-4392-b545-ec5e4491259f",
+"muse_id": null,
+"venue_id": "dionysos-coral-bay",
+"date": "2026-12-31",
+"time": "15:00",
+"title": "New Year Party 🪩",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5630"
+},
+{
+"app_event_id": "a8d95555-90c0-494a-a0b8-0a4a68d6346f",
+"muse_id": "CNE-37170EF0",
+"venue_id": "due-amici",
+"date": "2026-12-31",
+"time": "21:00",
+"title": "New Year's Eve with Aimee J",
+"act_ids": [
+"act-aimee-j"
+],
+"fixture_id": null,
+"source": "a public listing (Whats on in Paphos Cyprus post)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3787464681409522/"
 },
 {
 "app_event_id": "a9115d3f-83ce-4ad5-ae63-9527ddb09e84",
@@ -4749,8 +4945,8 @@
 "title": "New Year's Eve at Nola",
 "act_ids": [],
 "fixture_id": null,
-"source": "a public listing (Facebook Events (public))",
-"source_url": "https://www.facebook.com/events/1688674052628895/"
+"source": "Whats on Cyprus group post",
+"source_url": "https://facebook.com/groups/846372232045921/permalink/30815982311324851/"
 },
 {
 "app_event_id": "cf9d2e5f-b632-46cd-9305-c73a683fccb3",
@@ -4951,6 +5147,20 @@
 "source_url": "https://www.facebook.com/events/1555960396579552/"
 },
 {
+"app_event_id": "f7322cbc-4570-4827-9d55-866137575df3",
+"muse_id": "CNE-356278B1",
+"venue_id": "industry-bar-and-food",
+"date": "2026-12-31",
+"time": "21:00",
+"title": "DJ Romi",
+"act_ids": [
+"act-dj-romi"
+],
+"fixture_id": null,
+"source": "a public listing (Industry Bar & Food Instagram)",
+"source_url": "https://www.instagram.com/p/DhGFjJutzOJ/"
+},
+{
 "app_event_id": "f94447af-da5a-49c3-806a-8bed8f443cfa",
 "muse_id": "CNE-8A525AA5",
 "venue_id": "v1181",
@@ -4999,6 +5209,20 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map)",
 "source_url": "https://cypruseventsmap.com/guides/best-new-years-eve-parties-cyprus/"
+},
+{
+"app_event_id": "01deb214-688d-4c7e-8812-124f079a68c2",
+"muse_id": "CNE-F8EECF26",
+"venue_id": "lofty-s",
+"date": "2027-01-01",
+"time": "15:00–18:00",
+"title": "Steve Welsh",
+"act_ids": [
+"act-steve-welsh"
+],
+"fixture_id": null,
+"source": "a public listing (NB Music Cyprus Live Music Listings Paphos post (Janet Robinson share))",
+"source_url": "https://facebook.com/groups/Nitbats/permalink/30392610327008439/"
 },
 {
 "app_event_id": "0d3b8c87-faa9-400e-8c8f-ecf6bd5201c3",
@@ -5489,6 +5713,20 @@
 "source_url": "https://www.instagram.com/p/Dg782VgCHwd/"
 },
 {
+"app_event_id": "744b126b-f9e7-4099-ab69-99630120aa6f",
+"muse_id": "CNE-FB1DC12D",
+"venue_id": "rumours-bar",
+"date": "2027-01-01",
+"time": "22:00",
+"title": "New Year's Day: Alex Montana + Maldiva",
+"act_ids": [
+"act-alex-montana"
+],
+"fixture_id": null,
+"source": "a public listing (the bar's Instagram page)",
+"source_url": "https://www.instagram.com/reel/DhNBP1ToeKE/"
+},
+{
 "app_event_id": "74e47155-3b6f-4753-885f-d2d3cd707f8d",
 "muse_id": null,
 "venue_id": "paramythoupoli",
@@ -5681,6 +5919,20 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1913"
+},
+{
+"app_event_id": "9c769750-f797-4875-9310-b778ecfd33d7",
+"muse_id": "CNE-8BD7D8C9",
+"venue_id": "industry-bar-and-food",
+"date": "2027-01-01",
+"time": "21:00",
+"title": "DJ Romi",
+"act_ids": [
+"act-dj-romi"
+],
+"fixture_id": null,
+"source": "a public listing (Industry Bar & Food Instagram)",
+"source_url": "https://www.instagram.com/p/DhGFjJutzOJ/"
 },
 {
 "app_event_id": "a1c7beb6-2dfd-4747-b158-ec1b3672efc9",
@@ -6219,6 +6471,20 @@
 "source_url": "https://onradar.events/en/event/1147"
 },
 {
+"app_event_id": "f9302557-16d5-4d64-8654-664bbe88e154",
+"muse_id": "CNE-475FA063",
+"venue_id": "v370",
+"date": "2027-01-01",
+"time": "22:00",
+"title": "Θωμάς και Χρίστος live",
+"act_ids": [
+"act-m-cna-caadce5a"
+],
+"fixture_id": null,
+"source": "a public listing (Koursaros Music Bar Instagram)",
+"source_url": "https://www.instagram.com/p/Dg-ZMNvNxdk/"
+},
+{
 "app_event_id": "f93aebf9-f591-4457-86ac-d0c888e6d2c3",
 "muse_id": null,
 "venue_id": "fever-club",
@@ -6387,6 +6653,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "0d0e2ba0-874f-4d7d-a8cb-80c8e34d3340",
+"muse_id": null,
+"venue_id": "music-hall-limassol",
+"date": "2027-01-02",
+"time": "time not published",
+"title": "Hangover Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6038"
+},
+{
 "app_event_id": "0ed7e7c2-3483-4324-b7bb-6e10952c1881",
 "muse_id": "CNE-7420AD2D",
 "venue_id": "bailemos-dance-school",
@@ -6495,6 +6773,20 @@
 "source_url": "https://kids.cy/en/events/christmas-avenue-on-the-paphos-pedestrian-streets-2026-12-13"
 },
 {
+"app_event_id": "235489bd-1595-4dfa-8f2b-4aec96644ee5",
+"muse_id": "CNE-0F1885A8",
+"venue_id": "v370",
+"date": "2027-01-02",
+"time": "22:00",
+"title": "Πεττής, Γιώρκος και Άντρος live",
+"act_ids": [
+"act-m-cna-09be54e8"
+],
+"fixture_id": null,
+"source": "a public listing (Koursaros Music Bar Instagram)",
+"source_url": "https://www.instagram.com/p/Dg-ZHMvtgZX/"
+},
+{
 "app_event_id": "24167f80-626f-48d4-8091-5a8d3b01e1ec",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -6591,6 +6883,18 @@
 "source_url": "https://www.facebook.com/events/2555956178232548/"
 },
 {
+"app_event_id": "32cf1b83-18cc-4185-8be1-56355a2f4335",
+"muse_id": "CNE-58FC6EE2",
+"venue_id": "the-lounge-bar",
+"date": "2027-01-02",
+"time": "16:00",
+"title": "Singo Bingo Saturdays",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (The Lounge Bar Pernera post)",
+"source_url": "https://www.facebook.com/groups/174136715523957/permalink/993219310282356/"
+},
+{
 "app_event_id": "366cd623-0d2c-484d-a71a-5c8f0a452c15",
 "muse_id": "CNE-D8F2CBD6",
 "venue_id": "new-division",
@@ -6663,6 +6967,20 @@
 "fixture_id": "f4705b74-b132-40e7-837e-f55897598196",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "3f1aa673-5be5-4a6a-b295-565df910198e",
+"muse_id": "CNE-750214CC",
+"venue_id": "industry-bar-and-food",
+"date": "2027-01-02",
+"time": "21:00",
+"title": "Pettis N",
+"act_ids": [
+"act-dj-pettisn"
+],
+"fixture_id": null,
+"source": "a public listing (Industry Bar & Food Instagram)",
+"source_url": "https://www.instagram.com/p/DhGFjJutzOJ/"
 },
 {
 "app_event_id": "3f308869-4d39-4cf5-9c9f-7a9ae59d65af",
@@ -7249,6 +7567,20 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "936f05ca-1e2a-459d-a7c0-de00bbeaa5e6",
+"muse_id": "CNE-F0663FD8",
+"venue_id": "sarah-jazz-club",
+"date": "2027-01-02",
+"time": "21:30",
+"title": "Live Ragtime Jazz with William Scott Quartet",
+"act_ids": [
+"act-william-scott-quartet"
+],
+"fixture_id": null,
+"source": "a public listing (the venue's Facebook event)",
+"source_url": "https://www.facebook.com/events/3585810081599092/"
+},
+{
 "app_event_id": "95625469-f589-4fc4-a88e-4e9ff077bbc6",
 "muse_id": "CNE-7A3702A2",
 "venue_id": "zazza-music-theater",
@@ -7379,6 +7711,18 @@
 "fixture_id": null,
 "source": "a public listing (Planeta Club poster shared in Whats on in Paphos Cyprus)",
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/"
+},
+{
+"app_event_id": "a7f3321a-6879-40ce-8144-a8d446e6e65b",
+"muse_id": "CNE-55CFB1FF",
+"venue_id": "the-lounge-bar",
+"date": "2027-01-02",
+"time": "19:00",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (The Lounge Bar Pernera post)",
+"source_url": "https://www.facebook.com/groups/174136715523957/permalink/993219310282356/"
 },
 {
 "app_event_id": "a825b0f6-044f-46f8-8c93-c7969c320d77",
@@ -7957,6 +8301,18 @@
 "source_url": "https://barleys-bar.com/"
 },
 {
+"app_event_id": "1b56dac4-48a9-42e7-bc96-32b9620255f7",
+"muse_id": null,
+"venue_id": "kyklaminon",
+"date": "2027-01-03",
+"time": "19:00",
+"title": "Four voices honor the great ladies of Greek song at Moni",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5866"
+},
+{
 "app_event_id": "1f969731-d79e-45cf-b3ee-3743f470e5dd",
 "muse_id": null,
 "venue_id": "tsada-village-square",
@@ -7991,6 +8347,20 @@
 "fixture_id": "fe294c95-e858-412d-93d8-5eab8807188a",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "258b4f7a-eb40-4f6f-88e2-ef10dc208777",
+"muse_id": "CNE-3AD2EAE6",
+"venue_id": "rumours-bar",
+"date": "2027-01-03",
+"time": "22:00",
+"title": "Konstantinos Christoforou + Maria Theotou + Doody",
+"act_ids": [
+"act-konstantinos-christoforou"
+],
+"fixture_id": null,
+"source": "a public listing (the bar's Instagram page)",
+"source_url": "https://www.instagram.com/reel/DhM7ZwqIvJo/"
 },
 {
 "app_event_id": "2a4356d1-f3ca-4674-b31b-efef56ca33e1",
@@ -8911,6 +9281,18 @@
 "source_url": "https://onradar.events/en/event/1470"
 },
 {
+"app_event_id": "9e7ff803-aa3e-4899-bfea-307f779123ad",
+"muse_id": null,
+"venue_id": "panagia-square-deryneia",
+"date": "2027-01-04",
+"time": "17:30",
+"title": "Live sand art and dance in Deryneia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the onradar.events listing",
+"source_url": "https://onradar.events/en/event/4067"
+},
+{
 "app_event_id": "a353a948-66cc-40f1-9f50-77f2344bfc39",
 "muse_id": null,
 "venue_id": "bozart-creative-space-golgon-10",
@@ -9249,6 +9631,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "72c14d79-f3de-467c-9b1d-a9fc20031495",
+"muse_id": "CNE-30A7A592",
+"venue_id": "dstrkt",
+"date": "2027-01-05",
+"time": "18:30",
+"title": "Chorus Dance Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Chorus dance organiser's Facebook event)",
+"source_url": "https://www.facebook.com/events/4686369198317084/"
+},
+{
 "app_event_id": "7de2b8e3-93f2-42ba-a6a6-ed9cb790761c",
 "muse_id": "CNE-4BCEC874",
 "venue_id": "mason-bar",
@@ -9319,6 +9713,20 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5961"
+},
+{
+"app_event_id": "97ef393e-1d01-47e2-bf7e-7e4fe4c9d90c",
+"muse_id": "CNE-8921B851",
+"venue_id": "v370",
+"date": "2027-01-05",
+"time": "22:00",
+"title": "Margaris and the Band + Aimili Charalampous",
+"act_ids": [
+"act-margaris-and-the-band"
+],
+"fixture_id": null,
+"source": "a public listing (Koursaros Music Bar Instagram)",
+"source_url": "https://www.instagram.com/p/DhD6e-QNYri/"
 },
 {
 "app_event_id": "98b4c4b0-ebc0-45a2-a738-b2b4add3a7af",
@@ -9669,6 +10077,20 @@
 "fixture_id": "eaccbb97-a3a0-425a-8f60-c26412ec5eb0",
 "source": "the venue",
 "source_url": "https://nagscy.com/"
+},
+{
+"app_event_id": "02ae7fc7-b3e2-4ed5-abb4-0e2eeaa9fa10",
+"muse_id": "CNE-CC53F769",
+"venue_id": "glikomethi-tavern",
+"date": "2027-01-06",
+"time": "13:00",
+"title": "Το Αφιέρωμα",
+"act_ids": [
+"act-m-cna-46505081"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Events Information group post)",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29950219887945825/"
 },
 {
 "app_event_id": "07c5b05c-c982-4c96-93cb-dc991b3b07a1",
@@ -11493,6 +11915,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "a6e0d295-daa6-44c2-9fe8-040b0387f2fd",
+"muse_id": "CNE-11D9A12E",
+"venue_id": "the-lounge-bar",
+"date": "2027-01-09",
+"time": "16:00",
+"title": "Singo Bingo Saturdays",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (The Lounge Bar Pernera post)",
+"source_url": "https://www.facebook.com/groups/174136715523957/permalink/993219310282356/"
+},
+{
 "app_event_id": "a904bff6-ab59-4e9e-8dfc-266e3ca18a82",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -11637,6 +12071,20 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "c81f24a8-52e7-4e53-8422-c07319775965",
+"muse_id": "CNE-67103752",
+"venue_id": "v370",
+"date": "2027-01-09",
+"time": "22:00",
+"title": "Leonidas Balavas live",
+"act_ids": [
+"act-leonidas-balavas"
+],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/leonidas-mpalafas-live-2027-01-09"
+},
+{
 "app_event_id": "c9d44be7-3b30-49f8-a62b-c324c99e7602",
 "muse_id": null,
 "venue_id": "taps",
@@ -11757,6 +12205,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": null
+},
+{
+"app_event_id": "e5e1cfc7-4cdc-4d37-bc56-1cb2f11ec1e2",
+"muse_id": "CNE-FF72C3BE",
+"venue_id": "the-lounge-bar",
+"date": "2027-01-09",
+"time": "19:00",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (The Lounge Bar Pernera post)",
+"source_url": "https://www.facebook.com/groups/174136715523957/permalink/993219310282356/"
 },
 {
 "app_event_id": "eada8a3d-b79f-4fa3-ab7d-9492a91a5ca2",
@@ -12227,6 +12687,20 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map — Larnaca nightlife + Cyprus.BZ — Larnaca music; place corrected by the Cyprus Nights team 22 Dec 2026)",
 "source_url": null
+},
+{
+"app_event_id": "8a6ca1cf-3ecc-4e2b-9a9d-37e850eed057",
+"muse_id": "CNE-C68CF859",
+"venue_id": "v743",
+"date": "2027-01-10",
+"time": "19:00",
+"title": "Giorgos Efthymiadis live",
+"act_ids": [
+"act-giorgos-efthymiadis"
+],
+"fixture_id": null,
+"source": "a public listing (Studio Taps Bar Instagram)",
+"source_url": "https://www.instagram.com/p/DhZ5izFtWUO/"
 },
 {
 "app_event_id": "8bbd9244-0ec6-45b5-a862-af70e763717f",
@@ -13609,10 +14083,12 @@
 "date": "2027-01-20",
 "time": "19:00",
 "title": "Lords of the Sound: The Music of Ennio Morricone",
-"act_ids": [],
+"act_ids": [
+"act-lords-of-the-sound"
+],
 "fixture_id": null,
-"source": "a public listing (Cyproplan)",
-"source_url": "https://cyproplan.com/guide/concerts-in-cyprus-2027"
+"source": "Cyprus Events Information group post",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29941847388783075/"
 },
 {
 "app_event_id": "eb097b96-ac39-4a1c-9d92-de385831a8b5",
@@ -14139,10 +14615,12 @@
 "date": "2027-01-24",
 "time": "19:00",
 "title": "Lords of the Sound: Ennio Morricone",
-"act_ids": [],
+"act_ids": [
+"act-lords-of-the-sound"
+],
 "fixture_id": null,
-"source": "a public listing (Cyproplan — Concerts in Cyprus 2027)",
-"source_url": "https://cyproplan.com/guide/concerts-in-cyprus-2027"
+"source": "Cyprus Events Information group post",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29941847388783075/"
 },
 {
 "app_event_id": "bb590841-4dc7-4edd-8e2c-f618342a295b",
@@ -17829,6 +18307,20 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/karaoke"
+},
+{
+"app_event_id": "ec906c61-6e4d-4bfc-a3d4-f022d6f9b167",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-27",
+"time": "8pm",
+"title": "The Crazy Cowboy",
+"act_ids": [
+"cowboy"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
 },
 {
 "app_event_id": "4ce73fcc-1252-4830-8008-8da82d98630c",

@@ -1,6 +1,6 @@
 {
-"made": "2026-12-28T00:15:02Z",
-"count": 472,
+"made": "2026-12-28T10:00:55Z",
+"count": 475,
 "fixtures": [
 {
 "fixture_id": "eb020b59-f717-48e7-bde8-95af700142bc",
@@ -5523,6 +5523,18 @@
 "source": "the Premier League’s official fixture list"
 },
 {
+"fixture_id": "b2eb87ee-a293-42d0-9573-91daba9ddeca",
+"sport": "football",
+"competition": "Premier League",
+"home": "Newcastle United",
+"away": "Chelsea",
+"title": "Newcastle United vs Chelsea",
+"kickoff_utc": "2027-02-10T19:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
 "fixture_id": "f28fee79-3cc8-4611-bc6f-93a3fe1f6119",
 "sport": "football",
 "competition": "Premier League",
@@ -5530,6 +5542,30 @@
 "away": "Liverpool",
 "title": "Coventry City vs Liverpool",
 "kickoff_utc": "2027-02-10T19:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "5569279e-42a0-4c28-9cd9-9988310e7e7a",
+"sport": "football",
+"competition": "Premier League",
+"home": "Tottenham Hotspur",
+"away": "Manchester City",
+"title": "Tottenham Hotspur vs Manchester City",
+"kickoff_utc": "2027-02-10T20:15:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "fd5ee017-3519-4241-b849-1b9654dff5fd",
+"sport": "football",
+"competition": "Premier League",
+"home": "Ipswich Town",
+"away": "Arsenal",
+"title": "Ipswich Town vs Arsenal",
+"kickoff_utc": "2027-02-11T20:00:00+00:00",
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Premier League’s official fixture list"

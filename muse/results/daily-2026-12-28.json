@@ -1,0 +1,180 @@
+{
+ "run_id": "daily-2026-12-28",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-28T00:15:02Z' but the app files here were made '2026-12-28T10:00:40Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 4,
+  "new_acts": 33,
+  "fixtures": 0,
+  "events": 34,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 0,
+  "listing_places": 13
+ },
+ "resolved": {},
+ "listing_places": [
+  {
+   "keys": [
+    "cavo, 41, 3036,, saripolou, lemesos 3036"
+   ],
+   "venue_id": "kavo-ayia-napa"
+  },
+  {
+   "keys": [
+    "treladiko, limassol"
+   ],
+   "venue_id": "treladiko-the-reboot"
+  },
+  {
+   "keys": [
+    "kapi lefkoşa/nicosia, old town nicosa"
+   ],
+   "reason": "Kapı Lefkoşa is in northern Nicosia (Lefkoşa old town, Tanzimat Sk), in North Cyprus, which the app does not cover."
+  },
+  {
+   "keys": [
+    "kapı lefkoşa, kaylı otopark üstü, tanzimat sk, lefkoşa 9010"
+   ],
+   "reason": "Kapı Lefkoşa, Kaylı Otopark Üstü, Tanzimat Sk, Lefkoşa 9010 is in northern Nicosia, in North Cyprus, which the app does not cover."
+  },
+  {
+   "keys": [
+    "kavo, kryou nerou 42, ayia napa"
+   ],
+   "venue_id": "kavo-ayia-napa"
+  },
+  {
+   "keys": [
+    "zazza music theater, limassol"
+   ],
+   "venue_id": "zazza-music-theater"
+  },
+  {
+   "keys": [
+    "κυκλάμινον πολυχώρος, μονή λεμεσού, limassol"
+   ],
+   "venue_id": "kyklaminon"
+  },
+  {
+   "keys": [
+    "arsinoe business center"
+   ],
+   "cannot_tell": true,
+   "reason": "A Nicosia business centre hosting tango and conferences, but no verifiable address or pin found."
+  },
+  {
+   "keys": [
+    "deryneia christmas village"
+   ],
+   "venue_id": "CNV-C7FD57E2"
+  },
+  {
+   "keys": [
+    "central square of pano platres, pano platres, limassol district"
+   ],
+   "venue_id": "CNV-7880E95F"
+  },
+  {
+   "keys": [
+    "apostolos loukas square"
+   ],
+   "venue_id": "CNV-11659E43"
+  },
+  {
+   "keys": [
+    "coral bay ave, 8560 peyia"
+   ],
+   "venue_id": "dionysos-coral-bay"
+  },
+  {
+   "keys": [
+    "coral bay, v939+mm4, pegeia"
+   ],
+   "venue_id": "chalkies"
+  }
+ ],
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "acts_added": 33,
+   "deals_added": 0,
+   "rules_added": 0,
+   "events_added": 27,
+   "venues_added": 4,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 0,
+   "events_matched": 1,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “New Year's Eve at Fusion4 Lounge” at Fusion4 Lounge&Bar: now “New Year's Eve Party with Joanna”, 2026-12-31 19:30 at Fusion4 Lounge&Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:1",
+    "label": "Update “New Year's Eve at Nola” at NOLA: now “New Year's Eve at Nola”, 2026-12-31 19:00 at NOLA",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:2",
+    "label": "Update “New Year's Eve Party with Maurice” at Magic Oak: now “New Year's Eve Party with Morris”, 2026-12-31 20:00 at Magic Oak",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:3",
+    "label": "Update “The Marios Toumbas Jazz Trio Live at Sarah's Jazz Club” at Sarah's Jazz Club: now “Marios Toumbas Trio”, 2026-12-30 21:00–23:30 at Sarah's Jazz Club",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:4",
+    "label": "Update “Lords of the Sound: The Music of Ennio Morricone” at Markideio Municipal Theatre: now “Lords of the Sound: The Music of Ennio Morricone”, 2027-01-20 19:00 at Markideio Municipal Theatre",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:5",
+    "label": "Update “Lords of the Sound: Ennio Morricone” at Nicosia Municipal Theatre: now “Lords of the Sound: Ennio Morricone”, 2027-01-24 19:00 at Nicosia Municipal Theatre",
+    "outcome": "done: show updated"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "listing_places": {
+   "left": [],
+   "linked": 10,
+   "said_no": 2,
+   "cannot_tell": 1
+  },
+  "shows_brought_back": {
+   "new": 6,
+   "places": [
+    "Κυκλάμινον Πολυχώρος → Kyklaminon",
+    "Cavo → Kavo Ayia Napa",
+    "Coral Bay Ave → Dionysos Cocktail Sports Bar",
+    "Deryneia Christmas Village → Panagia Square, Deryneia",
+    "KAVO → Kavo Ayia Napa",
+    "Central Square of Pano Platres → Glafkos Clerides Square",
+    "Apostolos Loukas Square → Apostolos Loukas Square",
+    "ZAZZA Music Theater → ZAZZA Music Theater",
+    "Treladiko → Treladiko The Reboot",
+    "Coral Bay → Chalkies"
+   ]
+  }
+ },
+ "next_action": "No action needed."
+}

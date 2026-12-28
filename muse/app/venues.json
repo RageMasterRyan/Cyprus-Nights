@@ -1,6 +1,6 @@
 {
-"made": "2026-12-28T00:15:02Z",
-"count": 2712,
+"made": "2026-12-28T10:00:55Z",
+"count": 2716,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -3757,6 +3757,26 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "apostolos-loukas-square",
+"muse_id": "CNV-11659E43",
+"name": "Apostolos Loukas Square",
+"kind": "event_venue",
+"district": "Larnaca",
+"area": "Aradippou",
+"lat": 34.952814,
+"lng": 33.591358,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"live_music",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
@@ -18891,6 +18911,26 @@
 "closed": null
 },
 {
+"venue_id": "due-amici",
+"muse_id": "CNV-B5EE5884",
+"name": "Due Amici",
+"kind": "restaurant",
+"district": "Limassol",
+"area": "Pissouri",
+"lat": 34.672007,
+"lng": 32.703204,
+"hours": null,
+"phone": "+35725222527",
+"website": null,
+"links": [],
+"tags": [
+"food",
+"live_music"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "duende-cocktail-and-more",
 "muse_id": "CNV-EF08ECAB",
 "name": "Duende Cocktail and More",
@@ -24019,6 +24059,26 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "glafkos-clerides-square",
+"muse_id": "CNV-7880E95F",
+"name": "Glafkos Clerides Square",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Pano Platres",
+"lat": 34.889028,
+"lng": 32.86525,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"live_music",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
@@ -47291,6 +47351,26 @@
 "tags": [
 "food",
 "live_music"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "panagia-square-deryneia",
+"muse_id": "CNV-C7FD57E2",
+"name": "Panagia Square, Deryneia",
+"kind": "event_venue",
+"district": "Famagusta",
+"area": "Deryneia",
+"lat": 35.06245,
+"lng": 33.95793,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"live_music",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null

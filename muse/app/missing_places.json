@@ -1,277 +1,85 @@
 {
-"made": "2026-12-28T00:15:02Z",
-"count": 13,
+"made": "2026-12-28T10:00:55Z",
+"count": 4,
 "missing_places": [
 {
-"place": "cavo, 41, 3036,, saripolou, lemesos 3036",
+"place": "dionysos theatre, nicosia",
 "also": [],
-"name": "Cavo, 41, 3036,, Saripolou, Lemesos 3036",
-"town": null,
-"lat": 34.674673,
-"lng": 33.043622,
-"shows": 2,
-"from": "2027-01-02",
-"to": "2027-01-03",
-"titles": [
-"Legends Alive",
-"Lena Zevgara – Live concert at Kavo"
-],
-"links": [
-"https://lima.events/en/events/5317",
-"https://lima.events/en/events/5688"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "ravens-music-hall",
-"name": "Ravens Music Hall",
-"why": "31 m from the listing's pin"
-},
-{
-"venue_id": "chaplins",
-"name": "Chaplins",
-"why": "32 m from the listing's pin"
-}
-]
-},
-{
-"place": "treladiko, limassol",
-"also": [],
-"name": "Treladiko, Limassol",
-"town": null,
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2026-12-29",
-"to": "2026-12-29",
-"titles": [
-"Tribute to Notis Sfakianakis at Treladiko"
-],
-"links": [
-"https://lima.events/en/events/5537"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "kapi lefkoşa/nicosia, old town nicosa",
-"also": [],
-"name": "KAPI Lefkoşa/Nicosia, Old town Nicosa",
-"town": null,
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"TP: NYE Jingle Decks 26/27"
-],
-"links": [
-"https://lima.events/en/events/4542"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "kapı lefkoşa, kaylı otopark üstü, tanzimat sk, lefkoşa 9010",
-"also": [],
-"name": "Kapı Lefkoşa, Kaylı Otopark Üstü, Tanzimat Sk, Lefkoşa 9010",
-"town": null,
-"lat": 35.180275,
-"lng": 33.359058,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"TP: NYE Jingle Decks 26/27"
-],
-"links": [
-"https://lima.events/en/events/4723"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "kavo, kryou nerou 42, ayia napa",
-"also": [],
-"name": "KAVO, Kryou Nerou 42, Ayia Napa",
-"town": null,
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2027-01-03",
-"to": "2027-01-03",
-"titles": [
-"Lena Zevgara comes to Cyprus for the holidays for a powerful live concert"
-],
-"links": [
-"https://lima.events/en/events/5212"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "zazza music theater, limassol",
-"also": [],
-"name": "ZAZZA Music Theater, Limassol",
-"town": null,
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2027-01-03",
-"to": "2027-01-03",
-"titles": [
-"ZAZZA: Live Night in Nicosia"
-],
-"links": [
-"https://lima.events/en/events/5549"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "zazza-music-theater",
-"name": "ZAZZA Music Theater",
-"why": "the closest name we have, but the app wasn't sure"
-}
-]
-},
-{
-"place": "κυκλάμινον πολυχώρος, μονή λεμεσού, limassol",
-"also": [],
-"name": "Κυκλάμινον Πολυχώρος, Μονή Λεμεσού, Limassol",
-"town": null,
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2027-01-03",
-"to": "2027-01-03",
-"titles": [
-"Four voices honor the great ladies of Greek song at Moni"
-],
-"links": [
-"https://lima.events/en/events/5866"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "arsinoe business center",
-"also": [],
-"name": "Arsinoe business center",
+"name": "Dionysos Theatre, Nicosia",
 "town": "Nicosia",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2027-01-10",
-"to": "2027-01-10",
-"titles": [
-"Media Luz Tango Practilonga – The First of 2027"
-],
-"links": [
-"https://events.letsgo.cy/en/event/media-luz-tango-practilonga-the-first-of-2027-2027-01-10-2512"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "deryneia christmas village",
-"also": [],
-"name": "Deryneia Christmas Village",
-"town": "famagusta",
-"lat": 35.06245,
-"lng": 33.95793,
-"shows": 2,
-"from": "2026-12-30",
-"to": "2027-01-04",
-"titles": [
-"Fire Show Extravaganza in Deryneia",
-"Live sand art and dance in Deryneia"
-],
-"links": [
-"https://onradar.events/en/event/3750",
-"https://onradar.events/en/event/4067"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "central square of pano platres, pano platres, limassol district",
-"also": [],
-"name": "Central Square of Pano Platres, Pano Platres, Limassol District",
-"town": null,
 "lat": null,
 "lng": null,
 "shows": 1,
 "from": "2026-12-28",
 "to": "2026-12-28",
 "titles": [
-"Christmas Village in Platres"
+"The Big Book of Little Creatures"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/christmas-village-in-platres-2026-12-26-2119"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "apostolos loukas square",
-"also": [],
-"name": "Apostolos Loukas Square",
-"town": "Larnaca",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2026-12-30",
-"to": "2026-12-30",
-"titles": [
-"Soup Fest in Aradippou"
-],
-"links": [
-"https://events.letsgo.cy/en/event/soup-fest-in-aradippou-2026-12-30-649"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "coral bay ave, 8560 peyia",
-"also": [],
-"name": "Coral Bay Ave, 8560 Peyia",
-"town": null,
-"lat": 34.85136,
-"lng": 32.37685,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"New Year Party 🪩"
-],
-"links": [
-"https://lima.events/en/events/5630"
+"https://cyprus.bz/event/3426/the-big-book-of-little-creatures-2026"
 ],
 "only_an_address": false,
 "ours": [
 {
-"venue_id": "arapis-coral-bay",
-"name": "Arapis Coral Bay",
+"venue_id": "dionysos-coral-bay",
+"name": "Dionysos Cocktail Sports Bar",
 "why": "the closest name we have, but the app wasn't sure"
 }
 ]
 },
 {
-"place": "coral bay, v939+mm4, pegeia",
+"place": "frankof limassol, limassol",
 "also": [],
-"name": "Coral Bay, V939+MM4, Pegeia",
+"name": "Frankof Limassol, Limassol",
+"town": "Limassol",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-28",
+"to": "2026-12-28",
+"titles": [
+"Birthday of Cyprus Business Club Founder Tatiana Dychenko"
+],
+"links": [
+"https://cyprus.bz/event/40da/den-rozhdeniya-osnovatelya-cyprus-business-club-tatyany-2026"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "science house, limassol",
+"also": [],
+"name": "Science House, Limassol",
+"town": "Limassol",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-28",
+"to": "2026-12-28",
+"titles": [
+"Winter Camp at Science House"
+],
+"links": [
+"https://cyprus.bz/event/3f7a/winter-camp-at-science-house-2026"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "mısırlızade sahnesi, 59h5+94r, mısırlızade sk, lefkoşa 99010",
+"also": [],
+"name": "Mısırlızade Sahnesi, 59H5+94R, Mısırlızade Sk, Lefkoşa 99010",
 "town": null,
-"lat": 34.85414,
-"lng": 32.369212,
+"lat": 35.178496,
+"lng": 33.35777,
 "shows": 1,
 "from": "2026-12-31",
 "to": "2026-12-31",
 "titles": [
-"New Year's Eve at Chalkies!"
+"FAMUSIC presents: New Year's Eve Misirlizade Cinema Hall"
 ],
 "links": [
-"https://lima.events/en/events/5952"
+"https://lima.events/en/events/5563"
 ],
 "only_an_address": false,
 "ours": []
