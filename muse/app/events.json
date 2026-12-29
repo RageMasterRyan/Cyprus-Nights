@@ -1,6 +1,6 @@
 {
-"made": "2026-12-29T09:35:58Z",
-"count": 1532,
+"made": "2026-12-29T09:41:12Z",
+"count": 1537,
 "events": [
 {
 "app_event_id": "0295d0dd-3e0e-4c54-82dc-2965234d2e64",
@@ -953,6 +953,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/3699"
+},
+{
+"app_event_id": "a7bc60c3-c358-4318-949e-3ece600b38fa",
+"muse_id": "CNE-786463D5",
+"venue_id": "the-mill-bar",
+"date": "2026-12-29",
+"time": "19:30",
+"title": "Bingo",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (The Mill Bar post in British in Cyprus)",
+"source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/"
 },
 {
 "app_event_id": "ad14415d-d3f9-468c-8f3c-1a13fbbb3c80",
@@ -2075,6 +2087,18 @@
 "fixture_id": "5bbfe397-d0ca-42fc-b16e-799477f96e23",
 "source": "the venue",
 "source_url": "https://www.acesbarpaphos.com/"
+},
+{
+"app_event_id": "6fb1a58f-067f-420a-953d-451bc1c16569",
+"muse_id": "CNE-CAE5212B",
+"venue_id": "the-mill-bar",
+"date": "2026-12-30",
+"time": "18:30",
+"title": "Music Bingo",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (The Mill Bar post in British in Cyprus)",
+"source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/"
 },
 {
 "app_event_id": "7476fadb-d16d-4ef3-98c8-a055f8e28352",
@@ -4495,6 +4519,20 @@
 "fixture_id": null,
 "source": "a public listing (Minthis Resort Winter Forest programme (official PDF))",
 "source_url": "https://www.minthisresort.com/wp-content/uploads/2026/11/Step-Into-The-Winter-Forest-2-1.pdf"
+},
+{
+"app_event_id": "d75a6a1f-5545-4c78-b855-1b9779388a31",
+"muse_id": "CNE-A5046C48",
+"venue_id": "the-mill-bar",
+"date": "2026-12-31",
+"time": "21:00",
+"title": "New Year's Eve Party with DJ Viking",
+"act_ids": [
+"act-dj-viking"
+],
+"fixture_id": null,
+"source": "a public listing (The Mill Bar post in British in Cyprus)",
+"source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/"
 },
 {
 "app_event_id": "d8e3de3c-a41a-47ff-bece-57beca0060ff",
@@ -7813,6 +7851,20 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "edaa5461-a737-4cdd-91e1-22274210d8ea",
+"muse_id": "CNE-E14CD20D",
+"venue_id": "the-mill-bar",
+"date": "2027-01-02",
+"time": "21:00",
+"title": "DJ Wayne on the Decks",
+"act_ids": [
+"act-dj-wayne"
+],
+"fixture_id": null,
+"source": "a public listing (The Mill Bar post in British in Cyprus)",
+"source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/"
+},
+{
 "app_event_id": "eefec131-0f6a-4a3f-a4e5-0a96ae5849fc",
 "muse_id": "CNE-3D00662E",
 "venue_id": "city-of-dreams-mediterranean",
@@ -9455,6 +9507,18 @@
 "fixture_id": "58f4bfa2-2777-4cef-bca1-7bffcaf76412",
 "source": "the venue",
 "source_url": "https://www.acesbarpaphos.com/"
+},
+{
+"app_event_id": "7027a92f-7662-4700-a94c-9cd531152016",
+"muse_id": "CNE-7217265A",
+"venue_id": "the-mill-bar",
+"date": "2027-01-05",
+"time": "19:30",
+"title": "Bingo",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (The Mill Bar post in British in Cyprus)",
+"source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/"
 },
 {
 "app_event_id": "72142ab3-d862-4b5f-964e-33d921f0259e",

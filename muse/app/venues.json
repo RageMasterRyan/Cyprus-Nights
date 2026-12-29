@@ -1,6 +1,6 @@
 {
-"made": "2026-12-29T09:35:58Z",
-"count": 2720,
+"made": "2026-12-29T09:41:12Z",
+"count": 2721,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -66113,6 +66113,31 @@
 "tags": [
 "food",
 "live_music"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "the-mill-bar",
+"muse_id": "CNV-602EF8A2",
+"name": "The Mill Bar",
+"kind": "bar",
+"district": "Paphos",
+"area": "Pegeia",
+"lat": 34.883861,
+"lng": 32.381958,
+"hours": null,
+"phone": "+35726621550",
+"website": null,
+"links": [
+"https://www.facebook.com/100063756183603",
+"https://www.instagram.com/explore/locations/455629151297768"
+],
+"tags": [
+"food",
+"karaoke",
+"quiz",
+"sports"
 ],
 "owner_managed": false,
 "closed": null
