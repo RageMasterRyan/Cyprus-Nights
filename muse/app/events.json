@@ -1,6 +1,6 @@
 {
-"made": "2026-12-29T09:41:12Z",
-"count": 1537,
+"made": "2026-12-29T11:02:40Z",
+"count": 1513,
 "events": [
 {
 "app_event_id": "0295d0dd-3e0e-4c54-82dc-2965234d2e64",
@@ -209,30 +209,6 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3752681678221156/"
 },
 {
-"app_event_id": "2882a1f5-8665-4eaf-b3d9-bd6d8e60b68e",
-"muse_id": null,
-"venue_id": "satiriko-theatro",
-"date": "2026-12-29",
-"time": "20:00",
-"title": "A Woman’s Battles And Transformations",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/2376"
-},
-{
-"app_event_id": "289092c4-c411-4288-bfa8-20ee07651921",
-"muse_id": null,
-"venue_id": "ayia-napa-marina",
-"date": "2026-12-29",
-"time": "17:00",
-"title": "Christmas wine and painting evening in Ayia Napa",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/2001"
-},
-{
 "app_event_id": "28db9e83-8fd1-444d-a983-389a207c581a",
 "muse_id": null,
 "venue_id": "areso-bar-restaurant",
@@ -435,18 +411,6 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/3925"
-},
-{
-"app_event_id": "4b59c4d4-c3d9-4818-a4ee-560f0df97400",
-"muse_id": null,
-"venue_id": "the-one-tower",
-"date": "2026-12-29",
-"time": "21:00",
-"title": "BRISA Latin Nights | One Last Dance of 2026",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/5985"
 },
 {
 "app_event_id": "528811ba-cf8e-4567-98c4-ba82777d4aa7",
@@ -943,18 +907,6 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
-"app_event_id": "a78cf3df-3a17-4e3a-99c5-15d596db90a8",
-"muse_id": null,
-"venue_id": "zinonos-kitieos-square",
-"date": "2026-12-29",
-"time": "10:00",
-"title": "Coca-Cola Christmas Truck",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/3699"
-},
-{
 "app_event_id": "a7bc60c3-c358-4318-949e-3ece600b38fa",
 "muse_id": "CNE-786463D5",
 "venue_id": "the-mill-bar",
@@ -1039,18 +991,6 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
-"app_event_id": "b478563b-aa4a-4349-b75b-a7524d99d3aa",
-"muse_id": "CNE-0E7E3393",
-"venue_id": "the-one-limassol",
-"date": "2026-12-29",
-"time": "21:00–01:00",
-"title": "BRISA Latin Nights: One Last Dance of 2026",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (BRISA Latin Nights Facebook event)",
-"source_url": "https://www.facebook.com/events/1833952361258387/"
-},
-{
 "app_event_id": "b4e1ed8f-3e6b-418d-867e-ca1b8c1a88a7",
 "muse_id": null,
 "venue_id": "taps",
@@ -1073,18 +1013,6 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5264"
-},
-{
-"app_event_id": "be6e4237-0f8d-4f9d-88c1-79ab44814e97",
-"muse_id": null,
-"venue_id": "old-vinegar-factory",
-"date": "2026-12-29",
-"time": "20:00",
-"title": "Agones kai metamorfoseis mias gynaikas: A true story of rebellion against what keeps us captive",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/4101"
 },
 {
 "app_event_id": "bec39d07-7fcc-40aa-a5a6-be12d343da9d",
@@ -1407,18 +1335,6 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/"
 },
 {
-"app_event_id": "09493e18-9539-4fd3-8a69-feaf571522f4",
-"muse_id": null,
-"venue_id": "christmas-strawberry-land",
-"date": "2026-12-30",
-"time": "18:30",
-"title": "Fire Show Extravaganza in Deryneia",
-"act_ids": [],
-"fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/fire-show-extravaganza-in-deryneia-2026-12-30-2389"
-},
-{
 "app_event_id": "0ec2e7a2-f944-4fb1-9068-f1b8bc44fbb3",
 "muse_id": null,
 "venue_id": "aces-bar",
@@ -1455,18 +1371,6 @@
 "fixture_id": null,
 "source": "a public listing (EventsHub)",
 "source_url": "https://eventshub.cy/en/event/elpis-xylofagou-christmas-party-2026-12-30"
-},
-{
-"app_event_id": "13f92138-8903-44a1-b990-03502b16477c",
-"muse_id": null,
-"venue_id": "central-night-club",
-"date": "2026-12-30",
-"time": "00:30",
-"title": "New Year 2027 at Central Night Club",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/5762"
 },
 {
 "app_event_id": "15a8000a-69a3-490a-8cba-e6cccfdbc06c",
@@ -1591,18 +1495,6 @@
 "fixture_id": "964f6e70-d288-4733-b6ff-5e183b0ab9ab",
 "source": "the venue",
 "source_url": "https://barleys-bar.com/"
-},
-{
-"app_event_id": "21a12d6c-339b-40a9-8d51-ab2f6e446803",
-"muse_id": null,
-"venue_id": "v747",
-"date": "2026-12-30",
-"time": "01:00",
-"title": "New Year's Eve Cirque at Club Teez in Nicosia",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/5764"
 },
 {
 "app_event_id": "223fd288-5804-41b7-80e9-28b2af16d044",
@@ -2471,18 +2363,6 @@
 "source_url": "https://onradar.events/en/event/3932"
 },
 {
-"app_event_id": "b1063c8a-2020-4b96-a55e-1003d8836946",
-"muse_id": null,
-"venue_id": "residence-venue",
-"date": "2026-12-30",
-"time": "00:01",
-"title": "New Year's Eve 2027 at Residence by Occhio",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/5539"
-},
-{
 "app_event_id": "b6ac7df4-f98e-47ef-86af-01c833ac9d88",
 "muse_id": "CNE-25C3B738",
 "venue_id": "the-frog-and-toad",
@@ -2579,30 +2459,6 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/6067"
-},
-{
-"app_event_id": "c335aa0a-5d48-4510-8171-51b974a03e3c",
-"muse_id": null,
-"venue_id": "klampaki-night-club",
-"date": "2026-12-30",
-"time": "01:00",
-"title": "New Year Eve 2027 at Klampaki Night Club",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/5201"
-},
-{
-"app_event_id": "c424a805-5bc0-4535-a56d-83e49149fc6c",
-"muse_id": null,
-"venue_id": "rialto-theatre",
-"date": "2026-12-30",
-"time": "20:30",
-"title": "A Lie of the Mind",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/618"
 },
 {
 "app_event_id": "c5379957-5172-4245-b95b-be0bd00e0987",
@@ -2761,18 +2617,6 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1467"
-},
-{
-"app_event_id": "e284edc4-1c02-4733-b2b8-dd550265dc60",
-"muse_id": null,
-"venue_id": "notes-live-cyprus",
-"date": "2026-12-30",
-"time": "00:30",
-"title": "New Year's Eve Party at Notes Live Limassol",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/5540"
 },
 {
 "app_event_id": "e495630c-1f5c-4f62-ae4b-f539cccad913",
@@ -3695,20 +3539,6 @@
 "source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
 },
 {
-"app_event_id": "61d7d8eb-7d39-4597-a575-913d7f8f036e",
-"muse_id": "CNE-4A01E9BD",
-"venue_id": "notes-live-cyprus",
-"date": "2026-12-31",
-"time": "Time to be confirmed",
-"title": "New Year's Eve live performance",
-"act_ids": [
-"act-stavros-konstantinou"
-],
-"fixture_id": null,
-"source": "a public listing (Stavros Konstantinou)",
-"source_url": "https://www.facebook.com/groups/787437267280103/permalink/1191272256896600/"
-},
-{
 "app_event_id": "648456f3-5181-49ff-993c-f4d9dd0a7fe8",
 "muse_id": "CNE-FEF64150",
 "venue_id": "lanes-parklane",
@@ -4017,18 +3847,6 @@
 "source_url": "https://events.letsgo.cy/en/event/new-years-eve-dinner-and-party-at-columbia-beach-2026-12-31-2080"
 },
 {
-"app_event_id": "869e2599-c80b-4359-be37-fb21e41247e8",
-"muse_id": null,
-"venue_id": "grand-ballroom-the-landmark-nicosia",
-"date": "2026-12-31",
-"time": "time not published",
-"title": "The Landmark: Gala Dinner in the Grand Ballroom",
-"act_ids": [],
-"fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/the-landmark-gala-dinner-in-the-grand-ballroom-2026-12-31-1540"
-},
-{
 "app_event_id": "88851bdc-04f7-4508-b65d-2975c493c1b9",
 "muse_id": "CNE-F3F25267",
 "venue_id": "castle-club",
@@ -4091,18 +3909,6 @@
 "fixture_id": null,
 "source": "Monara week post in Cyprus Events Information",
 "source_url": "https://facebook.com/groups/cyprusevents/permalink/29956605343973946/"
-},
-{
-"app_event_id": "9677fede-9c06-4b8c-936e-1c96e4f41dad",
-"muse_id": null,
-"venue_id": "the-lodge",
-"date": "2026-12-31",
-"time": "21:00",
-"title": "New Year's Eve Party",
-"act_ids": [],
-"fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/new-years-eve-party-2026-12-31-1269"
 },
 {
 "app_event_id": "976e1926-4726-4509-9d73-b8e1a311860b",
@@ -4195,30 +4001,6 @@
 "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02FdgUuujcsH62XeaSmrjgSLaQqvoGFdmmYk9RaPX8ihuyM3oCzhgEZVoVsPCeCjy2l&id=100049203026601"
 },
 {
-"app_event_id": "a5b5364d-3fa5-409b-97bd-06e8ebd55be3",
-"muse_id": null,
-"venue_id": "jubilee-hotel-troodos",
-"date": "2026-12-31",
-"time": "time not published",
-"title": "A Retro Christmas on the Mountains 2026 at Jubilee Hotel Troodos",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/4761"
-},
-{
-"app_event_id": "a7580674-d75c-4392-b545-ec5e4491259f",
-"muse_id": null,
-"venue_id": "dionysos-coral-bay",
-"date": "2026-12-31",
-"time": "15:00",
-"title": "New Year Party 🪩",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/5630"
-},
-{
 "app_event_id": "a8d95555-90c0-494a-a0b8-0a4a68d6346f",
 "muse_id": "CNE-37170EF0",
 "venue_id": "due-amici",
@@ -4249,11 +4031,11 @@
 "muse_id": "CNE-39C2F458",
 "venue_id": "jubilee-hotel-troodos",
 "date": "2026-12-31",
-"time": "time not published",
+"time": "20:00",
 "title": "New Year Retro Party at Jubilee Hotel",
 "act_ids": [],
 "fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
+"source": "events.letsgo.cy",
 "source_url": "https://events.letsgo.cy/en/event/new-year-retro-party-at-jubilee-hotel-2026-12-31-2395"
 },
 {
@@ -4631,6 +4413,20 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group post)",
 "source_url": "https://facebook.com/groups/Nitbats/permalink/30353169450952527/"
+},
+{
+"app_event_id": "e284edc4-1c02-4733-b2b8-dd550265dc60",
+"muse_id": "CNE-4A01E9BD",
+"venue_id": "notes-live-cyprus",
+"date": "2026-12-31",
+"time": "00:30",
+"title": "New Year's Eve Party at Notes Live Limassol",
+"act_ids": [
+"act-stavros-konstantinou"
+],
+"fixture_id": null,
+"source": "lima.events",
+"source_url": "https://lima.events/en/events/5540"
 },
 {
 "app_event_id": "e2dba124-68d4-4cca-8c86-fa2c8f1f2df2",
@@ -6068,10 +5864,10 @@
 "venue_id": "savino-live",
 "date": "2027-01-01",
 "time": "22:00",
-"title": "PROSPECTUS Live in Nicosia",
+"title": "PROSPECTUS Live",
 "act_ids": [],
 "fixture_id": null,
-"source": "the onradar.events listing",
+"source": "onradar.events",
 "source_url": "https://onradar.events/en/event/3942"
 },
 {
@@ -6135,18 +5931,6 @@
 "fixture_id": "f08d4eb3-c112-47e3-9161-639c7e855baf",
 "source": "the venue",
 "source_url": "https://barleys-bar.com/"
-},
-{
-"app_event_id": "fecaf961-3789-42cb-b998-7dcfed94dd9a",
-"muse_id": null,
-"venue_id": "o-kaouras-cafe-lounge-bar",
-"date": "2027-01-01",
-"time": "16:00",
-"title": "Agros Christmas Village 2026–2027",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/5070"
 },
 {
 "app_event_id": "008d908a-5d4b-4c4c-bd6a-bfcd7402403c",
@@ -9119,18 +8903,6 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1470"
-},
-{
-"app_event_id": "92105251-0f40-4f2b-b602-4b51f0d93ff0",
-"muse_id": null,
-"venue_id": "christmas-strawberry-land",
-"date": "2027-01-04",
-"time": "17:30",
-"title": "Sand Animation and Dance in Deryneia",
-"act_ids": [],
-"fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/sand-animation-and-dance-in-deryneia-2027-01-04-2589"
 },
 {
 "app_event_id": "9e7ff803-aa3e-4899-bfea-307f779123ad",
@@ -12213,20 +11985,6 @@
 "fixture_id": "e4fc8348-ea06-4fec-b406-e41ace106357",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
-},
-{
-"app_event_id": "dec55c77-f9fb-4c9f-b080-33ff7c0bd98e",
-"muse_id": "CNE-2CA18E71",
-"venue_id": "sapphire",
-"date": "2027-01-09",
-"time": "8:30pm · every Saturday",
-"title": "Ben Mills, It’s a Kinda Magic (Queen tribute)",
-"act_ids": [
-"ben"
-],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
 },
 {
 "app_event_id": "e5e1cfc7-4cdc-4d37-bc56-1cb2f11ec1e2",
@@ -15347,20 +15105,6 @@
 "source_url": "https://lima.events/en/events/5797"
 },
 {
-"app_event_id": "fa0bc1ce-e0a4-4b44-bb0d-5e6d89077c6b",
-"muse_id": "CNE-6AFF805B",
-"venue_id": "berlin-meets",
-"date": "2027-01-29",
-"time": "17:00–23:30",
-"title": "BERLIN BEATS",
-"act_ids": [
-"act-berlin-beats-djs"
-],
-"fixture_id": null,
-"source": "a public listing (Cyprus Events Map)",
-"source_url": "https://cypruseventsmap.com/guides/cyprus-in-january/"
-},
-{
 "app_event_id": "43fefd30-53ed-48ff-a394-9d3240f4cf9c",
 "muse_id": "CNE-A96BE351",
 "venue_id": "mason-bar",
@@ -16057,18 +15801,6 @@
 "source_url": "https://cypruseventsmap.com/events/february/"
 },
 {
-"app_event_id": "62a60dea-10dc-408f-8986-c61eb34199e0",
-"muse_id": null,
-"venue_id": "etko-cyprus",
-"date": "2027-02-06",
-"time": "19:00",
-"title": "KOROLOVA",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/5120"
-},
-{
 "app_event_id": "b63fba96-ca60-4990-8336-7cb01b82799e",
 "muse_id": "CNE-85F00FF4",
 "venue_id": "satiriko-theatro",
@@ -16391,18 +16123,6 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map)",
 "source_url": "https://cypruseventsmap.com/events/february/"
-},
-{
-"app_event_id": "292c1b9b-7547-492b-ad1b-77bcbef10e94",
-"muse_id": null,
-"venue_id": "theatro-ena",
-"date": "2027-02-12",
-"time": "time not published",
-"title": "«A Pain in the Ass!» at Θέατρο Ένα",
-"act_ids": [],
-"fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/a-pain-in-the-ass-at-theatro-ena-2027-02-12-2325"
 },
 {
 "app_event_id": "349aa5e0-5220-4c5e-81bd-26d93f67fa2e",
@@ -16931,18 +16651,6 @@
 "fixture_id": null,
 "source": "a public listing (EventsHub)",
 "source_url": "https://eventshub.cy/en/event/eimai-kypraios-2027-01-15"
-},
-{
-"app_event_id": "1b7317db-3446-4334-947e-619bdfcf223a",
-"muse_id": "CNE-24961403",
-"venue_id": "berlin-meets",
-"date": "2027-02-19",
-"time": "17:00–23:59",
-"title": "Berlin.meets Berlin BEATS",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Facebook Events)",
-"source_url": "https://www.facebook.com/events/2182678012284704/"
 },
 {
 "app_event_id": "6347d52f-f8b9-4901-a41f-8a6534070e8d",

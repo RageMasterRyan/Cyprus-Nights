@@ -1,0 +1,171 @@
+{
+ "run_id": "daily-2026-12-29-c",
+ "usable": true,
+ "file": [],
+ "rows": [
+  {
+   "section": "events",
+   "row": 25,
+   "id": "CNE-C010FCED",
+   "why": "start: HH:MM, 24-hour Cyprus time"
+  }
+ ],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-29T09:41:12Z' but the app files here were made '2026-12-29T11:02:23Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 0,
+  "new_acts": 0,
+  "fixtures": 0,
+  "events": 27,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 0,
+  "listing_places": 0
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": null,
+  "applied": [
+   {
+    "key": "event_cancel:0",
+    "label": "Cancel “A Retro Christmas on the Mountains 2026 at Jubilee Hotel Troodos” (2026-12-31) at Jubilee Hotel Troodos",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:1",
+    "label": "Cancel “New Year's Eve Party” (2026-12-31) at The Lodge",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:2",
+    "label": "Cancel “BRISA Latin Nights | One Last Dance of 2026” (2026-12-29) at The One Tower",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:3",
+    "label": "Cancel “BRISA Latin Nights: One Last Dance of 2026” (2026-12-29) at The One Limassol",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:4",
+    "label": "Cancel “New Year's Eve Cirque at Club Teez in Nicosia” (2026-12-30) at Club Teez",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:5",
+    "label": "Cancel “New Year 2027 at Central Night Club” (2026-12-30) at Central Night Club",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:6",
+    "label": "Cancel “New Year Eve 2027 at Klampaki Night Club” (2026-12-30) at Klampaki Night Club",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:7",
+    "label": "Cancel “New Year's Eve 2027 at Residence by Occhio” (2026-12-30) at Residence Venue",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:8",
+    "label": "Cancel “Christmas wine and painting evening in Ayia Napa” (2026-12-29) at Ayia Napa Marina",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:9",
+    "label": "Cancel “Coca-Cola Christmas Truck” (2026-12-29) at Zinonos Kitieos Square",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:10",
+    "label": "Cancel “Agones kai metamorfoseis mias gynaikas: A true story of rebellion against what keeps us captive” (2026-12-29) at Παλιό Ξυδάδικο (Old Vinegar Factory)",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:11",
+    "label": "Cancel “A Woman’s Battles And Transformations” (2026-12-29) at Satiriko Theatre",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:12",
+    "label": "Cancel “A Lie of the Mind” (2026-12-30) at Rialto Theatre",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:13",
+    "label": "Cancel “Fire Show Extravaganza in Deryneia” (2026-12-30) at Christmas Strawberry Land",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:14",
+    "label": "Cancel “Sand Animation and Dance in Deryneia” (2027-01-04) at Christmas Strawberry Land",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:15",
+    "label": "Cancel “Agros Christmas Village 2026–2027” (2027-01-01) at O Kaouras Cafe-lounge bar",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:16",
+    "label": "Cancel “BERLIN BEATS” (2027-01-29) at Berlin.meets",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:17",
+    "label": "Cancel “Berlin.meets Berlin BEATS” (2027-02-19) at Berlin.meets",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:18",
+    "label": "Cancel “KOROLOVA” (2027-02-06) at ETKO Cyprus",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:19",
+    "label": "Cancel “The Landmark: Gala Dinner in the Grand Ballroom” (2026-12-31) at Grand Ballroom, The Landmark Nicosia",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:20",
+    "label": "Cancel “New Year Party 🪩” (2026-12-31) at Dionysos Cocktail Sports Bar",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:21",
+    "label": "Cancel “Ben Mills, It’s a Kinda Magic (Queen tribute)” (2027-01-09) at Sapphire Bar & Diner",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_cancel:22",
+    "label": "Cancel “«A Pain in the Ass!» at Θέατρο Ένα” (2027-02-12) at Theatro Ena",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_change:23",
+    "label": "Update “New Year Retro Party at Jubilee Hotel” at Jubilee Hotel Troodos: now “New Year Retro Party at Jubilee Hotel”, 2026-12-31 20:00 at Jubilee Hotel Troodos",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:24",
+    "label": "Update “New Year's Eve Party at Notes Live Limassol” at Notes Live Cyprus: now “New Year's Eve Party at Notes Live Limassol”, 2026-12-31 00:30 at Notes Live Cyprus",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:25",
+    "label": "Update “PROSPECTUS Live in Nicosia” at Savino Live: now “PROSPECTUS Live”, 2027-01-01 22:00 at Savino Live",
+    "outcome": "done: show updated"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "shows_merged_as_duplicates": 1
+ },
+ "next_action": "Fix the rows listed under rows (keep the same IDs) and send them again in your next run."
+}
