@@ -1,0 +1,49 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-29-d",
+ "run_date": "2026-12-29",
+ "app_files_made": "2026-12-29T11:02:23Z",
+ "window": {
+  "from": "2026-12-29",
+  "to": "2027-02-27"
+ },
+ "summary": "Fix sent-back Berlin Beats 8 Jan venue change (start time format).",
+ "new_places": [],
+ "new_acts": [],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-C010FCED",
+   "action": "change",
+   "app_event_id": "be1ae8db-4617-48ee-a07a-569feb0624c5",
+   "venue_id": "deloubak-bar-n-bites",
+   "date": "2027-01-08",
+   "title": "Berlin.meets Berlin BEATS",
+   "type": "live_music",
+   "act_ids": [],
+   "source_url": "https://www.facebook.com/events/1728238081571172/",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29",
+   "start": "20:00"
+  }
+ ],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [],
+ "listing_places": [],
+ "skipped": [
+  {
+   "what": "Savino Live 1 Jan generic party CNE-3C274E42",
+   "why": "Probable duplicate of PROSPECTUS but weakest evidence; left for Ryan/Claude rather than cancelled."
+  },
+  {
+   "what": "Sapphire Bar move to Il Vesuvio Mandria 6 Jan, 54 rows",
+   "why": "Venue move/rename decision for Claude/Ryan; only Ben Mills duplicate row cancelled."
+  },
+  {
+   "what": "Venue merges the-one/plussea, christmas-strawberry-land, etko/hangar, berlin-meets, public-nicosia-mall",
+   "why": "Health duplicate rows for Claude/Ryan; duplicate event rows cancelled here."
+  }
+ ]
+}
