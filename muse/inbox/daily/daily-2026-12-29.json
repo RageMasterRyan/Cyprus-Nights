@@ -1,0 +1,1861 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-29",
+ "run_date": "2026-12-29",
+ "app_files_made": "2026-12-29T03:12:35Z",
+ "window": {
+  "from": "2026-12-29",
+  "to": "2027-02-27"
+ },
+ "summary": "5 new places, 5 listing_places answered, 37 new shows, 7 show changes, 1 cancellation, 4 showings, 0 showing rules, 1 deal, 35 fixtures. Includes revalidated carry-forward of unlanded daily-2026-12-28-b. Feed no unprocessed batch. Posters 46 unreadable, 40 read, 0 candidates. Quiet places 25 checked. Groups 47 scanned, 157 posts.",
+ "new_places": [
+  {
+   "area": "Pegeia",
+   "checked": "2026-12-29",
+   "confidence": 90,
+   "description": "Local bar in Pegeia with regular karaoke, bingo and DJ nights.",
+   "district": "Paphos",
+   "id": "CNV-602EF8A2",
+   "kind": "bar",
+   "lat": 34.883861,
+   "links": {
+    "facebook": "https://www.facebook.com/100063756183603",
+    "instagram": "https://www.instagram.com/explore/locations/455629151297768"
+   },
+   "lng": 32.381958,
+   "name": "The Mill Bar",
+   "phone": "+35726621550",
+   "sources": [
+    "https://facebook.com/groups/447045278809312/permalink/3531997843647358/",
+    "https://www.instagram.com/explore/locations/455629151297768"
+   ],
+   "tags": [
+    "karaoke",
+    "quiz",
+    "food",
+    "sports"
+   ]
+  },
+  {
+   "area": "Ktima (Paphos old town)",
+   "checked": "2026-12-29",
+   "confidence": 95,
+   "description": "Public square in Ktima, the Paphos old town, used for municipal concerts, parades and Christmas celebrations. The square itself, not the bars around it.",
+   "district": "Paphos",
+   "id": "CNV-4A4FC2CC",
+   "kind": "event_venue",
+   "lat": 34.775569,
+   "lng": 32.421683,
+   "name": "Kennedy Square",
+   "not_same_as": [
+    "boulevard-bistro-wine-bar"
+   ],
+   "sources": [
+    "https://meta.ai?place_id=551828121176140",
+    "https://www.kiprinform.com/en/news/paphos-opens-christmas-season-with-parade-and-tree-lighting-at-kennedy-square/",
+    "https://pafos.org.cy/en/erga-ipodomis/"
+   ],
+   "tags": [
+    "outdoor",
+    "live_music"
+   ]
+  },
+  {
+   "area": "Molos promenade, Limassol seafront",
+   "checked": "2026-12-29",
+   "confidence": 90,
+   "description": "Skate park on the Molos seafront promenade in Limassol, used for open-air municipal celebrations. A specific spot on the promenade, west of the main Molos Park pin.",
+   "district": "Limassol",
+   "id": "CNV-AFC42238",
+   "kind": "event_venue",
+   "lat": 34.673019,
+   "lng": 33.045496,
+   "name": "Molos Skate Park",
+   "not_same_as": [
+    "molos-park"
+   ],
+   "sources": [
+    "https://meta.ai?place_id=1657511491506284",
+    "https://www.welovecy.com/updates/limassol-new-years-eve-molos-2026",
+    "https://market-cyprus.com/navid.62.nwsid.1262.pg.1/limassol-nye-fireworks.htm"
+   ],
+   "tags": [
+    "outdoor",
+    "sea_view"
+   ]
+  },
+  {
+   "id": "CNV-D9B1DC7F",
+   "name": "COZO Comfort Zone",
+   "kind": "bar",
+   "district": "Nicosia",
+   "area": "Egkomi",
+   "lat": 35.16413,
+   "lng": 33.32251,
+   "phone": "+35797997990",
+   "links": {
+    "instagram": "https://www.instagram.com/cozo_cy/"
+   },
+   "tags": [
+    "sports",
+    "food"
+   ],
+   "description": "Sports bar and restaurant at Erechthiou 2, Egkomi. Eat, drink, watch and play.",
+   "confidence": 85,
+   "sources": [
+    "https://www.instagram.com/p/DhfBhMSFSwy/"
+   ],
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNV-490F43BF",
+   "name": "Promitheas Sports Bar & Grill",
+   "kind": "bar",
+   "district": "Larnaca",
+   "area": "Larnaca",
+   "lat": 34.915084,
+   "lng": 33.616299,
+   "phone": "+35799021326",
+   "links": {
+    "instagram": "https://www.instagram.com/promitheaslarnaca/"
+   },
+   "tags": [
+    "sports",
+    "food"
+   ],
+   "description": "Sports bar and grill at Militou 1, Larnaca.",
+   "confidence": 85,
+   "sources": [
+    "https://www.instagram.com/p/DhczhRQxWY7/",
+    "https://www.facebook.com/share/1HVLiZMfbV/"
+   ],
+   "checked": "2026-12-29"
+  }
+ ],
+ "new_acts": [
+  {
+   "id": "CNA-778979C3",
+   "name": "DJ Stavros",
+   "type": "DJ",
+   "sources": [
+    "https://facebook.com/groups/cyprusevents/permalink/29958199317147882/"
+   ],
+   "description": "Latin DJ at INSOMNIO Latin Nights, salsa, bachata and kizomba."
+  },
+  {
+   "id": "CNA-7C954B06",
+   "name": "Micky Stockburn",
+   "type": "Singer",
+   "sources": [
+    "https://facebook.com/groups/cyprusevents/permalink/29956605343973946/"
+   ],
+   "description": "Irish folk singer."
+  },
+  {
+   "id": "CNA-D205DB7B",
+   "name": "James Thaxter",
+   "type": "Singer",
+   "sources": [
+    "https://facebook.com/groups/Nitbats/permalink/30405376642398474/"
+   ]
+  },
+  {
+   "id": "CNA-B4D13417",
+   "name": "Harry",
+   "type": "Elvis tribute singer",
+   "sources": [
+    "https://facebook.com/groups/126769450370051/permalink/982408201472834/"
+   ],
+   "description": "Elvis and musicals tribute singer performing as Harry."
+  },
+  {
+   "id": "CNA-838E7C86",
+   "name": "DJ Steve-O",
+   "type": "DJ",
+   "sources": [
+    "https://facebook.com/groups/126769450370051/permalink/982408201472834/"
+   ]
+  },
+  {
+   "id": "CNA-6652D003",
+   "name": "Temor",
+   "type": "Metal band",
+   "sources": [
+    "https://facebook.com/groups/nicosiaexpats/permalink/4461750530636055/"
+   ],
+   "description": "Greek melodic death metal band."
+  },
+  {
+   "id": "CNA-D52A3697",
+   "name": "Blynd",
+   "type": "Metal band",
+   "sources": [
+    "https://facebook.com/groups/nicosiaexpats/permalink/4461750530636055/"
+   ],
+   "description": "Cypriot metal band."
+  },
+  {
+   "id": "CNA-C3D44CAB",
+   "name": "Being of Entropy",
+   "type": "Metal band",
+   "sources": [
+    "https://facebook.com/groups/nicosiaexpats/permalink/4461750530636055/"
+   ]
+  },
+  {
+   "id": "CNA-F0526121",
+   "name": "JOSS",
+   "type": "DJ",
+   "description": "DJ performing with ADJK at Mason Bar Limassol.",
+   "sources": [
+    "https://cyprusnow.app/event/nye-with-adjk-joss-2026-12-31"
+   ]
+  },
+  {
+   "id": "CNA-1DA9C2C8",
+   "name": "DJ Sasha First",
+   "type": "DJ",
+   "sources": [
+    "https://www.facebook.com/events/1151482307860739/"
+   ]
+  },
+  {
+   "id": "CNA-2337E61F",
+   "name": "Scarlett Harlett",
+   "type": "Drag performer",
+   "description": "Star of RuPaul's Drag Race UK.",
+   "sources": [
+    "https://www.facebook.com/events/1580303136819506/"
+   ]
+  },
+  {
+   "id": "CNA-5E8DE654",
+   "name": "DJ Viking",
+   "sources": [
+    "https://facebook.com/groups/447045278809312/permalink/3531997843647358/"
+   ],
+   "type": "DJ"
+  },
+  {
+   "id": "CNA-F9B2EFC2",
+   "name": "DJ Wayne",
+   "sources": [
+    "https://facebook.com/groups/447045278809312/permalink/3531997843647358/"
+   ],
+   "type": "DJ"
+  },
+  {
+   "description": "Greek rock and entekhno duo.",
+   "id": "CNA-3B0F3E55",
+   "name": "Marios Nikolaou & Stelios Andreou",
+   "sources": [
+    "https://www.instagram.com/p/DhgFNCIS10_/"
+   ],
+   "type": "duo"
+  },
+  {
+   "description": "Greek and international rock duo; surnames not stated by the venue.",
+   "id": "CNA-7520D0AD",
+   "name": "Marios & George",
+   "sources": [
+    "https://www.instagram.com/p/DhNtsXVSedx/"
+   ],
+   "type": "duo"
+  },
+  {
+   "id": "CNA-0600CB3F",
+   "name": "DJ Peris",
+   "type": "DJ",
+   "sources": [
+    "https://cyprusnow.app/event/new-year-s-eve-at-kerasi-with-dj-peris-2026-12-31"
+   ]
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "CNF-566342C9",
+   "sport": "rugby",
+   "competition": "Six Nations",
+   "date": "2027-02-20",
+   "status": "scheduled",
+   "source_url": "https://www.sixnationsrugby.com/en/news/1206461/le-calendrier-des-matchs-du-tournoi-des-six-nations-2027",
+   "checked": "2026-12-29",
+   "start": "16:10",
+   "home": "Wales",
+   "away": "Ireland"
+  },
+  {
+   "id": "CNF-33B9BF08",
+   "sport": "rugby",
+   "competition": "Six Nations",
+   "date": "2027-02-20",
+   "status": "scheduled",
+   "source_url": "https://www.sixnationsrugby.com/en/news/1206461/le-calendrier-des-matchs-du-tournoi-des-six-nations-2027",
+   "checked": "2026-12-29",
+   "start": "18:40",
+   "home": "England",
+   "away": "Italy"
+  },
+  {
+   "id": "CNF-67135A78",
+   "sport": "rugby",
+   "competition": "Six Nations",
+   "date": "2027-02-21",
+   "status": "scheduled",
+   "source_url": "https://www.sixnationsrugby.com/en/news/1206461/le-calendrier-des-matchs-du-tournoi-des-six-nations-2027",
+   "checked": "2026-12-29",
+   "start": "17:10",
+   "home": "France",
+   "away": "Scotland"
+  },
+  {
+   "id": "CNF-71B08892",
+   "sport": "darts",
+   "competition": "Premier League Darts",
+   "title": "Premier League Darts – Night 1 (Glasgow)",
+   "date": "2027-02-04",
+   "status": "scheduled",
+   "source_url": "https://www.pdc.tv/tickets",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-9B2883D6",
+   "sport": "darts",
+   "competition": "Premier League Darts",
+   "title": "Premier League Darts – Night 2 (Berlin)",
+   "date": "2027-02-11",
+   "status": "scheduled",
+   "source_url": "https://www.pdc.tv/tickets",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-4FAB0324",
+   "sport": "darts",
+   "competition": "Premier League Darts",
+   "title": "Premier League Darts – Night 3 (Newcastle)",
+   "date": "2027-02-18",
+   "status": "scheduled",
+   "source_url": "https://www.pdc.tv/tickets",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-A4FA2728",
+   "sport": "darts",
+   "competition": "Premier League Darts",
+   "title": "Premier League Darts – Night 4 (Belfast)",
+   "date": "2027-02-25",
+   "status": "scheduled",
+   "source_url": "https://www.pdc.tv/tickets",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-8F5939B7",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Edinburgh",
+   "away": "Benetton",
+   "date": "2027-01-02",
+   "start": "19:30",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-D18B07D0",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Stormers",
+   "away": "Bulls",
+   "date": "2027-01-03",
+   "start": "16:00",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-C1B54492",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Glasgow Warriors",
+   "away": "Scarlets",
+   "date": "2027-01-22",
+   "start": "21:45",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-19672A2B",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Ulster",
+   "away": "Sharks",
+   "date": "2027-01-22",
+   "start": "21:45",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-01071685",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Lions",
+   "away": "Zebre",
+   "date": "2027-01-23",
+   "start": "14:45",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-2E8B494D",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Stormers",
+   "away": "Cardiff Rugby",
+   "date": "2027-01-23",
+   "start": "17:00",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-C10BEB74",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Ospreys",
+   "away": "Edinburgh",
+   "date": "2027-01-23",
+   "start": "17:00",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-8C43F4D2",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Benetton",
+   "away": "Bulls",
+   "date": "2027-01-23",
+   "start": "19:30",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-DBAA1ED5",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Leinster",
+   "away": "Dragons",
+   "date": "2027-01-23",
+   "start": "19:30",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-0D324C21",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Munster",
+   "away": "Connacht",
+   "date": "2027-01-23",
+   "start": "21:45",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-3CE0E6D3",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Dragons",
+   "away": "Munster",
+   "date": "2027-01-29",
+   "start": "21:45",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-75B937FE",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Glasgow Warriors",
+   "away": "Ospreys",
+   "date": "2027-01-29",
+   "start": "21:45",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-BDC26FB5",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Lions",
+   "away": "Cardiff Rugby",
+   "date": "2027-01-30",
+   "start": "14:45",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-A1834ABA",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Stormers",
+   "away": "Zebre",
+   "date": "2027-01-30",
+   "start": "17:00",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-EABE59AB",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Scarlets",
+   "away": "Edinburgh",
+   "date": "2027-01-30",
+   "start": "17:00",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-67B5C389",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Leinster",
+   "away": "Bulls",
+   "date": "2027-01-30",
+   "start": "19:30",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-762A7EB5",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Benetton",
+   "away": "Sharks",
+   "date": "2027-01-30",
+   "start": "21:45",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-7D1D1E39",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Connacht",
+   "away": "Ulster",
+   "date": "2027-01-30",
+   "start": "21:45",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-0A3D8950",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Lions",
+   "away": "Sharks",
+   "date": "2027-02-20",
+   "start": "14:00",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-4215F968",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Bulls",
+   "away": "Stormers",
+   "date": "2027-02-21",
+   "start": "15:00",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-B13BB360",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Munster",
+   "away": "Benetton",
+   "date": "2027-02-26",
+   "start": "21:45",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-B76A0AB2",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Dragons",
+   "away": "Ulster",
+   "date": "2027-02-26",
+   "start": "21:45",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-BE50429D",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Lions",
+   "away": "Stormers",
+   "date": "2027-02-27",
+   "start": "14:30",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-2BCAF0BF",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Bulls",
+   "away": "Sharks",
+   "date": "2027-02-27",
+   "start": "17:00",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-D9945BE2",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Cardiff Rugby",
+   "away": "Glasgow Warriors",
+   "date": "2027-02-27",
+   "start": "17:00",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-68596C32",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Zebre",
+   "away": "Scarlets",
+   "date": "2027-02-27",
+   "start": "19:30",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-04427576",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Ospreys",
+   "away": "Connacht",
+   "date": "2027-02-27",
+   "start": "19:30",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNF-240D4EB8",
+   "sport": "rugby",
+   "competition": "United Rugby Championship",
+   "home": "Edinburgh",
+   "away": "Leinster",
+   "date": "2027-02-27",
+   "start": "21:45",
+   "status": "scheduled",
+   "source_url": "https://www.unitedrugby.com/latest/news/get-ready-for-2026-27-fixtures-are-now-live/",
+   "checked": "2026-12-29"
+  }
+ ],
+ "events": [
+  {
+   "id": "CNE-44E2475D",
+   "action": "add",
+   "venue_id": "radisson-blu-hotel",
+   "date": "2027-01-09",
+   "start": "21:30",
+   "title": "INSOMNIO Latin Night with DJ Stavros",
+   "type": "dancing",
+   "act_ids": [
+    "CNA-778979C3"
+   ],
+   "price": "€15",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29958199317147882/",
+   "source_kind": "other",
+   "source_name": "Cyprus Events Information group post",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-0930831D",
+   "action": "add",
+   "venue_id": "queen-vic",
+   "date": "2026-12-31",
+   "start": "19:00",
+   "title": "New Year's Eve Extravaganza with Dave Roberts",
+   "type": "live_music",
+   "act_ids": [
+    "act-billy-ray-cyprus-dave-roberts"
+   ],
+   "price": "€35",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3789934251162565/",
+   "source_kind": "other",
+   "source_name": "Whats on in Paphos Cyprus group post",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-9ABDD551",
+   "action": "add",
+   "venue_id": "v301",
+   "date": "2027-01-01",
+   "start": "20:30",
+   "end": "23:30",
+   "title": "Harry: Elvis, Musical & More + DJ Steve-O",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-B4D13417",
+    "CNA-838E7C86"
+   ],
+   "source_url": "https://facebook.com/groups/126769450370051/permalink/982408201472834/",
+   "source_kind": "other",
+   "source_name": "i love oroklini group post",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-6377AF30",
+   "action": "add",
+   "venue_id": "monara",
+   "date": "2027-01-02",
+   "start": "20:30",
+   "title": "Irish Folk Night with Micky Stockburn",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-7C954B06"
+   ],
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29956605343973946/",
+   "source_kind": "venue_social",
+   "source_name": "Monara week post in Cyprus Events Information",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-4A228852",
+   "action": "change",
+   "app_event_id": "e5b830f8-281c-4443-9d9c-c7fc153ed7a6",
+   "venue_id": "chalkies",
+   "date": "2026-12-31",
+   "start": "20:00",
+   "title": "New Year's Eve Party with James Thaxter + DJ Danny Dubbz",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-D205DB7B",
+    "danny"
+   ],
+   "price": "Free",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30405376642398474/",
+   "source_kind": "venue_social",
+   "source_name": "Chalkies post in NB Music Cyprus Live Music Listings Paphos",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-5FAC165D",
+   "action": "change",
+   "app_event_id": "df0f50da-5a2f-423d-bdbf-be69c5808d68",
+   "venue_id": "alexander-s",
+   "date": "2026-12-31",
+   "start": "20:00",
+   "title": "New Year's Eve Party with Karaoke",
+   "type": "karaoke",
+   "price": "€27.50",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29956560777311736/",
+   "source_kind": "other",
+   "source_name": "Cyprus Events Information group post",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-CE962AD9",
+   "action": "change",
+   "app_event_id": "25ee8891-2a0d-47fc-861e-2178133eb1ed",
+   "venue_id": "downtown-live",
+   "date": "2027-01-08",
+   "start": "20:30",
+   "title": "Temor + Blynd + Being of Entropy",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-6652D003",
+    "CNA-D52A3697",
+    "CNA-C3D44CAB"
+   ],
+   "price": "€10-15",
+   "source_url": "https://facebook.com/groups/nicosiaexpats/permalink/4461750530636055/",
+   "source_kind": "other",
+   "source_name": "Nicosia Expats group post",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-48AD89FB",
+   "action": "change",
+   "app_event_id": "1e5ee877-3573-49c6-97b3-a2e9f0a41df0",
+   "venue_id": "monara",
+   "date": "2026-12-30",
+   "start": "20:30",
+   "title": "Alex D: Sting & The Police Tribute",
+   "type": "live_music",
+   "act_ids": [
+    "act-alex-d"
+   ],
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29956605343973946/",
+   "source_kind": "venue_social",
+   "source_name": "Monara week post in Cyprus Events Information",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-F78BE6F0",
+   "action": "change",
+   "app_event_id": "92f61a98-2e97-45c1-bbfc-74f8bc7275cc",
+   "venue_id": "monara",
+   "date": "2026-12-31",
+   "start": "19:00",
+   "title": "New Year's Eve Glitz & Glamour Party with Mid-Life Crisis",
+   "type": "live_music",
+   "act_ids": [
+    "act-mid-life-crisis"
+   ],
+   "price": "€50",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29956605343973946/",
+   "source_kind": "venue_social",
+   "source_name": "Monara week post in Cyprus Events Information",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-C025C411",
+   "action": "add",
+   "venue_id": "sense-by-the-beach",
+   "date": "2027-01-04",
+   "start": "16:00",
+   "end": "19:00",
+   "title": "Davey Woodford live",
+   "type": "live_music",
+   "act_ids": [
+    "act-davey-woodford"
+   ],
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30821058967483852/",
+   "source_kind": "act_social",
+   "source_name": "Davey Woodford post in Whats on Cyprus",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-C461094E",
+   "action": "add",
+   "venue_id": "sense-by-the-beach",
+   "date": "2027-01-11",
+   "start": "16:00",
+   "end": "19:00",
+   "title": "Davey Woodford live",
+   "type": "live_music",
+   "act_ids": [
+    "act-davey-woodford"
+   ],
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30821058967483852/",
+   "source_kind": "act_social",
+   "source_name": "Davey Woodford post in Whats on Cyprus",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-C7C26ABA",
+   "action": "add",
+   "venue_id": "sense-by-the-beach",
+   "date": "2027-01-18",
+   "start": "16:00",
+   "end": "19:00",
+   "title": "Davey Woodford live",
+   "type": "live_music",
+   "act_ids": [
+    "act-davey-woodford"
+   ],
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30821058967483852/",
+   "source_kind": "act_social",
+   "source_name": "Davey Woodford post in Whats on Cyprus",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-A857B759",
+   "action": "add",
+   "venue_id": "sense-by-the-beach",
+   "date": "2027-01-25",
+   "start": "16:00",
+   "end": "19:00",
+   "title": "Davey Woodford live",
+   "type": "live_music",
+   "act_ids": [
+    "act-davey-woodford"
+   ],
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30821058967483852/",
+   "source_kind": "act_social",
+   "source_name": "Davey Woodford post in Whats on Cyprus",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-98922B3B",
+   "action": "add",
+   "venue_id": "phil-s-bar-grill",
+   "date": "2026-12-30",
+   "start": "19:00",
+   "title": "Davey Woodford live",
+   "type": "live_music",
+   "act_ids": [
+    "act-davey-woodford"
+   ],
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30821009567488792/",
+   "source_kind": "act_social",
+   "source_name": "Davey Woodford post in Whats on Cyprus",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-57A4690F",
+   "action": "add",
+   "venue_id": "phil-s-bar-grill",
+   "date": "2027-01-06",
+   "start": "19:00",
+   "title": "Davey Woodford live",
+   "type": "live_music",
+   "act_ids": [
+    "act-davey-woodford"
+   ],
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30821009567488792/",
+   "source_kind": "act_social",
+   "source_name": "Davey Woodford post in Whats on Cyprus",
+   "checked": "2026-12-29"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-01",
+   "end": "02:00",
+   "id": "CNE-B90C36F2",
+   "source_kind": "venue_site",
+   "source_name": "the taverna's own website",
+   "source_url": "https://mageiriotavernaki.com/",
+   "start": "21:30",
+   "title": "Live Greek music",
+   "type": "live_music",
+   "venue_id": "mageirio-tavernaki"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-02",
+   "end": "02:00",
+   "id": "CNE-34C88FCD",
+   "source_kind": "venue_site",
+   "source_name": "the taverna's own website",
+   "source_url": "https://mageiriotavernaki.com/",
+   "start": "21:30",
+   "title": "Live Greek music",
+   "type": "live_music",
+   "venue_id": "mageirio-tavernaki"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-08",
+   "end": "02:00",
+   "id": "CNE-4E6ADE80",
+   "source_kind": "venue_site",
+   "source_name": "the taverna's own website",
+   "source_url": "https://mageiriotavernaki.com/",
+   "start": "21:30",
+   "title": "Live Greek music",
+   "type": "live_music",
+   "venue_id": "mageirio-tavernaki"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-09",
+   "end": "02:00",
+   "id": "CNE-95595B45",
+   "source_kind": "venue_site",
+   "source_name": "the taverna's own website",
+   "source_url": "https://mageiriotavernaki.com/",
+   "start": "21:30",
+   "title": "Live Greek music",
+   "type": "live_music",
+   "venue_id": "mageirio-tavernaki"
+  },
+  {
+   "id": "CNE-AE8AC17E",
+   "action": "add",
+   "venue_id": "aristoteleion-mezedopoleion",
+   "date": "2027-01-02",
+   "start": "21:00",
+   "title": "Live music",
+   "type": "live_music",
+   "source_url": "https://www.facebook.com/reel/1133742219266002/",
+   "source_kind": "venue_social",
+   "source_name": "the restaurant's Facebook page",
+   "checked": "2026-12-28"
+  },
+  {
+   "id": "CNE-C9DE9E7B",
+   "action": "add",
+   "venue_id": "aristoteleion-mezedopoleion",
+   "date": "2027-01-06",
+   "start": "14:00",
+   "title": "Live music",
+   "type": "live_music",
+   "source_url": "https://www.facebook.com/reel/1133742219266002/",
+   "source_kind": "venue_social",
+   "source_name": "the restaurant's Facebook page",
+   "checked": "2026-12-28"
+  },
+  {
+   "id": "CNE-19AA446E",
+   "action": "add",
+   "venue_id": "aristoteleion-mezedopoleion",
+   "date": "2027-01-09",
+   "start": "21:00",
+   "title": "Live music",
+   "type": "live_music",
+   "source_url": "https://www.facebook.com/reel/1133742219266002/",
+   "source_kind": "venue_social",
+   "source_name": "the restaurant's Facebook page",
+   "checked": "2026-12-28"
+  },
+  {
+   "id": "CNE-85726547",
+   "checked": "2026-12-29",
+   "action": "change",
+   "app_event_id": "fc670924-6cc8-4e1c-b477-320632d57858",
+   "venue_id": "mason-bar",
+   "date": "2026-12-31",
+   "start": "01:00",
+   "title": "New Year's Eve with ADJK & JOSS",
+   "type": "dj",
+   "act_ids": [
+    "act-adjk",
+    "CNA-F0526121"
+   ],
+   "price": "€20",
+   "source_url": "https://cyprusnow.app/event/nye-with-adjk-joss-2026-12-31",
+   "source_kind": "listing_site",
+   "source_name": "Cyprus Now"
+  },
+  {
+   "id": "CNE-0E8670B0",
+   "checked": "2026-12-29",
+   "action": "cancel",
+   "app_event_id": "eebe3127-ef29-4de3-b144-b933c27879a0",
+   "source_url": "https://cyprusnow.app/event/nye-with-adjk-joss-2026-12-31",
+   "source_kind": "listing_site"
+  },
+  {
+   "id": "CNE-46CE3009",
+   "checked": "2026-12-29",
+   "action": "add",
+   "venue_id": "rowena-s-sports-bar-karaoke",
+   "date": "2026-12-30",
+   "start": "19:30",
+   "end": "22:00",
+   "title": "Steve's Fun Quiz for Local Charities",
+   "type": "quiz",
+   "price": "€2",
+   "source_url": "https://www.facebook.com/events/1201095799045918/",
+   "source_kind": "other",
+   "source_name": "Facebook event"
+  },
+  {
+   "id": "CNE-6EF27D28",
+   "checked": "2026-12-29",
+   "action": "add",
+   "venue_id": "v1067",
+   "date": "2027-01-06",
+   "start": "10:00",
+   "title": "Slavic Xmas Party with DJ Sasha First",
+   "type": "dj",
+   "act_ids": [
+    "CNA-1DA9C2C8"
+   ],
+   "source_url": "https://www.facebook.com/events/1151482307860739/",
+   "source_kind": "venue_social",
+   "source_name": "TZAR Facebook event"
+  },
+  {
+   "id": "CNE-506E1D55",
+   "checked": "2026-12-29",
+   "action": "add",
+   "venue_id": "mouflon-coffee-co",
+   "date": "2027-01-06",
+   "start": "07:00",
+   "end": "19:00",
+   "title": "A Taste of Cyprus – Vasilopita & Cyprus Coffee Day",
+   "type": "other",
+   "source_url": "https://www.facebook.com/events/1898820011145550/",
+   "source_kind": "venue_social",
+   "source_name": "Mouflon Coffee Co Facebook event"
+  },
+  {
+   "id": "CNE-40527B3C",
+   "checked": "2026-12-29",
+   "action": "add",
+   "venue_id": "mouflon-coffee-co",
+   "date": "2027-01-16",
+   "start": "18:00",
+   "title": "Cheese & Wine Night",
+   "type": "other",
+   "source_url": "https://www.facebook.com/events/1907615987082961/",
+   "source_kind": "venue_social",
+   "source_name": "Mouflon Coffee Co Facebook event"
+  },
+  {
+   "id": "CNE-362A09E7",
+   "checked": "2026-12-29",
+   "action": "add",
+   "venue_id": "radisson-blu-hotel",
+   "date": "2027-01-23",
+   "start": "21:30",
+   "end": "01:30",
+   "title": "Insomnio Latin Nights",
+   "type": "dancing",
+   "price": "€15",
+   "source_url": "https://www.facebook.com/events/1382229630517087/",
+   "source_kind": "other",
+   "source_name": "Facebook event"
+  },
+  {
+   "id": "CNE-4D76C55E",
+   "checked": "2026-12-29",
+   "action": "change",
+   "app_event_id": "b06136df-b6b4-4a87-910b-f6736f8ba124",
+   "venue_id": "diamonds-show-bar",
+   "date": "2026-12-31",
+   "start": "19:00",
+   "title": "New Year's Eve with Scarlett Harlett",
+   "type": "other",
+   "act_ids": [
+    "CNA-2337E61F"
+   ],
+   "source_url": "https://www.facebook.com/events/1580303136819506/",
+   "source_kind": "venue_social",
+   "source_name": "Diamonds Showbar Facebook event"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2026-12-29",
+   "id": "CNE-786463D5",
+   "source_kind": "venue_social",
+   "source_name": "The Mill Bar post in British in Cyprus",
+   "source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/",
+   "start": "19:30",
+   "title": "Bingo",
+   "type": "games",
+   "venue_id": "CNV-602EF8A2"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2026-12-30",
+   "id": "CNE-CAE5212B",
+   "source_kind": "venue_social",
+   "source_name": "The Mill Bar post in British in Cyprus",
+   "source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/",
+   "start": "18:30",
+   "title": "Music Bingo",
+   "type": "games",
+   "venue_id": "CNV-602EF8A2"
+  },
+  {
+   "act_ids": [
+    "CNA-5E8DE654"
+   ],
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2026-12-31",
+   "id": "CNE-A5046C48",
+   "source_kind": "venue_social",
+   "source_name": "The Mill Bar post in British in Cyprus",
+   "source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/",
+   "start": "21:00",
+   "title": "New Year's Eve Party with DJ Viking",
+   "type": "dj",
+   "venue_id": "CNV-602EF8A2"
+  },
+  {
+   "act_ids": [
+    "CNA-F9B2EFC2"
+   ],
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-02",
+   "id": "CNE-E14CD20D",
+   "source_kind": "venue_social",
+   "source_name": "The Mill Bar post in British in Cyprus",
+   "source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/",
+   "start": "21:00",
+   "title": "DJ Wayne on the Decks",
+   "type": "dj",
+   "venue_id": "CNV-602EF8A2"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-05",
+   "id": "CNE-7217265A",
+   "source_kind": "venue_social",
+   "source_name": "The Mill Bar post in British in Cyprus",
+   "source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/",
+   "start": "19:30",
+   "title": "Bingo",
+   "type": "games",
+   "venue_id": "CNV-602EF8A2"
+  },
+  {
+   "act_ids": [
+    "act-giorgos-iliadis",
+    "act-rafaela-charalampous"
+   ],
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2026-12-30",
+   "id": "CNE-B188A9DD",
+   "source_kind": "other",
+   "source_name": "NB Music Cyprus Live Music Listings Paphos post",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30412158725053599/",
+   "start": "21:00",
+   "title": "Giorgos Iliadis & Rafaela Charalampous",
+   "type": "live_music",
+   "venue_id": "pagkratios-tavern"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2026-12-30",
+   "id": "CNE-25C3B738",
+   "source_kind": "other",
+   "source_name": "NB Music Cyprus Live Music Listings Paphos post",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30411197818483023/",
+   "start": "19:30",
+   "title": "Bingo",
+   "type": "games",
+   "venue_id": "the-frog-and-toad"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-01",
+   "id": "CNE-D1F7DD34",
+   "source_kind": "other",
+   "source_name": "NB Music Cyprus Live Music Listings Paphos post",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30411197818483023/",
+   "start": "13:30",
+   "title": "Rock n Roll Bingo",
+   "type": "games",
+   "venue_id": "the-frog-and-toad"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-11",
+   "id": "CNE-93BD1636",
+   "source_kind": "other",
+   "source_name": "Cyprus Events group post",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3513645155474418/",
+   "start": "20:00",
+   "title": "Bingo Night and Fun Pub Quiz",
+   "type": "games",
+   "venue_id": "pitstop"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-05",
+   "id": "CNE-BEBD0371",
+   "price": "€1",
+   "source_kind": "other",
+   "source_name": "Polemi Village group post",
+   "source_url": "https://facebook.com/groups/809367013774088/permalink/1998904208153690/",
+   "start": "19:30",
+   "title": "Card Bingo",
+   "type": "games",
+   "venue_id": "willow-kitchen-bar-metoxi-cultural-centr"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-12",
+   "id": "CNE-EAE87699",
+   "price": "€1",
+   "source_kind": "other",
+   "source_name": "Polemi Village group post",
+   "source_url": "https://facebook.com/groups/809367013774088/permalink/1998904208153690/",
+   "start": "19:30",
+   "title": "Card Bingo",
+   "type": "games",
+   "venue_id": "willow-kitchen-bar-metoxi-cultural-centr"
+  },
+  {
+   "act_ids": [
+    "CNA-3B0F3E55"
+   ],
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-02",
+   "id": "CNE-D2AB35C8",
+   "price": "€3",
+   "source_kind": "venue_social",
+   "source_name": "The Old House Bar & Grill Instagram",
+   "source_url": "https://www.instagram.com/p/DhgFNCIS10_/",
+   "start": "22:00",
+   "title": "Marios Nikolaou & Stelios Andreou live",
+   "type": "live_music",
+   "venue_id": "the-old-house-bar-grill"
+  },
+  {
+   "act_ids": [
+    "CNA-7520D0AD"
+   ],
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-09",
+   "id": "CNE-B0CCB24A",
+   "price": "€3",
+   "source_kind": "venue_social",
+   "source_name": "The Old House Bar & Grill Instagram",
+   "source_url": "https://www.instagram.com/p/DhNtsXVSedx/",
+   "start": "22:00",
+   "title": "Rockin' Saturdays with Marios & George",
+   "type": "live_music",
+   "venue_id": "the-old-house-bar-grill"
+  },
+  {
+   "id": "CNE-97E654C2",
+   "action": "add",
+   "venue_id": "kerasi-bar-nicosia",
+   "date": "2026-12-31",
+   "start": "00:05",
+   "title": "New Year's Eve with DJ Peris",
+   "type": "dj",
+   "source_url": "https://cyprusnow.app/event/new-year-s-eve-at-kerasi-with-dj-peris-2026-12-31",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29",
+   "act_ids": [
+    "CNA-0600CB3F"
+   ]
+  },
+  {
+   "id": "CNE-99A4040D",
+   "action": "add",
+   "venue_id": "antipina-dinner-live-party",
+   "date": "2027-01-24",
+   "start": "20:00",
+   "title": "Sunday Reunion 80s & 90s Party",
+   "type": "dancing",
+   "source_url": "https://www.facebook.com/events/4676644445938906/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-29",
+   "price": "Free"
+  }
+ ],
+ "showings": [
+  {
+   "id": "CNE-2983849F",
+   "action": "add",
+   "venue_id": "CNV-D9B1DC7F",
+   "fixture_id": "e62838ec-c56e-4635-ab36-b77836fcf870",
+   "source_url": "https://www.instagram.com/p/DhfBhMSFSwy/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-6CCC7760",
+   "action": "add",
+   "venue_id": "CNV-D9B1DC7F",
+   "fixture_id": "2c276732-9505-4b63-8cbc-254061f972bf",
+   "source_url": "https://www.instagram.com/p/DhfBhMSFSwy/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-83D6FC9D",
+   "action": "add",
+   "venue_id": "CNV-D9B1DC7F",
+   "fixture_id": "978f8802-9bff-4013-adc4-2fcbfd6443b2",
+   "source_url": "https://www.instagram.com/p/DhfBhMSFSwy/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-C3DA901F",
+   "action": "add",
+   "venue_id": "CNV-490F43BF",
+   "fixture_id": "54b26c1b-0db9-402f-848b-e7be727b5cfa",
+   "source_url": "https://www.instagram.com/p/DhczhRQxWY7/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-29"
+  }
+ ],
+ "showing_rules": [],
+ "deals": [
+  {
+   "id": "CND-CFF78761",
+   "action": "add",
+   "venue_id": "mouflon-coffee-co",
+   "title": "Wednesday Cream Tea",
+   "details": "Cream tea €4.95 per person: two scones, jam, cream and tea or coffee. Wednesdays in January (6, 13, 20 & 27 Jan), 11:00-15:00, no reservations.",
+   "days": [
+    "wed"
+   ],
+   "from": "11:00",
+   "until": "15:00",
+   "source_url": "https://www.facebook.com/events/1184254267529243/",
+   "source_kind": "venue_social",
+   "source_name": "Mouflon Coffee Co Facebook event",
+   "checked": "2026-12-29"
+  }
+ ],
+ "listing_places": [
+  {
+   "place": "mısırlızade sahnesi, 59h5+94r, mısırlızade sk, lefkoşa 99010",
+   "reason": "In Lefkoşa (North Cyprus), which Cyprus Nights does not cover."
+  },
+  {
+   "place": "saura villa",
+   "reason": "A private villa in Limassol, hired for one New Year party; SAURA is the events agency, not a public venue."
+  },
+  {
+   "place": "griva digeni avenue and kennedy square, paphos",
+   "venue_id": "CNV-4A4FC2CC"
+  },
+  {
+   "place": "skate park, molos promenade, molos promenade, limassol",
+   "venue_id": "CNV-AFC42238"
+  },
+  {
+   "cannot_tell": true,
+   "place": "spilia village square, village square, spilia",
+   "reason": "Listing mismatch: the show is Epiphany in Laya (Lagia, Larnaca district), about 30km from Spilia; mapping this to Spilia Village Square would publish it in the wrong village."
+  }
+ ],
+ "skipped": [
+  {
+   "what": "Carry-forward from daily-2026-12-28-b (upload never landed on muse-data, no result file)",
+   "why": "All rows revalidated 2026-12-29 against app files made 2026-12-29T03:12:35Z and sources re-read today, except 3 Aristoteleion live-music rows (CNE-AE8AC17E, CNE-C9DE9E7B, CNE-19AA446E) whose reel caption/OCR today gave no readable dates/times, so they keep checked 2026-12-28. Original IDs kept. listing_places: all 4 dropped - dionysos theatre/frankof limassol/science house no longer in today's missing_places.json, Misirlizade answered by another worker today. Dionysos Theatre new_place CNV-E80A1654 dropped with its listing row: no carried event/deal needs it (brief s4.7, new places only when a row needs them); venue still not in venues.json, re-add if it reappears in missing_places."
+  },
+  {
+   "what": "Sapphire Bar & Diner NYE: Ben Mills, Chris King & Vicky Mills + Blues Brothers, buffet €50",
+   "why": "App NYE row exists with time 'Time to be confirmed' and only Ben Mills act; no start time on venue poster/site found, so no change row can be sent (start required). Price €50 and extra acts flagged here.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29957788723855608/"
+  },
+  {
+   "what": "Monara Fri 1 Jan: Tony's Carvery €35pp + Billy Ray Cyprus & Tony H from 14:00; Sun 3 Jan Tony's Carvery from 13:00 + afternoon live music",
+   "why": "Carvery is an optional offer = deal (Tony's Sunday Carvery already in deals.json; 1 Jan event row already flagged should-be-a-deal). Not duplicated as shows; 3 Jan music unnamed.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29956605343973946/"
+  },
+  {
+   "what": "Frog & Toad open mic today 28 Dec 14:00, 'last session of 2026'",
+   "why": "Already past by upload time; app instead has 30 Dec 14:00 'Jamming / open mic session returns' — possible wrong date, flagged not cancelled on inference.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29958276133806867/"
+  },
+  {
+   "what": "Psychedelic forest festival, Tamassos Dam, 2-4 Apr 2027 €30",
+   "why": "Outside 60-day window (to 26 Feb 2027) and no venue in app.",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3513557635483170/"
+  },
+  {
+   "what": "Demokritos Tavern Greek dancing show every night",
+   "why": "Venue's own site (checked 2026-12-28) says 'Greek dancing show every night' and open daily 17:00-00:00, but gives no show start time; start is required and third-party times (20:00/21:00) conflict, so no rows guessed.",
+   "source_url": "https://demokritostavern.cy/"
+  },
+  {
+   "what": "The Old House Bar & Grill Rockin' Saturdays weekly night (last_title 26 Dec)",
+   "why": "Could not find the venue's own statement of the weekly night/start time in last 60 days via social/web/events search; Facebook timeline for the Page ID returned PROFILE_NOT_ACCESSIBLE. Not resent on app last_title alone.",
+   "source_url": "https://www.facebook.com/738650309560721"
+  },
+  {
+   "what": "Ayianapitika Cyprus Tavern nightly live Greek music",
+   "why": "Only third-party/review/guide sources say live music each evening; no venue-own dated announcement or start time found, so no weekly/daily rows guessed.",
+   "source_url": "https://www.instagram.com/ayianapitika"
+  },
+  {
+   "what": "Giraffe Experience party on 2027-01-01 with DJ Simos Vamvakidis (hint only)",
+   "why": "Only source found was The Pear guide, which brief s2 says to use only as a hint; no venue/performer/ticket page found via web or social search and no start time, so no event row sent. Needs venue Instagram/Facebook check by a route that can read its posts.",
+   "source_url": "https://thepearcyprus.com/guides/after-midnight-cyprus-1-2-january-2027/"
+  },
+  {
+   "what": "Konia Tavern weekend live musicians",
+   "why": "Venue's own About page still says live musicians on weekends and hours Mon-Sun 18:00-00:00, but gives no start time or named act/date; event rows require a start and times must not be guessed, so no weekly rows sent.",
+   "source_url": "https://konia-tavern.com/about"
+  },
+  {
+   "what": "Ithaki Garden Restaurant Wednesday music night",
+   "why": "Only a third-party guide said Wednesday live music typically 21:00-22:00; no venue-own statement in last 60 days found and time is approximate, so weekly rows not sent.",
+   "source_url": "https://airial.travel/restaurants/cyprus/larnaca/ithaki-garden-restaurant-VcbwB5xM"
+  },
+  {
+   "what": "Kalifi winter hours and 2027-01-01 closure",
+   "why": "Venue-own Facebook reel 2026-12-21: open daily 09:00-17:00, closed 25 Dec and 1 Jan. No show/deal/showing; closure/hours are health-type, noted for parent. App hours currently 09:00-01:00 daily.",
+   "source_url": "https://www.facebook.com/reel/29947754908242729/"
+  },
+  {
+   "what": "Gardens Bar Ayia Napa look_at Instagram link",
+   "why": "look_at instagram.com/paddysnapa is Paddy's Bar Ayia Napa, a different venue, not Gardens Bar (Nissi Ave); not used as Gardens evidence. Gardens own site found has no events/deals. Projector/all-matches wording only on Tripadvisor description, not venue_site/venue_social, so no showing rule.",
+   "source_url": "https://www.instagram.com/paddysnapa"
+  },
+  {
+   "what": "Dylan's Rock Bar screening important football matches",
+   "why": "Venue Facebook description says it always screens important local/international football, but that is not a specific fixture, not all of one exact competition, and not every live sport, so no showing/showing_rule sent.",
+   "source_url": "https://www.facebook.com/pg/Dylans-Bar-Larnaca-145518485501672/posts/"
+  },
+  {
+   "what": "Euphoria Paphos website",
+   "why": "euphoriapaphos.com returned HTTP 404 on 2026-12-28; generic live DJ sets wording in directory description has no day/time/date, so no weekly event rows. Health-type link issue noted.",
+   "source_url": "https://euphoriapaphos.com/"
+  },
+  {
+   "what": "eStilo Bar winter opening / DJ",
+   "why": "Directory says winter Fri/Sat only and old reviews mention Friday DJ; no venue-own dated announcement or current weekly statement with start time found for 28 Dec-11 Jan, so no rows.",
+   "source_url": "https://www.kiprinform.com/en/dining/estilo-2/"
+  },
+  {
+   "what": "Shoko Kids Disco (shoko-kids-disco) - any shows",
+   "why": "Confirmed children's disco/party-entertainment business (self-described 'Kids entertainment party - Disco party', Egaleo 9 Strovolos, Mon-Fri 09:00-17:00). Brief section 3: play areas/discos for children are not places; children's events are not shows. No dated event found either. Flag for removal/kind review in health, not sent here.",
+   "source_url": "https://www.instagram.com/explore/locations/1293509414018803"
+  },
+  {
+   "what": "The BUCC (v385) Thursday quiz / sports showings",
+   "why": "Only old third-party reviews mention a Thursday quiz (2016-2020) and football screens (2022); venue's own site (thebucc.com, menu guide) and Facebook Events search show no current quiz night, deal or specific/all-competition showing statement. Weekly night needs venue itself saying so in last 60 days or still on its page now - not met, so not guessed.",
+   "source_url": "https://thebucc.com/"
+  },
+  {
+   "what": "The Bell (v190) wristband open-bar offer and generic DJ nights",
+   "why": "Open-bar/shot offer is published by Party Hard Travel (third party, wristband holders), not venue_site/venue_social, so not a deal. Venue's own site only says UK urban DJs generally with no dated night or named weekly day in 28 Dec-11 Jan, so no show rows guessed.",
+   "source_url": "https://www.partyhardtravel.com/ayia-napa/the-bell"
+  },
+  {
+   "what": "Voice Karaoke Club (v404) karaoke nights / deposit",
+   "why": "Own site currently lists karaoke with hosts Tue-Thu+Sun 21:00-02:00, Fri-Sat 21:00-03:00 and a 25-50 EUR per-person deposit, but no dated/weekly named night, deal or NYE announcement found. Generic opening-format karaoke and a deposit are not sent as shows/deals.",
+   "source_url": "https://voice-karaoke.club/"
+  },
+  {
+   "what": "Searays Cafe Bar (searays-cafe-bar) Sunday/summer live music",
+   "why": "Live music is described as summer/Sunday events on review/listing pages (latest reviews Sep-Oct 2026, mention of new owners); look_at business.site returns 404 and no venue-own current winter announcement found. No weekly row guessed for 28 Dec-11 Jan.",
+   "source_url": "https://searays-cafe-bar.business.site/"
+  },
+  {
+   "what": "North Bar (north-bar) and Vibes Club (vibes-club) generic club/live-music descriptions",
+   "why": "Only undated place descriptions found (North: drinks/jukebox/live music, Dervenion 11; Vibes: club events/DJs, Bar Street, 01:00-05:00). No dated announcement, named weekly day, deal or showing statement from the venue in the window, so nothing sent.",
+   "source_url": "https://www.facebook.com/pages/Vibes-Club/1424632741137920"
+  },
+  {
+   "what": "Gastra Mageirio Tavernaki Saturday live music reviews",
+   "why": "Different place from mageirio-tavernaki: Gastra is at Panayioti Symeou/Kanika Center with a different phone, while this venue is Eleftherias 121. Not used as evidence; the 4 sent rows rest only on this venue's own site.",
+   "source_url": "https://mageiriotavernaki.com/"
+  },
+  {
+   "what": "Latin Beach Party - Winter Edition, Nissi Beach 2027-01-02 13:00",
+   "why": "Venue is 'Nissi Beach' only; cannot resolve to a specific venues.json venue_id (Nissi Bay Beach Bar / Nissi Beach Resort unproven) and no real pin for a new place",
+   "source_url": "https://www.facebook.com/events/2223923571536240/"
+  },
+  {
+   "what": "Live Music Session 2027-01-15 21:01",
+   "why": "No venue in Facebook event",
+   "source_url": "https://www.facebook.com/events/1647294750216651/"
+  },
+  {
+   "what": "Midnight Groove - Afrobeats x Amapiano Night 2027-02-03",
+   "why": "No venue in Facebook event",
+   "source_url": "https://www.facebook.com/events/2270741023843869/"
+  },
+  {
+   "what": "Anorimoi tour 2027-02-26",
+   "why": "Venue TBA in Facebook event",
+   "source_url": "https://www.facebook.com/events/28612701815053259/"
+  },
+  {
+   "what": "New Year's Eve party Poseidonos Ave 52 Paphos 2026-12-31",
+   "why": "Address only, venue name not in event and not safely resolvable to venues.json",
+   "source_url": "https://www.facebook.com/events/1692208465765029/"
+  },
+  {
+   "what": "Saffron Pissouri Sunday Curry Buffet 2027-01-03",
+   "why": "Optional buffet = deal, already in deals.json (Sunday Curry Buffet at saffron-pissouri); do not duplicate as event. Note FB text says 8 Nov 2026 occurrence cancelled by venue - past, not current",
+   "source_url": "https://www.facebook.com/events/1424378483215406/"
+  },
+  {
+   "what": "The New Horizon all Premier League matches rule",
+   "why": "Only Tripadvisor/review evidence found, not venue_site/venue_social as brief requires for showing_rules",
+   "source_url": "https://www.tripadvisor.co.uk/Restaurant_Review-g190384-d2081940-Reviews-or240-The_New_Horizon_GastroPub_Live_Sports-Paphos_Paphos_District.html"
+  },
+  {
+   "what": "Library Bar happy hour 18:00-21:00",
+   "why": "Only third-party guide evidence; venue's own site does not state it - deal evidence must be venue-own",
+   "source_url": "https://www.librarybarcy.com/v2"
+  },
+  {
+   "what": "Evis Pub happy hour / all sports",
+   "why": "Only Tripadvisor evidence; no venue-own page stating times found",
+   "source_url": "https://www.tripadvisor.ie/Restaurant_Review-g190384-d1372079-Reviews-or15-Evis_Pub_Restaurant-Paphos_Paphos_District.html"
+  },
+  {
+   "what": "Paradise Gardens Center Pafos 'Farewell to 2026', Neofytou, Wed 30 Dec, BBQ",
+   "why": "Potential event 2026-12-30 but start time obscured by tongs in video first frame (only ':30' legible), venue not in venues.json and no real pin/kind evidence (garden centre) - cannot send event (start + venue_id/pin required), flagged not guessed",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3789922954497028/"
+  },
+  {
+   "what": "Paradise Gardens Center Pafos 'Farewell to 2026' Wed 30 Dec BBQ (duplicate share)",
+   "why": "Same poster as 3789922954497028 in another group; start obscured, no venue pin/kind evidence - flagged, not duplicated/guessed",
+   "source_url": "https://facebook.com/groups/482063144683551/permalink/1174814205408438/"
+  },
+  {
+   "what": "INSOMNIO Latin Night, Radisson Blu Larnaca, 9 Jan 21:30 €15; Lithos Harry/Elvis 1 Jan 20:30",
+   "why": "Already in unlanded daily-2026-12-28-b candidates carried separately; not re-added. Cross-posted in several groups today.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29958199317147882/"
+  },
+  {
+   "what": "Ben Mills live, Il Vesuvio Mandria, 9 Jan 20:00, sold out",
+   "why": "Already in app at il-vesuvio 9 Jan 20:00 with act ben; sold-out status only, no change row needed.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3790436907778966/"
+  },
+  {
+   "what": "Family Santa Run, Ayia Napa Marina, 30 Dec 16:00 free",
+   "why": "Already in app at ayia-napa-marina 30 Dec 16:00 (onradar, script-covered listing).",
+   "source_url": "https://facebook.com/groups/427553545936894/permalink/1576614454364125/"
+  },
+  {
+   "what": "Frog & Toad jamming/open mic, Wed 30 Dec 14:00, last session of 2026",
+   "why": "Already in app 30 Dec 14:00. Bingo same evening and 1 Jan rock n roll bingo sent as events.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29958276133806867/"
+  },
+  {
+   "what": "Pit Stop Pub bingo+quiz Mon 4 Jan 20:00; Metoxi Polemi card bingo Tue 29 Dec",
+   "why": "Both already in app (Pitstop 4 Jan 20:00; Metoxi 29 Dec 19:00 vs poster 19:30 - member poster does not override app/venue programme time, flagged only). Later weekly dates sent.",
+   "source_url": "https://facebook.com/groups/809367013774088/permalink/1998904208153690/"
+  },
+  {
+   "what": "Backdoor Blues Band, Savino Live, 28 Dec doors 21:00 €10",
+   "why": "Past and already in app; Savino duplicate settled, concerts at savino-live, do not resend.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29958151550485992/"
+  },
+  {
+   "what": "Monara: Michael Dean Rod Stewart tribute 28 Dec; summer 2027 line-up; daytime open mic/bingo/quiz/carvery mentions",
+   "why": "28 Dec past; summer acts undated; daytime items no dated times in post. Sunday carvery is the deal already sent/in deals.json, not resent.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3790532104436113/"
+  },
+  {
+   "what": "Guaba Creole Carnival Fiesta Sun 14 Mar 17:00; psychedelic forest festival Tamassos Dam 2-4 Apr €30",
+   "why": "Outside 60-day window to 27 Feb 2027.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29959804960320651/"
+  },
+  {
+   "what": "New Year fast walk 1 Jan 11:00; Larnaca girls-only meet Wed 30 Dec after 17:00",
+   "why": "No venue/meeting place stated in either post, so no venue_id or new place possible.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3790268174462506/"
+  },
+  {
+   "what": "Pilates class Nicosia 10 Jan 10:15 €15; Eqology open days Sofia's Place Oroklini 14 Jan/18 Feb; Lefkara & Nicosia tour 2 Jan",
+   "why": "Class, product presentations and a tour - not shows at a venue.",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3513914712114129/"
+  },
+  {
+   "what": "The Lodge Bar Catalkoy NYE buffet/DJ",
+   "why": "Catalkoy is in North Cyprus, not covered.",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3513499808822286/"
+  },
+  {
+   "what": "Frog & Toad Sunday lunches 3 Jan 12:30-16:00; Samana BIO Garden menu posts",
+   "why": "Optional food offers = deals, but posted by members/other, not venue_site/venue_social, and no regular deal terms verified on venue page; Samana is a menu with prices, no offer. Not sent as deals or shows.",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30411197818483023/"
+  },
+  {
+   "what": "Technopolis 20 share in NB Music; Lexeko Estate winter fest mention",
+   "why": "No caption/date/time readable from text/OCR; left to poster step, not guessed.",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30412146241721514/"
+  },
+  {
+   "what": "Giraffe Experience festive DJ dates 2026-12-30 DJ Alex S, 2027-01-01 DJ Simos Vamvakidis, 2027-01-02 DJ BLZN, 2027-01-05 DJ Simos Vamvakidis",
+   "why": "Venue's own festive calendar poster (2 Dec) gives dates/acts but no start time anywhere reachable; start required, never guessed. Ready to file if a start time is obtained (acts not in acts.json). No 31 Dec date on calendar.",
+   "source_url": "https://www.instagram.com/p/DgcOk46Oa1t/"
+  },
+  {
+   "what": "Konia Tavern live music every Friday (would be 2027-01-01, 2027-01-08)",
+   "why": "Venue-stated 2026-12-05 but no music start time stated (third-party 21:00 not usable); also unconfirmed whether weekly night runs Fri 1 Jan.",
+   "source_url": "https://www.instagram.com/p/Dgk3F6MhM_K/"
+  },
+  {
+   "what": "Konia Tavern December secret-code surprise for followers",
+   "why": "Venue-published optional offer, but December-only (posted 5 Dec, expires ~31 Dec); a deal row stays up 90 days, so filing would outlive the offer. Not sent.",
+   "source_url": "https://www.instagram.com/p/Dgk3F6MhM_K/"
+  },
+  {
+   "what": "Ayianapitika Cyprus Tavern nightly live Greek music",
+   "why": "Reviews/directories only; no venue-own statement with start time in last 60 days (IG latest 2026-11-07).",
+   "source_url": "https://www.instagram.com/explore/locations/111999051870824"
+  },
+  {
+   "what": "Paddy's Bar Ayia Napa live music every night from 20:30 (look_at IG @paddysnapa under gardens-bar-ayia-napa)",
+   "why": "Identity error in look_at: @paddysnapa is Paddy's Bar (Ayias Mavris 16), a different venue from Gardens Bar (Nissi Ave). Not filed under Gardens; app has the-paddys-inn which may be this bar - needs identity check before nightly rows. Latest post 2026-12-24.",
+   "source_url": "https://www.instagram.com/p/DhXQmGGpJp3/"
+  },
+  {
+   "what": "Searays Café Bar shows",
+   "why": "Venue appears permanently closed/replaced: listed Permanently Closed, Sept 2026 'last event at Searays' reviews, Dec 2026 guide says building now Lara by the Sea. Health-check flag; Lara by the Sea may be a missing place.",
+   "source_url": "https://expatifyguide.com/living/christmas-restaurants-and-parties-in-cyprus-2026/"
+  },
+  {
+   "what": "The Bell Ayia Napa winter shows",
+   "why": "Seasonally closed: IG 2026-09-28 'officially CLOSED for the season, back SUMMER 2027'. Health flag.",
+   "source_url": "https://www.instagram.com/reel/Dd1WuGRMXEs/"
+  },
+  {
+   "what": "Shoko Kids Disco",
+   "why": "Children's disco/kids entertainment only; per brief children's discos are not places/shows. No public family show found.",
+   "source_url": "https://www.instagram.com/explore/locations/1293509414018803"
+  },
+  {
+   "what": "Voice Karaoke Club nightly karaoke",
+   "why": "Karaoke is standard operation per opening hours (Tue-Thu/Sun 21:00-02:00, Fri-Sat 21:00-03:00), no dated/weekly-night announcement; IG 2026-12-11 festive post names no NYE event/time/price. No rows from hours alone.",
+   "source_url": "https://voice-karaoke.club/"
+  },
+  {
+   "what": "The BUCC Thursday quiz",
+   "why": "Evidence 2016-2018 reviews only, not venue-stated in last 60 days, no start time; venue site has no events/quiz page.",
+   "source_url": "https://thebucc.com/menu-guide"
+  },
+  {
+   "what": "North Bar Limassol live music",
+   "why": "Directory description/hours only; no dated show or venue-stated weekly night/deal/showing in last 60 days; FB page inaccessible.",
+   "source_url": "https://www.instagram.com/explore/locations/348254269126297"
+  },
+  {
+   "what": "Vibes Club Paphos NYE/weekly nights",
+   "why": "Only old directory hours found, no 2026 venue announcements; FB page inaccessible. Hours alone are not a stated weekly night.",
+   "source_url": "https://www.facebook.com/pages/Vibes-Club/1424632741137920"
+  },
+  {
+   "what": "Sentimiento New Year's Latin Night 2027-01-02 (found while checking arco)",
+   "why": "Different venue (Sentimiento Hall, Limassol), not arco; outside this quiet list.",
+   "source_url": "https://www.instagram.com/p/DhfrPjYNM33/"
+  },
+  {
+   "what": "Aruba Bar €10 open bar",
+   "why": "Stale third-party copy, not venue-published/current; not a deal. Venue looks seasonally quiet (no IG posts since Oct).",
+   "source_url": "https://www.instagram.com/explore/locations/102104102410498"
+  },
+  {
+   "what": "Kalifi at Kapparis Christmas Fair 24/26/27 Dec",
+   "why": "Past, off-site stall, not a venue show; script-covered source (info.cy) status-only. Venue winter daytime only 09:00-17:00, closed 25 Dec/1 Jan.",
+   "source_url": "https://www.instagram.com/reel/DhNuzZMiAr2/"
+  },
+  {
+   "what": "Misirlizade Cinema Hall already in venues.json (no pin, Nicosia)",
+   "why": "Appears to be the same North Cyprus venue as the missing place answered reason today; do not map to it. Removal is an owner/health decision.",
+   "source_url": "https://lima.events/en/events/5563"
+  },
+  {
+   "what": "Spilia Village Square new place",
+   "why": "Square is real (Spilia, Nicosia district border, pin approx 34.966143,32.954360) but the only listing is the Lagia Epiphany show 30km away; adding it now would bring that show back in the wrong village. Add when a genuine Spilia show needs it. Independent Lagia listings: eventula.eu Theophany in Lagia 6 Jan 2027.",
+   "source_url": "https://events.letsgo.cy/en/event/epiphany-celebration-in-laya-2027-01-06-2525"
+  },
+  {
+   "what": "Farewell 2026 Party, Paradise Gardens Center Pafos, 30 Dec",
+   "why": "Garden centre/shop, not a place to go out; no venue row to attach it to",
+   "source_url": "https://www.facebook.com/events/1985010429578128/"
+  },
+  {
+   "what": "New Year's Eve party, Poseidonos Avenue 52 Paphos, 31 Dec",
+   "why": "Venue not named in the event, only an address and phone numbers",
+   "source_url": "https://www.facebook.com/events/1692208465765029/"
+  },
+  {
+   "what": "Latin Beach Party Winter Edition, Nissi Beach, 2 Jan",
+   "why": "No specific venue named, only Nissi Beach",
+   "source_url": "https://www.facebook.com/events/2223923571536240/"
+  },
+  {
+   "what": "New Year's Eve at The Meeting Bar, 31 Dec",
+   "why": "Script-covered venue website",
+   "source_url": "https://www.facebook.com/events/1099870182502440/"
+  },
+  {
+   "what": "Manolis Neophytou, Pattihio, 11 Jan",
+   "why": "Only found on info.cy, which the script covers",
+   "source_url": "https://info.cy/events/concerts"
+  },
+  {
+   "what": "Yaala Ballin at Famagusta Gate 11 Feb and Sarah's Jazz Club 13 Feb",
+   "why": "Only a Bandsintown listing shelf found, no exact event page; Famagusta Gate not in venues.json",
+   "source_url": "https://www.bandsintown.com/c/nicosia-cyprus"
+  },
+  {
+   "what": "Barley's Bar showing rule",
+   "why": "Own site says it broadcasts all major sporting events from the Premier League and Champions League, not every match, so no showing_rules row sent",
+   "source_url": "https://barleys-bar.com/"
+  },
+  {
+   "what": "Sunday Curry Buffet, Saffron Pissouri, 3 Jan",
+   "why": "Optional offer, already in deals.json as Sunday Curry Buffet; not sent as an event",
+   "source_url": "https://www.facebook.com/events/1424378483215406/"
+  },
+  {
+   "what": "New Year's Day Buffet Lunch at Crowne Plaza Limassol, 1 Jan (existing event row)",
+   "why": "Should be a deal: optional buffet lunch a customer could enter and ignore",
+   "source_url": "https://www.facebook.com/events/1601398264646934/"
+  },
+  {
+   "what": "Victor Patrascan, Famagusta, 31 Jan and Lefkosa 27 Jan",
+   "why": "North Cyprus, not covered",
+   "source_url": "https://www.facebook.com/events/1135015252830511/"
+  },
+  {
+   "what": "LEXEKO Winter fest 2026 (James Gray, same video shared to 5 groups)",
+   "why": "Video first frame only: reads 'LEXEKO Winter fest 2026' with Christmas signage, no date, start time or venue address on frame (re-read full-size 29960578996909914.jpg). Venue lexeko-estate exists in venues.json and no Lexeko/Winterfest event is in events.json, but date/time cannot be guessed. Flagged, not sent.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29960578996909914/"
+  },
+  {
+   "what": "God's Way Church Cyprus Limassol & Paphos (video first frame)",
+   "why": "Video first frame with no dated show/deal details; church promo, no date/time/venue. Flagged, not guessed.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3790178431138147/"
+  },
+  {
+   "what": "No thumbnail_url from social.search (6 posts)",
+   "why": "thumbnail_url empty, so poster could not be fetched/read: 3790427594446564 (Peter Jones), 3086684628366672 (Angela Ayrey), 1950504352978556 (Peter Jones), 1950386639656994 (Koula Christoforou), 2252714735308721 (Koula Christoforou), 4057650304544091 (Koula Christoforou).",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3790427594446564/"
+  },
+  {
+   "what": "All other 33 fetched thumbnails",
+   "why": "Read on contact sheets 1-5: none is a dated show/showing/deal in next 60 days. Content was: priest photo, MONOVISIO wedding videography 2027 & 2028 advert, floor/marble cleaning adverts (Oprea Elena / Deep Cleaning Coral Bay, repeated), Kalavasos View apartments promo (repeated x4), Paphos Love food counter / wet street / statue videos with no event details (repeated), dog photos (Lorna Tabardau, Natalia Gazganova, Koula Christoforou repeated across Ask Anything Paphos/AIRS Sanctuary), RIK news frame, Hallo Zypern Paphos sea video, Ali Rhind chef cartoon, Marios Moyseos framed portrait. No candidates; nothing script-covered to skip separately.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29958470430454104/"
+  },
+  {
+   "what": "Poster step summary",
+   "why": "46 unreadable, 0 excluded, 46 queued (cap 60), 40 thumbnails, 40 fetched/read, 0 candidates, 6 no thumbnail. Lexeko Winter fest video first frame has no date/time, flagged not guessed. Posters stored in posters-out/.",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3513829812122619/"
+  },
+  {
+   "what": "Feed leads",
+   "why": "No unprocessed batch in feed-leads.md (last done 2026-12-28 daily-2026-12-28-b). 0 processed this run."
+  },
+  {
+   "what": "Carry-forward of daily-2026-12-28-b",
+   "why": "Yesterday 16:30 upload never landed on muse-data (head still daily-2026-12-28 commit 900337a, no result file), so its revalidated contents ride in this file with original IDs. Aristoteleion 3 rows keep checked 2026-12-28 (reel re-read today confirms festive calendar, specific times rest on yesterday's frame read)."
+  }
+ ]
+}
