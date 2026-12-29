@@ -1,0 +1,130 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-29-b",
+ "run_date": "2026-12-29",
+ "app_files_made": "2026-12-29T03:12:35Z",
+ "window": {
+  "from": "2026-12-29",
+  "to": "2027-02-27"
+ },
+ "summary": "Fix for daily-2026-12-29 rows sent back: The Mill Bar is a separate bar from The Jail Pub in Peyia (not_same_as sent), with its 5 shows resent under the same IDs.",
+ "new_places": [
+  {
+   "area": "Pegeia",
+   "checked": "2026-12-29",
+   "confidence": 90,
+   "description": "Local bar in Pegeia with regular karaoke, bingo and DJ nights. A separate bar from The Jail Pub nearby in Peyia village; both are listed separately in local guides and reviews mention visiting both.",
+   "district": "Paphos",
+   "id": "CNV-602EF8A2",
+   "kind": "bar",
+   "lat": 34.883861,
+   "links": {
+    "facebook": "https://www.facebook.com/100063756183603",
+    "instagram": "https://www.instagram.com/explore/locations/455629151297768"
+   },
+   "lng": 32.381958,
+   "name": "The Mill Bar",
+   "phone": "+35726621550",
+   "sources": [
+    "https://facebook.com/groups/447045278809312/permalink/3531997843647358/",
+    "https://www.instagram.com/explore/locations/455629151297768"
+   ],
+   "tags": [
+    "karaoke",
+    "quiz",
+    "food",
+    "sports"
+   ],
+   "not_same_as": [
+    "jail-pub-peyia"
+   ]
+  }
+ ],
+ "new_acts": [],
+ "fixtures": [],
+ "events": [
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2026-12-29",
+   "id": "CNE-786463D5",
+   "source_kind": "venue_social",
+   "source_name": "The Mill Bar post in British in Cyprus",
+   "source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/",
+   "start": "19:30",
+   "title": "Bingo",
+   "type": "games",
+   "venue_id": "CNV-602EF8A2"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2026-12-30",
+   "id": "CNE-CAE5212B",
+   "source_kind": "venue_social",
+   "source_name": "The Mill Bar post in British in Cyprus",
+   "source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/",
+   "start": "18:30",
+   "title": "Music Bingo",
+   "type": "games",
+   "venue_id": "CNV-602EF8A2"
+  },
+  {
+   "act_ids": [
+    "CNA-5E8DE654"
+   ],
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2026-12-31",
+   "id": "CNE-A5046C48",
+   "source_kind": "venue_social",
+   "source_name": "The Mill Bar post in British in Cyprus",
+   "source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/",
+   "start": "21:00",
+   "title": "New Year's Eve Party with DJ Viking",
+   "type": "dj",
+   "venue_id": "CNV-602EF8A2"
+  },
+  {
+   "act_ids": [
+    "CNA-F9B2EFC2"
+   ],
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-02",
+   "id": "CNE-E14CD20D",
+   "source_kind": "venue_social",
+   "source_name": "The Mill Bar post in British in Cyprus",
+   "source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/",
+   "start": "21:00",
+   "title": "DJ Wayne on the Decks",
+   "type": "dj",
+   "venue_id": "CNV-602EF8A2"
+  },
+  {
+   "action": "add",
+   "checked": "2026-12-29",
+   "date": "2027-01-05",
+   "id": "CNE-7217265A",
+   "source_kind": "venue_social",
+   "source_name": "The Mill Bar post in British in Cyprus",
+   "source_url": "https://facebook.com/groups/447045278809312/permalink/3531997843647358/",
+   "start": "19:30",
+   "title": "Bingo",
+   "type": "games",
+   "venue_id": "CNV-602EF8A2"
+  }
+ ],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [],
+ "listing_places": [],
+ "skipped": [
+  {
+   "what": "The Mill Bar vs The Jail Pub",
+   "why": "Checker flagged same phone 154m apart. Local guides list The Mill and The Jail as separate Peyia bars and a review mentions visiting both, so not_same_as [jail-pub-peyia] sent; the shared phone may be a listing error.",
+   "source_url": "https://peyiaholidayhome.com/bars-and-restaurants"
+  }
+ ]
+}
