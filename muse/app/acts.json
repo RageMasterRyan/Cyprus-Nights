@@ -1,6 +1,6 @@
 {
-"made": "2026-12-29T03:12:35Z",
-"count": 163,
+"made": "2026-12-29T09:35:58Z",
+"count": 179,
 "acts": [
 {
 "act_id": "act-acidfox",
@@ -87,6 +87,12 @@
 ]
 },
 {
+"act_id": "act-being-of-entropy",
+"muse_id": "CNA-C3D44CAB",
+"name": "Being of Entropy",
+"links": []
+},
+{
 "act_id": "act-berlin-beats-djs",
 "muse_id": "CNA-C3FF1BDF",
 "name": "Berlin Beats DJs",
@@ -96,6 +102,12 @@
 "act_id": "act-billy-ray-cyprus-dave-roberts",
 "muse_id": "CNA-20F09993",
 "name": "Billy Ray Cyprus (Dave Roberts)",
+"links": []
+},
+{
+"act_id": "act-blynd",
+"muse_id": "CNA-D52A3697",
+"name": "Blynd",
 "links": []
 },
 {
@@ -271,6 +283,12 @@
 "links": []
 },
 {
+"act_id": "act-dj-peris",
+"muse_id": "CNA-0600CB3F",
+"name": "DJ Peris",
+"links": []
+},
+{
 "act_id": "act-dj-pettisn",
 "muse_id": "CNA-7F8D89AF",
 "name": "DJ Pettisn",
@@ -298,9 +316,27 @@
 "links": []
 },
 {
+"act_id": "act-dj-sasha-first",
+"muse_id": "CNA-1DA9C2C8",
+"name": "DJ Sasha First",
+"links": []
+},
+{
 "act_id": "act-dj-sina",
 "muse_id": "CNA-3291707B",
 "name": "DJ Sina",
+"links": []
+},
+{
+"act_id": "act-dj-stavros",
+"muse_id": "CNA-778979C3",
+"name": "DJ Stavros",
+"links": []
+},
+{
+"act_id": "act-dj-steve-o",
+"muse_id": "CNA-838E7C86",
+"name": "DJ Steve-O",
 "links": []
 },
 {
@@ -323,6 +359,18 @@
 "act_id": "act-dj-vasilis-koutonias",
 "muse_id": null,
 "name": "DJ Vasilis Koutonias",
+"links": []
+},
+{
+"act_id": "act-dj-viking",
+"muse_id": "CNA-5E8DE654",
+"name": "DJ Viking",
+"links": []
+},
+{
+"act_id": "act-dj-wayne",
+"muse_id": "CNA-F9B2EFC2",
+"name": "DJ Wayne",
 "links": []
 },
 {
@@ -429,6 +477,12 @@
 "links": []
 },
 {
+"act_id": "act-harry",
+"muse_id": "CNA-B4D13417",
+"name": "Harry",
+"links": []
+},
+{
 "act_id": "act-hey-jo",
 "muse_id": "CNA-B2A5B370",
 "name": "Hey Jo",
@@ -436,6 +490,12 @@
 "https://www.jojokalimusic.com/about",
 "https://www.instagram.com/heyjomusicspace/"
 ]
+},
+{
+"act_id": "act-james-thaxter",
+"muse_id": "CNA-D205DB7B",
+"name": "James Thaxter",
+"links": []
 },
 {
 "act_id": "act-jim-outram-jim-the-music-man",
@@ -451,6 +511,12 @@
 "act_id": "act-joanna",
 "muse_id": "CNA-C42FF5DB",
 "name": "Joanna",
+"links": []
+},
+{
+"act_id": "act-joss",
+"muse_id": "CNA-F0526121",
+"name": "JOSS",
 "links": []
 },
 {
@@ -620,9 +686,21 @@
 "links": []
 },
 {
+"act_id": "act-marios-george",
+"muse_id": "CNA-7520D0AD",
+"name": "Marios & George",
+"links": []
+},
+{
 "act_id": "act-marios-neofytou",
 "muse_id": "CNA-4CD50E0B",
 "name": "Marios Neofytou",
+"links": []
+},
+{
+"act_id": "act-marios-nikolaou-stelios-andreou",
+"muse_id": "CNA-3B0F3E55",
+"name": "Marios Nikolaou & Stelios Andreou",
 "links": []
 },
 {
@@ -656,6 +734,12 @@
 "act_id": "act-maverick",
 "muse_id": null,
 "name": "Maverick",
+"links": []
+},
+{
+"act_id": "act-micky-stockburn",
+"muse_id": "CNA-7C954B06",
+"name": "Micky Stockburn",
 "links": []
 },
 {
@@ -838,6 +922,12 @@
 "links": []
 },
 {
+"act_id": "act-scarlett-harlett",
+"muse_id": "CNA-2337E61F",
+"name": "Scarlett Harlett",
+"links": []
+},
+{
 "act_id": "act-stavros-konstantinou",
 "muse_id": "CNA-59D2FCCB",
 "name": "Stavros Konstantinou",
@@ -885,6 +975,12 @@
 "act_id": "act-styliannie-pitsillou-quartet",
 "muse_id": "CNA-D72666B4",
 "name": "Styliannie Pitsillou Quartet",
+"links": []
+},
+{
+"act_id": "act-temor",
+"muse_id": "CNA-6652D003",
+"name": "Temor",
 "links": []
 },
 {

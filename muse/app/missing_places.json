@@ -1,113 +1,84 @@
 {
-"made": "2026-12-29T03:12:35Z",
-"count": 5,
+"made": "2026-12-29T09:35:58Z",
+"count": 4,
 "missing_places": [
 {
-"place": "mısırlızade sahnesi, 59h5+94r, mısırlızade sk, lefkoşa 99010",
+"place": "tzins, old town limassol",
 "also": [],
-"name": "Mısırlızade Sahnesi, 59H5+94R, Mısırlızade Sk, Lefkoşa 99010",
+"name": "Tzins, old town Limassol",
 "town": null,
-"lat": 35.178496,
-"lng": 33.35777,
-"shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"FAMUSIC presents: New Year's Eve Misirlizade Cinema Hall"
-],
-"links": [
-"https://lima.events/en/events/5563"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "saura villa",
-"also": [],
-"name": "SAURA Villa",
-"town": "Limassol",
 "lat": null,
 "lng": null,
 "shows": 1,
 "from": "2026-12-31",
 "to": "2026-12-31",
 "titles": [
-"SAURA — Let it Snow: New Year Afterparty"
+"Tzins bids farewell to 2026 with an afternoon street party"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/saura-let-it-snow-new-year-afterparty-2027-01-01-2572"
+"https://lima.events/en/events/6060"
 ],
 "only_an_address": false,
 "ours": []
 },
 {
-"place": "griva digeni avenue and kennedy square, paphos",
+"place": "plateia zinonos kitieos livadia, larnaca",
 "also": [],
-"name": "Griva Digeni Avenue and Kennedy Square, Paphos",
-"town": "Paphos",
+"name": "Plateia Zinonos Kitieos Livadia, Larnaca",
+"town": "Larnaca",
 "lat": null,
 "lng": null,
-"shows": 1,
+"shows": 2,
 "from": "2026-12-29",
 "to": "2026-12-29",
 "titles": [
-"Classic cars on a festive drive"
+"Coca-Cola Christmas Truck",
+"Music Program by the Livadia Community Philharmonic"
 ],
 "links": [
-"https://cyprus.bz/event/4008/classic-cars-on-a-festive-drive-2026"
+"https://cyprus.bz/event/3f21/coca-cola-christmas-truck-2026",
+"https://cyprus.bz/event/3f56/music-program-by-the-livadia-community-philharmonic-2026"
 ],
 "only_an_address": false,
 "ours": []
 },
 {
-"place": "skate park, molos promenade, molos promenade, limassol",
+"place": "louvaras village",
 "also": [],
-"name": "Skate Park, Molos Promenade, Molos Promenade, Limassol",
+"name": "Louvaras village",
 "town": "Limassol",
-"lat": 34.670953,
-"lng": 33.044429,
+"lat": null,
+"lng": null,
 "shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
+"from": "2027-01-03",
+"to": "2027-01-03",
 "titles": [
-"New Year's Eve Party at Molos Promenade"
+"New Year Village in Louvaras"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/new-years-eve-party-at-molos-promenade-2026-12-31-2545"
+"https://events.letsgo.cy/en/event/new-year-village-in-louvaras-2027-01-03-2594"
 ],
 "only_an_address": false,
-"ours": [
-{
-"venue_id": "molos-park",
-"name": "Molos Park",
-"why": "the closest name we have, but the app wasn't sure"
-}
-]
+"ours": []
 },
 {
-"place": "spilia village square, village square, spilia",
+"place": "kornos village square",
 "also": [],
-"name": "Spilia Village Square, Village Square, Spilia",
-"town": null,
+"name": "Kornos village square",
+"town": "Larnaca",
 "lat": null,
 "lng": null,
 "shows": 1,
 "from": "2027-01-06",
 "to": "2027-01-06",
 "titles": [
-"Epiphany celebration in Laya"
+"Epiphany in Lagia: Water Blessing and Village Festival"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/epiphany-celebration-in-laya-2027-01-06-2525"
+"https://events.letsgo.cy/en/event/epiphany-in-lagia-water-blessing-and-village-festival-2027-01-06-2585"
 ],
 "only_an_address": false,
-"ours": [
-{
-"venue_id": "spilia-restaurant-larnaca",
-"name": "Spilia restaurant larnaca",
-"why": "the closest name we have, but the app wasn't sure"
-}
-]
+"ours": []
 }
 ]
 }

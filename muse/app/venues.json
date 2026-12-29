@@ -1,6 +1,6 @@
 {
-"made": "2026-12-29T03:12:35Z",
-"count": 2716,
+"made": "2026-12-29T09:35:58Z",
+"count": 2720,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -16435,6 +16435,28 @@
 "closed": null
 },
 {
+"venue_id": "cozo-comfort-zone",
+"muse_id": "CNV-D9B1DC7F",
+"name": "COZO Comfort Zone",
+"kind": "bar",
+"district": "Nicosia",
+"area": "Egkomi",
+"lat": 35.16413,
+"lng": 33.32251,
+"hours": null,
+"phone": "+35797997990",
+"website": null,
+"links": [
+"https://www.instagram.com/cozo_cy/"
+],
+"tags": [
+"food",
+"sports"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "craft-bar",
 "muse_id": "CNV-7FA54DAD",
 "name": "Craft Bar",
@@ -31560,6 +31582,26 @@
 "closed": null
 },
 {
+"venue_id": "kennedy-square",
+"muse_id": "CNV-4A4FC2CC",
+"name": "Kennedy Square",
+"kind": "event_venue",
+"district": "Paphos",
+"area": "Ktima (Paphos old town)",
+"lat": 34.775569,
+"lng": 32.421683,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"live_music",
+"outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "kentro-potamos-kampi",
 "muse_id": "CNV-6D587449",
 "name": "Kentro Potamos@ Kampi",
@@ -41337,6 +41379,26 @@
 "tags": [
 "cocktails",
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "molos-skate-park",
+"muse_id": "CNV-AFC42238",
+"name": "Molos Skate Park",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Molos promenade, Limassol seafront",
+"lat": 34.673019,
+"lng": 33.045496,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"outdoor",
+"sea_view"
 ],
 "owner_managed": false,
 "closed": null
@@ -51966,6 +52028,28 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "promitheas-sports-bar-grill",
+"muse_id": "CNV-490F43BF",
+"name": "Promitheas Sports Bar & Grill",
+"kind": "bar",
+"district": "Larnaca",
+"area": "Larnaca",
+"lat": 34.915084,
+"lng": 33.616299,
+"hours": null,
+"phone": "+35799021326",
+"website": null,
+"links": [
+"https://www.instagram.com/promitheaslarnaca/"
+],
+"tags": [
+"food",
+"sports"
 ],
 "owner_managed": false,
 "closed": null

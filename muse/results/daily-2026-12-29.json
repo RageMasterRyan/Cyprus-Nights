@@ -1,0 +1,191 @@
+{
+ "run_id": "daily-2026-12-29",
+ "usable": true,
+ "file": [],
+ "rows": [
+  {
+   "section": "new_places",
+   "row": 0,
+   "id": "CNV-602EF8A2",
+   "why": "probably on the map already: 'The Jail Pub' (jail-pub-peyia) has the same phone number, 154 m away. If it's this one, use that venue_id. If it really is another place (another branch, or another business in the same building), send it with \"not_same_as\": [\"jail-pub-peyia\"] (the whole list, as it stands here) and say in description what it is"
+  },
+  {
+   "section": "events",
+   "row": 30,
+   "id": "CNE-786463D5",
+   "why": "venue_id 'CNV-602EF8A2' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  },
+  {
+   "section": "events",
+   "row": 31,
+   "id": "CNE-CAE5212B",
+   "why": "venue_id 'CNV-602EF8A2' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  },
+  {
+   "section": "events",
+   "row": 32,
+   "id": "CNE-A5046C48",
+   "why": "venue_id 'CNV-602EF8A2' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  },
+  {
+   "section": "events",
+   "row": 33,
+   "id": "CNE-E14CD20D",
+   "why": "venue_id 'CNV-602EF8A2' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  },
+  {
+   "section": "events",
+   "row": 34,
+   "id": "CNE-7217265A",
+   "why": "venue_id 'CNV-602EF8A2' isn't on the map or in new_places. Add the place to new_places first, or leave the row out"
+  }
+ ],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-29T03:12:35Z' but the app files here were made '2026-12-29T09:35:39Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 5,
+  "new_acts": 16,
+  "fixtures": 35,
+  "events": 45,
+  "showings": 4,
+  "showing_rules": 0,
+  "deals": 1,
+  "listing_places": 5
+ },
+ "resolved": {},
+ "listing_places": [
+  {
+   "keys": [
+    "mısırlızade sahnesi, 59h5+94r, mısırlızade sk, lefkoşa 99010"
+   ],
+   "reason": "In Lefkoşa (North Cyprus), which Cyprus Nights does not cover."
+  },
+  {
+   "keys": [
+    "saura villa"
+   ],
+   "reason": "A private villa in Limassol, hired for one New Year party; SAURA is the events agency, not a public venue."
+  },
+  {
+   "keys": [
+    "griva digeni avenue and kennedy square, paphos"
+   ],
+   "venue_id": "CNV-4A4FC2CC"
+  },
+  {
+   "keys": [
+    "skate park, molos promenade, molos promenade, limassol"
+   ],
+   "venue_id": "CNV-AFC42238"
+  },
+  {
+   "keys": [
+    "spilia village square, village square, spilia"
+   ],
+   "cannot_tell": true,
+   "reason": "Listing mismatch: the show is Epiphany in Laya (Lagia, Larnaca district), about 30km from Spilia; mapping this to Spilia Village Square would publish it in the wrong village."
+  }
+ ],
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "fixtures": 35,
+   "acts_added": 16,
+   "deals_added": 1,
+   "rules_added": 0,
+   "events_added": 32,
+   "venues_added": 4,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 4,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “New Year's Eve Party with DJ Danny Dubbz” at Chalkies: now “New Year's Eve Party with James Thaxter + DJ Danny Dubbz”, 2026-12-31 20:00 at Chalkies",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:1",
+    "label": "Update “New Year's Eve Party with Karaoke” at Alexander's: now “New Year's Eve Party with Karaoke”, 2026-12-31 20:00 at Alexander's",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:2",
+    "label": "Update “Temor & Blynd live” at Downtown Live: now “Temor + Blynd + Being of Entropy”, 2027-01-08 20:30 at Downtown Live",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:3",
+    "label": "Update “Alex D Live: Rock, Blues & Reggae” at Monara Live Music & Sports Bar: now “Alex D: Sting & The Police Tribute”, 2026-12-30 20:30 at Monara Live Music & Sports Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:4",
+    "label": "Update “New Year's Eve with Mid-Life Crisis” at Monara Live Music & Sports Bar: now “New Year's Eve Glitz & Glamour Party with Mid-Life Crisis”, 2026-12-31 19:00 at Monara Live Music & Sports Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:5",
+    "label": "Update “New Year's Eve with ADJK & JOSS” at Mason Bar: now “New Year's Eve with ADJK & JOSS”, 2026-12-31 01:00 at Mason Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_cancel:6",
+    "label": "Cancel “New Year's Eve with ADJK & JOSS @MASON” (2026-12-30) at Mason Bar",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_change:7",
+    "label": "Update “New Year's Eve at Diamonds Showbar” at Diamonds Show Bar: now “New Year's Eve with Scarlett Harlett”, 2026-12-31 19:00 at Diamonds Show Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "showing_add:8",
+    "label": "COZO Comfort Zone shows Brighton & Hove Albion vs Manchester United",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:9",
+    "label": "COZO Comfort Zone shows Arsenal vs Ipswich Town",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:10",
+    "label": "COZO Comfort Zone shows APOEL Nicosia vs Anorthosis",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:11",
+    "label": "Promitheas Sports Bar & Grill shows Omonia 29M vs Olympiakos Nicosia",
+    "outcome": "done: showing added"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "listing_places": {
+   "left": [],
+   "linked": 2,
+   "said_no": 2,
+   "cannot_tell": 1
+  },
+  "shows_brought_back": {
+   "new": 2,
+   "places": [
+    "Griva Digeni Avenue and Kennedy Square → Kennedy Square",
+    "Skate Park → Molos Skate Park"
+   ]
+  }
+ },
+ "next_action": "Fix the rows listed under rows (keep the same IDs) and send them again in your next run."
+}

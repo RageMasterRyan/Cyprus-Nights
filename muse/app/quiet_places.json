@@ -1,20 +1,7 @@
 {
-"made": "2026-12-29T03:12:35Z",
-"count": 25,
+"made": "2026-12-29T09:35:58Z",
+"count": 22,
 "quiet_places": [
-{
-"venue_id": "the-old-house-bar-grill",
-"name": "The Old House Bar & Grill",
-"district": "Nicosia",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-26",
-"last_title": "Rockin' Saturdays with Marios & George (weekly, 3 EUR music fee)",
-"look_at": [
-"https://www.facebook.com/738650309560721"
-]
-},
 {
 "venue_id": "brewery-bar",
 "name": "Brewery bar",
@@ -70,21 +57,6 @@
 "https://www.facebook.com/902485816560754",
 "https://www.facebook.com/kathikassquarecafeginbar/",
 "https://www.instagram.com/explore/locations/902485816560754"
-]
-},
-{
-"venue_id": "aristoteleion-mezedopoleion",
-"name": "Aristoteleion Mezedopoleion",
-"district": "Limassol",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/227771114093659",
-"https://www.facebook.com/AristoteleioLimassol/",
-"https://www.instagram.com/explore/locations/227771114093659"
 ]
 },
 {
@@ -245,20 +217,6 @@
 "look_at": [
 "https://koniatavern.com/",
 "https://www.facebook.com/1108239805703144"
-]
-},
-{
-"venue_id": "mageirio-tavernaki",
-"name": "Mageirio Tavernaki",
-"district": "Limassol",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/1737878659826711",
-"https://www.instagram.com/explore/locations/1737878659826711"
 ]
 },
 {

@@ -1,6 +1,6 @@
 {
-"made": "2026-12-29T03:12:35Z",
-"count": 472,
+"made": "2026-12-29T09:35:58Z",
+"count": 507,
 "fixtures": [
 {
 "fixture_id": "9a2b7cba-2979-4886-a431-84f847999c12",
@@ -867,6 +867,18 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "224dbfe8-3702-4e82-9e97-2ce88c5f9b0d",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Edinburgh",
+"away": "Benetton",
+"title": "Edinburgh vs Benetton",
+"kickoff_utc": "2027-01-02T17:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "64deae52-a24d-4f2b-bf96-1b096f0e80fb",
 "sport": "rugby",
 "competition": "United Rugby Championship",
@@ -985,6 +997,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Cyprus FA’s official fixture list"
+},
+{
+"fixture_id": "2472c1c4-c0fc-4a3c-9d75-18919054de25",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Stormers",
+"away": "Bulls",
+"title": "Stormers vs Bulls",
+"kickoff_utc": "2027-01-03T14:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
 },
 {
 "fixture_id": "b8c7fbe1-55e6-456d-a3fe-f1a8561bff2a",
@@ -3687,12 +3711,36 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "2f619071-fea5-443f-947c-4a6bdccfe44b",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Glasgow Warriors",
+"away": "Scarlets",
+"title": "Glasgow Warriors vs Scarlets",
+"kickoff_utc": "2027-01-22T19:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "d2ed07d0-86c2-46c5-ba03-9b6986507b5b",
 "sport": "rugby",
 "competition": "Gallagher Premiership",
 "home": "Harlequins",
 "away": "Gloucester",
 "title": "Harlequins vs Gloucester",
+"kickoff_utc": "2027-01-22T19:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "e304e970-e7cc-4d02-b97e-979f49f6716c",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Ulster",
+"away": "Sharks",
+"title": "Ulster vs Sharks",
 "kickoff_utc": "2027-01-22T19:45:00+00:00",
 "time_tbc": false,
 "status": "scheduled",
@@ -3742,6 +3790,18 @@
 "away": "West Ham United",
 "title": "West Bromwich Albion vs West Ham United",
 "kickoff_utc": "2027-01-23T12:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "d95d091c-3d7b-444d-9638-11eb9713e76f",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Lions",
+"away": "Zebre",
+"title": "Lions vs Zebre",
+"kickoff_utc": "2027-01-23T12:45:00+00:00",
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
@@ -3819,6 +3879,18 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "5499f524-1162-4441-9bf5-a63f27fc100d",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Ospreys",
+"away": "Edinburgh",
+"title": "Ospreys vs Edinburgh",
+"kickoff_utc": "2027-01-23T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "57bbd60a-f76a-42d7-9b80-995e9ce27860",
 "sport": "football",
 "competition": "Premier League",
@@ -3849,6 +3921,18 @@
 "home": "Watford",
 "away": "Norwich City",
 "title": "Watford vs Norwich City",
+"kickoff_utc": "2027-01-23T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "820f1f86-ab40-499b-a454-9f551667a7ae",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Stormers",
+"away": "Cardiff Rugby",
+"title": "Stormers vs Cardiff Rugby",
 "kickoff_utc": "2027-01-23T15:00:00+00:00",
 "time_tbc": false,
 "status": "scheduled",
@@ -3939,6 +4023,18 @@
 "source": "the Cyprus FA’s official fixture list"
 },
 {
+"fixture_id": "0fceec8c-74f4-451f-a290-d98c8c68c436",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Leinster",
+"away": "Dragons",
+"title": "Leinster vs Dragons",
+"kickoff_utc": "2027-01-23T17:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "184b6191-c31c-45df-b9a6-eb115f43669e",
 "sport": "football",
 "competition": "Premier League",
@@ -3949,6 +4045,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "25d2e17b-29ca-44b0-8cdc-d29c6f4e4485",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Benetton",
+"away": "Bulls",
+"title": "Benetton vs Bulls",
+"kickoff_utc": "2027-01-23T17:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
 },
 {
 "fixture_id": "a8afded6-a5d5-4382-9881-aeea74708eae",
@@ -4031,6 +4139,18 @@
 "title": "Australian Open - singles third round",
 "kickoff_utc": "2027-01-23T18:00:00+00:00",
 "time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "c9752ba8-b267-46f2-ae88-fef57e98f758",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Munster",
+"away": "Connacht",
+"title": "Munster vs Connacht",
+"kickoff_utc": "2027-01-23T19:45:00+00:00",
+"time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
 },
@@ -4827,6 +4947,30 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "b13401ef-5be5-43d2-82f6-d56798f54084",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Dragons",
+"away": "Munster",
+"title": "Dragons vs Munster",
+"kickoff_utc": "2027-01-29T19:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "bd828bc0-6968-4191-82e8-9e0ebc36f8b1",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Glasgow Warriors",
+"away": "Ospreys",
+"title": "Glasgow Warriors vs Ospreys",
+"kickoff_utc": "2027-01-29T19:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "8afdb78c-73bd-4fe0-bf7f-d774a24768a1",
 "sport": "football",
 "competition": "Premier League",
@@ -4839,6 +4983,18 @@
 "source": "the Premier League’s official fixture list"
 },
 {
+"fixture_id": "1555807c-0dd5-4576-b933-0a20a5e15a33",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Lions",
+"away": "Cardiff Rugby",
+"title": "Lions vs Cardiff Rugby",
+"kickoff_utc": "2027-01-30T12:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "1a497eb7-c8b8-4817-910e-9c4f4d3c5acd",
 "sport": "football",
 "competition": "Premier League",
@@ -4849,6 +5005,30 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "425dc12d-5962-415e-91f2-01a388131bae",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Scarlets",
+"away": "Edinburgh",
+"title": "Scarlets vs Edinburgh",
+"kickoff_utc": "2027-01-30T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "9fba8325-71b2-44a5-8cd2-091ddc20755e",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Stormers",
+"away": "Zebre",
+"title": "Stormers vs Zebre",
+"kickoff_utc": "2027-01-30T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
 },
 {
 "fixture_id": "a53a350e-3d9f-480e-8eaf-0ed0aa6b67dd",
@@ -4873,6 +5053,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "aabbf1e6-9956-4221-8fe9-a8b7267aa0c1",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Leinster",
+"away": "Bulls",
+"title": "Leinster vs Bulls",
+"kickoff_utc": "2027-01-30T17:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
 },
 {
 "fixture_id": "091c4548-8a0c-4df9-be28-5924c10c0615",
@@ -4919,6 +5111,30 @@
 "title": "Australian Open women's singles final",
 "kickoff_utc": "2027-01-30T18:00:00+00:00",
 "time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "df84977a-8f56-4d58-ac2f-420aacdf446a",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Connacht",
+"away": "Ulster",
+"title": "Connacht vs Ulster",
+"kickoff_utc": "2027-01-30T19:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "edda52d3-f9a7-4171-93a9-f512c970764e",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Benetton",
+"away": "Sharks",
+"title": "Benetton vs Sharks",
+"kickoff_utc": "2027-01-30T19:45:00+00:00",
+"time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
 },
@@ -5171,6 +5387,18 @@
 "title": "Crystal Palace vs Liverpool",
 "kickoff_utc": "2027-02-03T20:00:00+00:00",
 "time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "a280b096-e993-4156-a6ad-53878e3e0ad3",
+"sport": "darts",
+"competition": "Premier League Darts",
+"home": null,
+"away": null,
+"title": "Premier League Darts – Night 1 (Glasgow)",
+"kickoff_utc": "2027-02-04T18:00:00+00:00",
+"time_tbc": true,
 "status": "scheduled",
 "source": "Muse fixtures list"
 },
@@ -5523,6 +5751,18 @@
 "source": "the Premier League’s official fixture list"
 },
 {
+"fixture_id": "ce77e81e-6f43-422e-9bf8-75c70ed6294b",
+"sport": "darts",
+"competition": "Premier League Darts",
+"home": null,
+"away": null,
+"title": "Premier League Darts – Night 2 (Berlin)",
+"kickoff_utc": "2027-02-11T18:00:00+00:00",
+"time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "fd5ee017-3519-4241-b849-1b9654dff5fd",
 "sport": "football",
 "competition": "Premier League",
@@ -5655,6 +5895,78 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "e6f9cf08-2ff7-4adb-9b31-53ffc2a1709f",
+"sport": "darts",
+"competition": "Premier League Darts",
+"home": null,
+"away": null,
+"title": "Premier League Darts – Night 3 (Newcastle)",
+"kickoff_utc": "2027-02-18T18:00:00+00:00",
+"time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "15e49ab7-1b28-4fc7-886e-41c823a744fc",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Lions",
+"away": "Sharks",
+"title": "Lions vs Sharks",
+"kickoff_utc": "2027-02-20T12:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "96fb8b98-db52-4d4f-972e-27c2d7d3e054",
+"sport": "rugby",
+"competition": "Six Nations",
+"home": "Wales",
+"away": "Ireland",
+"title": "Wales vs Ireland",
+"kickoff_utc": "2027-02-20T14:10:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "0cbdc760-76c1-4cab-9817-83528017a7e2",
+"sport": "rugby",
+"competition": "Six Nations",
+"home": "England",
+"away": "Italy",
+"title": "England vs Italy",
+"kickoff_utc": "2027-02-20T16:40:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "0657c6ec-b981-40b4-9ce9-010c02a575e2",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Bulls",
+"away": "Stormers",
+"title": "Bulls vs Stormers",
+"kickoff_utc": "2027-02-21T13:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "84b4cb01-db75-4e1f-85ac-aaec994d1dd3",
+"sport": "rugby",
+"competition": "Six Nations",
+"home": "France",
+"away": "Scotland",
+"title": "France vs Scotland",
+"kickoff_utc": "2027-02-21T15:10:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
 "fixture_id": "f3b577ad-fc3b-4613-904d-44d5070911a3",
 "sport": "mma",
 "competition": "UFC",
@@ -5663,6 +5975,114 @@
 "title": "UFC 337: Sean Strickland v Nassourdine Imavov",
 "kickoff_utc": "2027-02-21T18:00:00+00:00",
 "time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "fc135ef1-a3f9-4c2e-8de7-9f4c53ebadde",
+"sport": "darts",
+"competition": "Premier League Darts",
+"home": null,
+"away": null,
+"title": "Premier League Darts – Night 4 (Belfast)",
+"kickoff_utc": "2027-02-25T18:00:00+00:00",
+"time_tbc": true,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "963d704d-9249-4a64-8dc3-9e94c2af022d",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Dragons",
+"away": "Ulster",
+"title": "Dragons vs Ulster",
+"kickoff_utc": "2027-02-26T19:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "a09820a6-77ca-4060-9dce-fc3550b1816b",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Munster",
+"away": "Benetton",
+"title": "Munster vs Benetton",
+"kickoff_utc": "2027-02-26T19:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "ccc5ea26-63dc-43af-9754-dceaa08b1a57",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Lions",
+"away": "Stormers",
+"title": "Lions vs Stormers",
+"kickoff_utc": "2027-02-27T12:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "479786ab-54eb-4da6-9176-0bc3e930b41c",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Cardiff Rugby",
+"away": "Glasgow Warriors",
+"title": "Cardiff Rugby vs Glasgow Warriors",
+"kickoff_utc": "2027-02-27T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "c5769b6c-7550-40da-b2e5-b8904c0dc08c",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Bulls",
+"away": "Sharks",
+"title": "Bulls vs Sharks",
+"kickoff_utc": "2027-02-27T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "0e8e6a36-d60b-4fdd-b3b0-d8214b1b6fa6",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Ospreys",
+"away": "Connacht",
+"title": "Ospreys vs Connacht",
+"kickoff_utc": "2027-02-27T17:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "7c880454-c84c-42ed-ab01-a4ff7b988a4f",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Zebre",
+"away": "Scarlets",
+"title": "Zebre vs Scarlets",
+"kickoff_utc": "2027-02-27T17:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "62f6ad98-deae-4f73-a160-6531384d7e4d",
+"sport": "rugby",
+"competition": "United Rugby Championship",
+"home": "Edinburgh",
+"away": "Leinster",
+"title": "Edinburgh vs Leinster",
+"kickoff_utc": "2027-02-27T19:45:00+00:00",
+"time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
 }

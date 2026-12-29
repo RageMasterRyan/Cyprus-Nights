@@ -1,6 +1,6 @@
 {
-"made": "2026-12-29T03:12:35Z",
-"count": 20,
+"made": "2026-12-29T09:35:58Z",
+"count": 21,
 "deals": [
 {
 "app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
@@ -148,6 +148,19 @@
 "runs_until": "2027-03-24",
 "posted_by": "listing",
 "source_url": "https://www.facebook.com/events/1212086974845882/"
+},
+{
+"app_deal_id": "8357b5ab-f9ad-48f6-84aa-ac32533aa234",
+"venue_id": "mouflon-coffee-co",
+"title": "Wednesday Cream Tea",
+"days": [
+"wed"
+],
+"from": "11:00",
+"until": "15:00",
+"runs_until": "2027-03-29",
+"posted_by": "listing",
+"source_url": "https://www.facebook.com/events/1184254267529243/"
 },
 {
 "app_deal_id": "9bc4b214-bb94-42a3-b9ea-bec6425b8a6b",
