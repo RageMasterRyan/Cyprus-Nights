@@ -1,0 +1,39 @@
+{
+ "run_id": "daily-2026-12-29-d",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-29T11:02:23Z' but the app files here were made '2026-12-29T11:06:36Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 0,
+  "new_acts": 0,
+  "fixtures": 0,
+  "events": 1,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 0,
+  "listing_places": 0
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": null,
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Berlin.meets Berlin BEATS” at Berlin.meets: now “Berlin.meets Berlin BEATS”, 2027-01-08 20:00 at Deloubak Bar n Bites",
+    "outcome": "done: show updated"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "shows_merged_as_duplicates": 1
+ },
+ "next_action": "No action needed."
+}

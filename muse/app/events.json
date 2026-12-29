@@ -1,6 +1,6 @@
 {
-"made": "2026-12-29T11:02:40Z",
-"count": 1513,
+"made": "2026-12-29T11:06:49Z",
+"count": 1512,
 "events": [
 {
 "app_event_id": "0295d0dd-3e0e-4c54-82dc-2965234d2e64",
@@ -10803,26 +10803,14 @@
 {
 "app_event_id": "be1ae8db-4617-48ee-a07a-569feb0624c5",
 "muse_id": "CNE-77CB5F58",
-"venue_id": "berlin-meets",
+"venue_id": "deloubak-bar-n-bites",
 "date": "2027-01-08",
-"time": "17:00–23:59",
+"time": "20:00",
 "title": "Berlin.meets Berlin BEATS",
 "act_ids": [],
 "fixture_id": null,
-"source": "a public listing (Facebook Events (public))",
+"source": "Facebook post",
 "source_url": "https://www.facebook.com/events/1728238081571172/"
-},
-{
-"app_event_id": "cdac185d-aa9c-4248-9118-400157988bfc",
-"muse_id": "CNE-BA4617B2",
-"venue_id": "deloubak-bar-n-bites",
-"date": "2027-01-08",
-"time": "21:00",
-"title": "Sunset Society Cyprus pres. Island Ritual",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Cyprus Events Map)",
-"source_url": "https://cypruseventsmap.com/events/january/"
 },
 {
 "app_event_id": "d21b959e-9f0b-4a45-9c44-1f241370554b",
