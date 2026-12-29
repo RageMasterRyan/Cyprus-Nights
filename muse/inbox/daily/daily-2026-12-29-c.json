@@ -1,0 +1,274 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-29-c",
+ "run_date": "2026-12-29",
+ "app_files_made": "2026-12-29T09:41:12Z",
+ "window": {
+  "from": "2026-12-29",
+  "to": "2027-02-27"
+ },
+ "summary": "Poster/duplicate audit at Ryan's request: 52 unreadable posters retried, 0 new shows. 23 duplicate/wrong event rows cancelled and 4 detail fixes from duplicates audit (Opera Gala both nights kept, Savino generic left). Held decisions assessed separately, nothing approved here.",
+ "new_places": [],
+ "new_acts": [],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-94C922CF",
+   "action": "cancel",
+   "app_event_id": "a5b5364d-3fa5-409b-97bd-06e8ebd55be3",
+   "source_url": "https://lima.events/en/events/4761",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-89B2AD35",
+   "action": "cancel",
+   "app_event_id": "9677fede-9c06-4b8c-936e-1c96e4f41dad",
+   "source_url": "https://thelodge.eu/christmas-paphos/",
+   "source_kind": "venue_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-2AF6AAB1",
+   "action": "cancel",
+   "app_event_id": "4b59c4d4-c3d9-4818-a4ee-560f0df97400",
+   "source_url": "https://lima.events/en/events/5985",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-A8F8BF52",
+   "action": "cancel",
+   "app_event_id": "b478563b-aa4a-4349-b75b-a7524d99d3aa",
+   "source_url": "https://www.facebook.com/events/1833952361258387/",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-D6E40FD5",
+   "action": "cancel",
+   "app_event_id": "21a12d6c-339b-40a9-8d51-ab2f6e446803",
+   "source_url": "https://lima.events/en/events/5764",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-2409EDC1",
+   "action": "cancel",
+   "app_event_id": "13f92138-8903-44a1-b990-03502b16477c",
+   "source_url": "https://lima.events/en/events/5762",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-21281D11",
+   "action": "cancel",
+   "app_event_id": "c335aa0a-5d48-4510-8171-51b974a03e3c",
+   "source_url": "https://lima.events/en/events/5201",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-82ABD80D",
+   "action": "cancel",
+   "app_event_id": "b1063c8a-2020-4b96-a55e-1003d8836946",
+   "source_url": "https://lima.events/en/events/5539",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-0AE662CE",
+   "action": "cancel",
+   "app_event_id": "289092c4-c411-4288-bfa8-20ee07651921",
+   "source_url": "https://onradar.events/en/event/2001",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-535E2E76",
+   "action": "cancel",
+   "app_event_id": "a78cf3df-3a17-4e3a-99c5-15d596db90a8",
+   "source_url": "https://onradar.events/en/event/3699",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-567A9809",
+   "action": "cancel",
+   "app_event_id": "be6e4237-0f8d-4f9d-88c1-79ab44814e97",
+   "source_url": "https://lima.events/en/events/4101",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-093E7DF1",
+   "action": "cancel",
+   "app_event_id": "2882a1f5-8665-4eaf-b3d9-bd6d8e60b68e",
+   "source_url": "https://onradar.events/en/event/2376",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-3C2EF10A",
+   "action": "cancel",
+   "app_event_id": "c424a805-5bc0-4535-a56d-83e49149fc6c",
+   "source_url": "https://onradar.events/en/event/618",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-DC5A087E",
+   "action": "cancel",
+   "app_event_id": "09493e18-9539-4fd3-8a69-feaf571522f4",
+   "source_url": "https://events.letsgo.cy/en/event/fire-show-extravaganza-in-deryneia-2026-12-30-2389",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-6B626D08",
+   "action": "cancel",
+   "app_event_id": "92105251-0f40-4f2b-b602-4b51f0d93ff0",
+   "source_url": "https://events.letsgo.cy/en/event/sand-animation-and-dance-in-deryneia-2027-01-04-2589",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-279ED198",
+   "action": "cancel",
+   "app_event_id": "fecaf961-3789-42cb-b998-7dcfed94dd9a",
+   "source_url": "https://lima.events/en/events/5070",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-3ECA1E81",
+   "action": "cancel",
+   "app_event_id": "fa0bc1ce-e0a4-4b44-bb0d-5e6d89077c6b",
+   "source_url": "https://cypruseventsmap.com/guides/cyprus-in-january/",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-B6478DBF",
+   "action": "cancel",
+   "app_event_id": "1b7317db-3446-4334-947e-619bdfcf223a",
+   "source_url": "https://www.facebook.com/events/2182678012284704/",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-E73B17C5",
+   "action": "cancel",
+   "app_event_id": "62a60dea-10dc-408f-8986-c61eb34199e0",
+   "source_url": "https://lima.events/en/events/5120",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-F6F615B7",
+   "action": "cancel",
+   "app_event_id": "869e2599-c80b-4359-be37-fb21e41247e8",
+   "source_url": "https://events.letsgo.cy/en/event/the-landmark-gala-dinner-in-the-grand-ballroom-2026-12-31-1540",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-BC7CCBC0",
+   "action": "cancel",
+   "app_event_id": "a7580674-d75c-4392-b545-ec5e4491259f",
+   "source_url": "https://lima.events/en/events/5630",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-9A4973FC",
+   "action": "cancel",
+   "app_event_id": "dec55c77-f9fb-4c9f-b080-33ff7c0bd98e",
+   "source_url": "https://www.instagram.com/p/DhVat89jShX/",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-A9C0EC1A",
+   "action": "cancel",
+   "app_event_id": "292c1b9b-7547-492b-ad1b-77bcbef10e94",
+   "source_url": "https://events.letsgo.cy/en/event/a-pain-in-the-ass-at-theatro-ena-2027-02-12-2325",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-149675C3",
+   "action": "change",
+   "app_event_id": "ac207a5c-b287-446e-a7a5-1fd0d8b735fb",
+   "venue_id": "jubilee-hotel-troodos",
+   "date": "2026-12-31",
+   "title": "New Year Retro Party at Jubilee Hotel",
+   "type": "live_music",
+   "act_ids": [],
+   "source_url": "https://events.letsgo.cy/en/event/new-year-retro-party-at-jubilee-hotel-2026-12-31-2395",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29",
+   "start": "20:00"
+  },
+  {
+   "id": "CNE-0B130612",
+   "action": "change",
+   "app_event_id": "e284edc4-1c02-4733-b2b8-dd550265dc60",
+   "venue_id": "notes-live-cyprus",
+   "date": "2026-12-31",
+   "title": "New Year's Eve Party at Notes Live Limassol",
+   "type": "live_music",
+   "act_ids": [],
+   "source_url": "https://lima.events/en/events/5540",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29",
+   "start": "00:30"
+  },
+  {
+   "id": "CNE-C010FCED",
+   "action": "change",
+   "app_event_id": "be1ae8db-4617-48ee-a07a-569feb0624c5",
+   "venue_id": "deloubak-bar-n-bites",
+   "date": "2027-01-08",
+   "title": "Berlin.meets Berlin BEATS",
+   "type": "live_music",
+   "act_ids": [],
+   "source_url": "https://www.facebook.com/events/1728238081571172/",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29"
+  },
+  {
+   "id": "CNE-9B2AAD68",
+   "action": "change",
+   "app_event_id": "f6f100a7-6ee5-4477-ab78-0f021771a876",
+   "venue_id": "savino-live",
+   "date": "2027-01-01",
+   "title": "PROSPECTUS Live",
+   "type": "live_music",
+   "act_ids": [],
+   "source_url": "https://onradar.events/en/event/3942",
+   "source_kind": "listing_site",
+   "checked": "2026-12-29",
+   "start": "22:00"
+  }
+ ],
+ "showings": [],
+ "showing_rules": [],
+ "deals": [],
+ "listing_places": [],
+ "skipped": [
+  {
+   "what": "Savino Live 1 Jan generic party CNE-3C274E42",
+   "why": "Probable duplicate of PROSPECTUS but weakest evidence; left for Ryan/Claude rather than cancelled."
+  },
+  {
+   "what": "Sapphire Bar move to Il Vesuvio Mandria 6 Jan, 54 rows",
+   "why": "Venue move/rename decision for Claude/Ryan; only Ben Mills duplicate row cancelled."
+  },
+  {
+   "what": "Venue merges the-one/plussea, christmas-strawberry-land, etko/hangar, berlin-meets, public-nicosia-mall",
+   "why": "Health duplicate rows for Claude/Ryan; duplicate event rows cancelled here."
+  }
+ ]
+}
