@@ -1,43 +1,7 @@
 {
-"made": "2026-12-28T10:00:55Z",
-"count": 475,
+"made": "2026-12-29T00:11:01Z",
+"count": 472,
 "fixtures": [
-{
-"fixture_id": "eb020b59-f717-48e7-bde8-95af700142bc",
-"sport": "darts",
-"competition": "PDC World Darts Championship",
-"home": null,
-"away": null,
-"title": "PDC World Darts Championship – afternoon session",
-"kickoff_utc": "2026-12-28T12:30:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "Muse fixtures list"
-},
-{
-"fixture_id": "523625b4-5156-4459-bf58-11195fee19e6",
-"sport": "rugby",
-"competition": "Gallagher Premiership",
-"home": "Harlequins",
-"away": "Northampton Saints",
-"title": "Harlequins vs Northampton Saints",
-"kickoff_utc": "2026-12-28T17:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "Muse fixtures list"
-},
-{
-"fixture_id": "97d91ef5-90f3-4eb4-a7b7-fd9c2c0cae7b",
-"sport": "darts",
-"competition": "PDC World Darts Championship",
-"home": null,
-"away": null,
-"title": "PDC World Darts Championship – evening session",
-"kickoff_utc": "2026-12-28T19:00:00+00:00",
-"time_tbc": false,
-"status": "scheduled",
-"source": "Muse fixtures list"
-},
 {
 "fixture_id": "9a2b7cba-2979-4886-a431-84f847999c12",
 "sport": "darts",

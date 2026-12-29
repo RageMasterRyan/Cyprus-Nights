@@ -1,719 +1,7 @@
 {
-"made": "2026-12-28T10:00:55Z",
-"count": 1507,
+"made": "2026-12-29T00:11:01Z",
+"count": 1462,
 "events": [
-{
-"app_event_id": "020d8444-00d1-4c3f-a250-0e94135049f2",
-"muse_id": "CNE-916FA5B4",
-"venue_id": "mezostrati-tavern",
-"date": "2026-12-28",
-"time": "21:00",
-"title": "Mario (Μαριώ) live",
-"act_ids": [
-"act-mario"
-],
-"fixture_id": null,
-"source": "a public listing (eventshub.cy)",
-"source_url": "https://eventshub.cy/en/event/mezostrati-me-ti-mario-2026-12-28"
-},
-{
-"app_event_id": "02cedf57-5c36-4ee0-8204-a4f2e3417450",
-"muse_id": null,
-"venue_id": "taps",
-"date": "2026-12-28",
-"time": "14:30",
-"title": "Showing: PDC World Darts Championship – afternoon session",
-"act_ids": [],
-"fixture_id": "eb020b59-f717-48e7-bde8-95af700142bc",
-"source": "the venue",
-"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
-},
-{
-"app_event_id": "0b451224-9d9c-444e-8abe-10c7d32cbd7c",
-"muse_id": "CNE-9D025418",
-"venue_id": "plateia-minthis-resort",
-"date": "2026-12-28",
-"time": "16:00–18:00",
-"title": "Christmas Around the Fire at the Plateia",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Minthis Resort Winter Forest programme (official PDF))",
-"source_url": "https://www.minthisresort.com/wp-content/uploads/2026/11/Step-Into-The-Winter-Forest-2-1.pdf"
-},
-{
-"app_event_id": "14a48583-2858-40b8-aa35-c5f4af68850f",
-"muse_id": "CNE-453CB517",
-"venue_id": "sapphire",
-"date": "2026-12-28",
-"time": "8:30pm · Mon, Wed and Fri",
-"title": "Chris King as Elvis",
-"act_ids": [
-"king"
-],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
-},
-{
-"app_event_id": "17db7920-baba-4d94-9ba9-21dec490870f",
-"muse_id": "CNE-D17AB708",
-"venue_id": "downtown-live",
-"date": "2026-12-28",
-"time": "21:30",
-"title": "Miltos Paschalidis live in Nicosia with songs from a long journey",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/3639"
-},
-{
-"app_event_id": "1d33a081-0bd0-4da9-876d-e28755f2223e",
-"muse_id": null,
-"venue_id": "pitstop",
-"date": "2026-12-28",
-"time": "14:30",
-"title": "Showing: PDC World Darts Championship – afternoon session",
-"act_ids": [],
-"fixture_id": "eb020b59-f717-48e7-bde8-95af700142bc",
-"source": "the venue",
-"source_url": "https://pitstoppub.net/"
-},
-{
-"app_event_id": "1f3b733f-b276-42e9-b9a1-9a9c128ad712",
-"muse_id": null,
-"venue_id": "paphos-christmas-avenue",
-"date": "2026-12-28",
-"time": "16:00–22:00",
-"title": "Christmas Avenue – Christmas in Pafos",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (kids.cy)",
-"source_url": "https://kids.cy/en/events/christmas-avenue-on-the-paphos-pedestrian-streets-2026-12-13"
-},
-{
-"app_event_id": "1fdcd412-2823-4cfe-be4b-0ccfcd2ed0aa",
-"muse_id": "CNE-49C69908",
-"venue_id": "bar-m",
-"date": "2026-12-28",
-"time": "16:00–19:00",
-"title": "Après-M at Bar-M",
-"act_ids": [],
-"fixture_id": null,
-"source": "Minthis Resort’s events page",
-"source_url": "https://www.minthisresort.com/events/apres-m-at-bar-m/var/ri-4.l-L1"
-},
-{
-"app_event_id": "1ff92a49-2192-4d1e-8c65-53425ff9c22c",
-"muse_id": "CNE-D7B4E212",
-"venue_id": "coral-star",
-"date": "2026-12-28",
-"time": "18:00–22:00",
-"title": "The Rat Pack swing tribute",
-"act_ids": [
-"act-the-rat-pack"
-],
-"fixture_id": null,
-"source": "a public listing (Love Akamas Community)",
-"source_url": "https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65"
-},
-{
-"app_event_id": "22af5b52-2516-4cb9-b7a6-f861b041ef9d",
-"muse_id": null,
-"venue_id": "pitstop",
-"date": "2026-12-28",
-"time": "21:00",
-"title": "Showing: PDC World Darts Championship – evening session",
-"act_ids": [],
-"fixture_id": "97d91ef5-90f3-4eb4-a7b7-fd9c2c0cae7b",
-"source": "the venue",
-"source_url": "https://pitstoppub.net/"
-},
-{
-"app_event_id": "2b3b9041-8a2d-4eca-bcfb-721ecd341b77",
-"muse_id": null,
-"venue_id": "kyperounta-village",
-"date": "2026-12-28",
-"time": "time not published",
-"title": "Kyperounta Christmas Village 2026",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/1311"
-},
-{
-"app_event_id": "2fefdeb7-eed5-41d4-991e-154fd9f82d78",
-"muse_id": null,
-"venue_id": "makarios-avenue",
-"date": "2026-12-28",
-"time": "time not published",
-"title": "Paphos Christmas Streets",
-"act_ids": [],
-"fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/paphos-christmas-streets-2026-12-24-2452"
-},
-{
-"app_event_id": "31cd1ae6-1a0c-43d7-8ee5-458f11a2fbe6",
-"muse_id": "CNE-4D55747E",
-"venue_id": "pitstop",
-"date": "2026-12-28",
-"time": "20:00",
-"title": "Bingo Night and Fun Pub Quiz",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (the venue's Instagram page)",
-"source_url": "https://www.instagram.com/p/DhNfE75q5GB/"
-},
-{
-"app_event_id": "409752eb-d13b-457d-a830-f6ca0617b00d",
-"muse_id": "CNE-EB0FF982",
-"venue_id": "mall-of-cyprus",
-"date": "2026-12-28",
-"time": "11:00",
-"title": "Christmas Market at Mall of Cyprus",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Facebook group: Nicosia Expats)",
-"source_url": "https://facebook.com/groups/nicosiaexpats/permalink/4423349601142815/"
-},
-{
-"app_event_id": "40e71f25-2f1a-49cc-b5c9-3ad033082018",
-"muse_id": null,
-"venue_id": "glafkos-clerides-square",
-"date": "2026-12-28",
-"time": "time not published",
-"title": "Christmas Village in Platres",
-"act_ids": [],
-"fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/christmas-village-in-platres-2026-12-26-2119"
-},
-{
-"app_event_id": "471de18c-3694-43c5-9c9b-9e4c6b1045e3",
-"muse_id": "CNE-3262174A",
-"venue_id": "dionysos-coral-bay",
-"date": "2026-12-28",
-"time": "15:00",
-"title": "Aimee J Live",
-"act_ids": [
-"act-aimee-j"
-],
-"fixture_id": null,
-"source": "a public listing (Aimee J post in Whats on in Paphos Cyprus)",
-"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3787458994743424/"
-},
-{
-"app_event_id": "4bacd181-eea0-400b-badd-c77fcaa3e977",
-"muse_id": null,
-"venue_id": "eleftheria-square",
-"date": "2026-12-28",
-"time": "11:00",
-"title": "Nicosia Celebrates Christmas: City-Wide Festive Programme 2026",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/1470"
-},
-{
-"app_event_id": "5643f426-19ca-4137-a2ab-ae6f2de5b941",
-"muse_id": null,
-"venue_id": "the-sunken-garden-the-landmark-nicosia",
-"date": "2026-12-28",
-"time": "14:00",
-"title": "Holiday Garden Market 2026 in Nicosia",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/2943"
-},
-{
-"app_event_id": "58d988ee-35c6-4189-865b-7c9f3e98bc97",
-"muse_id": "CNE-73BC26B2",
-"venue_id": "st-michael-hospice-charity-shop-polemi-v",
-"date": "2026-12-28",
-"time": "10:00",
-"title": "Santa is coming to Polemi",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Facebook poster)",
-"source_url": "https://www.facebook.com/derek.murphy.771/posts/pfbid0KXr82vFvKc6VKFuKhYdXg8ntPXnKEoNFxeU8CiZn3HesnCEEFn7we5f4xrczToZql"
-},
-{
-"app_event_id": "595124f2-bf91-4306-8461-05899d7b3101",
-"muse_id": null,
-"venue_id": "alonia-palodia",
-"date": "2026-12-28",
-"time": "time not published",
-"title": "Christmas Village in Palodia 2026",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/1749"
-},
-{
-"app_event_id": "613c81e9-3193-4446-b437-3ae28902de2b",
-"muse_id": "CNE-2DA145C7",
-"venue_id": "monara",
-"date": "2026-12-28",
-"time": "20:30",
-"title": "Rud Stewart as Rock of Ages",
-"act_ids": [
-"act-rud-stewart"
-],
-"fixture_id": null,
-"source": "the bar's Facebook event",
-"source_url": "https://www.facebook.com/events/1159412590269580/"
-},
-{
-"app_event_id": "681c5144-cb0f-4ebc-99fb-b490c5fc2855",
-"muse_id": "CNE-487B791E",
-"venue_id": "central-square",
-"date": "2026-12-28",
-"time": "18:00–21:00",
-"title": "Diapason live",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Love Akamas Community)",
-"source_url": "https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65"
-},
-{
-"app_event_id": "6cdd601e-c7c5-4f9e-9865-f3acb46b99cf",
-"muse_id": null,
-"venue_id": "nicosia-municipal-theatre",
-"date": "2026-12-28",
-"time": "19:00",
-"title": "The Lazy Dragon in Nicosia 2026",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/3665"
-},
-{
-"app_event_id": "70c5608c-5b1e-4718-8114-e0d155b22956",
-"muse_id": null,
-"venue_id": "savino-rock-bar",
-"date": "2026-12-28",
-"time": "20:00",
-"title": "Backdoor Blues Band live in Larnaca",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/5755"
-},
-{
-"app_event_id": "7325d95f-41b6-4777-9421-ba5f2e12a821",
-"muse_id": null,
-"venue_id": "stanislavskiy-v-otpuske-chamber-theatre",
-"date": "2026-12-28",
-"time": "18:00",
-"title": "Christmas and New Year performances at “Stanislavskiy v otpuske” theatre!",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/4062"
-},
-{
-"app_event_id": "73d97fa0-ebfb-4274-9ee5-67bd9362813f",
-"muse_id": null,
-"venue_id": "stanislavskiy-v-otpuske-chamber-theatre",
-"date": "2026-12-28",
-"time": "11:00",
-"title": "Christmas and New Year performances at “Stanislavskiy v otpuske” theatre!",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/4062"
-},
-{
-"app_event_id": "747aa545-2c2c-49dd-b1b3-0ce55d5c7c1d",
-"muse_id": "CNE-CBFB25CB",
-"venue_id": "queen-vic",
-"date": "2026-12-28",
-"time": "16:00–19:00",
-"title": "Karaoke with DJ Paul",
-"act_ids": [
-"act-dj-paul"
-],
-"fixture_id": null,
-"source": "a public listing (DJ Paul poster in Whats on in Paphos Cyprus)",
-"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788450377977619/"
-},
-{
-"app_event_id": "7bad69aa-38ed-4ee0-8150-b3ad573b06d4",
-"muse_id": null,
-"venue_id": "central-square",
-"date": "2026-12-28",
-"time": "16:00",
-"title": "Shadow theatre performance / Christmas celebrations Polis Chrysochous",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/5013"
-},
-{
-"app_event_id": "85609e04-7c15-4d3f-a63a-a164f08d3092",
-"muse_id": "CNE-18E20DF0",
-"venue_id": "dj-technology-museum-old-town-hall-by-el",
-"date": "2026-12-28",
-"time": "18:00",
-"title": "Open evening at the DJ Technology Museum",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Facebook group: Nicosia Expats)",
-"source_url": "https://facebook.com/groups/nicosiaexpats/permalink/4438532222957886/"
-},
-{
-"app_event_id": "859b96cc-88ea-4acf-b4a4-d49f64b9575e",
-"muse_id": null,
-"venue_id": "taps",
-"date": "2026-12-28",
-"time": "19:00",
-"title": "Showing: Harlequins vs Northampton Saints",
-"act_ids": [],
-"fixture_id": "523625b4-5156-4459-bf58-11195fee19e6",
-"source": "the venue",
-"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
-},
-{
-"app_event_id": "85b9d9cc-384f-484a-b04e-34414016080f",
-"muse_id": "CNE-58F1BDD2",
-"venue_id": "willow-kitchen-bar-metoxi-cultural-centr",
-"date": "2026-12-28",
-"time": "10:30",
-"title": "Tulip Crafters meeting",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Facebook group: Polemi Village diary dates)",
-"source_url": "https://facebook.com/groups/809367013774088/permalink/1967687637942014/"
-},
-{
-"app_event_id": "899468ec-bbbb-47bf-87fe-212c0909379a",
-"muse_id": null,
-"venue_id": "neverland-rock-bar",
-"date": "2026-12-28",
-"time": "20:00",
-"title": "Τζόνι Μπι (Μεθυσμένα Ξωτικά) DJ set at Neverland Rock Bar",
-"act_ids": [],
-"fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/tzoni-mpi-methysmena-xotika-dj-set-at-neverland-rock-bar-2026-12-28-2493"
-},
-{
-"app_event_id": "8c6fe2f5-9663-42f6-b7bf-9a97f58905c1",
-"muse_id": null,
-"venue_id": "taps",
-"date": "2026-12-28",
-"time": "21:00",
-"title": "Showing: PDC World Darts Championship – evening session",
-"act_ids": [],
-"fixture_id": "97d91ef5-90f3-4eb4-a7b7-fd9c2c0cae7b",
-"source": "the venue",
-"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
-},
-{
-"app_event_id": "92566804-5184-427d-8135-6c65a745f717",
-"muse_id": "CNE-DC2F98E9",
-"venue_id": "the-local-chloraka",
-"date": "2026-12-28",
-"time": "19:00",
-"title": "Quiz Night",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (The Local Pub)",
-"source_url": "https://www.facebook.com/TheLocalChlorakas/posts/pfbid0YF8gcbdLhFLniutFTgS9fwcFniWCvVDgzXWRUMdfrsiHL5wK8nU5VgJP5BtBmwvWl"
-},
-{
-"app_event_id": "965064df-9a3e-4e4c-a332-ec3fd132b8e8",
-"muse_id": "CNE-2A337FE2",
-"venue_id": "savino-live",
-"date": "2026-12-28",
-"time": "20:00",
-"title": "Backdoor Blues Band Live in Larnaca",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/3927"
-},
-{
-"app_event_id": "969807dc-7111-4228-93d8-e5dd37a9370a",
-"muse_id": "CNE-F55DC312",
-"venue_id": "markideio-theatre",
-"date": "2026-12-28",
-"time": "19:30",
-"title": "Together – Pafos Artists Society interdisciplinary performance",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Facebook post)",
-"source_url": "https://facebook.com/groups/Nitbats/permalink/30331677893101683/"
-},
-{
-"app_event_id": "9854d7ad-494c-41f9-98fe-e5f56e17a83c",
-"muse_id": null,
-"venue_id": "old-vinegar-factory",
-"date": "2026-12-28",
-"time": "20:00",
-"title": "«Struggles and Transformations of a Woman» (Limassol)",
-"act_ids": [],
-"fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/struggles-and-transformations-of-a-woman-limassol-2026-12-28-1620"
-},
-{
-"app_event_id": "9ad20320-714a-4901-a921-b7998c6bf5dd",
-"muse_id": null,
-"venue_id": "old-vinegar-factory",
-"date": "2026-12-28",
-"time": "20:00",
-"title": "Agones kai metamorfoseis mias gynaikas: A true story of rebellion against what keeps us captive",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/4101"
-},
-{
-"app_event_id": "9db7cc18-e72e-4169-b54f-0f7e2bf61993",
-"muse_id": null,
-"venue_id": "satiriko-theatro",
-"date": "2026-12-28",
-"time": "20:00",
-"title": "A Woman’s Battles And Transformations",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/2376"
-},
-{
-"app_event_id": "a0e82433-4ee3-4569-aaa3-415e6a15d2f0",
-"muse_id": null,
-"venue_id": "christmas-strawberry-land",
-"date": "2026-12-28",
-"time": "14:30",
-"title": "Deryneia Christmas Village",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/1147"
-},
-{
-"app_event_id": "a459547e-c1bf-454d-b2d7-ea03bb4504e3",
-"muse_id": "CNE-E2F219B3",
-"venue_id": "lost-found-drinkery",
-"date": "2026-12-28",
-"time": "19:00",
-"title": "Bowls of Japan: Ramen Nights",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Facebook group: Nicosia Expats)",
-"source_url": "https://facebook.com/groups/nicosiaexpats/permalink/4442064622604646/"
-},
-{
-"app_event_id": "ac70b31f-7232-439b-8874-c21fab92a78c",
-"muse_id": "CNE-E31F2B05",
-"venue_id": "meeting",
-"date": "2026-12-28",
-"time": "8pm",
-"title": "Karaoke",
-"act_ids": [],
-"fixture_id": null,
-"source": "venue website",
-"source_url": "https://themeetingbar.com/entertainers/karaoke"
-},
-{
-"app_event_id": "b561eb92-168c-4e21-84d2-c78c7c12d823",
-"muse_id": null,
-"venue_id": "pitstop",
-"date": "2026-12-28",
-"time": "19:00",
-"title": "Showing: Harlequins vs Northampton Saints",
-"act_ids": [],
-"fixture_id": "523625b4-5156-4459-bf58-11195fee19e6",
-"source": "the venue",
-"source_url": "https://pitstoppub.net/"
-},
-{
-"app_event_id": "b64b9aed-a470-4abb-98b9-614d3845d87d",
-"muse_id": null,
-"venue_id": "lofou-old-school",
-"date": "2026-12-28",
-"time": "11:00",
-"title": "Making traditional Cypriot pitta in Lofou",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Cyprus.bz events listing",
-"source_url": "https://cyprus.bz/event/41d9/making-traditional-cypriot-pitta-in-lofou-2026"
-},
-{
-"app_event_id": "b920bbca-924c-42e2-b841-b70bc1a6220a",
-"muse_id": null,
-"venue_id": "paramythoupoli",
-"date": "2026-12-28",
-"time": "17:00",
-"title": "Nicosia's Christmas Fair",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/834"
-},
-{
-"app_event_id": "b931842b-20c3-4465-95b9-a9299df65f62",
-"muse_id": null,
-"venue_id": "agros-village",
-"date": "2026-12-28",
-"time": "11:00",
-"title": "Agros Christmas Village 2026",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/1467"
-},
-{
-"app_event_id": "baa14cb8-7713-4f18-ba7b-0cf7508838fe",
-"muse_id": null,
-"venue_id": "flea-theatre",
-"date": "2026-12-28",
-"time": "20:30",
-"title": "Honey I'm Home!: Theatre Play in Nicosia",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/2385"
-},
-{
-"app_event_id": "bbe933eb-0188-4472-81e1-a26e7decd8bf",
-"muse_id": "CNE-8DD48A08",
-"venue_id": "monara",
-"date": "2026-12-28",
-"time": "14:00",
-"title": "Afternoon Jam and Open Mic Session",
-"act_ids": [
-"tony"
-],
-"fixture_id": null,
-"source": "a public listing (Facebook group: Whats on in Paphos Cyprus)",
-"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3752681678221156/"
-},
-{
-"app_event_id": "bbf91cd8-5dd2-45ce-b078-e91ae0926e4c",
-"muse_id": "CNE-383A415B",
-"venue_id": "sense-by-the-beach",
-"date": "2026-12-28",
-"time": "16:00–19:00",
-"title": "Davey Woodford live at Sense by the Beach",
-"act_ids": [
-"act-davey-woodford"
-],
-"fixture_id": null,
-"source": "Facebook group post",
-"source_url": "https://facebook.com/groups/846372232045921/permalink/30752879364301813/"
-},
-{
-"app_event_id": "bcc28633-6095-474f-b6bb-69ea64e65a35",
-"muse_id": null,
-"venue_id": "v26",
-"date": "2026-12-28",
-"time": "from 9pm · every night",
-"title": "Pop-up karaoke",
-"act_ids": [],
-"fixture_id": null,
-"source": "venue website",
-"source_url": null
-},
-{
-"app_event_id": "cff8c7df-afa7-4a98-afb1-ce03c871f3b7",
-"muse_id": null,
-"venue_id": "kalopanagiotis-village",
-"date": "2026-12-28",
-"time": "12:00",
-"title": "Fairytale Christmas Village - Magic Returns to Kalopanayiotis",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/703"
-},
-{
-"app_event_id": "e3857eb6-229c-4602-a240-798bb10640bf",
-"muse_id": "CNE-AEA6F439",
-"venue_id": "paradox-museum-limassol",
-"date": "2026-12-28",
-"time": "11:00–17:00",
-"title": "Paddington Christmas Event",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (eventshub.cy)",
-"source_url": "https://eventshub.cy/en/event/paddington-christmas-event-at-paradox-museum-limassol-2026-12-26"
-},
-{
-"app_event_id": "e7d7fd19-24b8-41aa-89dc-ae1c6798ad2f",
-"muse_id": null,
-"venue_id": "zouhouri-square",
-"date": "2026-12-28",
-"time": "17:00",
-"title": "Larnaca Christmas Market 2026 at Zouhouri Square",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/2373"
-},
-{
-"app_event_id": "ed78c60e-b9df-46f2-97b6-86bba3f1545b",
-"muse_id": null,
-"venue_id": "agios-georgios-park",
-"date": "2026-12-28",
-"time": "time not published",
-"title": "Christmas Village in Lakamia",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/1742"
-},
-{
-"app_event_id": "ed7f95fb-42f9-4df2-84e5-ac494f4280a0",
-"muse_id": null,
-"venue_id": "pattihio-municipal-theatre",
-"date": "2026-12-28",
-"time": "17:30",
-"title": "The Big Book of Little Creatures",
-"act_ids": [],
-"fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/246"
-},
-{
-"app_event_id": "f1f9d7b1-3864-4e20-8538-e41c2ec6fe84",
-"muse_id": "CNE-348AC271",
-"venue_id": "ayia-napa-marina",
-"date": "2026-12-28",
-"time": "Time to be confirmed",
-"title": "Ayia Napa Marina Christmas Market",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Facebook post (social search))",
-"source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid022neHtnLbwAGCcfRqx5WpUgNpr3ArZ2QFVbCbT4jHnBP7R2ovb2iggbAPKGXLgzQNl&id=61578463027289"
-},
-{
-"app_event_id": "f9442553-96c7-48c8-83ed-86baa3f4d266",
-"muse_id": null,
-"venue_id": "kakopetria",
-"date": "2026-12-28",
-"time": "time not published",
-"title": "Kakopetria Christmas Village",
-"act_ids": [],
-"fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
-},
-{
-"app_event_id": "ffc24072-a0b3-4bfc-a432-7eb0dbe40740",
-"muse_id": null,
-"venue_id": "raw-cultural-canteen",
-"date": "2026-12-28",
-"time": "20:00",
-"title": "Electric Guitars | The Listening Keyboard",
-"act_ids": [],
-"fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/4279"
-},
 {
 "app_event_id": "0295d0dd-3e0e-4c54-82dc-2965234d2e64",
 "muse_id": null,
@@ -1089,6 +377,18 @@
 "source_url": "https://onradar.events/en/event/3709"
 },
 {
+"app_event_id": "4457ddac-777a-47f1-a90c-e0e006ee5ee5",
+"muse_id": null,
+"venue_id": "wonderland-city",
+"date": "2026-12-29",
+"time": "14:00",
+"title": "Christmas snowball games at Wonderland City",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/3e2d/christmas-snowball-games-at-wonderland-city-2026"
+},
+{
 "app_event_id": "4594204a-9893-44ea-bdab-df83b51d79a7",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -1209,6 +509,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "58e2eec5-394b-4984-a6d2-89481b860964",
+"muse_id": null,
+"venue_id": "v201",
+"date": "2026-12-29",
+"time": "7:45pm",
+"title": "Fenerbahce – Panathinaikos",
+"act_ids": [],
+"fixture_id": "887c365d-332a-4082-a161-70659cdfa48c",
+"source": "venue website",
+"source_url": "https://moondogs.com.cy/md-event/fenerbahce-panathinaikos/"
+},
+{
 "app_event_id": "5a0de1b1-8472-4fee-b4f9-60cb9acdb14f",
 "muse_id": "CNE-0A24D73A",
 "venue_id": "markideio-theatre",
@@ -1307,6 +619,18 @@
 "source_url": "https://lima.events/en/events/5064"
 },
 {
+"app_event_id": "797fece6-9ea8-4bec-8dc2-0bdaa525461d",
+"muse_id": null,
+"venue_id": "ayia-napa-marina",
+"date": "2026-12-29",
+"time": "17:00",
+"title": "Sip and Paint at Ayia Napa Marina",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/41d3/sip-and-paint-at-ayia-napa-marina-2026"
+},
+{
 "app_event_id": "79b71703-9c88-4d86-9142-7fe99c5f3a1d",
 "muse_id": null,
 "venue_id": "taps",
@@ -1365,6 +689,18 @@
 "fixture_id": "ff9d8c5f-e7db-4e48-8389-226c9ad21b4e",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "7f790a17-825b-4a85-b60e-076c04cf6045",
+"muse_id": null,
+"venue_id": "amathus-beach-hotel-limassol",
+"date": "2026-12-29",
+"time": "16:00",
+"title": "Festive afternoon tea for two with live piano",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/3e60/festive-afternoon-tea-for-two-with-live-piano-2026"
 },
 {
 "app_event_id": "800f6773-6651-4699-9207-92fb8883e4b8",
@@ -2839,6 +2175,18 @@
 "source_url": "https://events.letsgo.cy/en/event/nightstalker-in-nicosia-2026-12-30-1922"
 },
 {
+"app_event_id": "8c2fdb21-b854-4eed-b7dd-b44e495af0dc",
+"muse_id": null,
+"venue_id": "plateia-minthis-resort",
+"date": "2026-12-30",
+"time": "16:00",
+"title": "Christmas Around the Fire (Plateia)",
+"act_ids": [],
+"fixture_id": null,
+"source": "Minthis Resort’s events page",
+"source_url": "https://www.minthisresort.com/events/christmas-around-the-fire-plateia/"
+},
+{
 "app_event_id": "8ca74658-c5bf-4b22-aa20-a0b0e73b4430",
 "muse_id": null,
 "venue_id": "georghios-lykourgos-municipal-theatre",
@@ -3325,6 +2673,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://www.breezegroup.com.cy/bordello"
+},
+{
+"app_event_id": "e890b732-7da6-4dea-a583-26c07594cd96",
+"muse_id": null,
+"venue_id": "v201",
+"date": "2026-12-30",
+"time": "9pm",
+"title": "ASVEL Villeurbanne – Olympiacos",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://moondogs.com.cy/md-event/asvel-villeurbanne-olympiacos/"
 },
 {
 "app_event_id": "e9a050e1-b91a-493d-a26b-0e62fcec97de",
@@ -4027,6 +3387,18 @@
 "fixture_id": null,
 "source": "a public listing (Stay Happening)",
 "source_url": "https://stayhappening.com/e/new-year-party-E2IT088M27D"
+},
+{
+"app_event_id": "4b9d176a-0cb1-4b25-8cc8-41ff2d4d8e9a",
+"muse_id": null,
+"venue_id": "lofou-village",
+"date": "2026-12-31",
+"time": "10:30",
+"title": "Festive Programme at Lofou Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/festive-programme-at-lofou-christmas-village-2026-12-31-2544"
 },
 {
 "app_event_id": "4f8c1450-f62c-4dad-91fb-b83a75b91283",
@@ -6915,7 +6287,9 @@
 "date": "2027-01-02",
 "time": "9pm",
 "title": "The Afterparty: DJ Romi",
-"act_ids": [],
+"act_ids": [
+"act-dj-romi"
+],
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://bardusoleil.com/event/the-afterparty/"
@@ -7553,6 +6927,18 @@
 "fixture_id": "4f659b92-9497-4645-a921-ad3fef4e80db",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "8c5fec86-e0fb-4b4b-b2a5-369c398c1e15",
+"muse_id": null,
+"venue_id": "downtown-live",
+"date": "2027-01-02",
+"time": "23:00",
+"title": "Greek Rock of the 80s and 90s: Giorgos Grigoriou Kinezos and Coverdose",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/greek-rock-of-the-80s-and-90s-giorgos-grigoriou-kinezos-and-coverdose-2027-01-02-2547"
 },
 {
 "app_event_id": "928ec310-4aab-4a57-813a-4f0f56650ce3",
@@ -9107,6 +8493,18 @@
 "fixture_id": null,
 "source": "a public listing (palscyprus.com)",
 "source_url": "https://palscyprus.com/events/the-phoenix-smells-of-onion/"
+},
+{
+"app_event_id": "f693db37-bdb8-48b6-bf96-3fbf79e8d0fe",
+"muse_id": null,
+"venue_id": "downtown-live",
+"date": "2027-01-03",
+"time": "20:30",
+"title": "Notis Solo Concert",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/notis-solo-concert-2027-01-03-2546"
 },
 {
 "app_event_id": "f91a4264-634a-4589-b1e2-29cddcd089de",
@@ -15229,6 +14627,18 @@
 "source_url": "https://facebook.com/groups/284040879091601/permalink/2405776540251347/"
 },
 {
+"app_event_id": "960c32a3-5da9-4df2-ad73-3c5979b38b5d",
+"muse_id": null,
+"venue_id": "nicosia-municipal-theatre",
+"date": "2027-01-30",
+"time": "time not published",
+"title": "«Madame Sousou» — comedy by Dimitris Psathas",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/madame-sousou-comedy-by-dimitris-psathas-2027-01-30-2529"
+},
+{
 "app_event_id": "9ab1fe9f-7769-4c9d-8fd7-09e821344493",
 "muse_id": "CNE-A2B7B93A",
 "venue_id": "acropolis-tavern",
@@ -16765,6 +16175,18 @@
 "source_url": "https://www.facebook.com/events/3226865427507138/"
 },
 {
+"app_event_id": "b5c4211c-64e7-44b6-a8ad-6d70957c5a02",
+"muse_id": null,
+"venue_id": "thoc-theatre-evis-gavrilides-hall",
+"date": "2027-02-19",
+"time": "time not published",
+"title": "«Chilia Cheria» returns to THOC for a second run",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/chilia-cheria-returns-to-thoc-for-a-second-run-2027-02-19-2528"
+},
+{
 "app_event_id": "f06adc55-4ee0-4c55-96ac-16c1576c8d7b",
 "muse_id": "CNE-B99BD2E8",
 "venue_id": "deloubak-bar-n-bites",
@@ -16775,6 +16197,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus.BZ)",
 "source_url": "https://www.cyprus.bz/events/february"
+},
+{
+"app_event_id": "d039435e-e588-400c-ad6f-553f4db93866",
+"muse_id": null,
+"venue_id": "thoc-theatre-evis-gavrilides-hall",
+"date": "2027-02-20",
+"time": "time not published",
+"title": "«Chilia Cheria» returns to THOC for a second run",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/chilia-cheria-returns-to-thoc-for-a-second-run-2027-02-19-2528"
 },
 {
 "app_event_id": "d0e6226d-50c9-4bc5-9465-4f309c55c68a",
@@ -16855,6 +16289,18 @@
 "fixture_id": null,
 "source": "a public listing (Sapphire Bar & Diner website (weekly show nights))",
 "source_url": "https://www.sapphirerestobar.com/"
+},
+{
+"app_event_id": "bbe0df8f-54eb-4a21-8fd5-9f8cf3b08e49",
+"muse_id": null,
+"venue_id": "thoc-theatre-evis-gavrilides-hall",
+"date": "2027-02-21",
+"time": "time not published",
+"title": "«Chilia Cheria» returns to THOC for a second run",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/chilia-cheria-returns-to-thoc-for-a-second-run-2027-02-19-2528"
 },
 {
 "app_event_id": "e6322ba4-c774-4b85-979f-68d38fa82ede",

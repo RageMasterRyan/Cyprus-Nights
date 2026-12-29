@@ -1,70 +1,7 @@
 {
-"made": "2026-12-28T10:00:55Z",
-"count": 4,
+"made": "2026-12-29T00:11:01Z",
+"count": 5,
 "missing_places": [
-{
-"place": "dionysos theatre, nicosia",
-"also": [],
-"name": "Dionysos Theatre, Nicosia",
-"town": "Nicosia",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2026-12-28",
-"to": "2026-12-28",
-"titles": [
-"The Big Book of Little Creatures"
-],
-"links": [
-"https://cyprus.bz/event/3426/the-big-book-of-little-creatures-2026"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "dionysos-coral-bay",
-"name": "Dionysos Cocktail Sports Bar",
-"why": "the closest name we have, but the app wasn't sure"
-}
-]
-},
-{
-"place": "frankof limassol, limassol",
-"also": [],
-"name": "Frankof Limassol, Limassol",
-"town": "Limassol",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2026-12-28",
-"to": "2026-12-28",
-"titles": [
-"Birthday of Cyprus Business Club Founder Tatiana Dychenko"
-],
-"links": [
-"https://cyprus.bz/event/40da/den-rozhdeniya-osnovatelya-cyprus-business-club-tatyany-2026"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "science house, limassol",
-"also": [],
-"name": "Science House, Limassol",
-"town": "Limassol",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2026-12-28",
-"to": "2026-12-28",
-"titles": [
-"Winter Camp at Science House"
-],
-"links": [
-"https://cyprus.bz/event/3f7a/winter-camp-at-science-house-2026"
-],
-"only_an_address": false,
-"ours": []
-},
 {
 "place": "mısırlızade sahnesi, 59h5+94r, mısırlızade sk, lefkoşa 99010",
 "also": [],
@@ -83,6 +20,94 @@
 ],
 "only_an_address": false,
 "ours": []
+},
+{
+"place": "saura villa",
+"also": [],
+"name": "SAURA Villa",
+"town": "Limassol",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-31",
+"to": "2026-12-31",
+"titles": [
+"SAURA — Let it Snow: New Year Afterparty"
+],
+"links": [
+"https://events.letsgo.cy/en/event/saura-let-it-snow-new-year-afterparty-2027-01-01-2572"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "griva digeni avenue and kennedy square, paphos",
+"also": [],
+"name": "Griva Digeni Avenue and Kennedy Square, Paphos",
+"town": "Paphos",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-29",
+"to": "2026-12-29",
+"titles": [
+"Classic cars on a festive drive"
+],
+"links": [
+"https://cyprus.bz/event/4008/classic-cars-on-a-festive-drive-2026"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "skate park, molos promenade, molos promenade, limassol",
+"also": [],
+"name": "Skate Park, Molos Promenade, Molos Promenade, Limassol",
+"town": "Limassol",
+"lat": 34.670953,
+"lng": 33.044429,
+"shows": 1,
+"from": "2026-12-31",
+"to": "2026-12-31",
+"titles": [
+"New Year's Eve Party at Molos Promenade"
+],
+"links": [
+"https://events.letsgo.cy/en/event/new-years-eve-party-at-molos-promenade-2026-12-31-2545"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "molos-park",
+"name": "Molos Park",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
+},
+{
+"place": "spilia village square, village square, spilia",
+"also": [],
+"name": "Spilia Village Square, Village Square, Spilia",
+"town": null,
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2027-01-06",
+"to": "2027-01-06",
+"titles": [
+"Epiphany celebration in Laya"
+],
+"links": [
+"https://events.letsgo.cy/en/event/epiphany-celebration-in-laya-2027-01-06-2525"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "spilia-restaurant-larnaca",
+"name": "Spilia restaurant larnaca",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
 }
 ]
 }
