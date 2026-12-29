@@ -1,22 +1,7 @@
 {
-"made": "2026-12-29T11:06:49Z",
-"count": 25,
+"made": "2026-12-29T14:41:37Z",
+"count": 21,
 "quiet_places": [
-{
-"venue_id": "v26",
-"name": "Happy Jack's",
-"district": "Limassol",
-"usually": [
-"karaoke"
-],
-"last_show": "2026-12-28",
-"last_title": "Pop-up karaoke",
-"look_at": [
-"https://happyjackspub.com/",
-"https://www.facebook.com/happyjacksfunclub",
-"https://www.instagram.com/happyjacks_fanclub/"
-]
-},
 {
 "venue_id": "savino-rock-bar",
 "name": "Savino Rock Bar",
@@ -48,37 +33,6 @@
 ]
 },
 {
-"venue_id": "skylight",
-"name": "Skylight",
-"district": "Larnaca",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-27",
-"last_title": "Xmas Latin Party",
-"look_at": [
-"https://skylight.cy/",
-"https://www.facebook.com/385410891812933",
-"https://www.instagram.com/skylight_thebar"
-]
-},
-{
-"venue_id": "etko-cyprus",
-"name": "ETKO Cyprus",
-"district": "Limassol",
-"usually": [
-"dancing",
-"dj",
-"live_music"
-],
-"last_show": "2026-12-26",
-"last_title": "XMAS FEST - Love Generation x NTISKOTEK",
-"look_at": [
-"https://etkocyprus.com/",
-"https://www.facebook.com/454113607787601"
-]
-},
-{
 "venue_id": "palea-elia",
 "name": "Palea Elia",
 "district": "Nicosia",
@@ -106,21 +60,6 @@
 "https://nagscy.com/",
 "https://www.facebook.com/437410006294103",
 "https://www.instagram.com/nagslimassol"
-]
-},
-{
-"venue_id": "noc-nightclub",
-"name": "Noc Nightclub",
-"district": "Nicosia",
-"usually": [
-"dancing"
-],
-"last_show": "2026-12-25",
-"last_title": "Christmas Night: Xmas Edition at NOĆ",
-"look_at": [
-"https://www.facebook.com/444520555402912",
-"https://www.instagram.com/nocnightclub",
-"https://www.instagram.com/nocnightclub?igsh=MWM4aDQ1dDRwZjMzNg%3D%3D"
 ]
 },
 {

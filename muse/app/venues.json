@@ -1,6 +1,6 @@
 {
-"made": "2026-12-29T11:06:49Z",
-"count": 2721,
+"made": "2026-12-29T14:41:37Z",
+"count": 2724,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -32947,6 +32947,25 @@
 "closed": null
 },
 {
+"venue_id": "kornos-village-square",
+"muse_id": "CNV-7CE7902E",
+"name": "Kornos Village Square",
+"kind": "event_venue",
+"district": "Larnaca",
+"area": "Kornos",
+"lat": 34.91855,
+"lng": 33.40327,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "kosher-deli-falafel-t-kosher",
 "muse_id": "CNV-8E3641C0",
 "name": "Kosher Deli - Falafel T Kosher",
@@ -36863,6 +36882,25 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "louvaras-village-square",
+"muse_id": "CNV-7B0A7871",
+"name": "Louvaras Village Square",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Louvaras",
+"lat": 34.83749,
+"lng": 33.0443,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
@@ -46052,6 +46090,27 @@
 "tags": [
 "food",
 "outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "olio-lounge-bar-restaurant",
+"muse_id": "CNV-36A704E6",
+"name": "Olio Lounge Bar & Restaurant",
+"kind": "restaurant",
+"district": "Nicosia",
+"area": "Nicosia",
+"lat": 35.165528,
+"lng": 33.361561,
+"hours": null,
+"phone": "+35799997700",
+"website": "https://olio.com.cy/",
+"links": [],
+"tags": [
+"cocktails",
+"food",
+"live_music"
 ],
 "owner_managed": false,
 "closed": null

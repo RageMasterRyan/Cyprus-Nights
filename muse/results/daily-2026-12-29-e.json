@@ -1,0 +1,232 @@
+{
+ "run_id": "daily-2026-12-29-e",
+ "usable": true,
+ "file": [],
+ "rows": [
+  {
+   "section": "new_acts",
+   "row": 17,
+   "id": "CNA-3487C7F1",
+   "why": "an act called 'Maria Theotou' (act-maria-theotou) is already in the app. Use that ID, or if they're different performers add not_same_as: \"act-maria-theotou\" and a note saying how"
+  },
+  {
+   "section": "events",
+   "row": 24,
+   "id": "CNE-D2C659A8",
+   "why": "act 'CNA-3487C7F1' isn't in acts.json or new_acts"
+  },
+  {
+   "section": "events",
+   "row": 25,
+   "id": "CNE-FC2C8D52",
+   "why": "act 'CNA-3487C7F1' isn't in acts.json or new_acts"
+  }
+ ],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-29T11:06:49Z' but the app files here were made '2026-12-29T14:41:18Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 3,
+  "new_acts": 27,
+  "fixtures": 0,
+  "events": 34,
+  "showings": 22,
+  "showing_rules": 0,
+  "deals": 1,
+  "listing_places": 4
+ },
+ "resolved": {},
+ "listing_places": [
+  {
+   "keys": [
+    "tzins, old town limassol"
+   ],
+   "cannot_tell": true,
+   "reason": "Real bar (TZINS BAR, Instagram @tzins___bar, Old Town Limassol, own posts Dec 2026 incl. 31 Dec Last Dance street party) and not in venues.json, but no street address or verifiable pin found via web/s"
+  },
+  {
+   "keys": [
+    "plateia zinonos kitieos livadia, larnaca"
+   ],
+   "venue_id": "zinonos-kitieos-square"
+  },
+  {
+   "keys": [
+    "louvaras village"
+   ],
+   "venue_id": "CNV-7B0A7871"
+  },
+  {
+   "keys": [
+    "kornos village square"
+   ],
+   "venue_id": "CNV-7CE7902E"
+  }
+ ],
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "acts_added": 26,
+   "deals_added": 1,
+   "rules_added": 0,
+   "events_added": 29,
+   "venues_added": 3,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 2,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “New Year's Eve live music” at The Rose Pub Cyprus: now “New Year's Eve with Alex Mancell”, 2026-12-31 21:30–00:30 at The Rose Pub Cyprus",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:1",
+    "label": "Update “Westzone vs Billy Ray Cyprus” at Monara Live Music & Sports Bar: now “Westzone + Billy Ray Cyprus”, 2026-12-29 20:30 at Monara Live Music & Sports Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:2",
+    "label": "Update “Nasrin Kadri Live in Limassol” at City of Dreams Mediterranean: now “Nasrin Kadri Live in Limassol”, 2027-01-16 20:00 at City of Dreams Mediterranean",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "showing_add:3",
+    "label": "Alexander's shows Hull City vs Leeds United",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:4",
+    "label": "Alexander's shows Tottenham Hotspur vs Brighton",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:5",
+    "label": "Alexander's shows Everton vs Manchester City",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:6",
+    "label": "Alexander's shows Southampton vs West Ham United",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:7",
+    "label": "Alexander's shows Burnley vs Lincoln City",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:8",
+    "label": "Alexander's shows Wrexham vs Blackburn Rovers",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:9",
+    "label": "Alexander's shows Birmingham City vs Cardiff City",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:10",
+    "label": "Alexander's shows PDC World Darts Championship – afternoon session",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:11",
+    "label": "Alexander's shows PDC World Darts Championship – evening session",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:12",
+    "label": "Estadio Sports Bar shows Hull City vs Leeds United",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:13",
+    "label": "Estadio Sports Bar shows Tottenham Hotspur vs Brighton",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:14",
+    "label": "Estadio Sports Bar shows Everton vs Manchester City",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:15",
+    "label": "Estadio Sports Bar shows PDC World Darts Championship – afternoon session",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:16",
+    "label": "Estadio Sports Bar shows PDC World Darts Championship – evening session",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:17",
+    "label": "Monara Live Music & Sports Bar shows PDC World Darts Championship – afternoon session",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:18",
+    "label": "Monara Live Music & Sports Bar shows PDC World Darts Championship – evening session",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:19",
+    "label": "The New Horizon Bar & Restaurant shows Tottenham Hotspur vs Brighton",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:20",
+    "label": "COZO Comfort Zone shows Tottenham Hotspur vs Brighton",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:21",
+    "label": "COZO Comfort Zone shows Everton vs Manchester City",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:22",
+    "label": "The Garrison Bar Grill shows Chelsea vs Newcastle United",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:23",
+    "label": "The Garrison Bar Grill shows Real Madrid vs Getafe",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:24",
+    "label": "The Garrison Bar Grill shows Manchester City vs Tottenham Hotspur",
+    "outcome": "done: showing added"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "listing_places": {
+   "left": [],
+   "linked": 3,
+   "said_no": 0,
+   "cannot_tell": 1
+  },
+  "shows_brought_back": {
+   "new": 2,
+   "places": [
+    "Plateia Zinonos Kitieos Livadia → Zinonos Kitieos Square",
+    "Kornos village square → Kornos Village Square",
+    "Louvaras village → Louvaras Village Square"
+   ]
+  }
+ },
+ "next_action": "Fix the rows listed under rows (keep the same IDs) and send them again in your next run."
+}

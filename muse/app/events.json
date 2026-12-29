@@ -1,6 +1,6 @@
 {
-"made": "2026-12-29T11:06:49Z",
-"count": 1512,
+"made": "2026-12-29T14:41:37Z",
+"count": 1568,
 "events": [
 {
 "app_event_id": "0295d0dd-3e0e-4c54-82dc-2965234d2e64",
@@ -37,6 +37,18 @@
 "fixture_id": "eedbbf03-f476-4721-b0ea-6d54d4e323b4",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "0ab2bf14-318a-4ffb-ac5d-9cfa3671eb19",
+"muse_id": null,
+"venue_id": "cozo-comfort-zone",
+"date": "2026-12-29",
+"time": "22:15",
+"title": "Showing: Everton vs Manchester City",
+"act_ids": [],
+"fixture_id": "025219cb-228c-4df4-b6b9-aa4c9adcda58",
+"source": "COZO Comfort Zone Instagram",
+"source_url": "https://www.instagram.com/p/DhUuTUagGsL/"
 },
 {
 "app_event_id": "0b7be963-217d-4265-aa82-6ccf9853f455",
@@ -221,6 +233,18 @@
 "source_url": "https://onradar.events/en/event/3929"
 },
 {
+"app_event_id": "290f51de-88da-43e8-9512-41f1c88d547f",
+"muse_id": null,
+"venue_id": "estadio-sports-bar",
+"date": "2026-12-29",
+"time": "21:30",
+"title": "Showing: Hull City vs Leeds United",
+"act_ids": [],
+"fixture_id": "5d70fbf1-e02e-4b65-b8fc-be613f107a5e",
+"source": "Whats on in Paphos Cyprus",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3791210764368247/"
+},
+{
 "app_event_id": "29c338b3-f2a9-4ade-b6c7-f830326eceb2",
 "muse_id": null,
 "venue_id": "nicosia-municipal-theatre",
@@ -305,6 +329,18 @@
 "source_url": "https://onradar.events/en/event/288"
 },
 {
+"app_event_id": "3803b6b2-4f5c-41e9-91cc-2018b1a2b55f",
+"muse_id": "CNE-548E1CB2",
+"venue_id": "frankie-s-social",
+"date": "2026-12-29",
+"time": "22:00",
+"title": "Christmas Party «Απαγορευμένα Christmas»",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/christmas-party-apagoreymena-christmas-2026-12-29-2626"
+},
+{
 "app_event_id": "38fd1089-470b-4271-8d99-5804a955f62a",
 "muse_id": null,
 "venue_id": "yfantourgeio-theworkplace",
@@ -377,6 +413,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "4611c645-4aa4-41e6-8adc-9a1b6941fbe4",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-29",
+"time": "22:00",
+"title": "Showing: Birmingham City vs Cardiff City",
+"act_ids": [],
+"fixture_id": "ff9d8c5f-e7db-4e48-8389-226c9ad21b4e",
+"source": "Cyprus Events Information",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29968741379427009/"
+},
+{
 "app_event_id": "46eb83fe-8c8b-4e6d-973b-cc131751d567",
 "muse_id": null,
 "venue_id": "taps",
@@ -387,6 +435,18 @@
 "fixture_id": "ca5305c3-00c6-43e2-91e7-f8699ba4ad9e",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "481b591b-e447-46c0-b0a5-54b019f0f7d8",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-29",
+"time": "20:00",
+"title": "Showing: Wrexham vs Blackburn Rovers",
+"act_ids": [],
+"fixture_id": "afc2154a-1a1f-46c3-a94e-edd955041b44",
+"source": "Cyprus Events Information",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29968741379427009/"
 },
 {
 "app_event_id": "48ab4ee3-6d4f-4510-bc14-bd5dcc3c5886",
@@ -411,6 +471,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/3925"
+},
+{
+"app_event_id": "4f07600a-7e67-4bc5-a898-07924b7a6f2b",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-29",
+"time": "21:30",
+"title": "Showing: Hull City vs Leeds United",
+"act_ids": [],
+"fixture_id": "5d70fbf1-e02e-4b65-b8fc-be613f107a5e",
+"source": "Cyprus Events Information",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29968741379427009/"
 },
 {
 "app_event_id": "528811ba-cf8e-4567-98c4-ba82777d4aa7",
@@ -595,6 +667,18 @@
 "source_url": "https://www.acesbarpaphos.com/"
 },
 {
+"app_event_id": "75e8cf5c-aa84-4dc7-852c-f825e9493f2e",
+"muse_id": null,
+"venue_id": "monara",
+"date": "2026-12-29",
+"time": "14:30",
+"title": "Showing: PDC World Darts Championship – afternoon session",
+"act_ids": [],
+"fixture_id": "9a2b7cba-2979-4886-a431-84f847999c12",
+"source": "Monara Live Music Sports Bar",
+"source_url": "https://facebook.com/groups/1437878467528339/permalink/1887471695902345/"
+},
+{
 "app_event_id": "7694bdf0-912a-4925-87b4-691777bcbacc",
 "muse_id": null,
 "venue_id": "v502",
@@ -679,6 +763,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "7e4a6ba1-76a6-42e3-aec7-c24abb0feb4f",
+"muse_id": null,
+"venue_id": "estadio-sports-bar",
+"date": "2026-12-29",
+"time": "21:30",
+"title": "Showing: Tottenham Hotspur vs Brighton",
+"act_ids": [],
+"fixture_id": "5562b99a-b611-45b1-919b-cc7a434de800",
+"source": "Whats on in Paphos Cyprus",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3791210764368247/"
+},
+{
 "app_event_id": "7f790a17-825b-4a85-b60e-076c04cf6045",
 "muse_id": null,
 "venue_id": "amathus-beach-hotel-limassol",
@@ -703,6 +799,18 @@
 "source_url": "https://events.letsgo.cy/en/event/paphos-christmas-streets-2026-12-24-2452"
 },
 {
+"app_event_id": "8432bc7a-3f86-41f7-a676-5120db595e5c",
+"muse_id": null,
+"venue_id": "monara",
+"date": "2026-12-29",
+"time": "21:00",
+"title": "Showing: PDC World Darts Championship – evening session",
+"act_ids": [],
+"fixture_id": "efce6cf7-9ca2-46f4-bbd8-a8aaf282aa0c",
+"source": "Monara Live Music Sports Bar",
+"source_url": "https://facebook.com/groups/1437878467528339/permalink/1887471695902345/"
+},
+{
 "app_event_id": "86947362-e410-46f5-8e93-186e17f57552",
 "muse_id": null,
 "venue_id": "taps",
@@ -713,6 +821,18 @@
 "fixture_id": "5d70fbf1-e02e-4b65-b8fc-be613f107a5e",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "8802bbce-4317-46cf-850d-c9a1be83c298",
+"muse_id": "CNE-62BD77E5",
+"venue_id": "v26",
+"date": "2026-12-29",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
 },
 {
 "app_event_id": "8c0a0193-9f19-4894-855e-920077acbd48",
@@ -749,6 +869,30 @@
 "fixture_id": "ff9d8c5f-e7db-4e48-8389-226c9ad21b4e",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "91affc3a-79cc-4991-9992-07df67cc5743",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-29",
+"time": "22:15",
+"title": "Showing: Everton vs Manchester City",
+"act_ids": [],
+"fixture_id": "025219cb-228c-4df4-b6b9-aa4c9adcda58",
+"source": "Cyprus Events Information",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29968741379427009/"
+},
+{
+"app_event_id": "92450f84-f152-4dfd-93b1-b97b4cbd4cc8",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-29",
+"time": "21:45",
+"title": "Showing: Burnley vs Lincoln City",
+"act_ids": [],
+"fixture_id": "8f8e2872-eda4-41cd-81e5-e739bfc5271f",
+"source": "Cyprus Events Information",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29968741379427009/"
 },
 {
 "app_event_id": "945a7a89-e287-4295-81c2-8ec258142392",
@@ -835,6 +979,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "9afd3f56-16a8-4458-a0cd-6cd31bc0df16",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-29",
+"time": "21:30",
+"title": "Showing: Tottenham Hotspur vs Brighton",
+"act_ids": [],
+"fixture_id": "5562b99a-b611-45b1-919b-cc7a434de800",
+"source": "Cyprus Events Information",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29968741379427009/"
+},
+{
 "app_event_id": "9b28d50d-03eb-461f-be86-ba6d43cf3048",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -845,6 +1001,18 @@
 "fixture_id": "afc2154a-1a1f-46c3-a94e-edd955041b44",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "9b80d932-b719-428e-b54f-33dd560b8d64",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-29",
+"time": "21:00",
+"title": "Showing: PDC World Darts Championship – evening session",
+"act_ids": [],
+"fixture_id": "efce6cf7-9ca2-46f4-bbd8-a8aaf282aa0c",
+"source": "Cyprus Events Information",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29968741379427009/"
 },
 {
 "app_event_id": "9bfbf5bd-fed4-4bad-ab0d-1f3a0c776521",
@@ -869,6 +1037,18 @@
 "fixture_id": "28e23214-94ef-4332-9003-6a033868a5b2",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "9f35576c-7fef-4286-a91f-6984d9dc74ae",
+"muse_id": null,
+"venue_id": "the-new-horizon-bar-restaurant",
+"date": "2026-12-29",
+"time": "21:30",
+"title": "Showing: Tottenham Hotspur vs Brighton",
+"act_ids": [],
+"fixture_id": "5562b99a-b611-45b1-919b-cc7a434de800",
+"source": "Whats on Cyprus",
+"source_url": "https://facebook.com/groups/846372232045921/permalink/30830989816490767/"
 },
 {
 "app_event_id": "a43864b6-8638-4765-8102-9d4717277b6a",
@@ -967,18 +1147,6 @@
 "source_url": "https://lima.events/en/events/4062"
 },
 {
-"app_event_id": "b2457baf-7c6f-44e0-bdbf-7ed4b814e317",
-"muse_id": "CNE-548E1CB2",
-"venue_id": "frankie-s-social",
-"date": "2026-12-29",
-"time": "22:00",
-"title": "Forbidden Christmas",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Cyprus Events Map)",
-"source_url": "https://cypruseventsmap.com/nightlife/"
-},
-{
 "app_event_id": "b2822f82-8b4a-4892-8269-0e7b51fea14f",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -1003,6 +1171,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "b8d178eb-c6e0-4c9c-953a-7b5ef2f94ee8",
+"muse_id": null,
+"venue_id": "cozo-comfort-zone",
+"date": "2026-12-29",
+"time": "21:30",
+"title": "Showing: Tottenham Hotspur vs Brighton",
+"act_ids": [],
+"fixture_id": "5562b99a-b611-45b1-919b-cc7a434de800",
+"source": "COZO Comfort Zone Instagram",
+"source_url": "https://www.instagram.com/p/DhUuTUagGsL/"
+},
+{
 "app_event_id": "ba4ae7b0-c9a0-410e-9ba2-884c18caf0a0",
 "muse_id": null,
 "venue_id": "thoc-theatre-evis-gavrilides-hall",
@@ -1015,16 +1195,43 @@
 "source_url": "https://lima.events/en/events/5264"
 },
 {
+"app_event_id": "bb0aa328-1a6b-4e21-adae-cc1da490a58b",
+"muse_id": null,
+"venue_id": "estadio-sports-bar",
+"date": "2026-12-29",
+"time": "22:15",
+"title": "Showing: Everton vs Manchester City",
+"act_ids": [],
+"fixture_id": "025219cb-228c-4df4-b6b9-aa4c9adcda58",
+"source": "Whats on in Paphos Cyprus",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3791210764368247/"
+},
+{
 "app_event_id": "bec39d07-7fcc-40aa-a5a6-be12d343da9d",
 "muse_id": "CNE-A2E3D81D",
 "venue_id": "monara",
 "date": "2026-12-29",
 "time": "20:30",
-"title": "Westzone vs Billy Ray Cyprus",
-"act_ids": [],
+"title": "Westzone + Billy Ray Cyprus",
+"act_ids": [
+"act-westzone",
+"act-billy-ray-cyprus-dave-roberts"
+],
 "fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/6008"
+"source": "Monara Live Music Sports Bar group",
+"source_url": "https://facebook.com/groups/1437878467528339/permalink/1887471695902345/"
+},
+{
+"app_event_id": "bf56f5ab-6601-450d-9694-28a7b2212663",
+"muse_id": null,
+"venue_id": "estadio-sports-bar",
+"date": "2026-12-29",
+"time": "14:30",
+"title": "Showing: PDC World Darts Championship – afternoon session",
+"act_ids": [],
+"fixture_id": "9a2b7cba-2979-4886-a431-84f847999c12",
+"source": "Whats on in Paphos Cyprus",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3791210764368247/"
 },
 {
 "app_event_id": "c0355721-3c3b-4241-9a3a-d0ffdaff6aef",
@@ -1065,6 +1272,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "c3949ef9-a708-420e-bf9d-d5fe75249aa0",
+"muse_id": null,
+"venue_id": "estadio-sports-bar",
+"date": "2026-12-29",
+"time": "21:00",
+"title": "Showing: PDC World Darts Championship – evening session",
+"act_ids": [],
+"fixture_id": "efce6cf7-9ca2-46f4-bbd8-a8aaf282aa0c",
+"source": "Whats on in Paphos Cyprus",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3791210764368247/"
+},
+{
 "app_event_id": "c9af4bec-c0b0-4715-aa8f-6f844e299c62",
 "muse_id": null,
 "venue_id": "nags-head-pub",
@@ -1087,6 +1306,18 @@
 "fixture_id": "ca5305c3-00c6-43e2-91e7-f8699ba4ad9e",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "cef13364-6abb-4896-924c-ed5145652eea",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-29",
+"time": "14:30",
+"title": "Showing: PDC World Darts Championship – afternoon session",
+"act_ids": [],
+"fixture_id": "9a2b7cba-2979-4886-a431-84f847999c12",
+"source": "Cyprus Events Information",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29968741379427009/"
 },
 {
 "app_event_id": "d5e23646-acbc-4745-9312-5da7a7bfb41f",
@@ -1113,6 +1344,18 @@
 "source_url": "https://onradar.events/en/event/1749"
 },
 {
+"app_event_id": "d7782ad5-e00d-48be-a59e-3d761ad793ba",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-29",
+"time": "22:15",
+"title": "Showing: Southampton vs West Ham United",
+"act_ids": [],
+"fixture_id": "39cbb998-12c8-4779-b3a2-5864bd5c78cc",
+"source": "Cyprus Events Information",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29968741379427009/"
+},
+{
 "app_event_id": "d93e4c53-7f5f-4b19-b971-b6988b101471",
 "muse_id": null,
 "venue_id": "georghios-lykourgos-municipal-theatre",
@@ -1123,6 +1366,18 @@
 "fixture_id": null,
 "source": "the Cyprus.bz events listing",
 "source_url": "https://cyprus.bz/event/4086/childrens-theatre-performance-santa-claus-wanted-2026"
+},
+{
+"app_event_id": "dd1244f1-e0a3-4280-ba5c-d15cc954e252",
+"muse_id": "CNE-45CB93C5",
+"venue_id": "synergeio",
+"date": "2026-12-29",
+"time": "20:30",
+"title": "Almost Zero",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Cyprus Now)",
+"source_url": "https://cyprusnow.app/event/almost-zero-2026-12-29"
 },
 {
 "app_event_id": "e0768275-7e0c-473d-b3cb-66ee7916debe",
@@ -1320,7 +1575,7 @@
 ],
 "fixture_id": null,
 "source": "a public listing (Raffi Gh + Cyprus Events Map — Savino Live; place corrected by the Cyprus Nights team 22 Dec 2026)",
-"source_url": null
+"source_url": "https://events.letsgo.cy/en/event/funky-disco-christmas-edition-with-dj-raffi-g-2026-12-30-2625"
 },
 {
 "app_event_id": "08fe46ab-7bb4-47c8-9e66-48ef67c4b65d",
@@ -2077,6 +2332,20 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "7bfb77d3-9352-4d70-ad5f-c7d066bce0e8",
+"muse_id": "CNE-EBA6E7BE",
+"venue_id": "library-bar",
+"date": "2026-12-30",
+"time": "21:00",
+"title": "Jazz Jam",
+"act_ids": [
+"act-andreas-yerolatsitis"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Now)",
+"source_url": "https://cyprusnow.app/event/jazz-jam-2026-12-30"
+},
+{
 "app_event_id": "7c438a2f-3c8d-47e2-812d-ccdd94476b40",
 "muse_id": "CNE-98922B3B",
 "venue_id": "phil-s-bar-grill",
@@ -2139,6 +2408,18 @@
 "fixture_id": "964f6e70-d288-4733-b6ff-5e183b0ab9ab",
 "source": "the venue",
 "source_url": "https://www.acesbarpaphos.com/"
+},
+{
+"app_event_id": "89cc18f1-8e7c-4677-9315-641047396590",
+"muse_id": "CNE-842C9CF4",
+"venue_id": "v26",
+"date": "2026-12-30",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
 },
 {
 "app_event_id": "8a970a7c-829b-41d3-9640-353babeccd19",
@@ -3155,6 +3436,20 @@
 "source_url": "https://www.instagram.com/p/DhBh777NMeu/"
 },
 {
+"app_event_id": "351b41c7-8955-4c09-b4a6-63f599dd569b",
+"muse_id": "CNE-5E9699B6",
+"venue_id": "areso-bar-restaurant",
+"date": "2026-12-31",
+"time": "00:30",
+"title": "New Year's Eve with DJ Ilias Lyberis",
+"act_ids": [
+"act-dj-ilias-lyberis"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Now)",
+"source_url": "https://cyprusnow.app/event/new-year-s-eve-with-dj-ilias-lyberis-2026-12-31"
+},
+{
 "app_event_id": "35229e41-24b7-4517-b90f-e11e65c22aa7",
 "muse_id": "CNE-541A5D54",
 "venue_id": "kapi",
@@ -3911,6 +4206,20 @@
 "source_url": "https://facebook.com/groups/cyprusevents/permalink/29956605343973946/"
 },
 {
+"app_event_id": "93975a71-0a9f-463d-b5c5-6583cf0e7f55",
+"muse_id": "CNE-89034887",
+"venue_id": "sousami",
+"date": "2026-12-31",
+"time": "00:05",
+"title": "NYE w/ Acidfox x Paul Laza",
+"act_ids": [
+"act-acidfox"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Now)",
+"source_url": "https://cyprusnow.app/event/nye-w-acidfox-x-paul-laza-2026-12-30"
+},
+{
 "app_event_id": "976e1926-4726-4509-9d73-b8e1a311860b",
 "muse_id": "CNE-A89E203F",
 "venue_id": "vino-cultura-daily",
@@ -4172,11 +4481,13 @@
 "venue_id": "the-rose-pub-cyprus",
 "date": "2026-12-31",
 "time": "21:30–00:30",
-"title": "New Year's Eve live music",
-"act_ids": [],
+"title": "New Year's Eve with Alex Mancell",
+"act_ids": [
+"act-alex-mancell"
+],
 "fixture_id": null,
-"source": "a public listing (Facebook group: Ask anything in paphos)",
-"source_url": "https://facebook.com/groups/702783823706960/permalink/2100927733892555/"
+"source": "Ask Anything Paphos",
+"source_url": "https://facebook.com/groups/askanythingpaphos/permalink/1951068789588779/"
 },
 {
 "app_event_id": "bfbb4c54-1c82-48a7-9237-3cb447061da9",
@@ -4263,6 +4574,18 @@
 "fixture_id": null,
 "source": "Whats on Cyprus group post",
 "source_url": "https://facebook.com/groups/846372232045921/permalink/30815982311324851/"
+},
+{
+"app_event_id": "ccbc00ae-ae31-4c1f-a42f-6c39cb7cf236",
+"muse_id": "CNE-C71AA65C",
+"venue_id": "v26",
+"date": "2026-12-31",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
 },
 {
 "app_event_id": "cf9d2e5f-b632-46cd-9305-c73a683fccb3",
@@ -4441,6 +4764,20 @@
 "fixture_id": null,
 "source": "a public listing (cyprusnow.app)",
 "source_url": "https://cyprusnow.app/event/new-year-s-eve-at-kerasi-with-dj-peris-2026-12-31"
+},
+{
+"app_event_id": "e34b9df6-71ce-4477-88e3-c892923e0030",
+"muse_id": "CNE-C402AE92",
+"venue_id": "noc-nightclub",
+"date": "2026-12-31",
+"time": "00:30",
+"title": "NOÇ NYE 2027",
+"act_ids": [
+"act-dj-dreaz"
+],
+"fixture_id": null,
+"source": "a public listing (NOC NIGHTCLUB Instagram @nocnightclub)",
+"source_url": "https://www.instagram.com/reel/DhBQzYNIvWh/"
 },
 {
 "app_event_id": "e4d87e11-423d-4c85-9b9d-4e097b9f001e",
@@ -4797,6 +5134,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "2b2c4ac2-83fc-4795-a1c7-6283dcaa5565",
+"muse_id": "CNE-368AC7E3",
+"venue_id": "v26",
+"date": "2027-01-01",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
+},
+{
 "app_event_id": "2ba7834a-40ae-4d8d-b3b8-85a2daabd7e3",
 "muse_id": "CNE-5C1FA271",
 "venue_id": "pendeli-resort",
@@ -5099,6 +5448,20 @@
 "fixture_id": "068f4094-8d17-4867-b5f9-b28590720628",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "7147baf0-c473-48a7-bf9a-8b839d3f6c5a",
+"muse_id": "CNE-B4171C73",
+"venue_id": "skylight",
+"date": "2027-01-01",
+"time": "21:00",
+"title": "New Year Karaoke with DJ Marco",
+"act_ids": [
+"act-dj-marco"
+],
+"fixture_id": null,
+"source": "a public listing (SKYLIGHT BAR LARNACA Instagram @skylightlarnaca)",
+"source_url": "https://www.instagram.com/p/Dhfy0F6EQT4/"
 },
 {
 "app_event_id": "72302516-ae74-4891-9d3d-33d9b59cadcd",
@@ -5467,6 +5830,20 @@
 "fixture_id": null,
 "source": "a public listing (Evros Antoniou)",
 "source_url": "https://www.facebook.com/evros.antoniou.39/posts/pfbid0ZShfCdxBRZbBuxpqXTQawZDa712sdmnfLLVbSYoCfuSdHwhqEZ9UU2AGRfBMmVXpl"
+},
+{
+"app_event_id": "b7bf4ca9-e0b2-4e92-afdf-8c42a836c13b",
+"muse_id": "CNE-36F5DB0D",
+"venue_id": "etko-cyprus",
+"date": "2027-01-01",
+"time": "19:00–23:59",
+"title": "Deborah De Luca",
+"act_ids": [
+"act-deborah-de-luca"
+],
+"fixture_id": null,
+"source": "a public listing (ETKO Cyprus website)",
+"source_url": "https://etkocyprus.com/events/deborahdeluca"
 },
 {
 "app_event_id": "b8199ec0-d1f7-4bc6-b665-bc2806ad737e",
@@ -5847,6 +6224,20 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "f2f3f643-2d71-4056-956a-e9b4464dbeec",
+"muse_id": "CNE-3D0EB699",
+"venue_id": "silverstar",
+"date": "2027-01-01",
+"time": "18:00",
+"title": "Moharmy & Santa Barbara",
+"act_ids": [
+"act-moharmy"
+],
+"fixture_id": null,
+"source": "a public listing (Nicosia Expats)",
+"source_url": "https://facebook.com/groups/nicosiaexpats/permalink/4463505687127206/"
+},
+{
 "app_event_id": "f43e4cff-5026-497f-af99-256d245a4ad6",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -5979,6 +6370,20 @@
 "fixture_id": "c6d33baf-22a6-498c-8aba-cd25352a948e",
 "source": "the venue",
 "source_url": "https://nagscy.com/"
+},
+{
+"app_event_id": "044b5745-90e7-4209-9696-730b2349bd89",
+"muse_id": "CNE-BD02929C",
+"venue_id": "noc-nightclub",
+"date": "2027-01-02",
+"time": "23:59",
+"title": "NOÇ x MUSES: Dance with the Gods",
+"act_ids": [
+"act-dj-nikos-kotsiras"
+],
+"fixture_id": null,
+"source": "a public listing (MUSES NIGHTS Instagram @muses_nights (organiser, at NOÇ))",
+"source_url": "https://www.instagram.com/p/DhVwORcIqkO/"
 },
 {
 "app_event_id": "04872eb8-8be8-4812-b8d0-8f47e754b6a3",
@@ -7215,6 +7620,20 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "a2650927-01ce-4e56-816d-fceb3359620b",
+"muse_id": "CNE-B7E4FE8A",
+"venue_id": "skylight",
+"date": "2027-01-02",
+"time": "21:30",
+"title": "Back to the Old School with DJ Coz",
+"act_ids": [
+"act-dj-coz"
+],
+"fixture_id": null,
+"source": "a public listing (SKYLIGHT BAR LARNACA Instagram @skylightlarnaca)",
+"source_url": "https://www.instagram.com/p/Dhfy0F6EQT4/"
+},
+{
 "app_event_id": "a66d2dfc-c631-4967-be69-f5cd090e1c45",
 "muse_id": null,
 "venue_id": "taps",
@@ -7431,6 +7850,18 @@
 "source_url": "https://www.facebook.com/reel/1133742219266002/"
 },
 {
+"app_event_id": "c0e01398-c1fa-45e3-9fbe-63206cabcb60",
+"muse_id": "CNE-DD26C672",
+"venue_id": "v26",
+"date": "2027-01-02",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
+},
+{
 "app_event_id": "c4f15214-2b33-4f08-bbe6-f83efd8e1c13",
 "muse_id": null,
 "venue_id": "aces-bar",
@@ -7597,6 +8028,18 @@
 "fixture_id": null,
 "source": "a public listing (palscyprus.com)",
 "source_url": "https://palscyprus.com/events/the-phoenix-smells-of-onion/"
+},
+{
+"app_event_id": "e593abae-8993-4d1a-82cc-d283e61dc595",
+"muse_id": null,
+"venue_id": "sarah-jazz-club",
+"date": "2027-01-02",
+"time": "time not published",
+"title": "Jazz night with Marios Toumbas Trio in old Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/jazz-night-with-marios-toumbas-trio-in-old-nicosia-2027-01-02-2618"
 },
 {
 "app_event_id": "eb8c27b1-cc03-4f27-a685-691ddd5aa757",
@@ -7829,6 +8272,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "10b4b53c-1c1d-4ad9-b549-6a9c712300e3",
+"muse_id": null,
+"venue_id": "the-garrison-bar-grill",
+"date": "2027-01-03",
+"time": "18:30",
+"title": "Showing: Manchester City vs Tottenham Hotspur",
+"act_ids": [],
+"fixture_id": "4305c7ae-f800-49f1-9d65-6a7d80b2d122",
+"source": "The Garrison Bar & Grill Facebook",
+"source_url": "https://www.facebook.com/thegarrisoncy/posts/pfbid02yiRsxgaUfjNv2LuCpZf9MUiGcz31TZ8eT7wq4ZpJMnij6AV7638Une6BXp3vAUgzl/"
+},
+{
 "app_event_id": "14b9b923-4f29-491f-b50e-55d3b2130e38",
 "muse_id": null,
 "venue_id": "taps",
@@ -7887,6 +8342,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1913"
+},
+{
+"app_event_id": "1fa0abb1-bafd-408a-b6db-ce4feec7e2fd",
+"muse_id": null,
+"venue_id": "the-garrison-bar-grill",
+"date": "2027-01-03",
+"time": "16:00",
+"title": "Showing: Chelsea vs Newcastle United",
+"act_ids": [],
+"fixture_id": "b8c7fbe1-55e6-456d-a3fe-f1a8561bff2a",
+"source": "The Garrison Bar & Grill Facebook",
+"source_url": "https://www.facebook.com/thegarrisoncy/posts/pfbid02yiRsxgaUfjNv2LuCpZf9MUiGcz31TZ8eT7wq4ZpJMnij6AV7638Une6BXp3vAUgzl/"
 },
 {
 "app_event_id": "220ad51d-892d-4979-8ae6-d9eb34c3f6be",
@@ -8021,6 +8488,20 @@
 "fixture_id": "fe294c95-e858-412d-93d8-5eab8807188a",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "415cfb72-188a-417a-ade4-535458b17e1d",
+"muse_id": "CNE-BF7A8F1F",
+"venue_id": "ktima-hadjicosta",
+"date": "2027-01-03",
+"time": "17:00",
+"title": "Nikos Zoidakis - Closing Event Winter Wonderland",
+"act_ids": [
+"act-nikos-zoidakis"
+],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/nikos-zoidakis-closing-event-winter-wonderland-2027-01-03"
 },
 {
 "app_event_id": "439a4904-97d5-4815-b6a5-5d93951016b3",
@@ -8229,6 +8710,30 @@
 "source_url": "https://www.thegarrisoncy.com/lets-watch-football-together"
 },
 {
+"app_event_id": "78cea6b7-c990-4477-8863-e10fda6dfc77",
+"muse_id": "CNE-C7EAFAF4",
+"venue_id": "v26",
+"date": "2027-01-03",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
+},
+{
+"app_event_id": "807e0d5c-c9dc-42c6-9a38-79019cf715f2",
+"muse_id": null,
+"venue_id": "the-garrison-bar-grill",
+"date": "2027-01-03",
+"time": "17:15",
+"title": "Showing: Real Madrid vs Getafe",
+"act_ids": [],
+"fixture_id": "fe294c95-e858-412d-93d8-5eab8807188a",
+"source": "The Garrison Bar & Grill Facebook",
+"source_url": "https://www.facebook.com/thegarrisoncy/posts/pfbid02yiRsxgaUfjNv2LuCpZf9MUiGcz31TZ8eT7wq4ZpJMnij6AV7638Une6BXp3vAUgzl/"
+},
+{
 "app_event_id": "80aa230a-a621-493a-980f-9f3e346282ef",
 "muse_id": "CNE-8A5EE403",
 "venue_id": "minthis-resort",
@@ -8383,6 +8888,18 @@
 "fixture_id": "0faf3129-60f1-4f07-894d-3e7b1498c474",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "a2fd79e4-da36-40c2-a8ab-537acfdb681d",
+"muse_id": null,
+"venue_id": "louvaras-village-square",
+"date": "2027-01-03",
+"time": "11:30",
+"title": "New Year Village in Louvaras",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/new-year-village-in-louvaras-2027-01-03-2594"
 },
 {
 "app_event_id": "a5bc51ee-ee31-456a-9dd9-bbe53fe5386f",
@@ -8965,6 +9482,18 @@
 "source_url": "https://onradar.events/en/event/4078"
 },
 {
+"app_event_id": "e24ee6e0-101c-4b81-a3e4-3488d2fdef00",
+"muse_id": "CNE-7B4840D4",
+"venue_id": "v26",
+"date": "2027-01-04",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
+},
+{
 "app_event_id": "e56f72b4-5ddc-45b5-aed4-1bf16412a8b0",
 "muse_id": null,
 "venue_id": "kyperounta-village",
@@ -9497,6 +10026,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group: I ❤️ Larnaca)",
 "source_url": "https://facebook.com/groups/453118166631979/permalink/1426400759303710/"
+},
+{
+"app_event_id": "bb66cc0f-7f56-4459-8c9a-58f89e1ff875",
+"muse_id": "CNE-F874AC49",
+"venue_id": "v26",
+"date": "2027-01-05",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
 },
 {
 "app_event_id": "bd81faa7-eb8a-4721-8633-1dfb9b820fda",
@@ -10065,6 +10606,18 @@
 "source_url": "https://barleys-bar.com/"
 },
 {
+"app_event_id": "751f65d4-0362-45c9-91fa-b6abfa1f4a7c",
+"muse_id": null,
+"venue_id": "kornos-village-square",
+"date": "2027-01-06",
+"time": "07:00",
+"title": "Epiphany in Lagia: Water Blessing and Village Festival",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/epiphany-in-lagia-water-blessing-and-village-festival-2027-01-06-2585"
+},
+{
 "app_event_id": "7862c628-ddf2-4c3e-ae31-7c5c1da2bd33",
 "muse_id": null,
 "venue_id": "taps",
@@ -10087,6 +10640,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook post)",
 "source_url": "https://www.facebook.com/events/1685061720062375/"
+},
+{
+"app_event_id": "94e052b0-89f4-4ad9-ae7c-bc32d1d1b34c",
+"muse_id": "CNE-D4E41F82",
+"venue_id": "v26",
+"date": "2027-01-06",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
 },
 {
 "app_event_id": "979b6798-db99-408a-a799-e54c5f54bb49",
@@ -10303,6 +10868,18 @@
 "fixture_id": "91098c6a-b342-4fa5-b916-30fd2c2e550f",
 "source": "the venue",
 "source_url": "https://www.acesbarpaphos.com/"
+},
+{
+"app_event_id": "2348b4b2-9dbb-44c7-a228-230a4a5f5b34",
+"muse_id": "CNE-129B9E98",
+"venue_id": "v26",
+"date": "2027-01-07",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
 },
 {
 "app_event_id": "5c64667e-ca99-43b6-a8aa-4e3a2376c419",
@@ -10811,6 +11388,18 @@
 "fixture_id": null,
 "source": "Facebook post",
 "source_url": "https://www.facebook.com/events/1728238081571172/"
+},
+{
+"app_event_id": "bea655a5-7ae4-41eb-a01f-cfaf168e8057",
+"muse_id": "CNE-F4B2E605",
+"venue_id": "v26",
+"date": "2027-01-08",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
 },
 {
 "app_event_id": "d21b959e-9f0b-4a45-9c44-1f241370554b",
@@ -11601,6 +12190,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "95b35669-c98b-46c9-88c2-4c3e9199335d",
+"muse_id": "CNE-69100422",
+"venue_id": "v26",
+"date": "2027-01-09",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
+},
+{
 "app_event_id": "96f89a6a-ae7a-4d88-8878-725547c8bdce",
 "muse_id": null,
 "venue_id": "opus-events-venue",
@@ -12141,6 +12742,18 @@
 "fixture_id": "ddc43dde-d9f6-4bed-9fd8-8e77daa9394f",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "25d9d683-8951-452c-9405-d99e0eaa4a0e",
+"muse_id": "CNE-2E564C37",
+"venue_id": "v26",
+"date": "2027-01-10",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
 },
 {
 "app_event_id": "2b2fa5e0-fb36-444f-a50d-6f9ae762105b",
@@ -12863,6 +13476,18 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3367104983445496/"
 },
 {
+"app_event_id": "9f1354a6-c1a7-4a3e-b461-47501bd35eff",
+"muse_id": "CNE-10EB9292",
+"venue_id": "v26",
+"date": "2027-01-11",
+"time": "22:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Happy Jack's website (pop-up karaoke every night, free karaoke); 22:00 start fro)",
+"source_url": "https://happyjackspub.com/"
+},
+{
 "app_event_id": "a1ee7d66-dd92-4aa2-a02c-07780478f118",
 "muse_id": null,
 "venue_id": "taps",
@@ -12911,6 +13536,18 @@
 "source_url": "https://facebook.com/groups/312706018901697/permalink/3513645155474418/"
 },
 {
+"app_event_id": "14dca8ce-b289-4488-bfac-98ce29c3b197",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-12",
+"time": "15:00",
+"title": "Showing: Mark Selby vs Barry Hawkins",
+"act_ids": [],
+"fixture_id": "d3d1c5e9-f472-4d71-a864-63b0b26cdce1",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "1a173cd7-f2df-4f45-97c1-98dc5f7c0d32",
 "muse_id": null,
 "venue_id": "pantheon-theatre",
@@ -12957,6 +13594,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group: I ❤️ Larnaca)",
 "source_url": "https://facebook.com/groups/453118166631979/permalink/1426400759303710/"
+},
+{
+"app_event_id": "6ef9ea42-39da-4694-8b46-ec526ad472bd",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-12",
+"time": "15:00",
+"title": "Showing: Mark Selby vs Barry Hawkins",
+"act_ids": [],
+"fixture_id": "d3d1c5e9-f472-4d71-a864-63b0b26cdce1",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "dd299627-98ee-492a-ab13-9c8b2c1f3c58",
@@ -13351,6 +14000,20 @@
 "source_url": "https://lima.events/en/events/5917"
 },
 {
+"app_event_id": "dc9da345-c8c0-4235-bad2-ca5e40c2a02b",
+"muse_id": "CNE-86C47051",
+"venue_id": "downtown-live",
+"date": "2027-01-15",
+"time": "22:00",
+"title": "OnTour live",
+"act_ids": [
+"act-ontour"
+],
+"fixture_id": null,
+"source": "a public listing (Kind Events)",
+"source_url": "https://kind.events/events/ontour-live-at-downtown-live-2"
+},
+{
 "app_event_id": "f99b8ea4-2805-47e1-844e-9cc24d583b21",
 "muse_id": "CNE-5E609F11",
 "venue_id": "georghios-lykourgos-municipal-theatre",
@@ -13409,6 +14072,20 @@
 "fixture_id": null,
 "source": "the info.cy events listing",
 "source_url": "https://info.cy/events/pink-floyd-evening-limassol-2027"
+},
+{
+"app_event_id": "2636a1c2-ce80-4e79-8577-7dee0f2eda09",
+"muse_id": "CNE-255A75BE",
+"venue_id": "downtown-live",
+"date": "2027-01-16",
+"time": "22:00",
+"title": "Maria Vardaki live",
+"act_ids": [
+"act-maria-vardaki"
+],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/maria-vardaki-2027-01-16"
 },
 {
 "app_event_id": "332ac474-e8fc-4178-b9f7-897460c417f6",
@@ -13489,12 +14166,12 @@
 "muse_id": null,
 "venue_id": "city-of-dreams-mediterranean",
 "date": "2027-01-16",
-"time": "time not published",
+"time": "20:00",
 "title": "Nasrin Kadri Live in Limassol",
 "act_ids": [],
 "fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/nasrin-kadri-live-in-limassol-2027-01-16-1732"
+"source": "Kind Events",
+"source_url": "https://kind.events/events/nasrin-kadri-live"
 },
 {
 "app_event_id": "b8bb53c3-8e8e-40a9-ab0e-ff6c1cc70e6b",
@@ -14391,6 +15068,20 @@
 "source_url": "https://lima.events/en/events/5797"
 },
 {
+"app_event_id": "cb07301f-7781-4f81-a0a7-02b3a950a9c0",
+"muse_id": "CNE-7844DE94",
+"venue_id": "antonakis-music-hall",
+"date": "2027-01-23",
+"time": "21:30",
+"title": "2K1X (Two Guitars - One Tone)",
+"act_ids": [
+"act-2k1x"
+],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/2k1x-dyo-kithares-mia-chroia-2027-01-23"
+},
+{
 "app_event_id": "da5b6afb-54f3-40ab-9123-08f03621f178",
 "muse_id": "CNE-51F3C6C5",
 "venue_id": "rialto-theatre",
@@ -15205,6 +15896,20 @@
 "fixture_id": null,
 "source": "a public listing (eventshub.cy)",
 "source_url": "https://eventshub.cy/en/event/i-alli-epochi-2027-01-13?date=2027-01-23"
+},
+{
+"app_event_id": "bbd6d452-e8b8-4704-84aa-98fa35022700",
+"muse_id": "CNE-636C4725",
+"venue_id": "downtown-live",
+"date": "2027-01-30",
+"time": "22:30",
+"title": "Alkinoos Ioannidis and Dimitris Mystakidis live",
+"act_ids": [
+"act-alkinoos-ioannidis"
+],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/alkinoos-ioannidis-kai-dimitris-mystakidis-live-2027-01-30"
 },
 {
 "app_event_id": "c59fda1e-79f5-4081-9c0e-d360c6d1cf87",

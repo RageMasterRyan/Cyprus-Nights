@@ -1,6 +1,6 @@
 {
-"made": "2026-12-29T11:06:49Z",
-"count": 21,
+"made": "2026-12-29T14:41:37Z",
+"count": 22,
 "deals": [
 {
 "app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
@@ -252,6 +252,19 @@
 "runs_until": "2027-03-27",
 "posted_by": "listing",
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3788426957979961/"
+},
+{
+"app_deal_id": "d1c4d93b-7e4d-41b4-8879-82102d9ae72d",
+"venue_id": "v26",
+"title": "Sunday roast dinner",
+"days": [
+"sun"
+],
+"from": null,
+"until": null,
+"runs_until": "2027-03-29",
+"posted_by": "listing",
+"source_url": "https://happyjackspub.com/"
 },
 {
 "app_deal_id": "5fcffa0b-e718-4aba-9429-d14893fd5b00",

@@ -1,7 +1,13 @@
 {
-"made": "2026-12-29T11:06:49Z",
-"count": 179,
+"made": "2026-12-29T14:41:37Z",
+"count": 205,
 "acts": [
+{
+"act_id": "act-2k1x",
+"muse_id": "CNA-2248F025",
+"name": "2K1X",
+"links": []
+},
 {
 "act_id": "act-acidfox",
 "muse_id": "CNA-68E7B6C2",
@@ -15,6 +21,12 @@
 "links": [
 "https://www.instagram.com/realadjk/"
 ]
+},
+{
+"act_id": "act-african-stevenson",
+"muse_id": "CNA-7105AB76",
+"name": "African Stevenson",
+"links": []
 },
 {
 "act_id": "act-aimee-j",
@@ -55,9 +67,21 @@
 "links": []
 },
 {
+"act_id": "act-alkinoos-ioannidis",
+"muse_id": "CNA-F79568E8",
+"name": "Alkinoos Ioannidis",
+"links": []
+},
+{
 "act_id": "act-amy-winehouse-tribute",
 "muse_id": "CNA-9FF8D53C",
 "name": "Amy Winehouse Tribute",
+"links": []
+},
+{
+"act_id": "act-andreas-yerolatsitis",
+"muse_id": "CNA-94B02973",
+"name": "Andreas Yerolatsitis",
 "links": []
 },
 {
@@ -153,6 +177,18 @@
 "links": []
 },
 {
+"act_id": "act-dalton",
+"muse_id": "CNA-B94BD76C",
+"name": "Dalton",
+"links": []
+},
+{
+"act_id": "act-dance-school-antama",
+"muse_id": "CNA-F8AF3C2B",
+"name": "Dance School ANTAMA",
+"links": []
+},
+{
 "act_id": "act-dario-di-vietri",
 "muse_id": null,
 "name": "Dario Di Vietri",
@@ -166,6 +202,18 @@
 "https://www.facebook.com/davey.woodford",
 "https://www.instagram.com/woodforddavey/"
 ]
+},
+{
+"act_id": "act-deborah-de-luca",
+"muse_id": "CNA-93FA2E3A",
+"name": "Deborah De Luca",
+"links": []
+},
+{
+"act_id": "act-dimitris-mystakidis",
+"muse_id": "CNA-6338D59D",
+"name": "Dimitris Mystakidis",
+"links": []
 },
 {
 "act_id": "act-dj-a-chris",
@@ -204,6 +252,12 @@
 "links": []
 },
 {
+"act_id": "act-dj-coz",
+"muse_id": "CNA-81125E90",
+"name": "DJ Coz",
+"links": []
+},
+{
 "act_id": "act-dj-coz-char",
 "muse_id": "CNA-8EEE7B06",
 "name": "DJ Coz Char",
@@ -216,9 +270,21 @@
 "links": []
 },
 {
+"act_id": "act-dj-dreaz",
+"muse_id": "CNA-9E47D77C",
+"name": "DJ Dreaz",
+"links": []
+},
+{
 "act_id": "act-dj-elmeco",
 "muse_id": "CNA-6C2F3146",
 "name": "DJ Elmeco",
+"links": []
+},
+{
+"act_id": "act-dj-gabriel-g",
+"muse_id": "CNA-D576C590",
+"name": "DJ Gabriel G",
 "links": []
 },
 {
@@ -229,6 +295,12 @@
 "https://www.facebook.com/DjGrout/",
 "https://www.instagram.com/djgrout/"
 ]
+},
+{
+"act_id": "act-dj-ilias-lyberis",
+"muse_id": "CNA-EFB46DF1",
+"name": "DJ Ilias Lyberis",
+"links": []
 },
 {
 "act_id": "act-dj-isa-la-belle",
@@ -251,6 +323,12 @@
 "links": []
 },
 {
+"act_id": "act-dj-marco",
+"muse_id": "CNA-519D7B8A",
+"name": "DJ Marco",
+"links": []
+},
+{
 "act_id": "act-dj-marios-vouniotis",
 "muse_id": "CNA-8C164D56",
 "name": "DJ Marios Vouniotis",
@@ -262,6 +340,12 @@
 "act_id": "act-dj-mike",
 "muse_id": "CNA-2C6D23A4",
 "name": "DJ Mike",
+"links": []
+},
+{
+"act_id": "act-dj-nikos-kotsiras",
+"muse_id": "CNA-8285BBCC",
+"name": "DJ Nikos Kotsiras",
 "links": []
 },
 {
@@ -413,6 +497,12 @@
 "links": []
 },
 {
+"act_id": "act-elenkrig",
+"muse_id": "CNA-CA6C5AE1",
+"name": "Elenkrig",
+"links": []
+},
+{
 "act_id": "act-em-organ-quartet",
 "muse_id": "CNA-C854A80F",
 "name": "EM Organ Quartet",
@@ -538,6 +628,12 @@
 "links": [
 "https://www.instagram.com/kosta_kritikos/"
 ]
+},
+{
+"act_id": "act-kyriakos-kesta",
+"muse_id": "CNA-07224F94",
+"name": "Kyriakos Kesta",
+"links": []
 },
 {
 "act_id": "act-layla-mancell",
@@ -674,6 +770,12 @@
 "links": []
 },
 {
+"act_id": "act-maria-vardaki",
+"muse_id": "CNA-CFE9999E",
+"name": "Maria Vardaki",
+"links": []
+},
+{
 "act_id": "act-mario",
 "muse_id": "CNA-5C93ACB2",
 "name": "Mario (Μαριώ)",
@@ -758,6 +860,12 @@
 "links": []
 },
 {
+"act_id": "act-moharmy",
+"muse_id": "CNA-D0C7F65C",
+"name": "Moharmy",
+"links": []
+},
+{
 "act_id": "act-monsieur-doumani",
 "muse_id": "CNA-BEF588FE",
 "name": "Monsieur Doumani",
@@ -777,6 +885,12 @@
 "act_id": "act-mr-cause",
 "muse_id": "CNA-F9F02E8E",
 "name": "Mr Cause",
+"links": []
+},
+{
+"act_id": "act-nefeli-kaprou",
+"muse_id": "CNA-624B30D7",
+"name": "Nefeli Kaprou",
 "links": []
 },
 {
@@ -801,6 +915,12 @@
 "act_id": "act-nikos-papagiannopoulos-and-maria-christo",
 "muse_id": "CNA-4721B126",
 "name": "Nikos Papagiannopoulos and Maria Christodoulou",
+"links": []
+},
+{
+"act_id": "act-nikos-zoidakis",
+"muse_id": "CNA-0F646BCB",
+"name": "Nikos Zoidakis",
 "links": []
 },
 {
@@ -833,6 +953,12 @@
 "links": []
 },
 {
+"act_id": "act-ontour",
+"muse_id": "CNA-AFFA33D2",
+"name": "OnTour",
+"links": []
+},
+{
 "act_id": "act-panagiota-frangou",
 "muse_id": "CNA-B7FE0198",
 "name": "Panagiota Frangou",
@@ -842,6 +968,18 @@
 "act_id": "act-papa-champs",
 "muse_id": "CNA-5682D92B",
 "name": "Papa Champs",
+"links": []
+},
+{
+"act_id": "act-paradise-x",
+"muse_id": "CNA-4B2E87FF",
+"name": "Paradise X",
+"links": []
+},
+{
+"act_id": "act-paul-laza",
+"muse_id": "CNA-E9F3FAA8",
+"name": "Paul Laza",
 "links": []
 },
 {
@@ -922,6 +1060,12 @@
 "links": []
 },
 {
+"act_id": "act-santa-barbara",
+"muse_id": "CNA-34BF8222",
+"name": "Santa Barbara",
+"links": []
+},
+{
 "act_id": "act-scarlett-harlett",
 "muse_id": "CNA-2337E61F",
 "name": "Scarlett Harlett",
@@ -937,6 +1081,12 @@
 ]
 },
 {
+"act_id": "act-stefanos-christoforou",
+"muse_id": "CNA-B69B88A4",
+"name": "Stefanos Christoforou",
+"links": []
+},
+{
 "act_id": "act-stelios-matsis",
 "muse_id": "CNA-EE6DAE0B",
 "name": "Stelios Matsis",
@@ -946,6 +1096,12 @@
 "act_id": "act-stelios-patrikios",
 "muse_id": "CNA-2214BB7E",
 "name": "Stelios Patrikios",
+"links": []
+},
+{
+"act_id": "act-stelios-xydias",
+"muse_id": "CNA-68D22C7D",
+"name": "Stelios Xydias",
 "links": []
 },
 {

@@ -1,84 +1,31 @@
 {
-"made": "2026-12-29T11:06:49Z",
-"count": 4,
+"made": "2026-12-29T14:41:37Z",
+"count": 1,
 "missing_places": [
 {
-"place": "tzins, old town limassol",
+"place": "kerasi, griva digeni 6",
 "also": [],
-"name": "Tzins, old town Limassol",
-"town": null,
-"lat": null,
-"lng": null,
+"name": "Kerasi, Griva Digeni 6",
+"town": "Nicosia",
+"lat": 35.156317,
+"lng": 33.390643,
 "shows": 1,
-"from": "2026-12-31",
-"to": "2026-12-31",
-"titles": [
-"Tzins bids farewell to 2026 with an afternoon street party"
-],
-"links": [
-"https://lima.events/en/events/6060"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "plateia zinonos kitieos livadia, larnaca",
-"also": [],
-"name": "Plateia Zinonos Kitieos Livadia, Larnaca",
-"town": "Larnaca",
-"lat": null,
-"lng": null,
-"shows": 2,
 "from": "2026-12-29",
 "to": "2026-12-29",
 "titles": [
-"Coca-Cola Christmas Truck",
-"Music Program by the Livadia Community Philharmonic"
+"24seven Christmas Party"
 ],
 "links": [
-"https://cyprus.bz/event/3f21/coca-cola-christmas-truck-2026",
-"https://cyprus.bz/event/3f56/music-program-by-the-livadia-community-philharmonic-2026"
+"https://events.letsgo.cy/en/event/24seven-christmas-party-2026-12-29-2623"
 ],
 "only_an_address": false,
-"ours": []
-},
+"ours": [
 {
-"place": "louvaras village",
-"also": [],
-"name": "Louvaras village",
-"town": "Limassol",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2027-01-03",
-"to": "2027-01-03",
-"titles": [
-"New Year Village in Louvaras"
-],
-"links": [
-"https://events.letsgo.cy/en/event/new-year-village-in-louvaras-2027-01-03-2594"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "kornos village square",
-"also": [],
-"name": "Kornos village square",
-"town": "Larnaca",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2027-01-06",
-"to": "2027-01-06",
-"titles": [
-"Epiphany in Lagia: Water Blessing and Village Festival"
-],
-"links": [
-"https://events.letsgo.cy/en/event/epiphany-in-lagia-water-blessing-and-village-festival-2027-01-06-2585"
-],
-"only_an_address": false,
-"ours": []
+"venue_id": "kerasi-bar-nicosia",
+"name": "Kerasi Bar Nicosia",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
 }
 ]
 }
