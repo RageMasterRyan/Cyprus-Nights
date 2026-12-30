@@ -1,0 +1,19 @@
+{
+  "format": "cyprus-nights-daily",
+  "version": 1,
+  "run_id": "daily-2026-12-30-c",
+  "run_date": "2026-12-30",
+  "app_files_made": "2026-12-30T14:43:49Z",
+  "window": {"from": "2026-12-30", "to": "2027-02-28"},
+  "summary": "Owner standing approval 30 Dec 2026: add-link/website changes in Muse checks are approved as a class and need no per-item approval (101 held from health-2026-12-27 and health-2026-12-27-b: 70 add_links only, 15 website only, 16 website+add_links); cancellations listed as cancelled in the scheduled check are likewise approved without confirmation. No rows resent: brief section 6 says held changes are not resent and there is no owner-approved flag, so Claude/app please bulk-apply the 101 held link/website items, auto-apply this class in future, and confirm/remove source-cancelled shows without asking. Closures, pins, removals, merges, names and kinds are NOT approved by this note and stay held (14 closures, 4 pins, 1 removal).",
+  "skipped": [
+    {
+      "what": "101 held add_links/website items from health-2026-12-27 (26 held in that file) and health-2026-12-27-b (94 held), held only because openness confidence was below 75",
+      "why": "Owner approved this class on 30 Dec 2026: just add the link, no approval needed. Not resent because brief section 6 says do not resend held changes and the schema has no owner-approved flag; resending at the same confidence would only hold them again. Please bulk-approve/apply the existing held items in the app and auto-apply add_links/website changes in future Muse checks. 5 further link/website changes are bundled inside closure rows (carina-sports-bar, corner-mill-cafe-and-bar, karaoke-club-sinatra, loft-club, blueberries-restaurant-ayia-napa); the links are approved, the closures are not."
+    },
+    {
+      "what": "Cancellations listed as cancelled in the scheduled check",
+      "why": "Owner approved this class on 30 Dec 2026: no confirmation needed, deal with them. No held cancellation items are visible to Muse: all 43 result files checked (173 held items, all venue_set/venue_close/venue_remove/venue_merge, none event cancels), decisions.json has no cancellation decisions, and events.json carries no cancelled status. Muse-sent cancel rows already apply by themselves. If the app admin queue holds source-cancelled shows, please confirm/remove them under this standing approval, record who cancelled where known, and export any such list to muse/app/ if Muse is to send the cancel rows."
+    }
+  ]
+}
