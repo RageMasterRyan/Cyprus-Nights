@@ -1,31 +1,5 @@
 {
-"made": "2026-12-29T21:49:28Z",
-"count": 1,
-"missing_places": [
-{
-"place": "kerasi, griva digeni 6",
-"also": [],
-"name": "Kerasi, Griva Digeni 6",
-"town": "Nicosia",
-"lat": 35.156317,
-"lng": 33.390643,
-"shows": 1,
-"from": "2026-12-29",
-"to": "2026-12-29",
-"titles": [
-"24seven Christmas Party"
-],
-"links": [
-"https://events.letsgo.cy/en/event/24seven-christmas-party-2026-12-29-2623"
-],
-"only_an_address": false,
-"ours": [
-{
-"venue_id": "kerasi-bar-nicosia",
-"name": "Kerasi Bar Nicosia",
-"why": "the closest name we have, but the app wasn't sure"
-}
-]
-}
-]
+"made": "2026-12-30T01:35:43Z",
+"count": 0,
+"missing_places": []
 }

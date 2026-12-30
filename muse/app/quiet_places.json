@@ -1,7 +1,49 @@
 {
-"made": "2026-12-29T21:49:28Z",
-"count": 21,
+"made": "2026-12-30T01:35:43Z",
+"count": 24,
 "quiet_places": [
+{
+"venue_id": "mezostrati-tavern",
+"name": "Mezostrati Tavern",
+"district": "Nicosia",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-29",
+"last_title": "Mario (Μαριώ) live",
+"look_at": [
+"https://mezostrati.com.cy/"
+]
+},
+{
+"venue_id": "neverland-rock-bar",
+"name": "Neverland Rock Bar",
+"district": "Nicosia",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-29",
+"last_title": "Live with Thomas and Christos",
+"look_at": [
+"https://www.facebook.com/170281716388366",
+"https://www.instagram.com/neverland.rockbar",
+"https://www.neverlandrockbar.com/"
+]
+},
+{
+"venue_id": "plussea",
+"name": "PlusSea",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-29",
+"last_title": "BRISA Latin Nights: One Last Dance of 2026",
+"look_at": [
+"https://www.facebook.com/511877352192722",
+"https://www.instagram.com/plussea"
+]
+},
 {
 "venue_id": "savino-rock-bar",
 "name": "Savino Rock Bar",
