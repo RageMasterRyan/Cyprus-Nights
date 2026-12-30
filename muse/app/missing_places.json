@@ -1,5 +1,206 @@
 {
-"made": "2026-12-30T01:35:43Z",
-"count": 0,
-"missing_places": []
+"made": "2026-12-30T10:51:01Z",
+"count": 9,
+"missing_places": [
+{
+"place": "mall of cyprus — first floor parking, nicosia",
+"also": [],
+"name": "Mall Of Cyprus — First Floor Parking, Nicosia",
+"town": null,
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-30",
+"to": "2026-12-30",
+"titles": [
+"Christos Televandos: Concert at Mall of Cyprus – Wednesday, 30 December 2026"
+],
+"links": [
+"https://lima.events/en/events/6079"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "tourist information office, larnaca",
+"also": [],
+"name": "Tourist Information Office, Larnaca",
+"town": "Larnaca",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-30",
+"to": "2026-12-30",
+"titles": [
+"Old Town & Craftsmen Walk"
+],
+"links": [
+"https://cyprus.bz/event/3a19/old-town-craftsmen-walk-2026"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "lefkara forest",
+"also": [],
+"name": "Lefkara Forest",
+"town": null,
+"lat": 34.87317,
+"lng": 33.278114,
+"shows": 1,
+"from": "2026-12-31",
+"to": "2026-12-31",
+"titles": [
+"New Year's Eve Psychedelic"
+],
+"links": [
+"https://lima.events/en/events/6068"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "the-forest",
+"name": "The Forest",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
+},
+{
+"place": "royal hills nikokleia, asprokremmou, nikokleia, pafos 8505",
+"also": [],
+"name": "ROYAL HILLS NIKOKLEIA, Asprokremmou, Nikokleia, Pafos 8505",
+"town": null,
+"lat": 34.727057,
+"lng": 32.569927,
+"shows": 1,
+"from": "2026-12-31",
+"to": "2026-12-31",
+"titles": [
+"New Year's Eve Techno Tide × Die Technologen Berlin"
+],
+"links": [
+"https://lima.events/en/events/6019"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "royal-hills",
+"name": "Royal Hills",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
+},
+{
+"place": "theatro ena, limassol",
+"also": [],
+"name": "Theatro Ena, Limassol",
+"town": "Limassol",
+"lat": 34.6786,
+"lng": 33.0413,
+"shows": 1,
+"from": "2027-01-09",
+"to": "2027-01-09",
+"titles": [
+"I Nyxta"
+],
+"links": [
+"https://cyprus.bz/event/3c99/i-nyxta-2026-1"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "kalimera-india-restoran-limasol",
+"name": "Kalimera India Restoranı Limasol",
+"why": "29 m from the listing's pin"
+}
+]
+},
+{
+"place": "christmas village, polis chrysochous, paphos",
+"also": [],
+"name": "Christmas Village, Polis Chrysochous, Paphos",
+"town": null,
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-30",
+"to": "2026-12-30",
+"titles": [
+"Tevkros Neokleous and Louis Night Show Band give a festive meeting in Poli Chrysochous"
+],
+"links": [
+"https://lima.events/en/events/6087"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "deryneia christmas village, famagusta",
+"also": [],
+"name": "Deryneia Christmas Village, Famagusta",
+"town": "Famagusta",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-30",
+"to": "2026-12-30",
+"titles": [
+"Fire Show Extravaganza in Deryneia"
+],
+"links": [
+"https://cyprus.bz/event/3fd3/fire-show-extravaganza-in-deryneia-2026"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "kouras square, kouras square, agros",
+"also": [],
+"name": "Kouras Square, Kouras Square, Agros",
+"town": "Limassol",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2027-01-01",
+"to": "2027-01-01",
+"titles": [
+"New Year's Vasilopita Cutting in Agros"
+],
+"links": [
+"https://events.letsgo.cy/en/event/new-years-vasilopita-cutting-in-agros-2027-01-01-2636"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "acropolis park, acropolis park, strovolos",
+"also": [],
+"name": "Acropolis Park, Acropolis Park, Strovolos",
+"town": "Nicosia",
+"lat": 35.146437,
+"lng": 33.362853,
+"shows": 1,
+"from": "2027-01-06",
+"to": "2027-01-06",
+"titles": [
+"Epiphany Water Blessing at Acropolis Park"
+],
+"links": [
+"https://events.letsgo.cy/en/event/epiphany-water-blessing-at-acropolis-park-2027-01-06-2640"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "by-the-bridge",
+"name": "By The Bridge",
+"why": "13 m from the listing's pin"
+},
+{
+"venue_id": "acropolis-restaurant",
+"name": "Acropolis Restaurant",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
+}
+]
 }

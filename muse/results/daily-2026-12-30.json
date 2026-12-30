@@ -1,0 +1,78 @@
+{
+ "run_id": "daily-2026-12-30",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-30T01:35:43Z' but the app files here were made '2026-12-30T10:50:40Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 0,
+  "new_acts": 6,
+  "fixtures": 0,
+  "events": 8,
+  "showings": 5,
+  "showing_rules": 0,
+  "deals": 0,
+  "listing_places": 0
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "acts_added": 6,
+   "deals_added": 0,
+   "rules_added": 0,
+   "events_added": 6,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 0,
+   "events_matched": 1,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Nikos Kouros: Music evening in Nicosia” at JK One Resto Bar: now “Theodoros Trachonitis + Nikos Kouros”, 2027-01-05 20:30 at JK One Resto Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "showing_add:1",
+    "label": "COZO Comfort Zone shows Fulham vs Arsenal",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:2",
+    "label": "COZO Comfort Zone shows Manchester United vs Sunderland",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:3",
+    "label": "COZO Comfort Zone shows Aston Villa vs Liverpool",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:4",
+    "label": "COZO Comfort Zone shows Chelsea vs Newcastle United",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:5",
+    "label": "COZO Comfort Zone shows Apollon Limassol vs Omonia Nicosia",
+    "outcome": "done: showing added"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "shows_merged_as_duplicates": 1
+ },
+ "next_action": "No action needed."
+}

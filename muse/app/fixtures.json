@@ -1,6 +1,6 @@
 {
-"made": "2026-12-30T01:35:43Z",
-"count": 488,
+"made": "2026-12-30T10:51:01Z",
+"count": 491,
 "fixtures": [
 {
 "fixture_id": "0f477bc0-85d3-40e1-b9a6-96de4db0aa9a",
@@ -5691,6 +5691,18 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "993bff03-a012-44f0-97c6-d97a955a1f59",
+"sport": "football",
+"competition": "Premier League",
+"home": "Arsenal",
+"away": "Fulham",
+"title": "Arsenal vs Fulham",
+"kickoff_utc": "2027-02-20T12:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
 "fixture_id": "96fb8b98-db52-4d4f-972e-27c2d7d3e054",
 "sport": "rugby",
 "competition": "Six Nations",
@@ -5701,6 +5713,30 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
+},
+{
+"fixture_id": "484ce0ee-9233-41e4-a796-377d2f45b29c",
+"sport": "football",
+"competition": "Premier League",
+"home": "Brentford",
+"away": "Coventry City",
+"title": "Brentford vs Coventry City",
+"kickoff_utc": "2027-02-20T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "f0545537-03ee-4b30-add6-f0c52a6733dd",
+"sport": "football",
+"competition": "Premier League",
+"home": "Bournemouth",
+"away": "Crystal Palace",
+"title": "Bournemouth vs Crystal Palace",
+"kickoff_utc": "2027-02-20T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
 },
 {
 "fixture_id": "0cbdc760-76c1-4cab-9817-83528017a7e2",

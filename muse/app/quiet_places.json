@@ -1,197 +1,202 @@
 {
-"made": "2026-12-30T01:35:43Z",
-"count": 24,
+"made": "2026-12-30T10:51:01Z",
+"count": 18,
 "quiet_places": [
 {
-"venue_id": "mezostrati-tavern",
-"name": "Mezostrati Tavern",
-"district": "Nicosia",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-29",
-"last_title": "Mario (Μαριώ) live",
-"look_at": [
-"https://mezostrati.com.cy/"
-]
-},
-{
-"venue_id": "neverland-rock-bar",
-"name": "Neverland Rock Bar",
-"district": "Nicosia",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-29",
-"last_title": "Live with Thomas and Christos",
-"look_at": [
-"https://www.facebook.com/170281716388366",
-"https://www.instagram.com/neverland.rockbar",
-"https://www.neverlandrockbar.com/"
-]
-},
-{
-"venue_id": "plussea",
-"name": "PlusSea",
+"venue_id": "vinylio-wine-etc",
+"name": "Vinylio Wine Etc",
 "district": "Limassol",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-29",
-"last_title": "BRISA Latin Nights: One Last Dance of 2026",
-"look_at": [
-"https://www.facebook.com/511877352192722",
-"https://www.instagram.com/plussea"
-]
-},
-{
-"venue_id": "savino-rock-bar",
-"name": "Savino Rock Bar",
-"district": "Larnaca",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-28",
-"last_title": "Backdoor Blues Band live in Larnaca",
-"look_at": [
-"https://savinorockbar.com/",
-"https://www.facebook.com/savinorockbar/",
-"https://www.instagram.com/savinorockbar/"
-]
-},
-{
-"venue_id": "lola-bar",
-"name": "Lola Bar",
-"district": "Nicosia",
 "usually": [
 "dj",
 "live_music"
 ],
-"last_show": "2026-12-27",
-"last_title": "Voice & Piano Live Night with Tzoulia Petrou and Nikolas Savvidis",
+"last_show": "2026-12-26",
+"last_title": "XMAS JAZZ SPECIAL CONCERT",
 "look_at": [
-"https://www.facebook.com/Lola-Bar-263161633884773/",
-"https://www.instagram.com/lolabar.nic/?hl=el"
+"https://www.facebook.com/vinylio.limassol/",
+"https://www.instagram.com/explore/locations/251090058918323"
 ]
 },
 {
-"venue_id": "palea-elia",
-"name": "Palea Elia",
+"venue_id": "antonakis-music-hall",
+"name": "Κοσμικό Κέντρον Αντωνάκη - Antonakis Music Hall",
 "district": "Nicosia",
 "usually": [
-"live_music"
+"dancing",
+"live_music",
+"quiz"
 ],
 "last_show": "2026-12-26",
-"last_title": "Pallaia Elia: Olympiou and Stamataris",
+"last_title": "Four Voices, One Era: classic Greek songs",
 "look_at": [
-"https://www.facebook.com/101027968384827",
-"https://www.instagram.com/explore/locations/101027968384827",
-"https://www.paleaelia.com/"
+"https://www.facebook.com/1158842187616378"
 ]
 },
 {
-"venue_id": "nags-head-pub",
-"name": "Nags Head Pub",
-"district": "Limassol",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-25",
-"last_title": "Christmas Day with No Rules live",
-"look_at": [
-"https://nagscy.com/",
-"https://www.facebook.com/437410006294103",
-"https://www.instagram.com/nagslimassol"
-]
-},
-{
-"venue_id": "phoenix-social-club-pafos",
-"name": "Phoenix Social Club Pafos",
+"venue_id": "artio-the-vista-kitchen",
+"name": "ARTIO - The Vista Kitchen",
 "district": "Paphos",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-25",
-"last_title": "Christmas Day Lunch at the Phoenix Club",
-"look_at": [
-"http://www.phoenixpaphos.com/"
-]
-},
-{
-"venue_id": "m-cnv-258d903f",
-"name": "Η Φωλιά του Κούκου",
-"district": "Limassol",
 "usually": [
 "live_music"
 ],
 "last_show": "2026-12-24",
-"last_title": "Night Falls at FOLIA || Christmas Eve Party",
+"last_title": "Darian Storm & Friends Live in Concert",
 "look_at": [
-"https://www.facebook.com/hfwliatoukoukou228",
-"https://www.instagram.com/hfwliatoukoukou"
+"https://cliffsocial.quiqi.net/"
 ]
 },
 {
-"venue_id": "common-room-prozak",
-"name": "Prozak Kafeneio",
-"district": "Nicosia",
+"venue_id": "inamo-asian-philosophy",
+"name": "INAMO Asian Philosophy",
+"district": "Ayia Napa",
 "usually": [
+"live_music"
+],
+"last_show": "2026-12-24",
+"last_title": "Back in Time in Protaras",
+"look_at": [
+"https://inamoasian.cy/",
+"https://www.facebook.com/103739931983694"
+]
+},
+{
+"venue_id": "dracula-club",
+"name": "Dracula Club",
+"district": "Larnaca",
+"usually": [
+"dancing",
+"dj",
 "live_music"
 ],
 "last_show": "2026-12-23",
-"last_title": "Panagiotis Loizou live",
+"last_title": "SkAlliotika Christmas Party",
 "look_at": [
-"https://www.facebook.com/prozak.kafeneio"
+"https://instagram.com/dracula.club?igshid=MzMyNGUyNmU2YQ%3D%3D",
+"https://www.facebook.com/184521508316456",
+"https://www.instagram.com/explore/locations/184521508316456"
 ]
 },
 {
-"venue_id": "rimini",
-"name": "Rimini",
+"venue_id": "attikon-multicultural-space",
+"name": "Attikon Multicultural Space",
 "district": "Paphos",
 "usually": [
 "live_music"
 ],
-"last_show": "2026-12-22",
-"last_title": "Christmas Festive Afternoon (in aid of AIRS Foundation)",
+"last_show": "2026-12-21",
+"last_title": "CINEMA in CONCERT – Christmas edition",
 "look_at": [
-"https://riminirestobar.market-cyprus.com/",
-"https://www.facebook.com/600340913170231",
-"https://www.instagram.com/explore/locations/600340913170231"
+"https://pafos.org.cy/en/erga-ipodomis/attikon/",
+"https://www.facebook.com/473587643418673"
 ]
 },
 {
-"venue_id": "buzz-pub",
-"name": "Buzz Pub",
-"district": "Paphos",
+"venue_id": "joker-square-ayia-napa",
+"name": "Joker Square Ayia Napa",
+"district": "Ayia Napa",
 "usually": [
-"quiz"
+"live_music"
+],
+"last_show": "2026-12-20",
+"last_title": "Santa's Magical Workshop",
+"look_at": [
+"https://www.facebook.com/268110373057954",
+"https://www.instagram.com/joker_square_ayianapa"
+]
+},
+{
+"venue_id": "river-park-tavern-restaurant",
+"name": "RIVER PARK Tavern - Restaurant",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-19",
+"last_title": "Amathounta Municipality Christmas Event – Enter the Magic of Christmas",
+"look_at": [
+"https://m.facebook.com/riverparktavern/",
+"https://www.facebook.com/1201067143316344",
+"https://www.instagram.com/explore/locations/1201067143316344"
+]
+},
+{
+"venue_id": "city-pride",
+"name": "City Pride",
+"district": "Nicosia",
+"usually": [
+"dancing",
+"dj",
+"karaoke",
+"live_music"
 ],
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.facebook.com/125189394292770",
-"https://www.facebook.com/buzzbarpaphos/",
-"https://www.instagram.com/explore/locations/125189394292770"
+"https://www.citypridenicosia.com/",
+"https://www.facebook.com/citypridecy/",
+"https://www.instagram.com/cit.ypride"
 ]
 },
 {
-"venue_id": "chaplins",
-"name": "Chaplins",
+"venue_id": "jungle-arena",
+"name": "Jungle Arena",
 "district": "Limassol",
 "usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/104169332463044",
+"https://www.instagram.com/explore/locations/104169332463044"
+]
+},
+{
+"venue_id": "loft-club",
+"name": "Loft Club",
+"district": "Paphos",
+"usually": [
+"dancing",
 "dj"
 ],
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://chaplinsbarlimassol.com/",
-"https://m.facebook.com/Chaplinsbarlimassol/",
-"https://www.instagram.com/chaplinsbarlimassol"
+"https://www.facebook.com/1490995481188045",
+"https://www.instagram.com/makisef"
 ]
 },
 {
-"venue_id": "elite-lounge-bar-cy",
-"name": "Elite Lounge Bar Cy",
+"venue_id": "red",
+"name": "Red",
+"district": "Nicosia",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/339358856175082"
+]
+},
+{
+"venue_id": "v605",
+"name": "Sands Beach Club Resto",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/Sands-Beach-Club-Resto-105877877830549/",
+"https://www.instagram.com/sandsbeachclubresto/",
+"https://www.sandsbeachresto.com/"
+]
+},
+{
+"venue_id": "sonhe-restobar",
+"name": "Sonhe Restobar",
 "district": "Nicosia",
 "usually": [
 "dj",
@@ -200,151 +205,67 @@
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.facebook.com/743660898837606",
-"https://www.instagram.com/eliteloungebarevents"
+"https://sonherestaurant.com/",
+"https://www.facebook.com/102407301583402",
+"https://www.instagram.com/jkone_restobar"
 ]
 },
 {
-"venue_id": "hollywood-boulevard-dance-bar",
-"name": "Hollywood Boulevard Dance Bar",
-"district": "Ayia Napa",
-"usually": [
-"dj"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/194802590568741",
-"https://www.instagram.com/hollywoodboulevardbar"
-]
-},
-{
-"venue_id": "joker-square",
-"name": "Joker Square",
-"district": "Ayia Napa",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/woodys2020",
-"https://www.instagram.com/explore/locations/121398690954518"
-]
-},
-{
-"venue_id": "kamasias",
-"name": "Kamasias",
-"district": "Ayia Napa",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/424628401009678",
-"https://www.facebook.com/kamasias.taverna",
-"https://www.instagram.com/explore/locations/424628401009678"
-]
-},
-{
-"venue_id": "madamme",
-"name": "Madamme",
+"venue_id": "taverna-skourouvinnos",
+"name": "Taverna Skourouvinnos",
 "district": "Limassol",
 "usually": [
-"dj"
+"live_music"
 ],
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.facebook.com/madamebar/"
+"https://skourouvinnos.com/",
+"https://www.facebook.com/692435950770871",
+"https://www.instagram.com/explore/locations/692435950770871"
 ]
 },
 {
-"venue_id": "muse-cafe-kitchen-bar",
-"name": "Muse Cafe Kitchen Bar",
+"venue_id": "teejay-s-pub",
+"name": "Teejay's Pub",
+"district": "Ayia Napa",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/168678206516359",
+"https://www.instagram.com/explore/locations/168678206516359"
+]
+},
+{
+"venue_id": "the-lodge",
+"name": "The Lodge",
 "district": "Paphos",
 "usually": [
-"dj"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/musecafekitchenbar/"
-]
-},
-{
-"venue_id": "nava-seaside-event-venue",
-"name": "NAVA Seaside Event Venue",
-"district": "Ayia Napa",
-"usually": [
 "live_music"
 ],
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.facebook.com/301327503072957",
-"https://www.instagram.com/navaseaside"
+"https://thelodge.eu/",
+"https://www.facebook.com/127839410629380",
+"https://www.instagram.com/explore/locations/127839410629380"
 ]
 },
 {
-"venue_id": "nox-by-the-sea",
-"name": "Nox by the sea",
-"district": "Ayia Napa",
-"usually": [
-"dancing",
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/104355108507082",
-"https://www.instagram.com/nox_bythesea_official"
-]
-},
-{
-"venue_id": "v702",
-"name": "Shooters Bar",
-"district": "Larnaca",
-"usually": [
-"dj"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://shooterslarnaca.com/",
-"https://www.facebook.com/shooterscafebar/",
-"https://www.instagram.com/shootersbar_lca/"
-]
-},
-{
-"venue_id": "the-black-geese",
-"name": "The Black Geese",
-"district": "Limassol",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/%CE%9C%CE%B1%CF%8D%CF%81%CE%B5%CF%82-%CE%A7%CE%AE%CE%BD%CE%B5%CF%82-The-Black-Geese-1454120851499495/",
-"https://www.facebook.com/1454120851499495",
-"https://www.instagram.com/explore/locations/1454120851499495"
-]
-},
-{
-"venue_id": "146",
-"name": "Μουσική Ταβέρνα 146",
+"venue_id": "unidog-sports-burger-bar",
+"name": "Unidog - Sports Burger Bar",
 "district": "Nicosia",
 "usually": [
-"live_music"
+"karaoke"
 ],
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.facebook.com/104524125209618",
-"https://www.facebook.com/mousikiskinilive146/",
-"https://www.instagram.com/explore/locations/104524125209618"
+"https://www.facebook.com/676507288873718",
+"https://www.instagram.com/explore/locations/676507288873718"
 ]
 }
 ]

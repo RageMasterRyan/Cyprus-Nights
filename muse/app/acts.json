@@ -1,6 +1,6 @@
 {
-"made": "2026-12-30T01:35:43Z",
-"count": 205,
+"made": "2026-12-30T10:51:01Z",
+"count": 211,
 "acts": [
 {
 "act_id": "act-2k1x",
@@ -906,6 +906,12 @@
 "links": []
 },
 {
+"act_id": "act-nikos-kouros",
+"muse_id": "CNA-241F0D79",
+"name": "Nikos Kouros",
+"links": []
+},
+{
 "act_id": "act-nikos-nikolaou",
 "muse_id": "CNA-3C35B1E5",
 "name": "Nikos Nikolaou",
@@ -1020,6 +1026,12 @@
 "links": []
 },
 {
+"act_id": "act-rene-ageri",
+"muse_id": "CNA-69F8F5B4",
+"name": "Rene Ageri",
+"links": []
+},
+{
 "act_id": "act-riyashi",
 "muse_id": "CNA-6C5DB263",
 "name": "Riyashi",
@@ -1069,6 +1081,18 @@
 "act_id": "act-scarlett-harlett",
 "muse_id": "CNA-2337E61F",
 "name": "Scarlett Harlett",
+"links": []
+},
+{
+"act_id": "act-socoshi",
+"muse_id": "CNA-9F65A879",
+"name": "Socoshi",
+"links": []
+},
+{
+"act_id": "act-socrates",
+"muse_id": "CNA-1512A9F7",
+"name": "Socrates",
 "links": []
 },
 {
@@ -1148,6 +1172,12 @@
 ]
 },
 {
+"act_id": "act-the-blues-paphos-brothers",
+"muse_id": "CNA-13A6B917",
+"name": "The Blues Paphos Brothers",
+"links": []
+},
+{
 "act_id": "act-the-checkmates",
 "muse_id": "CNA-E66C0F86",
 "name": "The Checkmates",
@@ -1160,6 +1190,12 @@
 "links": [
 "https://www.morrellievents.com/RATPACK_CORAL.html"
 ]
+},
+{
+"act_id": "act-theodoros-trachonitis",
+"muse_id": "CNA-2B6CBCFD",
+"name": "Theodoros Trachonitis",
+"links": []
 },
 {
 "act_id": "act-time-ride-band",

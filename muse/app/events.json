@@ -1,6 +1,6 @@
 {
-"made": "2026-12-30T01:35:43Z",
-"count": 1439,
+"made": "2026-12-30T10:51:01Z",
+"count": 1477,
 "events": [
 {
 "app_event_id": "0883eaeb-8082-45bd-8c2b-3f7556f4011b",
@@ -27,6 +27,18 @@
 "fixture_id": null,
 "source": "a public listing (Planeta Club poster shared in Whats on in Paphos Cyprus)",
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3784470138375643/"
+},
+{
+"app_event_id": "0ab9a8e3-e80f-44fa-ba5e-be38f5217924",
+"muse_id": null,
+"venue_id": "cozo-comfort-zone",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Fulham vs Arsenal",
+"act_ids": [],
+"fixture_id": "ee373890-b02c-4ea0-88f5-48ba58aa3647",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.instagram.com/p/DhZ35GOBIJB/"
 },
 {
 "app_event_id": "0ec2e7a2-f944-4fb1-9068-f1b8bc44fbb3",
@@ -735,6 +747,18 @@
 "source_url": "https://barleys-bar.com/"
 },
 {
+"app_event_id": "785730f4-2077-47f9-acb7-ee8f93b405f7",
+"muse_id": null,
+"venue_id": "da-vinci",
+"date": "2026-12-30",
+"time": "20:30",
+"title": "Weekly English Open Mic with Fabian Vansant",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6084"
+},
+{
 "app_event_id": "79e63394-3d4d-4111-8a60-3ba77dd2e47e",
 "muse_id": "CNE-10C24A94",
 "venue_id": "ella-music-house",
@@ -811,6 +835,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/3751"
+},
+{
+"app_event_id": "7de80d4e-8eaa-487d-860f-62c1b1a7030f",
+"muse_id": null,
+"venue_id": "cozo-comfort-zone",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Manchester United vs Sunderland",
+"act_ids": [],
+"fixture_id": "7ff6f90a-ebdb-4742-9f7f-1119abc96230",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.instagram.com/p/DhZ35GOBIJB/"
 },
 {
 "app_event_id": "8303e571-d341-4288-b867-3c97594c3173",
@@ -1007,6 +1043,20 @@
 "fixture_id": null,
 "source": "a public listing (Facebook page: Pig N Whistle)",
 "source_url": "https://www.facebook.com/pignwhistlekapparis/posts/pfbid033hj1zaqRHY8AAjwPoQdxdYqfmLRoMU8zi2z4RCbdEcJBV6L8fh6q8NcM5Xz5UBHVl"
+},
+{
+"app_event_id": "a61c3635-5a73-4c5c-8c0a-e131a2794e5b",
+"muse_id": "CNE-7120187E",
+"venue_id": "mall-of-cyprus",
+"date": "2026-12-30",
+"time": "16:00–18:00",
+"title": "Christos Televandos Live",
+"act_ids": [
+"act-christos-televandos"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Events Information Facebook group (poster OCR; first floor parking))",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29971407839160363/"
 },
 {
 "app_event_id": "a8804f3d-3833-4ada-80af-0b83603d052e",
@@ -1459,6 +1509,18 @@
 "source_url": "https://onradar.events/en/event/1311"
 },
 {
+"app_event_id": "f3a62b24-a968-4896-82d6-842e85d7bb9f",
+"muse_id": null,
+"venue_id": "cozo-comfort-zone",
+"date": "2026-12-30",
+"time": "22:15",
+"title": "Showing: Aston Villa vs Liverpool",
+"act_ids": [],
+"fixture_id": "8dd7e01e-fab2-4351-b195-e388f4516483",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.instagram.com/p/DhZ35GOBIJB/"
+},
+{
 "app_event_id": "f4694e81-4ea4-4728-925e-689ca8ba0496",
 "muse_id": null,
 "venue_id": "v747",
@@ -1653,6 +1715,18 @@
 "fixture_id": null,
 "source": "Joanna - The Performer post in Cyprus Events",
 "source_url": "https://facebook.com/groups/312706018901697/permalink/3512769388895328/"
+},
+{
+"app_event_id": "14522720-68f6-4beb-84b5-07e88b60bf39",
+"muse_id": "CNE-44D1EB60",
+"venue_id": "gohan",
+"date": "2026-12-31",
+"time": "23:59",
+"title": "Gohan New Year's Eve w. Socoshi & Socrates",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6021"
 },
 {
 "app_event_id": "17f88000-249a-4ace-b1eb-285968ac1941",
@@ -2167,7 +2241,7 @@
 "muse_id": null,
 "venue_id": "cafe-mercedes",
 "date": "2026-12-31",
-"time": "time not published",
+"time": "00:00",
 "title": "NYE Party in Nicosia",
 "act_ids": [],
 "fixture_id": null,
@@ -3051,6 +3125,18 @@
 "fixture_id": null,
 "source": "a public listing (Love Akamas Community)",
 "source_url": "https://community.loveakamas.com/t/live-music-around-polis-and-latchi-and-the-international-shows-coming-to-cyprus-december-2026-to-2027/65"
+},
+{
+"app_event_id": "d3dba59b-d68d-4dbe-a00e-137d42d88900",
+"muse_id": null,
+"venue_id": "the-one-tower",
+"date": "2026-12-31",
+"time": "21:00",
+"title": "New Year's Eve with Robin Tordjman",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6069"
 },
 {
 "app_event_id": "d4fca078-c79d-43df-8dcf-647ce21379bb",
@@ -5341,6 +5427,18 @@
 "source_url": "https://www.instagram.com/p/DhfBhMSFSwy/"
 },
 {
+"app_event_id": "4648763a-27dc-4543-871d-1390f07860d4",
+"muse_id": "CNE-F0663FD8",
+"venue_id": "sarah-jazz-club",
+"date": "2027-01-02",
+"time": "21:30",
+"title": "Old Lefkosia welcomes 2027 with a ragtime jazz evening",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6089"
+},
+{
 "app_event_id": "48057038-d5ad-4933-b984-57a5ea52421e",
 "muse_id": null,
 "venue_id": "taps",
@@ -5571,6 +5669,20 @@
 "fixture_id": null,
 "source": "a public listing (The Old House Bar & Grill Instagram)",
 "source_url": "https://www.instagram.com/p/DhgFNCIS10_/"
+},
+{
+"app_event_id": "642cb4d9-6662-44c1-98da-a8ddc769eb46",
+"muse_id": "CNE-D2C659A8",
+"venue_id": "olio-lounge-bar-restaurant",
+"date": "2027-01-02",
+"time": "20:00",
+"title": "Konstantinos Christoforou Live",
+"act_ids": [
+"act-konstantinos-christoforou"
+],
+"fixture_id": null,
+"source": "a public listing (Kind Events)",
+"source_url": "https://kind.events/events/konstantinos-christoforou-live-at-olio"
 },
 {
 "app_event_id": "645f3448-992f-4b59-bfd0-eb245ee165e4",
@@ -5935,20 +6047,6 @@
 "fixture_id": "d7ca5c93-1d04-4ddd-9c31-d7b90374e91b",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
-},
-{
-"app_event_id": "936f05ca-1e2a-459d-a7c0-de00bbeaa5e6",
-"muse_id": "CNE-F0663FD8",
-"venue_id": "sarah-jazz-club",
-"date": "2027-01-02",
-"time": "21:30",
-"title": "Live Ragtime Jazz with William Scott Quartet",
-"act_ids": [
-"act-william-scott-quartet"
-],
-"fixture_id": null,
-"source": "a public listing (the venue's Facebook event)",
-"source_url": "https://www.facebook.com/events/3585810081599092/"
 },
 {
 "app_event_id": "95625469-f589-4fc4-a88e-4e9ff077bbc6",
@@ -7197,6 +7295,18 @@
 "source_url": "https://onradar.events/en/event/1215"
 },
 {
+"app_event_id": "871a871a-99b1-4fdf-9e19-08aa3e410b84",
+"muse_id": null,
+"venue_id": "cozo-comfort-zone",
+"date": "2027-01-03",
+"time": "16:00",
+"title": "Showing: Chelsea vs Newcastle United",
+"act_ids": [],
+"fixture_id": "b8c7fbe1-55e6-456d-a3fe-f1a8561bff2a",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.instagram.com/p/DhhmR2YJQjY/"
+},
+{
 "app_event_id": "88fbf087-425f-47eb-9b75-6754b7d2a05e",
 "muse_id": "CNE-6D105A12",
 "venue_id": "lofou-old-school",
@@ -7639,6 +7749,18 @@
 "fixture_id": "d0098917-4b0b-455a-b92d-a18c5c135d6d",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "ee0825b5-b16f-4b13-80a1-bd793426a297",
+"muse_id": null,
+"venue_id": "cozo-comfort-zone",
+"date": "2027-01-03",
+"time": "19:00",
+"title": "Showing: Apollon Limassol vs Omonia Nicosia",
+"act_ids": [],
+"fixture_id": "3d79de03-3258-4017-9519-ca817b5b5e72",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.instagram.com/p/DhhmR2YJQjY/"
 },
 {
 "app_event_id": "f3213459-b7f2-4a35-b460-94d541cc5811",
@@ -8230,11 +8352,14 @@
 "venue_id": "jk-one-resto-bar",
 "date": "2027-01-05",
 "time": "20:30",
-"title": "Nikos Kouros: Music evening in Nicosia",
-"act_ids": [],
+"title": "Theodoros Trachonitis + Nikos Kouros",
+"act_ids": [
+"act-theodoros-trachonitis",
+"act-nikos-kouros"
+],
 "fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/4091"
+"source": "Cyprus Events Information Facebook group (Jay.Kay.One giveaway poster OCR)",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29972340629067084/"
 },
 {
 "app_event_id": "64a846a8-ebbe-4c47-adf2-4b159a6b7633",
@@ -9285,18 +9410,6 @@
 "source_url": "https://lima.events/en/events/5797"
 },
 {
-"app_event_id": "0ac8a898-9d6d-49c7-bef9-399598b765c1",
-"muse_id": "CNE-BD71E239",
-"venue_id": "music-hall-limassol",
-"date": "2027-01-07",
-"time": "20:00",
-"title": "Лихие 90-е (Wild 90s)",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (CyprusNow — Music Hall listings)",
-"source_url": "https://cyprusnow.app/event/exploited-2027-01-19"
-},
-{
 "app_event_id": "13418170-de52-4672-afee-75b0e51b3d83",
 "muse_id": null,
 "venue_id": "aces-bar",
@@ -9491,6 +9604,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map)",
 "source_url": "https://cypruseventsmap.com/events/january/"
+},
+{
+"app_event_id": "f47aadd8-70d7-449c-a365-0f95dfb24582",
+"muse_id": "CNE-BD71E239",
+"venue_id": "music-hall-limassol",
+"date": "2027-01-07",
+"time": "20:00",
+"title": "The Driving ROCK SHOW",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/the-driving-rock-show-2027-01-07-2628"
 },
 {
 "app_event_id": "00dbc62a-b83d-41d2-827f-906f7fa47ee6",
@@ -10857,6 +10982,20 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "c0086d94-f233-4055-a576-563a73012a04",
+"muse_id": "CNE-FC2C8D52",
+"venue_id": "olio-lounge-bar-restaurant",
+"date": "2027-01-09",
+"time": "20:00",
+"title": "Konstantinos Christoforou Live",
+"act_ids": [
+"act-konstantinos-christoforou"
+],
+"fixture_id": null,
+"source": "a public listing (Kind Events)",
+"source_url": "https://kind.events/events/konstantinos-christoforou-live-at-olio"
+},
+{
 "app_event_id": "c073e3c3-1596-454e-b02e-d207acdec18c",
 "muse_id": null,
 "venue_id": "taps",
@@ -11217,6 +11356,18 @@
 "fixture_id": "1a4c1877-35d3-4cb5-9a48-05961ae5bd64",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "2fed3f5e-37b8-4267-8aa7-b944f24f5591",
+"muse_id": null,
+"venue_id": "wherehaus-612",
+"date": "2027-01-10",
+"time": "21:00",
+"title": "“Destiny”: two friends, one balcony and a twist in the plans of fate",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6090"
 },
 {
 "app_event_id": "30e4421f-1466-4584-8c2b-374ef6f08621",
@@ -11875,6 +12026,30 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "193281d5-7963-4bcb-8e8c-106aac1fe46a",
+"muse_id": null,
+"venue_id": "wherehaus-612",
+"date": "2027-01-11",
+"time": "20:30",
+"title": "“Destiny”: two friends, one balcony and a twist in the plans of fate",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6090"
+},
+{
+"app_event_id": "2708d983-6807-457c-9cc8-92128e29005b",
+"muse_id": null,
+"venue_id": "nicosia-municipal-theatre",
+"date": "2027-01-11",
+"time": "19:00",
+"title": "State Literature Awards for publications of 2025",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6092"
+},
+{
 "app_event_id": "479ac055-cee3-427c-8013-c26d43d432ad",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -11975,6 +12150,18 @@
 "source_url": "https://facebook.com/groups/312706018901697/permalink/3513645155474418/"
 },
 {
+"app_event_id": "09050156-a40f-43d1-92c6-960de8e4d71a",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-12",
+"time": "21:30",
+"title": "Showing: FC Köln vs Borussia Dortmund",
+"act_ids": [],
+"fixture_id": "2ee8c362-e6d3-450d-afdd-a94344e2ea07",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "14dca8ce-b289-4488-bfac-98ce29c3b197",
 "muse_id": null,
 "venue_id": "taps",
@@ -11997,6 +12184,30 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5965"
+},
+{
+"app_event_id": "21a1eb9b-f7cb-49a5-8ad6-13240ed72352",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-12",
+"time": "20:00",
+"title": "Showing: Omonia 29M vs AEL Limassol",
+"act_ids": [],
+"fixture_id": "42c01deb-6b9a-4443-889e-3218ad863164",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "2da7318f-2468-40c6-84a1-66579a127b91",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-12",
+"time": "18:00",
+"title": "Showing: Pafos FC vs Anorthosis",
+"act_ids": [],
+"fixture_id": "2d4789c0-d297-4ebc-af5f-9c6977ddd8e9",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "352f8530-f064-4748-831e-9efc4ec79217",
@@ -12023,6 +12234,42 @@
 "source_url": null
 },
 {
+"app_event_id": "58d057d3-619a-4a96-a4f5-36f5602a2410",
+"muse_id": null,
+"venue_id": "the-garrison-bar-grill",
+"date": "2027-01-12",
+"time": "20:00",
+"title": "Showing: Omonia 29M vs AEL Limassol",
+"act_ids": [],
+"fixture_id": "42c01deb-6b9a-4443-889e-3218ad863164",
+"source": "the venue",
+"source_url": "https://www.thegarrisoncy.com/lets-watch-football-together"
+},
+{
+"app_event_id": "5c9c35ff-488d-4afe-a01e-2a8063ff7d36",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-12",
+"time": "Time to be confirmed",
+"title": "Showing: Maccabi Rapyd Tel Aviv vs Bayern Munich",
+"act_ids": [],
+"fixture_id": "8a9c80ac-818f-4f20-8c02-9ab24d8bf127",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "67693e37-2055-43c0-9e7f-c93ffc9bf407",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-12",
+"time": "21:00",
+"title": "Showing: Neil Robertson vs Chris Wakelin",
+"act_ids": [],
+"fixture_id": "84bfa64a-9969-48a7-9683-0f7f8e54b03d",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "699fb101-604a-4146-a727-ae78ae2167d8",
 "muse_id": "CNE-AE1157B7",
 "venue_id": "rbl-larnaca-branch",
@@ -12045,6 +12292,114 @@
 "fixture_id": "d3d1c5e9-f472-4d71-a864-63b0b26cdce1",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "7103a937-e8fe-4565-acee-816708fb1cd6",
+"muse_id": null,
+"venue_id": "the-garrison-bar-grill",
+"date": "2027-01-12",
+"time": "18:00",
+"title": "Showing: Pafos FC vs Anorthosis",
+"act_ids": [],
+"fixture_id": "2d4789c0-d297-4ebc-af5f-9c6977ddd8e9",
+"source": "the venue",
+"source_url": "https://www.thegarrisoncy.com/lets-watch-football-together"
+},
+{
+"app_event_id": "73d6d781-2c88-4495-8af9-b27f911dfa78",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-12",
+"time": "22:00",
+"title": "Showing: Everton vs Manchester City",
+"act_ids": [],
+"fixture_id": "0c6e6df0-d036-49f5-bdb6-cceedbc0a664",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "94a72cf1-fe0a-41a8-b204-54427cf7c4da",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-12",
+"time": "20:00",
+"title": "Showing: Omonia 29M vs AEL Limassol",
+"act_ids": [],
+"fixture_id": "42c01deb-6b9a-4443-889e-3218ad863164",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "9c0837a7-c9bb-4e27-80dd-1a47a3635be0",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-12",
+"time": "22:00",
+"title": "Showing: Everton vs Manchester City",
+"act_ids": [],
+"fixture_id": "0c6e6df0-d036-49f5-bdb6-cceedbc0a664",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "ac5f5357-b197-4ad0-96c6-dea7771b2d31",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-12",
+"time": "Time to be confirmed",
+"title": "Showing: Maccabi Rapyd Tel Aviv vs Bayern Munich",
+"act_ids": [],
+"fixture_id": "8a9c80ac-818f-4f20-8c02-9ab24d8bf127",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "bc3f5b51-769a-4aea-9ef2-ec45a6fb0709",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-12",
+"time": "21:00",
+"title": "Showing: Neil Robertson vs Chris Wakelin",
+"act_ids": [],
+"fixture_id": "84bfa64a-9969-48a7-9683-0f7f8e54b03d",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "bd57cd41-0433-4aef-afe1-3014f67eb6eb",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-12",
+"time": "21:30",
+"title": "Showing: FC Köln vs Borussia Dortmund",
+"act_ids": [],
+"fixture_id": "2ee8c362-e6d3-450d-afdd-a94344e2ea07",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "c870f470-3158-4002-ac31-3294bf764018",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-12",
+"time": "18:00",
+"title": "Showing: Pafos FC vs Anorthosis",
+"act_ids": [],
+"fixture_id": "2d4789c0-d297-4ebc-af5f-9c6977ddd8e9",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "d05bb169-ce01-4810-8fb8-f4be23c8f9ba",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-12",
+"time": "21:15",
+"title": "Showing: Panathinaikos vs Valencia",
+"act_ids": [],
+"fixture_id": "0f4e087d-c205-4c73-af86-28f59f97349d",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
 "app_event_id": "dd299627-98ee-492a-ab13-9c8b2c1f3c58",
@@ -12071,6 +12426,18 @@
 "fixture_id": null,
 "source": "a public listing (Polemi Village group post)",
 "source_url": "https://facebook.com/groups/809367013774088/permalink/1998904208153690/"
+},
+{
+"app_event_id": "ee52c950-b0aa-4ad3-8a4a-9151f316f289",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-12",
+"time": "21:15",
+"title": "Showing: Panathinaikos vs Valencia",
+"act_ids": [],
+"fixture_id": "0f4e087d-c205-4c73-af86-28f59f97349d",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "f752a2bb-4a96-4d30-a5ab-e458e0d07217",
@@ -12413,6 +12780,18 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3765879923567998/"
 },
 {
+"app_event_id": "9f163154-1063-4c45-ada9-9ab294879887",
+"muse_id": null,
+"venue_id": "wherehaus-612",
+"date": "2027-01-15",
+"time": "21:00",
+"title": "“Destiny”: two friends, one balcony and a twist in the plans of fate",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6090"
+},
+{
 "app_event_id": "a73411b6-59db-4240-90c2-a24e5102d0fc",
 "muse_id": "CNE-AD35C336",
 "venue_id": "acropolis-tavern",
@@ -12675,6 +13054,18 @@
 "source_url": null
 },
 {
+"app_event_id": "f7dc5ccd-11c5-4084-8151-3547d4f1ddf3",
+"muse_id": null,
+"venue_id": "wherehaus-612",
+"date": "2027-01-16",
+"time": "21:00",
+"title": "“Destiny”: two friends, one balcony and a twist in the plans of fate",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6090"
+},
+{
 "app_event_id": "f9ba80b9-76f5-4bbc-947d-fc7f8be442db",
 "muse_id": "CNE-40527B3C",
 "venue_id": "mouflon-coffee-co",
@@ -12807,6 +13198,18 @@
 "source_url": "https://eventshub.cy/en/event/i-alli-epochi-2027-01-13"
 },
 {
+"app_event_id": "a4622fa5-70e7-41ca-95d7-f746118526c7",
+"muse_id": null,
+"venue_id": "wherehaus-612",
+"date": "2027-01-17",
+"time": "21:00",
+"title": "“Destiny”: two friends, one balcony and a twist in the plans of fate",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6090"
+},
+{
 "app_event_id": "a63f2ad2-1a2c-466e-b944-2552a2d70587",
 "muse_id": "CNE-2EF0D5CD",
 "venue_id": "theatro-dentro",
@@ -12829,6 +13232,20 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5917"
+},
+{
+"app_event_id": "b8a86ec8-becf-4c05-8791-6bed885633ab",
+"muse_id": "CNE-ABAD833D",
+"venue_id": "v1067",
+"date": "2027-01-17",
+"time": "22:00",
+"title": "Greek Night – Rene Ageri Live",
+"act_ids": [
+"act-rene-ageri"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Now)",
+"source_url": "https://cyprusnow.app/event/greek-night-rene-ageri-live-2027-01-17"
 },
 {
 "app_event_id": "dad14247-7595-4e36-b350-12fff681ef04",
@@ -13139,6 +13556,18 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764233733732617/"
 },
 {
+"app_event_id": "5d66d353-b2ba-4803-8a8b-12a1f3672b91",
+"muse_id": null,
+"venue_id": "technopolis-20",
+"date": "2027-01-21",
+"time": "20:00",
+"title": "The Charis Ioannou – Christos Yerolatsitis Duo",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/the-charis-ioannou-christos-yerolatsitis-duo-2027-01-21-2639"
+},
+{
 "app_event_id": "66555da9-adc3-4171-bda1-7c48ef187e7c",
 "muse_id": "CNE-2CF5F85E",
 "venue_id": "sapphire",
@@ -13383,6 +13812,20 @@
 "fixture_id": null,
 "source": "a public listing (Cyproplan — Concerts in Cyprus 2027)",
 "source_url": "https://cyproplan.com/guide/concerts-in-cyprus-2027"
+},
+{
+"app_event_id": "0ea32c9e-2154-43ad-9d67-82fa4e9110d9",
+"muse_id": "CNE-E5A350BE",
+"venue_id": "il-vesuvio",
+"date": "2027-01-23",
+"time": "20:30",
+"title": "The Blues Paphos Brothers",
+"act_ids": [
+"act-the-blues-paphos-brothers"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Events Information Facebook group (poster OCR; Mandria Square, reservatio)",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29970900545877759/"
 },
 {
 "app_event_id": "1b300777-d944-4441-b187-123944823f41",
@@ -17539,6 +17982,18 @@
 "source_url": "https://themeetingbar.com/entertainers/the-crazy-cowboy"
 },
 {
+"app_event_id": "c94c5d52-6594-4a46-a155-b2be4ca3202e",
+"muse_id": null,
+"venue_id": "pattihio-municipal-theatre",
+"date": "2027-04-28",
+"time": "20:30",
+"title": "Revizor",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/revizor-2027-04-28-1841"
+},
+{
 "app_event_id": "d6488df3-462f-4838-b517-00f4f1863f33",
 "muse_id": null,
 "venue_id": "meeting",
@@ -17549,6 +18004,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/pool-league-night"
+},
+{
+"app_event_id": "e8160190-4b67-4519-8cff-72bba1879da4",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-29",
+"time": "7pm",
+"title": "Pool Competition",
+"act_ids": [],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/pool-competition"
 },
 {
 "app_event_id": "4ce73fcc-1252-4830-8008-8da82d98630c",
