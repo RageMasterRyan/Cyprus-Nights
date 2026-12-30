@@ -1,6 +1,6 @@
 {
-"made": "2026-12-30T15:36:58Z",
-"count": 1550,
+"made": "2026-12-30T15:37:44Z",
+"count": 1552,
 "events": [
 {
 "app_event_id": "0883eaeb-8082-45bd-8c2b-3f7556f4011b",
@@ -13055,6 +13055,18 @@
 "source_url": "https://stayhappening.com/e/wednesday-live-music-at-isaac-tavern-E2IT03YLGGS"
 },
 {
+"app_event_id": "637a4c39-000d-455e-b585-4c1bb21add97",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-13",
+"time": "17:00",
+"title": "Showing: Omonia Aradippou vs AEK Larnaca",
+"act_ids": [],
+"fixture_id": "e52a088e-45fa-4e1b-a807-2d2ae5b07a38",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "6c273be4-8ecb-42af-8274-b4182d00c0f0",
 "muse_id": null,
 "venue_id": "v329",
@@ -13127,6 +13139,18 @@
 "fixture_id": null,
 "source": "a public listing (eventshub.cy)",
 "source_url": "https://eventshub.cy/en/event/i-alli-epochi-2027-01-13"
+},
+{
+"app_event_id": "91f5e9d4-e343-469c-b51b-745784945b13",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-13",
+"time": "17:00",
+"title": "Showing: Omonia Aradippou vs AEK Larnaca",
+"act_ids": [],
+"fixture_id": "e52a088e-45fa-4e1b-a807-2d2ae5b07a38",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "da3c18b1-7bb9-41e3-8c22-667af6abd691",

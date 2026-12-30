@@ -1,6 +1,6 @@
 {
-"made": "2026-12-30T15:36:58Z",
-"count": 22,
+"made": "2026-12-30T15:37:44Z",
+"count": 23,
 "deals": [
 {
 "app_deal_id": "217aebc2-4383-4a43-ae06-21531f23b587",
@@ -239,6 +239,19 @@
 "runs_until": "2027-03-19",
 "posted_by": "listing",
 "source_url": "https://facebook.com/groups/hntsntips/permalink/29625145733817253/"
+},
+{
+"app_deal_id": "8fabeaa4-a008-47c4-9331-67d15d329829",
+"venue_id": "the-lodge",
+"title": "Sunday Roast",
+"days": [
+"sun"
+],
+"from": null,
+"until": null,
+"runs_until": "2027-03-30",
+"posted_by": "listing",
+"source_url": "https://thelodge.eu/christmas-paphos/"
 },
 {
 "app_deal_id": "22b2069e-60a9-4814-bd80-a5929e28eb5b",
