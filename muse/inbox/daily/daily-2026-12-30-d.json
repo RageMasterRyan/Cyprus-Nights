@@ -1,0 +1,35 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-30-d",
+ "run_date": "2026-12-30",
+ "app_files_made": "2026-12-30T14:43:49Z",
+ "window": {
+  "from": "2026-12-30",
+  "to": "2027-02-28"
+ },
+ "summary": "Fix: Lodge Sunday Roast deal resent with same ID, from/until both left out (all day, details say from 13:00).",
+ "new_places": [],
+ "new_acts": [],
+ "fixtures": [],
+ "events": [],
+ "showings": [],
+ "deals": [
+  {
+   "id": "CND-5C9D4FBD",
+   "action": "add",
+   "venue_id": "the-lodge",
+   "title": "Sunday Roast",
+   "details": "€35 per person, every Sunday from 13:00: all three roast meats, traditional trimmings and dessert. Full à la carte menu also available.",
+   "days": [
+    "sun"
+   ],
+   "source_url": "https://thelodge.eu/christmas-paphos/",
+   "source_kind": "venue_site",
+   "source_name": "The Lodge website",
+   "checked": "2026-12-30"
+  }
+ ],
+ "listing_places": [],
+ "skipped": []
+}
