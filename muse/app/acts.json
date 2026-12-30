@@ -1,6 +1,6 @@
 {
-"made": "2026-12-30T10:51:01Z",
-"count": 211,
+"made": "2026-12-30T14:43:49Z",
+"count": 230,
 "acts": [
 {
 "act_id": "act-2k1x",
@@ -43,6 +43,12 @@
 "links": []
 },
 {
+"act_id": "act-alas",
+"muse_id": "CNA-16ADC126",
+"name": "ALAS",
+"links": []
+},
+{
 "act_id": "act-alex-d",
 "muse_id": "CNA-5E721B92",
 "name": "Alex D",
@@ -58,6 +64,12 @@
 "act_id": "act-alex-montana",
 "muse_id": "CNA-A010AF1C",
 "name": "Alex Montana",
+"links": []
+},
+{
+"act_id": "act-alexis-kasinos",
+"muse_id": "CNA-998938C2",
+"name": "Alexis Kasinos",
 "links": []
 },
 {
@@ -91,6 +103,18 @@
 "links": []
 },
 {
+"act_id": "act-andria-maria-kounna",
+"muse_id": "CNA-88524944",
+"name": "Andria Maria Kounna",
+"links": []
+},
+{
+"act_id": "act-andria-sourroulla",
+"muse_id": "CNA-D8148A76",
+"name": "Andria Sourroulla",
+"links": []
+},
+{
 "act_id": "act-andy-quiz-host",
 "muse_id": "CNA-0A9857E5",
 "name": "Andy (quiz host)",
@@ -120,6 +144,12 @@
 "act_id": "act-berlin-beats-djs",
 "muse_id": "CNA-C3FF1BDF",
 "name": "Berlin Beats DJs",
+"links": []
+},
+{
+"act_id": "act-big-inches",
+"muse_id": "CNA-69D29670",
+"name": "Big Inches",
 "links": []
 },
 {
@@ -207,6 +237,18 @@
 "act_id": "act-deborah-de-luca",
 "muse_id": "CNA-93FA2E3A",
 "name": "Deborah De Luca",
+"links": []
+},
+{
+"act_id": "act-dimitris-christodoulidis",
+"muse_id": "CNA-414D2A87",
+"name": "Dimitris Christodoulidis",
+"links": []
+},
+{
+"act_id": "act-dimitris-moutsis",
+"muse_id": "CNA-8EC7C667",
+"name": "Dimitris Moutsis",
 "links": []
 },
 {
@@ -317,6 +359,12 @@
 ]
 },
 {
+"act_id": "act-dj-konik",
+"muse_id": "CNA-9CD4F915",
+"name": "DJ Konik",
+"links": []
+},
+{
 "act_id": "act-dj-laboon",
 "muse_id": "CNA-F317B68C",
 "name": "DJ Laboon",
@@ -367,6 +415,12 @@
 "links": []
 },
 {
+"act_id": "act-dj-pavlos",
+"muse_id": "CNA-22446AA4",
+"name": "DJ Pavlos",
+"links": []
+},
+{
 "act_id": "act-dj-peris",
 "muse_id": "CNA-0600CB3F",
 "name": "DJ Peris",
@@ -376,6 +430,12 @@
 "act_id": "act-dj-pettisn",
 "muse_id": "CNA-7F8D89AF",
 "name": "DJ Pettisn",
+"links": []
+},
+{
+"act_id": "act-dj-rafaello",
+"muse_id": "CNA-A280E37E",
+"name": "DJ Rafaello",
 "links": []
 },
 {
@@ -582,6 +642,12 @@
 ]
 },
 {
+"act_id": "act-ioanna-troullidou",
+"muse_id": "CNA-9EED1028",
+"name": "Ioanna Troullidou",
+"links": []
+},
+{
 "act_id": "act-james-thaxter",
 "muse_id": "CNA-D205DB7B",
 "name": "James Thaxter",
@@ -613,6 +679,12 @@
 "act_id": "act-kaela-santosh",
 "muse_id": "CNA-3AA112D9",
 "name": "Kaela Santosh",
+"links": []
+},
+{
+"act_id": "act-katherine-petrou",
+"muse_id": "CNA-A563EE92",
+"name": "Katherine Petrou",
 "links": []
 },
 {
@@ -701,9 +773,27 @@
 "links": []
 },
 {
+"act_id": "act-m-cna-5eba51d2",
+"muse_id": "CNA-5EBA51D2",
+"name": "Γεωργία Βρανά",
+"links": []
+},
+{
 "act_id": "act-m-cna-61bbe282",
 "muse_id": "CNA-61BBE282",
 "name": "Παντελής Θεοδούλου",
+"links": []
+},
+{
+"act_id": "act-m-cna-684dee37",
+"muse_id": "CNA-684DEE37",
+"name": "Βιργινία Φούρναρη",
+"links": []
+},
+{
+"act_id": "act-m-cna-b23d84b8",
+"muse_id": "CNA-B23D84B8",
+"name": "Γιώργος Κωνσταντίνου",
 "links": []
 },
 {
@@ -722,6 +812,12 @@
 "act_id": "act-m-cna-ec2a1a79",
 "muse_id": "CNA-EC2A1A79",
 "name": "Ραφαήλ Πέτρου",
+"links": []
+},
+{
+"act_id": "act-m-cna-f4467a93",
+"muse_id": "CNA-F4467A93",
+"name": "Γιώργος Γεωργιάδης",
 "links": []
 },
 {
@@ -1005,6 +1101,12 @@
 ]
 },
 {
+"act_id": "act-playlist-band",
+"muse_id": "CNA-C3F481AA",
+"name": "Playlist Band",
+"links": []
+},
+{
 "act_id": "act-pourekka",
 "muse_id": "CNA-8E8E23AD",
 "name": "Pourekka",
@@ -1096,6 +1198,12 @@
 "links": []
 },
 {
+"act_id": "act-spyros-spyrou",
+"muse_id": "CNA-3C1798C0",
+"name": "Spyros Spyrou",
+"links": []
+},
+{
 "act_id": "act-stavros-konstantinou",
 "muse_id": "CNA-59D2FCCB",
 "name": "Stavros Konstantinou",
@@ -1103,6 +1211,12 @@
 "https://www.facebook.com/stavroskonstantinouofficial/posts/pfbid0ZF1P71mBTbVSrdRZX1p5A3jLD9AuU5LS5ATb2eJcvxrvAkqRAEYhpDuf1dgoFnRCl",
 "https://www.instagram.com/stavroskonstantinouofficial/"
 ]
+},
+{
+"act_id": "act-stefani-michail",
+"muse_id": "CNA-A54667E5",
+"name": "Stefani Michail",
+"links": []
 },
 {
 "act_id": "act-stefanos-christoforou",

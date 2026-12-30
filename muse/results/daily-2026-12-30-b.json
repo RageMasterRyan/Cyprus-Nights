@@ -1,0 +1,275 @@
+{
+ "run_id": "daily-2026-12-30-b",
+ "usable": true,
+ "file": [],
+ "rows": [
+  {
+   "section": "deals",
+   "row": 0,
+   "id": "CND-5C9D4FBD",
+   "why": "from/until: both HH:MM, or both null for all day"
+  }
+ ],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-30T10:51:01Z' but the app files here were made '2026-12-30T14:43:33Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 5,
+  "new_acts": 19,
+  "fixtures": 1,
+  "events": 37,
+  "showings": 28,
+  "showing_rules": 0,
+  "deals": 1,
+  "listing_places": 9
+ },
+ "resolved": {},
+ "listing_places": [
+  {
+   "keys": [
+    "mall of cyprus — first floor parking, nicosia"
+   ],
+   "venue_id": "mall-of-cyprus"
+  },
+  {
+   "keys": [
+    "tourist information office, larnaca"
+   ],
+   "reason": "A tourist information office used as the meeting point for a guided walk, not a show venue or place to go out."
+  },
+  {
+   "keys": [
+    "lefkara forest"
+   ],
+   "venue_id": "CNV-A11D496E"
+  },
+  {
+   "keys": [
+    "royal hills nikokleia, asprokremmou, nikokleia, pafos 8505"
+   ],
+   "venue_id": "royal-hills"
+  },
+  {
+   "keys": [
+    "theatro ena, limassol"
+   ],
+   "venue_id": "theatro-versus"
+  },
+  {
+   "keys": [
+    "christmas village, polis chrysochous, paphos"
+   ],
+   "venue_id": "central-square"
+  },
+  {
+   "keys": [
+    "deryneia christmas village, famagusta"
+   ],
+   "venue_id": "panagia-square-deryneia"
+  },
+  {
+   "keys": [
+    "kouras square, kouras square, agros"
+   ],
+   "venue_id": "CNV-2EC90924"
+  },
+  {
+   "keys": [
+    "acropolis park, acropolis park, strovolos"
+   ],
+   "venue_id": "CNV-99E46D5B"
+  }
+ ],
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "fixtures": 1,
+   "acts_added": 19,
+   "deals_added": 0,
+   "rules_added": 0,
+   "events_added": 36,
+   "venues_added": 5,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 2,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Sarah's Jazz Club New Year's Eve Party & Buffet” at Sarah's Jazz Club: now “Ioanna Troullidou + Marios Toumbas”, 2026-12-31 21:30 at Sarah's Jazz Club",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "showing_add:1",
+    "label": "Black Brick shows APOEL Nicosia vs Anorthosis",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:2",
+    "label": "Black Brick shows Chelsea vs Newcastle United",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:3",
+    "label": "Black Brick shows Manchester City vs Tottenham Hotspur",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:4",
+    "label": "Black Brick shows Real Madrid vs Getafe",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:5",
+    "label": "Black Brick shows Apollon Limassol vs Omonia Nicosia",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:6",
+    "label": "Promitheas Sports Bar & Grill shows Apollon Limassol vs Omonia Nicosia",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:7",
+    "label": "Monara Live Music & Sports Bar shows PDC World Darts Championship – afternoon session",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:8",
+    "label": "Monara Live Music & Sports Bar shows PDC World Darts Championship – evening session",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:9",
+    "label": "Monara Live Music & Sports Bar shows Coventry City vs Brentford",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:10",
+    "label": "Monara Live Music & Sports Bar shows Manchester United vs Sunderland",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:11",
+    "label": "Monara Live Music & Sports Bar shows Newcastle United vs Nottingham Forest",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:12",
+    "label": "Monara Live Music & Sports Bar shows Fulham vs Arsenal",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:13",
+    "label": "Monara Live Music & Sports Bar shows Crystal Palace vs Bournemouth",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:14",
+    "label": "Monara Live Music & Sports Bar shows Aston Villa vs Liverpool",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:15",
+    "label": "Monara Live Music & Sports Bar shows Ipswich Town vs Chelsea",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:16",
+    "label": "Estadio Sports Bar shows Coventry City vs Brentford",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:17",
+    "label": "Estadio Sports Bar shows Crystal Palace vs Bournemouth",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:18",
+    "label": "Estadio Sports Bar shows Fulham vs Arsenal",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:19",
+    "label": "Estadio Sports Bar shows Manchester United vs Sunderland",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:20",
+    "label": "Estadio Sports Bar shows Newcastle United vs Nottingham Forest",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:21",
+    "label": "Estadio Sports Bar shows Aston Villa vs Liverpool",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:22",
+    "label": "Estadio Sports Bar shows Ipswich Town vs Chelsea",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:23",
+    "label": "Alexander's shows Fulham vs Arsenal",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:24",
+    "label": "Alexander's shows Manchester United vs Sunderland",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:25",
+    "label": "Alexander's shows Newcastle United vs Nottingham Forest",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:26",
+    "label": "Alexander's shows Aston Villa vs Liverpool",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:27",
+    "label": "Alexander's shows Ipswich Town vs Chelsea",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:28",
+    "label": "Alexander's shows Rangers vs Dundee",
+    "outcome": "done: showing added"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "listing_places": {
+   "left": [],
+   "linked": 8,
+   "said_no": 1,
+   "cannot_tell": 0
+  },
+  "shows_brought_back": {
+   "new": 5,
+   "places": [
+    "Kouras Square → Kaouras Square",
+    "ROYAL HILLS NIKOKLEIA → Royal Hills",
+    "Mall Of Cyprus — First Floor Parking → Mall of Cyprus",
+    "Deryneia Christmas Village → Panagia Square, Deryneia",
+    "Lefkara Forest → Lefkara Forest",
+    "Christmas Village → Central Square, Polis Chrysochous",
+    "Acropolis Park → Acropolis Park",
+    "Theatro Ena → Theatro Versus"
+   ]
+  }
+ },
+ "next_action": "Fix the rows listed under rows (keep the same IDs) and send them again in your next run."
+}

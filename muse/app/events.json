@@ -1,6 +1,6 @@
 {
-"made": "2026-12-30T10:51:01Z",
-"count": 1477,
+"made": "2026-12-30T14:43:49Z",
+"count": 1550,
 "events": [
 {
 "app_event_id": "0883eaeb-8082-45bd-8c2b-3f7556f4011b",
@@ -103,6 +103,18 @@
 "source_url": "https://lima.events/en/events/6065"
 },
 {
+"app_event_id": "17defb06-87d7-463d-a970-50269e638844",
+"muse_id": null,
+"venue_id": "monara",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Coventry City vs Brentford",
+"act_ids": [],
+"fixture_id": "5bbfe397-d0ca-42fc-b16e-799477f96e23",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/"
+},
+{
 "app_event_id": "18a48989-a555-4612-bc8c-2f5a718c7042",
 "muse_id": null,
 "venue_id": "taps",
@@ -137,6 +149,18 @@
 "fixture_id": "dda5dee5-7488-4157-820d-4b0c65227709",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "1dfd6dc0-8f2c-4801-9452-e1eef6f43bab",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-30",
+"time": "22:15",
+"title": "Showing: Aston Villa vs Liverpool",
+"act_ids": [],
+"fixture_id": "8dd7e01e-fab2-4351-b195-e388f4516483",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792826324206691/"
 },
 {
 "app_event_id": "1e5ee877-3573-49c6-97b3-a2e9f0a41df0",
@@ -213,6 +237,20 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus.BZ)",
 "source_url": "https://www.cyprus.bz/events/december?sort=new"
+},
+{
+"app_event_id": "228cc872-b5d1-4bf6-a377-256ed7cdb15c",
+"muse_id": "CNE-F4992E79",
+"venue_id": "vinylio-wine-etc",
+"date": "2026-12-30",
+"time": "20:00",
+"title": "Andria Sourroulla + Andria Maria Kounna",
+"act_ids": [
+"act-andria-sourroulla"
+],
+"fixture_id": null,
+"source": "a public listing (Kind Events (Vinylio Wine Etc organiser page))",
+"source_url": "https://kind.events/events/andria-sourroulla-and-andria-maria-kounna-live"
 },
 {
 "app_event_id": "25710625-2914-483e-82fa-e2a95ef63fe4",
@@ -347,6 +385,18 @@
 "fixture_id": "8dd7e01e-fab2-4351-b195-e388f4516483",
 "source": "the venue",
 "source_url": "https://www.acesbarpaphos.com/"
+},
+{
+"app_event_id": "3978376f-e653-46f2-a913-88a9c494257c",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Fulham vs Arsenal",
+"act_ids": [],
+"fixture_id": "ee373890-b02c-4ea0-88f5-48ba58aa3647",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792826324206691/"
 },
 {
 "app_event_id": "3ada0d0c-b573-401a-9a58-87f1ef5d0f22",
@@ -531,6 +581,18 @@
 "source_url": "https://events.letsgo.cy/en/event/soup-fest-in-aradippou-2026-12-30-649"
 },
 {
+"app_event_id": "4fa3a3ba-f964-4509-b98e-fcc742c4dec9",
+"muse_id": null,
+"venue_id": "monara",
+"date": "2026-12-30",
+"time": "21:00",
+"title": "Showing: PDC World Darts Championship – evening session",
+"act_ids": [],
+"fixture_id": "519a5340-29a0-4acf-b1cf-06abd1b8fbcb",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/"
+},
+{
 "app_event_id": "52a69b9c-75a6-45e5-8f6c-d2c76e490a5d",
 "muse_id": null,
 "venue_id": "nags-head-pub",
@@ -565,6 +627,18 @@
 "fixture_id": "519a5340-29a0-4acf-b1cf-06abd1b8fbcb",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "5ca4eaa8-88af-40ca-abfd-f7b52eebf7f2",
+"muse_id": null,
+"venue_id": "estadio-sports-bar",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Coventry City vs Brentford",
+"act_ids": [],
+"fixture_id": "5bbfe397-d0ca-42fc-b16e-799477f96e23",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/"
 },
 {
 "app_event_id": "5e141e09-df3d-4cb0-ae51-a14fe32dc142",
@@ -603,6 +677,18 @@
 "source_url": "https://onradar.events/en/event/1742"
 },
 {
+"app_event_id": "6219656c-140b-4d17-8a08-9e29ad2d8d4a",
+"muse_id": null,
+"venue_id": "estadio-sports-bar",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Crystal Palace vs Bournemouth",
+"act_ids": [],
+"fixture_id": "fdff4613-ffdb-4be3-8db6-5715de2380ed",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/"
+},
+{
 "app_event_id": "669620e3-d02b-4f39-a9fb-db94a36c984f",
 "muse_id": null,
 "venue_id": "nicosia-municipal-theatre",
@@ -639,6 +725,30 @@
 "source_url": "https://barleys-bar.com/"
 },
 {
+"app_event_id": "68c54168-f973-44ff-b34f-72fa9bfcf3c8",
+"muse_id": null,
+"venue_id": "estadio-sports-bar",
+"date": "2026-12-30",
+"time": "22:15",
+"title": "Showing: Aston Villa vs Liverpool",
+"act_ids": [],
+"fixture_id": "8dd7e01e-fab2-4351-b195-e388f4516483",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/"
+},
+{
+"app_event_id": "69186e4c-f22f-4c53-8056-4004b7507835",
+"muse_id": null,
+"venue_id": "estadio-sports-bar",
+"date": "2026-12-30",
+"time": "22:15",
+"title": "Showing: Ipswich Town vs Chelsea",
+"act_ids": [],
+"fixture_id": "964f6e70-d288-4733-b6ff-5e183b0ab9ab",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/"
+},
+{
 "app_event_id": "6ada4f8b-4daf-4a87-96bf-d901664b95b4",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -661,6 +771,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/703"
+},
+{
+"app_event_id": "6ba090e8-15bc-4960-bf6c-11e0168a5c89",
+"muse_id": null,
+"venue_id": "monara",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Manchester United vs Sunderland",
+"act_ids": [],
+"fixture_id": "7ff6f90a-ebdb-4742-9f7f-1119abc96230",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/"
 },
 {
 "app_event_id": "6d46b763-9d41-4134-ac02-2a76d8af7a8f",
@@ -711,6 +833,18 @@
 "source_url": "https://onradar.events/en/event/3760"
 },
 {
+"app_event_id": "74964166-c5a1-424e-bea6-7134a385f3af",
+"muse_id": null,
+"venue_id": "monara",
+"date": "2026-12-30",
+"time": "22:15",
+"title": "Showing: Aston Villa vs Liverpool",
+"act_ids": [],
+"fixture_id": "8dd7e01e-fab2-4351-b195-e388f4516483",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/"
+},
+{
 "app_event_id": "753186ef-59d0-4fb8-8cbc-b3afe615675a",
 "muse_id": null,
 "venue_id": "nags-head-pub",
@@ -721,6 +855,18 @@
 "fixture_id": "fdff4613-ffdb-4be3-8db6-5715de2380ed",
 "source": "the venue",
 "source_url": "https://nagscy.com/"
+},
+{
+"app_event_id": "759b787d-d597-43f2-b40b-f181dca57ac3",
+"muse_id": null,
+"venue_id": "estadio-sports-bar",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Manchester United vs Sunderland",
+"act_ids": [],
+"fixture_id": "7ff6f90a-ebdb-4742-9f7f-1119abc96230",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/"
 },
 {
 "app_event_id": "763ca2e5-1107-423a-8036-13c3b3f2b486",
@@ -837,6 +983,18 @@
 "source_url": "https://onradar.events/en/event/3751"
 },
 {
+"app_event_id": "7dce2ed3-b38a-4cf2-a450-9ec4192880bf",
+"muse_id": null,
+"venue_id": "estadio-sports-bar",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Fulham vs Arsenal",
+"act_ids": [],
+"fixture_id": "ee373890-b02c-4ea0-88f5-48ba58aa3647",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/"
+},
+{
 "app_event_id": "7de80d4e-8eaa-487d-860f-62c1b1a7030f",
 "muse_id": null,
 "venue_id": "cozo-comfort-zone",
@@ -871,6 +1029,18 @@
 "fixture_id": "7ff6f90a-ebdb-4742-9f7f-1119abc96230",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "87fe2357-bbcd-43f0-b7ae-9409e7c5df36",
+"muse_id": null,
+"venue_id": "monara",
+"date": "2026-12-30",
+"time": "14:30",
+"title": "Showing: PDC World Darts Championship – afternoon session",
+"act_ids": [],
+"fixture_id": "0f477bc0-85d3-40e1-b9a6-96de4db0aa9a",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/"
 },
 {
 "app_event_id": "883c7691-7477-477c-927b-a058558fe9fc",
@@ -1033,6 +1203,30 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3752681678221156/"
 },
 {
+"app_event_id": "9d8fe813-0264-46fe-8a37-4d1df03d2499",
+"muse_id": null,
+"venue_id": "monara",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Fulham vs Arsenal",
+"act_ids": [],
+"fixture_id": "ee373890-b02c-4ea0-88f5-48ba58aa3647",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/"
+},
+{
+"app_event_id": "9ed80a3d-248c-4233-82c9-d27bac4dcdb3",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-30",
+"time": "21:45",
+"title": "Showing: Rangers vs Dundee",
+"act_ids": [],
+"fixture_id": "93ede262-6c1f-439e-bad8-46dee72e4ec8",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792826324206691/"
+},
+{
 "app_event_id": "a09f6fa2-c029-4ee9-8147-f6e85b756da2",
 "muse_id": "CNE-1475DA8A",
 "venue_id": "pig-n-whistle",
@@ -1043,6 +1237,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook page: Pig N Whistle)",
 "source_url": "https://www.facebook.com/pignwhistlekapparis/posts/pfbid033hj1zaqRHY8AAjwPoQdxdYqfmLRoMU8zi2z4RCbdEcJBV6L8fh6q8NcM5Xz5UBHVl"
+},
+{
+"app_event_id": "a156a315-8a4a-440c-bbf8-63c70bd50b26",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Newcastle United vs Nottingham Forest",
+"act_ids": [],
+"fixture_id": "bd79180b-f1d7-4272-a4df-e621c4d33349",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792826324206691/"
 },
 {
 "app_event_id": "a61c3635-5a73-4c5c-8c0a-e131a2794e5b",
@@ -1121,6 +1327,18 @@
 "source_url": "https://events.letsgo.cy/en/event/kakopetria-christmas-village-2026-12-25-2496"
 },
 {
+"app_event_id": "aedfd7d0-bd96-4615-befc-788a84238807",
+"muse_id": null,
+"venue_id": "monara",
+"date": "2026-12-30",
+"time": "22:15",
+"title": "Showing: Ipswich Town vs Chelsea",
+"act_ids": [],
+"fixture_id": "964f6e70-d288-4733-b6ff-5e183b0ab9ab",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/"
+},
+{
 "app_event_id": "af8b8984-1079-4644-8b6c-db9c6be89eee",
 "muse_id": null,
 "venue_id": "karanti-bar",
@@ -1131,6 +1349,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/3932"
+},
+{
+"app_event_id": "afe06356-b1ca-4416-b865-78473a348610",
+"muse_id": null,
+"venue_id": "central-square",
+"date": "2026-12-30",
+"time": "19:00",
+"title": "Tevkros Neokleous and Louis Night Show Band give a festive meeting in Poli Chrysochous",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6087"
 },
 {
 "app_event_id": "b6ac7df4-f98e-47ef-86af-01c833ac9d88",
@@ -1231,6 +1461,18 @@
 "source_url": "https://lima.events/en/events/6067"
 },
 {
+"app_event_id": "c33fd02a-b67a-4f52-b16e-b732b6964e25",
+"muse_id": null,
+"venue_id": "monara",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Crystal Palace vs Bournemouth",
+"act_ids": [],
+"fixture_id": "fdff4613-ffdb-4be3-8db6-5715de2380ed",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/"
+},
+{
 "app_event_id": "c5379957-5172-4245-b95b-be0bd00e0987",
 "muse_id": null,
 "venue_id": "taps",
@@ -1277,6 +1519,18 @@
 "fixture_id": null,
 "source": "a public listing (Loftys Paphos)",
 "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02A6VcedRLh3U6FLMGSL5XoZhfxrKvcWrH56BKJXQRheRgLrZYDkdJt6CZcQB8zyTpl&id=61557272352701"
+},
+{
+"app_event_id": "c99164ba-4cd0-4e4b-8982-3a7db250efb8",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Manchester United vs Sunderland",
+"act_ids": [],
+"fixture_id": "7ff6f90a-ebdb-4742-9f7f-1119abc96230",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792826324206691/"
 },
 {
 "app_event_id": "cb3083ca-9c06-458e-b88a-b6eeb51e9a8e",
@@ -1377,6 +1631,18 @@
 "source_url": "https://lima.events/en/events/5929"
 },
 {
+"app_event_id": "d8eb5c4d-d301-4d10-8b4d-749e7d725272",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2026-12-30",
+"time": "22:15",
+"title": "Showing: Ipswich Town vs Chelsea",
+"act_ids": [],
+"fixture_id": "964f6e70-d288-4733-b6ff-5e183b0ab9ab",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792826324206691/"
+},
+{
 "app_event_id": "de4e36a9-efe6-4f26-9952-bca30b49e274",
 "muse_id": null,
 "venue_id": "agros-village",
@@ -1387,6 +1653,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1467"
+},
+{
+"app_event_id": "e32c92e2-1e5f-4c59-8c49-acb172b9d3f0",
+"muse_id": null,
+"venue_id": "estadio-sports-bar",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Newcastle United vs Nottingham Forest",
+"act_ids": [],
+"fixture_id": "bd79180b-f1d7-4272-a4df-e621c4d33349",
+"source": "poster",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/"
 },
 {
 "app_event_id": "e495630c-1f5c-4f62-ae4b-f539cccad913",
@@ -1555,6 +1833,18 @@
 "fixture_id": "ee373890-b02c-4ea0-88f5-48ba58aa3647",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "f92740aa-9915-4e9a-8a11-3052471645ac",
+"muse_id": null,
+"venue_id": "monara",
+"date": "2026-12-30",
+"time": "21:30",
+"title": "Showing: Newcastle United vs Nottingham Forest",
+"act_ids": [],
+"fixture_id": "bd79180b-f1d7-4272-a4df-e621c4d33349",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/"
 },
 {
 "app_event_id": "f9abc1ca-34ef-4e81-9234-44721acf9e0b",
@@ -2163,6 +2453,20 @@
 "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0CRocEnEmB9Z9PhF14h5tPbMf89tnDB485UsUhP8rYocSXu7woeomo7WvFsjJy1Rul&id=61576785154898"
 },
 {
+"app_event_id": "46412628-6082-4693-90e3-06a9cbd0ef71",
+"muse_id": "CNE-C366CBA3",
+"venue_id": "glikomethi-tavern",
+"date": "2026-12-31",
+"time": "20:00",
+"title": "Γιώργος Γεωργιάδης + Γιώργος Κωνσταντίνου + Γεωργία Βρανά",
+"act_ids": [
+"act-m-cna-f4467a93"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Events Information group (Glikomethi holiday programme poster, doors 20:0)",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29977136848587462/"
+},
+{
 "app_event_id": "480dc9eb-2832-4681-becd-d924140902a8",
 "muse_id": "CNE-016B5A4A",
 "venue_id": "royal-hills",
@@ -2569,6 +2873,18 @@
 "source_url": "https://www.minthisresort.com/events/countdown-to-calm-stretch-mobility/"
 },
 {
+"app_event_id": "78619f74-e1e9-4e69-8748-8d09437cfb32",
+"muse_id": null,
+"venue_id": "lefkara-forest",
+"date": "2026-12-31",
+"time": "21:00",
+"title": "New Year's Eve Psychedelic",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6068"
+},
+{
 "app_event_id": "78a80f64-1d72-4d5e-b89d-eefc0a58b36c",
 "muse_id": null,
 "venue_id": "mayfair-hotel-gardens",
@@ -2636,11 +2952,14 @@
 "venue_id": "sarah-jazz-club",
 "date": "2026-12-31",
 "time": "21:30",
-"title": "Sarah's Jazz Club New Year's Eve Party & Buffet",
-"act_ids": [],
+"title": "Ioanna Troullidou + Marios Toumbas",
+"act_ids": [
+"act-ioanna-troullidou",
+"act-marios-toumbas-trio"
+],
 "fixture_id": null,
-"source": "a public listing (Facebook Events (public) | Sarah's Jazz Club (official website) ; Cyprus Events )",
-"source_url": "https://cypruseventsmap.com/guides/live-music-nicosia/"
+"source": "Nicosia Live Music Lovers group (Sarah's Jazz Club New Year's Eve post: €90/100 ",
+"source_url": "https://facebook.com/groups/139691159955942/permalink/2281053429153027/"
 },
 {
 "app_event_id": "8691712b-ffb4-4018-9eac-827b28a63ae5",
@@ -3915,6 +4234,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "5ecb3d80-172b-4cb1-9e58-065e9fb3ac94",
+"muse_id": null,
+"venue_id": "kaouras-square",
+"date": "2027-01-01",
+"time": "17:00",
+"title": "New Year's Vasilopita Cutting in Agros",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/new-years-vasilopita-cutting-in-agros-2027-01-01-2636"
+},
+{
 "app_event_id": "612ee38d-2fef-470c-9716-cac53417afd4",
 "muse_id": "CNE-D26B544E",
 "venue_id": "opus-events-venue",
@@ -3961,6 +4292,20 @@
 "fixture_id": null,
 "source": "a public listing (Minthis Resort (official event page))",
 "source_url": "https://www.minthisresort.com/events/new-years-day-dinner-at-amaracus/"
+},
+{
+"app_event_id": "69925c75-9852-4bb0-ab7d-be4d4d1ff065",
+"muse_id": "CNE-FFEA0203",
+"venue_id": "glikomethi-tavern",
+"date": "2027-01-01",
+"time": "20:00",
+"title": "Βιργινία Φούρναρη + Γεωργία Βρανά + Γιώργος Γεωργιάδης",
+"act_ids": [
+"act-m-cna-684dee37"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Events Information group (Glikomethi holiday programme poster, doors 20:0)",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29977136848587462/"
 },
 {
 "app_event_id": "6aa96717-aa1e-4b08-acc7-4c58ef16a0bc",
@@ -4689,6 +5034,20 @@
 "source_url": "https://www.instagram.com/p/Dg5bMROhZjF/"
 },
 {
+"app_event_id": "e511514b-9b25-478e-bdfe-ee8990c09132",
+"muse_id": "CNE-3FE2259C",
+"venue_id": "queen-vic",
+"date": "2027-01-01",
+"time": "19:00",
+"title": "Big Inches Karaoke",
+"act_ids": [
+"act-big-inches"
+],
+"fixture_id": null,
+"source": "a public listing (Whats on in Paphos Cyprus group (Queen Vic poster))",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792864777536179/"
+},
+{
 "app_event_id": "e5a74d97-6e91-4706-a2d8-3e7e899d08d7",
 "muse_id": null,
 "venue_id": "taps",
@@ -5017,6 +5376,20 @@
 "fixture_id": null,
 "source": "a public listing (Facebook Events (public); place corrected by the Cyprus Nights team 22 Dec 2026)",
 "source_url": "https://www.facebook.com/events/1756122278785421/"
+},
+{
+"app_event_id": "0f1ff1dd-3cad-403b-9f5d-bbceef8798c6",
+"muse_id": "CNE-76163A00",
+"venue_id": "glikomethi-tavern",
+"date": "2027-01-02",
+"time": "20:00",
+"title": "Γιώργος Γεωργιάδης + Γιώργος Κωνσταντίνου + Γεωργία Βρανά",
+"act_ids": [
+"act-m-cna-f4467a93"
+],
+"fixture_id": null,
+"source": "a public listing (Cyprus Events Information group (Glikomethi holiday programme poster, doors 20:0)",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29977136848587462/"
 },
 {
 "app_event_id": "13292557-80a5-4c47-8805-fae081e93686",
@@ -5999,6 +6372,18 @@
 "fixture_id": "b2f0e008-accf-46f9-9401-aa06381f14f5",
 "source": "the venue",
 "source_url": "https://barleys-bar.com/"
+},
+{
+"app_event_id": "86b1f7db-b34c-4573-9d37-a85f615bad00",
+"muse_id": null,
+"venue_id": "black-brick",
+"date": "2027-01-02",
+"time": "17:00",
+"title": "Showing: APOEL Nicosia vs Anorthosis",
+"act_ids": [],
+"fixture_id": "978f8802-9bff-4013-adc4-2fcbfd6443b2",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/100078856907535/posts/pfbid02Rw5DuZKrEdJPdUAJfimzWQ2gTrmVoUMeXaEsNuckCcauCkv5XfZA4GQkJMDt8pNQl/"
 },
 {
 "app_event_id": "885d1ba9-f3c5-4777-a710-80b0d353164f",
@@ -7487,6 +7872,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "a8ab49c0-23ae-4c78-a017-cebc91f879c2",
+"muse_id": null,
+"venue_id": "black-brick",
+"date": "2027-01-03",
+"time": "16:00",
+"title": "Showing: Chelsea vs Newcastle United",
+"act_ids": [],
+"fixture_id": "b8c7fbe1-55e6-456d-a3fe-f1a8561bff2a",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/100078856907535/posts/pfbid02ptZbdFR15Yv4aeSjjX8JVNJiLixch7MLZVyE4gXd5t9rd7gPwj7AHyBoyU69BjUWl/"
+},
+{
 "app_event_id": "acb088fe-339c-4fa4-89ce-dd269f8d2c67",
 "muse_id": null,
 "venue_id": "thoc-theatre-evis-gavrilides-hall",
@@ -7509,6 +7906,18 @@
 "fixture_id": "54b26c1b-0db9-402f-848b-e7be727b5cfa",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "adcc6359-0a4e-4024-91e4-8a8878e60e25",
+"muse_id": null,
+"venue_id": "promitheas-sports-bar-grill",
+"date": "2027-01-03",
+"time": "19:00",
+"title": "Showing: Apollon Limassol vs Omonia Nicosia",
+"act_ids": [],
+"fixture_id": "3d79de03-3258-4017-9519-ca817b5b5e72",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.instagram.com/p/DhczhRQxWY7/"
 },
 {
 "app_event_id": "b0d7e6fc-12a7-409d-9db8-b09c37304f7a",
@@ -7631,6 +8040,18 @@
 "source_url": "https://nagscy.com/"
 },
 {
+"app_event_id": "c4cdfa73-c46e-43b0-a88b-c818c9a2005f",
+"muse_id": null,
+"venue_id": "black-brick",
+"date": "2027-01-03",
+"time": "17:15",
+"title": "Showing: Real Madrid vs Getafe",
+"act_ids": [],
+"fixture_id": "fe294c95-e858-412d-93d8-5eab8807188a",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/100078856907535/posts/pfbid02ptZbdFR15Yv4aeSjjX8JVNJiLixch7MLZVyE4gXd5t9rd7gPwj7AHyBoyU69BjUWl/"
+},
+{
 "app_event_id": "c5d0b6e1-7eb9-46f1-8e9a-c7ba09cd502d",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -7689,6 +8110,32 @@
 "fixture_id": "4305c7ae-f800-49f1-9d65-6a7d80b2d122",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "ceded41d-4579-4e42-8ac4-f427ba979ae6",
+"muse_id": null,
+"venue_id": "black-brick",
+"date": "2027-01-03",
+"time": "18:30",
+"title": "Showing: Manchester City vs Tottenham Hotspur",
+"act_ids": [],
+"fixture_id": "4305c7ae-f800-49f1-9d65-6a7d80b2d122",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/100078856907535/posts/pfbid02ptZbdFR15Yv4aeSjjX8JVNJiLixch7MLZVyE4gXd5t9rd7gPwj7AHyBoyU69BjUWl/"
+},
+{
+"app_event_id": "d3cb1792-5965-4fc9-8b72-41ab078c42b9",
+"muse_id": "CNE-7B55A8ED",
+"venue_id": "makarios-avenue",
+"date": "2027-01-03",
+"time": "17:00–23:00",
+"title": "Street Party Volume 2",
+"act_ids": [
+"act-katherine-petrou"
+],
+"fixture_id": null,
+"source": "a public listing (NB Music group (Paphos Municipality street party poster, P. Chrysanthou/K. Kanar)",
+"source_url": "https://facebook.com/groups/Nitbats/permalink/30428282243441247/"
 },
 {
 "app_event_id": "d800adaa-f1df-441c-a03d-279f47383002",
@@ -7785,6 +8232,18 @@
 "fixture_id": null,
 "source": "a public listing (palscyprus.com)",
 "source_url": "https://palscyprus.com/events/the-phoenix-smells-of-onion/"
+},
+{
+"app_event_id": "f6491bcc-0da8-4371-bf4b-382dd81d0a59",
+"muse_id": null,
+"venue_id": "black-brick",
+"date": "2027-01-03",
+"time": "19:00",
+"title": "Showing: Apollon Limassol vs Omonia Nicosia",
+"act_ids": [],
+"fixture_id": "3d79de03-3258-4017-9519-ca817b5b5e72",
+"source": "venue's Facebook or Instagram page",
+"source_url": "https://www.facebook.com/100078856907535/posts/pfbid02ptZbdFR15Yv4aeSjjX8JVNJiLixch7MLZVyE4gXd5t9rd7gPwj7AHyBoyU69BjUWl/"
 },
 {
 "app_event_id": "f693db37-bdb8-48b6-bf96-3fbf79e8d0fe",
@@ -8822,6 +9281,20 @@
 "source_url": "https://onradar.events/en/event/4110"
 },
 {
+"app_event_id": "fe9fb78d-ec1e-4441-b89a-330b67e82f48",
+"muse_id": "CNE-C5336A2F",
+"venue_id": "ta-kala-kathoumena",
+"date": "2027-01-05",
+"time": "21:00",
+"title": "Fota & Bass: ALAS",
+"act_ids": [
+"act-alas"
+],
+"fixture_id": null,
+"source": "a public listing (ALAS Instagram poster (jungle drum and bass, free entry))",
+"source_url": "https://www.instagram.com/p/DhWKEv1tKTG/"
+},
+{
 "app_event_id": "ff8ba31e-194a-4365-9b94-5e334e53dfb0",
 "muse_id": null,
 "venue_id": "ravens-music-hall",
@@ -9396,6 +9869,18 @@
 "fixture_id": "a458c301-1bcd-472f-b59c-c32c33e9707d",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "f7e0faab-2b6f-4b90-8285-41ffbf4429cb",
+"muse_id": null,
+"venue_id": "acropolis-park",
+"date": "2027-01-06",
+"time": "11:30",
+"title": "Epiphany Water Blessing at Acropolis Park",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/epiphany-water-blessing-at-acropolis-park-2027-01-06-2640"
 },
 {
 "app_event_id": "f91ebbec-4dc1-4806-8151-c34bc49a1cdf",
@@ -10304,6 +10789,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "30dcc0b7-2d59-4731-a859-830bdccb6ec5",
+"muse_id": null,
+"venue_id": "theatro-versus",
+"date": "2027-01-09",
+"time": "20:30",
+"title": "I Nyxta",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/3c99/i-nyxta-2026-1"
+},
+{
 "app_event_id": "316bf001-96e0-41f1-a16f-d43bd9bf1715",
 "muse_id": null,
 "venue_id": "taps",
@@ -10680,6 +11177,20 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "7c56b4b1-5fd2-4189-9380-90c518c8f9cb",
+"muse_id": "CNE-36B93633",
+"venue_id": "dracula-club",
+"date": "2027-01-09",
+"time": "22:00",
+"title": "Greek Night: DJ Rafaello + DJ Pavlos",
+"act_ids": [
+"act-dj-rafaello"
+],
+"fixture_id": null,
+"source": "a public listing (ΧΩΡΙΣΦΡΕΝΑ / xorisfrena.cy Instagram (organiser poster, posted 2026-12-30))",
+"source_url": "https://www.instagram.com/reel/DhktNW3oGKu/"
+},
+{
 "app_event_id": "7ee13fb8-f7a8-4c6e-b7ed-8e4de795c0ea",
 "muse_id": null,
 "venue_id": "taps",
@@ -10824,6 +11335,20 @@
 "fixture_id": "80d5eba6-885b-4992-8b04-187250be4756",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "9d638c5f-7dca-49e6-82cf-8aea672fa04d",
+"muse_id": "CNE-D32F642B",
+"venue_id": "downtown-live",
+"date": "2027-01-09",
+"time": "22:00",
+"title": "Prospectus live",
+"act_ids": [
+"act-prospectus"
+],
+"fixture_id": null,
+"source": "a public listing (Kind Events)",
+"source_url": "https://kind.events/events/prospectus-live-at-downtown-live-2"
 },
 {
 "app_event_id": "a103d9ac-fb05-4ff5-98db-dfb03dd863db",
@@ -11152,6 +11677,20 @@
 "fixture_id": "e4fc8348-ea06-4fec-b406-e41ace106357",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "df0024a7-8ca2-4f36-b5e5-2e23be7cfe0f",
+"muse_id": "CNE-8D76EB29",
+"venue_id": "vinylio-wine-etc",
+"date": "2027-01-09",
+"time": "21:00",
+"title": "A journey through Greek song: Dimitris Christodoulidis + Stefani Michail + Spyros Spyrou",
+"act_ids": [
+"act-dimitris-christodoulidis"
+],
+"fixture_id": null,
+"source": "a public listing (Kind Events (Vinylio Wine Etc organiser page))",
+"source_url": "https://kind.events/events/a-journey-through-greek-song-at-vinylio"
 },
 {
 "app_event_id": "e5e1cfc7-4cdc-4d37-bc56-1cb2f11ec1e2",
@@ -11892,6 +12431,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "e62dc338-6b38-47b7-8ebb-b801bf43ca2d",
+"muse_id": "CNE-8C411CF5",
+"venue_id": "choros-o",
+"date": "2027-01-10",
+"time": "19:00",
+"title": "Conversations with MAMÁ",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Cyprus Now)",
+"source_url": "https://cyprusnow.app/event/conversaciones-con-mamá-θεατρική-παράσταση-2027-2027-01-27"
+},
+{
 "app_event_id": "ef32e08d-a4e3-40e2-9066-fd465b6d096f",
 "muse_id": null,
 "venue_id": "the-garrison-bar-grill",
@@ -12516,6 +13067,18 @@
 "source_url": null
 },
 {
+"app_event_id": "74402cb4-4dac-47af-a467-3cac1b04ec99",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-13",
+"time": "15:00",
+"title": "Showing: Shaun Murphy vs Mark Allen",
+"act_ids": [],
+"fixture_id": "48da111e-146e-4e93-a625-e4d1cef24c31",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "7ac132ee-924b-43d4-8478-44868e576bd4",
 "muse_id": null,
 "venue_id": "sunmoon-creative-space",
@@ -12540,6 +13103,18 @@
 "fixture_id": null,
 "source": "a public listing (eventshub.cy)",
 "source_url": "https://eventshub.cy/en/event/chilia-cheria-2026-12-12?date=2027-01-13"
+},
+{
+"app_event_id": "8a2cc911-5a4d-49c3-a119-8809031d9730",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-13",
+"time": "15:00",
+"title": "Showing: Shaun Murphy vs Mark Allen",
+"act_ids": [],
+"fixture_id": "48da111e-146e-4e93-a625-e4d1cef24c31",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "8da7d496-bf8e-4970-ae17-529aed406237",
@@ -14456,6 +15031,20 @@
 "source_url": "https://eventshub.cy/en/event/starlight-3-works-by-finnish-composers-2027-01-28"
 },
 {
+"app_event_id": "e20973e9-a381-4b9b-bfa7-8c428262ca3c",
+"muse_id": null,
+"venue_id": "strovolos-municipal-theatre",
+"date": "2027-01-28",
+"time": "20:30",
+"title": "Cyprus Symphony Orchestra: Sibelius and Rautavaara, Nicosia",
+"act_ids": [
+"act-cyprus-symphony-orchestra"
+],
+"fixture_id": null,
+"source": "the info.cy events listing",
+"source_url": "https://info.cy/events/cyso-starlight-3-nicosia-2027"
+},
+{
 "app_event_id": "fa01292f-57e0-452c-bc90-b0e700f46b44",
 "muse_id": "CNE-D4922EA7",
 "venue_id": "attikon-multicultural-space",
@@ -14628,6 +15217,20 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus.BZ)",
 "source_url": "https://www.cyprus.bz/events/january?sort=new"
+},
+{
+"app_event_id": "e18f16a5-dfc2-40b4-a8cc-e3b012ab2459",
+"muse_id": null,
+"venue_id": "pattihio-municipal-theatre",
+"date": "2027-01-29",
+"time": "20:30",
+"title": "Cyprus Symphony Orchestra: Sibelius and Rautavaara, Limassol",
+"act_ids": [
+"act-cyprus-symphony-orchestra"
+],
+"fixture_id": null,
+"source": "the info.cy events listing",
+"source_url": "https://info.cy/events/cyso-starlight-3-limassol-2027"
 },
 {
 "app_event_id": "e551666f-eeff-4d5d-a307-e0bf366deb04",
@@ -14830,6 +15433,18 @@
 "source_url": "https://www.facebook.com/events/1701812411363019/"
 },
 {
+"app_event_id": "d803e552-4d6a-4a2f-bbff-368f0830e315",
+"muse_id": "CNE-192EA997",
+"venue_id": "latsia-municipal-theatre",
+"date": "2027-01-30",
+"time": "20:00",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
+},
+{
 "app_event_id": "e104af05-ff75-4ba9-89c1-c65e1725b0a6",
 "muse_id": "CNE-9A53F53A",
 "venue_id": "brasserie-au-bon-plaisir",
@@ -14890,6 +15505,18 @@
 "source_url": "https://eventshub.cy/en/event/agrios-sporos-2027-01-16?date=2027-01-31"
 },
 {
+"app_event_id": "3d2af396-22d8-44a6-9ace-007a7ec31195",
+"muse_id": "CNE-1BC66AFA",
+"venue_id": "latsia-municipal-theatre",
+"date": "2027-01-31",
+"time": "17:30",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
+},
+{
 "app_event_id": "4fb6cdf1-8fbf-4539-a86b-e396b731a705",
 "muse_id": "CNE-7A09EFFE",
 "venue_id": "music-hall-limassol",
@@ -14900,6 +15527,20 @@
 "fixture_id": null,
 "source": "a public listing (Music Hall Limassol Facebook poster post 2026-11-29; LetsGo Cyprus venue page)",
 "source_url": "https://events.letsgo.cy/en/venue/music-hall-limassol"
+},
+{
+"app_event_id": "52ee0907-195d-441f-93bc-c4118cdadf32",
+"muse_id": "CNE-469A61DC",
+"venue_id": "markideio-theatre",
+"date": "2027-01-31",
+"time": "16:00",
+"title": "Dimitris Moutsis for Children",
+"act_ids": [
+"act-dimitris-moutsis"
+],
+"fixture_id": null,
+"source": "a public listing (Pals Cyprus)",
+"source_url": "https://palscyprus.com/events/dimitris-moutsis-for-children/"
 },
 {
 "app_event_id": "8233a03e-016c-4295-8aa2-29d5a4196232",
@@ -15230,6 +15871,18 @@
 "source_url": "https://info.cy/events/concerts"
 },
 {
+"app_event_id": "de2e6eb7-277e-4363-bd17-65dad0d7830d",
+"muse_id": "CNE-AA02F7D8",
+"venue_id": "latsia-municipal-theatre",
+"date": "2027-02-05",
+"time": "20:00",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
+},
+{
 "app_event_id": "e8219ead-591b-4e80-9796-223127c5b04c",
 "muse_id": null,
 "venue_id": "pattihio-municipal-theatre",
@@ -15410,6 +16063,30 @@
 "fixture_id": null,
 "source": "a public listing (eventshub.cy)",
 "source_url": "https://eventshub.cy/en/event/agrios-sporos-2027-01-16?date=2027-02-06"
+},
+{
+"app_event_id": "ea158af0-50ee-4db4-b462-efeb05a59777",
+"muse_id": "CNE-8F072D97",
+"venue_id": "latsia-municipal-theatre",
+"date": "2027-02-06",
+"time": "20:00",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
+},
+{
+"app_event_id": "065abaeb-3aa7-4e96-98e5-a29a550c2b25",
+"muse_id": "CNE-B7D473D0",
+"venue_id": "latsia-municipal-theatre",
+"date": "2027-02-07",
+"time": "17:30",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
 },
 {
 "app_event_id": "0f6ddc09-fb7f-4c94-b232-824f9d057558",
@@ -15786,6 +16463,18 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
+"app_event_id": "b9cb335f-f25b-4bdb-9334-7210fb20ef77",
+"muse_id": "CNE-CA19037C",
+"venue_id": "latsia-municipal-theatre",
+"date": "2027-02-12",
+"time": "20:00",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
+},
+{
 "app_event_id": "c1e2172d-e658-462f-bc00-941e606259a9",
 "muse_id": "CNE-61431C23",
 "venue_id": "the-grandresort",
@@ -15796,6 +16485,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map)",
 "source_url": "https://cypruseventsmap.com/events/february/"
+},
+{
+"app_event_id": "c49a2ea4-cf6a-4d9d-8c2d-cb52340e1475",
+"muse_id": "CNE-A37B8942",
+"venue_id": "melina-mercouri-cultural-center",
+"date": "2027-02-12",
+"time": "20:30",
+"title": "Strictly Appropriate",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
 },
 {
 "app_event_id": "e3af7d72-18fe-42fb-9af8-0524a0bd78c4",
@@ -15932,6 +16633,18 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
+"app_event_id": "bf46a348-25bc-4d1b-accb-46619a4cf2c1",
+"muse_id": "CNE-183D8CBB",
+"venue_id": "melina-mercouri-cultural-center",
+"date": "2027-02-13",
+"time": "20:30",
+"title": "Strictly Appropriate",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
+},
+{
 "app_event_id": "d1035f98-f73e-4ca5-9425-98b227f541d7",
 "muse_id": "CNE-8BEE4EE8",
 "venue_id": "groovy-garden",
@@ -15942,6 +16655,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map)",
 "source_url": "https://cypruseventsmap.com/events/february/"
+},
+{
+"app_event_id": "07758b1f-87ab-40f9-9d63-06699257c4ff",
+"muse_id": "CNE-67F51C0F",
+"venue_id": "latsia-municipal-theatre",
+"date": "2027-02-14",
+"time": "17:30",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
 },
 {
 "app_event_id": "07d7d2b4-461f-428b-be31-08e76fe8fbb6",
@@ -15982,6 +16707,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/maverick-rewind"
+},
+{
+"app_event_id": "5fff7d94-9f55-4181-817a-a3b7179e9e31",
+"muse_id": "CNE-C92B48E7",
+"venue_id": "melina-mercouri-cultural-center",
+"date": "2027-02-14",
+"time": "19:00",
+"title": "Strictly Appropriate",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
 },
 {
 "app_event_id": "77df3349-34ab-4cb9-92e3-e3d9185ffcf6",
@@ -16082,6 +16819,30 @@
 "source_url": "https://themeetingbar.com/entertainers/karaoke"
 },
 {
+"app_event_id": "da548aa3-7a61-44f4-8c9d-c08f8e2112a8",
+"muse_id": "CNE-24B3CD6B",
+"venue_id": "pattihio-municipal-theatre",
+"date": "2027-02-15",
+"time": "20:30",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
+},
+{
+"app_event_id": "0c1bb2d8-207e-4e5c-844d-fcd438e229dd",
+"muse_id": "CNE-9B1AAF72",
+"venue_id": "pattihio-municipal-theatre",
+"date": "2027-02-16",
+"time": "20:30",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
+},
+{
 "app_event_id": "58e50ae0-1d98-4128-9e0d-9461d4788245",
 "muse_id": "CNE-7E657360",
 "venue_id": "meeting",
@@ -16162,6 +16923,18 @@
 "source_url": "https://themeetingbar.com/entertainers/pool-league-night"
 },
 {
+"app_event_id": "a4ea2477-ff00-4113-bc26-bf2ae4b87c77",
+"muse_id": "CNE-E53F47AD",
+"venue_id": "pattihio-municipal-theatre",
+"date": "2027-02-17",
+"time": "20:30",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
+},
+{
 "app_event_id": "c9e0d362-251d-4c5c-802f-d21b01845a73",
 "muse_id": "CNE-8CAE7024",
 "venue_id": "sarah-jazz-club",
@@ -16174,6 +16947,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Now venue schedule; Outcy series listing (17 Feb date))",
 "source_url": "https://cyprusnow.app/event/navidad-flamenca-2026-12-13"
+},
+{
+"app_event_id": "37eacc3d-d8d6-4863-8b14-1acaba531a31",
+"muse_id": "CNE-303D8276",
+"venue_id": "melina-mercouri-cultural-center",
+"date": "2027-02-18",
+"time": "20:30",
+"title": "Strictly Appropriate",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
 },
 {
 "app_event_id": "e3d761df-f99b-433a-be1a-2b661ba57cf9",
@@ -16228,6 +17013,18 @@
 "source_url": "https://eventshub.cy/en/event/eimai-kypraios-2027-01-15"
 },
 {
+"app_event_id": "3d7e7361-450e-489b-8db9-ae2a3f7b7fd6",
+"muse_id": "CNE-E83408AD",
+"venue_id": "latsia-municipal-theatre",
+"date": "2027-02-19",
+"time": "20:00",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
+},
+{
 "app_event_id": "6347d52f-f8b9-4901-a41f-8a6534070e8d",
 "muse_id": "CNE-AD2CE948",
 "venue_id": "music-hall-limassol",
@@ -16280,6 +17077,18 @@
 "source_url": "https://events.letsgo.cy/en/event/chilia-cheria-returns-to-thoc-for-a-second-run-2027-02-19-2528"
 },
 {
+"app_event_id": "c0979bc2-1b02-4423-8014-3c87b7b7daf2",
+"muse_id": "CNE-CFBE05C1",
+"venue_id": "melina-mercouri-cultural-center",
+"date": "2027-02-19",
+"time": "20:30",
+"title": "Strictly Appropriate",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
+},
+{
 "app_event_id": "f06adc55-4ee0-4c55-96ac-16c1576c8d7b",
 "muse_id": "CNE-B99BD2E8",
 "venue_id": "deloubak-bar-n-bites",
@@ -16290,6 +17099,30 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus.BZ)",
 "source_url": "https://www.cyprus.bz/events/february"
+},
+{
+"app_event_id": "94dcd174-5b3f-4409-99ae-cf3f515db24b",
+"muse_id": "CNE-D7D4A6CC",
+"venue_id": "latsia-municipal-theatre",
+"date": "2027-02-20",
+"time": "20:00",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
+},
+{
+"app_event_id": "9e31e227-61e0-4542-af6d-ef6421c00953",
+"muse_id": "CNE-DA855973",
+"venue_id": "melina-mercouri-cultural-center",
+"date": "2027-02-20",
+"time": "20:30",
+"title": "Strictly Appropriate",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
 },
 {
 "app_event_id": "d039435e-e588-400c-ad6f-553f4db93866",
@@ -16370,6 +17203,18 @@
 "source_url": "https://lima.events/en/events/5917"
 },
 {
+"app_event_id": "81a488b6-8095-4c48-b74f-1034f47592b2",
+"muse_id": "CNE-2DA40073",
+"venue_id": "melina-mercouri-cultural-center",
+"date": "2027-02-21",
+"time": "19:00",
+"title": "Strictly Appropriate",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
+},
+{
 "app_event_id": "a234577e-8638-4686-b3a7-0aa87954b8c9",
 "muse_id": "CNE-1D2FFEB6",
 "venue_id": "sapphire",
@@ -16406,6 +17251,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook Events (public))",
 "source_url": "https://www.facebook.com/events/1014534208361560/"
+},
+{
+"app_event_id": "fc9ec849-00d6-4299-b0a2-addbf34e266a",
+"muse_id": "CNE-9E1F1349",
+"venue_id": "latsia-municipal-theatre",
+"date": "2027-02-21",
+"time": "17:30",
+"title": "Madame Sousu",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30"
 },
 {
 "app_event_id": "ff8089e6-a61e-4cd0-9d56-65646b33e2a6",
@@ -16578,6 +17435,18 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
+"app_event_id": "d29ad492-a95e-484f-a41a-b47c938d5b95",
+"muse_id": "CNE-ABCE2C79",
+"venue_id": "melina-mercouri-cultural-center",
+"date": "2027-02-25",
+"time": "20:30",
+"title": "Strictly Appropriate",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
+},
+{
 "app_event_id": "62ba1071-018d-437c-afb7-9b0c8162e38d",
 "muse_id": "CNE-596A4106",
 "venue_id": "downtown-live",
@@ -16588,6 +17457,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map)",
 "source_url": "https://cypruseventsmap.com/events/anorimoi-downtown-live/"
+},
+{
+"app_event_id": "6d7b3b2f-a273-4da6-9c16-8c80a1f48136",
+"muse_id": "CNE-36749A79",
+"venue_id": "melina-mercouri-cultural-center",
+"date": "2027-02-26",
+"time": "20:30",
+"title": "Strictly Appropriate",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
 },
 {
 "app_event_id": "966d0fe2-f3ee-4d47-996a-a3ad526fb0e6",
@@ -16616,6 +17497,18 @@
 "fixture_id": null,
 "source": "a public listing (Sapphire Bar & Diner website (weekly show nights))",
 "source_url": "https://www.sapphirerestobar.com/"
+},
+{
+"app_event_id": "11ac76dc-881b-48b8-b948-11e6707904c4",
+"muse_id": "CNE-C12B1A67",
+"venue_id": "melina-mercouri-cultural-center",
+"date": "2027-02-27",
+"time": "20:30",
+"title": "Strictly Appropriate",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
 },
 {
 "app_event_id": "23777157-0ed9-4900-b27a-726ef9e92147",
@@ -16680,6 +17573,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/emma-siobhan"
+},
+{
+"app_event_id": "0e56f5e3-7851-4b00-874a-9d6ef6fbb565",
+"muse_id": "CNE-E7072D71",
+"venue_id": "melina-mercouri-cultural-center",
+"date": "2027-02-28",
+"time": "19:00",
+"title": "Strictly Appropriate",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub)",
+"source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
 },
 {
 "app_event_id": "3761b9bb-bd6b-4848-aa60-ee51f7faa87e",

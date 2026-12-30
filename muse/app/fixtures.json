@@ -1,6 +1,6 @@
 {
-"made": "2026-12-30T10:51:01Z",
-"count": 491,
+"made": "2026-12-30T14:43:49Z",
+"count": 492,
 "fixtures": [
 {
 "fixture_id": "0f477bc0-85d3-40e1-b9a6-96de4db0aa9a",
@@ -5890,6 +5890,18 @@
 "away": "Leinster",
 "title": "Edinburgh vs Leinster",
 "kickoff_utc": "2027-02-27T19:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "Muse fixtures list"
+},
+{
+"fixture_id": "57f2d04e-e998-4aed-90de-9e722b1cadce",
+"sport": "mma",
+"competition": "UFC",
+"home": "Rafael Fiziev",
+"away": "Esteban Ribovics",
+"title": "UFC Fight Night Las Vegas: Rafael Fiziev v Esteban Ribovics",
+"kickoff_utc": "2027-02-28T01:00:00+00:00",
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"

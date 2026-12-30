@@ -1,22 +1,7 @@
 {
-"made": "2026-12-30T10:51:01Z",
-"count": 18,
+"made": "2026-12-30T14:43:49Z",
+"count": 16,
 "quiet_places": [
-{
-"venue_id": "vinylio-wine-etc",
-"name": "Vinylio Wine Etc",
-"district": "Limassol",
-"usually": [
-"dj",
-"live_music"
-],
-"last_show": "2026-12-26",
-"last_title": "XMAS JAZZ SPECIAL CONCERT",
-"look_at": [
-"https://www.facebook.com/vinylio.limassol/",
-"https://www.instagram.com/explore/locations/251090058918323"
-]
-},
 {
 "venue_id": "antonakis-music-hall",
 "name": "Κοσμικό Κέντρον Αντωνάκη - Antonakis Music Hall",
@@ -57,23 +42,6 @@
 "look_at": [
 "https://inamoasian.cy/",
 "https://www.facebook.com/103739931983694"
-]
-},
-{
-"venue_id": "dracula-club",
-"name": "Dracula Club",
-"district": "Larnaca",
-"usually": [
-"dancing",
-"dj",
-"live_music"
-],
-"last_show": "2026-12-23",
-"last_title": "SkAlliotika Christmas Party",
-"look_at": [
-"https://instagram.com/dracula.club?igshid=MzMyNGUyNmU2YQ%3D%3D",
-"https://www.facebook.com/184521508316456",
-"https://www.instagram.com/explore/locations/184521508316456"
 ]
 },
 {

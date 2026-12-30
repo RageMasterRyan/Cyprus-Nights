@@ -1,6 +1,6 @@
 {
-"made": "2026-12-30T10:51:01Z",
-"count": 2724,
+"made": "2026-12-30T14:43:49Z",
+"count": 2729,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -869,6 +869,25 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "acropolis-park",
+"muse_id": "CNV-99E46D5B",
+"name": "Acropolis Park",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Strovolos",
+"lat": 35.146445,
+"lng": 33.361578,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
@@ -7778,7 +7797,8 @@
 ],
 "tags": [
 "cocktails",
-"food"
+"food",
+"sports"
 ],
 "owner_managed": false,
 "closed": null
@@ -30758,6 +30778,26 @@
 "closed": null
 },
 {
+"venue_id": "kaouras-square",
+"muse_id": "CNV-2EC90924",
+"name": "Kaouras Square",
+"kind": "event_venue",
+"district": "Limassol",
+"area": "Agros",
+"lat": 34.918075,
+"lng": 33.018176,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"live_music",
+"outdoor"
+],
+"owner_managed": false,
+"closed": null
+},
+{
 "venue_id": "kapi",
 "muse_id": "NOPIN-kapi-nic",
 "name": "KAPI",
@@ -35064,6 +35104,26 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "lefkara-forest",
+"muse_id": "CNV-A11D496E",
+"name": "Lefkara Forest",
+"kind": "event_venue",
+"district": "Larnaca",
+"area": "Pano Lefkara",
+"lat": 34.87317,
+"lng": 33.278114,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"dj",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
@@ -40032,6 +40092,25 @@
 "https://www.facebook.com/755976337602582"
 ],
 "tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "melina-mercouri-cultural-center",
+"muse_id": "CNV-411D11CD",
+"name": "Melina Mercouri Cultural Center",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "Kaimakli, Athinas Street",
+"lat": 35.175324,
+"lng": 33.371487,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [
+"live_music"
+],
 "owner_managed": false,
 "closed": null
 },
@@ -62367,6 +62446,30 @@
 ],
 "tags": [
 "food"
+],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "ta-kala-kathoumena",
+"muse_id": "CNV-8AB47A57",
+"name": "Ta Kala Kathoumena",
+"kind": "taverna",
+"district": "Nicosia",
+"area": "Old Town, Nikokleous Street",
+"lat": 35.173476,
+"lng": 33.361969,
+"hours": null,
+"phone": "+35722664654",
+"website": null,
+"links": [
+"https://www.facebook.com/takalakathoumena"
+],
+"tags": [
+"dj",
+"food",
+"live_music",
+"outdoor"
 ],
 "owner_managed": false,
 "closed": null
