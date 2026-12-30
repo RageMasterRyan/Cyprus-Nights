@@ -1,0 +1,1308 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-30-b",
+ "run_date": "2026-12-30",
+ "app_files_made": "2026-12-30T10:51:01Z",
+ "window": {
+  "from": "2026-12-30",
+  "to": "2027-02-28"
+ },
+ "summary": "37 shows (incl. 1 change), 28 showings, 1 deal, 1 fixture, 5 new places, 19 new acts, 9 missing places answered.",
+ "new_places": [
+  {
+   "area": "Pano Lefkara",
+   "checked": "2026-12-30",
+   "confidence": 78,
+   "description": "Forest party site on Lefkara Mountain, above Pano Lefkara, used for outdoor electronic music events.",
+   "district": "Larnaca",
+   "id": "CNV-A11D496E",
+   "kind": "event_venue",
+   "lat": 34.87317,
+   "links": {},
+   "lng": 33.278114,
+   "name": "Lefkara Forest",
+   "not_same_as": [
+    "the-forest"
+   ],
+   "sources": [
+    "https://lima.events/en/events/6068",
+    "https://cyprusnow.app/event/new-years-eve-psychedelic-2026-12-31"
+   ],
+   "tags": [
+    "dj",
+    "outdoor"
+   ]
+  },
+  {
+   "area": "Agros",
+   "checked": "2026-12-30",
+   "confidence": 92,
+   "description": "The central square of Agros, by the Kaouras fountain, where the village holds concerts and its Christmas Village programme.",
+   "district": "Limassol",
+   "id": "CNV-2EC90924",
+   "kind": "event_venue",
+   "lat": 34.918075,
+   "links": {},
+   "lng": 33.018176,
+   "name": "Kaouras Square",
+   "not_same_as": [
+    "o-kaouras-cafe-lounge-bar",
+    "agros-village"
+   ],
+   "sources": [
+    "https://market-cyprus.com/navid.62.nwsid.1274.pg.1/agros-christmas-village.htm",
+    "https://expatifyguide.com/living/christmas-villages-in-cyprus-2026/",
+    "https://www.instagram.com/explore/locations/110951031492458"
+   ],
+   "tags": [
+    "live_music",
+    "outdoor"
+   ]
+  },
+  {
+   "area": "Strovolos",
+   "checked": "2026-12-30",
+   "confidence": 95,
+   "description": "Municipal park in Strovolos with a lake, bridge and caves used for concerts and community events, including the Epiphany blessing of the waters.",
+   "district": "Nicosia",
+   "id": "CNV-99E46D5B",
+   "kind": "event_venue",
+   "lat": 35.146445,
+   "links": {},
+   "lng": 33.361578,
+   "name": "Acropolis Park",
+   "not_same_as": [
+    "by-the-bridge",
+    "acropolis-restaurant"
+   ],
+   "sources": [
+    "https://cypruspassion.com/epiphany-in-cyprus-2027/",
+    "https://www.cyprus.bz/venue/acropolis-park"
+   ],
+   "tags": [
+    "outdoor"
+   ]
+  },
+  {
+   "id": "CNV-411D11CD",
+   "name": "Melina Mercouri Cultural Center",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "Kaimakli, Athinas Street",
+   "lat": 35.175324,
+   "lng": 33.371487,
+   "tags": [
+    "live_music"
+   ],
+   "description": "Municipal cultural centre by the Famagusta Gate in Nicosia, used for theatre and concerts.",
+   "confidence": 85,
+   "sources": [
+    "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
+   ],
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNV-8AB47A57",
+   "name": "Ta Kala Kathoumena",
+   "kind": "taverna",
+   "district": "Nicosia",
+   "area": "Old Town, Nikokleous Street",
+   "lat": 35.173476,
+   "lng": 33.361969,
+   "phone": "+35722664654",
+   "links": {
+    "facebook": "https://www.facebook.com/takalakathoumena"
+   },
+   "tags": [
+    "food",
+    "live_music",
+    "dj",
+    "outdoor"
+   ],
+   "description": "Alternative kafeneio and bar in old Nicosia, by Faneromeni, with live music and DJ nights.",
+   "confidence": 90,
+   "sources": [
+    "https://www.facebook.com/takalakathoumena",
+    "https://www.instagram.com/p/DhWKEv1tKTG/"
+   ],
+   "checked": "2026-12-30"
+  }
+ ],
+ "new_acts": [
+  {
+   "id": "CNA-8EC7C667",
+   "name": "Dimitris Moutsis",
+   "sources": [
+    "https://palscyprus.com/events/dimitris-moutsis-for-children/"
+   ]
+  },
+  {
+   "id": "CNA-D8148A76",
+   "name": "Andria Sourroulla",
+   "sources": [
+    "https://kind.events/events/andria-sourroulla-and-andria-maria-kounna-live"
+   ]
+  },
+  {
+   "id": "CNA-88524944",
+   "name": "Andria Maria Kounna",
+   "sources": [
+    "https://kind.events/events/andria-sourroulla-and-andria-maria-kounna-live"
+   ]
+  },
+  {
+   "id": "CNA-414D2A87",
+   "name": "Dimitris Christodoulidis",
+   "sources": [
+    "https://kind.events/events/a-journey-through-greek-song-at-vinylio"
+   ]
+  },
+  {
+   "id": "CNA-A54667E5",
+   "name": "Stefani Michail",
+   "sources": [
+    "https://kind.events/events/a-journey-through-greek-song-at-vinylio"
+   ]
+  },
+  {
+   "id": "CNA-3C1798C0",
+   "name": "Spyros Spyrou",
+   "sources": [
+    "https://kind.events/events/a-journey-through-greek-song-at-vinylio"
+   ]
+  },
+  {
+   "id": "CNA-A280E37E",
+   "name": "DJ Rafaello",
+   "sources": [
+    "https://www.instagram.com/reel/DhktNW3oGKu/"
+   ]
+  },
+  {
+   "id": "CNA-22446AA4",
+   "name": "DJ Pavlos",
+   "sources": [
+    "https://www.instagram.com/reel/DhktNW3oGKu/"
+   ]
+  },
+  {
+   "id": "CNA-69D29670",
+   "name": "Big Inches",
+   "sources": [
+    "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792864777536179/"
+   ]
+  },
+  {
+   "id": "CNA-F4467A93",
+   "name": "Γιώργος Γεωργιάδης",
+   "sources": [
+    "https://facebook.com/groups/cyprusevents/permalink/29977136848587462/"
+   ]
+  },
+  {
+   "id": "CNA-B23D84B8",
+   "name": "Γιώργος Κωνσταντίνου",
+   "sources": [
+    "https://facebook.com/groups/cyprusevents/permalink/29977136848587462/"
+   ]
+  },
+  {
+   "id": "CNA-5EBA51D2",
+   "name": "Γεωργία Βρανά",
+   "sources": [
+    "https://facebook.com/groups/cyprusevents/permalink/29977136848587462/"
+   ]
+  },
+  {
+   "id": "CNA-684DEE37",
+   "name": "Βιργινία Φούρναρη",
+   "sources": [
+    "https://facebook.com/groups/cyprusevents/permalink/29977136848587462/"
+   ]
+  },
+  {
+   "id": "CNA-16ADC126",
+   "name": "ALAS",
+   "sources": [
+    "https://www.instagram.com/p/DhWKEv1tKTG/"
+   ]
+  },
+  {
+   "id": "CNA-A563EE92",
+   "name": "Katherine Petrou",
+   "sources": [
+    "https://facebook.com/groups/Nitbats/permalink/30428282243441247/"
+   ]
+  },
+  {
+   "id": "CNA-998938C2",
+   "name": "Alexis Kasinos",
+   "sources": [
+    "https://facebook.com/groups/Nitbats/permalink/30428282243441247/"
+   ]
+  },
+  {
+   "id": "CNA-C3F481AA",
+   "name": "Playlist Band",
+   "sources": [
+    "https://facebook.com/groups/Nitbats/permalink/30428282243441247/"
+   ]
+  },
+  {
+   "id": "CNA-9CD4F915",
+   "name": "DJ Konik",
+   "sources": [
+    "https://facebook.com/groups/Nitbats/permalink/30428282243441247/"
+   ]
+  },
+  {
+   "id": "CNA-9EED1028",
+   "name": "Ioanna Troullidou",
+   "sources": [
+    "https://facebook.com/groups/139691159955942/permalink/2281053429153027/"
+   ]
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "CNF-4D85CA4D",
+   "sport": "mma",
+   "competition": "UFC",
+   "home": "Rafael Fiziev",
+   "away": "Esteban Ribovics",
+   "title": "UFC Fight Night Las Vegas: Rafael Fiziev v Esteban Ribovics",
+   "date": "2027-02-28",
+   "start": "03:00",
+   "status": "scheduled",
+   "source_url": "https://www.si.com/fannation/mma/news/ufc-announces-banger-main-event-early-2027-ufc-fight-night-card",
+   "checked": "2026-12-30"
+  }
+ ],
+ "events": [
+  {
+   "id": "CNE-D32F642B",
+   "action": "add",
+   "venue_id": "downtown-live",
+   "date": "2027-01-09",
+   "start": "22:00",
+   "title": "Prospectus live",
+   "type": "live_music",
+   "act_ids": [
+    "act-prospectus"
+   ],
+   "source_url": "https://kind.events/events/prospectus-live-at-downtown-live-2",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "source_name": "Kind Events"
+  },
+  {
+   "id": "CNE-8C411CF5",
+   "action": "add",
+   "venue_id": "choros-o",
+   "date": "2027-01-10",
+   "start": "19:00",
+   "title": "Conversations with MAMÁ",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://cyprusnow.app/event/conversaciones-con-mamá-θεατρική-παράσταση-2027-2027-01-27",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€18-20",
+   "source_name": "Cyprus Now"
+  },
+  {
+   "id": "CNE-469A61DC",
+   "action": "add",
+   "venue_id": "markideio-theatre",
+   "date": "2027-01-31",
+   "start": "16:00",
+   "title": "Dimitris Moutsis for Children",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-8EC7C667"
+   ],
+   "source_url": "https://palscyprus.com/events/dimitris-moutsis-for-children/",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€12",
+   "source_name": "Pals Cyprus"
+  },
+  {
+   "id": "CNE-192EA997",
+   "action": "add",
+   "venue_id": "latsia-municipal-theatre",
+   "date": "2027-01-30",
+   "start": "20:00",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-1BC66AFA",
+   "action": "add",
+   "venue_id": "latsia-municipal-theatre",
+   "date": "2027-01-31",
+   "start": "17:30",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-AA02F7D8",
+   "action": "add",
+   "venue_id": "latsia-municipal-theatre",
+   "date": "2027-02-05",
+   "start": "20:00",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-8F072D97",
+   "action": "add",
+   "venue_id": "latsia-municipal-theatre",
+   "date": "2027-02-06",
+   "start": "20:00",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-B7D473D0",
+   "action": "add",
+   "venue_id": "latsia-municipal-theatre",
+   "date": "2027-02-07",
+   "start": "17:30",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-CA19037C",
+   "action": "add",
+   "venue_id": "latsia-municipal-theatre",
+   "date": "2027-02-12",
+   "start": "20:00",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-67F51C0F",
+   "action": "add",
+   "venue_id": "latsia-municipal-theatre",
+   "date": "2027-02-14",
+   "start": "17:30",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-24B3CD6B",
+   "action": "add",
+   "venue_id": "pattihio-municipal-theatre",
+   "date": "2027-02-15",
+   "start": "20:30",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-9B1AAF72",
+   "action": "add",
+   "venue_id": "pattihio-municipal-theatre",
+   "date": "2027-02-16",
+   "start": "20:30",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-E53F47AD",
+   "action": "add",
+   "venue_id": "pattihio-municipal-theatre",
+   "date": "2027-02-17",
+   "start": "20:30",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-E83408AD",
+   "action": "add",
+   "venue_id": "latsia-municipal-theatre",
+   "date": "2027-02-19",
+   "start": "20:00",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-D7D4A6CC",
+   "action": "add",
+   "venue_id": "latsia-municipal-theatre",
+   "date": "2027-02-20",
+   "start": "20:00",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-9E1F1349",
+   "action": "add",
+   "venue_id": "latsia-municipal-theatre",
+   "date": "2027-02-21",
+   "start": "17:30",
+   "title": "Madame Sousu",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/mantam-sousou-2027-2027-01-30",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€22",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-A37B8942",
+   "action": "add",
+   "venue_id": "CNV-411D11CD",
+   "date": "2027-02-12",
+   "start": "20:30",
+   "title": "Strictly Appropriate",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€15",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-183D8CBB",
+   "action": "add",
+   "venue_id": "CNV-411D11CD",
+   "date": "2027-02-13",
+   "start": "20:30",
+   "title": "Strictly Appropriate",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€15",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-C92B48E7",
+   "action": "add",
+   "venue_id": "CNV-411D11CD",
+   "date": "2027-02-14",
+   "start": "19:00",
+   "title": "Strictly Appropriate",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€15",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-303D8276",
+   "action": "add",
+   "venue_id": "CNV-411D11CD",
+   "date": "2027-02-18",
+   "start": "20:30",
+   "title": "Strictly Appropriate",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€15",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-CFBE05C1",
+   "action": "add",
+   "venue_id": "CNV-411D11CD",
+   "date": "2027-02-19",
+   "start": "20:30",
+   "title": "Strictly Appropriate",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€15",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-DA855973",
+   "action": "add",
+   "venue_id": "CNV-411D11CD",
+   "date": "2027-02-20",
+   "start": "20:30",
+   "title": "Strictly Appropriate",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€15",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-2DA40073",
+   "action": "add",
+   "venue_id": "CNV-411D11CD",
+   "date": "2027-02-21",
+   "start": "19:00",
+   "title": "Strictly Appropriate",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€15",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-ABCE2C79",
+   "action": "add",
+   "venue_id": "CNV-411D11CD",
+   "date": "2027-02-25",
+   "start": "20:30",
+   "title": "Strictly Appropriate",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€15",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-36749A79",
+   "action": "add",
+   "venue_id": "CNV-411D11CD",
+   "date": "2027-02-26",
+   "start": "20:30",
+   "title": "Strictly Appropriate",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€15",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-C12B1A67",
+   "action": "add",
+   "venue_id": "CNV-411D11CD",
+   "date": "2027-02-27",
+   "start": "20:30",
+   "title": "Strictly Appropriate",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€15",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-E7072D71",
+   "action": "add",
+   "venue_id": "CNV-411D11CD",
+   "date": "2027-02-28",
+   "start": "19:00",
+   "title": "Strictly Appropriate",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "price": "€15",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-F4992E79",
+   "action": "add",
+   "venue_id": "vinylio-wine-etc",
+   "date": "2026-12-30",
+   "start": "20:00",
+   "title": "Andria Sourroulla + Andria Maria Kounna",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-D8148A76",
+    "CNA-88524944"
+   ],
+   "source_url": "https://kind.events/events/andria-sourroulla-and-andria-maria-kounna-live",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "source_name": "Kind Events (Vinylio Wine Etc organiser page)"
+  },
+  {
+   "id": "CNE-8D76EB29",
+   "action": "add",
+   "venue_id": "vinylio-wine-etc",
+   "date": "2027-01-09",
+   "start": "21:00",
+   "title": "A journey through Greek song: Dimitris Christodoulidis + Stefani Michail + Spyros Spyrou",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-414D2A87",
+    "CNA-A54667E5",
+    "CNA-3C1798C0"
+   ],
+   "source_url": "https://kind.events/events/a-journey-through-greek-song-at-vinylio",
+   "source_kind": "listing_site",
+   "checked": "2026-12-30",
+   "source_name": "Kind Events (Vinylio Wine Etc organiser page)"
+  },
+  {
+   "id": "CNE-36B93633",
+   "action": "add",
+   "venue_id": "dracula-club",
+   "date": "2027-01-09",
+   "start": "22:00",
+   "title": "Greek Night: DJ Rafaello + DJ Pavlos",
+   "type": "dj",
+   "act_ids": [
+    "CNA-A280E37E",
+    "CNA-22446AA4"
+   ],
+   "source_url": "https://www.instagram.com/reel/DhktNW3oGKu/",
+   "source_kind": "act_social",
+   "checked": "2026-12-30",
+   "price": "€10",
+   "source_name": "ΧΩΡΙΣΦΡΕΝΑ / xorisfrena.cy Instagram (organiser poster, posted 2026-12-30)"
+  },
+  {
+   "id": "CNE-3FE2259C",
+   "action": "add",
+   "venue_id": "queen-vic",
+   "date": "2027-01-01",
+   "start": "19:00",
+   "title": "Big Inches Karaoke",
+   "type": "karaoke",
+   "act_ids": [
+    "CNA-69D29670"
+   ],
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792864777536179/",
+   "source_kind": "other",
+   "checked": "2026-12-30",
+   "source_name": "Whats on in Paphos Cyprus group (Queen Vic poster)"
+  },
+  {
+   "id": "CNE-C366CBA3",
+   "action": "add",
+   "venue_id": "glikomethi-tavern",
+   "date": "2026-12-31",
+   "start": "20:00",
+   "title": "Γιώργος Γεωργιάδης + Γιώργος Κωνσταντίνου + Γεωργία Βρανά",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-F4467A93",
+    "CNA-B23D84B8",
+    "CNA-5EBA51D2"
+   ],
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29977136848587462/",
+   "source_kind": "other",
+   "checked": "2026-12-30",
+   "source_name": "Cyprus Events Information group (Glikomethi holiday programme poster, doors 20:00)"
+  },
+  {
+   "id": "CNE-FFEA0203",
+   "action": "add",
+   "venue_id": "glikomethi-tavern",
+   "date": "2027-01-01",
+   "start": "20:00",
+   "title": "Βιργινία Φούρναρη + Γεωργία Βρανά + Γιώργος Γεωργιάδης",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-684DEE37",
+    "CNA-5EBA51D2",
+    "CNA-F4467A93"
+   ],
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29977136848587462/",
+   "source_kind": "other",
+   "checked": "2026-12-30",
+   "source_name": "Cyprus Events Information group (Glikomethi holiday programme poster, doors 20:00)"
+  },
+  {
+   "id": "CNE-76163A00",
+   "action": "add",
+   "venue_id": "glikomethi-tavern",
+   "date": "2027-01-02",
+   "start": "20:00",
+   "title": "Γιώργος Γεωργιάδης + Γιώργος Κωνσταντίνου + Γεωργία Βρανά",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-F4467A93",
+    "CNA-B23D84B8",
+    "CNA-5EBA51D2"
+   ],
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29977136848587462/",
+   "source_kind": "other",
+   "checked": "2026-12-30",
+   "source_name": "Cyprus Events Information group (Glikomethi holiday programme poster, doors 20:00)"
+  },
+  {
+   "id": "CNE-C5336A2F",
+   "action": "add",
+   "venue_id": "CNV-8AB47A57",
+   "date": "2027-01-05",
+   "start": "21:00",
+   "title": "Fota & Bass: ALAS",
+   "type": "dj",
+   "act_ids": [
+    "CNA-16ADC126"
+   ],
+   "source_url": "https://www.instagram.com/p/DhWKEv1tKTG/",
+   "source_kind": "poster",
+   "checked": "2026-12-30",
+   "price": "Free",
+   "source_name": "ALAS Instagram poster (jungle drum and bass, free entry)"
+  },
+  {
+   "id": "CNE-7B55A8ED",
+   "action": "add",
+   "venue_id": "makarios-avenue",
+   "date": "2027-01-03",
+   "start": "17:00",
+   "title": "Street Party Volume 2",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-A563EE92",
+    "CNA-998938C2",
+    "CNA-C3F481AA",
+    "CNA-9CD4F915"
+   ],
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30428282243441247/",
+   "source_kind": "poster",
+   "checked": "2026-12-30",
+   "end": "23:00",
+   "source_name": "NB Music group (Paphos Municipality street party poster, P. Chrysanthou/K. Kanari junction)"
+  },
+  {
+   "id": "CNE-99375C17",
+   "action": "change",
+   "app_event_id": "81a35119-c731-43e0-bd1c-97cab98ee3b1",
+   "venue_id": "sarah-jazz-club",
+   "date": "2026-12-31",
+   "start": "21:30",
+   "title": "Ioanna Troullidou + Marios Toumbas",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-9EED1028",
+    "act-marios-toumbas-trio"
+   ],
+   "price": "€60-100",
+   "source_url": "https://facebook.com/groups/139691159955942/permalink/2281053429153027/",
+   "source_kind": "other",
+   "source_name": "Nicosia Live Music Lovers group (Sarah's Jazz Club New Year's Eve post: €90/100 with buffet, €60/65 without)",
+   "checked": "2026-12-30"
+  }
+ ],
+ "showings": [
+  {
+   "id": "CNE-59C6FFBB",
+   "action": "add",
+   "venue_id": "black-brick",
+   "fixture_id": "978f8802-9bff-4013-adc4-2fcbfd6443b2",
+   "source_url": "https://www.facebook.com/100078856907535/posts/pfbid02Rw5DuZKrEdJPdUAJfimzWQ2gTrmVoUMeXaEsNuckCcauCkv5XfZA4GQkJMDt8pNQl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-E7B1182D",
+   "action": "add",
+   "venue_id": "black-brick",
+   "fixture_id": "b8c7fbe1-55e6-456d-a3fe-f1a8561bff2a",
+   "source_url": "https://www.facebook.com/100078856907535/posts/pfbid02ptZbdFR15Yv4aeSjjX8JVNJiLixch7MLZVyE4gXd5t9rd7gPwj7AHyBoyU69BjUWl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-B693AD84",
+   "action": "add",
+   "venue_id": "black-brick",
+   "fixture_id": "4305c7ae-f800-49f1-9d65-6a7d80b2d122",
+   "source_url": "https://www.facebook.com/100078856907535/posts/pfbid02ptZbdFR15Yv4aeSjjX8JVNJiLixch7MLZVyE4gXd5t9rd7gPwj7AHyBoyU69BjUWl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-27BC5121",
+   "action": "add",
+   "venue_id": "black-brick",
+   "fixture_id": "fe294c95-e858-412d-93d8-5eab8807188a",
+   "source_url": "https://www.facebook.com/100078856907535/posts/pfbid02ptZbdFR15Yv4aeSjjX8JVNJiLixch7MLZVyE4gXd5t9rd7gPwj7AHyBoyU69BjUWl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-00B46F1B",
+   "action": "add",
+   "venue_id": "black-brick",
+   "fixture_id": "3d79de03-3258-4017-9519-ca817b5b5e72",
+   "source_url": "https://www.facebook.com/100078856907535/posts/pfbid02ptZbdFR15Yv4aeSjjX8JVNJiLixch7MLZVyE4gXd5t9rd7gPwj7AHyBoyU69BjUWl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-411D64D9",
+   "action": "add",
+   "venue_id": "promitheas-sports-bar-grill",
+   "fixture_id": "3d79de03-3258-4017-9519-ca817b5b5e72",
+   "source_url": "https://www.instagram.com/p/DhczhRQxWY7/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-8A5D9A06",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "0f477bc0-85d3-40e1-b9a6-96de4db0aa9a",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-6D273933",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "519a5340-29a0-4acf-b1cf-06abd1b8fbcb",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-7AE21370",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "5bbfe397-d0ca-42fc-b16e-799477f96e23",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-DB3AEA88",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "7ff6f90a-ebdb-4742-9f7f-1119abc96230",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-3E5972B3",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "bd79180b-f1d7-4272-a4df-e621c4d33349",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-C4BECD95",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "ee373890-b02c-4ea0-88f5-48ba58aa3647",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-420540CC",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "fdff4613-ffdb-4be3-8db6-5715de2380ed",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-CB66DA36",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "8dd7e01e-fab2-4351-b195-e388f4516483",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-7949376C",
+   "action": "add",
+   "venue_id": "monara",
+   "fixture_id": "964f6e70-d288-4733-b6ff-5e183b0ab9ab",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid0KzQZoveBtopdhkBBNYf9u2UKTpcLLzLNmwPpmL6pysJWnAjzuhQST62X7T3Lj6SVl/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-AE3BFA19",
+   "action": "add",
+   "venue_id": "estadio-sports-bar",
+   "fixture_id": "5bbfe397-d0ca-42fc-b16e-799477f96e23",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-FAAA07B4",
+   "action": "add",
+   "venue_id": "estadio-sports-bar",
+   "fixture_id": "fdff4613-ffdb-4be3-8db6-5715de2380ed",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-91A61A4A",
+   "action": "add",
+   "venue_id": "estadio-sports-bar",
+   "fixture_id": "ee373890-b02c-4ea0-88f5-48ba58aa3647",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-2471327E",
+   "action": "add",
+   "venue_id": "estadio-sports-bar",
+   "fixture_id": "7ff6f90a-ebdb-4742-9f7f-1119abc96230",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-3A142DA8",
+   "action": "add",
+   "venue_id": "estadio-sports-bar",
+   "fixture_id": "bd79180b-f1d7-4272-a4df-e621c4d33349",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-10A05491",
+   "action": "add",
+   "venue_id": "estadio-sports-bar",
+   "fixture_id": "8dd7e01e-fab2-4351-b195-e388f4516483",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-FC1CD2B1",
+   "action": "add",
+   "venue_id": "estadio-sports-bar",
+   "fixture_id": "964f6e70-d288-4733-b6ff-5e183b0ab9ab",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-8E45518F",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "ee373890-b02c-4ea0-88f5-48ba58aa3647",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792826324206691/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-EEDC1D8C",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "7ff6f90a-ebdb-4742-9f7f-1119abc96230",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792826324206691/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-47D95FF5",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "bd79180b-f1d7-4272-a4df-e621c4d33349",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792826324206691/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-F326F2CA",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "8dd7e01e-fab2-4351-b195-e388f4516483",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792826324206691/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-EC09DD78",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "964f6e70-d288-4733-b6ff-5e183b0ab9ab",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792826324206691/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "CNE-79FA8858",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "93ede262-6c1f-439e-bad8-46dee72e4ec8",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792826324206691/",
+   "source_kind": "poster",
+   "checked": "2026-12-30"
+  }
+ ],
+ "deals": [
+  {
+   "id": "CND-5C9D4FBD",
+   "action": "add",
+   "venue_id": "the-lodge",
+   "title": "Sunday Roast",
+   "details": "€35 per person, every Sunday from 13:00: all three roast meats, traditional trimmings and dessert. Full à la carte menu also available.",
+   "days": [
+    "sun"
+   ],
+   "from": "13:00",
+   "source_url": "https://thelodge.eu/christmas-paphos/",
+   "source_kind": "venue_site",
+   "source_name": "The Lodge website",
+   "checked": "2026-12-30"
+  }
+ ],
+ "listing_places": [
+  {
+   "place": "mall of cyprus — first floor parking, nicosia",
+   "venue_id": "mall-of-cyprus"
+  },
+  {
+   "place": "tourist information office, larnaca",
+   "reason": "A tourist information office used as the meeting point for a guided walk, not a show venue or place to go out."
+  },
+  {
+   "place": "lefkara forest",
+   "venue_id": "CNV-A11D496E"
+  },
+  {
+   "place": "royal hills nikokleia, asprokremmou, nikokleia, pafos 8505",
+   "venue_id": "royal-hills"
+  },
+  {
+   "pin_wrong": true,
+   "place": "theatro ena, limassol",
+   "venue_id": "theatro-versus"
+  },
+  {
+   "place": "christmas village, polis chrysochous, paphos",
+   "venue_id": "central-square"
+  },
+  {
+   "place": "deryneia christmas village, famagusta",
+   "venue_id": "panagia-square-deryneia"
+  },
+  {
+   "place": "kouras square, kouras square, agros",
+   "venue_id": "CNV-2EC90924"
+  },
+  {
+   "place": "acropolis park, acropolis park, strovolos",
+   "venue_id": "CNV-99E46D5B"
+  }
+ ],
+ "skipped": [
+  {
+   "what": "Opera Gala extra date 2027-02-15 Pattihio 19:00 (EventsHub only)",
+   "why": "Other sources and organiser copy say two evenings, 13-14 Feb only; 15 Feb also clashes with Madame Sousu at Pattihio 20:30. Not sent without corroboration.",
+   "source_url": "https://eventshub.cy/en/event/opera-gala-celebrate-the-love-2027-02-13"
+  },
+  {
+   "what": "Opera Gala extra date 2027-02-21 Pattihio 19:00 (EventsHub only)",
+   "why": "Other sources and organiser copy say two evenings, 13-14 Feb only; 15 Feb also clashes with Madame Sousu at Pattihio 20:30. Not sent without corroboration.",
+   "source_url": "https://eventshub.cy/en/event/opera-gala-celebrate-the-love-2027-02-13"
+  },
+  {
+   "what": "Monara 1 Jan carvery event row (NEW YEAR TONY CARVERY 13:00)",
+   "why": "should be a deal: optional €35 carvery alongside 14:00 Tony H + Dave Roberts music; one-day, no deal row sent. Flagged for reclassification.",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3515448985294035/"
+  },
+  {
+   "what": "Evis Simple Cafe darts showings 30 Dec 21:00, 2 Jan 21:30 semi-finals, 3 Jan 22:00 final",
+   "why": "Venue identity ambiguous between simple-evis-bar-evis-pub and v175 Evis pub; poster pin matches neither. Not guessed.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792683597554297/"
+  },
+  {
+   "what": "Karantina meze restaurant, Limassol, New Year Day midday live music (Orestis Stylianidis, Stefani Nerou, Kostas Onisilou)",
+   "why": "No start time stated (midday only) and venue not in app; start never guessed. Pin 34.673336,33.032787, phone +35799603126 verified for a future add.",
+   "source_url": "https://facebook.com/groups/2216939776/permalink/10165581778819777/"
+  },
+  {
+   "what": "The Lodge closed 21 Dec 2026, reopens 6 Jan 2027",
+   "why": "Closure is a health-check row, not daily; app shows closed:null. Sunday Roast deal sent.",
+   "source_url": "https://thelodge.eu/christmas-paphos/"
+  },
+  {
+   "what": "JK One Resto Bar New Year Eve poster (retro music, complimentary entrance)",
+   "why": "No start time on poster; also Sonhe quiet-place Instagram link points to JK One, not Sonhe - links need fixing.",
+   "source_url": "https://www.instagram.com/reel/DhLcU4GssLA/"
+  },
+  {
+   "what": "Sunday Lunch Carvery every Sunday poster (multiple groups)",
+   "why": "Venue still not identifiable from poster OCR; not guessed.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29978163681818112/"
+  },
+  {
+   "what": "Sapphire Bar & Diner move to Il Vesuvio, Mandria, 6 Jan 2027 (Feed lead)",
+   "why": "Already flagged: 54 event rows need a venue-move decision by Ryan/Claude; not resent.",
+   "source_url": "https://www.facebook.com/SapphireDiner/posts/pfbid02oBHoDnimMBc2x3ZfX1kyzEF1GXoYY9D9G7Uiwf5gZBrY2vRCBqRGSCnYKjs4AHVxl"
+  },
+  {
+   "what": "Monara New Year Eve Glitz & Glamour, Mid-Life Crisis, almost sold out (Feed lead)",
+   "why": "Already in app 31 Dec 19:00 at monara; status only, nothing to send.",
+   "source_url": "https://www.facebook.com/groups/227786714303480/permalink/2806707803078012/"
+  },
+  {
+   "what": "Conversaciones con Mamá 2027-01-30 Palio Xydadiko Limassol 20:30 and 2027-02-14 Larnaca Municipal Theatre 19:00",
+   "why": "Neither venue in venues.json, no pin verified; needs new places",
+   "source_url": "https://cyprusnow.app/event/conversaciones-con-mamá-θεατρική-παράσταση-2027-2027-01-27"
+  },
+  {
+   "what": "Vanya Is Alive 15-17 Jan Russian Cultural Center Nicosia from €50; Elena Isaeva 28-31 Jan same venue",
+   "why": "Venue not in venues.json, per-day start times not stated on exact pages",
+   "source_url": "https://palscyprus.com/events/vanya-is-alive/"
+  },
+  {
+   "what": "Winter Jazz Melodies 31 Jan 10:15 Leventis Gallery (family concert)",
+   "why": "A. G. Leventis Gallery not in venues.json (app has Leventis Municipal Museum, different); price not stated",
+   "source_url": "https://palscyprus.com/events/family-concert-winter-jazz-melodies/"
+  },
+  {
+   "what": "HAKUNA MATATA 6 Feb Polemidion Municipal Theatre + 7 Feb PASIDI Amphitheatre, 11:00/16:00, €10",
+   "why": "Children's show, neither venue in venues.json",
+   "source_url": "https://eventshub.cy/en/event/chakouna-matata-mia-istoria-gia-to-na-zeis-choris-fovo-2027-02-06?date=2027-02-07"
+  },
+  {
+   "what": "Manolis Bar Quiz 3 Jan 19:15; Tradewinds Bar quiz 13 Jan 20:00; Double Gemini ABC Quiz 30 Dec 14:00",
+   "why": "Venues not found in venues.json under those names; Double Gemini already started. Needs place resolution",
+   "source_url": "https://www.facebook.com/ianrgolf/posts/pfbid0EpJ9ZHiDDQjQ2YMAKuXpygDueZenGHeKJBXJ9khLuBJ6cY6JrmYKj3Gjhp6KTDd1l"
+  },
+  {
+   "what": "Negotiating Knowledge 15-16 Jan Bank of Cyprus Cultural Foundation, free",
+   "why": "Talk/performance programme, no start time on exact page",
+   "source_url": "https://eventshub.cy/en/event/negotiating-knowledge-2026-11-20"
+  },
+  {
+   "what": "Minthis Après-M 1/3/4/5 Jan; Lanes NYD brunch",
+   "why": "Already in app / Minthis script-covered",
+   "source_url": "https://eventshub.cy/en/event/apres-m-sto-minthis-2026-12-18?date=2027-01-03"
+  },
+  {
+   "what": "Antonakis 2027-01-23 2K1X 21:30 €12",
+   "why": "Already in events.json (app_event cb07301f); EventsHub is not script-covered but no change to send",
+   "source_url": "https://eventshub.cy/en/event/2k1x-dyo-kithares-mia-chroia-2027-01-23"
+  },
+  {
+   "what": "Attikon 2027-01-28 Victor Patrascan 20:00",
+   "why": "Already in events.json (app_event fa01292f)",
+   "source_url": "https://palscyprus.com/events/victor-patrascan-the-biggest-problem-in-the-world-in-paphos/"
+  },
+  {
+   "what": "INAMO live Sax & Flute / Ethnic Anatolian nights (website wording)",
+   "why": "No day, date or start time stated on venue site; cannot send weekly rows without guessing",
+   "source_url": "https://inamoasian.cy/"
+  },
+  {
+   "what": "Facebook timelines for all 6 (vinylio.limassol, 1158842187616378, 103739931983694, 184521508316456, 473587643418673; ARTIO has no FB look_at)",
+   "why": "facebook-cli 403 Profile Not Accessible - known gap; checked via social.search/browser.search/websites instead, so a FB-only announcement could be missed",
+   "source_url": "https://www.facebook.com/vinylio.limassol/"
+  },
+  {
+   "what": "JK One Resto Bar (jk-one-resto-bar, NOT Sonhe) New Year's Eve 2026 poster: 'Festive Vibes, Retro & more Music', reservations only, complimentary entrance, no minimum charge, posted 2026-12-20 on @jkon",
+   "why": "No start time on poster and empty caption; start required, never guess. Also reached via Sonhe's look_at Instagram link, which is wrong for Sonhe - Sonhe's links need fixing (jkone_restobar belongs to jk-one-resto-bar). Poster saved quietC/sonhe-nye.jpg (actually JK One).",
+   "source_url": "https://www.instagram.com/reel/DhLcU4GssLA/"
+  },
+  {
+   "what": "Nikos Kouros / Theodoros Trachonitis at JK One Resto Bar 2027-01-05 20:30",
+   "why": "Already in events.json at jk-one-resto-bar (app_event_id 6447b124-8546-4f83-9ea4-b6fc3b0884b0); also surfaced via onradar (script-covered). Not resent, and not a Sonhe event.",
+   "source_url": "https://onradar.events/en/2027-01-05"
+  },
+  {
+   "what": "Singer Auditions at JK One Resto Bar 2027-01-07 20:30 (atomicauditions.live)",
+   "why": "Not one of the six quiet places (JK One, reached via Sonhe's wrong Instagram link); audition, not a public show listing for this lane. Flagged for parent only.",
+   "source_url": "https://atomicauditions.live/"
+  },
+  {
+   "what": "Taverna Skourouvinnos live music / Teejay's Pub live acoustic sets / Sands resident DJ",
+   "why": "Generic/seasonal descriptions and reviews only; no venue statement of a weekly night with day+start in last 60 days readable (Facebook timelines 403), so no weekly rows guessed.",
+   "source_url": "https://skourouvinnos.com/"
+  }
+ ]
+}
