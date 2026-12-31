@@ -1,0 +1,83 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-31-b",
+ "run_date": "2026-12-31",
+ "app_files_made": "2026-12-31T05:15:54Z",
+ "window": {
+  "from": "2026-12-31",
+  "to": "2027-02-28"
+ },
+ "summary": "Fix for daily-2026-12-31 rows sent back: Maria Theodotou not_same_as Maria Theotou, DJ Tasos mapped to act-dj-tasos-g, Moutsis act link.",
+ "new_places": [],
+ "new_acts": [
+  {
+   "id": "CNA-61CCF1DC",
+   "name": "Maria Theodotou",
+   "not_same_as": "act-maria-theotou",
+   "description": "Greek singer Maria Theodotou, performing with Angelos Augousti at Vinylio Wine Etc, Limassol. Different surname and performer from Maria Theotou.",
+   "sources": [
+    "https://facebook.com/groups/cyprusevents/permalink/29980947881539692/"
+   ]
+  }
+ ],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-E0076FCE",
+   "action": "add",
+   "venue_id": "vinylio-wine-etc",
+   "date": "2027-01-08",
+   "start": "21:00",
+   "title": "Angelos Augousti + Maria Theodotou live",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-795353CB",
+    "CNA-61CCF1DC"
+   ],
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29980947881539692/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-31",
+   "source_name": "Vinylio Wine Etc post in Cyprus Events Information group (full caption read: Fri 8/1/2027 21:00); acts not in acts.json under these names (Maria Theodotou is not Maria Theotou)"
+  },
+  {
+   "id": "CNE-4688460A",
+   "action": "add",
+   "venue_id": "studio-54-retro-club",
+   "date": "2026-12-31",
+   "start": "22:30",
+   "title": "New Year's Eve with DJ Tasos",
+   "type": "dj",
+   "act_ids": [
+    "act-dj-tasos-g"
+   ],
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30432242853045186/",
+   "source_kind": "poster",
+   "checked": "2026-12-31",
+   "price": "Free",
+   "source_name": "NB Music group poster (Studio 54 Retro Club, Chloraka Ave Paphos, free entry, doors 22:30); poster stored daily-2026-12-31/posters-out/posters/30432242853045186.jpg"
+  },
+  {
+   "id": "CNE-686782DE",
+   "action": "change",
+   "venue_id": "pattihio-municipal-theatre",
+   "date": "2027-02-02",
+   "start": "19:00",
+   "title": "Dimitris Moutsis for Children",
+   "type": "live_music",
+   "act_ids": [
+    "act-dimitris-moutsis"
+   ],
+   "source_url": "https://palscyprus.com/events/dimitris-moutsis-for-children-2/",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€12",
+   "source_name": "Pals Magazine Cyprus (organiser SoldOut Tickets)",
+   "app_event_id": "c5ea568a-d5c3-4308-b96f-10739682f429"
+  }
+ ],
+ "showings": [],
+ "deals": [],
+ "listing_places": [],
+ "skipped": []
+}
