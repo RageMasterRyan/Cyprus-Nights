@@ -1,0 +1,75 @@
+{
+ "run_id": "daily-2026-12-31-c",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-31T05:28:48Z' but the app files here were made '2026-12-31T17:14:59Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 0,
+  "new_acts": 0,
+  "fixtures": 0,
+  "events": 11,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 0,
+  "listing_places": 0
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "deals_added": 0,
+   "rules_added": 0,
+   "events_added": 5,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 8,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Beethoven — 200 Years: Cyprus Symphony Orchestra Concert” at Pallas Theater: now “Beethoven — 200 Years: Cyprus Symphony Orchestra Concert”, 2027-01-22 20:30 at Pallas Theater",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_cancel:1",
+    "label": "Cancel “Giannis Parios: name-day concert” (2027-01-07) at Nicosia Municipal Theatre",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   },
+   {
+    "key": "event_change:2",
+    "label": "Update “Ben Mills, It’s a Kinda Magic (Queen tribute)” at Sapphire Bar & Diner: now “Ben Mills – Greatest Hits Across the Decades”, 2027-01-16 20:00 at Il Vesuvio",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:3",
+    "label": "Update “NEW YEAR TONY CARVERY” at Monara Live Music & Sports Bar: now “New Year's Day Carvery with Tony H & Dave Roberts”, 2027-01-01 14:00 at Monara Live Music & Sports Bar",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_change:4",
+    "label": "Update “Deborah De Luca” at Hangar ETKO: now “Deborah De Luca”, 2027-01-01 19:00–23:59 at Hangar ETKO",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "event_cancel:5",
+    "label": "Cancel “Deborah De Luca” (2027-01-01) at ETKO Cyprus",
+    "outcome": "done: cancelled (people going are told; it doesn't count against the bar or the act)"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0
+ },
+ "next_action": "No action needed."
+}

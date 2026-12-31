@@ -1,6 +1,6 @@
 {
-"made": "2026-12-31T05:28:48Z",
-"count": 1433,
+"made": "2026-12-31T17:15:16Z",
+"count": 1482,
 "events": [
 {
 "app_event_id": "03adc092-70be-4e28-a873-aefc9c08bd38",
@@ -273,6 +273,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1749"
+},
+{
+"app_event_id": "28406f9a-6602-460e-a9fa-d657867f27d2",
+"muse_id": null,
+"venue_id": "st-george-beach-hotel-spa-resort",
+"date": "2026-12-31",
+"time": "20:00",
+"title": "Seafront gala and midnight countdown at St. George Beach",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/3fa8/seafront-gala-and-midnight-countdown-at-st-george-beach-2026"
 },
 {
 "app_event_id": "2aa7f6b8-eb62-45e6-a828-280924823fa7",
@@ -637,6 +649,18 @@
 "source_url": "https://stayhappening.com/e/new-year-party-E2IT088M27D"
 },
 {
+"app_event_id": "4a783c48-6bbc-444f-ac78-4f6e908bdddf",
+"muse_id": null,
+"venue_id": "jubilee-hotel-troodos",
+"date": "2026-12-31",
+"time": "10:00",
+"title": "New Year's Eve retro night at the Jubilee Hotel",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/3fa7/new-years-eve-retro-night-at-the-jubilee-hotel-2026"
+},
+{
 "app_event_id": "4b9d176a-0cb1-4b25-8cc8-41ff2d4d8e9a",
 "muse_id": null,
 "venue_id": "lofou-village",
@@ -769,6 +793,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/834"
+},
+{
+"app_event_id": "5e7ace5c-4c90-4f63-853a-c160628e6e8b",
+"muse_id": "CNE-10D0D76A",
+"venue_id": "diamonds-show-bar",
+"date": "2026-12-31",
+"time": "19:00",
+"title": "New Year's Celebration with Cabaret Show at Diamonds Showbar",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/new-years-celebration-with-cabaret-show-at-diamonds-showbar-2026-12-31-2650"
 },
 {
 "app_event_id": "5f932b3c-b77a-4b02-a45b-ee94f9ecdac9",
@@ -957,6 +993,18 @@
 "source_url": "https://events.letsgo.cy/en/event/golden-bay-gala-dinner-with-ballroom-dancing-2026-12-31-1519"
 },
 {
+"app_event_id": "74975343-c945-41ee-a6e6-01af1dad45f0",
+"muse_id": "CNE-598B93A3",
+"venue_id": "sarah-jazz-club",
+"date": "2026-12-31",
+"time": "21:30",
+"title": "New Year with live jazz at the new home of Sarah’s Jazz & Blues Club",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6104"
+},
+{
 "app_event_id": "74e0f801-b48f-4cc3-a3b7-0eaf4532de9e",
 "muse_id": "CNE-744E044E",
 "venue_id": "ceti-locale",
@@ -1093,21 +1141,6 @@
 "source_url": "https://onradar.events/en/event/703"
 },
 {
-"app_event_id": "81a35119-c731-43e0-bd1c-97cab98ee3b1",
-"muse_id": "CNE-598B93A3",
-"venue_id": "sarah-jazz-club",
-"date": "2026-12-31",
-"time": "21:30",
-"title": "Ioanna Troullidou + Marios Toumbas",
-"act_ids": [
-"act-ioanna-troullidou",
-"act-marios-toumbas-trio"
-],
-"fixture_id": null,
-"source": "Nicosia Live Music Lovers group (Sarah's Jazz Club New Year's Eve post: €90/100 ",
-"source_url": "https://facebook.com/groups/139691159955942/permalink/2281053429153027/"
-},
-{
 "app_event_id": "8691712b-ffb4-4018-9eac-827b28a63ae5",
 "muse_id": null,
 "venue_id": "columbia-beach-bar",
@@ -1130,6 +1163,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map — NYE parties)",
 "source_url": "https://cypruseventsmap.com/guides/best-new-years-eve-parties-cyprus/"
+},
+{
+"app_event_id": "8a4bf757-5aa1-4bf3-986b-c5a8748cfaa6",
+"muse_id": null,
+"venue_id": "new-division",
+"date": "2026-12-31",
+"time": "23:59",
+"title": "New Division New Year's Eve",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6119"
 },
 {
 "app_event_id": "8caf8dec-f9f1-447c-bbb4-207dfa824dff",
@@ -1274,6 +1319,18 @@
 "source_url": "https://facebook.com/groups/284040879091601/permalink/2419776105518057/"
 },
 {
+"app_event_id": "a0871acc-965e-47d9-adbf-bef07d6fbba3",
+"muse_id": null,
+"venue_id": "picnic",
+"date": "2026-12-31",
+"time": "23:59",
+"title": "Picnic NYE Party",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6120"
+},
+{
 "app_event_id": "a50646a5-df6c-48ff-9835-330eee1a8af1",
 "muse_id": "CNE-DA52E3FF",
 "venue_id": "sapphire",
@@ -1354,20 +1411,6 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/new-years-eve"
-},
-{
-"app_event_id": "b06136df-b6b4-4a87-910b-f6736f8ba124",
-"muse_id": "CNE-10D0D76A",
-"venue_id": "diamonds-show-bar",
-"date": "2026-12-31",
-"time": "19:00",
-"title": "New Year's Eve with Scarlett Harlett",
-"act_ids": [
-"act-scarlett-harlett"
-],
-"fixture_id": null,
-"source": "Diamonds Showbar Facebook event",
-"source_url": "https://www.facebook.com/events/1580303136819506/"
 },
 {
 "app_event_id": "b46718ce-0097-4339-be6d-59854c90ddf4",
@@ -2860,20 +2903,6 @@
 "source_url": "https://www.facebook.com/evros.antoniou.39/posts/pfbid0ZShfCdxBRZbBuxpqXTQawZDa712sdmnfLLVbSYoCfuSdHwhqEZ9UU2AGRfBMmVXpl"
 },
 {
-"app_event_id": "b7bf4ca9-e0b2-4e92-afdf-8c42a836c13b",
-"muse_id": "CNE-36F5DB0D",
-"venue_id": "etko-cyprus",
-"date": "2027-01-01",
-"time": "19:00–23:59",
-"title": "Deborah De Luca",
-"act_ids": [
-"act-deborah-de-luca"
-],
-"fixture_id": null,
-"source": "a public listing (ETKO Cyprus website)",
-"source_url": "https://etkocyprus.com/events/deborahdeluca"
-},
-{
 "app_event_id": "b8199ec0-d1f7-4bc6-b665-bc2806ad737e",
 "muse_id": "CNE-A4865476",
 "venue_id": "mouflon-coffee-co",
@@ -2988,12 +3017,14 @@
 "muse_id": "CNE-DD3B93DD",
 "venue_id": "hangar",
 "date": "2027-01-01",
-"time": "19:00",
+"time": "19:00–23:59",
 "title": "Deborah De Luca",
-"act_ids": [],
+"act_ids": [
+"act-deborah-de-luca"
+],
 "fixture_id": null,
-"source": "a public listing (Cyprus Events Map)",
-"source_url": "https://cypruseventsmap.com/events/january/"
+"source": "ETKO Cyprus event page: Deborah De Luca at Hangar ETKO, 1 Jan 19:00-23:59. Chang",
+"source_url": "https://etkocyprus.com/events/deborahdeluca"
 },
 {
 "app_event_id": "cfab55da-d280-47c3-83a7-96c5e5d3befa",
@@ -3132,14 +3163,15 @@
 "muse_id": "CNE-A1EF05B3",
 "venue_id": "monara",
 "date": "2027-01-01",
-"time": "13:00",
-"title": "NEW YEAR TONY CARVERY",
+"time": "14:00",
+"title": "New Year's Day Carvery with Tony H & Dave Roberts",
 "act_ids": [
-"tony"
+"tony",
+"act-billy-ray-cyprus-dave-roberts"
 ],
 "fixture_id": null,
-"source": "the onradar.events listing",
-"source_url": "https://onradar.events/en/event/3854"
+"source": "Monara's own New Year's Day post in Cyprus Events Information (3-course carvery ",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29990497740584706/"
 },
 {
 "app_event_id": "df0c7c37-3515-4d30-9cc7-0cc95df20fa5",
@@ -3634,6 +3666,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "1ed4f4d4-3b22-460b-bdc0-cebee5fe149e",
+"muse_id": null,
+"venue_id": "salut-bar-restaurant-limassol",
+"date": "2027-01-02",
+"time": "time not published",
+"title": "Popular city spot celebrates 15 years of 'good chemistry' with an anniversary party",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6107"
+},
+{
 "app_event_id": "1f829d5c-70f0-413a-8733-25c486ae3c7c",
 "muse_id": null,
 "venue_id": "paphos-christmas-avenue",
@@ -3846,6 +3890,18 @@
 "source_url": "https://www.acesbarpaphos.com/"
 },
 {
+"app_event_id": "3855c53b-9576-4f51-96a7-c08b575b3a7a",
+"muse_id": null,
+"venue_id": "timios-stavros-square-omodos",
+"date": "2027-01-02",
+"time": "14:00",
+"title": "Omodos returns to the celebration with music, wine and a festive two-day event",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6106"
+},
+{
 "app_event_id": "3bda6c80-4b96-4f0e-9916-b7260deaa1b3",
 "muse_id": null,
 "venue_id": "the-garrison-bar-grill",
@@ -3932,6 +3988,18 @@
 "fixture_id": "906f8051-71eb-44aa-b1fd-357f2b89ea97",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "422bab54-a62f-471f-a6a1-3d773ff560fa",
+"muse_id": null,
+"venue_id": "sousami",
+"date": "2027-01-02",
+"time": "21:00",
+"title": "Aparapira Parape at Sousami",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6121"
 },
 {
 "app_event_id": "4264bba0-33a6-4efd-93c3-5ec40ea5872a",
@@ -5134,6 +5202,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "ec1b0cb8-124f-4daa-b167-91e59c5212a4",
+"muse_id": null,
+"venue_id": "music-hall-limassol",
+"date": "2027-01-02",
+"time": "19:00",
+"title": "Hair of the Dog Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/hair-of-the-dog-karaoke-2027-01-02-2655"
+},
+{
 "app_event_id": "ec68c476-ee09-471a-8de7-9681fa92f52c",
 "muse_id": "CNE-2F797A3D",
 "venue_id": "stories-cocktail-wine-bar",
@@ -5374,6 +5454,18 @@
 "fixture_id": "3d79de03-3258-4017-9519-ca817b5b5e72",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "150b99a3-6db2-4372-965d-e8a15e73db31",
+"muse_id": null,
+"venue_id": "timios-stavros-square-omodos",
+"date": "2027-01-03",
+"time": "14:00",
+"title": "Omodos returns to the celebration with music, wine and a festive two-day event",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6106"
 },
 {
 "app_event_id": "16c8f64a-d68f-44a7-95ca-12b2902052e7",
@@ -6308,6 +6400,18 @@
 "source_url": "https://onradar.events/en/event/3495"
 },
 {
+"app_event_id": "d843c035-5088-4dc7-a734-f31735a38c4f",
+"muse_id": null,
+"venue_id": "sousami",
+"date": "2027-01-03",
+"time": "19:00",
+"title": "Sousami Live Sundays: Fuzz Bus + Acidfox",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6122"
+},
+{
 "app_event_id": "da5f1066-74f7-4f59-a4fc-504c1f854cee",
 "muse_id": null,
 "venue_id": "taps",
@@ -6852,6 +6956,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus.BZ)",
 "source_url": "https://www.cyprus.bz/event/4046/ioulia-kallimani-live-night-in-limassol-2027"
+},
+{
+"app_event_id": "34359d3f-fea5-46ca-b365-f23d5c490943",
+"muse_id": null,
+"venue_id": "music-hall-limassol",
+"date": "2027-01-05",
+"time": "19:00",
+"title": "Karaoke Night at Music Hall",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/karaoke-night-at-music-hall-2027-01-05-2651"
 },
 {
 "app_event_id": "354cd6ca-f92b-4a7c-8359-8e9ab81aa7e4",
@@ -7572,7 +7688,7 @@
 "act_ids": [],
 "fixture_id": null,
 "source": "venue website",
-"source_url": null
+"source_url": "https://www.breezegroup.com.cy/bordello"
 },
 {
 "app_event_id": "182ade6f-b696-4971-8dad-145c11dee6ce",
@@ -8175,18 +8291,6 @@
 "source_url": "https://nagscy.com/"
 },
 {
-"app_event_id": "97972062-f343-4318-ab8c-29e2fec2a343",
-"muse_id": "CNE-9AA2D790",
-"venue_id": "nicosia-municipal-theatre",
-"date": "2027-01-07",
-"time": "21:00–23:00",
-"title": "Giannis Parios: name-day concert",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (kind.events)",
-"source_url": "https://kind.events/events/giannis-parios-name-day-concert"
-},
-{
 "app_event_id": "a6213e65-d08c-4b6b-a7aa-52177b7e831f",
 "muse_id": "CNE-BA6C7489",
 "venue_id": "monara",
@@ -8647,6 +8751,18 @@
 "source_url": "https://happyjackspub.com/"
 },
 {
+"app_event_id": "c6265f83-42d5-4104-b0d6-99e02f8663ca",
+"muse_id": null,
+"venue_id": "music-hall-limassol",
+"date": "2027-01-08",
+"time": "19:00",
+"title": "'Wild 90s': Dancing to Perestroika Hits",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/wild-90s-dancing-to-perestroika-hits-2027-01-08-2662"
+},
+{
 "app_event_id": "d21b959e-9f0b-4a45-9c44-1f241370554b",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -8669,6 +8785,18 @@
 "fixture_id": "cd3a0137-426b-402b-9270-f260b239be7b",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "dde24b3d-161c-4e28-9a6a-70615f0838a8",
+"muse_id": null,
+"venue_id": "music-hall-limassol",
+"date": "2027-01-08",
+"time": "20:00",
+"title": "Likhie 90-e at Music Hall",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/likhie-90-e-at-music-hall-2027-01-08-2649"
 },
 {
 "app_event_id": "e6aed7a0-2137-4e83-924e-790e5eed6ad0",
@@ -11005,6 +11133,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "611891a8-5f45-4483-a8b5-6798b6a96216",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-12",
+"time": "21:45",
+"title": "Showing: Dundee United vs Heart of Midlothian",
+"act_ids": [],
+"fixture_id": "acbe5c15-eea6-487d-91a2-29ce0fe39795",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "67693e37-2055-43c0-9e7f-c93ffc9bf407",
 "muse_id": null,
 "venue_id": "taps",
@@ -11087,6 +11227,18 @@
 "fixture_id": "0c6e6df0-d036-49f5-bdb6-cceedbc0a664",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "a0547010-d1f5-41ba-9e6d-db348158cb25",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-12",
+"time": "21:45",
+"title": "Showing: Dundee United vs Heart of Midlothian",
+"act_ids": [],
+"fixture_id": "acbe5c15-eea6-487d-91a2-29ce0fe39795",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "ac5f5357-b197-4ad0-96c6-dea7771b2d31",
@@ -11225,6 +11377,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "2d0d05bd-d02c-4ef8-8bea-d82c9c5b1eb3",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-13",
+"time": "21:45",
+"title": "Showing: Celtic vs Hibernian",
+"act_ids": [],
+"fixture_id": "33594846-f0b0-46d5-bbe4-8c9a34a9a432",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "378a6d0c-e3ef-49fe-99bb-6bc0414ee89c",
 "muse_id": null,
 "venue_id": "taps",
@@ -11359,6 +11523,18 @@
 "source_url": "https://lima.events/en/events/5782"
 },
 {
+"app_event_id": "807fe69b-b604-4c60-93c8-aa48814df1ec",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-13",
+"time": "22:00",
+"title": "Showing: St. Johnstone vs Rangers",
+"act_ids": [],
+"fixture_id": "abc8a1ff-c08a-4d90-a11e-2528d3c435e0",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "8524f5eb-4a09-4b20-8138-404321595a33",
 "muse_id": "CNE-733607BD",
 "venue_id": "sotira-municipal-theatre",
@@ -11481,6 +11657,18 @@
 "source_url": "https://lima.events/en/events/5797"
 },
 {
+"app_event_id": "e1dfa5c0-04fe-48c9-9967-57d749a5d060",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-13",
+"time": "22:00",
+"title": "Showing: St. Johnstone vs Rangers",
+"act_ids": [],
+"fixture_id": "abc8a1ff-c08a-4d90-a11e-2528d3c435e0",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "e9189dba-6ff9-49a7-872d-815e6a14ac36",
 "muse_id": "CNE-BC3F0D80",
 "venue_id": "sarah-jazz-club",
@@ -11533,6 +11721,42 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "fbeaf146-f609-4e3d-b7d3-9d011aba2757",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-13",
+"time": "21:45",
+"title": "Showing: Celtic vs Hibernian",
+"act_ids": [],
+"fixture_id": "33594846-f0b0-46d5-bbe4-8c9a34a9a432",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "1ec8299a-bb12-42a0-a5e0-5b005001d84a",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-14",
+"time": "15:00",
+"title": "Showing: Masters quarter-final (afternoon session)",
+"act_ids": [],
+"fixture_id": "8bd134e8-30c1-46d2-8889-0f737ed85567",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "2b32861c-76f1-4a12-9c33-4bd79bcde016",
+"muse_id": null,
+"venue_id": "the-garrison-bar-grill",
+"date": "2027-01-14",
+"time": "19:00",
+"title": "Showing: Omonia Nicosia vs Karmiotissa",
+"act_ids": [],
+"fixture_id": "12b3b79b-0686-4cbd-bfa5-dabdc2d174ad",
+"source": "the venue",
+"source_url": "https://www.thegarrisoncy.com/lets-watch-football-together"
+},
+{
 "app_event_id": "306cb51b-aa80-4f00-bac8-c57c61c962bb",
 "muse_id": null,
 "venue_id": "v591",
@@ -11571,6 +11795,18 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764233733732617/"
 },
 {
+"app_event_id": "87f8d8d3-5c80-45fa-bcdb-cf94c0a1aed8",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-14",
+"time": "15:00",
+"title": "Showing: Masters quarter-final (afternoon session)",
+"act_ids": [],
+"fixture_id": "8bd134e8-30c1-46d2-8889-0f737ed85567",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "8a8e8ddf-63c7-42bb-9251-4e31a35d9805",
 "muse_id": "CNE-8B8959CD",
 "venue_id": "willow-kitchen-bar-metoxi-cultural-centr",
@@ -11595,6 +11831,42 @@
 "source_url": "https://www.cyprus.bz/events/january"
 },
 {
+"app_event_id": "b601c099-5852-4664-bbf5-2f02b573f87f",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-14",
+"time": "18:00",
+"title": "Showing: Apollon Limassol vs Krasava ENY",
+"act_ids": [],
+"fixture_id": "5249835c-94b7-4a89-8d48-24c8b0fdf3d7",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "d18c011d-525f-45f3-9820-bc528f673d18",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-14",
+"time": "19:00",
+"title": "Showing: Omonia Nicosia vs Karmiotissa",
+"act_ids": [],
+"fixture_id": "12b3b79b-0686-4cbd-bfa5-dabdc2d174ad",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "db17e000-eb63-4181-b9aa-4eca83883554",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-14",
+"time": "19:00",
+"title": "Showing: Omonia Nicosia vs Karmiotissa",
+"act_ids": [],
+"fixture_id": "12b3b79b-0686-4cbd-bfa5-dabdc2d174ad",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "e55ccc28-0cc4-4064-8c96-63161125dea0",
 "muse_id": "CNE-8602BEE2",
 "venue_id": "sapphire",
@@ -11607,6 +11879,18 @@
 "fixture_id": null,
 "source": "a public listing (Sapphire Bar & Diner website; venue Facebook post 2026-11-05)",
 "source_url": "https://www.sapphirerestobar.com/"
+},
+{
+"app_event_id": "e8351f57-caa4-4ed5-8845-df86390b2aab",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-14",
+"time": "18:00",
+"title": "Showing: Apollon Limassol vs Krasava ENY",
+"act_ids": [],
+"fixture_id": "5249835c-94b7-4a89-8d48-24c8b0fdf3d7",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "f059ebad-4230-4439-b776-69efb0635ca4",
@@ -11631,6 +11915,30 @@
 "fixture_id": null,
 "source": "a public listing (eventshub.cy)",
 "source_url": "https://eventshub.cy/en/event/mousiki-domatiou-2-ntoueto-violi-me-piano-2027-01-14"
+},
+{
+"app_event_id": "f98b3d28-3acd-41b6-ba13-a4479b95d393",
+"muse_id": null,
+"venue_id": "the-garrison-bar-grill",
+"date": "2027-01-14",
+"time": "18:00",
+"title": "Showing: Apollon Limassol vs Krasava ENY",
+"act_ids": [],
+"fixture_id": "5249835c-94b7-4a89-8d48-24c8b0fdf3d7",
+"source": "the venue",
+"source_url": "https://www.thegarrisoncy.com/lets-watch-football-together"
+},
+{
+"app_event_id": "0f943ddd-d4a3-469e-a887-1fc1eb16da8a",
+"muse_id": null,
+"venue_id": "deloubak-bar-n-bites",
+"date": "2027-01-15",
+"time": "21:00",
+"title": "Sunset Society Cyprus presents Island Ritual",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6023"
 },
 {
 "app_event_id": "202448ed-1759-4b3c-8dff-e689f25c14a2",
@@ -11995,16 +12303,16 @@
 {
 "app_event_id": "e97f65e7-e411-45b4-83e0-2ec53c04926d",
 "muse_id": "CNE-7F7C1377",
-"venue_id": "sapphire",
+"venue_id": "il-vesuvio",
 "date": "2027-01-16",
-"time": "8:30pm · every Saturday",
-"title": "Ben Mills, It’s a Kinda Magic (Queen tribute)",
+"time": "20:00",
+"title": "Ben Mills – Greatest Hits Across the Decades",
 "act_ids": [
 "ben"
 ],
 "fixture_id": null,
-"source": "venue website",
-"source_url": null
+"source": "Sapphire at Il Vesuvio poster in Whats on in Paphos Cyprus (extra show added, fr",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3794166834072640/"
 },
 {
 "app_event_id": "f7dc5ccd-11c5-4084-8151-3547d4f1ddf3",
@@ -12253,6 +12561,18 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
+"app_event_id": "44f34e64-43bf-49f0-8545-ac7cc2ca5207",
+"muse_id": null,
+"venue_id": "wherehaus-612",
+"date": "2027-01-18",
+"time": "20:30",
+"title": "“Amfivia Moira”: the world of Nikos Kavvadias comes alive at WhereHaus 612",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6110"
+},
+{
 "app_event_id": "6b5e4ac1-baa6-4c6f-841f-69ad1f14bd5e",
 "muse_id": "CNE-D6D6219B",
 "venue_id": "the-local-chloraka",
@@ -12265,6 +12585,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group: Whats on in Paphos Cyprus)",
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3367104983445496/"
+},
+{
+"app_event_id": "8fc34b91-e5e4-48e5-8b4c-73ed16aa213e",
+"muse_id": null,
+"venue_id": "ktirion-53",
+"date": "2027-01-18",
+"time": "20:30",
+"title": "Papissa Ioanna (Pope Joan), Nicosia, 18 January to 9 February 2027",
+"act_ids": [],
+"fixture_id": null,
+"source": "the info.cy events listing",
+"source_url": "https://info.cy/events/papissa-ioanna-nicosia-2027"
 },
 {
 "app_event_id": "dc96bc50-29ef-46b5-b214-a8c0d8d67bcd",
@@ -12327,6 +12659,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group: I ❤️ Larnaca)",
 "source_url": "https://facebook.com/groups/453118166631979/permalink/1426400759303710/"
+},
+{
+"app_event_id": "70b0fbb3-78e2-401d-bc99-6fbac2723345",
+"muse_id": null,
+"venue_id": "wherehaus-612",
+"date": "2027-01-19",
+"time": "20:30",
+"title": "“Amfivia Moira”: the world of Nikos Kavvadias comes alive at WhereHaus 612",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6110"
 },
 {
 "app_event_id": "74ec9f01-bb8e-4fcc-bbe2-95d6f7887256",
@@ -12621,16 +12965,30 @@
 "source_url": "https://lima.events/en/events/3328"
 },
 {
+"app_event_id": "10e37abd-5f85-4644-b86b-864c3638a40e",
+"muse_id": null,
+"venue_id": "downtown-live",
+"date": "2027-01-22",
+"time": "22:00",
+"title": "«Ντισκοτέκ»: Nostalgia Party at DownTown Live",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/ntiskotek-nostalgia-party-at-downtown-live-2027-01-22-2672"
+},
+{
 "app_event_id": "3bf3646f-86a1-4fe8-a36e-08b1e8d783a0",
 "muse_id": null,
 "venue_id": "pallas-theater",
 "date": "2027-01-22",
-"time": "time not published",
+"time": "20:30",
 "title": "Beethoven — 200 Years: Cyprus Symphony Orchestra Concert",
-"act_ids": [],
+"act_ids": [
+"act-cyprus-symphony-orchestra"
+],
 "fixture_id": null,
-"source": "the LetsGo Cyprus events listing",
-"source_url": "https://events.letsgo.cy/en/event/beethoven-200-years-cyprus-symphony-orchestra-concert-2027-01-22-2387"
+"source": "EventsHub exact event page; app row has 'time not published', EventsHub states 2",
+"source_url": "https://eventshub.cy/en/event/ludwig-van-beethoven-200-chronia-apo-ti-gennisi-tou-2027-01-21?date=2027-01-22"
 },
 {
 "app_event_id": "5837853a-3551-43e8-b787-c234a8be6743",
@@ -12695,6 +13053,20 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3765879923567998/"
 },
 {
+"app_event_id": "8033b6de-0010-468f-9be9-649fc46a608f",
+"muse_id": "CNE-00597226",
+"venue_id": "il-vesuvio",
+"date": "2027-01-22",
+"time": "20:30",
+"title": "The Blues Paphos Brothers",
+"act_ids": [
+"act-the-blues-paphos-brothers"
+],
+"fixture_id": null,
+"source": "a public listing (Sapphire at Il Vesuvio poster in Whats on in Paphos Cyprus (extra show added; 23)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3794077754081548/"
+},
+{
 "app_event_id": "8ea59bde-372e-42db-b7e8-70795f4629b3",
 "muse_id": "CNE-B77B0963",
 "venue_id": "markideio-theatre",
@@ -12743,6 +13115,30 @@
 "fixture_id": null,
 "source": "a public listing (Sapphire Bar & Diner (official website))",
 "source_url": "https://www.sapphirerestobar.com/"
+},
+{
+"app_event_id": "b010b6a1-2e25-46c1-abbf-6e2d8494d321",
+"muse_id": null,
+"venue_id": "savino-live",
+"date": "2027-01-22",
+"time": "21:00",
+"title": "Plastic Suns — live concert",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/plastic-suns-live-concert-2027-01-22-2696"
+},
+{
+"app_event_id": "d5443e13-56b7-49e6-bfb4-c340c897d094",
+"muse_id": null,
+"venue_id": "deloubak-bar-n-bites",
+"date": "2027-01-22",
+"time": "21:00",
+"title": "Sunset Society Cyprus presents Island Ritual",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6023"
 },
 {
 "app_event_id": "d9c3848c-2a7a-4823-ac4d-cb8a7decf43d",
@@ -12855,6 +13251,18 @@
 "fixture_id": null,
 "source": "the LetsGo Cyprus events listing",
 "source_url": "https://events.letsgo.cy/en/event/candlelight-queen-vs-abba-2027-01-23-1188"
+},
+{
+"app_event_id": "7128a28c-c255-4ed2-b2ec-27b4d6076540",
+"muse_id": null,
+"venue_id": "maze-venue",
+"date": "2027-01-23",
+"time": "21:00",
+"title": "MODUS & ELEMENT X",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/modus-element-x-2027-01-23-2699"
 },
 {
 "app_event_id": "7133feba-3125-42ef-b85c-63bc453288cb",
@@ -13141,6 +13549,18 @@
 "source_url": "https://lima.events/en/events/5264"
 },
 {
+"app_event_id": "ea0169d2-c135-4408-991e-30adffd26cd9",
+"muse_id": null,
+"venue_id": "pattihio-municipal-theatre",
+"date": "2027-01-24",
+"time": "12:00",
+"title": "THE LITTLE MERMAID",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/3913"
+},
+{
 "app_event_id": "ebcaf75c-29d8-46d6-85a0-55d16bd7b558",
 "muse_id": "CNE-F425B043",
 "venue_id": "theatro-dentro",
@@ -13231,6 +13651,18 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
+"app_event_id": "be4dcce9-6de3-4fa1-9d7f-02965b6ab0d3",
+"muse_id": null,
+"venue_id": "wherehaus-612",
+"date": "2027-01-25",
+"time": "20:30",
+"title": "“Amfivia Moira”: the world of Nikos Kavvadias comes alive at WhereHaus 612",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6110"
+},
+{
 "app_event_id": "80f7539e-6f09-4359-ba83-ccc4f8d86f0f",
 "muse_id": "CNE-879277B0",
 "venue_id": "rbl-larnaca-branch",
@@ -13241,6 +13673,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group: I ❤️ Larnaca)",
 "source_url": "https://facebook.com/groups/453118166631979/permalink/1426400759303710/"
+},
+{
+"app_event_id": "9355d19f-4368-46c8-ab55-129d1596a7be",
+"muse_id": null,
+"venue_id": "wherehaus-612",
+"date": "2027-01-26",
+"time": "20:30",
+"title": "“Amfivia Moira”: the world of Nikos Kavvadias comes alive at WhereHaus 612",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6110"
 },
 {
 "app_event_id": "9dc7caf2-a9d9-4b29-b7c7-0b7f6c3d8d5f",
@@ -13587,6 +14031,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group: Whats on in Paphos Cyprus)",
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764216277067696/"
+},
+{
+"app_event_id": "9dfaed9a-ca70-4297-9c57-e3f11eacccb3",
+"muse_id": null,
+"venue_id": "deloubak-bar-n-bites",
+"date": "2027-01-29",
+"time": "21:00",
+"title": "Sunset Society Cyprus presents Island Ritual",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6023"
 },
 {
 "app_event_id": "b4091b7a-8c8a-457b-a0de-8a3c3b8b82ef",
@@ -14327,6 +14783,18 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
+"app_event_id": "614078f4-e003-41f9-8449-638767422127",
+"muse_id": null,
+"venue_id": "deloubak-bar-n-bites",
+"date": "2027-02-05",
+"time": "21:00",
+"title": "Sunset Society Cyprus presents Island Ritual",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6023"
+},
+{
 "app_event_id": "b64e5470-aea7-49e9-9d94-0d92b8292b23",
 "muse_id": "CNE-BD035ACD",
 "venue_id": "theatro-dentro",
@@ -14617,6 +15085,18 @@
 "source_url": "https://lima.events/en/events/5264"
 },
 {
+"app_event_id": "57f4f926-d74d-4f08-8645-07773376934e",
+"muse_id": "CNE-DCD94EFA",
+"venue_id": "markideio-theatre",
+"date": "2027-02-07",
+"time": "10:30",
+"title": "The Three Little Pigs and the Mimicking Wolf",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub exact event page; Vestiario Theatre children's performance (app alread)",
+"source_url": "https://eventshub.cy/en/event/theatro-vestiario-ta-tria-gourounakia-kai-o-lykos-o-mimikos-2027-02-07?date=2027-02-07"
+},
+{
 "app_event_id": "763ecef0-6124-413c-b61b-4a7224ae9961",
 "muse_id": "CNE-C58330A2",
 "venue_id": "sapphire",
@@ -14867,6 +15347,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map)",
 "source_url": "https://cypruseventsmap.com/events/february/"
+},
+{
+"app_event_id": "1f7f9336-0247-4730-af55-93eb36805f7f",
+"muse_id": null,
+"venue_id": "melina-mercouri-cultural-center",
+"date": "2027-02-12",
+"time": "20:30",
+"title": "«Αυστηρώς Κατάλληλο» — theatre premiere",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/aystiros-katallilo-theatre-premiere-2027-02-12-2676"
 },
 {
 "app_event_id": "349aa5e0-5220-4c5e-81bd-26d93f67fa2e",
@@ -15171,6 +15663,30 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map)",
 "source_url": "https://cypruseventsmap.com/events/february/"
+},
+{
+"app_event_id": "d83932e3-96d1-4217-a66f-4919677b17f8",
+"muse_id": "CNE-756007B9",
+"venue_id": "latsia-municipal-theatre",
+"date": "2027-02-13",
+"time": "16:00",
+"title": "The Three Little Pigs and the Mimicking Wolf",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub exact event page; Vestiario Theatre children's performance (app alread)",
+"source_url": "https://eventshub.cy/en/event/theatro-vestiario-ta-tria-gourounakia-kai-o-lykos-o-mimikos-2027-02-07?date=2027-02-13"
+},
+{
+"app_event_id": "026766ec-4bb2-4c87-b480-97c3743ea8c8",
+"muse_id": "CNE-C21FF073",
+"venue_id": "georghios-lykourgos-municipal-theatre",
+"date": "2027-02-14",
+"time": "10:30",
+"title": "The Three Little Pigs and the Mimicking Wolf",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub exact event page; Vestiario Theatre children's performance (app alread)",
+"source_url": "https://eventshub.cy/en/event/theatro-vestiario-ta-tria-gourounakia-kai-o-lykos-o-mimikos-2027-02-07?date=2027-02-14"
 },
 {
 "app_event_id": "07758b1f-87ab-40f9-9d63-06699257c4ff",
@@ -15653,6 +16169,18 @@
 "source_url": "https://www.cyprus.bz/events/february"
 },
 {
+"app_event_id": "f2874eb3-d7cd-48db-8f7d-7b0ecbde6e7a",
+"muse_id": null,
+"venue_id": "deloubak-bar-n-bites",
+"date": "2027-02-19",
+"time": "21:00",
+"title": "Sunset Society Cyprus presents Island Ritual",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6023"
+},
+{
 "app_event_id": "7477b6f4-4e0c-4f51-84ab-94f9f6b78cc1",
 "muse_id": "CNE-20E7A828",
 "venue_id": "theatro-dentro",
@@ -16011,6 +16539,18 @@
 "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
 },
 {
+"app_event_id": "18a604bb-e9a2-4aa7-b0a0-7a933cc30154",
+"muse_id": null,
+"venue_id": "deloubak-bar-n-bites",
+"date": "2027-02-26",
+"time": "21:00",
+"title": "Sunset Society Cyprus presents Island Ritual",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6023"
+},
+{
 "app_event_id": "62ba1071-018d-437c-afb7-9b0c8162e38d",
 "muse_id": "CNE-596A4106",
 "venue_id": "downtown-live",
@@ -16101,6 +16641,18 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
+"app_event_id": "799b88d0-1335-49e7-b9c2-638c19dd9f53",
+"muse_id": null,
+"venue_id": "maze-venue",
+"date": "2027-02-27",
+"time": "21:00",
+"title": "MADHOUSE 001 Party with LUCH",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/madhouse-001-party-with-luch-2027-02-27-2698"
+},
+{
 "app_event_id": "ac0d18ab-55a0-44d1-9135-250903833eee",
 "muse_id": null,
 "venue_id": "pattihio-municipal-theatre",
@@ -16153,6 +16705,18 @@
 "source_url": "https://themeetingbar.com/entertainers/emma-siobhan"
 },
 {
+"app_event_id": "ca5941bb-14b5-4768-accc-49d67084b4a9",
+"muse_id": null,
+"venue_id": "maestro",
+"date": "2027-02-27",
+"time": "22:00",
+"title": "Eleonora Zouganeli — live in Limassol",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/eleonora-zouganeli-live-in-limassol-2027-02-27-2677"
+},
+{
 "app_event_id": "0e56f5e3-7851-4b00-874a-9d6ef6fbb565",
 "muse_id": "CNE-E7072D71",
 "venue_id": "melina-mercouri-cultural-center",
@@ -16189,6 +16753,18 @@
 "fixture_id": null,
 "source": "a public listing (Sapphire Bar & Diner website (weekly show nights))",
 "source_url": "https://www.sapphirerestobar.com/"
+},
+{
+"app_event_id": "686c3678-654b-4a19-a65c-3d14c1cd3d10",
+"muse_id": "CNE-8EE4A320",
+"venue_id": "pattihio-municipal-theatre",
+"date": "2027-02-28",
+"time": "10:30",
+"title": "The Three Little Pigs and the Mimicking Wolf",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub exact event page; Vestiario Theatre children's performance (app alread)",
+"source_url": "https://eventshub.cy/en/event/theatro-vestiario-ta-tria-gourounakia-kai-o-lykos-o-mimikos-2027-02-07?date=2027-02-28"
 },
 {
 "app_event_id": "e6059e90-be4e-40c2-906e-1ce4799b7af2",
@@ -17499,6 +18075,20 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/pool-competition"
+},
+{
+"app_event_id": "fcbf9ed9-dc9f-4ef7-a6b1-3b7e4b2ac7bd",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-04-30",
+"time": "8:30pm",
+"title": "Ms Debonairs Drag Extravaganza",
+"act_ids": [
+"ms"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
 },
 {
 "app_event_id": "4ce73fcc-1252-4830-8008-8da82d98630c",

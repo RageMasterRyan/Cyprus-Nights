@@ -1,5 +1,327 @@
 {
-"made": "2026-12-31T05:28:48Z",
-"count": 0,
-"missing_places": []
+"made": "2026-12-31T17:15:16Z",
+"count": 14,
+"missing_places": [
+{
+"place": "tzar, kolonakiou 29, limassol",
+"also": [],
+"name": "TZAR, Kolonakiou 29, Limassol",
+"town": "Limassol",
+"lat": 34.696604,
+"lng": 33.06934,
+"shows": 2,
+"from": "2027-01-09",
+"to": "2027-01-23",
+"titles": [
+"80s & 90s Over 30s Daytime Clubbing",
+"SAMSARA Party (afro house)"
+],
+"links": [
+"https://events.letsgo.cy/en/event/80s-90s-over-30s-daytime-clubbing-2027-01-23-2695",
+"https://events.letsgo.cy/en/event/samsara-party-afro-house-2027-01-09-2697"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "clubd",
+"also": [],
+"name": "ClubD",
+"town": null,
+"lat": 35.175055,
+"lng": 33.369935,
+"shows": 1,
+"from": "2026-12-31",
+"to": "2026-12-31",
+"titles": [
+"New Year's Eve at Club D"
+],
+"links": [
+"https://lima.events/en/events/6071"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "epavli papadopoulou, 1 maiou, kornos, larnaka 7640",
+"also": [],
+"name": "Epavli Papadopoulou, 1 Maiou, Kornos, Larnaka 7640",
+"town": null,
+"lat": 34.922659,
+"lng": 33.402182,
+"shows": 1,
+"from": "2026-12-31",
+"to": "2026-12-31",
+"titles": [
+"Luna Morada New Year's Eve: Mansion Edition at Epavli Papadopoulou"
+],
+"links": [
+"https://lima.events/en/events/6070"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "four seasons hotel, limassol",
+"also": [],
+"name": "Four Seasons Hotel, Limassol",
+"town": "Limassol",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-31",
+"to": "2026-12-31",
+"titles": [
+"New Year's Eve Gala at Four Seasons"
+],
+"links": [
+"https://cyprus.bz/event/407a/new-years-eve-gala-at-four-seasons-2026"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "four-seasons-ballroom",
+"name": "Four Seasons Ballroom",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
+},
+{
+"place": "molo with dj, fireworks and free entrance, limassol",
+"also": [],
+"name": "Molo with DJ, fireworks and free entrance, Limassol",
+"town": null,
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-31",
+"to": "2026-12-31",
+"titles": [
+"Limassol welcomes 2027 at Molo with DJ, fireworks and free entrance"
+],
+"links": [
+"https://lima.events/en/events/6105"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "onar, paphos",
+"also": [],
+"name": "Onar, Paphos",
+"town": "Paphos",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-31",
+"to": "2026-12-31",
+"titles": [
+"New Year's Eve Buffet at ONAR"
+],
+"links": [
+"https://cyprus.bz/event/4066/new-years-eve-buffet-at-onar-2026"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "tzins",
+"also": [],
+"name": "Tzins",
+"town": "Limassol",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2026-12-31",
+"to": "2026-12-31",
+"titles": [
+"Last Dance: street party at Tzins"
+],
+"links": [
+"https://events.letsgo.cy/en/event/last-dance-street-party-at-tzins-2026-12-31-2668"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "zebra, irinis 27, lemesos 3042",
+"also": [],
+"name": "Zebra, Irinis 27, Lemesos 3042",
+"town": null,
+"lat": 34.672954,
+"lng": 33.042055,
+"shows": 1,
+"from": "2026-12-31",
+"to": "2026-12-31",
+"titles": [
+"New Year Eve at ZEBRA: DJ Night in Limassol"
+],
+"links": [
+"https://lima.events/en/events/5544"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "v11",
+"name": "Chill Out",
+"why": "29 m from the listing's pin"
+},
+{
+"venue_id": "ousia-soulful-kitchen",
+"name": "Ousia Soulful Kitchen",
+"why": "29 m from the listing's pin"
+},
+{
+"venue_id": "megaro-restaurant",
+"name": "Megaro Restaurant",
+"why": "29 m from the listing's pin"
+}
+]
+},
+{
+"place": "savino live, nicosia",
+"also": [],
+"name": "Savino Live, Nicosia",
+"town": null,
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2027-01-01",
+"to": "2027-01-01",
+"titles": [
+"PROSPECTUS live in Nicosia"
+],
+"links": [
+"https://lima.events/en/events/5769"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "savino-live",
+"name": "Savino Live",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
+},
+{
+"place": "δημοτικό θέατρο γ. λυκούργος",
+"also": [],
+"name": "Δημοτικό Θέατρο Γ. Λυκούργος",
+"town": "Larnaca",
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2027-01-24",
+"to": "2027-01-24",
+"titles": [
+"«Μια Κύπρος Παραμύθκια» — Piccolo Theatre"
+],
+"links": [
+"https://events.letsgo.cy/en/event/mia-kypros-paramythkia-piccolo-theatre-2027-01-24-2645"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "a. g. leventis gallery, nicosia, 5 anastasios g. leventis street, nicosia",
+"also": [],
+"name": "A. G. Leventis Gallery, Nicosia, 5 Anastasios G. Leventis Street, Nicosia",
+"town": null,
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2027-01-31",
+"to": "2027-01-31",
+"titles": [
+"Winter jazz melodies: concert for young children, Nicosia, 31 January 2027"
+],
+"links": [
+"https://info.cy/events/winter-jazz-melodies-nicosia-2027"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "gallery-k",
+"name": "Gallery K",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
+},
+{
+"place": "theatre ena",
+"also": [],
+"name": "Theatre ENA",
+"town": "Limassol",
+"lat": 34.672812,
+"lng": 33.042695,
+"shows": 1,
+"from": "2027-02-05",
+"to": "2027-02-05",
+"titles": [
+"Café Underground"
+],
+"links": [
+"https://events.letsgo.cy/en/event/cafe-underground-2027-02-05-2653"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "foyer-wine-cocktail-bar",
+"name": "FoYeR - Wine & Cocktail Bar",
+"why": "6 m from the listing's pin"
+},
+{
+"venue_id": "theatro-versus",
+"name": "Theatro Versus",
+"why": "25 m from the listing's pin"
+},
+{
+"venue_id": "v461",
+"name": "Juego Cafe-Lounge Bar",
+"why": "29 m from the listing's pin"
+}
+]
+},
+{
+"place": "ellados 46a, limassol",
+"also": [
+"ellados 46a, οδός ελλάδος 46, 3041 λεμεσός, κύπρος"
+],
+"name": "Ellados 46a, Οδός Ελλάδος 46, 3041 Λεμεσός, Κύπρος",
+"town": "Limassol",
+"lat": 34.67487,
+"lng": 33.04228,
+"shows": 2,
+"from": "2027-01-02",
+"to": "2027-01-02",
+"titles": [
+"Trip Tribe Live"
+],
+"links": [
+"https://lima.events/en/events/6098",
+"https://events.letsgo.cy/en/event/trip-tribe-live-2027-01-02-2692"
+],
+"only_an_address": true,
+"ours": []
+},
+{
+"place": "πλατεία τιμίου σταυρού",
+"also": [],
+"name": "Πλατεία Τιμίου Σταυρού",
+"town": "Limassol",
+"lat": null,
+"lng": null,
+"shows": 2,
+"from": "2027-01-02",
+"to": "2027-01-03",
+"titles": [
+"Christmas celebration in Omodos"
+],
+"links": [
+"https://events.letsgo.cy/en/event/christmas-celebration-in-omodos-2027-01-02-2669"
+],
+"only_an_address": false,
+"ours": []
+}
+]
 }

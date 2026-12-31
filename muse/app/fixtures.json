@@ -1,6 +1,6 @@
 {
-"made": "2026-12-31T05:28:48Z",
-"count": 477,
+"made": "2026-12-31T17:15:16Z",
+"count": 492,
 "fixtures": [
 {
 "fixture_id": "b602bf15-414e-4cb1-b95b-30ae52ff4786",
@@ -1827,6 +1827,18 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "acbe5c15-eea6-487d-91a2-29ce0fe39795",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "Dundee United",
+"away": "Heart of Midlothian",
+"title": "Dundee United vs Heart of Midlothian",
+"kickoff_utc": "2027-01-12T19:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
+},
+{
 "fixture_id": "0c6e6df0-d036-49f5-bdb6-cceedbc0a664",
 "sport": "football",
 "competition": "EFL Cup (Carabao Cup)",
@@ -1909,6 +1921,30 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
+},
+{
+"fixture_id": "33594846-f0b0-46d5-bbe4-8c9a34a9a432",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "Celtic",
+"away": "Hibernian",
+"title": "Celtic vs Hibernian",
+"kickoff_utc": "2027-01-13T19:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
+},
+{
+"fixture_id": "abc8a1ff-c08a-4d90-a11e-2528d3c435e0",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "St. Johnstone",
+"away": "Rangers",
+"title": "St. Johnstone vs Rangers",
+"kickoff_utc": "2027-01-13T20:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
 },
 {
 "fixture_id": "d46bff2e-a7fe-4d07-b6d2-129a7b59698c",
@@ -3471,6 +3507,42 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "2f6473a1-ce88-48c0-960f-f979a45628a9",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "Motherwell",
+"away": "Dundee United",
+"title": "Motherwell vs Dundee United",
+"kickoff_utc": "2027-01-23T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
+},
+{
+"fixture_id": "4d69f246-aeb7-4634-a197-e1fd9ca9eeea",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "Dundee",
+"away": "Aberdeen",
+"title": "Dundee vs Aberdeen",
+"kickoff_utc": "2027-01-23T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
+},
+{
+"fixture_id": "52120848-9e42-453a-84b8-7b0cd23baef0",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "Hibernian",
+"away": "Kilmarnock",
+"title": "Hibernian vs Kilmarnock",
+"kickoff_utc": "2027-01-23T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
+},
+{
 "fixture_id": "5499f524-1162-4441-9bf5-a63f27fc100d",
 "sport": "rugby",
 "competition": "United Rugby Championship",
@@ -3673,6 +3745,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
+},
+{
+"fixture_id": "451aa24a-4b3a-480f-8838-5b116edb259f",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "Falkirk",
+"away": "Heart of Midlothian",
+"title": "Falkirk vs Heart of Midlothian",
+"kickoff_utc": "2027-01-23T17:45:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
 },
 {
 "fixture_id": "12b1a069-d51e-4f79-8fa7-6b20708b10a4",
@@ -3889,6 +3973,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
+},
+{
+"fixture_id": "e9facf16-266e-48bd-b6f3-0d7a0e4d3efa",
+"sport": "football",
+"competition": "Scottish Premiership",
+"home": "St. Mirren",
+"away": "Celtic",
+"title": "St. Mirren vs Celtic",
+"kickoff_utc": "2027-01-24T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the SPFL’s official fixture list"
 },
 {
 "fixture_id": "3bebc288-2774-414c-b2a6-5df9d430c496",
@@ -5535,12 +5631,36 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "3a2c9ffe-7ee1-4090-83bd-b7fd8bdc778b",
+"sport": "football",
+"competition": "Premier League",
+"home": "Leeds United",
+"away": "Aston Villa",
+"title": "Leeds United vs Aston Villa",
+"kickoff_utc": "2027-02-20T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
 "fixture_id": "484ce0ee-9233-41e4-a796-377d2f45b29c",
 "sport": "football",
 "competition": "Premier League",
 "home": "Brentford",
 "away": "Coventry City",
 "title": "Brentford vs Coventry City",
+"kickoff_utc": "2027-02-20T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
+"fixture_id": "6acab850-18a9-47a2-a12e-a6bac5441b2f",
+"sport": "football",
+"competition": "Premier League",
+"home": "Chelsea",
+"away": "Ipswich Town",
+"title": "Chelsea vs Ipswich Town",
 "kickoff_utc": "2027-02-20T15:00:00+00:00",
 "time_tbc": false,
 "status": "scheduled",
@@ -5559,6 +5679,18 @@
 "source": "the Premier League’s official fixture list"
 },
 {
+"fixture_id": "fbecc497-53a0-43b1-a6c3-d32d2d02ba61",
+"sport": "football",
+"competition": "Premier League",
+"home": "Sunderland",
+"away": "Everton",
+"title": "Sunderland vs Everton",
+"kickoff_utc": "2027-02-20T15:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
 "fixture_id": "0cbdc760-76c1-4cab-9817-83528017a7e2",
 "sport": "rugby",
 "competition": "Six Nations",
@@ -5569,6 +5701,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
+},
+{
+"fixture_id": "5bb0ba48-8c62-488a-996f-72dd6c928248",
+"sport": "football",
+"competition": "Premier League",
+"home": "Manchester City",
+"away": "Newcastle United",
+"title": "Manchester City vs Newcastle United",
+"kickoff_utc": "2027-02-20T17:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
 },
 {
 "fixture_id": "0657c6ec-b981-40b4-9ce9-010c02a575e2",
@@ -5583,6 +5727,18 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "5751a5d7-d3d1-45c2-aa85-221a2666545a",
+"sport": "football",
+"competition": "Premier League",
+"home": "Liverpool",
+"away": "Hull City",
+"title": "Liverpool vs Hull City",
+"kickoff_utc": "2027-02-21T14:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
 "fixture_id": "84b4cb01-db75-4e1f-85ac-aaec994d1dd3",
 "sport": "rugby",
 "competition": "Six Nations",
@@ -5595,6 +5751,18 @@
 "source": "Muse fixtures list"
 },
 {
+"fixture_id": "9deea0d5-14f2-4643-87da-a5e7ff173def",
+"sport": "football",
+"competition": "Premier League",
+"home": "Nottingham Forest",
+"away": "Manchester United",
+"title": "Nottingham Forest vs Manchester United",
+"kickoff_utc": "2027-02-21T16:30:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
+},
+{
 "fixture_id": "f3b577ad-fc3b-4613-904d-44d5070911a3",
 "sport": "mma",
 "competition": "UFC",
@@ -5605,6 +5773,18 @@
 "time_tbc": true,
 "status": "scheduled",
 "source": "Muse fixtures list"
+},
+{
+"fixture_id": "0e1f60e9-254d-4e00-a664-3239f4ef7eb9",
+"sport": "football",
+"competition": "Premier League",
+"home": "Brighton & Hove Albion",
+"away": "Tottenham Hotspur",
+"title": "Brighton & Hove Albion vs Tottenham Hotspur",
+"kickoff_utc": "2027-02-22T20:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
 },
 {
 "fixture_id": "fc135ef1-a3f9-4c2e-8de7-9f4c53ebadde",
