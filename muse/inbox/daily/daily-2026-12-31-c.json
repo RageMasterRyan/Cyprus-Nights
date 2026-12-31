@@ -1,0 +1,419 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-31-c",
+ "run_date": "2026-12-31",
+ "app_files_made": "2026-12-31T05:28:48Z",
+ "window": {
+  "from": "2026-12-31",
+  "to": "2027-02-28"
+ },
+ "summary": "11 event rows (adds, changes, 2 cancels incl. Giannis Parios organiser cancellation and Deborah De Luca duplicate), 0 showings, 0 deals, 0 new acts. Quiet places 16 rechecked, missing places none.",
+ "new_places": [],
+ "new_acts": [],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-DCD94EFA",
+   "action": "add",
+   "venue_id": "markideio-theatre",
+   "date": "2027-02-07",
+   "start": "10:30",
+   "title": "The Three Little Pigs and the Mimicking Wolf",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/theatro-vestiario-ta-tria-gourounakia-kai-o-lykos-o-mimikos-2027-02-07?date=2027-02-07",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€12",
+   "source_name": "EventsHub exact event page; Vestiario Theatre children's performance (app already has Sotira 14 Feb 10:30 and 16:00, not resent)"
+  },
+  {
+   "id": "CNE-756007B9",
+   "action": "add",
+   "venue_id": "latsia-municipal-theatre",
+   "date": "2027-02-13",
+   "start": "16:00",
+   "title": "The Three Little Pigs and the Mimicking Wolf",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/theatro-vestiario-ta-tria-gourounakia-kai-o-lykos-o-mimikos-2027-02-07?date=2027-02-13",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€12",
+   "source_name": "EventsHub exact event page; Vestiario Theatre children's performance (app already has Sotira 14 Feb 10:30 and 16:00, not resent)"
+  },
+  {
+   "id": "CNE-C21FF073",
+   "action": "add",
+   "venue_id": "georghios-lykourgos-municipal-theatre",
+   "date": "2027-02-14",
+   "start": "10:30",
+   "title": "The Three Little Pigs and the Mimicking Wolf",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/theatro-vestiario-ta-tria-gourounakia-kai-o-lykos-o-mimikos-2027-02-07?date=2027-02-14",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€12",
+   "source_name": "EventsHub exact event page; Vestiario Theatre children's performance (app already has Sotira 14 Feb 10:30 and 16:00, not resent)"
+  },
+  {
+   "id": "CNE-8EE4A320",
+   "action": "add",
+   "venue_id": "pattihio-municipal-theatre",
+   "date": "2027-02-28",
+   "start": "10:30",
+   "title": "The Three Little Pigs and the Mimicking Wolf",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/theatro-vestiario-ta-tria-gourounakia-kai-o-lykos-o-mimikos-2027-02-07?date=2027-02-28",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€12",
+   "source_name": "EventsHub exact event page; Vestiario Theatre children's performance (app already has Sotira 14 Feb 10:30 and 16:00, not resent)"
+  },
+  {
+   "id": "CNE-89BF7139",
+   "action": "change",
+   "venue_id": "pallas-theater",
+   "date": "2027-01-22",
+   "start": "20:30",
+   "title": "Beethoven — 200 Years: Cyprus Symphony Orchestra Concert",
+   "type": "live_music",
+   "act_ids": [
+    "act-cyprus-symphony-orchestra"
+   ],
+   "source_url": "https://eventshub.cy/en/event/ludwig-van-beethoven-200-chronia-apo-ti-gennisi-tou-2027-01-21?date=2027-01-22",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "app_event_id": "3bf3646f-86a1-4fe8-a36e-08b1e8d783a0",
+   "price": "from €10",
+   "source_name": "EventsHub exact event page; app row has 'time not published', EventsHub states 20:30 at Pallas Cinema, from €10 (21 Jan Larnaca date already correct in app)"
+  },
+  {
+   "id": "CNE-F0FB1320",
+   "action": "cancel",
+   "app_event_id": "97972062-f343-4318-ab8c-29e2fec2a343",
+   "source_url": "https://community.loveakamas.com/t/cancelled-giannis-parios-live-at-nicosia-municipal-theatre-7-january-2027/94",
+   "source_kind": "other",
+   "source_name": "Cancelled by the organiser (organisers' announcement via Check In Cyprus 15 Dec 2026, reported 28 Dec; online tickets auto-refunded at face value within 15 working days, Stephanis purchases refunded in store). No organiser/ticket exact page found; Kind Events still lists it (stale)",
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "CNE-00597226",
+   "action": "add",
+   "venue_id": "il-vesuvio",
+   "date": "2027-01-22",
+   "start": "20:30",
+   "title": "The Blues Paphos Brothers",
+   "type": "live_music",
+   "act_ids": [
+    "act-the-blues-paphos-brothers"
+   ],
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3794077754081548/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-31",
+   "source_name": "Sapphire at Il Vesuvio poster in Whats on in Paphos Cyprus (extra show added; 23 Jan fully booked already in app at il-vesuvio 20:30). Note app also has Chris King as Elvis at sapphire 22 Jan 20:30 - possible Sapphire move clash for parent to check"
+  },
+  {
+   "id": "CNE-3F914A72",
+   "action": "change",
+   "venue_id": "il-vesuvio",
+   "date": "2027-01-16",
+   "start": "20:00",
+   "title": "Ben Mills – Greatest Hits Across the Decades",
+   "type": "live_music",
+   "act_ids": [
+    "ben"
+   ],
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3794166834072640/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-31",
+   "app_event_id": "e97f65e7-e411-45b4-83e0-2ec53c04926d",
+   "price": "Free",
+   "source_name": "Sapphire at Il Vesuvio poster in Whats on in Paphos Cyprus (extra show added, free entry, showtime 8pm; 9 Jan fully booked already in app). Change targets the app's 16 Jan Ben Mills row at old sapphire venue 20:30 Queen tribute - same act same night, so venue/time/title update not a second show"
+  },
+  {
+   "id": "CNE-28F463A2",
+   "action": "change",
+   "venue_id": "monara",
+   "date": "2027-01-01",
+   "start": "14:00",
+   "title": "New Year's Day Carvery with Tony H & Dave Roberts",
+   "type": "live_music",
+   "act_ids": [
+    "tony",
+    "act-billy-ray-cyprus-dave-roberts"
+   ],
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29990497740584706/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-31",
+   "app_event_id": "db62c75d-458f-4694-97e3-bbba96aa2e85",
+   "price": "€35",
+   "source_name": "Monara's own New Year's Day post in Cyprus Events Information (3-course carvery €35, live music Tony H & Dave Roberts from 2pm). App row is 13:00 'NEW YEAR TONY CARVERY' from onradar - 13:00 may be carvery start, 14:00 music start; also flagged previously as should-be-a-deal, parent to decide event-"
+  },
+  {
+   "id": "CNE-1025A348",
+   "action": "change",
+   "venue_id": "hangar",
+   "date": "2027-01-01",
+   "start": "19:00",
+   "title": "Deborah De Luca",
+   "type": "dj",
+   "act_ids": [
+    "act-deborah-de-luca"
+   ],
+   "source_url": "https://etkocyprus.com/events/deborahdeluca",
+   "source_kind": "venue_site",
+   "checked": "2026-12-31",
+   "app_event_id": "c9cc7e66-9723-473a-9c8e-d0d7cf37c355",
+   "end": "23:59",
+   "source_name": "ETKO Cyprus event page: Deborah De Luca at Hangar ETKO, 1 Jan 19:00-23:59. Change adds act link and end time to the hangar row; duplicate etko-cyprus row cancelled in this file. etko-cyprus/hangar are split listings at one pin - merge for Ryan/Claude."
+  },
+  {
+   "id": "CNE-FC220841",
+   "action": "cancel",
+   "app_event_id": "b7bf4ca9-e0b2-4e92-afdf-8c42a836c13b",
+   "source_url": "https://etkocyprus.com/events/deborahdeluca",
+   "source_kind": "venue_site",
+   "source_name": "Duplicate copy cancelled by Muse (duplicate decision delegated): same show already in app at hangar; venue-own page names Hangar ETKO. Not an organiser cancellation.",
+   "checked": "2026-12-31"
+  }
+ ],
+ "showings": [],
+ "deals": [],
+ "listing_places": [],
+ "skipped": [
+  {
+   "what": "Hakuna Matata - A Story About Living Without Fear 2027-02-06 11:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed. EventsHub exact event page; venue Polemidion Municipal Theatre, Limassol - not in venues.json, venue_id null, needs place adding",
+   "source_url": "https://eventshub.cy/en/event/chakouna-matata-mia-istoria-gia-to-na-zeis-choris-fovo-2027-02-06"
+  },
+  {
+   "what": "Hakuna Matata - A Story About Living Without Fear 2027-02-06 16:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed. EventsHub exact event page; venue Polemidion Municipal Theatre, Limassol - not in venues.json, venue_id null, needs place adding",
+   "source_url": "https://eventshub.cy/en/event/chakouna-matata-mia-istoria-gia-to-na-zeis-choris-fovo-2027-02-06"
+  },
+  {
+   "what": "Hakuna Matata - A Story About Living Without Fear 2027-02-07 11:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed. EventsHub exact event page; venue PASIDI Amphitheatre, Nicosia - not in venues.json, venue_id null, needs place adding",
+   "source_url": "https://eventshub.cy/en/event/chakouna-matata-mia-istoria-gia-to-na-zeis-choris-fovo-2027-02-06"
+  },
+  {
+   "what": "Hakuna Matata - A Story About Living Without Fear 2027-02-07 16:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed. EventsHub exact event page; venue PASIDI Amphitheatre, Nicosia - not in venues.json, venue_id null, needs place adding",
+   "source_url": "https://eventshub.cy/en/event/chakouna-matata-mia-istoria-gia-to-na-zeis-choris-fovo-2027-02-06"
+  },
+  {
+   "what": "Conversaciones con Mama 15 dates at Theatro Dentro + 30 Jan Palio Ksydadiko + 14 Feb Lykourgos (EventsHub)",
+   "why": "15 Nicosia dates already in app at choros-o, same dates/times; choros-o and theatro-dentro share one pin (split listing, merge for Ryan/Claude). 14 Feb Lykourgos 19:00 already in app as Annita Santorinaiou mom comedy. 30 Jan Palio Ksydadiko Limassol not in venues.json, no verified pin.",
+   "source_url": "https://eventshub.cy/en/event/conversaciones-con-mama-kouventoules-me-ti-mama-2027-01-08?date=2027-01-08"
+  },
+  {
+   "what": "Chris King as Elvis at sapphire 22 Jan 20:30 vs Blues Paphos Brothers at il-vesuvio 22 Jan 20:30",
+   "why": "Sapphire moves into Il Vesuvio 6 Jan, so both cannot be same room same night. Blues poster is fresh venue_social; Chris King row needs venue/date check by Ryan/Claude. Neither deleted.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3794077754081548/"
+  },
+  {
+   "what": "Monara NYE fully booked, no walk-ins (Feed lead)",
+   "why": "Status only; Mid-Life Crisis NYE already in app 31 Dec 19:00 at monara. Not resent.",
+   "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0ueY9ScXeVzp9hipAuDVGgrXk1ztqUPmxXfx7FCRfg5t9bVAqrwNysYK212iZcqXNl&id=6156"
+  },
+  {
+   "what": "The Little Mermaid, 24 Jan 2027 12:00-13:30, Pattihio Municipal Theatre (pattihio-municipal-theatre), kids from €29 / adults from €20 - not in app",
+   "why": "Found on SoldOut on-sale listing page 3; no exact SoldOut/venue event page found, and task requires exact event-page source_url. Start time from kids.cy/Limassol Tourism snippets",
+   "source_url": "https://soldout.com.cy/easyconsole.cfm/id/324/page_no/3/cat_id/0/lang/en"
+  },
+  {
+   "what": "Astoria Violin Show - The Season of Romance, 12 Feb 2027 20:00 (doors 19:00), Opus Events Venue (opus-events-venue), from €25 - not in app",
+   "why": "SoldOut listing page only; no exact event page found",
+   "source_url": "https://soldout.com.cy/easyconsole.cfm/id/324/page_no/3/cat_id/0/lang/en"
+  },
+  {
+   "what": "Sekret FM (Maxim Leonidov + Nikolai Fomenko), 2 Feb 2027, Monte Caputo (monte-caputo) - not in app",
+   "why": "SoldOut listing only; no start time, price or exact event page found",
+   "source_url": "https://soldout.com.cy/easyconsole.cfm/id/324/page_no/3/cat_id/0/lang/en"
+  },
+  {
+   "what": "8 Women, 13 Feb 2027, Ypsonas Municipal Theatre (ypsonas-municipal-theatre), from €35, 16+ - not in app",
+   "why": "SoldOut listing only; no start time or exact event page found",
+   "source_url": "https://soldout.com.cy/easyconsole.cfm/id/324/page_no/3/cat_id/0/lang/en"
+  },
+  {
+   "what": "Café Underground - Georgy Deliev, 5 Feb 2027, €50, SoldOut says 'THEATRO ENA LIMASSOL' - not in app",
+   "why": "Venue/city conflict: Theatro Ena in app/EventsHub is Nicosia (theatro-ena) and A Pain in the Ass plays there 5 Feb 20:30; no start time or exact page. Do not send until venue resolved",
+   "source_url": "https://soldout.com.cy/easyconsole.cfm/id/324/page_no/3/cat_id/0/lang/en"
+  },
+  {
+   "what": "Feyrouz, the Voice of Angels, 9-10 Feb 2027, Music Hall Limassol (music-hall-limassol), €25, organiser SoldOut Tickets - not in app",
+   "why": "Only Pals listing found (outside the four named sources); times ambiguous, no exact SoldOut page found",
+   "source_url": "https://palscyprus.com/events/feyrouz-the-voice-of-angels/"
+  },
+  {
+   "what": "Who Is Who International Awards Cyprus 2027, 21 Jan 2027 19:00, Hilton Nicosia, €250 gala",
+   "why": "Awards ceremony - excluded by brief (ceremonies are not shows)",
+   "source_url": "https://soldout.com.cy/easyconsole.cfm/id/324/page_no/3/cat_id/0/lang/en"
+  },
+  {
+   "what": "Jack and the Beanstalk (Pirasmos, from €16): 9+10 Jan Larnaca G. Lykourgos 11:00 & 15:00; 16+17 Jan Xenion Paralimni 11:00 (+second show unverified); 23+24 Jan UCLan Theatre Larnaca 11:00 (venue not i",
+   "why": "Only cyprusnow.app aggregator page found (outside four named sources), schedule partly truncated in snippets, no EventsHub/venue/ticket exact page found. Genuine gap - needs verification before sending",
+   "source_url": "https://cyprusnow.app/event/jack-and-the-beanstalk-children-s-theatre-show-across-cyprus-2026-11-14-2027-01-09"
+  },
+  {
+   "what": "The Very Normal Comedy Show - Marilenz, 20:00, from €12: 22 Jan TGI Fridays Larnaca Finikoudes, 29 Jan TGI Fridays Limassol Marina (tgi-fridays-limassol-marina), 26 Feb TGI Fridays Nicosia City Centre",
+   "why": "Only cyprusnow.app pages found (outside four named sources); Larnaca Finikoudes vs tgi-fridays and Nicosia City Centre vs tgi-fridays-diagorou branch identity unverified",
+   "source_url": "https://cyprusnow.app/event/the-very-normal-comedy-show-2027-03-12"
+  },
+  {
+   "what": "Champis/Hambis: Break the Ice, 20:00, from €12: 21 Jan TGI Fridays Larnaca Finikoudes, 28 Jan TGI Fridays Limassol Marina - not in app",
+   "why": "Only cyprusnow.app page found (outside four named sources); branch identity unverified as above",
+   "source_url": "https://cyprusnow.app/event/χαμπής-να-σπάσει-ο-πάγος-2027-03-24"
+  },
+  {
+   "what": "Little Red Riding Hood (THOC Stage 018), 3/10/17 Jan and 7/14/21/28 Feb 10:30, THOC Theatre Evi Gavrielidi Hall - not found in app under English/Greek search terms used",
+   "why": "kids.cy snippet only (outside four named sources); dedupe under Greek title incomplete, no exact EventsHub/THOC page verified this lane",
+   "source_url": "https://kids.cy"
+  },
+  {
+   "what": "Sousami Live Sundays - Ermis Michail Trio, 24 Jan and 31 Jan 2027, Sousami Limassol (sousami) - not in app",
+   "why": "Aggregator snippet only, no start times or exact page verified",
+   "source_url": "https://cyprusnow.app"
+  },
+  {
+   "what": "Konstantinos Christoforou Olio Saturdays beyond 9 Jan (Kind says every Saturday)",
+   "why": "Morning decision stands: do not extrapolate weekly recurrence; only 2 & 9 Jan in app",
+   "source_url": "https://kind.events"
+  },
+  {
+   "what": "Opera Gala Pattihio extra dates 15 + 21 Feb",
+   "why": "Not resent per instructions: dropped as uncorroborated; SoldOut lists only 13+14 Feb",
+   "source_url": "https://soldout.com.cy/easyconsole.cfm/id/324/page_no/4/cat_id/0/lang/en"
+  },
+  {
+   "what": "ANORIMOI date discrepancy: app 26 Feb 22:00 Downtown Live vs EventsHub same-day snippet 27 Feb 22:00",
+   "why": "Possible one-day discrepancy; exact EventsHub/venue page not verified, no duplicate sent",
+   "source_url": "https://eventshub.cy"
+  },
+  {
+   "what": "Victor Patrascan date discrepancy: app 28 Jan Attikon (29 Jan Laniteio, 30 Jan Strovolos 20:00) vs one round-up saying 27 Jan Lefkosa 19:00 & 21:00",
+   "why": "Round-up alone not enough to change app rows; exact ticket/venue page not verified this lane",
+   "source_url": "https://kind.events"
+  },
+  {
+   "what": "Eimai Kypraios 15 Jan TGI Fridays Diagorou date shown on EventsHub page (19 Feb Limassol Marina already in app)",
+   "why": "15 Jan date not verified in app or on exact page this lane; flagged, not sent",
+   "source_url": "https://eventshub.cy"
+  },
+  {
+   "what": "Cyprus Chess Grand Prix 1st leg, 17 Jan 10:00-14:30, Semeli Hotel",
+   "why": "Chess tournament/competition, not a nightlife show; source was venue listing page, not exact event page",
+   "source_url": "https://cypruseventsmap.com/venues/semeli-hotel-nicosia/"
+  },
+  {
+   "what": "Experience Summit, 4 Feb, University of Nicosia",
+   "why": "Conference/seminar - excluded by brief",
+   "source_url": "https://eventshub.cy"
+  },
+  {
+   "what": "Cyprus Mediterranean Challenge MTB races, 31 Jan-7 Feb",
+   "why": "Sports competition, not a show; no venue_id/start verified",
+   "source_url": "https://cypruseventsmap.com"
+  },
+  {
+   "what": "Monara NYE final availability / walk-in €30, and NYE breakfast 10:00-13:00",
+   "why": "Status only; NYE Mid-Life Crisis already in app 31 Dec 19:00 (settled, do not resend). Breakfast is daytime food service, not a show/deal row",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29987295087571638/"
+  },
+  {
+   "what": "Alexander's Bar NYE ticket-only €27.50 karaoke party 31 Dec 20:00",
+   "why": "Already in app: alexander-s 31 Dec 20:00 New Year's Eve Party with Karaoke",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29988683534099460/"
+  },
+  {
+   "what": "Sarah's Jazz Club NYE Ioanna Troullidou + Marios Toumbas Trio, €60-100, after-hours midnight €20",
+   "why": "Already in app: sarah-jazz-club 31 Dec 21:30 same acts; post gives no main start time to change it",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29988179550816525/"
+  },
+  {
+   "what": "Anime Sympho-Show, Monte Caputo, 22 Jan 2027 19:30",
+   "why": "Already in app: monte-caputo 2027-01-22 19:30 Anime Sympho-Show",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29985570037744143/"
+  },
+  {
+   "what": "Die Techno Technologen NYE, BASE Venue Timi, 31 Dec 21:00-10:00, €20-30",
+   "why": "Already in app: base-events-venue 31 Dec 21:00-10:00 same title (also a Royal Hills copy in app)",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3517291641776436/"
+  },
+  {
+   "what": "Table One NYE tickets x2 €30 resale (sold-out event)",
+   "why": "Ticket resale/status only; Table One NYE already in app 31 Dec 20:00",
+   "source_url": "https://facebook.com/groups/askanythingpaphos/permalink/1953296539366004/"
+  },
+  {
+   "what": "Polish weekend roundup NYE: Palaia Pineza 13:00-21:00, Film Etc 20:00 Paramouni Protoxronias (DJs nana/delladelladella/buttercup + Aphrodite), Savino Live FUSE 22:00, Agora Lefkara Jo's Pocket to 23:0",
+   "why": "Third-party roundup; all already in app 31 Dec (palaia-pineza-bar 13:00, film-etc-creative-space 20:00, savino-live 22:00, the-agora-hotel/nov-l-the-agora 19:00 dinner party, roe-and-bone 21:00 from onradar - roundup says Kalopedis 22:00, do not override script-covered listing on roundup alone). Pos",
+   "source_url": "https://facebook.com/groups/mojcypr/permalink/3227250157611416/"
+  },
+  {
+   "what": "Limassol municipal New Year celebration, Dimotiko Megaro, 31 Dec 11:00 (Greek)",
+   "why": "Already started/past by afternoon run; no venue_id identified for Limassol Town Hall in venues.json, no pin guessed",
+   "source_url": "https://facebook.com/groups/2216939776/permalink/10165586387544777/"
+  },
+  {
+   "what": "Long earrings workshop, Limassol (Apo Kardias / Manomade Crafts), women only",
+   "why": "No date or start time in caption/OCR; venue not identified in app",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3794369004052423/"
+  },
+  {
+   "what": "Vision Board workshop, Limassol, women only, 'Sunday'",
+   "why": "No usable date/start in OCR (garbled Mar/Apr 2027 figures); venue not identified",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3794364390719551/"
+  },
+  {
+   "what": "Christmas photoshoots Limassol, poll for 4/5/8 Jan, €80-160 (Greek)",
+   "why": "Date poll only, no venue/time, not a public show",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29989528924014921/"
+  },
+  {
+   "what": "Russian-language Ayia Napa holiday tour 2 Jan 2027, depart Larnaca 12:00 return 18:30, boat/buffet/music",
+   "why": "Organised tour with multiple stops, no single venue_id; not a venue show/deal",
+   "source_url": "https://facebook.com/groups/126769450370051/permalink/985224041191250/"
+  },
+  {
+   "what": "Aimee J available for January gigs",
+   "why": "Act availability advert, no venue/date",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3793997180756272/"
+  },
+  {
+   "what": "CY Fun Fun Fun social group recruitment (Larnaca/Nicosia)",
+   "why": "No dated event; meetups arranged privately via WhatsApp",
+   "source_url": "https://facebook.com/groups/expatscyprus/permalink/2200946967222469/"
+  },
+  {
+   "what": "PSK Studios Kyrenia January dance enrolment (children)",
+   "why": "North Cyprus (Kyrenia) excluded; also classes/enrolment",
+   "source_url": "https://facebook.com/groups/833816270900162/permalink/2263989661216142/"
+  },
+  {
+   "what": "Monara live sport poster 30 Dec (World Darts 14:30/21:00, seven Premier League matches that evening)",
+   "why": "Dated 30 Dec only, not 1-3 Jan; general/dated poster is evidence for that day only",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid02PqrGzba1kCaAYvi31pNk4nLW2xA8DvWNhY8gnqDbT7r3LaMJniKvfDXwG86Tj5zWl/"
+  },
+  {
+   "what": "Monara New Year's Day Tony's Carvery €35pp, posted 31 Dec",
+   "why": "Already in events.json 1 Jan 13:00 NEW YEAR TONY CARVERY; Sunday carvery deal already in deals.json",
+   "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0roCDK1VxnZsmBVJnf68gYKrptNzDzkUmnumsmyLSXRmNQSx98RX4hCMUprHDkU2Yl&id=61562725480353"
+  },
+  {
+   "what": "Alexander's 'showing all live sports' profile description in search snippet",
+   "why": "Not verified on venue's own page (FB 403, IG no recent post); showing_rules need venue_site/venue_social exact evidence, snippet is not enough",
+   "source_url": "https://www.instagram.com/fergieabroad"
+  },
+  {
+   "what": "City Pride NYE/weekly karaoke/retro/Sunday Greek live (morning skipped)",
+   "why": "Afternoon recheck found no new post with a start time; still no start time, never guess",
+   "source_url": "https://www.instagram.com/cit.ypride"
+  }
+ ]
+}
