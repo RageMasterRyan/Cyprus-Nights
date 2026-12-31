@@ -1,6 +1,6 @@
 {
-"made": "2026-12-31T05:15:54Z",
-"count": 1431,
+"made": "2026-12-31T05:28:48Z",
+"count": 1433,
 "events": [
 {
 "app_event_id": "03adc092-70be-4e28-a873-aefc9c08bd38",
@@ -1015,6 +1015,20 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/6068"
+},
+{
+"app_event_id": "788fa505-c156-4fd3-b749-b7b497f162f7",
+"muse_id": "CNE-4688460A",
+"venue_id": "studio-54-retro-club",
+"date": "2026-12-31",
+"time": "22:30",
+"title": "New Year's Eve with DJ Tasos",
+"act_ids": [
+"act-dj-tasos-g"
+],
+"fixture_id": null,
+"source": "a public listing (NB Music group poster (Studio 54 Retro Club, Chloraka Ave Paphos, free entry, do)",
+"source_url": "https://facebook.com/groups/Nitbats/permalink/30432242853045186/"
 },
 {
 "app_event_id": "78a80f64-1d72-4d5e-b89d-eefc0a58b36c",
@@ -8435,6 +8449,20 @@
 "source_url": null
 },
 {
+"app_event_id": "5171070d-072f-477c-917d-2ebb7bff4260",
+"muse_id": "CNE-E0076FCE",
+"venue_id": "vinylio-wine-etc",
+"date": "2027-01-08",
+"time": "21:00",
+"title": "Angelos Augousti + Maria Theodotou live",
+"act_ids": [
+"act-angelos-augousti"
+],
+"fixture_id": null,
+"source": "a public listing (Vinylio Wine Etc post in Cyprus Events Information group (full caption read: Fri)",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/29980947881539692/"
+},
+{
 "app_event_id": "518c9420-deae-40e4-ad93-7c9fbc3f5bb3",
 "muse_id": "CNE-1E49CEE8",
 "venue_id": "acropolis-tavern",
@@ -14077,9 +14105,11 @@
 "date": "2027-02-02",
 "time": "19:00",
 "title": "Dimitris Moutsis for Children",
-"act_ids": [],
+"act_ids": [
+"act-dimitris-moutsis"
+],
 "fixture_id": null,
-"source": "a public listing (Pals Magazine Cyprus (organiser SoldOut Tickets))",
+"source": "Pals Magazine Cyprus (organiser SoldOut Tickets)",
 "source_url": "https://palscyprus.com/events/dimitris-moutsis-for-children-2/"
 },
 {

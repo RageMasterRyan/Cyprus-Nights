@@ -1,0 +1,51 @@
+{
+ "run_id": "daily-2026-12-31-b",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-31T05:15:54Z' but the app files here were made '2026-12-31T05:28:31Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 0,
+  "new_acts": 1,
+  "fixtures": 0,
+  "events": 3,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 0,
+  "listing_places": 0
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "acts_added": 1,
+   "deals_added": 0,
+   "rules_added": 0,
+   "events_added": 2,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 0,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Dimitris Moutsis for Children” at Pattihio Municipal Theatre: now “Dimitris Moutsis for Children”, 2027-02-02 19:00 at Pattihio Municipal Theatre",
+    "outcome": "done: show updated"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0
+ },
+ "next_action": "No action needed."
+}
