@@ -1,0 +1,598 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2026-12-31",
+ "run_date": "2026-12-31",
+ "app_files_made": "2026-12-31T01:18:54Z",
+ "window": {
+  "from": "2026-12-31",
+  "to": "2027-02-28"
+ },
+ "summary": "22 shows, 0 showings (no fixtures today; bar posters were for 30 Dec), 0 deals, 3 new acts. Quiet places 16 checked, missing places none.",
+ "new_places": [],
+ "new_acts": [
+  {
+   "id": "CNA-795353CB",
+   "name": "Angelos Augousti",
+   "sources": [
+    "https://facebook.com/groups/cyprusevents/permalink/29980947881539692/"
+   ]
+  },
+  {
+   "id": "CNA-61CCF1DC",
+   "name": "Maria Theodotou",
+   "sources": [
+    "https://facebook.com/groups/cyprusevents/permalink/29980947881539692/"
+   ]
+  },
+  {
+   "id": "CNA-0EEB27C3",
+   "name": "DJ Tasos",
+   "sources": [
+    "https://facebook.com/groups/Nitbats/permalink/30432242853045186/"
+   ]
+  }
+ ],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-FCD1CF8F",
+   "action": "add",
+   "venue_id": "theatro-dentro",
+   "date": "2027-01-29",
+   "start": "20:00",
+   "title": "God of Slaughter",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€18",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-4992318E",
+   "action": "add",
+   "venue_id": "theatro-dentro",
+   "date": "2027-01-30",
+   "start": "20:00",
+   "title": "God of Slaughter",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€18",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-7EF1E759",
+   "action": "add",
+   "venue_id": "theatro-dentro",
+   "date": "2027-01-31",
+   "start": "18:30",
+   "title": "God of Slaughter",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€18",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-2566510A",
+   "action": "add",
+   "venue_id": "theatro-dentro",
+   "date": "2027-02-04",
+   "start": "20:00",
+   "title": "God of Slaughter",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€18",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-BD035ACD",
+   "action": "add",
+   "venue_id": "theatro-dentro",
+   "date": "2027-02-05",
+   "start": "20:00",
+   "title": "God of Slaughter",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€18",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-1237E81E",
+   "action": "add",
+   "venue_id": "theatro-dentro",
+   "date": "2027-02-06",
+   "start": "20:00",
+   "title": "God of Slaughter",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€18",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-6D26F923",
+   "action": "add",
+   "venue_id": "theatro-dentro",
+   "date": "2027-02-12",
+   "start": "20:00",
+   "title": "God of Slaughter",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€18",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-FC86470E",
+   "action": "add",
+   "venue_id": "theatro-dentro",
+   "date": "2027-02-13",
+   "start": "20:00",
+   "title": "God of Slaughter",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€18",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-3D4FC745",
+   "action": "add",
+   "venue_id": "theatro-dentro",
+   "date": "2027-02-14",
+   "start": "18:30",
+   "title": "God of Slaughter",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€18",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-C47C26F7",
+   "action": "add",
+   "venue_id": "theatro-dentro",
+   "date": "2027-02-18",
+   "start": "20:00",
+   "title": "God of Slaughter",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€18",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-8963028A",
+   "action": "add",
+   "venue_id": "theatro-dentro",
+   "date": "2027-02-19",
+   "start": "20:00",
+   "title": "God of Slaughter",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€18",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-20E7A828",
+   "action": "add",
+   "venue_id": "theatro-dentro",
+   "date": "2027-02-20",
+   "start": "20:00",
+   "title": "God of Slaughter",
+   "type": "theatre",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€18",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-686782DE",
+   "action": "add",
+   "venue_id": "pattihio-municipal-theatre",
+   "date": "2027-02-02",
+   "start": "19:00",
+   "title": "Dimitris Moutsis for Children",
+   "type": "live_music",
+   "act_ids": [],
+   "source_url": "https://palscyprus.com/events/dimitris-moutsis-for-children-2/",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "price": "€12",
+   "source_name": "Pals Magazine Cyprus (organiser SoldOut Tickets)"
+  },
+  {
+   "id": "CNE-1D9BBE01",
+   "action": "add",
+   "venue_id": "pallas-theater",
+   "date": "2027-02-27",
+   "start": "16:00",
+   "title": "Music and Emotions - Family Concerts",
+   "type": "live_music",
+   "act_ids": [
+    "act-cyprus-symphony-orchestra"
+   ],
+   "source_url": "https://eventshub.cy/en/event/mousiki-kai-synaisthimata-oikogeneiakes-synavlies-2027-02-27",
+   "source_kind": "listing_site",
+   "checked": "2026-12-31",
+   "end": "17:30",
+   "price": "€12",
+   "source_name": "EventsHub"
+  },
+  {
+   "id": "CNE-F0BC3A31",
+   "action": "add",
+   "venue_id": "base-events-venue",
+   "date": "2026-12-31",
+   "start": "21:00",
+   "title": "Die Techno Technologen: New Year's Eve",
+   "type": "dj",
+   "act_ids": [],
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3516559135183020/",
+   "source_kind": "other",
+   "checked": "2026-12-31",
+   "end": "10:00",
+   "price": "€20-30",
+   "source_name": "Techno Island Cyprus post in Cyprus Events group (poster)"
+  },
+  {
+   "id": "CNE-AC4D9B5C",
+   "action": "add",
+   "venue_id": "bes-lofou-microbrewery",
+   "date": "2027-01-04",
+   "start": "12:00",
+   "title": "Beer tour and tasting at Bes Brewery, Lofou",
+   "type": "other",
+   "act_ids": [],
+   "source_url": "https://facebook.com/groups/427553545936894/permalink/1578567900835447/",
+   "source_kind": "other",
+   "checked": "2026-12-31",
+   "end": "13:00",
+   "source_name": "Cyproplan group post (full caption read); tasting cost not listed, confirm on site"
+  },
+  {
+   "id": "CNE-8B1EE067",
+   "action": "add",
+   "venue_id": "agrovino-wine-shop-and-bar",
+   "date": "2027-01-04",
+   "start": "15:30",
+   "title": "Pomegranate zivania tasting at Agrovino, Lofou",
+   "type": "other",
+   "act_ids": [],
+   "source_url": "https://facebook.com/groups/427553545936894/permalink/1578567900835447/",
+   "source_kind": "other",
+   "checked": "2026-12-31",
+   "end": "16:30",
+   "source_name": "Cyproplan group post (full caption read); second stop of same Lofou tasting day, cost not listed"
+  },
+  {
+   "id": "CNE-E0076FCE",
+   "action": "add",
+   "venue_id": "vinylio-wine-etc",
+   "date": "2027-01-08",
+   "start": "21:00",
+   "title": "Angelos Augousti + Maria Theodotou live",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-795353CB",
+    "CNA-61CCF1DC"
+   ],
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29980947881539692/",
+   "source_kind": "venue_social",
+   "checked": "2026-12-31",
+   "source_name": "Vinylio Wine Etc post in Cyprus Events Information group (full caption read: Fri 8/1/2027 21:00); acts not in acts.json under these names (Maria Theodotou is not Maria Theotou)"
+  },
+  {
+   "id": "CNE-3C8913D7",
+   "action": "add",
+   "venue_id": "phil-s-bar-grill",
+   "date": "2027-01-13",
+   "start": "19:00",
+   "title": "Davey Woodford live",
+   "type": "live_music",
+   "act_ids": [
+    "act-davey-woodford"
+   ],
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3793261170829873/",
+   "source_kind": "act_social",
+   "checked": "2026-12-31",
+   "end": "22:00",
+   "source_name": "Davey Woodford poster post in Whats on in Paphos Cyprus: every Wednesday in January 19:00-22:00 (6 Jan already in app)"
+  },
+  {
+   "id": "CNE-256348F5",
+   "action": "add",
+   "venue_id": "phil-s-bar-grill",
+   "date": "2027-01-20",
+   "start": "19:00",
+   "title": "Davey Woodford live",
+   "type": "live_music",
+   "act_ids": [
+    "act-davey-woodford"
+   ],
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3793261170829873/",
+   "source_kind": "act_social",
+   "checked": "2026-12-31",
+   "end": "22:00",
+   "source_name": "Davey Woodford poster post in Whats on in Paphos Cyprus: every Wednesday in January 19:00-22:00 (6 Jan already in app)"
+  },
+  {
+   "id": "CNE-B0451BA2",
+   "action": "add",
+   "venue_id": "phil-s-bar-grill",
+   "date": "2027-01-27",
+   "start": "19:00",
+   "title": "Davey Woodford live",
+   "type": "live_music",
+   "act_ids": [
+    "act-davey-woodford"
+   ],
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3793261170829873/",
+   "source_kind": "act_social",
+   "checked": "2026-12-31",
+   "end": "22:00",
+   "source_name": "Davey Woodford poster post in Whats on in Paphos Cyprus: every Wednesday in January 19:00-22:00 (6 Jan already in app)"
+  },
+  {
+   "id": "CNE-4688460A",
+   "action": "add",
+   "venue_id": "studio-54-retro-club",
+   "date": "2026-12-31",
+   "start": "22:30",
+   "title": "New Year's Eve with DJ Tasos",
+   "type": "dj",
+   "act_ids": [
+    "CNA-0EEB27C3"
+   ],
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30432242853045186/",
+   "source_kind": "poster",
+   "checked": "2026-12-31",
+   "price": "Free",
+   "source_name": "NB Music group poster (Studio 54 Retro Club, Chloraka Ave Paphos, free entry, doors 22:30); poster stored daily-2026-12-31/posters-out/posters/30432242853045186.jpg"
+  }
+ ],
+ "showings": [],
+ "deals": [],
+ "listing_places": [],
+ "skipped": [
+  {
+   "what": "Pantelis Thalassinos & Manolis Androulidakis Pattihio 17 Jan 20:30",
+   "why": "Already in app as 2 Guitars - 2 Voices same venue/date/time (Ticketmaster). Not duplicated.",
+   "source_url": "https://eventshub.cy/en/event/pantelis-thalassinos-manolis-androulidakis-2-kithares-2-fones-2027-01-17?date=2027-01-19"
+  },
+  {
+   "what": "Opera Gala extra date 2027-02-15 Pattihio 19:00 (EventsHub only)",
+   "why": "Dropped 30 Dec as uncorroborated: organiser copy says two evenings 13-14 Feb only. Not resent without corroboration.",
+   "source_url": "https://eventshub.cy/en/event/opera-gala-celebrate-the-love-2027-02-13"
+  },
+  {
+   "what": "Opera Gala extra date 2027-02-21 Pattihio 19:00 (EventsHub only)",
+   "why": "Dropped 30 Dec as uncorroborated: organiser copy says two evenings 13-14 Feb only. Not resent without corroboration.",
+   "source_url": "https://eventshub.cy/en/event/opera-gala-celebrate-the-love-2027-02-13"
+  },
+  {
+   "what": "Bath of Sound: New Year sound experience at LIV Mackenzie Beach 2027-01-02 18:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed. Sonnavia Sound Experiences poster in Cyprus Events Information group; venue 'LIV Mackenzie Beach' (Larnaca) not in yesterday venues.json - flag, do not invent ID, may be one of 5 places added 30 Dec",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29982491961385284/"
+  },
+  {
+   "what": "Dog Pound Charity Night: quiz, race night, raffle and live music at The Godfather Sports Bar, Peyia 2027-01-23 16:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed. NB Electrical post in Whats on in Paphos Cyprus (full caption read); The Godfather Sports Bar, Peyia not in yesterday venues.json - flag, do not invent ID, may be one of 5 places added 30 Dec",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3793127107509946/"
+  },
+  {
+   "what": "God of Slaughter vs Wild Seed same venue/time 29-31 Jan, 5-6 Feb theatro-dentro",
+   "why": "EventsHub lists both productions at Dendro Theatre at identical times (Wild Seed updated 28 Dec, God published 23 Dec); theatre multi-room per brief s7 so both sent/kept, but builder should sanity-check - one run may have replaced the other",
+   "source_url": "https://eventshub.cy/en/event/o-theos-tis-sfagis-2027-01-29"
+  },
+  {
+   "what": "The First Meeting 16 Jan Polemidion + 17 Jan PASIDI x2",
+   "why": "venues not in venues.json; see new_places_needed",
+   "source_url": "https://eventshub.cy/en/event/i-proti-synantisi-2027-01-16"
+  },
+  {
+   "what": "KOUKOU Afternoon Sessions 3 Jan 16:00-20:30 Xara Kamenidou",
+   "why": "venue not in venues.json",
+   "source_url": "https://www.instagram.com/p/Dhf6nbxJPk_/"
+  },
+  {
+   "what": "Evis Simple Cafe darts semi 2 Jan + final 3 Jan showings",
+   "why": "venue identity unresolved vs simple-evis-bar-evis-pub / v175",
+   "source_url": "https://www.facebook.com/evissimplecafe/posts/pfbid02Y2awB887gxexB4pU3Xete3vGduP3xo3N3NewNucnC6fepokG7z9UsYRe26Hcb7vnl"
+  },
+  {
+   "what": "Estadio Sports Bar Paphos live football/darts posters 29-30 Dec",
+   "why": "poster-only group posts, caption gives no fixtures and thumbnail not readable via fetch; no bar-stated fixture list verified, so no showings guessed",
+   "source_url": "https://www.facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792894727533184/"
+  },
+  {
+   "what": "Monara live sport post 30 Dec",
+   "why": "that day's Premier League/darts only (past, and no fixtures in fixtures.json on 31 Dec); no 1-3 Jan bar-stated list found",
+   "source_url": "https://www.facebook.com/61562725480353/posts/pfbid02PqrGzba1kCaAYvi31pNk4nLW2xA8DvWNhY8gnqDbT7r3LaMJniKvfDXwG86Tj5zWl/"
+  },
+  {
+   "what": "A Pain in the Ass! extra date 1 Jan 20:30 theatro-ena already in events.json",
+   "why": "EventsHub run list starts 2 Jan (then Wed/Fri/Sat 20:30, Sun 19:00 to 14 Feb, all already in app as 'Mi sou tychi...'); 1 Jan may be an extra NY performance or wrong date - flag only, not cancelled on listing omission",
+   "source_url": "https://eventshub.cy/en/event/a-pain-in-the-ass-2026-12-23?date=2027-02-13"
+  },
+  {
+   "what": "Konstantinos Christoforou at Olio Saturdays beyond 9 Jan",
+   "why": "Kind Events says every Saturday (78 dates) but only 2 & 9 Jan in app; weekly residency not verified on venue/act page in this lane, not extrapolated",
+   "source_url": "https://kind.events/events/konstantinos-christoforou-live-at-olio"
+  },
+  {
+   "what": "THE 39 STEPS January dates",
+   "why": "SoldOut on-sale list shows run to 21 Jan at Theatro Dentro but no exact January dates/times verified on an exact page",
+   "source_url": "https://soldout.com.cy/en/events/on-sale-now"
+  },
+  {
+   "what": "Manolis Neophytou 11 Jan Pattihio",
+   "why": "already in events.json as 'Manolis Nephytou – 40 Years On Stage' same venue/date/time (spelling variant)",
+   "source_url": "https://eventshub.cy/en/event/manolis-neofytou-40-chronia-epi-skinis-2027-01-11"
+  },
+  {
+   "what": "Alexander's Pub 'today's games' posters (Rangers v Dundee 21:45; Fulham v Arsenal, Man Utd v Sunderland, Newcastle v Nottingham Forest 21:30; Aston Villa v Man Utd / Ipswich v Chelsea 22:15 per OCR, W",
+   "why": "These were Wednesday 30 Dec 2026 fixtures (Pit Stop poster for same games is dated TONIGHT WEDNESDAY 30/12; no such fixtures in fixtures.json on/after 31 Dec) - already played, before window, so no showings sent. Cyprus times as poster.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29979426678358479/"
+  },
+  {
+   "what": "Pit Stop Pub live football/darts Wed 30/12 + happy hour all day/night daily 10:00-02:00 x4 posts",
+   "why": "Showings were 30 Dec, past/before window. Happy hour deal already in deals.json for pitstop (daily 10:00-02:00), checked within month - not resent.",
+   "source_url": "https://facebook.com/groups/312706018901697/permalink/3516306571874943/"
+  },
+  {
+   "what": "Anime Sympho-Show x6 posts",
+   "why": "Already in events.json 2027-01-22 19:30 monte-caputo.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29985570037744143/"
+  },
+  {
+   "what": "Skylight karaoke 1 Jan / DJ Coz old school 2 Jan x2",
+   "why": "Already in events.json (skylight 2027-01-01 21:00, 2027-01-02 21:30).",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29983288661305614/"
+  },
+  {
+   "what": "Alexander's New Year's Eve ticket party 31 Dec 20:00 €27.50 karaoke x3",
+   "why": "Already in events.json alexander-s 2026-12-31 20:00.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29980301031604377/"
+  },
+  {
+   "what": "Fusion4 Lounge & Bar NYE with Joanna 31 Dec 19:30 €50",
+   "why": "Already in events.json fusion4-lounge-bar 2026-12-31 19:30.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29979821558318991/"
+  },
+  {
+   "what": "Opus Events Venue Sat 2 Jan 22:30 poster x2",
+   "why": "Already in events.json opus-events-venue 2027-01-02 22:30 Makis Dimakis (poster OCR date garbled as 2/7, time/venue match).",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29979176198383527/"
+  },
+  {
+   "what": "Planeta Club Paphos poster: 31 Dec closed private party, 1 Jan New Year Friday, 2 Jan party x2",
+   "why": "1 and 2 Jan already in events.json planeta-karaoke-club 21:00; 31 Dec is closed/private party, not a public show - status only, no cancellation of an app event (none listed 31 Dec there).",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3793217847500872/"
+  },
+  {
+   "what": "The Mill Pegeia NYE DJ Viking ticket €20 x2",
+   "why": "Already in events.json the-mill-bar 2026-12-31 21:00.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3793115654177758/"
+  },
+  {
+   "what": "Sarah's Jazz Club NYE 31 Dec 21:30 Ioanna Troullidou etc €90 online/€100 door x3",
+   "why": "Already in events.json sarah-jazz-club 2026-12-31 21:30.",
+   "source_url": "https://facebook.com/groups/139691159955942/permalink/2281257965799240/"
+  },
+  {
+   "what": "Street Party Volume 2, Paphos, 3 Jan 17:00-23:00",
+   "why": "Already in events.json makarios-avenue 2027-01-03 17:00-23:00.",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30433550959581042/"
+  },
+  {
+   "what": "Karantina Mezedopoleio New Year's Day midday live music (Orestis Stylianidis, Stefani Nerou, Kostas Onisilou) 1 Jan 2027",
+   "why": "No start time on poster (only 'midday'), never guess; venue also not in yesterday venues.json. Full post read, no caption.",
+   "source_url": "https://facebook.com/groups/2216939776/permalink/10165581778819777/"
+  },
+  {
+   "what": "Mini-golf party 'Welcome 2027' Larnaca 9 Jan, €20/€10 x6",
+   "why": "No start time and exact location only after registration - cannot send.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29981593748141772/"
+  },
+  {
+   "what": "Chez Mamma Bistro / Casa Mespilea New Year menu 31 Dec & 1 Jan €70pp",
+   "why": "Optional set menu = deal-type offer, but one/two-night menu not a regular/running deal per brief, no times, group post not venue_social evidence - not sent as event or deal.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792963837526273/"
+  },
+  {
+   "what": "Free New Year's Eve RESET Limassol 31 Dec 17:00",
+   "why": "Private session, location by direct message only, no venue - not a public venue show.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29978949851739495/"
+  },
+  {
+   "what": "'We are open tomorrow New Year's Eve, normal menu, kitchen till 9pm' x2",
+   "why": "Venue not named in caption/OCR - cannot attribute.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3792935680862422/"
+  },
+  {
+   "what": "City Pride New Year's Eve buffet & open bar, Thu 31/12/2026, €60pp (venue Instagram 8 Dec)",
+   "why": "No start time stated in caption or poster; start required, never guess",
+   "source_url": "https://www.instagram.com/p/DgsYpAhlX30/"
+  },
+  {
+   "what": "City Pride weekly Friday karaoke night (venue Instagram 15 Dec)",
+   "why": "Weekly night stated within 60 days but no start time in caption or poster, so no rows for 1/8 Jan Fridays",
+   "source_url": "https://www.instagram.com/p/Dg9jMSuiWoa/"
+  },
+  {
+   "what": "City Pride weekly Saturday Retro & Mainstream Night (venue Instagram 14 Dec)",
+   "why": "No start time stated",
+   "source_url": "https://www.instagram.com/p/Dg6-YSgDxYw/"
+  },
+  {
+   "what": "City Pride every Sunday Greek food & live music (venue Instagram 13/16 Dec)",
+   "why": "No start time stated",
+   "source_url": "https://www.instagram.com/p/Dg63f4xDPNj/"
+  },
+  {
+   "what": "INAMO live Sax & Flute sessions / Ethnic Anatolian nights (venue website)",
+   "why": "No day or start time stated; not a dated/weekly announcement",
+   "source_url": "https://inamoasian.cy/"
+  },
+  {
+   "what": "Antonakis 'Isadoras Regenerated' poster reel posted 26 Dec",
+   "why": "Date/start not readable from reel lookup and not found in web search; FB timeline 403",
+   "source_url": "https://www.facebook.com/reel/2743070072791077/"
+  },
+  {
+   "what": "Antonakis 2K1X 23 Jan 2027 21:30",
+   "why": "Outside 31 Dec-14 Jan window and already in events.json",
+   "source_url": "https://eventshub.cy/en/event/2k1x-dyo-kithares-mia-chroia-2027-01-23"
+  },
+  {
+   "what": "Attikon Victor Patrascan 28 Jan 2027 20:00",
+   "why": "Outside window and already in events.json",
+   "source_url": "https://palscyprus.com/events/victor-patrascan-the-biggest-problem-in-the-world-in-paphos/"
+  },
+  {
+   "what": "JK One Resto Bar NYE retro night + Nikos Kouros 5 Jan, found via sonhe-restobar look_at Instagram jkone_restobar",
+   "why": "Not Sonhe: JK One (John Kennedy 1) is separate venue jk-one-resto-bar in app; Kouros 5 Jan already in events.json there; NYE poster has no start time. Sonhe look_at Instagram link appears wrong - real account is sonhe.nicosia",
+   "source_url": "https://www.instagram.com/reel/DhlWdsTKmGD/"
+  },
+  {
+   "what": "The Lodge Sunday lunch 13:00-16:00 weekly",
+   "why": "Food service, no price/offer or live act stated; venue closed 21 Dec-5 Jan, reopens 6 Jan 2027",
+   "source_url": "https://www.instagram.com/p/DhQcSJJlFMD/"
+  },
+  {
+   "what": "Greek theatre video frame: Sotiras Municipal Theatre Wed 13 Jan, Markideio Theatre Paphos Fri 15 Jan",
+   "why": "Poster/video frame gives dates/venues but no title or start time; app already has Satiriko 13 Jan and Markideio 15 Jan shows. Flagged, not guessed.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/29982596344708179/"
+  }
+ ]
+}
