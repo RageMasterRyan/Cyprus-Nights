@@ -1,0 +1,76 @@
+{
+ "run_id": "daily-2026-12-31",
+ "usable": true,
+ "file": [],
+ "rows": [
+  {
+   "section": "new_acts",
+   "row": 1,
+   "id": "CNA-61CCF1DC",
+   "why": "an act called 'Maria Theotou' (act-maria-theotou) is already in the app. Use that ID, or if they're different performers add not_same_as: \"act-maria-theotou\" and a note saying how"
+  },
+  {
+   "section": "new_acts",
+   "row": 2,
+   "id": "CNA-0EEB27C3",
+   "why": "an act called 'DJ Tasos G' (act-dj-tasos-g) is already in the app. Use that ID, or if they're different performers add not_same_as: \"act-dj-tasos-g\" and a note saying how"
+  },
+  {
+   "section": "events",
+   "row": 17,
+   "id": "CNE-E0076FCE",
+   "why": "act 'CNA-61CCF1DC' isn't in acts.json or new_acts"
+  },
+  {
+   "section": "events",
+   "row": 21,
+   "id": "CNE-4688460A",
+   "why": "act 'CNA-0EEB27C3' isn't in acts.json or new_acts"
+  }
+ ],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2026-12-31T01:18:54Z' but the app files here were made '2026-12-31T05:15:38Z'. Muse should use the newest app files"
+  },
+  {
+   "section": "events",
+   "row": 12,
+   "id": "CNE-686782DE",
+   "note": "the title names the act 'Dimitris Moutsis' (act-dimitris-moutsis) but act_ids is empty, so the show isn't on the act's page. If it's them, send it as a change with act_ids"
+  }
+ ],
+ "counts": {
+  "new_places": 0,
+  "new_acts": 3,
+  "fixtures": 0,
+  "events": 22,
+  "showings": 0,
+  "showing_rules": 0,
+  "deals": 0,
+  "listing_places": 0
+ },
+ "resolved": {},
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "acts_added": 1,
+   "deals_added": 0,
+   "rules_added": 0,
+   "events_added": 20,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 12,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0
+ },
+ "next_action": "Fix the rows listed under rows (keep the same IDs) and send them again in your next run."
+}
