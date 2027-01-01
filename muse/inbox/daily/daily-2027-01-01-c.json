@@ -1,0 +1,26 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2027-01-01-c",
+ "run_date": "2027-01-01",
+ "app_files_made": "2027-01-01T01:39:19Z",
+ "window": {
+  "from": "2027-01-01",
+  "to": "2027-03-02"
+ },
+ "summary": "Sean Lynch 2 December flag for Claude: app shows a 2 Dec Sean Lynch row as upcoming (Ryan, 1 Jan), but muse/app/events.json has no 2 Dec row, no past rows, and 0 upcoming Sean Lynch rows before daily-2027-01-01-b. Likely app-side date/expiry bug or a DB row not in the export; please check.",
+ "new_places": [],
+ "new_acts": [],
+ "fixtures": [],
+ "events": [],
+ "showings": [],
+ "deals": [],
+ "listing_places": [],
+ "skipped": [
+  {
+   "what": "Sean Lynch row dated 2 December showing as upcoming in the app (Ryan report 2027-01-01)",
+   "why": "Not in muse/app/events.json (made 2027-01-01T01:39:19Z: date range 2027-01-01 to 2027-11-27, 0 past rows, 0 rows dated *-12-02, 0 Sean Lynch rows). A Sean Lynch Live at Monara listing existed around 2 Dec 2026 (Cyprus Events Map sidebar), so this looks like a past 2026-12-02 row not expiring in the app UI, a wrong-year 2027-12-02 row, or a DB row missing from the export. Muse cannot cancel it without an app_event_id; Claude/app-side check needed.",
+   "source_url": "https://cypruseventsmap.com/events/dk-chasing-the-dream-live-in-cyprus/"
+  }
+ ]
+}
