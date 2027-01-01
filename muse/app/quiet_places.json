@@ -1,7 +1,96 @@
 {
-"made": "2026-12-31T21:22:36Z",
-"count": 23,
+"made": "2027-01-01T01:39:19Z",
+"count": 29,
 "quiet_places": [
+{
+"venue_id": "amano-kitchen-bar",
+"name": "AMANO Kitchen Bar",
+"district": "Nicosia",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-31",
+"last_title": "Grecophilia: The Last Gathering of 2026",
+"look_at": [
+"https://amanonicosia.com/",
+"https://www.facebook.com/622456507897702",
+"https://www.instagram.com/amano_nicosia"
+]
+},
+{
+"venue_id": "boogies-karaoke-club",
+"name": "Boogies Karaoke Club",
+"district": "Paphos",
+"usually": [
+"karaoke"
+],
+"last_show": "2026-12-31",
+"last_title": "New Year's Eve Karaoke",
+"look_at": [
+"https://www.facebook.com/423554250988304",
+"https://www.instagram.com/boogieskaraokepaphos"
+]
+},
+{
+"venue_id": "dionysos-coral-bay",
+"name": "Dionysos Cocktail Sports Bar",
+"district": "Paphos",
+"usually": [
+"dj"
+],
+"last_show": "2026-12-31",
+"last_title": "New Year's Eve party with DJ Mike",
+"look_at": [
+"https://www.dionysosbar.com/",
+"https://www.instagram.com/dionysoscocktailsportsbar"
+]
+},
+{
+"venue_id": "v596",
+"name": "Fly Again Irish Pub and Grill",
+"district": "Paphos",
+"usually": [
+"live_music",
+"quiz"
+],
+"last_show": "2026-12-31",
+"last_title": "New Year's Eve with Chris Andre",
+"look_at": [
+"https://flyagainargaka.com/",
+"https://www.facebook.com/719918351451722"
+]
+},
+{
+"venue_id": "v1181",
+"name": "Jelsomino",
+"district": "Limassol",
+"usually": [
+"karaoke"
+],
+"last_show": "2026-12-31",
+"last_title": "New Year's Eve Karaoke",
+"look_at": [
+"https://jelsomino.eu/",
+"https://www.facebook.com/jelsomino.limassol",
+"https://www.instagram.com/jelsomino.limassol/",
+"https://www.tiktok.com/@jelsomino.limassol"
+]
+},
+{
+"venue_id": "kesh",
+"name": "Kesh",
+"district": "Limassol",
+"usually": [
+"dancing",
+"dj"
+],
+"last_show": "2026-12-31",
+"last_title": "NYE Marathon: Kosta Kritikos + Vikosh V + Antony K + Rodhan + Rokoshka",
+"look_at": [
+"https://www.facebook.com/104176031340208",
+"https://www.instagram.com/kesh_limassol/"
+]
+},
 {
 "venue_id": "celar-27",
 "name": "Celar 27",
