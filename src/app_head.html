@@ -535,9 +535,12 @@ function barSched(k){
   const rows = l => l.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b><br>${showLink(e)}<br><span class="muted">${e.time}</span><span class="chips">${actsOf(e).map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</span></span></div>`).join("");
   return foldCard("b:"+k+":up", "Upcoming", true, up.length ? rows(up) : `<p class="muted">No upcoming shows published yet.${canManage("venue", k) ? "" : s.follows.has("venue:"+k) ? " We’ll tell you when one is added." : ` Follow ${b.name} and we’ll tell you when one is added.`}</p>`) + (past.length ? foldCard("b:"+k+":past", "Past shows", false, `<p class="muted">How it went: no reviews yet.</p>${rows(past)}`) : "");
 }
-function showsHtml(id){
-  const ev = events.filter(e=>actsOf(e).includes(id)).sort((x,y)=>x.date<y.date?-1:1);
-  return ev.length ? ev.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b> · ${e.date<TODAY?"Past":e.date===TODAY?"Today":"Upcoming"}<br>${showLink(e)}<br><span class="muted">${bars[e.bar].name} · ${e.time}${e.date<TODAY?" · how it went: "+howItWent(e):""}</span><span class="chips"><button data-bar="${e.bar}">Open ${bars[e.bar].name}</button></span></span></div>`).join("") : `<p class="muted">No dated shows published yet.</p>`;
+// An act's shows: what's coming up first, past ones folded away below with the newest first, like a bar's page (owner, 1 Jan 2027)
+function actSched(a){
+  const all = events.filter(e=>actsOf(e).includes(a.id)).sort(evOrder), up = all.filter(e=>e.date>=TODAY), past = all.filter(e=>e.date<TODAY).reverse(), key = "ap:" + a.id, lim = s.dlim[key] || 8;
+  const rows = l => l.map(e=>`<div class="row${evCls(e)}"${evBg(e)}><span><b>${fmt(e.date)}</b>${e.date===TODAY ? " · Today" : ""}<br>${showLink(e)}<br><span class="muted">${bars[e.bar].name} · ${e.time}${e.date<TODAY ? " · how it went: " + howItWent(e) : ""}</span><span class="chips"><button data-bar="${e.bar}">Open ${bars[e.bar].name}</button></span></span></div>`).join("");
+  return foldCard("a:"+a.id+":up", "Upcoming", true, (a.slot ? `<p class="muted">Regular slot: ${a.slot}</p>` : "") + (up.length ? rows(up) : `<p class="muted">No upcoming shows published yet.${canManage("act", a.id) ? "" : s.follows.has("act:"+a.id) ? " We’ll tell you when one is added." : ` Follow ${a.name} and we’ll tell you when one is added.`}</p>`))
+    + (past.length ? foldCard("a:"+a.id+":past", `Past shows <span class="muted">(${past.length})</span>`, false, rows(past.slice(0, lim)) + (past.length > lim ? `<button data-dmore="${key}" data-step="8">Show more</button>` : "")) : "");
 }
 const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 // The clock the app goes by is Cyprus time, wherever the phone is set (Muse, 21 Dec 2026: a browser on UK time

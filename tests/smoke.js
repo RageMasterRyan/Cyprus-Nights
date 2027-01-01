@@ -1498,6 +1498,25 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ setAcct(null); s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
+  await check("An act's page lists upcoming shows first, with past ones folded away, newest first", async()=>{
+    await fresh();
+    const r = await page.evaluate(async()=>{
+      const a = acts[0], k = Object.keys(bars)[0], keep = events.slice(), put = l=>{ events.length = 0; for(const e of l) events.push(e); }, out = {}, mk = (d, i)=>({id:"zz" + i, _k:"zz" + i, bar:k, act:a.id, acts:[a.id], title:"Show " + i, date:addDays(TODAY, d), time:"21:00", start:"21:00"});
+      const at = ()=>[...document.querySelectorAll('[data-fold="a:' + a.id + ':up"] [data-show]')].map(x=>x.textContent).join(), past = ()=>document.querySelector('[data-fold="a:' + a.id + ':past"]');
+      try{
+        put([mk(20, "later"), mk(0, "tonight"), ...[...Array(10)].map((_, i)=>mk(i - 10, "p" + i))]);
+        s.view = "act"; s.id = a.id; s.stack = []; s.atab = "schedule"; render(false); await new Promise(r=>setTimeout(r, 200));
+        out.up = at(); out.shut = !!past() && !past().open; out.past = [...past().querySelectorAll("[data-show]")].map(x=>x.textContent).join();
+        past().open = true; await new Promise(r=>setTimeout(r, 50)); past().querySelector("[data-dmore]").click(); await new Promise(r=>setTimeout(r, 100)); out.more = past().querySelectorAll("[data-show]").length;
+        put(events.slice(2)); render(true); out.none = /No upcoming shows published yet/.test(document.querySelector('[data-fold="a:' + a.id + ':up"]').textContent);
+      } finally { put(keep); s.view = null; render(false); }
+      return out;
+    });
+    must(r.up==="Show tonight,Show later", "upcoming shows are wrong: " + JSON.stringify(r));
+    must(r.shut && /^Show p9,Show p8/.test(r.past) && r.past.split(",").length===8 && r.more===10, "past shows should be folded away, newest first: " + JSON.stringify(r));
+    must(r.none, "an act with only past shows should say nothing is coming up");
+  });
+
   await check("Sports: own tab sorted by places showing, match page, follow a team, owner picks matches, Find my night match step", async()=>{
     await fresh();
     const r = await page.evaluate(async()=>{
