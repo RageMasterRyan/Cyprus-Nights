@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Only the app's own scripts may run (build.sh fills in their fingerprints). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OcNZYVqNVY0/+tw2IBfJmktZmjBqI791dlu8+XJNVF4=' 'sha256-myOS94rOeXM4NlH+tv0wi2rBN4r8Kzoad3eIwf1bKMw='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OcNZYVqNVY0/+tw2IBfJmktZmjBqI791dlu8+XJNVF4=' 'sha256-ams9O/8AtgeHuxbYKmbNzHSmtd6+Hk9G/MJJrxxmMh4='; object-src 'none'; base-uri 'self'">
 <!-- src/early.js goes here: before the fonts, because a style sheet on its way would hold it up -->
 <script>/* Runs first, while the rest of the page is still on its way (build.sh puts it at the top of the page).
    On a first visit it starts downloading the ready-made copy of the lists (data/lists.json, made by tools/make_lists.mjs) straight away,
@@ -277,6 +277,7 @@ textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid va
 .ach-st{margin-top:12px}
 .ach-pop{text-align:center;border-color:#F2A541;box-shadow:0 0 30px #F2A54155;animation:achPop .45s cubic-bezier(.2,1.4,.4,1)}.wel{animation:none}.wel.wel-pop{animation:achPop .45s cubic-bezier(.2,1.4,.4,1)}
 .ach-pop .ach{text-align:left}
+.vpop-list{list-style:none;margin:10px 0;padding:0;text-align:left}.vpop-list li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.vpop-list li>span:last-child{min-width:0;overflow-wrap:anywhere}
 .ach-burst{font-size:54px;margin:0;animation:achGlow 1.6s ease-in-out infinite alternate}
 @keyframes achPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes achGlow{from{filter:drop-shadow(0 0 4px #F2A541)}to{filter:drop-shadow(0 0 18px #C17BF2)}}
@@ -3414,7 +3415,8 @@ app.addEventListener("click", async e=>{
 const REVERR = {show_not_covered:"This stay doesn’t cover the show, so you can’t review it. It counts if you checked in by hand while the show was on, or the app checked you automatically while it was on.", beta_code_required:"Please enter your beta invite code first.", username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified visits can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
 
 /* ===== Notifications as pop-ups, with a celebration for good news ===== */
-// Each unread notification pops up once on this phone. Good news gets sound, a buzz and confetti:
+// Each unread notification pops up once on this phone; several that are waiting share one pop-up (s.vpop.group), with Close all and a
+// way to the list, so nobody has to close them one after another. Good news gets sound, a buzz and confetti:
 // hearts if it's about a favourite, crowns if you're a Regular there. Achievements already have their own pop-up.
 const VPOP_GOOD = {gift:"big", plan_bonus:"big", new_deal:"deal", regular_perk:"deal", regular_thanks:"deal", bar_of_month:"big", biz_achievement:"big", claim_verified:"big", streak:"good", mission:"good", challenge:"good",
   new_follower:"good", member_follow:"good", plan_invite:"good", plan_joined:"good", new_show:"good", show_update:"good", show_reminder:"good", review_reply:"good", report_card:"good", taxi_recommended:"good", weekly_recap:"good", booking_reply:"good", act_added_own:"good"};
@@ -3425,13 +3427,31 @@ s.vpop = null; s.myRegs = new Set();
 async function loadMyRegs(){ if(!sb || !s.acct){ s.myRegs = new Set(); return; } const {data, error} = await sb.rpc("my_regular_bars"); if(!error) s.myRegs = new Set(data || []); }
 const vpopSeenKey = () => "cn-vpop-" + (s.acct ? s.acct.id : "");
 function vpopSeen(){ try{ return new Set(JSON.parse(localStorage.getItem(vpopSeenKey()) || "[]")); }catch(err){ return new Set(); } }
-function vpopMark(id){ const seen = vpopSeen(); seen.add(id); localStorage.setItem(vpopSeenKey(), JSON.stringify([...seen].slice(-300))); }
-function vpopNext(){
-  if(!s.acct || s.vpop || !s.vnotes.length) return null; const seen = vpopSeen();
-  return s.vnotes.slice().reverse().find(n=>!seen.has(n.id) && n.kind!=="achievement" && Date.now() - Date.parse(n.created_at) < 14*864e5) || null;
+function vpopMark(...ids){ const seen = vpopSeen(); ids.forEach(id=>{ seen.delete(id); seen.add(id); }); localStorage.setItem(vpopSeenKey(), JSON.stringify([...seen].slice(-300))); }
+// Waiting to pop up, newest first
+function vpopWaiting(){
+  if(!s.acct || !s.vnotes.length) return []; const seen = vpopSeen();
+  return s.vnotes.filter(n=>!seen.has(n.id) && n.kind!=="achievement" && Date.now() - Date.parse(n.created_at) < 14*864e5);
+}
+function vpopGroupHtml(){
+  const first = n => /^(admin_message|show_cancelled|going_cancelled|venue_closed)$/.test(n.kind) ? 0 : 1; // what shouldn't be missed comes first
+  const list = s.vnotes.filter(n=>s.vpop.group.includes(n.id)).sort((a, b)=>first(a) - first(b)), more = list.length - 5; if(!list.length) return "";
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="vpop-h"><div class="card ach-pop${list.some(n=>VPOP_GOOD[n.kind]) ? " vpop-good" : ""}">
+    <h3 id="vpop-h">🔔 ${nTxt(list.length, "new notification", "new notifications")}</h3>
+    <ul class="vpop-list">${list.slice(0, 5).map(n=>`<li>${/^\p{Extended_Pictographic}/u.test(n.body) ? "" : `<span aria-hidden="true">${VPOP_ICON[n.kind] || "🔔"}</span>`}<span>${n.kind==="admin_message" ? "<b>From the Cyprus Nights team:</b> " : ""}${esc(n.body)}</span></li>`).join("")}</ul>
+    ${more > 0 ? `<p class="muted">and ${more} more</p>` : ""}
+    <div class="chips"><button class="cta" data-vpop="list">See them all</button><button data-vpop="later">Close all</button></div>
+    <p class="muted" style="margin-top:10px">They stay in your notifications until you’ve dealt with them.</p></div></div>`;
+}
+// The whole list, opened on the account page
+function openNotes(){
+  vpopMark(...vpopWaiting().map(n=>n.id)); s.vpop = null; s.achNew = null;
+  if(s.view!=="acct") s.stack.push({tab:s.tab, view:s.view, id:s.id});
+  s.view = "acct"; s.fold["acct:notes"] = true; render(false);
+  const d = document.querySelector('details[data-fold="acct:notes"]'); if(d){ d.open = true; d.scrollIntoView({block:"start"}); const f = d.querySelector("summary"); if(f) f.focus(); }
 }
 function vpopHtml(){
-  const n = s.vpop; if(!n) return "";
+  const n = s.vpop; if(!n) return ""; if(n.group) return vpopGroupHtml();
   const good = VPOP_GOOD[n.kind], fav = n.venue_id && s.favs.has("venue:" + n.venue_id) || n.act_id && s.favs.has("act:" + n.act_id), reg = n.venue_id && s.myRegs.has(n.venue_id);
   const tag = good && (fav || reg) ? `<p class="muted">${fav ? "💛 One of your favourites" : ""}${fav && reg ? " · " : ""}${reg ? "👑 You’re a Regular here" : ""}</p>` : "";
   const more = s.vnotes.length - 1;
@@ -3448,12 +3468,14 @@ function vpopCelebrate(n){
 }
 function vpopWatch(){
   if(s.vpop || !s.acct || s.welcome || document.querySelector(".modal")) return;
-  const n = vpopNext(); if(!n) return;
-  s.vpop = n; vpopMark(n.id); render(true); setTimeout(()=>vpopCelebrate(n), 120);
+  const w = vpopWaiting(); if(!w.length) return;
+  s.vpop = w.length===1 ? w[0] : {id:"group", kind:"group", group:w.map(n=>n.id)}; vpopMark(...w.map(n=>n.id)); render(true);
+  setTimeout(()=>vpopCelebrate(w.find(n=>VPOP_GOOD[n.kind]==="big") || w.find(n=>VPOP_GOOD[n.kind]) || w[0]), 120); // one celebration for all of them
 }
 const vpopRender0 = render;
 render = function(keep){ vpopRender0(keep); try{ vpopWatch(); }catch(err){} };
 app.addEventListener("click", e=>{ const b = e.target.closest('[data-vpop="later"]'); if(!b) return; s.vpop = null; render(true); });
+app.addEventListener("click", e=>{ if(e.target.closest('[data-vpop="list"]')) openNotes(); });
 const PROVNAME = {google:"Google", facebook:"Facebook", twitter:"X"};
 Object.assign(s, {acct:null});
 const ownsBar = k => !!s.acct && !!s.owner[k];
@@ -4515,7 +4537,16 @@ async function loadVNotes(){
 }
 const vnoteBtns = n => n.kind==="member_follow" && n.member && /friend request\.$/.test(n.body) && !/accepted/.test(n.body) ? `<button class="cta" data-vn="facc" data-id="${n.id}">✓ Accept</button><button data-vn="fdec" data-id="${n.id}">Decline</button>` : n.kind==="friend_message" ? `<button class="cta" data-vn="chat" data-id="${n.id}">💬 Read and reply</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="sport" ? `<button class="cta" data-vn="sports" data-id="${n.id}">📺 See where it’s on</button><button data-vn="ok" data-id="${n.id}">OK</button>` : vnoteBtns0(n);
 const vnoteBtns0 = n => `${n.kind==="venue_added" ? `<button class="cta" data-vn="own" data-id="${n.id}">I’m the owner</button><button data-vn="no" data-id="${n.id}">Not my business</button>` : n.kind==="act_added_own" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="aclaim" data-id="${n.id}">Claim ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">Not now</button>` : n.kind==="act_added" && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">Open ${acts.find(a=>a.id===n.act_id).name}</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="taxi_recommended" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_follower" || n.kind==="biz_achievement" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="new_follower" ? "See your followers" : "See your awards"}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="new_follower" ? "See your followers" : "See your awards"}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="going_cancelled" || n.kind==="deal_ended" || n.kind==="regular_perk" || n.kind==="regular_thanks" || n.kind==="perk_used" || n.kind==="venue_closed" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="review_reply" || n.kind==="weekly_summary" ? `${n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + acts.find(a=>a.id===n.act_id).name}</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">${n.kind==="weekly_summary" ? "Open your dashboard" : "Open " + esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_show" || n.kind==="show_reminder" || n.kind==="show_update" ? `${events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="plan_invite" && n.plan_id ? `<button class="cta" data-vn="fplan" data-id="${n.id}">Open the plan</button>` : n.kind==="plan_joined" || n.kind==="plan_updated" || n.kind==="plan_bonus" ? `${n.plan_id ? `<button class="cta" data-vn="plan" data-id="${n.id}">Open the plan</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="new_deal" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See the deal</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_added" ? `${n.event_id && events.some(e=>e._k===n.event_id) ? `<button class="cta" data-vn="show" data-id="${n.id}">See the show</button>` : n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">See your page</button>` : n.act_id && acts.some(a=>a.id===n.act_id) ? `<button class="cta" data-vn="act" data-id="${n.id}">See your profile</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="sched_removed" && n.event_id ? `<button class="cta" data-sgone="cancel" data-ev="${n.event_id}" data-id="${n.id}">Cancel it in the app</button><button data-sgone="keep" data-ev="${n.event_id}" data-id="${n.id}">Keep it</button>` : n.kind==="schedule_finds" && isAdm() ? `<button class="cta" data-vn="sched" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="report_card" ? `<button class="cta" data-vn="rcard" data-id="${n.id}">Open my report card</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="cancel_check" && isAdm() ? `<button class="cta" data-vn="cchk" data-id="${n.id}">Open schedule check</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="health" && isAdm() ? `<button class="cta" data-vn="apphealth" data-id="${n.id}">Open App health</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="safety_flag" && isAdm() ? `<button class="cta" data-vn="safety" data-id="${n.id}">Open safety checks</button><button data-vn="ok" data-id="${n.id}">Later</button>` : n.kind==="new_report" ? `${isAdm() ? `<button class="cta" data-vn="reports" data-id="${n.id}">Open reports</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="booking_request" ? `<button class="cta" data-vn="req" data-id="${n.id}">See the request</button><button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="bar_of_month" ? `${n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>` : n.kind==="achievement" || (n.kind==="gift" && !n.venue_id && !n.act_id) || n.kind==="streak" || n.kind==="streak_frozen" || n.kind==="mission" || n.kind==="weekly_recap" || n.kind==="challenge" ? `<button class="cta" data-vn="passport" data-id="${n.id}">See my passport</button><button data-vn="ok" data-id="${n.id}">OK</button>` : `${n.kind==="claim_verified" && n.venue_id && bars[n.venue_id] ? `<button class="cta" data-vn="open" data-id="${n.id}">Open ${esc(bars[n.venue_id].name)}</button>` : ""}<button data-vn="ok" data-id="${n.id}">OK</button>`}`;
-const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${n.kind==="admin_message" ? `<b>📣 From the Cyprus Nights team</b><br>` : ""}${esc(n.body)}</span><span class="chips">${vnoteBtns(n)}</span></div>`).join("")}</div>` : "";
+// Waiting for an answer, so "Clear all" leaves them in the list
+const vnoteAsks = n => (n.kind==="member_follow" && /friend request\.$/.test(n.body) && !/accepted/.test(n.body)) || /^(venue_added|act_added_own|booking_request|plan_invite)$/.test(n.kind);
+app.addEventListener("click", async e=>{
+  const b = e.target.closest("[data-vnall]"); if(!b || b.disabled) return;
+  const ids = s.vnotes.filter(n=>!vnoteAsks(n)).map(n=>n.id); b.disabled = true;
+  const {error} = sb ? await sb.from("notifications").update({read:true}).in("id", ids) : {};
+  if(error){ toolNote("Notifications not cleared", "Please check your connection and try again."); render(true); return; }
+  s.vnotes = s.vnotes.filter(n=>!ids.includes(n.id)); render(true);
+});
+const vnotesHtml = () => s.acct && s.vnotes.length ? `<div class="card" style="border-color:var(--accent)"><h3>Notifications (${s.vnotes.length})</h3>${s.vnotes.filter(n=>!vnoteAsks(n)).length > 1 ? `<div class="chips" style="margin:6px 0 10px"><button data-vnall>Clear all</button></div>` : ""}${s.vnotes.map(n=>`<div class="row" style="flex-direction:column;align-items:flex-start;gap:8px"><span>${n.kind==="admin_message" ? `<b>📣 From the Cyprus Nights team</b><br>` : ""}${esc(n.body)}</span><span class="chips">${vnoteBtns(n)}</span></div>`).join("")}</div>` : "";
 app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-vn]"); if(!b) return;
   const n = s.vnotes.find(x=>x.id===b.dataset.id); if(!n) return;
@@ -7903,12 +7934,13 @@ app.addEventListener("change", async e=>{
 // The "Achievement unlocked!" pop-up
 function achHtml(){
   if(!s.achNew || !s.achNew.length) return "";
-  const list = s.achNew.map(c=>ACH[c]).filter(Boolean);
+  const list = s.achNew.map(c=>ACH[c]).filter(Boolean), wait = vpopWaiting().length; // closing this closes what would have popped up after it too
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ach-h"><div class="card ach-pop"><p class="ach-burst" aria-hidden="true">🏆</p><h3 id="ach-h">${list.length===1 ? "Achievement unlocked!" : list.length + " achievements unlocked!"}</h3>
     <ul class="ach-grid one">${list.map(a=>achTile(a, true)).join("")}</ul>
     <p><b>+${list.reduce((n,a)=>n + achPts(a), 0)} points</b></p>
     <p class="muted">You’re level ${achScore().level}: ${achScore().title}.</p>
-    <div class="chips"><button class="cta" data-ach="see">See my passport</button><button data-achshare="${list[0].code}">Share it</button><button data-ach="close">Nice!</button></div></div></div>`;
+    <div class="chips"><button class="cta" data-ach="see">See my passport</button><button data-achshare="${list[0].code}">Share it</button>${wait ? `<button data-vpop="list">See all notifications</button>` : ""}<button data-ach="close">${wait ? "Close all" : "Nice!"}</button></div>
+    ${wait ? `<p class="muted" style="margin-top:10px">You also have ${nTxt(wait, "new notification", "new notifications")}.</p>` : ""}</div></div>`;
 }
 function openPassport(){
   if(!s.acct){ s.wantPassport = true; goLogin(); return; }
@@ -7920,10 +7952,10 @@ app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-ach],[data-ach-bar]"); if(!b) return;
   if(b.dataset.achBar){ if(bars[b.dataset.achBar]){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = b.dataset.achBar; s.ptab = "schedule"; render(false); } return; }
   const v = b.dataset.ach;
-  if(v==="close"){ s.achNew = null; render(true); return; }
+  if(v==="close"){ s.achNew = null; vpopMark(...vpopWaiting().map(n=>n.id)); render(true); return; }
   if(v==="see"){ openPassport(); return; }
 });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.achNew){ s.achNew = null; render(true); } });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.achNew){ s.achNew = null; vpopMark(...vpopWaiting().map(n=>n.id)); render(true); } });
 /* ===== Display names: unique, chosen by everyone, used for anything public (migration 039) ===== */
 /* ===== About you (private): age range, gender, where you live. Only group totals reach bar and act owners' stats (migration 066) ===== */
 const DEMO_Q = {

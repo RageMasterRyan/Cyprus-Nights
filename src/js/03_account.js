@@ -158,7 +158,8 @@ app.addEventListener("click", async e=>{
 const REVERR = {show_not_covered:"This stay doesn’t cover the show, so you can’t review it. It counts if you checked in by hand while the show was on, or the app checked you automatically while it was on.", beta_code_required:"Please enter your beta invite code first.", username_required:"Please choose a display name first (on your account page). Reviews always show your display name.", sign_in_required:"Please sign in again to leave a review.", own_profile:"You can’t review a profile you own or have claimed.", already_reviewed:"You’ve already left this review for this visit.", not_verified:"This visit hasn’t been verified, so it can’t be reviewed.", visit_expired:"Verified visits can only be reviewed for 7 days, and this one has expired.", act_not_on:"This act wasn’t on here on the night of your visit, so it can’t be reviewed.", bad_visit_date:"This visit was too long ago to review.", unknown_venue:"This venue isn’t in our database yet, so it can’t be reviewed.", unknown_act:"This act isn’t in our database yet, so it can’t be reviewed."};
 
 /* ===== Notifications as pop-ups, with a celebration for good news ===== */
-// Each unread notification pops up once on this phone. Good news gets sound, a buzz and confetti:
+// Each unread notification pops up once on this phone; several that are waiting share one pop-up (s.vpop.group), with Close all and a
+// way to the list, so nobody has to close them one after another. Good news gets sound, a buzz and confetti:
 // hearts if it's about a favourite, crowns if you're a Regular there. Achievements already have their own pop-up.
 const VPOP_GOOD = {gift:"big", plan_bonus:"big", new_deal:"deal", regular_perk:"deal", regular_thanks:"deal", bar_of_month:"big", biz_achievement:"big", claim_verified:"big", streak:"good", mission:"good", challenge:"good",
   new_follower:"good", member_follow:"good", plan_invite:"good", plan_joined:"good", new_show:"good", show_update:"good", show_reminder:"good", review_reply:"good", report_card:"good", taxi_recommended:"good", weekly_recap:"good", booking_reply:"good", act_added_own:"good"};
@@ -169,13 +170,31 @@ s.vpop = null; s.myRegs = new Set();
 async function loadMyRegs(){ if(!sb || !s.acct){ s.myRegs = new Set(); return; } const {data, error} = await sb.rpc("my_regular_bars"); if(!error) s.myRegs = new Set(data || []); }
 const vpopSeenKey = () => "cn-vpop-" + (s.acct ? s.acct.id : "");
 function vpopSeen(){ try{ return new Set(JSON.parse(localStorage.getItem(vpopSeenKey()) || "[]")); }catch(err){ return new Set(); } }
-function vpopMark(id){ const seen = vpopSeen(); seen.add(id); localStorage.setItem(vpopSeenKey(), JSON.stringify([...seen].slice(-300))); }
-function vpopNext(){
-  if(!s.acct || s.vpop || !s.vnotes.length) return null; const seen = vpopSeen();
-  return s.vnotes.slice().reverse().find(n=>!seen.has(n.id) && n.kind!=="achievement" && Date.now() - Date.parse(n.created_at) < 14*864e5) || null;
+function vpopMark(...ids){ const seen = vpopSeen(); ids.forEach(id=>{ seen.delete(id); seen.add(id); }); localStorage.setItem(vpopSeenKey(), JSON.stringify([...seen].slice(-300))); }
+// Waiting to pop up, newest first
+function vpopWaiting(){
+  if(!s.acct || !s.vnotes.length) return []; const seen = vpopSeen();
+  return s.vnotes.filter(n=>!seen.has(n.id) && n.kind!=="achievement" && Date.now() - Date.parse(n.created_at) < 14*864e5);
+}
+function vpopGroupHtml(){
+  const first = n => /^(admin_message|show_cancelled|going_cancelled|venue_closed)$/.test(n.kind) ? 0 : 1; // what shouldn't be missed comes first
+  const list = s.vnotes.filter(n=>s.vpop.group.includes(n.id)).sort((a, b)=>first(a) - first(b)), more = list.length - 5; if(!list.length) return "";
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="vpop-h"><div class="card ach-pop${list.some(n=>VPOP_GOOD[n.kind]) ? " vpop-good" : ""}">
+    <h3 id="vpop-h">🔔 ${nTxt(list.length, "new notification", "new notifications")}</h3>
+    <ul class="vpop-list">${list.slice(0, 5).map(n=>`<li>${/^\p{Extended_Pictographic}/u.test(n.body) ? "" : `<span aria-hidden="true">${VPOP_ICON[n.kind] || "🔔"}</span>`}<span>${n.kind==="admin_message" ? "<b>From the Cyprus Nights team:</b> " : ""}${esc(n.body)}</span></li>`).join("")}</ul>
+    ${more > 0 ? `<p class="muted">and ${more} more</p>` : ""}
+    <div class="chips"><button class="cta" data-vpop="list">See them all</button><button data-vpop="later">Close all</button></div>
+    <p class="muted" style="margin-top:10px">They stay in your notifications until you’ve dealt with them.</p></div></div>`;
+}
+// The whole list, opened on the account page
+function openNotes(){
+  vpopMark(...vpopWaiting().map(n=>n.id)); s.vpop = null; s.achNew = null;
+  if(s.view!=="acct") s.stack.push({tab:s.tab, view:s.view, id:s.id});
+  s.view = "acct"; s.fold["acct:notes"] = true; render(false);
+  const d = document.querySelector('details[data-fold="acct:notes"]'); if(d){ d.open = true; d.scrollIntoView({block:"start"}); const f = d.querySelector("summary"); if(f) f.focus(); }
 }
 function vpopHtml(){
-  const n = s.vpop; if(!n) return "";
+  const n = s.vpop; if(!n) return ""; if(n.group) return vpopGroupHtml();
   const good = VPOP_GOOD[n.kind], fav = n.venue_id && s.favs.has("venue:" + n.venue_id) || n.act_id && s.favs.has("act:" + n.act_id), reg = n.venue_id && s.myRegs.has(n.venue_id);
   const tag = good && (fav || reg) ? `<p class="muted">${fav ? "💛 One of your favourites" : ""}${fav && reg ? " · " : ""}${reg ? "👑 You’re a Regular here" : ""}</p>` : "";
   const more = s.vnotes.length - 1;
@@ -192,12 +211,14 @@ function vpopCelebrate(n){
 }
 function vpopWatch(){
   if(s.vpop || !s.acct || s.welcome || document.querySelector(".modal")) return;
-  const n = vpopNext(); if(!n) return;
-  s.vpop = n; vpopMark(n.id); render(true); setTimeout(()=>vpopCelebrate(n), 120);
+  const w = vpopWaiting(); if(!w.length) return;
+  s.vpop = w.length===1 ? w[0] : {id:"group", kind:"group", group:w.map(n=>n.id)}; vpopMark(...w.map(n=>n.id)); render(true);
+  setTimeout(()=>vpopCelebrate(w.find(n=>VPOP_GOOD[n.kind]==="big") || w.find(n=>VPOP_GOOD[n.kind]) || w[0]), 120); // one celebration for all of them
 }
 const vpopRender0 = render;
 render = function(keep){ vpopRender0(keep); try{ vpopWatch(); }catch(err){} };
 app.addEventListener("click", e=>{ const b = e.target.closest('[data-vpop="later"]'); if(!b) return; s.vpop = null; render(true); });
+app.addEventListener("click", e=>{ if(e.target.closest('[data-vpop="list"]')) openNotes(); });
 const PROVNAME = {google:"Google", facebook:"Facebook", twitter:"X"};
 Object.assign(s, {acct:null});
 const ownsBar = k => !!s.acct && !!s.owner[k];

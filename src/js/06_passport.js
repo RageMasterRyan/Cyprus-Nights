@@ -784,12 +784,13 @@ app.addEventListener("change", async e=>{
 // The "Achievement unlocked!" pop-up
 function achHtml(){
   if(!s.achNew || !s.achNew.length) return "";
-  const list = s.achNew.map(c=>ACH[c]).filter(Boolean);
+  const list = s.achNew.map(c=>ACH[c]).filter(Boolean), wait = vpopWaiting().length; // closing this closes what would have popped up after it too
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ach-h"><div class="card ach-pop"><p class="ach-burst" aria-hidden="true">🏆</p><h3 id="ach-h">${list.length===1 ? "Achievement unlocked!" : list.length + " achievements unlocked!"}</h3>
     <ul class="ach-grid one">${list.map(a=>achTile(a, true)).join("")}</ul>
     <p><b>+${list.reduce((n,a)=>n + achPts(a), 0)} points</b></p>
     <p class="muted">You’re level ${achScore().level}: ${achScore().title}.</p>
-    <div class="chips"><button class="cta" data-ach="see">See my passport</button><button data-achshare="${list[0].code}">Share it</button><button data-ach="close">Nice!</button></div></div></div>`;
+    <div class="chips"><button class="cta" data-ach="see">See my passport</button><button data-achshare="${list[0].code}">Share it</button>${wait ? `<button data-vpop="list">See all notifications</button>` : ""}<button data-ach="close">${wait ? "Close all" : "Nice!"}</button></div>
+    ${wait ? `<p class="muted" style="margin-top:10px">You also have ${nTxt(wait, "new notification", "new notifications")}.</p>` : ""}</div></div>`;
 }
 function openPassport(){
   if(!s.acct){ s.wantPassport = true; goLogin(); return; }
@@ -801,10 +802,10 @@ app.addEventListener("click", async e=>{
   const b = e.target.closest("[data-ach],[data-ach-bar]"); if(!b) return;
   if(b.dataset.achBar){ if(bars[b.dataset.achBar]){ s.stack.push({tab:s.tab, view:s.view, id:s.id}); s.view = "bar"; s.id = b.dataset.achBar; s.ptab = "schedule"; render(false); } return; }
   const v = b.dataset.ach;
-  if(v==="close"){ s.achNew = null; render(true); return; }
+  if(v==="close"){ s.achNew = null; vpopMark(...vpopWaiting().map(n=>n.id)); render(true); return; }
   if(v==="see"){ openPassport(); return; }
 });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.achNew){ s.achNew = null; render(true); } });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && s.achNew){ s.achNew = null; vpopMark(...vpopWaiting().map(n=>n.id)); render(true); } });
 /* ===== Display names: unique, chosen by everyone, used for anything public (migration 039) ===== */
 /* ===== About you (private): age range, gender, where you live. Only group totals reach bar and act owners' stats (migration 066) ===== */
 const DEMO_Q = {

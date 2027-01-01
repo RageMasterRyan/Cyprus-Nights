@@ -1318,6 +1318,34 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     must(!r.reopen && r.still===1, "Later should close it without marking it read, and it shouldn't pop up again: " + JSON.stringify(r));
   });
 
+  await check("Several notifications share one pop-up: Close all, See them all, and Clear all in the list", async()=>{
+    await fresh();
+    const r = await page.evaluate(async()=>{
+      loadVNotes = async()=>{}; const w = ms=>new Promise(r=>setTimeout(r, ms)), key = "cn-vpop-00000000-0000-0000-0000-0000000000ad", at = new Date().toISOString(), out = {};
+      setAcct({id:"00000000-0000-0000-0000-0000000000ad", name:"Many", owner:{}, aown:{}, town:{}}); s.acct.username = "ManyTest"; s.beta = {required:true, ok:true};
+      localStorage.removeItem(key); let n = 0; const f0 = fx; fx = k=>{ if(k==="achievement") n++; };
+      const mk = ()=>[...Array(6)].map((_, i)=>({id:"g" + i, kind:"friend_achievement", body:"Pal unlocked number " + i + " <b>x</b>", created_at:at})).concat({id:"gd", kind:"new_deal", body:"Two for one", created_at:at}, {id:"gm", kind:"admin_message", body:"Please read this", created_at:at}, {id:"gf", kind:"member_follow", member:"Pal", body:"👋 Pal sent you a friend request.", created_at:at});
+      const pop = ()=>document.querySelector(".modal .ach-pop");
+      s.vnotes = mk(); s.view = null; s.stack = []; s.tab = "map"; s.note = null; render(false); await w(400);
+      out.one = !!pop() && /9 new notifications/.test(pop().textContent) && /and 4 more/.test(pop().textContent) && pop().querySelectorAll("li").length===5 && /Please read this/.test(pop().querySelector("li").textContent) && !pop().querySelector("li b + b") && /<b>x/.test(pop().textContent); out.fx = n;
+      pop().querySelector('.chips [data-vpop="later"]').click(); render(true); await w(200); out.closed = !pop() && !s.vpop && s.vnotes.length===9;
+      localStorage.removeItem(key); render(true); await w(200); pop().querySelector('[data-vpop="list"]').click(); await w(200);
+      const d = document.querySelector('details[data-fold="acct:notes"]'); out.list = !pop() && s.view==="acct" && !!d && d.open && /Pal unlocked number 5/.test(d.textContent);
+      // the achievement pop-up in front of them closes them as well
+      localStorage.removeItem(key); s.pp = Object.assign({}, s.pp, {unlocked:{first_round:at, triple:at}, progress:{}, stamps:[]}); s.achNew = ["first_round", "triple"]; render(true); await w(200);
+      out.ach = /2 achievements unlocked/.test(pop().textContent) && /You also have 9 new notifications/.test(pop().textContent) && !!pop().querySelector('[data-vpop="list"]');
+      [...pop().querySelectorAll('[data-ach="close"]')].pop().click(); render(true); await w(200); out.achAll = !pop();
+      // clear the list
+      const from = sb.from; let ids = null; sb.from = t=>t==="notifications" ? {update:()=>({in:async(c, v)=>{ ids = v; return {error:null}; }})} : from.call(sb, t);
+      try{ document.querySelector("[data-vnall]").click(); await w(200); } finally { sb.from = from; fx = f0; }
+      out.cleared = ids && ids.length===8 && s.vnotes.length===1 && s.vnotes[0].id==="gf"; s.achNew = null; s.pp = null; return out;
+    });
+    must(r.one && r.fx===1, "several notifications should share one pop-up, with the team's message first and one celebration: " + JSON.stringify(r));
+    must(r.closed && r.list, "Close all or See them all doesn't work: " + JSON.stringify(r));
+    must(r.ach && r.achAll, "closing the achievement pop-up should close what's waiting behind it: " + JSON.stringify(r));
+    must(r.cleared, "Clear all should clear everything except the friend request: " + JSON.stringify(r));
+  });
+
   await check("A friend request pops up once, without replaying on redraws, and can be accepted from the pop-up", async()=>{
     FAKE_RPC.friend_respond = "friends";
     await fresh();
@@ -1478,7 +1506,10 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       s.dist = "All"; s.tab = "sports"; s.view = null; s.spt.when = "all"; s.spt.sport = ""; render(false);
       const txt = document.body.innerText; out.tab = /Sports on TV/.test(txt) && !!document.querySelector('[data-go="sports"].on');
       // leagues and the matches in them: most places showing first
-      const here = new Set(vis()), n = id => events.filter(e=>e.fx===id && here.has(e.bar)).length;
+      const here = new Set(vis()), pinned = id => events.filter(e=>e.fx===id && here.has(e.bar)).length;
+      const all = new Set(inDist()), n = id => fxShows(id).filter(e=>all.has(e.bar)).length; // places without a pin count too
+      out.noPin = FIX.filter(f=>pinned(f.id)!==n(f.id)).map(f=>[f.title, pinned(f.id), n(f.id)]).slice(0, 5);
+      out.said = [...document.querySelectorAll("[data-fixture]")].every(b=>{ const m = /Showing at (\d+) place/.exec(b.textContent); return (m ? +m[1] : 0)===n(b.dataset.fixture); });
       const groups = [...document.querySelectorAll("[data-fold^='sp:']")].filter(x=>x.dataset.fold!=="sp:season");
       out.leagues = groups.length;
       const tot = groups.map(g=>{ const body = g.closest(".card") || g.parentElement; return [...body.querySelectorAll("[data-fixture]")].map(b=>n(b.dataset.fixture)); });
@@ -1515,7 +1546,7 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
       s.acct.admin = true; s.tab = "admin"; s.view = null; s.adm.sub = "fixtures"; render(false); out.admin = !!document.querySelector('[data-afx="new"]') && document.querySelectorAll('[data-afx="edit"]').length > 0;
       return out; });
     must(r.fix > 0 && r.showings > 0, "no fixtures or showings were loaded: " + JSON.stringify(r));
-    must(r.tab && r.leagues > 0 && r.inOrder, "the Sports tab is missing or not sorted by places showing: " + JSON.stringify(r));
+    must(r.tab && r.leagues > 0 && r.inOrder && r.said, "the Sports tab is missing or not sorted by places showing: " + JSON.stringify(r));
     must(r.notInEvents, "a match showing appeared in the Events list: " + JSON.stringify(r));
     must(r.match==="true,true,true,true" && r.followBtn && r.followed && r.season, "the match page, following a team or Your season didn't work: " + JSON.stringify(r));
     must(r.fnStep && r.fnNarrow, "Find my night's 'Which match?' step didn't narrow to bars showing it: " + JSON.stringify(r));
