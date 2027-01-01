@@ -1,48 +1,18 @@
 {
- "format": "cyprus-nights-daily",
- "version": 1,
- "run_id": "daily-2027-01-01-b",
- "run_date": "2027-01-01",
  "app_files_made": "2027-01-01T01:39:19Z",
+ "format": "cyprus-nights-daily",
+ "run_date": "2027-01-01",
+ "run_id": "daily-2027-01-01-b",
+ "skipped": [
+  {
+   "what": "Held Instagram/social-profile link items in Muse checks (owner sees about 120 checks in the app in total)",
+   "why": "Owner approved this class on 1 Jan 2027, extending the 30 Dec 2026 add_link/website standing approval: just add Instagram and similar social/profile links, no approval needed. Not resent because held changes are not resent and the schema has no owner-approved flag; resending at the same confidence would only hold them again. Please bulk-approve/apply the existing held link items in the app and auto-apply add_link/website/social-link changes in future Muse checks. Closures, pins, merges, names, kinds and removals remain held for the owner."
+  }
+ ],
+ "summary": "Owner standing approval extended 1 Jan 2027: Instagram links and similar social/profile links in Muse checks are approved as a class, same as add_link/website items approved 30 Dec 2026 — just add them, no per-item approval, do not hold them for the owner. Owner reports about 120 Muse checks waiting in the app. No rows resent: held changes are not resent and there is no owner-approved flag, so Claude/app please bulk-apply the held link items (including Instagram/social links) and auto-apply this class in future. Closures, pins, removals, merges, names and kinds are NOT approved by this note and stay held.",
+ "version": 1,
  "window": {
   "from": "2027-01-01",
   "to": "2027-03-02"
- },
- "summary": "Sean Lynch check (Ryan request): no upcoming Sean Lynch rows were in the app; added Monara 30 Jan 2027 20:30 from Monara's own 30 Dec poster. Later 2027 Monara dates noted in skipped (outside 60-day window).",
- "new_places": [],
- "new_acts": [],
- "fixtures": [],
- "events": [
-  {
-   "id": "CNE-83F2E558",
-   "action": "add",
-   "venue_id": "monara",
-   "date": "2027-01-30",
-   "start": "20:30",
-   "title": "Sean Lynch live",
-   "type": "live_music",
-   "act_ids": [
-    "sean-lynch"
-   ],
-   "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02EiqRpQMX3PccPwmSXTYLLdAZpMtyPAxrFg5nreZATLV5qoXEg1omnb1xL17qZAesl&id=61562725480353",
-   "source_kind": "venue_social",
-   "checked": "2027-01-01",
-   "source_name": "Monara Live Music & Sports Bar Paphos Facebook poster post 2026-12-30: Sean Lynch returns to Monara in 2027, Saturdays from 8:30pm, first date 30 January"
-  }
- ],
- "showings": [],
- "deals": [],
- "listing_places": [],
- "skipped": [
-  {
-   "what": "Sean Lynch at Monara later 2027 dates: 27 Mar, 24 Apr, 29 May, 26 Jun, 25 Sep, 9 Oct, 13 Nov, all Saturdays 20:30",
-   "why": "Outside the 60-day discovery window (to 2027-03-02); send each as it enters the window. Source is Monara's own poster post 2026-12-30.",
-   "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02EiqRpQMX3PccPwmSXTYLLdAZpMtyPAxrFg5nreZATLV5qoXEg1omnb1xL17qZAesl&id=61562725480353"
-  },
-  {
-   "what": "Sean Lynch past app rows: The Local Chloraka 24 Dec 2026, Frog & Toad 26 Dec, Sense by the Beach 30 Dec",
-   "why": "All past and already out of events.json (0 upcoming Sean Lynch rows found 2027-01-01); nothing to cancel. Act links checked current against seanlynchcy.com.",
-   "source_url": "https://www.seanlynchcy.com/"
-  }
- ]
+ }
 }
