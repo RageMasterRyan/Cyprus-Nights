@@ -1,0 +1,1141 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2027-01-01",
+ "run_date": "2027-01-01",
+ "app_files_made": "2027-01-01T01:39:19Z",
+ "window": {
+  "from": "2027-01-01",
+  "to": "2027-03-02"
+ },
+ "summary": "41 shows (morning carry-forward plus afternoon: Mill Bar karaoke tonight, Davey Woodford Village Inn 9 Jan, Only Bar Sunday Sesh 3 Jan, Sarah's ragtime change, Africa Star/Winter Jazz), 5 showings tonight (Rose Pub and Alexander's: Leeds v Everton, Burnley v Sheff Utd, PDC darts evening), 2 new places, 13 new acts, 7 missing places answered, 0 deals, 0 fixtures.",
+ "new_places": [
+  {
+   "id": "CNV-55589728",
+   "name": "A. G. Leventis Gallery",
+   "kind": "event_venue",
+   "district": "Nicosia",
+   "area": "5 Anastasios G. Leventis Street, Nicosia old town",
+   "lat": 35.169399,
+   "lng": 33.358426,
+   "hours": {
+    "mon": "Closed",
+    "tue": "Closed",
+    "wed": "10:00-20:00",
+    "thu": "10:00-17:00",
+    "fri": "10:00-17:00",
+    "sat": "10:00-17:00",
+    "sun": "10:00-17:00"
+   },
+   "phone": "+35722668838",
+   "links": {
+    "website": "https://leventisgallery.org/visit/plan-your-visit/"
+   },
+   "description": "Art gallery in Nicosia old town housing the Cyprus, Greek, Paris and Gold collections, with concerts and family events. A separate institution from the Leventis Municipal Museum of Nicosia.",
+   "confidence": 95,
+   "sources": [
+    "https://leventisgallery.org/event/family-concert-winter-jazz-melodies-eng/",
+    "https://leventisgallery.org/visit/plan-your-visit/",
+    "https://www.visitcyprus.com/discover-cyprus/page/420/"
+   ],
+   "checked": "2027-01-01",
+   "not_same_as": [
+    "leventis-municipal-museum-of-nicosia",
+    "gallery-k"
+   ]
+  },
+  {
+   "id": "CNV-C2625174",
+   "name": "Paphos Harbour",
+   "kind": "event_venue",
+   "district": "Paphos",
+   "area": "Kato Paphos",
+   "lat": 34.75585,
+   "lng": 32.41131,
+   "description": "The harbour quay at Kato Paphos, used for public ceremonies and festivals. Not The Harbour restaurant nearby.",
+   "confidence": 85,
+   "sources": [
+    "https://facebook.com/groups/askanythingpaphos/permalink/1953514499344208/"
+   ],
+   "checked": "2027-01-01",
+   "not_same_as": [
+    "the-harbour",
+    "tea-for-two-harbour"
+   ]
+  }
+ ],
+ "new_acts": [
+  {
+   "id": "CNA-B26E9AC9",
+   "name": "Andros",
+   "sources": [
+    "https://flyagainargaka.com/"
+   ]
+  },
+  {
+   "id": "CNA-FDE587F6",
+   "name": "Konstantinos Samartzis",
+   "sources": [
+    "https://www.instagram.com/p/Dhii5JUomPV/"
+   ]
+  },
+  {
+   "id": "CNA-74E5B1DE",
+   "name": "Giorgos Antoniou",
+   "sources": [
+    "https://www.instagram.com/p/Dhii5JUomPV/"
+   ]
+  },
+  {
+   "id": "CNA-4F716C5A",
+   "name": "Thekla Diomidous",
+   "sources": [
+    "https://www.instagram.com/p/Dhii5JUomPV/"
+   ]
+  },
+  {
+   "id": "CNA-6D355C5E",
+   "name": "Giorgos Georgiou",
+   "sources": [
+    "https://www.instagram.com/p/Dhii5JUomPV/"
+   ]
+  },
+  {
+   "id": "CNA-6FD7A16D",
+   "name": "DJ Sosis",
+   "sources": [
+    "https://www.tapsbarlimassol.com/about/"
+   ]
+  },
+  {
+   "id": "CNA-08638244",
+   "name": "Theofanis Theofanous",
+   "sources": [
+    "https://www.instagram.com/p/DhkLiYhIi-b/"
+   ]
+  },
+  {
+   "id": "CNA-75E9FC4F",
+   "name": "Anna Mosfili",
+   "sources": [
+    "https://www.instagram.com/p/DhkLiYhIi-b/"
+   ]
+  },
+  {
+   "id": "CNA-CFD3E797",
+   "name": "Angelika Christodoulou",
+   "sources": [
+    "https://www.instagram.com/p/DhkLiYhIi-b/"
+   ]
+  },
+  {
+   "id": "CNA-C498FECC",
+   "name": "Marinos Georgiadis",
+   "sources": [
+    "https://www.instagram.com/p/DhkLiYhIi-b/"
+   ]
+  },
+  {
+   "id": "CNA-A53033A6",
+   "name": "Fani Ioannou",
+   "sources": [
+    "https://www.instagram.com/p/DhQVLsdonN9/"
+   ]
+  },
+  {
+   "id": "CNA-F3C130A7",
+   "name": "Christos Theocharous",
+   "sources": [
+    "https://www.instagram.com/p/DhQVLsdonN9/"
+   ]
+  },
+  {
+   "id": "CNA-16192BF7",
+   "name": "James Coles",
+   "sources": [
+    "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3795887320567258/"
+   ]
+  }
+ ],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-A9B31E5F",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-01",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-77DB42D9",
+   "action": "add",
+   "venue_id": "v596",
+   "date": "2027-01-01",
+   "start": "20:00",
+   "title": "Live Music with Andros",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-B26E9AC9"
+   ],
+   "source_url": "https://flyagainargaka.com/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Fly Again website"
+  },
+  {
+   "id": "CNE-AAE9D986",
+   "action": "add",
+   "venue_id": "taps",
+   "date": "2027-01-01",
+   "start": "21:30",
+   "title": "Karaoke",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://www.tapsbarlimassol.com/about/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "TAPS website"
+  },
+  {
+   "id": "CNE-5481A5F6",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-02",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-EA8C4905",
+   "action": "add",
+   "venue_id": "en-techno-kafeneio",
+   "date": "2027-01-02",
+   "start": "21:00",
+   "title": "Konstantinos Samartzis + Giorgos Antoniou + Thekla Diomidous + Giorgos Georgiou",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-FDE587F6",
+    "CNA-74E5B1DE",
+    "CNA-4F716C5A",
+    "CNA-6D355C5E"
+   ],
+   "source_url": "https://www.instagram.com/p/Dhii5JUomPV/",
+   "source_kind": "venue_social",
+   "checked": "2027-01-01",
+   "source_name": "En Techno Kafeneio Instagram"
+  },
+  {
+   "id": "CNE-93D59F43",
+   "action": "add",
+   "venue_id": "taps",
+   "date": "2027-01-02",
+   "start": "21:30",
+   "title": "Karaoke",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://www.tapsbarlimassol.com/about/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "TAPS website"
+  },
+  {
+   "id": "CNE-2D8FE070",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-03",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-02A67A0B",
+   "action": "add",
+   "venue_id": "taps",
+   "date": "2027-01-03",
+   "start": "21:30",
+   "title": "DJ Sosis",
+   "type": "dj",
+   "act_ids": [
+    "CNA-6FD7A16D"
+   ],
+   "source_url": "https://www.tapsbarlimassol.com/about/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "TAPS website"
+  },
+  {
+   "id": "CNE-8CC59F55",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-04",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-BEF2E3A2",
+   "action": "add",
+   "venue_id": "sto-dromo-bar",
+   "date": "2027-01-04",
+   "start": "21:00",
+   "title": "Ta Rempetika tou Violiou",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-08638244",
+    "CNA-75E9FC4F",
+    "CNA-CFD3E797",
+    "CNA-C498FECC"
+   ],
+   "source_url": "https://www.instagram.com/p/DhkLiYhIi-b/",
+   "source_kind": "venue_social",
+   "checked": "2027-01-01",
+   "price": "€10",
+   "source_name": "Sto Dromo Bar Instagram"
+  },
+  {
+   "id": "CNE-492B0BA5",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-05",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-8D7E3703",
+   "action": "add",
+   "venue_id": "en-techno-kafeneio",
+   "date": "2027-01-05",
+   "start": "21:00",
+   "title": "Fani Ioannou + Christos Theocharous",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-A53033A6",
+    "CNA-F3C130A7"
+   ],
+   "source_url": "https://www.instagram.com/p/DhQVLsdonN9/",
+   "source_kind": "venue_social",
+   "checked": "2027-01-01",
+   "source_name": "En Techno Kafeneio Instagram"
+  },
+  {
+   "id": "CNE-ED52F5F1",
+   "action": "add",
+   "venue_id": "v596",
+   "date": "2027-01-06",
+   "start": "19:00",
+   "title": "Quiz and Bingo",
+   "type": "quiz",
+   "act_ids": [],
+   "source_url": "https://flyagainargaka.com/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Fly Again website"
+  },
+  {
+   "id": "CNE-11B33812",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-06",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-516EC734",
+   "action": "add",
+   "venue_id": "taps",
+   "date": "2027-01-06",
+   "start": "21:30",
+   "title": "DJ Sosis",
+   "type": "dj",
+   "act_ids": [
+    "CNA-6FD7A16D"
+   ],
+   "source_url": "https://www.tapsbarlimassol.com/about/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "TAPS website"
+  },
+  {
+   "id": "CNE-796A5649",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-07",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-E1F05A48",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-08",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-6BE4A833",
+   "action": "add",
+   "venue_id": "v596",
+   "date": "2027-01-08",
+   "start": "20:00",
+   "title": "Live Music with Andros",
+   "type": "live_music",
+   "act_ids": [
+    "CNA-B26E9AC9"
+   ],
+   "source_url": "https://flyagainargaka.com/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Fly Again website"
+  },
+  {
+   "id": "CNE-57BC8B2F",
+   "action": "add",
+   "venue_id": "taps",
+   "date": "2027-01-08",
+   "start": "21:30",
+   "title": "Karaoke",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://www.tapsbarlimassol.com/about/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "TAPS website"
+  },
+  {
+   "id": "CNE-04B700B5",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-09",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-268BA5BA",
+   "action": "add",
+   "venue_id": "taps",
+   "date": "2027-01-09",
+   "start": "21:30",
+   "title": "Karaoke",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://www.tapsbarlimassol.com/about/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "TAPS website"
+  },
+  {
+   "id": "CNE-53088F8B",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-10",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-44BBB2FC",
+   "action": "add",
+   "venue_id": "taps",
+   "date": "2027-01-10",
+   "start": "21:30",
+   "title": "DJ Sosis",
+   "type": "dj",
+   "act_ids": [
+    "CNA-6FD7A16D"
+   ],
+   "source_url": "https://www.tapsbarlimassol.com/about/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "TAPS website"
+  },
+  {
+   "id": "CNE-6C9C99BC",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-11",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-4862865E",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-12",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-E6EAACFE",
+   "action": "add",
+   "venue_id": "v596",
+   "date": "2027-01-13",
+   "start": "19:00",
+   "title": "Quiz and Bingo",
+   "type": "quiz",
+   "act_ids": [],
+   "source_url": "https://flyagainargaka.com/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Fly Again website"
+  },
+  {
+   "id": "CNE-7A711E48",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-13",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-6C6F2BD2",
+   "action": "add",
+   "venue_id": "taps",
+   "date": "2027-01-13",
+   "start": "21:30",
+   "title": "DJ Sosis",
+   "type": "dj",
+   "act_ids": [
+    "CNA-6FD7A16D"
+   ],
+   "source_url": "https://www.tapsbarlimassol.com/about/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "TAPS website"
+  },
+  {
+   "id": "CNE-FB73DB9E",
+   "action": "add",
+   "venue_id": "v1181",
+   "date": "2027-01-14",
+   "start": "20:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://jelsomino.eu/events/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest concert; no January concerts listed"
+  },
+  {
+   "id": "CNE-9DF124AC",
+   "action": "add",
+   "venue_id": "barleys-bar-and-lounge",
+   "date": "2027-01-04",
+   "start": "20:00",
+   "title": "Quiz Night",
+   "type": "quiz",
+   "act_ids": [],
+   "source_url": "https://barleys-bar.com/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Barley's own website Weekly Rituals: Monday Quiz Night from 8 PM (checked 1 Jan 2027); weekly night, next 14 days"
+  },
+  {
+   "id": "CNE-81070B31",
+   "action": "add",
+   "venue_id": "barleys-bar-and-lounge",
+   "date": "2027-01-11",
+   "start": "20:00",
+   "title": "Quiz Night",
+   "type": "quiz",
+   "act_ids": [],
+   "source_url": "https://barleys-bar.com/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Barley's own website Weekly Rituals: Monday Quiz Night from 8 PM (checked 1 Jan 2027); weekly night, next 14 days"
+  },
+  {
+   "id": "CNE-9710259B",
+   "action": "add",
+   "venue_id": "barleys-bar-and-lounge",
+   "date": "2027-01-02",
+   "start": "21:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://barleys-bar.com/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Barley's own website Weekly Rituals: Karaoke Night every Saturday 9 PM (checked 1 Jan 2027); weekly night, next 14 days"
+  },
+  {
+   "id": "CNE-6BE853A5",
+   "action": "add",
+   "venue_id": "barleys-bar-and-lounge",
+   "date": "2027-01-09",
+   "start": "21:00",
+   "title": "Karaoke Night",
+   "type": "karaoke",
+   "act_ids": [],
+   "source_url": "https://barleys-bar.com/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "source_name": "Barley's own website Weekly Rituals: Karaoke Night every Saturday 9 PM (checked 1 Jan 2027); weekly night, next 14 days"
+  },
+  {
+   "id": "CNE-FBAED73E",
+   "action": "add",
+   "venue_id": "CNV-C2625174",
+   "date": "2027-01-06",
+   "start": "11:00",
+   "title": "Theophany: Blessing of the Waters",
+   "type": "other",
+   "act_ids": [],
+   "source_url": "https://facebook.com/groups/askanythingpaphos/permalink/1953514499344208/",
+   "source_kind": "poster",
+   "checked": "2027-01-01",
+   "source_name": "Municipality of Paphos Theophany programme poster shared in Ask Anything Paphos: procession 10:15, Water Blessing Ceremony at Paphos Harbor 11:00, 6 Jan 2027"
+  },
+  {
+   "id": "CNE-AAF94ECA",
+   "action": "add",
+   "venue_id": "the-mill-bar",
+   "date": "2027-01-01",
+   "start": "20:00",
+   "title": "Karaoke with James Coles",
+   "type": "karaoke",
+   "act_ids": [
+    "CNA-16192BF7"
+   ],
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3795887320567258/",
+   "source_kind": "venue_social",
+   "checked": "2027-01-01",
+   "source_name": "The Mill Bar's own New Year's Day karaoke poster shared in Whats on in Paphos Cyprus: James Coles starts 8pm"
+  },
+  {
+   "id": "CNE-89D4DBA6",
+   "action": "add",
+   "venue_id": "v151",
+   "date": "2027-01-09",
+   "start": "18:00",
+   "title": "Davey Woodford live",
+   "type": "live_music",
+   "act_ids": [
+    "act-davey-woodford"
+   ],
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3795726060583384/",
+   "source_kind": "act_social",
+   "checked": "2027-01-01",
+   "source_name": "Davey Woodford poster for The Village Inn Kissonerga: Saturday 9th January, show starts 6pm"
+  },
+  {
+   "id": "CNE-220F690C",
+   "action": "add",
+   "venue_id": "the-only-bar",
+   "date": "2027-01-03",
+   "start": "16:00",
+   "title": "Sunday Sesh",
+   "type": "live_music",
+   "act_ids": [],
+   "source_url": "https://facebook.com/groups/1502793843422433/permalink/3092027454499056/",
+   "source_kind": "other",
+   "checked": "2027-01-01",
+   "end": "18:00",
+   "source_name": "Performer post in I love Pyla/Pile: Sunday Sesh at The Only Bar Sunday 3rd January 4pm till 6pm (not there Saturday)"
+  },
+  {
+   "id": "CNE-2A1B5414",
+   "action": "change",
+   "venue_id": "sarah-jazz-club",
+   "date": "2027-01-02",
+   "start": "21:30",
+   "title": "Ragtime Jazz with William Scott Quartet",
+   "type": "live_music",
+   "act_ids": [
+    "act-william-scott-quartet"
+   ],
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/30002016369432843/",
+   "source_kind": "venue_social",
+   "checked": "2027-01-01",
+   "app_event_id": "4648763a-27dc-4543-871d-1390f07860d4",
+   "price": "€13-15",
+   "source_name": "Sarah's Jazz Club Ragtime Night post: Saturday 2 January 2027, doors 8pm, live music 9:30pm, pre-sale €13, door €15"
+  },
+  {
+   "id": "CNE-72C86136",
+   "action": "add",
+   "venue_id": "rialto-theatre",
+   "date": "2027-01-16",
+   "start": "19:00",
+   "title": "Africa Star – Adonis Floridis (film screening)",
+   "type": "other",
+   "act_ids": [],
+   "source_url": "https://eventshub.cy/en/event/africa-star-adonis-floridis-2027-01-16",
+   "source_kind": "listing_site",
+   "checked": "2027-01-01",
+   "price": "€8",
+   "source_name": "EventsHub exact event page; Rialto Cyprus-films series, companion Smaragda 21:00 same night already in app, this 19:00 screening is not"
+  },
+  {
+   "id": "CNE-E73F69B5",
+   "action": "add",
+   "venue_id": "CNV-55589728",
+   "date": "2027-01-31",
+   "start": "10:15",
+   "title": "Winter Jazz Melodies (family concert)",
+   "type": "live_music",
+   "act_ids": [
+    "act-marios-toumbas-trio",
+    "act-ioanna-troullidou"
+   ],
+   "source_url": "https://leventisgallery.org/event/family-concert-winter-jazz-melodies-eng/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "end": "11:15",
+   "price": "€10",
+   "source_name": "Venue's own event page; 1st performance for infants/toddlers up to 2; venue not in venues.json (distinct from leventis-municipal-museum-of-nicosia; morning quiet lane also flagged it as a new place), needs place adding"
+  },
+  {
+   "id": "CNE-CB10EABF",
+   "action": "add",
+   "venue_id": "CNV-55589728",
+   "date": "2027-01-31",
+   "start": "11:45",
+   "title": "Winter Jazz Melodies (family concert)",
+   "type": "live_music",
+   "act_ids": [
+    "act-marios-toumbas-trio",
+    "act-ioanna-troullidou"
+   ],
+   "source_url": "https://leventisgallery.org/event/family-concert-winter-jazz-melodies-eng/",
+   "source_kind": "venue_site",
+   "checked": "2027-01-01",
+   "end": "12:45",
+   "price": "€10",
+   "source_name": "Venue's own event page; 2nd performance for children aged 3-5; venue not in venues.json, needs place adding"
+  }
+ ],
+ "showings": [
+  {
+   "id": "CNE-D23E3DA6",
+   "action": "add",
+   "venue_id": "the-rose-pub-cyprus",
+   "fixture_id": "949f1a77-b970-4e5f-b237-4fe13ea0bb65",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30866440552945693/",
+   "source_kind": "venue_social",
+   "source_name": "The Rose Pub Cyprus New Year's Day live sport post: PDC darts evening session 21:00, Leeds v Everton 22:00",
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "CNE-27C988F9",
+   "action": "add",
+   "venue_id": "the-rose-pub-cyprus",
+   "fixture_id": "f08d4eb3-c112-47e3-9161-639c7e855baf",
+   "source_url": "https://facebook.com/groups/846372232045921/permalink/30866440552945693/",
+   "source_kind": "venue_social",
+   "source_name": "The Rose Pub Cyprus New Year's Day live sport post: PDC darts evening session 21:00, Leeds v Everton 22:00",
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "CNE-FF2E7FCA",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "018ff11c-9596-42fc-9f2d-d3f99490a098",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/30002305692737244/",
+   "source_kind": "venue_social",
+   "source_name": "Alexander's Sports Bar Paphos today's games poster: Burnley v Sheff Utd 7.30pm, Leeds v Everton 10pm, darts from 3pm onwards",
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "CNE-147CC33A",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "f08d4eb3-c112-47e3-9161-639c7e855baf",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/30002305692737244/",
+   "source_kind": "venue_social",
+   "source_name": "Alexander's Sports Bar Paphos today's games poster: Burnley v Sheff Utd 7.30pm, Leeds v Everton 10pm, darts from 3pm onwards",
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "CNE-E434551A",
+   "action": "add",
+   "venue_id": "alexander-s",
+   "fixture_id": "949f1a77-b970-4e5f-b237-4fe13ea0bb65",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/30002305692737244/",
+   "source_kind": "venue_social",
+   "source_name": "Alexander's Sports Bar Paphos today's games poster: Burnley v Sheff Utd 7.30pm, Leeds v Everton 10pm, darts from 3pm onwards",
+   "checked": "2027-01-01"
+  }
+ ],
+ "deals": [],
+ "listing_places": [
+  {
+   "place": "tzar, kolonakiou 29, limassol",
+   "venue_id": "v1067",
+   "pin_wrong": true
+  },
+  {
+   "place": "savino live, nicosia",
+   "venue_id": "savino-live",
+   "pin_wrong": true
+  },
+  {
+   "place": "δημοτικό θέατρο γ. λυκούργος",
+   "venue_id": "georghios-lykourgos-municipal-theatre"
+  },
+  {
+   "place": "a. g. leventis gallery, nicosia, 5 anastasios g. leventis street, nicosia",
+   "venue_id": "CNV-55589728"
+  },
+  {
+   "place": "theatre ena",
+   "venue_id": "theatro-versus"
+  },
+  {
+   "place": "ellados 46a, limassol",
+   "cannot_tell": true,
+   "reason": "Listings give only the address and organiser ΓΙΑΞ; no named public venue at Ellados 46a could be verified."
+  },
+  {
+   "place": "πλατεία τιμίου σταυρού",
+   "venue_id": "timios-stavros-square-omodos"
+  }
+ ],
+ "skipped": [
+  {
+   "what": "The First Meeting at Polemidion Municipal Theatre, Pano Polemidia, Limassol 2027-01-16 20:00",
+   "why": "Venue not in venues.json and no verified pin found this run (geocode only park/city level); not guessed.",
+   "source_url": "https://eventshub.cy/en/event/i-proti-synantisi-2027-01-16"
+  },
+  {
+   "what": "The First Meeting at PASIDI Amphitheatre, Nicosia 2027-01-17 18:00",
+   "why": "Venue not in venues.json and no verified pin found this run (geocode only park/city level); not guessed.",
+   "source_url": "https://eventshub.cy/en/event/i-proti-synantisi-2027-01-16"
+  },
+  {
+   "what": "The First Meeting at PASIDI Amphitheatre, Nicosia 2027-01-17 20:30",
+   "why": "Venue not in venues.json and no verified pin found this run (geocode only park/city level); not guessed.",
+   "source_url": "https://eventshub.cy/en/event/i-proti-synantisi-2027-01-16"
+  },
+  {
+   "what": "Davey Woodford at Sense by the Beach, Mondays 4/11/18/25 Jan (group poster)",
+   "why": "Already in app at sense-by-the-beach 16:00-19:00 on all four dates; not resent.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3794594420696548/"
+  },
+  {
+   "what": "Ben Mills 16 Jan and Blues Paphos Brothers 22/23 Jan at Il Vesuvio (group posters)",
+   "why": "Already in app at il-vesuvio (Ben Mills 9+16 Jan 20:00; Blues 22+23 Jan 20:30); not resent.",
+   "source_url": "https://facebook.com/groups/Nitbats/permalink/30441889765413828/"
+  },
+  {
+   "what": "Monara New Year's Day Carvery today 14:00 (group posts)",
+   "why": "Already in app today 14:00 with Tony H & Dave Roberts; should-be-a-deal flag from 31 Dec stands, not duplicated.",
+   "source_url": "https://facebook.com/groups/askanythingpaphos/permalink/1953468342682157/"
+  },
+  {
+   "what": "Giota Negka, 16 Feb 2027 19:00, Nicosia Municipal Theatre (nicosia-municipal-theatre), €20 - not in app",
+   "why": "Only Pals listing found (outside named sources, organiser SoldOut Tickets); no exact SoldOut/EventsHub/Kind/venue page found, start may be listing placeholder",
+   "source_url": "https://palscyprus.com/events/giota-negka-live-in-nicosia/"
+  },
+  {
+   "what": "Evangelos Papathanasiou, 9 Feb 2027 19:00, Nicosia Municipal Theatre, €15 - not in app",
+   "why": "Only Pals listing found; no exact SoldOut/venue page found",
+   "source_url": "https://palscyprus.com/events/evangelos-papathanasiou-live-in-nicosia/"
+  },
+  {
+   "what": "Aristides Hatzistavrou, 5 Feb 2027 19:00, Laniteio Theatre (laniteio-theater), €20 - not in app",
+   "why": "Only Pals listing found; no exact SoldOut/venue page found",
+   "source_url": "https://palscyprus.com/events/aristides-hatzistavrou-live-in-limassol/"
+  },
+  {
+   "what": "Alexey Vorobyov, 7 Feb 2027 19:00, Music Hall Limassol (music-hall-limassol), €50 - not in app",
+   "why": "Only Pals listing found; no exact SoldOut/venue page found",
+   "source_url": "https://palscyprus.com/events/alexey-vorobyov-live-in-limassol/"
+  },
+  {
+   "what": "Diaspora, 16 Feb 2027, Limassol venue TBC on booking page, €30 - not in app",
+   "why": "Only Pals listing; venue unknown",
+   "source_url": "https://palscyprus.com/events/diaspora-live-in-limassol/"
+  },
+  {
+   "what": "ANORIMOI date discrepancy: app 26 Feb 22:00 Downtown Live (62ba1071-018d-437c-afb7-9b0c8162e38d, source Cyprus Events Map) vs EventsHub same-day listing 27 Feb 22:00",
+   "why": "Carried from 31 Dec afternoon skipped; exact EventsHub/venue page still not verified, no duplicate/change sent",
+   "source_url": "https://eventshub.cy/en/event/mousiki-kai-synaisthimata-oikogeneiakes-synavlies-2027-02-27"
+  },
+  {
+   "what": "Opera Gala extra dates 15 + 21 Feb 19:00 Pattihio on EventsHub",
+   "why": "Not resent: dropped as uncorroborated 30 Dec, SoldOut lists only 13+14 Feb (already in app)",
+   "source_url": "https://eventshub.cy/en/event/opera-gala-celebrate-the-love-2027-02-13"
+  },
+  {
+   "what": "Barley's showing rule: own site says broadcast all major sporting events from Premier League/Champions League/F1/rugby",
+   "why": "Wording is not 'all matches of a competition'; app already has Barley's showings 1-7 Jan, no rule sent on ambiguous wording",
+   "source_url": "https://barleys-bar.com/"
+  },
+  {
+   "what": "Musa Limassol daily happy hour 17:00-19:00 (wine/sake/beer/cocktails); Seven Monkeys Nicosia weekday happy hour",
+   "why": "Third-party guide/review only, no venue-own page with days/times verified; deals require venue_site/venue_social",
+   "source_url": "https://funlimassol.com/for-the-parents"
+  },
+  {
+   "what": "Boxing fixtures not in fixtures.json: 11 Jan Tokyo, 16 Jan Liverpool, 29 Jan Berlanga v Coyle, 5 Feb Hitchins v Rodriguez, 20 Feb Caroline Dubois v Stephanie Han, 27 Feb Ennis v Kelly",
+   "why": "Only schedule round-ups found, no organiser own page with Cyprus start times verified this lane; brief requires organiser source",
+   "source_url": "https://www.maxboxing.com/news/boxing-schedule-january-2027"
+  },
+  {
+   "what": "Giannis Parios 7 Jan cancellation",
+   "why": "Already sent/cancelled 31 Dec afternoon, not resent; Kind still lists it stale",
+   "source_url": "https://community.loveakamas.com/t/cancelled-giannis-parios-live-at-nicosia-municipal-theatre-7-january-2027/94"
+  },
+  {
+   "what": "AntiPina 1 Jan New Year's Day, 2 Jan Festive Live, 5 Jan Epiphany Eve dinner/live Greek music",
+   "why": "No start time in any retrieved source; start required, not guessed",
+   "source_url": "https://cyprusnow.app/venue/antipina-nicosia"
+  },
+  {
+   "what": "Stage Live Tue 5 Jan Giannis Maliotakis + Giota Christou + Manos Koukos",
+   "why": "Date/acts announced 28 Dec but no start time in caption or poster",
+   "source_url": "https://www.instagram.com/p/DhgDi3wuivH/"
+  },
+  {
+   "what": "En Techno Kafeneio weekly Wednesday bouat, Fani Ioannou + Myros Evangelidis (6 and 13 Jan)",
+   "why": "Every Wednesday stated 2026-11-16 (within 60 days) but no start time",
+   "source_url": "https://www.instagram.com/reel/Dfzi0aCIibX/"
+  },
+  {
+   "what": "Boogies nightly karaoke, guides say every day 21:00-04:30",
+   "why": "Third-party guides only; FB 403, IG profile-only, no venue statement retrieved",
+   "source_url": "https://evendo.com/locations/cyprus/kato-paphos/attraction/boogies-karaoke-club"
+  },
+  {
+   "what": "Michios Tavern live Greek music mostly weekends, around 20:30",
+   "why": "'Mostly'/'around' is not a definite weekly night with exact start",
+   "source_url": "https://michiostavern.com/home"
+  },
+  {
+   "what": "TAPS Happy Hour daily 21:30-22:30 and Thursday Ladies Night cocktails",
+   "why": "Already in deals.json for taps; not new",
+   "source_url": "https://www.tapsbarlimassol.com/about/"
+  },
+  {
+   "what": "Sailor's Rest January show/deal",
+   "why": "None announced; evidence points to permanently closed/replaced by BEGE since summer 2024, stale listings conflict",
+   "source_url": "https://www.kiprinform.com/en/dining/bege-restaurant-limassol/"
+  },
+  {
+   "what": "Centre Stage generic live entertainment daily 12:00-03:00; City of Dreams Grand Ballroom/Aura/casino agenda items",
+   "why": "No dated Centre Stage programme/times; other agenda items are other rooms/venues or already in app",
+   "source_url": "https://www.cityofdreamsmed.com.cy/en/dine/centrestage"
+  },
+  {
+   "what": "Booms karaoke doors 19:30; Cafe 11 Fri/Sat rebetiko; Peggy's Mon quiz/Wed bingo; Hunter's every-other-Tuesday quiz",
+   "why": "Undated/old third-party mentions only, not venue-stated in last 60 days, FB timelines 403",
+   "source_url": "https://www.facebook.com/peggyspeyia/"
+  },
+  {
+   "what": "O'Neill's winter live music Fri or Sat; Vista Bar DJ 5 nights/week summer terrace; Voreas Fri/Sat live music; Voroklini bouzouki several nights",
+   "why": "Third-party/seasonal wording, no specific venue-stated January days with start times",
+   "source_url": "https://whatsoncy.com/2024/04/16/oneills-irish-bar-grill-2o24/"
+  },
+  {
+   "what": "Dionysos/Fly Again generic live sport on screens",
+   "why": "No specific match and no all-matches-of-a-competition venue statement, so no showing/rule",
+   "source_url": "https://flyagainargaka.com/"
+  },
+  {
+   "what": "Ksoporti live music Fri/Sat opening",
+   "why": "No venue-stated music days/start; Facebook unreachable",
+   "source_url": "https://www.facebook.com/asomatostavern/"
+  },
+  {
+   "what": "Manolis Neophytou – 40 Years on Stage 2027-01-11 20:00 Pattihio (EventsHub)",
+   "why": "Already in app under variant title (Manolis Nephytou / 2 Guitars - 2 Voices) same venue/date/time; not resent.",
+   "source_url": "https://eventshub.cy/en/event/manolis-neofytou-40-chronia-epi-skinis-2027-01-11"
+  },
+  {
+   "what": "Pantelis Thalassinos & Manolis Androulidakis: 2 Guitars – 2 Voices 2027-01-17 20:30 Pattihio (EventsHub)",
+   "why": "Already in app under variant title (Manolis Nephytou / 2 Guitars - 2 Voices) same venue/date/time; not resent.",
+   "source_url": "https://eventshub.cy/en/event/pantelis-thalassinos-manolis-androulidakis-2-kithares-2-fones-2027-01-17"
+  },
+  {
+   "what": "A Cat in a Hat at Polemidion Municipal Theatre, Pano Polemidia, Limassol 2027-01-16 11:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed (same missing Polemidion/PASIDI places as The First Meeting).",
+   "source_url": "https://eventshub.cy/en/event/enas-gatos-me-kapelo-2027-01-16"
+  },
+  {
+   "what": "A Cat in a Hat at PASIDI Amphitheatre, Nicosia 2027-01-17 11:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed (same missing Polemidion/PASIDI places as The First Meeting).",
+   "source_url": "https://eventshub.cy/en/event/enas-gatos-me-kapelo-2027-01-16"
+  },
+  {
+   "what": "A Cat in a Hat at PASIDI Amphitheatre, Nicosia 2027-01-17 16:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed (same missing Polemidion/PASIDI places as The First Meeting).",
+   "source_url": "https://eventshub.cy/en/event/enas-gatos-me-kapelo-2027-01-16"
+  },
+  {
+   "what": "A Cat in a Hat at Polemidion Municipal Theatre, Pano Polemidia, Limassol 2027-01-23 11:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed (same missing Polemidion/PASIDI places as The First Meeting).",
+   "source_url": "https://eventshub.cy/en/event/enas-gatos-me-kapelo-2027-01-16"
+  },
+  {
+   "what": "A Cat in a Hat at PASIDI Amphitheatre, Nicosia 2027-01-24 11:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed (same missing Polemidion/PASIDI places as The First Meeting).",
+   "source_url": "https://eventshub.cy/en/event/enas-gatos-me-kapelo-2027-01-16"
+  },
+  {
+   "what": "A Cat in a Hat at PASIDI Amphitheatre, Nicosia 2027-01-24 16:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed (same missing Polemidion/PASIDI places as The First Meeting).",
+   "source_url": "https://eventshub.cy/en/event/enas-gatos-me-kapelo-2027-01-16"
+  },
+  {
+   "what": "A Cat in a Hat at PASIDI Amphitheatre, Nicosia 2027-01-31 11:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed (same missing Polemidion/PASIDI places as The First Meeting).",
+   "source_url": "https://eventshub.cy/en/event/enas-gatos-me-kapelo-2027-01-16"
+  },
+  {
+   "what": "A Cat in a Hat at PASIDI Amphitheatre, Nicosia 2027-01-31 16:00",
+   "why": "Venue not in venues.json and no verified pin found this run; not guessed (same missing Polemidion/PASIDI places as The First Meeting).",
+   "source_url": "https://eventshub.cy/en/event/enas-gatos-me-kapelo-2027-01-16"
+  },
+  {
+   "what": "Astoria Violin Show: The Season of Romance, 12 Feb 2027 20:00 (doors 19:00), Opus Events Venue (opus-events-venue), from €25 - not in app",
+   "why": "Only the SoldOut on-sale listing page found, no exact SoldOut event page; listing page must not be used as source",
+   "source_url": "https://soldout.com.cy/easyconsole.cfm/id/324/page_no/3/cat_id/0/lang/en"
+  },
+  {
+   "what": "Sekret FM (Maxim Leonidov & Nikolai Fomenko), 2 Feb 2027, Monte Caputo (monte-caputo) - not in app",
+   "why": "SoldOut listing gives date/venue only, no start time found anywhere; start required, not guessed",
+   "source_url": "https://soldout.com.cy/easyconsole.cfm/id/324/page_no/3/cat_id/0/lang/en"
+  },
+  {
+   "what": "Café Underground (Georgy Deliev), 5 Feb 2027, Theatro Ena Limassol (theatro-versus), €50 - not in app",
+   "why": "SoldOut listing gives date/venue/price only, no start time found; not guessed",
+   "source_url": "https://soldout.com.cy/easyconsole.cfm/id/324/page_no/3/cat_id/0/lang/en"
+  },
+  {
+   "what": "8 Women, 13 Feb 2027, Ypsonas Municipal Theatre, from €35 - not in app",
+   "why": "SoldOut listing only, no start time and no exact event page found",
+   "source_url": "https://soldout.com.cy/easyconsole.cfm/id/324/page_no/3/cat_id/0/lang/en"
+  },
+  {
+   "what": "Feyrouz, the Voice of Angels, 9-10 Feb 2027, Music Hall Limassol (music-hall-limassol), €25 - not in app",
+   "why": "Only Pals listing found (outside named sources, organiser SoldOut Tickets); no exact SoldOut/venue page, 19:00 may be placeholder",
+   "source_url": "https://palscyprus.com/events/feyrouz-the-voice-of-angels/"
+  },
+  {
+   "what": "Thea, 13 Feb 2027, Russian Cultural Center Nicosia, €20 - not in app",
+   "why": "Only Pals listing found; no exact SoldOut/venue page",
+   "source_url": "https://palscyprus.com/events/thea/"
+  },
+  {
+   "what": "Jack and the Beanstalk tour: 9/10 Jan Larnaca (georghios-lykourgos-municipal-theatre), 16/17 Jan Xenion Paralimni, 23/24 Jan UCLan Larnaca, 30/31 Jan Markideio, 6/7 Feb Pattihio, 11:00 & 15:00, from €",
+   "why": "Only kids.cy/cyprusnow/cyprus.bz listings found, no exact EventsHub/Kind/SoldOut/venue page; script-covered sources not used as evidence",
+   "source_url": "https://cyprusnow.app/event/jack-and-the-beanstalk-children-s-theatre-show-across-cyprus-2026-11-14-2027-01-09"
+  },
+  {
+   "what": "Santos (Dreus, Rakoto, Penny K, Kirozen) 17 Jan 2027 21:00 and Kassis Live 6 Feb 2027 21:00, Maze Venue (maze-venue) - not in app",
+   "why": "Only cyprusnow listing found; no venue/act/ticket exact page found",
+   "source_url": "https://cyprusnow.app/event/santos-dreus-rakoto-penny-k-kirozen-2027-01-17"
+  },
+  {
+   "what": "Freehouse Spritzeria one-year street party, 6 Jan 2027 15:00, Eleftherias 125 Limassol, DJs Alex M/Dr. Don Don/Manos Scoulos/Rillflyninja - not in app, venue not in venues.json",
+   "why": "Hint only via EventOr/cyprusnow; no venue-own page/post confirming details found",
+   "source_url": "https://cyprusnow.app/event/freehouse-one-year-anniversary-street-party-in-limassol-2027-01-06"
+  },
+  {
+   "what": "Sarah's Jazz Club 2 Jan second app row: Jazz night with Marios Toumbas Trio, time not published (LetsGo listing)",
+   "why": "Venue post for 2 Jan is William Scott Quartet ragtime 21:30 (change sent); Marios Toumbas Trio is the Wednesday residency (6/13/20/27 Jan in app), so the 2 Jan listing looks wrong-date, but not cancelled without venue confirmation.",
+   "source_url": "https://facebook.com/groups/cyprusevents/permalink/30002016369432843/"
+  },
+  {
+   "what": "Plaza Cafe Larnaca Brighton v Manchester United Sat 2 Jan 14:30 (citizen invitation, free drink offer)",
+   "why": "Not venue-stated: a member of the public inviting people to watch at Plaza Café Finikoudes; showings need the bar itself saying it shows the match.",
+   "source_url": "https://facebook.com/groups/65527416566/permalink/10163119815111567/"
+  },
+  {
+   "what": "Sip & Paint at Sense by the Sea Kissonerga Tue 12 Jan and Sat 16 Jan, €30",
+   "why": "No start time published (morning session only); start required, not guessed.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3796003897222267/"
+  },
+  {
+   "what": "Queen Vic Paphos Big Inches Karaoke tonight 19:00; Lofty's Steve Welsh today 15:00; Monara carvery today",
+   "why": "Already in app today at queen-vic 19:00, lofty-s 15:00-18:00 and monara 14:00; not resent.",
+   "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3795908940565096/"
+  },
+  {
+   "what": "Dialoghi d’Opera Technopolis 20 Paphos 4 Jan (Feed lead)",
+   "why": "Already in app at technopolis-20 2027-01-04 20:00 (script-covered LetsGo source); Hermes/Cyprus Mail confirms singers, no new row. App act_ids empty, singers not in acts.json.",
+   "source_url": "https://hermesnews.app/en/article/cmy9uns2305drvf454os5ayry/dialoghi-d-opera-a-musical-conversation-through-opera"
+  },
+  {
+   "what": "Techno Tide NYE venue Timi not Nikokleia (Feed lead)",
+   "why": "Past (31 Dec) and no Techno Tide row in current events.json to correct; organiser page confirms BASE VENUE PAPHOS, Airport Road Timi. Health flag only.",
+   "source_url": "https://royal-hills-nye.pages.dev/"
+  }
+ ]
+}
