@@ -1,0 +1,140 @@
+{
+ "run_id": "daily-2027-01-01",
+ "usable": true,
+ "file": [],
+ "rows": [],
+ "notes": [
+  {
+   "section": "file",
+   "note": "app_files_made is '2027-01-01T01:39:19Z' but the app files here were made '2027-01-01T18:26:06Z'. Muse should use the newest app files"
+  }
+ ],
+ "counts": {
+  "new_places": 2,
+  "new_acts": 13,
+  "fixtures": 0,
+  "events": 41,
+  "showings": 5,
+  "showing_rules": 0,
+  "deals": 0,
+  "listing_places": 7
+ },
+ "resolved": {},
+ "listing_places": [
+  {
+   "keys": [
+    "tzar, kolonakiou 29, limassol"
+   ],
+   "venue_id": "v1067"
+  },
+  {
+   "keys": [
+    "savino live, nicosia"
+   ],
+   "venue_id": "savino-live"
+  },
+  {
+   "keys": [
+    "δημοτικό θέατρο γ. λυκούργος"
+   ],
+   "venue_id": "georghios-lykourgos-municipal-theatre"
+  },
+  {
+   "keys": [
+    "a. g. leventis gallery, nicosia, 5 anastasios g. leventis street, nicosia"
+   ],
+   "venue_id": "CNV-55589728"
+  },
+  {
+   "keys": [
+    "theatre ena"
+   ],
+   "venue_id": "theatro-versus"
+  },
+  {
+   "keys": [
+    "ellados 46a, limassol",
+    "ellados 46a, οδός ελλάδος 46, 3041 λεμεσός, κύπρος"
+   ],
+   "cannot_tell": true,
+   "reason": "Listings give only the address and organiser ΓΙΑΞ; no named public venue at Ellados 46a could be verified."
+  },
+  {
+   "keys": [
+    "πλατεία τιμίου σταυρού"
+   ],
+   "venue_id": "timios-stavros-square-omodos"
+  }
+ ],
+ "imported": {
+  "mode": "automatic",
+  "adds": {
+   "acts_added": 13,
+   "deals_added": 0,
+   "rules_added": 0,
+   "events_added": 40,
+   "venues_added": 2,
+   "deals_blocked": 0,
+   "deals_updated": 0,
+   "rules_updated": 0,
+   "showings_made": 2,
+   "deals_not_added": [],
+   "rules_not_added": [],
+   "rules_owner_bar": 0,
+   "rules_owner_decided": 0
+  },
+  "applied": [
+   {
+    "key": "event_change:0",
+    "label": "Update “Old Lefkosia welcomes 2027 with a ragtime jazz evening” at Sarah's Jazz Club: now “Ragtime Jazz with William Scott Quartet”, 2027-01-02 21:30 at Sarah's Jazz Club",
+    "outcome": "done: show updated"
+   },
+   {
+    "key": "showing_add:1",
+    "label": "The Rose Pub Cyprus shows PDC World Darts Championship – quarter-finals (evening session)",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:2",
+    "label": "The Rose Pub Cyprus shows Leeds United vs Everton",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:3",
+    "label": "Alexander's shows Burnley vs Sheffield United",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:4",
+    "label": "Alexander's shows Leeds United vs Everton",
+    "outcome": "done: showing added"
+   },
+   {
+    "key": "showing_add:5",
+    "label": "Alexander's shows PDC World Darts Championship – quarter-finals (evening session)",
+    "outcome": "done: showing added"
+   }
+  ],
+  "nothing_to_do": [],
+  "held_for_owner": [],
+  "held_count": 0,
+  "listing_places": {
+   "left": [],
+   "linked": 6,
+   "said_no": 0,
+   "cannot_tell": 1
+  },
+  "shows_brought_back": {
+   "new": 4,
+   "places": [
+    "Savino Live → Savino Live",
+    "A. G. Leventis Gallery → A. G. Leventis Gallery",
+    "Δημοτικό Θέατρο Γ. Λυκούργος → Georghios Lykourgos Municipal Theatre",
+    "Πλατεία Τιμίου Σταυρού → Timios Stavros Square, Omodos",
+    "Theatre ENA → Theatro Versus",
+    "TZAR → Tzar Night Club"
+   ]
+  }
+ },
+ "next_action": "No action needed."
+}

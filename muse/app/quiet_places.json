@@ -1,226 +1,282 @@
 {
-"made": "2027-01-01T01:39:19Z",
-"count": 29,
+"made": "2027-01-01T18:26:24Z",
+"count": 24,
 "quiet_places": [
 {
-"venue_id": "amano-kitchen-bar",
-"name": "AMANO Kitchen Bar",
+"venue_id": "v747",
+"name": "Club Teez",
 "district": "Nicosia",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-31",
-"last_title": "Grecophilia: The Last Gathering of 2026",
-"look_at": [
-"https://amanonicosia.com/",
-"https://www.facebook.com/622456507897702",
-"https://www.instagram.com/amano_nicosia"
-]
-},
-{
-"venue_id": "boogies-karaoke-club",
-"name": "Boogies Karaoke Club",
-"district": "Paphos",
-"usually": [
-"karaoke"
-],
-"last_show": "2026-12-31",
-"last_title": "New Year's Eve Karaoke",
-"look_at": [
-"https://www.facebook.com/423554250988304",
-"https://www.instagram.com/boogieskaraokepaphos"
-]
-},
-{
-"venue_id": "dionysos-coral-bay",
-"name": "Dionysos Cocktail Sports Bar",
-"district": "Paphos",
-"usually": [
-"dj"
-],
-"last_show": "2026-12-31",
-"last_title": "New Year's Eve party with DJ Mike",
-"look_at": [
-"https://www.dionysosbar.com/",
-"https://www.instagram.com/dionysoscocktailsportsbar"
-]
-},
-{
-"venue_id": "v596",
-"name": "Fly Again Irish Pub and Grill",
-"district": "Paphos",
-"usually": [
-"live_music",
-"quiz"
-],
-"last_show": "2026-12-31",
-"last_title": "New Year's Eve with Chris Andre",
-"look_at": [
-"https://flyagainargaka.com/",
-"https://www.facebook.com/719918351451722"
-]
-},
-{
-"venue_id": "v1181",
-"name": "Jelsomino",
-"district": "Limassol",
-"usually": [
-"karaoke"
-],
-"last_show": "2026-12-31",
-"last_title": "New Year's Eve Karaoke",
-"look_at": [
-"https://jelsomino.eu/",
-"https://www.facebook.com/jelsomino.limassol",
-"https://www.instagram.com/jelsomino.limassol/",
-"https://www.tiktok.com/@jelsomino.limassol"
-]
-},
-{
-"venue_id": "kesh",
-"name": "Kesh",
-"district": "Limassol",
 "usually": [
 "dancing",
 "dj"
 ],
 "last_show": "2026-12-31",
-"last_title": "NYE Marathon: Kosta Kritikos + Vikosh V + Antony K + Rodhan + Rokoshka",
+"last_title": "The New Years Eve Cirque at Club Teez in Nicosia",
 "look_at": [
-"https://www.facebook.com/104176031340208",
-"https://www.instagram.com/kesh_limassol/"
+"https://clubteez.com.cy/",
+"https://instagram.com/clubteez",
+"https://www.facebook.com/clubteez",
+"https://www.tiktok.com/@clubteez"
 ]
 },
 {
-"venue_id": "celar-27",
-"name": "Celar 27",
-"district": "Nicosia",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-30",
-"last_title": "New Year's Pre-Eve: Stelios Patrikios + Stelios Matsis + Nikos Nikolaou",
-"look_at": [
-"https://www.facebook.com/1871345853098988",
-"https://www.instagram.com/cellar27cy"
-]
-},
-{
-"venue_id": "v207",
-"name": "The Tudor Inn",
+"venue_id": "golden-bay-beach-hotel",
+"name": "Golden Bay Beach Hotel",
 "district": "Larnaca",
 "usually": [
 "live_music"
 ],
-"last_show": "2026-12-29",
-"last_title": "Have Yourself a Swinging Christmas Night",
+"last_show": "2026-12-31",
+"last_title": "Golden Bay — Gala Dinner with Ballroom Dancing",
 "look_at": [
-"https://the-tudor-inn.business.site/",
-"https://www.facebook.com/301083763365584"
+"https://goldenbay.com.cy/"
 ]
 },
 {
-"venue_id": "antipina-dinner-live-party",
-"name": "AntiPina Dinner & Live Party",
-"district": "Nicosia",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-27",
-"last_title": "Sunday Reunion 80s & 90s Xmas Party",
-"look_at": [
-"https://www.facebook.com/1429189554024984",
-"https://www.facebook.com/AntipeinaLive"
-]
-},
-{
-"venue_id": "lexeko-estate",
-"name": "Lexeko Estate",
-"district": "Nicosia",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-27",
-"last_title": "Lexeko Winter Fest",
-"look_at": [
-"https://www.facebook.com/523884117982068"
-]
-},
-{
-"venue_id": "sto-dromo-bar",
-"name": "Sto Dromo Bar",
-"district": "Limassol",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-27",
-"last_title": "Maria Christodoulou + Elena Michaelidou + Evelina Kafkalia",
-"look_at": [
-"https://www.facebook.com/589349364563256",
-"https://www.instagram.com/stodromobar"
-]
-},
-{
-"venue_id": "hunters-cafe",
-"name": "The Hunter Cafe Bar",
+"venue_id": "mayfair-hotel-gardens",
+"name": "Mayfair Hotel & Gardens",
 "district": "Paphos",
 "usually": [
 "live_music"
 ],
-"last_show": "2026-12-26",
-"last_title": "Boxing Day Steak Night with Joanna and Caprini",
+"last_show": "2026-12-31",
+"last_title": "Masquerade stage show and fire performance at Mayfair",
 "look_at": [
-"https://www.facebook.com/108616881462786",
-"https://www.facebook.com/huntercafebar/",
-"https://www.instagram.com/explore/locations/108616881462786"
+"https://mayfairhotelgardens.com/"
 ]
 },
 {
-"venue_id": "en-techno-kafeneio",
-"name": "En Techno Kafeneio",
-"district": "Larnaca",
-"usually": [
-"live_music"
-],
-"last_show": "2026-12-25",
-"last_title": "Christmas Live at En Techno: Myros & Orthodoxos Evangelidis in Larnaca",
-"look_at": [
-"https://www.facebook.com/entexnokafeneio"
-]
-},
-{
-"venue_id": "stage-live",
-"name": "Stage Live",
-"district": "Larnaca",
+"venue_id": "nammos-limassol",
+"name": "NAMMOS Limassol",
+"district": "Limassol",
 "usually": [
 "dj",
 "live_music"
 ],
-"last_show": "2026-12-24",
-"last_title": "Christmas Eve live music",
+"last_show": "2026-12-31",
+"last_title": "New Year gala with The Goldsingers at Parklane",
 "look_at": [
-"https://www.facebook.com/362144690618186",
-"https://www.instagram.com/stage.live.cy"
+"https://www.facebook.com/303474466666827",
+"https://www.instagram.com/nammos_limassol",
+"https://www.marriott.com/en-us/hotels/pfomd-parklane-a-luxury-collection-resort-and-spa-limassol/overview/?scid=d2406702-e8ea-4b45-bb9b-69cddaaef03d"
 ]
 },
 {
-"venue_id": "peggy-s-garden-cafe-and-deli",
-"name": "Peggy's Garden Cafe and Deli",
+"venue_id": "brewery-bar",
+"name": "Brewery bar",
+"district": "Paphos",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-24",
+"last_title": "Sticky Fingers live",
+"look_at": [
+"https://facebook.com/363355180409255",
+"https://www.instagram.com/explore/locations/363355180409255"
+]
+},
+{
+"venue_id": "arco",
+"name": "arco",
+"district": "Limassol",
+"usually": [
+"dancing"
+],
+"last_show": "2026-12-23",
+"last_title": "DOS LOCOS & GUESTS: Bachata-only party in Limassol",
+"look_at": [
+"https://www.facebook.com/832802593260011",
+"https://www.instagram.com/arcolimassol"
+]
+},
+{
+"venue_id": "kings-restaurant",
+"name": "Kings Restaurant",
 "district": "Paphos",
 "usually": [
 "live_music"
 ],
 "last_show": "2026-12-23",
-"last_title": "Last Card Bingo of 2026",
+"last_title": "Coca-Cola Christmas Truck in Paphos",
 "look_at": [
-"https://www.facebook.com/1302265593153879",
-"https://www.facebook.com/peggyspeyia/",
-"https://www.instagram.com/explore/locations/1302265593153879"
+"https://www.facebook.com/101490308388348",
+"https://www.instagram.com/explore/locations/101490308388348"
 ]
 },
 {
-"venue_id": "booms-karaoke-bar",
-"name": "Booms karaoke bar",
+"venue_id": "kathikas-square-gin-bar",
+"name": "Kathikas Square Gin Bar",
+"district": "Paphos",
+"usually": [
+"live_music"
+],
+"last_show": "2026-12-20",
+"last_title": "Kathikas Winter Wonderland Christmas Festival",
+"look_at": [
+"https://www.facebook.com/902485816560754",
+"https://www.facebook.com/kathikassquarecafeginbar/",
+"https://www.instagram.com/explore/locations/902485816560754"
+]
+},
+{
+"venue_id": "bar-lone-s-sports-and-karaoke-bar",
+"name": "Bar-Lone's Sports and Karaoke Bar",
+"district": "Larnaca",
+"usually": [
+"karaoke"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/113699264856649",
+"https://www.instagram.com/shellysbar2022"
+]
+},
+{
+"venue_id": "beer-belly",
+"name": "Beer Belly",
+"district": "Paphos",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://facebook.com/100728359751828",
+"https://www.instagram.com/beerbellypaphos"
+]
+},
+{
+"venue_id": "captain-s-bar-and-terrace-st-raphael-res",
+"name": "Captain's Bar and Terrace - St. Raphael Resort",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/125569664144080"
+]
+},
+{
+"venue_id": "di-capilla-seaside-stories",
+"name": "Di Capilla Seaside Stories",
+"district": "Ayia Napa",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/1471854049711119",
+"https://www.instagram.com/explore/locations/1471854049711119"
+]
+},
+{
+"venue_id": "georgia-s-avli-tavern",
+"name": "Georgia's Avli Tavern",
+"district": "Ayia Napa",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/977274425630635",
+"https://www.facebook.com/avlitisgeorgias/",
+"https://www.instagram.com/explore/locations/977274425630635"
+]
+},
+{
+"venue_id": "hill-view-restaurant",
+"name": "Hill View Restaurant",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://hillview.com.cy/",
+"https://www.facebook.com/11852638594",
+"https://www.instagram.com/explore/locations/11852638594"
+]
+},
+{
+"venue_id": "kleon-s-bar",
+"name": "Kleon's bar",
+"district": "Paphos",
+"usually": [
+"dancing",
+"dj"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/1221885467863664",
+"https://www.instagram.com/coralsunsetbar"
+]
+},
+{
+"venue_id": "v499",
+"name": "Kokomo",
+"district": "Larnaca",
+"usually": [
+"dj"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/463112107077634"
+]
+},
+{
+"venue_id": "mickeys-bar",
+"name": "Mickeys Bar",
+"district": "Paphos",
+"usually": [
+"quiz"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/groups/256213509551949/",
+"https://www.instagram.com/explore/locations/109070317934788"
+]
+},
+{
+"venue_id": "monastiraki-athens-tavern",
+"name": "Monastiraki Athens Tavern",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/777683652253771",
+"https://www.instagram.com/monastiraki_athens_kebab",
+"https://www.monastirakiathens.com/"
+]
+},
+{
+"venue_id": "o-vrakas-taverna",
+"name": "O'Vrakas Taverna",
+"district": "Limassol",
+"usually": [
+"live_music"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/187461687947454",
+"https://www.instagram.com/explore/locations/187461687947454"
+]
+},
+{
+"venue_id": "rodina-karaoke-and-terrace-lounge-ex-mal",
+"name": "Rodina Karaoke and Terrace Lounge (ex Malina)",
 "district": "Limassol",
 "usually": [
 "karaoke"
@@ -228,13 +284,29 @@
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.facebook.com/167445706681283",
-"https://www.instagram.com/explore/locations/167445706681283"
+"https://www.facebook.com/294392100904527",
+"https://www.instagram.com/malina_limassol?igsh=b3ZwMmJ4MHA4OGti",
+"https://www.instagram.com/rodina_karaoke_limassol"
 ]
 },
 {
-"venue_id": "cafe-11",
-"name": "Cafe 11",
+"venue_id": "rooster-s-tail-speakeasy-bar-grill-the-y",
+"name": "Rooster's Tail Speakeasy Bar & Grill (The Yard at Harry's Inn)",
+"district": "Larnaca",
+"usually": [
+"dj",
+"live_music",
+"quiz"
+],
+"last_show": null,
+"last_title": null,
+"look_at": [
+"https://www.facebook.com/harrys.inn.Cyprus"
+]
+},
+{
+"venue_id": "tsipouraki-mezedaki",
+"name": "Tsipouraki Mezedaki",
 "district": "Nicosia",
 "usually": [
 "live_music"
@@ -242,113 +314,14 @@
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://el-gr.facebook.com/Kafeneio11/",
-"https://www.instagram.com/kafeneio11"
+"https://tsipourakimezedaki.com/",
+"https://www.facebook.com/675194822530193",
+"https://www.instagram.com/explore/locations/675194822530193"
 ]
 },
 {
-"venue_id": "centre-stage-center-stage",
-"name": "Centre Stage (Center Stage)",
-"district": "Limassol",
-"usually": [
-"dancing",
-"dj",
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.cityofdreamsmed.com.cy/en/dine/centrestage",
-"https://www.cityofdreamsmed.com.cy/en/events-agenda",
-"https://www.facebook.com/302586352936010"
-]
-},
-{
-"venue_id": "gazebo-place",
-"name": "Gazebo Place",
-"district": "Limassol",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/109221823083721",
-"https://www.instagram.com/gazebomare"
-]
-},
-{
-"venue_id": "icon-club",
-"name": "Icon Club",
-"district": "Ayia Napa",
-"usually": [
-"dj"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/147407259344445"
-]
-},
-{
-"venue_id": "ksoporti-tavern",
-"name": "Ksoporti Tavern",
-"district": "Limassol",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/110423748389211",
-"https://www.facebook.com/asomatostavern/",
-"https://www.instagram.com/explore/locations/110423748389211"
-]
-},
-{
-"venue_id": "michios-tavern",
-"name": "Michios Tavern",
-"district": "Paphos",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://michiostavern.com/home",
-"https://www.facebook.com/488648198325176",
-"https://www.instagram.com/explore/locations/488648198325176"
-]
-},
-{
-"venue_id": "oneills",
-"name": "O’Neill’s Irish Bar and Grill",
-"district": "Paphos",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/1097241740381774"
-]
-},
-{
-"venue_id": "sailors-rest-lounge-bar-restaurant",
-"name": "Sailor’s Rest Lounge Bar Restaurant",
-"district": "Limassol",
-"usually": [
-"dj"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/264699376879656"
-]
-},
-{
-"venue_id": "taps",
-"name": "TAPS",
+"venue_id": "welcome-inn-irish-pub",
+"name": "Welcome Inn Irish Pub",
 "district": "Limassol",
 "usually": [
 "karaoke"
@@ -356,65 +329,22 @@
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.tapsbarlimassol.com/"
+"https://thewelcomeinnirishbarlimassol.com/"
 ]
 },
 {
-"venue_id": "vista-bar",
-"name": "Vista Bar",
-"district": "Limassol",
+"venue_id": "wstd",
+"name": "WSTD",
+"district": "Nicosia",
 "usually": [
-"dj",
-"live_music"
+"dj"
 ],
 "last_show": null,
 "last_title": null,
 "look_at": [
-"https://www.facebook.com/130260390385878",
-"https://www.instagram.com/explore/locations/332361297350211"
-]
-},
-{
-"venue_id": "voreas-taverna",
-"name": "Voreas Taverna",
-"district": "Larnaca",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/105286447896480",
-"https://www.facebook.com/voreastavern/",
-"https://www.instagram.com/explore/locations/105286447896480"
-]
-},
-{
-"venue_id": "voroklini-village-tavernio",
-"name": "Voroklini village tavernio",
-"district": "Larnaca",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://wolt.com/en/cyp/larnaca/restaurant/voroklini-tavernio?no_universal_links=true",
-"https://www.facebook.com/1426531650985906",
-"https://www.instagram.com/explore/locations/1426531650985906"
-]
-},
-{
-"venue_id": "pianobar",
-"name": "Ορφέας μπουάτ, pianobar",
-"district": "Paphos",
-"usually": [
-"live_music"
-],
-"last_show": null,
-"last_title": null,
-"look_at": [
-"https://www.facebook.com/423831557730871"
+"https://saudixpress.pk/",
+"https://www.facebook.com/687643511370384",
+"https://www.instagram.com/w_s_t_d"
 ]
 }
 ]

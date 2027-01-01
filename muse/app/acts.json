@@ -1,6 +1,6 @@
 {
-"made": "2027-01-01T01:39:19Z",
-"count": 232,
+"made": "2027-01-01T18:26:24Z",
+"count": 245,
 "acts": [
 {
 "act_id": "act-2k1x",
@@ -115,15 +115,33 @@
 "links": []
 },
 {
+"act_id": "act-andros",
+"muse_id": "CNA-B26E9AC9",
+"name": "Andros",
+"links": []
+},
+{
 "act_id": "act-andy-quiz-host",
 "muse_id": "CNA-0A9857E5",
 "name": "Andy (quiz host)",
 "links": []
 },
 {
+"act_id": "act-angelika-christodoulou",
+"muse_id": "CNA-CFD3E797",
+"name": "Angelika Christodoulou",
+"links": []
+},
+{
 "act_id": "act-angelos-augousti",
 "muse_id": "CNA-795353CB",
 "name": "Angelos Augousti",
+"links": []
+},
+{
+"act_id": "act-anna-mosfili",
+"muse_id": "CNA-75E9FC4F",
+"name": "Anna Mosfili",
 "links": []
 },
 {
@@ -186,6 +204,12 @@
 "act_id": "act-christos-televandos",
 "muse_id": "CNA-362D15AF",
 "name": "Christos Televandos",
+"links": []
+},
+{
+"act_id": "act-christos-theocharous",
+"muse_id": "CNA-F3C130A7",
+"name": "Christos Theocharous",
 "links": []
 },
 {
@@ -478,6 +502,12 @@
 "links": []
 },
 {
+"act_id": "act-dj-sosis",
+"muse_id": "CNA-6FD7A16D",
+"name": "DJ Sosis",
+"links": []
+},
+{
 "act_id": "act-dj-stavros",
 "muse_id": "CNA-778979C3",
 "name": "DJ Stavros",
@@ -597,6 +627,12 @@
 ]
 },
 {
+"act_id": "act-fani-ioannou",
+"muse_id": "CNA-A53033A6",
+"name": "Fani Ioannou",
+"links": []
+},
+{
 "act_id": "act-fonitiki-kamerata-alexandrou",
 "muse_id": "CNA-39684BAA",
 "name": "Fonitiki Kamerata Alexandrou",
@@ -615,9 +651,21 @@
 "links": []
 },
 {
+"act_id": "act-giorgos-antoniou",
+"muse_id": "CNA-74E5B1DE",
+"name": "Giorgos Antoniou",
+"links": []
+},
+{
 "act_id": "act-giorgos-efthymiadis",
 "muse_id": "CNA-69F40BBD",
 "name": "Giorgos Efthymiadis",
+"links": []
+},
+{
+"act_id": "act-giorgos-georgiou",
+"muse_id": "CNA-6D355C5E",
+"name": "Giorgos Georgiou",
 "links": []
 },
 {
@@ -651,6 +699,12 @@
 "act_id": "act-ioanna-troullidou",
 "muse_id": "CNA-9EED1028",
 "name": "Ioanna Troullidou",
+"links": []
+},
+{
+"act_id": "act-james-coles",
+"muse_id": "CNA-16192BF7",
+"name": "James Coles",
 "links": []
 },
 {
@@ -697,6 +751,12 @@
 "act_id": "act-konstantinos-christoforou",
 "muse_id": "CNA-3735EAEA",
 "name": "Konstantinos Christoforou",
+"links": []
+},
+{
+"act_id": "act-konstantinos-samartzis",
+"muse_id": "CNA-FDE587F6",
+"name": "Konstantinos Samartzis",
 "links": []
 },
 {
@@ -881,6 +941,12 @@
 "act_id": "act-maria-vardaki",
 "muse_id": "CNA-CFE9999E",
 "name": "Maria Vardaki",
+"links": []
+},
+{
+"act_id": "act-marinos-georgiadis",
+"muse_id": "CNA-C498FECC",
+"name": "Marinos Georgiadis",
 "links": []
 },
 {
@@ -1318,9 +1384,21 @@
 ]
 },
 {
+"act_id": "act-thekla-diomidous",
+"muse_id": "CNA-4F716C5A",
+"name": "Thekla Diomidous",
+"links": []
+},
+{
 "act_id": "act-theodoros-trachonitis",
 "muse_id": "CNA-2B6CBCFD",
 "name": "Theodoros Trachonitis",
+"links": []
+},
+{
+"act_id": "act-theofanis-theofanous",
+"muse_id": "CNA-08638244",
+"name": "Theofanis Theofanous",
 "links": []
 },
 {

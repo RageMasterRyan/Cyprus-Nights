@@ -1,172 +1,244 @@
 {
-"made": "2027-01-01T01:39:19Z",
-"count": 7,
+"made": "2027-01-01T18:26:24Z",
+"count": 10,
 "missing_places": [
 {
-"place": "tzar, kolonakiou 29, limassol",
+"place": "wherehaus 612 theatre",
 "also": [],
-"name": "TZAR, Kolonakiou 29, Limassol",
-"town": "Limassol",
-"lat": 34.696604,
-"lng": 33.06934,
-"shows": 2,
-"from": "2027-01-09",
-"to": "2027-01-23",
+"name": "WhereHaus 612 Theatre",
+"town": "Nicosia",
+"lat": null,
+"lng": null,
+"shows": 5,
+"from": "2027-01-10",
+"to": "2027-01-26",
 "titles": [
-"80s & 90s Over 30s Daytime Clubbing",
-"SAMSARA Party (afro house)"
+"«Amphibia Moira»: The world of Nikos Kavvadias comes alive at WhereHaus 612",
+"«Ντέστινυ» (Destiny) — comedy by Akis Dimou"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/80s-90s-over-30s-daytime-clubbing-2027-01-23-2695",
-"https://events.letsgo.cy/en/event/samsara-party-afro-house-2027-01-09-2697"
+"https://events.letsgo.cy/en/event/amphibia-moira-the-world-of-nikos-kavvadias-comes-alive-at-wherehaus-2027-01-18-2758",
+"https://events.letsgo.cy/en/event/ntestiny-destiny-comedy-by-akis-dimou-2027-01-10-2743"
 ],
 "only_an_address": false,
-"ours": []
+"ours": [
+{
+"venue_id": "wherehaus-612",
+"name": "WhereHaus 612",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
 },
 {
-"place": "savino live, nicosia",
+"place": "onar, paphos",
 "also": [],
-"name": "Savino Live, Nicosia",
-"town": null,
+"name": "Onar, Paphos",
+"town": "Paphos",
 "lat": null,
 "lng": null,
 "shows": 1,
 "from": "2027-01-01",
 "to": "2027-01-01",
 "titles": [
-"PROSPECTUS live in Nicosia"
+"New Year's Day Lunch at ONAR"
 ],
 "links": [
-"https://lima.events/en/events/5769"
+"https://cyprus.bz/event/4239/new-years-day-lunch-at-onar-2027"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "kyklaminon, moni, limassol",
+"also": [],
+"name": "Kyklaminon, Moni, Limassol",
+"town": "Limassol",
+"lat": 34.737989,
+"lng": 33.202002,
+"shows": 1,
+"from": "2027-01-03",
+"to": "2027-01-03",
+"titles": [
+"Four Voices Honor the Great Ladies of Greek Song"
+],
+"links": [
+"https://events.letsgo.cy/en/event/four-voices-honor-the-great-ladies-of-greek-song-2027-01-03-2735"
 ],
 "only_an_address": false,
 "ours": [
 {
-"venue_id": "savino-live",
-"name": "Savino Live",
+"venue_id": "kyklaminon",
+"name": "Kyklaminon",
 "why": "the closest name we have, but the app wasn't sure"
 }
 ]
 },
 {
-"place": "δημοτικό θέατρο γ. λυκούργος",
+"place": "drakkar shop, evagorou g27, nicosia, lefkosia 1065",
 "also": [],
-"name": "Δημοτικό Θέατρο Γ. Λυκούργος",
+"name": "DRAKKAR SHOP, Evagorou g27, Nicosia, Lefkosia 1065",
+"town": null,
+"lat": 35.168468,
+"lng": 33.358808,
+"shows": 1,
+"from": "2027-01-05",
+"to": "2027-01-05",
+"titles": [
+"Y2K³ Street Party in Nicosia"
+],
+"links": [
+"https://lima.events/en/events/6141"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "amano-kitchen-bar",
+"name": "AMANO Kitchen Bar",
+"why": "34 m from the listing's pin"
+},
+{
+"venue_id": "mezostrati-tavern",
+"name": "Mezostrati Tavern",
+"why": "38 m from the listing's pin"
+}
+]
+},
+{
+"place": "the freehouse spritzeria, eleftherias 125, lemesos 3042",
+"also": [],
+"name": "The Freehouse Spritzeria, Eleftherias 125, Lemesos 3042",
+"town": null,
+"lat": 34.674379,
+"lng": 33.038401,
+"shows": 1,
+"from": "2027-01-06",
+"to": "2027-01-06",
+"titles": [
+"Freehouse One Year Anniversary: Street Party in Limassol"
+],
+"links": [
+"https://lima.events/en/events/6144"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "mageirio-tavernaki",
+"name": "Mageirio Tavernaki",
+"why": "15 m from the listing's pin"
+},
+{
+"venue_id": "fizzy-spritzeria",
+"name": "Fizzy Spritzeria",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
+},
+{
+"place": "choros o (next to theatro dendro), enotitos 44b, pallouriotissa, nicosia",
+"also": [],
+"name": "Choros O (next to Theatro Dendro), Enotitos 44B, Pallouriotissa, Nicosia",
+"town": "Nicosia",
+"lat": 35.174628,
+"lng": 33.389246,
+"shows": 1,
+"from": "2027-01-08",
+"to": "2027-01-08",
+"titles": [
+"Conversaciones con Mamá — Chats with Mom"
+],
+"links": [
+"https://events.letsgo.cy/en/event/conversaciones-con-mama-chats-with-mom-2027-01-08-2739"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "choros-o",
+"name": "Χώρος Ο (Choros O)",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
+},
+{
+"place": "verochino spazio aperto, andrea demetriou 1, voroklini, cyprus",
+"also": [],
+"name": "Verochino Spazio Aperto, Andrea Demetriou 1, Voroklini, Cyprus",
 "town": "Larnaca",
 "lat": null,
 "lng": null,
 "shows": 1,
-"from": "2027-01-24",
-"to": "2027-01-24",
+"from": "2027-01-10",
+"to": "2027-01-10",
 "titles": [
-"«Μια Κύπρος Παραμύθκια» — Piccolo Theatre"
+"Speed Dating Larnaka"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/mia-kypros-paramythkia-piccolo-theatre-2027-01-24-2645"
+"https://events.letsgo.cy/en/event/speed-dating-larnaka-2027-01-10-2710"
 ],
 "only_an_address": false,
 "ours": []
 },
 {
-"place": "a. g. leventis gallery, nicosia, 5 anastasios g. leventis street, nicosia",
+"place": "θέατρο λέξη",
 "also": [],
-"name": "A. G. Leventis Gallery, Nicosia, 5 Anastasios G. Leventis Street, Nicosia",
-"town": null,
+"name": "Θέατρο Λέξη",
+"town": "Nicosia",
 "lat": null,
 "lng": null,
 "shows": 1,
-"from": "2027-01-31",
-"to": "2027-01-31",
+"from": "2027-01-16",
+"to": "2027-01-16",
 "titles": [
-"Winter jazz melodies: concert for young children, Nicosia, 31 January 2027"
+"«Άγριος Σπόρος» at Θέατρο Λέξη"
 ],
 "links": [
-"https://info.cy/events/winter-jazz-melodies-nicosia-2027"
+"https://events.letsgo.cy/en/event/agrios-sporos-at-theatro-lexi-2027-01-16-2747"
 ],
 "only_an_address": false,
-"ours": [
-{
-"venue_id": "gallery-k",
-"name": "Gallery K",
-"why": "the closest name we have, but the app wasn't sure"
-}
-]
+"ours": []
 },
 {
-"place": "theatre ena",
+"place": "pasidy amphitheatre, deligiorgi 4, nicosia, lefkosia 1066",
 "also": [],
-"name": "Theatre ENA",
-"town": "Limassol",
-"lat": 34.672812,
-"lng": 33.042695,
+"name": "Pasidy Amphitheatre, Deligiorgi 4, Nicosia, Lefkosia 1066",
+"town": null,
+"lat": 35.164038,
+"lng": 33.354809,
 "shows": 1,
-"from": "2027-02-05",
-"to": "2027-02-05",
+"from": "2027-01-23",
+"to": "2027-01-23",
 "titles": [
-"Café Underground"
+"A Saturday for your soul in Lefkosia"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/cafe-underground-2027-02-05-2653"
+"https://lima.events/en/events/6166"
 ],
 "only_an_address": false,
-"ours": [
-{
-"venue_id": "foyer-wine-cocktail-bar",
-"name": "FoYeR - Wine & Cocktail Bar",
-"why": "6 m from the listing's pin"
+"ours": []
 },
 {
-"venue_id": "theatro-versus",
-"name": "Theatro Versus",
-"why": "25 m from the listing's pin"
-},
-{
-"venue_id": "v461",
-"name": "Juego Cafe-Lounge Bar",
-"why": "29 m from the listing's pin"
-}
-]
-},
-{
-"place": "ellados 46a, limassol",
-"also": [
-"ellados 46a, οδός ελλάδος 46, 3041 λεμεσός, κύπρος"
-],
-"name": "Ellados 46a, Οδός Ελλάδος 46, 3041 Λεμεσός, Κύπρος",
-"town": "Limassol",
-"lat": 34.67487,
-"lng": 33.04228,
-"shows": 2,
+"place": "33rd floor, 360 tower, nicosia, 360 nicosia, afroditis 10, nicosia, lefkosia 1060",
+"also": [],
+"name": "33rd floor, 360 Tower, Nicosia, 360 Nicosia, Afroditis 10, Nicosia, Lefkosia 1060",
+"town": null,
+"lat": 35.167176,
+"lng": 33.361593,
+"shows": 1,
 "from": "2027-01-02",
 "to": "2027-01-02",
 "titles": [
-"Trip Tribe Live"
+"Love Generation: 2027 pilot episode party in Nicosia"
 ],
 "links": [
-"https://lima.events/en/events/6098",
-"https://events.letsgo.cy/en/event/trip-tribe-live-2027-01-02-2692"
+"https://lima.events/en/events/5960"
 ],
 "only_an_address": true,
-"ours": []
-},
+"ours": [
 {
-"place": "πλατεία τιμίου σταυρού",
-"also": [],
-"name": "Πλατεία Τιμίου Σταυρού",
-"town": "Limassol",
-"lat": null,
-"lng": null,
-"shows": 2,
-"from": "2027-01-02",
-"to": "2027-01-03",
-"titles": [
-"Christmas celebration in Omodos"
-],
-"links": [
-"https://events.letsgo.cy/en/event/christmas-celebration-in-omodos-2027-01-02-2669"
-],
-"only_an_address": false,
-"ours": []
+"venue_id": "mix-and-malt",
+"name": "Mix and Malt",
+"why": "31 m from the listing's pin"
+}
+]
 }
 ]
 }

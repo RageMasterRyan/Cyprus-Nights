@@ -1,6 +1,6 @@
 {
-"made": "2027-01-01T01:39:19Z",
-"count": 2729,
+"made": "2027-01-01T18:26:24Z",
+"count": 2731,
 "venues": [
 {
 "venue_id": "11-11-coffee-eleven-eleven-coffee-shop-c",
@@ -662,6 +662,31 @@
 "https://www.facebook.com/105112468435384",
 "https://www.instagram.com/explore/locations/105112468435384"
 ],
+"tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "a-g-leventis-gallery",
+"muse_id": "CNV-55589728",
+"name": "A. G. Leventis Gallery",
+"kind": "event_venue",
+"district": "Nicosia",
+"area": "5 Anastasios G. Leventis Street, Nicosia old town",
+"lat": 35.169399,
+"lng": 33.358426,
+"hours": {
+"mon": "Closed",
+"tue": "Closed",
+"wed": "10:00-20:00",
+"thu": "10:00-17:00",
+"fri": "10:00-17:00",
+"sat": "10:00-17:00",
+"sun": "10:00-17:00"
+},
+"phone": "+35722668838",
+"website": "https://leventisgallery.org/visit/plan-your-visit/",
+"links": [],
 "tags": [],
 "owner_managed": false,
 "closed": null
@@ -48022,6 +48047,23 @@
 "area": "Makariou III and Pafou Chrysanthou streets, Paphos old town",
 "lat": 34.7769,
 "lng": 32.4209,
+"hours": null,
+"phone": null,
+"website": null,
+"links": [],
+"tags": [],
+"owner_managed": false,
+"closed": null
+},
+{
+"venue_id": "paphos-harbour",
+"muse_id": "CNV-C2625174",
+"name": "Paphos Harbour",
+"kind": "event_venue",
+"district": "Paphos",
+"area": "Kato Paphos",
+"lat": 34.75585,
+"lng": 32.41131,
 "hours": null,
 "phone": null,
 "website": null,

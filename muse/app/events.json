@@ -1,6 +1,6 @@
 {
-"made": "2027-01-01T01:39:19Z",
-"count": 1325,
+"made": "2027-01-01T18:26:24Z",
+"count": 1405,
 "events": [
 {
 "app_event_id": "01deb214-688d-4c7e-8812-124f079a68c2",
@@ -103,6 +103,18 @@
 "source_url": "https://www.facebook.com/events/1480671474130234/"
 },
 {
+"app_event_id": "151f2af8-2aba-4888-8fd2-fcc312602f5c",
+"muse_id": null,
+"venue_id": "mason-bar",
+"date": "2027-01-01",
+"time": "21:30",
+"title": "Hotline at Mason",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6072"
+},
+{
 "app_event_id": "176bfb7d-c5e8-4a7c-84d9-188c33d936d3",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -163,6 +175,18 @@
 "fixture_id": "c1e2f8db-28ed-431c-a00b-a1dbdb56fa40",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "2101cd0e-7c92-451a-8158-cdc1f2314610",
+"muse_id": "CNE-A9B31E5F",
+"venue_id": "v1181",
+"date": "2027-01-01",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
 },
 {
 "app_event_id": "251699de-6ca7-43c1-89f0-874eedf8a164",
@@ -315,6 +339,30 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "3706eef6-e84a-4b3e-8f5f-4d77ed217ba9",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2027-01-01",
+"time": "19:30",
+"title": "Showing: Burnley vs Sheffield United",
+"act_ids": [],
+"fixture_id": "018ff11c-9596-42fc-9f2d-d3f99490a098",
+"source": "Alexander's Sports Bar Paphos today's games poster: Burnley v Sheff Utd 7.30pm, ",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/30002305692737244/"
+},
+{
+"app_event_id": "3a36e7a7-daa5-4f9a-9a92-dbf3d5080f2c",
+"muse_id": null,
+"venue_id": "the-rose-pub-cyprus",
+"date": "2027-01-01",
+"time": "22:00",
+"title": "Showing: Leeds United vs Everton",
+"act_ids": [],
+"fixture_id": "f08d4eb3-c112-47e3-9161-639c7e855baf",
+"source": "The Rose Pub Cyprus New Year's Day live sport post: PDC darts evening session 21",
+"source_url": "https://facebook.com/groups/846372232045921/permalink/30866440552945693/"
+},
+{
 "app_event_id": "3aaa399c-497a-44a5-94ca-3d77cf0ce5ad",
 "muse_id": null,
 "venue_id": "taps",
@@ -325,6 +373,18 @@
 "fixture_id": "0f960e6f-718b-495b-bf1b-c7d7ed55fdf9",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "3b1e1fb6-e25d-4fed-8df2-f3cf46119c77",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2027-01-01",
+"time": "21:00",
+"title": "Showing: PDC World Darts Championship – quarter-finals (evening session)",
+"act_ids": [],
+"fixture_id": "949f1a77-b970-4e5f-b237-4fe13ea0bb65",
+"source": "Alexander's Sports Bar Paphos today's games poster: Burnley v Sheff Utd 7.30pm, ",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/30002305692737244/"
 },
 {
 "app_event_id": "3b74f8e9-b1e0-4824-984b-ae553ed37f40",
@@ -399,6 +459,18 @@
 "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0267WwCAMWPQwfD8N2FdgPsT5WbfSCWsN4rkTCc8kh5T6QGvz6W4R8XSbq8ZyzpKtJl&id=61562725480353"
 },
 {
+"app_event_id": "4844d5c3-1fa6-4c1a-8002-6cd9be3a1054",
+"muse_id": null,
+"venue_id": "paramythoupoli",
+"date": "2027-01-01",
+"time": "16:00",
+"title": "Paramythoupoli Christmas Funfair",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/paramythoupoli-christmas-funfair-2027-01-01-2714"
+},
+{
 "app_event_id": "4a592261-f193-425b-8ccd-ee25f1db1c2e",
 "muse_id": "CNE-E7AAC8C9",
 "venue_id": "poseidonia-beach-hotel",
@@ -409,6 +481,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook Events (public))",
 "source_url": "https://www.facebook.com/events/992475723336401/"
+},
+{
+"app_event_id": "4cdccfa7-dc7d-4775-acdf-b27345292262",
+"muse_id": "CNE-AAE9D986",
+"venue_id": "taps",
+"date": "2027-01-01",
+"time": "21:30",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (TAPS website)",
+"source_url": "https://www.tapsbarlimassol.com/about/"
 },
 {
 "app_event_id": "4d8915c6-eb0a-4340-b824-0cb385f8e4f5",
@@ -481,6 +565,18 @@
 "fixture_id": null,
 "source": "the LetsGo Cyprus events listing",
 "source_url": "https://events.letsgo.cy/en/event/new-years-vasilopita-cutting-in-agros-2027-01-01-2636"
+},
+{
+"app_event_id": "5f3e3dc2-9f9c-41c9-9023-a0660f8a4af3",
+"muse_id": null,
+"venue_id": "statos-agios-fotios-village-square",
+"date": "2027-01-01",
+"time": "15:00",
+"title": "Snow Magic at Statos–Agios Fotios Christmas Village",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/snow-magic-at-statosagios-fotios-christmas-village-2027-01-01-2721"
 },
 {
 "app_event_id": "612ee38d-2fef-470c-9716-cac53417afd4",
@@ -743,6 +839,18 @@
 "source_url": "https://events.letsgo.cy/en/event/new-year-the-cypriot-way-in-lofou-2027-01-01-2586"
 },
 {
+"app_event_id": "93c153d6-db09-4936-9d23-0d040cecd967",
+"muse_id": null,
+"venue_id": "statos-agios-fotios-village-square",
+"date": "2027-01-01",
+"time": "17:00",
+"title": "Ancient cooking with Notis Georgiou on New Year's Day",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/3fcd/ancient-cooking-with-notis-georgiou-on-new-years-day-2027"
+},
+{
 "app_event_id": "95737698-d84d-4fae-8b8c-1f48ff89f942",
 "muse_id": null,
 "venue_id": "taps",
@@ -803,6 +911,20 @@
 "source_url": "https://onradar.events/en/event/1913"
 },
 {
+"app_event_id": "9a8880e9-46ad-4897-9563-c34a8731b2d2",
+"muse_id": "CNE-77DB42D9",
+"venue_id": "v596",
+"date": "2027-01-01",
+"time": "20:00",
+"title": "Live Music with Andros",
+"act_ids": [
+"act-andros"
+],
+"fixture_id": null,
+"source": "a public listing (Fly Again website)",
+"source_url": "https://flyagainargaka.com/"
+},
+{
 "app_event_id": "9c769750-f797-4875-9310-b778ecfd33d7",
 "muse_id": "CNE-8BD7D8C9",
 "venue_id": "industry-bar-and-food",
@@ -839,6 +961,18 @@
 "fixture_id": null,
 "source": "a public listing (Tipsy o'Turtle)",
 "source_url": "https://www.facebook.com/tipsyturtlecyprus/posts/pfbid02XXx4pEd4ksUTB28qg3dJRmjuEYuy7pDaSX2gLzPJH58uHTn8ikyWKfK3aUcdK7acl"
+},
+{
+"app_event_id": "ababf81a-427c-4813-b2eb-033cd9cf1982",
+"muse_id": null,
+"venue_id": "7seas",
+"date": "2027-01-01",
+"time": "23:59",
+"title": "CIELO New Year's Day at 7Seas Limassol",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5773"
 },
 {
 "app_event_id": "ac6d7267-e767-4117-856a-1f0279b5c124",
@@ -1025,6 +1159,18 @@
 "source_url": "https://onradar.events/en/event/3940"
 },
 {
+"app_event_id": "c2e3b095-8399-4146-ad31-699e7a3928df",
+"muse_id": null,
+"venue_id": "alexander-s",
+"date": "2027-01-01",
+"time": "22:00",
+"title": "Showing: Leeds United vs Everton",
+"act_ids": [],
+"fixture_id": "f08d4eb3-c112-47e3-9161-639c7e855baf",
+"source": "Alexander's Sports Bar Paphos today's games poster: Burnley v Sheff Utd 7.30pm, ",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/30002305692737244/"
+},
+{
 "app_event_id": "c33e9b98-1fcf-47d5-a2e8-eb203a3b6c7a",
 "muse_id": "CNE-76FD990A",
 "venue_id": "zazza-music-theater",
@@ -1035,6 +1181,20 @@
 "fixture_id": null,
 "source": "a public listing (kind.events)",
 "source_url": "https://kind.events/events/live-nights-at-zazza-music-theater"
+},
+{
+"app_event_id": "c4cdaa38-6813-4b80-b990-4d93cc9997a4",
+"muse_id": "CNE-AAF94ECA",
+"venue_id": "the-mill-bar",
+"date": "2027-01-01",
+"time": "20:00",
+"title": "Karaoke with James Coles",
+"act_ids": [
+"act-james-coles"
+],
+"fixture_id": null,
+"source": "a public listing (The Mill Bar's own New Year's Day karaoke poster shared in Whats on in Paphos Cy)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3795887320567258/"
 },
 {
 "app_event_id": "c9817ab2-da80-4e10-946b-8d35921c3702",
@@ -1258,6 +1418,18 @@
 "fixture_id": null,
 "source": "a public listing (the tavern's Instagram page)",
 "source_url": "https://www.instagram.com/p/Dg5bMROhZjF/"
+},
+{
+"app_event_id": "e5011f3e-bb36-4cb9-a060-28fea2f85c10",
+"muse_id": null,
+"venue_id": "the-rose-pub-cyprus",
+"date": "2027-01-01",
+"time": "21:00",
+"title": "Showing: PDC World Darts Championship – quarter-finals (evening session)",
+"act_ids": [],
+"fixture_id": "949f1a77-b970-4e5f-b237-4fe13ea0bb65",
+"source": "The Rose Pub Cyprus New Year's Day live sport post: PDC darts evening session 21",
+"source_url": "https://facebook.com/groups/846372232045921/permalink/30866440552945693/"
 },
 {
 "app_event_id": "e511514b-9b25-478e-bdfe-ee8990c09132",
@@ -1714,6 +1886,18 @@
 "source_url": "https://lima.events/en/events/6107"
 },
 {
+"app_event_id": "1f0a23f2-0063-4e91-ba8a-33b0e2de6608",
+"muse_id": null,
+"venue_id": "the-agora-hotel",
+"date": "2027-01-02",
+"time": "19:30",
+"title": "Jazz Dinner in Lefkara",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/jazz-dinner-in-lefkara-2027-01-02-2718"
+},
+{
 "app_event_id": "1f829d5c-70f0-413a-8733-25c486ae3c7c",
 "muse_id": null,
 "venue_id": "paphos-christmas-avenue",
@@ -1724,6 +1908,20 @@
 "fixture_id": null,
 "source": "a public listing (kids.cy)",
 "source_url": "https://kids.cy/en/events/christmas-avenue-on-the-paphos-pedestrian-streets-2026-12-13"
+},
+{
+"app_event_id": "21345f98-150c-452e-abc7-bdd726717a4a",
+"muse_id": "CNE-EA8C4905",
+"venue_id": "en-techno-kafeneio",
+"date": "2027-01-02",
+"time": "21:00",
+"title": "Konstantinos Samartzis + Giorgos Antoniou + Thekla Diomidous + Giorgos Georgiou",
+"act_ids": [
+"act-konstantinos-samartzis"
+],
+"fixture_id": null,
+"source": "a public listing (En Techno Kafeneio Instagram)",
+"source_url": "https://www.instagram.com/p/Dhii5JUomPV/"
 },
 {
 "app_event_id": "235489bd-1595-4dfa-8f2b-4aec96644ee5",
@@ -1812,6 +2010,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1311"
+},
+{
+"app_event_id": "2759f5cd-f94a-455c-a590-308fc4c531a2",
+"muse_id": "CNE-9710259B",
+"venue_id": "barleys-bar-and-lounge",
+"date": "2027-01-02",
+"time": "21:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Barley's own website Weekly Rituals: Karaoke Night every Saturday 9 PM (checked )",
+"source_url": "https://barleys-bar.com/"
 },
 {
 "app_event_id": "290c5b10-0fde-4aee-a360-d0c8a3ef9b35",
@@ -2067,11 +2277,13 @@
 "venue_id": "sarah-jazz-club",
 "date": "2027-01-02",
 "time": "21:30",
-"title": "Old Lefkosia welcomes 2027 with a ragtime jazz evening",
-"act_ids": [],
+"title": "Ragtime Jazz with William Scott Quartet",
+"act_ids": [
+"act-william-scott-quartet"
+],
 "fixture_id": null,
-"source": "the Lima Events listing",
-"source_url": "https://lima.events/en/events/6089"
+"source": "Sarah's Jazz Club Ragtime Night post: Saturday 2 January 2027, doors 8pm, live m",
+"source_url": "https://facebook.com/groups/cyprusevents/permalink/30002016369432843/"
 },
 {
 "app_event_id": "48057038-d5ad-4933-b984-57a5ea52421e",
@@ -2804,6 +3016,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "a0f2a824-5079-4274-8276-6ddaad5e29dc",
+"muse_id": null,
+"venue_id": "timios-stavros-square-omodos",
+"date": "2027-01-02",
+"time": "11:00",
+"title": "Christmas celebration in Omodos",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/christmas-celebration-in-omodos-2027-01-02-2669"
+},
+{
 "app_event_id": "a2650927-01ce-4e56-816d-fceb3359620b",
 "muse_id": "CNE-B7E4FE8A",
 "venue_id": "skylight",
@@ -3154,6 +3378,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "d3bce431-0e4f-462a-a479-e62820a957ad",
+"muse_id": "CNE-93D59F43",
+"venue_id": "taps",
+"date": "2027-01-02",
+"time": "21:30",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (TAPS website)",
+"source_url": "https://www.tapsbarlimassol.com/about/"
+},
+{
 "app_event_id": "d666b084-c019-42ec-9907-b0661ff3cff9",
 "muse_id": null,
 "venue_id": "taps",
@@ -3408,6 +3644,18 @@
 "source_url": "https://barleys-bar.com/"
 },
 {
+"app_event_id": "fca3bd3b-e55b-4222-b281-06ddd75f8b5a",
+"muse_id": "CNE-5481A5F6",
+"venue_id": "v1181",
+"date": "2027-01-02",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
+},
+{
 "app_event_id": "ffd72da2-7d52-4a82-9e0a-90110c522b87",
 "muse_id": null,
 "venue_id": "taps",
@@ -3612,6 +3860,20 @@
 "fixture_id": "b8c7fbe1-55e6-456d-a3fe-f1a8561bff2a",
 "source": "the venue",
 "source_url": "https://www.acesbarpaphos.com/"
+},
+{
+"app_event_id": "2f43364d-c7f8-489f-b6ae-26e5808884d2",
+"muse_id": "CNE-02A67A0B",
+"venue_id": "taps",
+"date": "2027-01-03",
+"time": "21:30",
+"title": "DJ Sosis",
+"act_ids": [
+"act-dj-sosis"
+],
+"fixture_id": null,
+"source": "a public listing (TAPS website)",
+"source_url": "https://www.tapsbarlimassol.com/about/"
 },
 {
 "app_event_id": "309e58b7-6287-4d00-85bd-2d5fb9d47b14",
@@ -4158,6 +4420,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "a7ef52c0-6e47-4bb9-91f8-6ff77776c796",
+"muse_id": "CNE-2D8FE070",
+"venue_id": "v1181",
+"date": "2027-01-03",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
+},
+{
 "app_event_id": "a8ab49c0-23ae-4c78-a017-cebc91f879c2",
 "muse_id": null,
 "venue_id": "black-brick",
@@ -4448,6 +4722,18 @@
 "source_url": "https://lima.events/en/events/6122"
 },
 {
+"app_event_id": "d9ddf17c-89b7-4788-bdb4-4c6087debd06",
+"muse_id": "CNE-220F690C",
+"venue_id": "the-only-bar",
+"date": "2027-01-03",
+"time": "16:00–18:00",
+"title": "Sunday Sesh",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Performer post in I love Pyla/Pile: Sunday Sesh at The Only Bar Sunday 3rd Janua)",
+"source_url": "https://facebook.com/groups/1502793843422433/permalink/3092027454499056/"
+},
+{
 "app_event_id": "da5f1066-74f7-4f59-a4fc-504c1f854cee",
 "muse_id": null,
 "venue_id": "taps",
@@ -4506,6 +4792,18 @@
 "fixture_id": "3d79de03-3258-4017-9519-ca817b5b5e72",
 "source": "venue's Facebook or Instagram page",
 "source_url": "https://www.instagram.com/p/DhhmR2YJQjY/"
+},
+{
+"app_event_id": "ef5ea304-0907-4195-8139-ba67f8f24866",
+"muse_id": null,
+"venue_id": "timios-stavros-square-omodos",
+"date": "2027-01-03",
+"time": "11:00",
+"title": "Christmas celebration in Omodos",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/christmas-celebration-in-omodos-2027-01-02-2669"
 },
 {
 "app_event_id": "f3213459-b7f2-4a35-b460-94d541cc5811",
@@ -4642,6 +4940,18 @@
 "source_url": "https://onradar.events/en/event/1147"
 },
 {
+"app_event_id": "30163770-6d09-4158-a72a-49665d388c49",
+"muse_id": "CNE-9DF124AC",
+"venue_id": "barleys-bar-and-lounge",
+"date": "2027-01-04",
+"time": "20:00",
+"title": "Quiz Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Barley's own website Weekly Rituals: Monday Quiz Night from 8 PM (checked 1 Jan )",
+"source_url": "https://barleys-bar.com/"
+},
+{
 "app_event_id": "3a6667cc-fbe7-4c39-9ca5-8c6fc276d050",
 "muse_id": "CNE-0D944152",
 "venue_id": "sapphire",
@@ -4678,6 +4988,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/834"
+},
+{
+"app_event_id": "48459504-2f27-47a2-9707-27ba47a91a36",
+"muse_id": "CNE-8CC59F55",
+"venue_id": "v1181",
+"date": "2027-01-04",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
 },
 {
 "app_event_id": "4f73c03f-11bb-4797-b10a-642de6c9305c",
@@ -4786,6 +5108,20 @@
 "fixture_id": null,
 "source": "the LetsGo Cyprus events listing",
 "source_url": "https://events.letsgo.cy/en/event/dialoghi-dopera-a-musical-conversation-through-opera-2027-01-04-2513"
+},
+{
+"app_event_id": "c0ecd364-0cdd-4017-80d3-0f16602f77e3",
+"muse_id": "CNE-BEF2E3A2",
+"venue_id": "sto-dromo-bar",
+"date": "2027-01-04",
+"time": "21:00",
+"title": "Ta Rempetika tou Violiou",
+"act_ids": [
+"act-theofanis-theofanous"
+],
+"fixture_id": null,
+"source": "a public listing (Sto Dromo Bar Instagram)",
+"source_url": "https://www.instagram.com/p/DhkLiYhIi-b/"
 },
 {
 "app_event_id": "c51a6270-6496-4f2f-b06f-0228ea6d989c",
@@ -4944,6 +5280,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/1311"
+},
+{
+"app_event_id": "166c13a8-8dbf-41b8-b82f-e6aa1773d188",
+"muse_id": "CNE-492B0BA5",
+"venue_id": "v1181",
+"date": "2027-01-05",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
 },
 {
 "app_event_id": "19e9c4c9-8c7f-49b0-88d9-d3f12a76e515",
@@ -5116,6 +5464,20 @@
 "source_url": "https://nagscy.com/"
 },
 {
+"app_event_id": "4e777ab6-366c-4b40-bdac-324e59d3e1df",
+"muse_id": "CNE-8D7E3703",
+"venue_id": "en-techno-kafeneio",
+"date": "2027-01-05",
+"time": "21:00",
+"title": "Fani Ioannou + Christos Theocharous",
+"act_ids": [
+"act-fani-ioannou"
+],
+"fixture_id": null,
+"source": "a public listing (En Techno Kafeneio Instagram)",
+"source_url": "https://www.instagram.com/p/DhQVLsdonN9/"
+},
+{
 "app_event_id": "54581bf6-facf-4b70-9b72-0a35fbe034f4",
 "muse_id": null,
 "venue_id": "taps",
@@ -5153,6 +5515,18 @@
 "fixture_id": null,
 "source": "Cyprus Events Information Facebook group (Jay.Kay.One giveaway poster OCR)",
 "source_url": "https://facebook.com/groups/cyprusevents/permalink/29972340629067084/"
+},
+{
+"app_event_id": "6454dc70-6a81-4391-a94d-e336324bbb80",
+"muse_id": null,
+"venue_id": "raw-cultural-canteen",
+"date": "2027-01-05",
+"time": "20:00",
+"title": "Michalis & Petros Kouloumis",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5690"
 },
 {
 "app_event_id": "64a846a8-ebbe-4c47-adf2-4b159a6b7633",
@@ -5323,6 +5697,18 @@
 "fixture_id": "61d4bd41-0209-44c4-b090-17e329a709a5",
 "source": "the venue",
 "source_url": "https://barleys-bar.com/"
+},
+{
+"app_event_id": "9ebf26ad-fcd7-4cb1-bc8e-188942b383e5",
+"muse_id": null,
+"venue_id": "zazza-music-theater",
+"date": "2027-01-05",
+"time": "22:00",
+"title": "EGKLIMATA at Zazza Music Theatre Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5963"
 },
 {
 "app_event_id": "b196c6d7-49af-4fe3-8103-9fb4642c69f0",
@@ -5791,6 +6177,30 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "1b8b7667-0424-4c38-aad5-6a54e40e7d5c",
+"muse_id": "CNE-11B33812",
+"venue_id": "v1181",
+"date": "2027-01-06",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
+},
+{
+"app_event_id": "1da96c40-8cca-4cfe-a1eb-b31d19bf6be6",
+"muse_id": "CNE-ED52F5F1",
+"venue_id": "v596",
+"date": "2027-01-06",
+"time": "19:00",
+"title": "Quiz and Bingo",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Fly Again website)",
+"source_url": "https://flyagainargaka.com/"
+},
+{
 "app_event_id": "2006c970-bf86-4901-90f2-c3c26fb5956f",
 "muse_id": "CNE-CD6A7F5D",
 "venue_id": "sapphire",
@@ -5929,6 +6339,18 @@
 "source_url": "https://www.instagram.com/p/De9BfnHiBbA/"
 },
 {
+"app_event_id": "4ce462fb-4b1a-4e8d-a23e-cf69fc004a00",
+"muse_id": null,
+"venue_id": "neverland-rock-bar",
+"date": "2027-01-06",
+"time": "22:00",
+"title": "Tribute to Vasilis Papakonstantinou in Limassol",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6146"
+},
+{
 "app_event_id": "550fc3ae-0a4d-455b-b9ca-df9cb7765c60",
 "muse_id": null,
 "venue_id": "kakopetria",
@@ -5951,6 +6373,18 @@
 "fixture_id": "b5a4db8b-a832-4194-8fa9-869589d69097",
 "source": "the venue",
 "source_url": "https://nagscy.com/"
+},
+{
+"app_event_id": "58209d77-4d66-4ede-b8dc-66b49dd017db",
+"muse_id": "CNE-FBAED73E",
+"venue_id": "paphos-harbour",
+"date": "2027-01-06",
+"time": "11:00",
+"title": "Theophany: Blessing of the Waters",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Municipality of Paphos Theophany programme poster shared in Ask Anything Paphos:)",
+"source_url": "https://facebook.com/groups/askanythingpaphos/permalink/1953514499344208/"
 },
 {
 "app_event_id": "6d48f9fc-cb45-45eb-9f81-7aab06f88177",
@@ -6047,6 +6481,30 @@
 "fixture_id": "0c703a71-7fa4-4979-a0dd-067da30406f6",
 "source": "the venue",
 "source_url": "https://www.acesbarpaphos.com/"
+},
+{
+"app_event_id": "a18947ea-bfc5-45c1-bb12-4ed1ea32a1ff",
+"muse_id": null,
+"venue_id": "notes-and-spirits",
+"date": "2027-01-06",
+"time": "16:00",
+"title": "Olympia Movement Party in Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6145"
+},
+{
+"app_event_id": "ac7280ec-7f15-4af0-a5b4-92600f8b5f06",
+"muse_id": null,
+"venue_id": "the-old-powerhouse-chill-bar",
+"date": "2027-01-06",
+"time": "14:00",
+"title": "SCARABEO R&B — Courtyard Party in Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6143"
 },
 {
 "app_event_id": "b0ba036b-7720-4cf2-9e8f-539722ac949b",
@@ -6157,6 +6615,20 @@
 "source_url": "https://facebook.com/groups/mojcypr/permalink/3207713036231795/"
 },
 {
+"app_event_id": "d7f975b5-a057-4e03-8c56-98b47e15e7b6",
+"muse_id": "CNE-516EC734",
+"venue_id": "taps",
+"date": "2027-01-06",
+"time": "21:30",
+"title": "DJ Sosis",
+"act_ids": [
+"act-dj-sosis"
+],
+"fixture_id": null,
+"source": "a public listing (TAPS website)",
+"source_url": "https://www.tapsbarlimassol.com/about/"
+},
+{
 "app_event_id": "e728cae2-965b-4e66-803e-45ec88b40558",
 "muse_id": null,
 "venue_id": "barleys-bar-and-lounge",
@@ -6253,6 +6725,18 @@
 "source_url": "https://happyjackspub.com/"
 },
 {
+"app_event_id": "4908dc85-9c0b-4a5c-a75c-a99d9297ce29",
+"muse_id": null,
+"venue_id": "sousami",
+"date": "2027-01-07",
+"time": "21:00",
+"title": "Sousami Thursdays with SergyRush",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6123"
+},
+{
 "app_event_id": "5c64667e-ca99-43b6-a8aa-4e3a2376c419",
 "muse_id": "CNE-453E3249",
 "venue_id": "sapphire",
@@ -6313,6 +6797,18 @@
 "fixture_id": "e293fe34-4bf3-4a52-be0e-23d74e363402",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "776d2868-03ea-43a1-9285-0da4b1f10f0c",
+"muse_id": null,
+"venue_id": "raw-cultural-canteen",
+"date": "2027-01-07",
+"time": "20:00",
+"title": "nats | fond motion",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5691"
 },
 {
 "app_event_id": "962efae3-4894-4623-8e1b-4a80e9993664",
@@ -6401,6 +6897,18 @@
 "source_url": "https://barleys-bar.com/"
 },
 {
+"app_event_id": "cfae3331-d7f9-4a99-bc59-83828ffed1a8",
+"muse_id": "CNE-796A5649",
+"venue_id": "v1181",
+"date": "2027-01-07",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
+},
+{
 "app_event_id": "eebc8d2f-c21f-4adb-9b41-1da3cf2ed1ce",
 "muse_id": "CNE-AC8FA4CB",
 "venue_id": "opus-events-venue",
@@ -6435,6 +6943,18 @@
 "fixture_id": "d21d3894-0f56-4255-a0bb-3a285d9a2ef0",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "035ca4ba-4517-4c0b-9afd-2df9b286e2f8",
+"muse_id": "CNE-57BC8B2F",
+"venue_id": "taps",
+"date": "2027-01-08",
+"time": "21:30",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (TAPS website)",
+"source_url": "https://www.tapsbarlimassol.com/about/"
 },
 {
 "app_event_id": "0b3e88f0-90e1-4cb7-b917-9e4f2ad144bb",
@@ -6497,6 +7017,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "1da1da42-e5fb-4d2a-844b-067057baae84",
+"muse_id": null,
+"venue_id": "berlin-meets-coralbay",
+"date": "2027-01-08",
+"time": "17:00",
+"title": "BERLIN BEATS at BERLIN MEET",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/2498"
+},
+{
 "app_event_id": "1fab2866-c800-4a69-872d-228d0d45931f",
 "muse_id": null,
 "venue_id": "theatro-ena",
@@ -6549,6 +7081,20 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "37ce095f-5db6-4f74-a72f-9cc04fb3ee50",
+"muse_id": "CNE-6BE4A833",
+"venue_id": "v596",
+"date": "2027-01-08",
+"time": "20:00",
+"title": "Live Music with Andros",
+"act_ids": [
+"act-andros"
+],
+"fixture_id": null,
+"source": "a public listing (Fly Again website)",
+"source_url": "https://flyagainargaka.com/"
+},
+{
 "app_event_id": "3b6f79f5-9904-43fb-87b6-c6dfb3bcfe65",
 "muse_id": "CNE-F2F878B7",
 "venue_id": "sapphire",
@@ -6586,7 +7132,7 @@
 "act_ids": [],
 "fixture_id": null,
 "source": "a public listing (Cyprus Events Map + Cyprus.BZ — Larnaca music + Cyprus Events Map — Savino Live; place corrected by the Cyprus Nights team 22 Dec 2026)",
-"source_url": null
+"source_url": "https://events.letsgo.cy/en/event/leonidas-balafas-at-savino-live-2027-01-08-2738"
 },
 {
 "app_event_id": "5171070d-072f-477c-917d-2ebb7bff4260",
@@ -6699,6 +7245,18 @@
 "fixture_id": "dc0dbced-940a-4df8-a91f-08894dc95c30",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "87a670a9-fc73-4b7d-a808-386e5414c578",
+"muse_id": null,
+"venue_id": "sousami",
+"date": "2027-01-08",
+"time": "22:00",
+"title": "Fridays at Sousami with Lubimaya",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6124"
 },
 {
 "app_event_id": "8d023df7-c82b-4be7-8c4a-55fa65166ba1",
@@ -6883,6 +7441,18 @@
 "source_url": "https://mageiriotavernaki.com/"
 },
 {
+"app_event_id": "fd449f03-3c8a-4a9d-8f62-1ed1e6b7f696",
+"muse_id": "CNE-E1F05A48",
+"venue_id": "v1181",
+"date": "2027-01-08",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
+},
+{
 "app_event_id": "ffc75878-c74e-4740-9d04-466f24fd5f29",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -6917,6 +7487,18 @@
 "fixture_id": "7c6b61d6-4ea1-4aab-bf8f-d0dc04ad2ef0",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "06c04b2e-136d-43e6-a0a5-38c54318a8c2",
+"muse_id": "CNE-04B700B5",
+"venue_id": "v1181",
+"date": "2027-01-09",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
 },
 {
 "app_event_id": "08709fb5-17de-437c-aceb-47e6571dc70a",
@@ -7001,6 +7583,18 @@
 "fixture_id": "ec56bfd0-cad5-4bdd-a0b5-8976ab6bb3b1",
 "source": "the venue",
 "source_url": "https://www.thegarrisoncy.com/lets-watch-football-together"
+},
+{
+"app_event_id": "12e5b8cb-2891-4523-931e-b8960477469a",
+"muse_id": "CNE-268BA5BA",
+"venue_id": "taps",
+"date": "2027-01-09",
+"time": "21:30",
+"title": "Karaoke",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (TAPS website)",
+"source_url": "https://www.tapsbarlimassol.com/about/"
 },
 {
 "app_event_id": "14a62447-dcd6-45e0-a2e4-43350397e88e",
@@ -7575,6 +8169,18 @@
 "source_url": "https://lima.events/en/events/5965"
 },
 {
+"app_event_id": "871f6994-c5ce-4e4f-8e8e-b9c561336f31",
+"muse_id": "CNE-6BE853A5",
+"venue_id": "barleys-bar-and-lounge",
+"date": "2027-01-09",
+"time": "21:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Barley's own website Weekly Rituals: Karaoke Night every Saturday 9 PM (checked )",
+"source_url": "https://barleys-bar.com/"
+},
+{
 "app_event_id": "87c0742c-fe1c-4276-9440-8ead1686c870",
 "muse_id": null,
 "venue_id": "the-garrison-bar-grill",
@@ -8065,6 +8671,20 @@
 "source_url": "https://www.facebook.com/groups/174136715523957/permalink/993219310282356/"
 },
 {
+"app_event_id": "eabd7b76-5e1b-4fbc-b062-8860ed10f0ba",
+"muse_id": "CNE-89D4DBA6",
+"venue_id": "v151",
+"date": "2027-01-09",
+"time": "18:00",
+"title": "Davey Woodford live",
+"act_ids": [
+"act-davey-woodford"
+],
+"fixture_id": null,
+"source": "a public listing (Davey Woodford poster for The Village Inn Kissonerga: Saturday 9th January, show)",
+"source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3795726060583384/"
+},
+{
 "app_event_id": "eada8a3d-b79f-4fa3-ab7d-9492a91a5ca2",
 "muse_id": null,
 "venue_id": "taps",
@@ -8279,6 +8899,32 @@
 "fixture_id": "043efa01-7a7a-4a67-b2aa-4c50918b2888",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "33534d01-3368-45ca-a086-c6f59007e527",
+"muse_id": "CNE-44BBB2FC",
+"venue_id": "taps",
+"date": "2027-01-10",
+"time": "21:30",
+"title": "DJ Sosis",
+"act_ids": [
+"act-dj-sosis"
+],
+"fixture_id": null,
+"source": "a public listing (TAPS website)",
+"source_url": "https://www.tapsbarlimassol.com/about/"
+},
+{
+"app_event_id": "3424d308-42a9-47de-87e2-4be98ae1adf8",
+"muse_id": "CNE-53088F8B",
+"venue_id": "v1181",
+"date": "2027-01-10",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
 },
 {
 "app_event_id": "343d2bb5-2811-4d0a-add2-8dbd8890698d",
@@ -8913,6 +9559,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "0de54aa6-8974-470c-bd46-8c4ef700538d",
+"muse_id": "CNE-6C9C99BC",
+"venue_id": "v1181",
+"date": "2027-01-11",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
+},
+{
 "app_event_id": "0e006783-f949-48a0-8dac-2169b19e75ea",
 "muse_id": null,
 "venue_id": "taps",
@@ -9059,6 +9717,18 @@
 "fixture_id": null,
 "source": "a public listing (Cyprus Events group post)",
 "source_url": "https://facebook.com/groups/312706018901697/permalink/3513645155474418/"
+},
+{
+"app_event_id": "f2c84540-e08d-4424-b203-cff47ccd0659",
+"muse_id": "CNE-81070B31",
+"venue_id": "barleys-bar-and-lounge",
+"date": "2027-01-11",
+"time": "20:00",
+"title": "Quiz Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Barley's own website Weekly Rituals: Monday Quiz Night from 8 PM (checked 1 Jan )",
+"source_url": "https://barleys-bar.com/"
 },
 {
 "app_event_id": "09050156-a40f-43d1-92c6-960de8e4d71a",
@@ -9363,6 +10033,18 @@
 "source_url": "https://facebook.com/groups/809367013774088/permalink/1998904208153690/"
 },
 {
+"app_event_id": "e7f5ee68-2f59-4af9-ab26-71337b4675c6",
+"muse_id": "CNE-4862865E",
+"venue_id": "v1181",
+"date": "2027-01-12",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
+},
+{
 "app_event_id": "ee52c950-b0aa-4ad3-8a4a-9151f316f289",
 "muse_id": null,
 "venue_id": "pitstop",
@@ -9411,6 +10093,20 @@
 "fixture_id": "aafc6cc5-3169-4f68-8987-71b5fc8d7ff0",
 "source": "the venue",
 "source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "293b9ec6-6a9d-420b-b4cb-962eba3f6b95",
+"muse_id": "CNE-6C6F2BD2",
+"venue_id": "taps",
+"date": "2027-01-13",
+"time": "21:30",
+"title": "DJ Sosis",
+"act_ids": [
+"act-dj-sosis"
+],
+"fixture_id": null,
+"source": "a public listing (TAPS website)",
+"source_url": "https://www.tapsbarlimassol.com/about/"
 },
 {
 "app_event_id": "2d0d05bd-d02c-4ef8-8bea-d82c9c5b1eb3",
@@ -9533,6 +10229,18 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": null
+},
+{
+"app_event_id": "711a0486-d45c-40c7-bb4c-c6f2c028074d",
+"muse_id": "CNE-7A711E48",
+"venue_id": "v1181",
+"date": "2027-01-13",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
 },
 {
 "app_event_id": "74402cb4-4dac-47af-a467-3cac1b04ec99",
@@ -9669,6 +10377,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "c5ba98cf-c6f2-47fe-a27d-4fb350e27fc9",
+"muse_id": "CNE-E6EAACFE",
+"venue_id": "v596",
+"date": "2027-01-13",
+"time": "19:00",
+"title": "Quiz and Bingo",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Fly Again website)",
+"source_url": "https://flyagainargaka.com/"
+},
+{
 "app_event_id": "c70cb9de-36c1-48c3-8b1b-6c8c17068ada",
 "muse_id": null,
 "venue_id": "taps",
@@ -9769,6 +10489,30 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "1d9a3ed9-5e5b-4f64-a829-efa99714eabd",
+"muse_id": null,
+"venue_id": "nicosia-municipal-theatre",
+"date": "2027-01-14",
+"time": "20:00",
+"title": "Σπουδαίοι Δημιουργοί – Μεγάλα Τραγούδια: Giorgos Dimitriou & Kostas Makedonas",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/spoydaioi-dimioyrgoi-megala-tragoydia-giorgos-dimitriou-kostas-2027-01-14-2746"
+},
+{
+"app_event_id": "1e354554-ea68-496f-bfb8-3326ac10cc62",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-14",
+"time": "21:15",
+"title": "Showing: Panathinaikos vs Bayern Munich",
+"act_ids": [],
+"fixture_id": "f0e35ff8-3a22-4188-81a7-4d5f6a1ce813",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "1ec8299a-bb12-42a0-a5e0-5b005001d84a",
 "muse_id": null,
 "venue_id": "taps",
@@ -9779,6 +10523,18 @@
 "fixture_id": "8bd134e8-30c1-46d2-8889-0f737ed85567",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "21ba10f6-c442-48d3-92a2-1febc8e01826",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-14",
+"time": "21:00",
+"title": "Showing: Masters quarter-final (evening session)",
+"act_ids": [],
+"fixture_id": "bc914330-050e-4329-ab38-b836740991ca",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "2b32861c-76f1-4a12-9c33-4bd79bcde016",
@@ -9879,6 +10635,18 @@
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
+"app_event_id": "ce502239-3630-4d01-8bb5-14a22ecf2897",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-14",
+"time": "21:15",
+"title": "Showing: Panathinaikos vs Bayern Munich",
+"act_ids": [],
+"fixture_id": "f0e35ff8-3a22-4188-81a7-4d5f6a1ce813",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "d18c011d-525f-45f3-9820-bc528f673d18",
 "muse_id": null,
 "venue_id": "taps",
@@ -9889,6 +10657,18 @@
 "fixture_id": "12b3b79b-0686-4cbd-bfa5-dabdc2d174ad",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "d48c4187-3d1b-49ce-9fa9-1e3d3ee8f825",
+"muse_id": "CNE-FB73DB9E",
+"venue_id": "v1181",
+"date": "2027-01-14",
+"time": "20:00",
+"title": "Karaoke Night",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (Jelsomino website: karaoke with hosts from 20:00 on evenings without a guest con)",
+"source_url": "https://jelsomino.eu/events/"
 },
 {
 "app_event_id": "db17e000-eb63-4181-b9aa-4eca83883554",
@@ -9951,6 +10731,18 @@
 "fixture_id": null,
 "source": "a public listing (eventshub.cy)",
 "source_url": "https://eventshub.cy/en/event/mousiki-domatiou-2-ntoueto-violi-me-piano-2027-01-14"
+},
+{
+"app_event_id": "f63a3090-abc5-4245-a56e-464b5a181e4f",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-14",
+"time": "21:00",
+"title": "Showing: Masters quarter-final (evening session)",
+"act_ids": [],
+"fixture_id": "bc914330-050e-4329-ab38-b836740991ca",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
 "app_event_id": "f98b3d28-3acd-41b6-ba13-a4479b95d393",
@@ -10103,6 +10895,30 @@
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764216277067696/"
 },
 {
+"app_event_id": "ada91329-f26c-4482-bd83-1dbb052a41a9",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-15",
+"time": "15:00",
+"title": "Showing: Masters quarter-final (afternoon session)",
+"act_ids": [],
+"fixture_id": "84d91968-7698-4921-b975-2b6da1a7950a",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "c00fcf10-7b58-42ca-80e4-11c8b98b172a",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-15",
+"time": "15:00",
+"title": "Showing: Masters quarter-final (afternoon session)",
+"act_ids": [],
+"fixture_id": "84d91968-7698-4921-b975-2b6da1a7950a",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "cf25f7da-316d-4b0e-8577-ee74082a8942",
 "muse_id": null,
 "venue_id": "choros-o",
@@ -10213,6 +11029,18 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5264"
+},
+{
+"app_event_id": "53ff7bf5-3a6e-44e9-bce1-eab7a8511bba",
+"muse_id": "CNE-72C86136",
+"venue_id": "rialto-theatre",
+"date": "2027-01-16",
+"time": "19:00",
+"title": "Africa Star – Adonis Floridis (film screening)",
+"act_ids": [],
+"fixture_id": null,
+"source": "a public listing (EventsHub exact event page; Rialto Cyprus-films series, companion Smaragda 21:00)",
+"source_url": "https://eventshub.cy/en/event/africa-star-adonis-floridis-2027-01-16"
 },
 {
 "app_event_id": "5b69c5f4-35e4-4ad6-b91f-5f51bcb6520a",
@@ -10421,6 +11249,18 @@
 "fixture_id": null,
 "source": "a public listing (Ticketmaster Cyprus)",
 "source_url": "https://www.ticketmaster.cy/showEventInformation.html?changeLanguageTo=en&idEvent=8840"
+},
+{
+"app_event_id": "4a84d38b-ddd9-40c1-aea2-ba10bea85369",
+"muse_id": null,
+"venue_id": "pattihio-municipal-theatre",
+"date": "2027-01-17",
+"time": "20:30",
+"title": "Pantelis Thalassinos and Manolis Androulidakis — Limassol concert",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/pantelis-thalassinos-and-manolis-androulidakis-limassol-concert-2027-01-17-2749"
 },
 {
 "app_event_id": "552ad6e5-165b-4c43-ae2b-bffee5fbc2b3",
@@ -10639,7 +11479,7 @@
 "muse_id": null,
 "venue_id": "satiriko-theatro",
 "date": "2027-01-18",
-"time": "time not published",
+"time": "20:00",
 "title": "Struggles and transformations of a woman",
 "act_ids": [],
 "fixture_id": null,
@@ -10739,7 +11579,7 @@
 "muse_id": null,
 "venue_id": "satiriko-theatro",
 "date": "2027-01-19",
-"time": "time not published",
+"time": "20:00",
 "title": "Struggles and transformations of a woman",
 "act_ids": [],
 "fixture_id": null,
@@ -11177,6 +12017,18 @@
 "source_url": "https://lima.events/en/events/6023"
 },
 {
+"app_event_id": "d649ba99-6221-4cf3-bd1d-44fd5e3f8d3a",
+"muse_id": null,
+"venue_id": "black-brick",
+"date": "2027-01-22",
+"time": "20:30",
+"title": "Konstantinos Psillidis “Your Friend”: Stand-up Comedy in Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6164"
+},
+{
 "app_event_id": "d9c3848c-2a7a-4823-ac4d-cb8a7decf43d",
 "muse_id": null,
 "venue_id": "choros-o",
@@ -11281,7 +12133,7 @@
 "muse_id": null,
 "venue_id": "pallas-theater",
 "date": "2027-01-23",
-"time": "time not published",
+"time": "18:00",
 "title": "Candlelight: Queen vs. ABBA",
 "act_ids": [],
 "fixture_id": null,
@@ -11495,6 +12347,18 @@
 "fixture_id": null,
 "source": "the LetsGo Cyprus events listing",
 "source_url": "https://events.letsgo.cy/en/event/candlelight-the-lord-of-the-rings-2027-01-24-2041"
+},
+{
+"app_event_id": "7d51baef-8bf5-4f79-b773-dd7f5adedc89",
+"muse_id": null,
+"venue_id": "georghios-lykourgos-municipal-theatre",
+"date": "2027-01-24",
+"time": "11:00",
+"title": "«Μια Κύπρος Παραμύθκια» — Piccolo Theatre",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/mia-kypros-paramythkia-piccolo-theatre-2027-01-24-2645"
 },
 {
 "app_event_id": "92da88e7-332e-49b3-a4a0-2c3d937d6dcb",
@@ -11931,6 +12795,18 @@
 "source_url": "https://info.cy/events/cyso-starlight-3-nicosia-2027"
 },
 {
+"app_event_id": "f6a32888-d68e-4e3c-87eb-00f0459ed47a",
+"muse_id": null,
+"venue_id": "attikon-cultural-centre",
+"date": "2027-01-28",
+"time": "time not published",
+"title": "The Biggest Problem in the World — Stand-up with Victor Patrascan",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/the-biggest-problem-in-the-world-stand-up-with-victor-patrascan-2027-01-28-2728"
+},
+{
 "app_event_id": "fa01292f-57e0-452c-bc90-b0e700f46b44",
 "muse_id": "CNE-D4922EA7",
 "venue_id": "attikon-multicultural-space",
@@ -12079,6 +12955,18 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/6023"
+},
+{
+"app_event_id": "9e5c4113-cbe8-4b38-902a-3b37445ef55d",
+"muse_id": null,
+"venue_id": "berlin-meets-coralbay",
+"date": "2027-01-29",
+"time": "17:00",
+"title": "BERLIN BEATS at BERLIN MEET",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/2498"
 },
 {
 "app_event_id": "b4091b7a-8c8a-457b-a0de-8a3c3b8b82ef",
@@ -12479,6 +13367,20 @@
 "source_url": "https://www.sapphirerestobar.com/"
 },
 {
+"app_event_id": "84092b1b-22e8-46c4-b22c-a217f4072353",
+"muse_id": "CNE-E73F69B5",
+"venue_id": "a-g-leventis-gallery",
+"date": "2027-01-31",
+"time": "10:15–11:15",
+"title": "Winter Jazz Melodies (family concert)",
+"act_ids": [
+"act-marios-toumbas-trio"
+],
+"fixture_id": null,
+"source": "a public listing (Venue's own event page; 1st performance for infants/toddlers up to 2; venue not )",
+"source_url": "https://leventisgallery.org/event/family-concert-winter-jazz-melodies-eng/"
+},
+{
 "app_event_id": "8c4fe6e7-0b91-4903-995b-31f1d00c9ee1",
 "muse_id": "CNE-CBEC3822",
 "venue_id": "american-academy-sports-center",
@@ -12513,6 +13415,20 @@
 "fixture_id": null,
 "source": "a public listing (eventshub.cy)",
 "source_url": "https://eventshub.cy/en/event/i-alli-epochi-2027-01-13"
+},
+{
+"app_event_id": "b6fc7da8-e1cf-4d4a-a86b-f091e424353d",
+"muse_id": "CNE-CB10EABF",
+"venue_id": "a-g-leventis-gallery",
+"date": "2027-01-31",
+"time": "11:45–12:45",
+"title": "Winter Jazz Melodies (family concert)",
+"act_ids": [
+"act-marios-toumbas-trio"
+],
+"fixture_id": null,
+"source": "a public listing (Venue's own event page; 2nd performance for children aged 3-5; venue not in venu)",
+"source_url": null
 },
 {
 "app_event_id": "e5f984af-9984-4a9f-ab44-932b1f1859e3",
@@ -12853,6 +13769,18 @@
 "fixture_id": null,
 "source": "a public listing (info.cy)",
 "source_url": "https://info.cy/events/concerts"
+},
+{
+"app_event_id": "d45bb170-1660-40d2-a1c1-161bfe6dcba9",
+"muse_id": null,
+"venue_id": "theatro-versus",
+"date": "2027-02-05",
+"time": "19:30",
+"title": "Café Underground",
+"act_ids": [],
+"fixture_id": null,
+"source": "the LetsGo Cyprus events listing",
+"source_url": "https://events.letsgo.cy/en/event/cafe-underground-2027-02-05-2653"
 },
 {
 "app_event_id": "de2e6eb7-277e-4363-bd17-65dad0d7830d",
@@ -14193,6 +15121,18 @@
 "source_url": "https://eventshub.cy/en/event/avstiros-katallilo-2027-02-12"
 },
 {
+"app_event_id": "d5d83054-0a10-4539-9869-6390ad2dc03a",
+"muse_id": null,
+"venue_id": "berlin-meets-coralbay",
+"date": "2027-02-19",
+"time": "17:00",
+"title": "BERLIN BEATS at BERLIN MEET",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/2498"
+},
+{
 "app_event_id": "f06adc55-4ee0-4c55-96ac-16c1576c8d7b",
 "muse_id": "CNE-B99BD2E8",
 "venue_id": "deloubak-bar-n-bites",
@@ -15071,6 +16011,18 @@
 "source_url": "https://events.letsgo.cy/en/event/fleabag-nt-live-2027-03-12-164"
 },
 {
+"app_event_id": "2d67c49b-0669-4cea-ae67-d320f284d7e4",
+"muse_id": null,
+"venue_id": "berlin-meets-coralbay",
+"date": "2027-03-12",
+"time": "17:00",
+"title": "BERLIN BEATS at BERLIN MEET",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/2498"
+},
+{
 "app_event_id": "4ede6aa5-3d5e-4b52-bc1f-59603d9c4bfb",
 "muse_id": null,
 "venue_id": "music-hall-limassol",
@@ -15597,6 +16549,18 @@
 "source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
 },
 {
+"app_event_id": "60c5ecd5-a971-4036-b265-167b4f984a26",
+"muse_id": null,
+"venue_id": "berlin-meets-coralbay",
+"date": "2027-04-02",
+"time": "17:00",
+"title": "BERLIN BEATS at BERLIN MEET",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/2498"
+},
+{
 "app_event_id": "6609b7ff-8096-4ffc-a6d9-c34252c599bc",
 "muse_id": null,
 "venue_id": "deloubak-bar-n-bites",
@@ -16011,6 +16975,18 @@
 "source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
 },
 {
+"app_event_id": "2522f1ee-e265-400c-a106-2db2d8e8df68",
+"muse_id": null,
+"venue_id": "berlin-meets-coralbay",
+"date": "2027-04-23",
+"time": "17:00",
+"title": "BERLIN BEATS at BERLIN MEET",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/2498"
+},
+{
 "app_event_id": "eda0164e-41b2-49f2-8b2f-d3fc424b4843",
 "muse_id": null,
 "venue_id": "deloubak-bar-n-bites",
@@ -16125,6 +17101,20 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/ms-debonairs"
+},
+{
+"app_event_id": "9ba6583e-adb1-462b-9ff3-f19ad29b0984",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-05-01",
+"time": "8:30pm",
+"title": "Chris Andre",
+"act_ids": [
+"chris"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/chris-andre"
 },
 {
 "app_event_id": "4ce73fcc-1252-4830-8008-8da82d98630c",
