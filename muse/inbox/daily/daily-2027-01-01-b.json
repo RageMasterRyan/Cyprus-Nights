@@ -1,0 +1,48 @@
+{
+ "format": "cyprus-nights-daily",
+ "version": 1,
+ "run_id": "daily-2027-01-01-b",
+ "run_date": "2027-01-01",
+ "app_files_made": "2027-01-01T01:39:19Z",
+ "window": {
+  "from": "2027-01-01",
+  "to": "2027-03-02"
+ },
+ "summary": "Sean Lynch check (Ryan request): no upcoming Sean Lynch rows were in the app; added Monara 30 Jan 2027 20:30 from Monara's own 30 Dec poster. Later 2027 Monara dates noted in skipped (outside 60-day window).",
+ "new_places": [],
+ "new_acts": [],
+ "fixtures": [],
+ "events": [
+  {
+   "id": "CNE-83F2E558",
+   "action": "add",
+   "venue_id": "monara",
+   "date": "2027-01-30",
+   "start": "20:30",
+   "title": "Sean Lynch live",
+   "type": "live_music",
+   "act_ids": [
+    "sean-lynch"
+   ],
+   "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02EiqRpQMX3PccPwmSXTYLLdAZpMtyPAxrFg5nreZATLV5qoXEg1omnb1xL17qZAesl&id=61562725480353",
+   "source_kind": "venue_social",
+   "checked": "2027-01-01",
+   "source_name": "Monara Live Music & Sports Bar Paphos Facebook poster post 2026-12-30: Sean Lynch returns to Monara in 2027, Saturdays from 8:30pm, first date 30 January"
+  }
+ ],
+ "showings": [],
+ "deals": [],
+ "listing_places": [],
+ "skipped": [
+  {
+   "what": "Sean Lynch at Monara later 2027 dates: 27 Mar, 24 Apr, 29 May, 26 Jun, 25 Sep, 9 Oct, 13 Nov, all Saturdays 20:30",
+   "why": "Outside the 60-day discovery window (to 2027-03-02); send each as it enters the window. Source is Monara's own poster post 2026-12-30.",
+   "source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02EiqRpQMX3PccPwmSXTYLLdAZpMtyPAxrFg5nreZATLV5qoXEg1omnb1xL17qZAesl&id=61562725480353"
+  },
+  {
+   "what": "Sean Lynch past app rows: The Local Chloraka 24 Dec 2026, Frog & Toad 26 Dec, Sense by the Beach 30 Dec",
+   "why": "All past and already out of events.json (0 upcoming Sean Lynch rows found 2027-01-01); nothing to cancel. Act links checked current against seanlynchcy.com.",
+   "source_url": "https://www.seanlynchcy.com/"
+  }
+ ]
+}
