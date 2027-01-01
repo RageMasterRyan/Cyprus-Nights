@@ -1,6 +1,6 @@
 {
-"made": "2027-01-01T18:26:24Z",
-"count": 1405,
+"made": "2027-01-01T18:27:59Z",
+"count": 1406,
 "events": [
 {
 "app_event_id": "01deb214-688d-4c7e-8812-124f079a68c2",
@@ -13277,6 +13277,20 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5797"
+},
+{
+"app_event_id": "f75fd89a-1886-4d53-b497-d649505b6e7a",
+"muse_id": "CNE-83F2E558",
+"venue_id": "monara",
+"date": "2027-01-30",
+"time": "20:30",
+"title": "Sean Lynch live",
+"act_ids": [
+"sean-lynch"
+],
+"fixture_id": null,
+"source": "a public listing (Monara Live Music & Sports Bar Paphos Facebook poster post 2026-12-30: Sean Lync)",
+"source_url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02EiqRpQMX3PccPwmSXTYLLdAZpMtyPAxrFg5nreZATLV5qoXEg1omnb1xL17qZAesl&id=61562725480353"
 },
 {
 "app_event_id": "21b8d80d-1ef4-4ef7-8fb8-b109ff1ce7c3",
