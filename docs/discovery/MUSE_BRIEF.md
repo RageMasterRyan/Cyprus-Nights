@@ -1,4 +1,4 @@
-# Brief for Muse: the two Cyprus Nights checks (version 3, 23 Dec 2026)
+# Brief for Muse: the two Cyprus Nights checks (version 4, 2 Jan 2027)
 
 Muse, this replaces the earlier brief and the single big sweep you have been doing.
 From now on there are **two separate checks**, each with its own file:
@@ -47,6 +47,7 @@ Do send a correction if you see one is wrong, for example a cancelled show that 
 - **Calendar feeds:** Kalua Lounge Bar, Love Boat Bar, Vrisi Bar Restaurant, plus any feed an admin adds (.ics, Google Calendar, Outlook, WordPress "The Events Calendar").
   **The most valuable thing you can find is a bar's calendar feed.** Send it (health check, `calendar_feed`) and that bar never needs checking by hand again.
 - **Public event listings:** onradar.events, info.cy, Cyprus.bz, Lima Events (lima.events), LetsGo Cyprus (events.letsgo.cy), Minthis Resort's events page.
+- **Acts' own websites:** only the Cyprus Symphony Orchestra's (cyso.org.cy). The others are yours, once a week (section 4).
   A show it finds at a place we don't have is kept aside. It goes on by itself as soon as you tell us what the place is (`listing_places`, section 4), so **never send those shows yourself**.
 - **Fixtures, from the official league sites:** Premier League, Scottish Premiership, Scottish Cup, Scottish League Cup, Cyprus First Division, Cyprus Cup,
   UEFA Champions League, Europa League and Conference League. The checker turns away fixtures for these.
@@ -120,6 +121,15 @@ These usually have live music, a DJ, karaoke, a quiz or dancing, but the app has
 - Open the pages in `look_at` and look for what's announced for the next two weeks. `usually` says what to expect, and `last_show` and `last_title` what we last knew.
 - Found something? Send it in `events`. Nothing announced? There's nothing to send.
 - **A weekly night** ("live music every Friday") counts when the place itself said so in the last 60 days, or its own page still says it now. Send one row for each date in the next 14 days. Never guess that an old night goes on.
+
+### Once a week: acts' own websites (Monday's daily check)
+No script reads these, because most acts put their dates in a poster. **Every Monday, open the own website of every act in `acts.json` that has one** (a link that isn't Facebook, Instagram, TikTok, YouTube, Spotify, SoundCloud, Bandcamp or X). About 25 acts do.
+- Look at the front page and any page called Shows, Gigs, Dates, Tour, Events or Calendar. **Read the posters and pictures too.**
+- **Cyprus dates only**, for the next 60 days. Check `events.json` first: most will be there already. Send a new one in `events` with `source_kind: "act_site"`, the act's ID in `act_ids`, and the page as `source_url`. If the act's page disagrees with the app about the day, time or place, send a `change`.
+- **Look at the year.** If a page or poster doesn't give one, and nothing else shows it's current, leave it out.
+- **Away on tour?** Don't send dates abroad. Add one `skipped` row: `{"what": "<act> is away <from> to <to>", "why": "tour dates abroad on their own website", "source_url": "…"}`. If you find a Cyprus show for that act in those weeks, check it on a second page before you send it.
+- A website that no longer loads, or belongs to someone else now: one `skipped` row as well.
+- If Monday's check didn't run, do this in the next daily check.
 
 ### Top of the file
 ```json

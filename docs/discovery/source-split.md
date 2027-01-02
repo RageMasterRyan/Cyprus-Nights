@@ -8,7 +8,7 @@
 | The script again | 16:33 (17:33 in summer) | The bars' own websites and what's new on the listing sites, no fixtures: 3 in 10 one-night listings first appear on the day itself |
 | Muse | its daily file | Facebook, Instagram, posters, sites that turn robots away, who shows which match, deals, and the two lists the app makes for it: `muse/app/quiet_places.json` and `muse/app/missing_places.json` |
 
-**Listing sites the script reads:** onradar.events, info.cy, Cyprus.bz, Minthis Resort, Lima Events and LetsGo Cyprus (events.letsgo.cy). Before adding one, check its robots file **and its terms**:
+**Listing sites the script reads:** onradar.events, info.cy, Cyprus.bz, Minthis Resort, Lima Events, LetsGo Cyprus (events.letsgo.cy) and, since 2 Jan 2027, the Cyprus Symphony Orchestra's own website (`cysoEvents`). Other acts' websites are Muse's, every Monday: most give their dates in a poster. Before adding one, check its robots file **and its terms**:
 
 | Site | Why the script doesn't read it |
 |---|---|

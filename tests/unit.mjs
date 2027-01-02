@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { cyWhen, ldEvents, nightOf, onradarEvents, onradarItems, placedOnly, townsAt } from "../supabase/functions/schedule-check/sources.js";
 import { literal, meetingAssetUrl, parseAura, parseIcs, parseMeeting, parseTribe, parseWix } from "../supabase/functions/schedule-check/parsers.js";
 import { datesIn, eventText, realNights, unsure } from "../supabase/functions/schedule-check/nights.js";
-import { letsgoEvent, letsgoUrls, limaEvent, limaUrls } from "../supabase/functions/schedule-check/listings.js";
+import { cysoEvents, letsgoEvent, letsgoUrls, limaEvent, limaUrls } from "../supabase/functions/schedule-check/listings.js";
 import { GUARDED, pool, reader, runClock, SLOW } from "../supabase/functions/schedule-check/budget.js";
 import { passOk } from "../supabase/functions/muse-import/pass.js";
 
@@ -112,6 +112,14 @@ for (const [place, towns] of [["Rialto Theatre, Limassol / Strovolos Municipal T
     const fair = lima({ title: "A Christmas Village", tags: [{ slug: "festival" }] }, [on("2026-12-24T17:00:00", "2026-12-26T17:00:00", spot("Oldtown Christmas Village", "Kaoura Square, Agros", 34.9177, 33.018), 1), on("2026-12-25T17:00:00", null, spot("Kaouras Cafe", "Agrou Ave, Agros", 34.9177, 33.0184), 1)], "Oldtown Christmas Village, next to Kaouras Cafe");
     same("Lima: a café on the same square isn't somewhere else", fair.map((x) => `${x.date.slice(5)} ${x.place.split(",")[0]}`), ["12-24 Oldtown Christmas Village", "12-25 Oldtown Christmas Village", "12-26 Oldtown Christmas Village"]); }
   let msg = ""; try { limaEvent("<html>new design</html>"); } catch (e) { msg = e.message; } same("Lima: a page that looks different is said", msg, "the event page looks different now");
+
+  const concert = (id, title, body) => `<article class="x"><h2 class="entry-title"><a href="https://www.cyso.org.cy/?p=${id}">${title}</a></h2><div class="entry-content">\n<p>${body}</p>\n</div></article>`;
+  same("The orchestra's own website: one concert a town, none abroad", cysoEvents("<h2>Current Concerts</h2>" + concert(1, "NEW YEAR’S CONCERT", "Crete: 3-4 January, 2027<br />\nHeraklion, 21:00")
+    + concert(2, "LUDWIG VAN BEETHOVEN &#8211; A BICENTENARY TRIBUTE", "Larnaka: 21 January 2027<br />\nMunicipal Theatre G. Lycourgos, 20:30<br />\nLefkosia: 22 January 2027<br />\nPallas Theatre, Pafos Gate, 20:30")
+    + concert(3, "Gala", "Pafos: 5-6 February, 2027<br />\nMarkideio Municipal Theatre, 20:00")).map((x) => `${x.date} ${x.time} ${x.place} | ${x.district} | ${x.title}`),
+    ["2027-01-21 20:30 Georghios Lykourgos Municipal Theatre | Larnaca | Cyprus Symphony Orchestra: Ludwig van Beethoven – A Bicentenary Tribute", "2027-01-22 20:30 Pallas Theatre, Pafos Gate | Nicosia | Cyprus Symphony Orchestra: Ludwig van Beethoven – A Bicentenary Tribute",
+     "2027-02-05 20:00 Markideio Municipal Theatre | Paphos | Cyprus Symphony Orchestra: Gala", "2027-02-06 20:00 Markideio Municipal Theatre | Paphos | Cyprus Symphony Orchestra: Gala"]);
+  msg = ""; try { cysoEvents("<html>new design</html>"); } catch (e) { msg = e.message; } same("The orchestra's own website: a new design is said", msg, "the concerts page looks different now");
 
   const xml = ["creative-evening-2026-12-27-107", "old-2026-12-20-3", "far-2027-06-01-9", "nye-2026-12-26-5"].map((x) => `<url><loc>https://events.letsgo.cy/en/event/${x}</loc></url>`).join("") + "<loc>https://events.letsgo.cy/el/event/nye-2026-12-26-5</loc>";
   same("LetsGo: the pages of the next weeks, soonest first", letsgoUrls(xml, "2026-12-23", "2027-02-20").map((u) => u.split("/").pop()), ["nye-2026-12-26-5", "creative-evening-2026-12-27-107"]);

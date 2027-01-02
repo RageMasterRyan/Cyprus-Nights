@@ -13,7 +13,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { meetingAssetUrl, parseMeeting, parseTribe, parseWix, parseAura, parseIcs } from "./parsers.js";
 import { runClock, reader, pool, SITE_MS } from "./budget.js";
 import { parsePL, parseUefa, parseSpfl, spflClubs, parseCfa, cfaFixturesLink, onradarEvents, onradarItems, townsAt, ldEvents, infoCyLinks, placedOnly } from "./sources.js";
-import { limaUrls, limaEvent, letsgoUrls, letsgoEvent } from "./listings.js";
+import { limaUrls, limaEvent, letsgoUrls, letsgoEvent, cysoEvents } from "./listings.js";
 import { unsure, realNights, eventText } from "./nights.js";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -137,6 +137,7 @@ const LISTINGS: Listing[] = [
   { name: "Minthis Resort", source: "Minthis Resort’s events page", read: async ({ get }) =>
       ldEvents(await get("https://www.minthisresort.com/events-agenda/"), "https://www.minthisresort.com/events-agenda/")
         .map(e => ({ ...e, place: e.place && /minthis/i.test(e.place) ? e.place : `Minthis Resort${e.place ? ", " + e.place : ""}` })) },
+  { name: "Cyprus Symphony Orchestra", source: "the Cyprus Symphony Orchestra’s own website", read: async ({ get }) => cysoEvents(await get("https://www.cyso.org.cy/")) },
   { name: "info.cy", source: "the info.cy events listing", ms: 50000, read: async (x) =>
       readPages(infoCyLinks(await x.get("https://info.cy/events")).slice(0, 80), 80, 80, ldEvents, x) },
   { name: "Lima Events", source: "the Lima Events listing", ms: 25000, read: async (x) =>

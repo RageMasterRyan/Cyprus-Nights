@@ -42,6 +42,34 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 
 # Notes and feedback (newest first)
 
+## 2 Jan 2027: please check acts' own websites, once a week
+
+Some acts publish their dates on their own website, often as a poster that the app's script can't read. You can, so this is now yours: every Monday, as part of the daily check.
+The rules are in the brief, section 4, "Once a week: acts' own websites".
+
+**Example:** Sean Lynch's Shows page (https://www.seanlynchcy.com/shows) is one poster. Today it lists only his Scotland tour, 13 February to 7 March 2027, so there's nothing to send from it. Cyprus shows for him in those weeks need a second look.
+
+The Cyprus Symphony Orchestra's website is read by the script from now on, so leave that one out.
+
+These acts have their own website today (new ones show up in `acts.json`):
+
+| Act ID | Act | Website |
+|---|---|---|
+| `act-dj-jason-collins` | DJ Jason Collins | https://djjasoncollins.com/weddings/ |
+| `act-dj-tom-owen` | DJ Tom Owen | https://djtomowen.com/ |
+| `act-hey-jo` | Hey Jo | https://www.jojokalimusic.com/about |
+| `act-jim-outram-jim-the-music-man` | Jim Outram (Jim the Music Man) | https://www.themusicman.org.uk/faq |
+| `act-mid-life-crisis` | Mid-Life Crisis | https://mlccyprus.com/gallery/?page_number_3=4&page_number_1=2&page_number_0=2 |
+| `act-monsieur-doumani` | Monsieur Doumani | https://www.monsieurdoumani.com/tour |
+| `act-no-rules` | No Rules | https://www.norulescy.com |
+| `act-steve-welsh` | Steve Welsh | https://stevewelsh.wixsite.com |
+| `act-the-rat-pack` | The Rat Pack | https://www.morrellievents.com/RATPACK_CORAL.html |
+| `danny` | DJ Danny Dubbz | https://dannydubbz.com/ |
+| `freddy` | Freddy Morecurry | https://freddiemorecurry.com/ |
+| `sean-lynch` | Sean Lynch | https://seanlynchcy.com |
+
+➡️ **Next action:** read that part of the brief. Go through the whole list above once in your next daily check, whatever day it is, and after that every Monday.
+
 ## 25 Dec 2026: the same deal sent twice
 Monara's "Tony's Sunday Carvery" came in on 23 December from a Facebook post and again on 24 December from a Facebook event. It's one offer. The app now joins copies like this itself, and the **Deals** part of the brief's section on duplicates is clearer: check `deals.json` for the same offer at that bar, whatever link it came from.
 

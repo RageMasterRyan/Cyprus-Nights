@@ -168,3 +168,34 @@ export function letsgoEvent(html, pageUrl) {
     lat: geo.latitude != null ? +geo.latitude : null, lng: geo.longitude != null ? +geo.longitude : null, url: pageUrl };
   return nightsOf(base, a.date, last, time, about).map((n) => ({ ref: `letsgo:${id}:${n.date}`, ...base, time: realStart(n.time, [kind], about, n.date), day: n.date })).map(({ day, ...x }) => ({ ...x, date: nightOf(day, x.time) }));
 }
+
+/* ---------- acts' own websites ---------- */
+// Few acts have a website, and most of those give their dates in a poster (Muse reads those) or not at all. The Cyprus Symphony
+// Orchestra writes its coming concerts out on its front page (added January 2027; its only terms are about buying tickets):
+//   <article> title and link, then "Pafos: 14 January 2027" and "Markideio Municipal Theatre, 20:00", a pair of lines for each town.
+const MONTHS = "january february march april may june july august september october november december".split(" ");
+const SMALL = new Set("a an and at by for from in of on the to van von with works".split(" "));
+// "LUDWIG VAN BEETHOVEN" -> "Ludwig van Beethoven"
+const calm = (t) => t.split(" ").map((w, i) => !/^\p{Lu}[\p{Lu}ß’'-]+$/u.test(w) || /^[IVX]+$/.test(w) ? w
+  : i && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase()).join(" ");
+const CYSO_PLACE = [[/lyc?k?ourgos/i, "Georghios Lykourgos Municipal Theatre"]]; // what it calls a theatre -> its name on the map
+export function cysoEvents(html) {
+  if (!/Current Concerts/i.test(html)) throw new Error("the concerts page looks different now");
+  const out = [];
+  for (const [, a] of String(html).matchAll(/<article\b([\s\S]*?)<\/article>/g)) {
+    const head = a.match(/<h2[^>]*>\s*<a href="(https:\/\/www\.cyso\.org\.cy\/\?p=(\d+))"[^>]*>([\s\S]*?)<\/a>/), body = a.match(/class="entry-content">([\s\S]*?)<\/div>/);
+    if (!head || !body) continue;
+    const lines = text(body[1].replace(/<br\s*\/?>|<\/p>/g, "\n")).split("\n").map((l) => l.trim()).filter(Boolean);
+    lines.forEach((l, i) => {
+      const m = l.match(/^([^:\d]{3,20}):\s*(\d{1,2})(?:\s*(?:-|–|&|and)\s*(\d{1,2}))?\s+(\p{L}+),?\s+(\d{4})$/u), at = (lines[i + 1] || "").match(/^(.{4,90}?),\s*(\d{1,2})[:.](\d\d)$/);
+      const town = m && TOWNS[plain(m[1]).trim()], month = m ? MONTHS.indexOf(m[4].toLowerCase()) + 1 : 0;
+      if (!town || !month || !at) return; // a concert abroad, or a line that isn't a date
+      const place = (CYSO_PLACE.find(([re]) => re.test(at[1])) || [0, at[1]])[1];
+      for (const d of m[3] ? [m[2], m[3]] : [m[2]]) {
+        const date = `${m[5]}-${String(month).padStart(2, "0")}-${d.padStart(2, "0")}`;
+        out.push({ ref: `cyso:${head[2]}:${date}`, title: `Cyprus Symphony Orchestra: ${calm(text(head[3]))}`, date, time: `${at[2].padStart(2, "0")}:${at[3]}`, place, district: town, url: head[1], acts: ["Cyprus Symphony Orchestra"] });
+      }
+    });
+  }
+  return out;
+}
