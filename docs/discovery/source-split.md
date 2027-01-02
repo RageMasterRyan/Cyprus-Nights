@@ -17,6 +17,10 @@
 
 **Permission:** the owner is asking Cyprus.bz and Minthis Resort for permission (23 Dec 2026). If either says no, take it out of the list of sites in `supabase/functions/schedule-check/index.ts` and deploy the function again.
 
+**Putting a new version of the script live (since 2 Jan 2027):** upload to GitHub first, then deploy the function `schedule-check` (`verify_jwt` off) with one file, `index.ts`, holding one line:
+`import "https://raw.githubusercontent.com/RageMasterRyan/Cyprus-Nights/<full commit id>/supabase/functions/schedule-check/index.ts";`
+The commit id fixes the version: later changes on GitHub don't reach the live function until it's deployed again with a new id.
+
 **Copies:** the app joins them by itself (migrations 248 and 249; the rules are in Admin → Merge duplicates). **Places:** a listing is matched to a place on the map by name, sound, town and pin (250).
 A show at a place we don't know is turned down but kept. When the place turns up, because Muse or an admin added it, the app brings the show back (251, 252).
 
