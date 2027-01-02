@@ -1,7 +1,22 @@
 {
-"made": "2027-01-01T21:41:36Z",
-"count": 24,
+"made": "2027-01-02T01:38:24Z",
+"count": 25,
 "quiet_places": [
+{
+"venue_id": "lofty-s",
+"name": "Lofty's",
+"district": "Paphos",
+"usually": [
+"live_music",
+"quiz"
+],
+"last_show": "2027-01-01",
+"last_title": "Steve Welsh",
+"look_at": [
+"https://www.facebook.com/209922925548764",
+"https://www.instagram.com/explore/locations/209922925548764"
+]
+},
 {
 "venue_id": "v747",
 "name": "Club Teez",

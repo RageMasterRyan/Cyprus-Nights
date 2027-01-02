@@ -1,6 +1,6 @@
 {
-"made": "2027-01-01T21:41:36Z",
-"count": 10,
+"made": "2027-01-02T01:38:24Z",
+"count": 9,
 "missing_places": [
 {
 "place": "wherehaus 612 theatre",
@@ -28,25 +28,6 @@
 "why": "the closest name we have, but the app wasn't sure"
 }
 ]
-},
-{
-"place": "onar, paphos",
-"also": [],
-"name": "Onar, Paphos",
-"town": "Paphos",
-"lat": null,
-"lng": null,
-"shows": 1,
-"from": "2027-01-01",
-"to": "2027-01-01",
-"titles": [
-"New Year's Day Lunch at ONAR"
-],
-"links": [
-"https://cyprus.bz/event/4239/new-years-day-lunch-at-onar-2027"
-],
-"only_an_address": false,
-"ours": []
 },
 {
 "place": "kyklaminon, moni, limassol",
