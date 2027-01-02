@@ -47,7 +47,7 @@ Muse, read this file at the start of **every** run, daily discovery and weekly h
 Some acts publish their dates on their own website, often as a poster that the app's script can't read. You can, so this is now yours: every Monday, as part of the daily check.
 The rules are in the brief, section 4, "Once a week: acts' own websites".
 
-**Example:** Sean Lynch's Shows page (https://www.seanlynchcy.com/shows) is one poster. Today it lists only his Scotland tour, 13 February to 7 March 2027, so there's nothing to send from it. Cyprus shows for him in those weeks need a second look.
+**Example:** Sean Lynch's Shows page (https://www.seanlynchcy.com/shows) is one poster. Today it lists only a Scotland tour, 13 February to 7 March 2027, so there's nothing to send from it. Cyprus shows for Sean Lynch in those weeks need a second look.
 
 The Cyprus Symphony Orchestra's website is read by the script from now on, so leave that one out.
 

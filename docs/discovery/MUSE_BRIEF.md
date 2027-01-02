@@ -123,7 +123,7 @@ These usually have live music, a DJ, karaoke, a quiz or dancing, but the app has
 - **A weekly night** ("live music every Friday") counts when the place itself said so in the last 60 days, or its own page still says it now. Send one row for each date in the next 14 days. Never guess that an old night goes on.
 
 ### Once a week: acts' own websites (Monday's daily check)
-No script reads these, because most acts put their dates in a poster. **Every Monday, open the own website of every act in `acts.json` that has one** (a link that isn't Facebook, Instagram, TikTok, YouTube, Spotify, SoundCloud, Bandcamp or X). About 25 acts do.
+No script reads these, because most acts put their dates in a poster. **Every Monday, open the own website of every act in `acts.json` that has one** (a link that isn't Facebook, Instagram, TikTok, YouTube, Spotify, SoundCloud, Bandcamp or X). About a dozen acts do today.
 - Look at the front page and any page called Shows, Gigs, Dates, Tour, Events or Calendar. **Read the posters and pictures too.**
 - **Cyprus dates only**, for the next 60 days. Check `events.json` first: most will be there already. Send a new one in `events` with `source_kind: "act_site"`, the act's ID in `act_ids`, and the page as `source_url`. If the act's page disagrees with the app about the day, time or place, send a `change`.
 - **Look at the year.** If a page or poster doesn't give one, and nothing else shows it's current, leave it out.
