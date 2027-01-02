@@ -1,6 +1,6 @@
 {
-"made": "2027-01-02T01:38:24Z",
-"count": 245,
+"made": "2027-01-02T09:14:06Z",
+"count": 246,
 "acts": [
 {
 "act_id": "act-2k1x",
@@ -1368,6 +1368,14 @@
 "muse_id": "CNA-13A6B917",
 "name": "The Blues Paphos Brothers",
 "links": []
+},
+{
+"act_id": "act-the-broadcasters",
+"muse_id": "CNA-17BA5772",
+"name": "The Broadcasters",
+"links": [
+"https://www.facebook.com/groups/1779198832468782"
+]
 },
 {
 "act_id": "act-the-checkmates",

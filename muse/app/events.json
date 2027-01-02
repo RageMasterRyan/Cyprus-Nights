@@ -1,6 +1,6 @@
 {
-"made": "2027-01-02T01:38:24Z",
-"count": 1276,
+"made": "2027-01-02T09:14:06Z",
+"count": 1297,
 "events": [
 {
 "app_event_id": "008d908a-5d4b-4c4c-bd6a-bfcd7402403c",
@@ -319,6 +319,18 @@
 "fixture_id": null,
 "source": "a public listing (En Techno Kafeneio Instagram)",
 "source_url": "https://www.instagram.com/p/Dhii5JUomPV/"
+},
+{
+"app_event_id": "21502ba2-79e5-4a6e-98d2-1f834b0bf74a",
+"muse_id": null,
+"venue_id": "360-nicosia",
+"date": "2027-01-02",
+"time": "18:30",
+"title": "Love Generation: 2027 Pilot Episode Party in Nicosia",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Cyprus.bz events listing",
+"source_url": "https://cyprus.bz/event/4220/love-generation-2027-pilot-episode-party-in-nicosia"
 },
 {
 "app_event_id": "235489bd-1595-4dfa-8f2b-4aec96644ee5",
@@ -3727,6 +3739,18 @@
 "source_url": "https://cypruseventsmap.com/events/january/"
 },
 {
+"app_event_id": "2e769d3c-8b32-45e8-ae22-1f86bf64805f",
+"muse_id": null,
+"venue_id": "swimming-birds",
+"date": "2027-01-05",
+"time": "20:00",
+"title": "Listening Show – Intimate Live Music Evening at Swimming Birds",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6184"
+},
+{
 "app_event_id": "3053e403-ed54-408c-ae24-790febd74586",
 "muse_id": "CNE-B9AB21D1",
 "venue_id": "monte-caputo",
@@ -6628,6 +6652,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "942d008c-7ddc-4dd7-a899-bfc41c40fe5b",
+"muse_id": null,
+"venue_id": "sousami",
+"date": "2027-01-09",
+"time": "21:00",
+"title": "Penny K at Sousami",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6125"
+},
+{
 "app_event_id": "95b35669-c98b-46c9-88c2-4c3e9199335d",
 "muse_id": "CNE-69100422",
 "venue_id": "v26",
@@ -9154,6 +9190,30 @@
 "source_url": "https://www.thegarrisoncy.com/lets-watch-football-together"
 },
 {
+"app_event_id": "01de67ee-2eb1-462e-9f37-9c0130d839fc",
+"muse_id": null,
+"venue_id": "v301",
+"date": "2027-01-15",
+"time": "21:00",
+"title": "GEORGE EFTHYMIADES live @LITHOS!",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6180"
+},
+{
+"app_event_id": "0f6979e8-5726-49ad-86b9-1c1732d717df",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-15",
+"time": "22:00",
+"title": "Showing: West Ham United vs Swansea City",
+"act_ids": [],
+"fixture_id": "57706a3d-56e2-4035-a6f2-ffc0347238df",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "0f943ddd-d4a3-469e-a887-1fc1eb16da8a",
 "muse_id": null,
 "venue_id": "deloubak-bar-n-bites",
@@ -9164,6 +9224,30 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/6023"
+},
+{
+"app_event_id": "0fe63de6-b1d9-46a3-a655-6e99774df7e1",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-15",
+"time": "21:45",
+"title": "Showing: Olympique Marseille vs LOSC Lille",
+"act_ids": [],
+"fixture_id": "025a9b9e-42f7-4722-9905-6db04c6cc5e7",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "1ed5c042-bde7-48de-93ad-5e275e363c1b",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-15",
+"time": "21:45",
+"title": "Showing: Olympique Marseille vs LOSC Lille",
+"act_ids": [],
+"fixture_id": "025a9b9e-42f7-4722-9905-6db04c6cc5e7",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
 "app_event_id": "202448ed-1759-4b3c-8dff-e689f25c14a2",
@@ -9178,6 +9262,42 @@
 "fixture_id": null,
 "source": "the info.cy events listing",
 "source_url": "https://info.cy/events/thoc-thousand-hands-paphos-2027"
+},
+{
+"app_event_id": "21b210aa-2345-4ffc-95cf-3300589e4962",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-15",
+"time": "20:30",
+"title": "Showing: Parma vs Inter",
+"act_ids": [],
+"fixture_id": "71469b6b-d4f3-430b-9344-3bd59c6f46e2",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
+"app_event_id": "21f7b7c5-7472-42ac-b98b-18cb1d779a15",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-15",
+"time": "20:30",
+"title": "Showing: Parma vs Inter",
+"act_ids": [],
+"fixture_id": "71469b6b-d4f3-430b-9344-3bd59c6f46e2",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "23952103-47d9-4339-aef7-807743e3cd25",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-15",
+"time": "21:00",
+"title": "Showing: Masters quarter-final (evening session)",
+"act_ids": [],
+"fixture_id": "bb7ba31f-12ef-48e7-838b-d0b474415b1b",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
 "app_event_id": "53ce7165-0878-4c4f-9f78-ed54fea130a4",
@@ -9204,6 +9324,18 @@
 "source_url": "https://www.facebook.com/events/1647294750216651/"
 },
 {
+"app_event_id": "5630d9d5-7669-40e8-9809-960ef4b86c6e",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-15",
+"time": "22:45",
+"title": "Showing: Atalanta vs Roma",
+"act_ids": [],
+"fixture_id": "f010cddf-006d-4349-8122-9342ad614b51",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "5ed86f2b-2000-4ed5-a906-3c8744fbe629",
 "muse_id": "CNE-45B81CEA",
 "venue_id": "sapphire",
@@ -9218,6 +9350,18 @@
 "source_url": null
 },
 {
+"app_event_id": "69b57a9b-ab7f-4afd-8c4e-501d9d710a1b",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-15",
+"time": "22:00",
+"title": "Showing: West Ham United vs Swansea City",
+"act_ids": [],
+"fixture_id": "57706a3d-56e2-4035-a6f2-ffc0347238df",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
 "app_event_id": "6f7a351e-abf3-424e-8802-d07d9319eb0a",
 "muse_id": null,
 "venue_id": "theatro-ena",
@@ -9228,6 +9372,18 @@
 "fixture_id": null,
 "source": "the Lima Events listing",
 "source_url": "https://lima.events/en/events/5797"
+},
+{
+"app_event_id": "6fd85e76-2814-4af3-b076-8bfa689f634d",
+"muse_id": null,
+"venue_id": "taps",
+"date": "2027-01-15",
+"time": "22:00",
+"title": "Showing: Northampton Saints vs Bulls",
+"act_ids": [],
+"fixture_id": "e9bf8ba9-5cd0-4b51-ad16-244da96af047",
+"source": "the venue",
+"source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
 },
 {
 "app_event_id": "72c42fdf-bfaa-4378-929b-9b18b2bc19e6",
@@ -9304,6 +9460,18 @@
 "source_url": "https://pitstoppub.net/"
 },
 {
+"app_event_id": "b7f7db89-dd59-4c7c-9574-e6feb0b8f9f5",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-15",
+"time": "22:45",
+"title": "Showing: Atalanta vs Roma",
+"act_ids": [],
+"fixture_id": "f010cddf-006d-4349-8122-9342ad614b51",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
+},
+{
 "app_event_id": "c00fcf10-7b58-42ca-80e4-11c8b98b172a",
 "muse_id": null,
 "venue_id": "taps",
@@ -9314,6 +9482,18 @@
 "fixture_id": "84d91968-7698-4921-b975-2b6da1a7950a",
 "source": "the venue",
 "source_url": "https://www.tapsbarlimassol.com/sports-bar-limassol/"
+},
+{
+"app_event_id": "c9bb32f0-0277-4ab4-a5a6-528a0be168d6",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-15",
+"time": "22:00",
+"title": "Showing: Northampton Saints vs Bulls",
+"act_ids": [],
+"fixture_id": "e9bf8ba9-5cd0-4b51-ad16-244da96af047",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "cf25f7da-316d-4b0e-8577-ee74082a8942",
@@ -9352,6 +9532,18 @@
 "fixture_id": null,
 "source": "the LetsGo Cyprus events listing",
 "source_url": "https://events.letsgo.cy/en/event/comedy-a-night-in-paradise-2027-01-15-2457"
+},
+{
+"app_event_id": "fde002da-e92d-49de-bb96-ddf6ddcb2fff",
+"muse_id": null,
+"venue_id": "pitstop",
+"date": "2027-01-15",
+"time": "21:00",
+"title": "Showing: Masters quarter-final (evening session)",
+"act_ids": [],
+"fixture_id": "bb7ba31f-12ef-48e7-838b-d0b474415b1b",
+"source": "the venue",
+"source_url": "https://pitstoppub.net/"
 },
 {
 "app_event_id": "09ce675d-3d45-4d62-84e3-83b288272ee8",
@@ -9670,6 +9862,18 @@
 "fixture_id": null,
 "source": "the onradar.events listing",
 "source_url": "https://onradar.events/en/event/2385"
+},
+{
+"app_event_id": "5c291158-1143-491d-91ce-edd35032f38f",
+"muse_id": null,
+"venue_id": "kiklos-mousiki",
+"date": "2027-01-17",
+"time": "19:30",
+"title": "IRA KATSUDA - BEAUTIFUL THOUGHTS (17/01)",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6200"
 },
 {
 "app_event_id": "5e6cef78-52de-436d-b972-9442f632573d",
@@ -10044,6 +10248,18 @@
 "source_url": "https://eventshub.cy/en/event/i-alli-epochi-2027-01-13"
 },
 {
+"app_event_id": "449e6cea-dff1-4e43-8dd3-7757b9c83374",
+"muse_id": null,
+"venue_id": "theatro-dentro",
+"date": "2027-01-20",
+"time": "20:00",
+"title": "The 39 Steps",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/3858"
+},
+{
 "app_event_id": "6fc0aeaf-68dc-4549-95fb-6604eaaa8a1b",
 "muse_id": "CNE-F67BD8C2",
 "venue_id": "sapphire",
@@ -10212,6 +10428,18 @@
 "fixture_id": null,
 "source": "the LetsGo Cyprus events listing",
 "source_url": "https://events.letsgo.cy/en/event/beethoven-200-years-cyprus-symphony-orchestra-concert-2027-01-21-2386"
+},
+{
+"app_event_id": "9c1046bb-18be-49f4-a6aa-12c7eb7a8554",
+"muse_id": null,
+"venue_id": "theatro-dentro",
+"date": "2027-01-21",
+"time": "20:00",
+"title": "The 39 Steps",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/3858"
 },
 {
 "app_event_id": "00abd58a-4238-4a6c-9ac4-114ca411c6f2",
@@ -10526,6 +10754,18 @@
 "source_url": "https://info.cy/events/tallest-trees-limassol-2027"
 },
 {
+"app_event_id": "61b906cb-7beb-4aed-8b25-6801c0c28bdb",
+"muse_id": null,
+"venue_id": "lab-bar-restaurant",
+"date": "2027-01-23",
+"time": "21:00",
+"title": "Secret Garden",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6203"
+},
+{
 "app_event_id": "6a7d05fa-8c56-49ca-9bc9-24af1f677cfb",
 "muse_id": null,
 "venue_id": "pallas-theater",
@@ -10660,6 +10900,18 @@
 "fixture_id": null,
 "source": "a public listing (Facebook group: Whats on in Paphos Cyprus)",
 "source_url": "https://facebook.com/groups/WhatsOnInPaphosCyprus/permalink/3764216277067696/"
+},
+{
+"app_event_id": "f7e1d58b-3363-4846-8bc9-8c86d77f28a6",
+"muse_id": null,
+"venue_id": "etko-cyprus",
+"date": "2027-01-23",
+"time": "19:00",
+"title": "S.V.E.T / OLIVER KOLETZKI",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/5251"
 },
 {
 "app_event_id": "fa02f655-0212-498c-9ede-f0b373ed8c69",
@@ -11172,24 +11424,12 @@
 "date": "2027-01-28",
 "time": "20:30",
 "title": "STARLIGHT 3 - Works by Finnish composers",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (EventsHub exact event page)",
-"source_url": "https://eventshub.cy/en/event/starlight-3-works-by-finnish-composers-2027-01-28"
-},
-{
-"app_event_id": "e20973e9-a381-4b9b-bfa7-8c428262ca3c",
-"muse_id": null,
-"venue_id": "strovolos-municipal-theatre",
-"date": "2027-01-28",
-"time": "20:30",
-"title": "Cyprus Symphony Orchestra: Sibelius and Rautavaara, Nicosia",
 "act_ids": [
 "act-cyprus-symphony-orchestra"
 ],
 "fixture_id": null,
-"source": "the info.cy events listing",
-"source_url": "https://info.cy/events/cyso-starlight-3-nicosia-2027"
+"source": "a public listing (EventsHub exact event page)",
+"source_url": "https://eventshub.cy/en/event/starlight-3-works-by-finnish-composers-2027-01-28"
 },
 {
 "app_event_id": "f6a32888-d68e-4e3c-87eb-00f0459ed47a",
@@ -11396,24 +11636,12 @@
 "date": "2027-01-29",
 "time": "20:30",
 "title": "STARLIGHT 3 - Works by Finnish composers",
-"act_ids": [],
-"fixture_id": null,
-"source": "a public listing (Cyprus.BZ)",
-"source_url": "https://www.cyprus.bz/events/january?sort=new"
-},
-{
-"app_event_id": "e18f16a5-dfc2-40b4-a8cc-e3b012ab2459",
-"muse_id": null,
-"venue_id": "pattihio-municipal-theatre",
-"date": "2027-01-29",
-"time": "20:30",
-"title": "Cyprus Symphony Orchestra: Sibelius and Rautavaara, Limassol",
 "act_ids": [
 "act-cyprus-symphony-orchestra"
 ],
 "fixture_id": null,
-"source": "the info.cy events listing",
-"source_url": "https://info.cy/events/cyso-starlight-3-limassol-2027"
+"source": "a public listing (Cyprus.BZ)",
+"source_url": "https://www.cyprus.bz/events/january?sort=new"
 },
 {
 "app_event_id": "e551666f-eeff-4d5d-a307-e0bf366deb04",
@@ -14776,6 +15004,18 @@
 "source_url": "https://themeetingbar.com/entertainers/karaoke"
 },
 {
+"app_event_id": "bb5b3472-f33a-4665-83b8-4ccd7abdfcc5",
+"muse_id": null,
+"venue_id": "monte-caputo",
+"date": "2027-03-23",
+"time": "20:00",
+"title": "Travels with Pozner and Urgant – The Adventures Continue!",
+"act_ids": [],
+"fixture_id": null,
+"source": "the Lima Events listing",
+"source_url": "https://lima.events/en/events/6219"
+},
+{
 "app_event_id": "f3c942ea-0d0e-4cf9-ad9c-ca98729e2c69",
 "muse_id": null,
 "venue_id": "meeting",
@@ -15526,6 +15766,20 @@
 "fixture_id": null,
 "source": "venue website",
 "source_url": "https://themeetingbar.com/entertainers/chris-andre"
+},
+{
+"app_event_id": "fb3003d9-8e31-4435-8511-b1b30de71596",
+"muse_id": null,
+"venue_id": "meeting",
+"date": "2027-05-02",
+"time": "time not published",
+"title": "The Broadcasters",
+"act_ids": [
+"act-the-broadcasters"
+],
+"fixture_id": null,
+"source": "venue website",
+"source_url": "https://themeetingbar.com/entertainers/the-broadcasters"
 },
 {
 "app_event_id": "4ce73fcc-1252-4830-8008-8da82d98630c",

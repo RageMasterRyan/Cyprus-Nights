@@ -1,6 +1,6 @@
 {
-"made": "2027-01-02T01:38:24Z",
-"count": 474,
+"made": "2027-01-02T09:14:06Z",
+"count": 475,
 "fixtures": [
 {
 "fixture_id": "961dfff6-fe0e-473b-8912-b3fc522738a0",
@@ -5605,6 +5605,18 @@
 "time_tbc": false,
 "status": "scheduled",
 "source": "Muse fixtures list"
+},
+{
+"fixture_id": "8fa2aeda-5461-4586-bd9a-2a34fa7d755c",
+"sport": "football",
+"competition": "Premier League",
+"home": "Fulham",
+"away": "Leeds United",
+"title": "Fulham vs Leeds United",
+"kickoff_utc": "2027-02-26T20:00:00+00:00",
+"time_tbc": false,
+"status": "scheduled",
+"source": "the Premier League’s official fixture list"
 },
 {
 "fixture_id": "ccc5ea26-63dc-43af-9754-dceaa08b1a57",

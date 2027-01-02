@@ -1,6 +1,6 @@
 {
-"made": "2027-01-02T01:38:24Z",
-"count": 9,
+"made": "2027-01-02T09:14:06Z",
+"count": 14,
 "missing_places": [
 {
 "place": "wherehaus 612 theatre",
@@ -30,6 +30,96 @@
 ]
 },
 {
+"place": "pasidy amphitheatre, deligiorgi 4, nicosia, lefkosia 1066",
+"also": [],
+"name": "Pasidy Amphitheatre, Deligiorgi 4, Nicosia, Lefkosia 1066",
+"town": null,
+"lat": 35.164038,
+"lng": 33.354809,
+"shows": 3,
+"from": "2027-01-17",
+"to": "2027-01-23",
+"titles": [
+"A Saturday for your soul in Lefkosia",
+"The first meeting"
+],
+"links": [
+"https://lima.events/en/events/6166",
+"https://lima.events/en/events/6202"
+],
+"only_an_address": false,
+"ours": []
+},
+{
+"place": "theatro dionysos, diagorou 29-5th floor, nicosia, lefkosia 1097",
+"also": [],
+"name": "Theatro Dionysos, Diagorou 29-5th Floor, Nicosia, Lefkosia 1097",
+"town": null,
+"lat": 35.168627,
+"lng": 33.357886,
+"shows": 2,
+"from": "2027-01-02",
+"to": "2027-01-03",
+"titles": [
+"A LIE OF THE MIND"
+],
+"links": [
+"https://lima.events/en/events/5461"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "central-night-club",
+"name": "Central Night Club",
+"why": "31 m from the listing's pin"
+},
+{
+"venue_id": "utu-coffee",
+"name": "UTU Coffee",
+"why": "39 m from the listing's pin"
+},
+{
+"venue_id": "dionysos-coral-bay",
+"name": "Dionysos Cocktail Sports Bar",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
+},
+{
+"place": "verochino spazio aperto, andrea demetriou 1, voroklini, cyprus",
+"also": [
+"verochino spazio aperto, andrea demitriou 1, voroklini, larnaka 7040"
+],
+"name": "Verochino Spazio Aperto, Andrea Demitriou 1, Voroklini, Larnaka 7040",
+"town": "Larnaca",
+"lat": 34.988122,
+"lng": 33.650877,
+"shows": 2,
+"from": "2027-01-10",
+"to": "2027-01-10",
+"titles": [
+"Speed Dating Larnaka",
+"Speed Dating LARNAKA"
+],
+"links": [
+"https://events.letsgo.cy/en/event/speed-dating-larnaka-2027-01-10-2710",
+"https://lima.events/en/events/6137"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "verochinos-wine-bar",
+"name": "Verochinos Wine Bar",
+"why": "6 m from the listing's pin"
+},
+{
+"venue_id": "v301",
+"name": "Lithos Bar & Grill",
+"why": "25 m from the listing's pin"
+}
+]
+},
+{
 "place": "kyklaminon, moni, limassol",
 "also": [],
 "name": "Kyklaminon, Moni, Limassol",
@@ -50,6 +140,31 @@
 {
 "venue_id": "kyklaminon",
 "name": "Kyklaminon",
+"why": "the closest name we have, but the app wasn't sure"
+}
+]
+},
+{
+"place": "cafe mercedes",
+"also": [],
+"name": "Cafe Mercedes",
+"town": null,
+"lat": 35.164863,
+"lng": 33.353119,
+"shows": 1,
+"from": "2027-01-05",
+"to": "2027-01-05",
+"titles": [
+"VALERON – live at Cafe Mercedes"
+],
+"links": [
+"https://lima.events/en/events/6183"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "cafe-mercedes",
+"name": "Cafe Mercedes",
 "why": "the closest name we have, but the app wasn't sure"
 }
 ]
@@ -140,23 +255,48 @@
 ]
 },
 {
-"place": "verochino spazio aperto, andrea demetriou 1, voroklini, cyprus",
+"place": "arsinoe business centre, arsinois 48, nicosia, lefkosia 1010",
 "also": [],
-"name": "Verochino Spazio Aperto, Andrea Demetriou 1, Voroklini, Cyprus",
-"town": "Larnaca",
-"lat": null,
-"lng": null,
+"name": "Arsinoe Business Centre, Arsinois 48, Nicosia, Lefkosia 1010",
+"town": null,
+"lat": 35.172105,
+"lng": 33.35987,
 "shows": 1,
 "from": "2027-01-10",
 "to": "2027-01-10",
 "titles": [
-"Speed Dating Larnaka"
+"✨ Media Luz Tango Practilonga – The First of 2027 ✨"
 ],
 "links": [
-"https://events.letsgo.cy/en/event/speed-dating-larnaka-2027-01-10-2710"
+"https://lima.events/en/events/5998"
 ],
 "only_an_address": false,
 "ours": []
+},
+{
+"place": "rpm coffee, anexartisias 6, pafos 8028",
+"also": [],
+"name": "RPM Coffee, Anexartisias 6, Pafos 8028",
+"town": null,
+"lat": 34.774642,
+"lng": 32.437248,
+"shows": 1,
+"from": "2027-01-16",
+"to": "2027-01-16",
+"titles": [
+"ELE Morning Coffee Rave at rpm Specialty Coffee"
+],
+"links": [
+"https://lima.events/en/events/6127"
+],
+"only_an_address": false,
+"ours": [
+{
+"venue_id": "rpm-specialty-coffee",
+"name": "RPM Specialty Coffee",
+"why": "3 m from the listing's pin"
+}
+]
 },
 {
 "place": "θέατρο λέξη",
@@ -173,25 +313,6 @@
 ],
 "links": [
 "https://events.letsgo.cy/en/event/agrios-sporos-at-theatro-lexi-2027-01-16-2747"
-],
-"only_an_address": false,
-"ours": []
-},
-{
-"place": "pasidy amphitheatre, deligiorgi 4, nicosia, lefkosia 1066",
-"also": [],
-"name": "Pasidy Amphitheatre, Deligiorgi 4, Nicosia, Lefkosia 1066",
-"town": null,
-"lat": 35.164038,
-"lng": 33.354809,
-"shows": 1,
-"from": "2027-01-23",
-"to": "2027-01-23",
-"titles": [
-"A Saturday for your soul in Lefkosia"
-],
-"links": [
-"https://lima.events/en/events/6166"
 ],
 "only_an_address": false,
 "ours": []
@@ -220,6 +341,25 @@
 "why": "31 m from the listing's pin"
 }
 ]
+},
+{
+"place": "lime park by inex, geroskipou, 8310, paphos district",
+"also": [],
+"name": "Lime Park by INEX, Geroskipou, 8310, Paphos district",
+"town": null,
+"lat": null,
+"lng": null,
+"shows": 1,
+"from": "2027-05-02",
+"to": "2027-05-02",
+"titles": [
+"Kasta in Paphos, 2 May 2027 — open air"
+],
+"links": [
+"https://info.cy/events/kasta-paphos-2027"
+],
+"only_an_address": false,
+"ours": []
 }
 ]
 }
