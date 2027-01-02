@@ -139,7 +139,7 @@ Fixed the same day: Guaba was only in the live database once (osm-n5044361523, t
 - Stats tab in owner tools (bars, acts, taxis) reads `owner_stats(kind, id, 7|30|90)`: views, taps, followers, going, favourites, calendars (each vs the period before), a views chart, "Where visitors found you", "What visitors tapped", busiest days and times, recent shows with Going counts, and a rank ("#3 of 42 bars in Paphos" / among all acts). `my_insights` still feeds the dashboard and the next-shows/plans parts.
 - `log_view` takes a third argument, the source (map, search, shows, bars, acts, calendar, profile, show, plan, link, qr, push, notification, account, other). The app works it out from the previous screen; deep links say `link`, `&src=qr` (share-image QR codes) says `qr`, and sw.js adds `src=push` to notification links.
 - `log_tap(kind, id, action)`: call, directions, website, book, social, share. Only elements with `data-tap` count (`data-tapfor="taxi:<id>"` credits a taxi's Call button shown on another page). Once per visit each; owners and admins aren't counted.
-- Bar pages have a "Get there" card (Directions, Call for claimed bars, Book on WhatsApp). The phone number moved there from About.
+- Bar pages have a "Get there" card (Directions, Call, Book on WhatsApp). Since 2 Jan 2027 Call shows for every place with a number, claimed or not (before that none showed, as no bar was claimed), and deals, show pages and match pages have contact buttons too (`contactBtns`, `callBtn`). The phone number moved there from About.
 - Counts only, never who. Sources, taps and hours were counted from 9 December 2026.
 
 ## Dashboard holds all owner tools (Dec 2026)

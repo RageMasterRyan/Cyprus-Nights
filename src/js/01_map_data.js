@@ -109,7 +109,7 @@ function venueEntry(v){
   return {test:!!v.test_only, evOnly:v.kind==="event_venue", kind:KINDS[v.kind] ? v.kind : "bar", tags:v.kind==="hotel" && !(v.tags || []).includes("hotel_bar") ? (v.tags || []).concat("hotel_bar") : (v.tags || []), name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
     source: esc(v.source || ""), // as the database has it; people read srcTxt(source)
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
-    ...bioEntry(v.bio, claimed), phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website])};
+    ...bioEntry(v.bio, claimed), pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website])};
 }
 function bioEntry(bio, claimed){ const t = esc((bio || "").trim()); return {bio:claimed ? t : "", about:claimed ? "" : t, bioDb:bio===undefined ? null : bio || ""}; }
 const putBio = (k, bio) => { if(bars[k] && bars[k].bioDb===null) Object.assign(bars[k], bioEntry(bio, !!bars[k].claimedBy)); };

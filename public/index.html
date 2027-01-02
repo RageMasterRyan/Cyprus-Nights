@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Only the app's own scripts may run (build.sh fills in their fingerprints). Code hidden in a review, a name or a listing does nothing. -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OcNZYVqNVY0/+tw2IBfJmktZmjBqI791dlu8+XJNVF4=' 'sha256-MTAEqwF1ZvLDPjXE/Wg6Im+6jqJj0mZyV7MLTNUvgo0='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-OcNZYVqNVY0/+tw2IBfJmktZmjBqI791dlu8+XJNVF4=' 'sha256-ZnulGVu71e9PNnT3RbKRP+VT2sU71VHnFFcB3aw/ECQ='; object-src 'none'; base-uri 'self'">
 <!-- src/early.js goes here: before the fonts, because a style sheet on its way would hold it up -->
 <script>/* Runs first, while the rest of the page is still on its way (build.sh puts it at the top of the page).
    On a first visit it starts downloading the ready-made copy of the lists (data/lists.json, made by tools/make_lists.mjs) straight away,
@@ -158,6 +158,7 @@ a.cta{display:inline-flex;align-items:center;justify-content:center;padding:0 18
 .rp-what{margin:10px 0}.rp-what summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent-fg)}.rp-ctx{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:13px;margin:6px 0 0}.rp-ctx dt{color:var(--muted,#aaa)}.rp-ctx dd{margin:0;overflow-wrap:anywhere}
 .hdr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px;align-items:start}.hdr-col{display:flex;flex-direction:column;gap:6px;min-width:0}.hdr-col>button{width:100%;min-height:42px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:14px;overflow:hidden}.hdr-col .acctbtn .thumb,.hdr-col .acctbtn>span:first-child{flex:none}
 .ghbtn{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;font-weight:600;border:1.5px solid transparent;background:linear-gradient(rgba(23,21,31,.88),rgba(23,21,31,.88)) padding-box,linear-gradient(90deg,#F2A541,#C06BF2) border-box;box-shadow:0 0 14px rgba(192,107,242,.35),0 0 6px rgba(242,165,65,.25);text-shadow:0 0 8px rgba(242,165,65,.35)}.ghbtn:hover{box-shadow:0 0 18px rgba(192,107,242,.55),0 0 8px rgba(242,165,65,.4)}.hdr-col>button{font-weight:600;color:var(--ink,#fff);border:1.5px solid transparent;background:linear-gradient(rgba(23,21,31,.88),rgba(23,21,31,.88)) padding-box,linear-gradient(90deg,#F2A541,#C06BF2) border-box;box-shadow:0 0 14px rgba(192,107,242,.35),0 0 6px rgba(242,165,65,.25);text-shadow:0 0 8px rgba(242,165,65,.35)}.hdr-col>button:hover{box-shadow:0 0 18px rgba(192,107,242,.55),0 0 8px rgba(242,165,65,.4)}
+.dealpick{display:flex;flex-direction:column;gap:4px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .callbtn{flex:none;min-height:44px;min-width:64px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:600;padding:0 12px}
 .testbtn{border:2px dashed var(--accent);color:var(--accent-fg);font-size:13px}
 .itiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
@@ -828,7 +829,7 @@ function venueEntry(v){
   return {test:!!v.test_only, evOnly:v.kind==="event_venue", kind:KINDS[v.kind] ? v.kind : "bar", tags:v.kind==="hotel" && !(v.tags || []).includes("hotel_bar") ? (v.tags || []).concat("hotel_bar") : (v.tags || []), name:esc(v.name), area:esc(v.area || (v.district ? v.district + " district" : "Cyprus")), dist:v.district, seed:!!v.seed, phone:esc(v.phone || ""), site:v.website || "", claimedBy:v.claimed_by,
     source: esc(v.source || ""), // as the database has it; people read srcTxt(source)
     hours: lines.length ? lines.map(esc) : null, hoursNote: esc(v.hours_note || ""), book: /^https:\/\//.test(v.booking_url || "") ? esc(v.booking_url) : "",
-    ...bioEntry(v.bio, claimed), phoneShown: claimed && !!v.phone, pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website])};
+    ...bioEntry(v.bio, claimed), pic: picOk(v.pic_url) ? v.pic_url : "", banner: picOk(v.banner_url) ? v.banner_url : "", links: cleanLinks(v.links).length ? cleanLinks(v.links) : cleanLinks([v.website])};
 }
 function bioEntry(bio, claimed){ const t = esc((bio || "").trim()); return {bio:claimed ? t : "", about:claimed ? "" : t, bioDb:bio===undefined ? null : bio || ""}; }
 const putBio = (k, bio) => { if(bars[k] && bars[k].bioDb===null) Object.assign(bars[k], bioEntry(bio, !!bars[k].claimedBy)); };
@@ -2409,10 +2410,19 @@ async function saveEdit(){
   render(true);
 }
 const telOf = p => String(p || "").replace(/[^\d+]/g, "");
+// Call, and the place's own website or social page, wherever the app says to check with them (a tester's suggestion, 2 Jan 2027).
+// full: the number is written out, so it can also be dialled from another phone.
+const callBtn = (k, full) => { const b = bars[k], t = telOf(b.phone); return t ? `<a class="callbtn" href="tel:${t}" data-tap="call" data-tapfor="venue:${esc(k)}"${full ? "" : ` aria-label="Call ${b.name}, ${b.phone}"`}>📞 Call${full ? " " + b.phone : ""}</a>` : ""; };
+function contactBtns(k, full){
+  const b = bars[k], u = b.links[0], site = u ? linkLabel(u) : "";
+  const web = u ? `<a class="callbtn" href="${esc(u)}" data-tap="link" data-tapfor="venue:${esc(k)}" target="_blank" rel="noopener nofollow ugc">${site.includes(".") ? "🌐 Website" : "💬 " + esc(site)}<span class="sr-only"> of ${b.name} (opens in a new tab)</span></a>` : "";
+  const call = callBtn(k, full);
+  return call || web ? `<div class="chips" style="margin-top:8px">${call}${web}</div>` : "";
+}
 function getThereCard(k){
   const b = bars[k], p = BPOS[k];
   const dir = p ? `<a class="callbtn" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p[1]},${p[0]}" target="_blank" rel="noopener" data-tap="directions" data-dirask="${esc(k)}">🧭 Directions<span class="sr-only"> (asks before opening your maps app)</span></a>` : "";
-  const call = b.phoneShown && telOf(b.phone) ? `<a class="callbtn" href="tel:${telOf(b.phone)}" data-tap="call">📞 Call ${b.phone}</a>` : "";
+  const call = callBtn(k, true);
   const book = b.book ? `<a class="callbtn" href="${b.book}" target="_blank" rel="noopener" data-tap="book">💬 Book a table on WhatsApp<span class="sr-only"> (opens WhatsApp)</span></a>` : "";
   return dir || call || book ? `<div class="card"><h3>Get there</h3><div class="chips">${dir}${call}${book}</div></div>` : "";
 }
@@ -3198,7 +3208,7 @@ function showView(key){
     ${can.length ? `<label class="fl" for="sh-as">Post a comment as</label><select id="sh-as" data-shd="as">${can.map(c=>`<option value="${c.v}" ${sd.as===c.v?"selected":""}>${esc(c.name)} (${c.role})</option>`).join("")}</select>
     <textarea id="sh-text" data-shd="text" rows="3" maxlength="500" aria-label="Comment" placeholder="e.g. Doors at 8, requests welcome" style="margin-top:8px">${esc(sd.text)}</textarea>${sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}<button class="cta" data-shw="post" style="margin-top:8px" ${sd.busy ? "disabled" : ""}>Post comment</button>` : sd.err ? `<p role="alert" style="color:var(--accent)">${sd.err}</p>` : ""}</div>` : `<p class="muted">The venue owner and performers can add a picture, details and comments here once they’re verified.</p>`;
   return `${back}${banner}<p class="tag" style="margin-top:12px">${st}</p><h1 style="font-size:26px">${e.title}</h1>
-  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${linkUrls(e.desc).replace(/\n/g,"<br>")}</p>${showSource(e, b, true) ? `<p class="muted" style="margin-top:8px">${showSource(e, b, true)}</p>` : ""}` : `<p class="muted" style="margin-top:10px">${showSource(e, b)}</p>`}${e.upd ? `<p role="note" style="margin-top:10px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px"><span aria-hidden="true">📣</span> <b>Update:</b> ${e.upd}${e.updAt ? ` <span class="muted">(${cmWhen(e.updAt)})</span>` : ""}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${planShowBtn(e)}${e.date<=TODAY ? revShowBtn(who.filter(a=>!ownsAct(a)), "Review this show") : ""}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
+  <div class="card"><h3>Details</h3><p><b>${fmt(e.date)}</b> · ${e.time}</p><p><button class="lnk" data-bar="${e.bar}">${b.name}</button><br><span class="muted">${b.area}</span></p>${who.length ? `<div class="chips">${who.map(a=>`<button data-act="${a}">${acts.find(x=>x.id===a).name}</button>`).join("")}</div>` : ""}${e.desc ? `<p style="margin-top:10px">${linkUrls(e.desc).replace(/\n/g,"<br>")}</p>${showSource(e, b, true) ? `<p class="muted" style="margin-top:8px">${showSource(e, b, true)}</p>` : ""}` : `<p class="muted" style="margin-top:10px">${showSource(e, b)}</p>`}${evPast(e) ? "" : contactBtns(e.bar, true)}${e.upd ? `<p role="note" style="margin-top:10px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px"><span aria-hidden="true">📣</span> <b>Update:</b> ${e.upd}${e.updAt ? ` <span class="muted">(${cmWhen(e.updAt)})</span>` : ""}</p>` : ""}${e.date<TODAY ? `<p class="muted">How it went: ${howItWent(e)}</p>` : ""}<div class="chips" style="margin-top:10px">${goingBtn(e)}${myCalBtn(e)}${planShowBtn(e)}${e.date<=TODAY ? revShowBtn(who.filter(a=>!ownsAct(a)), "Review this show") : ""}${shareBtn("show", e._k)}${calBtn(e)}</div>${!evPast(e) ? `<p class="muted">“Going” reminds you an hour before it starts, and only the number going is shown, never who. “My calendar” saves it privately to the calendar on your account page. “Export” copies it to your phone’s own calendar.</p>` : ""}</div>
   <div class="card"><h3>Comments from the venue and performers</h3><p class="muted">Only the venue owner and performers can post here. Everyone can read.</p>${notes}</div>${manage}${adminShowBoxHtml(e)}${e.id ? reportHtml("show", e.id, e.title) : ""}`;
 }
 // Where a show's details came from. The web address is never shown: it sits behind a short "source" link.
@@ -9485,7 +9495,7 @@ function dealWhen(d){
 }
 const dealRow = d => `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>🍹 ${esc(d.title)}</b></span><span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</div>`;
 function dealCode(k, d){
-  if(isListing(d)) return `<span class="muted">Found on ${d.source_label ? esc(d.source_label) : "a published page"}${d.source_url ? ` · <a href="${esc(d.source_url)}" target="_blank" rel="noopener">Source</a>` : ""}. Not posted by the bar, so check with them before you go.</span>`;
+  if(isListing(d)) return `<span class="muted">Found on ${d.source_label ? esc(d.source_label) : "a published page"}${d.source_url ? ` · <a href="${esc(d.source_url)}" target="_blank" rel="noopener">Source</a>` : ""}. Not posted by the bar, so check with them before you go.</span>${contactBtns(k, true)}`;
   const o = (((s.perks[k] || {}).open) || []).find(x=>x.id===d.id) || {};
   const stats = o.claimed != null ? `<span class="muted">As the owner: ${o.claimed} code${o.claimed===1?"":"s"} given out · ${o.redeemed} used</span>` : "";
   return dealCodeMine(k, d, o) + stats;
@@ -9570,13 +9580,15 @@ app.addEventListener("click", async e=>{
   if(regs){ toolNote("Perk posted", "Your Regulars can now see it on your page and get a one-time code each. Your current Regulars have been told."); barExtras(k, true); render(true); return; }
   toolNote("Deal posted", "Your deal is live on your page, in the Deals list and in the Events list. Your followers have been told, unless you posted another deal in the last 24 hours."); await loadDeals(); render(true);
 });
+// One deal in a list: tap it for the bar's page, with the bar's contact buttons below it
+const dealPick = (k, inner) => `<div class="card" style="gap:0"><button class="dealpick" data-bar="${k}">${inner}</button>${contactBtns(k)}</div>`;
 // "Deals" on the Events list, for the chosen night
 function tnDealsHtml(d){
   const here = new Set(visAll().filter(barOk)), list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>dealsOn(k, d).map(x=>[k, x]));
   if(!list.length) return "";
   if(!s.acct) return foldCard("tn:deals", `Deals (${list.length})`, true, dealLock(list, d===TODAY ? "" : " that night"));
   list.sort((a,b)=>(kmTo(a[0]) - kmTo(b[0])) || AZ(bars[a[0]].name, bars[b[0]].name));
-  return foldCard("tn:deals", `Deals (${list.length})`, true, list.map(([k,x])=>`<button class="card" data-bar="${k}" style="gap:4px"><b>🍹 ${esc(x.title)}</b><span class="muted">${bars[k].name} · ${x.start_time ? x.start_time + "–" + x.end_time : "all day"}</span>${x.details ? `<span>${esc(x.details)}</span>` : ""}</button>`).join(""));
+  return foldCard("tn:deals", `Deals (${list.length})`, true, list.map(([k,x])=>dealPick(k, `<b>🍹 ${esc(x.title)}</b><span class="muted">${bars[k].name} · ${x.start_time ? x.start_time + "–" + x.end_time : "all day"}</span>${x.details ? `<span>${esc(x.details)}</span>` : ""}`)).join(""));
 }
 
 /* ===== Deals list (List → Deals): every deal near you, nearest first, for today, tomorrow or the next 7 days.
@@ -9588,9 +9600,9 @@ function dealsListView(){
   const list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>dealsAt(k).filter(d=>days.some(x=>dealOn(d, x))).map(d=>[k, d]));
   list.sort((a,b)=>(dealNow(b[1]) - dealNow(a[1])) || (kmTo(a[0]) - kmTo(b[0])) || (isListing(a[1]) - isListing(b[1])) || AZ(bars[a[0]].name, bars[b[0]].name));
   const chip = (k, l) => `<button data-dlw="${k}" aria-pressed="${when===k}" class="${when===k ? "on" : ""}">${l}</button>`;
-  const row = ([k, d]) => `<button class="card" data-bar="${k}" style="gap:4px;text-align:left"><span><b>🍹 ${esc(d.title)}</b>${dealNow(d) ? ` <span class="tag">On now</span>` : ""}${isListing(d) ? ` <span class="tag">From a published page</span>` : ""}</span>
-    <span>${esc(bars[k].name)} <span class="muted">· ${esc(bars[k].area || "")}${BPOS[k] ? awayBit(k) : ""}</span></span>
-    <span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</button>`;
+  const row = ([k, d]) => dealPick(k, `<span><b>🍹 ${esc(d.title)}</b>${dealNow(d) ? ` <span class="tag">On now</span>` : ""}${isListing(d) ? ` <span class="tag">From a published page</span>` : ""}</span>
+    <span>${bars[k].name} <span class="muted">· ${bars[k].area || ""}${BPOS[k] ? awayBit(k) : ""}</span></span>
+    <span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}`);
   const whenChips = `<div class="chips" role="group" aria-label="When">${chip("today","Today")}${chip("tomorrow","Tomorrow")}${chip("week","Next 7 days")}</div>`;
   if(!dealsIn() && DATA==="ready") return head() + distChips(true) + whenChips + late("deals", loadDeals, "the deals");
   // Guests see how many deals there are, but not what they are: signing in is the hook.
@@ -12474,7 +12486,7 @@ function fixtureView(id){
   const fol = t => { const on = !!(s.spt.teams && s.spt.teams.has(t)); return `<button data-spfollow="${esc(t)}" data-on="${on ? 1 : 0}" class="${on ? "on" : ""}" aria-pressed="${on}">${on ? "★ Following" : "☆ Follow"} ${esc(t)}</button>`; };
   const row = e => { const b = bars[e.bar], st = BPOS[e.bar] ? openState(e.bar, nowIso(), nowMin()) : "unknown";
     return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${ltHtml(st)}<span style="flex:1;min-width:0"><button class="lnk" data-bar="${e.bar}"><b>${b.name}</b></button><br><span class="muted">${b.area}${awayBit(e.bar)}</span>${e.desc ? `<br><span>${e.desc}</span>` : ""}</span></div>
-      <div class="chips" style="margin-top:8px">${goingBtn(e)}${planShowBtn(e)}<button data-show="${evKey(e)}">Details</button></div></div>`; };
+      <div class="chips" style="margin-top:8px">${goingBtn(e)}${planShowBtn(e)}<button data-show="${evKey(e)}">Details</button>${past ? "" : callBtn(e.bar)}</div></div>`; };
   const nearby = !sh.length && !past ? vis().filter(k=>(bars[k].tags || []).includes("sports") && isBar(k)).map(k=>[k, s.youSet ? kmTo(k) : -evCount(k)]).sort((a, b)=>a[1] - b[1]).slice(0, 6).map(x=>x[0]) : []; // nearest, or the busiest schedules
   const mine = myBiz().filter(x=>x.kind==="venue" && !sh.some(e=>e.bar===x.id));
   const stats = [m.fans ? nTxt(+m.fans, "fan following", "fans following") : "", m.going ? `${m.going} going` : "", +m.watched ? `${m.watched} watched at a bar` : ""].filter(Boolean);
@@ -12485,7 +12497,7 @@ function fixtureView(id){
     <div class="chips" style="margin-top:8px">${[...fxTeams(f), f.competition].map(fol).join("")}</div></div>
   <h2 class="dh2">${past ? "Where it was shown" : "Where it’s showing"} <span class="muted">(${sh.length})</span></h2>
   ${sh.length ? `<p class="muted">${s.youSet ? "Nearest to the blue “You” marker first." : "A to Z." + nearBtn()}</p>` + sh.map(row).join("")
-    : `<div class="card"><p style="margin:0">No bar has listed this match yet.${nearby.length ? ` These sports bars${s.youSet ? " near you" : ""} often show the big games, so it’s worth a call:` : ""}</p>${nearby.map(k=>`<button class="card" data-bar="${k}" style="flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0;text-align:left"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${awayBit(k)}</span></span></button>`).join("")}</div>`}
+    : `<div class="card"><p style="margin:0">No bar has listed this match yet.${nearby.length ? ` These sports bars${s.youSet ? " near you" : ""} often show the big games, so it’s worth a call:` : ""}</p>${nearby.map(k=>`<div class="card" style="flex-direction:row;align-items:center;gap:12px"><button class="dealpick" data-bar="${k}" style="flex:1;min-width:0;flex-direction:row;align-items:center;gap:12px">${thumbSpan(bars[k].name)}<span style="flex:1;min-width:0;text-align:left"><b>${bars[k].name}</b><br><span class="muted">${bars[k].area}${awayBit(k)}</span></span></button>${callBtn(k)}</div>`).join("")}</div>`}
   ${mine.length && !past ? `<div class="card"><h3>Showing it at your bar?</h3><p class="muted">Add it and everyone looking for this match will see you.</p><div class="chips">${mine.map(x=>`<button class="cta" data-spaddmine="${esc(x.id)}">＋ Add to ${x.name}</button>`).join("")}</div></div>` : ""}
   <div class="card"><h3>Points for watching</h3><p class="muted" style="margin:0">Check in at a bar showing it while the match is on. If the app checks your stay (20 minutes or more during the match) you get 8 points, or 4 if you check in by hand (from 15 minutes before it starts until it ends) and confirm you stayed. Matches count towards Kick-Off, Hat-Trick, True Colours and the other sports achievements.</p></div>`;
 }

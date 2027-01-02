@@ -1498,6 +1498,22 @@ const ONLY = (process.env.ONLY || "").toLowerCase().split(",").map(x=>x.trim()).
     await page.evaluate(()=>{ setAcct(null); s.view = null; s.stack = []; s.tab = "map"; render(false); });
   });
 
+  await check("Deals, shows and bar pages have buttons to contact the bar", async()=>{
+    const r = await page.evaluate(()=>{
+      const k = Object.keys(bars).find(x=>bars[x].phone && bars[x].links.length && !bars[x].claimedBy), none = Object.keys(bars).find(x=>!bars[x].phone && !bars[x].links.length), tel = 'href="tel:' + telOf(bars[k].phone) + '"', was = DEALS[k], acct = s.acct, dist = s.dist, dlw = s.dlw, ok = DEALSOK;
+      s.acct = {id:"test-member", owner:{}, aown:{}}; s.dist = "All"; s.dlw = "today"; DEALSOK = "member";
+      DEALS[k] = [{id:"ct1", source:"listing", venue_id:k, title:"Two <b>for one", details:"", from_date:TODAY, to_date:TODAY, start_time:null, end_time:null, source_url:"https://example.com/x", source_label:"their page"}];
+      const list = dealsListView(), tn = tnDealsHtml(TODAY), card = dealsCard(k), there = getThereCard(k);
+      const box = document.createElement("div"); box.innerHTML = list; const nested = box.querySelectorAll("button a, button button").length, opens = !!box.querySelector(`button[data-bar="${CSS.escape(k)}"]`);
+      if(was) DEALS[k] = was; else delete DEALS[k]; s.acct = acct; s.dist = dist; s.dlw = dlw; DEALSOK = ok;
+      const e = events.find(x=>x._k && !evPast(x) && !x.fx && bars[x.bar] && bars[x.bar].phone);
+      return {list:list.includes(tel), tn:tn.includes(tel), card:card.includes(tel), there:there.includes(tel) && there.includes(bars[k].phone), nested, opens, raw:list.includes("Two <b>for"), empty:contactBtns(none), show:e && e._k, tel2:e && telOf(bars[e.bar].phone)};
+    });
+    must(r.list && r.tn && r.card && r.there, "a Call button is missing: " + JSON.stringify(r));
+    must(!r.nested && r.opens && !r.raw, "the deal rows are wrong: " + JSON.stringify(r));
+    must(r.empty==="", "a place without contact details has an empty row of buttons");
+    if(r.show){ await page.evaluate(x=>{ showView; s.stack = []; s.view = "show"; s.id = x; render(false); }, r.show); must(await page.$(`#app a[href="tel:${r.tel2}"]`), "the show's page has no Call button"); await page.evaluate(()=>{ s.view = null; render(false); }); }
+  });
   await check("An act's page lists upcoming shows first, with past ones folded away, newest first", async()=>{
     await fresh();
     const r = await page.evaluate(async()=>{

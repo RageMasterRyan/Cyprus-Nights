@@ -509,7 +509,7 @@ function dealWhen(d){
 }
 const dealRow = d => `<div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><span><b>🍹 ${esc(d.title)}</b></span><span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</div>`;
 function dealCode(k, d){
-  if(isListing(d)) return `<span class="muted">Found on ${d.source_label ? esc(d.source_label) : "a published page"}${d.source_url ? ` · <a href="${esc(d.source_url)}" target="_blank" rel="noopener">Source</a>` : ""}. Not posted by the bar, so check with them before you go.</span>`;
+  if(isListing(d)) return `<span class="muted">Found on ${d.source_label ? esc(d.source_label) : "a published page"}${d.source_url ? ` · <a href="${esc(d.source_url)}" target="_blank" rel="noopener">Source</a>` : ""}. Not posted by the bar, so check with them before you go.</span>${contactBtns(k, true)}`;
   const o = (((s.perks[k] || {}).open) || []).find(x=>x.id===d.id) || {};
   const stats = o.claimed != null ? `<span class="muted">As the owner: ${o.claimed} code${o.claimed===1?"":"s"} given out · ${o.redeemed} used</span>` : "";
   return dealCodeMine(k, d, o) + stats;
@@ -594,13 +594,15 @@ app.addEventListener("click", async e=>{
   if(regs){ toolNote("Perk posted", "Your Regulars can now see it on your page and get a one-time code each. Your current Regulars have been told."); barExtras(k, true); render(true); return; }
   toolNote("Deal posted", "Your deal is live on your page, in the Deals list and in the Events list. Your followers have been told, unless you posted another deal in the last 24 hours."); await loadDeals(); render(true);
 });
+// One deal in a list: tap it for the bar's page, with the bar's contact buttons below it
+const dealPick = (k, inner) => `<div class="card" style="gap:0"><button class="dealpick" data-bar="${k}">${inner}</button>${contactBtns(k)}</div>`;
 // "Deals" on the Events list, for the chosen night
 function tnDealsHtml(d){
   const here = new Set(visAll().filter(barOk)), list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>dealsOn(k, d).map(x=>[k, x]));
   if(!list.length) return "";
   if(!s.acct) return foldCard("tn:deals", `Deals (${list.length})`, true, dealLock(list, d===TODAY ? "" : " that night"));
   list.sort((a,b)=>(kmTo(a[0]) - kmTo(b[0])) || AZ(bars[a[0]].name, bars[b[0]].name));
-  return foldCard("tn:deals", `Deals (${list.length})`, true, list.map(([k,x])=>`<button class="card" data-bar="${k}" style="gap:4px"><b>🍹 ${esc(x.title)}</b><span class="muted">${bars[k].name} · ${x.start_time ? x.start_time + "–" + x.end_time : "all day"}</span>${x.details ? `<span>${esc(x.details)}</span>` : ""}</button>`).join(""));
+  return foldCard("tn:deals", `Deals (${list.length})`, true, list.map(([k,x])=>dealPick(k, `<b>🍹 ${esc(x.title)}</b><span class="muted">${bars[k].name} · ${x.start_time ? x.start_time + "–" + x.end_time : "all day"}</span>${x.details ? `<span>${esc(x.details)}</span>` : ""}`)).join(""));
 }
 
 /* ===== Deals list (List → Deals): every deal near you, nearest first, for today, tomorrow or the next 7 days.
@@ -612,9 +614,9 @@ function dealsListView(){
   const list = Object.keys(DEALS).filter(k=>here.has(k) && bars[k]).flatMap(k=>dealsAt(k).filter(d=>days.some(x=>dealOn(d, x))).map(d=>[k, d]));
   list.sort((a,b)=>(dealNow(b[1]) - dealNow(a[1])) || (kmTo(a[0]) - kmTo(b[0])) || (isListing(a[1]) - isListing(b[1])) || AZ(bars[a[0]].name, bars[b[0]].name));
   const chip = (k, l) => `<button data-dlw="${k}" aria-pressed="${when===k}" class="${when===k ? "on" : ""}">${l}</button>`;
-  const row = ([k, d]) => `<button class="card" data-bar="${k}" style="gap:4px;text-align:left"><span><b>🍹 ${esc(d.title)}</b>${dealNow(d) ? ` <span class="tag">On now</span>` : ""}${isListing(d) ? ` <span class="tag">From a published page</span>` : ""}</span>
-    <span>${esc(bars[k].name)} <span class="muted">· ${esc(bars[k].area || "")}${BPOS[k] ? awayBit(k) : ""}</span></span>
-    <span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}</button>`;
+  const row = ([k, d]) => dealPick(k, `<span><b>🍹 ${esc(d.title)}</b>${dealNow(d) ? ` <span class="tag">On now</span>` : ""}${isListing(d) ? ` <span class="tag">From a published page</span>` : ""}</span>
+    <span>${bars[k].name} <span class="muted">· ${bars[k].area || ""}${BPOS[k] ? awayBit(k) : ""}</span></span>
+    <span class="muted">${dealWhen(d)}</span>${d.details ? `<span>${esc(d.details)}</span>` : ""}`);
   const whenChips = `<div class="chips" role="group" aria-label="When">${chip("today","Today")}${chip("tomorrow","Tomorrow")}${chip("week","Next 7 days")}</div>`;
   if(!dealsIn() && DATA==="ready") return head() + distChips(true) + whenChips + late("deals", loadDeals, "the deals");
   // Guests see how many deals there are, but not what they are: signing in is the hook.
